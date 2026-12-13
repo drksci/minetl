@@ -18,7 +18,7 @@
    "unit": "6ad8fef2b4e8d0b4"
   }
  ],
- "stage_version": 4,
+ "stage_version": 5,
  "tables": {
   "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Biblio": {
    "columns": [
@@ -152,13 +152,13 @@
      "distinct": 15194,
      "fill": 15718,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 15225,
      "fill": 15718,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -206,17 +206,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Det_Model-cb96a4c8",
    "files": [
     {
-     "bytes": 921243,
+     "bytes": 976363,
      "name": "part-0000.parquet",
      "rows": 15718,
-     "sha256": "a2d21522d3cf072651ebfcf310bb5a9b41573336970214fe9d3eac35631afeb8"
+     "sha256": "cab7f6fb479ba0d26258da0321e69787c9707b4ba0a968448228f0e83f9e1380"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "75aba790c9038cf5e2b2f9e8e1d5c736784518ed633ce49bcc56c58bc45f457c",
+   "profile_sha256": "ed0362689ab922b35d9e37dbacb88e00ee78c52780006f700adc04da91bca44a",
    "publisher_rows": 15718,
    "renamed": {},
    "row_key": "hash",
@@ -243,13 +243,13 @@
      "distinct": 10143,
      "fill": 21371,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 10142,
      "fill": 21371,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -313,17 +313,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Explorer-9fac5d72",
    "files": [
     {
-     "bytes": 1212971,
+     "bytes": 1251464,
      "name": "part-0000.parquet",
      "rows": 21371,
-     "sha256": "5ccb6819e9506859c23af6d4a817a5b7d8a069d8f3af5f5bea28cb9c08e9ffe6"
+     "sha256": "06b64b55b01cbdf01656797adc9b60ad49c1acf2362ab6efe722e344acb5245e"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "4824be9aac34a9fe90de51a933e9f802223b93bcd7b338445f946531c46949ca",
+   "profile_sha256": "be03690593914584b20c2f84b7c214792a18c4d1719f117253bd2888791dbb4d",
    "publisher_rows": 21371,
    "renamed": {},
    "row_key": "hash",
@@ -350,13 +350,13 @@
      "distinct": 17286,
      "fill": 17811,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 17326,
      "fill": 17811,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -410,17 +410,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Gen_Model-a918b2da",
    "files": [
     {
-     "bytes": 1092725,
+     "bytes": 1143538,
      "name": "part-0000.parquet",
      "rows": 17811,
-     "sha256": "e840a24a328323435c1928d2cc99e468932d705f63c44235fc62de29ca929045"
+     "sha256": "b8067248a3a1289ea4afc933720ef29790d318f282e5adb90260fd33c21abe5f"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "6d7a22640c9b4b855404508b36d799b3603f1eea97e2852a4dedc4d3d8db7186",
+   "profile_sha256": "c49048664b308cdf109bfce0677a2ad2d025979764dcd41c01883717d162ef1f",
    "publisher_rows": 17811,
    "renamed": {},
    "row_key": "hash",
@@ -447,13 +447,13 @@
      "distinct": 21028,
      "fill": 21290,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 21056,
      "fill": 21290,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -501,17 +501,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Host_Rock-4ccfe386",
    "files": [
     {
-     "bytes": 1307655,
+     "bytes": 1370981,
      "name": "part-0000.parquet",
      "rows": 21290,
-     "sha256": "f3cef1db0e3637e6c90e7b228b00ff33abd0f35f89688f0b1dd62083e64b79a7"
+     "sha256": "acd959bfbeec930067a165c75b1065b3094e60280a7d6362314e5b0269006ee5"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "0af4c77c9db96c2cc76661703e37305a673efe2cba23b5bd51983ce051f80146",
+   "profile_sha256": "6725e1f5352e6be1baa95987eb2944bcc95d17243f5126e7d62b59d9d6d11dff",
    "publisher_rows": 21290,
    "renamed": {},
    "row_key": "hash",
@@ -544,13 +544,13 @@
      "distinct": 21028,
      "fill": 21290,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 21056,
      "fill": 21290,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -662,17 +662,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Location-cf408fd7",
    "files": [
     {
-     "bytes": 1720093,
+     "bytes": 1785826,
      "name": "part-0000.parquet",
      "rows": 21290,
-     "sha256": "1f900ed7ea663fec17df223b169590c33781838dc01fcd2c0d032956fc590c7e"
+     "sha256": "174dae8d8bfc20f3ad215bd20e870235ad421bf316dce9e1eb4cafab771ff2e2"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "d88db1f84f779d359794805e753adeb6287537c2d047d8cf2b20b08b4257ba41",
+   "profile_sha256": "053be7ef979743323469f4f59a8f7ea6d9183a3f201172aa10130155acbb9b13",
    "publisher_rows": 21290,
    "renamed": {},
    "row_key": "hash",
@@ -707,13 +707,13 @@
      "distinct": 4186,
      "fill": 8916,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 4181,
      "fill": 8916,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -777,17 +777,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_MineHist-c46af88e",
    "files": [
     {
-     "bytes": 557313,
+     "bytes": 572172,
      "name": "part-0000.parquet",
      "rows": 8916,
-     "sha256": "d2f62261d15f62c82c0ed9526d74850aeeb36c93280b02da6ba5a5b8a4f84b07"
+     "sha256": "1059b43da23b22653b570544f72800fbfd278ca89599ad777044d447810ee2e4"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "5c18977939553a722ac6c8b079c18210633730021bb98adbd04cf1a5044fffd0",
+   "profile_sha256": "0463e8f30a40a0a26823a3ff9ab4ee7d5d05f99a8ac0440811a72f1b308c76b8",
    "publisher_rows": 8916,
    "renamed": {},
    "row_key": "hash",
@@ -814,13 +814,13 @@
      "distinct": 16485,
      "fill": 76293,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 16527,
      "fill": 76293,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -880,17 +880,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_OreObs-97447293",
    "files": [
     {
-     "bytes": 2869386,
+     "bytes": 2918776,
      "name": "part-0000.parquet",
      "rows": 76293,
-     "sha256": "c65efb6907a756fe4ece778189518f28dfacf21fe513d47990667737def40b13"
+     "sha256": "d8036140a81102ca3fc0f556fea4106fcf5d7a1bf367bbb88bde22d483e55814"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "df3f430d10881fa9b5806006633daf7445a0a5014193777d44e540730bcf2acc",
+   "profile_sha256": "ba256cac4ebaae90505512d38fae73ffaf4850ba044b113cb9c84b5399763ffc",
    "publisher_rows": 76293,
    "renamed": {},
    "row_key": "hash",
@@ -917,13 +917,13 @@
      "distinct": 17297,
      "fill": 39064,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 17333,
      "fill": 39064,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -977,17 +977,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_OrebodyObs-0b23ab67",
    "files": [
     {
-     "bytes": 1879814,
+     "bytes": 1934291,
      "name": "part-0000.parquet",
      "rows": 39064,
-     "sha256": "b0b2dbb8681fa472107ca9cdb8bc8cf5be0bddf5bbb6112111c4ae8eeb3a1f95"
+     "sha256": "3cafc446ba8cc8e3a167f02254d40784f4957e08b1dd2ee319a0878ef18d1494"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "d65b9fd5ed5b7bc21279ffe11af0345eee630fdc780e2406c8f95d2d3a8288f6",
+   "profile_sha256": "0fa984d68d2c66777d44495fd470e602baf5424d813ff1bfec230da4cd2391e7",
    "publisher_rows": 39064,
    "renamed": {},
    "row_key": "hash",
@@ -1014,13 +1014,13 @@
      "distinct": 10219,
      "fill": 11557,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 10224,
      "fill": 11557,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -1080,17 +1080,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_OrebodyOrient-5bd5467b",
    "files": [
     {
-     "bytes": 659370,
+     "bytes": 694399,
      "name": "part-0000.parquet",
      "rows": 11557,
-     "sha256": "5ffaf0b86a60910ce6e46fcbcd7787173b747748b220fb72f94e96a88f6e308b"
+     "sha256": "a289df9716c3269a31a04ccb0a2900aabbc1967b6101fa3cc9d90a942405078a"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "8eec7988e76fe70fb0f55c5cb89735e5f5271abed14f965779ec3cd05f50cdbd",
+   "profile_sha256": "023f9b89e9b689647024b36847a1bad390289a8bd6dafe87a1bbafbc4e8a8ae4",
    "publisher_rows": 11557,
    "renamed": {},
    "row_key": "hash",
@@ -1123,13 +1123,13 @@
      "distinct": 20347,
      "fill": 20725,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 20383,
      "fill": 20725,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -1177,7 +1177,7 @@
      "distinct": 34,
      "fill": 11746,
      "name": "From MA",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 34,
@@ -1189,23 +1189,23 @@
      "distinct": 26,
      "fill": 2789,
      "name": "To MA",
-     "type": "string"
+     "type": "double"
     }
    ],
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Oremin_Age-72e459a1",
    "files": [
     {
-     "bytes": 1354555,
+     "bytes": 1414431,
      "name": "part-0000.parquet",
      "rows": 20725,
-     "sha256": "61cdb79f618c845d218245f8f4a44c33bd6eeed83e4e5e2cac73978528224e1f"
+     "sha256": "127ea0a553f8a9a2bea06df3d9cf10ebe09a23b2e94b33b92cfba095ea3439f2"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "141768fe75c9eb8c4dcb8dc5e7e8d0cda82ceb7d1d97afe05939a75e30538480",
+   "profile_sha256": "6febb2bd065a0f52cee3d63e66d4ad0a8a995fe1167472a3bc7d83138df8275b",
    "publisher_rows": 20725,
    "renamed": {},
    "row_key": "hash",
@@ -1232,13 +1232,13 @@
      "distinct": 5173,
      "fill": 7408,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 5144,
      "fill": 7408,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -1316,10 +1316,10 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Production-81510b2f",
    "files": [
     {
-     "bytes": 526463,
+     "bytes": 545708,
      "name": "part-0000.parquet",
      "rows": 7408,
-     "sha256": "54cf164494455d10501a12c09e20444f09b25b40b35db2f3409cb52f79ff3f43"
+     "sha256": "88a08cc61a3e7bc02c963fd4c0877f6fead49e19064239aa59a1615fecc5d595"
     }
    ],
    "geometry": null,
@@ -1329,7 +1329,7 @@
     "Start Year": 1006
    },
    "notes": {},
-   "profile_sha256": "9f6415bf607a36d6d6e5920320603d93a27b3ca632c9f624a9bbcabd3961d900",
+   "profile_sha256": "9db2c40f7dbf496b819b0a13962290ecc092af7489f4370b91b7429f1a81c8d9",
    "publisher_rows": 7408,
    "renamed": {},
    "row_key": "hash",
@@ -1362,13 +1362,13 @@
      "distinct": 816,
      "fill": 1467,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 817,
      "fill": 1467,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -1436,17 +1436,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Resources-3dc1b773",
    "files": [
     {
-     "bytes": 117625,
+     "bytes": 120544,
      "name": "part-0000.parquet",
      "rows": 1467,
-     "sha256": "42d6dfcbfaf8d6ebcc1ca0c2433302a6790b4f072d9ee480de6a2fc973647df0"
+     "sha256": "d000dadde585761d1ba8a302648ed4409c3119b6e9a09c8392bbdc954775af1b"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "62aedb42c18c1112c6b3b8683f288afafffdd6663d54b3f345b41971df802b0d",
+   "profile_sha256": "5bfb2585dd3ce97d1ed33aa5214fc4be08bf1e8791c90f5c84404038cf67c1ef",
    "publisher_rows": 1467,
    "renamed": {},
    "row_key": "hash",
@@ -1585,13 +1585,13 @@
      "distinct": 218,
      "fill": 219,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 218,
      "fill": 219,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -1675,17 +1675,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Total_Alluvial_Prod-35597648",
    "files": [
     {
-     "bytes": 21988,
+     "bytes": 22589,
      "name": "part-0000.parquet",
      "rows": 219,
-     "sha256": "8034c20402d9108b39610b135c42b0180f66ac4c53b823f69754d4a8812b7fcb"
+     "sha256": "4168acf34939afd101877433844e5a263f3d2e7e1ceea8956be580c42d473e83"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "583dfbfc8c10337fe90d7f8dffbd81afc15c1eefa3b697d6ea543e2d71ecff7b",
+   "profile_sha256": "b73b97b5c7f4a92037a8daf0c5f94941ed4b3245daba196cb257ee6a40ff5910",
    "publisher_rows": 219,
    "renamed": {},
    "row_key": "hash",
@@ -1726,13 +1726,13 @@
      "distinct": 3729,
      "fill": 3753,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3726,
      "fill": 3753,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -1864,17 +1864,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Total_Ores_Prod-d91744bb",
    "files": [
     {
-     "bytes": 295215,
+     "bytes": 309284,
      "name": "part-0000.parquet",
      "rows": 3753,
-     "sha256": "6fa2ae927027612f413137e0a1f72f0aab13fe6ab00a1ba37ca73488007f0739"
+     "sha256": "0a54aca4787f1d8bb1f72d41ced7173ed123c0f8c788502fc1497674b24b857e"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "e4798f1e5e2ebcd6a13114fa566eb7bf2f88a139df7558a95b1f3f2b4ea1e64b",
+   "profile_sha256": "2365e3faf5c8c6206a56ae32044a18e50d4b7159a97921df78d1557f6937377d",
    "publisher_rows": 3753,
    "renamed": {},
    "row_key": "hash",
@@ -1901,13 +1901,13 @@
      "distinct": 20967,
      "fill": 21251,
      "name": "LAT94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 20996,
      "fill": 21251,
      "name": "long94",
-     "type": "string"
+     "type": "double"
     },
     {
      "distinct": 3,
@@ -2067,17 +2067,17 @@
    "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Workings-1454070d",
    "files": [
     {
-     "bytes": 1619791,
+     "bytes": 1685727,
      "name": "part-0000.parquet",
      "rows": 21251,
-     "sha256": "138cef42e7ff66dad1f2ab97150053795535d83891b94bb264ea5b38064cf61b"
+     "sha256": "2200f52c10d0eed0829ff9e7864e12790fece067839c49f959cdca8c4af3a191"
     }
    ],
    "geometry": null,
    "kind": "original",
    "misfits": {},
    "notes": {},
-   "profile_sha256": "c92770fa427188d3c4f2e668c110d1e4365eab8958513af997f1235c5c09eca9",
+   "profile_sha256": "5f36dae8eaa872fad6281b3d76688f884960ce8a53175014951864d53670cd3c",
    "publisher_rows": 21251,
    "renamed": {},
    "row_key": "hash",

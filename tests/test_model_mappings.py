@@ -12,10 +12,7 @@ from ama.model import mapping2, registry
 REG = registry.load()
 PRODUCTS = mapping2.format2_products()
 
-# Three empty MiningResources layers (0 rows) are mapped `staged_only` but not staged: the four empty layers (202 to 205)
-# share one empty evidence object, and L2 keys a unit on its objects, so only 205 is staged (reported to the lead).
-KNOWN = {"au_qld_miningresources": {"au_qld_miningresources: mapping table '202' is not staged", "au_qld_miningresources: mapping table '203' is not staged",
-                                    "au_qld_miningresources: mapping table '204' is not staged"}}
+KNOWN: dict[str, set[str]] = {}  # problems accepted per product (none: the empty layers 202 to 204 now stage, unit key = table id + objects)
 
 
 def staged_schemas(product: str) -> dict[str, list[str]]:
