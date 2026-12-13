@@ -741,6 +741,7 @@ au_nt_geoserver:
   access_step: 1   # the ladder starts here (D83); 1 = plain request
   tables: all
   exclude:
+    "er_MiningFeatureOccurrence": "Tried 2026-12-13 and not served: GetFeature as GeoJSON answers HTTP 400, and as the default GML a request for one feature timed out after 60 seconds (a GeoSciML app-schema type). Retry when the server is changed or GML paging is built; this is a record of what was tried, not a claim the data is closed."
     "gsml_Borehole": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
     "gsmlp_BoreholeView": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
     "mt_MineralTenement": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."

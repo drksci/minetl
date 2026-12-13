@@ -1,0 +1,1915 @@
+{
+ "excluded": {
+  "0": "group layer: holds no rows of its own",
+  "14": "group layer: holds no rows of its own",
+  "20": "group layer: holds no rows of its own",
+  "21": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data. (PetXplorIndex)",
+  "5": "group layer: holds no rows of its own"
+ },
+ "product": "au_tas_mrt_map_indexes",
+ "skipped_members": [],
+ "stage_version": 1,
+ "tables": {
+  "1": {
+   "columns": [
+    {
+     "distinct": 232,
+     "fill": 232,
+     "max": 1467781,
+     "min": 904101,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 232,
+     "fill": 232,
+     "max": 1467779,
+     "min": 91497,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 232,
+     "fill": 232,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 232,
+     "fill": 232,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 232,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 232,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 224,
+     "fill": 226,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 232,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 232,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 40,
+     "fill": 232,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "1",
+   "files": [
+    {
+     "bytes": 20235,
+     "name": "part-0000.parquet",
+     "rows": 232,
+     "sha256": "3f7412f930ab149970dcdec6f9b5c26cc30905bc94e9509ea831e8f0f728be4f"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 232,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "f515e7d74f1b32cf17ce86fe5c03caef2ed41c3999aaa6291b320834e2bb3fe8",
+   "publisher_rows": 232,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 232,
+   "unit": "f96ce85792933be0"
+  },
+  "10": {
+   "columns": [
+    {
+     "distinct": 5,
+     "fill": 5,
+     "max": 898901,
+     "min": 111154,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "max": 898116,
+     "min": 111152,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "10",
+   "files": [
+    {
+     "bytes": 8543,
+     "name": "part-0000.parquet",
+     "rows": 5,
+     "sha256": "760b679226efe6f093b397fcf879b27ce7369247765f38ad3f3fc2f7ef196c9f"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 5,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "fc4529f4488ec6dc5797940c3c6ec9610c88a71a95f976daf5340691c43fd3bb",
+   "publisher_rows": 5,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 5,
+   "unit": "cec9233056933e30"
+  },
+  "11": {
+   "columns": [
+    {
+     "distinct": 58,
+     "fill": 58,
+     "max": 1241014,
+     "min": 110809,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 58,
+     "fill": 58,
+     "max": 1241013,
+     "min": 110807,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 58,
+     "fill": 58,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 58,
+     "fill": 58,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 58,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 58,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 58,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 58,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 6,
+     "fill": 58,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "11",
+   "files": [
+    {
+     "bytes": 10271,
+     "name": "part-0000.parquet",
+     "rows": 58,
+     "sha256": "f37e76bb7d883eede5c8f3d4d9304708846b82a89cd3e1111df50b9246319900"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 58,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "ec116ad735c1c8e003767b3e4dfa4faeffac94f7b5b8c3c532deb495059cdb65",
+   "publisher_rows": 58,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 58,
+   "unit": "b9a3d53eb31e15ba"
+  },
+  "12": {
+   "columns": [
+    {
+     "distinct": 3,
+     "fill": 3,
+     "max": 899119,
+     "min": 898849,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 3,
+     "fill": 3,
+     "max": 898338,
+     "min": 898064,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 3,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 2,
+     "fill": 3,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "12",
+   "files": [
+    {
+     "bytes": 8394,
+     "name": "part-0000.parquet",
+     "rows": 3,
+     "sha256": "e17c546ce0a861cffe25d0382060e673cb90e047c86e0770050ad4e19d94df14"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 3,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "860caf2953d85945d07944a216058ab3f5a46d651072e03514ec57e1b87e387a",
+   "publisher_rows": 3,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 3,
+   "unit": "47e0d3e135011c80"
+  },
+  "13": {
+   "columns": [
+    {
+     "distinct": 15,
+     "fill": 15,
+     "max": 1264801,
+     "min": 181356,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 15,
+     "fill": 15,
+     "max": 1188895,
+     "min": 181354,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 15,
+     "fill": 15,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 15,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 15,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 15,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 15,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 14,
+     "fill": 15,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "13",
+   "files": [
+    {
+     "bytes": 9024,
+     "name": "part-0000.parquet",
+     "rows": 15,
+     "sha256": "9021b3ed8a119e5f2bf80643f027fc9660511df6f818c984bc4943c70073f404"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 15,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "32a93b12c9b4b4d46fbd4164751b1be4064462bea9a33bc9311a0c1466274c96",
+   "publisher_rows": 15,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 15,
+   "unit": "ce97e209260f5c75"
+  },
+  "15": {
+   "columns": [
+    {
+     "distinct": 32,
+     "fill": 32,
+     "max": 899155,
+     "min": 414875,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 32,
+     "fill": 32,
+     "max": 898333,
+     "min": 414874,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 32,
+     "fill": 32,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 32,
+     "fill": 32,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 32,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 31,
+     "fill": 32,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 32,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 32,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 11,
+     "fill": 32,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "15",
+   "files": [
+    {
+     "bytes": 10095,
+     "name": "part-0000.parquet",
+     "rows": 32,
+     "sha256": "05436b00a172872f0da61a8ef7427193d4e984eebfc5f2672a785c1a874b4054"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 32,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "2b4bc0bf4ba284b4a89fdc6f079bd1cc801b51bc3c170e7a3360ff70509e1399",
+   "publisher_rows": 32,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 32,
+   "unit": "f49696dcfd58c6dc"
+  },
+  "16": {
+   "columns": [
+    {
+     "distinct": 38,
+     "fill": 38,
+     "max": 899108,
+     "min": 413808,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 38,
+     "fill": 38,
+     "max": 898327,
+     "min": 413803,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 38,
+     "fill": 38,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 38,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 38,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 38,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 38,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 38,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 11,
+     "fill": 38,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "16",
+   "files": [
+    {
+     "bytes": 10688,
+     "name": "part-0000.parquet",
+     "rows": 38,
+     "sha256": "ba5d9d461d0310250dc7aeff09c1a0d575883d3a6f9d4b90e0f1db25de85a270"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 38,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "185905ae613f133b234752a46cc9c1550e4a30860e277912faa06518a5e3e510",
+   "publisher_rows": 38,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 38,
+   "unit": "ce53ad0fe40d4dad"
+  },
+  "17": {
+   "columns": [
+    {
+     "distinct": 216,
+     "fill": 216,
+     "max": 899099,
+     "min": 414104,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 216,
+     "fill": 216,
+     "max": 898318,
+     "min": 414088,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 216,
+     "fill": 216,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 216,
+     "fill": 216,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 216,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 215,
+     "fill": 216,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 216,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 216,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 17,
+     "fill": 216,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "17",
+   "files": [
+    {
+     "bytes": 20283,
+     "name": "part-0000.parquet",
+     "rows": 216,
+     "sha256": "bb089f23a1a42cf14285984b1b3a32056736c23dd1d6575eccceed1bb9c5398b"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 216,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "854882b50e0388f6884b9f8f1275df287cdd443cb20d9663d0e20703db1f860e",
+   "publisher_rows": 216,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 216,
+   "unit": "835dd22891987278"
+  },
+  "18": {
+   "columns": [
+    {
+     "distinct": 224,
+     "fill": 224,
+     "max": 1471366,
+     "min": 414499,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 224,
+     "fill": 224,
+     "max": 1471364,
+     "min": 414124,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 204,
+     "fill": 224,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 224,
+     "fill": 224,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 224,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 224,
+     "fill": 224,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 22,
+     "fill": 222,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 224,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 134,
+     "fill": 169,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "18",
+   "files": [
+    {
+     "bytes": 29043,
+     "name": "part-0000.parquet",
+     "rows": 224,
+     "sha256": "fa25c6b9f972e0cc4bd27f4a96629342edc3c34e42709ed6aed90b78dca7f3d7"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 224,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "3358d3868c0970e78d49d7b3b461c41a2ea36e6742ab09044a807e2b31de4b4e",
+   "publisher_rows": 224,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 224,
+   "unit": "2088e26a68eff811"
+  },
+  "19": {
+   "columns": [
+    {
+     "distinct": 139,
+     "fill": 139,
+     "max": 464518,
+     "min": 413952,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 139,
+     "fill": 139,
+     "max": 449743,
+     "min": 413814,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 139,
+     "fill": 139,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 139,
+     "fill": 139,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 139,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 139,
+     "fill": 139,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 139,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 139,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 124,
+     "fill": 137,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "19",
+   "files": [
+    {
+     "bytes": 23928687,
+     "name": "part-0000.parquet",
+     "rows": 139,
+     "sha256": "eee7431b1759d86e5d50eb8a2180946f16411d352227d533ff7a9520fe517ae3"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 139,
+    "types": [
+     "MultiPolygon",
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "89bfe1d873a7e7130e3255f8fc6737b96ec357ab6e07df758c36a39f9afd5c2e",
+   "publisher_rows": 139,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 139,
+   "unit": "8d84bd0539c08bca"
+  },
+  "2": {
+   "columns": [
+    {
+     "distinct": 50,
+     "fill": 50,
+     "max": 899020,
+     "min": 218354,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 50,
+     "fill": 50,
+     "max": 898239,
+     "min": 218353,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 49,
+     "fill": 50,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 50,
+     "fill": 50,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 50,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 50,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 47,
+     "fill": 50,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 50,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 50,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 34,
+     "fill": 50,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "2",
+   "files": [
+    {
+     "bytes": 11319,
+     "name": "part-0000.parquet",
+     "rows": 50,
+     "sha256": "60fe9904c6bffbed1046695e127361c6a396078f9d8ec7e5f85ad6a3e0c1f810"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 50,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "cb207a9803890b1ac6165a5a4cb1698314516b81343ed6f1c216448b6ca83ac4",
+   "publisher_rows": 50,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 50,
+   "unit": "8eb6949bfed0c2d7"
+  },
+  "22": {
+   "columns": [
+    {
+     "distinct": 12959,
+     "fill": 12959,
+     "max": 13856,
+     "min": 1,
+     "name": "GID",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 12959,
+     "name": "DATASOURCE",
+     "type": "string"
+    },
+    {
+     "distinct": 9016,
+     "fill": 12959,
+     "max": 1002799,
+     "min": 40222,
+     "name": "REPORT_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 9016,
+     "fill": 12959,
+     "name": "REPORT_NO",
+     "type": "string"
+    },
+    {
+     "distinct": 3779,
+     "fill": 12930,
+     "name": "REPT_DATE",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 3,
+     "fill": 12957,
+     "name": "DATE_PRECN",
+     "type": "string"
+    },
+    {
+     "distinct": 8880,
+     "fill": 12959,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 12959,
+     "name": "STATUS",
+     "type": "string"
+    },
+    {
+     "distinct": 9016,
+     "fill": 12959,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 7724,
+     "fill": 12959,
+     "name": "REP_AREA",
+     "type": "double"
+    }
+   ],
+   "dir": "22",
+   "files": [
+    {
+     "bytes": 4037186,
+     "name": "part-0000.parquet",
+     "rows": 12959,
+     "sha256": "aacb37f31bc75df60c6824c363aa4c6bd00b02ff4a5462e1fdfd7fffd847a1ab"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 12959,
+    "types": [
+     "MultiPolygon",
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "c1b6737f4adb2d2f9226e768f81e110574cabbc45c38f42f1a4c5382d3268fee",
+   "publisher_rows": 12959,
+   "renamed": {},
+   "row_key": "declared:GID",
+   "rows": 12959,
+   "unit": "a56a3dd85a28b884"
+  },
+  "23": {
+   "columns": [
+    {
+     "distinct": 9,
+     "fill": 9,
+     "max": 1328338,
+     "min": 259713,
+     "name": "GID",
+     "type": "int64"
+    },
+    {
+     "distinct": 9,
+     "fill": 9,
+     "name": "PROJECT",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 9,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 9,
+     "max": 2,
+     "min": 1,
+     "name": "VERSION",
+     "type": "int64"
+    },
+    {
+     "distinct": 1,
+     "fill": 9,
+     "name": "STATUS",
+     "type": "string"
+    }
+   ],
+   "dir": "23",
+   "files": [
+    {
+     "bytes": 7215,
+     "name": "part-0000.parquet",
+     "rows": 9,
+     "sha256": "bfb8231cd61bbc6e7fd72d8415fe81a641351ae4ebc28d7621a8950854ac8dcc"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 9,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "d2f2c4cc1009236e15a6a04fc434f602dfc4d33684769ff3f961240e3692d11c",
+   "publisher_rows": 9,
+   "renamed": {},
+   "row_key": "declared:GID",
+   "rows": 9,
+   "unit": "c18cce9384d9edc8"
+  },
+  "3": {
+   "columns": [
+    {
+     "distinct": 5,
+     "fill": 5,
+     "max": 1262915,
+     "min": 440169,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "max": 898223,
+     "min": 897704,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 5,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 4,
+     "fill": 5,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "3",
+   "files": [
+    {
+     "bytes": 8520,
+     "name": "part-0000.parquet",
+     "rows": 5,
+     "sha256": "cfe4f72339c8a45e88a85d160fb18724c2edcb01aafac847cdb7b74b675468d0"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 5,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "8f7216f4f5cdd7ed9a574d90e77d52ab3b9a3ec4cadfe915b9010d3c33336790",
+   "publisher_rows": 5,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 5,
+   "unit": "b04a3bad0fae833a"
+  },
+  "4": {
+   "columns": [
+    {
+     "distinct": 17,
+     "fill": 17,
+     "max": 899035,
+     "min": 464111,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 17,
+     "fill": 17,
+     "max": 898355,
+     "min": 897818,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 17,
+     "fill": 17,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 17,
+     "fill": 17,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 17,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 17,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 14,
+     "fill": 14,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 17,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 17,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 8,
+     "fill": 17,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "4",
+   "files": [
+    {
+     "bytes": 10160,
+     "name": "part-0000.parquet",
+     "rows": 17,
+     "sha256": "c64d0193dbc655722bf662571a804eb0ad1d75938451a4f323e10dfc94e6543f"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 17,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "2c7936f81770d072cb3f668da5ea363565620fc3fe83c022fef386885f17f19d",
+   "publisher_rows": 17,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 17,
+   "unit": "c8ba56f3e3a18042"
+  },
+  "6": {
+   "columns": [
+    {
+     "distinct": 16,
+     "fill": 16,
+     "max": 899154,
+     "min": 898537,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 16,
+     "fill": 16,
+     "max": 898244,
+     "min": 897750,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 16,
+     "fill": 16,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 16,
+     "fill": 16,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 16,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 16,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 16,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 16,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 4,
+     "fill": 16,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "6",
+   "files": [
+    {
+     "bytes": 9577,
+     "name": "part-0000.parquet",
+     "rows": 16,
+     "sha256": "70899b5b658cb7ee04ca5de43045092b7c1378b294285608eaf6e1eb35923c56"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 16,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "b897a04ba5582cd7eb7c88fee029966dd338edf50a550cbc5d6e866a6557a2e9",
+   "publisher_rows": 16,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 16,
+   "unit": "c673b944b5825780"
+  },
+  "7": {
+   "columns": [
+    {
+     "distinct": 22,
+     "fill": 22,
+     "max": 899120,
+     "min": 127368,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 22,
+     "fill": 22,
+     "max": 898339,
+     "min": 127366,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 22,
+     "fill": 22,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 22,
+     "fill": 22,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 22,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 22,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 21,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 22,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 22,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "7",
+   "files": [
+    {
+     "bytes": 9067,
+     "name": "part-0000.parquet",
+     "rows": 22,
+     "sha256": "c78faf567b8595b9358aded9983a30c2e8155485f033213486f06893a38a6666"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 22,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "6d492a784713c7ad261b4d630a5c6a9dbe1b117826599182f390eebf0529e5d6",
+   "publisher_rows": 22,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 22,
+   "unit": "a93b5714a5d18055"
+  },
+  "8": {
+   "columns": [
+    {
+     "distinct": 5,
+     "fill": 5,
+     "max": 273614,
+     "min": 273592,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "max": 273613,
+     "min": 273591,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 3,
+     "fill": 5,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 5,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 5,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "8",
+   "files": [
+    {
+     "bytes": 8749,
+     "name": "part-0000.parquet",
+     "rows": 5,
+     "sha256": "a03260cb892b616f59e2555837702806ad5246cfe2809005d1c3a8a52984e1d0"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 5,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "5b6eea4adb0c4c810dea99e2652a9fad0faccad2b4d1a1ef77a15756abefbad1",
+   "publisher_rows": 5,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 5,
+   "unit": "7da60ff43d25ad56"
+  },
+  "9": {
+   "columns": [
+    {
+     "distinct": 2,
+     "fill": 2,
+     "max": 898602,
+     "min": 111177,
+     "name": "MAP_VERSION_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 2,
+     "max": 897816,
+     "min": 111176,
+     "name": "MAP_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "CATEGORIES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 2,
+     "name": "MAP_SERIES",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MAP_NUMBER",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 2,
+     "name": "MAP_SCALE",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 2,
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 2,
+     "name": "PUBLICATION_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "9",
+   "files": [
+    {
+     "bytes": 8258,
+     "name": "part-0000.parquet",
+     "rows": 2,
+     "sha256": "a018832c852ff0ce164e75167db566b98128d1401c31cf2b8c41fd316ce40a1b"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 2,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "6d51ae3f27aa63039ea72e3a4fd2f99bf4aaa7dc0d796230c955a92eecee70d0",
+   "publisher_rows": 2,
+   "renamed": {},
+   "row_key": "declared:MAP_VERSION_ID",
+   "rows": 2,
+   "unit": "c5e0fa7c2743385b"
+  }
+ },
+ "units": {
+  "2088e26a68eff811": {
+   "hash_verified": true,
+   "objects": [
+    "4f0445a1462031f29dc39a82531f71c41456d426ddb1c249e2f745b7bf7349fb"
+   ],
+   "tables": [
+    "18"
+   ]
+  },
+  "47e0d3e135011c80": {
+   "hash_verified": true,
+   "objects": [
+    "30478fa21218a763597ef01b32073ced051430ec1ac620f5e6ebf10e7ad0a9f6"
+   ],
+   "tables": [
+    "12"
+   ]
+  },
+  "7da60ff43d25ad56": {
+   "hash_verified": true,
+   "objects": [
+    "4205d2242c5005072984258969117fd2ddcf6b34d94cb2865a329a815d85dbd7"
+   ],
+   "tables": [
+    "8"
+   ]
+  },
+  "835dd22891987278": {
+   "hash_verified": true,
+   "objects": [
+    "cb0f37a247ff124bafa2783eee86a67a938eaa82e274677b7b99d0e6d251efb0"
+   ],
+   "tables": [
+    "17"
+   ]
+  },
+  "8d84bd0539c08bca": {
+   "hash_verified": true,
+   "objects": [
+    "5d219f853bb259c157abaf9be227487c841f1c7317ec88f145272490265e9ec9"
+   ],
+   "tables": [
+    "19"
+   ]
+  },
+  "8eb6949bfed0c2d7": {
+   "hash_verified": true,
+   "objects": [
+    "3656d42fd2546506018ae8067ac8b178c6546d29a37dfe4f418e8aef357327ff"
+   ],
+   "tables": [
+    "2"
+   ]
+  },
+  "a56a3dd85a28b884": {
+   "hash_verified": true,
+   "objects": [
+    "58fa49ad282839c6b2ba8b605bf07f9db858c11a52ff22b253ef63a6d3ab0f3b"
+   ],
+   "tables": [
+    "22"
+   ]
+  },
+  "a93b5714a5d18055": {
+   "hash_verified": true,
+   "objects": [
+    "9761932347f5ac21bb0bfca8609ee6d365a045b61d1f10670682bc0016831b38"
+   ],
+   "tables": [
+    "7"
+   ]
+  },
+  "b04a3bad0fae833a": {
+   "hash_verified": true,
+   "objects": [
+    "e2ca7eb72422331ecf9a38d6598f13bf5bd54e9b65dc092a880948ca39ef1b91"
+   ],
+   "tables": [
+    "3"
+   ]
+  },
+  "b9a3d53eb31e15ba": {
+   "hash_verified": true,
+   "objects": [
+    "e6fc52a92f02c9f652c0bf5210b401c679c7a23636cc19ef4f6f5295c55cce1b"
+   ],
+   "tables": [
+    "11"
+   ]
+  },
+  "c18cce9384d9edc8": {
+   "hash_verified": true,
+   "objects": [
+    "2644d6d157b512275d78e379b9525d6abf7c467f7a53f9c2e0e56cc31307ac20"
+   ],
+   "tables": [
+    "23"
+   ]
+  },
+  "c5e0fa7c2743385b": {
+   "hash_verified": true,
+   "objects": [
+    "e92e461ac3eac262ee83fb9e0c273d8147e480e49453929617fe645809b5d685"
+   ],
+   "tables": [
+    "9"
+   ]
+  },
+  "c673b944b5825780": {
+   "hash_verified": true,
+   "objects": [
+    "c5b9449d1627775fde1c04b28c9b727ab4e98b6ad0c383512ff1890f0cc1e0ea"
+   ],
+   "tables": [
+    "6"
+   ]
+  },
+  "c8ba56f3e3a18042": {
+   "hash_verified": true,
+   "objects": [
+    "f6a921474fab50b3aafac9b631f8ecadcc131c188ca6fa23ac1ef547b40421a1"
+   ],
+   "tables": [
+    "4"
+   ]
+  },
+  "ce53ad0fe40d4dad": {
+   "hash_verified": true,
+   "objects": [
+    "baf91bb24fa62e73df0c95a4a2a7a28ac4bb2ccbdb08c76bbb51491c13f16c8b"
+   ],
+   "tables": [
+    "16"
+   ]
+  },
+  "ce97e209260f5c75": {
+   "hash_verified": true,
+   "objects": [
+    "b3c54910980c4d8e09849a6b2da4736825101f1ed3d927a9cc49960323d77eb3"
+   ],
+   "tables": [
+    "13"
+   ]
+  },
+  "cec9233056933e30": {
+   "hash_verified": true,
+   "objects": [
+    "8b0e11c2a9925d2b7e5b5167cab58b4ae109f261494163278b7bd6db053159d0"
+   ],
+   "tables": [
+    "10"
+   ]
+  },
+  "f49696dcfd58c6dc": {
+   "hash_verified": true,
+   "objects": [
+    "9591593badcc71e8a6f6a1e098b1e9bbe70932f33958a900456f73a8960a93e3"
+   ],
+   "tables": [
+    "15"
+   ]
+  },
+  "f96ce85792933be0": {
+   "hash_verified": true,
+   "objects": [
+    "4fb5906077b186635f8cd779c8bc0d2d12c6076cfb1368412c2a3af4c9624d30"
+   ],
+   "tables": [
+    "1"
+   ]
+  }
+ }
+}

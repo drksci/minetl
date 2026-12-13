@@ -1,0 +1,383 @@
+{
+ "excluded": {},
+ "product": "au_wa_wabmines_db",
+ "skipped_members": [
+  {
+   "member": "ABM_AbandonedMines_GDA2020_DB/DOCUMENTS/Licence_CCBY4.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "3ba34b7e8523d46f"
+  },
+  {
+   "member": "ABM_AbandonedMines_GDA2020_DB/DOCUMENTS/METADATA/DATADICTIONARY_ABM_AbandonedMines_GDA2020.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "3ba34b7e8523d46f"
+  },
+  {
+   "member": "ABM_AbandonedMines_GDA2020_DB/DOCUMENTS/METADATA/METADATA_ABM_AbandonedMines_GDA2020.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "3ba34b7e8523d46f"
+  }
+ ],
+ "stage_version": 1,
+ "tables": {
+  "ABM_AbandonedMines_GDA2020_DB/DATABASES/CSV/wabmines_GDA2020.csv": {
+   "columns": [
+    {
+     "distinct": 192523,
+     "fill": 192523,
+     "name": "SITE_CODE",
+     "type": "string"
+    },
+    {
+     "distinct": 192520,
+     "fill": 192523,
+     "name": "WABMINES_N",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 192523,
+     "name": "FEATURE_GR",
+     "type": "string"
+    },
+    {
+     "distinct": 27,
+     "fill": 67843,
+     "name": "FEATURE_TY",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 192523,
+     "name": "SITE_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 20,
+     "fill": 192523,
+     "name": "SITE_SUB_T",
+     "type": "string"
+    },
+    {
+     "distinct": 185094,
+     "fill": 192523,
+     "name": "LATITUDE",
+     "type": "double"
+    },
+    {
+     "distinct": 185094,
+     "fill": 192523,
+     "name": "LONGITUDE",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 192523,
+     "max": 52,
+     "min": 50,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 185093,
+     "fill": 192523,
+     "name": "EASTING",
+     "type": "double"
+    },
+    {
+     "distinct": 185093,
+     "fill": 192523,
+     "name": "NORTHING",
+     "type": "double"
+    },
+    {
+     "distinct": 27,
+     "fill": 69843,
+     "name": "COMMODITIE",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 69843,
+     "name": "COMMODITY_",
+     "type": "string"
+    },
+    {
+     "distinct": 18,
+     "fill": 69843,
+     "name": "TARGET_COM",
+     "type": "string"
+    },
+    {
+     "distinct": 979,
+     "fill": 192523,
+     "name": "OBSERVATIO",
+     "type": "string"
+    },
+    {
+     "distinct": 20,
+     "fill": 192523,
+     "name": "ORIGINATOR",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 94839,
+     "name": "BUND",
+     "type": "string"
+    },
+    {
+     "distinct": 65,
+     "fill": 192523,
+     "name": "BUND_MAX",
+     "type": "double"
+    },
+    {
+     "distinct": 48,
+     "fill": 192523,
+     "name": "BUND_MIN",
+     "type": "double"
+    },
+    {
+     "distinct": 4,
+     "fill": 160654,
+     "name": "CONDITION",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 143991,
+     "name": "VISIBILITY",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 181906,
+     "name": "VISUAL_IMP",
+     "type": "string"
+    },
+    {
+     "distinct": 373,
+     "fill": 192523,
+     "name": "LENGTH",
+     "type": "double"
+    },
+    {
+     "distinct": 239,
+     "fill": 192523,
+     "name": "WIDTH",
+     "type": "double"
+    },
+    {
+     "distinct": 10,
+     "fill": 119198,
+     "name": "DEPTH",
+     "type": "string"
+    },
+    {
+     "distinct": 75,
+     "fill": 192523,
+     "name": "HEIGHT",
+     "type": "double"
+    },
+    {
+     "distinct": 315,
+     "fill": 192523,
+     "max": 359,
+     "min": -9999,
+     "name": "STRIKE",
+     "type": "int64"
+    },
+    {
+     "distinct": 203,
+     "fill": 192523,
+     "max": 359,
+     "min": -9999,
+     "name": "AZIMUTH",
+     "type": "int64"
+    },
+    {
+     "distinct": 68,
+     "fill": 192523,
+     "max": 90,
+     "min": -9999,
+     "name": "DIP",
+     "type": "int64"
+    },
+    {
+     "distinct": 8,
+     "fill": 112124,
+     "name": "EDGE_STABI",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 94174,
+     "name": "BASE_CONDI",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 69933,
+     "name": "EXCAVATION",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 2338,
+     "name": "FENCES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 327,
+     "name": "SIGNS",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 7708,
+     "name": "MF_SHAPE",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 40415,
+     "name": "REVEGETATI",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 9943,
+     "name": "UG_TIMBERS",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 603,
+     "name": "UG_ACCESS",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 230,
+     "name": "HEADFRAME",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 1024,
+     "name": "UG_SEAL_TY",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 1009,
+     "name": "UG_SEAL_CO",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 413,
+     "name": "OPEN_CUT_O",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 533,
+     "name": "WATER_COND",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 516,
+     "name": "RAMP",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 5982,
+     "name": "DUMP_MATER",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 7212,
+     "name": "DUMP_OTHER",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 341,
+     "name": "DISPERSION",
+     "type": "string"
+    },
+    {
+     "distinct": 43,
+     "fill": 192523,
+     "max": 2000,
+     "min": -9999,
+     "name": "DISPERSI00",
+     "type": "int64"
+    },
+    {
+     "distinct": 1,
+     "fill": 192523,
+     "name": "SITE_CONFI",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 192523,
+     "name": "POINT_CONF",
+     "type": "string"
+    },
+    {
+     "distinct": 192523,
+     "fill": 192523,
+     "name": "WEB_LINK",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 192523,
+     "name": "EXTRACT_DA",
+     "type": "string"
+    }
+   ],
+   "dir": "ABM_AbandonedMines_GDA2020_DB_DATABASES_CSV_wabmines_GDA2020.csv-b21659c6",
+   "files": [
+    {
+     "bytes": 14111572,
+     "name": "part-0000.parquet",
+     "rows": 192523,
+     "sha256": "b25b3ccac63f3d8dca75773424c102775d259f2ae5c0c28d786e2f648d0ea294"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "06da8fa41483b5f3dfbb4f7349bbe70fb3360c5d3ab072555c0440df07fa15bd",
+   "publisher_rows": 192523,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 192523,
+   "unit": "3ba34b7e8523d46f"
+  }
+ },
+ "units": {
+  "3ba34b7e8523d46f": {
+   "hash_verified": true,
+   "objects": [
+    "3ba34b7e8523d46f3cc5ad9d0ca2b76c432e862567d70f23795e113e1b21a99f"
+   ],
+   "tables": [
+    "ABM_AbandonedMines_GDA2020_DB/DATABASES/CSV/wabmines_GDA2020.csv"
+   ]
+  }
+ }
+}
