@@ -1,0 +1,603 @@
+{
+ "attributes": [
+  {
+   "entity": "site",
+   "id": "site_uid",
+   "role": "key",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "source_id",
+   "role": "key",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "native_id",
+   "role": "key",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "ama_id",
+   "role": "key",
+   "tables": [
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "name",
+   "label": "Name",
+   "search": true,
+   "survivorship": "first_known",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "alt_names",
+   "label": "Other names",
+   "search": true,
+   "survivorship": "union",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "texts"
+  },
+  {
+   "entity": "site",
+   "facet": {
+    "control": "checklist",
+    "order": "by_count"
+   },
+   "id": "status",
+   "label": "Status",
+   "note_kinds": [
+    "disagreement"
+   ],
+   "survivorship": "first_known",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "term",
+   "unknown_value": "UNKNOWN",
+   "vocabulary": "site_status"
+  },
+  {
+   "entity": "site",
+   "id": "status_raw",
+   "role": "raw",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "derivations": [
+    "is_legacy_from_status"
+   ],
+   "entity": "site",
+   "facet": {
+    "control": "flag"
+   },
+   "id": "is_legacy",
+   "label": "Legacy",
+   "survivorship": "derived_at_gold",
+   "tables": [
+    "gold"
+   ],
+   "type": "flag"
+  },
+  {
+   "entity": "site",
+   "id": "site_class_raw",
+   "role": "raw",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "facet": {
+    "control": "checklist",
+    "order": "by_count"
+   },
+   "id": "working_type",
+   "label": "Working type",
+   "note_kinds": [
+    "disagreement"
+   ],
+   "survivorship": "first_known",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "working_type_raw",
+   "role": "raw",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "commodities_raw",
+   "role": "raw",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "facet": {
+    "control": "checklist",
+    "order": "by_count"
+   },
+   "id": "commodity_codes",
+   "label": "Commodities",
+   "search": true,
+   "survivorship": "union",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "texts"
+  },
+  {
+   "entity": "site",
+   "id": "primary_commodity_code",
+   "label": "Primary commodity",
+   "note_kinds": [
+    "disagreement"
+   ],
+   "survivorship": "first_known",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "columns": [
+    "lon",
+    "lat",
+    "coord_accuracy_m"
+   ],
+   "entity": "site",
+   "id": "position",
+   "label": "Position",
+   "note_kinds": [
+    "accuracy_m"
+   ],
+   "survivorship": "anchor",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "position",
+   "value_columns": [
+    "lon",
+    "lat"
+   ]
+  },
+  {
+   "entity": "site",
+   "id": "coord_crs_src",
+   "role": "meta",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "facet": {
+    "control": "range"
+   },
+   "id": "discovery_year",
+   "label": "Discovery year",
+   "survivorship": "min",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "year"
+  },
+  {
+   "entity": "site",
+   "facet": {
+    "control": "flag"
+   },
+   "id": "has_production",
+   "label": "Recorded production",
+   "survivorship": "max",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "flag"
+  },
+  {
+   "entity": "site",
+   "id": "has_resource",
+   "label": "Recorded resource",
+   "survivorship": "none",
+   "tables": [
+    "silver"
+   ],
+   "type": "flag"
+  },
+  {
+   "entity": "site",
+   "id": "description",
+   "label": "Description",
+   "search": true,
+   "survivorship": "first_known",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "catalogue": true,
+   "entity": "site",
+   "facet": {
+    "control": "checklist",
+    "order": "by_name"
+   },
+   "id": "country",
+   "label": "Country",
+   "survivorship": "anchor",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "catalogue": true,
+   "entity": "site",
+   "facet": {
+    "control": "checklist",
+    "order": "by_name"
+   },
+   "id": "admin1",
+   "label": "Region",
+   "reported_column": "admin1_reported",
+   "survivorship": "anchor",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "admin1_reported",
+   "role": "meta",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "licence",
+   "role": "meta",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "source_rows",
+   "role": "meta",
+   "tables": [
+    "silver"
+   ],
+   "type": "number"
+  },
+  {
+   "entity": "site",
+   "id": "row_hash",
+   "role": "meta",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "anchor_site_uid",
+   "role": "key",
+   "tables": [
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "site",
+   "id": "member_count",
+   "role": "meta",
+   "tables": [
+    "gold"
+   ],
+   "type": "number"
+  },
+  {
+   "entity": "site",
+   "id": "sources",
+   "role": "meta",
+   "tables": [
+    "gold"
+   ],
+   "type": "texts"
+  },
+  {
+   "entity": "site",
+   "id": "licences",
+   "role": "meta",
+   "tables": [
+    "gold"
+   ],
+   "type": "texts"
+  },
+  {
+   "entity": "feature",
+   "id": "feature_uid",
+   "role": "key",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "id": "source_id",
+   "role": "key",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "id": "native_id",
+   "role": "key",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "id": "site_native_ref",
+   "role": "meta",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "facet": {
+    "control": "checklist",
+    "order": "by_count"
+   },
+   "id": "feature_type",
+   "label": "Feature type",
+   "survivorship": "none",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "id": "feature_type_raw",
+   "role": "raw",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "id": "condition_raw",
+   "role": "raw",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "id": "hazard_raw",
+   "role": "raw",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "facet": {
+    "control": "checklist",
+    "order": "by_count"
+   },
+   "id": "remediation_status",
+   "label": "Remediation",
+   "survivorship": "none",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "term",
+   "unknown_value": "UNKNOWN"
+  },
+  {
+   "entity": "feature",
+   "facet": {
+    "control": "range"
+   },
+   "id": "depth_m",
+   "label": "Depth",
+   "survivorship": "none",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "number",
+   "unit": "m"
+  },
+  {
+   "columns": [
+    "lon",
+    "lat"
+   ],
+   "entity": "feature",
+   "id": "position",
+   "label": "Position",
+   "survivorship": "none",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "position"
+  },
+  {
+   "entity": "feature",
+   "id": "coord_crs_src",
+   "role": "meta",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "catalogue": true,
+   "entity": "feature",
+   "id": "country",
+   "label": "Country",
+   "survivorship": "none",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "catalogue": true,
+   "entity": "feature",
+   "id": "admin1",
+   "label": "Region",
+   "survivorship": "none",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "id": "licence",
+   "role": "meta",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "text"
+  },
+  {
+   "entity": "feature",
+   "id": "row_hash",
+   "role": "meta",
+   "tables": [
+    "silver"
+   ],
+   "type": "text"
+  },
+  {
+   "columns": [
+    "ama_id",
+    "link_rule",
+    "link_distance_m"
+   ],
+   "derivations": [
+    "site_from_nearest_position"
+   ],
+   "entity": "feature",
+   "id": "site_link",
+   "label": "Site",
+   "survivorship": "derived_at_gold",
+   "tables": [
+    "gold"
+   ],
+   "type": "text",
+   "value_columns": [
+    "ama_id"
+   ]
+  }
+ ],
+ "derivations": [
+  {
+   "id": "is_legacy_from_status",
+   "inputs": [
+    "status"
+   ],
+   "output": "is_legacy",
+   "reliability": 1.0,
+   "rule": "true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown",
+   "version": 1
+  },
+  {
+   "id": "site_from_nearest_position",
+   "inputs": [
+    "position"
+   ],
+   "output": "site_link",
+   "params": {
+    "falloff_at_max": 0.5,
+    "max_distance_m": 250
+   },
+   "reliability": 0.7,
+   "rule": "a feature with no site reference of its own links to the nearest gold site position within max_distance_m (ties to the smaller ama_id); confidence falls linearly with distance to (1 - falloff_at_max) of the reliability at max_distance_m",
+   "version": 1
+  }
+ ],
+ "version": 1
+}
