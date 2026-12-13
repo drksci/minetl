@@ -5,9 +5,9 @@
     {
       "admin1": "AU-NSW",
       "country": "AU",
-      "legacy": 5942,
+      "legacy": 5945,
       "path": "sites/AU/AU-NSW.parquet",
-      "rows": 13654
+      "rows": 13651
     },
     {
       "admin1": "AU-NT",
@@ -33,7 +33,7 @@
     {
       "admin1": "AU-VIC",
       "country": "AU",
-      "legacy": 0,
+      "legacy": 38,
       "path": "sites/AU/AU-VIC.parquet",
       "rows": 18794
     },
@@ -47,9 +47,9 @@
     {
       "admin1": null,
       "country": "AU",
-      "legacy": 1332,
+      "legacy": 707,
       "path": "sites/AU/_.parquet",
-      "rows": 2462
+      "rows": 1500
     },
     {
       "admin1": null,

@@ -1,0 +1,244 @@
+"""Entity resolution (SPEC section 7) on a synthetic silver fixture.
+
+Each scenario sits at its own longitude, tens of kilometres from the others, so the only
+candidate pairs are the ones the scenario intends."""
+import math
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+import yaml
+
+from ama import config, gold, schema, transform
+
+SOURCES = {
+    "xx_a_state": {"country": "XX", "admin1": "XX-A", "priority": 10, "licence": "L-A"},
+    "xx_b_state": {"country": "XX", "admin1": "XX-B", "priority": 20, "licence": "L-B"},
+    "xx_nat_low": {"country": "XX", "admin1": None, "priority": 5, "licence": "L-Z"},
+    "xx_nat_fed": {"country": "XX", "admin1": None, "priority": 90, "licence": "L-N"},
+}
+LAT = -30.0
+M_PER_DEG_LON = math.pi / 180 * gold.EARTH_RADIUS_M * math.cos(math.radians(LAT))
+
+
+def east(lon: float, metres: float) -> float:
+    return lon + metres / M_PER_DEG_LON
+
+
+# (source, native id, name, lon, lat, status, commodity codes)
+ROWS = [
+    # 1. xref: the federal row's bronze field `state_ref` names A1; the names share nothing.
+    ("xx_nat_fed", "N1", "Alpha Mine", 140.0, LAT, "CLOSED", None),
+    ("xx_a_state", "A1", "Totally Different", east(140.0, 50), LAT, "CLOSED", None),
+    # 2. name and distance: same name after normalisation, about 190 m apart.
+    ("xx_b_state", "B1", "Bravo Creek", 141.0, LAT, "ABANDONED", None),
+    ("xx_nat_fed", "N2", "BRAVO CREEK MINE", east(141.0, 190), LAT, "CLOSED", None),
+    # 3. two same-source neighbours with one name; a federal row 10 m from A2, 20 m from A3.
+    ("xx_a_state", "A2", "Charlie", 142.0, LAT, "CLOSED", None),
+    ("xx_a_state", "A3", "Charlie", east(142.0, 30), LAT, "CLOSED", None),
+    ("xx_nat_fed", "N3", "Charlie", east(142.0, 10), LAT, "CLOSED", None),
+    # 4. pinned merge across sources 10 km apart with different names, plus a same-source pin.
+    ("xx_a_state", "A4", "Delta", 143.0, LAT, "CLOSED", None),
+    ("xx_b_state", "B4", "Echo", east(143.0, 10_000), LAT, "CLOSED", None),
+    ("xx_a_state", "A5", "Delta Extended", east(143.0, 20_000), LAT, "CLOSED", None),
+    # 5. pinned split: would merge by name and distance.
+    ("xx_b_state", "B6", "Foxtrot", 144.0, LAT, "CLOSED", None),
+    ("xx_nat_fed", "N6", "Foxtrot", east(144.0, 100), LAT, "CLOSED", None),
+    # 6. anchor with UNKNOWN status: the federal member supplies the status.
+    ("xx_a_state", "A7", "Golf", 145.0, LAT, "UNKNOWN", None),
+    ("xx_nat_fed", "N7", "Golf Mine", east(145.0, 100), LAT, "CLOSED", None),
+    # 7. a national source with the lowest priority anchors; region from the nearest regional member.
+    ("xx_nat_low", "Z1", "Hotel", 146.0, LAT, "OPERATING", None),
+    ("xx_b_state", "B9", "Hotel", east(146.0, 80), LAT, "OPERATING", None),
+    # 8. weaker name (0.889) within 100 m: merges only with a shared commodity code.
+    ("xx_a_state", "A10", "Kilo", 147.0, LAT, "CLOSED", ["AU"]),
+    ("xx_b_state", "B10", "Kilometre", east(147.0, 60), LAT, "CLOSED", ["AU", "CU"]),
+    ("xx_a_state", "A11", "Kilo", 148.0, LAT, "CLOSED", ["AU"]),
+    ("xx_b_state", "B11", "Kilometre", east(148.0, 60), LAT, "CLOSED", ["CU"]),
+    # 9. same name 600 m apart: outside the candidate radius.
+    ("xx_a_state", "A12", "Lima", 149.0, LAT, "CLOSED", None),
+    ("xx_nat_fed", "N12", "Lima", east(149.0, 600), LAT, "CLOSED", None),
+    # 10. near the pole cells are narrow: about 386 m apart but two cells of longitude apart.
+    ("xx_a_state", "A13", "Mike", 10.0001, 80.0, "CLOSED", None),
+    ("xx_nat_fed", "N13", "Mike", 10.0201, 80.0, "CLOSED", None),
+    # 11. a federal row alone.
+    ("xx_nat_fed", "N14", "November", 150.0, LAT, "CLOSED", None),
+]
+PINS = {
+    "merge": [("xx_a_state:A4", "xx_b_state:B4"), ("xx_a_state:A4", "xx_a_state:A5")],
+    "split": [("xx_b_state:B6", "xx_nat_fed:N6")],
+}
+
+
+def silver_table() -> pa.Table:
+    cols = {n: [] for n in schema.SILVER.names}
+    for sid, nid, name, lon, lat, status, codes in ROWS:
+        row = dict.fromkeys(schema.SILVER.names)
+        src = SOURCES[sid]
+        row.update(
+            site_uid=f"{sid}:{nid}", source_id=sid, native_id=nid, name=name, alt_names=[], status=status,
+            status_raw=status.lower(), commodity_codes=codes or [], primary_commodity_code=(codes or [None])[0],
+            lon=lon, lat=lat, coord_crs_src="EPSG:4326", coord_accuracy_m=10.0 if sid == "xx_nat_fed" else None,
+            discovery_year=1900 if sid == "xx_nat_fed" else 1890, has_production=sid == "xx_nat_fed",
+            country=src["country"], admin1=src["admin1"], licence=src["licence"], source_rows=1, row_hash="0" * 16,
+        )
+        for k in cols:
+            cols[k].append(row[k])
+    return pa.table(cols, schema=schema.SILVER).sort_by("site_uid")
+
+
+@pytest.fixture()
+def fixture(tmp_path, monkeypatch):
+    silver = tmp_path / "data" / "silver"
+    bronze = tmp_path / "data" / "bronze" / "xx_nat_fed"
+    silver.mkdir(parents=True)
+    bronze.mkdir(parents=True)
+    (silver / "all.parquet").write_bytes(transform.to_parquet(silver_table()))
+    fed = [r for r in ROWS if r[0] == "xx_nat_fed"]
+    pq.write_table(pa.table({
+        "_source_id": ["xx_nat_fed"] * len(fed), "_native_id": [r[1] for r in fed],
+        "state_ref": ["A1" if r[1] == "N1" else None for r in fed],
+    }), bronze / "bucket-00.parquet")
+    mappings = tmp_path / "catalog" / "mappings"
+    mappings.mkdir(parents=True)
+    (mappings / "xx_nat_fed.yaml").write_text(yaml.safe_dump(
+        {"source_id": "xx_nat_fed", "fields": {}, "xref": [{"from": "state_ref", "source": "xx_a_state"}]}))
+    monkeypatch.setattr(config, "CATALOG", tmp_path / "catalog")
+    monkeypatch.setattr(config, "DATA", tmp_path / "data")
+    con = gold.connect(silver_glob=str(silver / "*.parquet"), sources=SOURCES, pins=PINS)
+    sites, members = gold.survive(con)
+    return con, sites, members
+
+
+def site_of(members: pa.Table) -> dict[str, str]:
+    return dict(zip(members["site_uid"].to_pylist(), members["ama_id"].to_pylist()))
+
+
+def member(members: pa.Table, uid: str) -> dict:
+    return next(r for r in members.to_pylist() if r["site_uid"] == uid)
+
+
+def site(sites: pa.Table, members: pa.Table, uid: str) -> dict:
+    a = site_of(members)[uid]
+    return next(r for r in sites.to_pylist() if r["ama_id"] == a)
+
+
+def test_xref_pair_merges(fixture):
+    _, sites, members = fixture
+    s = site_of(members)
+    assert s["xx_nat_fed:N1"] == s["xx_a_state:A1"] == gold.ama_id("xx_a_state:A1")
+    assert member(members, "xx_nat_fed:N1")["match_rule"] == "xref"
+    assert member(members, "xx_a_state:A1")["match_rule"] == "self"
+    assert site(sites, members, "xx_nat_fed:N1")["name"] == "Totally Different"
+
+
+def test_name_and_distance_pair_merges(fixture):
+    _, sites, members = fixture
+    s = site_of(members)
+    assert s["xx_nat_fed:N2"] == s["xx_b_state:B1"]
+    m = member(members, "xx_nat_fed:N2")
+    assert m["match_rule"] == "name_geo" and m["match_score"] == pytest.approx(1.0)
+    row = site(sites, members, "xx_b_state:B1")
+    assert row["anchor_site_uid"] == "xx_b_state:B1" and row["status"] == "ABANDONED"
+    assert row["sources"] == ["xx_b_state", "xx_nat_fed"] and row["licences"] == ["L-B", "L-N"]
+    # Position and its accuracy both come from the anchor; other scalars from the first non-null.
+    assert row["coord_accuracy_m"] is None and row["discovery_year"] == 1890 and row["has_production"]
+
+
+def test_same_source_neighbours_never_merge(fixture):
+    con, _, members = fixture
+    s = site_of(members)
+    assert s["xx_a_state:A2"] != s["xx_a_state:A3"]
+    # The federal row joins the nearer one; the other edge is refused, not dropped silently.
+    assert s["xx_nat_fed:N3"] == s["xx_a_state:A2"]
+    refused = con.execute("SELECT a, b, reason FROM refused ORDER BY a, b").fetchall()
+    assert ("xx_a_state:A3", "xx_nat_fed:N3", "same_source") in refused
+
+
+def test_pinned_merge(fixture):
+    _, sites, members = fixture
+    s = site_of(members)
+    assert s["xx_a_state:A4"] == s["xx_b_state:B4"] == s["xx_a_state:A5"]
+    assert member(members, "xx_b_state:B4")["match_rule"] == "pin"
+    assert member(members, "xx_a_state:A5")["match_rule"] == "pin"
+    assert site(sites, members, "xx_a_state:A4")["member_count"] == 3
+
+
+def test_pinned_split(fixture):
+    con, _, members = fixture
+    s = site_of(members)
+    assert s["xx_b_state:B6"] != s["xx_nat_fed:N6"]
+    assert con.execute("SELECT reason FROM refused WHERE a = 'xx_b_state:B6'").fetchall() == [("split",)]
+
+
+def test_unknown_anchor_takes_first_known_status(fixture):
+    _, sites, members = fixture
+    row = site(sites, members, "xx_a_state:A7")
+    assert row["anchor_site_uid"] == "xx_a_state:A7"
+    assert row["status"] == "CLOSED" and row["is_legacy"] is True
+    assert (row["country"], row["admin1"]) == ("XX", "XX-A")
+
+
+def test_national_anchor_takes_region_of_nearest_regional_member(fixture):
+    _, sites, members = fixture
+    row = site(sites, members, "xx_b_state:B9")
+    assert row["anchor_site_uid"] == "xx_nat_low:Z1"
+    assert (row["country"], row["admin1"]) == ("XX", "XX-B")
+    alone = site(sites, members, "xx_nat_fed:N14")
+    assert (alone["country"], alone["admin1"]) == ("XX", None)
+
+
+def test_weaker_name_needs_a_shared_commodity_within_100_m(fixture):
+    con, _, members = fixture
+    s = site_of(members)
+    sim = con.execute("SELECT sim FROM cand WHERE a = 'xx_a_state:A10'").fetchall()[0][0]
+    assert 0.85 <= sim < 0.92
+    assert s["xx_a_state:A10"] == s["xx_b_state:B10"]
+    assert s["xx_a_state:A11"] != s["xx_b_state:B11"]
+
+
+def test_radius_and_polar_blocking(fixture):
+    _, _, members = fixture
+    s = site_of(members)
+    assert s["xx_a_state:A12"] != s["xx_nat_fed:N12"]
+    assert s["xx_a_state:A13"] == s["xx_nat_fed:N13"]
+
+
+def test_output_contract(fixture, tmp_path):
+    con, sites, members = fixture
+    assert sites.schema.equals(schema.GOLD_SITES) and members.schema.equals(schema.GOLD_MEMBERS)
+    assert members.num_rows == len(ROWS)
+    assert sites.num_rows == len(ROWS) - 9  # merged: N1, N2, N3, B4, A5, N7, B9, B10, N13
+    ids = sites["ama_id"].to_pylist()
+    assert ids == sorted(set(ids))
+    con.register("gm", members)
+    dup, anchors = con.execute(
+        """SELECT (SELECT count(*) FROM (SELECT ama_id, source_id FROM gm WHERE match_rule <> 'pin' GROUP BY ALL HAVING count(*) > 1)),
+                  (SELECT count(*) FROM (SELECT ama_id FROM gm GROUP BY 1 HAVING count(*) FILTER (is_anchor) <> 1))"""
+    ).fetchone()
+    assert (dup, anchors) == (0, 0)
+    index = gold.write(sites, members, tmp_path / "gold")
+    assert [e["path"] for e in index["sites"]] == ["sites/XX/XX-A.parquet", "sites/XX/XX-B.parquet", "sites/XX/_.parquet"]
+    assert sum(e["rows"] for e in index["sites"]) == sites.num_rows
+
+
+def test_deterministic(fixture, tmp_path):
+    _, sites, members = fixture
+    con2 = gold.connect(silver_glob=str(config.DATA / "silver" / "*.parquet"), sources=SOURCES, pins=PINS)
+    sites2, members2 = gold.survive(con2)
+    assert transform.to_parquet(sites) == transform.to_parquet(sites2)
+    assert transform.to_parquet(members) == transform.to_parquet(members2)
+
+
+def test_pins_file_validation(tmp_path):
+    p = tmp_path / "merges.yaml"
+    p.write_text("merge:\n  - [b:1, a:1]\nsplit: []\n")
+    assert gold.load_pins(p) == {"merge": [("a:1", "b:1")], "split": []}
+    p.write_text("merge:\n  - [a:1, b:1]\nsplit:\n  - [b:1, a:1]\n")
+    with pytest.raises(ValueError):
+        gold.load_pins(p)
+    assert gold.load_pins(tmp_path / "missing.yaml") == {"merge": [], "split": []}
+
+
+def test_committed_pins_file_is_valid():
+    gold.load_pins()
