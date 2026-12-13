@@ -6,8 +6,9 @@ committed to this repository, by a CocoIndex pipeline run from GitHub Actions.
 1. Read `docs/SPEC.md` before changing anything. It is authoritative. Section 13 lists
    what you must and must not do; section 2 has the file tree and commands.
 2. Your task brief is in `docs/DELEGATION.md`. Touch only the files it names.
-3. While working, run the tests you touched. Run the full `uv run pytest -q` and `uv run python -m ama.checks` once,
-   before a pull request is opened or marked ready (owner, 2026-12-13: no excessive test or CI overhead).
+3. Run the tests you touched while working. Do not run the full suite locally as routine: CI runs it once on the
+   pull request when shared code changed, and only the ingestion tests when a change stays inside the ingestion
+   paths (owner, 2026-12-13: no duplicated test or CI work). Push once per piece of work, not per step.
 4. `tests/test_data_contract.py` is the acceptance test for data. Never edit it to pass.
 5. If the spec is silent or looks wrong, stop and say so in the pull request; do not guess.
 6. Upstream servers are slow and sometimes down. Retry later. A source that refuses a plain request is
