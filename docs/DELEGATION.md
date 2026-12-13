@@ -356,6 +356,31 @@ optional dependency group using `geoai` with a permissively licensed small model
 fixture site only; outputs `INFERRED` with model hash, prompt and threshold; compare
 against the feature registers and report precision honestly before any wider run.
 
+### I1. Interest inputs in silver (Sonnet)
+
+Depends on: nothing now. Read `docs/SPEC-INTEREST.md` and
+`docs/research/interest-profile.md`. Add the new silver columns (the sanctioned schema
+change), map each source's size, production, depth, extent and kind fields with the raw
+values kept, and move Western Australian infrastructure-type rows out of the default
+site view by `site_kind`. Report coverage per source.
+
+### I2. Interest model and calibration (Opus; reviewed by the lead)
+
+Depends on: I1. The model file, the scoring with confidence and the `unranked` rule,
+the labelled sample with a source per label, and the agreement report. State plainly
+where the model cannot rank.
+
+### I3. Better evidence for Western Australia and New South Wales (Sonnet)
+
+Depends on: I1. Ingest the WA production and resource tables from the bulk download
+and the NSW mineral occurrence layer as supporting sources (licence fields required),
+joined by the publisher's own site ids.
+
+### I4. Wire interest into lists, map, sitemaps and build order (Sonnet)
+
+Depends on: I2, S2. Sorting, search ranking, symbol priority, sitemap thresholds and
+the order of per-site components.
+
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
 SPEC section 6.3. Not scheduled.
