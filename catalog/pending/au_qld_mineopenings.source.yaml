@@ -4,8 +4,8 @@
 # catalog/mappings/au_qld_mineopenings.yaml, then fetch and run the pipeline.
 #
 # Why it is held back: layer 45 returns HTTP 400 "Failed to execute query" for every request that returns
-# geometry for objectid ~1210 to ~9600 (single rows too; json, geojson and pbf; any outSR; any page size;
-# attribute-only queries work). Only ~2,000 of 10,439 openings can be given a position from this endpoint;
+# geometry for objectid 1210 to 9554 (single rows too; json, geojson and pbf; any outSR; any page size;
+# attribute-only queries work). Only 2,094 of 10,439 openings can be given a position from this endpoint;
 # a partial hazard layer would mislead. Licence: confirmed (service metadata, CC BY 4.0). See the handoff.
 au_qld_mineopenings:
   title: Queensland Abandoned Mines, mine openings

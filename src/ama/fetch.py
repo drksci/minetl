@@ -172,6 +172,26 @@ def fetch_csv_zip(src: dict) -> list[dict]:
     return parse_csv_zip(_get_bytes(src["url"]), src)
 
 
+def reported_count(src: dict) -> int | None:
+    """The service's own count of the layer, to prove a fetch is complete: ArcGIS `returnCountOnly`, WFS
+    `numberMatched` (one row requested). None for a download (its row count is the parsed row count)."""
+    if src["kind"] == "arcgis":
+        page = _get_json(f"{src['url'].rstrip('/')}/query?" + urllib.parse.urlencode({"where": "1=1", "returnCountOnly": "true", "f": "json"}))
+        if "error" in page:
+            raise RuntimeError(f"arcgis error: {page['error']}")
+        return int(page["count"])
+    if src["kind"] == "wfs":
+        q = urllib.parse.urlencode(
+            {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": src["type_name"],
+             "outputFormat": "application/json", "count": 1,
+             **({"cql_filter": src["cql_filter"]} if src.get("cql_filter") else {})}
+        )
+        page = _get_json(f"{src['url']}?{q}")
+        n = page.get("numberMatched", page.get("totalFeatures"))
+        return int(n) if isinstance(n, (int, float)) else None
+    return None
+
+
 FETCHERS = {"wfs": fetch_wfs, "arcgis": fetch_arcgis, "csv_zip": fetch_csv_zip}
 
 
@@ -234,6 +254,12 @@ def mirror(source_id: str) -> bool:
     src = config.all_sources()[source_id]
     records = FETCHERS[src["kind"]](src)
     redacted = redact_emails(records) if src.get("redact_emails") else 0
+    # Completeness: rows fetched (before de-duplication) must equal the service's own count, unless the
+    # catalogue gives a written reason (`count_mismatch_reason`).
+    reported = reported_count(src)
+    if reported is not None and reported != len(records) and not src.get("count_mismatch_reason"):
+        raise SystemExit(f"{source_id}: fetched {len(records)} rows but the service reports {reported}; "
+                         "not complete (add `count_mismatch_reason` to the catalogue entry only with a written reason)")
     id_field = src["native_id"]
     # Upstream layers can repeat a native id (join fan-out, e.g. one row per commodity
     # species). Raw/bronze keep every row; silver collapses to one row per native id.
@@ -278,6 +304,8 @@ def mirror(source_id: str) -> bool:
         "extra_rows_sharing_native_id": dupes,
         "buckets": bucket_hashes,
         "schema": infer_schema(records),
+        "fetched_rows": len(records),
+        "reported_rows": reported if reported is not None else len(records),
         **({"redacted_values": redacted} if src.get("redact_emails") else {}),
     }
     old = config.manifest(source_id)

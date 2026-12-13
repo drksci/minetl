@@ -19,10 +19,12 @@
   },
   "content_sha256": "1afda55c8689fcad3a9cf474ab236a3c2533ed17694a5d957561aa859bc96b38",
   "extra_rows_sharing_native_id": 0,
-  "fetched_at": "2026-12-13T13:20:07Z",
+  "fetched_at": "2026-12-13T13:47:07Z",
+  "fetched_rows": 29246,
   "previous_rows": null,
   "previous_schema": null,
   "redacted_values": 1,
+  "reported_rows": 29246,
   "rows": 29246,
   "schema": {
     "collar_ft": "string",

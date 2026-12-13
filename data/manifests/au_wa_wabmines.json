@@ -131,9 +131,11 @@
   },
   "content_sha256": "702a442fc719ec16d36e564292ecfee8e32f948bbda6831266319cae3e87811d",
   "extra_rows_sharing_native_id": 0,
-  "fetched_at": "2026-12-13T13:20:21Z",
+  "fetched_at": "2026-12-13T13:46:52Z",
+  "fetched_rows": 192523,
   "previous_rows": null,
   "previous_schema": null,
+  "reported_rows": 192523,
   "rows": 192523,
   "schema": {
     "AZIMUTH": "string",

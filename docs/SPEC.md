@@ -251,7 +251,7 @@ through the reserved names `_lon` and `_lat`.
 | `arcgis` (built) | `page_size` | layer `/query`, `where=1=1`, `outFields=*`, `outSR=4283`, `orderByFields=native_id`, `resultOffset` paging until `exceededTransferLimit` is absent |
 | `csv_zip` (built) | `member`, `encoding`, `coords` | download zip, read one CSV, all values as strings, empty string to null; `coords: {lon:, lat:}` or `{easting:, northing:, zone:, epsg_base:, to_epsg:}` |
 
-The manifest `data/manifests/<source>.json` holds `content_sha256`, `rows`, `sites`,
+The manifest `data/manifests/<source>.json` holds `content_sha256`, `rows`, `sites`, `fetched_rows` and `reported_rows` (the service's own count: ArcGIS `returnCountOnly`, WFS `numberMatched`, or the download's parsed rows; a fetch fails if they differ, unless the catalogue entry has a written `count_mismatch_reason`),
 `extra_rows_sharing_native_id`, per-bucket hashes, `schema` (field to
 `int|float|bool|string|null`), and the previous schema and row count. It is rewritten
 only when content changes.
@@ -638,14 +638,14 @@ site reference where one exists, else the nearest gold site within 250 m, else n
 
 Built (A1.3). Feature silver is `schema.SILVER_FEATURES` in `data/silver_features/<source>/` (the
 site data contract and `gold.load_silver` read `data/silver` only, so a feature file never meets
-them); `tests/test_features.py` is the same contract for feature sources. Gold is
+them); `tests/test_feature_contract.py` is the same contract for feature sources. Gold is
 `schema.GOLD_FEATURES`: the silver columns (without `row_hash`) plus `ama_id`, `link_rule`
 (`ref`, `nearest` or `none`) and `link_distance_m`. `ref`: the catalogue's `site_ref_source`
 names the site source and `site_native_ref` is a native id of it, resolved through
 `site_members` (any distance). `nearest`: the closest gold site position within 250 m, ties to the
 smaller `ama_id`. Features are linked after sites and members are final, so they never create,
 move or retire a site: the site files are byte-identical with and without them
-(`tests/test_features.py::test_features_change_no_site_file`). `index.json` gains a `features` list
+(`tests/test_feature_contract.py::test_features_change_no_site_file`). `index.json` gains a `features` list
 (`country, admin1, path, rows, linked`); nothing else in it changes except `schema_version`.
 Hazard rule (D31, SPEC-PERMALINKS section 4): a feature has no page, permalink or sitemap entry;
 it appears only as a map symbol and in exports.

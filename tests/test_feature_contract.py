@@ -105,6 +105,8 @@ def test_feature_bronze_and_silver_match_manifest(sid):
     assert len(bronze) == len(silver) == FEATURES[sid]["buckets"]
     assert sum(pq.read_metadata(f).num_rows for f in bronze) == manifest["rows"]
     assert sum(pq.read_metadata(f).num_rows for f in silver) == manifest["sites"]
+    # Completeness: the service's own count next to the rows fetched (a written reason is the only exception).
+    assert manifest["reported_rows"] == manifest["fetched_rows"] or FEATURES[sid].get("count_mismatch_reason")
     for f in silver:
         assert pq.read_schema(f).equals(schema.SILVER_FEATURES), f
         uids = pq.read_table(f, columns=["feature_uid"])["feature_uid"].to_pylist()
@@ -132,7 +134,15 @@ def test_feature_silver_quality(sid):
             FROM read_parquet('{g}')"""
     ).fetchone()
     assert bad_enum == 0 and bad_prov == 0 and bad_uid == 0 and empty_type == 0
-    assert in_bbox >= FEATURES[sid].get("min_in_bbox", 0.99) * n, "too many features without a position in the country"
+    # The floors of the site contract: a lowered floor needs a written reason in the catalogue.
+    src = FEATURES[sid]
+    min_in_bbox = src.get("min_in_bbox", 0.99)
+    assert min_in_bbox == 0.99 or src.get("min_in_bbox_reason"), "min_in_bbox needs min_in_bbox_reason"
+    assert in_bbox >= min_in_bbox * n, "too many features without a position in the country"
+    min_typed = src.get("min_typed", 0.9)
+    assert min_typed == 0.9 or src.get("min_typed_reason"), "min_typed needs min_typed_reason"
+    (typed,) = duckdb.execute(f"SELECT count(feature_type_raw) FROM read_parquet('{g}')").fetchone()
+    assert typed >= min_typed * n, "too many features with no feature type in the source"
 
 
 @pytest.mark.parametrize("sid", sorted(FEATURES))
