@@ -390,6 +390,20 @@ joined by the publisher's own site ids.
 Depends on: I2, S2. Sorting, search ranking, symbol priority, sitemap thresholds and
 the order of per-site components.
 
+### V1. Component registry, stamps and run records (Sonnet; design reviewed by the lead or Opus)
+
+Depends on: T7. Read `docs/SPEC-VERSIONING.md`. The registry and lock with the CI hash
+check, `analysis_id` and `inputs_id` on rows and in file metadata, run records, and the
+CocoIndex memo version derived from the registry in place of `PIPELINE_VERSION`. Start
+with the components that exist (harmonise, resolve); committed data bytes may change
+once, when the stamp columns are added, and must then be stable.
+
+### V2. Version partitions, re-run and compare (Sonnet)
+
+Depends on: V1 and at least one scored component (I2 or P2). The version partitions,
+`ama.run` with subset selection, `ama.compare` with its report, and pinning in map and
+book manifests.
+
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
 SPEC section 6.4. Not scheduled.

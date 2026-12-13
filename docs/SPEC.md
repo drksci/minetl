@@ -31,6 +31,7 @@ Companion specs, each read only by the tasks that need it:
 | [SPEC-MAPS.md](SPEC-MAPS.md) | drksci, the publishing imprint for prospecting maps at `/dossier-maps`; identity, editions, mockups | design only |
 | [SPEC-PUBLICATIONS.md](SPEC-PUBLICATIONS.md) | goldfield guides and regional volumes as PDF, EPUB and web | design only |
 | [SPEC-CARDS.md](SPEC-CARDS.md) | a generated card for every site, map, book, model and dataset | design only |
+| [SPEC-VERSIONING.md](SPEC-VERSIONING.md) | version identity per analysis component, stamps on every output, run records, re-analysis and compare | design only |
 | [SPEC-INTEREST.md](SPEC-INTEREST.md) | ordering sites by notability; what the data supports; model and behaviours | design; data profiled |
 | [SPEC-PERMALINKS.md](SPEC-PERMALINKS.md) | permanent URLs, on-request pages, redirects, sitemaps, what is indexable | design only |
 
