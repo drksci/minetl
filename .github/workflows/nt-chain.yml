@@ -22,7 +22,9 @@ jobs:
           openssl s_client -connect "$H:443" -servername "$H" -showcerts </dev/null >session.txt 2>&1 || true
           # one file per certificate the server sent (PEM blocks in order)
           awk '/^-----BEGIN CERTIFICATE-----$/{n++; f=sprintf("served-%d.pem", n)} f{print > f} /^-----END CERTIFICATE-----$/{close(f); f=""}' session.txt
-          echo "certificates sent by the server: $(ls served-*.pem 2>/dev/null | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
+          count=0
+          for f in served-*.pem; do [ -e "$f" ] && count=$((count + 1)); done
+          echo "certificates sent by the server: $count" | tee -a "$GITHUB_STEP_SUMMARY"
           {
             echo "## Chain served by $H"; echo '```'
             grep -E "Verification|verify (error|return)|depth=" session.txt | head -20
