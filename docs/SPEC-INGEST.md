@@ -43,8 +43,9 @@ row and parent and child sites.
    ranks added).
 5. **Nothing is silently dropped.** Every table is landed or excluded with a reason; every column has
    a disposition; every unhandled value is counted.
-6. **Rules first, models second, people last.** A model writes rules that run deterministically; it
-   reads individual rows only for what no rule can express; a person reviews definitions, not rows.
+6. **Rules first, models second, people last.** A model writes rules that run deterministically, as
+   an automatic stage of the platform; it reads individual rows only for what no rule can express; a
+   person reviews what the checks set aside, not every definition.
 7. **Reuse before writing.** Maintained libraries and published standards are used wherever they fit
    (section 15).
 8. **Readable by people and by agents.** Every entity has a page and a Markdown card compiled from the
@@ -153,6 +154,33 @@ component per evidence object.
 frequencies (`99 LONG, 9 WIDE`, `>99`, `AAA 9999`), top values, length distribution, and candidate
 keys and joins between tables. Quinten built this (column statistics from Polars); it is the input to
 section 7 and to the completeness matrix.
+
+**Probe: one model reading per table, of the profile, not the rows (D86).** Computation says what a
+column looks like; it cannot say what it means. After profiling, each new or changed table gets one
+probe: the model is given the table's name, the publisher's description and data dictionary where
+one exists, and the compact profile (types, fill, value shapes, small code lists, candidate keys),
+and answers in a fixed schema:
+
+- what the table is (which entity kind or relation, or a lookup, or a view of another table) and
+  which product family it belongs to;
+- for each column: what it means, the attribute it most likely feeds, its unit and whether the unit
+  is fixed or per row, whether it is a key, a code, a quantity, a date, a name or narrative text, and
+  the language;
+- which code lists look like which of our vocabularies;
+- likely joins the measured pass could not see (the third relationship pass below);
+- anything that looks personal or sensitive, to be withheld.
+
+The probe never sees bulk rows, so its cost is a few thousand tokens per table whatever the table's
+size. It is cached by the profile's hash and re-run only when the profile changes; the cheapest
+adequate model answers first and a stronger one is asked only where the first reports low confidence
+or the measured checks contradict it. Its answers are proposals: each is tested by computation (a
+claimed key must be unique, a claimed join must match, a claimed unit must give plausible values)
+before the mapping compiler (section 7.2) builds on it, and they seed the compiler so it starts from
+a draft instead of from nothing.
+
+The same reading is used at discovery: given a publisher's catalogue records and service listings,
+the probe sorts tables into families, flags a summary layer that has a fuller product behind it, and
+finds data dictionaries. That is how "one layer of 21" is noticed by the platform and not by a person.
 
 **Relationships are discovered, not assumed.** Profiling proposes every key and join it can find, in
 three passes, and each proposal is measured before it is accepted:
@@ -289,11 +317,30 @@ never executed one. This closes the loop:
 5. **Repeat** on the residual until nothing is unclassified or the residual is below a stated floor.
 6. **Residual** rows go to per-row extraction (7.3).
 
-The model writes rules, not values: cost scales with the number of distinct patterns, not rows, and
-the result is reproducible. The compiler runs offline or from a manual workflow, on a new product or
-on drift, under a token budget, through the Batch API with prompt caching. Its output is a pull
-request of mapping YAML and crosswalk rows for review. The scheduled pipeline stays free of models
-(SPEC 13 holds).
+The model writes rules, not values: cost scales with the number of distinct patterns, not rows.
+
+**It is part of the platform, not a development step (D86).** The compiler is a pipeline stage that
+runs by itself in the workflow whenever profiling finds something no rule covers: a new product, a
+new table or column, a new value shape. It uses the `ANTHROPIC_API_KEY` Actions secret, the Batch
+API and prompt caching, under a token budget per run and per month that stops it, not the sync.
+
+- **Determinism is kept by pinning the output, not by avoiding the model.** A compiled rule is an
+  artefact with an identity: the hash of the profile cluster it was written for, the prompt version
+  and the model. It is stored with the mappings and named in the edition lock. A rebuild reads the
+  pinned rule and never calls the model again; the same inputs give the same bytes.
+- **A rule is accepted automatically only if it proves itself**: it must cover what it claims on the
+  full column, agree with a held-out sample the model did not see, leave every reference record's
+  output unchanged (or change only records in the cluster it targets), and keep the ledger balanced.
+  A rule that passes goes live in that sync and is listed in the run's report; one that fails, or
+  that touches a published view's meaning (a status map, a unit, a key), is set aside and opened as a
+  pull request for a person.
+- **Nothing waits on it.** Values no accepted rule covers stay as text with an `infer` or `display`
+  facet and are counted in the ledger, so a sync always completes.
+- Profiling, relationship discovery and the ledger are plain computation and run every sync with no
+  model at all.
+
+Per-record enrichment (reading individual rows or documents) remains a separate, opt-in pass under
+SPEC-UOD section 7.
 
 ### 7.3 Text
 
@@ -589,8 +636,9 @@ Changed by this design, each in the pull request that builds it: SPEC 1 rule 1 (
 database"), SPEC 3 to 7 and 9 (layers, catalogue entry, silver schema, mappings, features), D7, D46
 (raw responses now kept), D65 and AGENTS rule 6 (the access ladder), D76 (built on this model).
 
-Kept: ids and permalinks, the licence gate, D31, D39, D61, D73, D75, D77, D79, D80, no model in the
-scheduled pipeline, deterministic byte-identical rebuilds.
+Kept: ids and permalinks, the licence gate, D31, D39, D61, D73, D75, D77, D79, D80, deterministic
+byte-identical rebuilds. Changed by D86: SPEC 13's "no model in scheduled jobs" now reads "no model
+output reaches data except through a pinned, tested rule or the inferred columns".
 
 For the owner:
 
