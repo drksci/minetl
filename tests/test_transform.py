@@ -59,3 +59,26 @@ def test_bucket_and_ama_id_are_stable():
     assert gold.ama_id("au_sa_mindep:17") == gold.ama_id("au_sa_mindep:17")
     assert gold.ama_id("au_sa_mindep:17").startswith("AMA-") and len(gold.ama_id("x")) == 14
     json.dumps(gold.ama_id("x"))
+
+
+def _op(spec, props):
+    return transform._apply(spec, props, {})
+
+
+def test_op_int_float_upper():
+    assert _op({"from": "a", "op": "int"}, {"a": "12"}) == 12
+    assert _op({"from": "a", "op": "int"}, {"a": 12.0}) == 12
+    assert _op({"from": "a", "op": "int"}, {"a": "x"}) is None
+    assert _op({"from": "a", "op": "int"}, {}) is None
+    assert _op({"from": "a", "op": "float"}, {"a": "1.5"}) == 1.5
+    assert _op({"from": "a", "op": "float"}, {"a": " "}) is None
+    assert _op({"from": "a", "op": "upper"}, {"a": " cu "}) == "CU"
+    assert _op({"from": "a", "op": "upper"}, {"a": None}) is None
+
+
+def test_list_valued_from_takes_first_non_null():
+    spec = {"from": ["a", "b", "c"]}
+    assert _op(spec, {"a": None, "b": "  ", "c": "z"}) == "z"
+    assert _op(spec, {"a": "first", "b": "second"}) == "first"
+    assert _op(spec, {}) is None
+    assert _op({"from": ["a", "b"], "op": "float"}, {"b": "2"}) == 2.0
