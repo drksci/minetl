@@ -153,8 +153,8 @@ How it looks and behaves:
 - **Rectangle (shift-drag) selection**: not built. It needs a new area filter in the engine,
   the URL, a chip and the empty state; listed for later.
 
-Screenshots (Mapbox, 2x): `desktop-match-results.png`, `desktop-match-drawer.png`,
-`desktop-radius-drag.png`.
+Screenshots (MapLibre from a local server, 2x): `desktop-match-results.png`,
+`desktop-match-drawer.png`, `desktop-radius-drag.png`.
 
 ## Basemap
 
