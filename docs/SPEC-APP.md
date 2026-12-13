@@ -209,6 +209,18 @@ D80).** Nothing here may cause spend the owner did not expect.
   which alerts are the owner's to switch on: Cloudflare billing and usage notifications for R2 and
   Workers, the GitHub Actions spending limit at zero.
 
+**Service-wide, not only R2** (owner, same date). The safeguards cover every paid or metered
+dependency: Cloudflare as a whole (Workers requests and CPU, R2, the Cache API or KV if used,
+Access, rate-limit rules, logs), Mapbox (map loads, tiles, static images, geocoding), the model
+API, Hugging Face, GitHub Actions (minutes, artifacts, caches) and upstream APIs. For each,
+`docs/COSTS.md` states: what is metered; the free allowance, verified from the provider's
+documentation; current and projected use; the guard in code (cap, cache, throttle); the owner-side
+alert or limit; and a **kill switch**: one variable or flag per service that turns the metered path
+off and falls back (the open map instead of Mapbox; index pages linking into the explorer instead
+of site pages from R2; inference off), with how to flip it. A kill switch is added in the pull
+request that introduces or next touches that service's metered path, not as a separate project;
+R5b adds the ones for R2 and the Worker passthrough and fills the table's columns for every row.
+
 **Not in R5:** status pages, district and goldfield pages, the data section pages, share images,
 localities ("near" a town), the redirect map for merged ids (SPEC-PERMALINKS tests 3 and 4), Lighthouse
 thresholds. Each is a later small release.
