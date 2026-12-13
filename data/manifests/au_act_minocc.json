@@ -1,0 +1,29 @@
+{
+  "buckets": {
+    "bucket-00.ndjson": "9d2433a4a0c7278092b9a03d5ddc71db616409d7ca5ec48fd32cadf00d3e931b"
+  },
+  "content_sha256": "9d2433a4a0c7278092b9a03d5ddc71db616409d7ca5ec48fd32cadf00d3e931b",
+  "extra_rows_sharing_native_id": 0,
+  "fetched_at": "2026-12-13T12:12:03Z",
+  "previous_rows": null,
+  "previous_schema": null,
+  "rows": 76,
+  "schema": {
+    "ACCURACY_M": "int",
+    "CLASS": "string",
+    "COMMODITY_CODES": "string",
+    "COMMODITY_NAMES": "string",
+    "ENO": "int",
+    "LAT_GDA94": "float",
+    "LONG_GDA94": "float",
+    "OCCURRENCE_NAME": "string",
+    "OTHER_ID": "string",
+    "PROJECT": "string",
+    "SOURCE": "string",
+    "STATE": "string"
+  },
+  "sites": 76,
+  "source_id": "au_act_minocc",
+  "type_name": "ama:MineralOccurrences",
+  "url": "https://services.ga.gov.au/gis/earthresource/ows"
+}

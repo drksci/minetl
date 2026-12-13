@@ -52,6 +52,19 @@ for (const f of walk(path.join(root, "site"))) {
 }
 check(bad.length === 0, `site/ has no absolute asset URL, localhost, or literal in app.css ${bad.join("; ")}`);
 
+// Regions arrive only through data (DECISIONS D67): no region name or code is written in site/.
+// The credit "c/o QLD Abandoned Mines" is the name of a channel, not a region, and is set aside.
+{
+  const reg = JSON.parse(fs.readFileSync(path.join(root, "data/gold/regions.json"), "utf8"));
+  const words = reg.regions.flatMap((r) => [r.code, r.name, r.code.split("-").pop()]);
+  const hits = [];
+  for (const f of walk(path.join(root, "site")).filter((x) => /\.(js|html)$/.test(x))) {
+    const t = fs.readFileSync(f, "utf8").replace(/c\/o QLD Abandoned Mines/g, "");
+    for (const w of words) if (new RegExp(`(^|[^A-Za-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9]|$)`).test(t)) hits.push(`${path.basename(f)}: ${w}`);
+  }
+  check(hits.length === 0, `no region name or code is hard-coded in site/ ${hits.join("; ")}`);
+}
+
 // Regression: the map must open over the catalogued countries (index.json extent), not the
 // world, and points must be drawn from the compact points file before the query engine.
 async function checkOpening(page) {
@@ -162,7 +175,8 @@ async function run(label, baseUrl, opts = {}) {
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) > n, n0);
   const n1 = await count();
   check(n1 > n0 && /leg=0/.test(page.url()), `removing "Legacy only" changes count (${n0} -> ${n1}) and URL`);
-  const opt = await page.$eval('#facets .fv[data-f="admin1"]', (b) => b.dataset.v);
+  // the region with the most sites (a small one may hold none of what later checks look for)
+  const opt = await page.$$eval('#facets .fv[data-f="admin1"]', (bs) => bs.sort((a, b) => Number(b.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")) - Number(a.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")))[0].dataset.v);
   await page.click(`#facets .fv[data-f="admin1"][data-v="${opt}"]`);
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) < n, n1);
   const n2 = await count();

@@ -86,10 +86,12 @@ async function refresh() {
 
 function render() {
   const c = R.counts;
-  $("count").textContent = `${n(R.total)} ${R.total === 1 ? "site" : "sites"}`;
+  $("count").textContent = `${n(R.total)} ${R.total === 1 ? "site matches" : "sites match"}`;
+  $("count").title = "Sites matching the filters, wherever they are";
   $("count").dataset.count = R.total;
-  $("inview").innerHTML = !R.total ? "No results" : `<b>${n(R.inView)}</b> in view`;
+  $("inview").innerHTML = !R.total ? "No results" : `<b>${n(R.inView)}</b> in map view`;
   $("inview").title = `${n(R.inView)} of ${n(R.total)} matching sites are inside the map view`;
+  tableColumns();
   paintThead();
   $("sb-results").textContent = n(R.inView);
   const nf = S.status.length + S.admin1.length + S.cInc.length + S.cExc.length + (S.year ? 1 : 0) + S.prod.length + S.wtype.length + S.kind.length + (S.q ? 1 : 0) + (S.radius ? 1 : 0) + (S.legacy ? 0 : 1);
@@ -121,7 +123,7 @@ function redrawMap(r) {
   });
 }
 
-const GROUP = { legacy: "Legacy only", status: "Status", admin1: "State", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", q: "Name contains", radius: "Radius" };
+const GROUP = { legacy: "Legacy only", status: "Status", admin1: "Region", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", q: "Name contains", radius: "Radius" };
 function renderEmpty() {
   const el = $("empty");
   if (R.total && R.inView) { el.hidden = true; $("results").hidden = false; return; }
@@ -145,12 +147,23 @@ function renderEmpty() {
   };
 }
 
+// Table columns earn their place: the region column shows status instead when every row is in
+// one region, and the year column goes when no row has a year (unless a radius gives distance).
+function tableColumns() {
+  let a1 = -1, many = false, years = false;
+  for (const i of R.results) { if (a1 < 0) a1 = X.admin1[i]; else if (X.admin1[i] !== a1) many = true; if (X.year[i]) years = true; if (many && years) break; }
+  document.body.dataset.tcol = many ? "region" : "status";
+  document.body.dataset.tlast = S.radius || years ? "1" : "0";
+}
 function paintThead() {
+  const th3 = $("th-3");
+  th3.textContent = document.body.dataset.tcol === "status" ? "Status" : "Region";
+  th3.dataset.sort = document.body.dataset.tcol === "status" ? "status" : "state";
   const last = $("thead").querySelector(".num");
   last.dataset.sort = S.radius ? "distance" : S.sort === "year" ? "yeardesc" : "year";
   last.textContent = S.radius ? "Dist." : "Year";
   for (const b of $("thead").querySelectorAll("button")) {
-    const on = b.dataset.sort === "name" ? S.sort === "name" : b.dataset.sort === "state" ? S.sort === "state" : S.radius ? S.sort === "distance" : S.sort === "year" || S.sort === "yeardesc";
+    const on = ["name", "state", "status", "commodities"].includes(b.dataset.sort) ? S.sort === b.dataset.sort : S.radius ? S.sort === "distance" : S.sort === "year" || S.sort === "yeardesc";
     b.setAttribute("aria-sort", on ? (S.sort === "yeardesc" ? "descending" : "ascending") : "none");
   }
 }
@@ -161,8 +174,8 @@ function rowHtml(i, sel, act) {
   if (document.body.dataset.density === "table")
     return `<div class="row t${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
       <span class="t-n"><i class="dot ${st.code}" title="${esc(st.label)}"></i><span>${esc(X.name[i] || "(unnamed)")}</span></span>
-      <span class="t-c">${esc(cs.map((v) => (v.name ? v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.name : v.code)).join(" "))}</span>
-      <span class="mono mute">${esc(a1 ? a1.split("-")[1] : "")}</span><span class="num">${right}</span></div>`;
+      <span class="t-c" title="${esc(cs.map((v) => v.name || v.code).join(", "))}">${esc(cs.map((v) => (v.name ? v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.name : v.code)).join(" "))}</span>
+      ${document.body.dataset.tcol === "status" ? `<span class="t-s">${esc(st.label)}</span>` : `<span class="mono mute" title="${esc(meta.admin1.names[X.admin1[i]] || "")}">${esc(a1 ? a1.split("-").pop() : "")}</span>`}<span class="num">${right}</span></div>`;
   return `<div class="row${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
     <div class="row-1"><span class="row-n">${esc(X.name[i] || "(unnamed)")}</span><span class="row-r mono">${right}</span></div>
     <div class="row-2">${mark(st.code, st.label)}<span class="row-c">${esc(names.join(", "))}${cs.length > 3 ? ` +${cs.length - 3}` : ""}</span><span class="row-s mono">${esc(a1 ? a1.split("-")[1] : "")}</span></div></div>`;
@@ -341,7 +354,8 @@ async function init() {
   wireStatic();
   if (!document.querySelector("dialog[open]")) induction($("induction"));
   try {
-    [index, sources] = await Promise.all([getJson("index.json"), getJson("sources.json")]);
+    let ex;
+    [index, sources, ex] = await Promise.all([getJson("index.json"), getJson("sources.json"), getJson("explore/index.json").catch(() => null)]);
     index.outside = index.sites.filter((e) => !e.country).reduce((a, e) => a + e.rows, 0);
     const catalogued = index.points?.all?.n ?? 0;
     loader.done("index", `${index.sites.length} files · ${n(catalogued)} sites`);
@@ -351,7 +365,7 @@ async function init() {
     S = { ...initial, sel: null };
     if (!atlasFirst) document.body.dataset.route = "page";
     ready.map = M.createMap("map", { extent: index.extent, entryZoom: ENTRY_ZOOM });
-    ready.engine = index.explore ? startEngine(`${DATA}gold/${index.explore.all.path}`) : Promise.reject(new Error("index.json lists no explore file"));
+    ready.engine = ex ? startEngine(`${DATA}gold/${ex.all.path}`) : Promise.reject(new Error("no explore/index.json: run python -m ama.explore"));
     ready.engine.catch(() => {});
     if (!atlasFirst) route();
     await ready.map;
@@ -372,7 +386,7 @@ async function init() {
     features = X.ids.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [X.lon[i], X.lat[i]] }, properties: { ama_id: "AMA-" + id, i, s: meta.status.values[X.status[i]] } }));
     const all = await runQuery({ legacy: false }, null, "name", { latest: false });
     let wtNone = meta.working_type.values.indexOf(null);
-    // which states' sources record each optional field, said beside its facet
+    // which regions' sources record each optional field, said beside its facet
     const cov = { year: new Set(), prod: new Set(), wtype: new Set() };
     const pNone = meta.production.values.indexOf(null), wNone = meta.working_type.values.indexOf(null);
     for (let i = 0; i < X.year.length; i++) { if (X.year[i]) cov.year.add(X.admin1[i]); if (X.prod[i] !== pNone) cov.prod.add(X.admin1[i]); if (X.wtype[i] !== wNone) cov.wtype.add(X.admin1[i]); }
@@ -454,7 +468,8 @@ function wireStatic() {
     vlist.rowH = 0; if (R) vlist.set(R.results);
   };
   document.querySelectorAll("[data-density]").forEach((b) => b.addEventListener("click", () => density(b.dataset.density)));
-  density(store.get("ama.density") === "table" ? "table" : "list");
+  // Table is the desktop default (the lead's call for dense data); the phone keeps the list
+  density(phone.matches ? "list" : store.get("ama.density") === "list" ? "list" : "table");
   $("share").addEventListener("click", async () => {
     const b = $("share");
     try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; }

@@ -3,7 +3,7 @@
 Status: designed, not built (owner request 2026-12-13; DECISIONS D56). A daily and weekly
 answer, per site of interest, to four questions a prospector asks before a trip: is the
 creek running, has rain recently washed the ground, is there water to pan with, and is
-access likely to be cut. Published by Prospecta as a "conditions" view and as badges on
+access likely to be cut. Published by Goldspur as a "conditions" view and as badges on
 AMA site cards. **It is not a safety forecast** and says so wherever it appears.
 
 Weather terms were read on 2026-12-13
@@ -19,11 +19,11 @@ Weather terms were read on 2026-12-13
 | Checking the model against reality | Bureau of Meteorology **Water Data Online** gauges | gauged flow to calibrate and score against | CC BY; service answered from here |
 | Not used | bom.gov.au web pages and FTP products | the Bureau's terms forbid scraping, and its free FTP products are not for supply to others | |
 
-All through one weather port (`observed(cells, dates)`, `forecast(cells, days)`) and our
-proxy rules (SPEC-RESOURCES): attribution carried into every output, caching within terms.
+All through one weather port (`observed(cells, dates)`, `forecast(cells, days)`), called
+only by the scheduled job, under the registry's rules (SPEC-RESOURCES): attribution carried into every output, caching within terms.
 
 **A condition the owner should know.** Open-Meteo's free tier is non-commercial. It fits
-today. If Prospecta sells guidebooks or subscriptions, the forecast feed must move to an
+today. If Goldspur sells guidebooks or subscriptions, the forecast feed must move to an
 Open-Meteo paid plan (price not published on the page read), to self-hosting its
 open-source server, or to ECMWF open data directly. The port makes that a configuration
 change; the decision is recorded as D56's reversal condition.
@@ -41,7 +41,7 @@ costs anything:
 | 1 Wet-area footprint | read yesterday's SILO grid (and the last 7 and 30 days from files already held) and the forecast for the **grid cells that contain sites**, not for sites; threshold each cell | one file read; forecast calls for cells only |
 | 2 Threshold | a cell is "wet" if observed or forecast rain passes the depth that could start runoff for its soil and cover group (initial abstraction from the curve number, section 3; default 10 mm in 24 h or 25 mm in 7 days, versioned config) | arithmetic |
 | 3 Intersect | wet cells against site catchments through a prebuilt index (catchment to cells) | a join |
-| 4 Tier | tier 1 always when intersected; lower tiers when intersected and within the day's budget; any site on request from the UI | a filter |
+| 4 Tier | tier 1 always when intersected; lower tiers when intersected and within the day's budget | a filter |
 | 5 Model | run the runoff model for the surviving catchments (not per site: sites share catchments) | the only real compute |
 | 6 Carry forward | every other site decays its last state by the recession rule, in bulk, with no weather call | arithmetic |
 
@@ -59,6 +59,23 @@ runs, calls made). Whether 100 coordinates a request is accepted is untested.
 ## 3. Runoff model
 
 Light, explainable and per catchment; every number has a stated source.
+
+**Reuse, not write** (owner direction; libraries read on 2026-12-13,
+[research/hydrology-libraries.md](research/hydrology-libraries.md)):
+
+| Job | Library | Why |
+|---|---|---|
+| Flow direction, accumulation, basins, slope and flow length on the 30 m DEM | **pyflwdir** (Deltares, MIT, released 2026-11) | maintained, permissive, needs only numba; Geofabric polygons stay the truth and the DEM checks them |
+| Scoring against gauges | **HydroErr** (MIT) | NSE, KGE and the usual metrics |
+| Calibration, if a store model is adopted | **spotpy** (MIT) | standard optimisers |
+| Current wetness cross-check | Bureau **AWRA-L** gridded runoff and soil moisture (5 km, daily) as a live resource | national model output; no forecast, and anonymous access is still to be confirmed |
+| Store model, only if the baseline proves too crude | GR4J, through **hydrogr** if its licence checks out | four parameters need gauges, so not the starting point |
+
+No maintained package exists for the curve-number step; it is a few lines and stays our
+own. Rejected on licence for an MIT project: pysheds, richdem, hydroeval (GPL); the
+Bureau's AWRA modelling code (custom licence). Not useful at this scale: global river
+forecasts (GloFAS, also behind Open-Meteo's flood API), which returned zero flow for a
+Palmer River creek and do not resolve catchments of tens of square kilometres.
 
 - **Catchment**: the Geofabric catchment containing the site, its upstream area, the
   stream segment nearest the site and its perennial or non-perennial attribute (BoM
@@ -95,7 +112,7 @@ with the current row for every site:
 | `access_risk` | low, raised, high: forecast rain and runoff upstream of the approach |
 | `confidence` | lowered by missing soil data, no gauge, large ensemble spread, coarse grid |
 | `reasons` | plain words: "42 mm in the last 3 days on already wet ground; creek is non-perennial; flow likely for 2 to 4 days" |
-| `trigger` | `rain_observed`, `rain_forecast`, `decay`, `on_request` |
+| `trigger` | `rain_observed`, `rain_forecast`, `decay` |
 | `weather_run`, `analysis_id`, `inputs_id` | which weather run and model version (D37) |
 
 Also: `water_weekly` (a weekly summary per site and per district), `wet_footprint_daily`
@@ -104,7 +121,7 @@ was later observed and gauged. Scores are published with the method.
 
 ## 5. Product
 
-- **Prospecta "conditions"**: a map and a list. Where creeks are likely running, where
+- **Goldspur "conditions"**: a map and a list. Where creeks are likely running, where
   ground washed in the last week, where rain is coming; filter by district and commodity;
   each site links to its card.
 - **AMA site card**: small badges (running likely, recently washed, dry, access risk)
@@ -118,7 +135,7 @@ was later observed and gauged. Scores are published with the method.
 ## 6. Schedule and cost
 
 Daily Action after the SILO file updates; weekly summary on Mondays. Tier 1 always when
-triggered, lower tiers within a per-run budget, on-demand runs rate-limited. Everything
+triggered, lower tiers within a per-run budget. There are no on-demand runs: the site has no public endpoint (D61). Everything
 is CPU on the runner; no GPU and no paid inference. The funnel and its counts are in each
 run record.
 

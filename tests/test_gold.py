@@ -130,6 +130,8 @@ def fixture(tmp_path, monkeypatch):
     mappings.mkdir(parents=True)
     (mappings / "xx_nat_fed.yaml").write_text(yaml.safe_dump(
         {"source_id": "xx_nat_fed", "fields": {}, "xref": [{"from": "state_ref", "source": "xx_a_state"}]}))
+    (tmp_path / "catalog" / "countries.yaml").write_text(yaml.safe_dump(
+        {"XX": {"name": "Xland", "admin1": {"XX-A": "Region A", "XX-B": "Region B"}}}))
     monkeypatch.setattr(config, "CATALOG", tmp_path / "catalog")
     monkeypatch.setattr(config, "DATA", tmp_path / "data")
     con = gold.connect(silver_glob=str(silver / "*.parquet"), sources=SOURCES, pins=PINS)

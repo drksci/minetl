@@ -27,10 +27,10 @@ export function parseCoords(s) {
 export function renderCrumbs(root, s, ctx) {
   const { meta, counts, outside } = ctx;
   const countries = meta.country.values.map((c, i) => ({ code: c, name: meta.country.names[i] || c }));
-  const a1 = meta.admin1.values.map((code, i) => ({ code: code ?? "_none", name: meta.admin1.names[i] || "No state recorded", n: counts ? counts.admin1[i] : null }));
+  const a1 = meta.admin1.values.map((code, i) => ({ code: code ?? "_none", name: meta.admin1.names[i] || "No region recorded", n: counts ? counts.admin1[i] : null }));
   const country = countries.length === 1 ? countries[0].name : "All countries";
   const chosen = s.admin1.map((c) => a1.find((a) => a.code === c)).filter(Boolean);
-  const stateLabel = chosen.length === 0 ? "All states" : chosen.length === 1 ? chosen[0].name : `${chosen.length} states`;
+  const stateLabel = chosen.length === 0 ? "All regions" : chosen.length === 1 ? chosen[0].name : `${chosen.length} regions`;
   const total = a1.reduce((x, a) => x + (a.n || 0), 0);
   root.innerHTML = `
     <div class="crumb"><button type="button" class="crumb-b" aria-haspopup="true" aria-expanded="false">${esc(country)}<i aria-hidden="true">▾</i></button>
@@ -41,7 +41,7 @@ export function renderCrumbs(root, s, ctx) {
     <span class="crumb-sep" aria-hidden="true">›</span>
     <div class="crumb"><button type="button" class="crumb-b${chosen.length ? " on" : ""}" aria-haspopup="true" aria-expanded="false">${esc(stateLabel)}<i aria-hidden="true">▾</i></button>
       <div class="menu" hidden>
-        <button type="button" class="menu-i${chosen.length ? "" : " cur"}" data-a1=""><span>All states</span><span class="mute">${counts ? n(total) : ""}</span></button>
+        <button type="button" class="menu-i${chosen.length ? "" : " cur"}" data-a1=""><span>All regions</span><span class="mute">${counts ? n(total) : ""}</span></button>
         ${a1.sort((x, y) => (x.code === "_none") - (y.code === "_none") || x.name.localeCompare(y.name)).map((a) => `<button type="button" class="menu-i${s.admin1.includes(a.code) ? " cur" : ""}${a.n === 0 ? " zero" : ""}" data-a1="${esc(a.code)}"><span>${esc(a.name)}</span><span class="mute">${a.n == null ? "" : n(a.n)}</span></button>`).join("")}
       </div></div>`;
   root.querySelectorAll(".crumb").forEach((c) => {
@@ -112,7 +112,7 @@ function suggest(q, ctx) {
   meta.admin1.values.forEach((code, i) => {
     const name = meta.admin1.names[i];
     if (code && name && (name.toLowerCase().includes(lq) || code.toLowerCase() === lq || code.split("-")[1]?.toLowerCase() === lq))
-      out.push({ group: "States", html: esc(name), aside: `${n(ctx.stateCount(i))} sites`, run: () => ctx.state(code) });
+      out.push({ group: "Regions", html: esc(name), aside: `${n(ctx.stateCount(i))} sites`, run: () => ctx.state(code) });
   });
   if (!ll && lq.length >= 2) {
     const N = X.name.length, idq = lq.replace(/^ama-/, "").toUpperCase(), hits = [];

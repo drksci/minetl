@@ -1,0 +1,57 @@
+# Inspect the certificate chain served by geology.data.nt.gov.au (decision D70, step 1: pin).
+# Read-only: it connects, records what the server sends, follows the leaf's AIA URL for the
+# missing intermediate and checks that it chains to a root already in the system store.
+name: nt-chain
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/nt-chain.yml
+permissions:
+  contents: read
+jobs:
+  chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Capture the served chain
+        run: |
+          set -u
+          H=geology.data.nt.gov.au
+          mkdir -p chain && cd chain
+          openssl s_client -connect "$H:443" -servername "$H" -showcerts </dev/null >session.txt 2>&1 || true
+          # one file per certificate the server sent (PEM blocks in order)
+          awk '/^-----BEGIN CERTIFICATE-----$/{n++; f=sprintf("served-%d.pem", n)} f{print > f} /^-----END CERTIFICATE-----$/{close(f); f=""}' session.txt
+          count=0
+          for f in served-*.pem; do [ -e "$f" ] && count=$((count + 1)); done
+          echo "certificates sent by the server: $count" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Chain served by $H"; echo '```'
+            grep -E "Verification|verify (error|return)|depth=" session.txt | head -20
+            for f in served-*.pem; do
+              echo "--- $f"
+              openssl x509 -in "$f" -noout -subject -issuer -enddate -fingerprint -sha256
+              openssl x509 -in "$f" -noout -ext authorityInfoAccess 2>/dev/null || true
+            done
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the issuer from the leaf's AIA URL and verify against the system roots
+        run: |
+          set -u
+          cd chain
+          url=$(openssl x509 -in served-1.pem -noout -ext authorityInfoAccess 2>/dev/null | sed -n 's/.*CA Issuers - URI:\(.*\)/\1/p' | head -1)
+          echo "AIA issuer URL: ${url:-none}" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$url" ]; then
+            curl -fsS --max-time 30 -A "ama-chain-check/0.1 (+https://github.com/drksci/ama)" -o issuer.bin "$url" || echo "AIA fetch failed" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ -s issuer.bin ]; then
+              if openssl x509 -inform DER -in issuer.bin -out issuer.pem 2>/dev/null || cp issuer.bin issuer.pem; then
+                { echo '```'; openssl x509 -in issuer.pem -noout -subject -issuer -enddate -fingerprint -sha256
+                  echo "verify leaf with fetched issuer against system roots:"
+                  openssl verify -untrusted issuer.pem served-1.pem 2>&1; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+              fi
+            fi
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nt-chain
+          path: chain/

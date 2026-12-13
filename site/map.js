@@ -283,7 +283,7 @@ export const mapProvider = () => provider;
 export const project = ([lon, lat]) => map.project([lon, lat]);
 export const container = () => map.getContainer();
 
-// State cards for the entry view: [{ lon, lat, el }]. The app builds the elements.
+// Region cards for the entry view: [{ lon, lat, el }]. The app builds the elements.
 export function setEntryCards(cards) {
   for (const m of entryMarkers) m.remove();
   entryMarkers = cards.map((c) => new lib.Marker({ element: c.el, anchor: "center" }).setLngLat([c.lon, c.lat]));

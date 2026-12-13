@@ -49,10 +49,11 @@ position and selection not in the URL; combinations that silently return nothing
 
 ## 3. Area: breadcrumbs, drill-down, shapes
 
-- **Hierarchy**: country › state › mining district or goldfield › locality › site.
+- **Hierarchy, from the data (D67)**: country › region › mining district or goldfield ›
+  locality › site. No list of states exists in the code; "Region" is what the interface says.
   Breadcrumbs show it and each crumb is a menu of its siblings with counts.
-- **Entry view** (adapted from Stope): the country drawn as state outlines, each with its
-  live count; hover fills, click drills in. It is the zoomed-out state of the same map,
+- **Entry view** (adapted from Stope): the current country drawn as its regions, each with its
+  live count, with a country level above it; hover fills, click drills in. It is the zoomed-out state of the same map,
   not a separate page.
 - **District level** needs boundary data (historic mining districts and goldfields, per
   state; SOURCES-REGISTRY group 1). Until a state's boundaries are in, that level is
@@ -95,7 +96,7 @@ Rules:
   in a small legend that doubles as a filter. Always a text label or shape as well as colour.
 - Hover gives a preview card; click selects and opens the drawer; the list highlights in step.
 - Layers panel: basemap (Mapbox styles per D39, MapLibre and open tiles as fallback),
-  and overlays from the resource registry through our proxy as they land (geology,
+  and overlays as they land, as static files where licensed (SPEC-RESOURCES section 3) (geology,
   tenure, terrain, imagery by date).
 - Keyboard: every control reachable; arrow keys move through results and the map follows;
   `/` focuses search; `Esc` closes the drawer. Visible focus, WCAG AA contrast, reduced
@@ -129,6 +130,11 @@ The permalink page (SPEC-PERMALINKS) is the same content as a full page.
   reachable from About. The persistent safety line stays.
 
 ## 8. Look
+
+**Binding direction (D68):** the flat, sleek style of the drksci homepage; article colours
+and components on white, never off-white or cream; dense, compact data, no overview hero
+or filler; figures in the drksci articles' figure style from the site's own tokens,
+blocks and plot kit. Where the paragraphs below differ, this wins.
 
 App-grade but drksci: the site's tokens, Inter and JetBrains Mono, square corners, hair
 lines, achromatic backgrounds in light and dark, the five pens for meaning only. Motion

@@ -1,4 +1,75 @@
 {
+  "au_act_minocc": {
+    "admin1": "AU-ACT",
+    "attribution": "Copyright Commonwealth of Australia (Geoscience Australia) 2022",
+    "cadence": "weekly",
+    "content_sha256": "9d2433a4a0c7278092b9a03d5ddc71db616409d7ca5ec48fd32cadf00d3e931b",
+    "country": "AU",
+    "fetched_at": "2026-12-13T12:12:03Z",
+    "kind": "wfs",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE.",
+    "licence_statement_url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 140,
+    "publisher": "Geoscience Australia",
+    "redistribute": true,
+    "rows": 76,
+    "sites": 76,
+    "status_map": {
+      "Alluvial/Placer Mine": "UNKNOWN",
+      "Deposit": "UNKNOWN",
+      "Mine": "UNKNOWN",
+      "Occurrence/Anomaly": "UNKNOWN",
+      "Open Cut Quarry": "UNKNOWN",
+      "Prospect": "UNKNOWN"
+    },
+    "title": "ACT Mineral Occurrences (Geoscience Australia national compilation, STATE = ACT)",
+    "url": "https://services.ga.gov.au/gis/earthresource/ows"
+  },
+  "au_nat_deposits": {
+    "admin1": null,
+    "attribution": "Copyright Commonwealth of Australia (Geoscience Australia) 2022",
+    "cadence": "weekly",
+    "content_sha256": "9e30ca6dbce9101d0e2491d08a8a001d9f9b7aa73d88e04b7791eb763607eece",
+    "country": "AU",
+    "fetched_at": "2026-12-13T12:11:42Z",
+    "kind": "wfs",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE.",
+    "licence_statement_url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 110,
+    "publisher": "Geoscience Australia",
+    "redistribute": true,
+    "rows": 4324,
+    "sites": 4324,
+    "status_map": {
+      "bankable feasibility": "UNDEVELOPED",
+      "care and maintenance": "CARE_MAINTENANCE",
+      "closed": "CLOSED",
+      "definitive feasibility": "UNDEVELOPED",
+      "feasibility": "UNDEVELOPED",
+      "historic mine": "CLOSED",
+      "mineral deposit": "UNDEVELOPED",
+      "operating mine": "OPERATING",
+      "pre-feasibility": "UNDEVELOPED",
+      "scoping": "UNDEVELOPED",
+      "under development": "UNDEVELOPED"
+    },
+    "title": "Geoscience Australia OZMIN Mineral Deposits",
+    "url": "https://services.ga.gov.au/gis/earthresource/ows"
+  },
   "au_nat_mineview": {
     "admin1": null,
     "attribution": "Copyright Commonwealth of Australia (Geoscience Australia) 2022",
@@ -34,6 +105,36 @@
       "under development": "UNDEVELOPED"
     },
     "title": "Geoscience Australia Mineral Deposits and Mines (MineView, OZMIN)",
+    "url": "https://services.ga.gov.au/gis/earthresource/ows"
+  },
+  "au_nat_occurrences": {
+    "admin1": null,
+    "attribution": "Copyright Commonwealth of Australia (Geoscience Australia) 2022",
+    "cadence": "weekly",
+    "content_sha256": "cb814620c4bda37fa5101a20fbbf2d7049da19d70d500ffa3437140cacbf2764",
+    "country": "AU",
+    "fetched_at": "2026-12-13T12:12:00Z",
+    "kind": "wfs",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE.",
+    "licence_statement_url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 120,
+    "publisher": "Geoscience Australia",
+    "redistribute": true,
+    "rows": 17399,
+    "sites": 17399,
+    "status_map": {
+      "deposit": "UNKNOWN",
+      "mineralized zone": "UNKNOWN",
+      "project": "UNKNOWN"
+    },
+    "title": "Geoscience Australia Mineral Occurrences (EarthResourceML-Lite)",
     "url": "https://services.ga.gov.au/gis/earthresource/ows"
   },
   "au_nsw_mineview": {
@@ -170,6 +271,42 @@
     },
     "title": "SA Mines and Mineral Deposits (SARIG MINDEP)",
     "url": "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs"
+  },
+  "au_tas_minocc": {
+    "admin1": "AU-TAS",
+    "attribution": "Mineral Resources Tasmania, Department of State Growth",
+    "cadence": "weekly",
+    "content_sha256": "a5524bbaf45c2618b0297a0314dd2fd4478e24493581487291bb78ddd4a236a6",
+    "country": "AU",
+    "fetched_at": "2026-12-13T12:08:41Z",
+    "kind": "arcgis",
+    "licence": "CC-BY-3.0-AU",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "inferred",
+    "licence_statement": "NOT CONFIRMED. The service metadata says only copyrightText 'Mineral Resources Tasmania' and the data.gov.au record says licence 'notspecified'. Mineral Resources Tasmania is reported to release its own material under CC BY 3.0 AU, but its site (mrt.tas.gov.au) answers a bot challenge and the statement could not be read. The licence gate therefore keeps this source out of public publication until the owner confirms it.",
+    "licence_statement_url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0/au/",
+    "priority": 100,
+    "publisher": "Mineral Resources Tasmania, Department of State Growth (Tasmania)",
+    "redistribute": true,
+    "rows": 8301,
+    "sites": 8298,
+    "status_map": {
+      "Abandoned": "ABANDONED",
+      "Fully Operating": "OPERATING",
+      "Mineral occurrence": "UNDEVELOPED",
+      "Mineralised area": "UNDEVELOPED",
+      "New area": "UNDEVELOPED",
+      "Non-operating": "CLOSED",
+      "Occasionally Operating": "INTERMITTENT",
+      "Prospect": "UNDEVELOPED",
+      "Unknown": "UNKNOWN"
+    },
+    "title": "Tasmania Mineral Occurrences (Mineral Resources Tasmania)",
+    "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0"
   },
   "au_vic_minsite": {
     "admin1": "AU-VIC",

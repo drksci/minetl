@@ -16,7 +16,7 @@
   <a class="brand" href="#/" aria-label="Abandoned Mines Atlas, home"><span class="brand-mark" aria-hidden="true">AMA</span><span class="brand-name">Abandoned Mines Atlas</span></a>
   <div class="jump">
     <span class="jump-icon" aria-hidden="true">⌕</span>
-    <input id="q" type="search" placeholder="Search sites, states or coordinates" aria-label="Search sites, states or coordinates" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="jump-list" aria-autocomplete="list">
+    <input id="q" type="search" placeholder="Search sites, regions or coordinates" aria-label="Search sites, regions or coordinates" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="jump-list" aria-autocomplete="list">
     <kbd aria-hidden="true">/</kbd>
     <div id="jump-list" class="jump-list" role="listbox" aria-label="Suggestions" hidden></div>
   </div>
@@ -51,7 +51,7 @@
     <aside id="side" class="side sheet" aria-label="Results">
       <div class="sheet-head"><span class="label">Results</span><button type="button" class="icon-btn" data-sheet-close aria-label="Close results">×</button></div>
       <div class="side-head"><span id="inview" class="inview" aria-live="polite"></span><span class="side-tools"><label class="sort"><span class="sr">Sort</span><select id="sort" aria-label="Sort results"></select></label><span class="dens" role="group" aria-label="Density"><button type="button" data-density="list" aria-pressed="true" title="Two lines per site">List</button><button type="button" data-density="table" aria-pressed="false" title="One line per site">Table</button></span></span></div>
-      <div class="thead" id="thead" role="row"><button type="button" data-sort="name">Site</button><span class="th">Commodities</span><button type="button" data-sort="state">State</button><button type="button" class="num" data-sort="year">Year</button></div>
+      <div class="thead" id="thead" role="row"><button type="button" data-sort="name">Site</button><button type="button" data-sort="commodities" title="Sort by number of commodities">Commodities</button><button type="button" data-sort="state" id="th-3">Region</button><button type="button" class="num" data-sort="year">Year</button></div>
       <div id="loader" class="loader"></div>
       <div id="empty" class="empty-wrap" hidden></div>
       <div id="results" class="vlist" role="listbox" aria-label="Sites in view" tabindex="-1"></div>

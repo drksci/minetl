@@ -75,3 +75,43 @@ published terms, not legal advice.
 - Licence reading: **confirmed**, checked 2026-12-13. The publisher's own WFS GetCapabilities states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE. (https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities)
 - Required attribution: Copyright Commonwealth of Australia (Geoscience Australia) 2022
 - Committed to this repository: yes
+
+## Tasmania Mineral Occurrences (Mineral Resources Tasmania)
+
+- Source id: `au_tas_minocc`
+- Publisher: Mineral Resources Tasmania, Department of State Growth (Tasmania)
+- Endpoint: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0 (arcgis)
+- Licence: [CC-BY-3.0-AU](https://creativecommons.org/licenses/by/3.0/au/); conditions: attribution
+- Licence reading: **inferred**, checked 2026-12-13. NOT CONFIRMED. The service metadata says only copyrightText 'Mineral Resources Tasmania' and the data.gov.au record says licence 'notspecified'. Mineral Resources Tasmania is reported to release its own material under CC BY 3.0 AU, but its site (mrt.tas.gov.au) answers a bot challenge and the statement could not be read. The licence gate therefore keeps this source out of public publication until the owner confirms it. (https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0)
+- Required attribution: Mineral Resources Tasmania, Department of State Growth
+- Committed to this repository: yes
+
+## Geoscience Australia OZMIN Mineral Deposits
+
+- Source id: `au_nat_deposits`
+- Publisher: Geoscience Australia
+- Endpoint: https://services.ga.gov.au/gis/earthresource/ows (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE. (https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities)
+- Required attribution: Copyright Commonwealth of Australia (Geoscience Australia) 2022
+- Committed to this repository: yes
+
+## Geoscience Australia Mineral Occurrences (EarthResourceML-Lite)
+
+- Source id: `au_nat_occurrences`
+- Publisher: Geoscience Australia
+- Endpoint: https://services.ga.gov.au/gis/earthresource/ows (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE. (https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities)
+- Required attribution: Copyright Commonwealth of Australia (Geoscience Australia) 2022
+- Committed to this repository: yes
+
+## ACT Mineral Occurrences (Geoscience Australia national compilation, STATE = ACT)
+
+- Source id: `au_act_minocc`
+- Publisher: Geoscience Australia
+- Endpoint: https://services.ga.gov.au/gis/earthresource/ows (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE. (https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities)
+- Required attribution: Copyright Commonwealth of Australia (Geoscience Australia) 2022
+- Committed to this repository: yes

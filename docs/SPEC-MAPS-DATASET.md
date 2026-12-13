@@ -138,6 +138,6 @@ in its task; otherwise the report says none is good enough.
 ## 6. Cards and links
 
 Each figure has a card (provenance, licence, tier, type, the mine cards it links to,
-versions) and a flat permalink `/dossier-ama/plan/<slug>-<short id>`, where the short id
+versions) and a flat permalink `/dossier-ama-<slug>-plan-<short id>`, where the short id
 is minted from the figure id. Low-confidence links wait in a review list and are not
 shown as fact.

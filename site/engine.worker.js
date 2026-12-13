@@ -84,6 +84,7 @@ function order(kind) {
     yeardesc: (a, b) => { const x = D.year[a] || -1, y = D.year[b] || -1; return y - x || byName(a, b); },
     status: (a, b) => D.status[a] - D.status[b] || byName(a, b),
     state: (a, b) => D.admin1[a] - D.admin1[b] || byName(a, b),
+    commodities: (a, b) => (D.coff[b + 1] - D.coff[b]) - (D.coff[a + 1] - D.coff[a]) || byName(a, b),
   }[kind] || byName;
   idx.sort(cmp);
   return (orders[kind] = idx);

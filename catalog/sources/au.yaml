@@ -171,3 +171,102 @@ au_nat_mineview:
   licence_statement_url: https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities
   licence_checked: 2026-12-13
   licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_tas_minocc:
+  title: Tasmania Mineral Occurrences (Mineral Resources Tasmania)
+  publisher: Mineral Resources Tasmania, Department of State Growth (Tasmania)
+  country: AU
+  admin1: AU-TAS
+  priority: 100
+  kind: arcgis
+  url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0
+  native_id: DEPOSIT_ID
+  page_size: 2000
+  buckets: 4
+  crs: EPSG:28355
+  min_named: 0.58
+  min_named_reason: "3,439 of 8,298 sites are recorded as 'Unnamed' by the publisher (mostly gravel pits and alluvial workings); the mapping nulls the placeholder rather than storing it as a name"
+  cadence: weekly
+  licence: CC-BY-3.0-AU
+  licence_url: https://creativecommons.org/licenses/by/3.0/au/
+  attribution: "Mineral Resources Tasmania, Department of State Growth"
+  redistribute: true
+  licence_evidence: inferred          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "NOT CONFIRMED. The service metadata says only copyrightText 'Mineral Resources Tasmania' and the data.gov.au record says licence 'notspecified'. Mineral Resources Tasmania is reported to release its own material under CC BY 3.0 AU, but its site (mrt.tas.gov.au) answers a bot challenge and the statement could not be read. The licence gate therefore keeps this source out of public publication until the owner confirms it."
+  licence_statement_url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_nat_deposits:
+  title: Geoscience Australia OZMIN Mineral Deposits
+  publisher: Geoscience Australia
+  country: AU
+  admin1: null
+  priority: 110
+  kind: wfs
+  url: https://services.ga.gov.au/gis/earthresource/ows
+  type_name: ama:MineralDeposits
+  native_id: ENO
+  page_size: 2000
+  buckets: 2
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright Commonwealth of Australia (Geoscience Australia) 2022"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE."
+  licence_statement_url: https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_nat_occurrences:
+  title: Geoscience Australia Mineral Occurrences (EarthResourceML-Lite)
+  publisher: Geoscience Australia
+  country: AU
+  admin1: null
+  priority: 120
+  kind: wfs
+  url: https://services.ga.gov.au/gis/earthresource/ows
+  type_name: erl:MineralOccurrenceView
+  native_id: identifier
+  native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
+  status_available: false              # the layer gives an occurrence type, not an operating status
+  min_in_bbox: 0.96
+  min_in_bbox_reason: "600 of 17,399 occurrences lie outside Australia's box (offshore territories and overseas projects); their country is left null"
+  page_size: 2000
+  buckets: 4
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright Commonwealth of Australia (Geoscience Australia) 2022"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE."
+  licence_statement_url: https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_act_minocc:
+  title: ACT Mineral Occurrences (Geoscience Australia national compilation, STATE = ACT)
+  publisher: Geoscience Australia
+  country: AU
+  admin1: AU-ACT
+  priority: 140
+  kind: wfs
+  url: https://services.ga.gov.au/gis/earthresource/ows
+  type_name: ama:MineralOccurrences
+  cql_filter: "STATE='ACT'"
+  status_available: false              # CLASS is a site class, not an operating status
+  native_id: ENO
+  page_size: 2000
+  buckets: 1
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright Commonwealth of Australia (Geoscience Australia) 2022"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE."
+  licence_statement_url: https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives

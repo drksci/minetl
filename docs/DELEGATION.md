@@ -43,6 +43,15 @@ Nothing inherits the lead's model.
 
 From here every start names model and effort, and this table is appended to.
 
+**Design rule, binding on every session (owner, 2026-12-13).** Any design work is done by
+Opus at high effort at the least, or by the lead: visual, interaction and user-journey
+design, information architecture, map and cartographic styling, design systems and
+tokens, page templates, landing and index pages, card and book layout, and choosing or
+editing generated designs (for example from Stitch). Sonnet and Haiku implement an
+approved design only. **If an implementation needs a design choice, it stops and the
+choice goes back to the Opus high session or the lead.** This overrides any task heading
+below.
+
 Cost drivers, in order: (1) how much upstream data a session pulls into its context
 (profile with DuckDB and print aggregates, never dump rows); (2) retries against slow
 or flaky government servers (SARIG returned HTTP 502 for several minutes during the
@@ -265,12 +274,12 @@ Depends on: T8. Section 6. First verify Queensland sources for fossicking areas,
 tenure, parks and heritage places with their licences, and report before building.
 Default verdict is `UNKNOWN`.
 
-### P5. Prospecting interface (Sonnet)
+### P5. Prospecting interface (Opus high designs; Sonnet builds to the approved design)
 
 Depends on: P2, T4. Section 9 and the mockups. Target cards, "why here" panel,
 re-weighting in the browser, confidence, access and hazard layers, upstream trace.
 
-### P6. Field sheet and evidence report (Sonnet)
+### P6. Field sheet and evidence report (Opus high designs; Sonnet builds)
 
 Depends on: P2. `docs/SPEC-EXPORT.md`. A georeferenced PDF sheet and a report built
 from the component and provenance tables, no language model.
@@ -294,7 +303,7 @@ Depends on: T4, T5. Sections 6 of SPEC-MAPS and SPEC-DEPLOY. Move `site/` to
 `apps/ama/`, extract `apps/_shared/`, parametrise the build script and deploy workflow
 by app, and keep AMA's page and smoke test passing at every commit.
 
-### PM3. drksci pages (Sonnet)
+### PM3. Goldspur pages (Opus high designs the templates; Sonnet builds)
 
 Depends on: PM1, PM2, P5. The index and map pages from the mockups, the method and
 access pages, share images and feeds. Record the CARTOGRAPHY checklist.
@@ -316,7 +325,7 @@ Depends on: T7. Read `docs/SPEC-CARDS.md`. Files: `src/ama/cards/**`,
 site cards, which need nothing unbuilt; the CI check that every published entity has a
 valid card; changelog entries only on a content-hash change.
 
-### C2. Card component (Sonnet)
+### C2. Card component (Opus high designs; Sonnet builds)
 
 Depends on: C1, T4. The compact and expanded card, version switcher and compare view
 in the app, from the mockups.
@@ -332,7 +341,7 @@ Depends on: PM4. Read `docs/SPEC-PUBLICATIONS.md`. The Typst template for the A4
 the authored text (how-to, legend, notices, method), and the rules for drafted text.
 Settle the two open points in section 3 first.
 
-### B2. Book build: PDF and EPUB (Sonnet)
+### B2. Book build: PDF and EPUB (Sonnet, to templates designed in B1 by Opus high or the lead)
 
 Depends on: B1, PM1. Recipes, chapter and volume components, the EPUB writer, and every
 check in section 4, including EPUBCheck in CI.
@@ -345,7 +354,7 @@ Depends on: B2 and a published sheet `MAP-AU-001`.
 
 Depends on: B3, PM3.
 
-### S1. Permalink routing and on-request pages (Sonnet; reviewed by the lead or Opus)
+### S1. Permalink routing and on-request pages (Opus high designs the page templates; Sonnet builds routing and rendering)
 
 Depends on: C1, T5. Read `docs/SPEC-PERMALINKS.md`. Verify the Workers static-assets
 file limits first. Card shards, the Worker script, canonical and slug redirects,
@@ -452,7 +461,7 @@ Depends on: pull request #27 merged. Create `openspec/` by hand in the tool's fo
 after its header and at least one `#### Scenario:` with WHEN and THEN; requirements are
 moved out of `docs/SPEC-*.md`, which keep the design narrative and a pointer. One change
 per feature ever requested, done ones archived with tasks ticked and their pull requests
-linked. `scripts/roadmap.py` generates `ROADMAP.md` grouped by dossier (AMA, Prospecta,
+linked. `scripts/roadmap.py` generates `ROADMAP.md` grouped by dossier (AMA, Goldspur,
 drksci.com integration, platform and data) from the `openspec/` tree and the delegation
 plan's model and effort; CI runs `npx @fission-ai/openspec validate --all --strict`, the
 archived check, and `roadmap.py --check`. Done when: CI is green and the report gives
@@ -476,7 +485,7 @@ Depends on: W2, H3. The tables of SPEC-WATER section 4, the forecast archive, th
 
 ### W4. Conditions view and card badges (Opus, high, for the design; Sonnet, medium, for wiring)
 
-Depends on: W3, UX2. Prospecta conditions map and list; badges on AMA cards; caveats.
+Depends on: W3, UX2. Goldspur conditions map and list; badges on AMA cards; caveats.
 
 ### ID1. Crosswalk and alias tables (Sonnet; reviewed by the lead)
 
@@ -496,11 +505,13 @@ URL. Done when: every example in SPEC-IDS resolves in a test with no network.
 doc, and a weekly Action that refreshes capabilities hashes and health and opens an
 issue on change.
 
-### R2. Proxy route (Sonnet; reviewed by the lead or Opus)
+### R2. Overlays for the explorer (Sonnet, medium; lead reviews)
 
-Depends on: R1, S1. `/dossier-ama/api/r/…` per SPEC-RESOURCES section 3. Done when: an
-unregistered host is refused; a resource whose terms forbid caching is not cached;
-attribution and CORS headers are present; no key appears in any response; preview only.
+Depends on: R1. Per SPEC-RESOURCES section 3: an overlay ships as a static file where the
+licence allows; otherwise a narrow same-origin pass-through for that one layer. Done
+when: a request for any unregistered host, layer or parameter is refused, nothing is
+documented or listable, attribution shows with the layer, and no key reaches a response.
+Parked until an overlay is actually wanted.
 
 ### Q1. Acquisition queue (Sonnet)
 

@@ -6,18 +6,55 @@
 Every site, map, book, scoring model and source dataset gets one flat, permanent URL
 that serves a real HTML page built from its card (SPEC-CARDS), with links between them.
 Sites, datasets and models live under `/dossier-ama`; maps and books under
-`/dossier-prospecta`.
+`/dossier-goldspur`.
 
 ## 1. URLs
 
+**Every page is a single hyphenated segment at the root of drksci.com: the dossier name,
+a hyphen, then the page's slug. No slash after the dossier, no trailing slash, no nested
+paths** (owner, DECISIONS D69, which refines D63), in every dossier: `drksci.com/dossier-ama`,
+`drksci.com/dossier-ama-explore`, `drksci.com/dossier-ama-gold-in-queensland`. The type of a page is carried by its
+slug and, for things with an id, by the id at the end.
+
 | Entity | URL | Authoritative part |
 |---|---|---|
-| Site | `/dossier-ama/site/<slug>-<id>` e.g. `/dossier-ama/site/burra-west-2t645rto4x` | the last 10 characters: the `ama_id` without its prefix, lower case |
-| Dataset | `/dossier-ama/dataset/<source_id>` e.g. `/dossier-ama/dataset/au_sa_mindep` | the source id |
-| Model | `/dossier-ama/model/<model_id>` | the model id |
-| Map | `/dossier-prospecta/map/<slug>-<sheet id>` e.g. `/dossier-prospecta/map/palmer-river-map-au-001` | the sheet id |
-| Book | `/dossier-prospecta/book/<slug>-<book id>` | the book id |
-| A version | append `/v/<n>` (sites) or `/edition/<n>` (maps, books) | |
+| Site | `/dossier-ama-<region>-<site name>-<features>-<id>` e.g. `/dossier-ama-queensland-burra-west-gold-shaft-2t645rto4x` | **only the trailing id** (the last 10 characters: the `ama_id` without its prefix, lower case) |
+| Dataset (a source) | `/dossier-ama-data-source-<source id>` e.g. `/dossier-ama-data-source-au-sa-mindep` | the source id |
+| Model | `/dossier-ama-model-<model id>` | the model id |
+| Map | `/dossier-goldspur-<slug>-<sheet id>` e.g. `/dossier-goldspur-palmer-river-map-au-001` | the sheet id |
+| Book | `/dossier-goldspur-<slug>-<book id>` e.g. `/dossier-goldspur-palmer-river-guide-au-001` | the book id |
+| A version | the same with `-v<n>` (sites) or `-e<n>` (maps, books) appended: `/dossier-ama-burra-west-2t645rto4x-v3` | |
+
+**Site URLs describe the site; only the id routes** (owner, DECISIONS D71; the way Stack
+Overflow and Amazon do it). The canonical URL is generated from current data by
+`ids.site_slug`: the region's slug, the site name, then up to three notable features
+(primary commodity, working and feature types such as shaft, battery, adit, alluvial),
+de-duplicated and cut at 90 characters. The router reads the id from the **end** of the
+path and nothing else. A request whose description differs from the canonical one (an old
+region, an old name, other features, or none: `/dossier-ama-2t645rto4x`) answers 301 to
+the canonical URL, so a corrected region or a rename never breaks a link, and ids stay
+free of jurisdiction. Sitemaps list canonical URLs only. The same shape serves other
+entities: a document or plan `/dossier-ama-<region>-<site>-<type>-<id>`, a Goldspur sheet
+`/dossier-goldspur-<region>-<goldfield>-map-<sheet id>`. Index pages have plain slugs and
+no id.
+
+Static files (scripts, styles, data, images, downloads) are files, not pages, and live
+under one reserved segment per dossier: `/dossier-ama-assets/…` (so the same route pattern
+serves them). Pages are all at the root, so a page refers to its files as
+`dossier-ama-assets/…`.
+
+**Routes.** Production is `drksci.com/dossier-ama` and `drksci.com/dossier-ama-*` (and the
+same for Goldspur). The hyphen is part of the pattern, so the main site's `/dossiers` and
+any other dossier are never captured; a test lists the main site's known routes and the
+registry of dossier names and proves there is no overlap. `catalog/dossiers.yaml` is that
+registry, and a check refuses a dossier whose name is another dossier's name followed by a
+hyphen (a dossier called `ama-explore` could not coexist with `ama`). Changing the
+production routes is done by the owner's parent session at deploy time.
+
+**Redirects.** Production has served `/dossier-ama/` since 2026-12-13, so `/dossier-ama/`
+and everything under it answer 301 to the new URL (`/dossier-ama/` to `/dossier-ama`,
+`/dossier-ama/explore` to `/dossier-ama-explore`); old `#/…` links, which a server never
+sees, are forwarded by a few lines of script on the landing page.
 
 Rules:
 
@@ -34,6 +71,41 @@ Rules:
 - **Withdrawn** entities return a tombstone page with the card and the reason, not a 404.
 - The existing in-app routes (`#/site/<id>`) stay as views inside the explorer and
   link to the permalink as canonical.
+- No trailing slash: the canonical link and every internal link use the bare form.
+
+## 1a. Landing and index pages (DECISIONS D60, D63)
+
+| Page | URL | How it is made |
+|---|---|---|
+| Landing | `/dossier-ama` | static, built from the pinned edition |
+| Explorer | `/dossier-ama-explore` | the interactive application; its state is in its own URL |
+| State | `/dossier-ama-queensland` | static |
+| Commodity | `/dossier-ama-gold` | static |
+| State by commodity | `/dossier-ama-gold-in-queensland` | static |
+| Status | `/dossier-ama-abandoned-mines`, with a place: `/dossier-ama-abandoned-mines-in-queensland` | static |
+| District or goldfield | `/dossier-ama-palmer-river-goldfield` | static, once boundaries are in |
+| Later pages of a list | `/dossier-ama-gold-in-queensland-page-2` | static |
+| Data section | `/dossier-ama-data`, `/dossier-ama-data-sources`, `/dossier-ama-data-source-au-qld-minocc`, `/dossier-ama-data-tables`, `/dossier-ama-data-table-sites`, `/dossier-ama-data-ontology`, `/dossier-ama-data-pipeline`, `/dossier-ama-data-licences`; and `/dossier-ama-about` | static |
+| Site | `/dossier-ama-<slug>-<id>` | Worker, on request, cached |
+
+One flat namespace needs rules so two pages never want the same slug: a fixed list of
+reserved words (`explore`, `assets`, `about`, `data` and everything beginning `data-`,
+and the `model-` prefix); index slugs come
+from a generated table that is checked for collisions at build time (a place and a
+commodity with the same word get a qualifier); a site slug always ends in its id. Shape alone does not separate the two
+("queensland" is itself ten valid id characters), so the router resolves in a fixed
+order: reserved words, then the generated index table, then a site whose id is the
+trailing ten characters **and exists in the data**; the build fails if an index slug's
+last ten characters equal a live site id. A request with a trailing slash or an old nested or hash
+URL is redirected to the flat one. Goldspur follows the same rules
+(`/dossier-goldspur-conditions`, `/dossier-goldspur-palmer-river-map-au-001`).
+
+Index pages are paginated lists with counts, breadcrumbs, a light map, links up, down
+and sideways, and a link to the same selection in the explorer; the explorer links back.
+An index with fewer than ten sites is not given its own page: it is merged into its
+parent, or kept with `noindex`. Page titles and descriptions are generated from the
+data ("Abandoned gold mines in Queensland: 4,212 sites"). The sitemap index is split by
+type (indexes, sites by region). Paths use the same slugs as the identifier scheme.
 
 ## 2. Rendering at this scale
 

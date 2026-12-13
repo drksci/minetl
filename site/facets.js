@@ -25,13 +25,13 @@ const abbr = (code) => (code ? code.split("-").pop() : "None");
 // ---- the facet model: every list facet described once, used by rail, chips, editor and menu
 function model(meta, totals) {
   const comm = meta.commodity.values.map((v, i) => ({ v: v.code, i, label: commodityLabel(v), short: v.name || v.code, group: CATEGORY[v.category] || v.category, total: totals.commodity[i], search: (commodityLabel(v) + " " + v.raw.join(" ")).toLowerCase(), raw: v.category === "unmapped" }));
-  const a1 = meta.admin1.values.map((code, i) => ({ v: code ?? "_none", i, label: meta.admin1.names[i] || "No state recorded", short: abbr(code) })).sort((a, b) => (a.v === "_none") - (b.v === "_none") || a.label.localeCompare(b.label));
+  const a1 = meta.admin1.values.map((code, i) => ({ v: code ?? "_none", i, label: meta.admin1.names[i] || "No region recorded", short: abbr(code) })).sort((a, b) => (a.v === "_none") - (b.v === "_none") || a.label.localeCompare(b.label));
   return [
     { key: "commodity", title: "Commodity", count: "commodity", values: [...comm].sort((a, b) => b.total - a.total), groups: true, exclude: true, top: 6, search: true },
     { key: "kind", title: "Type", stateKey: "kind", count: "kind", values: meta.kinds.map((k, i) => ({ v: k.key, i, label: k.label, short: k.label, title: KIND_TITLE[k.key] })), note: "name or record",
       noteTitle: `A word in the site name, or the recorded working type (recorded only in ${totals.wtStates.join(" and ") || "no source"})` },
     { key: "status", title: "Status", stateKey: "status", count: "status", values: meta.status.values.map((s, i) => ({ v: s, i, label: STATUS_SHORT[s] || meta.status.labels[i], short: meta.status.labels[i], status: s, legacy: meta.status.legacy[i] })) },
-    { key: "admin1", title: "State", stateKey: "admin1", count: "admin1", values: a1, inCrumbs: true },
+    { key: "admin1", title: "Region", stateKey: "admin1", count: "admin1", values: a1, inCrumbs: true },
     { key: "production", title: "Production", stateKey: "prod", count: "production", values: ["yes", "no", "none"].map((k) => ({ v: k, i: meta.production.values.map(prodKey).indexOf(k), label: PROD[k], short: PROD[k] })),
       note: totals.prodCodes.length ? `${totals.prodCodes.join(", ")} only` : "", noteTitle: `Recorded only in ${totals.prodStates.join(", ")}: ${n(totals.prodKnown)} sites` },
   ];

@@ -10,4 +10,5 @@ committed to this repository, by a CocoIndex pipeline run from GitHub Actions.
 4. `tests/test_data_contract.py` is the acceptance test for data. Never edit it to pass.
 5. If the spec is silent or looks wrong, stop and say so in the pull request; do not guess.
 6. Upstream servers are slow and sometimes down. Retry later; never bypass TLS or bot
-   protection. Print aggregates, not rows.
+   protection. The one exception, approved by the owner on 2026-12-13, is in
+   `docs/DECISIONS.md` D70 (one named host, narrowest method first); it never widens. Print aggregates, not rows.

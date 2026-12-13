@@ -75,7 +75,7 @@ export async function dataPage(index, sources) {
   for (const s of Object.values(sources)) (lic[s.licence] ||= []).push(s);
   const licHtml = Object.entries(lic).map(([l, ss]) => `<li>${link(ss[0].licence_url, l)}: ${ss.map((s) => esc(s.publisher)).filter((v, i, a) => a.indexOf(v) === i).join(", ")}. Attribution is required; see <a href="#/sources">sources</a>.</li>`).join("");
   const total = index.sites.reduce((a, e) => a + e.rows, 0);
-  const url = `${DATA}gold/sites/AU/AU-SA.parquet`, mem = `${DATA}gold/${index.members}`;
+  const url = `${DATA}gold/${index.sites[0].path}`, mem = `${DATA}gold/${index.members}`;
   const duck = `INSTALL httpfs; LOAD httpfs;\nSELECT status, count(*) AS sites\nFROM read_parquet('${url}')\nGROUP BY ALL ORDER BY sites DESC;`;
   const py = `import duckdb\ncon = duckdb.connect()\ncon.sql("INSTALL httpfs; LOAD httpfs")\nprint(con.sql("""\n  SELECT s.name, s.status, m.site_uid, m.match_rule\n  FROM read_parquet('${url}') s\n  JOIN read_parquet('${mem}') m USING (ama_id)\n  WHERE s.is_legacy LIMIT 10\n"""))`;
   return `<div class="label">Data</div><h1>Data</h1>
@@ -97,7 +97,7 @@ export function aboutPage(sources) {
     <h2>Where it comes from</h2>
     <p>Open government datasets from ${esc(names)}, harmonised and merged into one record per site where several sources describe the same place. Every record links back to its source rows.</p>
     <h2>Known gaps</h2>
-    <ul><li>Victoria publishes no status, so its sites are <b>unknown</b> unless another source says otherwise, and mostly stay out of the default view.</li>
+    <ul><li>Some regional sources publish no status, so their sites are <b>unknown</b> unless another source says otherwise, and mostly stay out of the default view; the sources page shows each status map.</li>
     <li>Commodities are not mapped for every source.</li>
     <li>Federal records that match no state record have no region.</li>
     <li>Some federal records are outside Australia and have no country.</li>

@@ -4,8 +4,7 @@ AU:
   name: Australia
   bbox: [96.0, -55.0, 168.0, -8.0]   # lon_min, lat_min, lon_max, lat_max; a sanity check, not a border
   priority_band: [1, 999]            # source priorities for this country live in this range
-  # ISO 3166-2 subdivision names, shown by the explorer (breadcrumbs, State facet, entry view).
-  admin1:
+  admin1:                            # first-level regions: ISO 3166-2 code -> English name
     AU-ACT: Australian Capital Territory
     AU-NSW: New South Wales
     AU-NT: Northern Territory

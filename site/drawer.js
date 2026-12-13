@@ -100,7 +100,7 @@ export class Drawer {
     this.root.querySelector("#tp-summary").innerHTML = `
       <dl class="kv">
         <dt>Position</dt><dd><span class="mono">${ll}</span> <button type="button" class="copy" data-act="copy" data-copy="${ll}" aria-label="Copy coordinates">copy</button><br><span class="mute">${acc || "accuracy: loading…"}</span></dd>
-        <dt>State</dt><dd>${esc(meta.admin1.names[X.admin1[i]] || "Not recorded")}${meta.country.names[X.country[i]] ? `, ${esc(meta.country.names[X.country[i]])}` : ""}</dd>
+        <dt>Region</dt><dd>${esc(meta.admin1.names[X.admin1[i]] || "Not recorded")}${meta.country.names[X.country[i]] ? `, ${esc(meta.country.names[X.country[i]])}` : ""}</dd>
         <dt>Discovered</dt><dd>${X.year[i] || '<span class="mute">Not recorded</span>'}</dd>
         <dt>Working</dt><dd>${wt ? esc(wt.replace("_", " ").toLowerCase()) : '<span class="mute">Not recorded</span>'}</dd>
         <dt>Production</dt><dd>${pr === true ? "Recorded" : pr === false ? "None recorded" : '<span class="mute">Not recorded</span>'}</dd>

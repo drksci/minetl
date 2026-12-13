@@ -1,4 +1,4 @@
-# Live resources, artifacts and the proxy
+# Live resources and artifacts
 
 Status: specified, not built (owner direction 2026-12-13; DECISIONS D46, D47). The source
 registry itself, with every source checked live, is [SOURCES-REGISTRY.md](SOURCES-REGISTRY.md).
@@ -11,7 +11,7 @@ registry itself, with every source checked live, is [SOURCES-REGISTRY.md](SOURCE
 | Examples | national geophysics grids, cadastre, tenure, surface geology, hydrology, climate | bronze, silver and gold tables; report PDFs; extracted plans; imagery chips; OCR text; embeddings; terrain metrics; cards; the queue and this registry |
 | Stored on Hugging Face | **no**: only a record describing it | **yes**, with checksum and provenance; the licence gate picks public or private |
 | Id | `ama://resource/<jurisdiction>/<custodian>/<name>` | `ama://artifact/sha256/<hex>`, pointed at from a logical id (`ama://doc/…`, a table row) |
-| Reached through | our proxy (section 3) | the storage port (SPEC-HF section 3) |
+| Reached through | our pipelines' adapters; never a public API (section 3) | the storage port (SPEC-HF section 3) |
 
 The rule for analysis: a per-site job asks a live resource only for the window it needs,
 when it needs it, and stores **the derived result**, never the source layer, with the
@@ -43,29 +43,27 @@ A scheduled Action re-fetches each capabilities document weekly, updates the has
 and dates, and opens an issue when a resource changes or goes down. A changed hash is how
 we learn a layer was renamed before a map breaks.
 
-## 3. The proxy
+## 3. Reaching live resources (internal plumbing only)
 
-Clients and pipelines never call a third-party service directly. They call
-`/dossier-ama/api/r/<resource path>/…`, a route of our Worker (or a second Worker if the
-script grows), which:
+**AMA and Goldspur are a public website and index, not a service** (owner, DECISIONS
+D61): no public API, no query endpoints for third parties, no accounts or keys, no
+client library. People get static pages, the explorer, and downloadable files.
 
-- looks the resource up by id and **refuses anything not in the registry**, so it is
-  never an open proxy;
-- translates to the upstream protocol and passes through only whitelisted parameters;
-- caches at the edge **only as far as the source's terms and cache headers allow**
-  (`terms` in the record; default is to honour upstream headers, and no caching where
-  terms forbid it);
-- rate-limits per resource and per visitor, and sends a descriptive user agent with a
-  contact address;
-- adds CORS for our origins, and the required attribution as a response header and in
-  the layer metadata the map shows;
-- keeps any key server-side;
-- lets a resource be swapped or given a fallback by editing the registry, with no client
-  change.
+So "the proxy" is not a product. Live resources are reached in two ways only:
 
-Mapbox is not proxied: its terms require its content to come straight from its API (D39).
-Resources with `sensitivity` other than `none`, or `licence_evidence: unread`, are
-available to pipelines only, not to the public route.
+1. **By our build and pipelines**, through the resource adapters, from GitHub Actions.
+   Nothing public is involved.
+2. **By our own pages, only where an overlay cannot be shipped as a file.** The first
+   choice for any map overlay is a static artifact we are licensed to hold (PMTiles, a
+   cloud-optimised raster) served with the site. Where the licence allows display but
+   not a copy, a narrow same-origin pass-through may serve tiles or images for that one
+   registered layer: fixed request shapes, our origins only, no free-form parameters, no
+   documentation, no listing. It refuses everything else.
+
+Either way the rules of the registry hold: caching only as far as the source's terms
+allow, a descriptive user agent, attribution shown with the layer, keys never sent to
+the browser, sensitive and unread-licence resources never shown publicly, and Mapbox
+never proxied (D39). Swapping or adding a fallback for a resource is a registry edit.
 
 ## 4. Snapshots
 
