@@ -64,8 +64,34 @@ def products(ctx: Context) -> list[str]:
     return sorted(p.stem for p in d.glob("*.json")) if d.is_dir() else []
 
 
+def adapt(m: dict) -> dict:
+    """L1's manifest (`discovered`, per-table `objects` with a `role`, `rows_landed`, `rows_published`, `geometry`,
+    `fields_observed`) as the shape described above. A manifest already in that shape is returned unchanged.
+    The data object of a service table is hashed over the decompressed canonical NDJSON (`hash_of: ndjson`)."""
+    if "discovered" not in m:
+        return m
+    tables, originals = {}, []
+    for tid, t in sorted(m["tables"].items()):
+        data = [o["sha256"] for o in t["objects"] if o["role"] == "data"]
+        for o in t["objects"]:
+            if o["role"] == "original":
+                originals.append({"sha256": o["sha256"], "ext": o["uri"].rsplit(".", 1)[-1], "bytes": o["bytes"],
+                                  "name": m["discovered"].get(tid, {}).get("name")})
+        if not data:
+            continue
+        fields = t.get("fields") or [{"name": f["name"], "type": "|".join(f["types"])} for f in t.get("fields_observed") or []]
+        tables[tid] = {
+            "name": m["discovered"].get(tid, {}).get("name", tid), "objects": data, "rows": t["rows_landed"],
+            "publisher_rows": t["rows_published"], "fields": fields, "geometry_type": t.get("geometry"), "crs": t.get("crs"),
+            "access_step": t.get("access_step"), "fetched_at": t.get("fetched"), "key": t.get("key"),
+            **({"count_mismatch_reason": t["count_mismatch_reason"]} if t.get("count_mismatch_reason") else {}),
+        }
+    return {"product": m["product"], "adapter": m["adapter"], "tables": tables, "originals": originals,
+            "excluded": {k: d["excluded"] for k, d in sorted(m["discovered"].items()) if d.get("excluded")}}
+
+
 def read(ctx: Context, product: str) -> dict:
-    return json.loads((ctx.products_dir() / f"{product}.json").read_text())
+    return adapt(json.loads((ctx.products_dir() / f"{product}.json").read_text()))
 
 
 def normalise_crs(crs) -> str | None:

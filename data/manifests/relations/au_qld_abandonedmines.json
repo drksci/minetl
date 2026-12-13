@@ -1,0 +1,833 @@
+{
+ "candidate_keys": {
+  "105": [
+   "ams_id",
+   "objectid"
+  ],
+  "110": [
+   "ams_id",
+   "objectid"
+  ],
+  "14": [
+   "program_site_id",
+   "mine_name",
+   "objectid"
+  ],
+  "25": [
+   "objectid",
+   "proj_area"
+  ],
+  "44": [
+   "objectid"
+  ],
+  "45": [
+   "objectid"
+  ],
+  "60": [
+   "objectid"
+  ],
+  "62": [
+   "objectid"
+  ],
+  "63": [
+   "objectid"
+  ],
+  "65": [
+   "ams_id",
+   "objectid"
+  ],
+  "70": [
+   "ams_id",
+   "objectid"
+  ],
+  "75": [
+   "ams_id",
+   "objectid"
+  ],
+  "85": [
+   "ams_id",
+   "objectid"
+  ],
+  "90": [
+   "ams_id",
+   "objectid"
+  ],
+  "95": [
+   "ams_id",
+   "objectid"
+  ]
+ },
+ "declared": [],
+ "inputs": "ec169f51110d7be975a28c93d846bdc5d393c8655616a6952865294918404bc4",
+ "measured": [
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "105"
+   },
+   "child_distinct": 407,
+   "child_rows": 407,
+   "child_rows_matched": 403,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 0.9902,
+   "matched_distinct": 403,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "95"
+   },
+   "parent_distinct": 424,
+   "row_match_rate": 0.9902,
+   "span_ratio": 0.9442,
+   "unmatched_child_distinct": 4,
+   "unmatched_child_rows": 4,
+   "unmatched_parent_distinct": 21
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "minocc_id",
+    "product": "au_qld_abandonedmines",
+    "table": "110"
+   },
+   "child_distinct": 12,
+   "child_rows": 33,
+   "child_rows_matched": 33,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 12,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "minocc_id",
+    "product": "au_qld_abandonedmines",
+    "table": "45"
+   },
+   "parent_distinct": 1540,
+   "row_match_rate": 1.0,
+   "span_ratio": 0.1074,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 1528
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "44"
+   },
+   "child_distinct": 1028,
+   "child_rows": 1028,
+   "child_rows_matched": 1028,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 1028,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "75"
+   },
+   "parent_distinct": 1714,
+   "row_match_rate": 1.0,
+   "span_ratio": 0.5995,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 686
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "direction",
+    "product": "au_qld_abandonedmines",
+    "table": "45"
+   },
+   "child_distinct": 252,
+   "child_rows": 594,
+   "child_rows_matched": 590,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.996,
+   "matched_distinct": 251,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "105"
+   },
+   "parent_distinct": 407,
+   "row_match_rate": 0.9933,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 4,
+   "unmatched_parent_distinct": 156
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "direction",
+    "product": "au_qld_abandonedmines",
+    "table": "45"
+   },
+   "child_distinct": 252,
+   "child_rows": 594,
+   "child_rows_matched": 590,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.996,
+   "matched_distinct": 251,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "44"
+   },
+   "parent_distinct": 1028,
+   "row_match_rate": 0.9933,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 4,
+   "unmatched_parent_distinct": 777
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "direction",
+    "product": "au_qld_abandonedmines",
+    "table": "45"
+   },
+   "child_distinct": 252,
+   "child_rows": 594,
+   "child_rows_matched": 590,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.996,
+   "matched_distinct": 251,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "63"
+   },
+   "parent_distinct": 8345,
+   "row_match_rate": 0.9933,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 4,
+   "unmatched_parent_distinct": 8094
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "direction",
+    "product": "au_qld_abandonedmines",
+    "table": "45"
+   },
+   "child_distinct": 252,
+   "child_rows": 594,
+   "child_rows_matched": 590,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.996,
+   "matched_distinct": 251,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "75"
+   },
+   "parent_distinct": 1714,
+   "row_match_rate": 0.9933,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 4,
+   "unmatched_parent_distinct": 1463
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "direction",
+    "product": "au_qld_abandonedmines",
+    "table": "45"
+   },
+   "child_distinct": 252,
+   "child_rows": 594,
+   "child_rows_matched": 587,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9841,
+   "matched_distinct": 248,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "95"
+   },
+   "parent_distinct": 424,
+   "row_match_rate": 0.9882,
+   "span_ratio": null,
+   "unmatched_child_distinct": 4,
+   "unmatched_child_rows": 7,
+   "unmatched_parent_distinct": 176
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "60"
+   },
+   "child_distinct": 337,
+   "child_rows": 337,
+   "child_rows_matched": 337,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 337,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "105"
+   },
+   "parent_distinct": 407,
+   "row_match_rate": 1.0,
+   "span_ratio": 0.8276,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 70
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "60"
+   },
+   "child_distinct": 337,
+   "child_rows": 337,
+   "child_rows_matched": 334,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 0.9911,
+   "matched_distinct": 334,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "95"
+   },
+   "parent_distinct": 424,
+   "row_match_rate": 0.9911,
+   "span_ratio": 0.7814,
+   "unmatched_child_distinct": 3,
+   "unmatched_child_rows": 3,
+   "unmatched_parent_distinct": 90
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "mine_name",
+    "product": "au_qld_abandonedmines",
+    "table": "62"
+   },
+   "child_distinct": 22,
+   "child_rows": 165,
+   "child_rows_matched": 163,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9091,
+   "matched_distinct": 20,
+   "name_similar": true,
+   "normalisation": "digits",
+   "parent": {
+    "column": "mine_name",
+    "product": "au_qld_abandonedmines",
+    "table": "45"
+   },
+   "parent_distinct": 52,
+   "row_match_rate": 0.9879,
+   "span_ratio": null,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 2,
+   "unmatched_parent_distinct": 32
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "63"
+   },
+   "child_distinct": 8345,
+   "child_rows": 8345,
+   "child_rows_matched": 8227,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 0.9859,
+   "matched_distinct": 8227,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "45"
+   },
+   "parent_distinct": 10439,
+   "row_match_rate": 0.9859,
+   "span_ratio": 1.6644,
+   "unmatched_child_distinct": 118,
+   "unmatched_child_rows": 118,
+   "unmatched_parent_distinct": 2212
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "70"
+   },
+   "child_distinct": 113,
+   "child_rows": 113,
+   "child_rows_matched": 113,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 113,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "65"
+   },
+   "parent_distinct": 166,
+   "row_match_rate": 1.0,
+   "span_ratio": 0.6788,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 53
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "70"
+   },
+   "child_distinct": 21,
+   "child_rows": 28,
+   "child_rows_matched": 25,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9048,
+   "matched_distinct": 19,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "14"
+   },
+   "parent_distinct": 99,
+   "row_match_rate": 0.8929,
+   "span_ratio": null,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 3,
+   "unmatched_parent_distinct": 80
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "75"
+   },
+   "child_distinct": 15,
+   "child_rows": 40,
+   "child_rows_matched": 38,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.8667,
+   "matched_distinct": 13,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "14"
+   },
+   "parent_distinct": 99,
+   "row_match_rate": 0.95,
+   "span_ratio": null,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 2,
+   "unmatched_parent_distinct": 86
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "75"
+   },
+   "child_distinct": 15,
+   "child_rows": 40,
+   "child_rows_matched": 38,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.8667,
+   "matched_distinct": 13,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "95"
+   },
+   "parent_distinct": 77,
+   "row_match_rate": 0.95,
+   "span_ratio": null,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 2,
+   "unmatched_parent_distinct": 64
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "85"
+   },
+   "child_distinct": 118,
+   "child_rows": 118,
+   "child_rows_matched": 118,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 118,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "65"
+   },
+   "parent_distinct": 166,
+   "row_match_rate": 1.0,
+   "span_ratio": 0.7273,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 48
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "85"
+   },
+   "child_distinct": 38,
+   "child_rows": 62,
+   "child_rows_matched": 58,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9474,
+   "matched_distinct": 36,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "95"
+   },
+   "parent_distinct": 77,
+   "row_match_rate": 0.9355,
+   "span_ratio": null,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 4,
+   "unmatched_parent_distinct": 41
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "85"
+   },
+   "child_distinct": 38,
+   "child_rows": 62,
+   "child_rows_matched": 54,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.8684,
+   "matched_distinct": 33,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "14"
+   },
+   "parent_distinct": 99,
+   "row_match_rate": 0.871,
+   "span_ratio": null,
+   "unmatched_child_distinct": 5,
+   "unmatched_child_rows": 8,
+   "unmatched_parent_distinct": 66
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "90"
+   },
+   "child_distinct": 110,
+   "child_rows": 110,
+   "child_rows_matched": 110,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 110,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "75"
+   },
+   "parent_distinct": 1714,
+   "row_match_rate": 1.0,
+   "span_ratio": 0.7647,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 1604
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "90"
+   },
+   "child_distinct": 110,
+   "child_rows": 110,
+   "child_rows_matched": 109,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 0.9909,
+   "matched_distinct": 109,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "44"
+   },
+   "parent_distinct": 1028,
+   "row_match_rate": 0.9909,
+   "span_ratio": 1.2756,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 1,
+   "unmatched_parent_distinct": 919
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "90"
+   },
+   "child_distinct": 110,
+   "child_rows": 110,
+   "child_rows_matched": 108,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 0.9818,
+   "matched_distinct": 108,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "105"
+   },
+   "parent_distinct": 407,
+   "row_match_rate": 0.9818,
+   "span_ratio": 3.2266,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 2,
+   "unmatched_parent_distinct": 299
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "90"
+   },
+   "child_distinct": 110,
+   "child_rows": 110,
+   "child_rows_matched": 108,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 0.9818,
+   "matched_distinct": 108,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "60"
+   },
+   "parent_distinct": 337,
+   "row_match_rate": 0.9818,
+   "span_ratio": 3.8988,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 2,
+   "unmatched_parent_distinct": 229
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "90"
+   },
+   "child_distinct": 110,
+   "child_rows": 110,
+   "child_rows_matched": 108,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 0.9818,
+   "matched_distinct": 108,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "65"
+   },
+   "parent_distinct": 166,
+   "row_match_rate": 0.9818,
+   "span_ratio": 7.9394,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 2,
+   "unmatched_parent_distinct": 58
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "90"
+   },
+   "child_distinct": 110,
+   "child_rows": 110,
+   "child_rows_matched": 108,
+   "child_type": "int64",
+   "cross_product": false,
+   "match_rate": 0.9818,
+   "matched_distinct": 108,
+   "name_similar": false,
+   "normalisation": "exact",
+   "parent": {
+    "column": "objectid",
+    "product": "au_qld_abandonedmines",
+    "table": "70"
+   },
+   "parent_distinct": 113,
+   "row_match_rate": 0.9818,
+   "span_ratio": 11.6964,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 2,
+   "unmatched_parent_distinct": 5
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "90"
+   },
+   "child_distinct": 48,
+   "child_rows": 101,
+   "child_rows_matched": 97,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9792,
+   "matched_distinct": 47,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "14"
+   },
+   "parent_distinct": 99,
+   "row_match_rate": 0.9604,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 4,
+   "unmatched_parent_distinct": 52
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "95"
+   },
+   "child_distinct": 77,
+   "child_rows": 319,
+   "child_rows_matched": 300,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9091,
+   "matched_distinct": 70,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "program_site_id",
+    "product": "au_qld_abandonedmines",
+    "table": "14"
+   },
+   "parent_distinct": 99,
+   "row_match_rate": 0.9404,
+   "span_ratio": null,
+   "unmatched_child_distinct": 7,
+   "unmatched_child_rows": 19,
+   "unmatched_parent_distinct": 29
+  }
+ ],
+ "pairs": {
+  "cap_reached": false,
+  "screened_out_by_size": 2089,
+  "tested": 1889
+ },
+ "product": "au_qld_abandonedmines",
+ "relate_version": 1,
+ "thresholds": {
+  "accept_rate": 0.8,
+  "min_distinct": 10,
+  "min_matched": 10,
+  "strong_rate": 0.98
+ }
+}

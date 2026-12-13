@@ -1,0 +1,198 @@
+# Products (SPEC-INGEST 4.1): what a publisher offers as one thing. One file per country: catalog/products/<cc>.yaml.
+# adapter  arcgis_service | wfs_service | package        family  registry | documents | context
+# tables   `all`, or a list of table ids                 exclude {table id: reason}; a group layer needs none
+# budget   requests, bytes, minutes (SPEC-INGEST 4.5); a product that reaches it is `partial`
+# count_mismatch_reason {table id: why landed rows may differ from the publisher's count}
+# keys     {table id: unique key field} for a wfs_service whose key is not found by name
+# Licence fields are copied from the matching source in catalog/sources/au.yaml (anchors below).
+# Keys starting with an underscore are shared blocks, not products.
+
+_licence_qld_mining: &licence_qld_mining
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_qld_abandoned: &licence_qld_abandoned
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer (the service that holds layer 45, Mine openings), served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' Layer 45's own copyrightText reads '© State of Queensland (Department of Resources) 2023'. No data.qld.gov.au dataset record for this service exists (searched)."
+  licence_statement_url: "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_nsw: &licence_nsw
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "Geological Survey of NSW"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The publisher's own WFS GetCapabilities (service metadata) gives AccessConstraints 'CC-BY-4.0 International Attribution' and Fees NONE. No attribution wording beyond naming the Geological Survey of NSW was found; no separate catalogue record for this layer was located."
+  licence_statement_url: "https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_ga: &licence_ga
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "Copyright Commonwealth of Australia (Geoscience Australia) 2022"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE."
+  licence_statement_url: "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_qld_minocc_db: &licence_qld_minocc_db
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+au_qld_miningresources:
+  <<: *licence_qld_mining
+  title: Queensland Mining Resources (MapServer, 21 feature layers)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  family: registry
+  adapter: arcgis_service
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer
+  cadence: weekly
+  page_size: 1000
+  tables: all
+  exclude: {}
+  budget: {requests: 3000, bytes: 3000000000, minutes: 90}
+
+au_qld_abandonedmines:
+  <<: *licence_qld_abandoned
+  title: Queensland Abandoned Mines (MapServer, 15 feature layers)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  family: registry
+  adapter: arcgis_service
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer
+  cadence: weekly
+  page_size: 1000
+  geometry_window: 500   # object ids per geometry request when the server refuses a page with geometry (layer 45)
+  tables: all
+  exclude: {}
+  budget: {requests: 3000, bytes: 3000000000, minutes: 90}
+
+au_qld_minocc_db:
+  <<: *licence_qld_minocc_db
+  title: Queensland Mineral Occurrence Data (database extract, ds000004)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  family: registry
+  adapter: package
+  url: https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip
+  cadence: weekly
+  metadata_url: https://geoscience.data.qld.gov.au/api/3/action/package_show?id=ds000004
+  ext: zip
+  table_id: queensland-mineral-occurrence-data
+  access_step: 3   # a plain request gets HTTP 202 with x-amzn-waf-action: challenge (2026-12-13); start at the browser step
+  pin:
+    sha256: 6ad8fef2b4e8d0b41b2d6ade205c6a1b26f4e3531e43a3ee6e23aa78a780fe43
+    bytes: 44594759
+  tables: all
+  exclude: {}
+  budget: {requests: 20, bytes: 500000000, minutes: 15}
+
+au_nsw_gs:
+  <<: *licence_nsw
+  title: Geological Survey of NSW GeoServer (gs)
+  publisher: Geological Survey of NSW
+  country: AU
+  admin1: AU-NSW
+  family: registry
+  adapter: wfs_service
+  url: https://gs.geoscience.nsw.gov.au/geoserver/ows
+  cadence: weekly
+  page_size: 2000
+  tables: all
+  exclude:
+    gsml_CGI_NumericValue: "A GeoSciML data type that the service lists but refuses to serve as features (GetFeature returns HTTP 400, 2026-12-13); it is not a table of rows."
+    gsml_Borehole: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    gsmlp_BoreholeView: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    mt_MineralTenement: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    pt_PetroleumTenement: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+  budget: {requests: 2000, bytes: 2000000000, minutes: 60}
+
+au_nsw_public_gs:
+  <<: *licence_nsw
+  title: Geological Survey of NSW public GeoServer (public-gs)
+  publisher: Geological Survey of NSW
+  country: AU
+  admin1: AU-NSW
+  family: registry
+  adapter: wfs_service
+  url: https://public-gs.geoscience.nsw.gov.au/geoserver/ows
+  cadence: weekly
+  page_size: 2000
+  tables: all
+  exclude:
+    drilling_drilling_drillholes: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    drilling_drilling_drillholes_coal: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    drilling_drilling_drillholes_core_library: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    drilling_drilling_drillholes_csg: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    drilling_drilling_drillholes_hyperspectral: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    drilling_drilling_drillholes_minerals: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    drilling_drilling_drillholes_petroleum: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    field-observations_field_observations: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geochemistry_geochemistry_assay_drillhole: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geochemistry_geochemistry_assay_surface: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geochemistry_geochemistry_isotope: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geochemistry_geochemistry_whole_rock_drillhole: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geochemistry_geochemistry_whole_rock_hydro: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geochemistry_geochemistry_whole_rock_surface: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geology-misc_geology_provinces_basins: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geophys-surveys_geophysics_250k_suite: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geophys-surveys_geophysics_seismic_lines: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geophys-surveys_geophysics_seismic_lines_limited: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geophys-surveys_geophysics_seismic_surveys: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geophys-surveys_geophysics_surveys_company_air: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geophys-surveys_geophysics_surveys_company_air_no_download: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geophys-surveys_geophysics_surveys_company_ground: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geophys-surveys_geophysics_surveys_government_air: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    geophys-surveys_geophysics_surveys_government_ground: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    mining-and-exploration_admin_mineral_allocation_areas: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    mining-and-exploration_titles_ancillary_mining_areas: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    mining-and-exploration_titles_title_applications: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    mining-and-exploration_titles_title_granted: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    mining-and-exploration_titles_title_historic: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    minview-context_admin_bounds_fossicking_districts: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    minview-context_admin_bounds_lots_commonwealth_land: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    minview-context_admin_mapblock: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    minview-context_admin_mapunit: "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+  budget: {requests: 3000, bytes: 3000000000, minutes: 90}
+
+au_nat_earthresource:
+  <<: *licence_ga
+  title: Geoscience Australia Earth Resources (WFS)
+  publisher: Geoscience Australia
+  country: AU
+  admin1: null
+  family: registry
+  adapter: wfs_service
+  url: https://services.ga.gov.au/gis/earthresource/ows
+  cadence: weekly
+  page_size: 2000
+  tables: all
+  exclude: {}
+  budget: {requests: 3000, bytes: 3000000000, minutes: 90}
