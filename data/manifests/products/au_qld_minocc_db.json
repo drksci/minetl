@@ -21,17 +21,17 @@
   "queensland-mineral-occurrence-data": {
    "access": [
     {
-     "host": "geoscience.data.qld.gov.au",
-     "how": "browser",
-     "note": "44594759 bytes",
+     "host": "evidence",
+     "how": "pin",
+     "note": "stored object matches the pin",
      "ok": true,
-     "status": 200,
-     "step": 3
+     "status": null,
+     "step": 5
     }
    ],
-   "access_step": 3,
+   "access_step": 5,
    "crs": null,
-   "fetched": "2026-12-13T22:59:11Z",
+   "fetched": "2026-12-13T23:20:32Z",
    "fields": [],
    "geometry": null,
    "geometry_gaps": 0,
