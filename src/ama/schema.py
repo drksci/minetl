@@ -1,0 +1,93 @@
+"""Canonical schemas. This file is the single source of truth for silver and gold columns.
+
+Changing a column here is a schema change: bump SCHEMA_VERSION and update docs/SPEC.md.
+"""
+from __future__ import annotations
+
+import pyarrow as pa
+
+SCHEMA_VERSION = 1
+
+STATUS = [
+    "OPERATING",  # producing now
+    "INTERMITTENT",  # worked seasonally / on and off
+    "CARE_MAINTENANCE",
+    "CLOSED",  # ceased / shut / historic, no remediation information
+    "ABANDONED",  # source explicitly says abandoned
+    "REHABILITATED",  # closed and remediated
+    "UNDEVELOPED",  # occurrence / prospect / never worked
+    "OTHER",
+    "UNKNOWN",
+]
+LEGACY_STATUS = ["CLOSED", "ABANDONED", "REHABILITATED"]  # what AMA is an atlas of
+
+WORKING_TYPE = ["UNDERGROUND", "OPEN_CUT", "QUARRY", "DIGGINGS", "ALLUVIAL", "OTHER"]
+
+_S = pa.string()
+
+# One row per (source, native id). Sorted by site_uid.
+SILVER = pa.schema(
+    [
+        ("site_uid", _S),  # "<source_id>:<native_id>", stable primary key
+        ("source_id", _S),
+        ("native_id", _S),
+        ("name", _S),
+        ("alt_names", pa.list_(_S)),
+        ("status", _S),  # one of STATUS
+        ("status_raw", _S),  # source value, verbatim
+        ("site_class_raw", _S),
+        ("working_type", _S),  # one of WORKING_TYPE or null
+        ("working_type_raw", _S),
+        ("commodities_raw", _S),
+        ("commodity_codes", pa.list_(_S)),  # source codes, upper-cased, sorted
+        ("primary_commodity_code", _S),
+        ("lon", pa.float64()),  # GDA2020 (GDA94 passed through, see coord_crs_src)
+        ("lat", pa.float64()),
+        ("coord_crs_src", _S),
+        ("coord_accuracy_m", pa.float64()),
+        ("discovery_year", pa.int32()),
+        ("has_production", pa.bool_()),
+        ("has_resource", pa.bool_()),
+        ("description", _S),
+        ("jurisdiction", _S),
+        ("licence", _S),
+        ("source_rows", pa.int32()),  # bronze rows collapsed into this site
+        ("row_hash", _S),  # sha256 of the bronze rows for this site, first 16 hex
+    ]
+)
+
+# One row per real-world legacy mine site. Sorted by ama_id.
+GOLD_SITES = pa.schema(
+    [
+        ("ama_id", _S),  # "AMA-" + 10 base32 chars, derived from the anchor member
+        ("name", _S),
+        ("alt_names", pa.list_(_S)),
+        ("status", _S),
+        ("working_type", _S),
+        ("commodity_codes", pa.list_(_S)),
+        ("primary_commodity_code", _S),
+        ("lon", pa.float64()),
+        ("lat", pa.float64()),
+        ("coord_accuracy_m", pa.float64()),
+        ("discovery_year", pa.int32()),
+        ("has_production", pa.bool_()),
+        ("description", _S),
+        ("jurisdiction", _S),
+        ("anchor_site_uid", _S),  # the member the id and default values come from
+        ("member_count", pa.int32()),
+        ("sources", pa.list_(_S)),  # distinct source_ids of members, sorted
+        ("licences", pa.list_(_S)),
+    ]
+)
+
+# One row per (ama_id, member silver row): the provenance of every merge.
+GOLD_MEMBERS = pa.schema(
+    [
+        ("ama_id", _S),
+        ("site_uid", _S),
+        ("source_id", _S),
+        ("is_anchor", pa.bool_()),
+        ("match_rule", _S),  # self | xref | name_geo | pin
+        ("match_score", pa.float64()),  # 1.0 for self/xref/pin
+    ]
+)

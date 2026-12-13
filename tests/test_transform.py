@@ -1,0 +1,61 @@
+import json
+
+from ama import fetch, gold, schema, transform
+
+MAPPING = {
+    "fields": {
+        "name": {"from": "n"},
+        "alt_names": {"from": "syn", "op": "split", "sep": ";"},
+        "status": {"from": "st", "op": "map", "map": "status"},
+        "status_raw": {"from": "st"},
+        "commodity_codes": {"from": "c", "op": "split", "sep": ","},
+        "has_production": {"from": "p", "op": "yn"},
+        "lon": {"from": "x"},
+        "lat": {"from": "y"},
+    },
+    "constants": {"jurisdiction": "SA"},
+    "maps": {"status": {"Abandoned": "ABANDONED"}},
+}
+
+
+def rec(i, **p):
+    base = {"n": f"Mine {i}", "syn": "B; A;", "st": "Abandoned", "c": "cu, Au", "p": "Y", "x": 138.0, "y": -30.0}
+    return {"id": str(i), "geometry": [138.0, -30.0], "properties": {**base, **p}}
+
+
+def test_silver_is_schema_exact_and_deterministic():
+    recs = [rec(2), rec(1), rec(1, c="U")]
+    t = transform.silver_table("src", recs, MAPPING)
+    assert t.schema.equals(schema.SILVER)
+    rows = t.to_pylist()
+    assert [r["site_uid"] for r in rows] == ["src:1", "src:2"]
+    assert rows[0]["source_rows"] == 2 and rows[1]["source_rows"] == 1
+    assert rows[0]["alt_names"] == ["A", "B"]
+    assert rows[0]["commodity_codes"] == ["AU", "CU"]
+    assert rows[0]["has_production"] is True
+    assert transform.to_parquet(t) == transform.to_parquet(transform.silver_table("src", recs, MAPPING))
+
+
+def test_unmapped_status_becomes_unknown_but_raw_is_kept():
+    row = transform.silver_table("src", [rec(1, st="Brand new value")], MAPPING).to_pylist()[0]
+    assert row["status"] == "UNKNOWN" and row["status_raw"] == "Brand new value"
+
+
+def test_bronze_keeps_every_row_and_source_column():
+    recs = [rec(1), rec(1, c="U")]
+    t = transform.bronze_table("src", recs, fetch.infer_schema(recs))
+    assert t.num_rows == 2
+    assert set(recs[0]["properties"]) <= set(t.schema.names)
+
+
+def test_schema_inference_widens():
+    recs = [{"properties": {"a": 1, "b": 1, "c": None}}, {"properties": {"a": 2.5, "b": "x", "c": None}}]
+    assert fetch.infer_schema(recs) == {"a": "float", "b": "string", "c": "null"}
+
+
+def test_bucket_and_ama_id_are_stable():
+    assert fetch.bucket_of("17", 8) == fetch.bucket_of("17", 8)
+    assert 0 <= fetch.bucket_of("17", 8) < 8
+    assert gold.ama_id("au_sa_mindep:17") == gold.ama_id("au_sa_mindep:17")
+    assert gold.ama_id("au_sa_mindep:17").startswith("AMA-") and len(gold.ama_id("x")) == 14
+    json.dumps(gold.ama_id("x"))

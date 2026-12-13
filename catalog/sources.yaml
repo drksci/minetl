@@ -1,0 +1,19 @@
+# Source catalogue. One entry per upstream dataset. `id` = au_<jurisdiction>_<dataset>.
+# Licence must be recorded and redistribution confirmed BEFORE `redistribute: true`;
+# sources with `redistribute: false` are processed in CI but their Parquet is not committed.
+au_sa_mindep:
+  title: SA Mines and Mineral Deposits (SARIG MINDEP)
+  publisher: Geological Survey of South Australia, Department for Energy and Mining
+  jurisdiction: SA
+  kind: wfs
+  url: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs
+  type_name: mines_and_mineral_deposits:all_mines_and_mineral_deposits
+  native_id: mineral_deposit_no
+  page_size: 2000
+  buckets: 8
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Department for Energy and Mining, the Government of South Australia, Mines and Mineral Deposits, sourced from SARIG"
+  redistribute: true

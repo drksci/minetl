@@ -1,0 +1,188 @@
+"""Mirror one source into raw/<source>/bucket-NN.ndjson and update its manifest.
+
+    python -m ama.fetch au_sa_mindep
+
+Change detection is by content: upstream WFS/ArcGIS endpoints rarely send ETag or
+Last-Modified, so we canonicalise every record (sorted keys, sorted by native id) and
+hash it. The manifest (committed) records the dataset hash, per-bucket hashes, row
+count and the field->type schema. It is only rewritten when content changes, so an
+unchanged upstream produces no git diff.
+
+Records are split into N hash buckets of the native id. Buckets are the unit of
+incremental processing (one CocoIndex component each) and of git diffs: a changed
+record rewrites one small Parquet file, not the whole dataset.
+
+Exit code 0 on success, 3 if any source failed (others still mirrored); `changed=true|false` is printed and written to
+$GITHUB_OUTPUT when present.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+import zlib
+
+from . import config
+
+UA = "ama-mirror/0.1 (+https://github.com/drksci/ama)"
+
+
+def _get_json(url: str, tries: int = 6) -> dict:
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001 - retry any transport/parse error
+            if i == tries - 1:
+                raise
+            print(f"  retry {i + 1} after {type(e).__name__}: {e}", file=sys.stderr)
+            time.sleep(5 * 2**i)
+    raise AssertionError
+
+
+def fetch_wfs(src: dict) -> list[dict]:
+    """Page a WFS 2.0 GeoJSON layer, sorted by native id so paging is stable."""
+    out: list[dict] = []
+    start = 0
+    while True:
+        q = urllib.parse.urlencode(
+            {
+                "service": "WFS",
+                "version": "2.0.0",
+                "request": "GetFeature",
+                "typeNames": src["type_name"],
+                "outputFormat": "application/json",
+                "sortBy": src["native_id"],
+                "count": src["page_size"],
+                "startIndex": start,
+            }
+        )
+        page = _get_json(f"{src['url']}?{q}")
+        feats = page.get("features", [])
+        for f in feats:
+            geom = f.get("geometry") or {}
+            coords = geom.get("coordinates") if geom.get("type") == "Point" else None
+            out.append({"geometry": coords, "properties": f["properties"]})
+        print(f"  fetched {len(out)} / {page.get('numberMatched', '?')}", file=sys.stderr)
+        if len(feats) < src["page_size"]:
+            return out
+        start += len(feats)
+
+
+FETCHERS = {"wfs": fetch_wfs}
+
+
+def bucket_of(native_id: str, n: int) -> int:
+    return zlib.crc32(native_id.encode()) % n
+
+
+def _json_type(v: object) -> str:
+    if isinstance(v, bool):
+        return "bool"
+    if isinstance(v, int):
+        return "int"
+    if isinstance(v, float):
+        return "float"
+    return "string"
+
+
+def infer_schema(records: list[dict]) -> dict[str, str]:
+    """field -> int|float|bool|string|null, widened across all records."""
+    seen: dict[str, set[str]] = {}
+    for r in records:
+        for k, v in r["properties"].items():
+            s = seen.setdefault(k, set())
+            if v is not None:
+                s.add(_json_type(v))
+    schema = {}
+    for k in sorted(seen):
+        t = seen[k]
+        if not t:
+            schema[k] = "null"
+        elif t == {"int"}:
+            schema[k] = "int"
+        elif t <= {"int", "float"}:
+            schema[k] = "float"
+        elif t == {"bool"}:
+            schema[k] = "bool"
+        else:
+            schema[k] = "string"
+    return schema
+
+
+def mirror(source_id: str) -> bool:
+    src = config.sources()[source_id]
+    records = FETCHERS[src["kind"]](src)
+    id_field = src["native_id"]
+    # Upstream layers can repeat a native id (join fan-out, e.g. one row per commodity
+    # species). Raw/bronze keep every row; silver collapses to one row per native id.
+    keyed: list[tuple[str, str]] = []
+    for r in records:
+        nid = r["properties"].get(id_field)
+        if nid is None:
+            raise SystemExit(f"{source_id}: record without native id field {id_field!r}")
+        keyed.append((str(nid), json.dumps({"id": str(nid), **r}, sort_keys=True, ensure_ascii=False)))
+    keyed = sorted(set(keyed))  # deterministic order; exact duplicate rows dropped
+    ids = {k for k, _ in keyed}
+    dupes = len(keyed) - len(ids)
+
+    n = int(src.get("buckets", 1))
+    buckets: list[list[str]] = [[] for _ in range(n)]
+    for nid, line in keyed:
+        buckets[bucket_of(nid, n)].append(line)
+
+    raw_dir = config.RAW / source_id
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    for old in raw_dir.glob("bucket-*.ndjson"):
+        old.unlink()
+    bucket_hashes = {}
+    total = hashlib.sha256()
+    for i, lines in enumerate(buckets):
+        body = ("\n".join(lines) + "\n").encode()
+        name = f"bucket-{i:02d}.ndjson"
+        (raw_dir / name).write_bytes(body)
+        bucket_hashes[name] = hashlib.sha256(body).hexdigest()
+        total.update(body)
+
+    new = {
+        "source_id": source_id,
+        "url": src["url"],
+        "type_name": src.get("type_name"),
+        "content_sha256": total.hexdigest(),
+        "rows": len(keyed),
+        "sites": len(ids),
+        "extra_rows_sharing_native_id": dupes,
+        "buckets": bucket_hashes,
+        "schema": infer_schema(records),
+    }
+    old = config.manifest(source_id)
+    changed = old is None or old.get("content_sha256") != new["content_sha256"]
+    if changed:
+        # Keep the previous schema so `ama.checks` can diff it after the pipeline runs.
+        new["previous_schema"] = old.get("schema") if old else None
+        new["previous_rows"] = old.get("rows") if old else None
+        new["fetched_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        config.MANIFESTS.mkdir(parents=True, exist_ok=True)
+        (config.MANIFESTS / f"{source_id}.json").write_text(json.dumps(new, indent=2, sort_keys=True) + "\n")
+    print(f"{source_id}: rows={new['rows']} sites={new['sites']} sha256={new['content_sha256'][:12]} changed={str(changed).lower()}")
+    if gh := os.environ.get("GITHUB_OUTPUT"):
+        with open(gh, "a") as f:
+            f.write(f"changed={str(changed).lower()}\n")
+    return changed
+
+
+if __name__ == "__main__":
+    failed = []
+    for sid in sys.argv[1:] or list(config.sources()):
+        try:
+            mirror(sid)
+        except Exception as e:  # noqa: BLE001 - one source being down must not stop the others
+            print(f"{sid}: FETCH FAILED {type(e).__name__}: {e}", file=sys.stderr)
+            failed.append(sid)
+    sys.exit(3 if failed else 0)
