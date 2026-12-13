@@ -12,3 +12,6 @@ committed to this repository, by a CocoIndex pipeline run from GitHub Actions.
 6. Upstream servers are slow and sometimes down. Retry later; never bypass TLS or bot
    protection. The one exception, approved by the owner on 2026-12-13, is in
    `docs/DECISIONS.md` D70 (one named host, narrowest method first); it never widens. Print aggregates, not rows.
+7. Anything expensive or metered is optimised and cached aggressively (`docs/DECISIONS.md` D79).
+   Read `docs/COSTS.md` before touching a metered service, and update its table in the same
+   pull request.

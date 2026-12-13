@@ -133,6 +133,9 @@ How it looks and behaves:
 - The drawer marks in place (title, commodities, Summary rows) and adds a "Matched on" line
   in the chips' words ("Commodity Gold · Status Closed · Name contains “reef”").
 - Nothing is marked when no filter is active. Disused, the default, does not count.
+- The search box jumps rather than filters, so it marks separately: what is typed is marked
+  in the names on screen (Table, List, suggestions) without filtering, and a site opened from
+  the box marks the searched text in its drawer title with "Matched on Search “…”".
 - Marks are computed only for the rows on screen and the open site, inside the existing render,
   so the facet budget check covers them: medians 11 ms locally with marks.
 - The search matches names only (the facet file has no alternate names), so "which field

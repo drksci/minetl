@@ -33,7 +33,7 @@ def files(layer: str, sid: str) -> list[str]:
 
 
 def test_site_and_feature_sources_are_separate():
-    assert set(FEATURES) == {"au_wa_wabmines", "au_vic_shafts"}
+    assert set(FEATURES) == {"au_wa_wabmines", "au_vic_shafts", "au_qld_mineopenings"}
     assert not set(FEATURES) & set(config.sources())
     assert set(config.all_sources()) == set(config.sources()) | set(FEATURES)
     pr = [s["priority"] for s in config.all_sources().values()]
@@ -43,10 +43,9 @@ def test_site_and_feature_sources_are_separate():
     assert config.silver_dir("au_sa_mindep") == config.DATA / "silver" / "au_sa_mindep"
 
 
-def test_no_inert_source_is_in_the_build():
-    # A source whose licence or data is not ready stays in catalog/pending (inert), never in the build.
+def test_nothing_pending_is_in_the_build():
+    # A source whose licence or data is not ready waits in catalog/pending (inert, read by no loader).
     pending = {p.name.split(".")[0] for p in (config.CATALOG / "pending").glob("*.source.yaml")}
-    assert pending == {"au_qld_mineopenings"}
     assert not pending & set(config.all_sources())
     for sid in pending:
         assert not (config.CATALOG / "mappings" / f"{sid}.yaml").exists()
@@ -150,7 +149,7 @@ def test_every_feature_enum_value_is_mapped(sid):
     m = config.mapping(sid)
     g = str(config.DATA / "bronze" / sid / "*.parquet")
     for name, spec in m["fields"].items():
-        if spec.get("op") != "map":
+        if spec.get("op") not in ("map", "lookup"):
             continue
         cols = spec["from"] if isinstance(spec["from"], list) else [spec["from"]]
         expr = "coalesce(" + ", ".join(f"nullif(trim(\"{c}\"), '')" for c in cols) + ")"
@@ -312,6 +311,7 @@ def test_committed_gold_features_are_consistent():
         assert uids == sorted(set(uids))
         assert e["linked"] == t.num_rows - t["link_rule"].to_pylist().count("none")
         total += t.num_rows
+    refs = ", ".join(f"('{sid}', '{f['site_ref_source']}')" for sid, f in FEATURES.items() if f.get("site_ref_source"))
     silver = str(config.DATA / "silver_features" / "*" / "*.parquet")
     (n_silver,) = duckdb.execute(f"SELECT count(*) FROM read_parquet('{silver}')").fetchone()
     assert total == n_silver, "every silver feature is in gold, linked or not"
@@ -323,10 +323,17 @@ def test_committed_gold_features_are_consistent():
           (SELECT count(*) FROM read_parquet('{feats}') f ANTI JOIN read_parquet('{sites}') s USING (ama_id) WHERE f.ama_id IS NOT NULL),
           (SELECT count(*) FROM read_parquet('{feats}') WHERE link_rule = 'nearest' AND link_distance_m > {gold.FEATURE_LINK_M}),
           (SELECT count(*) FROM read_parquet('{feats}') f ANTI JOIN '{gdir / "site_members.parquet"}' m
-             ON m.ama_id = f.ama_id AND m.site_uid = (SELECT ref_source FROM (VALUES ('au_vic_shafts', 'au_vic_minsite')) t(sid, ref_source) WHERE sid = f.source_id) || ':' || f.site_native_ref
+             ON m.ama_id = f.ama_id AND m.site_uid = (SELECT ref_source FROM (VALUES {refs}) t(sid, ref_source) WHERE sid = f.source_id) || ':' || f.site_native_ref
              WHERE f.link_rule = 'ref')"""
     ).fetchone()
     assert (bad_link, orphan, far, ref_missing) == (0, 0, 0, 0)
+    for e in index["features"]:  # positions are counted per source; a map layer needs them complete
+        assert e["positions"] == sum(x["positions"] for x in e["sources"]) and e["rows"] == sum(x["rows"] for x in e["sources"])
+        assert e["positions_complete"] == all(x["positions"] == x["rows"] for x in e["sources"])
+        for x in e["sources"]:
+            assert x["positions_complete"] == (x["positions"] == x["rows"])
+    qld = [x for e in index["features"] for x in e["sources"] if x["source_id"] == "au_qld_mineopenings"]
+    assert qld == [{"source_id": "au_qld_mineopenings", "rows": 10439, "positions": 2094, "positions_complete": False}]
 
 
 def test_features_change_no_site_file(tmp_path):
@@ -354,3 +361,44 @@ def test_features_change_no_site_file(tmp_path):
     assert json.loads((out / "index.json").read_text()) == json.loads((committed / "index.json").read_text())
     for p in sorted((out / "features").rglob("*.parquet")):
         assert p.read_bytes() == (committed / p.relative_to(out)).read_bytes()
+
+
+# ---------------------------------------------------------------------------- A1.3b
+
+
+def test_wa_depth_bands_and_decline_in_committed_silver():
+    g = str(config.DATA / "silver_features" / "au_wa_wabmines" / "*.parquet")
+    bands = dict(duckdb.execute(f"SELECT hazard_raw, count(*) FROM read_parquet('{g}') WHERE depth_min_m IS NOT NULL GROUP BY 1").fetchall())
+    assert bands and all(v for v in bands.values())
+    rows = duckdb.execute(f"SELECT depth_m, depth_min_m, depth_max_m, hazard_raw FROM read_parquet('{g}') WHERE hazard_raw LIKE '%Deep (5-10 m)%'").fetchall()
+    assert rows and all(r[0] is None and r[1] == 5 and r[2] == 10 for r in rows)
+    open_band = duckdb.execute(f"SELECT count(*) FROM read_parquet('{g}') WHERE hazard_raw LIKE '%>20 m)%' AND depth_min_m = 20 AND depth_max_m IS NULL").fetchone()[0]
+    assert open_band == 715
+    (n,) = duckdb.execute(f"SELECT count(*) FROM read_parquet('{g}') WHERE feature_type = 'DECLINE' AND feature_type_raw = 'Decline'").fetchone()
+    assert n == 17
+    v = str(config.DATA / "silver_features" / "au_vic_shafts" / "*.parquet")
+    (bad,) = duckdb.execute(f"SELECT count(*) FROM read_parquet('{v}') WHERE depth_m IS DISTINCT FROM depth_min_m OR depth_m IS DISTINCT FROM depth_max_m").fetchone()
+    assert bad == 0
+
+
+def test_arcgis_gappy_fetch_is_attribute_complete_and_never_invents_a_position(monkeypatch):
+    bad = set(range(30, 71))  # the server fails on any window that holds one of these
+
+    def fake(src, **kw):
+        w = kw["where"]
+        if kw.get("returnGeometry") == "false":
+            last = int(w.split(">")[1])
+            ids = [i for i in range(1, 101) if i > last][: kw["resultRecordCount"]]
+            return {"features": [{"attributes": {"objectid": i, "n": f"r{i}"}} for i in ids]}
+        lo, hi = (int(x.split(">=")[1] if ">=" in x else x.split("<=")[1]) for x in w.split(" AND "))
+        if any(lo <= b <= hi for b in bad):
+            return {"error": {"code": 400}}
+        return {"features": [{"attributes": {"objectid": i}, "geometry": {"x": 140.0 + i / 1000, "y": -25.0}} for i in range(lo, hi + 1)]}
+
+    monkeypatch.setattr(fetch, "_arcgis_query", fake)
+    recs = fetch.fetch_arcgis_gappy({"url": "x", "page_size": 30, "geometry_window": 25})
+    assert [r["properties"]["objectid"] for r in recs] == list(range(1, 101))
+    have = {r["properties"]["objectid"] for r in recs if r["geometry"]}
+    assert have <= set(range(1, 101)) - bad
+    assert all(r["geometry"] is None for r in recs if r["properties"]["objectid"] in bad)
+    assert set(range(1, 30)) <= have and set(range(71, 101)) <= have
