@@ -643,13 +643,18 @@ async function run(label, baseUrl, opts = {}) {
   // once the background query engine has finished loading, so the figure is the explorer's own
   // (on a two-core CI runner the engine's start-up competes for CPU).
   await page.waitForFunction(() => document.body.dataset.dbReady === "1", null, { timeout: 120000 });
+  // Method: two untimed warm-up toggles (first use of each code path, JIT and the typed-array caches), then the
+  // median of nine timed toggles, each read after the map has settled. The budget is unchanged: median under 100 ms.
+  // (One timed toggle can land on a busy shared runner; the median of nine does not move for one such outlier.)
   const times = [];
   const vals = await page.$$eval('#facets .fv[data-f="commodity"]', (b) => b.map((x) => x.dataset.v).filter((v) => v !== "AU" && v !== "CU").slice(0, 3));
-  for (const v of [vals[0], vals[1], vals[0], vals[1], vals[2], vals[2]]) {
+  const toggles = [vals[0], vals[1], vals[0], vals[1], vals[2], vals[2], vals[0], vals[0], vals[1], vals[1], vals[2]];
+  for (const [i, v] of toggles.entries()) {
     const before = await page.evaluate(() => window.ama.result());
     await page.click(`#facets .fv[data-f="commodity"][data-v="${v}"]`, { force: true }).catch(async () => { await page.evaluate((x) => document.querySelector(`#facets .fv[data-f="commodity"][data-v="${x}"]`).click(), v); });
     await page.waitForFunction((b) => window.ama.result() !== b, before).catch(() => {});
-    times.push(Number(await page.evaluate(() => document.body.dataset.facetMs)));
+    const ms = Number(await page.evaluate(() => document.body.dataset.facetMs));
+    if (i >= 2) times.push(ms);
     // let the map finish redrawing before the next toggle, so each update is measured on its own
     // (on a two-core runner an overlapping 136k-point redraw would be counted against the facets)
     await page.waitForFunction(() => window.amaMap.loaded() && !window.amaMap.isMoving(), null, { timeout: 15000 }).catch(() => {});

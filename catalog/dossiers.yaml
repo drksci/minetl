@@ -6,6 +6,7 @@ dossiers:
     title: Abandoned Mines Atlas
     assets: dossier-ama-assets
     host: drksci.com
+    bucket: drksci-ama-pages   # R2 bucket for site pages and later list pages (D80); the owner creates it
   - name: goldspur
     title: Goldspur
     assets: dossier-goldspur-assets

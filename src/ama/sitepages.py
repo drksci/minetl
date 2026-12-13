@@ -24,7 +24,7 @@ from xml.sax.saxutils import escape
 
 import duckdb
 
-from . import attributes, config, explore, schema
+from . import attributes, config, explore, ids, pagehtml, pagestore, schema
 
 PAGE_SIZE = 200
 MIN_LIST = 10          # a list of fewer sites than this has no page of its own
@@ -127,6 +127,7 @@ class Atlas:
             p = fold(s["primary_commodity_code"]) if s["primary_commodity_code"] else None
             s["prim"] = p if p in s["cods"] else (s["cods"][0] if s["cods"] else None)
         self._index_slugs()
+        self._site_slugs()
 
     # ---- slugs -------------------------------------------------------------------------------
     def _index_slugs(self) -> None:
@@ -155,6 +156,14 @@ class Atlas:
         if len(used) != len(self.regions) + len(self.commodities):
             raise ValueError("a region slug equals a commodity slug")
 
+    def _site_slugs(self) -> None:
+        v = self.vocab
+        for s in self.sites:
+            region = self.regions.get(s["admin1"], {}).get("name", "")
+            feats = [v.commodity[s["prim"]]["name"] if s["prim"] else "", v.working.get(s["working_type"]) or ""]
+            desc = ids.site_slug(region, s["name"] or "", [f for f in feats if f])
+            s["slug"] = f"{desc}-{s['id10']}" if desc else s["id10"]
+
     # ---- links -------------------------------------------------------------------------------
     def explore_link(self, **q: str) -> str:
         return f"/{self.base}-explore?" + "&".join(f"{k}={v}" for k, v in q.items())
@@ -164,10 +173,62 @@ class Atlas:
         out += [{"name": n, "path": f"/{self.base}-{s}" if s else None} for n, s in parts]
         return out
 
+    # ---- site cards --------------------------------------------------------------------------
+    def card(self, s: dict) -> dict:
+        v = self.vocab
+        reg = self.regions.get(s["admin1"])
+        name = s["name"] or None
+        status = v.status_label.get(s["status"], s["status"])
+        comms = [v.commodity[c]["name"] for c in s["cods"]]
+        wt = v.working.get(s["working_type"])
+        facts: list[list[str]] = [[v.label("status"), status]]
+        if wt:
+            facts.append([v.label("working_type"), wt])
+        if comms:
+            facts.append([v.label("commodity_codes"), ", ".join(comms)])
+        acc = s["coord_accuracy_m"]
+        facts.append([v.label("position"), f"{s['lat']:.5f}, {s['lon']:.5f}" + (f" (recorded to about {_num(acc)} m)" if acc else "")])
+        for col in ("depth_m", "length_m", "width_m"):
+            m = _measure(s[col], s[f"{col}__note"], s[f"{col}__provenance"], v)
+            if m:
+                facts.append([v.label(col), m])
+        if s["discovery_year"]:
+            facts.append([v.label("discovery_year"), str(s["discovery_year"])])
+        if s["has_production"] is not None:
+            facts.append([v.label("has_production"), "Yes" if s["has_production"] else "No"])
+        if s["alt_names"]:
+            facts.append([v.label("alt_names"), "; ".join(s["alt_names"])])
+        if reg:
+            facts.append([v.label("admin1"), reg["name"]])
+        subject = name or "Unnamed site"
+        place = f" in {reg['name']}" if reg else ""
+        parts = [status] + comms[:2] + ([reg["name"]] if reg else [])
+        crumbs: list[tuple[str, str]] = []
+        if reg:
+            crumbs.append((reg["name"], reg["slug"]))
+            if s["prim"] in self.commodities and (reg["code"], s["prim"]) in self.region_commodity:
+                cm = self.commodities[s["prim"]]
+                crumbs.append((cm["name"], f"{cm['slug']}-in-{reg['slug']}"))
+        elif s["prim"] in self.commodities:
+            crumbs.append((self.commodities[s["prim"]]["name"], self.commodities[s["prim"]]["slug"]))
+        return {
+            "u": s["slug"], "n": subject, "t": f"{subject}: {', '.join(parts)}",
+            "d": (f"{subject}{place}: {status.lower()} {', '.join(c.lower() for c in comms[:2])} site, "
+                  f"recorded at {s['lat']:.4f}, {s['lon']:.4f}. From open government data; not for navigation or safety decisions.").replace("  ", " "),
+            "la": round(s["lat"], 6), "lo": round(s["lon"], 6), "r": reg["name"] if reg else None,
+            "f": facts, "x": s["description"] or None, "c": [[n, sl] for n, sl in crumbs],
+            "s": sorted(s["sources"] or []), "e": self.explore_link(sel=s["ama_id"]),
+        }
+
+    def source_blocks(self) -> dict[str, dict]:
+        """The attribution block of each source (a licence condition): the one place a source is named."""
+        keep = ("title", "publisher", "licence", "licence_url", "attribution", "url")
+        return {sid: {k: src[k] for k in keep} for sid, src in sorted(self.sources.items())}
+
     # ---- index pages -------------------------------------------------------------------------
     def row(self, s: dict) -> list:
         v = self.vocab
-        return [self.explore_link(sel=s["ama_id"]), s["name"] or "", v.status_label.get(s["status"], s["status"]), ", ".join(v.commodity[c]["name"] for c in s["cods"][:3])]
+        return [s["slug"], s["name"] or "", v.status_label.get(s["status"], s["status"]), ", ".join(v.commodity[c]["name"] for c in s["cods"][:3])]
 
     def counts(self, sites: list[dict]) -> dict:
         v = self.vocab
@@ -234,21 +295,32 @@ class Atlas:
             }
         return out
 
-    def page(self, slug: str, lst: dict) -> dict:
-        """The first page of a list: counts, links and its first PAGE_SIZE sites in name order. The rest of the
-        sites are in the explorer until R5b adds site pages and later pages (docs/SPEC-APP.md section 3a)."""
+    def list_pages(self, slug: str, lst: dict):
+        """Every page of a list, in order: ``(key, page)``. The first page (``i/<slug>``, a static asset) carries the
+        counts and links; later pages (``l/<slug>-page-<n>``, in the bucket) carry rows only. 200 sites a page, name order."""
         sites = sorted(lst["sites"], key=lambda s: (not s["name"], (s["name"] or "").casefold(), s["id10"]))
         n = len(sites)
-        page = {
-            "kind": lst["kind"], "slug": slug, "total": n, "shown": min(n, PAGE_SIZE),
-            "h1": lst["title_of"], "title": f"{lst['title_of']}: {n:,} sites",
-            "description": f"{n:,} recorded mine sites. {lst['title_of']}, from open government data. Not for navigation or safety decisions.",
-            "crumbs": self.crumbs(*lst["crumbs"][:-1], (lst["crumbs"][-1][0], None)), "explore": lst["explore"],
-            "rows": [self.row(s) for s in sites[:PAGE_SIZE]],
-            "children": lst["children"], "children_title": lst["children_title"],
-        }
-        page.update(self.counts(sites))
-        return page
+        total = max(1, -(-n // PAGE_SIZE))
+        for p in range(1, total + 1):
+            chunk = sites[(p - 1) * PAGE_SIZE: p * PAGE_SIZE]
+            ps = slug if p == 1 else f"{slug}-page-{p}"
+            h1 = lst["title_of"] + (f", page {p}" if p > 1 else "")
+            crumbs = self.crumbs(*lst["crumbs"][:-1], (lst["crumbs"][-1][0], slug if p > 1 else None))
+            if p > 1:
+                crumbs.append({"name": f"Page {p}", "path": None})
+            page = {
+                "kind": lst["kind"], "slug": ps, "page": p, "pages": total, "total": n, "first": (p - 1) * PAGE_SIZE + 1, "last": (p - 1) * PAGE_SIZE + len(chunk),
+                "h1": h1, "title": f"{h1}: {n:,} sites",
+                "description": f"{n:,} recorded mine sites. {h1}, from open government data. Not for navigation or safety decisions.",
+                "crumbs": crumbs, "explore": lst["explore"],
+                "prev": (slug if p == 2 else f"{slug}-page-{p - 1}") if p > 1 else None,
+                "next": f"{slug}-page-{p + 1}" if p < total else None,
+                "rows": [self.row(s) for s in chunk],
+            }
+            if p == 1:
+                page.update(self.counts(sites))
+                page["children"], page["children_title"] = lst["children"], lst["children_title"]
+            yield (f"i/{ps}" if p == 1 else f"l/{ps}"), page
 
     # ---- landing summary and sitemaps --------------------------------------------------------
     def landing(self) -> dict:
@@ -266,62 +338,125 @@ class Atlas:
         return {"regions": sorted(regions, key=lambda r: (-r["sites"], r["code"])), "groups": groups,
                 "disused": {"label": v.disused, "members": v.disused_members}}
 
-    def sitemaps(self, slugs: list[str]) -> dict[str, str]:
-        """The index sitemap: the landing page, the explorer and every index page (canonical URLs only), and the
-        sitemap index naming it. Site sitemaps arrive with the site pages (R5b)."""
+    def all_pages(self):
+        """Every generated page as ``(key, payload)``, in a fixed order. Keys: ``i/<slug>`` an index first page (a static
+        asset), ``l/<slug>`` a later list page and ``s/<id>`` a site (both in the bucket)."""
+        lists = self.lists()
+        for slug in sorted(lists):
+            yield from self.list_pages(slug, lists[slug])
+        for s in self.sites:
+            yield f"s/{s['id10']}", self.card(s)
+
+    def sitemaps(self) -> dict[str, str]:
+        """Canonical URLs only: one file for the landing page, the explorer and every index page, and site files by
+        region (at most SITEMAP_MAX each), and the sitemap index naming them."""
         base, host = self.base, self.host
-        paths = [f"/{base}", f"/{base}-explore"] + [f"/{base}-{s}" for s in slugs]
-        assert len(paths) <= SITEMAP_MAX
-        body = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                + "".join(f"<url><loc>{escape(f'https://{host}{p}')}</loc></url>\n" for p in paths) + "</urlset>\n")
-        name = f"{base}-sitemap-pages.xml"
-        index = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                 f"<sitemap><loc>{escape(f'https://{host}/{name}')}</loc></sitemap>\n</sitemapindex>\n")
-        return {name: body, f"{base}-sitemap.xml": index}
+        lists = self.lists()
+        index_paths = [f"/{base}", f"/{base}-explore"]
+        for slug in sorted(lists):
+            total = max(1, -(-len(lists[slug]["sites"]) // PAGE_SIZE))
+            index_paths += [f"/{base}-{slug}"] + [f"/{base}-{slug}-page-{p}" for p in range(2, total + 1)]
+
+        def urlset(paths: list[str]) -> str:
+            assert len(paths) <= SITEMAP_MAX
+            return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                    + "".join(f"<url><loc>{escape(f'https://{host}{p}')}</loc></url>\n" for p in paths) + "</urlset>\n")
+        files = {f"{base}-sitemap-pages.xml": urlset(index_paths)}
+        by_region: dict[str, list[str]] = defaultdict(list)
+        for s in self.sites:
+            by_region[self.regions[s["admin1"]]["slug"] if s["admin1"] in self.regions else "unplaced"].append(f"/{base}-{s['slug']}")
+        for region in sorted(by_region):
+            paths = sorted(by_region[region])
+            for i in range(0, len(paths), SITEMAP_MAX):
+                files[f"{base}-sitemap-sites-{region}{'' if i == 0 else f'-{i // SITEMAP_MAX + 1}'}.xml"] = urlset(paths[i:i + SITEMAP_MAX])
+        files[f"{base}-sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                       + "".join(f"<sitemap><loc>{escape(f'https://{host}/{n}')}</loc></sitemap>\n" for n in sorted(files)) + "</sitemapindex>\n")
+        return files
 
 
-MANIFEST_VERSION = 1
-TEMPLATE_VERSION = "r5a-1"  # bump when the page data's shape or wording changes: every page's hash then changes
+MANIFEST_VERSION = 2
+TEMPLATE_VERSION = "r5b-1"  # bump when a template's wording or the page data's shape changes: every page's hash then changes
+CSS_NAME = "pages.css"
 
 
-def page_hash(text: str) -> str:
-    """A page's content hash: its data, the template version and the schema version of the edition."""
-    return hashlib.sha256(f"{TEMPLATE_VERSION}\x1f{schema.SCHEMA_VERSION}\x1f{text}".encode()).hexdigest()[:16]
+def page_hash(payload: object, salt: str) -> str:
+    """A page's content hash: its data, the template version, the schema version and the stylesheet (``salt``)."""
+    return hashlib.sha256((salt + "\x1f" + json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)).encode()).hexdigest()[:12]
+
+
+def manifest_text(salt_parts: dict, pages: dict[str, str]) -> str:
+    """One page a line, so a change is a readable diff."""
+    head = json.dumps(salt_parts, sort_keys=True)[:-1]
+    return head + ', "pages": {\n' + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(pages.items())) + "\n}}\n"
+
+
+def diff(new: dict[str, str], old: dict[str, str]) -> dict[str, list[str]]:
+    return {"added": sorted(set(new) - set(old)), "removed": sorted(set(old) - set(new)),
+            "changed": sorted(k for k in new if k in old and old[k] != new[k])}
 
 
 def write(public: pathlib.Path, gold: pathlib.Path, base: str, assets: str, host: str, manifest: pathlib.Path,
-          dry_run: bool = False) -> dict:
-    """Write the index first pages' data, the slug table and the sitemaps, and record each page's hash in
-    ``manifest``. A page is written only when its hash changed; pages no longer in the hierarchy are removed.
-    ``dry_run`` reports and writes nothing."""
+          css: pathlib.Path, dry_run: bool = False, bucket=None, only_manifest: bool = False) -> dict:
+    """Generate the pages.
+
+    - Index first pages are written as static files ``<base>-<slug>.html`` into ``public`` (only those whose hash changed
+      or whose file is missing; a retired one is removed), with ``<assets>/pages.css`` and the sitemaps.
+    - Site pages and later list pages are not files: with ``bucket`` given, those whose hash differs from the bucket's own
+      manifest are rendered and stored, retired ones deleted, and the bucket's manifest written last.
+    - ``manifest`` (committed) records every page's hash. ``dry_run`` reports against it and writes nothing;
+      ``only_manifest`` writes just the manifest.
+    """
     atlas = Atlas(gold, base, host)
-    out = public / assets
-    lists = atlas.lists()
-    pages = {slug: _dump(atlas.page(slug, lists[slug])) for slug in sorted(lists)}
-    hashes = {slug: page_hash(text) for slug, text in pages.items()}
+    stylesheet = css.read_text()
+    blocks = atlas.source_blocks()
+    salt = f"{TEMPLATE_VERSION}\x1f{schema.SCHEMA_VERSION}\x1f{hashlib.sha256(stylesheet.encode()).hexdigest()[:12]}\x1f" \
+           + hashlib.sha256(json.dumps(blocks, sort_keys=True).encode()).hexdigest()[:12]
+    hashes = {key: page_hash(payload, salt) for key, payload in atlas.all_pages()}
     old = json.loads(manifest.read_text())["pages"] if manifest.exists() else {}
-    report = {"added": sorted(set(hashes) - set(old)), "removed": sorted(set(old) - set(hashes)),
-              "changed": sorted(s for s in hashes if s in old and old[s] != hashes[s])}
-    report["unchanged"] = len(hashes) - len(report["added"]) - len(report["changed"])
+    report = diff(hashes, old)
+    counts = {k: len(v) for k, v in report.items()} | {"unchanged": len(hashes) - len(report["added"]) - len(report["changed"])}
     result = {"sites": len(atlas.sites), "withheld": atlas.withheld, "regions": len(atlas.regions), "commodities": len(atlas.commodities),
-              "pages": len(pages), "landing": atlas.landing(), **{k: (len(v) if isinstance(v, list) else v) for k, v in report.items()},
-              "report": report}
+              "pages": len(hashes), "landing": atlas.landing(), "report": report, "index_pages": sum(1 for k in hashes if k[0] == "i"), **counts}
     if dry_run:
         return result
-    for slug in report["added"] + report["changed"]:
-        _write(out / "pages" / f"{slug}.json", pages[slug])
-    for slug in report["removed"]:
-        (out / "pages" / f"{slug}.json").unlink(missing_ok=True)
-    for slug in hashes:  # a fresh checkout has the manifest but not the git-ignored page files
-        if not (out / "pages" / f"{slug}.json").exists():
-            _write(out / "pages" / f"{slug}.json", pages[slug])
-    _write(out / "data" / "pages" / "slugs.json", _dump({"all": sorted(pages), "static": sorted(pages)}))
-    sitemaps = atlas.sitemaps(sorted(pages))
+    head = {"version": MANIFEST_VERSION, "template": TEMPLATE_VERSION, "schema_version": schema.SCHEMA_VERSION}
+    _write(manifest, manifest_text(head, hashes))
+    if only_manifest:
+        return result
+    ctx = pagehtml.Ctx(base, assets, host, blocks)
+    # static: index first pages, the stylesheet, the sitemaps
+    _write(public / assets / CSS_NAME, stylesheet)
+    want = {f"{base}-{k[2:]}.html" for k in hashes if k[0] == "i"}
+    for key, payload in atlas.all_pages():
+        if key[0] == "i":
+            _write(public / f"{base}-{key[2:]}.html", pagehtml.render_index(ctx, payload))
+    for p in sorted(public.glob(f"{base}-*.html")):
+        if p.name not in want and p.name != f"{base}-explore.html":
+            p.unlink()
+    sitemaps = atlas.sitemaps()
     for name, text in sitemaps.items():
         _write(public / name, text)
     for p in public.glob(f"{base}-sitemap*.xml"):
         if p.name not in sitemaps:
             p.unlink()
-    _write(manifest, json.dumps({"version": MANIFEST_VERSION, "template": TEMPLATE_VERSION, "schema_version": schema.SCHEMA_VERSION,
-                                 "pages": hashes}, indent=1, sort_keys=True) + "\n")
+    if bucket is not None:
+        result["bucket"] = sync_bucket(atlas, ctx, hashes, bucket)
     return result
+
+
+def sync_bucket(atlas: Atlas, ctx, hashes: dict[str, str], bucket) -> dict:
+    """Store the pages whose hash differs from the bucket's manifest; delete the retired; write the manifest last."""
+    wanted = {k: h for k, h in hashes.items() if k[0] != "i"}
+    stored = {k: h for k, h in pagestore.read_manifest(bucket).items() if k[0] != "i"}
+    report = diff(wanted, stored)
+    todo = set(report["added"]) | set(report["changed"])
+
+    def pages():
+        for key, payload in atlas.all_pages():
+            if key in todo:
+                yield key, (pagehtml.render_site(ctx, payload) if key[0] == "s" else pagehtml.render_index(ctx, payload)).encode()
+    stored_n = pagestore.put_all(bucket, pages())
+    for key in report["removed"]:
+        bucket.delete(key)
+    pagestore.write_manifest(bucket, wanted)
+    return {"stored": stored_n, "removed": len(report["removed"]), "unchanged": len(wanted) - len(todo)}

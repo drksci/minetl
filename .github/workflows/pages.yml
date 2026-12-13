@@ -1,0 +1,65 @@
+name: pages
+# Generates the site pages and later list pages and stores the ones that changed in the R2 bucket
+# (docs/SPEC-APP.md section 3a, D80). Weekly, and after each data sync; no polling. A run first prints the dry-run
+# report (added, changed, removed, unchanged against the committed manifest), then renders and uploads only what
+# differs from the bucket's own manifest. Nothing is rendered per request: the Worker only reads these objects.
+#   needs CLOUDFLARE_API_TOKEN (R2 write on the account) and CLOUDFLARE_ACCOUNT_ID, the same secrets deploy.yml uses,
+#   and the bucket `drksci-ama-pages` (the owner creates it). Without them the run says so and stops; it renders nothing.
+# The landing page and the index first pages are static assets of the app, built and deployed by deploy.yml.
+on:
+  schedule:
+    - cron: "17 21 * * 0"  # Sundays 21:17 UTC, after the Monday sync (18:17 UTC Sunday) has had time to finish
+  workflow_run:
+    workflows: [sync]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  pages:
+    # a failed sync leaves nothing new to publish
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Dry-run report
+        run: |
+          {
+            echo "### Pages: dry run against the committed manifest"
+            echo '```'
+            uv run python -m ama.pages --dry-run
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Render and upload what changed
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set: nothing uploaded."
+            echo "### Pages: not uploaded, Cloudflare secrets missing" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          set +e
+          uv run python -m ama.pages --upload 2>&1 | tee pages.log
+          code=${PIPESTATUS[0]}
+          {
+            echo "### Pages: upload"
+            echo '```'
+            tail -n 3 pages.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" = 3 ]; then
+            echo "::error::Upload stopped: the token lacks R2 write or the bucket drksci-ama-pages does not exist (owner action). Nothing was rendered in its place."
+          fi
+          exit "$code"
