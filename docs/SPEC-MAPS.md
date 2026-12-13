@@ -1,14 +1,14 @@
-# Prospecta: the published prospecting maps, guides and forecasts
+# Goldspur: the published prospecting maps, guides and forecasts
 
 **Status:** design only. Mockups: [maps/mockups/](maps/mockups/index.html).
 
-**Prospecta** is the brand and publisher of the prospecting maps, guidebooks and
-forecasts, at `drksci.com/dossier-prospecta`, as a drksci dossier in the drksci house
-style (owner decision 2026-12-13, DECISIONS D54, which supersedes D23). It carries the
-identity, cartographic and card work first drafted under the working name Goldspur.
-Name check: [research/prospecta-name.md](research/prospecta-name.md).
+**Goldspur** is the brand and publisher of the prospecting maps, guidebooks and
+forecasts, at `drksci.com/dossier-goldspur`, as a drksci dossier in the drksci house
+style (DECISIONS D58). The name was tried against "Prospecta" and seven alternatives on
+2026-12-13 and kept: [research/name-candidates.md](research/name-candidates.md) and
+[research/goldspur-name.md](research/goldspur-name.md).
 
-AMA at `/dossier-ama` is the atlas and data explorer. `/dossier-prospecta` is the published
+AMA at `/dossier-ama` is the atlas and data explorer. `/dossier-goldspur` is the published
 front for prospecting maps: a series of sheets, each generated from AMA's data by the
 prospecting module (SPEC-PROSPECTING), each an immutable edition with its method, test
 results, sources and downloads.
@@ -35,15 +35,15 @@ not by brand preference.
 
 | Element | Rule |
 |---|---|
-| Series | Prospecta Series |
+| Series | Goldspur Series |
 | Sheet id | `MAP-<country>-<number>`, three digits, never reused: `MAP-AU-001` |
 | Title | the place name only: "Palmer River" |
 | Edition | a whole number from 1; a new edition only when inputs, model or template change |
 | Edition id | the first 12 hex characters of the manifest's sha256 |
 | Date | the date of the newest input, not the build time, so editions are reproducible |
-| Imprint | "Published by Prospecta, a drksci dossier." |
+| Imprint | "Published by Goldspur, a drksci dossier." |
 | Colophon | series and sheet id, edition, model and version, validation status, data versions, licences, the notice |
-| Citation | Prospecta (year). *Title*, map type. Prospecta Series `MAP-AU-001`, edition n. URL |
+| Citation | Goldspur (year). *Title*, map type. Goldspur Series `MAP-AU-001`, edition n. URL |
 
 ## 2. Product
 
@@ -130,7 +130,7 @@ pipeline, and one repository keeps the recipe, the data and the app in step.
 apps/ama/        index.html, app modules          (today: site/)
 apps/maps/   index.html, app modules, brand/
 apps/_shared/    tokens.css (generated), shell.js (header, footer, notices), map.js, db.js
-apps/<app>/app.json      { "name": "dossier-prospecta", "base": "dossier-prospecta", "title": "Prospecta" }
+apps/<app>/app.json      { "name": "dossier-goldspur", "base": "dossier-goldspur", "title": "Goldspur" }
 apps/<app>/wrangler.jsonc
 scripts/build_site.sh <app>     assembles dist/<base>/ from the app, _shared and its data
 .github/workflows/deploy.yml    matrix over apps; preview by default; production only by manual run

@@ -1,115 +1,101 @@
 # Roadmap
 
-Written by the lead on 2026-12-13 as the single prioritised plan across every dossier,
-surface and platform component. Task ids are those of [docs/DELEGATION.md](docs/DELEGATION.md);
-decisions are in [docs/DECISIONS.md](docs/DECISIONS.md). Once task OS1 lands this file is
-generated from the OpenSpec change records and checked in CI, so it cannot drift.
+Written by the lead on 2026-12-13 and adopted as the working plan (DECISIONS D59). Task
+ids are those of [docs/DELEGATION.md](docs/DELEGATION.md).
 
-Order of priority, and why:
+## Rules
 
-1. **Make what is live good.** The atlas is public at drksci.com/dossier-ama and the owner
-   finds it cumbersome. Fix that first.
-2. **Lay the platform everything else stands on**: the data store, identifiers, cards,
-   interest ranking. Interest ranking gates the order of all acquisition work.
-3. **Ship the first Prospecta product** on one district, end to end.
-4. **Add evidence layers** (imagery, terrain, documents, plans) in interest order.
-5. **Depth**: 3D, guidebooks, paid analysis, more jurisdictions.
+1. **Every milestone ends with something deployed to production and usable.**
+2. **At most three items in progress at once**: the milestone being built, the review or
+   design for the next one, and one light chore. Nothing else starts until one finishes.
+3. **Specification work only for the next milestone.** Everything already specified
+   beyond that is parked as proposed; no new specs for parked work.
+4. **Design by Opus at high effort or the lead; Sonnet builds only against an approved
+   design; Haiku does chores.** Filter with cheap deterministic steps before any model.
+5. One delegated session works on the repository at a time.
+6. Production deploys are run by the owner's parent session after a preview is checked.
 
-One delegated session works on the repository at a time, so stages are sequences, not
-parallel tracks. Research and design run alongside.
+Dates are estimates in working days from 2026-12-14 and assume the owner reacts to each
+preview within a day. Nothing below has been timed before, so treat them as rough.
 
-## Where things stand
+## In production now
 
-| Surface or component | State |
+AMA atlas at drksci.com/dossier-ama: 115,997 sites from 7 sources, opens over Australia,
+first points in about a second, Mapbox basemap with MapLibre fallback (seen on the
+preview by the owner's parent session at `29a5907`; production follows its next deploy).
+
+## Milestones
+
+### M1. An atlas that feels good  (in progress; target: preview day 2, production day 3)
+
+The explorer redesigned on the merged map module with the Mapbox basemap.
+
+| Scope | |
 |---|---|
-| **AMA atlas** (`/dossier-ama`) | **live in production**; 115,997 sites from 7 sources; opens over Australia, first points in about a second |
-| Pipeline, 7 sources, entity resolution, storage port, licence bibliography | done (T1, T2, T3, T7, licences) |
-| Deploy and CI, map module with optional Mapbox | done (T4, T5, M1); Mapbox mode not yet seen with a real token |
-| Hugging Face | design done; private test slice published and read back (H0 slice) |
-| Identifiers | grammar, validator and site and source mappings done; crosswalk and resolver to do |
-| Specs written, nothing built | explorer redesign, live resources and proxy, source registry, imagery, plans dataset, water forecast, prospecting, maps and guides, cards, permalinks, interest, versioning, 3D, exports |
-| **Prospecta** (`/dossier-prospecta`) | not started; name under review |
-| drksci.com Dossiers index | AMA listed (owner's parent session); Prospecta to add when live |
+| Facet rail with live counts | commodity (grouped, include and exclude), status, state, year, has production, legacy; kind and interest tier where the data supports them, marked provisional |
+| Area | state entry view with counts, breadcrumbs, one jump box (names, ids, coordinates), radius |
+| Site drawer over the results | card facts, sources and provenance, nearby, open in maps |
+| States | "Digging up…" loader with real steps, Site Induction on first run, empty states that say what to remove |
+| Everything in the URL; phone layout; keyboard; light and dark |
 
-## Stage 0. Housekeeping (now)
+Exit: the four tasks in SPEC-UX section 1 each done in under a minute on the preview;
+smoke test and budgets pass (first points under 2 s, facet update under 100 ms);
+desktop and phone screenshots reviewed by the lead; owner approves; production deploy.
 
-| # | Item | Task | Model, effort | State |
-|---|---|---|---|---|
-| 0.1 | OpenSpec tree, back-filled change records, generated roadmap, CI check | OS1 | Sonnet medium, Haiku low for back-fill | next to start |
-| 0.2 | Settle the Prospecta name (or return to Goldspur) | lead | lead | in progress |
-| 0.3 | README, notices | T6 | Haiku low | queued |
+| Work | Who | Model, effort |
+|---|---|---|
+| Design and build in `site/` (UX1 to UX4, the gold fields the facets need) | one delegated session | **Opus, high** |
+| Review at the preview | lead | |
 
-## Stage 1. An explorer people can use (AMA)
+Left out of M1 on purpose: polygon drawing, density mode, district boundaries, overlays.
+They join when their data exists.
 
-| # | Item | Task | Model, effort | Depends on |
-|---|---|---|---|---|
-| 1.1 | Clickable prototype on real data, then a design pass; owner reacts before any build | UX0 | Sonnet for plumbing, **Opus high** for design | in progress |
-| 1.2 | Ontology in gold: site kind, commodity groups, size, era | O1, UX5 | Sonnet medium; Opus high reviews mappings | |
-| 1.3 | Facet engine, chips, URL state | UX1 | Sonnet medium | 1.1 |
-| 1.4 | Layout, results tied to the map, site drawer, phone sheets, keyboard | UX2 | Opus high design, Sonnet medium wiring | 1.3 |
-| 1.5 | Area: state entry view, breadcrumbs, jump box, radius and polygon | UX3 | same | 1.4 |
-| 1.6 | District and goldfield boundaries (VIC, WA, QLD), gazetteer for search | R1 subset | Sonnet medium | registry |
-| 1.7 | Workings and hazards layer: WA abandoned mines, QLD abandoned mines, VIC shafts | T8 | Sonnet medium | |
-| 1.8 | Loading console, Site Induction, empty states, density, symbology | UX4 | Opus high design, Sonnet wiring | 1.4 |
+### M2. Every site has a page  (target: day 6)
 
-Outcome: the four audit tasks in SPEC-UX section 1 can each be done in under a minute.
+Flat permalinks rendered by the Worker, a card on every page (provenance, licence,
+version), sitemaps and structured data. Tasks C1, S1, S2.
+Exit: any site's URL opens a complete page without JavaScript; sitemap submitted;
+production deploy. Design: lead (already specified). Build: Sonnet, medium.
 
-## Stage 2. Platform
+### M3. Data refreshes itself  (target: day 9)
 
-| # | Item | Task | Model, effort | Depends on |
-|---|---|---|---|---|
-| 2.1 | Interest inputs, then calibration (this orders every queue after it) | I1, I2 | Sonnet medium; Opus high for calibration | 1.2 |
-| 2.2 | Cards for every entity | C1 | Sonnet medium | |
-| 2.3 | Hugging Face mirror, licence gate, dataset cards, edition manifest | H1, H3 | Sonnet medium; Opus high reviews the gate | 2.2 |
-| 2.4 | Permalink pages rendered by the Worker, sitemaps | S1 | Sonnet medium | 2.2 |
-| 2.5 | Identifier crosswalk and resolver | ID1, ID2 | Sonnet medium | |
-| 2.6 | Version stamps on every analysis output | V1 | Sonnet medium | |
-| 2.7 | Resource registry as data, weekly health check | R1 | Haiku low entries, Sonnet medium checker | |
+The scheduled sync already runs; this adds the Hugging Face mirror with the licence gate,
+dataset cards and edition manifest, and the site build reading a pinned edition.
+Tasks H1, H3, V1 (stamps). Exit: a scheduled run publishes an edition with no hands; the
+live atlas shows its edition; CI gates block a bad sync. Build: Sonnet, medium; Opus,
+high, reviews the gate.
 
-## Stage 3. Prospecta, first product: one district end to end
+### M4. Goldspur v0  (target: day 14)
 
-| # | Item | Task | Model, effort | Depends on |
-|---|---|---|---|---|
-| 3.1 | Prospecting module on the Palmer River fixture: evidence layers, deterministic scoring, validation | P1 to P3 | Opus high (scoring, validation), Sonnet medium (plumbing) | 2.1 |
-| 3.2 | First map sheet as PDF, house cartography | PM1 | **Opus high** design, Sonnet medium build | 3.1 |
-| 3.3 | `/dossier-prospecta` Worker, index and sheet pages (production route is the owner's) | PM2 | Sonnet medium | 3.2 |
-| 3.4 | Send to Gaia, Garmin and other apps | export tasks | Sonnet medium | 3.1 |
-| 3.5 | Weather port and wet-area footprint; five-site slice | W1 | Sonnet medium | |
-| 3.6 | Catchments and runoff, reusing a maintained hydrology library | W2 | Opus high | 3.5, terrain |
-| 3.7 | Forecast tables, archive and scoring; conditions view and card badges | W3, W4 | Sonnet medium; Opus high design | 3.6 |
+`/dossier-goldspur` live with a small set of goldfield map sheets for tier-1 Queensland
+fields, each with its method and sources, and "Send to" exports (GPX, KML, GeoPDF).
+Tasks P1 to P3 cut to what a first sheet needs, PM1, PM2, P7.
+Exit: at least three sheets downloadable in production; entry on the drksci.com Dossiers
+index. Design: Opus, high (cartography and scoring), lead review. Build: Sonnet, medium.
 
-## Stage 4. Evidence layers, in interest order
+### M5. Conditions  (target: day 18)
 
-| # | Item | Task | Model, effort | Depends on |
-|---|---|---|---|---|
-| 4.1 | Per-site terrain and hydrology metrics | T9 | Opus high | |
-| 4.2 | Imagery chips, historical and current, with provenance | IM1, IM3 | Sonnet medium | 2.3 |
-| 4.3 | Acquisition queue; NT and SA document adapters; QLD after its download test | Q1, DS1 onward | Sonnet medium | 2.1, 2.3 |
-| 4.4 | Plans pipeline: evaluation on a labelled sample, then stages 1 to 7 | PL1, PL2 | Opus high (evaluation), Sonnet medium | 4.3, GPU credit |
-| 4.5 | Proxy for live resources; geology, tenure and hydrology overlays in the explorer | R2 | Sonnet medium; Opus high review | 2.4, 2.7 |
-| 4.6 | Historical aerial photographs | IM2 | Sonnet medium; lead reads the licence | 4.2 |
+Water forecast v1: event-driven, tier 1, on Goldspur and as badges on AMA site cards.
+Tasks W1 to W4. Exit: a daily run in production for a week with its funnel counts and a
+first score against gauges. Design: Opus, high. Build: Sonnet, medium.
 
-## Stage 5. Depth
+## Backlog: specified, parked, not started
 
-| # | Item | Task | Model, effort |
-|---|---|---|---|
-| 5.1 | Claude pass on tier-1 documents (departmental publications only until company-report terms are settled) | PL3 | Sonnet medium; lead reviews prompts and budget |
-| 5.2 | Georeferenced and vectorised plans | PL4 | Opus high |
-| 5.3 | 3D site model, levels 0 and 1 at the fixture | T10 | Opus high |
-| 5.4 | Guidebooks as PDF and EPUB by locality, goldfield and region | B1 to B4 | Opus high design, Sonnet medium build |
-| 5.5 | Tenements; remaining state adapters; other countries | T11, DS, IM4 | Sonnet medium |
-| 5.6 | Switch the canonical store to Hugging Face; first public, citable edition | H2 | Sonnet medium; lead reviews |
-| 5.7 | Interlaken evaluation (private) | M2 | Sonnet medium |
-
-## Parked, with the reason
-
-| Item | Why |
-|---|---|
-| Detecting integration (Goldfall, Goldray) | owner: not now; an extension point is kept in the prospecting spec |
-| Community field notes and photos | needs moderation, privacy and licence design first |
-| Inferred disturbance footprints | experimental; no accuracy evidence yet |
-| AntV L7 | no gain at this scale; revisit when its version 3 is stable |
-| Serving the public site from Mapbox Interlaken | its beta terms allow internal evaluation only |
+| Item | Tasks | Note |
+|---|---|---|
+| Document acquisition queue and the plans dataset | Q1, DS, PL1 to PL4 | NT and SA first; Queensland after its download test; company reports private until publishers answer |
+| Imagery chips and per-site terrain | IM1 to IM4, T9 | |
+| Live-resource proxy and map overlays | R1, R2 | |
+| Workings and hazards layer; district boundaries | T8, R1 subset | feeds M1's later refinements |
+| Interest calibration | I1, I2 | M1 shows provisional tiers only |
+| Identifier crosswalk and resolver | ID1, ID2 | |
+| Guidebooks as PDF and EPUB | B1 to B4 | |
+| 3D site models | T10 | |
+| Claude pass on tier-1 documents | PL3 | |
+| Tenements; other countries; Interlaken evaluation | T11, IM4, M2 (task) | |
+| Switch the canonical store to Hugging Face; first public edition | H2 | |
+| OpenSpec tree and generated roadmap | OS1 | light chore between milestones, never a blocker |
+| Parked by decision | detecting integration; community notes and photos; inferred footprints; AntV L7 | |
 
 ## Waiting on the owner
 
@@ -120,8 +106,7 @@ Outcome: the four audit tasks in SPEC-UX section 1 can each be done in under a m
 | Test that Queensland report files download from a GitHub Actions runner | the first document adapter |
 | Hugging Face credit or PRO | GPU jobs; viewer on private datasets |
 | `ANTHROPIC_API_KEY` secret | stage 5.1 |
-| Confirm a Mapbox style shows on the preview with the real token | switching the live map |
-| Name: trademark and business-name checks | selling anything under the name |
+| Goldspur: formal trade mark and business-name checks | selling anything under the name |
 | Run `openspec init --tools claude`, or approve it in the lead session | OpenSpec skills for agents (the rest does not need it) |
 | drksci's real dark-theme token values | exact colours in dark mode |
 | Production deploys | every release to drksci.com |
