@@ -5,7 +5,8 @@ Face becomes the canonical data store) and replaces the single-repository pictur
 with the topology below (DECISIONS D40 to D43). Facts about the Hub are from
 [research/huggingface.md](research/huggingface.md) and
 [research/huggingface-compute-models.md](research/huggingface-compute-models.md), each
-marked there as read, tested or unverified. No write to Hugging Face has been made.
+marked there as read, tested or unverified. The only write made so far is the private
+slice of section 9.
 
 ## 1. Repositories
 
@@ -112,7 +113,9 @@ an old one is deleted by removing a folder.
 | `page_previews` | `document_id, page` | a small JPEG per page as an image column, for the viewer |
 
 Files: `files/<source_id>/<aa>/<document_id>.pdf`, where `<aa>` is the first two
-characters of the id, which keeps every folder under 10,000 entries.
+characters of the id's hash part, which keeps every folder under 10,000 entries. The
+`documents` table carries a `file_name` column and sits above `files/`, which is the
+convention the Hub recognises for PDF and image files.
 
 ### `<org>/ama-rasters` and `<org>/ama-publications`
 
@@ -142,7 +145,7 @@ output, row → `analysis_id` → the run record → `inputs_id`.
 
 **Rule.** A binary goes in a Parquet column only when it is small and exists to be
 looked at in the viewer (page previews, sheet previews, card images: under about 200 KB
-each). Everything else is a file with a row in an index table.
+each, written in 100-row row groups as the Hub recommends for images). Everything else is a file with a row in an index table.
 
 | Kind | Format | Where | Why |
 |---|---|---|---|
@@ -263,6 +266,9 @@ agrees. History in git is not rewritten.
 
 ## 7. Security and the licence gate
 
+**Viewer on private repositories needs a paid plan** (PRO, or a Team organisation).
+Without one, the viewer test of section 8 can only run on a public repository.
+
 **Token.** The owner created `HUGGINGFACE_TOKEN` as an Actions **variable**. A variable
 is stored and shown in plain text to anyone who can read the repository settings and
 can appear in logs, so that token must be treated as exposed:
@@ -273,7 +279,11 @@ can appear in logs, so that token must be treated as exposed:
    needs it).
 3. Store it as the Actions **secret** `HUGGINGFACE_TOKEN` and delete the variable.
 
-Until then no workflow reads it. Workflows pass it to steps as the environment variable
+The owner reports this was done on 2026-12-13 (the slice run saw a fine-grained token
+as a secret; whether the first token was revoked cannot be seen from here). A better
+end state is Hugging Face **Trusted Publishers**: GitHub Actions gets a one-hour token
+for one repository through OIDC and no long-lived secret is stored (task H3 evaluates
+it). Workflows pass the secret to steps as the environment variable
 `HF_TOKEN` (the name the client library reads) and never print it. Pull requests from
 forks get no token; publish steps run only on `main` and on manual dispatch.
 
@@ -296,3 +306,18 @@ anything else to a public repository, and a test proves it by trying.
 | An edition manifest resolves to commits that exist, in every repository it names | an edition can be rebuilt |
 
 Tasks are H0 to H5 in DELEGATION.md.
+
+## 9. What was run (2026-12-13)
+
+`src/ama/publish_slice.py`, run by `.github/workflows/hf-slice.yml` with the secret:
+
+- The token is set, is fine-grained, and belongs to a **user** account named `drksci`,
+  not an organisation.
+- Created the private dataset `drksci/ama-slice-test` and published the Palmer River
+  fixture in one commit with a tag: 537 gold sites, 537 member rows, 537 silver rows
+  from two sources (Queensland and the national layer, both confirmed licences).
+- Read back pinned to the commit: row counts through DuckDB `hf://` equal the local
+  build for every table, and every file's SHA-256 equals the local bytes.
+- Not yet shown: the viewer (private repository, plan unknown), `datasets.load_dataset`,
+  content-defined chunking, and anything at full size. The stale-parent and
+  no-second-commit results are recorded in the pull request that added this section.

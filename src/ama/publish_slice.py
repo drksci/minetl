@@ -118,18 +118,26 @@ def publish(staged: Path, rows: dict, token: str) -> dict:
         ops = [CommitOperationAdd(path_in_repo=rel, path_or_fileobj=str(staged / rel)) for rel in changed]
         commit = api.create_commit(repo, ops, commit_message="Slice: Palmer River fixture", repo_type="dataset", parent_commit=head)
         new = commit.oid
-        # a second writer that still holds the old head must be refused, writing nothing
-        try:
-            api.create_commit(repo, ops[:1], commit_message="stale", repo_type="dataset", parent_commit=head)
-            report["stale_parent_refused"] = False
-        except Exception as e:  # noqa: BLE001 - any refusal is the pass condition; the type is reported
-            report["stale_parent_refused"] = True
-            report["stale_parent_error"] = type(e).__name__
-        assert api.dataset_info(repo).sha == new, "head moved after the stale-parent attempt"
         api.create_tag(repo, tag=f"slice-{new[:12]}", revision=new, repo_type="dataset", exist_ok=True)
     else:
         new = head
     report["commit"] = new
+
+    # A writer holding an old parent must be refused and nothing written. Probed on every run
+    # with a fresh operation against the oldest commit, so it does not depend on this run
+    # having changed anything.
+    history = api.list_repo_commits(repo, repo_type="dataset")
+    if len(history) > 1:
+        probe = CommitOperationAdd(path_in_repo="stale-probe.txt", path_or_fileobj=b"must never be written\n")
+        try:
+            api.create_commit(repo, [probe], commit_message="stale", repo_type="dataset", parent_commit=history[-1].commit_id)
+            report["stale_parent_refused"] = False
+        except Exception as e:  # noqa: BLE001 - any refusal passes; class and message are reported
+            report["stale_parent_refused"] = True
+            report["stale_parent_error"] = f"{type(e).__name__}: {str(e).splitlines()[0][:120]}"
+        after = api.dataset_info(repo)
+        report["head_unchanged_after_stale"] = after.sha == new
+        report["probe_absent"] = not api.file_exists(repo, "stale-probe.txt", repo_type="dataset", revision=after.sha)
 
     # read back, pinned to the commit: DuckDB over hf://, then the bytes
     con = duckdb.connect()
@@ -154,7 +162,7 @@ def main() -> int:
             return 0
         report = publish(staged, rows, token)
     print(json.dumps(report, indent=1))
-    ok = report["rows_match"] and report["bytes_match"] and report.get("stale_parent_refused", True)
+    ok = all(report.get(k, True) for k in ("rows_match", "bytes_match", "stale_parent_refused", "head_unchanged_after_stale", "probe_absent"))
     return 0 if ok else 1
 
 
