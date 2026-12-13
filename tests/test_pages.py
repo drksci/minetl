@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from ama import config, pages
+from ama import config, pagehtml, pages, sitepages
 
 GOLD = config.DATA / "gold"
 
@@ -119,17 +119,27 @@ def test_map_config_is_maplibre_unless_a_public_token_is_supplied(monkeypatch):
     assert "sk.secret" not in str(e.value)
 
 
-# ---- the index hierarchy (docs/SPEC-APP.md section 3a, D80) ----------------------------------------
+# ---- the generated pages (docs/SPEC-APP.md section 3a, D80) -------------------------------------------
 
-def _pages(public: pathlib.Path) -> dict[str, dict]:
-    folder = public / pages.dossier()["assets"] / "pages"
-    return {p.stem: json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))}
+@pytest.fixture(scope="module")
+def atlas():
+    d = pages.dossier()
+    return sitepages.Atlas(GOLD, f"dossier-{d['name']}", d["host"])
+
+
+@pytest.fixture(scope="module")
+def ctx(atlas):
+    return pagehtml.Ctx("dossier-ama", "dossier-ama-assets", "drksci.com", atlas.source_blocks())
+
+
+def _files(public: pathlib.Path) -> list[pathlib.Path]:
+    return sorted(p for p in public.glob("dossier-ama-*.html") if p.name != "dossier-ama-explore.html")
 
 
 def test_a_second_run_on_unchanged_data_adds_changes_and_removes_nothing(two_runs):
-    manifest = two_runs[0] / "manifest.json"
-    again = pages.write(two_runs[0], manifest=manifest, dry_run=True)
-    assert again["added"] == again["changed"] == again["removed"] == 0 and again["unchanged"] == again["pages"] > 300
+    public = two_runs[0]
+    again = pages.write(public, manifest=public / "manifest.json", dry_run=True)
+    assert again["added"] == again["changed"] == again["removed"] == 0 and again["unchanged"] == again["pages"] > 16_000
 
 
 def test_a_dry_run_writes_nothing(tmp_path):
@@ -138,61 +148,133 @@ def test_a_dry_run_writes_nothing(tmp_path):
 
 
 def test_the_committed_manifest_is_what_the_generator_produces(two_runs):
-    """The manifest is committed with the data (D80): regenerate it when gold or the page data changes."""
+    """The manifest is committed with the data (D80): `python -m ama.pages --manifest` regenerates it."""
     assert json.loads(pages.MANIFEST.read_text()) == json.loads((two_runs[0] / "manifest.json").read_text())
 
 
-def test_a_changed_page_is_the_only_one_rewritten(tmp_path, two_runs, monkeypatch):
+def test_one_changed_page_is_the_only_one_reported(two_runs, tmp_path):
     manifest = tmp_path / "m.json"
-    manifest.write_text((two_runs[0] / "manifest.json").read_text())
-    data = json.loads(manifest.read_text())
-    data["pages"]["queensland"] = "stale"
-    data["pages"]["no-longer-a-page"] = "x"
+    data = json.loads((two_runs[0] / "manifest.json").read_text())
+    victim = next(k for k in data["pages"] if k.startswith("s/"))
+    data["pages"][victim] = "stale"
+    data["pages"]["s/zzzzzzzzzz"] = "x"
     manifest.write_text(json.dumps(data))
     r = pages.write(two_runs[0], manifest=manifest, dry_run=True)
-    assert (r["changed"], r["removed"], r["added"]) == (1, 1, 0)
-    assert r["report"]["changed"] == ["queensland"] and r["report"]["removed"] == ["no-longer-a-page"]
+    assert (r["changed"], r["removed"], r["added"]) == (1, 1, 0) and r["report"]["changed"] == [victim]
 
 
-def test_index_pages_are_ontology_only_and_in_order(two_runs):
-    ps = _pages(two_runs[0])
+def test_every_site_a_first_page_lists_has_a_page_and_the_app_stays_under_the_file_limit(two_runs, atlas):
+    files = _files(two_runs[0])
+    assert len(files) == len(atlas.published) + 301 <= sitepages.STATIC_SITE_BUDGET + 301
+    listed = {s["id10"] for lst in atlas._lists.values() for s in atlas.first_page_sites(lst)}
+    assert listed <= atlas.published, "a site an index page lists would link into the explorer"
+    assert len(atlas.published) + 700 < 18_000  # the rest of the app is about 700 files; the plan allows 20,000
+
+
+def test_no_internal_link_is_dead(two_runs):
+    public = two_runs[0]
+    have = {p.name for p in public.glob("*.html")} | {"dossier-ama-explore"}
+    bad = []
+    for p in _files(public):
+        for href in re.findall(r'href="(/dossier-ama[^"#?]*)', p.read_text()):
+            name = href.lstrip("/")
+            if name in ("dossier-ama", ) or name.startswith("dossier-ama-assets/") or name in have or f"{name}.html" in have:
+                continue
+            bad.append((p.name, href))
+    assert not bad[:5]
+
+
+def test_titles_and_descriptions_are_unique_across_every_generated_page(two_runs, atlas):
+    titles = [s["title"] for s in atlas.sites]
+    assert len(set(titles)) == len(titles), "site titles clash across all sites"
+    seen: dict[str, str] = {}
+    for p in _files(two_runs[0]):
+        text = p.read_text()
+        title, desc = (re.search(pat, text).group(1) for pat in (r"<title>(.*?)</title>", r'<meta name="description" content="(.*?)"'))
+        for kind, val in (("title", title), ("description", desc)):
+            assert (kind, val) not in seen, (kind, val, p.name, seen.get((kind, val)))
+            seen[(kind, val)] = p.name
+
+
+def test_site_pages_carry_what_the_spec_lists(two_runs, atlas):
+    step = len(atlas.published) // 150
+    for i in sorted(atlas.published)[::step]:
+        s = atlas._by_id[i]
+        doc = (two_runs[0] / f"dossier-ama-{s['slug']}.html").read_text()
+        assert doc.count("<h1>") == 1 and "Open in the explorer" in doc and f"?sel={s['ama_id']}" in doc
+        assert f'rel="canonical" href="https://drksci.com/dossier-ama-{s["slug"]}"' in doc and 'property="og:title"' in doc and 'name="twitter:card"' in doc
+        ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', doc).group(1))
+        place = next(g for g in ld["@graph"] if g["@type"] == "Place")
+        assert place["geo"] == {"@type": "GeoCoordinates", "latitude": round(s["lat"], 6), "longitude": round(s["lon"], 6)} and place["isBasedOn"]
+        assert next(g for g in ld["@graph"] if g["@type"] == "BreadcrumbList")["itemListElement"][-1]["position"] >= 2
+        assert 'id="sources"' in doc and "How it is known" in doc and "<h2 id=\"near-h\">" in doc or not atlas._nearby(s)
+        assert ('name="robots" content="noindex"' in doc) == atlas.is_thin(s)
+        prose = re.search(r'<p class="lede">(.*?)</p>', doc).group(1)
+        assert 2 <= prose.count(". ") + 1 <= 4
+
+
+def test_pages_name_a_source_only_in_the_attribution_block_and_never_use_the_retired_word(two_runs, atlas):
+    for p in _files(two_runs[0]):
+        doc = p.read_text()
+        body = re.sub(r'<script.*?</script>|<section aria-labelledby="attribution-h".*?</section>', "", doc, flags=re.S)
+        assert not re.search(r"\bau_[a-z]+_[a-z]+", doc), p.name
+        # a site may be named "Legacy": look only outside the site names (list items, nearby sites, h1, title, breadcrumbs)
+        chrome = re.sub(r"<(li|h1|title|p class=\"lede\")[ >].*?</(?:li|h1|title|p)>|<meta[^>]*>", "", body, flags=re.S)
+        assert "Legacy" not in chrome, p.name
+
+
+def test_the_workings_are_counts_never_positions(atlas, two_runs):
+    with_work = [i for i in sorted(atlas.published) if atlas._by_id[i]["ama_id"] in atlas.workings][:50]
+    assert with_work
+    for i in with_work:
+        doc = (two_runs[0] / f"dossier-ama-{atlas._by_id[i]['slug']}.html").read_text()
+        assert "Recorded workings" in doc and "individual openings are not listed" in doc
+
+
+def test_thin_pages_are_noindex_and_out_of_the_sitemaps(two_runs, atlas):
+    public = two_runs[0]
+    thin = [i for i in atlas.published if atlas.is_thin(atlas._by_id[i])]
+    assert thin and len(thin) < len(atlas.published) / 10
+    listed = {u for f in public.glob("dossier-ama-sitemap-sites-*.xml") for u in re.findall(r"<loc>(.*?)</loc>", f.read_text())}
+    assert len(listed) == len(atlas.published) - len(thin)
+    assert not [i for i in thin if f"https://drksci.com/dossier-ama-{atlas._by_id[i]['slug']}" in listed]
+    for f in public.glob("dossier-ama-sitemap*.xml"):
+        assert len(re.findall(r"<loc>", f.read_text())) <= sitepages.SITEMAP_MAX
+
+
+def test_the_worker_can_redirect_to_the_canonical_url_from_the_lookup(two_runs, atlas):
+    d = pages.dossier()
+    lookup = json.loads((two_runs[0] / d["assets"] / "data" / "pages" / "canonical.json").read_text())
+    assert set(lookup) == atlas.published
+    for i in sorted(lookup)[:: len(lookup) // 200]:
+        s = atlas._by_id[i]
+        assert (f"{lookup[i]}-{i}" if lookup[i] else i) == s["slug"]
+    assert pages.dossier()["host"] == "drksci.com"
+
+
+def test_index_pages_are_ontology_only_and_in_order(two_runs, atlas, ctx):
     reg = {r["name"]: r["sites"] for r in json.loads((GOLD / "regions.json").read_text())["regions"]}
-    assert set(reg) <= {p["h1"].removeprefix("Mine sites in ") for p in ps.values()}
-    status_labels = set(pages.sitepages.Vocab().status_label.values())
-    for slug, p in ps.items():
-        assert p["total"] >= pages.sitepages.MIN_LIST and p["shown"] == len(p["rows"]) == min(p["total"], pages.sitepages.PAGE_SIZE)
+    status_labels = set(atlas.vocab.status_label.values())
+    for key, p in atlas.all_pages():
+        if key[0] != "i":
+            continue
+        assert p["total"] >= sitepages.MIN_LIST and p["shown"] == len(p["rows"]) == min(p["total"], sitepages.PAGE_SIZE)
         assert p["crumbs"][0] == {"name": "Atlas", "path": "/dossier-ama"} and p["crumbs"][-1]["path"] is None
         assert p["explore"].startswith("/dossier-ama-explore?") and "leg=0" in p["explore"]
-        assert sum(s["n"] for s in p["status"]) == p["total"] and sum(d["n"] for d in p["depth"]) == p["total"]
-        assert {s["label"] for s in p["status"]} <= status_labels
+        assert sum(s["n"] for s in p["status"]) == p["total"] == sum(d["n"] for d in p["depth"])
+        assert {s["label"] for s in p["status"]} <= status_labels and p["disused"]["label"] == atlas.vocab.disused
         names = [r[1].casefold() for r in p["rows"] if r[1]]
-        assert names == sorted(names)
-        # no source id anywhere in the data a page is made from, and the retired word only as a site's own name
-        assert not re.search(r"\bau_[a-z]+_[a-z]+", json.dumps(p)), slug
-        assert "Legacy" not in json.dumps({k: v for k, v in p.items() if k != "rows"}), slug
-        assert all(r[0].startswith("/dossier-ama-explore?sel=AMA-") for r in p["rows"])
-    for name, n in reg.items():
-        assert next(p for p in ps.values() if p["h1"] == f"Mine sites in {name}")["total"] == n
-    assert ps["queensland"]["disused"]["label"] == config.ontology("site_status")["group"]["label"]
+        assert names == sorted(names) and all(not r[0].startswith("/") for r in p["rows"])
+        if p["kind"] == "region":
+            assert reg[p["h1"].removeprefix("Mine sites in ")] == p["total"]
+        assert p["intro"] and "percent" in p["intro"][0]
 
 
-def test_slugs_do_not_collide_and_the_landing_links_to_region_pages(two_runs):
+def test_the_landing_links_to_region_pages_and_reads_the_status_group(two_runs):
     d = pages.dossier()
-    ps = _pages(two_runs[0])
-    slugs = json.loads((two_runs[0] / d["assets"] / "data" / "pages" / "slugs.json").read_text())
-    assert slugs["all"] == sorted(ps) and len(set(slugs["all"])) == len(slugs["all"])
-    assert not [s for s in ps if s in pages.sitepages.RESERVED or s.startswith(pages.sitepages.RESERVED_PREFIXES) or re.search(r"-page-\d+$", s)]
     summ = json.loads((two_runs[0] / d["assets"] / "data" / "pages" / "summary.json").read_text())
-    assert all(r["slug"] in ps for r in summ["regions"]) and all(c["slug"] in ps for g in summ["groups"] for c in g["commodities"])
+    for r in summ["regions"]:
+        assert (two_runs[0] / f"dossier-ama-{r['slug']}.html").exists()
+    for g in summ["groups"]:
+        assert all((two_runs[0] / f"dossier-ama-{c['slug']}.html").exists() for c in g["commodities"])
     assert summ["disused"]["label"] == config.ontology("site_status")["group"]["label"] and summ["host"] == d["host"]
-
-
-def test_the_sitemaps_list_exactly_the_canonical_index_pages(two_runs):
-    d = pages.dossier()
-    public = two_runs[0]
-    locs = lambda f: re.findall(r"<loc>(.*?)</loc>", (public / f).read_text())  # noqa: E731
-    base, host = f"dossier-{d['name']}", d["host"]
-    assert locs(f"{base}-sitemap.xml") == [f"https://{host}/{base}-sitemap-pages.xml"]
-    urls = locs(f"{base}-sitemap-pages.xml")
-    assert len(urls) <= pages.sitepages.SITEMAP_MAX and len(set(urls)) == len(urls)
-    assert set(urls) == {f"https://{host}/{base}", f"https://{host}/{base}-explore"} | {f"https://{host}/{base}-{s}" for s in _pages(public)}

@@ -1,13 +1,6 @@
 node_modules/
 dist/
 .wrangler/
-# written by `python -m ama.pages` (src/ama/pages.py)
-public/dossier-ama-assets/data/
-public/dossier-ama-assets/explore/
-public/dossier-ama-explore.html
-public/_redirects
-public/_headers
+# everything under public/ is written by `python -m ama.pages` (src/ama/pages.py): data, the explorer, the static pages, sitemaps
+public/
 wrangler.log
-public/dossier-ama-assets/cards/
-public/dossier-ama-assets/pages/
-public/dossier-ama-sitemap*.xml
