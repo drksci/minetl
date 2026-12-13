@@ -91,6 +91,20 @@ remainder reaches a model, the cheapest capable model is used, the Claude API is
 to tier-1 candidates under a spend cap, and each run records its funnel. The scale page
 marks inferred clauses as inferred and shows how many sites each one decided.
 
+**Analysis inputs** (owner, 2026-12-13). Results of per-site analysis are projected into
+the same record as ontology-typed fields and can be used in a clause the same way:
+from terrain and lidar (SPEC-ANALYSIS, task T9), for example `terrain.collapse_features`,
+`terrain.dump_volume_m3`, `terrain.disturbed_area_m2`, `terrain.adit_candidates`; from
+satellite and aerial imagery (SPEC-IMAGERY), for example `imagery.bare_ground_share`,
+`imagery.structures_visible`, `imagery.last_clear_date`; and from the plans dataset
+(SPEC-MAPS-DATASET), for example `plans.levels_mapped`. Each field is a term in the
+ontology with a unit, a definition, the product and version it came from and a
+confidence, so the scale page can show it beside source-recorded fields, and a site card
+can show the image, hillshade or plan that a clause rested on. An input that has not been
+computed for a site is unknown, never zero, and the analysis itself still runs in
+interest order within the compute budget (section 3), so these inputs arrive for the
+likeliest sites first and a tier can be refined as they do.
+
 **Scale pages.** Each scale has a static page in the data section
 (`/dossier-ama-data-scale-workings`, generated at build like the ontology pages) that
 shows the rules against the data, in the drksci figure style (D68): the tiers as a ladder
