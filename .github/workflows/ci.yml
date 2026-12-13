@@ -45,3 +45,43 @@ jobs:
             echo '```'
             echo "(empty block above = rebuilt Parquet is byte-identical to the committed Parquet)"
           } >> "$GITHUB_STEP_SUMMARY"
+  ui:
+    # Browser smoke test of site/ and of the built /dossier-ama/ layout. Playwright is not
+    # preinstalled on GitHub runners, so it is installed outside the repository (no package.json
+    # here) and Chromium is cached by Playwright version.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_VERSION: "1.63.0"
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" "playwright@${PLAYWRIGHT_VERSION}"
+      - uses: actions/cache@v4
+        id: browsers
+        with:
+          path: .pw-browsers
+          key: playwright-chromium-${{ env.PLAYWRIGHT_VERSION }}-${{ runner.os }}
+      - name: Install Chromium
+        run: |
+          if [ "${{ steps.browsers.outputs.cache-hit }}" = "true" ]; then
+            "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install-deps chromium
+          else
+            "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          fi
+      - name: UI smoke test
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/ui_smoke.mjs
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Lint workflows
+        run: uvx --from actionlint-py actionlint
