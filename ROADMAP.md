@@ -94,6 +94,16 @@ end, on a schedule, into a published edition.
 Exit for A1: a scheduled run succeeds for every reachable source; a tagged edition
 exists; the status table is live; the production atlas is rebuilt from that edition.
 
+### A1.4 to A1.8 are built on the value model (D77)
+
+[docs/SPEC-UOD.md](docs/SPEC-UOD.md) is the core data design: every record carries every
+attribute; every value carries provenance, confidence, basis and its source record; unknown and
+not applicable are explicit; inferred values are apart and opt-in. Build order (SPEC-UOD section
+12): U1 the attribute registry, value-model module, companions on today's columns and the
+contract; U2 the ontology columns (SPEC-ONTOLOGY B2 and B3) on that model; U3 the explorer's
+Unknown buckets, coverage, provenance in the drawer and the minimum-confidence control; U4 onward
+attribute capture per source (depth and workings first, Queensland first); inferred values last.
+
 ### A2. Scales and calibration  (target: day 8)   Opus, high.
 
 The `workings`, `prospect` and `notable` scales of SPEC-INTEREST section 0, each with

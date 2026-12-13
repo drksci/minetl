@@ -6,6 +6,16 @@ section 12 and numbered by the lead. Every number below was measured on the comm
 [`ontology-proposed/reference.py`](ontology-proposed/reference.py). That script reads only the
 proposed files and the committed Parquet, so anyone can re-run it.
 
+**Follows from [SPEC-UOD.md](SPEC-UOD.md)** (D77, the universe of discourse and the value model).
+The rules, tables and counts below stand. What SPEC-UOD changes in how they are built: every column
+here is an attribute in `catalog/ontology/attributes.yaml`; each `harmonise` rule is `source` when it
+reads a field whose meaning is the attribute (class, commodity and size maps) and `derived` when it
+reaches the value through other evidence (the quarry rule, name-token rules, era from a year), and
+derived rules are registered in `catalog/ontology/derivations.yaml`; an `UNKNOWN` output is the
+`unknown` state with confidence 0; build steps B2 and B3 write the provenance, confidence, basis and
+member companions from the start (SPEC-UOD section 12, step U2, after U1); section 7's survivorship is
+SPEC-UOD section 5.3; `ontology.json` (section 8) is produced together with `coverage.json`.
+
 **Extended the same day** at the lead's request, following D74 (several interest scales, among them
 `workings`, which ranks sites by explorable underground workings). Section 6A adds a `working_type`
 harmonisation that separates underground from surface workings, and reports which sources carry depth
