@@ -93,6 +93,7 @@ On 2026-12-13 the owner replied "all approved" to four items put to them directl
 | Production route for `drksci.com/dossier-ama` (D8) | running the production deploy once a preview has been checked | approved; blocked until the secrets exist **Done 2026-12-13:** the owner's parent session ran the production deploy from `main` at `e4f8541`; `https://drksci.com/dossier-ama/` answered 200 with the new index (extent and points files) when checked from the lead session |
 | South Australian licence (D5) | the owner accepts the inferred CC BY 4.0 reading | accepted by the owner; the publisher's own statement is still unread, so the catalogue keeps `licence_evidence: inferred` |
 | Tasmanian licence (A1.2) | on 2026-12-13 the owner, relayed by the parent session, accepted the inferred CC-BY-3.0-AU reading for Mineral Resources Tasmania's data (`au_tas_minocc`). Evidence: MRT states CC BY 3.0 AU for its own material; data.gov.au says `notspecified`; the publisher's page was unreadable from the cloud | accepted by the owner; the catalogue keeps `licence_evidence: inferred`, to be re-checked when the publisher's statement is readable |
+| Archiving finished sessions (with D72) | on 2026-12-13 the owner, relayed by the parent session, gave standing approval: a delegated session that has written its handoff and has no unpushed work is archived without asking. The lead sends the parent the session id, or archives its own children under the same rule | standing |
 
 Making the repository public was not one of the four items and has not been done (D4).
 
