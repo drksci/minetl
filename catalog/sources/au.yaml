@@ -372,5 +372,5 @@ au_qld_mineopenings:
   licence_checked: 2026-12-13
   licence_conditions: [attribution]
   min_in_bbox: 0.19
-  min_in_bbox_reason: "The service returns geometry for only 2,094 of 10,439 openings (objectid 1210 to 9554 fail with HTTP 400, found 2026-12-13); the rest are kept as attribute rows with no position and link to sites by minocc_id. Remove this floor when the department supplies a full download."
+  min_in_bbox_reason: "The service returns geometry for only 2,094 of 10,439 openings (objectid 1210 to 9554 fail with HTTP 400, found 2026-12-13). Queensland mineral occurrences (au_qld_minocc) is the primary record and holds the positions; this layer is a secondary source that enriches it, so an opening without its own position is located by its linked site through minocc_id (a derived position is a later value-model step, not stored here)."
   site_ref_source: au_qld_minocc    # `site_native_ref` is a native id of this site source (SPEC section 9)

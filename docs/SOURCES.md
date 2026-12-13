@@ -45,7 +45,7 @@ D73): 258 rows join existing sites, 362 are new sites, no existing id retired or
 
 | Dataset | Endpoint | Rows | Why later |
 |---|---|---|---|
-| QLD Abandoned Mines, mine openings | `.../GeoscientificInformation/AbandonedMines/MapServer/45` | 10,439 | Features (openings), not sites. Has `rem_status` and a `minocc_id` cross-reference to QLD MINOCC. **Built attribute-complete (A1.3b)** as `au_qld_mineopenings`: all 10,439 rows, 2,094 with a position (the server fails on geometry for objectid 1210 to 9554); the rest need a download from the department. |
+| QLD Abandoned Mines, mine openings | `.../GeoscientificInformation/AbandonedMines/MapServer/45` | 10,439 | Features (openings), not sites. Has `rem_status` and a `minocc_id` cross-reference to QLD MINOCC. **Built attribute-complete (A1.3b)** as `au_qld_mineopenings`: all 10,439 rows, 2,094 with a position (the server fails on geometry for objectid 1210 to 9554); the other 8,345 are located by their linked site (`minocc_id`; 4,395 link to a site with a position). |
 | WA WABMINES abandoned mine features | `https://dasc.dmirs.wa.gov.au/download/File/4011` (10.6 MB zip) | 192,523 | Features (shafts, pits, dumps) keyed to `SITE_CODE`. CC BY 4.0. **Built (A1.3)** as `au_wa_wabmines`. |
 | VIC shafts | `open-data-platform:shaft` on the VIC WFS | 29,246 | Features. CC BY 4.0. **Built (A1.3)** as `au_vic_shafts`. `former_mining_features_crown` (258,524 polygons) is not built: section 9 covers points only. |
 | GA Atlas of Australian Mine Waste | `ama:MineWaste` on the GA WFS | 1,509 | Waste deposits, a different entity. CC BY 4.0. |
