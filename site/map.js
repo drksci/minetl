@@ -272,7 +272,16 @@ const pt = (lon, lat) => ({ type: "Feature", geometry: { type: "Point", coordina
 const setOverlay = (k, fc) => { overlay[k] = fc; map && map.getSource(k) && map.getSource(k).setData(fc); };
 
 // The selected site, with a dashed circle of its recorded position accuracy when there is one.
-export const setSelection = (s) => setOverlay("sel", s ? { type: "FeatureCollection", features: [...(s.accuracyM ? [circle(s.lon, s.lat, s.accuracyM / 1000, 48)] : []), pt(s.lon, s.lat)] } : EMPTY);
+// The pin is an HTML marker so it stays above the HTML clusters (a site inside a cluster is
+// still shown where it is).
+let selPin = null;
+export function setSelection(s) {
+  setOverlay("sel", s ? { type: "FeatureCollection", features: [...(s.accuracyM ? [circle(s.lon, s.lat, s.accuracyM / 1000, 48)] : []), pt(s.lon, s.lat)] } : EMPTY);
+  if (!map) return;
+  if (!s) { if (selPin) { selPin.remove(); selPin = null; } return; }
+  if (!selPin) { const el = document.createElement("div"); el.className = "sel-pin"; el.setAttribute("aria-hidden", "true"); selPin = new lib.Marker({ element: el, anchor: "center" }); }
+  selPin.setLngLat([s.lon, s.lat]).addTo(map);
+}
 export const setHover = (s) => setOverlay("hover", s ? { type: "FeatureCollection", features: [pt(s.lon, s.lat)] } : EMPTY);
 export const setRadius = (r) => setOverlay("radius", r ? { type: "FeatureCollection", features: [circle(r.lon, r.lat, r.km), pt(r.lon, r.lat)] } : EMPTY);
 export const radiusBounds = (r) => { const ring = circle(r.lon, r.lat, r.km, 32).geometry.coordinates[0]; const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]); return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]]; };

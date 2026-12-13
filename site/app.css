@@ -246,6 +246,12 @@ body[data-rail="closed"] .rail { visibility:hidden; }
 .maplibregl-ctrl-attrib, .mapboxgl-ctrl-attrib { font-size:var(--ds-step--1); }
 .maplibregl-ctrl-attrib.maplibregl-compact, .mapboxgl-ctrl-attrib.mapboxgl-compact { border-radius:0 !important; }
 .maplibregl-marker, .mapboxgl-marker { line-height:1; }
+/* controls, logo and attribution always above our markers */
+.maplibregl-ctrl-top-left, .maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right,
+.mapboxgl-ctrl-top-left, .mapboxgl-ctrl-top-right, .mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right { z-index:6; }
+.sel-pin { width:var(--ds-space-4); height:var(--ds-space-4); border-radius:50%; border:var(--ds-line-bold) solid var(--ds-color-ink); background:var(--ds-color-paper); display:grid; place-items:center; pointer-events:none; z-index:3; }
+.sel-pin::after { content:""; width:var(--sw); height:var(--sw); border-radius:50%; background:var(--ds-pen-pink); }
+.maplibregl-marker:has(.sel-pin), .mapboxgl-marker:has(.sel-pin), .sel-pin.maplibregl-marker, .sel-pin.mapboxgl-marker { z-index:4; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .maplibregl-ctrl-icon, :root:not([data-theme="light"]) .mapboxgl-ctrl-icon { filter:invert(1); } }
 :root[data-theme="dark"] .maplibregl-ctrl-icon, :root[data-theme="dark"] .mapboxgl-ctrl-icon { filter:invert(1); }
 
@@ -318,8 +324,8 @@ body[data-density="table"] .thead { display:grid; }
 .dots::after { content:"…"; display:inline-block; width:1.5ch; overflow:hidden; vertical-align:bottom; animation:dig 1.2s steps(4) infinite; }
 @keyframes dig { from { width:0; } to { width:1.5ch; } }
 .console-steps { list-style:none; margin:0; padding:0; border-top:var(--ds-line-hair) dashed var(--ds-color-hair); }
-.cs { display:grid; grid-template-columns:auto 13ch minmax(0, 1fr) auto; gap:var(--ds-space-2); align-items:baseline; padding:var(--ds-space-1) 0; border-bottom:var(--ds-line-hair) dashed var(--ds-color-hair); }
-.cs-b { width:var(--sw); height:var(--sw); background:var(--ds-color-ink); align-self:center; }
+.cs { display:grid; grid-template-columns:auto 13ch minmax(0, 1fr) auto; gap:var(--ds-space-2); align-items:start; padding:var(--ds-space-1) 0; border-bottom:var(--ds-line-hair) dashed var(--ds-color-hair); }
+.cs-b { width:var(--sw); height:var(--sw); background:var(--ds-color-ink); margin-top:calc(var(--ds-space-1) * 1.5); }
 .cs.wait .cs-b { background:none; border:var(--ds-line-hair) solid var(--ds-color-ink); animation:blink 1s steps(2) infinite; }
 .cs.failed .cs-b { background:var(--ds-pen-pink); }
 .cs-k { color:var(--ds-color-mute); text-transform:uppercase; letter-spacing:var(--ds-tracking-wide); white-space:nowrap; }
