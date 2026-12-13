@@ -117,12 +117,15 @@ export function buildRail(root, meta, totals, act) {
     for (const b of btns) {
       const f = b.dataset.f, i = +b.dataset.i, v = b.dataset.v;
       const k = f === "commodity" ? c.commodity[i] : f === "status" ? c.status[i] : f === "admin1" ? c.admin1[i] : f === "production" ? c.production[i] : c.wtype[i];
-      let on, off = false;
-      if (f === "commodity") { on = s.cInc.includes(v); off = s.cExc.includes(v); b.setAttribute("aria-label", `${b.querySelector(".fv-l").textContent}, ${n(k)} sites: ${on ? "included; click to exclude" : off ? "excluded; click to clear" : "click to include"}`); }
-      else { on = sel[f].includes(v); b.setAttribute("aria-checked", String(on)); }
+      const on = f === "commodity" ? s.cInc.includes(v) : sel[f].includes(v), off = f === "commodity" && s.cExc.includes(v);
+      const key = `${k}|${on}|${off}`;
+      if (b._k === key) continue;   // only what changed is written, so an update stays cheap
+      b._k = key;
+      if (f === "commodity") b.setAttribute("aria-label", `${b._label ||= b.querySelector(".fv-l").textContent}, ${n(k)} sites: ${on ? "included; click to exclude" : off ? "excluded; click to clear" : "click to include"}`);
+      else b.setAttribute("aria-checked", String(on));
       b.classList.toggle("on", on); b.classList.toggle("off", off);
       b.classList.toggle("zero", k === 0 && !on && !off);
-      b.querySelector(".fv-n").textContent = n(k);
+      (b._n ||= b.querySelector(".fv-n")).textContent = n(k);
       if ((on || off) && b.hidden && !root.querySelector("#comm-q").value) b.hidden = false;
     }
     const active = { commodity: s.cInc.length + s.cExc.length, status: s.status.length, admin1: s.admin1.length, year: s.year ? 1 : 0, production: s.prod.length, wtype: s.wtype.length };
@@ -130,7 +133,7 @@ export function buildRail(root, meta, totals, act) {
     root.querySelector("#status-hint").hidden = !s.legacy;
     // histogram: counts against the other filters; the bars within the chosen range are inked
     const max = Math.max(1, ...c.hist);
-    bars.forEach((el, k) => { el.style.setProperty("--h", `${(100 * c.hist[k]) / max}%`); el.title = `${yr.base + k * yr.bin}–${yr.base + k * yr.bin + yr.bin - 1}: ${n(c.hist[k])}`; });
+    bars.forEach((el, k) => { if (el._v === c.hist[k] && el._m === max) return; el._v = c.hist[k]; el._m = max; el.style.setProperty("--h", `${(100 * c.hist[k]) / max}%`); el.title = `${yr.base + k * yr.bin}–${yr.base + k * yr.bin + yr.bin - 1}: ${n(c.hist[k])}`; });
     const a = s.year ? s.year[0] ?? yr.min : yr.min, b = s.year ? s.year[1] ?? yr.max : yr.max;
     if (document.activeElement !== y0 && document.activeElement !== y1) { y0.value = a; y1.value = b; }
     if (document.activeElement !== y0n && document.activeElement !== y1n) { y0n.value = s.year && a > yr.min ? a : ""; y1n.value = s.year && b < yr.max ? b : ""; }

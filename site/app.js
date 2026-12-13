@@ -77,8 +77,11 @@ async function refresh() {
   if (!r) return;
   R = r;
   render();
+  // facetMs: from the filter change to updated counts, chips and results on screen. The map
+  // redraw that follows (handing the points to the map's own worker) is measured as mapMs.
   document.body.dataset.facetMs = Math.round(performance.now() - t0);
   document.body.dataset.facetComputeMs = r.ms.total;
+  redrawMap(r);
 }
 
 function render() {
@@ -92,23 +95,30 @@ function render() {
   const nf = S.status.length + S.admin1.length + S.cInc.length + S.cExc.length + (S.year ? 1 : 0) + S.prod.length + S.wtype.length + (S.q ? 1 : 0) + (S.radius ? 1 : 0) + (S.legacy ? 0 : 1);
   $("sb-filters").textContent = nf ? String(nf) : "";
   updateRail(S, c);
-  renderChips($("chips"), S, meta, act, { clearable: !isDefaultFilter(S) });
-  renderCrumbs($("crumbs"), S, { meta, counts: c, outside: index.outside, onCountry: () => { act((s) => { s.admin1 = []; }); M.fit([[index.extent[0], index.extent[1]], [index.extent[2], index.extent[3]]], { animate: true, padding: padding() }); }, onState: pickState });
+  const fk = filterKey(S), ck = fk + Array.from(c.admin1).join();
+  if (fk !== render.chips) { render.chips = fk; renderChips($("chips"), S, meta, act, { clearable: !isDefaultFilter(S) }); }
+  if (ck !== render.crumbs) { render.crumbs = ck; renderCrumbs($("crumbs"), S, { meta, counts: c, outside: index.outside, onCountry: () => { act((s) => { s.admin1 = []; }); M.fit([[index.extent[0], index.extent[1]], [index.extent[2], index.extent[3]]], { animate: true, padding: padding() }); }, onState: pickState }); }
   updateStateCards(cards, c, S);
-  // map points follow the filters (not the view)
-  const key = filterKey(S);
-  if (key !== lastMaskKey) {
-    lastMaskKey = key;
-    const fs = [];
-    for (let i = 0; i < R.mask.length; i++) if (R.mask[i]) fs.push(features[i]);
-    M.setPoints({ type: "FeatureCollection", features: fs });
-  }
   // results follow the filters and the view
   vlist.set(R.results);
   const sel = S.sel ? findId(S.sel) : -1;
   vlist.mark(sel, active);
   renderEmpty();
   if (drawer.i >= 0) { drawer.position(); drawer.paintNearby(); }
+}
+
+// Map points follow the filters (not the view), redrawn after the facets are on screen.
+function redrawMap(r) {
+  const key = filterKey(S);
+  if (key === lastMaskKey) return;
+  lastMaskKey = key;
+  requestAnimationFrame(() => {
+    if (R !== r) { lastMaskKey = ""; return; }
+    const t0 = performance.now(), fs = [];
+    for (let i = 0; i < r.mask.length; i++) if (r.mask[i]) fs.push(features[i]);
+    M.setPoints({ type: "FeatureCollection", features: fs });
+    document.body.dataset.mapMs = Math.round(performance.now() - t0);
+  });
 }
 
 const GROUP = { legacy: "Legacy only", status: "Status", admin1: "State", commodity: "Commodity", year: "Discovery year", production: "Production", wtype: "Working type", q: "Name contains", radius: "Radius" };
