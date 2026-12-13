@@ -247,17 +247,9 @@ Worker CPU per site-page render and per streamed answer (Workers Free allows 10 
 `_redirects`, `_headers` and Workers Caching on a live Cloudflare response (seen only locally).
 Token counts with `count_tokens`. Access wildcard destinations on this zone. Timings on a phone.
 
-## 9. Amendments for the owner (unnumbered drafts)
+## 9. Amendments
 
-**SPEC section 10 and rule 13:** "`apps/web/` is a TanStack Start application built with Vite and
-deployed as the site's Worker with static assets; it is the only place with npm, a JS build step or
-a framework, and it renders data written by Python, never computes it. The data pipeline
-(`src/ama/`, `catalog/`, `data/`) keeps every rule of this section. The Worker renders pages and
-serves the VIP features of DECISIONS D?; it holds no database of site data and answers no public
-data query."
-
-**DECISIONS row:**
-
-| # | Decision | Options considered | Why | Evidence | To reverse |
-|---|---|---|---|---|---|
-| D? | **A VIP sign-in for invited people, and one model endpoint behind it; amends D61** (owner, 2026-12-13). The public site stays static, anonymous and API-free. Invited people sign in with Google through Cloudflare Access; the allowlist is held only in the Access policy, never in the repository. Behind it: the explorer with "Ask the atlas" (`POST /dossier-ama-vip-ask`, same-origin, SSE), where the model acts through tools in the person's browser and through read-only server tools over published files, and saved portfolios visible to signed-in people. The Worker verifies the Access token on every VIP request. Claude Haiku 5.5 first; the owner's API key is a Worker secret; per-person and global daily spend caps enforced before each model call; nothing stored but counters and portfolios a person saves. No accounts or passwords of ours, no public data API | Public chat with Turnstile and caps; a login library with our own user store | Gating removes public spend and abuse; Access needs no account system and keeps personal data out of the repository | docs/SPEC-APP.md sections 5 to 7 | Remove the Access application and the VIP routes |
+Made on 2026-12-13 at the owner's request: SPEC section 10 and rule 13 now allow `apps/web/`,
+and DECISIONS D78 records the VIP sign-in and the one model endpoint behind it (amends D61).
+`spike/tanstack/` is kept only as slice 1's starting point; slice 1 moves what it needs into
+`apps/web/` and deletes the spike.
