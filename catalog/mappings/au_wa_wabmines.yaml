@@ -1,0 +1,72 @@
+# Source -> silver-features mapping for au_wa_wabmines (WA Abandoned Mines Inventory, GDA2020 CSV).
+# Profiled 2026-12-13: 192,523 rows, SITE_CODE unique (one row per feature). All coordinates present,
+# all inside WA. SITE_CONFI and POINT_CONF are "Public" on every row (the publisher withholds
+# confidential sites from this release). The file has NO reference to a MINEDEX site row: SITE_CODE
+# is the feature's own code (0 of 192,523 equal a au_wa_minedex native id), so gold links by distance.
+#
+# feature_type: FEATURE_TY (the type, 124,680 rows blank) else SITE_SUB_T (the sub type). 30 distinct
+# values. A value with no fitting term of SPEC section 9's nine maps to OTHER and is reported, not
+# forced: "Shallow workings" (99,093 rows, the extremely shallow diggings of the goldfields) is the
+# largest. "Rubbish Dump" is domestic rubbish, not mine waste. Open stopes and decline portals have
+# no term of their own.
+#
+# remediation_status: the inventory's FEATURE_GR (feature group). "Rehabilitated" is the only group that
+# says work was done (18,398 rows); no other group says anything about remediation, so the rest are
+# UNKNOWN, never NOT_REMEDIATED.
+#
+# hazard_raw joins EDGE_STABI (stability of the edges of a working) and DEPTH (a band of text such as
+# "Deep (5-10 m)"); there is no numeric depth, so depth_m is null. ORIGINATOR (the recorder's name) is
+# not carried to silver. Numeric -9999 placeholders occur only in columns this mapping does not read.
+source_id: au_wa_wabmines
+mapping_version: 1
+fields:
+  feature_type_raw:   {from: [FEATURE_TY, SITE_SUB_T], confidence: 1.0, pinned: false}
+  feature_type:       {from: [FEATURE_TY, SITE_SUB_T], op: map, map: feature_type, confidence: 0.9, pinned: false}
+  condition_raw:      {from: CONDITION, confidence: 1.0, pinned: false}
+  hazard_raw:         {from: [EDGE_STABI, DEPTH], op: join, sep: " | ", confidence: 0.9, pinned: false}
+  remediation_status: {from: FEATURE_GR, op: map, map: remediation_status, confidence: 0.9, pinned: false}
+  lon:                {from: _lon, confidence: 1.0, pinned: false}
+  lat:                {from: _lat, confidence: 1.0, pinned: false}
+constants:
+  coord_crs_src: EPSG:7844
+maps:
+  feature_type:
+    Shaft: SHAFT
+    Multiple Shafts (set to inactive): SHAFT
+    Adit: ADIT
+    Pit/Quarry: PIT
+    Costean/Trench: COSTEAN
+    Subsidence: SUBSIDENCE
+    Waste Dump: DUMP
+    Rock and Soil Dump: DUMP
+    Ash Dump: DUMP
+    Top Soil Dump: DUMP
+    Ramp/Tramway Dump: DUMP
+    Dump (unspecified): DUMP
+    Tailings Dump: TAILINGS
+    Shallow workings: OTHER
+    Unspecified: OTHER
+    Rubbish Dump: OTHER
+    Open Stope: OTHER
+    Decline: OTHER
+    Collapsed Drillhole: OTHER
+    Well: OTHER
+    Dam/Sump: OTHER
+    Leach Pad: OTHER
+    Building: OTHER
+    Machinery: OTHER
+    Chimney: OTHER
+    Battery/Mill: OTHER
+    Headframe/Winder: OTHER
+    Shaft Footings: OTHER
+    Town Remnant: OTHER
+    Other Infrastructure: OTHER
+  remediation_status:
+    Rehabilitated: REMEDIATED
+    Shallow Workings: UNKNOWN
+    Underground: UNKNOWN
+    Opencut: UNKNOWN
+    Dump: UNKNOWN
+    Collapsed Shaft: UNKNOWN
+    Infrastructure: UNKNOWN
+    Under Infrastructure: UNKNOWN

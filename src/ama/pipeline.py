@@ -49,14 +49,17 @@ async def process_bucket(file: FileLike, source_cfg: str, target: localfs.DirTar
     records = transform.parse_bucket(await file.read_text())
     name = file.file_path.path.with_suffix(".parquet").name  # bucket-NN.parquet
     bronze = transform.bronze_table(source_id, records, cfg["schema"])
-    silver = transform.silver_table(source_id, records, cfg["mapping"], cfg["source"])
+    if cfg["source"].get("entity") == "feature":  # SPEC section 9: own schema, own layer directory
+        silver, layer = transform.silver_features_table(source_id, records, cfg["mapping"], cfg["source"]), "silver_features"
+    else:
+        silver, layer = transform.silver_table(source_id, records, cfg["mapping"], cfg["source"]), "silver"
     target.declare_file(
         filename=pathlib.PurePath("bronze", source_id, name),
         content=transform.to_parquet(bronze),
         create_parent_dirs=True,
     )
     target.declare_file(
-        filename=pathlib.PurePath("silver", source_id, name),
+        filename=pathlib.PurePath(layer, source_id, name),
         content=transform.to_parquet(silver),
         create_parent_dirs=True,
     )
@@ -65,7 +68,7 @@ async def process_bucket(file: FileLike, source_cfg: str, target: localfs.DirTar
 @coco.fn
 async def app_main() -> None:
     target = await localfs.mount_dir_target(DATA_DIR)
-    for source_id, src in sorted(config.sources().items()):
+    for source_id, src in sorted(config.all_sources().items()):
         manifest = config.manifest(source_id)
         if manifest is None or not (config.RAW / source_id).is_dir():
             continue  # never fetched in this checkout: leave its committed outputs alone
@@ -74,7 +77,7 @@ async def app_main() -> None:
                 "source_id": source_id,
                 "schema": manifest["schema"],
                 "mapping": config.mapping(source_id),
-                "source": {**{k: src.get(k) for k in ("country", "admin1", "licence")}, "bbox": config.countries()[src["country"]]["bbox"]},
+                "source": {**{k: src.get(k) for k in ("country", "admin1", "licence")}, **({"entity": src["entity"]} if "entity" in src else {}), "bbox": config.countries()[src["country"]]["bbox"]},
             },
             sort_keys=True,
         )
@@ -98,16 +101,16 @@ def _guard_state() -> int:
     "no longer declared" and its Parquet deleted, so refuse to run.
     """
     db = config.ROOT / ".cocoindex_db"
-    for source_id in sorted(config.sources()):
+    for source_id in sorted(config.all_sources()):
         has_raw = (config.RAW / source_id).is_dir()
-        built = (config.DATA / "silver" / source_id).is_dir()
+        built = config.silver_dir(source_id).is_dir()
         if db.exists() and built and not has_raw:
             print(f"pipeline: {source_id} has outputs and CocoIndex state but no raw/. "
                   f"Run `python -m ama.fetch {source_id}` or delete .cocoindex_db/.", file=sys.stderr)
             return 2
         if not db.exists() and has_raw:
-            for layer in ("bronze", "silver"):
-                shutil.rmtree(config.DATA / layer / source_id, ignore_errors=True)
+            shutil.rmtree(config.DATA / "bronze" / source_id, ignore_errors=True)
+            shutil.rmtree(config.silver_dir(source_id), ignore_errors=True)
     return 0
 
 

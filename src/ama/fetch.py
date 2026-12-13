@@ -23,6 +23,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
@@ -174,6 +175,23 @@ def fetch_csv_zip(src: dict) -> list[dict]:
 FETCHERS = {"wfs": fetch_wfs, "arcgis": fetch_arcgis, "csv_zip": fetch_csv_zip}
 
 
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+REDACTED = "[email removed]"
+
+
+def redact_emails(records: list[dict]) -> int:
+    """Replace e-mail addresses in string values by a marker, in place; returns how many values changed.
+    For a source whose free-text fields name private individuals (catalogue `redact_emails: true`):
+    the repository holds no personal contact details (SPEC section 13). Nothing else is altered."""
+    n = 0
+    for r in records:
+        for k, v in r["properties"].items():
+            if isinstance(v, str) and EMAIL.search(v):
+                r["properties"][k] = EMAIL.sub(REDACTED, v)
+                n += 1
+    return n
+
+
 def bucket_of(native_id: str, n: int) -> int:
     return zlib.crc32(native_id.encode()) % n
 
@@ -213,8 +231,9 @@ def infer_schema(records: list[dict]) -> dict[str, str]:
 
 
 def mirror(source_id: str) -> bool:
-    src = config.sources()[source_id]
+    src = config.all_sources()[source_id]
     records = FETCHERS[src["kind"]](src)
+    redacted = redact_emails(records) if src.get("redact_emails") else 0
     id_field = src["native_id"]
     # Upstream layers can repeat a native id (join fan-out, e.g. one row per commodity
     # species). Raw/bronze keep every row; silver collapses to one row per native id.
@@ -259,6 +278,7 @@ def mirror(source_id: str) -> bool:
         "extra_rows_sharing_native_id": dupes,
         "buckets": bucket_hashes,
         "schema": infer_schema(records),
+        **({"redacted_values": redacted} if src.get("redact_emails") else {}),
     }
     old = config.manifest(source_id)
     changed = old is None or old.get("content_sha256") != new["content_sha256"]
@@ -278,7 +298,7 @@ def mirror(source_id: str) -> bool:
 
 if __name__ == "__main__":
     failed = []
-    for sid in sys.argv[1:] or list(config.sources()):
+    for sid in sys.argv[1:] or list(config.all_sources()):
         try:
             mirror(sid)
         except Exception as e:  # noqa: BLE001 - one source being down must not stop the others

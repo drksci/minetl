@@ -367,6 +367,33 @@
     "title": "Victoria Mines and Mineral Occurrence Sites (MINSITE)",
     "url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
   },
+  "au_vic_shafts": {
+    "admin1": "AU-VIC",
+    "attribution": "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action",
+    "cadence": "weekly",
+    "content_sha256": "1afda55c8689fcad3a9cf474ab236a3c2533ed17694a5d957561aa859bc96b38",
+    "country": "AU",
+    "entity": "feature",
+    "fetched_at": "2026-12-13T13:20:07Z",
+    "kind": "wfs",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The Victorian data catalogue record historical-mining-activity (Mine Shaft Locations; its resources include the SHAFT WFS layer open-data-platform:shaft) lists Creative Commons Attribution 4.0 International (license_id cc-by).",
+    "licence_statement_url": "https://discover.data.vic.gov.au/dataset/historical-mining-activity",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 170,
+    "publisher": "Department of Energy, Environment and Climate Action (Victoria), Geological Survey of Victoria",
+    "redistribute": true,
+    "rows": 29246,
+    "sites": 29246,
+    "status_map": {},
+    "title": "Victoria Historical Mining Activity (shafts)",
+    "url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
+  },
   "au_wa_minedex": {
     "admin1": "AU-WA",
     "attribution": "© State of Western Australia (Department of Energy, Mines, Industry Regulation and Safety)",
@@ -399,5 +426,32 @@
     },
     "title": "WA MINEDEX mines and mineral deposits",
     "url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0"
+  },
+  "au_wa_wabmines": {
+    "admin1": "AU-WA",
+    "attribution": "© State of Western Australia (Department of Mines, Petroleum and Exploration) 2026",
+    "cadence": "monthly",
+    "content_sha256": "702a442fc719ec16d36e564292ecfee8e32f948bbda6831266319cae3e87811d",
+    "country": "AU",
+    "entity": "feature",
+    "fetched_at": "2026-12-13T13:20:21Z",
+    "kind": "csv_zip",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The publisher's data package (the download itself) carries DOCUMENTS/Licence_CCBY4.pdf: 'With the exception of the Western Australia's Coat of Arms of State and other logos, and where otherwise noted, these data are provided under a Creative Commons Attribution 4.0 International Licence', copyright State of Western Australia (Department of Mines, Petroleum and Exploration) 2026. The Western Australian data catalogue record 'abandoned-mines' lists license_id cc-by (Creative Commons Attribution 4.0).",
+    "licence_statement_url": "https://catalogue.data.wa.gov.au/dataset/abandoned-mines",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 160,
+    "publisher": "Department of Mines, Petroleum and Exploration (Western Australia), Geological Survey",
+    "redistribute": true,
+    "rows": 192523,
+    "sites": 192523,
+    "status_map": {},
+    "title": "Western Australia Abandoned Mines Inventory (WABMINES)",
+    "url": "https://dasc.dmirs.wa.gov.au/download/File/4011"
   }
 }

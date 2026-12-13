@@ -92,8 +92,11 @@ src/ama/licences.py               generates docs/LICENCES.md and data/gold/sourc
 src/ama/checks.py                 drift and quality checks
 data/manifests/<source>.json      hash, counts, source schema
 data/bronze|silver/<source>/bucket-NN.parquet
+data/silver_features/<source>/bucket-NN.parquet   silver of `entity: feature` sources (section 9)
 data/gold/index.json, sources.json, site_members.parquet, points/{legacy,all}.json
 data/gold/sites/<country>/<admin1>.parquet
+data/gold/features/<country>/<admin1>.parquet     workings and hazards, linked to sites (section 9)
+catalog/pending/                  sources not ready to build (licence or data not confirmed); inert, read by no loader
 site/index.html                   static explorer; site/data -> ../data (symlink)
 scripts/build_site.sh             assembles dist/<base path>/ for deployment
 wrangler.jsonc                    Cloudflare Worker (static assets only)
@@ -126,6 +129,8 @@ python3 -m http.server -d site 8000       # then open http://localhost:8000/
 | silver | `data/silver/<source>/bucket-NN.parquet` | one per (source, native id) | `site_uid` | `schema.SILVER` |
 | gold | `data/gold/sites/<country>/<admin1>.parquet` | one per real-world site, any status | `ama_id` | `schema.GOLD_SITES` |
 | gold | `data/gold/site_members.parquet` | one per (site, member) | `ama_id, site_uid` | `schema.GOLD_MEMBERS` |
+| silver (features) | `data/silver_features/<source>/bucket-NN.parquet` | one per (source, native id) | `feature_uid` | `schema.SILVER_FEATURES` |
+| gold (features) | `data/gold/features/<country>/<admin1>.parquet` | one per feature | `feature_uid` | `schema.GOLD_FEATURES` |
 
 `data/gold/index.json` lists the gold site files with row counts, because HTTP readers
 cannot list a directory. Sites from a national source that have no region (none reported) are in
@@ -226,7 +231,13 @@ au_sa_mindep:
   min_in_bbox: 0.99           # optional quality floors (share of rows inside the country box,
   min_named: 0.9              #   share with a name); lowering one needs a written *_reason
   attach_only: false          # optional; true for a supplementary layer over another source (section 7)
+  site_ref_source: au_x_y     # optional, features: the site source whose native ids `site_native_ref` holds (section 9)
+  redact_emails: true         # optional: the fetcher replaces e-mail addresses in values by "[email removed]" (section 13)
 ```
+
+`config.sources()` returns the site sources only (`entity` absent or `site`; what resolution and
+`tests/test_data_contract.py` see); `config.feature_sources()` the `entity: feature` ones;
+`config.all_sources()` every source (fetch, pipeline, licences and checks use it).
 
 Fetcher contract: `FETCHERS[kind](src: dict) -> list[dict]`, each item
 `{"geometry": [lon, lat] | None, "properties": {source_field: json_scalar}}`. The
@@ -334,7 +345,7 @@ maps:
 ```
 
 - Ops: none (copy, strings trimmed, empty to null), `split` (with `sep`), `map` (with
-  `map`), `lookup` (like `map`, but a value without an entry is null and the map is not tied to an enum; used for `admin1_reported`), `yn` (`Y`/`N` to bool), `int`, `float`, `upper`. `from:` may be a list meaning first
+  `map`), `lookup` (like `map`, but a value without an entry is null and the map is not tied to an enum; used for `admin1_reported`), `yn` (`Y`/`N` to bool), `int`, `float`, `upper`, `join` (`from` is a list; every non-blank value in order, joined by `sep`; null when there is none). `from:` may be a list meaning first
   non-null, and may be `_lon` or `_lat` for the record geometry. Each new op needs a unit
   test in `tests/test_transform.py`.
 - Required targets: `name, status, status_raw, lon, lat`; required constant:
@@ -619,9 +630,25 @@ pits, dumps and tailings (WA WABMINES, VIC shafts, QLD mine openings). Silver co
 condition_raw, hazard_raw, remediation_status, depth_m, lon, lat, coord_crs_src,
 country, admin1, licence, row_hash`. `feature_type` is one of `SHAFT, ADIT, PIT,
 OPEN_CUT, DUMP, TAILINGS, COSTEAN, SUBSIDENCE, OTHER`; `remediation_status` is
-`REMEDIATED, NOT_REMEDIATED, UNKNOWN`. Gold:
+`REMEDIATED, NOT_REMEDIATED, UNKNOWN`. A source value with no fitting `feature_type` is `OTHER`
+(and reported), a blank or unlisted remediation value is `UNKNOWN`: a blank is never read as "not
+remediated", and `*_raw` keeps what the source said. Gold:
 `data/gold/features/<country>/<admin1>.parquet`, with `ama_id` set from the source's own
 site reference where one exists, else the nearest gold site within 250 m, else null.
+
+Built (A1.3). Feature silver is `schema.SILVER_FEATURES` in `data/silver_features/<source>/` (the
+site data contract and `gold.load_silver` read `data/silver` only, so a feature file never meets
+them); `tests/test_features.py` is the same contract for feature sources. Gold is
+`schema.GOLD_FEATURES`: the silver columns (without `row_hash`) plus `ama_id`, `link_rule`
+(`ref`, `nearest` or `none`) and `link_distance_m`. `ref`: the catalogue's `site_ref_source`
+names the site source and `site_native_ref` is a native id of it, resolved through
+`site_members` (any distance). `nearest`: the closest gold site position within 250 m, ties to the
+smaller `ama_id`. Features are linked after sites and members are final, so they never create,
+move or retire a site: the site files are byte-identical with and without them
+(`tests/test_features.py::test_features_change_no_site_file`). `index.json` gains a `features` list
+(`country, admin1, path, rows, linked`); nothing else in it changes except `schema_version`.
+Hazard rule (D31, SPEC-PERMALINKS section 4): a feature has no page, permalink or sitemap entry;
+it appears only as a map symbol and in exports.
 
 **Tenements** (`entity: tenement`): polygons, so GeoParquet with WKB geometry. Not
 sized; expected to be the first layer to need object storage.
@@ -757,5 +784,5 @@ Do not:
   corrections and decisions by the lead (DELEGATION.md).
 
 Not run or not built: `sync.yml` and `deploy.yml` on GitHub (the first needs to be on
-main, the second needs Cloudflare credentials);  features and tenements; all of
+main, the second needs Cloudflare credentials);  tenements (features: see section 9); all of
 SPEC-ANALYSIS and SPEC-3D beyond what those documents say was prototyped.

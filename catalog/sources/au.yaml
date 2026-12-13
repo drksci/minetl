@@ -295,3 +295,56 @@ au_vic_mineralp:
   licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
   status_available: false
   attach_only: true                    # supplementary layer over au_vic_minsite: its rows join one existing site or stand alone, never bridge (SPEC section 7)
+# Feature entity (SPEC section 9): workings and hazards, linked to sites in gold. Never sites.
+# Individual openings get no page, permalink or sitemap entry (D31, SPEC-PERMALINKS section 4).
+au_wa_wabmines:
+  title: Western Australia Abandoned Mines Inventory (WABMINES)
+  publisher: Department of Mines, Petroleum and Exploration (Western Australia), Geological Survey
+  country: AU
+  admin1: AU-WA
+  entity: feature
+  priority: 160
+  kind: csv_zip
+  url: https://dasc.dmirs.wa.gov.au/download/File/4011
+  member: ABM_AbandonedMines_GDA2020_DB/DATABASES/CSV/wabmines_GDA2020.csv
+  encoding: utf-8-sig
+  coords: {lon: LONGITUDE, lat: LATITUDE}
+  native_id: SITE_CODE
+  buckets: 128
+  crs: EPSG:7844
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Western Australia (Department of Mines, Petroleum and Exploration) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's data package (the download itself) carries DOCUMENTS/Licence_CCBY4.pdf: 'With the exception of the Western Australia's Coat of Arms of State and other logos, and where otherwise noted, these data are provided under a Creative Commons Attribution 4.0 International Licence', copyright State of Western Australia (Department of Mines, Petroleum and Exploration) 2026. The Western Australian data catalogue record 'abandoned-mines' lists license_id cc-by (Creative Commons Attribution 4.0)."
+  licence_statement_url: https://catalogue.data.wa.gov.au/dataset/abandoned-mines
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]
+au_vic_shafts:
+  title: Victoria Historical Mining Activity (shafts)
+  publisher: Department of Energy, Environment and Climate Action (Victoria), Geological Survey of Victoria
+  country: AU
+  admin1: AU-VIC
+  entity: feature
+  priority: 170
+  kind: wfs
+  url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  type_name: open-data-platform:shaft
+  native_id: id
+  page_size: 5000
+  buckets: 16
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The Victorian data catalogue record historical-mining-activity (Mine Shaft Locations; its resources include the SHAFT WFS layer open-data-platform:shaft) lists Creative Commons Attribution 4.0 International (license_id cc-by)."
+  licence_statement_url: https://discover.data.vic.gov.au/dataset/historical-mining-activity
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]
+  redact_emails: true               # a free-text field names a private individual's e-mail address (SPEC section 13: no personal details)
+  site_ref_source: au_vic_minsite   # `site_native_ref` is a native id of this site source (SPEC section 9)

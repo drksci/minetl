@@ -47,17 +47,37 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
         errors.append(f"`{source_id}`: rows fell from {prev_rows} to {m['rows']}")
 
     con = duckdb.connect()
-    silver = str(config.DATA / "silver" / source_id / "*.parquet")
+    silver = str(config.silver_dir(source_id) / "*.parquet")
     bronze = str(config.DATA / "bronze" / source_id / "*.parquet")
     for name, spec in mapping["fields"].items():
         if spec.get("op") != "map":
             continue
         known = set(mapping["maps"][spec["map"]])
-        seen = {r[0] for r in con.execute(f'SELECT DISTINCT trim("{spec["from"]}") FROM read_parquet(\'{bronze}\') WHERE "{spec["from"]}" IS NOT NULL').fetchall()}
+        cols = spec["from"] if isinstance(spec["from"], list) else [spec["from"]]  # a list: the first non-blank value wins
+        expr = "coalesce(" + ", ".join(f'nullif(trim("{c}"), \'\')' for c in cols) + ")"
+        seen = {r[0] for r in con.execute(f"SELECT DISTINCT {expr} FROM read_parquet('{bronze}')").fetchall()} - {None}
         if seen - known:
             drift.append(f"`{source_id}`: unmapped `{spec['from']}` values for `{name}`: {sorted(seen - known)}")
 
-    x0, y0, x1, y1 = config.countries()[config.sources()[source_id]["country"]]["bbox"]
+    src = config.all_sources()[source_id]
+    x0, y0, x1, y1 = config.countries()[src["country"]]["bbox"]
+    if config.entity(src) == "feature":
+        n, n_uid, bad_enum, bad_xy = con.execute(
+            f"""SELECT count(*), count(DISTINCT feature_uid),
+                       count(*) FILTER (feature_type NOT IN ({", ".join(repr(s) for s in schema.FEATURE_TYPE)})
+                                        OR remediation_status NOT IN ({", ".join(repr(s) for s in schema.REMEDIATION_STATUS)})),
+                       count(*) FILTER (lon IS NULL OR lon NOT BETWEEN {x0} AND {x1} OR lat NOT BETWEEN {y0} AND {y1})
+                FROM read_parquet('{silver}')"""
+        ).fetchone()
+        if n != n_uid:
+            errors.append(f"`{source_id}`: feature_uid not unique in silver ({n} rows, {n_uid} ids)")
+        if n != m.get("sites", n):
+            errors.append(f"`{source_id}`: silver has {n} features, manifest says {m['sites']}")
+        if bad_enum:
+            errors.append(f"`{source_id}`: {bad_enum} silver rows have a feature_type or remediation_status outside the enum")
+        if bad_xy > (1 - src.get("min_in_bbox", 0.99)) * n:
+            drift.append(f"`{source_id}`: {bad_xy} silver rows have no coordinates or lie outside the country's bounding box")
+        return
     n, n_uid, bad_status, bad_xy = con.execute(
         f"""SELECT count(*), count(DISTINCT site_uid),
                    count(*) FILTER (status NOT IN ({", ".join(repr(s) for s in schema.STATUS)})),
@@ -70,7 +90,7 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
         errors.append(f"`{source_id}`: silver has {n} sites, manifest says {m['sites']}")
     if bad_status:
         errors.append(f"`{source_id}`: {bad_status} silver rows have a status outside the enum")
-    allowed_out = 1 - config.sources()[source_id].get("min_in_bbox", 0.99)
+    allowed_out = 1 - src.get("min_in_bbox", 0.99)
     if bad_xy > allowed_out * n:
         drift.append(f"`{source_id}`: {bad_xy} silver rows have coordinates outside the country's bounding box")
 
@@ -78,7 +98,7 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
     drift: list[str] = []
-    for source_id in sorted(config.sources()):
+    for source_id in sorted(config.all_sources()):
         check_source(source_id, errors, drift)
     for e in errors:
         print(f"ERROR {e}")
