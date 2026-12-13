@@ -1,0 +1,139 @@
+{
+ "case": "resource category PROBABLE ORE RESERVE",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36002"
+  ],
+  "own_sites": [
+   "36002"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "ama://measure/au-qld/au_qld_minocc_db/resources/93f8aaad6a28acd3e10eec224952351d",
+    "relation": "measure_document",
+    "role": null,
+    "to_id": "ama://doc/au-qld/erms/erms7066"
+   },
+   {
+    "from_id": "au_qld_minocc:36002",
+    "relation": "site_measure",
+    "role": null,
+    "to_id": "ama://measure/au-qld/au_qld_minocc_db/resources/93f8aaad6a28acd3e10eec224952351d"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "category",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/93f8aaad6a28acd3e10eec224952351d",
+    "value": "{\"term_code\":\"PROBABLE_RESERVE\",\"term_match\":\"exact\",\"term_source_code\":\"PROBABLE ORE RESERVE\",\"term_vocab\":\"measure_category\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:LIME",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/93f8aaad6a28acd3e10eec224952351d",
+    "value": "{\"q_unit\":\"t\",\"q_value\":2000000.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "ore_tonnage",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/93f8aaad6a28acd3e10eec224952351d",
+    "value": "{\"q_si\":2000000.0,\"q_unit\":\"t\",\"q_value\":2000000.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "reporting_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/93f8aaad6a28acd3e10eec224952351d",
+    "value": "{\"term_code\":\"UNKNOWN\",\"term_match\":\"exact\",\"term_vocab\":\"reporting_code\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "Commodity Grade": "LST",
+   "Commodity Tonnage": "2000000 T LIMESTONE                     ",
+   "EASTING94": 340022,
+   "LAT94": -29.00953611111111,
+   "MGA_ZONE": 56,
+   "Mine Name": "PINNACLE",
+   "NORTHING94": 6789834,
+   "OCCUR_SIZE_CODE": "S",
+   "REFERENCE": "ERMS 7066",
+   "Reference Year": null,
+   "Resource Name": null,
+   "Resource Ore": "PROBABLE ORE RESERVE 2000000 T",
+   "SITE_NO": 36002,
+   "_ord": 109,
+   "_row": "93f8aaad6a28acd3e10eec224952351d",
+   "long94": 151.3574888888889
+  }
+ ],
+ "key": "36002",
+ "mapping_version": 1,
+ "n": 74,
+ "product": "au_qld_minocc_db",
+ "rule": "resource_ore_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Resources",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Resources"
+}

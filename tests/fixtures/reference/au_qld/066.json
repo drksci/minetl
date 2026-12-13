@@ -1,0 +1,167 @@
+{
+ "case": "publisher total of gold equal to the sum of Production items (SUMMARY_TOTAL, never summed)",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36454"
+  ],
+  "own_sites": [
+   "36454"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:36454",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/total_ores_prod/ae312ade6a652c725ff7892a53e10f2b"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "AG",
+    "note": null,
+    "of_term": "commodity:AG",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/total_ores_prod/ae312ade6a652c725ff7892a53e10f2b",
+    "value": "{\"q_unit\":\"kg\",\"q_value\":825.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "AU",
+    "note": null,
+    "of_term": "commodity:AU",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/total_ores_prod/ae312ade6a652c725ff7892a53e10f2b",
+    "value": "{\"q_unit\":\"kg\",\"q_value\":0.002}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "CST",
+    "note": null,
+    "of_term": "commodity:SN",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/total_ores_prod/ae312ade6a652c725ff7892a53e10f2b",
+    "value": "{\"q_unit\":\"t\",\"q_value\":2.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "CU",
+    "note": null,
+    "of_term": "commodity:CU",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/total_ores_prod/ae312ade6a652c725ff7892a53e10f2b",
+    "value": "{\"q_unit\":\"t\",\"q_value\":342.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "PB",
+    "note": null,
+    "of_term": "commodity:PB",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/total_ores_prod/ae312ade6a652c725ff7892a53e10f2b",
+    "value": "{\"q_unit\":\"t\",\"q_value\":2.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "ore_amount",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/total_ores_prod/ae312ade6a652c725ff7892a53e10f2b",
+    "value": "{\"q_si\":3499.0,\"q_unit\":\"t\",\"q_value\":3499.0}",
+    "value_type": "quantity"
+   }
+  ]
+ },
+ "input": [
+  {
+   "AG": 825.0,
+   "AU": 0.002,
+   "Ag units": "KG",
+   "Au units": "KG",
+   "CO": null,
+   "CST": 2.0,
+   "CU": 342.0,
+   "Co units": null,
+   "Commodity total": "0.002 KG Au 825 KG Ag 342 T Cu 2 T Pb   2 T CST",
+   "Cst units": "T",
+   "Cu units": "T",
+   "EASTING94": 317414,
+   "LAT94": -17.459622222222222,
+   "MGA_ZONE": 55,
+   "MINE_NAME": "LANETTE",
+   "NORTHING94": 8068769,
+   "OCCUR_SIZE_CODE": "VS",
+   "ORE": 3499.0,
+   "Ore Amount": "3499 tonnes",
+   "PB": 2.0,
+   "Pb units": "T",
+   "SITE_NO": 36454,
+   "SIZE_ORDER": 1,
+   "ZN": null,
+   "Zn units": null,
+   "_ord": 253,
+   "_row": "ae312ade6a652c725ff7892a53e10f2b",
+   "long94": 145.28063333333333
+  }
+ ],
+ "key": "36454",
+ "mapping_version": 1,
+ "n": 66,
+ "product": "au_qld_minocc_db",
+ "rule": "totals_reconcile_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Total_Ores_Prod",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Total_Ores_Prod"
+}

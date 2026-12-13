@@ -1,0 +1,101 @@
+{
+ "case": "layer 44: first record",
+ "context": {
+  "joins": {
+   "remediation_opening": {
+    "SH10103": "au_qld_mineopenings:9628"
+   },
+   "vent_opening": {
+    "SH10103": "au_qld_mineopenings:9628"
+   }
+  },
+  "live_sites": [],
+  "own_sites": []
+ },
+ "expected": {
+  "relations": [],
+  "statements": [
+   {
+    "attribute": "vent_construction",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_mineopenings:9628",
+    "value": "{\"term_code\":\"OFFSET\",\"term_match\":\"source\",\"term_source_code\":\"Offset\",\"term_vocab\":\"au_qld_abandonedmines.vent_construction\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "vent_position",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_mineopenings:9628",
+    "value": "{\"g_crs\":\"EPSG:7844\",\"g_represents\":\"COLLAR\",\"g_wkb\":\"010100000060804882aa486240a08d79697f1434c0\",\"g_wkb_wgs84\":\"010100000060804882aa486240a08d79697f1434c0\"}",
+    "value_type": "geometry"
+   }
+  ]
+ },
+ "input": [
+  {
+   "_crs": "EPSG:7844",
+   "_geometry": {
+    "__bytes__": "AQEAAABggEiCqkhiQKCNeWl/FDTA"
+   },
+   "_lat": -20.080069152999954,
+   "_lon": 146.27081407700007,
+   "_ord": null,
+   "_row": "1",
+   "objectid": 1,
+   "shaft_id": "SH10103",
+   "vent_const": "Offset"
+  }
+ ],
+ "key": "1",
+ "mapping_version": 1,
+ "n": 149,
+ "product": "au_qld_abandonedmines",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "44",
+ "table_id": "44"
+}

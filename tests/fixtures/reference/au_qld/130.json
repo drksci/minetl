@@ -1,0 +1,103 @@
+{
+ "case": "mineralisation age range (from and to)",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36001"
+  ],
+  "own_sites": [
+   "36001"
+  ]
+ },
+ "expected": {
+  "relations": [],
+  "statements": [
+   {
+    "attribute": "mineralisation_age",
+    "emit_key": null,
+    "note": "from_ma=370;to_ma=326",
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36001",
+    "value": "{\"t_label\":\"LATE DEVONIAN to EARLY CARBONIFEROUS\",\"t_precision\":\"geological\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36001",
+    "value": "{\"x_kind\":\"REMARKS\",\"x_lang\":\"en\",\"x_text\":\"CALCITE\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "EASTING94": 336105,
+   "From Age": "LATE DEVONIAN",
+   "From MA": 370.0,
+   "LAT94": -29.013172222222224,
+   "MGA_ZONE": 56,
+   "Mine Name": "MIAMBA",
+   "NORTHING94": 6789376,
+   "OCCUR_SIZE_CODE": "S",
+   "ORE": "ORE",
+   "Ore Mineralogy": "CALCITE",
+   "SITE_NO": 36001,
+   "To Age": "EARLY CARBONIFEROUS",
+   "To MA": 326.0,
+   "_ord": 60,
+   "_row": "3e6f3b72aef10424645a046a50fa1b86",
+   "long94": 151.31721944444445
+  }
+ ],
+ "key": "36001",
+ "mapping_version": 1,
+ "n": 130,
+ "product": "au_qld_minocc_db",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Oremin_Age",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Oremin_Age"
+}

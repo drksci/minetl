@@ -1,0 +1,332 @@
+{
+ "case": "three or more mining periods in sequence",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36003"
+  ],
+  "own_sites": [
+   "36003"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:36003",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/90e545c9f7c13f0e8a5d1084591593c9"
+   },
+   {
+    "from_id": "au_qld_minocc:36003",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/9838a247d9e6e303934c8bf990f1f49c"
+   },
+   {
+    "from_id": "au_qld_minocc:36003",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b1ea9fef76d55e77e7c4626021260be0"
+   },
+   {
+    "from_id": "au_qld_minocc:36003",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b5394fbe4f7c5a5eddbe4439ec453d8c"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/90e545c9f7c13f0e8a5d1084591593c9",
+    "value": "{\"n_folded\":\"riverton\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"RIVERTON\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/9838a247d9e6e303934c8bf990f1f49c",
+    "value": "{\"n_folded\":\"riverton\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"RIVERTON\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b1ea9fef76d55e77e7c4626021260be0",
+    "value": "{\"n_folded\":\"riverton\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"RIVERTON\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b5394fbe4f7c5a5eddbe4439ec453d8c",
+    "value": "{\"n_folded\":\"riverton\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"RIVERTON\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_note",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/90e545c9f7c13f0e8a5d1084591593c9",
+    "value": "{\"x_kind\":\"HISTORY\",\"x_lang\":\"en\",\"x_text\":\"Quarried by Australian Limestone Pty Ltd\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "activity_note",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/9838a247d9e6e303934c8bf990f1f49c",
+    "value": "{\"x_kind\":\"HISTORY\",\"x_lang\":\"en\",\"x_text\":\"Quarried by David Mitchell (NSW) Pty Ltd\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "activity_note",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b1ea9fef76d55e77e7c4626021260be0",
+    "value": "{\"x_kind\":\"HISTORY\",\"x_lang\":\"en\",\"x_text\":\"Mining during this period produced limestone flux, agricultural limestone and other limestone products.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "activity_note",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b5394fbe4f7c5a5eddbe4439ec453d8c",
+    "value": "{\"x_kind\":\"HISTORY\",\"x_lang\":\"en\",\"x_text\":\"Quarried by Unimin Lime (NSW) Pty Ltd\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/90e545c9f7c13f0e8a5d1084591593c9",
+    "value": "{\"t_from\":\"1997-01-01\",\"t_precision\":\"year\",\"t_to\":\"2001-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/9838a247d9e6e303934c8bf990f1f49c",
+    "value": "{\"t_from\":\"2001-01-01\",\"t_precision\":\"year\",\"t_to\":\"2002-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b1ea9fef76d55e77e7c4626021260be0",
+    "value": "{\"t_from\":\"1982-01-01\",\"t_precision\":\"year\",\"t_to\":\"1988-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b5394fbe4f7c5a5eddbe4439ec453d8c",
+    "value": "{\"t_from\":\"2002-01-01\",\"t_precision\":\"year\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/90e545c9f7c13f0e8a5d1084591593c9",
+    "value": "{\"q_value\":2.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/9838a247d9e6e303934c8bf990f1f49c",
+    "value": "{\"q_value\":3.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b1ea9fef76d55e77e7c4626021260be0",
+    "value": "{\"q_value\":1.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/b5394fbe4f7c5a5eddbe4439ec453d8c",
+    "value": "{\"q_value\":4.0}",
+    "value_type": "count"
+   }
+  ]
+ },
+ "input": [
+  {
+   "COMMENTS": "Quarried by Australian Limestone Pty Ltd",
+   "Deposit Name": "RIVERTON",
+   "EASTING94": 351305,
+   "End Year": 2001,
+   "LAT94": -29.022252777777776,
+   "MGA_ZONE": 56,
+   "MINE_LIFE": null,
+   "NORTHING94": 6788576,
+   "SITE_NO": 36003,
+   "Sequence Number": 2,
+   "Sheet name (100,000)": "ASHFORD",
+   "Start Year": 1997,
+   "_ord": 22,
+   "_row": "90e545c9f7c13f0e8a5d1084591593c9",
+   "long94": 151.47313055555554
+  },
+  {
+   "COMMENTS": "Quarried by David Mitchell (NSW) Pty Ltd",
+   "Deposit Name": "RIVERTON",
+   "EASTING94": 351305,
+   "End Year": 2002,
+   "LAT94": -29.022252777777776,
+   "MGA_ZONE": 56,
+   "MINE_LIFE": null,
+   "NORTHING94": 6788576,
+   "SITE_NO": 36003,
+   "Sequence Number": 3,
+   "Sheet name (100,000)": "ASHFORD",
+   "Start Year": 2001,
+   "_ord": 23,
+   "_row": "9838a247d9e6e303934c8bf990f1f49c",
+   "long94": 151.47313055555554
+  },
+  {
+   "COMMENTS": "Mining during this period produced limestone flux, agricultural limestone and other limestone products.",
+   "Deposit Name": "RIVERTON",
+   "EASTING94": 351305,
+   "End Year": 1988,
+   "LAT94": -29.022252777777776,
+   "MGA_ZONE": 56,
+   "MINE_LIFE": null,
+   "NORTHING94": 6788576,
+   "SITE_NO": 36003,
+   "Sequence Number": 1,
+   "Sheet name (100,000)": "ASHFORD",
+   "Start Year": 1982,
+   "_ord": 21,
+   "_row": "b1ea9fef76d55e77e7c4626021260be0",
+   "long94": 151.47313055555554
+  },
+  {
+   "COMMENTS": "Quarried by Unimin Lime (NSW) Pty Ltd",
+   "Deposit Name": "RIVERTON",
+   "EASTING94": 351305,
+   "End Year": null,
+   "LAT94": -29.022252777777776,
+   "MGA_ZONE": 56,
+   "MINE_LIFE": null,
+   "NORTHING94": 6788576,
+   "SITE_NO": 36003,
+   "Sequence Number": 4,
+   "Sheet name (100,000)": "ASHFORD",
+   "Start Year": 2002,
+   "_ord": 24,
+   "_row": "b5394fbe4f7c5a5eddbe4439ec453d8c",
+   "long94": 151.47313055555554
+  }
+ ],
+ "key": "36003",
+ "mapping_version": 1,
+ "n": 128,
+ "product": "au_qld_minocc_db",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "MineHist",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/MineHist"
+}

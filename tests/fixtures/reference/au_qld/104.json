@@ -1,0 +1,323 @@
+{
+ "case": "text kind PROJECT NAME",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "494087"
+  ],
+  "own_sites": [
+   "494087"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:494087",
+    "relation": "site_document",
+    "role": null,
+    "to_id": "ama://doc/au-qld/web/5d20ce89e3cd5cf1"
+   },
+   {
+    "from_id": "au_qld_minocc:494087",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-529"
+   },
+   {
+    "from_id": "au_qld_minocc:494087",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-530"
+   },
+   {
+    "from_id": "au_qld_minocc:494087",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-740"
+   },
+   {
+    "from_id": "au_qld_minocc:494087",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-985"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:494087",
+    "value": "{\"x_kind\":\"COMMENT\",\"x_lang\":\"en\",\"x_text\":\"Drilling highlights: MP-001: 19m @ 57.1% Fe and 16.9% SiO2, MP-002: 52m @ 52.7% Fe and 21.2% SiO2, MP-003: 66.6m @ 45.4% Fe and 33.1% SiO2, MP-004: 13.2m @ 49.3% Fe and 27.9% SiO2, MP-005: 95.5m @ 52.2% Fe and 24.6% SiO2. Continued: MP-006: 67.7m @ 50.2% Fe and 27.7% SiO2, MP-009: 24m @ 46.2% Fe and 29.5% SiO2, MP-010: 38m @ 27.4% Fe and 56.9% SiO2, MP-011: 39m @ 26.8% Fe and 58.2% SiO2, MP-012: 20m @ 42.6% Fe and 36.6% SiO2, MP-013: 32m @ 17.7% Fe and 73.7% SiO2.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:494087",
+    "value": "{\"x_kind\":\"COMMENT\",\"x_lang\":\"en\",\"x_text\":\"Mount Philp Iron Ore Project\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:494087",
+    "value": "{\"x_kind\":\"REMARKS\",\"x_lang\":\"en\",\"x_text\":\"The low iron content, high silica content, relatively small deposit size and remote location render this deposit uneconomic (BR 6348). Estimated resources below outcrop level are 350000t per vertical metre at 41.8% Fe and 38.3% SiO2, including 236670t per vertical metre at 48.5% Fe and 28.7% SiO2 (BR 6348). High ridge of ironstone striking S-SW. Haematite is pure with no significant contaminants and only silica as primary gangue material. Moving south Zone 1 comprises massive haematite, Zone 2 being a transitional phase of interbedded massive haematite with banded siliceous haematite and Zone 3 banded siliceous haematites (BR9720).\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:494087",
+    "value": "{\"x_kind\":\"SITE_CONDITIONS\",\"x_lang\":\"en\",\"x_text\":\"Prominent ridge 15 to 150m above the level of Fountain Creek.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:494087",
+    "value": "{\"x_kind\":\"SUMMARY\",\"x_lang\":\"en\",\"x_text\":\"Sixteen samples averaged 52.6% Fe, 19.5% SiO2, 0.7% Al2O3, <0.3% MnO2 and traces of MgO, CaO, P2O5 and S (BR 6613). Rock chip sampling gave 5.5 to 72.8m at 25.3 to 62.5% Fe and 9.0 to 61.4% SiO2. Mount Dockerell Mining Pty Ltd, a subsidiary of Cerro Resources NL, is currently investigating the Mount Philp prospect to test the depth of hematite mineralisation that currently continues along strike for 4.5km. Analysis of rock chip sampling results has delineated three zones, classified by varying silica content (pre 2007). Initial metallurgical testwork indicated that flotation can produce final products grading 67.5-68% Fe amd 1.5% silica and recovering 68.6-79.6% of the iron. 2011 Cerro completed detailed program of geologic mapping, surface rock-chip sampling and partial drill testing of Mt Philp, with a total of 27 DDH and RC holes (100m spacing) establishing a resource over a total of 2.7km length (BR9720). In 2010 preliminary metallurgical testwork from inferred resource, indicated ability to produce a high grade (68% iron) product using the well proven flotation method to remove silica. Flotation sighter tests on sa,ples with varying silica content (2010 cont.) indicated that the production of a final iron ore grade product is achievable from high silica content material. Average product: 68% iron product at 77% iron recovery and 1.5% silica content. Individual iron grades bary from 18 to 63%. Zone 1 final product grading 68.0% Fe and 1.5% Silica and recovering 79.6% of the Fe Zone 2 final product grading 67.7% Fe and 1.5% Silica and recovering 82.6% of the Fe Zone 3 final product grading 67.5% Fe and 1.5% Silica and recovering 68.6% of the Fe In 2013 Midas Resources (now Hammer Metals Ltd) acquired this deposit and released a resource estimate produced by Cerro. This resource complies with JORC (2004), it is constrained by geologic boundaries and is open at depth.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:494087",
+    "value": "{\"x_kind\":\"TENURE_HISTORY\",\"x_lang\":\"en\",\"x_text\":\"Old MLs 529, 530, 740 and 985 to 995. Named old leases along the outcrop included Haematite, Iron Crown and Iron Mask.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "web_link",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:494087",
+    "value": "{\"x_kind\":\"WEB_LINK\",\"x_text\":\"https://www.hammermetals.com.au\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Zone 1 final product grading 68.0% Fe and 1.5% Silica and recovering 79.6% of the Fe\nZone 2 final product grading 67.7% Fe and 1.5% Silica and recovering 82.6% of the Fe\nZone 3 final product grading 67.5% Fe and 1.5% Silica and recovering 68.6% of the Fe",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39431,
+   "_row": "0584c90ceeaf485edfe3d510bf9368f7"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Sixteen samples averaged 52.6% Fe, 19.5% SiO2, 0.7% Al2O3, <0.3% MnO2 and traces of MgO, CaO, P2O5 and S (BR 6613). Rock chip sampling gave 5.5 to 72.8m at 25.3 to 62.5% Fe and 9.0 to 61.4% SiO2.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39416,
+   "_row": "0c0843669da36769ac4fe8480a68665c"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Initial metallurgical testwork indicated that flotation can produce final products grading 67.5-68% Fe amd 1.5% silica and recovering 68.6-79.6% of the iron.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39422,
+   "_row": "18a0adbd143242d069bbcba6825be397"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "(2010 cont.) indicated that the production of a final iron ore grade product is achievable from high silica content material. Average product: 68% iron product at 77% iron recovery and 1.5% silica content. Individual iron grades bary from 18 to 63%.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39425,
+   "_row": "2aa6d495a56f7dd98dfdb88aa6fea793"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Analysis of rock chip sampling results has delineated three zones, classified by varying silica content (pre 2007).",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39421,
+   "_row": "332fdc30cadb51a5c5fc04a56787e238"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "In 2010 preliminary metallurgical testwork from inferred resource, indicated ability to produce a high grade (68% iron) product using the well proven flotation method to remove silica. Flotation sighter tests on sa,ples with varying silica content",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39424,
+   "_row": "5ed625e9082c9a169bc2b7c1edace3ee"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "2011 Cerro completed detailed program of geologic mapping, surface rock-chip sampling and partial drill testing of Mt Philp, with a total of 27 DDH and RC holes (100m spacing) establishing a resource over a total of 2.7km length (BR9720).",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39423,
+   "_row": "65edc67941a940209a64df606837b9b4"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Mount Dockerell Mining Pty Ltd, a subsidiary of Cerro Resources NL, is currently investigating the Mount Philp prospect to test the depth of hematite mineralisation that currently continues along strike for 4.5km.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39420,
+   "_row": "71269db930a2b85fd8862ed937426daa"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Old MLs 529, 530, 740 and 985 to 995. Named old leases along the outcrop included Haematite, Iron Crown and Iron Mask.",
+   "Type of Text": "OLD MINING TENURE INFORMATION",
+   "_ord": 39414,
+   "_row": "953d8161d580b13c2c338f5899ea7a79"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "massive haematite with banded siliceous haematite and Zone 3 banded siliceous haematites (BR9720).",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 39427,
+   "_row": "b217a96e195330bbac836c17f4028186"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Estimated resources below outcrop level are 350000t per vertical metre at 41.8% Fe and 38.3% SiO2, including 236670t per vertical metre at 48.5% Fe and 28.7% SiO2 (BR 6348).",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 39418,
+   "_row": "b45a30563352d33e1036eba713994869"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "In 2013 Midas Resources (now Hammer Metals Ltd) acquired this deposit and released a resource estimate produced by Cerro. This resource complies with JORC (2004), it is constrained by geologic boundaries and is open at depth.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39432,
+   "_row": "b91f9bb8d510037e521a7b3fb8a06c49"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "High ridge of ironstone striking S-SW. Haematite is pure with no significant contaminants and only silica as primary gangue material. Moving south Zone 1 comprises massive haematite, Zone 2 being a transitional phase of interbedded",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 39426,
+   "_row": "ba89d8b9de1f6db44f7eb3a4c8c88b18"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Continued: MP-006: 67.7m @ 50.2% Fe and 27.7% SiO2, MP-009: 24m @ 46.2% Fe and 29.5% SiO2, MP-010: 38m @ 27.4% Fe and 56.9% SiO2, MP-011: 39m @ 26.8% Fe and 58.2% SiO2, MP-012: 20m @ 42.6% Fe and 36.6% SiO2, MP-013: 32m @ 17.7% Fe and 73.7% SiO2.",
+   "Type of Text": "OTHER COMMENTS",
+   "_ord": 39430,
+   "_row": "c0fd469e9a0ecccb3d39cfeb01de5e67"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Prominent ridge 15 to 150m above the level of Fountain Creek.",
+   "Type of Text": "TOPOGRAPHY AT SITE",
+   "_ord": 39415,
+   "_row": "d05a59f7e9e249404f85ef57fe298236"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "www.hammermetals.com.au",
+   "Type of Text": "WEB PAGE ADDRESS",
+   "_ord": 39419,
+   "_row": "e461fffcc843e2b3816c526e451a462b"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "The low iron content, high silica content, relatively small deposit size and remote location render this deposit uneconomic (BR 6348).",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 39417,
+   "_row": "f6ef1bba082e3cf2498debe1a098e9c1"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Drilling highlights: MP-001: 19m @ 57.1% Fe and 16.9% SiO2, MP-002: 52m @ 52.7% Fe and 21.2% SiO2, MP-003: 66.6m @ 45.4% Fe and 33.1% SiO2, MP-004: 13.2m @ 49.3% Fe and 27.9% SiO2, MP-005: 95.5m @ 52.2% Fe and 24.6% SiO2.",
+   "Type of Text": "OTHER COMMENTS",
+   "_ord": 39429,
+   "_row": "f7eef8b7dec7792474f8a89f267b60f0"
+  },
+  {
+   "MAIN_OCCUR_NAME": "MOUNT PHILP",
+   "SITE_NO": 494087,
+   "TEXT": "Mount Philp Iron Ore Project",
+   "Type of Text": "PROJECT NAME",
+   "_ord": 39428,
+   "_row": "fc1ad862a533c63fa980b5e9adcd5121"
+  }
+ ],
+ "key": "494087",
+ "mapping_version": 1,
+ "n": 104,
+ "product": "au_qld_minocc_db",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Text",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text"
+}

@@ -1,0 +1,218 @@
+{
+ "case": "position moved by more than 1 km between releases",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "44143"
+  ],
+  "own_sites": [
+   "44143"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:44143",
+    "relation": "site_place",
+    "role": null,
+    "to_id": "ama://place/au-qld/map_sheet/sheet100k-south-palmer-river"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "commodity",
+    "emit_key": "AU",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"term_code\":\"AU\",\"term_match\":\"exact\",\"term_source_code\":\"AU\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "AU",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"term_code\":\"AU\",\"term_match\":\"source\",\"term_source_code\":\"AU\",\"term_vocab\":\"au_qld_minocc_db.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "exploration_status",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"term_code\":\"ACTIVE\",\"term_match\":\"exact\",\"term_source_code\":\"ACTIVE PROSPECT\",\"term_vocab\":\"exploration_status\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "locality",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"x_kind\":\"LOCALITY\",\"x_lang\":\"en\",\"x_text\":\"13.9 KM N OF MAITLAND DOWNS.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "main_commodity_size",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"q_max\":0.5,\"q_qualifier\":\"lt\",\"q_si_max\":0.5,\"q_unit\":\"t\"}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"n_folded\":\"blackfellow wing\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"BLACKFELLOW WING\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "position",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"g_accuracy_m\":50.0,\"g_crs\":\"EPSG:4283\",\"g_represents\":\"SITE_CENTRE\",\"g_wkb\":\"0101000000975e88c2d416624052dd49312d1730c0\",\"g_wkb_wgs84\":\"0101000000975e88c2d416624052dd49312d1730c0\"}",
+    "value_type": "geometry"
+   },
+   {
+    "attribute": "primary_commodity_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"term_code\":\"AU\",\"term_match\":\"exact\",\"term_source_code\":\"GOLD\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "record_updated",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"t_from\":\"1992-12-16\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "size_class",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"term_code\":\"1\",\"term_match\":\"exact\",\"term_source_code\":\"VERY SMALL\",\"term_vocab\":\"size_class\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "status",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:44143",
+    "value": "{\"term_code\":\"OPERATING\",\"term_match\":\"exact\",\"term_source_code\":\"OPERATING MINE\",\"term_vocab\":\"site_status\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "All Commodities": "AU         ",
+   "Data Date": {
+    "__datetime__": "1992-12-16T00:00:00+00:00"
+   },
+   "Deposit Size": "VERY SMALL",
+   "EASTING94": 255415,
+   "Exploration Status": "ACTIVE PROSPECT",
+   "FIELD_ID": null,
+   "LAT94": -16.090533333333333,
+   "LOCALITY": "13.9 KM N OF MAITLAND DOWNS.",
+   "Location Accuracy (m)": 50,
+   "MGA_ZONE": 55,
+   "Main Commodity": "GOLD",
+   "Main Commodity Size": "VERY SMALL <0.5 TONNES",
+   "Map Name (100,000)": "SOUTH PALMER RIVER",
+   "Mine Name": "BLACKFELLOW WING",
+   "Mine Status": "OPERATING MINE",
+   "NORTHING94": 8219697,
+   "SITE_NO": 44143,
+   "Size Order": 1,
+   "WORK_EXTENT": null,
+   "WORK_EXTENT_COMMENTS": null,
+   "_ord": 7548,
+   "_row": "eb8e3f5deac343ecf4194df505a30675",
+   "long94": 144.71347166666666
+  }
+ ],
+ "key": "44143",
+ "mapping_version": 1,
+ "n": 37,
+ "product": "au_qld_minocc_db",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Location",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location"
+}

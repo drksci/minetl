@@ -1,0 +1,235 @@
+{
+ "case": "deposit_size null",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "544313"
+  ],
+  "own_sites": [
+   "544313"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:544313",
+    "relation": "site_place",
+    "role": null,
+    "to_id": "ama://place/au-qld/map_sheet/sheet100k-9446"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "commodity",
+    "emit_key": "QR",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"term_code\":\"STONE\",\"term_match\":\"exact\",\"term_source_code\":\"QR\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "QR",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"term_code\":\"QR\",\"term_match\":\"source\",\"term_source_code\":\"QR\",\"term_vocab\":\"au_qld_miningresources.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "exposure_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"term_code\":\"QUARRY\",\"term_match\":\"exact\",\"term_source_code\":\"QUARRY\",\"term_vocab\":\"working_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "locality",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"x_kind\":\"LOCALITY\",\"x_lang\":\"en\",\"x_text\":\"1.6 KM WEST OF ANTIGUA; 15 KM SW OF MARYBOROUGH\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "location_method",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"term_code\":\"UNKNOWN\",\"term_match\":\"exact\",\"term_source_code\":\"UNKNOWN SURVEY METHOD\",\"term_vocab\":\"location_method\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"n_folded\":\"antigua\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"ANTIGUA\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "position",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"g_accuracy_m\":50.0,\"g_crs\":\"EPSG:4283\",\"g_represents\":\"SITE_CENTRE\",\"g_wkb\":\"01010000004cbbe7ac7e126340c08d4d5886a039c0\",\"g_wkb_wgs84\":\"01010000004cbbe7ac7e126340c08d4d5886a039c0\"}",
+    "value_type": "geometry"
+   },
+   {
+    "attribute": "primary_commodity_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"term_code\":\"QR\",\"term_match\":\"source\",\"term_source_code\":\"Qr\",\"term_vocab\":\"au_qld_miningresources.primary_commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "record_created",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"t_from\":\"2000-01-01\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "record_updated",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"t_from\":\"2005-12-20\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "status",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:544313",
+    "value": "{\"term_code\":\"OPERATING\",\"term_match\":\"exact\",\"term_source_code\":\"OPERATING MINE\",\"term_vocab\":\"site_status\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "_crs": "EPSG:7844",
+   "_geometry": {
+    "__bytes__": "AQEAAABMu+esfhJjQMCNTViGoDnA"
+   },
+   "_lat": -25.627049940999996,
+   "_lon": 152.577963307,
+   "_ord": null,
+   "_row": "16010",
+   "all_commodities": "Qr(unk)",
+   "contact": "geological_info@dnrm.qld.gov.au",
+   "date_current": {
+    "__datetime__": "2005-12-20T00:00:00+00:00"
+   },
+   "date_recorded": {
+    "__datetime__": "2000-01-01T00:00:00+00:00"
+   },
+   "deposit_size": null,
+   "easting": 457630,
+   "explore_status": null,
+   "exposure_type": "QUARRY",
+   "group_code": null,
+   "group_name": null,
+   "latitude": -25.62705,
+   "loc_accuracy": 50,
+   "loc_method": "UNKNOWN SURVEY METHOD",
+   "longitude": 152.577963,
+   "main_commodity": "QUARRY ROCK",
+   "main_commodity_code": "Qr",
+   "main_occur_size": null,
+   "main_occur_size_def": null,
+   "mine_status": "OPERATING MINE",
+   "northing": 7165549,
+   "objectid": 16010,
+   "occur_name": "ANTIGUA",
+   "sheet_100_name": "MARYBOROUGH",
+   "sheet_100_no": 9446,
+   "site_locality": "1.6 KM WEST OF ANTIGUA; 15 KM SW OF MARYBOROUGH",
+   "site_no": 544313,
+   "site_type": "MINERAL OCCURRENCE - GEOLOGICAL DATA ADDITIONAL",
+   "work_extent": null,
+   "work_extent_comments": null,
+   "zone": 56
+  }
+ ],
+ "key": "544313",
+ "mapping_version": 1,
+ "n": 17,
+ "product": "au_qld_miningresources",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "12",
+ "table_id": "12"
+}

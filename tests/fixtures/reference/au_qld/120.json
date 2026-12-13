@@ -1,0 +1,150 @@
+{
+ "case": "old tenure with a field prefix and a quoted lease name",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36007"
+  ],
+  "own_sites": [
+   "36007"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:36007",
+    "relation": "site_document",
+    "role": null,
+    "to_id": "ama://doc/au-qld/web/eb16990e4c45f4d9"
+   },
+   {
+    "from_id": "au_qld_minocc:36007",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-7923"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36007",
+    "value": "{\"x_kind\":\"REMARKS\",\"x_lang\":\"en\",\"x_text\":\"The main shaft has 'rabbit warren' interconnected workings. There is more silicic ore here than at the adjacent Arbouin Mine, which is situated only a few hundred metres from here. The dip of the fracture shallows out to 50deg in the workings in the gull y. Drilling by Loloma Ltd confirmed the flattening out of the lode which is a typical Q/CHL shear known locally as the Admiral Shear. Drillholes passed through several zones of Q/CHL alteration before the main shear, which has a true thicknesss at depth of about 1.0-1.5m.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36007",
+    "value": "{\"x_kind\":\"TENURE_HISTORY\",\"x_lang\":\"en\",\"x_text\":\"HERBERTON: ML7923'Arbouin Extd.'.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "web_link",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36007",
+    "value": "{\"x_kind\":\"WEB_LINK\",\"x_text\":\"https://www.nqm.com.au\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "MAIN_OCCUR_NAME": "ADMIRAL",
+   "SITE_NO": 36007,
+   "TEXT": "HERBERTON: ML7923'Arbouin Extd.'.",
+   "Type of Text": "OLD MINING TENURE INFORMATION",
+   "_ord": 63,
+   "_row": "30a9c0edfb34748f5f8f7abbf283f233"
+  },
+  {
+   "MAIN_OCCUR_NAME": "ADMIRAL",
+   "SITE_NO": 36007,
+   "TEXT": "www.nqm.com.au",
+   "Type of Text": "WEB PAGE ADDRESS",
+   "_ord": 64,
+   "_row": "448f88aba3944012a87ec6819bdc7864"
+  },
+  {
+   "MAIN_OCCUR_NAME": "ADMIRAL",
+   "SITE_NO": 36007,
+   "TEXT": "y. Drilling by Loloma Ltd confirmed the flattening out of the lode which is a typical Q/CHL shear known locally as the Admiral Shear. Drillholes passed through several zones of Q/CHL alteration before the main shear, which has a true thicknesss at depth",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 61,
+   "_row": "5b6836166d8581967fffddf4e4c8c493"
+  },
+  {
+   "MAIN_OCCUR_NAME": "ADMIRAL",
+   "SITE_NO": 36007,
+   "TEXT": "of about 1.0-1.5m.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 62,
+   "_row": "9036eee19c5b1ae1474daf1a92206cc8"
+  },
+  {
+   "MAIN_OCCUR_NAME": "ADMIRAL",
+   "SITE_NO": 36007,
+   "TEXT": "The main shaft has 'rabbit warren' interconnected workings. There is more silicic ore here than at the adjacent Arbouin Mine, which is situated only a few hundred metres from here. The dip of the fracture shallows out to 50deg in the workings in the gull",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 60,
+   "_row": "e5500804e577d8544bc4299c135a0603"
+  }
+ ],
+ "key": "36007",
+ "mapping_version": 1,
+ "n": 120,
+ "product": "au_qld_minocc_db",
+ "rule": "old_tenure_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Text",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text"
+}

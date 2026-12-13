@@ -1,0 +1,202 @@
+{
+ "case": "a company report link (CR number)",
+ "context": {
+  "joins": {},
+  "live_sites": [],
+  "own_sites": []
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:29292",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:38690",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:39287",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:39295",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:39335",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:39338",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:39339",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:39340",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:39341",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:39342",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   },
+   {
+    "from_id": "au_qld_minocc:39343",
+    "relation": "site_document",
+    "role": "report_on",
+    "to_id": "ama://doc/au-qld/qdex/cr21978"
+   }
+  ],
+  "statements": []
+ },
+ "input": [
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 39342,
+   "_ord": 4099,
+   "_row": "0aaf68c46e54f1c20de367a999f6b6d1"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 38690,
+   "_ord": 2833,
+   "_row": "6fe2ba60aa014ee58f1285ea1a5d5685"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 39340,
+   "_ord": 4096,
+   "_row": "70e91522d3b471ef368bc74e176d1cfb"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 39339,
+   "_ord": 4094,
+   "_row": "91e545614e334ad873796650abc5f144"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 39343,
+   "_ord": 4101,
+   "_row": "befc2245f088e94618e98e5d314123da"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 29292,
+   "_ord": 0,
+   "_row": "c2d93f7c85781f1ab72130c8530f60d5"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 39287,
+   "_ord": 4060,
+   "_row": "c513606a18384fede7a655253422bdac"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 39341,
+   "_ord": 4098,
+   "_row": "cec2ad3f525cb1a254d6d126b2161d60"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 39338,
+   "_ord": 4093,
+   "_row": "dba3a127b0ad944403a04f6a1f45698c"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 39335,
+   "_ord": 4086,
+   "_row": "ee7c2c5f0aa1a1054eb4a18e242611df"
+  },
+  {
+   "CR number": 21978.0,
+   "REFERENCE": "CR 21978",
+   "SITE_NO": 39295,
+   "_ord": 4068,
+   "_row": "f281c5b650dcf82c59307ba78e975dcc"
+  }
+ ],
+ "key": "CR 21978",
+ "mapping_version": 1,
+ "n": 123,
+ "product": "au_qld_minocc_db",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Company reports",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Company reports"
+}

@@ -1,0 +1,452 @@
+{
+ "case": "resource category MEASURED MINERAL RESOURCE",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36049"
+  ],
+  "own_sites": [
+   "36049"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "relation": "measure_document",
+    "role": null,
+    "to_id": "ama://doc/au-qld/minocc-br/br8041"
+   },
+   {
+    "from_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "relation": "measure_document",
+    "role": null,
+    "to_id": "ama://doc/au-qld/minocc-br/br8041"
+   },
+   {
+    "from_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "relation": "measure_document",
+    "role": null,
+    "to_id": "ama://doc/au-qld/minocc-br/br8041"
+   },
+   {
+    "from_id": "au_qld_minocc:36049",
+    "relation": "site_measure",
+    "role": null,
+    "to_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0"
+   },
+   {
+    "from_id": "au_qld_minocc:36049",
+    "relation": "site_measure",
+    "role": null,
+    "to_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5"
+   },
+   {
+    "from_id": "au_qld_minocc:36049",
+    "relation": "site_measure",
+    "role": null,
+    "to_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "as_at_year",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "value": "{\"t_from\":\"2005-01-01\",\"t_precision\":\"year\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "as_at_year",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "value": "{\"t_from\":\"2005-01-01\",\"t_precision\":\"year\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "as_at_year",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "value": "{\"t_from\":\"2005-01-01\",\"t_precision\":\"year\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "category",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "value": "{\"term_code\":\"MEASURED_RESOURCE\",\"term_match\":\"exact\",\"term_source_code\":\"MEASURED MINERAL RESOURCE\",\"term_vocab\":\"measure_category\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "category",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "value": "{\"term_code\":\"INFERRED_RESOURCE\",\"term_match\":\"exact\",\"term_source_code\":\"INFERRED MINERAL RESOURCE\",\"term_vocab\":\"measure_category\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "category",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "value": "{\"term_code\":\"INDICATED_RESOURCE\",\"term_match\":\"exact\",\"term_source_code\":\"INDICATED MINERAL RESOURCE\",\"term_vocab\":\"measure_category\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:AU",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "value": "{\"q_unit\":\"kg\",\"q_value\":214.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:AU",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "value": "{\"q_unit\":\"kg\",\"q_value\":57.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:AU",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "value": "{\"q_unit\":\"kg\",\"q_value\":70.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "2",
+    "note": null,
+    "of_term": "commodity:SB",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "value": "{\"q_unit\":\"t\",\"q_value\":765.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "2",
+    "note": null,
+    "of_term": "commodity:SB",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "value": "{\"q_unit\":\"t\",\"q_value\":119.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "2",
+    "note": null,
+    "of_term": "commodity:SB",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "value": "{\"q_unit\":\"t\",\"q_value\":147.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "deposit_part",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "value": "{\"x_lang\":\"en\",\"x_text\":\"BELFAST HILL\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "deposit_part",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "value": "{\"x_lang\":\"en\",\"x_text\":\"BELFAST HILL\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "deposit_part",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "value": "{\"x_lang\":\"en\",\"x_text\":\"BELFAST HILL\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "grade",
+    "emit_key": "1",
+    "note": "AU",
+    "of_term": "commodity:AU",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "value": "{\"q_unit\":\"g/t\",\"q_value\":1.4}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "grade",
+    "emit_key": "1",
+    "note": "AU",
+    "of_term": "commodity:AU",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "value": "{\"q_unit\":\"g/t\",\"q_value\":1.1}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "grade",
+    "emit_key": "1",
+    "note": "AU",
+    "of_term": "commodity:AU",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "value": "{\"q_unit\":\"g/t\",\"q_value\":1.1}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "grade",
+    "emit_key": "2",
+    "note": "SB",
+    "of_term": "commodity:SB",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "value": "{\"q_unit\":\"%\",\"q_value\":0.5}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "grade",
+    "emit_key": "2",
+    "note": "SB",
+    "of_term": "commodity:SB",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "value": "{\"q_unit\":\"%\",\"q_value\":0.23}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "grade",
+    "emit_key": "2",
+    "note": "SB",
+    "of_term": "commodity:SB",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "value": "{\"q_unit\":\"%\",\"q_value\":0.23}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "ore_tonnage",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "value": "{\"q_si\":153000.0,\"q_unit\":\"t\",\"q_value\":153000.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "ore_tonnage",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "value": "{\"q_si\":52000.0,\"q_unit\":\"t\",\"q_value\":52000.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "ore_tonnage",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "value": "{\"q_si\":64000.0,\"q_unit\":\"t\",\"q_value\":64000.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "reporting_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/73fb06b387625418049eacc5d73e8cf0",
+    "value": "{\"term_code\":\"NOT_STATED\",\"term_match\":\"exact\",\"term_source_code\":\"2005\",\"term_vocab\":\"reporting_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "reporting_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/7ca90fcecd1c59e22cc3122eab2c8fc5",
+    "value": "{\"term_code\":\"NOT_STATED\",\"term_match\":\"exact\",\"term_source_code\":\"2005\",\"term_vocab\":\"reporting_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "reporting_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/f06766a2e5bbb9a404f619970f79f9ae",
+    "value": "{\"term_code\":\"NOT_STATED\",\"term_match\":\"exact\",\"term_source_code\":\"2005\",\"term_vocab\":\"reporting_code\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "Commodity Grade": "1.4 G/T AU 0.5 % SB",
+   "Commodity Tonnage": "214 KG GOLD 765 T ANTIMONY                  ",
+   "EASTING94": 311414,
+   "LAT94": -17.027705555555556,
+   "MGA_ZONE": 55,
+   "Mine Name": "BELFAST HILL",
+   "NORTHING94": 8116520,
+   "OCCUR_SIZE_CODE": "S",
+   "REFERENCE": "BR 8041",
+   "Reference Year": 2005,
+   "Resource Name": "BELFAST HILL",
+   "Resource Ore": "MEASURED MINERAL RESOURCE 153000 T",
+   "SITE_NO": 36049,
+   "_ord": 113,
+   "_row": "73fb06b387625418049eacc5d73e8cf0",
+   "long94": 145.228275
+  },
+  {
+   "Commodity Grade": "1.1 G/T AU 0.23 % SB",
+   "Commodity Tonnage": "57 KG GOLD 119 T ANTIMONY                  ",
+   "EASTING94": 311414,
+   "LAT94": -17.027705555555556,
+   "MGA_ZONE": 55,
+   "Mine Name": "BELFAST HILL",
+   "NORTHING94": 8116520,
+   "OCCUR_SIZE_CODE": "S",
+   "REFERENCE": "BR 8041",
+   "Reference Year": 2005,
+   "Resource Name": "BELFAST HILL",
+   "Resource Ore": "INFERRED MINERAL RESOURCE 52000 T",
+   "SITE_NO": 36049,
+   "_ord": 115,
+   "_row": "7ca90fcecd1c59e22cc3122eab2c8fc5",
+   "long94": 145.228275
+  },
+  {
+   "Commodity Grade": "1.1 G/T AU 0.23 % SB",
+   "Commodity Tonnage": "70 KG GOLD 147 T ANTIMONY                  ",
+   "EASTING94": 311414,
+   "LAT94": -17.027705555555556,
+   "MGA_ZONE": 55,
+   "Mine Name": "BELFAST HILL",
+   "NORTHING94": 8116520,
+   "OCCUR_SIZE_CODE": "S",
+   "REFERENCE": "BR 8041",
+   "Reference Year": 2005,
+   "Resource Name": "BELFAST HILL",
+   "Resource Ore": "INDICATED MINERAL RESOURCE 64000 T",
+   "SITE_NO": 36049,
+   "_ord": 114,
+   "_row": "f06766a2e5bbb9a404f619970f79f9ae",
+   "long94": 145.228275
+  }
+ ],
+ "key": "36049",
+ "mapping_version": 1,
+ "n": 73,
+ "product": "au_qld_minocc_db",
+ "rule": "resource_ore_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Resources",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Resources"
+}

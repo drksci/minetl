@@ -1,0 +1,309 @@
+{
+ "case": "Albion in the 2017 release: same text, same deprecation",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "578045"
+  ],
+  "own_sites": [
+   "578045"
+  ]
+ },
+ "expected": {
+  "checked": [
+   [
+    "depth_m",
+    "deprecated",
+    "check:depth_consistency_v1"
+   ]
+  ],
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:578045",
+    "relation": "site_place",
+    "role": null,
+    "to_id": "ama://place/au-qld/map_sheet/sheet100k-urannah"
+   },
+   {
+    "from_id": "au_qld_minocc:578045",
+    "relation": "site_place",
+    "role": null,
+    "to_id": "ama://place/au-qld/mining_field/field-nocon"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "commodity",
+    "emit_key": "AG",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"term_code\":\"AG\",\"term_match\":\"exact\",\"term_source_code\":\"AG\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity",
+    "emit_key": "AU",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"term_code\":\"AU\",\"term_match\":\"exact\",\"term_source_code\":\"AU\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity",
+    "emit_key": "CU",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"term_code\":\"CU\",\"term_match\":\"exact\",\"term_source_code\":\"CU\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "AG",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"term_code\":\"AG\",\"term_match\":\"source\",\"term_source_code\":\"AG\",\"term_vocab\":\"au_qld_minocc_db.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "AU",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"term_code\":\"AU\",\"term_match\":\"source\",\"term_source_code\":\"AU\",\"term_vocab\":\"au_qld_minocc_db.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "CU",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"term_code\":\"CU\",\"term_match\":\"source\",\"term_source_code\":\"CU\",\"term_vocab\":\"au_qld_minocc_db.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "depth_m",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"q_si\":2015.0,\"q_unit\":\"m\",\"q_value\":2015.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "length_m",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"q_si\":115.0,\"q_unit\":\"m\",\"q_value\":115.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "locality",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"x_kind\":\"LOCALITY\",\"x_lang\":\"en\",\"x_text\":\"67.1 KM S OF BOWEN\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "main_commodity_size",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"q_max\":0.5,\"q_qualifier\":\"lt\",\"q_si_max\":0.5,\"q_unit\":\"t\"}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"n_folded\":\"albion\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"ALBION\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"x_kind\":\"WORK_EXTENT\",\"x_lang\":\"en\",\"x_text\":\"115M LONG X 15M WIDE X 2015M DEEP\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "position",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"g_accuracy_m\":10.0,\"g_crs\":\"EPSG:4283\",\"g_represents\":\"SITE_CENTRE\",\"g_wkb\":\"0101000000ef5d70f33389624056e901065c9e34c0\",\"g_wkb_wgs84\":\"0101000000ef5d70f33389624056e901065c9e34c0\"}",
+    "value_type": "geometry"
+   },
+   {
+    "attribute": "primary_commodity_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"term_code\":\"AU\",\"term_match\":\"exact\",\"term_source_code\":\"GOLD\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "record_updated",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"t_from\":\"2007-07-25\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "size_class",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"term_code\":\"1\",\"term_match\":\"exact\",\"term_source_code\":\"VERY SMALL\",\"term_vocab\":\"size_class\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "status",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"term_code\":\"ABANDONED\",\"term_match\":\"exact\",\"term_source_code\":\"ABANDONED MINE\",\"term_vocab\":\"site_status\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "width_m",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:578045",
+    "value": "{\"q_si\":15.0,\"q_unit\":\"m\",\"q_value\":15.0}",
+    "value_type": "quantity"
+   }
+  ]
+ },
+ "input": [
+  {
+   "All Commodities": "AU AG CU       ",
+   "Data Date": {
+    "__datetime__": "2007-07-25T00:00:00+00:00"
+   },
+   "Deposit Size": "VERY SMALL",
+   "EASTING94": 634164,
+   "Exploration Status": null,
+   "FIELD_ID": "NOCON",
+   "LAT94": -20.618591666666667,
+   "LOCALITY": "67.1 KM S OF BOWEN",
+   "Location Accuracy (m)": 10,
+   "MGA_ZONE": 55,
+   "Main Commodity": "GOLD",
+   "Main Commodity Size": "VERY SMALL <0.5 TONNES",
+   "Map Name (100,000)": "URANNAH",
+   "Mine Name": "ALBION",
+   "Mine Status": "ABANDONED MINE",
+   "NORTHING94": 7719524,
+   "SITE_NO": 578045,
+   "Size Order": 1,
+   "WORK_EXTENT": "115M LONG X 15M WIDE X 2015M DEEP",
+   "WORK_EXTENT_COMMENTS": null,
+   "_ord": 20339,
+   "_row": "6d459ff9fa3e97f02e1be894eaf6b635",
+   "long94": 148.28759166666666
+  }
+ ],
+ "key": "578045",
+ "mapping_version": 1,
+ "n": 3,
+ "product": "au_qld_minocc_db",
+ "rule": "depth_consistency_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Location",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location"
+}

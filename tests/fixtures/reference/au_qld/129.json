@@ -1,0 +1,111 @@
+{
+ "case": "two host rocks",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "13724"
+  ],
+  "own_sites": [
+   "13724"
+  ]
+ },
+ "expected": {
+  "relations": [],
+  "statements": [
+   {
+    "attribute": "host_age",
+    "emit_key": "2",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:13724",
+    "value": "{\"term_code\":\"EARLY PERMIAN\",\"term_match\":\"source\",\"term_source_code\":\"EARLY PERMIAN\",\"term_vocab\":\"au_qld_minocc_db.host_age\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "host_lithology",
+    "emit_key": "2",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:13724",
+    "value": "{\"term_code\":\"CONGLOMERATE\",\"term_match\":\"source\",\"term_source_code\":\"CONGLOMERATE\",\"term_vocab\":\"au_qld_minocc_db.host_lithology\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "host_unit",
+    "emit_key": "2",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:13724",
+    "value": "{\"term_code\":\"BLAIR ATHOL COAL MEASURES\",\"term_match\":\"source\",\"term_source_code\":\"Blair Athol Coal Measures\",\"term_vocab\":\"au_qld_minocc_db.host_unit\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "EASTING94": 551384,
+   "Host Rock 1": "; ; ",
+   "Host Rock 2": "Blair Athol Coal Measures; EARLY PERMIAN; CONGLOMERATE",
+   "Host Rock 3": "; ; ",
+   "LAT94": -22.69661111111111,
+   "MGA_ZONE": 55,
+   "Mine Name": "HURLEY'S",
+   "NORTHING94": 7489969,
+   "SITE_NO": 13724,
+   "_ord": 397,
+   "_row": "fecb80499774bd99a3bb5377a94846ff",
+   "long94": 147.500275
+  }
+ ],
+ "key": "13724",
+ "mapping_version": 1,
+ "n": 129,
+ "product": "au_qld_minocc_db",
+ "rule": "host_rock_split_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Host_Rock",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Host_Rock"
+}

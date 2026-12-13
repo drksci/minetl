@@ -1,0 +1,334 @@
+{
+ "case": "deposit_size LARGE",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36003"
+  ],
+  "own_sites": [
+   "36003"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:36003",
+    "relation": "site_place",
+    "role": null,
+    "to_id": "ama://place/au-qld/map_sheet/sheet100k-9139"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "commodity",
+    "emit_key": "LST",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"LIME\",\"term_match\":\"exact\",\"term_source_code\":\"LST\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "LST",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"LST\",\"term_match\":\"source\",\"term_source_code\":\"LST\",\"term_vocab\":\"au_qld_miningresources.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_size_class",
+    "emit_key": "LST",
+    "note": null,
+    "of_term": "commodity:LIME",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"4\",\"term_match\":\"exact\",\"term_source_code\":\"l\",\"term_vocab\":\"size_class\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_size_class",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"4\",\"term_match\":\"exact\",\"term_source_code\":\"LARGE\",\"term_vocab\":\"size_class\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "depth_m",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"q_si\":20.0,\"q_unit\":\"m\",\"q_value\":20.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "exposure_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"QUARRY\",\"term_match\":\"exact\",\"term_source_code\":\"QUARRY\",\"term_vocab\":\"working_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "length_m",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"q_si\":200.0,\"q_unit\":\"m\",\"q_value\":200.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "locality",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"x_kind\":\"LOCALITY\",\"x_lang\":\"en\",\"x_text\":\"19.3KM E OF BONSHAW, 220KM SW OF BRISBANE.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "location_method",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"SATELLITE_IMAGE\",\"term_match\":\"exact\",\"term_source_code\":\"DIGITISED FROM SATELITE IMAGERY\",\"term_vocab\":\"location_method\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "main_commodity_size",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"q_min\":10000000.0,\"q_qualifier\":\"gt\",\"q_si_min\":10000000.0,\"q_unit\":\"t\"}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"n_folded\":\"riverton\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"RIVERTON\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"x_kind\":\"WORK_EXTENT\",\"x_lang\":\"en\",\"x_text\":\"200 LONG, 100 WIDE AND 20 DEEP\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "position",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"g_accuracy_m\":20.0,\"g_crs\":\"EPSG:4283\",\"g_represents\":\"SITE_CENTRE\",\"g_wkb\":\"0101000000003082ec23ef624030f44f70b1053dc0\",\"g_wkb_wgs84\":\"0101000000003082ec23ef624030f44f70b1053dc0\"}",
+    "value_type": "geometry"
+   },
+   {
+    "attribute": "primary_commodity_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"LST\",\"term_match\":\"source\",\"term_source_code\":\"Lst\",\"term_vocab\":\"au_qld_miningresources.primary_commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "record_created",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"t_from\":\"1999-07-07\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "record_updated",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"t_from\":\"2018-07-11\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "site_group",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"QMIN\",\"term_match\":\"source\",\"term_source_code\":\"QMIN\",\"term_vocab\":\"au_qld_miningresources.site_group\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "size_class",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"4\",\"term_match\":\"exact\",\"term_source_code\":\"LARGE\",\"term_vocab\":\"size_class\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "status",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"term_code\":\"OPERATING\",\"term_match\":\"exact\",\"term_source_code\":\"OPERATING MINE\",\"term_vocab\":\"site_status\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "width_m",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36003",
+    "value": "{\"q_si\":100.0,\"q_unit\":\"m\",\"q_value\":100.0}",
+    "value_type": "quantity"
+   }
+  ]
+ },
+ "input": [
+  {
+   "_crs": "EPSG:7844",
+   "_geometry": {
+    "__bytes__": "AQEAAAAAMILsI+9iQDD0T3CxBT3A"
+   },
+   "_lat": -29.022238749999985,
+   "_lon": 151.47313523699995,
+   "_ord": null,
+   "_row": "4086",
+   "all_commodities": "Lst(l)",
+   "contact": "geological_info@dnrm.qld.gov.au",
+   "date_current": {
+    "__datetime__": "2018-07-11T00:00:00+00:00"
+   },
+   "date_recorded": {
+    "__datetime__": "1999-07-07T00:00:00+00:00"
+   },
+   "deposit_size": "LARGE",
+   "easting": 351306,
+   "explore_status": null,
+   "exposure_type": "QUARRY",
+   "group_code": "QMIN",
+   "group_name": "MAJOR MINE",
+   "latitude": -29.022239,
+   "loc_accuracy": 20,
+   "loc_method": "DIGITISED FROM SATELITE IMAGERY",
+   "longitude": 151.473135,
+   "main_commodity": "LIMESTONE",
+   "main_commodity_code": "Lst",
+   "main_occur_size": "LARGE",
+   "main_occur_size_def": ">10 000 000 TONNES",
+   "mine_status": "OPERATING MINE",
+   "northing": 6788589,
+   "objectid": 4086,
+   "occur_name": "RIVERTON",
+   "sheet_100_name": "ASHFORD",
+   "sheet_100_no": 9139,
+   "site_locality": "19.3KM E OF BONSHAW, 220KM SW OF BRISBANE.",
+   "site_no": 36003,
+   "site_type": "MINERAL OCCURRENCE - GEOLOGICAL DATA ADDITIONAL",
+   "work_extent": "200 LONG, 100 WIDE AND 20 DEEP",
+   "work_extent_comments": null,
+   "zone": 56
+  }
+ ],
+ "key": "36003",
+ "mapping_version": 1,
+ "n": 13,
+ "product": "au_qld_miningresources",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "12",
+ "table_id": "12"
+}

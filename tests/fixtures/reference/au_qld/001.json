@@ -1,0 +1,520 @@
+{
+ "case": "mining period whose end year precedes its start year: period_order_v1 deprecates the period",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36817"
+  ],
+  "own_sites": [
+   "36817"
+  ]
+ },
+ "expected": {
+  "checked": [
+   [
+    "period",
+    "deprecated",
+    "check:period_order_v1"
+   ]
+  ],
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:36817",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/153835f1b2e5068d033d1c394b72bce2"
+   },
+   {
+    "from_id": "au_qld_minocc:36817",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/15730d9a7f66b5252a02c36120b9a9b4"
+   },
+   {
+    "from_id": "au_qld_minocc:36817",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/1cfcd886431fa2ca58854ab03a7e3aff"
+   },
+   {
+    "from_id": "au_qld_minocc:36817",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/2dbe4250815bdceb3425852c7c5df2fd"
+   },
+   {
+    "from_id": "au_qld_minocc:36817",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/355c56ddd9e7dedd434cb8f2df783f6c"
+   },
+   {
+    "from_id": "au_qld_minocc:36817",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/3562fc84d83c267edd6b6db7f90707d6"
+   },
+   {
+    "from_id": "au_qld_minocc:36817",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/a67447169c645a1605e081ed2a4e3240"
+   },
+   {
+    "from_id": "au_qld_minocc:36817",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/d811ce4099d0696198ae9b58369209a5"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/153835f1b2e5068d033d1c394b72bce2",
+    "value": "{\"n_folded\":\"lass o gowrie\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"LASS O'GOWRIE\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/15730d9a7f66b5252a02c36120b9a9b4",
+    "value": "{\"n_folded\":\"lass o gowrie\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"LASS O'GOWRIE\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/1cfcd886431fa2ca58854ab03a7e3aff",
+    "value": "{\"n_folded\":\"lass o gowrie\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"LASS O'GOWRIE\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/2dbe4250815bdceb3425852c7c5df2fd",
+    "value": "{\"n_folded\":\"lass o gowrie\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"LASS O'GOWRIE\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/355c56ddd9e7dedd434cb8f2df783f6c",
+    "value": "{\"n_folded\":\"lass o gowrie\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"LASS O'GOWRIE\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/3562fc84d83c267edd6b6db7f90707d6",
+    "value": "{\"n_folded\":\"lass o gowrie\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"LASS O'GOWRIE\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/a67447169c645a1605e081ed2a4e3240",
+    "value": "{\"n_folded\":\"lass o gowrie\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"LASS O'GOWRIE\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "activity_name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/d811ce4099d0696198ae9b58369209a5",
+    "value": "{\"n_folded\":\"lass o gowrie\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"LASS O'GOWRIE\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/153835f1b2e5068d033d1c394b72bce2",
+    "value": "{\"t_from\":\"1937-01-01\",\"t_precision\":\"year\",\"t_to\":\"1937-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/15730d9a7f66b5252a02c36120b9a9b4",
+    "value": "{\"t_from\":\"1925-01-01\",\"t_precision\":\"year\",\"t_to\":\"1933-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/1cfcd886431fa2ca58854ab03a7e3aff",
+    "value": "{\"t_from\":\"1886-01-01\",\"t_precision\":\"year\",\"t_to\":\"1919-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/2dbe4250815bdceb3425852c7c5df2fd",
+    "value": "{\"t_from\":\"1975-01-01\",\"t_precision\":\"year\",\"t_to\":\"1906-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/355c56ddd9e7dedd434cb8f2df783f6c",
+    "value": "{\"t_from\":\"1947-01-01\",\"t_precision\":\"year\",\"t_to\":\"1952-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/3562fc84d83c267edd6b6db7f90707d6",
+    "value": "{\"t_from\":\"1969-01-01\",\"t_precision\":\"year\",\"t_to\":\"1969-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/a67447169c645a1605e081ed2a4e3240",
+    "value": "{\"t_from\":\"1965-01-01\",\"t_precision\":\"year\",\"t_to\":\"1907-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/d811ce4099d0696198ae9b58369209a5",
+    "value": "{\"t_from\":\"1944-01-01\",\"t_precision\":\"year\",\"t_to\":\"1944-01-01\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/153835f1b2e5068d033d1c394b72bce2",
+    "value": "{\"q_value\":3.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/15730d9a7f66b5252a02c36120b9a9b4",
+    "value": "{\"q_value\":2.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/1cfcd886431fa2ca58854ab03a7e3aff",
+    "value": "{\"q_value\":1.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/2dbe4250815bdceb3425852c7c5df2fd",
+    "value": "{\"q_value\":8.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/355c56ddd9e7dedd434cb8f2df783f6c",
+    "value": "{\"q_value\":5.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/3562fc84d83c267edd6b6db7f90707d6",
+    "value": "{\"q_value\":7.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/a67447169c645a1605e081ed2a4e3240",
+    "value": "{\"q_value\":6.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "sequence",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/minehist/d811ce4099d0696198ae9b58369209a5",
+    "value": "{\"q_value\":4.0}",
+    "value_type": "count"
+   }
+  ]
+ },
+ "input": [
+  {
+   "COMMENTS": null,
+   "Deposit Name": "LASS O'GOWRIE",
+   "EASTING94": 310464,
+   "End Year": 1937,
+   "LAT94": -17.296419444444446,
+   "MGA_ZONE": 55,
+   "MINE_LIFE": null,
+   "NORTHING94": 8086769,
+   "SITE_NO": 36817,
+   "Sequence Number": 3,
+   "Sheet name (100,000)": "ATHERTON",
+   "Start Year": 1937,
+   "_ord": 1275,
+   "_row": "153835f1b2e5068d033d1c394b72bce2",
+   "long94": 145.2167861111111
+  },
+  {
+   "COMMENTS": null,
+   "Deposit Name": "LASS O'GOWRIE",
+   "EASTING94": 310464,
+   "End Year": 1933,
+   "LAT94": -17.296419444444446,
+   "MGA_ZONE": 55,
+   "MINE_LIFE": null,
+   "NORTHING94": 8086769,
+   "SITE_NO": 36817,
+   "Sequence Number": 2,
+   "Sheet name (100,000)": "ATHERTON",
+   "Start Year": 1925,
+   "_ord": 1274,
+   "_row": "15730d9a7f66b5252a02c36120b9a9b4",
+   "long94": 145.2167861111111
+  },
+  {
+   "COMMENTS": null,
+   "Deposit Name": "LASS O'GOWRIE",
+   "EASTING94": 310464,
+   "End Year": 1919,
+   "LAT94": -17.296419444444446,
+   "MGA_ZONE": 55,
+   "MINE_LIFE": null,
+   "NORTHING94": 8086769,
+   "SITE_NO": 36817,
+   "Sequence Number": 1,
+   "Sheet name (100,000)": "ATHERTON",
+   "Start Year": 1886,
+   "_ord": 1273,
+   "_row": "1cfcd886431fa2ca58854ab03a7e3aff",
+   "long94": 145.2167861111111
+  },
+  {
+   "COMMENTS": null,
+   "Deposit Name": "LASS O'GOWRIE",
+   "EASTING94": 310464,
+   "End Year": 1906,
+   "LAT94": -17.296419444444446,
+   "MGA_ZONE": 55,
+   "MINE_LIFE": null,
+   "NORTHING94": 8086769,
+   "SITE_NO": 36817,
+   "Sequence Number": 8,
+   "Sheet name (100,000)": "ATHERTON",
+   "Start Year": 1975,
+   "_ord": 1280,
+   "_row": "2dbe4250815bdceb3425852c7c5df2fd",
+   "long94": 145.2167861111111
+  },
+  {
+   "COMMENTS": null,
+   "Deposit Name": "LASS O'GOWRIE",
+   "EASTING94": 310464,
+   "End Year": 1952,
+   "LAT94": -17.296419444444446,
+   "MGA_ZONE": 55,
+   "MINE_LIFE": null,
+   "NORTHING94": 8086769,
+   "SITE_NO": 36817,
+   "Sequence Number": 5,
+   "Sheet name (100,000)": "ATHERTON",
+   "Start Year": 1947,
+   "_ord": 1277,
+   "_row": "355c56ddd9e7dedd434cb8f2df783f6c",
+   "long94": 145.2167861111111
+  },
+  {
+   "COMMENTS": null,
+   "Deposit Name": "LASS O'GOWRIE",
+   "EASTING94": 310464,
+   "End Year": 1969,
+   "LAT94": -17.296419444444446,
+   "MGA_ZONE": 55,
+   "MINE_LIFE": null,
+   "NORTHING94": 8086769,
+   "SITE_NO": 36817,
+   "Sequence Number": 7,
+   "Sheet name (100,000)": "ATHERTON",
+   "Start Year": 1969,
+   "_ord": 1279,
+   "_row": "3562fc84d83c267edd6b6db7f90707d6",
+   "long94": 145.2167861111111
+  },
+  {
+   "COMMENTS": null,
+   "Deposit Name": "LASS O'GOWRIE",
+   "EASTING94": 310464,
+   "End Year": 1907,
+   "LAT94": -17.296419444444446,
+   "MGA_ZONE": 55,
+   "MINE_LIFE": null,
+   "NORTHING94": 8086769,
+   "SITE_NO": 36817,
+   "Sequence Number": 6,
+   "Sheet name (100,000)": "ATHERTON",
+   "Start Year": 1965,
+   "_ord": 1278,
+   "_row": "a67447169c645a1605e081ed2a4e3240",
+   "long94": 145.2167861111111
+  },
+  {
+   "COMMENTS": null,
+   "Deposit Name": "LASS O'GOWRIE",
+   "EASTING94": 310464,
+   "End Year": 1944,
+   "LAT94": -17.296419444444446,
+   "MGA_ZONE": 55,
+   "MINE_LIFE": null,
+   "NORTHING94": 8086769,
+   "SITE_NO": 36817,
+   "Sequence Number": 4,
+   "Sheet name (100,000)": "ATHERTON",
+   "Start Year": 1944,
+   "_ord": 1276,
+   "_row": "d811ce4099d0696198ae9b58369209a5",
+   "long94": 145.2167861111111
+  }
+ ],
+ "key": "36817",
+ "mapping_version": 1,
+ "n": 1,
+ "product": "au_qld_minocc_db",
+ "rule": "period_order_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "MineHist",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/MineHist"
+}

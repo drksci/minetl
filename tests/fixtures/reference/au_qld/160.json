@@ -1,0 +1,117 @@
+{
+ "case": "layer 95: first record",
+ "context": {
+  "joins": {},
+  "live_sites": [],
+  "own_sites": []
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:481760",
+    "relation": "site_working",
+    "role": null,
+    "to_id": "au_qld_am:MF008094"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "position",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_am:MF008094",
+    "value": "{\"g_crs\":\"EPSG:7844\",\"g_represents\":\"OUTLINE\",\"g_wkb\":\"01030000000100000023000000a0d7d36c505c624010fc51f5a73034c074c0d7a5505c6240b016b97cab3034c08cba746b505c6240400e3eb8ae3034c0908d3449505c6240d0f3566cb23034c004dd9eed4f5c6240f0ca3e20b43034c0f85ff4d04f5c6240b03740e2b73034c0b4edc3604f5c6240d0ab17c2b83034c0640ad7ef4e5c6240b0ce9929b73034c0088d00714e5c6240d0eae030b63034c03c8705d34d5c6240c0ca99fab43034c04cbaec2b4d5c624050fcf187b43034c05c04a8a44c5c624010f7b6feb53034c0c8d0701e4c5c6240d04ceca4b53034c094d0d88f4b5c6240203c1b31b43034c0f4e6f4e54a5c62407034e04fb43034c05803c0bd4a5c6240f01e0f2cb03034c074e7a8f44a5c624020b0121cac3034c0b853e2564b5c6240807efaf0a83034c0fcb359d44b5c624070bec3e0a63034c00c2ca1374c5c624070b7289ca53034c0480414d14c5c62402056bdc4a43034c0c0372b474d5c6240a02805ada53034c0440f52434d5c6240a03fb650a53034c0284eb7844d5c6240c0028876a63034c058656bbf4d5c6240102b0505a73034c05492abe14d5c6240c09de1eca73034c000d7534d4e5c6240e03e766da83034c0c075e4994e5c6240b0b78d5fa83034c0e8d0f4a24e5c62409016f9dea73034c080d13c854e5c6240706fc99aa63034c004d70bc14e5c6240e093eb1fa43034c0f8534e414f5c6240b0220f0fa43034c0144ea37a4f5c6240c0b38d30a63034c070af16e94f5c624020e2a582a73034c0a0d7d36c505c624010fc51f5a73034c0\",\"g_wkb_wgs84\":\"01030000000100000023000000a0d7d36c505c624010fc51f5a73034c074c0d7a5505c6240b016b97cab3034c08cba746b505c6240400e3eb8ae3034c0908d3449505c6240d0f3566cb23034c004dd9eed4f5c6240f0ca3e20b43034c0f85ff4d04f5c6240b03740e2b73034c0b4edc3604f5c6240d0ab17c2b83034c0640ad7ef4e5c6240b0ce9929b73034c0088d00714e5c6240d0eae030b63034c03c8705d34d5c6240c0ca99fab43034c04cbaec2b4d5c624050fcf187b43034c05c04a8a44c5c624010f7b6feb53034c0c8d0701e4c5c6240d04ceca4b53034c094d0d88f4b5c6240203c1b31b43034c0f4e6f4e54a5c62407034e04fb43034c05803c0bd4a5c6240f01e0f2cb03034c074e7a8f44a5c624020b0121cac3034c0b853e2564b5c6240807efaf0a83034c0fcb359d44b5c624070bec3e0a63034c00c2ca1374c5c624070b7289ca53034c0480414d14c5c62402056bdc4a43034c0c0372b474d5c6240a02805ada53034c0440f52434d5c6240a03fb650a53034c0284eb7844d5c6240c0028876a63034c058656bbf4d5c6240102b0505a73034c05492abe14d5c6240c09de1eca73034c000d7534d4e5c6240e03e766da83034c0c075e4994e5c6240b0b78d5fa83034c0e8d0f4a24e5c62409016f9dea73034c080d13c854e5c6240706fc99aa63034c004d70bc14e5c6240e093eb1fa43034c0f8534e414f5c6240b0220f0fa43034c0144ea37a4f5c6240c0b38d30a63034c070af16e94f5c624020e2a582a73034c0a0d7d36c505c624010fc51f5a73034c0\"}",
+    "value_type": "geometry"
+   },
+   {
+    "attribute": "remediation_status",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_am:MF008094",
+    "value": "{\"term_code\":\"NOT_REMEDIATED\",\"term_match\":\"exact\",\"term_source_code\":\"None\",\"term_vocab\":\"remediation_status\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "working_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_am:MF008094",
+    "value": "{\"term_code\":\"DUMP\",\"term_match\":\"close\",\"term_source_code\":\"waste rock dumps\",\"term_vocab\":\"working_type\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "_crs": "EPSG:7844",
+   "_geometry": {
+    "__bytes__": "AQMAAAABAAAAIwAAAKDX02xQXGJAEPxR9acwNMB0wNelUFxiQLAWuXyrMDTAjLp0a1BcYkBADj64rjA0wJCNNElQXGJA0PNWbLIwNMAE3Z7tT1xiQPDKPiC0MDTA+F/00E9cYkCwN0DitzA0wLTtw2BPXGJA0KsXwrgwNMBkCtfvTlxiQLDOmSm3MDTACI0AcU5cYkDQ6uAwtjA0wDyHBdNNXGJAwMqZ+rQwNMBMuuwrTVxiQFD88Ye0MDTAXASopExcYkAQ97b+tTA0wMjQcB5MXGJA0EzspLUwNMCU0NiPS1xiQCA8GzG0MDTA9Ob05UpcYkBwNOBPtDA0wFgDwL1KXGJA8B4PLLAwNMB056j0SlxiQCCwEhysMDTAuFPiVktcYkCAfvrwqDA0wPyzWdRLXGJAcL7D4KYwNMAMLKE3TFxiQHC3KJylMDTASAQU0UxcYkAgVr3EpDA0wMA3K0dNXGJAoCgFraUwNMBED1JDTVxiQKA/tlClMDTAKE63hE1cYkDAAoh2pjA0wFhla79NXGJAECsFBacwNMBUkqvhTVxiQMCd4eynMDTAANdTTU5cYkDgPnZtqDA0wMB15JlOXGJAsLeNX6gwNMDo0PSiTlxiQJAW+d6nMDTAgNE8hU5cYkBwb8mapjA0wATXC8FOXGJA4JPrH6QwNMD4U05BT1xiQLAiDw+kMDTAFE6jek9cYkDAs40wpjA0wHCvFulPXGJAIOKlgqcwNMCg19NsUFxiQBD8UfWnMDTA"
+   },
+   "_lat": null,
+   "_lon": null,
+   "_ord": null,
+   "_row": "156",
+   "ams_id": "MF008094",
+   "ftr_rehab": "None",
+   "ftr_sub": "waste rock dumps",
+   "minocc_id": 481760,
+   "objectid": 156,
+   "pr_method": null,
+   "program_site_id": null,
+   "rehab_yr": 0
+  }
+ ],
+ "key": "MF008094",
+ "mapping_version": 1,
+ "n": 160,
+ "product": "au_qld_abandonedmines",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "95",
+ "table_id": "95"
+}
