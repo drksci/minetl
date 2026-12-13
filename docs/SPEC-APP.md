@@ -74,6 +74,68 @@ this document; the lead reviews. Revert = revert the pull request and redeploy.
 
 Symbology (B1 item 3) is `map.js` work in either code base: its own slice whenever there is room.
 
+## 3a. R5: site pages and the index hierarchy (slices 2 and 7 together; owner, 2026-12-13)
+
+The owner's direction: the landing page's region links open **static index pages**, not the explorer;
+the index hierarchy runs down to **a page for every site**; all of it is generated from gold at build
+time by templates, with no model call (D79). The page design is SPEC-PERMALINKS sections 1 to 6 and
+SPEC-CARDS; this section fixes scope, hierarchy and cost for the release.
+
+**Hierarchy and URLs** (flat slugs, D69 and D71; every level links up, down and into the explorer):
+
+| Level | URL | Lists |
+|---|---|---|
+| Landing | `/dossier-ama` | regions with counts (links to the region pages), commodity groups |
+| Region | `/dossier-ama-queensland` | counts by status and depth band; its commodities with counts; its goldfields and districts **when boundaries exist** (A1.5; until then the level is absent, never faked); its sites, paginated |
+| Commodity | `/dossier-ama-gold` | regions with counts; its sites, paginated |
+| Region by commodity | `/dossier-ama-gold-in-queensland` | its sites, paginated |
+| Later pages | `…-page-2` | 200 sites a page, name order |
+| Site | `/dossier-ama-queensland-burra-west-gold-shaft-2t645rto4x` | the card |
+
+Rules:
+
+- **Ontology only.** Titles, lists, counts and labels come from the ontology and vocabularies
+  (status words and "Disused" from `site_status.yaml`, commodity names, depth bands, working types).
+  No source id and no state named as a reason appears on an index page. A site page names its sources
+  in one place only: the sources and attribution block, which is a licence condition.
+- **Features in a site slug** are site attributes (commodity, working type), up to three, per D71.
+  Individual openings and hazards still get no page and no sitemap entry (SPEC-PERMALINKS section 4).
+- A list of fewer than ten sites gets no page of its own (merged into its parent). Sites from a
+  source with `redistribute: false` get no page.
+- Every page: one `h1`, breadcrumbs (Atlas, region, commodity where it applies, site), a canonical
+  link on drksci.com, `noindex` on any other host, JSON-LD (`BreadcrumbList` on all; `Place` with
+  coordinates on a site; `ItemList` on an index), the safety notice, and a link "Open in the
+  explorer" carrying the same selection (`?a1=…&c=…`, or `?sel=<id>`). The explorer's drawer Share
+  copies the site URL. Complete without JavaScript; no map on index pages in this release.
+- Sitemaps at build time: an index, one file for index pages, site files by region, at most 50,000
+  URLs each, canonical URLs only.
+- Deterministic: the same edition gives byte-identical pages, cards and sitemaps (a test).
+
+**Rendering and cost (D79).**
+
+- Landing, region, commodity and region-by-commodity first pages are prerendered static files. The
+  build prints how many files it writes; the total across the app must stay under the static-asset
+  file limit of the current plan (check the limit in Cloudflare's documentation; do not assume).
+- Site pages and later list pages are rendered by the Worker from card shards
+  (`dossier-ama-assets/cards/site/<2>/<1>.json`, SPEC-PERMALINKS section 2) and list shards, and
+  cached at the edge keyed by edition (Workers Caching or the Cache API), with
+  `stale-while-revalidate`. A miss is one shard fetch and one template; no database, no DuckDB.
+- A 404 under `/dossier-ama-assets` and for an unknown slug is sent `no-store`, and asset URLs
+  carry the edition or a content hash, so a deploy cannot cache a miss (the R4 incident).
+- The PR reports: Worker CPU for an uncached site page and an uncached list page (median and p99
+  over at least 200 requests on the preview), against the Free plan's 10 ms; the cache hit ratio on
+  a second pass; static file count; total size of the shards. If p99 is over the limit, say so with
+  the numbers and stop: the owner switches plan, the code does not get cleverer.
+
+**Not in R5:** status pages, district and goldfield pages, the data section pages, share images,
+nearby sites, the redirect map for merged ids (SPEC-PERMALINKS tests 3 and 4), Lighthouse
+thresholds. Each is a later small release.
+
+**Done when:** SPEC-PERMALINKS tests 1, 2, 5, 6 and 7 pass on the preview for a sample of 200 sites
+and every index page; the landing page's region links go to region pages; no page text contains a
+source id outside the attribution block or the retired words (Legacy); the explorer smoke test is
+unchanged and green; the measurements above are in the PR.
+
 ## 4. Slice 1, concretely
 
 Branch from main after #35 merges. Copy `spike/tanstack/` as the starting point; delete its explorer,
