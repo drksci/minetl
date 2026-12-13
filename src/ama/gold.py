@@ -39,6 +39,9 @@ import pyarrow.compute  # noqa: F401
 import yaml
 
 from . import config, schema, transform
+from .store import Store, local_layer, open_store, sha256_etag
+
+GOLD = "ama://gold"
 
 # Starting values from SPEC section 7. They are not measured; docs/resolution-report.md
 # reports what they do on the real data.
@@ -488,13 +491,18 @@ def build(con: duckdb.DuckDBPyConnection | None = None) -> tuple[pa.Table, pa.Ta
 # --------------------------------------------------------------------------- writing
 
 
-def _write(path, body: bytes) -> None:
-    if not path.exists() or path.read_bytes() != body:
-        path.write_bytes(body)
+def _write(store: Store, uri: str, body: bytes) -> None:
+    """Write only when the bytes differ, so an unchanged rebuild touches nothing."""
+    if not (store.exists(uri) and store.etag(uri) == sha256_etag(body)):
+        store.write(uri, body)
 
 
-def write(sites: pa.Table, members: pa.Table, out: pathlib.Path) -> dict:
-    (out / "sites").mkdir(parents=True, exist_ok=True)
+def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path) -> dict:
+    """Write the gold layer through the storage port (``ama://gold/...``).
+
+    ``out`` is a Store, or a directory that becomes the ``gold`` layer (tests).
+    """
+    store = local_layer("gold", out) if isinstance(out, pathlib.Path) else out
     # One sites file per country/region keeps every file small and lets a reader fetch one
     # region. index.json lists the files, because HTTP readers cannot glob.
     # Path is sites/<country>/<admin1>.parquet; `_` stands for unknown: a national source's
@@ -509,17 +517,17 @@ def write(sites: pa.Table, members: pa.Table, out: pathlib.Path) -> dict:
         mask = pa.compute.and_(pa.compute.equal(country_col, country), pa.compute.equal(admin_col, admin1))
         part = sites.filter(mask)
         rel = f"sites/{country}/{admin1}.parquet"
-        (out / rel).parent.mkdir(parents=True, exist_ok=True)
-        _write(out / rel, transform.to_parquet(part))
-        keep.add(out / rel)
+        _write(store, f"{GOLD}/{rel}", transform.to_parquet(part))
+        keep.add(f"{GOLD}/{rel}")
         legacy = sum(1 for v in part["is_legacy"].to_pylist() if v)
         index["sites"].append({"country": None if country == "_" else country, "admin1": None if admin1 == "_" else admin1, "path": rel, "rows": part.num_rows, "legacy": legacy})
-    for stale in (out / "sites").rglob("*.parquet"):
-        if stale not in keep:
-            stale.unlink()
-    (out / "sites.parquet").unlink(missing_ok=True)  # pre-v2 layout
-    _write(out / "site_members.parquet", transform.to_parquet(members))
-    _write(out / "index.json", (json.dumps(index, indent=2, sort_keys=True) + "\n").encode())
+    for stale in store.list(f"{GOLD}/sites/"):
+        if stale.uri.endswith(".parquet") and stale.uri not in keep:
+            store.delete(stale.uri)
+    if store.exists(f"{GOLD}/sites.parquet"):  # pre-v2 layout
+        store.delete(f"{GOLD}/sites.parquet")
+    _write(store, f"{GOLD}/site_members.parquet", transform.to_parquet(members))
+    _write(store, f"{GOLD}/index.json", (json.dumps(index, indent=2, sort_keys=True) + "\n").encode())
     return index
 
 
@@ -758,7 +766,7 @@ def main(argv: list[str] | None = None) -> int:
     if sites["ama_id"].null_count or len(set(ids)) != len(ids):
         print("gold: ama_id is not unique", file=sys.stderr)
         return 1
-    index = write(sites, members, config.DATA / "gold")
+    index = write(sites, members, open_store())
     rules = dict(con.execute("SELECT rule, count(*) FROM accepted GROUP BY 1 ORDER BY 1").fetchall())
     print(
         f"gold: sites={sites.num_rows} legacy={sum(i['legacy'] for i in index['sites'])} members={members.num_rows} "

@@ -9,9 +9,11 @@ LICENCES.md. Neither is edited by hand.
 from __future__ import annotations
 
 import json
+import pathlib
 import sys
 
 from . import config
+from .store import open_store, sha256_etag
 
 FIELDS = (
     "title", "publisher", "country", "admin1", "priority", "url", "kind", "cadence", "licence", "licence_url",
@@ -60,22 +62,30 @@ def licences_md() -> str:
     return "\n".join(lines)
 
 
+SOURCES_JSON = "ama://gold/sources.json"
+# tests/test_data_contract.py reads TARGETS as (local path, generator); the gold path comes
+# from the storage port, so it follows catalog/storage.yaml for a local layer.
 TARGETS = (
-    (config.ROOT / "docs" / "LICENCES.md", licences_md),
-    (config.DATA / "gold" / "sources.json", sources_json),
+    (config.ROOT / "docs" / "LICENCES.md", licences_md),  # a document, not a data layer
+    (pathlib.Path(open_store().resolve(SOURCES_JSON)[1]), sources_json),
 )
 
 
 def main() -> int:
     check = "--check" in sys.argv
+    store = open_store()
     stale = []
-    for path, gen in TARGETS:
-        body = gen()
-        if not path.exists() or path.read_text() != body:
-            stale.append(path.name)
-            if not check:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(body)
+    body = licences_md()
+    licences = TARGETS[0][0]
+    if not licences.exists() or licences.read_text() != body:
+        stale.append(licences.name)
+        if not check:
+            licences.write_text(body)
+    data = sources_json().encode()
+    if not (store.exists(SOURCES_JSON) and store.etag(SOURCES_JSON) == sha256_etag(data)):
+        stale.append("sources.json")
+        if not check:
+            store.write(SOURCES_JSON, data)
     print(f"licences: {'stale' if check else 'wrote'}={stale}")
     return 1 if check and stale else 0
 
