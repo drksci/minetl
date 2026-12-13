@@ -49,13 +49,16 @@ Material progress is released and live as soon as it is ready, not saved for a m
 | R4 | 2026-12-13 | `8bf3478` (run 49134736527; #54) | flat root URLs (D69) and a landing page: `/dossier-ama` landing, the explorer at `/dossier-ama-explore`, old `/dossier-ama/` links and `#/` hashes redirect (slice 1 of SPEC-APP). Incident: for about 3 minutes after the deploy the edge served a cached 404 for `/dossier-ama-assets/explore/pages.js` and the explorer showed "Loading…"; it cleared on the default 404 TTL. Follow-up in slice 2: content-hashed or edition-versioned asset URLs, and `no-store` on 404s under `/dossier-ama-assets` |
 | R4.1 | 2026-12-13 | `ad0efce` (run 49139599223; #59) | the landing page's footnote says "Disused" |
 | R5a | 2026-12-13 | `c6f926b` (run 49141150595; #60) | the landing page's region links open static region pages; region, commodity and region-by-commodity index first pages (301) with counts, breadcrumbs, canonical, JSON-LD and "Open in the explorer"; the index sitemap (D80) |
+| R5b-1 | 2026-12-13 | `6cb0450` (run 49149087706; #62) | site names on index pages open static site pages: 16,322 site pages (facts table, workings as aggregates, nearest sites, breadcrumbs, JSON-LD); other sites still open in the explorer; old site URLs redirect to the canonical one |
+| R5b-2 | next, not started (owner, 2026-12-13: stop after R5b-1) | `docs/handoffs/2026-12-13-lead-4.md` | the remaining site pages from R2 with upload caps (SPEC-APP section 3a, D80); first upload only from the merged workflow |
 | R5 | planned | A1.4 B2 and B3, attribute capture, A2 | ontology facets (kind, commodity groups); depth, production and size where sources carry them; the Workings scale with described tiers and its scale page (D74) |
 
 ## In production now
 
-AMA atlas at drksci.com/dossier-ama: 136,563 sites from 12 sources (release R1), opens over Australia,
-first points in about a second, Mapbox basemap with MapLibre fallback (seen on the
-preview by the owner's parent session at `29a5907`; production follows its next deploy).
+AMA atlas at drksci.com/dossier-ama (releases R1 to R5a verified on production by the parent session; R5b-1 verified there too): a landing page; the explorer over 135,963 sites from 12 sources with query chips, panels, a
+basemap with outlines, roads and towns, match highlighting, radius select, a Depth facet and one-word statuses;
+static region, commodity and region-by-commodity index pages; static site pages for the 16,322 sites those pages list.
+Work stopped here on the owner's direction; first two live bugs, then R5b-2 (`docs/handoffs/2026-12-13-lead-4.md`).
 
 ## Two tracks, in parallel
 
