@@ -73,7 +73,8 @@ exists; the status table is live; the production atlas is rebuilt from that edit
 The `workings`, `prospect` and `notable` scales of SPEC-INTEREST section 0, each with
 described tiers defined as expressions (CEL or equivalent); `workings` first, calibrated on
 Queensland. Exit: tiers per scale in gold, selectable in the explorer, and a scale page per
-scale showing its rules against the data.
+scale showing its rules against the data. Includes site text embeddings (H5) for concept
+clauses and retrieval.
 ### A3. Refresh and editions as the canonical store  (H2; target: day 10)
 
 ## Track B milestones

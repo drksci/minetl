@@ -105,6 +105,23 @@ computed for a site is unknown, never zero, and the analysis itself still runs i
 interest order within the compute budget (section 3), so these inputs arrive for the
 likeliest sites first and a tier can be refined as they do.
 
+**An embedding for every site** (owner, 2026-12-13). So that any of these questions can
+be asked by inference without a new pipeline each time, every site gets an embedding of a
+canonical text rendering of its whole record: name and alternate names, kind, commodities,
+status, working types, the features summary (openings by type, depths, remediation),
+description, and, as they arrive, document extracts and analysis fields in words. This is
+the `site_text_embeddings` table already specified (SPEC-HF section on derived tables,
+task H5: one permissively licensed small model on the Actions runner's CPU, stamped with
+model and version, the same input giving the same vector), brought forward to A2; image
+and page embeddings follow with their layers. It is used three ways: (1) a **concept**
+in `catalog/models/scales.yaml` is a short description ("extensive underground workings
+with open adits or declines") embedded with the same model, and its similarity to a site
+is an input a clause can test (`concept.extensive_underground >= 0.6`), with thresholds
+calibrated like any other; (2) retrieval, to pick the candidates and the passages that go
+to a model when a clause needs an extracted answer; (3) similar sites on the site card.
+All of it is computed at build and shipped as files: there is no query service (D61). A
+new question is a new concept line in config and a rebuild.
+
 **Scale pages.** Each scale has a static page in the data section
 (`/dossier-ama-data-scale-workings`, generated at build like the ontology pages) that
 shows the rules against the data, in the drksci figure style (D68): the tiers as a ladder
