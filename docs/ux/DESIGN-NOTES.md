@@ -108,11 +108,11 @@ Two layout changes came with this, both visible only away from 1280×900:
   1280×900), so collapsing a panel would have moved the header. It is now always its content
   height, 30 px, as at 1280×900.
 
-Screenshots, 1440×900 at 2x with Mapbox (the stable workers.dev host answered from the pull
-request's preview version, as in the B1 handoff): `desktop-panels-default.png`,
-`desktop-panels-collapsed.png`, `desktop-panels-wide.png`; the basemap at three scales:
-`desktop-basemap-australia.png`, `desktop-basemap-state.png` (Victoria, zoom 6.6) and
-`desktop-basemap-field.png` (Walhalla goldfield, zoom 13.6, every status, contours on).
+Screenshots, 1440×900 at 2x, MapLibre from a local server: `desktop-panels-default.png`,
+`desktop-panels-collapsed.png`, `desktop-panels-wide.png`. There are no Mapbox screenshots of
+the new basemap: the token allows neither 127.0.0.1 nor a preview version host, and working
+around that restriction is ruled out (see "Mapbox on previews"). They wait on a development
+origin added to the token by the owner.
 
 ## Why a site matched, and the radius by dragging (R2.2)
 
@@ -195,10 +195,9 @@ Screenshots (Mapbox, 2x): `desktop-match-results.png`, `desktop-match-drawer.png
   labelled "420 m" along the line, under the place names. A **Contours** toggle in the map
   tools (Mapbox map basemap only), on by default and remembered per device (`ama.contours`).
   Display use only, which D39 and the terms allow (PT 1.6 and 1.9 forbid deriving or storing,
-  not drawing). Frame rate while panning at Walhalla (hilly goldfield), in the sandbox's
-  software WebGL: 60 fps without contours; 41 to 43 with them at z13.5 and 33 to 40 at z14.5
-  (35 to 37 before halving the density below z14). The labels cost nothing measurable; the line
-  count does. A real GPU was not measured.
+  not drawing). The contour density was halved below z14 after a frame-rate comparison taken
+  through a route since ruled out (see the R2.1 handoff); the frame rate has to be measured
+  again on an allowed origin, and on a real GPU.
 - **MapLibre fallback** (no token, or Mapbox fails): OpenStreetMap raster, desaturated and
   lifted to a near-white line drawing (inverted only in dark). It already shows borders, roads
   and place names, but as OpenStreetMap draws them: their weights and label density cannot be
@@ -235,8 +234,11 @@ from a phone or a home connection.
 Pull request previews are Cloudflare version URLs (`<version>-drksci-ama-dossier.<account>.workers.dev`).
 The Mapbox token's URL restriction allows the stable workers.dev host but not these version
 hosts (Mapbox has no wildcards), so on a version URL Mapbox loads its style and then refuses
-tiles (HTTP 403) and the map shows Mapbox's empty background. The Mapbox screenshots in
-`docs/img/m1/` were therefore taken by opening the stable host in the test browser and
-answering every request under it from the pull request's version, byte for byte. A
-`--preview-alias` per branch in `deploy.yml`, added to the token's allowed URLs, would make
-previews show Mapbox directly; that is a deploy change left to the owner.
+tiles (HTTP 403) and the map shows Mapbox's empty background. The M1 Mapbox screenshots in
+`docs/img/m1/` were taken by opening the stable host in the test browser and answering every
+request under it from the pull request's version. **The lead ruled this out on 2026-12-13**
+(it works around the token's URL restriction, an access control the owner set), together with
+serving local files under that origin or faking the origin or referrer in any way. Mapbox
+screenshots and measurements now need an origin the token allows: a `--preview-alias` per
+branch in `deploy.yml` added to the token's allowed URLs, or a development origin; both are the
+owner's to add.
