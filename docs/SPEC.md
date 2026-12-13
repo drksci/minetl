@@ -92,7 +92,7 @@ src/ama/licences.py               generates docs/LICENCES.md and data/gold/sourc
 src/ama/checks.py                 drift and quality checks
 data/manifests/<source>.json      hash, counts, source schema
 data/bronze|silver/<source>/bucket-NN.parquet
-data/gold/index.json, sources.json, site_members.parquet
+data/gold/index.json, sources.json, site_members.parquet, points/{legacy,all}.json
 data/gold/sites/<country>/<admin1>.parquet
 site/index.html                   static explorer; site/data -> ../data (symlink)
 scripts/build_site.sh             assembles dist/<base path>/ for deployment
@@ -130,6 +130,16 @@ python3 -m http.server -d site 8000       # then open http://localhost:8000/
 `data/gold/index.json` lists the gold site files with row counts, because HTTP readers
 cannot list a directory. Sites from a national source that have no region yet are in
 `sites/<country>/_.parquet`.
+
+`index.json` also carries `extent` (`[west, south, east, north]` of every site inside a
+catalogued country) and `points` (`points/legacy.json` and `points/all.json`): parallel
+arrays `id` (the `ama_id` without its `AMA-` prefix), `lon`, `lat` (5 decimals), `s` (index
+into `status`) and `r` (index into `regions`), sorted by id. The UI fits the map to `extent`
+and draws `points/legacy.json` before it loads the query engine. Sites a national source
+lists outside every catalogued country (91 today, with null `country`) are in the Parquet
+but not in `extent` or the point files, and the UI shows them only when "Outside catalogued
+countries" is chosen. `tests/ui_smoke.mjs` asserts the opening view and the time to first
+points; `tests/test_data_contract.py` asserts the files.
 
 **Buckets.** A source's rows are split into `buckets` files by
 `crc32(native_id) % buckets`. A bucket is the unit of CocoIndex memoisation and of git

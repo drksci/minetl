@@ -1,5 +1,21 @@
 {
+  "extent": [
+    105.65,
+    -42.7279,
+    153.627,
+    -10.07979
+  ],
   "members": "site_members.parquet",
+  "points": {
+    "all": {
+      "n": 115906,
+      "path": "points/all.json"
+    },
+    "legacy": {
+      "n": 47574,
+      "path": "points/legacy.json"
+    }
+  },
   "schema_version": 3,
   "sites": [
     {

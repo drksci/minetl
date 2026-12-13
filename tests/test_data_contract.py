@@ -178,3 +178,25 @@ def test_generated_licence_files_are_current():
 
     for path, gen in licences.TARGETS:
         assert path.read_text() == gen(), f"{path.name} is stale: run `python -m ama.licences`"
+
+
+def test_gold_points_and_extent():
+    """The map's first paint: an extent and compact point files limited to catalogued countries."""
+    import json
+
+    import duckdb
+
+    from ama import config
+
+    gold = config.DATA / "gold"
+    index = json.loads((gold / "index.json").read_text())
+    x0, y0, x1, y1 = index["extent"]
+    boxes = [c["bbox"] for c in config.countries().values()]
+    assert any(b[0] <= x0 and b[1] <= y0 and x1 <= b[2] and y1 <= b[3] for b in boxes), index["extent"]
+    files = str(gold / "sites" / "*" / "*.parquet")
+    for name, cond in (("legacy", "is_legacy AND country IS NOT NULL"), ("all", "country IS NOT NULL")):
+        pts = json.loads((gold / index["points"][name]["path"]).read_text())
+        (expected,) = duckdb.execute(f"SELECT count(*) FROM read_parquet('{files}') WHERE {cond}").fetchone()
+        assert pts["n"] == index["points"][name]["n"] == expected == len(pts["id"]) == len(pts["lon"]) == len(pts["lat"])
+        assert pts["id"] == sorted(pts["id"])
+        assert x0 <= min(pts["lon"]) and max(pts["lon"]) <= x1 and y0 <= min(pts["lat"]) and max(pts["lat"]) <= y1

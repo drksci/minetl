@@ -91,6 +91,19 @@ async function run(label, baseUrl) {
   const n0 = await count();
   check(n0 > 0, `atlas loads with ${n0} sites`);
   check(await page.isVisible(".notice.top"), "safety notice visible on atlas");
+  // Regression: the map must open over the catalogued countries (index.json extent), not the
+  // world, and points must be drawn from the compact points file before the query engine.
+  const view = await page.evaluate(async () => {
+    const idx = await (await fetch("data/gold/index.json")).json();
+    const c = window.amaMap.getCenter(), b = window.amaMap.getBounds();
+    return { extent: idx.extent, lon: c.lng, lat: c.lat, w: b.getWest(), e: b.getEast(), ms: Number(document.body.dataset.firstPointsMs) };
+  });
+  const [x0, y0, x1, y1] = view.extent;
+  check(view.lon > x0 && view.lon < x1 && view.lat > y0 && view.lat < y1 && view.e - view.w < 3 * (x1 - x0),
+    `map opens over the catalogued extent (centre ${view.lon.toFixed(1)}, ${view.lat.toFixed(1)}; ${Math.round(view.e - view.w)} degrees wide)`);
+  check(view.ms > 0 && view.ms < 15000, `first points drawn in ${view.ms} ms, before the query engine`);
+  const outside = await page.evaluate(() => [...document.querySelectorAll("#country option")].some((o) => o.value === "_outside"));
+  check(outside, "sites outside catalogued countries are offered only as an explicit choice");
 
   await page.selectOption("#view", "all");
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) > n, n0);

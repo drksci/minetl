@@ -21,13 +21,14 @@ const setFilterHash = () => {
 let map, mapReady;
 function initMap() {
   map = new maplibregl.Map({
-    container: "map", center: [0, 10], zoom: 1,
+    container: "map", center: [0, 0], zoom: 0,
     style: { version: 8,
       sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors" } },
       layers: [{ id: "osm", type: "raster", source: "osm" }] },
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   mapReady = new Promise((res) => map.on("load", res));
+  window.amaMap = map; // read by tests/ui_smoke.mjs
 }
 function sitePaint() {
   return { "circle-color": ["match", ["get", "status"], "ABANDONED", tok("--ds-pen-pink"), "CLOSED", tok("--ds-pen-amber"), "REHABILITATED", tok("--ds-pen-teal"), tok("--ds-color-mute")],
@@ -69,7 +70,10 @@ async function showAtlas(params) {
   if (f.view === "legacy") where.push("is_legacy");
   if (f.status) { where.push("status = ?"); args.push(f.status); }
   if (f.commodity) { where.push("list_contains(commodity_codes, ?)"); args.push(f.commodity); }
-  if (f.country) { where.push("country = ?"); args.push(f.country); }
+  // Sites a national source lists outside every catalogued country are shown only on request.
+  if (f.country === "_outside") where.push("country IS NULL");
+  else if (f.country) { where.push("country = ?"); args.push(f.country); }
+  else where.push("country IS NOT NULL");
   if (f.admin1) { where.push("admin1 = ?"); args.push(f.admin1); }
   const w = where.length ? "WHERE " + where.join(" AND ") : "";
   $("count").textContent = "Loading…";
@@ -83,7 +87,7 @@ async function showAtlas(params) {
   $("limit").hidden = all.length <= 200; $("limit").textContent = `First 200 of ${n(all.length)} shown in the list; the map shows all.`;
   await mapReady;
   map.getSource("sites").setData({ type: "FeatureCollection", features: all.map((r) => ({ type: "Feature", geometry: { type: "Point", coordinates: [r.lon, r.lat] }, properties: { ama_id: r.ama_id, status: r.status } })) });
-  if (all.length && !fitted) { fitted = true; fit(all); }
+  if (all.length && (f.country || f.admin1 || !fitted)) { fitted = true; fit(all); }
 }
 function fit(all) {   // 2nd to 98th percentile, so a few stray points do not zoom the map out to the world
   const q = (k, p) => { const v = all.map((r) => r[k]).sort((a, b) => a - b); return v[Math.floor((v.length - 1) * p)]; };
@@ -115,14 +119,25 @@ async function route() {
 
 async function init() {
   try {
+        const t0 = performance.now();
     initMap();
     [index, sources] = await Promise.all([getJson("index.json"), getJson("sources.json")]);
+    // Open over the catalogued countries straight away; the extent comes from the data index.
+    if (index.extent) { const [x0, y0, x1, y1] = index.extent; map.fitBounds([[x0, y0], [x1, y1]], { padding: 30, animate: false }); fitted = true; }
+    await addLayers();
+    // First paint: a compact points file, so the map is drawn before the query engine loads.
+    if (index.points && !location.hash.replace(/^#\/?/, "")) {
+      const p = await getJson(index.points.legacy.path);
+      map.getSource("sites").setData({ type: "FeatureCollection", features: p.id.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon[i], p.lat[i]] }, properties: { ama_id: "AMA-" + id, status: p.status[p.s[i]] } })) });
+      $("count").textContent = `${n(p.n)} sites shown`;
+      document.body.dataset.firstPointsMs = Math.round(performance.now() - t0);
+    }
     conn = await openDb(index);
     for (const [id, col, from] of [["status", "status", "sites"], ["commodity", "c", "(SELECT unnest(commodity_codes) AS c FROM sites)"], ["country", "country", "sites"], ["admin1", "admin1", "sites"]]) {
       const opts = await query(conn, `SELECT ${col}, count(*) AS n FROM ${from} GROUP BY 1 ORDER BY n DESC, 1`);
       $(id).insertAdjacentHTML("beforeend", opts.filter((o) => o[col] != null).map((o) => `<option value="${esc(o[col])}">${esc(o[col])} (${n(o.n)})</option>`).join(""));
     }
-    await addLayers();
+        $("country").insertAdjacentHTML("beforeend", `<option value="_outside">Outside catalogued countries</option>`);
     let t; for (const id of FILTERS) $(id).addEventListener("input", () => { clearTimeout(t); t = setTimeout(setFilterHash, 200); });
     window.addEventListener("hashchange", route);
     await route();

@@ -527,8 +527,41 @@ def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path) -> dict
     if store.exists(f"{GOLD}/sites.parquet"):  # pre-v2 layout
         store.delete(f"{GOLD}/sites.parquet")
     _write(store, f"{GOLD}/site_members.parquet", transform.to_parquet(members))
+    index.update(_points(store, sites))
     _write(store, f"{GOLD}/index.json", (json.dumps(index, indent=2, sort_keys=True) + "\n").encode())
     return index
+
+
+def _points(store: Store, sites: pa.Table) -> dict:
+    """Compact point files so a map can draw before any query engine has loaded.
+
+    Only sites inside a catalogued country are included: a national source can list
+    mines abroad, and those must not set the map's extent or the default view.
+    Columns are parallel arrays sorted by ama_id; coordinates are rounded to 5 decimals
+    (about a metre); `s` indexes into `status`, `r` into `regions`.
+    """
+    cols = {c: sites[c].to_pylist() for c in ("ama_id", "lon", "lat", "status", "country", "admin1", "is_legacy")}
+    rows = sorted(
+        (a, round(x, 5), round(y, 5), st, ad or co, leg)
+        for a, x, y, st, co, ad, leg in zip(*cols.values())
+        if co is not None
+    )
+    statuses = sorted({r[3] for r in rows})
+    regions = sorted({r[4] for r in rows})
+    out = {}
+    for name, keep in (("legacy", lambda r: r[5]), ("all", lambda r: True)):
+        sel = [r for r in rows if keep(r)]
+        body = {
+            "status": statuses, "regions": regions, "n": len(sel),
+            "id": [r[0][4:] for r in sel],  # ama_id without the "AMA-" prefix
+            "lon": [r[1] for r in sel], "lat": [r[2] for r in sel],
+            "s": [statuses.index(r[3]) for r in sel], "r": [regions.index(r[4]) for r in sel],
+        }
+        _write(store, f"{GOLD}/points/{name}.json", (json.dumps(body, separators=(",", ":"), sort_keys=True) + "\n").encode())
+        out[name] = {"path": f"points/{name}.json", "n": len(sel)}
+    xs = [r[1] for r in rows]; ys = [r[2] for r in rows]
+    extent = [min(xs), min(ys), max(xs), max(ys)] if rows else None
+    return {"points": out, "extent": extent}
 
 
 # --------------------------------------------------------------------------- report
