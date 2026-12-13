@@ -30,6 +30,19 @@ the repository public (D4) and changing drksci.com routing (D8). Both are prepar
 | D21 | Access is shown as a verdict beside the score, defaults to "unknown", and is never folded into the score; recorded heritage places are exclusion zones; every screen, sheet and exported file carries the not-advice notice | Blend access into the ranking; footer-only notice | A high score on closed ground must stay visible as "do not go", not vanish; unknown must not read as allowed | SPEC-PROSPECTING section 6; VISION | Change the verdict rules table |
 | D22 | No detector-survey integration now; the data model keeps an extension point for private, user-supplied observation layers | Build the integration | Owner's instruction | SPEC-PROSPECTING section 10 | Build it on the extension point |
 
+## Owner approvals
+
+On 2026-12-13 the owner replied "all approved" to four items put to them directly:
+
+| Item | What the approval covers | State |
+|---|---|---|
+| Merge pull request #1 | merging the foundation into `main` | approved; the merge itself is pending |
+| Cloudflare secrets | the owner adds `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to `drksci/ama` | owner's action; not yet present |
+| Production route for `drksci.com/dossier-ama` (D8) | running the production deploy once a preview has been checked | approved; blocked until the secrets exist |
+| South Australian licence (D5) | the owner accepts the inferred CC BY 4.0 reading | accepted by the owner; the publisher's own statement is still unread, so the catalogue keeps `licence_evidence: inferred` |
+
+Making the repository public was not one of the four items and has not been done (D4).
+
 Blocked on a credential or access, with the exact name and place:
 
 | Blocked | Needs | Where it is set |
