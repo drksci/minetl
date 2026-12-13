@@ -1,0 +1,28 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of
+# catalog/mappings/au_nat_occurrences.yaml. Counts in comments are silver rows at commit 4a27aa0.
+source_id: au_nat_occurrences
+fields_add: {}
+harmonise:
+  site_kind:
+    vocabulary: site_kind
+    vocabulary_version: 2
+    confidence: 0.7
+    pinned: false
+    rules:   # first match wins; every distinct combination of these columns must match one rule
+      - {when: {site_class_raw: [deposit]}, then: DEPOSIT}   # 6,062
+      - {when: {site_class_raw: [project]}, then: PROSPECT}   # 349; judgement J4: GA 'project' read as an explored target
+      - {when: {site_class_raw: [mineralized zone]}, then: OCCURRENCE}   # 10,988
+  commodity:
+    vocabulary: commodity
+    vocabulary_version: 2
+    from: commodity_codes
+    names: true   # true: a token not in `map` is looked up in the commodity names and aliases
+    confidence: 0.8
+    pinned: false
+    map:
+      IV) OXIDE: ~   # 18; not a commodity: the tail of "Terbium(III,IV) oxide" split on its comma
+    # 162 distinct tokens resolve through names and aliases; each is listed with its count in
+    # docs/ontology-proposed/commodity-tokens.md
+  working_type: ~   # the source has no field that names a working type

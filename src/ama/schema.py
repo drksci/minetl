@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pyarrow as pa
 
-SCHEMA_VERSION = 6  # 6: features gain DECLINE, depth_min_m, depth_max_m (additive). 5: 5: feature entity added (SILVER_FEATURES, GOLD_FEATURES); site columns unchanged. 4: silver gains admin1_reported
+SCHEMA_VERSION = 6  # 6: features gain DECLINE, depth_min_m, depth_max_m (additive). 5: feature entity added (SILVER_FEATURES, GOLD_FEATURES); site columns unchanged. 4: silver gains admin1_reported
 
 STATUS = [
     "OPERATING",  # producing now

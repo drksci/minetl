@@ -4,6 +4,7 @@
 name: deposit_type
 label: Deposit Type
 description: Geological classification of the mineral deposit
+version: 1
 terms:
   VEIN:
     label: Vein

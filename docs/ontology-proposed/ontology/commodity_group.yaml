@@ -1,0 +1,20 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+
+# Universe of discourse: groups of commodities, for the commodity facet and map symbology.
+# Every term of `commodity` names exactly one group. Terms are never renamed or reused.
+name: commodity_group
+label: Commodity group
+description: A small set of groups that every commodity belongs to
+version: 1
+terms:
+  PRECIOUS: {label: Precious metals, order: 1, description: 'Gold, silver and the platinum-group metals'}
+  BASE: {label: Base and minor metals, order: 2, description: 'Copper, lead, zinc, tin, nickel, aluminium and bauxite, and the by-product metals antimony, bismuth, cadmium, arsenic and mercury'}
+  FERROUS: {label: Iron and alloy metals, order: 3, description: 'Iron, manganese, chromium, tungsten, molybdenum and vanadium'}
+  TECH: {label: 'Battery, rare-earth and technology metals', order: 4, description: 'Lithium, cobalt, graphite, rubidium, the rare earths, scandium, yttrium, gallium, germanium, indium, tellurium, selenium, niobium, tantalum, beryllium and rhenium'}
+  MINERAL_SANDS: {label: Mineral sands, order: 5, description: 'Heavy mineral sands and their products: ilmenite, rutile, leucoxene and titanium, zircon'}
+  ENERGY: {label: Energy, order: 6, description: 'Coal, uranium, thorium, oil, gas and oil shale'}
+  GEMSTONES: {label: Gemstones, order: 7, description: 'Diamond, opal, sapphire, ruby, emerald, jade and other gemstones'}
+  INDUSTRIAL: {label: Industrial minerals, order: 8, description: 'Minerals used for their physical or chemical properties: kaolin, talc, mica, feldspar, quartz, phosphate, salt, gypsum, barite, magnesite, potash, silica sand, garnet, ochre and others'}
+  CONSTRUCTION: {label: Construction materials, order: 9, description: 'Sand, gravel, limestone, dolomite, clay, crushed stone and dimension stone; a mine whose only group is this one is a quarry'}
+  OTHER: {label: Other or unknown, order: 10, description: 'Commodities with no specific term, and sources that say the commodity is unknown'}

@@ -360,6 +360,10 @@ maps:
 
 ### 6.3 The universe of discourse
 
+The full design of the universe of discourse (entities, the attribute registry, and the value
+model in which every value carries provenance and confidence) is [SPEC-UOD.md](SPEC-UOD.md)
+(D77). This section lists the vocabularies it uses.
+
 `catalog/ontology/` holds the controlled vocabulary that every source is harmonised
 into and every rule refers to. It carries over the useful core of Quinten's canonical
 ontology: the vocabularies, without the machinery that tried to derive them with a
@@ -368,12 +372,19 @@ language model.
 | File | Terms | Used by |
 |---|---|---|
 | `site_status` | AMA's nine statuses, each with its Quinten equivalent and whether it is legacy | silver `status`; tested equal to `schema.STATUS` |
-| `site_kind` | mine, deposit, prospect, occurrence, treatment, infrastructure, other | keeping non-mine rows out of ranking and the default view |
+| `site_kind` | 11 terms (version 2): mine, quarry, workings, treatment, deposit, prospect, occurrence, area, infrastructure, other, unknown; each has a `worked` flag | silver and gold `site_kind` (A1.4); keeping non-mine rows out of ranking |
 | `size_class` | a five-step ladder with the basis each source grades on | interest (SPEC-INTEREST) |
-| `working_type`, `working_category` | 84 working and feature types in seven groups (shaft, adit, stope, open pit, trench, costean, dump, tailings, battery ...) | the features layer; interest; hazards; 3D elements |
-| `working_status`, `mining_method`, `mining_era`, `deposit_type` | ported as they were | features, cards, deposit models |
-| `commodity` | 98 commodities by symbol with a category | cross-source commodity harmonisation |
+| `working_type`, `working_category` | 89 working and feature types (version 2) in seven groups (shaft, adit, stope, open pit, trench, costean, dump, tailings, battery ...). Every term has a `realm` | the features layer; interest; hazards; 3D elements; `working_types` and `working_realms` (A1.4) |
+| `working_realm` | 5 terms (version 1): underground, surface, infrastructure, exploration, other | separates underground from surface workings (the D74 `workings` scale) |
+| `working_status`, `mining_method`, `deposit_type` | ported as they were | features, cards, deposit models |
+| `mining_era` | ported, plus year bounds (version 2) | `era`, derived from `discovery_year` |
+| `commodity` | 106 commodities by symbol (version 2: 98 plus 8). Each has a `group`, and optional `aliases`; `compound_aliases` map a name to several terms | cross-source commodity harmonisation (`commodity_symbols`) |
+| `commodity_group` | 10 groups (version 1): precious, base, ferrous, tech, mineral sands, energy, gemstones, industrial, construction, other | `commodity_groups`; the commodity facet |
 | `occurrence_status` | Quinten's original status list | lineage only |
+
+Versions: from A1.4 every vocabulary file has an integer `version`, bumped when terms are
+added. Terms are never removed or renamed. A mapping's `harmonise:` block names the
+vocabulary version its rules were reviewed against (docs/SPEC-ONTOLOGY.md section 2).
 
 Rules: a mapping's `maps` may only produce terms that exist in the ontology (tested for
 status); terms are added, never renamed or repurposed; a source value with no fitting
