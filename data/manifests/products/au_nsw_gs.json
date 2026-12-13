@@ -1,0 +1,95 @@
+{
+ "adapter": "wfs_service",
+ "discovered": {
+  "erl_CommodityResourceView": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "erl:CommodityResourceView",
+   "rows": 33846
+  },
+  "erl_MineView": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "erl:MineView",
+   "rows": 13811
+  },
+  "erl_MineralOccurrenceView": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "erl:MineralOccurrenceView",
+   "rows": 30710
+  },
+  "gsml_Borehole": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "gsml:Borehole",
+   "rows": 531623
+  },
+  "gsml_CGI_NumericValue": {
+   "excluded": "A GeoSciML data type that the service lists but refuses to serve as features (GetFeature returns HTTP 400, 2026-12-13); it is not a table of rows.",
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "gsml:CGI_NumericValue",
+   "rows": null
+  },
+  "gsmlp_BoreholeView": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "gsmlp:BoreholeView",
+   "rows": 531623
+  },
+  "mo_MinOccView": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "mo:MinOccView",
+   "rows": 30689
+  },
+  "mt_MineralTenement": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "mt:MineralTenement",
+   "rows": 1813
+  },
+  "pt_PetroleumTenement": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "pt:PetroleumTenement",
+   "rows": 12
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_nsw_gs",
+ "status": "discovered",
+ "store": "local",
+ "tables": {},
+ "url": "https://gs.geoscience.nsw.gov.au/geoserver/ows"
+}
