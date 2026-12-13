@@ -311,6 +311,12 @@
    "rule_id": "site_from_nearest_position",
    "version": 1
   },
+  "1779675488": {
+   "analysis_id": "rule:dimensions_v1@1+ea13b160",
+   "kind": "rule",
+   "rule_id": "dimensions_v1",
+   "version": 1
+  },
   "1816204621": {
    "analysis_id": "mapping:au_wa_minedex@1+ec41154d",
    "attribute": "name",
@@ -370,6 +376,16 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_vic_shafts"
+  },
+  "1928379489": {
+   "analysis_id": "mapping:au_vic_minsite@1+f2f0bc61",
+   "attribute": "depth_m",
+   "fields": [
+    "depth"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_vic_minsite"
   },
   "1949102519": {
    "analysis_id": "mapping:au_wa_minedex@1+f42cf1b7",
@@ -724,6 +740,16 @@
    ],
    "kind": "catalogue",
    "source_id": "au_vic_mineralp"
+  },
+  "607193752": {
+   "analysis_id": "mapping:au_vic_minsite@1+a4310a98",
+   "attribute": "length_m",
+   "fields": [
+    "minedleng"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_vic_minsite"
   },
   "63505341": {
    "analysis_id": "mapping:au_nat_deposits@1+03c903bd",

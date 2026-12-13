@@ -50,6 +50,9 @@ SILVER_BASE = pa.schema(
         ("discovery_year", pa.int32()),
         ("has_production", pa.bool_()),
         ("has_resource", pa.bool_()),
+        ("depth_m", pa.float64()),  # depth of the workings, metres (SPEC-ATTRIBUTES row 1, 2)
+        ("length_m", pa.float64()),
+        ("width_m", pa.float64()),
         ("description", _S),
         ("country", _S),  # ISO 3166-1 alpha-2, from the catalogue
         ("admin1", _S),  # ISO 3166-2 (e.g. AU-SA), from the catalogue; null for national sources
@@ -76,6 +79,9 @@ GOLD_SITES_BASE = pa.schema(
         ("coord_accuracy_m", pa.float64()),
         ("discovery_year", pa.int32()),
         ("has_production", pa.bool_()),
+        ("depth_m", pa.float64()),  # the greatest across members; length_m and width_m likewise
+        ("length_m", pa.float64()),
+        ("width_m", pa.float64()),
         ("description", _S),
         ("country", _S),
         ("admin1", _S),

@@ -120,6 +120,8 @@ def resolve(source_id: str, entity: str, mapping: dict) -> dict[str, tuple[float
     def one(attr: str, cols: list[str]) -> tuple[float, dict] | None:
         names, confs = [], []
         for c in cols:
+            if c in fields and fields[c].get("op") == "parse":  # read out of text by a registered rule: derived, basis is the rule
+                return fields[c].get("confidence", 1.0), rule_basis(fields[c]["rule"])
             if c in fields:
                 names += _from(fields[c])
                 confs.append(fields[c].get("confidence", 1.0))
@@ -187,28 +189,47 @@ def _note(a: dict, row: dict) -> str | None:
     return None
 
 
-def add_companions(table: pa.Table, entity: str, source_id: str, mapping: dict) -> pa.Table:
-    """Silver: a stated value is `source` with the mapping line's confidence and a basis naming its fields; anything
-    else is `unknown` with confidence 0. `table` holds the base columns only (companions already present are replaced)."""
+def parse_lines(mapping: dict) -> dict[str, dict]:
+    """The mapping lines that derive a value from text with a registered rule, by attribute id."""
+    return {k: v for k, v in mapping.get("fields", {}).items() if v.get("op") == "parse"}
+
+
+def add_companions(table: pa.Table, entity: str, source_id: str, mapping: dict, notes: dict[str, list] | None = None) -> pa.Table:
+    """Silver: a stated value is `source` with the mapping line's confidence and a basis naming its fields; a value a
+    rule read out of text (`op: parse`) is `derived`, its confidence the rule's reliability times the line's confidence
+    times the line's multiplier for the qualifier the text carried; anything else is `unknown` with confidence 0.
+    `table` holds the base columns only (companions already present are replaced). `notes[attr]` is each row's qualifier
+    for a parsed attribute (at_least, at_most, approx, range or None); where it is not given, the qualifier already in the
+    table's `__note` column is kept, so a silver file's companions stay a function of the file."""
+    kept = {a["id"]: table[a["id"] + NOTE].to_pylist() for a in attributes(entity, "silver") if a["id"] + NOTE in table.column_names}
     table = table.select([c for c in table.column_names if "__" not in c])  # drop companions already there
     attrs = attributes(entity, "silver")
     need = sorted({c for a in attrs for c in value_columns(a)} | ({"coord_accuracy_m"} & set(table.column_names)))
     rows = table.select(need).to_pylist()
     bases = resolve(source_id, entity, mapping)
+    parsed = parse_lines(mapping)
     unknown_key = values.basis_key(values.UNKNOWN_BASIS)
     keyed = {k: (c, values.basis_key(e)) for k, (c, e) in bases.items()}
     out = table
     for a in attrs:
         got = keyed.get(a["id"])
+        line = parsed.get(a["id"])
+        qual = (notes or {}).get(a["id"]) or kept.get(a["id"]) or [None] * len(rows)
         prov, conf, basis, note = [], [], [], []
-        for r in rows:
+        for r, ql in zip(rows, qual):
             if is_known(a, r):
                 if got is None:
                     raise ValueError(f"{source_id}: {a['id']} has a value but its mapping states none")
-                prov.append(values.SOURCE); conf.append(got[0]); basis.append(got[1])
+                if line:
+                    mult = (line.get("qualifiers") or {}).get(ql, 1.0) if ql else 1.0
+                    prov.append(values.DERIVED)
+                    conf.append(values.derived_confidence(rules()[line["rule"]]["reliability"], [got[0] * mult]))
+                    note.append(ql)
+                else:
+                    prov.append(values.SOURCE); conf.append(got[0]); note.append(_note(a, r))
+                basis.append(got[1])
             else:
-                prov.append(values.UNKNOWN); conf.append(0.0); basis.append(unknown_key)
-            note.append(_note(a, r) if prov[-1] != values.UNKNOWN else None)
+                prov.append(values.UNKNOWN); conf.append(0.0); basis.append(unknown_key); note.append(None)
         cols = {a["id"] + PROV: prov, a["id"] + CONF: [values.q(c) for c in conf], a["id"] + BASIS: basis}
         if a.get("note_kinds"):
             cols[a["id"] + NOTE] = note
@@ -265,7 +286,8 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
                 else:
                     got = site[col]
                     expect = (None if not cands else cands[0][col] if s == "first_known"
-                              else min(m[col] for m in cands) if s == "min" else any(m[col] for m in cands))
+                              else min(m[col] for m in cands) if s == "min"
+                              else max(m[col] for m in cands) if a["type"] == "number" else any(m[col] for m in cands))
                     if expect is None and a.get("unknown_value"):
                         expect = a["unknown_value"]
                 if got != expect:
@@ -289,6 +311,9 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
                 elif s == "min":
                     top = min(cands, key=lambda m: m[col])  # the first member holding the minimum
                     res = (*_comp(a, top), top["site_uid"], None)
+                elif a["type"] == "number":
+                    top = max(cands, key=lambda m: m[col])  # the first member holding the greatest value
+                    res = (*_comp(a, top), top["site_uid"], top.get(a["id"] + NOTE))  # its own qualifier travels with it
                 else:
                     top = next((m for m in cands if m[col]), cands[0])  # a True beats a False
                     res = (*_comp(a, top), top["site_uid"], None)
@@ -416,25 +441,54 @@ def coverage(sites: pa.Table, features: pa.Table | None, silver: dict[tuple[str,
 # --------------------------------------------------------------------------- migration of committed silver
 
 
+def records_from_bronze(t: pa.Table) -> list[dict]:
+    """A bronze bucket as the fetcher's records (what `transform.silver_table` reads): id, geometry, properties."""
+    props = [c for c in t.column_names if not c.startswith("_")]
+    return [{"id": r["_native_id"], "geometry": [r["_lon"], r["_lat"]], "properties": {c: r[c] for c in props}} for r in t.to_pylist()]
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Add companions to every committed silver file from its mapping (the files a rebuild from raw would write)."""
+    """Bring every committed silver file to the current schema and mapping, as a rebuild from raw would write it.
+
+    A column the schema gained is null unless the source's mapping states it, in which case the source's silver is rebuilt
+    from its committed bronze bucket and the new columns are taken from that, after checking that every column the file
+    already had (row_hash apart) is identical in the rebuild. Companions are then added from the mapping."""
     import pyarrow.parquet as pq
 
     from . import schema, transform
 
-    changed = total = 0
+    changed = total = rebuilt = 0
     for sid, src in sorted(config.all_sources().items()):
         entity = config.entity(src)
         mapping = config.mapping(sid)
+        target = schema.SILVER if entity == "site" else schema.SILVER_FEATURES
+        base = (schema.SILVER_BASE if entity == "site" else schema.SILVER_FEATURES_BASE)
         for f in sorted(config.silver_dir(sid).glob("*.parquet")):
-            t = add_companions(pq.read_table(f), entity, sid, mapping)
-            assert t.schema.equals(schema.SILVER if entity == "site" else schema.SILVER_FEATURES), f
+            t = pq.read_table(f)
+            t = t.select([c for c in t.column_names if "__" not in c or c.endswith(NOTE)])
+            missing = [c for c in base.names if c not in t.column_names]
+            if missing:
+                built = None
+                if any(c in mapping["fields"] for c in missing):
+                    bronze = config.DATA / "bronze" / sid / f.name
+                    fn = transform.silver_table if entity == "site" else transform.silver_features_table
+                    built = fn(sid, records_from_bronze(pq.read_table(bronze)), mapping, src)
+                    old = [c for c in t.column_names if "__" not in c and c != "row_hash"]  # row_hash hashes the raw records, which bronze does not keep
+                    assert built.select(old).equals(t.select(old)), f"{f}: a rebuild from bronze differs in the columns the file has"
+                    rebuilt += 1
+                for c in missing:
+                    t = t.append_column(base.field(c), built[c] if built is not None and c in built.column_names else pa.nulls(t.num_rows, base.field(c).type))
+                    if built is not None and c + NOTE in built.column_names:
+                        t = t.append_column(c + NOTE, built[c + NOTE])
+                t = t.select([c for c in base.names] + [c for c in t.column_names if c.endswith(NOTE)])
+            t = add_companions(t, entity, sid, mapping)
+            assert t.schema.equals(target), f
             data = transform.to_parquet(t)
             total += 1
             if not f.exists() or f.read_bytes() != data:
                 f.write_bytes(data)
                 changed += 1
-    print(f"attributes: silver files={total} rewritten={changed}")
+    print(f"attributes: silver files={total} rebuilt from bronze={rebuilt} rewritten={changed}")
     return 0
 
 

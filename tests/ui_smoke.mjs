@@ -216,20 +216,21 @@ async function run(label, baseUrl, opts = {}) {
     };
     const others = (skip) => (i) => Object.entries(pass).every(([k, f]) => k === skip || f(i));
     const N = X.lat.length;
-    let total = 0, gold = 0, closed = 0, nsw = 0;
-    const gi = codes.indexOf("AU"), ci = meta.status.values.indexOf("CLOSED"), ni = meta.admin1.values.indexOf("AU-NSW");
+    let total = 0, gold = 0, closed = 0, nsw = 0, deep = 0, deepNone = 0;
+    const di = meta.depth.values.indexOf("ge30"), dn = meta.depth.values.indexOf(null), gi = codes.indexOf("AU"), ci = meta.status.values.indexOf("CLOSED"), ni = meta.admin1.values.indexOf("AU-NSW");
     for (let i = 0; i < N; i++) {
-      if (others(null)(i)) total++;
+      if (others(null)(i)) { total++; if (X.depth[i] === di) deep++; if (X.depth[i] === dn) deepNone++; }
       if (others("commodity")(i)) for (let k = X.coff[i]; k < X.coff[i + 1]; k++) if (X.cval[k] === gi) gold++;
       if (others("status")(i) && X.status[i] === ci) closed++;
       if (others("admin1")(i) && X.admin1[i] === ni) nsw++;
     }
     const shown = (sel) => Number(document.querySelector(sel).textContent.replace(/[^0-9]/g, ""));
-    return { total, gold, closed, nsw, shownTotal: Number(document.querySelector("#count").dataset.count),
+    return { total, gold, closed, nsw, deep, deepNone, shownDeep: shown('#facets .fv[data-f="depth"][data-v="ge30"] .fv-n'), shownDeepNone: shown('#facets .fv[data-f="depth"][data-v="none"] .fv-n'), shownTotal: Number(document.querySelector("#count").dataset.count),
       shownGold: shown('#facets .fv[data-f="commodity"][data-v="AU"] .fv-n'), shownClosed: shown('#facets .fv[data-f="status"][data-v="CLOSED"] .fv-n'), shownNsw: shown('#facets .fv[data-f="admin1"][data-v="AU-NSW"] .fv-n') };
   });
   check(brute.total === brute.shownTotal && brute.gold === brute.shownGold && brute.closed === brute.shownClosed && brute.nsw === brute.shownNsw && brute.total > 0,
     `facet counts equal a brute-force count in the page (total ${brute.shownTotal}/${brute.total}, Gold ${brute.shownGold}/${brute.gold}, Closed ${brute.shownClosed}/${brute.closed}, NSW ${brute.shownNsw}/${brute.nsw})`);
+  check(brute.deepNone > 0 && brute.deep === brute.shownDeep && brute.deepNone === brute.shownDeepNone, `Depth facet counts equal a brute-force count over the facet file (30 m and more ${brute.shownDeep}/${brute.deep}, Unknown ${brute.shownDeepNone}/${brute.deepNone})`);
 
   // Facet update budget: toggle a value several times and read the measured round trip. Measured
   // once the background query engine has finished loading, so the figure is the explorer's own

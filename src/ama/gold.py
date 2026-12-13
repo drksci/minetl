@@ -525,6 +525,7 @@ def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = No
                  {first('primary_commodity_code')} AS primary_commodity_code,
                  CAST(min(s.discovery_year) AS INTEGER) AS discovery_year,
                  bool_or(s.has_production) AS has_production,
+                 max(s.depth_m) AS depth_m, max(s.length_m) AS length_m, max(s.width_m) AS width_m,
                  {first('description')} AS description,
                  CAST(count(*) AS INTEGER) AS member_count,
                  list_sort(list_distinct(list(s.source_id))) AS sources,
@@ -536,7 +537,7 @@ def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = No
         SELECT ama_id(g.anchor_site_uid) AS ama_id,
                g.name, g.alt_names, g.status, g.status IN ({legacy}) AS is_legacy, g.working_type,
                g.commodity_codes, g.primary_commodity_code, a.lon, a.lat, a.coord_accuracy_m,
-               g.discovery_year, g.has_production, g.description,
+               g.discovery_year, g.has_production, g.depth_m, g.length_m, g.width_m, g.description,
                a.country, coalesce(a.admin1, a.admin1_reported) AS admin1,
                g.anchor_site_uid, g.member_count, g.sources, g.licences
         FROM agg g
@@ -558,6 +559,7 @@ def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = No
     want = {"site_uid", "source_id", "admin1_reported"} | {c for a in attrs if a.get("survivorship") != "derived_at_gold" for c in attributes.value_columns(a)}
     comp = [n for a in attrs for n in (a["id"] + attributes.PROV, a["id"] + attributes.CONF, a["id"] + attributes.BASIS)
             if a.get("survivorship") != "derived_at_gold"]
+    comp += [a["id"] + attributes.NOTE for a in attrs if "bound" in a.get("note_kinds", ())]  # a bound travels with its value
     select = ", ".join([f"s.{c}" for c in sorted(want | set(comp))])
     rows = con.sql(
         f"SELECT m.anchor_site_uid AS anchor, p.priority, {select} FROM members m "

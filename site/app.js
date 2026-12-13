@@ -29,7 +29,7 @@ const commodities = (i) => { const out = []; for (let k = X.coff[i]; k < X.coff[
 const findId = (id) => { if (!idIndex) { idIndex = new Map(); X.ids.forEach((v, i) => idIndex.set(v, i)); } const i = idIndex.get(String(id).replace(/^AMA-/, "")); return i ?? -1; };
 const inFilter = (i) => !R || !!R.mask[i];
 const padding = () => (phone.matches ? { top: 60, bottom: 90, left: 24, right: 24 } : 48);
-const engineFilter = (s) => ({ legacy: s.legacy, status: s.status, admin1: s.admin1, cInc: s.cInc, cExc: s.cExc, year: s.year, prod: s.prod, wtype: s.wtype, kind: s.kind, q: s.q, radius: s.radius });
+const engineFilter = (s) => ({ legacy: s.legacy, status: s.status, admin1: s.admin1, cInc: s.cInc, cExc: s.cExc, year: s.year, prod: s.prod, wtype: s.wtype, depth: s.depth, kind: s.kind, q: s.q, radius: s.radius });
 
 // Bounds of a set of rows, 2nd to 98th percentile so a few stray points do not zoom out to the world.
 function boundsOf(rows) {
@@ -94,7 +94,7 @@ function render() {
   tableColumns();
   paintThead();
   $("sb-results").textContent = n(R.inView);
-  const nf = S.status.length + S.admin1.length + S.cInc.length + S.cExc.length + (S.year ? 1 : 0) + S.prod.length + S.wtype.length + S.kind.length + (S.q ? 1 : 0) + (S.radius ? 1 : 0) + (S.legacy ? 0 : 1);
+  const nf = S.status.length + S.admin1.length + S.cInc.length + S.cExc.length + (S.year ? 1 : 0) + S.prod.length + S.wtype.length + S.depth.length + S.kind.length + (S.q ? 1 : 0) + (S.radius ? 1 : 0) + (S.legacy ? 0 : 1);
   $("sb-filters").textContent = nf ? String(nf) : "";
   updateRail(S, c);
   const fk = filterKey(S), ck = fk + Array.from(c.admin1).join();
@@ -139,7 +139,7 @@ function redrawMap(r) {
   });
 }
 
-const GROUP = { legacy: "Legacy only", status: "Status", admin1: "Region", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", q: "Name contains", radius: "Radius" };
+const GROUP = { legacy: "Legacy only", status: "Status", admin1: "Region", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", depth: "Depth", q: "Name contains", radius: "Radius" };
 function renderEmpty() {
   const el = $("empty");
   if (R.total && R.inView) { el.hidden = true; $("results").hidden = false; return; }
@@ -403,12 +403,12 @@ async function init() {
     const all = await runQuery({ legacy: false }, null, "name", { latest: false });
     let wtNone = meta.working_type.values.indexOf(null);
     // which regions' sources record each optional field, said beside its facet
-    const cov = { year: new Set(), prod: new Set(), wtype: new Set() };
+    const cov = { year: new Set(), prod: new Set(), wtype: new Set(), depth: new Set() }, dNone = meta.depth.values.indexOf(null);
     const pNone = meta.production.values.indexOf(null), wNone = meta.working_type.values.indexOf(null);
-    for (let i = 0; i < X.year.length; i++) { if (X.year[i]) cov.year.add(X.admin1[i]); if (X.prod[i] !== pNone) cov.prod.add(X.admin1[i]); if (X.wtype[i] !== wNone) cov.wtype.add(X.admin1[i]); }
+    for (let i = 0; i < X.year.length; i++) { if (X.year[i]) cov.year.add(X.admin1[i]); if (X.prod[i] !== pNone) cov.prod.add(X.admin1[i]); if (X.wtype[i] !== wNone) cov.wtype.add(X.admin1[i]); if (X.depth[i] !== dNone) cov.depth.add(X.admin1[i]); }
     const names = (set) => [...set].map((a) => meta.admin1.names[a] || "a national source").sort();
     const codes = (set) => [...set].map((a) => (meta.admin1.values[a] || "national").split("-").pop()).sort();
-    totals = { yearCodes: codes(cov.year), prodCodes: codes(cov.prod), yearStates: names(cov.year), prodStates: names(cov.prod), wtStates: names(cov.wtype), prodKnown: all.total - (pNone >= 0 ? all.counts.production[pNone] : 0), commodity: all.counts.commodity, yearKnown: all.counts.hist.reduce((a, b) => a + b, 0), wtKnown: all.total - (wtNone >= 0 ? all.counts.wtype[wtNone] : 0) };
+    totals = { yearCodes: codes(cov.year), prodCodes: codes(cov.prod), yearStates: names(cov.year), prodStates: names(cov.prod), wtStates: names(cov.wtype), depthCodes: codes(cov.depth), depthStates: names(cov.depth), prodKnown: all.total - (pNone >= 0 ? all.counts.production[pNone] : 0), commodity: all.counts.commodity, yearKnown: all.counts.hist.reduce((a, b) => a + b, 0), wtKnown: all.total - (wtNone >= 0 ? all.counts.wtype[wtNone] : 0) };
     updateRail = buildRail($("facets"), meta, totals, act);
     cards = stateCards(meta, X, pickState);
     M.setEntryCards(cards);

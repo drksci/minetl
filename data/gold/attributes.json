@@ -252,6 +252,63 @@
   },
   {
    "entity": "site",
+   "facet": {
+    "control": "bands",
+    "edges": [
+     10,
+     30
+    ],
+    "labels": [
+     "Under 10 m",
+     "10 to 30 m",
+     "30 m and more"
+    ]
+   },
+   "id": "depth_m",
+   "label": "Depth",
+   "note_kinds": [
+    "bound"
+   ],
+   "survivorship": "max",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "number",
+   "unit": "m"
+  },
+  {
+   "entity": "site",
+   "id": "length_m",
+   "label": "Length of workings",
+   "note_kinds": [
+    "bound"
+   ],
+   "survivorship": "max",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "number",
+   "unit": "m"
+  },
+  {
+   "entity": "site",
+   "id": "width_m",
+   "label": "Width of workings",
+   "note_kinds": [
+    "bound"
+   ],
+   "survivorship": "max",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "number",
+   "unit": "m"
+  },
+  {
+   "entity": "site",
    "id": "description",
    "label": "Description",
    "search": true,
@@ -596,6 +653,20 @@
    },
    "reliability": 0.7,
    "rule": "a feature with no site reference of its own links to the nearest gold site position within max_distance_m (ties to the smaller ama_id); confidence falls linearly with distance to (1 - falloff_at_max) of the reliability at max_distance_m",
+   "version": 1
+  },
+  {
+   "id": "dimensions_v1",
+   "inputs": [
+    "work_extent"
+   ],
+   "output": [
+    "depth_m",
+    "length_m",
+    "width_m"
+   ],
+   "reliability": 0.8,
+   "rule": "src/ama/measure.py parse_dimensions; the first value per axis (L, W, D or LONG, WIDE, DEEP) in the source's own text; no unit means metres, FT and KM are converted; \">\" is a lower bound, \"<\" an upper bound, \"~\" approximate (the note says which); a depth above max_valid is a text slip and is dropped",
    "version": 1
   }
  ],

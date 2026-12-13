@@ -255,6 +255,18 @@
       "unknown": 600
      }
     },
+    "depth_m": {
+     "grade": {
+      "high": 9091,
+      "medium": 4034
+     },
+     "n": 136563,
+     "provenance": {
+      "derived": 10340,
+      "source": 2785,
+      "unknown": 123438
+     }
+    },
     "description": {
      "grade": {
       "high": 14235,
@@ -296,6 +308,18 @@
       "derived": 136563
      }
     },
+    "length_m": {
+     "grade": {
+      "high": 10414,
+      "medium": 525
+     },
+     "n": 136563,
+     "provenance": {
+      "derived": 10115,
+      "source": 824,
+      "unknown": 125624
+     }
+    },
     "name": {
      "grade": {
       "high": 131050
@@ -333,6 +357,17 @@
      "provenance": {
       "source": 103161,
       "unknown": 33402
+     }
+    },
+    "width_m": {
+     "grade": {
+      "high": 8960,
+      "medium": 417
+     },
+     "n": 136563,
+     "provenance": {
+      "derived": 9377,
+      "unknown": 127186
      }
     },
     "working_type": {
@@ -383,6 +418,13 @@
        "source": 76
       }
      },
+     "depth_m": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
      "description": {
       "grade": {
        "medium": 76
@@ -414,6 +456,13 @@
       "n": 76,
       "provenance": {
        "derived": 76
+      }
+     },
+     "length_m": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
       }
      },
      "name": {
@@ -449,6 +498,13 @@
       "provenance": {
        "source": 1,
        "unknown": 75
+      }
+     },
+     "width_m": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
       }
      },
      "working_type": {
@@ -499,6 +555,13 @@
        "source": 13797
       }
      },
+     "depth_m": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
      "description": {
       "grade": {},
       "n": 13797,
@@ -528,6 +591,13 @@
       "n": 13797,
       "provenance": {
        "derived": 13797
+      }
+     },
+     "length_m": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
       }
      },
      "name": {
@@ -564,6 +634,13 @@
       "provenance": {
        "source": 10700,
        "unknown": 3097
+      }
+     },
+     "width_m": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
       }
      },
      "working_type": {
@@ -613,6 +690,13 @@
        "source": 3503
       }
      },
+     "depth_m": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
      "description": {
       "grade": {
        "high": 620
@@ -644,6 +728,13 @@
       "n": 3503,
       "provenance": {
        "derived": 3503
+      }
+     },
+     "length_m": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
       }
      },
      "name": {
@@ -678,6 +769,13 @@
       "n": 3503,
       "provenance": {
        "source": 3503
+      }
+     },
+     "width_m": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
       }
      },
      "working_type": {
@@ -731,6 +829,17 @@
        "source": 21677
       }
      },
+     "depth_m": {
+      "grade": {
+       "high": 6306,
+       "medium": 4034
+      },
+      "n": 21677,
+      "provenance": {
+       "derived": 10340,
+       "unknown": 11337
+      }
+     },
      "description": {
       "grade": {
        "high": 1205
@@ -763,6 +872,17 @@
       "n": 21677,
       "provenance": {
        "derived": 21677
+      }
+     },
+     "length_m": {
+      "grade": {
+       "high": 9590,
+       "medium": 525
+      },
+      "n": 21677,
+      "provenance": {
+       "derived": 10115,
+       "unknown": 11562
       }
      },
      "name": {
@@ -801,6 +921,17 @@
       "provenance": {
        "source": 21675,
        "unknown": 2
+      }
+     },
+     "width_m": {
+      "grade": {
+       "high": 8960,
+       "medium": 417
+      },
+      "n": 21677,
+      "provenance": {
+       "derived": 9377,
+       "unknown": 12300
       }
      },
      "working_type": {
@@ -850,6 +981,13 @@
        "source": 8854
       }
      },
+     "depth_m": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
      "description": {
       "grade": {
        "high": 8747
@@ -890,6 +1028,13 @@
        "derived": 8854
       }
      },
+     "length_m": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
      "name": {
       "grade": {
        "high": 8854
@@ -926,6 +1071,13 @@
       "provenance": {
        "source": 8765,
        "unknown": 89
+      }
+     },
+     "width_m": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
       }
      },
      "working_type": {
@@ -979,6 +1131,13 @@
        "source": 8274
       }
      },
+     "depth_m": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
      "description": {
       "grade": {
        "high": 3625
@@ -1011,6 +1170,13 @@
       "n": 8274,
       "provenance": {
        "derived": 8274
+      }
+     },
+     "length_m": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
       }
      },
      "name": {
@@ -1047,6 +1213,13 @@
       "provenance": {
        "source": 7796,
        "unknown": 478
+      }
+     },
+     "width_m": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
       }
      },
      "working_type": {
@@ -1097,6 +1270,16 @@
        "source": 19240
       }
      },
+     "depth_m": {
+      "grade": {
+       "high": 2785
+      },
+      "n": 19240,
+      "provenance": {
+       "source": 2785,
+       "unknown": 16455
+      }
+     },
      "description": {
       "grade": {},
       "n": 19240,
@@ -1126,6 +1309,16 @@
       "n": 19240,
       "provenance": {
        "derived": 19240
+      }
+     },
+     "length_m": {
+      "grade": {
+       "high": 824
+      },
+      "n": 19240,
+      "provenance": {
+       "source": 824,
+       "unknown": 18416
       }
      },
      "name": {
@@ -1161,6 +1354,13 @@
       "provenance": {
        "source": 153,
        "unknown": 19087
+      }
+     },
+     "width_m": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
       }
      },
      "working_type": {
@@ -1210,6 +1410,13 @@
        "source": 49131
       }
      },
+     "depth_m": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
      "description": {
       "grade": {},
       "n": 49131,
@@ -1238,6 +1445,13 @@
       "n": 49131,
       "provenance": {
        "derived": 49131
+      }
+     },
+     "length_m": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
       }
      },
      "name": {
@@ -1272,6 +1486,13 @@
       "n": 49131,
       "provenance": {
        "source": 49131
+      }
+     },
+     "width_m": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
       }
      },
      "working_type": {
@@ -1320,6 +1541,13 @@
        "source": 11411
       }
      },
+     "depth_m": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
      "description": {
       "grade": {
        "high": 38
@@ -1352,6 +1580,13 @@
       "n": 11411,
       "provenance": {
        "derived": 11411
+      }
+     },
+     "length_m": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
       }
      },
      "name": {
@@ -1387,6 +1622,13 @@
       "provenance": {
        "source": 1346,
        "unknown": 10065
+      }
+     },
+     "width_m": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
       }
      },
      "working_type": {
@@ -1429,6 +1671,13 @@
        "unknown": 600
       }
      },
+     "depth_m": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
      "description": {
       "grade": {},
       "n": 600,
@@ -1458,6 +1707,13 @@
       "n": 600,
       "provenance": {
        "derived": 600
+      }
+     },
+     "length_m": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
       }
      },
      "name": {
@@ -1493,6 +1749,13 @@
       "provenance": {
        "source": 91,
        "unknown": 509
+      }
+     },
+     "width_m": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
       }
      },
      "working_type": {
@@ -1659,6 +1922,13 @@
       "source": 76
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 76,
+     "provenance": {
+      "unknown": 76
+     }
+    },
     "description": {
      "grade": {
       "medium": 76
@@ -1683,6 +1953,13 @@
      }
     },
     "has_resource": {
+     "grade": {},
+     "n": 76,
+     "provenance": {
+      "unknown": 76
+     }
+    },
+    "length_m": {
      "grade": {},
      "n": 76,
      "provenance": {
@@ -1715,6 +1992,13 @@
      }
     },
     "status": {
+     "grade": {},
+     "n": 76,
+     "provenance": {
+      "unknown": 76
+     }
+    },
+    "width_m": {
      "grade": {},
      "n": 76,
      "provenance": {
@@ -1766,6 +2050,13 @@
       "source": 4324
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 4324,
+     "provenance": {
+      "unknown": 4324
+     }
+    },
     "description": {
      "grade": {},
      "n": 4324,
@@ -1788,6 +2079,13 @@
      }
     },
     "has_resource": {
+     "grade": {},
+     "n": 4324,
+     "provenance": {
+      "unknown": 4324
+     }
+    },
+    "length_m": {
      "grade": {},
      "n": 4324,
      "provenance": {
@@ -1826,6 +2124,13 @@
      "n": 4324,
      "provenance": {
       "source": 4324
+     }
+    },
+    "width_m": {
+     "grade": {},
+     "n": 4324,
+     "provenance": {
+      "unknown": 4324
      }
     },
     "working_type": {
@@ -1868,6 +2173,13 @@
       "unknown": 91
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 2553,
+     "provenance": {
+      "unknown": 2553
+     }
+    },
     "description": {
      "grade": {},
      "n": 2553,
@@ -1890,6 +2202,13 @@
      }
     },
     "has_resource": {
+     "grade": {},
+     "n": 2553,
+     "provenance": {
+      "unknown": 2553
+     }
+    },
+    "length_m": {
      "grade": {},
      "n": 2553,
      "provenance": {
@@ -1928,6 +2247,13 @@
      "n": 2553,
      "provenance": {
       "source": 2553
+     }
+    },
+    "width_m": {
+     "grade": {},
+     "n": 2553,
+     "provenance": {
+      "unknown": 2553
      }
     },
     "working_type": {
@@ -1973,6 +2299,13 @@
       "unknown": 600
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 17399,
+     "provenance": {
+      "unknown": 17399
+     }
+    },
     "description": {
      "grade": {},
      "n": 17399,
@@ -1995,6 +2328,13 @@
      }
     },
     "has_resource": {
+     "grade": {},
+     "n": 17399,
+     "provenance": {
+      "unknown": 17399
+     }
+    },
+    "length_m": {
      "grade": {},
      "n": 17399,
      "provenance": {
@@ -2027,6 +2367,13 @@
      }
     },
     "status": {
+     "grade": {},
+     "n": 17399,
+     "provenance": {
+      "unknown": 17399
+     }
+    },
+    "width_m": {
      "grade": {},
      "n": 17399,
      "provenance": {
@@ -2074,6 +2421,13 @@
       "source": 13811
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 13811,
+     "provenance": {
+      "unknown": 13811
+     }
+    },
     "description": {
      "grade": {},
      "n": 13811,
@@ -2096,6 +2450,13 @@
      }
     },
     "has_resource": {
+     "grade": {},
+     "n": 13811,
+     "provenance": {
+      "unknown": 13811
+     }
+    },
+    "length_m": {
      "grade": {},
      "n": 13811,
      "provenance": {
@@ -2137,6 +2498,13 @@
      "provenance": {
       "source": 10688,
       "unknown": 3123
+     }
+    },
+    "width_m": {
+     "grade": {},
+     "n": 13811,
+     "provenance": {
+      "unknown": 13811
      }
     },
     "working_type": {
@@ -2182,6 +2550,13 @@
       "source": 3461
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 3461,
+     "provenance": {
+      "unknown": 3461
+     }
+    },
     "description": {
      "grade": {
       "high": 620
@@ -2207,6 +2582,13 @@
      }
     },
     "has_resource": {
+     "grade": {},
+     "n": 3461,
+     "provenance": {
+      "unknown": 3461
+     }
+    },
+    "length_m": {
      "grade": {},
      "n": 3461,
      "provenance": {
@@ -2245,6 +2627,13 @@
      "n": 3461,
      "provenance": {
       "source": 3461
+     }
+    },
+    "width_m": {
+     "grade": {},
+     "n": 3461,
+     "provenance": {
+      "unknown": 3461
      }
     },
     "working_type": {
@@ -2294,6 +2683,17 @@
       "source": 21380
      }
     },
+    "depth_m": {
+     "grade": {
+      "high": 6306,
+      "medium": 4034
+     },
+     "n": 21380,
+     "provenance": {
+      "derived": 10340,
+      "unknown": 11040
+     }
+    },
     "description": {
      "grade": {
       "high": 1205
@@ -2323,6 +2723,17 @@
      "n": 21380,
      "provenance": {
       "unknown": 21380
+     }
+    },
+    "length_m": {
+     "grade": {
+      "high": 9590,
+      "medium": 525
+     },
+     "n": 21380,
+     "provenance": {
+      "derived": 10115,
+      "unknown": 11265
      }
     },
     "name": {
@@ -2361,6 +2772,17 @@
      "provenance": {
       "source": 21378,
       "unknown": 2
+     }
+    },
+    "width_m": {
+     "grade": {
+      "high": 8960,
+      "medium": 417
+     },
+     "n": 21380,
+     "provenance": {
+      "derived": 9377,
+      "unknown": 12003
      }
     },
     "working_type": {
@@ -2410,6 +2832,13 @@
       "source": 8801
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 8801,
+     "provenance": {
+      "unknown": 8801
+     }
+    },
     "description": {
      "grade": {
       "high": 8747
@@ -2448,6 +2877,13 @@
       "source": 8801
      }
     },
+    "length_m": {
+     "grade": {},
+     "n": 8801,
+     "provenance": {
+      "unknown": 8801
+     }
+    },
     "name": {
      "grade": {
       "high": 8801
@@ -2484,6 +2920,13 @@
      "provenance": {
       "source": 8711,
       "unknown": 90
+     }
+    },
+    "width_m": {
+     "grade": {},
+     "n": 8801,
+     "provenance": {
+      "unknown": 8801
      }
     },
     "working_type": {
@@ -2536,6 +2979,13 @@
       "source": 8298
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 8298,
+     "provenance": {
+      "unknown": 8298
+     }
+    },
     "description": {
      "grade": {
       "high": 3663
@@ -2561,6 +3011,13 @@
      }
     },
     "has_resource": {
+     "grade": {},
+     "n": 8298,
+     "provenance": {
+      "unknown": 8298
+     }
+    },
+    "length_m": {
      "grade": {},
      "n": 8298,
      "provenance": {
@@ -2601,6 +3058,13 @@
      "provenance": {
       "source": 7816,
       "unknown": 482
+     }
+    },
+    "width_m": {
+     "grade": {},
+     "n": 8298,
+     "provenance": {
+      "unknown": 8298
      }
     },
     "working_type": {
@@ -2646,6 +3110,13 @@
       "source": 620
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 620,
+     "provenance": {
+      "unknown": 620
+     }
+    },
     "description": {
      "grade": {},
      "n": 620,
@@ -2668,6 +3139,13 @@
      }
     },
     "has_resource": {
+     "grade": {},
+     "n": 620,
+     "provenance": {
+      "unknown": 620
+     }
+    },
+    "length_m": {
      "grade": {},
      "n": 620,
      "provenance": {
@@ -2700,6 +3178,13 @@
      }
     },
     "status": {
+     "grade": {},
+     "n": 620,
+     "provenance": {
+      "unknown": 620
+     }
+    },
+    "width_m": {
      "grade": {},
      "n": 620,
      "provenance": {
@@ -2747,6 +3232,16 @@
       "source": 18794
      }
     },
+    "depth_m": {
+     "grade": {
+      "high": 2785
+     },
+     "n": 18794,
+     "provenance": {
+      "source": 2785,
+      "unknown": 16009
+     }
+    },
     "description": {
      "grade": {},
      "n": 18794,
@@ -2775,6 +3270,16 @@
       "unknown": 18794
      }
     },
+    "length_m": {
+     "grade": {
+      "high": 824
+     },
+     "n": 18794,
+     "provenance": {
+      "source": 824,
+      "unknown": 17970
+     }
+    },
     "name": {
      "grade": {
       "high": 18794
@@ -2801,6 +3306,13 @@
      }
     },
     "status": {
+     "grade": {},
+     "n": 18794,
+     "provenance": {
+      "unknown": 18794
+     }
+    },
+    "width_m": {
      "grade": {},
      "n": 18794,
      "provenance": {
@@ -2851,6 +3363,13 @@
       "source": 48589
      }
     },
+    "depth_m": {
+     "grade": {},
+     "n": 48589,
+     "provenance": {
+      "unknown": 48589
+     }
+    },
     "description": {
      "grade": {},
      "n": 48589,
@@ -2873,6 +3392,13 @@
      }
     },
     "has_resource": {
+     "grade": {},
+     "n": 48589,
+     "provenance": {
+      "unknown": 48589
+     }
+    },
+    "length_m": {
      "grade": {},
      "n": 48589,
      "provenance": {
@@ -2911,6 +3437,13 @@
      "n": 48589,
      "provenance": {
       "source": 48589
+     }
+    },
+    "width_m": {
+     "grade": {},
+     "n": 48589,
+     "provenance": {
+      "unknown": 48589
      }
     },
     "working_type": {
