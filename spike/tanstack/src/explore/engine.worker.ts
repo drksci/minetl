@@ -1,5 +1,5 @@
 // SPIKE stand-in for site/engine.worker.js: same file, same idea (parse once into typed arrays in a
-// worker, transfer them). The real engine is kept unchanged by the port (SPEC-APP section 4).
+// worker, transfer them). The real engine is kept unchanged by the port (SPEC-APP section 1).
 type Msg = { type: 'load'; url: string } | { type: 'query'; a1: string[]; st: string[] }
 let D: any = null
 

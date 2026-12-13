@@ -161,6 +161,17 @@ Water forecast v1: event-driven, tier 1, on Goldspur and as badges on AMA site c
 Tasks W1 to W4. Exit: a daily run in production for a week with its funnel counts and a
 first score against gauges. Design: Opus, high. Build: Sonnet, medium.
 
+### App slices and Stretch: VIP chat and portfolios  (proposed in docs/SPEC-APP.md; after R2)
+
+The site moves to TanStack Start on the same Worker in releasable slices (SPEC-APP section 3):
+new shell, flat URLs and static landing; a page per site; the explorer inside the app; results and
+drawer in React; VIP sign-in (Cloudflare Access with Google); "Ask the atlas" for VIPs; index pages
+and data section (B2); faster first load. **Stretch, sequenced last and never delaying the
+slices:** a chat over the map that builds saved portfolios ("explorable mines within 200 km of
+Cairns") with per-site facts, the tier clause and whatever analysis exists, requesting the rest.
+Depends on A2 (workings scale), A1.3 (features), H5 (embeddings), IM1 to IM4 and T9 (parked).
+Design: Opus, high (done in SPEC-APP); build: Sonnet, medium to high per slice.
+
 ## Backlog: specified, parked, not started
 
 | Item | Tasks | Note |

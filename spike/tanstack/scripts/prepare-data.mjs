@@ -1,4 +1,4 @@
-// SPIKE ONLY. Stands in for the Python step that would write page data as JSON (SPEC-APP section 3).
+// SPIKE ONLY. Stands in for the Python step that would write page data as JSON (SPEC-APP section 1).
 // Copies the real explore file into public/, writes a landing summary and site-card shards.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'

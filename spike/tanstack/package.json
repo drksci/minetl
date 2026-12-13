@@ -2,7 +2,7 @@
   "name": "ama-tanstack-spike",
   "private": true,
   "type": "module",
-  "description": "SPIKE ONLY (docs/SPEC-APP.md section 9). Not part of the build, CI or deploy.",
+  "description": "SPIKE ONLY (docs/SPEC-APP.md). Not part of the build, CI or deploy.",
   "scripts": {
     "data": "node scripts/prepare-data.mjs",
     "build": "vite build",

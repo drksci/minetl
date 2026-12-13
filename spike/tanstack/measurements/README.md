@@ -1,6 +1,6 @@
 # Spike measurements (2026-12-13)
 
-SPIKE ONLY: see [docs/SPEC-APP.md](../../../docs/SPEC-APP.md) section 9. Taken in the agent's cloud
+SPIKE ONLY: see [docs/SPEC-APP.md](../../../docs/SPEC-APP.md). Taken in the agent's cloud
 sandbox (Linux, headless Chromium from the preinstalled Playwright), not on a phone or a home
 connection.
 
@@ -65,10 +65,10 @@ viewport 1280×900. "4G and 4x CPU" = Chrome DevTools Protocol network emulation
 Not like for like: the current explorer also starts MapLibre (from its CDN, through the sandbox
 proxy), draws points and builds the breakdown rail before its first row; the spike has no map.
 What the comparison does show: the framework does not delay the first row, and both are bound by
-the explore file (3,040 KiB at brotli q5). The Table cost is why SPEC-APP section 2 gives Table only
+the explore file (3,040 KiB at brotli q5). The Table cost is why SPEC-APP section 1 gives Table only
 the virtual window.
 
 ## Explore file by column group ([columns.md](columns.md))
 
 `node scripts/columns.mjs`: map and counts core 1,123 KiB brotli q5, facets 218, ids 858, names 820,
-whole 3,040. Basis of SPEC-APP section 5.2.
+whole 3,040. Basis of slice 8 in SPEC-APP.
