@@ -55,7 +55,7 @@ def location_method_from_text(method: str) -> str:
         return "LEASE_PLAN"
     if "MAP" in u:
         return "TOPOGRAPHIC_MAP"
-    if re.search(r"\(\d{4}[A-Z]?\)|CR \d+", method):
+    if re.search(r"\(\d{4}[A-Z]?\)|CR\s*\d+", method):
         return "PUBLISHED_REPORT"
     return "OTHER"
 

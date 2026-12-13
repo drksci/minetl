@@ -126,7 +126,7 @@ rules:
       commodity name, crosswalked by au_qld_minocc_db.production_commodity. Commas are thousands separators. One
       activity per item: emit key = item index (1-based). Units: KG -> kg, T -> t, KL -> kL, CM -> cm (carat-like
       gemstone count; kept, no q_si), A$ -> [AUD] (a value, not a mass), M*3 -> m3.
-    measured: {data: "MINOCC 2017.mdb Production", rows: 7408, blank: 484, parsed_rows: 6922, unparsed_rows: 2, items: 8396, items_without_amount: 79, items_without_product_form: 6, distinct_commodity_names: 98, units: {kg: 3932, t: 2834, AUD: 940, kL: 6, cm: 2, m3: 1}}
+    measured: {data: "MINOCC 2017.mdb Production", rows: 7408, blank: 484, parsed_rows: 6922, unparsed_rows: 2, items: 8396, items_without_amount: 79, items_without_product_form: 6, distinct_commodity_names: 98, units: {kg: 4291, t: 3077, AUD: 940, kL: 6, cm: 2, m3: 1, none: 79}}
   - id: ore_amount_v1
     version: 1
     kind: extraction
@@ -190,10 +190,10 @@ rules:
     rule: >-
       ^\s*(?P<method>[^/]+?)\s*/\s*(?P<acc>\d+(?:\.\d+)?)\s*(?P<u>M|KM)\b\.?\s*$ gives a method text and an accuracy;
       method: GPS if it contains GPS; FIELD_INSPECTION if FIELD; AIR_PHOTO if AIR and PHOTO; LEASE_PLAN if LEASE or
-      PLAN; TOPOGRAPHIC_MAP if MAP; PUBLISHED_REPORT if a citation (\(\d{4}[a-z]?\) or CR \d+); else OTHER.
+      PLAN; TOPOGRAPHIC_MAP if MAP; PUBLISHED_REPORT if a citation (\(\d{4}[a-z]?\) or CR\s*\d+; 'CR1234' with no space counts, 186 rows); else OTHER.
       "NOT BEEN FIELD[- ]CHECKED" gives field_checked = false. The accuracy here never replaces the layer's
       loc_accuracy (it is a note on the record, provenance derived).
-    measured: {data: "Text, 5,150 rows", method_and_accuracy: 3789, not_field_checked: 461, neither: 900, methods: {FIELD_INSPECTION: 1425, PUBLISHED_REPORT: 1249, GPS: 461, OTHER: 208, LEASE_PLAN: 194, AIR_PHOTO: 130, TOPOGRAPHIC_MAP: 122}}
+    measured: {data: "Text, 5,150 rows", method_and_accuracy: 3789, not_field_checked: 461, neither: 900, methods: {FIELD_INSPECTION: 1425, PUBLISHED_REPORT: 1377, GPS: 461, OTHER: 80, LEASE_PLAN: 194, AIR_PHOTO: 130, TOPOGRAPHIC_MAP: 122}}
   - id: old_tenure_v1
     version: 1
     kind: extraction
@@ -226,7 +226,7 @@ rules:
       depth phrase; a value above 2500 m is a slip and dropped (as dimensions_v1). Applied only to texts of kind
       WORKINGS, HISTORY and REMARKS. Reliability 0.6 (narrative depths include drillhole and orebody depths).
     reliability: 0.6
-    measured: {data: Text, rows_with_phrase: {"MINERAL OCCURRENCE REMARKS": 758, "MINE WORKINGS COMMENTS": 170, "HISTORICAL INFORMATION ABOUT SITE": 29, "OTHER REMARKS": 40, "SUMMARY COMMENTS": 25, "GENERAL SITE COMMENTS": 4}, sites_gaining_a_depth: 156}
+    measured: {data: Text, rows_with_phrase: {"MINERAL OCCURRENCE REMARKS": 757, "MINE WORKINGS COMMENTS": 170, "HISTORICAL INFORMATION ABOUT SITE": 29, "OTHER REMARKS": 40, "SUMMARY COMMENTS": 25, "GENERAL SITE COMMENTS": 4}, sites_gaining_a_depth: 156}
   - id: text_join_v1
     version: 1
     kind: extraction
