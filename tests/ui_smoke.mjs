@@ -63,6 +63,11 @@ async function run(label, baseUrl) {
   page.on("requestfailed", (r) => {
     inflight.delete(r);
     const err = r.failure()?.errorText;
+    // Only requests to the app count, as in the response check below. Third-party requests
+    // (OpenStreetMap tiles, which MapLibre cancels itself when the view moves) are not app
+    // failures; a CDN library that failed to load would already break the load and count checks.
+    // Every same-origin failure stays fatal.
+    if (!r.url().startsWith(baseUrl)) return;
     if (err === "net::ERR_ABORTED" && abortedByReload.has(r)) return;
     failed.push(`${r.url()} ${err}`);
   });
