@@ -191,8 +191,10 @@ Screenshots (MapLibre from a local server, 2x): `desktop-match-results.png`,
   marks every 2nd, 5th and 10th line; full coverage from zoom 12, index lines from 9; interval
   50 m at z12, 20 m at z13, 10 m from z14). They are read from the composite source `light-v11`
   already loads, so there is no extra request. Every second line from zoom 11, all lines from
-  zoom 14, thin light grey under the roads; index lines (5th and 10th) slightly heavier and
-  labelled "420 m" along the line, under the place names. A **Contours** toggle in the map
+  zoom 12, mid grey (36 % ink, 0.5 to 0.9 px) under the roads; index lines (5th and 10th)
+  darker (58 %, 0.8 to 1.5 px) and labelled "420 m" along the line, above road names and
+  under place names. (R2.1 shipped them at 20 % ink, 0.35 px and all lines only from zoom 14:
+  at zoom 13 over Charters Towers they were all but invisible among the streets; fixed in R2.2.) A **Contours** toggle in the map
   tools (Mapbox map basemap only), on by default and remembered per device (`ama.contours`).
   Display use only, which D39 and the terms allow (PT 1.6 and 1.9 forbid deriving or storing,
   not drawing). The contour density was halved below z14 after a frame-rate comparison taken

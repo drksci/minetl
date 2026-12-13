@@ -269,7 +269,8 @@ async function checkLight(browser, baseUrl, errors) {
       halos: ["settlement-major-label", "settlement-minor-label", "settlement-subdivision-label", "state-label"].every((id) => get("paint", id, "text-halo-color") === "#ffffff" && get("paint", id, "text-halo-width") >= 1),
       capital: JSON.stringify(get("paint", "settlement-major-label", "text-color")).includes("capital"), stateZoom: get("zoom", "state-label"),
       fills: get("layout", "landuse", "visibility"), contour: added["plot-contour"] && added["plot-contour"].minzoom, contourBelowRoads: pos("plot-contour") <= order.indexOf("tunnel-simple"),
-      labelsBelowPlaces: pos("plot-contour-label") === order.indexOf("road-label-simple"), coast: !!added["plot-water"], contourFont: JSON.stringify(added["plot-contour-label"].layout["text-font"]),
+      labelsBelowPlaces: pos("plot-contour-label") === order.indexOf("settlement-subdivision-label") && pos("plot-contour-label") > order.indexOf("road-label-simple"),
+      contourInk: JSON.stringify(added["plot-contour"].paint["line-color"]), fineFrom: added["plot-contour-fine"] && added["plot-contour-fine"].minzoom, coast: !!added["plot-water"], contourFont: JSON.stringify(added["plot-contour-label"].layout["text-font"]),
     };
   });
   check(plan.countryInk && plan.country6 > plan.state6 && plan.stateDash && plan.coast && plan.fills === "none",
@@ -278,8 +279,11 @@ async function checkLight(browser, baseUrl, errors) {
     "basemap plan: roads graded by class, road names from zoom 12, no points of interest");
   check(plan.halos && plan.capital && plan.stateZoom && plan.stateZoom[0] === 4.6,
     "basemap plan: place names with paper halos, capitals marked, region names only above the entry zoom (where the region cards are not)");
+  const inkOf = (rgb) => 1 - Number(/rgb\((\d+)/.exec(rgb)[1]) / 255;
+  const [idxInk, lineInk] = JSON.parse(plan.contourInk).slice(2).map(inkOf);
+  check(plan.fineFrom === 12 && idxInk >= 0.5 && lineInk >= 0.3, `basemap plan: contours legible under town streets (all lines from zoom 12; ink ${Math.round(lineInk * 100)} %, index lines ${Math.round(idxInk * 100)} %)`);
   check(plan.contour === 11 && plan.ownSource && plan.contourBelowRoads && plan.labelsBelowPlaces && plan.contourFont === '["DIN Pro Regular"]',
-    "basemap plan: contours from zoom 11 from the style's own terrain source, under the roads, their labels under the place names, in the style's own label font");
+    "basemap plan: contours from zoom 11 from the style's own terrain source, under the roads, their labels above road names and under place names, in the style's own label font");
   await ctx.close();
 }
 
@@ -461,7 +465,7 @@ async function run(label, baseUrl, opts = {}) {
         const zr = (id) => (m.getLayer(id) ? [m.getLayer(id).minzoom ?? 0, m.getLayer(id).maxzoom ?? 24] : null);
         const showsAt = (id, z) => { const r = zr(id); return vis(id) && r && z >= r[0] && z < r[1]; };
         const out = { order: ids.indexOf("plot-water") < ids.indexOf("dots") && ids.indexOf("plot-contour-label") < ids.indexOf("dots") && ids.slice(-1)[0] === "radius-centre" };
-        for (const [id, z, want] of [["admin-0-boundary", 3, true], ["admin-1-boundary", 5, true], ["plot-water", 3, true], ["road-simple", 8, true], ["settlement-major-label", 5, true], ["settlement-minor-label", 9, true], ["state-label", 4, false], ["state-label", 6, true], ["road-label-simple", 10, false], ["road-label-simple", 13, true], ["plot-contour", 10, false], ["plot-contour", 12, true], ["plot-contour-fine", 15, true], ["plot-contour-label", 13, true], ["poi-label", 15, false]])
+        for (const [id, z, want] of [["admin-0-boundary", 3, true], ["admin-1-boundary", 5, true], ["plot-water", 3, true], ["road-simple", 8, true], ["settlement-major-label", 5, true], ["settlement-minor-label", 9, true], ["state-label", 4, false], ["state-label", 6, true], ["road-label-simple", 10, false], ["road-label-simple", 13, true], ["plot-contour", 10, false], ["plot-contour", 12, true], ["plot-contour-fine", 11.5, false], ["plot-contour-fine", 12.5, true], ["plot-contour-label", 13, true], ["poi-label", 15, false]])
           out[`${id}@${z}`] = showsAt(id, z) === want;
         return out;
       });

@@ -116,11 +116,12 @@ export function planBasemap(style, { ink, paper, entryZoom: ez = 4.6, contours =
   const hide = (id) => layout(id, "visibility", "none");
   const byClass = (major, primary, mid, minor) => ["match", ["get", "class"], ROAD_MAJOR, major, ROAD_PRIMARY, primary, ROAD_MID, mid, minor];
   const halo = (id, w = 1.6) => { paint(id, "text-halo-color", paper); paint(id, "text-halo-width", w); paint(id, "text-halo-blur", 0.4); paint(id, "icon-opacity", 0); };
-  let firstSymbol, firstRoad, font;
+  let firstSymbol, firstRoad, firstPlace, font;
   for (const l of style.layers || []) {
     const id = l.id, sl = l["source-layer"] || "";
     if (l.type === "symbol") { firstSymbol ||= id; if (!font && /settlement/.test(id) && l.layout && Array.isArray(l.layout["text-font"])) font = l.layout["text-font"]; }
     if (l.type === "line" && sl === "road") firstRoad ||= id;
+    if (l.type === "symbol" && sl === "place_label") firstPlace ||= id;
     if (l.type === "background") paint(id, "background-color", paper);
     else if (l.type === "fill" && sl === "water") { paint(id, "fill-color", paper); paint(id, "fill-outline-color", paper); }
     else if (l.type === "fill" || l.type === "hillshade" || l.type === "fill-extrusion") hide(id);
@@ -161,15 +162,17 @@ export function planBasemap(style, { ink, paper, entryZoom: ez = 4.6, contours =
     if (!terrain) sources["plot-terrain"] = { type: "vector", url: "mapbox://mapbox.mapbox-terrain-v2" };
     const vis = { visibility: contours ? "visible" : "none" };
     const index = ["match", ["get", "index"], [5, 10], true, false];
-    // every second line from zoom 11 (index 2, 5 and 10), the rest from zoom 14: half the lines
-    // where they are densest, which is what costs frame time on a hilly field
+    // every second line from zoom 11 (index 2, 5 and 10), all of them from zoom 12. Dark and wide
+    // enough to read under a town's grey streets: the first version (20 % ink, 0.35 px, all lines
+    // only from 14) was all but invisible at zoom 13 over Charters Towers (lead, R2.2)
     const line = (id, minzoom, filter) => ({ before: firstRoad || firstSymbol, layer: { id, type: "line", source: tsrc, "source-layer": "contour", minzoom, filter, layout: { ...vis, "line-join": "round" },
-      paint: { "line-color": ["case", index, grey(0.4), grey(0.2)], "line-width": ["interpolate", ["linear"], ["zoom"], 11, ["case", index, 0.6, 0.35], 15, ["case", index, 1, 0.6]] } } });
+      paint: { "line-color": ["case", index, grey(0.58), grey(0.36)], "line-width": ["interpolate", ["linear"], ["zoom"], 11, ["case", index, 0.8, 0.5], 13, ["case", index, 1.1, 0.7], 16, ["case", index, 1.5, 0.9]] } } });
     add.push(line("plot-contour", 11, ["match", ["get", "index"], [2, 5, 10], true, false]));
-    add.push(line("plot-contour-fine", 14, ["==", ["get", "index"], 1]));
-    add.push({ before: firstSymbol, layer: { id: "plot-contour-label", type: "symbol", source: tsrc, "source-layer": "contour", minzoom: 12, filter: index,
-      layout: { ...vis, "symbol-placement": "line", "symbol-spacing": 320, "text-max-angle": 25, "text-field": ["concat", ["to-string", ["get", "ele"]], " m"], "text-font": font || ["DIN Pro Regular", "Arial Unicode MS Regular"], "text-size": 10, "text-padding": 4 },
-      paint: { "text-color": grey(0.5), "text-halo-color": paper, "text-halo-width": 1.5 } } });
+    add.push(line("plot-contour-fine", 12, ["==", ["get", "index"], 1]));
+    // labels above road names (placed first where they collide) and below place names
+    add.push({ before: firstPlace || firstSymbol, layer: { id: "plot-contour-label", type: "symbol", source: tsrc, "source-layer": "contour", minzoom: 12, filter: index,
+      layout: { ...vis, "symbol-placement": "line", "symbol-spacing": 260, "text-max-angle": 40, "text-field": ["concat", ["to-string", ["get", "ele"]], " m"], "text-font": font || ["DIN Pro Regular", "Arial Unicode MS Regular"], "text-size": 10, "text-padding": 4 },
+      paint: { "text-color": grey(0.62), "text-halo-color": paper, "text-halo-width": 1.5 } } });
   }
   return { edits, add, sources };
 }
