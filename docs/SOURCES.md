@@ -22,6 +22,26 @@ attribution text goes in `catalog/sources.yaml` and must be shown in the site.
 
 State sources rank above the federal compilation because the states are the custodians.
 
+### Added in A1.2 (2026-12-13)
+
+| Priority | Source id | Endpoint (kind) | Rows | Notes |
+|---|---|---|---|---|
+| 100 | `au_tas_minocc` | `https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0` (arcgis) | 8,301 (8,298 ids) | Licence NOT confirmed (`inferred`): service metadata gives only "Mineral Resources Tasmania"; data.gov.au says "notspecified"; the MRT site answers a bot challenge. The licence gate keeps it private until the owner confirms. 3,439 rows are named "Unnamed" and are left null. |
+| 110 | `au_nat_deposits` | GA earthresource WFS `ama:MineralDeposits` (wfs) | 4,324 | OZMIN deposits with operating status. CC BY 4.0, service-wide statement read. |
+| 120 | `au_nat_occurrences` | GA earthresource WFS `erl:MineralOccurrenceView` (wfs) | 17,399 | Occurrence type only, no status. 600 rows lie outside Australia. |
+| 140 | `au_act_minocc` | GA earthresource WFS `ama:MineralOccurrences`, `cql_filter=STATE='ACT'` (wfs) | 76 | The only ACT mine-site data found: ACT has no state layer. 31 quarries, 10 alluvial/placer. |
+
+Evaluated and not added in A1.2: `er:Mine` (the same mines as `erl:MineView`, 2,018 against 2,553
+rows); `ama:MajorResourceProjects` (219 mostly proposed projects, not mines or occurrences);
+`ama:CriticalMineralResourcesAndMines` (277 commodity totals with no geometry);
+`ama:MineralOccurrences` beyond ACT (193,651 rows copied from the state layers);
+`ama:MineWaste` (1,509 waste deposits, a different entity); VIC `minhst` (mining licence
+polygons, a tenement layer), `mineral` (237 polygons; the fetcher reads points only) and
+`former_mining_features_crown` (258,524 polygons, features for A1.3). VIC `mineralp` (620 points,
+CC BY 4.0 confirmed on the publisher's catalogue record) is ready but not added: 246 of its rows
+resolve into `au_vic_minsite` sites, and `tests/test_gold.py` currently forbids a regional row
+being absorbed into another regional site; the lead decides whether to relax that.
+
 ## Later layers (not v1)
 
 | Dataset | Endpoint | Rows | Why later |
@@ -34,11 +54,11 @@ State sources rank above the federal compilation because the states are the cust
 
 ## Not usable today
 
-- **TAS (Mineral Resources Tasmania).** `www.mrt.tas.gov.au` answers automated requests
-  with a Cloudflare challenge (HTTP 403); the data.gov.au record lists the licence as
-  "not specified". Needs the owner to confirm licence and a download route.
-- **NT WFS** (`geology.data.nt.gov.au`): TLS chain could not be verified from the
-  container. Not bypassed. The NT CSV zip above works instead.
+- **TAS, `www.mrt.tas.gov.au`**: in progress. It answers a bot challenge (403) from a runner
+  too, and is not circumvented. Tasmania itself is ingested from the stategrowth ArcGIS service
+  (`au_tas_minocc`); its licence still needs the owner's confirmation.
+- **NT WFS** (`geology.data.nt.gov.au`): in progress. TLS verification fails from the runner
+  as well. Not bypassed; no certificate or trust change made. The NT CSV zip above works.
 - **NSW Legacy Mines Program** (derelict mines): no public layer found.
 
 ## Counts, for orientation only
@@ -55,7 +75,7 @@ were recalled from the literature and have not been checked against the papers.
 |---|---|---|
 | SA tenements | WFS `https://services.sarig.sa.gov.au/vector/mineral_tenements/wfs` (used by Quinten); data.sa.gov.au lists mineral tenements as Creative Commons Attribution | endpoint from Quinten's code, not re-fetched here |
 | WA tenements | ArcGIS `https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer` layer 3 (used by Quinten) | not re-fetched here; licence not read |
-| Australian Capital Territory | no mine-site dataset was looked for | not researched |
+| Australian Capital Territory | no ACT state layer found; 76 ACT rows in GA's national compilation are ingested as `au_act_minocc` | done in A1.2 |
 | GA mineral occurrences compilation (`ama:MineralOccurrences`, 193,651 rows) | a national compilation of the state datasets | left out of v1 to avoid ingesting the states twice; revisit for states with no direct source |
 | Access layers (fossicking areas, parks, heritage registers) | needed by SPEC-PROSPECTING | not researched; task P4 |
 | Elevation, hydrology, imagery | see SPEC-ANALYSIS.md | verified there |
