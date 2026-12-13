@@ -88,8 +88,496 @@
  "gone": [],
  "missing": {},
  "product": "au_nsw_gs",
- "status": "discovered",
- "store": "local",
- "tables": {},
+ "status": "complete",
+ "tables": {
+  "erl_CommodityResourceView": {
+   "access": [
+    {
+     "host": "gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:11:30Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "commodity",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "commodityRank",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineralOccurrenceName",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "observationMethod",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "positionalAccuracy",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "source",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "commodityClassifier_uri",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "mineralOccurrence_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "specification_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineName",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mine_uri",
+     "types": [
+      "string"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 26075274,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 33846,
+     "sha256": "2c1f0fe748e191ff30b3cf031b18fed1acf1f6f991b7489ee67726c0109bef78",
+     "uri": "ama://evidence/au_nsw_gs/erl_CommodityResourceView/2c1f0fe748e191ff30b3cf031b18fed1acf1f6f991b7489ee67726c0109bef78.ndjson.zst"
+    },
+    {
+     "bytes": 520,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "53c7ab7be0b3f347962423280d505f9a57ba8a9dbb572ce3559051d2f90125f0",
+     "uri": "ama://evidence/au_nsw_gs/erl_CommodityResourceView/53c7ab7be0b3f347962423280d505f9a57ba8a9dbb572ce3559051d2f90125f0.describe.xml"
+    }
+   ],
+   "rows_landed": 33846,
+   "rows_published": 33846
+  },
+  "erl_MineView": {
+   "access": [
+    {
+     "host": "gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:11:30Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "name",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "status",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "observationMethod",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "positionalAccuracy",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "source",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "status_uri",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "specification_uri",
+     "types": [
+      "string"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 6670000,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 13811,
+     "sha256": "2d04b603cdcce440281f8ac49f30fb400837b40fc7f15f835e086fa484ec24cb",
+     "uri": "ama://evidence/au_nsw_gs/erl_MineView/2d04b603cdcce440281f8ac49f30fb400837b40fc7f15f835e086fa484ec24cb.ndjson.zst"
+    },
+    {
+     "bytes": 520,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "53c7ab7be0b3f347962423280d505f9a57ba8a9dbb572ce3559051d2f90125f0",
+     "uri": "ama://evidence/au_nsw_gs/erl_MineView/53c7ab7be0b3f347962423280d505f9a57ba8a9dbb572ce3559051d2f90125f0.describe.xml"
+    }
+   ],
+   "rows_landed": 13811,
+   "rows_published": 13811
+  },
+  "erl_MineralOccurrenceView": {
+   "access": [
+    {
+     "host": "gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:11:30Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "name",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineralOccurrenceType",
+     "types": [
+      "null"
+     ]
+    },
+    {
+     "name": "commodity",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "mineName",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "observationMethod",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "positionalAccuracy",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "source",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineralOccurrenceType_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "representativeCommodity_uri",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "specification_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mine_uri",
+     "types": [
+      "string"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 24076127,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 30710,
+     "sha256": "9243fdd07bd2d2b81a0d575fcafcf0a9a9f2b7068f4bfa4b6f33fb8c80016677",
+     "uri": "ama://evidence/au_nsw_gs/erl_MineralOccurrenceView/9243fdd07bd2d2b81a0d575fcafcf0a9a9f2b7068f4bfa4b6f33fb8c80016677.ndjson.zst"
+    },
+    {
+     "bytes": 520,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "53c7ab7be0b3f347962423280d505f9a57ba8a9dbb572ce3559051d2f90125f0",
+     "uri": "ama://evidence/au_nsw_gs/erl_MineralOccurrenceView/53c7ab7be0b3f347962423280d505f9a57ba8a9dbb572ce3559051d2f90125f0.describe.xml"
+    }
+   ],
+   "rows_landed": 30710,
+   "rows_published": 30710
+  },
+  "mo_MinOccView": {
+   "access": [
+    {
+     "host": "gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:11:30Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "name",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "earthResourceType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "commodity",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "totalOreAmount",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "totalReserves",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "totalResources",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "observationMethod",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "positionalAccuracy",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "earthResourceType_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "commodityClassifier_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "representativeAge_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "representativeOlderAge_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "representativeYoungerAge_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineralDepositModel_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "hostGeologicUnit_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "earthResourceSpecification_uri",
+     "types": [
+      "string"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 36666448,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 30689,
+     "sha256": "b03997d281f5230aa3d3ab4a47cc5aa46e3aa66d999faa950d017a63ddcb0d9f",
+     "uri": "ama://evidence/au_nsw_gs/mo_MinOccView/b03997d281f5230aa3d3ab4a47cc5aa46e3aa66d999faa950d017a63ddcb0d9f.ndjson.zst"
+    },
+    {
+     "bytes": 433,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "4887ce862e651afbc6d2edaa94b516daf72aae0dd3dcd2592d001b10a1bd3ea8",
+     "uri": "ama://evidence/au_nsw_gs/mo_MinOccView/4887ce862e651afbc6d2edaa94b516daf72aae0dd3dcd2592d001b10a1bd3ea8.describe.xml"
+    }
+   ],
+   "rows_landed": 30689,
+   "rows_published": 30689
+  }
+ },
  "url": "https://gs.geoscience.nsw.gov.au/geoserver/ows"
 }

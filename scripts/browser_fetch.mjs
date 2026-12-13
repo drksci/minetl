@@ -12,6 +12,10 @@ if (!url || !out) { console.error("usage: browser_fetch.mjs <url> <out-file>"); 
 
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 const launch = { headless: true };
+// A machine whose OS the bundled Chromium does not support (macOS 13) uses an installed browser instead:
+// AMA_BROWSER_CHANNEL=chrome (the installed Google Chrome), or AMA_BROWSER_PATH=<executable>.
+if (process.env.AMA_BROWSER_CHANNEL) launch.channel = process.env.AMA_BROWSER_CHANNEL;
+if (process.env.AMA_BROWSER_PATH) launch.executablePath = process.env.AMA_BROWSER_PATH;
 if (proxy) {
   const u = new URL(proxy);
   launch.proxy = { server: `${u.protocol}//${u.host}`, ...(u.username ? { username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) } : {}) };

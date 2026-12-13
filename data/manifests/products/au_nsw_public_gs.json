@@ -1261,8 +1261,540 @@
  "gone": [],
  "missing": {},
  "product": "au_nsw_public_gs",
- "status": "discovered",
- "store": "local",
- "tables": {},
+ "status": "complete",
+ "tables": {
+  "mineral-occurrence_mineral_occurrence": {
+   "access": [
+    {
+     "host": "public-gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4326",
+   "fetched": "2026-12-13T23:18:53Z",
+   "fields": [
+    {
+     "name": "occurrence_id",
+     "type": "int"
+    },
+    {
+     "name": "deposit_name",
+     "type": "string"
+    },
+    {
+     "name": "comm_type",
+     "type": "string"
+    },
+    {
+     "name": "field_no",
+     "type": "string"
+    },
+    {
+     "name": "metal_no",
+     "type": "string"
+    },
+    {
+     "name": "old_no",
+     "type": "string"
+    },
+    {
+     "name": "metal_dist",
+     "type": "string"
+    },
+    {
+     "name": "all_names",
+     "type": "string"
+    },
+    {
+     "name": "latgda94",
+     "type": "double"
+    },
+    {
+     "name": "longda94",
+     "type": "double"
+    },
+    {
+     "name": "ll_coordsys",
+     "type": "string"
+    },
+    {
+     "name": "loc_method",
+     "type": "string"
+    },
+    {
+     "name": "accuracy",
+     "type": "long"
+    },
+    {
+     "name": "grid_loc",
+     "type": "string"
+    },
+    {
+     "name": "mga_north",
+     "type": "double"
+    },
+    {
+     "name": "mga_east",
+     "type": "double"
+    },
+    {
+     "name": "mga_coordsys",
+     "type": "string"
+    },
+    {
+     "name": "length",
+     "type": "double"
+    },
+    {
+     "name": "width",
+     "type": "double"
+    },
+    {
+     "name": "depth",
+     "type": "double"
+    },
+    {
+     "name": "dep_dip_plunge",
+     "type": "short"
+    },
+    {
+     "name": "dep_dip_dir",
+     "type": "short"
+    },
+    {
+     "name": "strike",
+     "type": "short"
+    },
+    {
+     "name": "work_desc",
+     "type": "string"
+    },
+    {
+     "name": "dep_shape",
+     "type": "string"
+    },
+    {
+     "name": "structure",
+     "type": "string"
+    },
+    {
+     "name": "host_relate",
+     "type": "string"
+    },
+    {
+     "name": "msn_style",
+     "type": "string"
+    },
+    {
+     "name": "ore_texture",
+     "type": "string"
+    },
+    {
+     "name": "alteration",
+     "type": "string"
+    },
+    {
+     "name": "placer",
+     "type": "string"
+    },
+    {
+     "name": "spec_model",
+     "type": "string"
+    },
+    {
+     "name": "gen_model",
+     "type": "string"
+    },
+    {
+     "name": "cox_class",
+     "type": "string"
+    },
+    {
+     "name": "other_class",
+     "type": "string"
+    },
+    {
+     "name": "nsw_class",
+     "type": "string"
+    },
+    {
+     "name": "nsw_gen",
+     "type": "string"
+    },
+    {
+     "name": "summary_desc",
+     "type": "string"
+    },
+    {
+     "name": "size_code",
+     "type": "string"
+    },
+    {
+     "name": "major_comm",
+     "type": "string"
+    },
+    {
+     "name": "minor_comm",
+     "type": "string"
+    },
+    {
+     "name": "ore_min",
+     "type": "string"
+    },
+    {
+     "name": "gangue_min",
+     "type": "string"
+    },
+    {
+     "name": "hostrocks",
+     "type": "string"
+    },
+    {
+     "name": "reference",
+     "type": "string"
+    },
+    {
+     "name": "compiler",
+     "type": "string"
+    },
+    {
+     "name": "production",
+     "type": "string"
+    },
+    {
+     "name": "resources",
+     "type": "string"
+    },
+    {
+     "name": "gs_number",
+     "type": "string"
+    },
+    {
+     "name": "colour",
+     "type": "string"
+    },
+    {
+     "name": "is_metmin_resource",
+     "type": "string"
+    },
+    {
+     "name": "mineral_occurrence",
+     "type": "mineral_occurrenceType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 44386825,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 30898,
+     "sha256": "238557896ed463a1c718b2b715c502013f88b12a1ce42ee3f5e9f9d714718ca3",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence/238557896ed463a1c718b2b715c502013f88b12a1ce42ee3f5e9f9d714718ca3.ndjson.zst"
+    },
+    {
+     "bytes": 6319,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "8feb4d5d6af2914381a3d6770c79f7e0ddfb09cdf913c665c40ef3f522dc7a2d",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence/8feb4d5d6af2914381a3d6770c79f7e0ddfb09cdf913c665c40ef3f522dc7a2d.describe.xml"
+    }
+   ],
+   "rows_landed": 30898,
+   "rows_published": 30898
+  },
+  "mineral-occurrence_mineral_occurrence_deposit_class": {
+   "access": [
+    {
+     "host": "public-gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4326",
+   "fetched": "2026-12-13T23:18:53Z",
+   "fields": [
+    {
+     "name": "deposit_name",
+     "type": "string"
+    },
+    {
+     "name": "comm_type",
+     "type": "string"
+    },
+    {
+     "name": "major_commodities",
+     "type": "string"
+    },
+    {
+     "name": "minor_commodities",
+     "type": "string"
+    },
+    {
+     "name": "reports",
+     "type": "string"
+    },
+    {
+     "name": "deposit_size",
+     "type": "string"
+    },
+    {
+     "name": "depost_class_nsw",
+     "type": "string"
+    },
+    {
+     "name": "category",
+     "type": "string"
+    },
+    {
+     "name": "deposit_genesis_nsw",
+     "type": "string"
+    },
+    {
+     "name": "deposit_class_other",
+     "type": "string"
+    },
+    {
+     "name": "operation",
+     "type": "string"
+    },
+    {
+     "name": "operation_state",
+     "type": "string"
+    },
+    {
+     "name": "operation_status",
+     "type": "string"
+    },
+    {
+     "name": "production",
+     "type": "string"
+    },
+    {
+     "name": "resources",
+     "type": "string"
+    },
+    {
+     "name": "description_workings",
+     "type": "string"
+    },
+    {
+     "name": "alteration",
+     "type": "string"
+    },
+    {
+     "name": "ore_mineralology",
+     "type": "string"
+    },
+    {
+     "name": "gangue",
+     "type": "string"
+    },
+    {
+     "name": "hostrocks",
+     "type": "string"
+    },
+    {
+     "name": "mineralisation_style",
+     "type": "string"
+    },
+    {
+     "name": "ore_texture",
+     "type": "string"
+    },
+    {
+     "name": "deposit_shape",
+     "type": "string"
+    },
+    {
+     "name": "relation_to_hostrock",
+     "type": "string"
+    },
+    {
+     "name": "deposit_structure",
+     "type": "string"
+    },
+    {
+     "name": "summary_description",
+     "type": "string"
+    },
+    {
+     "name": "references",
+     "type": "string"
+    },
+    {
+     "name": "depth",
+     "type": "float"
+    },
+    {
+     "name": "length",
+     "type": "float"
+    },
+    {
+     "name": "width",
+     "type": "float"
+    },
+    {
+     "name": "deposit_dip_plunge",
+     "type": "short"
+    },
+    {
+     "name": "deposit_dip_direction",
+     "type": "short"
+    },
+    {
+     "name": "deposit_strike",
+     "type": "short"
+    },
+    {
+     "name": "district",
+     "type": "string"
+    },
+    {
+     "name": "occurrence_id",
+     "type": "int"
+    },
+    {
+     "name": "grid_loc",
+     "type": "string"
+    },
+    {
+     "name": "mgae",
+     "type": "double"
+    },
+    {
+     "name": "mgan",
+     "type": "double"
+    },
+    {
+     "name": "zone",
+     "type": "string"
+    },
+    {
+     "name": "latgda94",
+     "type": "double"
+    },
+    {
+     "name": "longda94",
+     "type": "double"
+    },
+    {
+     "name": "location_accuracy",
+     "type": "int"
+    },
+    {
+     "name": "mineral_occurrence_deposit_class",
+     "type": "mineral_occurrence_deposit_classType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 42652086,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 30898,
+     "sha256": "bac14765264c9b90eee9b8b4d44c8bca277d44fdd1348b82ba996ff848a49bad",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence_deposit_class/bac14765264c9b90eee9b8b4d44c8bca277d44fdd1348b82ba996ff848a49bad.ndjson.zst"
+    },
+    {
+     "bytes": 5542,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "9696af9626c12b00886602335fb1ff0f15e54a00bf9eed6617e7e21f9fb598d3",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence_deposit_class/9696af9626c12b00886602335fb1ff0f15e54a00bf9eed6617e7e21f9fb598d3.describe.xml"
+    }
+   ],
+   "rows_landed": 30898,
+   "rows_published": 30898
+  },
+  "mineral-occurrence_mineral_occurrence_operating_mines": {
+   "access": [
+    {
+     "host": "public-gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4326",
+   "fetched": "2026-12-13T23:18:53Z",
+   "fields": [
+    {
+     "name": "occurrence_id",
+     "type": "int"
+    },
+    {
+     "name": "comm_type",
+     "type": "string"
+    },
+    {
+     "name": "operation",
+     "type": "string"
+    },
+    {
+     "name": "deposit_name",
+     "type": "string"
+    },
+    {
+     "name": "operation_state",
+     "type": "string"
+    },
+    {
+     "name": "number_of_mines",
+     "type": "int"
+    },
+    {
+     "name": "colour",
+     "type": "string"
+    },
+    {
+     "name": "mineral_occurrence_operating_mines",
+     "type": "mineral_occurrence_operating_minesType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 17379,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 52,
+     "sha256": "ee38e9f807ee83932e39543497efbeb5de9825169596960283f7e06c6b3fd8ce",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence_operating_mines/ee38e9f807ee83932e39543497efbeb5de9825169596960283f7e06c6b3fd8ce.ndjson.zst"
+    },
+    {
+     "bytes": 1799,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "8c6609fe10c525bf239fa77327c6f64b2d607e3afe811525d72e212fda1745a6",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence_operating_mines/8c6609fe10c525bf239fa77327c6f64b2d607e3afe811525d72e212fda1745a6.describe.xml"
+    }
+   ],
+   "rows_landed": 52,
+   "rows_published": 52
+  }
+ },
  "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows"
 }
