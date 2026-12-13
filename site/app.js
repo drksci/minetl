@@ -453,6 +453,11 @@ function wireMap() {
   M.onView((v) => viewChanged(v));
   new ResizeObserver(() => M.resize()).observe($("map"));
   $("sat").hidden = !M.hasSatellite();
+  // contours: on by default (they appear from zoom 11), remembered per device
+  const contours = store.get("ama.contours") !== "0";
+  M.setContours(contours);
+  $("contours").setAttribute("aria-pressed", String(contours));
+  $("contours").hidden = !M.hasContours();
 }
 
 function wireStatic() {
@@ -513,7 +518,8 @@ function wireStatic() {
   document.querySelectorAll("[data-sheet-close]").forEach((b) => b.addEventListener("click", () => { document.body.dataset.sheet = ""; }));
   $("radius-btn").addEventListener("click", () => { if (S.radius) $("radius-panel").querySelector("input")?.focus(); else moveRadius(); });
   $("fit-btn").addEventListener("click", () => { if (R) fitTo(matchedRows()); });
-  $("sat").addEventListener("click", () => { const sat = M.getBasemap() !== "satellite"; M.setBasemap(sat ? "satellite" : "map"); $("sat").setAttribute("aria-pressed", String(sat)); $("sat").textContent = sat ? "Map" : "Satellite"; });
+  $("sat").addEventListener("click", () => { const sat = M.getBasemap() !== "satellite"; M.setBasemap(sat ? "satellite" : "map"); $("sat").setAttribute("aria-pressed", String(sat)); $("sat").textContent = sat ? "Map" : "Satellite"; $("contours").hidden = !M.hasContours(); });
+  $("contours").addEventListener("click", () => { const on = $("contours").getAttribute("aria-pressed") !== "true"; M.setContours(on); $("contours").setAttribute("aria-pressed", String(on)); store.set("ama.contours", on ? "1" : "0"); });
   document.addEventListener("click", (e) => { if (e.target.closest("[data-induction]")) { e.preventDefault(); induction($("induction"), { force: true }); } });
   document.addEventListener("keydown", onKey);
 }

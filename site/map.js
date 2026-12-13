@@ -36,7 +36,9 @@ let basemap = "map";
 let overlay = { sel: EMPTY, hover: EMPTY, radius: EMPTY };
 let clusterMarkers = new Map(), onScreen = new Map(), entryMarkers = [], entryShown = false;
 let picking = null;
-const dark = matchMedia("(prefers-color-scheme: dark)");
+// Light by default, whatever the OS prefers (owner, R2.1): dark only when the page itself says so
+// (<html data-theme="dark">); there is no toggle yet, so the theme does not change while open.
+const dark = { get matches() { return document.documentElement.dataset.theme === "dark"; } };
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 const loadLib = (kind) => new Promise((resolve, reject) => {
@@ -87,34 +89,114 @@ function mix(a, b, t) {
   const [x, y] = [p(a), p(b)];
   return `rgb(${x.map((v, i) => Math.round(v * t + y[i] * (1 - t))).join(",")})`;
 }
-// Mapbox's light and dark styles redrawn as a pen plot on paper: no fills at all; the coast and
-// lakes as an ink line, boundaries dashed, roads fine grey strokes, labels quiet. The only colour
-// on the map is our pens. (The map language for later views too: plans, sections, 3D.)
+// Mapbox's light and dark styles redrawn as a pen plot on paper (D68): no fills. What carries the
+// map, heaviest first: the coastline (an ink line drawn from the water polygons), country borders
+// in ink, state borders as a dashed mid-grey line, roads as grey strokes graded by class (major
+// roads from the zoom the tiles carry them, smaller ones as you zoom in, names from zoom 12),
+// place names graded city > town > suburb with paper halos so they read over points (capitals
+// in full ink), and from zoom 11 contours from Mapbox Terrain (display only, D39), index lines
+// heavier and labelled. Region names come from the basemap's own label layer (D67), shown only
+// above the entry zoom, where our region cards are not. Our points, clusters and selection are
+// added after all of this (addLayers), so they stay on top.
+//
+// Layer order, bottom to top, for whoever adds the next layer (site labels at site scale go in
+// addLayers, after "sites" and before the selection layers):
+//   basemap lines < plot-contour < roads < plot-water < basemap labels < plot-contour-label
+//   (inserted before the first basemap label) < radius < dots < sites < selection < hover.
+//
+// planBasemap is pure (style JSON in, edits out) so the smoke test can check it without tiles.
+const ROAD_MAJOR = ["motorway", "trunk", "motorway_link", "trunk_link"], ROAD_PRIMARY = ["primary", "primary_link"], ROAD_MID = ["secondary", "tertiary", "secondary_link", "tertiary_link"];
+export function planBasemap(style, { ink, paper, entryZoom: ez = 4.6, contours = true } = {}) {
+  const grey = (t) => mix(ink, paper, t);
+  const edits = [];   // [kind, layer id, property, value]; kind: paint | layout | zoom (value: [min, max])
+  const add = [];     // { layer, before }
+  const sources = {};
+  const paint = (id, k, v) => edits.push(["paint", id, k, v]);
+  const layout = (id, k, v) => edits.push(["layout", id, k, v]);
+  const hide = (id) => layout(id, "visibility", "none");
+  const byClass = (major, primary, mid, minor) => ["match", ["get", "class"], ROAD_MAJOR, major, ROAD_PRIMARY, primary, ROAD_MID, mid, minor];
+  const halo = (id, w = 1.6) => { paint(id, "text-halo-color", paper); paint(id, "text-halo-width", w); paint(id, "text-halo-blur", 0.4); paint(id, "icon-opacity", 0); };
+  let firstSymbol, firstRoad, font;
+  for (const l of style.layers || []) {
+    const id = l.id, sl = l["source-layer"] || "";
+    if (l.type === "symbol") { firstSymbol ||= id; if (!font && /settlement/.test(id) && l.layout && Array.isArray(l.layout["text-font"])) font = l.layout["text-font"]; }
+    if (l.type === "line" && sl === "road") firstRoad ||= id;
+    if (l.type === "background") paint(id, "background-color", paper);
+    else if (l.type === "fill" && sl === "water") { paint(id, "fill-color", paper); paint(id, "fill-outline-color", paper); }
+    else if (l.type === "fill" || l.type === "hillshade" || l.type === "fill-extrusion") hide(id);
+    else if (l.type === "line" && sl === "admin") {
+      if (/-bg$/.test(id)) { paint(id, "line-color", paper); paint(id, "line-opacity", 0.9); }
+      else if (/admin-0/.test(id) && !/disputed/.test(id)) { paint(id, "line-color", ink); paint(id, "line-width", ["interpolate", ["linear"], ["zoom"], 2, 0.8, 6, 1.3, 12, 1.8]); paint(id, "line-opacity", 1); }
+      else if (/admin-0/.test(id)) { paint(id, "line-color", grey(0.6)); }
+      else { paint(id, "line-color", grey(0.55)); paint(id, "line-width", ["interpolate", ["linear"], ["zoom"], 2, 0.6, 6, 0.9, 12, 1.3]); paint(id, "line-dasharray", [3, 1.5]); paint(id, "line-opacity", 1); }
+    } else if (l.type === "line" && sl === "road") {
+      if (/case/.test(id)) { paint(id, "line-color", paper); }
+      else if (/simple/.test(id)) {
+        paint(id, "line-color", byClass(grey(0.5), grey(0.42), grey(0.32), grey(0.2)));
+        paint(id, "line-width", ["interpolate", ["linear"], ["zoom"], 5, byClass(0.7, 0.5, 0.3, 0.2), 9, byClass(1.1, 0.9, 0.6, 0.3), 13, byClass(1.8, 1.5, 1.1, 0.7), 17, byClass(3.2, 2.8, 2.2, 1.6)]);
+        paint(id, "line-opacity", 1);
+      } else paint(id, "line-color", grey(/rail/.test(id) ? 0.3 : 0.16));
+    } else if (l.type === "line") paint(id, "line-color", grey(sl === "waterway" ? 0.3 : 0.18));
+    else if (l.type === "symbol") {
+      if (/poi-label|continent-label|airport-label/.test(id)) { hide(id); continue; }
+      halo(id);
+      if (/settlement-major/.test(id)) paint(id, "text-color", ["case", ["to-boolean", ["get", "capital"]], ink, grey(0.85)]);
+      else if (/settlement-minor/.test(id)) paint(id, "text-color", ["case", ["to-boolean", ["get", "capital"]], ink, grey(0.75)]);
+      else if (/settlement-subdivision/.test(id)) paint(id, "text-color", grey(0.5));
+      else if (/state-label/.test(id)) { paint(id, "text-color", grey(0.6)); edits.push(["zoom", id, null, [ez, 24]]); }
+      else if (/country-label/.test(id)) paint(id, "text-color", grey(0.6));
+      else if (/road-label/.test(id)) { paint(id, "text-color", grey(0.55)); edits.push(["zoom", id, null, [12, 24]]); }
+      else paint(id, "text-color", grey(0.5));
+    }
+  }
+  // the coastline and lake shores, from the water polygons, as the one ink line
+  const streets = Object.entries(style.sources || {}).find(([, v]) => v.type === "vector" && /mapbox-streets/.test(v.url || ""));
+  if (streets) add.push({ before: firstSymbol, layer: { id: "plot-water", type: "line", source: streets[0], "source-layer": "water", paint: { "line-color": ink, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.7, 8, 0.9, 12, 1.2], "line-opacity": 0.85 } } });
+  // contours from zoom 11 (Mapbox Terrain v2: index lines from zoom 9, full coverage from 12)
+  if (streets) {
+    // light-v11 and dark-v11 already carry Terrain v2 in their composite source: use it (no extra
+    // request); a style without it gets its own source
+    const terrain = (Object.entries(style.sources || {}).find(([, v]) => v.type === "vector" && /mapbox-terrain-v2/.test(v.url || "")) || [])[0];
+    const tsrc = terrain || "plot-terrain";
+    if (!terrain) sources["plot-terrain"] = { type: "vector", url: "mapbox://mapbox.mapbox-terrain-v2" };
+    const vis = { visibility: contours ? "visible" : "none" };
+    const index = ["match", ["get", "index"], [5, 10], true, false];
+    // every second line from zoom 11 (index 2, 5 and 10), the rest from zoom 14: half the lines
+    // where they are densest, which is what costs frame time on a hilly field
+    const line = (id, minzoom, filter) => ({ before: firstRoad || firstSymbol, layer: { id, type: "line", source: tsrc, "source-layer": "contour", minzoom, filter, layout: { ...vis, "line-join": "round" },
+      paint: { "line-color": ["case", index, grey(0.4), grey(0.2)], "line-width": ["interpolate", ["linear"], ["zoom"], 11, ["case", index, 0.6, 0.35], 15, ["case", index, 1, 0.6]] } } });
+    add.push(line("plot-contour", 11, ["match", ["get", "index"], [2, 5, 10], true, false]));
+    add.push(line("plot-contour-fine", 14, ["==", ["get", "index"], 1]));
+    add.push({ before: firstSymbol, layer: { id: "plot-contour-label", type: "symbol", source: tsrc, "source-layer": "contour", minzoom: 12, filter: index,
+      layout: { ...vis, "symbol-placement": "line", "symbol-spacing": 320, "text-max-angle": 25, "text-field": ["concat", ["to-string", ["get", "ele"]], " m"], "text-font": font || ["DIN Pro Regular", "Arial Unicode MS Regular"], "text-size": 10, "text-padding": 4 },
+      paint: { "text-color": grey(0.5), "text-halo-color": paper, "text-halo-width": 1.5 } } });
+  }
+  return { edits, add, sources };
+}
+let contoursOn = true;
+const CONTOUR_LAYERS = ["plot-contour", "plot-contour-fine", "plot-contour-label"];
 function flattenBasemap() {
   if (provider !== "mapbox" || basemap !== "map" || !map.getStyle()) return;
-  const paper = tok("--ds-color-paper"), ink = tok("--ds-color-ink");
-  const fine = mix(ink, paper, 0.22), mid = mix(ink, paper, 0.5), label = mix(ink, paper, 0.62);
-  let firstSymbol;
-  for (const l of map.getStyle().layers) {
-    if (l.source === "sites" || l.source === "dots" || ["sel", "hover", "radius"].includes(l.source)) continue;
+  const plan = planBasemap(map.getStyle(), { ink: tok("--ds-color-ink"), paper: tok("--ds-color-paper"), entryZoom, contours: contoursOn });
+  for (const [kind, id, k, v] of plan.edits) {
     try {
-      if (l.type === "background") map.setPaintProperty(l.id, "background-color", paper);
-      else if (l.type === "fill" && /water/.test(l.id)) { map.setPaintProperty(l.id, "fill-color", paper); map.setPaintProperty(l.id, "fill-outline-color", paper); }
-      else if (l.type === "fill" || l.type === "hillshade" || l.type === "fill-extrusion") map.setLayoutProperty(l.id, "visibility", "none");
-      else if (l.type === "line" && /admin|boundary/.test(l.id)) { map.setPaintProperty(l.id, "line-color", mid); }
-      else if (l.type === "line" && /water|river|stream|canal/.test(l.id)) map.setPaintProperty(l.id, "line-color", fine);
-      else if (l.type === "line") map.setPaintProperty(l.id, "line-color", fine);
-      else if (l.type === "symbol") { firstSymbol ||= l.id; map.setPaintProperty(l.id, "text-color", label); map.setPaintProperty(l.id, "text-halo-color", paper); map.setPaintProperty(l.id, "icon-opacity", 0); }
+      if (kind === "paint") map.setPaintProperty(id, k, v);
+      else if (kind === "layout") map.setLayoutProperty(id, k, v);
+      else map.setLayerZoomRange(id, v[0], v[1]);
     } catch { /* a layer this style does not paint that way */ }
   }
-  // the coastline and lake shores, drawn from the water polygons as one ink line
-  const src = Object.entries(map.getStyle().sources).find(([, v]) => v.type === "vector" && /mapbox-streets/.test(v.url || ""));
-  if (src && !map.getLayer("plot-water")) {
-    try { map.addLayer({ id: "plot-water", type: "line", source: src[0], "source-layer": "water", paint: { "line-color": ink, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.6, 10, 1.1], "line-opacity": 0.8 } }, firstSymbol); } catch { /* style without that layer */ }
-  }
+  for (const [id, src] of Object.entries(plan.sources)) if (!map.getSource(id)) try { map.addSource(id, src); } catch { /* not available */ }
+  for (const { layer, before } of plan.add) if (!map.getLayer(layer.id)) try { map.addLayer(layer, before && map.getLayer(before) ? before : undefined); } catch { /* style without that source layer */ }
+}
+// Contour lines (Mapbox only, map basemap only): on by default, shown from zoom 11.
+export const hasContours = () => provider === "mapbox" && basemap === "map";
+export function setContours(on) {
+  contoursOn = !!on;
+  if (!map) return;
+  for (const id of CONTOUR_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", contoursOn ? "visible" : "none");
 }
 
-function applyTheme() {
+export function applyTheme() {   // for a future theme toggle: restyle the map to the page theme
   if (!map) return;
   if (provider === "mapbox" && basemap === "map") { map.setStyle(MAPBOX_STYLES[dark.matches ? "dark" : "light"]); return; }
   if (map.getLayer("osm")) for (const [k, v] of Object.entries(osmPaint())) map.setPaintProperty("osm", k, v);
@@ -214,7 +296,6 @@ function wireInteraction() {
   map.on("render", updateClusters);
   map.on("zoom", updateEntry);
   map.on("moveend", () => { updateEntry(); viewFn(view()); });
-  dark.addEventListener("change", applyTheme);
 }
 
 async function start(kind, container, bounds, token) {

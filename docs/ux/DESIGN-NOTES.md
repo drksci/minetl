@@ -113,15 +113,54 @@ Screenshots (MapLibre unless noted in the handoff): `desktop-panels-default.png`
 
 ## Basemap
 
-- **Mapbox**: `light-v11` in light mode and `dark-v11` in dark mode (following
-  `prefers-color-scheme`), `satellite-streets-v12` for Satellite. These are Mapbox's achromatic
+- **Light by default** (owner, R2.1): every AMA page renders light whatever the OS prefers
+  (`<html data-theme="light">`; `map.js` reads the page's theme, not `prefers-color-scheme`).
+  There is no theme toggle, so dark is not offered; the dark tokens and `dark-v11` stay in place
+  for a later toggle (`applyTheme()` in `map.js` restyles the map). The smoke test checks a
+  first render with `prefers-color-scheme: dark` emulated: page, panels and induction white,
+  basemap light.
+- **Mapbox**: `light-v11` (and `dark-v11` only if the page is set dark), `satellite-streets-v12` for Satellite. These are Mapbox's achromatic
   styles: quiet grey line work and labels, so the pens on our rings are the only colour and
   the data reads first. `outdoors-v12` (the M1 default) was dropped: its greens, browns and
   hillshade compete with the pens. Mapbox Standard with its monochrome theme was considered;
   the classic styles were kept because they are flat (no 3D buildings or lighting) and behave
   predictably across `setStyle` for the satellite and theme switches.
+- **Outlines, roads, places (owner, R2.1).** The first pen-plot repaint read as coastline and
+  points with little else. `planBasemap()` in `map.js` (pure: style in, edits out, checked by
+  the smoke test without tiles) now keeps the plotter look (no fills, white paper) and grades
+  the line work, heaviest first:
+  - coastline and lake shores: one ink line drawn from the water polygons;
+  - country borders: ink, 0.8 to 1.8 px by zoom (Australia has no land border, so its outline
+    is the coastline); state borders: dashed mid grey, 0.6 to 1.3 px, below the country line;
+  - roads from the Mapbox Streets `road` layer, graded by class: motorway and trunk darkest and
+    widest, then primary, then secondary and tertiary, then streets, which the tiles carry only
+    from about zoom 11; road names from zoom 12 (light-v11 has no shield layer); paths and rail
+    as faint lines; no points of interest;
+  - places from the basemap's own `place_label` layers (D67: nothing hard-coded): cities, then
+    towns, then suburbs, in ink grading from 85 % to 50 %, capitals in full ink, all with paper
+    halos so they read over our points; region names (`state-label`) only above the entry zoom
+    (4.6), so they never collide with our region cards, which are the region labels below it.
+  - Labels use the style's own font (DIN Pro). The site's Inter cannot be used in Mapbox's glyph
+    server without uploading it to the account (owner's side).
+- **Contours (owner, R2.1)** from Mapbox Terrain v2 (`contour` layer: `ele` in metres; `index`
+  marks every 2nd, 5th and 10th line; full coverage from zoom 12, index lines from 9; interval
+  50 m at z12, 20 m at z13, 10 m from z14). They are read from the composite source `light-v11`
+  already loads, so there is no extra request. Every second line from zoom 11, all lines from
+  zoom 14, thin light grey under the roads; index lines (5th and 10th) slightly heavier and
+  labelled "420 m" along the line, under the place names. A **Contours** toggle in the map
+  tools (Mapbox map basemap only), on by default and remembered per device (`ama.contours`).
+  Display use only, which D39 and the terms allow (PT 1.6 and 1.9 forbid deriving or storing,
+  not drawing). Frame rate while panning at Walhalla (hilly goldfield), in the sandbox's
+  software WebGL: 60 fps without contours; 41 to 43 with them at z13.5 and 33 to 40 at z14.5
+  (35 to 37 before halving the density below z14). The labels cost nothing measurable; the line
+  count does. A real GPU was not measured.
 - **MapLibre fallback** (no token, or Mapbox fails): OpenStreetMap raster, desaturated and
-  lifted to a near-white line drawing in light mode, inverted to near-black in dark mode.
+  lifted to a near-white line drawing (inverted only in dark). It already shows borders, roads
+  and place names, but as OpenStreetMap draws them: their weights and label density cannot be
+  changed, region names may collide with our cards, and there are **no contours** (no free
+  vector contour source is wired in; none added without the lead's say).
+- **Outlines we do not have**: goldfield, mining-district or mineral-field boundaries are not
+  in any basemap; they need our own boundary data (roadmap A1.5), so none are drawn.
 - Mapbox content stays display only; the logo and attribution are never hidden or covered.
 
 ## Measured

@@ -582,6 +582,7 @@ header.top { height:calc(var(--bar-h) + var(--ds-space-1)); }
 .maptools .tool { background:var(--ds-color-raised); }
 .maptools .tool + .tool { border-left:0; }
 .maptools .tool:hover { background:var(--tint); }
+.maptools .tool[aria-pressed="true"], .maptools .tool[aria-pressed="true"]:hover { background:var(--ds-color-ink); color:var(--ds-color-paper); }
 .maplibregl-ctrl-group, .mapboxgl-ctrl-group { border:0 !important; }
 .maplibregl-ctrl-group button + button, .mapboxgl-ctrl-group button + button { border-top:var(--ds-line-hair) solid var(--tint-2) !important; }
 .legend { background:var(--ds-color-raised); }

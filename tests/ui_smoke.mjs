@@ -228,6 +228,61 @@ async function checkPanels(browser, baseUrl, errors) {
     `phone 390x844: sheets unchanged by stored desktop panel state, no edge handles or bands (filters sheet ${plain.rail}, results sheet ${plain.side})`);
 }
 
+// Light by default (owner, R2.1): the first render is light even when the OS prefers dark.
+async function checkLight(browser, baseUrl, errors) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark" });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", (e) => errors.push(`light: ${e}`));
+  await pg.goto(baseUrl);
+  await pg.waitForSelector("dialog#induction[open]", { timeout: 30000 });
+  const dlg = await pg.evaluate(() => getComputedStyle(document.querySelector("dialog#induction")).backgroundColor);
+  await pg.click("#ind-ok");
+  await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  const v = await pg.evaluate(() => {
+    const bg = (s) => getComputedStyle(document.querySelector(s)).backgroundColor;
+    const m = window.amaMap, osm = m.getLayer("osm") ? m.getPaintProperty("osm", "raster-brightness-max") : null;
+    return { dark: matchMedia("(prefers-color-scheme: dark)").matches, theme: document.documentElement.dataset.theme, body: bg("body"), rail: bg("#rail"), side: bg("#side"), osm, lib: document.body.dataset.map };
+  });
+  const white = "rgb(255, 255, 255)";
+  check(v.dark && v.theme === "light" && v.body === white && v.rail === white && v.side === white && dlg === white && (v.lib !== "maplibre" || v.osm === 1),
+    `light by default with prefers-color-scheme: dark emulated (page, panels and induction white; ${v.lib} basemap light)`);
+  // The basemap plan (pure, no tiles needed): what the Mapbox styles become, checked on a
+  // style shaped like light-v11.
+  const plan = await pg.evaluate(async () => {
+    const M = await import("./map.js");
+    const L = (id, type, sl, extra = {}) => ({ id, type, source: "composite", "source-layer": sl, ...extra });
+    const style = { sources: { composite: { type: "vector", url: "mapbox://mapbox.mapbox-streets-v8,mapbox.mapbox-terrain-v2" } }, layers: [
+      { id: "land", type: "background" }, L("landuse", "fill", "landuse"), L("water", "fill", "water"), L("waterway", "line", "waterway"),
+      L("tunnel-simple", "line", "road"), L("road-simple", "line", "road"), L("bridge-case-simple", "line", "road"), L("bridge-simple", "line", "road"),
+      L("admin-1-boundary-bg", "line", "admin"), L("admin-0-boundary-bg", "line", "admin"), L("admin-1-boundary", "line", "admin"), L("admin-0-boundary", "line", "admin"),
+      L("road-label-simple", "symbol", "road"), L("poi-label", "symbol", "poi_label"), L("settlement-subdivision-label", "symbol", "place_label"),
+      L("settlement-minor-label", "symbol", "place_label", { layout: { "text-font": ["DIN Pro Regular"] } }), L("settlement-major-label", "symbol", "place_label"),
+      L("state-label", "symbol", "place_label"), L("country-label", "symbol", "place_label")] };
+    const r = M.planBasemap(style, { ink: "#0c0c0b", paper: "#ffffff", entryZoom: 4.6, contours: true });
+    const get = (kind, id, k) => (r.edits.find((e) => e[0] === kind && e[1] === id && (k == null || e[2] === k)) || [])[3];
+    const at = (expr, z) => { const s = expr.slice(3); for (let i = 0; i < s.length - 2; i += 2) if (z <= s[i + 2]) return s[i + 1] + ((s[i + 3] - s[i + 1]) * (z - s[i])) / (s[i + 2] - s[i]); return s[s.length - 1]; };
+    const order = style.layers.map((l) => l.id), pos = (a) => order.indexOf(r.add.find((x) => x.layer.id === a).before);
+    const added = Object.fromEntries(r.add.map((a) => [a.layer.id, a.layer]));
+    return {
+      countryInk: get("paint", "admin-0-boundary", "line-color") === "#0c0c0b", ownSource: Object.keys(r.sources).length === 0 && r.add.find((x) => x.layer.id === "plot-contour").layer.source === "composite", country6: at(get("paint", "admin-0-boundary", "line-width"), 6), state6: at(get("paint", "admin-1-boundary", "line-width"), 6), stateDash: !!get("paint", "admin-1-boundary", "line-dasharray"),
+      roadsByClass: JSON.stringify(get("paint", "road-simple", "line-color")).includes("motorway"), roadNames: get("zoom", "road-label-simple"), poi: get("layout", "poi-label", "visibility"),
+      halos: ["settlement-major-label", "settlement-minor-label", "settlement-subdivision-label", "state-label"].every((id) => get("paint", id, "text-halo-color") === "#ffffff" && get("paint", id, "text-halo-width") >= 1),
+      capital: JSON.stringify(get("paint", "settlement-major-label", "text-color")).includes("capital"), stateZoom: get("zoom", "state-label"),
+      fills: get("layout", "landuse", "visibility"), contour: added["plot-contour"] && added["plot-contour"].minzoom, contourBelowRoads: pos("plot-contour") <= order.indexOf("tunnel-simple"),
+      labelsBelowPlaces: pos("plot-contour-label") === order.indexOf("road-label-simple"), coast: !!added["plot-water"], contourFont: JSON.stringify(added["plot-contour-label"].layout["text-font"]),
+    };
+  });
+  check(plan.countryInk && plan.country6 > plan.state6 && plan.stateDash && plan.coast && plan.fills === "none",
+    `basemap plan: country border in ink heavier than the dashed state border at zoom 6 (${plan.country6.toFixed(2)} > ${plan.state6.toFixed(2)}), coastline line, no fills`);
+  check(plan.roadsByClass && plan.roadNames && plan.roadNames[0] === 12 && plan.poi === "none",
+    "basemap plan: roads graded by class, road names from zoom 12, no points of interest");
+  check(plan.halos && plan.capital && plan.stateZoom && plan.stateZoom[0] === 4.6,
+    "basemap plan: place names with paper halos, capitals marked, region names only above the entry zoom (where the region cards are not)");
+  check(plan.contour === 11 && plan.ownSource && plan.contourBelowRoads && plan.labelsBelowPlaces && plan.contourFont === '["DIN Pro Regular"]',
+    "basemap plan: contours from zoom 11 from the style's own terrain source, under the roads, their labels under the place names, in the style's own label font");
+  await ctx.close();
+}
+
 async function run(label, baseUrl, opts = {}) {
   console.log(`\n== ${label}: ${baseUrl}`);
   const browser = await chromium.launch();
@@ -307,6 +362,20 @@ async function run(label, baseUrl, opts = {}) {
       const other = errors.filter((e) => !refused.includes(e));
       if (refused.length) console.log(`note: ${refused.length} Mapbox 401/403 console error(s) set aside: token not valid for the test origin 127.0.0.1`);
       check(other.length === 0, `no console errors ${other.slice(0, 3).join(" | ")}`);
+      // The pen-plot basemap on the real style: the layers exist and show at the zooms they should.
+      const bm = await page.evaluate(async () => {
+        const m = window.amaMap, ids = m.getStyle().layers.map((l) => l.id);
+        const vis = (id) => !!m.getLayer(id) && m.getLayoutProperty(id, "visibility") !== "none";
+        const zr = (id) => (m.getLayer(id) ? [m.getLayer(id).minzoom ?? 0, m.getLayer(id).maxzoom ?? 24] : null);
+        const showsAt = (id, z) => { const r = zr(id); return vis(id) && r && z >= r[0] && z < r[1]; };
+        const out = { order: ids.indexOf("plot-water") < ids.indexOf("dots") && ids.indexOf("plot-contour-label") < ids.indexOf("dots") && ids.slice(-1)[0] === "radius-centre" };
+        for (const [id, z, want] of [["admin-0-boundary", 3, true], ["admin-1-boundary", 5, true], ["plot-water", 3, true], ["road-simple", 8, true], ["settlement-major-label", 5, true], ["settlement-minor-label", 9, true], ["state-label", 4, false], ["state-label", 6, true], ["road-label-simple", 10, false], ["road-label-simple", 13, true], ["plot-contour", 10, false], ["plot-contour", 12, true], ["plot-contour-fine", 15, true], ["plot-contour-label", 13, true], ["poi-label", 15, false]])
+          out[`${id}@${z}`] = showsAt(id, z) === want;
+        return out;
+      });
+      const wrong = Object.entries(bm).filter(([, ok]) => !ok).map(([k]) => k);
+      check(wrong.length === 0, `Mapbox basemap layers: borders, coast, roads, places, region names above the entry zoom, road names from 12, contours from 11; our points on top ${wrong.join(", ")}`);
+      check(await page.isVisible("#contours"), "Mapbox mode shows the Contours toggle");
     } else if (mapboxDenied.length) {   // a URL-restricted token is refused on 127.0.0.1: not a code failure, but say so loudly
       console.log(`SKIP Mapbox pass: Mapbox answered ${[...new Set(mapboxDenied)].join("/")} for this origin (token invalid or URL-restricted) and the app fell back to MapLibre`);
     } else check(false, `Mapbox pass ran on "${lib}", not Mapbox`);
@@ -462,6 +531,7 @@ async function run(label, baseUrl, opts = {}) {
   await page.waitForSelector("#page .card");
   check((await page.$$("#page .card")).length >= 7 && (await page.$$("#page .card table tbody tr")).length > 20, "sources page lists every source with status maps");
 
+  await checkLight(browser, baseUrl, errors);
   await checkPanels(browser, baseUrl, errors);
 
   // Phone: the map fills the screen, filters and results are sheets, the drawer a full sheet;
