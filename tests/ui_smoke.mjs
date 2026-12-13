@@ -132,7 +132,10 @@ async function run(label, baseUrl, opts = {}) {
       check(true, "map library in use is Mapbox GL JS");
       // A URL-restricted token is refused tiles on 127.0.0.1 (403): origin restriction, not a code
       // failure. Only those Mapbox 401/403 lines are set aside, and said so; any other error fails.
-      const refused = errors.filter((e) => /status of 40[13]/.test(e) && /api\.mapbox\.com/.test(e));
+      // Mapbox GL JS also logs its own failed tile fetch (an empty-message Error raised inside
+      // mapbox-gl.js); that follows from the same refusal and is set aside only when one happened.
+      const ownLog = (e) => mapboxDenied.length > 0 && /\[https:\/\/api\.mapbox\.com\/mapbox-gl-js\/[^\]]*mapbox-gl\.js:\d+\] args=Error:\s*(\|[^|]*)?$/.test(e);
+      const refused = errors.filter((e) => (/status of 40[13]/.test(e) && /api\.mapbox\.com/.test(e)) || ownLog(e));
       const other = errors.filter((e) => !refused.includes(e));
       if (refused.length) console.log(`note: ${refused.length} Mapbox 401/403 console error(s) set aside: token not valid for the test origin 127.0.0.1`);
       check(other.length === 0, `no console errors ${other.slice(0, 3).join(" | ")}`);
