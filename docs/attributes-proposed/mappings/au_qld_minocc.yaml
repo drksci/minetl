@@ -1,0 +1,16 @@
+# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the
+# `attributes:` block into catalog/mappings/au_qld_minocc.yaml as a new top-level key (existing lines untouched).
+# Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).
+source_id: au_qld_minocc
+attributes:
+  mapping_version: 1
+  facts:
+    # work_extent: "12 LONG, 3 WIDE AND >5 DEEP", "9M LONG X 2M WIDE X 4M DEEP". Metres unless FT/FEET
+    # (about half the values give no unit; the layer's other dimensions are metres: confidence 0.8).
+    # max_valid: deepest Australian workings are about 2 km (Mount Isa); larger values are text slips
+    # ("8 KM DEEP") and are dropped and counted by the contract, never stored.
+    - {attribute: DEPTH,  from: work_extent, op: parse, rule: dimensions_v1, select: depth,  max_valid: 2500,  unit: m, basis: PARSED, confidence: 0.8, pinned: false, step: A1.8b}
+    - {attribute: LENGTH, from: work_extent, op: parse, rule: dimensions_v1, select: length, max_valid: 20000, unit: m, basis: PARSED, confidence: 0.8, pinned: false, step: A1.8b}
+    - {attribute: WIDTH,  from: work_extent, op: parse, rule: dimensions_v1, select: width,  max_valid: 5000,  unit: m, basis: PARSED, confidence: 0.8, pinned: false, step: A1.8b}
+    - {attribute: REMEDIATION, from: work_extent, op: parse, rule: contains_v1, pattern: "\\bBACK ?FILL", term: BACKFILLED, basis: PARSED, confidence: 0.9, pinned: false, step: A1.8b}
+    # date_current and date_recorded are record dates (SPEC-ONTOLOGY J17): not used.

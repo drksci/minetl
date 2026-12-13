@@ -1,0 +1,9 @@
+# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the
+# `attributes:` block into catalog/mappings/au_nat_deposits.yaml as a new top-level key (existing lines untouched).
+# Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).
+source_id: au_nat_deposits
+attributes:
+  mapping_version: 1
+  facts:
+    # COMPANIES: current company or companies, comma-separated ("ZIJIN ..., NORTON GOLD FIELDS LIMITED").
+    - {attribute: OPERATOR, from: COMPANIES, op: split, sep: ",", qualifier: OPERATOR, basis: FIELD, confidence: 0.8, pinned: false, step: A1.8d}
