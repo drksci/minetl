@@ -18,12 +18,25 @@ slug and, for things with an id, by the id at the end.
 
 | Entity | URL | Authoritative part |
 |---|---|---|
-| Site | `/dossier-ama-<slug>-<id>` e.g. `/dossier-ama-burra-west-2t645rto4x` | the last 10 characters: the `ama_id` without its prefix, lower case |
+| Site | `/dossier-ama-<region>-<site name>-<features>-<id>` e.g. `/dossier-ama-queensland-burra-west-gold-shaft-2t645rto4x` | **only the trailing id** (the last 10 characters: the `ama_id` without its prefix, lower case) |
 | Dataset (a source) | `/dossier-ama-data-source-<source id>` e.g. `/dossier-ama-data-source-au-sa-mindep` | the source id |
 | Model | `/dossier-ama-model-<model id>` | the model id |
 | Map | `/dossier-goldspur-<slug>-<sheet id>` e.g. `/dossier-goldspur-palmer-river-map-au-001` | the sheet id |
 | Book | `/dossier-goldspur-<slug>-<book id>` e.g. `/dossier-goldspur-palmer-river-guide-au-001` | the book id |
 | A version | the same with `-v<n>` (sites) or `-e<n>` (maps, books) appended: `/dossier-ama-burra-west-2t645rto4x-v3` | |
+
+**Site URLs describe the site; only the id routes** (owner, DECISIONS D71; the way Stack
+Overflow and Amazon do it). The canonical URL is generated from current data by
+`ids.site_slug`: the region's slug, the site name, then up to three notable features
+(primary commodity, working and feature types such as shaft, battery, adit, alluvial),
+de-duplicated and cut at 90 characters. The router reads the id from the **end** of the
+path and nothing else. A request whose description differs from the canonical one (an old
+region, an old name, other features, or none: `/dossier-ama-2t645rto4x`) answers 301 to
+the canonical URL, so a corrected region or a rename never breaks a link, and ids stay
+free of jurisdiction. Sitemaps list canonical URLs only. The same shape serves other
+entities: a document or plan `/dossier-ama-<region>-<site>-<type>-<id>`, a Goldspur sheet
+`/dossier-goldspur-<region>-<goldfield>-map-<sheet id>`. Index pages have plain slugs and
+no id.
 
 Static files (scripts, styles, data, images, downloads) are files, not pages, and live
 under one reserved segment per dossier: `/dossier-ama-assets/…` (so the same route pattern

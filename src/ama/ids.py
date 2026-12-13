@@ -124,11 +124,33 @@ def artifact(data: bytes) -> Id:
     return Id("artifact", ("sha256", hashlib.sha256(data).hexdigest()), None)
 
 
-def site_permalink(i: Id, name_slug: str = "") -> str:
-    """The page URL of SPEC-PERMALINKS: one hyphenated segment at the site root,
-    `/dossier-ama-<slug>-<id>`, the id last (or before `-v<n>`)."""
+MAX_SITE_SLUG = 90  # characters of description before the id
+
+
+def site_slug(region: str = "", name: str = "", features: tuple[str, ...] | list[str] = ()) -> str:
+    """The descriptive part of a site URL: region, site name, then up to three notable
+    features (commodity, working or feature types), each slugged, de-duplicated, and cut
+    whole-word to fit. Decoration only: the router reads the trailing id and nothing else."""
+    words: list[str] = []
+    for part in [region, name, *list(features)[:3]]:
+        for w in re.sub(r"[^a-z0-9]+", "-", (part or "").lower()).strip("-").split("-"):
+            if w and w not in words:
+                words.append(w)
+    out = ""
+    for w in words:
+        if len(out) + len(w) + (1 if out else 0) > MAX_SITE_SLUG:
+            break
+        out += ("-" if out else "") + w
+    return out
+
+
+def site_permalink(i: Id, description: str = "") -> str:
+    """The canonical page URL (SPEC-PERMALINKS): one hyphenated segment at the site root,
+    `/dossier-ama-<region>-<site name>-<features>-<id>`, the id last (or before `-v<n>`).
+    `description` is `site_slug(...)` built from current data; any other description, or
+    none, is a valid request that redirects to this form."""
     assert i.kind == "site"
-    return f"/dossier-ama-{name_slug + '-' if name_slug else ''}{i.segments[0]}" + (f"-v{i.version}" if i.version else "")
+    return f"/dossier-ama-{description + '-' if description else ''}{i.segments[0]}" + (f"-v{i.version}" if i.version else "")
 
 
 def from_site_permalink(path: str) -> Id:
