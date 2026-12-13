@@ -3,5 +3,51 @@
     "n": 135963,
     "path": "explore/all.json"
   },
+  "status": {
+    "descriptions": [
+      "Producing now",
+      "Worked seasonally or on and off",
+      "Not operating, kept under care and maintenance by an operator; may restart",
+      "Ceased, shut or historic; no remediation information",
+      "The source explicitly says abandoned",
+      "Closed and remediated",
+      "Occurrence, prospect or project never worked",
+      "A status outside the list",
+      "The source gives no status"
+    ],
+    "labels": [
+      "Operating",
+      "Intermittent",
+      "Mothballed",
+      "Closed",
+      "Abandoned",
+      "Rehabilitated",
+      "Undeveloped",
+      "Other",
+      "Unknown"
+    ],
+    "legacy": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "values": [
+      "OPERATING",
+      "INTERMITTENT",
+      "CARE_MAINTENANCE",
+      "CLOSED",
+      "ABANDONED",
+      "REHABILITATED",
+      "UNDEVELOPED",
+      "OTHER",
+      "UNKNOWN"
+    ]
+  },
   "version": 1
 }

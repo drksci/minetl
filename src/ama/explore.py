@@ -70,6 +70,7 @@ def body(sites: pa.Table, names: dict[str, str], status_terms: dict, terms: dict
         "legacy": [1 if r[7] else 0 for r in rows],
         "year": [r[8] or 0 for r in rows],
         "status": {"values": list(schema.STATUS), "labels": [status_terms.get(s, {}).get("label", s) for s in schema.STATUS],
+                   "descriptions": [status_terms.get(s, {}).get("description", "") for s in schema.STATUS],
                    "legacy": [s in schema.LEGACY_STATUS for s in schema.STATUS], "i": [schema.STATUS.index(r[4]) for r in rows]},
         "country": {"values": countries, "names": [names.get(c, c) for c in countries], "i": [countries.index(r[5]) for r in rows]},
         "admin1": {"values": admins, "names": [names.get(a, a) if a else None for a in admins],
@@ -109,7 +110,10 @@ def write(gold: pathlib.Path | None = None) -> dict:
     sites = duckdb.connect().sql(f"SELECT * FROM read_parquet({files!r})").to_arrow_table()
     b = body(sites, region_names(gold, index), config.ontology("site_status")["terms"], config.ontology("commodity")["terms"])
     _write(gold / "explore" / "all.json", json.dumps(b, separators=(",", ":"), sort_keys=True) + "\n")
-    out = {"version": VERSION, "all": {"path": "explore/all.json", "n": b["n"]}}
+    # the status vocabulary (one display word per code, from catalog/ontology/site_status.yaml),
+    # small and loaded first, so every page shows labels without waiting for the facet file
+    vocab = {k: b["status"][k] for k in ("values", "labels", "descriptions", "legacy")}
+    out = {"version": VERSION, "all": {"path": "explore/all.json", "n": b["n"]}, "status": vocab}
     _write(gold / "explore" / "index.json", json.dumps(out, indent=2, sort_keys=True) + "\n")
     return out
 

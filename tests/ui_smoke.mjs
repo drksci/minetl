@@ -300,7 +300,7 @@ async function checkMatchAndRadius(browser, baseUrl, errors) {
   await pg.waitForSelector("#results .row");
   await pg.click("#results .row"); await pg.waitForSelector("#drawer:not([hidden]) h2");
   const none = await pg.evaluate(() => document.querySelectorAll("#results .hit, #drawer .hit, .dr-match").length);
-  check(none === 0, `no filter active (Legacy only is the default): nothing is marked (${none} marks)`);
+  check(none === 0, `no filter active ("Abandoned & closed" is the default): nothing is marked (${none} marks)`);
   await pg.keyboard.press("Escape");
 
   const go = async (hash) => { await pg.evaluate((h) => { location.hash = h; }, hash); await pg.waitForFunction(() => window.ama.result() && document.body.dataset.ready === "1"); await pg.waitForTimeout(400); };
@@ -377,6 +377,38 @@ async function checkMatchAndRadius(browser, baseUrl, errors) {
   const held = await tp.evaluate(() => window.ama.state().radius);
   check(swipe.moved && !swipe.r && held && held.km > 0.5, `touch: a swipe still pans with the tool on; hold then drag draws a radius (${held ? held.km.toFixed(1) + " km" : "none"})`);
   await tc.close();
+}
+
+// Status words (owner, 2026-12-13): every status shown is one word from the vocabulary's labels
+// (catalog/ontology/site_status.yaml via explore/index.json), never a code; "Legacy" appears nowhere.
+async function checkStatusWords(browser, baseUrl, errors) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ama.induction.v1", "1"); } catch { /* storage blocked */ } });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", (e) => errors.push(`status words: ${e}`));
+  await pg.goto(baseUrl);
+  await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  const vocab = await pg.evaluate(async () => (await (await fetch("data/gold/explore/index.json")).json()).status);
+  const words = new Set(vocab.labels);
+  const legacyText = await pg.evaluate(() => /Legacy/.test(document.body.innerText) || /Legacy/.test([...document.querySelectorAll("[title], [aria-label]")].map((e) => (e.getAttribute("title") || "") + (e.getAttribute("aria-label") || "")).join(" ")));
+  // every status: show them all, with a mothballed site in the table and the drawer
+  await pg.evaluate(() => { location.hash = "#/?leg=0&st=CARE_MAINTENANCE,CLOSED"; });
+  await pg.waitForFunction(() => window.ama.state().status.length === 2 && window.ama.result());
+  await pg.waitForTimeout(400);
+  await pg.evaluate(() => { const m = document.querySelector("#status-more"); if (m) m.hidden = false; });
+  await pg.click("#results .row"); await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const seen = await pg.evaluate(() => ({
+    facet: [...document.querySelectorAll('#facets .fv[data-f="status"] .fv-l')].map((e) => e.textContent.trim()),
+    legend: [...document.querySelectorAll(".legend .mark")].map((e) => e.textContent.trim()).filter((t) => t !== "Other"),
+    row: [...document.querySelectorAll("#results .row .t-s, #results .row .mark")].map((e) => e.textContent.trim()),
+    drawer: [...document.querySelectorAll("#drawer .dr-meta .mark")].map((e) => e.textContent.trim()),
+    codes: /\b[A-Z]{3,}_[A-Z_]+\b|\bCARE_MAINTENANCE\b/.test(document.body.innerText),
+  }));
+  const all = [...seen.facet, ...seen.legend, ...seen.row, ...seen.drawer];
+  const bad = all.filter((w) => !words.has(w));
+  check(vocab.labels.length === 9 && vocab.labels.every((w) => /^[A-Z][a-z]+$/.test(w)) && seen.facet.length === 9 && seen.row.length > 0 && seen.drawer.length === 1 && bad.length === 0 && !seen.codes && !legacyText,
+    `every status shown (facet, legend, table, drawer) is one word from the vocabulary (${vocab.labels.join(", ")}); no code and no "Legacy" on the page ${bad.join(", ")}`);
+  await ctx.close();
 }
 
 async function run(label, baseUrl, opts = {}) {
@@ -484,11 +516,12 @@ async function run(label, baseUrl, opts = {}) {
   const outside = await page.evaluate(() => !!document.querySelector('#crumbs a[href="#/outside"]') && !document.querySelector('#crumbs a[href="#/outside"]').offsetParent);
   check(outside, "sites outside catalogued countries are offered only as an explicit choice (a link in the area menu, not in the map)");
 
-  // Legacy only is a default chip; removing it shows every status (was the "view" select).
-  await page.click('#chips .chip-x[aria-label="Remove Legacy only"]');
+  // "Abandoned & closed" (was "Legacy only", renamed by the owner) is a default chip; removing it
+  // shows every status (was the "view" select).
+  await page.click('#chips .chip-x[aria-label="Remove Abandoned & closed"]');
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) > n, n0);
   const n1 = await count();
-  check(n1 > n0 && /leg=0/.test(page.url()), `removing "Legacy only" changes count (${n0} -> ${n1}) and URL`);
+  check(n1 > n0 && /leg=0/.test(page.url()), `removing "Abandoned & closed" changes count (${n0} -> ${n1}) and URL`);
   // the region with the most sites (a small one may hold none of what later checks look for)
   const opt = await page.$$eval('#facets .fv[data-f="admin1"]', (bs) => bs.sort((a, b) => Number(b.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")) - Number(a.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")))[0].dataset.v);
   await page.click(`#facets .fv[data-f="admin1"][data-v="${opt}"]`);
@@ -630,6 +663,7 @@ async function run(label, baseUrl, opts = {}) {
   await checkLight(browser, baseUrl, errors);
   await checkPanels(browser, baseUrl, errors);
   await checkMatchAndRadius(browser, baseUrl, errors);
+  await checkStatusWords(browser, baseUrl, errors);
 
   // Phone: the map fills the screen, filters and results are sheets, the drawer a full sheet;
   // nothing may scroll sideways in any of those states.

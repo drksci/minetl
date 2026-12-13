@@ -4,7 +4,7 @@
 //   3. the facet engine (a worker) reads explore/all.json: facets, counts, results, URL state
 //   4. DuckDB-WASM loads in the background, for the drawer's source rows and the full pages
 import { openDb, getJson, query, siteDetail, DATA } from "./db.js";
-import { $, esc, n, mark, debounce, km, store, reducedMotion } from "./ui.js";
+import { $, esc, n, mark, debounce, km, store, reducedMotion, setStatusVocab } from "./ui.js";
 import { sitePage, sourcesPage, dataPage, aboutPage, outsidePage } from "./pages.js";
 import * as M from "./map.js";
 import { startEngine, runQuery } from "./engine.js";
@@ -143,7 +143,7 @@ function redrawMap(r) {
   });
 }
 
-const GROUP = { legacy: "Legacy only", status: "Status", admin1: "Region", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", q: "Name contains", radius: "Radius" };
+const GROUP = { legacy: "Abandoned & closed", status: "Status", admin1: "Region", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", q: "Name contains", radius: "Radius" };
 function renderEmpty() {
   const el = $("empty");
   if (R.total && R.inView) { el.hidden = true; $("results").hidden = false; return; }
@@ -385,6 +385,7 @@ async function init() {
     let ex;
     [index, sources, ex] = await Promise.all([getJson("index.json"), getJson("sources.json"), getJson("explore/index.json").catch(() => null)]);
     index.outside = index.sites.filter((e) => !e.country).reduce((a, e) => a + e.rows, 0);
+    setStatusVocab(ex && ex.status);
     const catalogued = index.points?.all?.n ?? 0;
     loader.done("index", `${index.sites.length} files · ${n(catalogued)} sites`);
     const { parts, params } = parseHash();
@@ -407,7 +408,7 @@ async function init() {
         $("count").textContent = `${n(p.n)} sites`; $("count").dataset.count = p.n;
       }
       document.body.dataset.firstPointsMs = Math.round(performance.now() - t0);
-      loader.done("points", `${n(p.n)} legacy sites drawn`);
+      loader.done("points", `${n(p.n)} abandoned and closed sites drawn`);
     } else loader.done("points", "skipped: the URL asks for a filtered view");
     const L = await ready.engine;
     X = { ...L.cols, name: L.name, ids: L.ids }; meta = L.meta;

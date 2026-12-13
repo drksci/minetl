@@ -1,13 +1,15 @@
 # Universe of discourse: AMA's site status. `schema.STATUS` must list exactly these terms.
 # `quinten` gives the equivalent term in Quinten's occurrence_status, for lineage.
+# `label` is the one word the site shows for each status, everywhere (owner, 2026-12-13); it lives
+# only here and reaches the explorer through data/gold/explore (python -m ama.explore).
 name: site_status
 label: Site status
 description: Lifecycle status of a mine site or occurrence, harmonised across sources
-version: 1
+version: 2
 terms:
   OPERATING:        {label: Operating, description: Producing now, quinten: ACTIVE}
   INTERMITTENT:     {label: Intermittent, description: Worked seasonally or on and off, quinten: INACTIVE}
-  CARE_MAINTENANCE: {label: Care and maintenance, description: Operations suspended, quinten: CARE_MAINTENANCE}
+  CARE_MAINTENANCE: {label: Mothballed, description: 'Not operating, kept under care and maintenance by an operator; may restart', quinten: CARE_MAINTENANCE}
   CLOSED:           {label: Closed, description: 'Ceased, shut or historic; no remediation information', quinten: HISTORIC, legacy: true}
   ABANDONED:        {label: Abandoned, description: The source explicitly says abandoned, quinten: ABANDONED, legacy: true}
   REHABILITATED:    {label: Rehabilitated, description: Closed and remediated, quinten: REHABILITATED, legacy: true}
