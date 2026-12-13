@@ -77,15 +77,15 @@ typed arrays and every count runs over those.
 | What | Where | Result |
 |---|---|---|
 | First points drawn | local | 0.4–0.6 s |
-| First points drawn | preview (version 476adb88), Mapbox, from the agent sandbox, 3 cold loads | 0.68, 0.68, 0.98 s |
-| Facets usable | preview, same runs | 0.96, 0.98, 1.19 s |
-| Query engine (DuckDB-WASM) ready, in the background | preview, same runs | 5.5, 5.9, 6.0 s |
+| First points drawn | preview (version 263714c1, 135,601 sites after main's #36), Mapbox, from the agent sandbox, 3 cold loads | 1.00, 1.24, 1.25 s |
+| Facets usable | preview, same runs | 1.25, 1.52, 1.60 s |
+| Query engine (DuckDB-WASM) ready, in the background | preview, same runs | 7.4, 7.5, 8.1 s |
 | Facet update (filter change to counts, chips and results on screen) | local smoke test | median 15–19 ms (after the rail was made incremental) |
 | Facet update | CI runner, first commit (before the incremental rail) | median 49–58 ms, worst 98 ms |
-| Facet update | preview, 18 toggles | median 26 ms, worst 78 ms (the first toggle of a page) |
-| Worker count pass over 115,906 sites | local | 2–25 ms |
-| Map redraw handed to the map's worker | preview | 4–26 ms (`dataset.mapMs`, measured apart from the facet update) |
-| Facet file | `explore/all.json` | 8.2 MB, 2.9 MB brotli as served |
+| Facet update | preview, 18 toggles | median 25 ms, worst 70 ms (the first toggle of a page) |
+| Worker count pass over all sites | local | 2–25 ms |
+| Map redraw handed to the map's worker | preview | 5–45 ms (`dataset.mapMs`, measured apart from the facet update) |
+| Facet file | `explore/all.json` | 9.6 MB raw, about 3 MB brotli as served |
 
 `document.body.dataset` exposes `firstPointsMs`, `facetsReadyMs`, `dbReadyMs`, `facetMs`,
 `facetComputeMs` and `mapMs`.
