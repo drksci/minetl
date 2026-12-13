@@ -43,8 +43,9 @@ row and parent and child sites.
    ranks added).
 5. **Nothing is silently dropped.** Every table is landed or excluded with a reason; every column has
    a disposition; every unhandled value is counted.
-6. **Rules first, models second, people last.** A model writes rules that run deterministically; it
-   reads individual rows only for what no rule can express; a person reviews definitions, not rows.
+6. **Rules first, models second, people last.** A model writes rules that run deterministically, as
+   an automatic stage of the platform; it reads individual rows only for what no rule can express; a
+   person reviews what the checks set aside, not every definition.
 7. **Reuse before writing.** Maintained libraries and published standards are used wherever they fit
    (section 15).
 8. **Readable by people and by agents.** Every entity has a page and a Markdown card compiled from the
@@ -289,11 +290,30 @@ never executed one. This closes the loop:
 5. **Repeat** on the residual until nothing is unclassified or the residual is below a stated floor.
 6. **Residual** rows go to per-row extraction (7.3).
 
-The model writes rules, not values: cost scales with the number of distinct patterns, not rows, and
-the result is reproducible. The compiler runs offline or from a manual workflow, on a new product or
-on drift, under a token budget, through the Batch API with prompt caching. Its output is a pull
-request of mapping YAML and crosswalk rows for review. The scheduled pipeline stays free of models
-(SPEC 13 holds).
+The model writes rules, not values: cost scales with the number of distinct patterns, not rows.
+
+**It is part of the platform, not a development step (D86).** The compiler is a pipeline stage that
+runs by itself in the workflow whenever profiling finds something no rule covers: a new product, a
+new table or column, a new value shape. It uses the `ANTHROPIC_API_KEY` Actions secret, the Batch
+API and prompt caching, under a token budget per run and per month that stops it, not the sync.
+
+- **Determinism is kept by pinning the output, not by avoiding the model.** A compiled rule is an
+  artefact with an identity: the hash of the profile cluster it was written for, the prompt version
+  and the model. It is stored with the mappings and named in the edition lock. A rebuild reads the
+  pinned rule and never calls the model again; the same inputs give the same bytes.
+- **A rule is accepted automatically only if it proves itself**: it must cover what it claims on the
+  full column, agree with a held-out sample the model did not see, leave every reference record's
+  output unchanged (or change only records in the cluster it targets), and keep the ledger balanced.
+  A rule that passes goes live in that sync and is listed in the run's report; one that fails, or
+  that touches a published view's meaning (a status map, a unit, a key), is set aside and opened as a
+  pull request for a person.
+- **Nothing waits on it.** Values no accepted rule covers stay as text with an `infer` or `display`
+  facet and are counted in the ledger, so a sync always completes.
+- Profiling, relationship discovery and the ledger are plain computation and run every sync with no
+  model at all.
+
+Per-record enrichment (reading individual rows or documents) remains a separate, opt-in pass under
+SPEC-UOD section 7.
 
 ### 7.3 Text
 
@@ -589,8 +609,9 @@ Changed by this design, each in the pull request that builds it: SPEC 1 rule 1 (
 database"), SPEC 3 to 7 and 9 (layers, catalogue entry, silver schema, mappings, features), D7, D46
 (raw responses now kept), D65 and AGENTS rule 6 (the access ladder), D76 (built on this model).
 
-Kept: ids and permalinks, the licence gate, D31, D39, D61, D73, D75, D77, D79, D80, no model in the
-scheduled pipeline, deterministic byte-identical rebuilds.
+Kept: ids and permalinks, the licence gate, D31, D39, D61, D73, D75, D77, D79, D80, deterministic
+byte-identical rebuilds. Changed by D86: SPEC 13's "no model in scheduled jobs" now reads "no model
+output reaches data except through a pinned, tested rule or the inferred columns".
 
 For the owner:
 
