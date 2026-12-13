@@ -54,6 +54,8 @@ attributes:
   - {id: hazard_raw, entity: feature, role: raw, tables: [silver, gold], type: text}
   - {id: remediation_status, entity: feature, label: Remediation, type: term, unknown_value: UNKNOWN, tables: [silver, gold], survivorship: none, facet: {control: checklist, order: by_count}}
   - {id: depth_m, entity: feature, label: Depth, type: number, unit: m, tables: [silver, gold], survivorship: none, facet: {control: range}}
+  - {id: depth_min_m, entity: feature, label: Depth (lower bound), type: number, unit: m, tables: [silver, gold], survivorship: none}
+  - {id: depth_max_m, entity: feature, label: Depth (upper bound), type: number, unit: m, tables: [silver, gold], survivorship: none}
   - {id: position, entity: feature, label: Position, type: position, columns: [lon, lat], tables: [silver, gold], survivorship: none}
   - {id: coord_crs_src, entity: feature, role: meta, tables: [silver, gold], type: text}
   - {id: country, entity: feature, label: Country, type: text, catalogue: true, tables: [silver, gold], survivorship: none}

@@ -50,8 +50,8 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
     silver = str(config.silver_dir(source_id) / "*.parquet")
     bronze = str(config.DATA / "bronze" / source_id / "*.parquet")
     for name, spec in mapping["fields"].items():
-        if spec.get("op") != "map":
-            continue
+        if spec.get("op") != "map" and not (spec.get("op") == "lookup" and config.entity(config.all_sources()[source_id]) == "feature"):
+            continue  # a feature's lookup (depth bands) must be complete too; a site's (regions) may be partial by design
         known = set(mapping["maps"][spec["map"]])
         cols = spec["from"] if isinstance(spec["from"], list) else [spec["from"]]  # a list: the first non-blank value wins
         expr = "coalesce(" + ", ".join(f'nullif(trim("{c}"), \'\')' for c in cols) + ")"
