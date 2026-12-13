@@ -11,7 +11,8 @@
   "withheld_by_licence",
   "no_rule_yet",
   "budget_reached",
-  "publisher_count_mismatch"
+  "publisher_count_mismatch",
+  "no_subject"
  ],
  "tables": {
   "105": {
@@ -34,6 +35,18 @@
     {
      "count": 407,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 407,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 407
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -59,6 +72,18 @@
      "count": 38,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 38,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 38
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -82,6 +107,18 @@
     {
      "count": 99,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 99,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 99
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -107,6 +144,18 @@
      "count": 2,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 2
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -130,6 +179,18 @@
     {
      "count": 1028,
      "stage": "staged",
+     "stopped": {
+      "no_subject": 8
+     }
+    },
+    {
+     "count": 1020,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 1020,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -155,6 +216,16 @@
      "count": 10439,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 10439,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 10439,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -178,6 +249,18 @@
     {
      "count": 337,
      "stage": "staged",
+     "stopped": {
+      "no_subject": 9
+     }
+    },
+    {
+     "count": 328,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 328,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -203,6 +286,18 @@
      "count": 275,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 275,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 275
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -226,6 +321,18 @@
     {
      "count": 8345,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 8345,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 8345
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -251,6 +358,18 @@
      "count": 166,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 166,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 166
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -274,6 +393,18 @@
     {
      "count": 113,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 113,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 113
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -299,6 +430,18 @@
      "count": 1714,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 1714,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 1714
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -322,6 +465,18 @@
     {
      "count": 118,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 118,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 118
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -347,6 +502,18 @@
      "count": 110,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 110,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 110
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -371,6 +538,18 @@
      "count": 424,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 424,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 424
+     }
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   }
@@ -380,7 +559,9 @@
   "rows_by_stage": {
    "discovered": 23615,
    "fetched": 23615,
+   "mapped": 23598,
    "persisted": 23615,
+   "resolved": 11787,
    "staged": 23615
   },
   "tables": 15

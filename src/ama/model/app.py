@@ -134,10 +134,66 @@ def run(products=engine.QUEENSLAND, db_path: pathlib.Path | None = None, store=N
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m ama.model", description="Build the canonical model (SPEC-MODEL) for staged products.")
     ap.add_argument("--product", action="append", help="product id (repeatable; default the three Queensland products, in order)")
+    ap.add_argument("--ledger", action="store_true", help="only append the mapped and resolved stages to the ledgers (after `python -m ama.gold`)")
     a = ap.parse_args(argv)
+    if a.ledger:
+        probs = extend_ledgers(tuple(a.product) if a.product else engine.QUEENSLAND)
+        for p, pr in probs.items():
+            print(f"ledger: {p} problems={len(pr)}" + (f" first={pr[0]}" if pr else ""))
+        return 1 if any(probs.values()) else 0
     out = run(tuple(a.product) if a.product else engine.QUEENSLAND)
     print(f"model: components={out['components']} mapped={out['mapped']} unchanged={out['unchanged']}")
     for p, r in out["results"].items():
         stm = sum(mt.statements.num_rows for mt in r.tables.values())
         print(f"model: {p} tables={len(r.tables)} statements={stm} checks={json.dumps(r.checks, default=str, sort_keys=True)[:300]}")
     return 0
+
+
+def extend_ledgers(products=engine.QUEENSLAND, gold_dir=None) -> dict[str, list[str]]:
+    """Append `mapped` and `resolved` to each table's ledger (SPEC-INGEST 13.1, L3b step 14) from the canonical
+    records and gold. staged -> mapped: a `staged_only` or `exclude` table stops every row as `excluded_table`; a row
+    whose subject is in neither release stops as `no_subject`. mapped -> resolved: a row is resolved when its subject is
+    a gold site member or a gold feature; a subject of a namespace gold does not read yet (coal and 2017-only sites, new
+    workings, places) stops as `no_rule_yet`. Returns the ledger problems per product (empty = balanced)."""
+    import duckdb
+    from ..stage import ledger as L
+    gold_dir = gold_dir or config.DATA / "gold"
+    members = {r[0] for r in duckdb.sql(f"SELECT site_uid FROM read_parquet('{gold_dir}/site_members.parquet')").fetchall()}
+    feats = {r[0] for r in duckdb.sql(f"SELECT feature_uid FROM read_parquet('{gold_dir}/features/*/*.parquet')").fetchall()}
+    known = members | feats
+    out = {}
+    for p in products:
+        path = config.MANIFESTS / "ledger" / f"{p}.json"
+        led = json.loads(path.read_text())
+        m = mapping2.load(p)
+        for tid, t in led["tables"].items():
+            stages = [s for s in t["stages"] if s["stage"] in L.L2_STAGES]
+            staged = stages[-1]["count"]
+            try:
+                key, spec = m.spec_for(tid)
+            except mapping2.MappingError:
+                key, spec = None, {"disposition": "exclude"}
+            if spec.get("disposition") != "map":
+                stages[-1] = L.stage_entry(stages[-1]["stage"], staged, {**stages[-1]["stopped"], "excluded_table": staged})
+                stages += [L.stage_entry("mapped", 0), L.stage_entry("resolved", 0)]
+            else:
+                f = config.ROOT / "canonical" / "records" / p / f"{engine.ids.table_segment(key)}.parquet"
+                recs = pq.read_table(f).to_pylist() if f.exists() else []
+                mapped = [r for r in recs if r["stage"] == "mapped"]
+                no_subj = sum(1 for r in recs if r["reason"] == "no_subject")
+                stopped = dict(stages[-1]["stopped"])
+                if no_subj:
+                    stopped["no_subject"] = no_subj
+                if len(recs) != staged:
+                    stopped["no_key"] = stopped.get("no_key", 0) + staged - len(recs) - 0
+                stages[-1] = L.stage_entry(stages[-1]["stage"], staged, stopped)
+                res = sum(1 for r in mapped if r["subject_id"] in known)
+                stages += [L.stage_entry("mapped", len(mapped), {"no_rule_yet": len(mapped) - res} if len(mapped) - res else None), L.stage_entry("resolved", res)]
+            t["stages"] = stages
+        led["reasons"] = list(L.REASONS)
+        led["problems"] = L.check(led)
+        led["totals"] = L.totals(led)
+        from ..stage import pretty
+        path.write_text(pretty(led))
+        out[p] = led["problems"]
+    return out

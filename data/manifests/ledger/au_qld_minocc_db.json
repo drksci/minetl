@@ -11,7 +11,8 @@
   "withheld_by_licence",
   "no_rule_yet",
   "budget_reached",
-  "publisher_count_mismatch"
+  "publisher_count_mismatch",
+  "no_subject"
  ],
  "tables": {
   "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Biblio": {
@@ -34,6 +35,20 @@
     {
      "count": 62045,
      "stage": "staged",
+     "stopped": {
+      "no_subject": 2756
+     }
+    },
+    {
+     "count": 59289,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 1
+     }
+    },
+    {
+     "count": 59288,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -58,6 +73,20 @@
     {
      "count": 29956,
      "stage": "staged",
+     "stopped": {
+      "no_subject": 818
+     }
+    },
+    {
+     "count": 29138,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 5
+     }
+    },
+    {
+     "count": 29133,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -83,6 +112,18 @@
      "count": 15718,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 15718,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 4
+     }
+    },
+    {
+     "count": 15714,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -106,6 +147,18 @@
     {
      "count": 21371,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 21371,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 3
+     }
+    },
+    {
+     "count": 21368,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -131,6 +184,18 @@
      "count": 17811,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 17811,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 4
+     }
+    },
+    {
+     "count": 17807,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -154,6 +219,18 @@
     {
      "count": 21290,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 21290,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 9
+     }
+    },
+    {
+     "count": 21281,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -179,6 +256,18 @@
      "count": 21290,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 21290,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 9
+     }
+    },
+    {
+     "count": 21281,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -202,6 +291,16 @@
     {
      "count": 8916,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 8916,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 8916,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -227,6 +326,18 @@
      "count": 76293,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 76293,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 10
+     }
+    },
+    {
+     "count": 76283,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -250,6 +361,18 @@
     {
      "count": 39064,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 39064,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 10
+     }
+    },
+    {
+     "count": 39054,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -275,6 +398,18 @@
      "count": 11557,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 11557,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 2
+     }
+    },
+    {
+     "count": 11555,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -298,6 +433,18 @@
     {
      "count": 20725,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 20725,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 4
+     }
+    },
+    {
+     "count": 20721,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -323,6 +470,18 @@
      "count": 7408,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 7408,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 1
+     }
+    },
+    {
+     "count": 7407,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -346,6 +505,18 @@
     {
      "count": 1467,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 1467,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 1
+     }
+    },
+    {
+     "count": 1466,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -371,6 +542,18 @@
      "count": 3926,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 3926,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 4
+     }
+    },
+    {
+     "count": 3922,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -394,6 +577,18 @@
     {
      "count": 51978,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 51978,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 8
+     }
+    },
+    {
+     "count": 51970,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -419,6 +614,16 @@
      "count": 219,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 219,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 219,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -443,6 +648,18 @@
      "count": 3753,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 3753,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 1
+     }
+    },
+    {
+     "count": 3752,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -466,6 +683,20 @@
     {
      "count": 21251,
      "stage": "staged",
+     "stopped": {
+      "no_subject": 1
+     }
+    },
+    {
+     "count": 21250,
+     "stage": "mapped",
+     "stopped": {
+      "no_rule_yet": 9
+     }
+    },
+    {
+     "count": 21241,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -476,7 +707,9 @@
   "rows_by_stage": {
    "discovered": 436038,
    "fetched": 436038,
+   "mapped": 432463,
    "persisted": 436038,
+   "resolved": 432378,
    "staged": 436038
   },
   "tables": 19
