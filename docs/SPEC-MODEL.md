@@ -334,6 +334,8 @@ profile: {...}                   # documentation: value counts at mapping time
 
 ### 6.3 Lines: exactly one disposition per column
 
+In a mapping, `shape` names the staged `_geometry` column (with `_crs`, `_lon`, `_lat`); it is not a publisher column.
+
 | Disposition | Form | Meaning |
 |---|---|---|
 | `key` | `key: native_id \| subject \| part \| group` | the entity's native id; the subject's key; part of a composite key; a grouping column |

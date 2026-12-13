@@ -27,7 +27,7 @@ class Unit:
 
     product: str
     kind: str  # "service" | "original"
-    key: str  # 16 hex characters of the hash of the object hashes
+    key: str  # 16 hex characters of the hash of the object hashes (a service unit: and its table id)
     objects: tuple[str, ...]
     table: str | None = None  # service: the table id
     name: str | None = None
@@ -123,7 +123,8 @@ def units(manifest: dict) -> list[Unit]:
             continue
         key = t.get("key") or ()
         out.append(Unit(
-            product=product, kind="service", key=sha256_hex("|".join(objs).encode())[:16], objects=objs,
+            product=product, kind="service", key=sha256_hex(("|".join(objs) + "|" + tid).encode())[:16], objects=objs,  # table id and objects: empty layers share one empty object
+           
             table=tid, name=t.get("name") or tid, fields=_fields(t.get("fields")),
             geometry_type=t.get("geometry_type"), crs=normalise_crs(t.get("crs")),
             publisher_rows=t.get("publisher_rows"), rows=t.get("rows"),

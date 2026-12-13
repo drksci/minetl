@@ -361,6 +361,8 @@ _KIND_WORDS = (
 
 def access_kind(type_name: str) -> str:
     t = type_name.lower()
+    if re.search(r"(?:numeric|decimal)\s*\(\s*\d+\s*,\s*0\s*\)", t):
+        return "int"  # a numeric with scale 0 holds whole numbers (SITE_NO Numeric (6, 0))
     for word, kind in _KIND_WORDS:
         if word in t:
             return kind
@@ -377,7 +379,7 @@ def parse_schema(text: str) -> tuple[dict[str, list[tuple[str, str]]], list[dict
         name = next(g for g in m.groups()[:3] if g)
         cols: list[tuple[str, str]] = []
         for line in m.group(4).split("\n"):
-            lm = re.match(r"\s*" + ident + r"\s+([^,\n]*?)\s*(?:NOT NULL|DEFAULT.*)?,?\s*$", line, re.I)
+            lm = re.match(r"\s*" + ident + r"\s+([^\n]*?)\s*(?:NOT NULL|DEFAULT.*)?,?\s*$", line, re.I)
             if lm:
                 cols.append((next(g for g in lm.groups()[:3] if g), lm.group(4).strip()))
         tables[name] = cols
