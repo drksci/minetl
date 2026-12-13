@@ -333,11 +333,24 @@ set from a first measurement.
 Depends on: S1, PM3. Nearby sites, same goldfield, maps and books that include a site,
 and the reverse links from maps and books.
 
+### H0. Hugging Face slice (Sonnet; reviewed by the lead)
+
+Blocked until `HUGGINGFACE_TOKEN` is an Actions secret and the namespace is chosen. Read
+SPEC-HF.md. Files: `src/ama/publish.py` (new), `tests/test_publish.py`,
+`.github/workflows/hf-slice.yml` (manual dispatch only). Publish the Palmer River
+fixture (gold rows inside `[143.7,-16.6,144.4,-15.9]`, with their members and silver
+rows) to a **private** scratch dataset in one `create_commit`, tag it, and read it back
+by commit hash with DuckDB and `datasets`. Measure whether Parquet written with
+content-defined chunking is still byte-identical between two builds, and report upload
+size for a one-row change with and without it. Done when: the round-trip, idempotence
+and stale-parent tests of SPEC-HF section 8 pass in the workflow run, and the token
+appears in no log.
+
 ### H1. Mirror to Hugging Face (Sonnet)
 
 Depends on: T7, C1. Read SPEC section 8.1 and `docs/research/huggingface.md`. Files:
 `src/ama/publish.py`, the dataset-card generator, tests, a step in `sync.yml` that runs
-only when `HF_TOKEN` is set. Publish with one `create_commit` against the expected
+only when the secret `HUGGINGFACE_TOKEN` is set. Publish with one `create_commit` against the expected
 parent plus a tag, never through per-file file-system writes; verify the calls against
 current `huggingface_hub` documentation first. Without a token the step is skipped with
 a notice. The dataset is created private.
@@ -348,6 +361,51 @@ Depends on: H1 having run cleanly for several syncs, and the owner's go-ahead. M
 Hugging Face the default base in `catalog/storage.yaml`, publish editions instead of
 committing data to `main`, reduce `data/` in git to fixtures, pin the edition in CI and
 in the site build.
+
+### H3. Licence gate, dataset cards and edition manifest (Sonnet; gate reviewed by Opus)
+
+Depends on: H1, C1. The gate function and its adversarial test (SPEC-HF section 7);
+README dataset cards generated from the card schema with `configs` for every table;
+`editions/<id>.json` written last; the generated changelog. Done when: the viewer API
+reports every config valid on the private repositories, and the gate test fails if the
+gate is removed.
+
+### H4. OCR pilot on a GPU job (Opus designs the evaluation; Sonnet builds)
+
+Depends on: H3, a document source with a confirmed licence, and credit for Jobs. Run two
+candidate models from research/huggingface-compute-models.md over the same 200 pages,
+hand-check 40, record character error rate, cost and minutes, and publish `pages` with
+full stamps. Done when: the report names a model or says none is good enough.
+
+### H5. Site text embeddings on the runner (Haiku builds, Sonnet reviews)
+
+Depends on: H3. One permissively licensed small model on CPU; `site_text_embeddings`
+with stamps; a test that the same input gives the same vectors.
+
+### IM1. Imagery port and Digital Earth Australia adapters, fixture slice (Sonnet; reviewed by the lead)
+
+Read SPEC-IMAGERY.md. Files: `src/ama/imagery/` (new: port, `stac_cog` adapter, selection,
+chip writer), `catalog/imagery.yaml`, `tests/test_imagery*.py`, an `imagery` dependency
+group. Check `pystac-client` and `rasterio` against current documentation first. Capture
+the full series for the fixture site and for 20 Palmer River sites; publish to a private
+dataset; report real chip sizes, request counts and minutes, and correct the estimates
+in the spec. Done when: the acceptance tests of SPEC-IMAGERY section 6 pass.
+
+### IM2. Historical aerial photographs (Sonnet; licence read by the lead)
+
+Depends on: IM1. Read the licence that covers Geoscience Australia's scanned frames (not
+only the index) and record it; if it allows, the `aerial_frames` adapter and index for
+the fixture areas. If not, index rows only and say so.
+
+### IM3. Scale-out by interest tier (Sonnet)
+
+Depends on: IM1, I1 (interest inputs), H3. Tiers 1 and 2 in full, then `current` and
+`earliest` for every legacy site, as a resumable scheduled job with a budget.
+
+### IM4. Other countries (Sonnet)
+
+Depends on: IM1 and reading the Copernicus Sentinel terms. Earth Search Sentinel-2
+through the same `stac_cog` adapter.
 
 ### F1. Inferred disturbance footprints, experimental (Opus; reviewed by the lead)
 

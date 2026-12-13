@@ -563,7 +563,9 @@ Conditions: a public dataset is public redistribution and has the same gate as m
 this repository public (South Australia's licence is still inferred, D5). If Hugging
 Face is unreachable during a sync, the sync fails with no partial edition and retries
 next run. Needs a namespace and a fine-grained write token for that one repository as
-the Actions secret `HF_TOKEN`; neither exists yet, so GitHub remains the working store.
+the Actions secret `HUGGINGFACE_TOKEN`; neither is in place yet, so GitHub remains the working
+store. The repository layout, tables, binaries, model outputs, editions and migration are
+specified in [SPEC-HF.md](SPEC-HF.md), which supersedes the single-repository picture above.
 
 **Compute.** Not needed now. Embedding about 120,000 short records needs only a CPU
 runner with a small permissively licensed model. Hugging Face Jobs (billed per minute,
