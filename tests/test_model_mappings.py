@@ -50,3 +50,60 @@ def test_a_broken_mapping_is_reported():
     m = mapping2.Mapping({"format": 2, "product": "p", "mapping_version": 1, "tables": {"t": {"disposition": "map", "columns": {"a": {"map": "name", "key": "native_id"}, "b": {"exclude": {"reason": "because"}}}}}})
     out = mapping2.validate(m, {"t": ["a", "b", "c", "_row"]}, REG)
     assert any("exactly one disposition" in p for p in out) and any("exclude reason" in p for p in out) and any("'c' has no disposition" in p for p in out)
+
+
+# ---------------------------------------------------------------------------------------------- the engine runs them
+
+# What a rule may leave unhandled, as rules.yaml or the mapping declares it (counted, never dropped):
+DECLARED_UNHANDLED = {
+    ("au_qld_minocc_db", "Explorer", "tenure_ref_v1"): 13,           # rules.yaml tenure_ref_v1 unhandled 13
+    ("au_qld_minocc_db", "Production", "production_items_v1"): 2,    # rules.yaml production_items_v1 unparsed_rows 2
+    ("au_qld_minocc_db", "OreObs", "route_null:VALUE"): 29,          # mapping: "29 null (no statement, counted)"
+    ("au_qld_miningresources", "104", "size_band_v1"): 3,            # "MILLION TONES" (publisher's spelling): reported to the lead
+}
+
+
+@pytest.fixture(scope="module")
+def queensland():
+    import glob
+    if not glob.glob(str(config.ROOT / "stage" / "au_qld_minocc_db" / "*")):
+        pytest.skip("the Queensland products are not staged on this machine")
+    from ama.model import engine
+    return engine.run_products(write=False)
+
+
+def test_every_queensland_table_maps_with_only_declared_unhandled(queensland):
+    seen = {}
+    for p, res in queensland.items():
+        m = mapping2.load(p)
+        mapped = {k for k, s in m.tables.items() if s.get("disposition") == "map"}
+        assert mapped == set(res.tables), p
+        for k, mt in res.tables.items():
+            for rule, n in mt.unhandled.items():
+                seen[(p, k, rule)] = n
+            assert not mt.drift, (p, k, mt.drift)
+    assert seen == DECLARED_UNHANDLED
+
+
+def test_row_kinds_build_their_entities_and_relations(queensland):
+    db = queensland["au_qld_minocc_db"].tables
+    assert db["Production"].entities["activity"].num_rows == 7408 and db["Resources"].entities["measure"].num_rows == 1467
+    assert db["Biblio"].entities["document"].num_rows == 7013  # 62,045 rows cite 7,013 BR documents: one entity each
+    assert db["Company reports"].entities["document"].num_rows == 8366
+    assert {r["relation"] for r in db["Tenure"].relations.to_pylist()} == {"site_tenure", "tenure_party"}
+    texts = [r for r in db["Text"].statements.to_pylist() if r["attribute"] == "narrative"]
+    assert len({(r["subject_id"], r["x_kind"]) for r in texts}) <= 35794
+    withheld = [r for r in texts if r["note"] == "publish:false"]
+    assert 0 < len(withheld) <= 131 and {r["x_kind"] for r in withheld} <= {"FIELD_RECORD", "SIGNIFICANCE"}  # PERSONAL NOTES (130 rows), ABORIGINAL SIGNIFICANT SITE (1)
+    am = queensland["au_qld_abandonedmines"].tables
+    assert am["44"].statements.num_rows > 0 and am["60"].statements.num_rows > 0 and am["14"].entities["place"].num_rows == 99
+
+
+def test_overlap_and_checks(queensland):
+    db = queensland["au_qld_minocc_db"]
+    loc = db.overlap["Location"]
+    assert loc["name:differ"] == 102  # the 2017 names that differ become former names (SPEC-MODEL 7.2)
+    names = [r for r in db.tables["Location"].statements.to_pylist() if r["attribute"] == "name"]
+    assert sum(r["n_kind"] == "former" for r in names) == 102 and all(r["rank"] == "normal" for r in names)
+    dc = db.checks["depth_consistency_v1"]
+    assert "au_qld_minocc:578045" in dc["failing_subjects"]  # Albion

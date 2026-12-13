@@ -183,3 +183,38 @@ def test_commodity_and_size_figures():
     assert len(parts) == 31770 and collections.Counter(x["size"] for x in parts)["vs"] == 29591
     bands = [w.size_band(v) for v in L.column("main_occur_size_def").to_pylist() if v]
     assert len(bands) == 20976 and None not in bands
+
+
+# ---------------------------------------------------------------------------------------------- checks and corrections
+
+def _st(subject, attribute, q=None, product="p", t_from=None, t_to=None, kind="site", vt="quantity"):
+    from ama.model import statements as S
+    value = S.quantity(q, "m", None, "m") if vt == "quantity" else S.time(t_from, t_to, "year")
+    return S.make(record_id=f"ama://record/au-qld/{product}/t/1", subject_id=subject, subject_kind=kind, attribute=attribute, value=value,
+                  evidence=f"{product}/t/1/c")
+
+
+def test_depth_consistency_fails_albion_and_spares_a_shaft():
+    from ama.model import checks
+    rows = [_st("albion", "depth_m", 2015.0), _st("albion", "length_m", 115.0), _st("albion", "width_m", 15.0),
+            _st("shaft", "depth_m", 700.0), _st("shaft", "length_m", 2.0),
+            _st("deep", "depth_m", 1600.0), _st("deep", "depth_m", 1550.0, product="other")]  # corroborated by another publisher
+    rep = checks.depth_consistency_v1(rows, {"rank": "deprecated", "reason": "check:depth_consistency_v1", "confidence_factor": 0.2})
+    assert rep["failing_subjects"] == ["albion"] and rows[0]["rank"] == "deprecated" and rows[0]["checks_failed"] == ["depth_consistency_v1"]
+    assert abs(rows[0]["confidence"] - 0.2) < 1e-6 and rows[3]["rank"] == rows[5]["rank"] == "normal"
+    rows2 = [_st("x", "depth_m", 1600.0, product="a"), _st("x", "depth_m", 1600.0, product="b")]
+    assert checks.depth_consistency_v1(rows2, {"rank": "deprecated"}, {"b": "a"})["fails"] == 2  # one publisher: no corroboration
+
+
+def test_period_order_and_corrections():
+    from ama.model import checks
+    D = dt.date
+    rows = [_st("a1", "period", kind="activity", vt="time", t_from=D(1910, 1, 1), t_to=D(1905, 1, 1)),
+            _st("a2", "period", kind="activity", vt="time", t_from=D(2010, 1, 1), t_to=D(2019, 1, 1)),
+            _st("a3", "period", kind="activity", vt="time", t_from=D(1900, 1, 1), t_to=D(1901, 1, 1))]
+    ents = {"a1": {"t_from": D(1910, 1, 1), "t_to": D(1905, 1, 1)}}
+    assert checks.period_order_v1(rows, {"rank": "deprecated"}, 2017, ents)["fails"] == 2 and rows[2]["rank"] == "normal" and ents["a1"]["t_from"] is None
+    st = [_st("s", "depth_m", 2015.0)]
+    added = checks.apply_corrections(st, [{"id": "c1", "subject": "s", "attribute": "depth_m", "value": {"q_value": 15.0, "q_si": 15.0}, "reason": "r", "author": "a", "date": "2026-12-13"}])
+    assert st[0]["rank"] == "deprecated" and st[0]["reason"] == "correction:c1" and added[0]["rank"] == "preferred" and added[0]["q_value"] == 15.0
+    assert checks.load_corrections() == []  # catalog/pins/corrections.yaml: none needed for Queensland

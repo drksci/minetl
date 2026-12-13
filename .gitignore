@@ -10,4 +10,7 @@ docs/ux/data/
 evidence/
 /stage/
 /profile/
+/canonical/
+/views/
+/.cocoindex_model_db/
 .cocoindex_stage_db/

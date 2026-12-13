@@ -135,7 +135,7 @@ def compat_features(source_id: str, canonical: dict, source: dict | None, legacy
     rels = collections.defaultdict(list)
     for r in (relations if relations is not None else canonical["relations"]).to_pylist():
         if r["relation"] == "site_working" and r["link_rule"] == "ref":
-            rels[r["from_id"]].append(r)
+            rels[r["to_id"]].append(r)  # site -> working
     hashes = {r["subject_id"]: r["row_hash"] for r in canonical["records"].to_pylist() if r["subject_id"]}
     rows = []
     for c in sorted(cores, key=lambda c: c["native_id"]):
@@ -150,7 +150,7 @@ def compat_features(source_id: str, canonical: dict, source: dict | None, legacy
         row["feature_type"] = row["feature_type"] or "OTHER"
         row["remediation_status"] = row["remediation_status"] or "UNKNOWN"
         link = rels.get(c["feature_uid"])
-        row["site_native_ref"] = link[0]["to_id"].split(":", 1)[1] if link else None
+        row["site_native_ref"] = link[0]["from_id"].split(":", 1)[1] if link else None
         row["lon"], row["lat"] = c.get("lon"), c.get("lat")
         row["coord_crs_src"] = legacy.get("constants", {}).get("coord_crs_src")
         for k in ("country", "admin1", "licence"):
