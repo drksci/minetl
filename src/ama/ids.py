@@ -125,14 +125,15 @@ def artifact(data: bytes) -> Id:
 
 
 def site_permalink(i: Id, name_slug: str = "") -> str:
-    """The flat page URL of SPEC-PERMALINKS: one segment, the id last (or before `-v<n>`)."""
+    """The page URL of SPEC-PERMALINKS: one hyphenated segment at the site root,
+    `/dossier-ama-<slug>-<id>`, the id last (or before `-v<n>`)."""
     assert i.kind == "site"
-    return f"/dossier-ama/{name_slug + '-' if name_slug else ''}{i.segments[0]}" + (f"-v{i.version}" if i.version else "")
+    return f"/dossier-ama-{name_slug + '-' if name_slug else ''}{i.segments[0]}" + (f"-v{i.version}" if i.version else "")
 
 
 def from_site_permalink(path: str) -> Id:
-    """Read the id back from a flat URL; the slug is decoration. Older nested forms
-    (`/dossier-ama/site/<slug>-<id>`) are accepted too, so their redirects can be built."""
+    """Read the id back from a flat URL; the slug is decoration. Older forms
+    (`/dossier-ama/<slug>-<id>`, `/dossier-ama/site/<slug>-<id>`) are accepted too, so their redirects can be built."""
     last = path.rstrip("/").rsplit("/", 1)[-1]
     m = re.fullmatch(r"(?:.*-)?([a-z2-7]{10})(?:-v(\d+))?", last)
     if not m:

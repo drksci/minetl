@@ -83,7 +83,7 @@ The explorer redesigned on the merged map module with the Mapbox basemap.
 | Facet rail with live counts | commodity (grouped, include and exclude), status, state, year, has production, legacy; kind and interest tier where the data supports them, marked provisional |
 | Area | state entry view with counts, breadcrumbs, one jump box (names, ids, coordinates), radius |
 | Site drawer over the results | card facts, sources and provenance, nearby, open in maps |
-| Paths | the explorer at `/dossier-ama/explore`; a small static landing at `/dossier-ama/`; old shared links forwarded |
+| Paths | the explorer at `/dossier-ama-explore`; a small static landing at `/dossier-ama`; old shared links forwarded |
 | States | "Digging up…" loader with real steps, Site Induction on first run, empty states that say what to remove |
 | Everything in the URL; phone layout; keyboard; light and dark |
 
@@ -101,14 +101,14 @@ They join when their data exists.
 
 ### B2. The atlas is a site  (target: day 7)
 
-`/dossier-ama/` is the landing page and the index of everything, branching into static,
+`/dossier-ama` is the landing page and the index of everything, branching into static,
 crawlable pages (owner direction, DECISIONS D60). B1 already moves the explorer to
-`/dossier-ama/explore` and ships a small static landing; M2 builds the rest.
+`/dossier-ama-explore` and ships a small static landing; M2 builds the rest.
 
 | Scope | |
 |---|---|
 | Landing | what it is, live counts, state picker, featured sites, entry to the explorer, sources and licences; plain HTML |
-| Index pages, static and interlinked, every URL one flat segment (`/dossier-ama/gold-in-queensland`) | by state; by commodity; by status; state by commodity ("gold in Queensland"); by district or goldfield as boundaries arrive; each paginated, with counts, breadcrumbs, a light map, and a link to the same selection in the explorer |
+| Index pages, static and interlinked, every URL one flat segment (`/dossier-ama-gold-in-queensland`) | by state; by commodity; by status; state by commodity ("gold in Queensland"); by district or goldfield as boundaries arrive; each paginated, with counts, breadcrumbs, a light map, and a link to the same selection in the explorer |
 | One page per site | the card (provenance, licence, version), rendered by the Worker on request and cached, complete without JavaScript |
 | Data section, static and generated from the pinned edition and the registry (Quinten's console adapted to a public reader, read-only) | `/data/` overview with editions, counts, downloads and how to cite; `/data/sources/` and one page per source (publisher, access, licence, cadence, sync history, row counts, field mappings, known issues); `/data/tables/` and one page per table (schema, keys, sample rows); `/data/ontology/` (vocabularies with each source's raw values and counts); `/data/pipeline/` (stages, versions, changelog); `/data/licences/` |
 | Search visibility | canonical URLs from the id scheme, sitemap index split by type, JSON-LD (Place, Dataset, BreadcrumbList, ItemList), titles and descriptions generated from the data, no thin pages (an index with too few sites is merged upward or marked noindex), robots and llms.txt in line with drksci.com |
