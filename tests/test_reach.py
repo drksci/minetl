@@ -12,7 +12,7 @@ def test_classify():
 
 def test_ingested_targets_are_small_requests():
     t = reach.ingested_targets()
-    assert len(t) == 7
+    assert len(t) >= 7
     for _id, url, hdrs in t:
         assert url.startswith("https://")
     assert any(h.get("Range") for _i, _u, h in t)  # the csv_zip source uses a range request

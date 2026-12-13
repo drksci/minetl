@@ -1,18 +1,18 @@
 {
   "extent": [
     105.65,
-    -42.7279,
+    -43.59417,
     153.627,
     -10.07979
   ],
   "members": "site_members.parquet",
   "points": {
     "all": {
-      "n": 115906,
+      "n": 124160,
       "path": "points/all.json"
     },
     "legacy": {
-      "n": 47574,
+      "n": 51959,
       "path": "points/legacy.json"
     }
   },
@@ -45,6 +45,13 @@
       "legacy": 4510,
       "path": "sites/AU/AU-SA.parquet",
       "rows": 8801
+    },
+    {
+      "admin1": "AU-TAS",
+      "country": "AU",
+      "legacy": 4385,
+      "path": "sites/AU/AU-TAS.parquet",
+      "rows": 8254
     },
     {
       "admin1": "AU-VIC",

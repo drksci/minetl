@@ -1,0 +1,31 @@
+# Source -> silver mapping for au_tas_minocc (Tasmania, MRT All Mineral Occurrences, layer 0).
+# Profiled 2026-12-13: 8,301 rows, 8,298 distinct DEPOSIT_ID.
+source_id: au_tas_minocc
+mapping_version: 1
+fields:
+  name:                   {from: DEPOSIT_NAME, null_values: [Unnamed], confidence: 1.0, pinned: false}  # 3,439 rows say "Unnamed"
+  alt_names:              {from: ALIAS, op: split, sep: ",", confidence: 0.8, pinned: false}
+  status_raw:             {from: OPERATIONAL_STATUS, confidence: 1.0, pinned: false}
+  status:                 {from: OPERATIONAL_STATUS, op: map, map: status, confidence: 0.8, pinned: false}
+  site_class_raw:         {from: DEPOSIT_TYPE, confidence: 1.0, pinned: false}
+  working_type_raw:       {from: TYPE, confidence: 1.0, pinned: false}
+  commodities_raw:        {from: COMMODITIES, confidence: 1.0, pinned: false}
+  commodity_codes:        {from: COMMODITIES, op: split, sep: ",", confidence: 0.7, pinned: false}  # names, not codes; upper-cased by the transform
+  lon:                    {from: _lon, op: float, confidence: 1.0, pinned: false}
+  lat:                    {from: _lat, op: float, confidence: 1.0, pinned: false}
+  coord_accuracy_m:       {from: LOCATION_ACCURACY, op: float, confidence: 0.8, pinned: false}  # assumed metres; unit not stated on the layer
+  description:            {from: DESCRIPTION, confidence: 0.9, pinned: false}
+constants:
+  coord_crs_src: EPSG:4283
+maps:
+  # "Abandoned" is the source's own word. Prospects and mineralised areas were never mines.
+  status:
+    Abandoned: ABANDONED
+    Fully Operating: OPERATING
+    Occasionally Operating: INTERMITTENT
+    Non-operating: CLOSED
+    Prospect: UNDEVELOPED
+    Mineralised area: UNDEVELOPED
+    Mineral occurrence: UNDEVELOPED
+    New area: UNDEVELOPED
+    Unknown: UNKNOWN

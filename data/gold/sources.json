@@ -171,6 +171,42 @@
     "title": "SA Mines and Mineral Deposits (SARIG MINDEP)",
     "url": "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs"
   },
+  "au_tas_minocc": {
+    "admin1": "AU-TAS",
+    "attribution": "Mineral Resources Tasmania, Department of State Growth",
+    "cadence": "weekly",
+    "content_sha256": "a5524bbaf45c2618b0297a0314dd2fd4478e24493581487291bb78ddd4a236a6",
+    "country": "AU",
+    "fetched_at": "2026-12-13T12:08:41Z",
+    "kind": "arcgis",
+    "licence": "CC-BY-3.0-AU",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "inferred",
+    "licence_statement": "NOT CONFIRMED. The service metadata says only copyrightText 'Mineral Resources Tasmania' and the data.gov.au record says licence 'notspecified'. Mineral Resources Tasmania is reported to release its own material under CC BY 3.0 AU, but its site (mrt.tas.gov.au) answers a bot challenge and the statement could not be read. The licence gate therefore keeps this source out of public publication until the owner confirms it.",
+    "licence_statement_url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0/au/",
+    "priority": 100,
+    "publisher": "Mineral Resources Tasmania, Department of State Growth (Tasmania)",
+    "redistribute": true,
+    "rows": 8301,
+    "sites": 8298,
+    "status_map": {
+      "Abandoned": "ABANDONED",
+      "Fully Operating": "OPERATING",
+      "Mineral occurrence": "UNDEVELOPED",
+      "Mineralised area": "UNDEVELOPED",
+      "New area": "UNDEVELOPED",
+      "Non-operating": "CLOSED",
+      "Occasionally Operating": "INTERMITTENT",
+      "Prospect": "UNDEVELOPED",
+      "Unknown": "UNKNOWN"
+    },
+    "title": "Tasmania Mineral Occurrences (Mineral Resources Tasmania)",
+    "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0"
+  },
   "au_vic_minsite": {
     "admin1": "AU-VIC",
     "attribution": "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action",
