@@ -111,28 +111,48 @@ Rules:
   URLs each, canonical URLs only.
 - Deterministic: the same edition gives byte-identical pages, cards and sitemaps (a test).
 
-**Rendering and cost (D79).**
+**Rendering and cost (D79, D80).** Pages are static. No page content is rendered per request.
 
-- Landing, region, commodity and region-by-commodity first pages are prerendered static files. The
-  build prints how many files it writes; the total across the app must stay under the static-asset
-  file limit of the current plan (check the limit in Cloudflare's documentation; do not assume).
-- Site pages and later list pages are rendered by the Worker from card shards
-  (`dossier-ama-assets/cards/site/<2>/<1>.json`, SPEC-PERMALINKS section 2) and list shards, and
-  cached at the edge keyed by edition (Workers Caching or the Cache API), with
-  `stale-while-revalidate`. A miss is one shard fetch and one template; no database, no DuckDB.
+- **Generator** (`ama.pages`): deterministic templates over gold. For every page it records a
+  content hash (the page's inputs, the template version and the edition's schema version) in a
+  manifest committed with the data. A run renders only pages whose hash changed, removes pages for
+  retired ids (a 301 to the successor where the alias table names one, otherwise 410), and
+  regenerates the index and sitemap pages those changes touch. The run prints added, changed,
+  removed and unchanged counts; `--dry-run` prints them and writes nothing.
+- **Hosting.** The landing page and index first pages stay Worker static assets (the build prints
+  the file count; it must stay under the plan's static-asset file limit, checked in Cloudflare's
+  documentation, not assumed). Site pages and later list pages are too many for static assets, so
+  the generated HTML goes to an **R2 bucket**, uploaded incrementally (changed objects only, by the
+  manifest). The Worker is a thin passthrough for those URLs: resolve the canonical slug from the
+  trailing id, `get` the object, return it with edge caching; no templating at request time.
+  Objects are immutable per content hash, so a new edition is picked up without purging.
+- **Schedule.** A GitHub Actions workflow runs weekly and after each data sync: dry-run report,
+  then render and upload the changed pages. It reuses the caches of D79 and has no polling.
+- **Credentials.** The bucket and its access are the owner's to create. Uploads use
+  `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_ACCOUNT_ID` as repository secrets (or the
+  existing Cloudflare token if it carries R2 write); the Worker reads through an R2 binding and
+  needs no key. If they are missing the workflow reports it and stops; nothing is faked, and no
+  page falls back to request-time rendering.
 - A 404 under `/dossier-ama-assets` and for an unknown slug is sent `no-store`, and asset URLs
   carry the edition or a content hash, so a deploy cannot cache a miss (the R4 incident).
-- The PR reports: Worker CPU for an uncached site page and an uncached list page (median and p99
-  over at least 200 requests on the preview), against the Free plan's 10 ms; the cache hit ratio on
-  a second pass; static file count; total size of the shards. If p99 is over the limit, say so with
-  the numbers and stop: the owner switches plan, the code does not get cleverer.
+- The PR reports: static file count; object count and total bytes in R2; pages added, changed and
+  removed on a second run against unchanged data (must be zero); Worker CPU for the passthrough
+  (median and p99 over at least 200 requests on the preview) and the cache hit ratio on a second
+  pass; `docs/COSTS.md` gains an R2 row (storage, write and read operations against the free
+  allowance, verified in the documentation).
+
+**Release in two steps, so the first ships without waiting on the bucket:**
+R5a: the generator and manifest, the landing page's region links, region, commodity and
+region-by-commodity index first pages as static assets, the index sitemap. R5b: site pages and
+later list pages in R2 with the passthrough, the site sitemaps, the scheduled workflow.
 
 **Not in R5:** status pages, district and goldfield pages, the data section pages, share images,
 nearby sites, the redirect map for merged ids (SPEC-PERMALINKS tests 3 and 4), Lighthouse
 thresholds. Each is a later small release.
 
-**Done when:** SPEC-PERMALINKS tests 1, 2, 5, 6 and 7 pass on the preview for a sample of 200 sites
-and every index page; the landing page's region links go to region pages; no page text contains a
+**Done when:** (R5a) every index page passes SPEC-PERMALINKS tests 1, 5, 6 and 7 on the preview;
+(R5b) tests 1, 2, 5, 6 and 7 pass for a sample of 200 sites, and a second generator run on
+unchanged data changes nothing; and for both: the landing page's region links go to region pages; no page text contains a
 source id outside the attribution block or the retired words (Legacy); the explorer smoke test is
 unchanged and green; the measurements above are in the PR.
 
