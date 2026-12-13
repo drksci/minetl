@@ -137,9 +137,10 @@ def fetch_arcgis_gappy(src: dict) -> list[dict]:
     """An ArcGIS layer whose server cannot return geometry for some rows (catalogue `kind: arcgis_gappy`).
 
     Pass 1 pages every row's attributes by object id (keyset, `src["page_size"]` rows, no geometry), so the
-    layer is complete as a table. Pass 2 asks for geometry over object-id windows and bisects a failing window
-    (HTTP 400 "Failed to execute query") down to single rows; a window of at most 64 rows whose first, middle
-    and last single rows all fail is taken as failing as a whole. A row with no geometry keeps `geometry: null`:
+    layer is complete as a table. Pass 2 asks for geometry over object-id windows. A failing window (HTTP 400
+    "Failed to execute query") is probed at five single rows (first, quarter, middle, three-quarter, last);
+    if all five fail it is taken as failing as a whole (the observed failure is one contiguous block of object ids),
+    otherwise it is bisected. A row with no geometry keeps `geometry: null`:
     it is never given a position. One request at a time; the counts are printed and kept in the manifest."""
     oid = src.get("oid_field", "objectid")
     attrs: list[dict] = []
@@ -170,8 +171,10 @@ def fetch_arcgis_gappy(src: dict) -> list[dict]:
             return
         if len(part) == 1:
             return
-        if len(part) <= 64 and all(window(i, i) is None for i in (part[0], part[len(part) // 2], part[-1])):
-            return  # the whole small window fails
+        n = len(part)
+        probes = sorted({part[0], part[n // 4], part[n // 2], part[(3 * n) // 4], part[-1]})
+        if all(window(i, i) is None for i in probes):
+            return  # the first, quarter, middle, three-quarter and last rows all fail: the window is taken as failing
         mid = len(part) // 2
         cover(part[:mid])
         cover(part[mid:])

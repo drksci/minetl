@@ -359,6 +359,7 @@ au_qld_mineopenings:
   url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/45
   native_id: objectid  # feature_id repeats on two pairs of distinct openings (9/418, SH20454)
   page_size: 1000
+  geometry_window: 2000   # object ids per geometry request before a failing window is probed and split
   buckets: 8
   crs: EPSG:4283
   cadence: weekly
