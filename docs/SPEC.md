@@ -515,10 +515,10 @@ Parquet reader with in-memory filtering; do not start there.
 | Screen | Route | Content | State |
 |---|---|---|---|
 | Atlas | `#/` | map of sites coloured by status; view switch (abandoned, closed and rehabilitated by default, or all sites); filters for text, status, commodity, country, region; result count; list of the first 200 matches | built |
-| Site | `#/site/<ama_id>` | name, status, commodities, position with accuracy, description; **Sources** table: one row per member with source title, native id, raw status, match rule and score, link to the publisher; licence and attribution | panel built; route, source titles and links to build |
-| Licences and sources | `#/sources` | from `data/gold/sources.json`: per source publisher, licence, how the licence was confirmed, required attribution, last fetched, row counts, the status mapping table | data built; screen to build |
-| Data | `#/data` | file list with sizes, copy-paste DuckDB and Python snippets, a SQL box | to build |
-| About | `#/about` | what legacy means here, known gaps, safety notice | to build |
+| Site | `#/site/<ama_id>` | name, status, commodities, position with accuracy, description; **Sources** table: one row per member with source title, native id, match rule and score, licence and required attribution | built |
+| Licences and sources | `#/sources` | from `data/gold/sources.json`: per source publisher, licence, how the licence was confirmed, required attribution, last fetched, row counts, the status mapping table | built |
+| Data | `#/data` | file list with row counts, copy-paste DuckDB and Python snippets; the SQL box is a placeholder | built except the SQL box |
+| About | `#/about` | what legacy means here, known gaps, safety notice | built |
 
 Information design rules:
 
@@ -624,10 +624,10 @@ Do not:
 - **Static page.** Driven in headless Chromium from the repository layout and from the
   built `dist/dossier-ama/` layout: default view and all-sites view (48,359 and 117,232 sites before merging),
   region filter, text and commodity filter, site panel with its source row. No console
-  errors. Screenshot: `docs/img/slice-ui.png`.
-- **Delegation.** Tasks T1, T2 and T7 (Sonnet) and T3 (Opus) passed their review gates after
+  errors. Screenshots: `docs/img/t4-*.png`.
+- **Delegation.** Tasks T1, T2, T4 and T7 (Sonnet) and T3 (Opus) passed their review gates after
   corrections and decisions by the lead (DELEGATION.md).
 
 Not run or not built: `sync.yml` and `deploy.yml` on GitHub (the first needs to be on
-main, the second needs Cloudflare credentials);  features and tenements; every screen except the Atlas and the site panel; all of
+main, the second needs Cloudflare credentials);  features and tenements; all of
 SPEC-ANALYSIS and SPEC-3D beyond what those documents say was prototyped.
