@@ -1,4 +1,10 @@
 {
+  "explore": {
+    "all": {
+      "n": 115906,
+      "path": "explore/all.json"
+    }
+  },
   "extent": [
     105.65,
     -42.7279,

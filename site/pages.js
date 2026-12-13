@@ -26,10 +26,18 @@ export async function sitePage(conn, id, sources) {
       <dt>Description</dt><dd>${esc(s.description) || "–"}</dd>
       <dt>Licences</dt><dd>${esc(s.lic)}</dd>
     </dl>
-    <p><a class="btn" href="#/?q=${encodeURIComponent(s.ama_id)}">Show in atlas</a></p>
+    <p>${s.country ? `<a class="btn" href="#/?leg=0&sel=${encodeURIComponent(s.ama_id)}">Show in atlas</a>` : `<span class="mute">Outside every catalogued country, so not on the map.</span>`}</p>
     <h2>Sources</h2>
     <p class="prose mute">${n(members.length)} source row${members.length === 1 ? "" : "s"} from ${n(used.length)} source${used.length === 1 ? "" : "s"} describe this site. The attribution column is a licence condition.</p>
     <div class="window tablewrap"><table><thead><tr><th>Native id</th><th>Source</th><th>Match rule</th><th class="num">Score</th><th>Licence</th><th>Required attribution</th></tr></thead><tbody>${memberRows}</tbody></table></div>`;
+}
+
+export async function outsidePage(conn) {
+  const rows = await query(conn, `SELECT ama_id, name, status, lon, lat, array_to_string(sources, ', ') AS src FROM sites WHERE country IS NULL ORDER BY name, ama_id`);
+  return `<div class="label">Outside catalogued countries</div><h1>Sites outside catalogued countries</h1>
+    <p class="prose">A national source lists ${n(rows.length)} sites whose positions fall outside every country in the catalogue. They are kept in the data but left off the map and out of the explorer's counts (DECISIONS D38).</p>
+    <div class="window tablewrap"><table><thead><tr><th>Site</th><th>Status</th><th class="num">Latitude</th><th class="num">Longitude</th><th>Source</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr data-id="${esc(r.ama_id)}"><td><a href="#/site/${esc(r.ama_id)}">${esc(r.name || "(unnamed)")}</a></td><td>${mark(r.status)}</td><td class="num">${Number(r.lat).toFixed(4)}</td><td class="num">${Number(r.lon).toFixed(4)}</td><td>${esc(r.src)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 export function sourcesPage(sources) {
@@ -95,6 +103,10 @@ export function aboutPage(sources) {
     <li>Some federal records are outside Australia and have no country.</li>
     <li>Merging by name and distance can join two different places, or miss a pair; the match rule and score are shown on each site page.</li>
     <li>Positions come from the publishers and are sometimes rough.</li></ul>
+    <h2>Site induction</h2>
+    <p>The first visit opens a short safety and licence acknowledgment. <button type="button" class="btn" data-induction>Show the site induction again</button></p>
+    <h2>Credits</h2>
+    <p>The loading console, the site induction and the miner are adapted from Stope, the owner's earlier landing page. <a href="https://www.youtube.com/@qldabandonedmines" rel="noopener">Built by Buck and John c/o QLD Abandoned Mines</a>.</p>
     <h2>Safety</h2>
     <p><b>Old mine workings are dangerous. Recorded positions can be wrong. This atlas is not for navigation or safety decisions.</b> Shafts and subsidence are often unmarked. Do not enter workings. Check with the land manager and the state mines department before visiting any site.</p>
   </div>`;

@@ -2,24 +2,42 @@
 // config.json next to index.html picks the library at run time:
 //   { "map": "mapbox" | "maplibre", "mapboxToken": "pk..." }
 // A missing file, a missing or non-public token, or "maplibre" gives MapLibre with the
-// OpenStreetMap raster style. If Mapbox fails to start (bad or restricted token, CDN down),
-// the map falls back to MapLibre instead of leaving the page blank.
+// OpenStreetMap raster style (desaturated, and inverted in dark mode, so the basemap stays
+// achromatic). If Mapbox fails to start (bad or restricted token, CDN down), the map falls
+// back to MapLibre instead of leaving the page blank.
 //
 // Mapbox terms (docs/research/mapbox-terms.md, PT 1.5, 1.6, 1.9, 1.10): Mapbox content is
 // DISPLAY ONLY. Nothing here may read pixels or elevation from Mapbox tiles (no
 // queryTerrainElevation, no canvas read-back, no preserveDrawingBuffer), cache or export
 // them, or hand them to a PDF or other export. The Mapbox logo and attribution stay on.
+//
+// Our own data is drawn over whichever basemap is showing:
+//   "dots"     every matching site as a small dot, for the zoomed-out entry view (state cards on top)
+//   "sites"    the same points, clustered; clusters are HTML markers with a status ring, single
+//              sites are circles coloured by status (pens), from mid zoom
+//   overlays   the selected site with its recorded accuracy, the hovered site, and a radius circle
 import { tok } from "./ui.js";
 
 const LIBS = {
   maplibre: { js: "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js", css: "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css", global: "maplibregl" },
   mapbox: { js: "https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.js", css: "https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.css", global: "mapboxgl" },
 };
-const MAPBOX_STYLES = { map: "mapbox://styles/mapbox/outdoors-v12", satellite: "mapbox://styles/mapbox/satellite-streets-v12" };
+// light-v11 and dark-v11: Mapbox's achromatic styles, so the pens on our points carry the only
+// colour; satellite-streets-v12 for the Satellite toggle.
+const MAPBOX_STYLES = { light: "mapbox://styles/mapbox/light-v11", dark: "mapbox://styles/mapbox/dark-v11", satellite: "mapbox://styles/mapbox/satellite-streets-v12" };
 const START_TIMEOUT_MS = 20000;
+const EMPTY = { type: "FeatureCollection", features: [] };
+const LEGACY = { ABANDONED: "a", CLOSED: "c", REHABILITATED: "r" };
 
-let lib, map, provider, ready, clickFn = () => {};
-let data = { type: "FeatureCollection", features: [] };   // latest points, re-applied after a style change
+let lib, map, provider, ready, entryZoom = 4.6;
+let clickFn = () => {}, hoverFn = () => {}, viewFn = () => {}, clusterHoverFn = () => {};
+let data = EMPTY, dirty = { dots: false, sites: false };   // latest points; a source is refreshed only while it is visible
+let basemap = "map";
+let overlay = { sel: EMPTY, hover: EMPTY, radius: EMPTY };
+let clusterMarkers = new Map(), onScreen = new Map(), entryMarkers = [], entryShown = false;
+let picking = null;
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 const loadLib = (kind) => new Promise((resolve, reject) => {
   const { js, css, global } = LIBS[kind];
@@ -40,25 +58,105 @@ async function readConfig() {
   } catch { return {}; }
 }
 
-function sitePaint() {
-  return { "circle-color": ["match", ["get", "status"], "ABANDONED", tok("--ds-pen-pink"), "CLOSED", tok("--ds-pen-amber"), "REHABILITATED", tok("--ds-pen-teal"), tok("--ds-color-mute")],
-    "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 2, 10, 5], "circle-stroke-width": 1, "circle-stroke-color": tok("--ds-color-paper") };
+const isEntry = () => map.getZoom() < entryZoom;
+// Pens for the legacy statuses, ink for every other status: no grey, nothing muted.
+const statusColour = () => ["match", ["get", "s"], "ABANDONED", tok("--ds-pen-pink"), "CLOSED", tok("--ds-pen-amber"), "REHABILITATED", tok("--ds-pen-teal"), tok("--ds-color-ink")];
+function paints() {
+  const paper = tok("--ds-color-paper"), ink = tok("--ds-color-ink"), pink = tok("--ds-pen-pink");
+  return {
+    dots: { "circle-color": statusColour(), "circle-radius": ["interpolate", ["linear"], ["zoom"], 2, 0.9, 5, 1.7] },
+    // single sites are drawn as plotter rings: a pen stroke on paper (drksci plot weights 1.6 to 2.4)
+    sites: { "circle-color": paper, "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 3, 10, 5, 14, 7], "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 4, 1.6, 12, 2.4], "circle-stroke-color": statusColour() },
+    "sel-acc-fill": { "fill-color": pink, "fill-opacity": 0.08 },
+    "sel-acc-line": { "line-color": pink, "line-width": 1, "line-dasharray": [2, 2] },
+    "sel-ring": { "circle-radius": 9, "circle-opacity": 0, "circle-stroke-width": 2, "circle-stroke-color": ink },
+    "hover-ring": { "circle-radius": 8, "circle-opacity": 0, "circle-stroke-width": 1.5, "circle-stroke-color": ink, "circle-stroke-opacity": 0.7 },
+    "radius-fill": { "fill-color": ink, "fill-opacity": 0.04 },
+    "radius-line": { "line-color": pink, "line-width": 1.5, "line-dasharray": [3, 2] },
+    "radius-centre": { "circle-radius": 3, "circle-color": pink, "circle-stroke-width": 1, "circle-stroke-color": paper },
+  };
 }
+// The open fallback: OpenStreetMap's colourful raster, made achromatic (and inverted in dark mode).
+const osmPaint = () => (dark.matches
+  ? { "raster-saturation": -1, "raster-brightness-min": 0.82, "raster-brightness-max": 0.02, "raster-contrast": -0.2 }
+  : { "raster-saturation": -1, "raster-brightness-min": 0.55, "raster-brightness-max": 1, "raster-contrast": -0.3 });
+
 function applyTheme() {
-  if (!map || !map.getLayer("sites")) return;
-  for (const [k, v] of Object.entries(sitePaint())) map.setPaintProperty("sites", k, v);
-  map.setPaintProperty("clusters", "circle-color", tok("--ds-color-paper"));
-  map.setPaintProperty("clusters", "circle-stroke-color", tok("--ds-color-ink"));
+  if (!map) return;
+  if (provider === "mapbox" && basemap === "map") { map.setStyle(MAPBOX_STYLES[dark.matches ? "dark" : "light"]); return; }
+  if (map.getLayer("osm")) for (const [k, v] of Object.entries(osmPaint())) map.setPaintProperty("osm", k, v);
+  for (const [layer, p] of Object.entries(paints())) if (map.getLayer(layer)) for (const [k, v] of Object.entries(p)) map.setPaintProperty(layer, k, v);
 }
 
-// Our own points, as a clustered GeoJSON source over whichever basemap is showing.
-function addSiteLayers() {
+// Our layers, added again after every style change (a style change drops them).
+function addLayers() {
   if (map.getSource("sites")) return;
-  map.addSource("sites", { type: "geojson", cluster: true, clusterRadius: 40, clusterMaxZoom: 11, data });
-  map.addLayer({ id: "clusters", type: "circle", source: "sites", filter: ["has", "point_count"],
-    paint: { "circle-color": tok("--ds-color-paper"), "circle-stroke-color": tok("--ds-color-ink"), "circle-stroke-width": 1.5,
-      "circle-radius": ["step", ["get", "point_count"], 12, 100, 16, 1000, 22, 10000, 28] } });
-  map.addLayer({ id: "sites", type: "circle", source: "sites", filter: ["!", ["has", "point_count"]], paint: sitePaint() });
+  const p = paints();
+  map.addSource("dots", { type: "geojson", data: isEntry() ? data : EMPTY });
+  map.addSource("sites", { type: "geojson", data: isEntry() ? EMPTY : data, cluster: true, clusterRadius: 46, clusterMaxZoom: 12,
+    clusterProperties: Object.fromEntries(Object.entries(LEGACY).map(([s, k]) => [k, ["+", ["case", ["==", ["get", "s"], s], 1, 0]]])) });
+  dirty = { dots: !isEntry(), sites: isEntry() };
+  for (const k of ["sel", "hover", "radius"]) map.addSource(k, { type: "geojson", data: overlay[k] });
+  const vis = (on) => ({ visibility: on ? "visible" : "none" });
+  map.addLayer({ id: "radius-fill", type: "fill", source: "radius", filter: ["==", ["geometry-type"], "Polygon"], paint: p["radius-fill"] });
+  map.addLayer({ id: "radius-line", type: "line", source: "radius", filter: ["==", ["geometry-type"], "Polygon"], paint: p["radius-line"] });
+  map.addLayer({ id: "dots", type: "circle", source: "dots", layout: vis(isEntry()), paint: p.dots });
+  map.addLayer({ id: "sites", type: "circle", source: "sites", filter: ["!", ["has", "point_count"]], layout: vis(!isEntry()), paint: p.sites });
+  map.addLayer({ id: "sel-acc-fill", type: "fill", source: "sel", filter: ["==", ["geometry-type"], "Polygon"], paint: p["sel-acc-fill"] });
+  map.addLayer({ id: "sel-acc-line", type: "line", source: "sel", filter: ["==", ["geometry-type"], "Polygon"], paint: p["sel-acc-line"] });
+  map.addLayer({ id: "hover-ring", type: "circle", source: "hover", paint: p["hover-ring"] });
+  map.addLayer({ id: "sel-ring", type: "circle", source: "sel", filter: ["==", ["geometry-type"], "Point"], paint: p["sel-ring"] });
+  map.addLayer({ id: "radius-centre", type: "circle", source: "radius", filter: ["==", ["geometry-type"], "Point"], paint: p["radius-centre"] });
+  clearClusters();
+}
+
+// ---- clusters as HTML markers: a count in the mono face inside a ring split by status share
+function clusterEl(props) {
+  const el = document.createElement("button");
+  const n = props.point_count, a = props.a || 0, c = props.c || 0, r = props.r || 0;
+  el.type = "button";
+  el.className = `cl cl-${n < 100 ? "s" : n < 1000 ? "m" : n < 10000 ? "l" : "xl"}`;
+  // ring drawn like a plot: pen arcs on a faint circle, each arc the share of one legacy status
+  const arc = (cls, from, len) => (len > 0 ? `<circle class="${cls}" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="${len.toFixed(2)} ${(100 - len).toFixed(2)}" stroke-dashoffset="${(25 - from).toFixed(2)}"/>` : "");
+  const pa = (100 * a) / n, pc = (100 * c) / n, pr = (100 * r) / n;
+  el.innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="r-bg" cx="18" cy="18" r="16"/><circle class="r-o" cx="18" cy="18" r="16"/>${arc("r-a", 0, pa)}${arc("r-c", pa, pc)}${arc("r-r", pa + pc, pr)}</svg><span>${props.point_count_abbreviated ?? n}</span>`;
+  el.setAttribute("aria-label", `${n} sites: ${a} abandoned, ${c} closed, ${r} rehabilitated, ${n - a - c - r} other; zoom in`);
+  el.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const zoom = await expansionZoom(map.getSource("sites"), props.cluster_id);
+    map.easeTo({ center: clusterMarkers.get(props.cluster_id)?.getLngLat() || map.getCenter(), zoom, duration: still.matches ? 0 : 400 });
+  });
+  el.addEventListener("mouseenter", () => clusterHoverFn({ n, abandoned: a, closed: c, rehabilitated: r }, el));
+  el.addEventListener("mouseleave", () => clusterHoverFn(null, el));
+  return el;
+}
+function clearClusters() { for (const m of onScreen.values()) m.remove(); onScreen = new Map(); clusterMarkers = new Map(); }
+function updateClusters() {
+  if (!map.getSource("sites") || isEntry()) { if (onScreen.size) { for (const m of onScreen.values()) m.remove(); onScreen = new Map(); } return; }
+  if (!map.isSourceLoaded("sites")) return;
+  const next = new Map();
+  for (const f of map.querySourceFeatures("sites", { filter: ["has", "point_count"] })) {
+    const id = f.properties.cluster_id;
+    if (next.has(id)) continue;
+    let m = clusterMarkers.get(id);
+    if (!m) { m = new lib.Marker({ element: clusterEl(f.properties) }).setLngLat(f.geometry.coordinates); clusterMarkers.set(id, m); }
+    next.set(id, m);
+    if (!onScreen.has(id)) m.addTo(map);
+  }
+  for (const [id, m] of onScreen) if (!next.has(id)) m.remove();
+  onScreen = next;
+}
+
+// ---- entry view: state cards (built by the app) shown while zoomed out
+function updateEntry() {
+  const on = isEntry();
+  if (on !== entryShown) {
+    entryShown = on;
+    for (const m of entryMarkers) on ? m.addTo(map) : m.remove();
+    if (map.getLayer("dots")) { map.setLayoutProperty("dots", "visibility", on ? "visible" : "none"); map.setLayoutProperty("sites", "visibility", on ? "none" : "visible"); }
+  }
+  if (on && dirty.dots) { map.getSource("dots").setData(data); dirty.dots = false; }
+  if (!on && dirty.sites) { clearClusters(); map.getSource("sites").setData(data); dirty.sites = false; }
 }
 
 // MapLibre 4 returns a promise; Mapbox GL JS takes a callback.
@@ -67,53 +165,48 @@ const expansionZoom = (src, id) => new Promise((resolve, reject) => {
   if (r && typeof r.then === "function") r.then(resolve, reject);
 });
 
-function wireInteraction() {
-  map.on("click", "sites", (e) => clickFn(e.features[0].properties.ama_id));
-  map.on("click", "clusters", async (e) => {
-    const f = e.features[0];
-    map.easeTo({ center: f.geometry.coordinates, zoom: await expansionZoom(map.getSource("sites"), f.properties.cluster_id) });
-  });
-  for (const l of ["sites", "clusters"]) { map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer")); map.on("mouseleave", l, () => (map.getCanvas().style.cursor = "")); }
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
-}
+const view = () => {
+  const b = map.getBounds(), c = map.getCenter();
+  return { bbox: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], center: [c.lng, c.lat], zoom: map.getZoom() };
+};
 
-// Street and satellite toggle (Mapbox only). A style change drops our layers, so they are
-// added again on every style.load.
-function satelliteControl() {
-  let sat = false, btn;
-  return {
-    onAdd(m) {
-      const el = document.createElement("div"); el.className = "mapboxgl-ctrl mapboxgl-ctrl-group";
-      btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Satellite"; btn.setAttribute("aria-pressed", "false"); btn.style.width = "auto"; btn.style.padding = "0 8px";
-      btn.onclick = () => { sat = !sat; btn.setAttribute("aria-pressed", String(sat)); btn.textContent = sat ? "Map" : "Satellite"; m.setStyle(MAPBOX_STYLES[sat ? "satellite" : "map"]); };
-      el.append(btn); return el;
-    },
-    onRemove() { btn = null; },
-  };
+function wireInteraction() {
+  map.on("click", "sites", (e) => { if (!picking) clickFn(e.features[0].properties.ama_id, e.features[0].properties.i); });
+  map.on("click", "dots", (e) => { if (!picking) clickFn(e.features[0].properties.ama_id, e.features[0].properties.i); });
+  for (const l of ["sites", "dots"]) {
+    map.on("mousemove", l, (e) => { if (picking) return; map.getCanvas().style.cursor = "pointer"; const f = e.features[0]; hoverFn({ i: f.properties.i, id: f.properties.ama_id, point: e.point }); });
+    map.on("mouseleave", l, () => { if (!picking) map.getCanvas().style.cursor = ""; hoverFn(null); });
+  }
+  map.on("click", (e) => { if (picking) { const p = picking; picking = null; map.getCanvas().style.cursor = ""; p.resolve({ lon: e.lngLat.lng, lat: e.lngLat.lat }); } });
+  map.on("render", updateClusters);
+  map.on("zoom", updateEntry);
+  map.on("moveend", () => { updateEntry(); viewFn(view()); });
+  dark.addEventListener("change", applyTheme);
 }
 
 async function start(kind, container, bounds, token) {
   lib = await loadLib(kind);
-  const opts = { container, bounds, fitBoundsOptions: { padding: 30, animate: false } };
+  const opts = { container, bounds, fitBoundsOptions: { padding: 30, animate: false }, dragRotate: false, pitchWithRotate: false };
   if (kind === "mapbox") {
-    Object.assign(opts, { accessToken: token, style: MAPBOX_STYLES.map });
+    Object.assign(opts, { accessToken: token, style: MAPBOX_STYLES[dark.matches ? "dark" : "light"], projection: "mercator" });
   } else {
     Object.assign(opts, { style: { version: 8,
-      sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors" } },
-      layers: [{ id: "osm", type: "raster", source: "osm" }] } });
+      sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap contributors" } },
+      layers: [{ id: "osm", type: "raster", source: "osm", paint: osmPaint() }] } });
   }
   if (!bounds) Object.assign(opts, { center: [0, 0], zoom: 0 });
   const m = new lib.Map(opts);
   m.addControl(new lib.NavigationControl({ showCompass: false }), "top-right");
+  m.addControl(new lib.ScaleControl({ unit: "metric" }), "bottom-right");
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`${kind} did not start in ${START_TIMEOUT_MS / 1000} s`)), START_TIMEOUT_MS);
     m.once("error", (e) => { if (!m.isStyleLoaded()) { clearTimeout(timer); reject(e.error || new Error(`${kind} failed to start`)); } });
     m.once("style.load", () => { clearTimeout(timer); resolve(); });
   }).catch((err) => { try { m.remove(); } catch { /* already gone */ } throw err; });
   map = m; provider = kind;
-  if (kind === "mapbox") m.addControl(satelliteControl(), "top-right");
-  m.on("style.load", addSiteLayers);   // later style changes
-  addSiteLayers();
+  m.on("style.load", () => { addLayers(); entryShown = !isEntry(); updateEntry(); });   // later style changes
+  addLayers();
+  entryShown = !isEntry(); updateEntry();
   wireInteraction();
   window.amaMap = m; // read by tests/ui_smoke.mjs: getCenter() and getBounds()
   document.body.dataset.map = kind;
@@ -121,7 +214,9 @@ async function start(kind, container, bounds, token) {
 }
 
 // Create the map fitted to extent [x0, y0, x1, y1]; resolves once the points layers exist.
-export function createMap(container, { extent } = {}) {
+// `entryZoom`: below this zoom the entry view (dots and state cards) shows instead of clusters.
+export function createMap(container, { extent, entryZoom: ez } = {}) {
+  if (ez) entryZoom = ez;
   const bounds = extent ? [[extent[0], extent[1]], [extent[2], extent[3]]] : undefined;
   ready = (async () => {
     const cfg = await readConfig();
@@ -133,8 +228,68 @@ export function createMap(container, { extent } = {}) {
   })();
   return ready;
 }
-export const setPoints = (geojson) => { data = geojson; map.getSource("sites").setData(data); };
-export const fit = (bounds) => map.fitBounds(bounds, { padding: 30, animate: false });
+
+// Points: a FeatureCollection whose features carry properties { ama_id, i, s } (i = row in the
+// explorer's columns, s = status).
+export const setPoints = (geojson) => {
+  data = geojson;
+  if (isEntry()) { map.getSource("dots").setData(data); dirty = { dots: false, sites: true }; }
+  else { clearClusters(); map.getSource("sites").setData(data); dirty = { dots: true, sites: false }; }
+};
+const ease = () => (still.matches ? { animate: false } : { duration: 500 });
+export const fit = (bounds, { animate = false, padding = 30, maxZoom = 13 } = {}) => map.fitBounds(bounds, { padding, maxZoom, ...(animate ? ease() : { animate: false }) });
+export const setView = ({ center, zoom }, animate = false) => (animate ? map.easeTo({ center, zoom, ...ease() }) : map.jumpTo({ center, zoom }));
+export const getView = () => view();
 export const resize = () => map && map.resize();
 export const onSiteClick = (fn) => { clickFn = fn; };
+export const onSiteHover = (fn) => { hoverFn = fn; };
+export const onClusterHover = (fn) => { clusterHoverFn = fn; };
+export const onView = (fn) => { viewFn = fn; };
 export const mapProvider = () => provider;
+export const project = ([lon, lat]) => map.project([lon, lat]);
+export const container = () => map.getContainer();
+
+// State cards for the entry view: [{ lon, lat, el }]. The app builds the elements.
+export function setEntryCards(cards) {
+  for (const m of entryMarkers) m.remove();
+  entryMarkers = cards.map((c) => new lib.Marker({ element: c.el, anchor: "center" }).setLngLat([c.lon, c.lat]));
+  if (isEntry()) for (const m of entryMarkers) m.addTo(map);
+  entryShown = isEntry();
+}
+
+// A circle of radius `km` around a point, as a polygon ring (spherical approximation).
+function circle(lon, lat, km, steps = 96) {
+  const R = 6371.0088, d = km / R, φ1 = (lat * Math.PI) / 180, λ1 = (lon * Math.PI) / 180, ring = [];
+  for (let k = 0; k <= steps; k++) {
+    const θ = (2 * Math.PI * k) / steps;
+    const φ2 = Math.asin(Math.sin(φ1) * Math.cos(d) + Math.cos(φ1) * Math.sin(d) * Math.cos(θ));
+    const λ2 = λ1 + Math.atan2(Math.sin(θ) * Math.sin(d) * Math.cos(φ1), Math.cos(d) - Math.sin(φ1) * Math.sin(φ2));
+    ring.push([(λ2 * 180) / Math.PI, (φ2 * 180) / Math.PI]);
+  }
+  return { type: "Feature", geometry: { type: "Polygon", coordinates: [ring] }, properties: {} };
+}
+const pt = (lon, lat) => ({ type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: {} });
+const setOverlay = (k, fc) => { overlay[k] = fc; map && map.getSource(k) && map.getSource(k).setData(fc); };
+
+// The selected site, with a dashed circle of its recorded position accuracy when there is one.
+export const setSelection = (s) => setOverlay("sel", s ? { type: "FeatureCollection", features: [...(s.accuracyM ? [circle(s.lon, s.lat, s.accuracyM / 1000, 48)] : []), pt(s.lon, s.lat)] } : EMPTY);
+export const setHover = (s) => setOverlay("hover", s ? { type: "FeatureCollection", features: [pt(s.lon, s.lat)] } : EMPTY);
+export const setRadius = (r) => setOverlay("radius", r ? { type: "FeatureCollection", features: [circle(r.lon, r.lat, r.km), pt(r.lon, r.lat)] } : EMPTY);
+export const radiusBounds = (r) => { const ring = circle(r.lon, r.lat, r.km, 32).geometry.coordinates[0]; const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]); return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]]; };
+
+// One click on the map gives a point; cancelPick() abandons it.
+export function pickPoint() {
+  cancelPick();
+  map.getCanvas().style.cursor = "crosshair";
+  return new Promise((resolve, reject) => { picking = { resolve, reject }; });
+}
+export function cancelPick() { if (picking) { const p = picking; picking = null; map.getCanvas().style.cursor = ""; p.reject(new Error("cancelled")); } }
+
+// Basemap: "map" or "satellite". Satellite is Mapbox only.
+export const hasSatellite = () => provider === "mapbox";
+export function setBasemap(kind) {
+  if (!hasSatellite() || kind === basemap) return;
+  basemap = kind;
+  map.setStyle(kind === "satellite" ? MAPBOX_STYLES.satellite : MAPBOX_STYLES[dark.matches ? "dark" : "light"]);
+}
+export const getBasemap = () => basemap;

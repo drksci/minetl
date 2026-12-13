@@ -2,40 +2,71 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Abandoned Mines Atlas</title>
+<meta name="description" content="Abandoned, closed and historic mine sites from open government data, on one map.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
-<div class="notice top" role="note"><b>Safety:</b> old mine workings are dangerous and recorded positions can be wrong. Not for navigation or safety decisions.</div>
+<body data-route="atlas">
+<a class="skip" href="#results">Skip to results</a>
+<div class="notice top" role="note"><b>Safety</b><span class="long">Old mine workings are dangerous and recorded positions can be wrong. Not for navigation or safety decisions.</span><span class="short">Old workings are dangerous; positions can be wrong. Not for navigation.</span><button type="button" class="link-btn" data-induction>Site induction</button></div>
 <header class="top">
-  <h1><a href="#/">Abandoned Mines Atlas</a></h1>
-  <nav aria-label="Main"><a data-nav="atlas" href="#/">Atlas</a><a data-nav="sources" href="#/sources">Licences and sources</a><a data-nav="data" href="#/data">Data</a><a data-nav="about" href="#/about">About</a></nav>
-</header>
-<section id="atlas">
-  <div id="filters">
-    <input id="q" type="search" placeholder="Search name or AMA id" aria-label="Search">
-    <select id="view" aria-label="View"><option value="legacy">Abandoned, closed, rehabilitated</option><option value="all">All mine sites and occurrences</option></select>
-    <select id="status" aria-label="Status"><option value="">Any status</option></select>
-    <select id="commodity" aria-label="Commodity"><option value="">Any commodity</option></select>
-    <select id="country" aria-label="Country"><option value="">All countries</option></select>
-    <select id="admin1" aria-label="Region"><option value="">All regions</option></select>
+  <a class="brand" href="#/" aria-label="Abandoned Mines Atlas, home"><span class="brand-mark" aria-hidden="true">AMA</span><span class="brand-name">Abandoned Mines Atlas</span></a>
+  <div class="jump">
+    <span class="jump-icon" aria-hidden="true">⌕</span>
+    <input id="q" type="search" placeholder="Search sites, states or coordinates" aria-label="Search sites, states or coordinates" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="jump-list" aria-autocomplete="list">
+    <kbd aria-hidden="true">/</kbd>
+    <div id="jump-list" class="jump-list" role="listbox" aria-label="Suggestions" hidden></div>
   </div>
-  <main>
-    <div class="mapwrap"><div id="map"></div>
-      <div class="legend" aria-label="Legend"><span class="mark ABANDONED">ABANDONED</span><br><span class="mark CLOSED">CLOSED</span><br><span class="mark REHABILITATED">REHABILITATED</span><br><span class="mark">OTHER</span><br><span class="mono">○ cluster: ring size = site count</span></div></div>
-    <div id="side">
-      <div class="bar"><span id="count">Loading data…</span></div>
-      <div id="msg" class="msg">Loading…</div>
-      <div id="limit" class="msg" hidden></div>
-      <div class="tablewrap"><table id="results" hidden><thead><tr><th>Site</th><th>Status</th><th>Commodities</th><th>Region</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <nav aria-label="Main"><a data-nav="atlas" href="#/">Atlas</a><a data-nav="sources" href="#/sources">Sources</a><a data-nav="data" href="#/data">Data</a><a data-nav="about" href="#/about">About</a></nav>
+</header>
+<section id="atlas" aria-label="Atlas">
+  <div class="querybar">
+    <button type="button" id="rail-toggle" class="tool" aria-expanded="true" aria-controls="rail" title="Show or hide filters"><span class="ico-rail" aria-hidden="true"></span><span class="tool-l">Filters</span></button>
+    <nav id="crumbs" class="crumbs" aria-label="Area"></nav>
+    <div id="chips" class="chips" aria-label="Active filters"></div>
+    <div class="qb-end"><span id="count" class="count" aria-live="polite">Loading…</span><button type="button" id="share" class="tool">Share</button></div>
+  </div>
+  <main class="explore">
+    <aside id="rail" class="rail sheet" aria-label="Filters">
+      <div class="sheet-head"><span class="label">Filters</span><button type="button" class="icon-btn" data-sheet-close aria-label="Close filters">×</button></div>
+      <div id="facets" class="facets"><p class="msg console-line">Loading facets…</p></div>
+    </aside>
+    <div class="mapwrap">
+      <div id="map" aria-label="Map of sites"></div>
+      <div class="maptools" role="toolbar" aria-label="Map tools">
+        <button type="button" id="radius-btn" class="tool" title="Sites within a distance of a point"><span class="ico-radius" aria-hidden="true"></span><span class="tool-l">Radius</span></button>
+        <button type="button" id="fit-btn" class="tool" title="Fit the map to every matching site"><span class="ico-fit" aria-hidden="true"></span><span class="tool-l">Fit</span></button>
+        <button type="button" id="sat" class="tool" aria-pressed="false" hidden>Satellite</button>
+      </div>
+      <div id="radius-panel" class="panel radius-panel" hidden></div>
+      <div id="pick-hint" class="pick-hint" role="status" hidden>Click the map to set the centre <span class="mute">· Esc to cancel</span></div>
+      <div class="legend" aria-label="Legend: status colours">
+        <span class="mark ABANDONED">Abandoned</span><span class="mark CLOSED">Closed</span><span class="mark REHABILITATED">Rehabilitated</span><span class="mark">Other</span>
+      </div>
+      <div id="hovercard" class="hovercard" hidden></div>
     </div>
+    <aside id="side" class="side sheet" aria-label="Results">
+      <div class="sheet-head"><span class="label">Results</span><button type="button" class="icon-btn" data-sheet-close aria-label="Close results">×</button></div>
+      <div class="side-head"><span id="inview" class="inview" aria-live="polite"></span><span class="side-tools"><label class="sort"><span class="sr">Sort</span><select id="sort" aria-label="Sort results"></select></label><span class="dens" role="group" aria-label="Density"><button type="button" data-density="list" aria-pressed="true" title="Two lines per site">List</button><button type="button" data-density="table" aria-pressed="false" title="One line per site">Table</button></span></span></div>
+      <div class="thead" id="thead" role="row"><button type="button" data-sort="name">Site</button><span class="th">Commodities</span><button type="button" data-sort="state">State</button><button type="button" class="num" data-sort="year">Year</button></div>
+      <div id="loader" class="loader"></div>
+      <div id="empty" class="empty-wrap" hidden></div>
+      <div id="results" class="vlist" role="listbox" aria-label="Sites in view" tabindex="-1"></div>
+      <div class="side-foot"><span id="dbstate">Query engine loading in the background…</span><span>Data: open government sources, <a href="#/sources">attribution</a></span></div>
+      <article id="drawer" class="drawer" aria-label="Site" hidden></article>
+    </aside>
   </main>
+  <div class="sheetbar" role="toolbar" aria-label="Panels">
+    <button type="button" data-sheet-btn="facets">Filters <b id="sb-filters"></b></button>
+    <button type="button" data-sheet-btn="results">Results <b id="sb-results"></b></button>
+  </div>
 </section>
 <section id="page" hidden></section>
-<footer>Mine sites and mineral occurrences harmonised from open government datasets, each CC BY 4.0; attribution for every source is on the <a href="#/sources">licences and sources</a> page. The default view shows closed, abandoned and rehabilitated sites. Not for navigation or safety decisions: old workings are dangerous and positions can be wrong. <a href="https://drksci.com">drksci.com</a></footer>
+<dialog id="induction" class="induction"></dialog>
+<footer>Mine sites and mineral occurrences harmonised from open government datasets, each CC BY 4.0; attribution for every source is on the <a href="#/sources">licences and sources</a> page. The atlas opens on closed, abandoned and rehabilitated sites. Not for navigation or safety decisions: old workings are dangerous and positions can be wrong. <a href="https://drksci.com">drksci.com</a></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -528,6 +528,7 @@ def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path) -> dict
         store.delete(f"{GOLD}/sites.parquet")
     _write(store, f"{GOLD}/site_members.parquet", transform.to_parquet(members))
     index.update(_points(store, sites))
+    index.update(_explore(store, sites))
     _write(store, f"{GOLD}/index.json", (json.dumps(index, indent=2, sort_keys=True) + "\n").encode())
     return index
 
@@ -562,6 +563,86 @@ def _points(store: Store, sites: pa.Table) -> dict:
     xs = [r[1] for r in rows]; ys = [r[2] for r in rows]
     extent = [min(xs), min(ys), max(xs), max(ys)] if rows else None
     return {"points": out, "extent": extent}
+
+
+EXPLORE_VERSION = 1
+
+
+def commodity_values(codes: list[str], terms: dict[str, dict]) -> tuple[list[dict], dict[str, int]]:
+    """Facet values for the explorer's Commodity facet, and the raw code -> value index map.
+
+    A raw code that is an ontology term is that term. A raw code that spells a term's name
+    (``GOLD`` for Gold, ``COPPER`` for Copper) is folded into the term, since the ontology's own
+    name says so; nothing fuzzier is attempted (harmonising codes is the pipeline's job).
+    Every other raw code stays a value of its own in the ``unmapped`` category. Values are
+    ordered by category (the ontology's order of first appearance), then name, then code.
+    """
+    by_name = {str(t.get("name", "")).upper(): k for k, t in terms.items()}
+    raw_to_term = {c: (c if c in terms else by_name.get(c)) for c in sorted(set(codes))}
+    cats = list(dict.fromkeys(t["category"] for t in terms.values()))
+    keys = sorted({t or c for c, t in raw_to_term.items()},
+                  key=lambda k: (cats.index(terms[k]["category"]) if k in terms else len(cats), terms.get(k, {}).get("name", k), k))
+    values = [{"code": k, "name": terms[k]["name"] if k in terms else None, "category": terms[k]["category"] if k in terms else "unmapped",
+               "raw": sorted(c for c, t in raw_to_term.items() if (t or c) == k)} for k in keys]
+    pos = {k: i for i, k in enumerate(keys)}
+    return values, {c: pos[t or c] for c, t in raw_to_term.items()}
+
+
+def _catalogue(read, default):
+    """A catalogue file, or ``default`` where the catalogue has none (synthetic test catalogues):
+    names then fall back to codes and every commodity is unmapped."""
+    try:
+        return read()
+    except FileNotFoundError:
+        return default
+
+
+def _explore(store: Store, sites: pa.Table) -> dict:
+    """The explorer's facet file: one compact columnar JSON of every catalogued-country site.
+
+    Read by the browser and counted in a Web Worker over typed arrays, so facets and counts
+    never wait for the query engine. Same rows and order as ``points/all.json`` (catalogued
+    countries only, sorted by ama_id). Categorical columns are a ``values`` dictionary plus
+    one index per row; ``year`` is 0 where not recorded; commodities are ``n`` (count per row)
+    and ``v`` (the value indices, flattened, ascending within a row). Deterministic: no clock,
+    every list in a fixed order.
+    """
+    names = {}
+    for code, c in sorted(_catalogue(config.countries, {}).items()):
+        names[code] = c.get("name", code)
+        names.update(c.get("admin1") or {})
+    status_terms = _catalogue(lambda: config.ontology("site_status")["terms"], {})
+    terms = _catalogue(lambda: config.ontology("commodity")["terms"], {})
+    cols = {c: sites[c].to_pylist() for c in ("ama_id", "name", "lon", "lat", "status", "country", "admin1", "is_legacy",
+                                              "discovery_year", "has_production", "working_type", "commodity_codes")}
+    rows = sorted((r for r in zip(*cols.values()) if r[5] is not None), key=lambda r: r[0])
+    admins = sorted({r[6] for r in rows if r[6] is not None}) + ([None] if any(r[6] is None for r in rows) else [])
+    countries = sorted({r[5] for r in rows})
+    wtypes = list(schema.WORKING_TYPE) + [None]
+    prod = [True, False, None]
+    cvalues, cpos = commodity_values([c for r in rows for c in (r[11] or [])], terms)
+    flat, per_row = [], []
+    for r in rows:
+        idx = sorted({cpos[c] for c in (r[11] or [])})
+        per_row.append(len(idx)); flat.extend(idx)
+    body = {
+        "version": EXPLORE_VERSION, "n": len(rows),
+        "id": [r[0][4:] for r in rows],  # ama_id without the "AMA-" prefix
+        "name": [r[1] or "" for r in rows],
+        "lon": [round(r[2], 5) for r in rows], "lat": [round(r[3], 5) for r in rows],
+        "legacy": [1 if r[7] else 0 for r in rows],
+        "year": [r[8] or 0 for r in rows],
+        "status": {"values": list(schema.STATUS), "labels": [status_terms.get(s, {}).get("label", s) for s in schema.STATUS],
+                   "legacy": [s in schema.LEGACY_STATUS for s in schema.STATUS], "i": [schema.STATUS.index(r[4]) for r in rows]},
+        "country": {"values": countries, "names": [names.get(c, c) for c in countries], "i": [countries.index(r[5]) for r in rows]},
+        "admin1": {"values": admins, "names": [names.get(a, a) if a else None for a in admins],
+                   "country": [a.split("-")[0] if a else None for a in admins], "i": [admins.index(r[6]) for r in rows]},
+        "production": {"values": prod, "i": [prod.index(r[9]) for r in rows]},
+        "working_type": {"values": wtypes, "i": [wtypes.index(r[10]) for r in rows]},
+        "commodity": {"values": cvalues, "n": per_row, "v": flat},
+    }
+    _write(store, f"{GOLD}/explore/all.json", (json.dumps(body, separators=(",", ":"), sort_keys=True) + "\n").encode())
+    return {"explore": {"all": {"path": "explore/all.json", "n": len(rows)}}}
 
 
 # --------------------------------------------------------------------------- report
