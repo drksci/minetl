@@ -356,6 +356,15 @@ optional dependency group using `geoai` with a permissively licensed small model
 fixture site only; outputs `INFERRED` with model hash, prompt and threshold; compare
 against the feature registers and report precision honestly before any wider run.
 
+### O1. Harmonise sources to the universe of discourse (Sonnet; maps reviewed by the lead)
+
+Depends on: nothing now. Read SPEC section 6.3. Add a `commodity` map per source into
+the canonical symbols and a `commodity_symbols` silver column beside the source codes;
+map each source's kind and working fields to `site_kind` and `working_type` terms;
+extend the status test so every map (not only status) may produce only ontology terms.
+Report, per source, the share of values harmonised and the values left as `OTHER`.
+Do this together with I1 if convenient: both are the sanctioned schema change.
+
 ### I1. Interest inputs in silver (Sonnet)
 
 Depends on: nothing now. Read `docs/SPEC-INTEREST.md` and
@@ -383,4 +392,4 @@ the order of per-site components.
 
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
-SPEC section 6.3. Not scheduled.
+SPEC section 6.4. Not scheduled.

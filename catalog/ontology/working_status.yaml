@@ -1,0 +1,55 @@
+# Universe of discourse: the controlled vocabulary every source is harmonised into.
+# Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
+# reused; add terms, do not repurpose them.
+name: working_status
+label: Working Status
+description: Current physical status/condition of the working
+terms:
+  ACTIVE:
+    label: Active
+    description: Currently in active use
+  INACTIVE:
+    label: Inactive
+    description: Not in use but maintained
+  ABANDONED:
+    label: Abandoned
+    description: Abandoned, not maintained
+  COLLAPSED:
+    label: Collapsed
+    description: Collapsed or caved
+  FLOODED:
+    label: Flooded
+    description: Flooded with water
+  PARTIALLY_FLOODED:
+    label: Partially Flooded
+    description: Partially flooded
+  BACKFILLED:
+    label: Backfilled
+    description: Backfilled with material
+  CAPPED:
+    label: Capped
+    description: Sealed with cap/cover
+  FENCED:
+    label: Fenced
+    description: Fenced for safety
+  REHABILITATED:
+    label: Rehabilitated
+    description: Rehabilitated and made safe
+  ACCESSIBLE:
+    label: Accessible
+    description: Physically accessible
+  INACCESSIBLE:
+    label: Inaccessible
+    description: Not physically accessible
+  UNSTABLE:
+    label: Unstable
+    description: Ground conditions unstable
+  SUBSIDED:
+    label: Subsided
+    description: Surface subsidence occurred
+  OTHER:
+    label: Other
+    description: Other status not listed
+  UNKNOWN:
+    label: Unknown
+    description: Status not determined

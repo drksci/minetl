@@ -1,0 +1,34 @@
+# Universe of discourse: the controlled vocabulary every source is harmonised into.
+# Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
+# reused; add terms, do not repurpose them.
+name: working_category
+label: Working Category
+description: High-level category of mine working
+terms:
+  UNDERGROUND_ACCESS:
+    label: Underground Access
+    description: Vertical/inclined access to underground
+  UNDERGROUND_DEVELOPMENT:
+    label: Underground Development
+    description: Horizontal underground development
+  UNDERGROUND_EXTRACTION:
+    label: Underground Extraction
+    description: Extraction voids and stopes
+  VENTILATION_SERVICES:
+    label: Ventilation & Services
+    description: Ventilation and service infrastructure
+  SURFACE_WORKINGS:
+    label: Surface Workings
+    description: Surface excavations and workings
+  INFRASTRUCTURE:
+    label: Infrastructure
+    description: Surface infrastructure
+  EXPLORATION:
+    label: Exploration
+    description: Exploration workings
+  OTHER:
+    label: Other
+    description: Other category not listed
+  UNKNOWN:
+    label: Unknown
+    description: Category not determined

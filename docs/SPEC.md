@@ -64,7 +64,7 @@ Design rules that explain most decisions:
 3. **CocoIndex state is a cache, never a source of truth.** `.cocoindex_db/` can be
    deleted at any time.
 4. **No LLM in the scheduled path.** Mappings are YAML files reviewed in pull requests.
-   Anything a model proposes lands as a file a human approves (section 6.3).
+   Anything a model proposes lands as a file a human approves (section 6.4).
 5. **Nothing assumes a country.** Country, region, bounding box and coordinate
    conversion all come from the catalogue.
 6. **Every row says where it came from and under what licence.**
@@ -77,6 +77,7 @@ Design rules that explain most decisions:
 catalog/countries.yaml            countries covered: name, bbox, priority band
 catalog/sources/<iso2>.yaml       one file per country, one entry per source (section 4)
 catalog/mappings/<source>.yaml    source -> silver mapping (section 6)
+catalog/ontology/<name>.yaml      the universe of discourse: controlled vocabularies (section 6.3)
 catalog/pins/merges.yaml          human merge/split overrides (section 7; not yet present)
 catalog/storage.yaml              layer -> storage location (section 8)
 src/ama/config.py                 paths, catalogue loaders
@@ -333,7 +334,36 @@ maps:
   unknown value at sync time becomes `UNKNOWN`/null, is reported as drift, and opens an
   issue; it never silently disappears because `*_raw` keeps it.
 
-### 6.3 Where a model may help
+### 6.3 The universe of discourse
+
+`catalog/ontology/` holds the controlled vocabulary that every source is harmonised
+into and every rule refers to. It carries over the useful core of Quinten's canonical
+ontology: the vocabularies, without the machinery that tried to derive them with a
+language model.
+
+| File | Terms | Used by |
+|---|---|---|
+| `site_status` | AMA's nine statuses, each with its Quinten equivalent and whether it is legacy | silver `status`; tested equal to `schema.STATUS` |
+| `site_kind` | mine, deposit, prospect, occurrence, treatment, infrastructure, other | keeping non-mine rows out of ranking and the default view |
+| `size_class` | a five-step ladder with the basis each source grades on | interest (SPEC-INTEREST) |
+| `working_type`, `working_category` | 84 working and feature types in seven groups (shaft, adit, stope, open pit, trench, costean, dump, tailings, battery ...) | the features layer; interest; hazards; 3D elements |
+| `working_status`, `mining_method`, `mining_era`, `deposit_type` | ported as they were | features, cards, deposit models |
+| `commodity` | 98 commodities by symbol with a category | cross-source commodity harmonisation |
+| `occurrence_status` | Quinten's original status list | lineage only |
+
+Rules: a mapping's `maps` may only produce terms that exist in the ontology (tested for
+status); terms are added, never renamed or repurposed; a source value with no fitting
+term maps to `OTHER` and is reported, not forced.
+
+**Commodity harmonisation is the first gap this exposes.** Measured against the
+`commodity` vocabulary, the share of source commodity codes that are already canonical
+symbols is 89% for Queensland, 76% for Western Australia, 63% for South Australia and
+9% for the Northern Territory (which gives names such as GOLD). The rest are
+state-specific codes (gravel, sand, limestone, heavy minerals). Task O1 adds a
+per-source commodity map and a canonical `commodity_symbols` column, keeping the source
+codes beside it.
+
+### 6.4 Where a model may help
 
 Not in the scheduled workflow. A new source's mapping is written by the implementing
 agent or a person and reviewed in a pull request. If an in-repo proposer is wanted
@@ -610,7 +640,7 @@ optional raw snapshot as a release asset.
 Secrets, all optional and all in GitHub Actions secrets, never in the repository:
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (deploy); later `R2_ACCESS_KEY_ID`,
 `R2_SECRET_ACCESS_KEY` and `R2_ACCOUNT_ID` (object storage) and `ANTHROPIC_API_KEY` (only
-if the optional mapping proposer of section 6.3 is built).
+if the optional mapping proposer of section 6.4 is built).
 
 Cost: no LLM calls. One CI run took about one minute of runner time for one source.
 
@@ -677,7 +707,7 @@ Do not:
   flagged legacy. 1,235 federal rows merged into state rows; no state row merged with
   another state's. Details and a review sample: `docs/resolution-report.md`.
 - **Sizes.** `data/` is 25 MB for all seven sources.
-- **Checks and tests.** 0 errors, 0 drift; 106 tests pass.
+- **Checks and tests.** 0 errors, 0 drift; 110 tests pass.
 - **GitHub Actions.** `ci` ran green on the pull request for the first source: the
   runner fetched SARIG, rebuilt everything and the Parquet matched the committed files.
 - **Static page.** Driven in headless Chromium from the repository layout and from the

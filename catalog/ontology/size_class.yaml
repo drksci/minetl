@@ -1,0 +1,16 @@
+# Universe of discourse: a five-step size ladder. Sources grade different things
+# (significance, deposit size, mine size), so every mapped value also records its basis.
+# The per-source mapping onto this ladder is a reviewed judgement, not a fact.
+name: size_class
+label: Size class
+description: Harmonised size or significance of a site
+terms:
+  5: {label: World class, description: 'Of world-wide significance, or giant'}
+  4: {label: Major, description: 'Of national significance, or large'}
+  3: {label: Significant, description: 'Of state significance, or medium'}
+  2: {label: Minor, description: 'Locally significant, or small'}
+  1: {label: Trivial, description: 'Low significance, very small, or an occurrence only'}
+bases:
+  significance: {description: The source grades how significant the site is}
+  deposit: {description: The source grades the size of the deposit}
+  mine: {description: The source grades the size of the mine or its production}

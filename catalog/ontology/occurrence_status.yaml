@@ -1,0 +1,37 @@
+# Universe of discourse: the controlled vocabulary every source is harmonised into.
+# Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
+# reused; add terms, do not repurpose them.
+name: occurrence_status
+label: Occurrence Status
+description: Status of a mineral occurrence or mine
+terms:
+  ACTIVE:
+    label: Active
+    description: Currently operating
+  INACTIVE:
+    label: Inactive
+    description: Not currently operating but may resume
+  HISTORIC:
+    label: Historic
+    description: Historical occurrence, no longer operating
+  ABANDONED:
+    label: Abandoned
+    description: Permanently closed
+  PROSPECT:
+    label: Prospect
+    description: Under exploration, not yet developed
+  CARE_MAINTENANCE:
+    label: Care & Maintenance
+    description: Temporarily suspended operations
+  REHABILITATED:
+    label: Rehabilitated
+    description: Site has been rehabilitated
+  DEVELOPMENT:
+    label: Development
+    description: Under development, not yet producing
+  OTHER:
+    label: Other
+    description: Other status not listed
+  UNKNOWN:
+    label: Unknown
+    description: Status not determined

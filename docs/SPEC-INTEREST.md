@@ -21,6 +21,12 @@ data, not scoring.
 Deterministic, versioned and carded like the prospectivity model. Parameters in
 `catalog/models/interest_v0.yaml`, each with a status of `hypothesis` until calibrated.
 
+**Vocabulary.** Every category the rules refer to is a term in the universe of
+discourse (`catalog/ontology/`, SPEC section 6.3), carried over from Quinten's
+harmonised ontology: `site_kind`, `size_class` with its basis, `working_type` in its
+seven groups, `mining_era`, `commodity`. The rules are written against those terms, so
+a source is ranked as soon as its values are harmonised, with no per-source rule.
+
 **New silver columns** (a sanctioned schema change, task I1): `size_class` (1 to 5),
 `size_class_raw`, `size_basis` (`significance | deposit | mine`, because the sources
 grade different things), `production_raw`, `depth_m`, `extent_raw`, and `site_kind`
@@ -30,7 +36,8 @@ grade different things), `production_raw`, `depth_m`, `extent_raw`, and `site_ki
 |---|---|---|
 | `size` | `size_class`, on a five-step ladder mapped per source | the mapping between scales is a reviewed judgement |
 | `production` | recorded production, tonnage where a source gives it | |
-| `workings` | underground, depth and extent over open cut, over pits and trenches | parsed from free text where needed, with the raw kept |
+| `workings` | by `working_type` group: underground extraction and access rank above surface workings; within surface workings, open pits above trenches, costeans, pits and fossicking; depth and extent add to it | parsed from free text where needed, with the raw kept |
+| `era` | `mining_era` from the years worked | older and longer-worked fields rank higher; a hypothesis until calibrated |
 | `documentation` | description length, alternate names, references, later documents | |
 | `corroboration` | number of independent sources; national listing | |
 | `significance` | heritage listing, named field, famous finds | no data yet: weight 0 until a source exists |
