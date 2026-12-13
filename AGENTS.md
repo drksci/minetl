@@ -3,7 +3,7 @@
 AMA (Abandoned Mines Atlas): open government mine-site data, harmonised into Parquet
 committed to this repository, by a CocoIndex pipeline run from GitHub Actions.
 
-1. Read `docs/SPEC.md` before changing anything. It is authoritative. Section 11 lists
+1. Read `docs/SPEC.md` before changing anything. It is authoritative. Section 13 lists
    what you must and must not do; section 2 has the file tree and commands.
 2. Your task brief is in `docs/DELEGATION.md`. Touch only the files it names.
 3. Before every commit: `uv run pytest -q` and `uv run python -m ama.checks`.

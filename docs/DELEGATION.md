@@ -10,9 +10,9 @@ The lead reviews at each gate against the acceptance tests before the next task 
 | Tier | Use for | Why |
 |---|---|---|
 | Sonnet | Work with a worked example to copy and tests that decide pass/fail: fetch kinds, new sources, UI screens, workflows | The contract tests catch most mistakes; the remaining risk is judgement on status maps, which the gate reviews |
-| Opus | Work where the design leaves real judgement and errors are quiet: entity resolution | A wrong merge passes every schema test; it needs a model that will measure and question its own thresholds |
+| Opus | Work where the design leaves real judgement and errors are quiet: entity resolution, raster and hydrology analysis, 3D geometry and georeferencing | A wrong merge passes every schema test; it needs a model that will measure and question its own thresholds |
 | Haiku | Mechanical generation from existing files: attribution file, README | No judgement, fully checkable |
-| Lead (review) | Gates only | Reads diffs and evidence, does not re-implement |
+| Lead (review) | Gates, the port and schema designs, licence readings, modelling decisions | Reads diffs and evidence, does not re-implement |
 
 Cost drivers, in order: (1) how much upstream data a session pulls into its context
 (profile with DuckDB and print aggregates, never dump rows); (2) retries against slow
@@ -22,8 +22,14 @@ dollar figures are given because none were measured.
 
 ## Order and gates
 
+One session at a time on this repository. Each works on its own branch from
+`claude/ama-foundation`, opens a draft pull request into it, and reports back; the lead
+reviews at the gate, merges, and starts the next.
+
 ```
-T1 (sonnet) ─ G1 ─ T2 (sonnet) ─ G2 ─ T3 (opus) ─ G3 ─ T4 (sonnet) ─ G4 ─ T5 (sonnet) ─ T6 (haiku) ─ G5
+T1 done ─ T2 (sonnet) ─ G2 ─ T3 (opus) ─ G3 ─ T4 (sonnet) ─ G4 ─ T5 (sonnet) ─ G5
+        ─ T7 (sonnet) ─ G7 ─ T8 (sonnet) ─ G8 ─ T9 (opus + sonnet) ─ G9 ─ T10 (opus) ─ G10
+        ─ T6 (haiku), T11 (sonnet) when convenient
 ```
 
 Gate checklist (every gate):
@@ -33,115 +39,165 @@ Gate checklist (every gate):
    priorities, buckets and pinned lines are unchanged unless the task says otherwise.
 3. Rebuild from a cold cache gives no diff under `data/`.
 4. For each new source: the pull request lists every distinct status value with its
-   count and its mapping; the reviewer reads that table, since it is where judgement
-   lives. Licence line in SOURCES.md has a link.
-5. Nothing in the "Do not" list of SPEC section 11 was done.
+   count and its mapping, and the licence fields with the page that was read. The
+   reviewer reads both, since that is where judgement lives.
+5. Nothing in the "Do not" list of SPEC section 13 was done.
 
-Extra at G3: read the review sample of matched and near-miss pairs; send it to the
-owner. Extra at G4: run the page in a headless browser and look at the screenshots.
+Extra at G3: read the review sample of matched and near-miss pairs. Extra at G4: run
+the page in a headless browser and look at the screenshots. Extra at G9 and G10: check
+the outputs for the fixture site against the fixture values recorded in the spec.
+
+### Gate record
+
+| Gate | Result |
+|---|---|
+| G1 (T1, Sonnet) | Passed 2026-12-13. Tests, checks and cold rebuild clean; SA bytes unchanged. Two corrections by the lead: the CSV fetcher no longer adds `longitude`/`latitude` fields (mappings read the geometry as `_lon`/`_lat`), and the contract test now accepts list-valued `from`. Follow-ups carried into T2: NT has no commodity codes mapped (`COM_MAJOR`, `COM_MINOR` need a parser), QLD maps only the main commodity, and QLD `working_type_raw` is the exposure type. |
 
 ## Tasks
 
-Common to every brief: read `docs/SPEC.md` in full first; work on branch
-`claude/<task id>-<slug>` created from `claude/ama-foundation`; open a **draft** pull
-request with base `claude/ama-foundation`; follow SPEC section 11; finish by reporting
-what ran, with counts, and what did not.
+Common to every brief: read `AGENTS.md` and `docs/SPEC.md` in full first, plus the
+companion spec the task names; work on branch `claude/<task id>-<slug>` created from
+`claude/ama-foundation`; open a **draft** pull request with base `claude/ama-foundation`;
+follow SPEC section 13; finish by reporting what ran, with counts, and what did not.
 
-### T1. Fetch kinds `arcgis` and `csv_zip`, with QLD and NT (Sonnet)
+### T1. Fetch kinds `arcgis` and `csv_zip`, with QLD and NT (Sonnet): done
 
-Depends on: nothing. Files: `src/ama/fetch.py`, `src/ama/transform.py` (new ops only),
-`tests/test_transform.py`, `tests/test_fetch.py` (new), `pyproject.toml` (add `pyproj`),
-`catalog/sources.yaml`, `catalog/mappings/au_qld_minocc.yaml`,
-`catalog/mappings/au_nt_modat.yaml`, `data/**` for those two sources, `docs/SOURCES.md`
-(state column only).
+Merged. See the gate record.
+
+### T2. Sources NSW, WA, VIC, federal; commodity follow-ups (Sonnet)
+
+Depends on: T1. Files: `catalog/sources/au.yaml`, new mapping files, `data/**` for the
+new sources, `src/ama/transform.py` and `tests/test_transform.py` only for the one new
+op below, `docs/SOURCES.md` (state column), generated `docs/LICENCES.md` and
+`data/gold/sources.json`.
 
 Do:
-1. Add `fetch_arcgis` and `fetch_csv_zip` exactly as SPEC section 4 describes, and
-   register them in `FETCHERS`. Unit-test paging and parsing with small in-memory
-   fixtures (no network in tests).
-2. Add mapping ops `int`, `float`, `upper` and list-valued `from` (first non-null), each
-   with a unit test. Bump `PIPELINE_VERSION`.
-3. Add `au_qld_minocc` (priority 20) and `au_nt_modat` (priority 30) using the
-   endpoints, id fields and licence text in SOURCES.md. Profile each status field
-   with DuckDB before writing its map.
-4. Fetch, run the pipeline, gold and checks, commit the data.
+1. Add `au_nsw_mineview` (priority 40, `admin1: AU-NSW`), `au_wa_minedex` (50,
+   `AU-WA`), `au_vic_minsite` (60, `AU-VIC`, `status_available: false`, every status
+   `UNKNOWN`) and `au_nat_mineview` (90, `admin1: null`) with the endpoints in
+   SOURCES.md. Fill every licence field of SPEC section 4 from the publisher's own
+   page; use `licence_evidence: inferred` and say why if you could not read one.
+2. NSW and federal native ids are URIs: use the last path segment only if it is unique
+   across the layer (check), otherwise the whole URI.
+3. Add one mapping op, `codes`: split on a separator and keep the leading run of
+   letters of each part, upper-cased (so `Au(vs);Ag(vs)` gives `AU`, `AG`). Unit-test
+   it, bump `PIPELINE_VERSION`, and use it to map all commodities for QLD and NT.
+4. Choose `buckets` per SPEC section 3. Run fetch, pipeline, gold, licences, checks.
 
-Done when: the gate checklist passes; `tests/test_data_contract.py` passes for three
-sources with no change to that file; the pull request shows row counts per source and
-the status tables. Expected from SOURCES.md: about 21,380 QLD rows and 3,461 NT rows;
-say so if you see something different, do not force a match.
-
-### T2. Sources NSW, WA, VIC, GA (Sonnet)
-
-Depends on: T1 merged. Files: `catalog/sources.yaml`, four new mapping files, `data/**`
-for those sources, `docs/SOURCES.md` (state column).
-
-Do: add `au_nsw_mineview` (40), `au_wa_minedex` (50), `au_vic_minsite` (60, with
-`status_available: false`, every status `UNKNOWN`), `au_ga_mineview` (90). NSW and GA
-native ids are URIs: use the last path segment only if it is unique across the layer
-(check), otherwise the whole URI. Choose `buckets` per SPEC section 3. No code changes
-are expected; if you think one is needed, stop and report why.
-
-Done when: gate checklist passes for seven sources; total silver rows and legacy counts
-per source are in the pull request.
+Done when: the gate checklist passes for seven sources; silver rows and legacy counts
+per source are in the pull request; SA Parquet bytes are unchanged.
 
 ### T3. Cross-source resolution and survivorship (Opus)
 
-Depends on: T2 merged. Files: `src/ama/gold.py`, `catalog/pins/merges.yaml` (new, may
-be empty lists), `tests/test_gold.py` (new), `data/gold/**`, `docs/resolution-report.md`
+Depends on: T2. Files: `src/ama/gold.py`, `catalog/pins/merges.yaml` (new, may hold
+empty lists), `tests/test_gold.py` (new), `data/gold/**`, `docs/resolution-report.md`
 (new).
 
 Do: implement SPEC section 7 in DuckDB SQL plus the minimum Python needed for
-clustering. Keep it deterministic (explicit `ORDER BY` everywhere a tie can occur).
-Unit-test with a synthetic silver fixture: an xref pair, a name-and-distance pair, two
-same-source neighbours that must not merge, a pinned merge, a pinned split, a cluster
-whose anchor has `UNKNOWN` status. Write `docs/resolution-report.md`: clusters by size,
-edges by rule, legacy sites per jurisdiction before and after merging, 50 matched pairs
-and 50 near misses (name, source, distance, similarity) chosen by a fixed rule so the
-report is reproducible, and your own assessment of which thresholds look wrong.
+clustering, over every silver row with coordinates. Keep it deterministic (explicit
+`ORDER BY` wherever a tie can occur). Assign `admin1` to sites anchored on a national
+source from the nearest state-sourced member, else leave null. Unit-test with a
+synthetic silver fixture: an xref pair, a name-and-distance pair, two same-source
+neighbours that must not merge, a pinned merge, a pinned split, a cluster whose anchor
+has `UNKNOWN` status. Write `docs/resolution-report.md`: clusters by size, edges by
+rule, sites per region before and after merging, 50 matched pairs and 50 near misses
+(name, source, distance, similarity) chosen by a fixed rule so the report is
+reproducible, and your own assessment of which thresholds look wrong.
 
-Done when: gate checklist passes; `test_gold_contract` passes unchanged; every
-`ama_id` that existed before this task for an SA-anchored site is unchanged (assert it
-in the pull request with a query); the report exists.
+Done when: gate checklist passes; `test_gold_contract` passes unchanged; every `ama_id`
+anchored on a state source before this task is unchanged (assert it in the pull request
+with a query); the report exists.
 
-### T4. Site screens (Sonnet)
+### T4. Site screens in the drksci design system (Sonnet)
 
-Depends on: T3 merged. Files: `site/**` only, plus `tests/ui_smoke.mjs` (new).
+Depends on: T3. Also read `docs/SPEC-DEPLOY.md`. Files: `site/**`, `tests/ui_smoke.mjs`
+(new), `scripts/gen_tokens.*` (new) if tokens are generated.
 
-Do: build the routes in SPEC section 8 (site permalink, Sources, Data, About) and put
-filters in the URL hash. Generate nothing at build time: the Sources screen reads a
-small `data/gold/sources.json`; add its generation to `ama.gold` (catalogue fields plus
-row counts and the status maps, sorted keys). Turn on MapLibre clustering. Keep it to
-plain ES modules, no dependencies beyond the two CDN libraries already used.
+Do: build the routes of SPEC section 10 (site permalink, Licences and sources from
+`data/gold/sources.json`, Data, About) with filters in the URL hash; restyle with the
+`--ds-*` tokens and the component mapping of SPEC-DEPLOY section 5, light and dark;
+show per-site sources with licence and required attribution; turn on MapLibre
+clustering. Plain ES modules, relative URLs only, no dependencies beyond the two CDN
+libraries already used.
 
-Done when: `node tests/ui_smoke.mjs` (Playwright, already installed in the cloud
-environment) loads each route, applies a filter, opens a site, and finds no console
-errors; screenshots at 1280 and 390 px wide are attached to the pull request.
+Done when: `node tests/ui_smoke.mjs` (Playwright is preinstalled in the cloud
+environment) passes the acceptance tests of SPEC-DEPLOY section 7 that need no
+deployment; screenshots at 1280 and 390 px in both themes are in the pull request.
 
-### T5. Actions hardening (Sonnet)
+### T5. Deploy and Actions hardening (Sonnet)
 
-Depends on: T4 merged. Files: `.github/workflows/**`, `README.md`.
+Depends on: T4. Also read `docs/SPEC-DEPLOY.md`. Files: `.github/workflows/**`,
+`wrangler.jsonc`, `scripts/build_site.sh`, `README.md`.
 
-Do: add `pages.yml` (publish `site/` with `data/` copied in, resolving the symlink);
-make `sync.yml` open an issue when a run fails and create the `drift` label if missing;
-add the UI smoke test to CI. Do not add secrets. List any repository setting the owner
-must change (Pages source, workflow permissions) in the pull request.
+Do: verify the Wrangler commands and the static-assets headers file against current
+Cloudflare documentation and correct `deploy.yml` if needed; add cache headers; make
+`sync.yml` open an issue when a run fails and create the `drift` label if missing; add
+the UI smoke test to CI. Add no secrets and change no route on drksci.com. List every
+repository or Cloudflare setting the owner must change.
 
-Done when: CI is green; workflows pass `actionlint` if available; the pull request
-states plainly which workflows could not be exercised before merge to main.
+Done when: CI is green; the pull request states plainly which workflows could not be
+exercised and why.
 
-### T6. Attribution and README (Haiku)
+### T6. README and notices (Haiku)
 
-Depends on: T5 merged. Files: `scripts/gen_attribution.py` (new), `ATTRIBUTION.md`
-(generated), `tests/test_attribution.py` (new), `README.md`.
+Depends on: T5. Files: `README.md`, `NOTICE`.
 
-Do: generate `ATTRIBUTION.md` from `catalog/sources.yaml` (title, publisher, licence,
-link, attribution text; sorted by priority); test that the committed file equals the
-generator's output; write a README with the quickstart commands from SPEC section 2
-and three example DuckDB queries, each of which you ran.
+Do: write a README with the quickstart of SPEC section 2 and three example DuckDB
+queries, each of which you ran; keep NOTICE pointing at the generated
+`docs/LICENCES.md`.
 
-Done when: tests pass and the README commands were run as written.
+Done when: every command in the README was run as written.
 
-### T7. Optional mapping proposer (Sonnet, only if the owner asks)
+### T7. Storage port (Sonnet; design reviewed by the lead)
+
+Depends on: T2. Read SPEC section 8 and `docs/research/storage-ports.md`. Files:
+`src/ama/store.py` (new), `catalog/storage.yaml` (new), `tests/test_store_contract.py`
+(new), `pyproject.toml` (add `fsspec`), small call-site changes in `gold.py`,
+`licences.py` and `site/index.html` so paths come from the port and `index.json`.
+
+Do: implement the `Store` protocol on fsspec exactly as specified, the logical
+`ama://` URIs and the YAML configuration; write the twelve contract tests; prove the
+worked example by switching the gold layer between two bases in a test with no code
+change. Do not add s3fs or any network backend yet.
+
+Done when: contract tests pass for `memory://` and `file://`; committed data bytes are
+unchanged.
+
+### T8. Features layer (Sonnet)
+
+Depends on: T7. Read SPEC section 9. Files: `src/ama/schema.py` (add `SILVER_FEATURES`
+and `GOLD_FEATURES` as specified; this is the sanctioned schema change),
+`src/ama/transform.py`, `src/ama/gold.py`, tests, catalogue entries and mappings for
+`au_wa_wabmines`, `au_vic_shafts`, `au_qld_mineopenings`, data.
+
+Do: add `entity:` handling so a source's silver uses its entity's schema; build the
+three feature sources (licence fields required; the QLD openings licence was not
+located, so it is `redistribute: false` until confirmed); link features to sites as
+specified. WA has about 190,000 rows: choose buckets accordingly and keep every file
+under 25 MB.
+
+Done when: gate checklist passes; the pull request gives feature counts by type and
+remediation status and the share linked to a site.
+
+### T9. Terrain, hydrology and imagery products (Opus for analysis, Sonnet for plumbing)
+
+Depends on: T7. Read `docs/SPEC-ANALYSIS.md`. Two sessions in sequence: Opus writes the
+analysis functions and fixture test; Sonnet wires the CocoIndex components, sharding
+and workflow.
+
+Done when: the fixture site's products match the recorded fixture values within the
+stated tolerances and a shard of sites runs inside the Actions budget.
+
+### T10. 3D model, L0 and L1 at the fixture site (Opus; lead reviews modelling decisions)
+
+Depends on: T8, T9. Read `docs/SPEC-3D.md`. Experimental L3 and L4 at the fixture only
+after the lead confirms the documents are usable.
+
+### T11. Tenements (Sonnet)
+
+Depends on: T7. Read SPEC section 9. Size the layer first and report before committing
+any data; expected to need object storage.
+
+### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
 SPEC section 6.3. Not scheduled.

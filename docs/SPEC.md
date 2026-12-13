@@ -1,22 +1,32 @@
 # AMA golden spec
 
-**Status:** v1, authoritative. Code and tasks follow this document; where code and spec
-disagree, fix one of them in the same pull request.
+**Status:** v2, authoritative. Code and tasks follow this document; where code and spec
+disagree, fix one of them in the same pull request. Decisions and how to reverse them
+are in [DECISIONS.md](DECISIONS.md).
 
-**How the brief was read.** "The golden" is this document: the reference architecture,
-data design and UX for the Abandoned Mines Atlas. "Economic dev" is economical
-development: implementation is delegated to cheaper models working from this spec
-(see [DELEGATION.md](DELEGATION.md)). An earlier reading (a gold data layer plus mining
-economics) was corrected by the owner; there is no economic analysis in scope.
+**How the brief was read.** "The golden" is this document set: the reference
+architecture, data design and UX for the Abandoned Mines Atlas. "Economic dev" is
+economical development: implementation is delegated to cheaper models working from the
+spec ([DELEGATION.md](DELEGATION.md)). There is no mining-economics analysis in scope.
 
-AMA is a harmonised, open dataset and atlas of **legacy mine sites** in Australia
-(closed, abandoned or rehabilitated), built from state and federal open data. It
-replaces Quinten's Next.js + Postgres + Inngest + LLM stack with Python, CocoIndex,
-Parquet files in this repository and GitHub Actions.
+AMA is a harmonised, open dataset and atlas of **mine sites and mineral occurrences**,
+built from government open data. It ingests every record a source provides, whatever
+its status. "Abandoned" is a view: the `is_legacy` flag (closed, abandoned or
+rehabilitated) and the default filter in the atlas. It starts with Australia and is
+structured so that another country is configuration, not code (section 3.1). It replaces
+Quinten's Next.js + Postgres + Inngest + LLM stack with Python, CocoIndex, Parquet
+files and GitHub Actions.
 
-Everything in sections 1 to 6 is implemented and was run for one source
-(`au_sa_mindep`); section 12 says exactly what passed. Sections 7 to 9 specify work
-that is not built yet.
+Companion specs, each read only by the tasks that need it:
+
+| Document | Covers | State |
+|---|---|---|
+| this file | pipeline, layout, schemas, resolution, storage port, licences, rules | sections 1 to 6 built and run |
+| [SPEC-DEPLOY.md](SPEC-DEPLOY.md) | the web app at `drksci.com/dossier-ama`, design-system integration | static build run locally; not deployed |
+| [SPEC-ANALYSIS.md](SPEC-ANALYSIS.md) | per-site terrain, hydrology and imagery products | design; one-site prototype |
+| [SPEC-3D.md](SPEC-3D.md) | the north star: per-site 3D models with provenance | design only |
+
+Section 14 says exactly what has been run.
 
 ## 1. Architecture
 
@@ -31,10 +41,10 @@ data/bronze/<source>/bucket-NN.parquet  source-faithful rows        committed
 data/silver/<source>/bucket-NN.parquet  canonical schema, 1 row/site committed
       │  ama.gold       (DuckDB; whole-dataset entity resolution)
       ▼
-data/gold/sites.parquet, site_members.parquet   the golden records  committed
+data/gold/sites/<country>/<admin1>.parquet + site_members    the golden records  committed
       │  ama.checks     (drift and quality; decides commit / issue / fail)
       ▼
-site/ (static page, DuckDB-WASM reads data/gold over HTTP)
+site/ (static page, DuckDB-WASM reads data/gold over HTTP; deployed per SPEC-DEPLOY.md)
 ```
 
 Design rules that explain most decisions:
@@ -47,30 +57,40 @@ Design rules that explain most decisions:
    deleted at any time.
 4. **No LLM in the scheduled path.** Mappings are YAML files reviewed in pull requests.
    Anything a model proposes lands as a file a human approves (section 6.3).
-5. **Source fidelity.** Bronze keeps every source row and column under its source name.
+5. **Nothing assumes a country.** Country, region, bounding box and coordinate
+   conversion all come from the catalogue.
+6. **Every row says where it came from and under what licence.**
+7. **Source fidelity.** Bronze keeps every source row and column under its source name.
    Silver keeps the raw value beside every normalised value (`status_raw`, ...).
 
 ## 2. File tree
 
 ```
-catalog/sources.yaml              one entry per source (section 4)
+catalog/countries.yaml            countries covered: name, bbox, priority band
+catalog/sources/<iso2>.yaml       one file per country, one entry per source (section 4)
 catalog/mappings/<source>.yaml    source -> silver mapping (section 6)
 catalog/pins/merges.yaml          human merge/split overrides (section 7; not yet present)
+catalog/storage.yaml              layer -> storage location (section 8; not yet present)
 src/ama/config.py                 paths, catalogue loaders
 src/ama/fetch.py                  mirror + manifest; FETCHERS by kind
 src/ama/transform.py              pure functions raw -> bronze, raw -> silver
 src/ama/pipeline.py               CocoIndex app
 src/ama/schema.py                 SILVER, GOLD_SITES, GOLD_MEMBERS, enums
 src/ama/gold.py                   resolution + survivorship
+src/ama/licences.py               generates docs/LICENCES.md and data/gold/sources.json
 src/ama/checks.py                 drift and quality checks
 data/manifests/<source>.json      hash, counts, source schema
 data/bronze|silver/<source>/bucket-NN.parquet
-data/gold/sites.parquet, site_members.parquet
+data/gold/index.json, sources.json, site_members.parquet
+data/gold/sites/<country>/<admin1>.parquet
 site/index.html                   static explorer; site/data -> ../data (symlink)
-tests/test_transform.py           unit tests
+scripts/build_site.sh             assembles dist/<base path>/ for deployment
+wrangler.jsonc                    Cloudflare Worker (static assets only)
+tests/test_transform.py, test_fetch.py   unit tests
 tests/test_data_contract.py       acceptance tests over committed data, all sources
-.github/workflows/ci.yml, sync.yml
-docs/SPEC.md, SOURCES.md, OPTIONS.md, DELEGATION.md
+.github/workflows/ci.yml, sync.yml, deploy.yml
+LICENSE, LICENSE-DATA, NOTICE, CITATION.cff
+docs/                             specs, DECISIONS.md, LICENCES.md (generated), research/
 ```
 
 Commands (all from the repo root, all idempotent):
@@ -80,6 +100,7 @@ uv sync
 uv run python -m ama.fetch [source ...]   # exit 3 if any source failed
 uv run python -m ama.pipeline             # exit 1 on component error, 2 on state guard
 uv run python -m ama.gold
+uv run python -m ama.licences             # regenerate LICENCES.md and sources.json
 uv run python -m ama.checks               # exit 1 on ERROR; writes drift-report.md
 uv run pytest -q
 python3 -m http.server -d site 8000       # then open http://localhost:8000/
@@ -92,8 +113,12 @@ python3 -m http.server -d site 8000       # then open http://localhost:8000/
 | raw | `raw/<source>/bucket-NN.ndjson` | source row | native id, then canonical JSON | `{"id","geometry":[lon,lat]\|null,"properties":{}}` |
 | bronze | `data/bronze/<source>/bucket-NN.parquet` | source row | as raw | `_source_id,_native_id,_lon,_lat` + every source field |
 | silver | `data/silver/<source>/bucket-NN.parquet` | one per (source, native id) | `site_uid` | `schema.SILVER` |
-| gold | `data/gold/sites.parquet` | one per real-world legacy site | `ama_id` | `schema.GOLD_SITES` |
+| gold | `data/gold/sites/<country>/<admin1>.parquet` | one per real-world site, any status | `ama_id` | `schema.GOLD_SITES` |
 | gold | `data/gold/site_members.parquet` | one per (site, member) | `ama_id, site_uid` | `schema.GOLD_MEMBERS` |
+
+`data/gold/index.json` lists the gold site files with row counts, because HTTP readers
+cannot list a directory. Sites from a national source that have no region yet are in
+`sites/<country>/_.parquet`.
 
 **Buckets.** A source's rows are split into `buckets` files by
 `crc32(native_id) % buckets`. A bucket is the unit of CocoIndex memoisation and of git
@@ -105,28 +130,48 @@ that source, so set it once.
 by `uv.lock`). A pyarrow upgrade may change bytes once; do it in its own pull request.
 
 **Size limits.** Hard cap 25 MB per file (tested); GitHub's own limit is 100 MB.
-Measured for SA: 8,841 bronze rows = 1.8 MB, 8,801 silver rows = 1.2 MB, 4,510 gold
-sites = 0.5 MB. Extrapolating that density to the roughly 180,000 site rows of the
-planned sources gives about 40 MB bronze and 25 MB silver in the working tree; this is
-an estimate, not a measurement. **No Git LFS** (it breaks direct HTTP reads and has
-bandwidth quotas). If history ever exceeds about 1 GB, snapshot `data/` to a release
-asset and squash the data history; that is a manual, owner-approved operation.
+Measured with three sources: 33,682 bronze rows = 4.2 MB, 33,642 silver rows = 2.6 MB,
+gold = 2.6 MB; about 125 bytes per bronze row and 77 per silver row. Planned Australian
+volume, from the counts in SOURCES.md: about 140,000 site rows and 230,000 feature rows
+(shafts, pits, dumps), so roughly 50 MB bronze and 30 MB silver in the working tree.
+That is arithmetic on measured density, not a measurement, and it excludes tenement
+polygons, which have not been sized. **No Git LFS** (it breaks plain HTTP reads and has
+bandwidth quotas). When a layer outgrows git (global bronze, tenement polygons, any
+raster), it moves to object storage through the storage port (section 8) by
+configuration; silver and gold stay in git as long as they fit. If history exceeds about
+1 GB, snapshot `data/` to a release asset and squash the data history; that is a manual,
+owner-approved operation.
 
 **Raw is not committed.** It is reproducible from upstream and doubles the size.
 Section 9 lists an optional release-asset snapshot for audit.
 
-**Coordinates.** `lon`/`lat` are geographic degrees, GDA2020. GDA94 geographic
-coordinates are passed through unchanged (the two differ by up to about 1.8 m, below
-every source's stated accuracy) and `coord_crs_src` records what the source used.
-Projected coordinates (MGA zones) are converted with pyproj in the fetcher.
+**Coordinates.** `lon`/`lat` are geographic degrees in a WGS84-compatible frame. A
+source's modern national datum (GDA94, GDA2020, NAD83, ETRS89) is passed through
+unchanged, since these differ from WGS84 by about two metres at most, below every
+source's stated accuracy, and `coord_crs_src` records what the source used. Older
+datums (AGD66, NAD27, ED50) must be transformed in the fetcher. Zoned projected
+coordinates are converted with pyproj using `coords.epsg_base + zone` from the catalogue.
 
 **Identifiers.**
-- `source_id`: `au_<jurisdiction>_<dataset>`, lower case.
+- `source_id`: `<iso 3166-1 alpha-2>_<region or nat>_<dataset>`, lower case, globally unique
+  (`au_sa_mindep`, `au_nat_mineview`, `nz_nat_...`).
 - `site_uid`: `<source_id>:<native_id>`. Never reused, never renumbered.
 - `ama_id`: `"AMA-" + base32(sha1(anchor_site_uid))[:10]` where the anchor is the
   cluster member with the lowest `priority`, ties broken by smallest `site_uid`.
-  New sources always get a larger `priority` number than every existing source, so
-  adding a source never changes an existing `ama_id`.
+  Within a country, new sources always get a larger `priority` number than existing
+  ones, and each country has its own priority band, so adding a source or a country
+  never changes an existing `ama_id`.
+
+### 3.1 Adding a country
+
+1. Add it to `catalog/countries.yaml` (name, bounding box, priority band).
+2. Create `catalog/sources/<iso2>.yaml` with its sources and `catalog/mappings/` files.
+3. If a source needs an older datum transformed or a new fetch kind, add that to
+   `fetch.py` with tests.
+
+Nothing else changes: paths, ids, the gold partitioning, the checks and the UI filters
+are keyed by `country` and `admin1` (ISO 3166-2). Commodity codes stay per source until
+a cross-source code list is built (not in v1). The status enum is country-neutral.
 
 ## 4. Source catalogue entry
 
@@ -134,7 +179,9 @@ Projected coordinates (MGA zones) are converted with pyproj in the fetcher.
 au_sa_mindep:
   title: SA Mines and Mineral Deposits (SARIG MINDEP)
   publisher: Geological Survey of South Australia, Department for Energy and Mining
-  jurisdiction: SA            # SA QLD NSW NT WA VIC TAS AU
+  country: AU                 # ISO 3166-1 alpha-2; must match the file name
+  admin1: AU-SA               # ISO 3166-2, or null for a national source
+  entity: site                # site (default) | feature | tenement  (section 9)
   priority: 10                # unique; lower wins survivorship; append-only (20, 30, ...)
   kind: wfs                   # wfs | arcgis | csv_zip
   url: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs
@@ -148,19 +195,25 @@ au_sa_mindep:
   licence_url: https://creativecommons.org/licenses/by/4.0/
   attribution: "..."          # exact text the publisher asks for
   redistribute: true          # false = never commit this source's data
+  licence_evidence: inferred  # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "..."    # what was read, in one or two sentences
+  licence_statement_url: https://...
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # attribution | share-alike | non-commercial | no-derivatives
   status_available: true      # optional; false when the source has no status field
 ```
 
 Fetcher contract: `FETCHERS[kind](src: dict) -> list[dict]`, each item
 `{"geometry": [lon, lat] | None, "properties": {source_field: json_scalar}}`. The
-fetcher does paging, retries and coordinate conversion only. It must not rename,
-drop or clean fields.
+fetcher does paging, retries and coordinate conversion only. It must not rename, drop,
+add or clean fields. The converted position is the record geometry, which mappings read
+through the reserved names `_lon` and `_lat`.
 
 | kind | Extra keys | Behaviour |
 |---|---|---|
 | `wfs` (built) | `type_name`, `page_size` | WFS 2.0 GeoJSON, `sortBy=native_id`, `startIndex` paging |
-| `arcgis` (to build) | `page_size` | layer `/query`, `where=1=1`, `outFields=*`, `outSR=4283`, `orderByFields=native_id`, `resultOffset` paging until `exceededTransferLimit` is absent |
-| `csv_zip` (to build) | `member`, `encoding`, `coords` | download zip, read one CSV, all values as strings, empty string to null; `coords: {lon:, lat:}` or `{easting:, northing:, zone:, datum: GDA94}` |
+| `arcgis` (built) | `page_size` | layer `/query`, `where=1=1`, `outFields=*`, `outSR=4283`, `orderByFields=native_id`, `resultOffset` paging until `exceededTransferLimit` is absent |
+| `csv_zip` (built) | `member`, `encoding`, `coords` | download zip, read one CSV, all values as strings, empty string to null; `coords: {lon:, lat:}` or `{easting:, northing:, zone:, epsg_base:, to_epsg:}` |
 
 The manifest `data/manifests/<source>.json` holds `content_sha256`, `rows`, `sites`,
 `extra_rows_sharing_native_id`, per-bucket hashes, `schema` (field to
@@ -183,8 +236,9 @@ Verified against CocoIndex 1.4.0 (v1 API). `src/ama/pipeline.py` is the whole ap
   `coco.mount_each(coco.component_subpath(source_id), process_bucket, files.items(), source_cfg, target)`.
 - `process_bucket` is `@coco.fn(memo=True, version=PIPELINE_VERSION)`. It declares two
   files, the bronze and silver Parquet for that bucket.
-- `source_cfg` is a JSON string of the source's manifest schema and mapping. It is an
-  argument, so editing a mapping re-runs exactly that source's buckets.
+- `source_cfg` is a JSON string of the source's manifest schema, mapping and catalogue
+  provenance (country, admin1, licence). It is an argument, so editing a mapping re-runs
+  exactly that source's buckets.
 
 What makes a bucket re-run: its raw content changed (CocoIndex checks mtime, then a
 content fingerprint), `source_cfg` changed, or `PIPELINE_VERSION` was bumped.
@@ -221,13 +275,13 @@ no per-item unit to memoise, and it takes seconds.
 | `commodities_raw` | string | verbatim |
 | `commodity_codes` | list\<string\> | source codes, upper case, sorted (no cross-source code harmonisation in v1) |
 | `primary_commodity_code` | string | upper case |
-| `lon`, `lat` | double | section 3; null when the source has none |
+| `lon`, `lat` | double | section 3; null when the source has none (such rows stay out of gold) |
 | `coord_crs_src` | string | e.g. `EPSG:7844` |
 | `coord_accuracy_m` | double | source-stated horizontal accuracy |
 | `discovery_year` | int32 | |
 | `has_production`, `has_resource` | bool | source records production / a resource estimate |
 | `description` | string | |
-| `jurisdiction`, `licence` | string | constants from the mapping |
+| `country`, `admin1`, `licence` | string | from the catalogue entry, never from the mapping |
 | `source_rows` | int32 | bronze rows collapsed into this site |
 | `row_hash` | string | 16 hex of sha256 over those bronze rows |
 
@@ -248,17 +302,17 @@ fields:
   name:     {from: deposit_name, confidence: 1.0, pinned: true}
   alt_names:{from: deposit_synonyms, op: split, sep: ";", confidence: 1.0, pinned: true}
   status:   {from: status_type_value, op: map, map: status, confidence: 0.9, pinned: true}
-constants: {jurisdiction: SA, coord_crs_src: "EPSG:7844", licence: CC-BY-4.0}
+constants: {coord_crs_src: "EPSG:7844"}
 maps:
   status: {Abandoned: ABANDONED, Ceased: CLOSED, ...}
 ```
 
 - Ops: none (copy, strings trimmed, empty to null), `split` (with `sep`), `map` (with
-  `map`), `yn` (`Y`/`N` to bool). To build with the first source that needs them:
-  `int`, `float`, `upper`, and `from:` as a list meaning first non-null. Each new op
-  needs a unit test in `tests/test_transform.py`.
-- Required targets: `name, status, status_raw, lon, lat`; required constants:
-  `jurisdiction, coord_crs_src, licence`. Unmapped silver columns are null.
+  `map`), `yn` (`Y`/`N` to bool), `int`, `float`, `upper`. `from:` may be a list meaning first
+  non-null, and may be `_lon` or `_lat` for the record geometry. Each new op needs a unit
+  test in `tests/test_transform.py`.
+- Required targets: `name, status, status_raw, lon, lat`; required constant:
+  `coord_crs_src`. Unmapped silver columns are null.
 - `confidence` is assigned by the author from evidence (1.0 = checked against the data
   and the publisher's documentation; below 0.8 = guess, say why in a comment). It is
   not a model's self-report. `pinned: true` means a human approved the line; automated
@@ -278,8 +332,8 @@ only secret would be `ANTHROPIC_API_KEY`, held in Actions secrets. v1 needs no s
 
 ## 7. Gold: the golden-record entity layer
 
-Built today: every legacy silver row with coordinates is its own entity
-(`match_rule = self`). To build (task T3 in DELEGATION.md):
+Built today: every silver row with coordinates is its own entity (`match_rule = self`)
+and gold holds all of them, flagged `is_legacy`. To build (task T3 in DELEGATION.md):
 
 **Input.** All silver rows with coordinates, from all sources, whatever their status.
 
@@ -308,15 +362,119 @@ anchor. Each scalar gold column takes the first non-null value in that order. `s
 takes the first value that is not `UNKNOWN`. List columns are the sorted union.
 `discovery_year` is the minimum, `has_production` is true if any member says so.
 
-**Inclusion.** A cluster is in gold only if its surviving `status` is legacy.
+**Inclusion.** Every cluster is in gold. `is_legacy` is true when the surviving `status`
+is `CLOSED`, `ABANDONED` or `REHABILITATED`. `country` and `admin1` come from the anchor.
 
 **Provenance.** `site_members` has one row per member with `match_rule` and
 `match_score`; the UI shows it on every site.
 
-## 8. UX
+## 8. Storage port
+
+Git and Parquet are the default, not a hard-wired assumption. All reads and writes of
+data layers go through one narrow port so a layer can move between a git checkout,
+local disk, S3-compatible object storage (R2, S3, MinIO) and read-only HTTP by
+configuration. Evaluation and what was tested: [research/storage-ports.md](research/storage-ports.md).
+
+**Choice: fsspec is the bytes port.** It is the one candidate that pyarrow and
+DuckDB-Python both accept directly, and it has an in-memory backend for tests. obstore
+is held in reserve behind the same interface. Cut: OpenDAL, zarr/kerchunk, GDAL virtual
+file systems as a general port (rasterio uses them internally for rasters), and any
+home-made adapter layer. STAC is used only as the catalogue for rasters and per-site
+assets (SPEC-ANALYSIS.md). CocoIndex v1 has a file target only for the local filesystem,
+so the pipeline keeps writing to a local staging directory and a publish step copies
+changed files through the port.
+
+To build (task T7), in `src/ama/store.py`:
+
+```python
+class ObjectInfo(NamedTuple):
+    uri: str
+    size: int
+    etag: str                      # always "sha256:<hex>" of the content
+
+class Store(Protocol):
+    def list(self, prefix: str) -> Iterator[ObjectInfo]: ...
+    def exists(self, uri: str) -> bool: ...
+    def read(self, uri: str) -> bytes: ...
+    def read_range(self, uri: str, start: int, end: int) -> bytes: ...
+    def write(self, uri: str, data: bytes, *, if_absent: bool = False) -> ObjectInfo: ...
+    def etag(self, uri: str) -> str: ...
+    def resolve(self, uri: str) -> tuple[AbstractFileSystem, str]: ...   # for pyarrow / DuckDB
+    def public_url(self, uri: str) -> str | None: ...                    # what a browser fetches
+```
+
+Logical URIs are `ama://<layer>/<path>` (for example
+`ama://silver/au_sa_mindep/bucket-03.parquet`); manifests and indexes store these, never
+hosts or absolute paths. `etag` is our own sha256 because backends disagree on what an
+ETag is. `catalog/storage.yaml` maps layers to locations:
+
+```yaml
+# everything in the git checkout (today)
+default: {base: "file://${REPO}/data", public: "data"}
+layers: {}
+```
+```yaml
+# bronze moved to an R2 bucket: configuration only, no code change
+default: {base: "file://${REPO}/data", public: "data"}
+layers:
+  bronze:
+    base: "s3://ama-bronze"
+    options: {endpoint_url: "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"}   # keys from env
+    public: "https://data.example.org/bronze"
+```
+
+Contract tests every backend must pass (`tests/test_store_contract.py`, parametrised
+over `memory://` and a temporary `file://`; MinIO only when an env var opts in):
+
+1. write then read returns identical bytes;
+2. `exists` is false before and true after a write;
+3. `list` returns exactly the written keys under a prefix, sorted, no directories;
+4. `read_range` returns the Parquet magic at head and tail, and raises out of bounds;
+5. `etag` equals the sha256, changes on overwrite, is stable on identical rewrite;
+6. `if_absent=True` raises on an existing key;
+7. a missing key raises `FileNotFoundError` from read, range and etag;
+8. Parquet round trip through `resolve()` and pyarrow;
+9. DuckDB `read_parquet` through the registered filesystem;
+10. the same `ama://` URI resolves after the layer's base is swapped in configuration;
+11. `public_url` follows the configured `public` base;
+12. a read-only backend raises a typed error on write.
+
+GitHub release assets have no filesystem library: they are read over HTTPS and written
+with `gh release upload` in a workflow step.
+
+**Source side.** Fetchers stay thin `urllib` functions behind the `FETCHERS[kind]`
+contract of section 4, which already provides fetch, a content checksum and a schema
+snapshot (the manifest). OWSLib does not loop pages and pyogrio brings a 33 MB GDAL
+wheel, so neither replaces enough code to earn the dependency. Kinds to add when a
+source needs them: `ogcapi` (OGC API Features), `stac`, `file` (single download).
+
+## 9. Other entity layers
+
+v1 builds sites. Two more entities are specified so that sources for them can be added
+without redesign. Each source declares `entity:` and its silver files use that entity's
+schema. Gold links them to sites; they never become sites.
+
+**Features** (`entity: feature`): individual workings and hazards such as shafts, adits,
+pits, dumps and tailings (WA WABMINES, VIC shafts, QLD mine openings). Silver columns:
+`feature_uid, source_id, native_id, site_native_ref, feature_type, feature_type_raw,
+condition_raw, hazard_raw, remediation_status, depth_m, lon, lat, coord_crs_src,
+country, admin1, licence, row_hash`. `feature_type` is one of `SHAFT, ADIT, PIT,
+OPEN_CUT, DUMP, TAILINGS, COSTEAN, SUBSIDENCE, OTHER`; `remediation_status` is
+`REMEDIATED, NOT_REMEDIATED, UNKNOWN`. Gold:
+`data/gold/features/<country>/<admin1>.parquet`, with `ama_id` set from the source's own
+site reference where one exists, else the nearest gold site within 250 m, else null.
+
+**Tenements** (`entity: tenement`): polygons, so GeoParquet with WKB geometry. Not
+sized; expected to be the first layer to need object storage.
+
+Rehabilitation and hazard information lives on features (`remediation_status`,
+`hazard_raw`) and in the site status `REHABILITATED`.
+
+## 10. UX
 
 One static site, no build step, no framework, no npm: `site/index.html` plus ES modules
-if it grows. Data access is DuckDB-WASM reading `data/gold/*.parquet` over HTTP.
+if it grows. Data access is DuckDB-WASM reading `data/gold/` over HTTP. Deployment, the
+`/dossier-ama` base path and the drksci design system are in SPEC-DEPLOY.md.
 
 Why DuckDB-WASM: filters are SQL, provenance needs joins across gold, members and
 silver, and there is no server to run them. Cost: about 4.9 MB compressed, once, then
@@ -325,16 +483,18 @@ Parquet reader with in-memory filtering; do not start there.
 
 | Screen | Route | Content | State |
 |---|---|---|---|
-| Atlas | `#/` | map of sites coloured by status; filters for text, status, commodity, state; result count; list of the first 200 matches | built |
+| Atlas | `#/` | map of sites coloured by status; view switch (abandoned, closed and rehabilitated by default, or all sites); filters for text, status, commodity, country, region; result count; list of the first 200 matches | built |
 | Site | `#/site/<ama_id>` | name, status, commodities, position with accuracy, description; **Sources** table: one row per member with source title, native id, raw status, match rule and score, link to the publisher; licence and attribution | panel built; route, source titles and links to build |
-| Sources | `#/sources` | per source: publisher, licence, attribution, last fetched, row counts, the status mapping table | to build |
+| Licences and sources | `#/sources` | from `data/gold/sources.json`: per source publisher, licence, how the licence was confirmed, required attribution, last fetched, row counts, the status mapping table | data built; screen to build |
 | Data | `#/data` | file list with sizes, copy-paste DuckDB and Python snippets, a SQL box | to build |
 | About | `#/about` | what legacy means here, known gaps, safety notice | to build |
 
 Information design rules:
 
 - The map and the list always show the same filtered set; the count says how many.
-- Three status colours only (abandoned, closed, rehabilitated), each with a text label.
+- Legacy statuses get a colour each (abandoned, closed, rehabilitated); every other
+  status is neutral. Each has a text label.
+- Every download link states the licences that apply to that file.
 - Every value a user can see is traceable to a source row in one click.
 - Filters live in the URL hash so a view can be shared.
 - Loading, empty and error states are explicit text, never a blank panel.
@@ -346,20 +506,25 @@ Information design rules:
 At national scale (order of 100,000 gold sites) switch the map source to MapLibre
 clustering (`cluster: true`); nothing else changes.
 
-## 9. GitHub Actions
+## 11. GitHub Actions
 
 | Workflow | Trigger | Does | State |
 |---|---|---|---|
 | `ci.yml` | pull request, push to main | tests, checks on committed data, then a full fetch and rebuild; reports whether rebuilt Parquet is byte-identical (never fails on upstream outage) | built, ran green |
 | `sync.yml` | weekly cron, manual | restore `raw/` + `.cocoindex_db/`; fetch; pipeline; gold; checks; then: clean = commit to main; drift = push `sync/<run id>` and open an issue; error = fail, no commit | built, **not yet run** (needs to be on main) |
-| `pages.yml` | push to main | publish `site/` with `data/` copied in to GitHub Pages | to build |
+| `deploy.yml` | push to main, pull request | build `dist/dossier-ama/` and publish to Cloudflare Workers; skipped when the Cloudflare secrets are absent | built; build step run locally, deploy **not run** (no credentials) |
 
-To build in Actions hardening (T5): labels (`drift`), an issue when sync fails twice
-running, optional raw snapshot as a release asset, the Pages workflow.
+To build in Actions hardening: labels (`drift`), an issue when sync fails twice running,
+optional raw snapshot as a release asset.
+
+Secrets, all optional and all in GitHub Actions secrets, never in the repository:
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (deploy); later `R2_ACCESS_KEY_ID`,
+`R2_SECRET_ACCESS_KEY` and `R2_ACCOUNT_ID` (object storage) and `ANTHROPIC_API_KEY` (only
+if the optional mapping proposer of section 6.3 is built).
 
 Cost: no LLM calls. One CI run took about one minute of runner time for one source.
 
-## 10. What was kept from Quinten, and what was cut
+## 12. What was kept from Quinten, and what was cut
 
 Kept: per-source configuration and naming (`au_<state>_<dataset>`); checksum change
 detection; a per-source ontology, now the manifest schema plus the mapping file;
@@ -373,14 +538,13 @@ Cut, with reasons:
   ever executed. A reviewed YAML file per source does the job.
 - **The three-layer ontology** (Quintessence, Quintosphere, source ontology) and the
   facet system. Replaced by one fixed silver schema.
-- **Six of seven feature types** (tenement, drill hole, sample point, geological unit,
-  structural feature, mine working). AMA v1 has one entity: the site. Individual
-  shafts and openings (VIC shafts, WA WABMINES, QLD mine openings) are a later layer.
+- **Four of seven feature types** (drill hole, sample point, geological unit, structural
+  feature). AMA has sites now, with features and tenements specified in section 9.
 - **Postgres, Drizzle, pgvector, Inngest, quotas in the database, GeoGPT.**
 - **KML/KMZ generation.** Anyone can produce it from the Parquet with one query.
-- **Tenements.** Not needed to identify legacy sites.
 
-## 11. Rules for implementers
+
+## 13. Rules for implementers
 
 Do:
 
@@ -400,30 +564,37 @@ Do not:
 - Do not edit files under `data/` by hand; regenerate them.
 - Do not change `schema.py`, existing `priority` values, existing `buckets`, or
   existing pinned mapping lines without the lead's sign-off in the pull request.
+- Do not hard-code a country, region, datum, bounding box, host or absolute path in
+  `src/ama` or `site/`; they come from the catalogue and the storage configuration.
 - Do not weaken, skip or delete a test to get green.
-- Do not commit data for a source until its licence is recorded in SOURCES.md with a
-  link and `redistribute: true` is justified there.
+- Do not commit data for a source until its catalogue entry has the licence fields of
+  section 4. A source whose licence is unclear, or has share-alike, non-commercial or
+  no-derivatives conditions, gets `redistribute: false`: it may be fetched and processed
+  in a job but its data is never committed or published.
 - Do not bypass TLS verification or bot protection to reach a source; record it as
   blocked instead.
 - Do not put secrets, tokens or personal details in the repository.
 
-## 12. What was actually run (2026-12-13)
+## 14. What was actually run (2026-12-13)
 
-- `ama.fetch au_sa_mindep`: 8,865 features served, 8,841 rows kept, 8,801 sites.
-  A second fetch reported `changed=false` and left the manifest untouched. During
-  the session the SARIG server returned HTTP 502 for several minutes; the fetcher
-  retried, failed cleanly and left existing data alone.
-- `ama.pipeline`: first run 8 buckets added; second run 8 unchanged; after deleting
-  `.cocoindex_db` 8 added again. All three produced identical SHA-256 for every file
-  under `data/`.
-- `ama.gold`: 4,510 legacy sites (3,770 abandoned, 611 rehabilitated, 129 closed).
-- `ama.checks`: 0 errors, 0 drift. `pytest`: 13 passed.
-- GitHub Actions `ci` on the pull request: green; it fetched SARIG from the runner,
-  rebuilt everything and the rebuilt Parquet was byte-identical to the committed files.
-- Static page: loaded in headless Chromium, showed 4,510 sites, filtered to 4 with
-  commodity CU and the text "burra", opened a site with its source row. No console
+- **Sources.** `au_sa_mindep` 8,841 rows / 8,801 sites; `au_qld_minocc` 21,380 /
+  21,380; `au_nt_modat` 3,461 / 3,461. A repeat fetch of all three reported
+  `changed=false`. During the session the SARIG server returned HTTP 502 for several
+  minutes; the fetcher retried, failed cleanly and left existing data alone.
+- **Pipeline.** 26 buckets built by CocoIndex. For the first source, a repeat run
+  (8 unchanged) and a cold-cache run produced identical SHA-256 for every data file.
+- **Gold.** 33,642 sites, 20,761 flagged legacy (SA 4,510; QLD 15,317; NT 934).
+- **Checks and tests.** 0 errors, 0 drift; 35 tests pass.
+- **GitHub Actions.** `ci` ran green on the pull request for the first source: the
+  runner fetched SARIG, rebuilt everything and the Parquet matched the committed files.
+- **Static page.** Driven in headless Chromium from the repository layout and from the
+  built `dist/dossier-ama/` layout: default view 20,761 sites, all-sites view 33,642,
+  region filter, text and commodity filter, site panel with its source row. No console
   errors. Screenshot: `docs/img/slice-ui.png`.
+- **Delegation.** Task T1 was done by a Sonnet session and passed its review gate with
+  two corrections (DELEGATION.md).
 
-Not run or not built: `sync.yml` (cannot run until merged to main); Pages deploy;
-the `arcgis` and `csv_zip` fetch kinds; cross-source resolution; every screen except
-the Atlas and the site panel.
+Not run or not built: `sync.yml` and `deploy.yml` on GitHub (the first needs to be on
+main, the second needs Cloudflare credentials); cross-source resolution; the storage
+port; features and tenements; every screen except the Atlas and the site panel; all of
+SPEC-ANALYSIS and SPEC-3D beyond what those documents say was prototyped.
