@@ -258,6 +258,21 @@ rules:
     inputs: [as_at_year]
     rule: "A QLD measure whose reference year is before 1989 (the first JORC Code) is PRE_CODE and its category is kept as the source states it with the qualifier historical; 1989 or later and no code stated is NOT_STATED; no year is UNKNOWN."
     measured: {data: Resources, before_1989: 75, from_1989: 1057, no_year: 335}
+  - id: former_name_v1
+    version: 1
+    kind: derivation
+    output: alt_names (n_kind former)
+    inputs: [name statements of two releases of one publisher (overlap newer_release_wins, overlap_as former)]
+    reliability: 1.0
+    rule: a preferred name of an older release that differs (name_fold_v1) from the newer release's preferred name of the same site is kept as a former name; the newer name stays the name
+    measured: {data: "MINOCC 2017 Location against layer 12", former_names: 102}
+  - id: has_resource_from_measures_v1
+    version: 1
+    kind: derivation
+    output: has_resource
+    inputs: [site_measure relations]
+    reliability: 0.95
+    rule: true when the site has a linked measure (a resource, reserve or historical estimate) with a category; otherwise no statement (unknown; never false)
   # ------------------------------------------------------------------ checks (map time; demote, never delete)
 checks:
   - id: depth_consistency_v1

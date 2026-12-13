@@ -16,7 +16,7 @@ import json
 
 import pyarrow as pa
 
-from .. import attributes, schema
+from .. import attributes, config, schema
 
 RANK_ORDER = {"preferred": 0, "normal": 1}
 PROV_ORDER = {"source": 0, "derived": 1, "inferred": 2}
@@ -162,3 +162,96 @@ def compat_features(source_id: str, canonical: dict, source: dict | None, legacy
         row["row_hash"] = hashes.get(c["feature_uid"])
         rows.append(row)
     return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_FEATURES_BASE), "feature", source_id, legacy)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the full compatibility silver (SPEC-MODEL 9.1, 9.4 stage B): stage A plus what the other tables and products add
+
+PRECEDENCE = {"au_qld_miningresources": 1, "au_qld_abandonedmines": 1, "au_qld_minocc_db": 2}
+
+
+def _canonical_site_statements(subjects: set[str], attributes_: set[str], root=None) -> dict[str, dict[str, list[dict]]]:
+    import duckdb
+    root = root or config.ROOT / "canonical"
+    con = duckdb.connect()
+    con.register("subj", pa.table({"s": sorted(subjects)}))
+    rows = con.execute(
+        f"SELECT * FROM read_parquet('{root}/statements/*/*.parquet', union_by_name=true) WHERE subject_kind = 'site' AND rank <> 'deprecated' "
+        f"AND attribute IN ({', '.join(repr(a) for a in sorted(attributes_))}) AND subject_id IN (SELECT s FROM subj)").to_arrow_table().to_pylist()
+    out: dict[str, dict[str, list[dict]]] = collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in rows:
+        out[r["subject_id"]][r["attribute"]].append(r)
+    for attrs in out.values():
+        for v in attrs.values():
+            v.sort(key=lambda r: (RANK_ORDER.get(r["rank"], 9), PROV_ORDER.get(r["provenance"], 9), PRECEDENCE.get(r["evidence"].split("/", 1)[0], 9),
+                                  -(r["confidence"] or 0), r["record_id"], r["emit_key"] or ""))
+    return out
+
+
+def _derived_flags(subjects: set[str], root=None) -> tuple[set[str], set[str]]:
+    """Sites with production (has_production_from_activities_v1) and with an estimate (has_resource_from_measures_v1)."""
+    import duckdb
+    root = root or config.ROOT / "canonical"
+    con = duckdb.connect()
+    prod = {r[0] for r in con.execute(
+        f"""SELECT DISTINCT r.from_id FROM read_parquet('{root}/relations/*.parquet') r
+            JOIN read_parquet('{root}/activities/*.parquet') a ON a.activity_id = r.to_id
+            JOIN read_parquet('{root}/statements/*/*.parquet', union_by_name=true) s ON s.subject_id = a.activity_id
+            WHERE r.relation = 'site_activity' AND a.activity_type = 'PRODUCTION' AND s.attribute IN ('commodity_amount', 'ore_amount')
+              AND s.rank <> 'deprecated' AND coalesce(s.q_value, 0) > 0""").fetchall()}
+    res = {r[0] for r in con.execute(
+        f"""SELECT DISTINCT r.from_id FROM read_parquet('{root}/relations/*.parquet') r
+            JOIN read_parquet('{root}/measures/*.parquet') m ON m.measure_id = r.to_id
+            WHERE r.relation = 'site_measure' AND m.category IS NOT NULL""").fetchall()}
+    return prod & subjects, res & subjects
+
+
+def compat_full(match: pa.Table, root=None) -> tuple[pa.Table, dict]:
+    """The full compatibility silver of a site namespace from its stage-A silver: depth, length and width are the first
+    competing (non-deprecated) statement over every product (a deprecated stage-A value becomes unknown: Albion);
+    a value only the other tables give fills an unknown one; has_production and has_resource come from activities and
+    measures; former names join alt_names. Every other column is the stage-A value. Returns (table, counts)."""
+    from .. import attributes as A, values
+    rows = match.to_pylist()
+    subjects = {r["site_uid"] for r in rows}
+    st = _canonical_site_statements(subjects, {"depth_m", "length_m", "width_m", "name"}, root)
+    prod, res = _derived_flags(subjects, root)
+    rb = lambda rid: values.basis_key(A.rule_basis(rid))  # noqa: E731
+    rel = {rid: A.rules()[rid]["reliability"] for rid in ("has_production_from_activities_v1", "has_resource_from_measures_v1", "former_name_v1")}
+    n = collections.Counter()
+    for r in rows:
+        attrs = st.get(r["site_uid"], {})
+        for a in ("depth_m", "length_m", "width_m"):
+            s = (attrs.get(a) or [None])[0]
+            new = s["q_si"] if s else None
+            if new == r[a]:
+                continue
+            n[f"{a}:{'filled' if r[a] is None else 'unknown' if new is None else 'changed'}"] += 1
+            r[a] = new
+            if s is None:
+                r[a + A.PROV], r[a + A.CONF], r[a + A.BASIS], r[a + A.NOTE] = values.UNKNOWN, 0.0, values.basis_key(values.UNKNOWN_BASIS), None
+            else:
+                rule = s["evidence"] and _rule_of(s)
+                r[a + A.PROV], r[a + A.CONF] = s["provenance"], values.q(float(s["confidence"]))
+                r[a + A.BASIS] = rb(rule) if rule else values.basis_key(values.UNKNOWN_BASIS)
+                r[a + A.NOTE] = s["note"] if s["note"] in ("at_least", "at_most", "approx", "range") else None
+        former = sorted({s["n_text"] for s in attrs.get("name", []) if s["n_kind"] == "former"} - {r["name"]} - set(r["alt_names"] or []))
+        if former:
+            r["alt_names"] = sorted(set(r["alt_names"] or []) | set(former))
+            r["alt_names" + A.PROV], r["alt_names" + A.CONF], r["alt_names" + A.BASIS] = values.DERIVED, values.q(rel["former_name_v1"]), rb("former_name_v1")
+            n["alt_names:filled"] += 1
+        for col, flag, rid in (("has_production", r["site_uid"] in prod, "has_production_from_activities_v1"),
+                               ("has_resource", r["site_uid"] in res, "has_resource_from_measures_v1")):
+            if flag and r[col] is None:
+                r[col] = True
+                r[col + A.PROV], r[col + A.CONF], r[col + A.BASIS] = values.DERIVED, values.q(rel[rid]), rb(rid)
+                n[f"{col}:filled"] += 1
+    return pa.Table.from_pylist(rows, schema=match.schema), dict(sorted(n.items()))
+
+
+def _rule_of(s: dict) -> str | None:
+    """The rule a derived site dimension rests on: dimensions_v1 for the work-extent columns, else depth_phrase_v1."""
+    if s["provenance"] == "source":
+        return None
+    col = s["evidence"].rsplit("/", 1)[-1].split("+")[0]
+    return "dimensions_v1" if col.upper() == "WORK_EXTENT" else "depth_phrase_v1"

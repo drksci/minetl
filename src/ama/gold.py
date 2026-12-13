@@ -575,8 +575,11 @@ def connect(
     sources: dict[str, dict] | None = None,
     pins: dict | None = None,
     bronze_root: pathlib.Path | None = None,
+    full_silver: dict[str, pa.Table] | None = None,
 ) -> duckdb.DuckDBPyConnection:
-    """Load inputs and resolve; the connection holds every working table."""
+    """Load inputs and resolve; the connection holds every working table. `resolve` reads the matching silver (the
+    committed silver: stage A of SPEC-MODEL 9.1); when `full_silver` is given ({source_id: table}, the full
+    compatibility silver of a re-expressed source), `survive` reads it in place of that source's rows (SPEC-MODEL 10)."""
     sources = sources if sources is not None else config.sources()
     con = duckdb.connect()
     con.create_function("ama_id", ama_id, ["VARCHAR"], "VARCHAR")
@@ -584,7 +587,50 @@ def connect(
     load_sources(con, sources)
     load_xrefs(con, xref_specs(sources), bronze_root)
     resolve(con, pins if pins is not None else load_pins())
+    if full_silver is None and silver_glob is None:
+        full_silver = committed_full_silver()
+    for sid, t in sorted((full_silver or {}).items()):
+        con.register("_full", t)
+        before = con.execute("SELECT count(*) FROM silver WHERE source_id = ?", [sid]).fetchall()[0][0]
+        con.execute("DELETE FROM silver WHERE source_id = ?", [sid]).fetchall()
+        con.execute("INSERT INTO silver BY NAME SELECT * FROM _full WHERE lon IS NOT NULL AND lat IS NOT NULL").fetchall()
+        con.unregister("_full")
+        after = con.execute("SELECT count(*) FROM silver WHERE source_id = ?", [sid]).fetchall()[0][0]
+        if after != before:
+            raise ValueError(f"full silver of {sid}: {after} rows with coordinates, the matching silver has {before}")
     return con
+
+
+FULL_SILVER = "silver_full"  # data/silver_full/<source>/: the full compatibility silver, committed so gold rebuilds from git
+
+
+def committed_full_silver() -> dict[str, pa.Table]:
+    root = config.DATA / FULL_SILVER
+    out = {}
+    for d in sorted(root.iterdir()) if root.exists() else []:
+        files = sorted(d.glob("*.parquet"))
+        if files:
+            out[d.name] = pa.concat_tables([pq.read_table(f) for f in files])
+    return out
+
+
+def full_silver_from_model() -> tuple[dict[str, pa.Table], dict]:
+    """The full compatibility silver of each re-expressed site source, from the local canonical layer (`python -m
+    ama.model`); empty when the canonical layer is not built here (gold then equals the stage-A build)."""
+    if not (config.ROOT / "canonical" / "statements").exists():
+        return {}, {}
+    from .model import compat
+    out, counts = {}, {}
+    for sid in ("au_qld_minocc",):
+        files = sorted(config.silver_dir(sid).glob("*.parquet"))
+        if not files:
+            continue
+        match = pa.concat_tables([pq.read_table(f) for f in files])
+        out[sid], counts[sid] = compat.compat_full(match)
+        d = config.DATA / FULL_SILVER / sid
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "part-0.parquet").write_bytes(transform.to_parquet(out[sid]))
+    return out, counts
 
 
 def build(con: duckdb.DuckDBPyConnection | None = None) -> tuple[pa.Table, pa.Table]:
@@ -1051,7 +1097,10 @@ def main(argv: list[str] | None = None) -> int:
     elif argv:
         print("usage: python -m ama.gold [--report PATH]", file=sys.stderr)
         return 2
-    con = connect()
+    full, counts = full_silver_from_model()
+    con = connect(full_silver=full or None)
+    for sid, c in counts.items():
+        print(f"gold: full silver {sid}: " + " ".join(f"{k}={v}" for k, v in c.items()))
     sites, members = survive(con)
     ids = sites["ama_id"].to_pylist()
     if sites["ama_id"].null_count or len(set(ids)) != len(ids):

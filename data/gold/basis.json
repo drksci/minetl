@@ -70,6 +70,12 @@
    "kind": "catalogue",
    "source_id": "au_wa_minedex"
   },
+  "1095623400": {
+   "analysis_id": "rule:commodity_list_v1@1+c14de2e8",
+   "kind": "rule",
+   "rule_id": "commodity_list_v1",
+   "version": 1
+  },
   "1133518303": {
    "analysis_id": "mapping:au_vic_mineralp@1+c3901ddf",
    "attribute": "commodity_codes",
@@ -108,6 +114,12 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_vic_shafts"
+  },
+  "1199952987": {
+   "analysis_id": "rule:tenure_ref_v1@1+4785d45b",
+   "kind": "rule",
+   "rule_id": "tenure_ref_v1",
+   "version": 1
   },
   "1217229678": {
    "analysis_id": "mapping:au_nat_occurrences@1+c88d736e",
@@ -261,6 +273,12 @@
    "mapping_version": 1,
    "source_id": "au_vic_minsite"
   },
+  "1527613551": {
+   "analysis_id": "rule:primary_commodity_v1@1+db0d886f",
+   "kind": "rule",
+   "rule_id": "primary_commodity_v1",
+   "version": 1
+  },
   "1533344393": {
    "analysis_id": "catalogue:au_wa_wabmines@1+5b64fa89",
    "attribute": "admin1",
@@ -289,6 +307,12 @@
    "mapping_version": 1,
    "source_id": "au_nat_deposits"
   },
+  "1603895139": {
+   "analysis_id": "rule:location_note_v1@1+5f997f63",
+   "kind": "rule",
+   "rule_id": "location_note_v1",
+   "version": 1
+  },
   "1607756589": {
    "analysis_id": "mapping:au_sa_mindep@1+5fd46b2d",
    "attribute": "discovery_year",
@@ -298,6 +322,12 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_sa_mindep"
+  },
+  "1609771465": {
+   "analysis_id": "rule:worked_years_v1@1+dff329c9",
+   "kind": "rule",
+   "rule_id": "worked_years_v1",
+   "version": 1
   },
   "163368386": {
    "analysis_id": "mapping:au_nat_occurrences@1+89bccdc2",
@@ -328,6 +358,18 @@
    "kind": "catalogue",
    "source_id": "au_nsw_mineview"
   },
+  "1672767703": {
+   "analysis_id": "rule:depth_phrase_v1@1+e3b468d7",
+   "kind": "rule",
+   "rule_id": "depth_phrase_v1",
+   "version": 1
+  },
+  "1688754836": {
+   "analysis_id": "rule:reporting_code_from_year_v1@1+e4a85a94",
+   "kind": "rule",
+   "rule_id": "reporting_code_from_year_v1",
+   "version": 1
+  },
   "1697013183": {
    "analysis_id": "rule:is_legacy_from_status@1+65265dbf",
    "kind": "rule",
@@ -350,10 +392,22 @@
    "rule_id": "site_from_nearest_position",
    "version": 1
   },
+  "1738787678": {
+   "analysis_id": "rule:former_name_v1@1+67a3cb5e",
+   "kind": "rule",
+   "rule_id": "former_name_v1",
+   "version": 1
+  },
   "1779675488": {
    "analysis_id": "rule:dimensions_v1@1+ea13b160",
    "kind": "rule",
    "rule_id": "dimensions_v1",
+   "version": 1
+  },
+  "1780649279": {
+   "analysis_id": "rule:party_kind_v1@1+ea228d3f",
+   "kind": "rule",
+   "rule_id": "party_kind_v1",
    "version": 1
   },
   "1811332462": {
@@ -376,6 +430,12 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_wa_minedex"
+  },
+  "1818338323": {
+   "analysis_id": "rule:mining_field_v1@1+ec61a413",
+   "kind": "rule",
+   "rule_id": "mining_field_v1",
+   "version": 1
   },
   "1832931541": {
    "analysis_id": "mapping:au_nt_modat@1+6d4050d5",
@@ -447,6 +507,12 @@
    "mapping_version": 1,
    "source_id": "au_wa_minedex"
   },
+  "1953200558": {
+   "analysis_id": "rule:resource_ore_v1@1+746b79ae",
+   "kind": "rule",
+   "rule_id": "resource_ore_v1",
+   "version": 1
+  },
   "1963463031": {
    "analysis_id": "mapping:au_sa_mindep@1+75081177",
    "attribute": "primary_commodity_code",
@@ -485,6 +551,12 @@
    "mapping_version": 1,
    "source_id": "au_vic_shafts"
   },
+  "2014310457": {
+   "analysis_id": "rule:url_v1@1+f80ff039",
+   "kind": "rule",
+   "rule_id": "url_v1",
+   "version": 1
+  },
   "202887808": {
    "analysis_id": "catalogue:au_act_minocc@1+0c17d280",
    "attribute": "country",
@@ -504,6 +576,12 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_act_minocc"
+  },
+  "2071839407": {
+   "analysis_id": "rule:working_types_v1@1+7b7dc2af",
+   "kind": "rule",
+   "rule_id": "working_types_v1",
+   "version": 1
   },
   "207317688": {
    "analysis_id": "mapping:au_wa_wabmines@1+8c5b6ab8",
@@ -542,6 +620,12 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_sa_mindep"
+  },
+  "2091580514": {
+   "analysis_id": "rule:working_flag_v1@1+7caafc62",
+   "kind": "rule",
+   "rule_id": "working_flag_v1",
+   "version": 1
   },
   "210856600": {
    "analysis_id": "mapping:au_qld_minocc@1+0c916a98",
@@ -630,6 +714,12 @@
    "mapping_version": 1,
    "source_id": "au_nat_occurrences"
   },
+  "228655191": {
+   "analysis_id": "rule:old_tenure_v1@1+0da10057",
+   "kind": "rule",
+   "rule_id": "old_tenure_v1",
+   "version": 1
+  },
   "236103334": {
    "analysis_id": "mapping:au_sa_mindep@1+0e12a6a6",
    "attribute": "alt_names",
@@ -686,6 +776,12 @@
    "mapping_version": 1,
    "source_id": "au_nt_modat"
   },
+  "352889361": {
+   "analysis_id": "rule:ore_amount_v1@1+9508aa11",
+   "kind": "rule",
+   "rule_id": "ore_amount_v1",
+   "version": 1
+  },
   "355709796": {
    "analysis_id": "catalogue:au_tas_minocc@1+9533b364",
    "attribute": "admin1",
@@ -694,6 +790,18 @@
    ],
    "kind": "catalogue",
    "source_id": "au_tas_minocc"
+  },
+  "357182549": {
+   "analysis_id": "rule:host_rock_split_v1@1+154a2c55",
+   "kind": "rule",
+   "rule_id": "host_rock_split_v1",
+   "version": 1
+  },
+  "377567362": {
+   "analysis_id": "rule:name_fold_v1@1+16813882",
+   "kind": "rule",
+   "rule_id": "name_fold_v1",
+   "version": 1
   },
   "380613944": {
    "analysis_id": "catalogue:au_sa_mindep@1+16afb538",
@@ -753,6 +861,12 @@
    "kind": "catalogue",
    "source_id": "au_sa_mindep"
   },
+  "442604028": {
+   "analysis_id": "rule:biblio_type_v1@1+1a6199fc",
+   "kind": "rule",
+   "rule_id": "biblio_type_v1",
+   "version": 1
+  },
   "456721359": {
    "analysis_id": "mapping:au_nsw_mineview@1+9b3903cf",
    "attribute": "status",
@@ -782,6 +896,12 @@
    "kind": "catalogue",
    "source_id": "au_nt_modat"
   },
+  "482317219": {
+   "analysis_id": "rule:has_resource_from_measures_v1@1+1cbf93a3",
+   "kind": "rule",
+   "rule_id": "has_resource_from_measures_v1",
+   "version": 1
+  },
   "531787397": {
    "analysis_id": "mapping:au_nt_modat@1+9fb26e85",
    "attribute": "status",
@@ -802,6 +922,12 @@
    "mapping_version": 1,
    "source_id": "au_sa_mindep"
   },
+  "599286155": {
+   "analysis_id": "rule:text_join_v1@1+a3b8618b",
+   "kind": "rule",
+   "rule_id": "text_join_v1",
+   "version": 1
+  },
   "603498260": {
    "analysis_id": "catalogue:au_vic_mineralp@1+23f8a714",
    "attribute": "admin1",
@@ -821,6 +947,12 @@
    "mapping_version": 1,
    "source_id": "au_vic_minsite"
   },
+  "628484290": {
+   "analysis_id": "rule:has_production_from_activities_v1@1+2575e8c2",
+   "kind": "rule",
+   "rule_id": "has_production_from_activities_v1",
+   "version": 1
+  },
   "63505341": {
    "analysis_id": "mapping:au_nat_deposits@1+03c903bd",
    "attribute": "commodity_codes",
@@ -830,6 +962,12 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_nat_deposits"
+  },
+  "638642756": {
+   "analysis_id": "rule:resource_items_v1@1+2610ea44",
+   "kind": "rule",
+   "rule_id": "resource_items_v1",
+   "version": 1
   },
   "665185298": {
    "analysis_id": "mapping:au_nat_occurrences@1+a7a5ec12",
@@ -956,6 +1094,12 @@
    "kind": "catalogue",
    "source_id": "au_nat_occurrences"
   },
+  "739883001": {
+   "analysis_id": "rule:production_items_v1@1+2c19b7f9",
+   "kind": "rule",
+   "rule_id": "production_items_v1",
+   "version": 1
+  },
   "742858027": {
    "analysis_id": "mapping:au_nat_deposits@1+2c471d2b",
    "attribute": "position",
@@ -987,6 +1131,12 @@
    "kind": "catalogue",
    "source_id": "au_nat_mineview"
   },
+  "776210760": {
+   "analysis_id": "rule:name_key_v1@1+ae440948",
+   "kind": "rule",
+   "rule_id": "name_key_v1",
+   "version": 1
+  },
   "821596318": {
    "analysis_id": "mapping:au_vic_minsite@1+30f8909e",
    "attribute": "name",
@@ -1006,6 +1156,12 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_act_minocc"
+  },
+  "86745141": {
+   "analysis_id": "rule:production_date_v1@1+852ba035",
+   "kind": "rule",
+   "rule_id": "production_date_v1",
+   "version": 1
   },
   "878450169": {
    "analysis_id": "mapping:au_sa_mindep@1+345c15f9",
@@ -1048,6 +1204,12 @@
    "mapping_version": 1,
    "source_id": "au_qld_minocc"
   },
+  "932515842": {
+   "analysis_id": "rule:size_band_v1@1+37951002",
+   "kind": "rule",
+   "rule_id": "size_band_v1",
+   "version": 1
+  },
   "937730499": {
    "analysis_id": "mapping:au_tas_minocc@1+b7e4a1c3",
    "attribute": "name",
@@ -1057,6 +1219,12 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_tas_minocc"
+  },
+  "963475047": {
+   "analysis_id": "rule:production_total_v1@1+b96d7667",
+   "kind": "rule",
+   "rule_id": "production_total_v1",
+   "version": 1
   },
   "974189724": {
    "analysis_id": "mapping:au_sa_mindep@1+ba10f49c",
@@ -1086,6 +1254,12 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_qld_mineopenings"
+  },
+  "991380879": {
+   "analysis_id": "rule:doc_ref_v1@1+3b17458f",
+   "kind": "rule",
+   "rule_id": "doc_ref_v1",
+   "version": 1
   },
   "998746186": {
    "analysis_id": "mapping:au_qld_minocc@1+3b87a84a",
