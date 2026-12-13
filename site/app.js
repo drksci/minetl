@@ -222,7 +222,9 @@ function placeCard(x, y) {
   let left = x + gap, top = y + gap;
   if (left + r.width > wrap.width - 8) left = x - r.width - gap;
   if (top + r.height > wrap.height - 8) top = y - r.height - gap;
-  card.style.transform = `translate(${Math.max(8, left)}px, ${Math.max(8, top)}px)`;
+  left = Math.min(Math.max(8, left), wrap.width - r.width - 8);
+  top = Math.min(Math.max(8, top), wrap.height - r.height - 8);
+  card.style.transform = `translate(${left}px, ${top}px)`;
 }
 function hoverSite(h) {
   if (!h || !X) { closeHover(); M.setHover(active >= 0 && drawer.i < 0 ? { lon: X.lon[active], lat: X.lat[active] } : null); return; }
@@ -313,6 +315,7 @@ async function startDb() {
     loader.done("engine", `DuckDB-WASM · ${n(k)} rows`);
     $("dbstate").textContent = `Query engine ready · ${n(k)} rows`;
     document.body.dataset.dbReady = "1";
+    document.body.dataset.dbReadyMs = Math.round(performance.now());
     return c;
   } catch (err) {
     loader.done("engine", "could not start", true);
@@ -368,7 +371,15 @@ async function init() {
     $("loader").classList.add("done");
     setTimeout(() => { $("loader").hidden = true; }, reducedMotion() ? 0 : 500);
     document.body.dataset.engineReady = "1";
-    if (atlasFirst) applyUrl(initial);
+    document.body.dataset.facetsReadyMs = Math.round(performance.now() - t0);
+    if (atlasFirst) {
+      applyUrl(initial);
+      // a link with filters but no map view opens on what it asks for
+      if (!initial.view && !initial.sel) {
+        if (initial.radius) M.fit(M.radiusBounds(initial.radius), { padding: padding() });
+        else if (!isDefaultFilter(initial)) { await new Promise((r) => { const t = setInterval(() => { if (R) { clearInterval(t); r(); } }, 20); }); fitTo(matchedRows()); }
+      }
+    }
     // the query engine waits until the explorer is usable, unless a page already asked for it
     db().catch((err) => console.warn("query engine:", err && err.message));
     routed = location.href;

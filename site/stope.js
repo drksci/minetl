@@ -5,13 +5,13 @@ import { esc, store } from "./ui.js";
 
 export const CREDIT = `<a class="credit" href="https://www.youtube.com/@qldabandonedmines" rel="noopener" target="_blank">Built by Buck and John c/o QLD Abandoned Mines</a>`;
 export const MINER = [
-  "    _.--._   ",
-  "  .'  <b>()</b>  '. ",
-  " /__________\\",
-  "   | o  o |  ",
-  "   |  --  |  ",
-  "  _\\______/_ ",
-  " / |  ||  | \\",
+  '    .-"""-.    ',
+  "   /  <b>(#)</b>  \\   ",
+  "  |_________|  ",
+  "   | o   o |   ",
+  "   |   -   |   ",
+  "    \\_____/    ",
+  "   /|=====|\\   ",
 ].join("\n");
 
 // ---- loader: steps tick over as they complete, with what was loaded and how long it took
@@ -26,7 +26,7 @@ export class Loader {
     this.list = root.querySelector(".console-steps");
   }
   step(key, label) {
-    const li = document.createElement("li"); li.className = "cs pending";
+    const li = document.createElement("li"); li.className = "cs wait";
     li.innerHTML = `<span class="cs-b" aria-hidden="true"></span><span class="cs-k">${esc(label)}</span><span class="cs-v">…</span><span class="cs-t"></span>`;
     this.list.append(li); this.steps.set(key, li);
   }
@@ -37,7 +37,7 @@ export class Loader {
     li.querySelector(".cs-v").textContent = value;
     li.querySelector(".cs-t").textContent = `${((performance.now() - this.t0) / 1000).toFixed(2)} s`;
   }
-  get finished() { return [...this.steps.values()].every((li) => !li.classList.contains("pending")); }
+  get finished() { return [...this.steps.values()].every((li) => !li.classList.contains("wait")); }
 }
 
 // ---- induction: once per device, reopenable from the safety line and About
