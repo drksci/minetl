@@ -63,12 +63,16 @@ end, on a schedule, into a published edition.
 | A1.5 Naming layers that feed site records | Victorian goldfields, WA mineral fields, Queensland mining districts, the national gazetteer once its licence is settled | `district` on gold sites where a boundary exists |
 | A1.6 Published editions | Hugging Face mirror on every clean sync: licence gate on (South Australia to the private repository), dataset cards, edition manifest and tag | a scheduled run publishes a tagged edition with no hands |
 | A1.7 Operations | incremental sync, failure issue, drift and dedupe checks in CI, a generated status table per source | every source shows its last sync, rows and state |
-| A1.8 Interest inputs | size, production and age signals in silver; calibration follows as A2 | inputs present for every source that has them |
+| A1.8 Scale inputs | inputs for the three scales of D74 in silver and gold: workings (opening types, counts, depth, remediation from the features layer), size, production and age; calibration follows as A2 | inputs present for every source that has them |
 
 Exit for A1: a scheduled run succeeds for every reachable source; a tagged edition
 exists; the status table is live; the production atlas is rebuilt from that edition.
 
-### A2. Interest calibration  (target: day 8)   Opus, high.
+### A2. Scales and calibration  (target: day 8)   Opus, high.
+
+The `workings`, `prospect` and `notable` scales of SPEC-INTEREST section 0, each with
+described tiers; `workings` first, calibrated on Queensland. Exit: tiers per scale in gold
+and selectable in the explorer.
 ### A3. Refresh and editions as the canonical store  (H2; target: day 10)
 
 ## Track B milestones

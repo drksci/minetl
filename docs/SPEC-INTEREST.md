@@ -7,7 +7,73 @@ product yet.
 Sites should come most interesting first: large production, significant fields,
 extensive underground workings, rich documentation, heritage; and last the trenches,
 costeans, single pits and bare occurrence points. This is a statement about notability.
-It is **not** prospectivity and not value, and is labelled so wherever it appears.
+It is **not** value and not a prediction, and is labelled so wherever it appears.
+Since D74 this notability order is one of several scales (section 0); sections 1 to 4
+describe the `notable` scale.
+
+## 0. Scales (owner direction, 2026-12-13, DECISIONS D74)
+
+There is not one "interest". There are a few **scales**, each answering a different
+question, each with its own tiers 1 to 5 plus `unranked`, its own confidence, and a plain
+description of every tier that is shown wherever the tier is shown. A site has one tier per
+scale; a reader picks the scale to sort, filter and colour by. Scales are config
+(`catalog/models/scales.yaml`: id, label, question, tier descriptions, model file), so one
+can be added without code.
+
+| Scale | Question it answers | Evidence | Model |
+|---|---|---|---|
+| `workings` ("Workings") | Is there something substantial to see: underground workings such as shafts, adits and declines, of reasonable depth and extent? The scale for choosing sites for, say, a film about Queensland's abandoned mines | the features layer (A1.3: type, depth, count, remediation), site `working_type`, depth and extent parsed from text | `workings_v0` |
+| `prospect` ("Prospective") | How strong is the recorded evidence of mineralisation worth a prospector's attention? | deposit size class, recorded production and resources, commodity, status; later the prospectivity model (SPEC-PROSPECTING) where it covers the site | `prospect_v0` |
+| `notable` ("Notable") | How significant is the site as a matter of record and history? | sections 2 to 4 below, unchanged: size, production, era, documentation, corroboration, significance | `interest_v0` (to be renamed `notable_v0`) |
+
+**Tier descriptions.** These are the texts shown to readers. Thresholds in square brackets
+are hypotheses until calibrated (A2), Queensland first.
+
+`workings`
+| Tier | Name | Description |
+|---|---|---|
+| 1 | Extensive underground | Several recorded underground openings (shafts, adits or declines) with real depth or extent [3 or more openings, or any opening of 30 m or more], not recorded as filled or capped |
+| 2 | Substantial underground | At least one adit or decline, or a shaft of moderate depth [10 m or more], or several openings of unrecorded depth |
+| 3 | Minor underground | A single shaft or adit, shallow or of unrecorded depth; or underground workings recorded only in words |
+| 4 | Surface workings | Open cuts, pits, dumps, tailings, costeans and alluvial workings; nothing underground recorded |
+| 5 | Nothing recorded to see | A prospect or occurrence point with no workings recorded, or workings recorded as fully remediated |
+| unranked | Not enough information | The sources say nothing about workings here |
+
+`prospect`
+| Tier | Name | Description |
+|---|---|---|
+| 1 | Major recorded mineralisation | A large deposit class, a stated resource, or significant recorded production |
+| 2 | Proven producer | Recorded production or a medium deposit class |
+| 3 | Worked, unquantified | A mine that was worked, with no production or size recorded |
+| 4 | Prospect | Mineralisation recorded and tested, never mined |
+| 5 | Occurrence | A bare record that a mineral occurs |
+| unranked | Not enough information | No class, production or status to judge from |
+
+`notable`
+| Tier | Name | Description |
+|---|---|---|
+| 1 | Landmark | Among the largest or most documented sites of its field: large production, long working life, several independent sources |
+| 2 | Significant | A substantial mine with recorded production or size and good documentation |
+| 3 | Established | A named, worked mine with some record |
+| 4 | Minor | A small working with little record |
+| 5 | Trace | A trench, costean, single pit or occurrence point |
+| unranked | Not enough information | Too little is known to place it |
+
+**What every scale shares.** Deterministic rules over harmonised terms (SPEC-ONTOLOGY once
+A1.4 lands), parameters versioned, unknown is never zero (section 2), each component's
+contribution on the site card, calibration on a labelled sample per scale. Gold gains, per
+scale, `<scale>_tier`, `<scale>_score`, `<scale>_confidence` (additive columns).
+
+**What the `workings` scale is not.** It describes what the records say exists. It says
+nothing about whether a place is safe, stable, legal to enter or open to the public, and
+the interface says so beside the tier. Abandoned workings are dangerous. The
+responsible-indexing rules stand: individual shafts and openings get no page or permalink
+and the scale never publishes more about an opening's position than the rules allow; it
+is a property of the site. A working recorded as filled or capped lowers the tier.
+
+**Which scale drives what** (replaces "tier" in section 3): default list order and map
+priority follow the scale the reader chose, `notable` when none is chosen; the order of
+expensive per-site work and page indexing follow the best tier across scales.
 
 ## 1. What the data supports today
 
