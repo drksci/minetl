@@ -2,7 +2,8 @@
 
 Columns keep the publisher's names and order. A value that does not fit its column's type is never
 dropped: the column holds null and a sibling `<name>__raw` holds the value as text. Added columns:
-`_row` (stable row key), and for tables with geometry `_geometry` (WKB), `_crs`, and for points `_lon`,
+`_row` (stable row key), `_ord` (the publisher's row order within the original file, int64; null for service
+tables, whose paging order is not the publisher's), and for tables with geometry `_geometry` (WKB), `_crs`, and for points `_lon`,
 `_lat` (WGS84).
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ from . import MAX_PART_BYTES, STAGE_VERSION, Context, pretty, sha256_hex, table_
 from . import extract, profile as profile_mod
 from .manifest_reader import Unit
 
-RESERVED = ("_row", "_geometry", "_crs", "_lon", "_lat")
+RESERVED = ("_row", "_ord", "_geometry", "_crs", "_lon", "_lat")
 UTC = dt.timezone.utc
 EPOCH = dt.datetime(1970, 1, 1, tzinfo=UTC)
 INT_MIN, INT_MAX = -(2**63), 2**63 - 1
@@ -253,8 +254,9 @@ def build(ex: extract.Extracted, unit: Unit | None) -> tuple[pa.Table, dict]:
     # the row key
     row_keys, how = row_keys_for(ex, unit, columns, n)
     arrays = {name: arr for name, arr, _ in out_cols}
-    names = [name for name, _, _ in out_cols] + [n_ for n_, _ in raw_cols] + ["_row"]
-    data = list(arrays.values()) + [a for _, a in raw_cols] + [pa.array(row_keys, type=pa.string())]
+    ords = list(range(n)) if unit is None else [None] * n  # tables extracted from files keep the file's row order
+    names = [name for name, _, _ in out_cols] + [n_ for n_, _ in raw_cols] + ["_row", "_ord"]
+    data = list(arrays.values()) + [a for _, a in raw_cols] + [pa.array(row_keys, type=pa.string()), pa.array(ords, type=pa.int64())]
     geo_meta: dict | None = None
     geometry_facts: dict | None = None
     if ex.geoms is not None:

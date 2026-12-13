@@ -19,7 +19,7 @@ TOP_SHAPES = 10
 SHAPE_WIDTH = 40
 MAX_VALUE_LENGTH = 60
 NAMEY = re.compile(r"name|owner|operator|author|person|contact|company|lessee|holder|surname|email|phone|address|note|comment|remark|descr|text", re.I)
-INTERNAL = ("_row", "_geometry", "_crs", "_lon", "_lat")
+INTERNAL = ("_row", "_ord", "_geometry", "_crs", "_lon", "_lat")
 
 
 def shape(value: str) -> str:

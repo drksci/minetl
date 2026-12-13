@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 
+import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 import shapely
@@ -161,3 +162,14 @@ def test_parts_are_split_under_the_limit_and_bytes_are_identical(tmp_path, monke
     monkeypatch.setattr(stage, "MAX_PART_BYTES", 25 * 1024 * 1024)
     one = stage.write_parts(ctx, "p", "t", table)
     assert len(one) == 1 and stage.list_keys(ctx, "ama://stage/p/t") == ["part-0000.parquet"]
+
+
+def test_ord_is_the_file_row_order_for_extracted_tables_and_null_for_service_tables():
+    rows = [rec(str(i), {"a": i}) for i in (5, 3, 9)]
+    service, _ = staged(rows)
+    assert service.column("_ord").to_pylist() == [None, None, None]  # a service's paging order is not the publisher's
+    ex = extract.Extracted(name="t", columns=None, rows=[r["properties"] for r in rows], ids=[r["id"] for r in rows], geoms=None, crs=None)
+    original, _ = stage.build(ex, None)
+    by_row = {r["_row"]: r["_ord"] for r in original.to_pylist()}
+    assert by_row == {"5": 0, "3": 1, "9": 2}  # `_row` stays the sort key; `_ord` is the order the rows had in the file
+    assert original.column("_row").to_pylist() == sorted(by_row) and original.schema.field("_ord").type == pa.int64()
