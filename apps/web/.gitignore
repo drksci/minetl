@@ -8,3 +8,6 @@ public/dossier-ama-explore.html
 public/_redirects
 public/_headers
 wrangler.log
+public/dossier-ama-assets/cards/
+public/dossier-ama-assets/pages/
+public/dossier-ama-sitemap*.xml

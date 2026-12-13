@@ -36,3 +36,18 @@ table.regions td { text-align: right; font-family: var(--ds-font-mono); font-siz
 
 footer { padding: var(--ds-space-3); border-top: var(--ds-line-hair) solid var(--ds-color-hair); font-size: var(--ds-step--1); color: var(--ds-color-mute); }
 footer p { margin: 0 auto; max-width: var(--ds-measure-frame); }
+
+/* Index and site pages (docs/SPEC-APP.md section 3a) */
+.crumbs ol { display: flex; flex-wrap: wrap; gap: var(--ds-space-1) 0; margin: 0 0 var(--ds-space-3); padding: 0; list-style: none; font-size: var(--ds-step--1); }
+.crumbs li + li::before { content: "/"; margin: 0 var(--ds-space-2); color: var(--ds-color-mute); }
+.crumbs [aria-current] { color: var(--ds-color-mute); }
+ol.sites { margin: 0; padding: 0; list-style-position: inside; max-width: var(--ds-measure-body); }
+ol.sites li { padding: var(--ds-space-1) 0; border-bottom: var(--ds-line-hair) solid var(--ds-color-hair); }
+ol.sites .meta { display: block; margin-left: var(--ds-space-5); color: var(--ds-color-mute); font-size: var(--ds-step--1); }
+.pager { display: flex; justify-content: space-between; gap: var(--ds-space-3); margin: var(--ds-space-4) 0 0; max-width: var(--ds-measure-body); }
+dl.facts { display: grid; gap: var(--ds-space-2); margin: var(--ds-space-5) 0 0; max-width: var(--ds-measure-body); }
+dl.facts div { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: var(--ds-space-3); border-bottom: var(--ds-line-hair) solid var(--ds-color-hair); padding-bottom: var(--ds-space-2); }
+dl.facts dt { color: var(--ds-color-mute); font-size: var(--ds-step--1); }
+dl.facts dd { margin: 0; }
+ul.attrib { max-width: var(--ds-measure-body); padding-left: var(--ds-space-4); }
+h3 { font-size: var(--ds-step-0); margin: var(--ds-space-4) 0 var(--ds-space-2); }

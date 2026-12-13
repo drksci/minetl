@@ -66,16 +66,29 @@ function Landing() {
           <tbody>
             {summary.regions.map((r) => (
               <tr key={r.code}>
-                <th scope="row"><a href={`/dossier-ama-explore?a1=${encodeURIComponent(r.code)}`}>{r.name}</a></th>
+                <th scope="row"><a href={`/dossier-ama-${r.slug}`}>{r.name}</a></th>
                 <td>{nf.format(r.sites)}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <p className="note">
-          Counts are the sites recorded in each region. The explorer opens on disused sites: closed, abandoned and
-          rehabilitated. Remove its “Disused” filter to see every record.
+          Counts are the sites recorded in each region. The explorer opens on {summary.disused.label.toLowerCase()} sites:{' '}
+          {summary.disused.members.slice(0, -1).join(', ').toLowerCase()} and {summary.disused.members.at(-1)?.toLowerCase()}.
+          Remove its “{summary.disused.label}” filter to see every record.
         </p>
+
+        <h2>Commodities</h2>
+        {summary.groups.map((g) => (
+          <section key={g.code} aria-label={g.label}>
+            <h3>{g.label}</h3>
+            <ul className="more">
+              {g.commodities.map((c) => (
+                <li key={c.slug}><a href={`/dossier-ama-${c.slug}`}>{c.name}</a> <span className="mono">{nf.format(c.sites)}</span></li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
         <h2>The data</h2>
         <ul className="more">

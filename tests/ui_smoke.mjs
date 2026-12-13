@@ -767,9 +767,23 @@ async function checkLanding(browser, origin) {
   check(resp.status() === 200 && /Abandoned Mines Atlas/.test(await pg.title()) && await pg.textContent("h1") === "Abandoned Mines Atlas",
     "landing page, JavaScript off: 200, title and heading");
   check((await pg.textContent(".stats")).includes(total), `landing page, JavaScript off: shows the live site count (${total})`);
-  const regionLinks = links.filter((h) => h.startsWith("/dossier-ama-explore?a1="));
-  check(regionLinks.length === reg.regions.length && reg.regions.every((r) => regionLinks.includes(`/dossier-ama-explore?a1=${r.code}`)),
-    `landing page, JavaScript off: a link to the explorer for each of ${reg.regions.length} regions`);
+  const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const regionLinks = links.filter((h) => reg.regions.some((r) => h === `/dossier-ama-${slug(r.name)}`));
+  check(regionLinks.length === reg.regions.length,
+    `landing page, JavaScript off: a link to a region page for each of ${reg.regions.length} regions`);
+  // a region page: static, complete without JavaScript, up to the landing page and into the explorer
+  const q = reg.regions.find((r) => r.code === "AU-QLD");
+  const rp = await noJs.newPage();
+  const rr = await rp.goto(`${origin}/dossier-ama-${slug(q.name)}`);
+  const rlinks = await rp.$$eval("a[href]", (a) => a.map((x) => x.getAttribute("href")));
+  check(rr.status() === 200 && await rp.textContent("h1") === `Mine sites in ${q.name}` && (await rp.textContent("body")).includes(q.sites.toLocaleString("en-AU")),
+    "region page, JavaScript off: 200, heading and the site count");
+  check(rlinks.includes("/dossier-ama-explore?a1=AU-QLD&leg=0") && rlinks.includes("/dossier-ama") && await rp.getAttribute('link[rel="canonical"]', "href") === `https://drksci.com/dossier-ama-${slug(q.name)}`,
+    "region page: 'Open in the explorer' carries its region, a link up to the atlas, canonical on drksci.com");
+  check(await rp.$$eval('script[type="application/ld+json"]', (s) => s.every((x) => JSON.parse(x.textContent)["@graph"].some((g) => g["@type"] === "BreadcrumbList"))),
+    "region page: JSON-LD parses and has a BreadcrumbList");
+  const miss = await rp.goto(`${origin}/dossier-ama-no-such-page`);
+  check(miss.status() === 404, "an unknown slug is a 404");
   check(/Old mine workings are dangerous/.test(await pg.textContent(".notice")) && links.includes("/dossier-ama-explore"),
     "landing page, JavaScript off: safety line and 'Open the explorer' link");
   check(!links.some((h) => h.includes("/dossier-ama/")) && !/\/dossier-ama\/["'#?]/.test(html),
