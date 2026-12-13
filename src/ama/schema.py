@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pyarrow as pa
 
-SCHEMA_VERSION = 4  # 4: silver gains admin1_reported (additive; gold columns unchanged)
+SCHEMA_VERSION = 5  # 5: feature entity added (SILVER_FEATURES, GOLD_FEATURES); site columns unchanged. 4: silver gains admin1_reported
 
 STATUS = [
     "OPERATING",  # producing now
@@ -93,5 +93,57 @@ GOLD_MEMBERS = pa.schema(
         ("is_anchor", pa.bool_()),
         ("match_rule", _S),  # self | pin | xref | name_exact | name_geo
         ("match_score", pa.float64()),  # 1.0 for self/xref/pin
+    ]
+)
+
+FEATURE_TYPE = ["SHAFT", "ADIT", "PIT", "OPEN_CUT", "DUMP", "TAILINGS", "COSTEAN", "SUBSIDENCE", "OTHER"]
+REMEDIATION_STATUS = ["REMEDIATED", "NOT_REMEDIATED", "UNKNOWN"]
+
+# SPEC section 9. One row per (source, native id), sorted by feature_uid. Never a site.
+SILVER_FEATURES = pa.schema(
+    [
+        ("feature_uid", _S),  # "<source_id>:<native_id>"
+        ("source_id", _S),
+        ("native_id", _S),
+        ("site_native_ref", _S),  # the source's own reference to a site row of the catalogue's `site_ref.source`
+        ("feature_type", _S),  # one of FEATURE_TYPE
+        ("feature_type_raw", _S),
+        ("condition_raw", _S),
+        ("hazard_raw", _S),
+        ("remediation_status", _S),  # one of REMEDIATION_STATUS
+        ("depth_m", pa.float64()),
+        ("lon", pa.float64()),
+        ("lat", pa.float64()),
+        ("coord_crs_src", _S),
+        ("country", _S),  # from the catalogue
+        ("admin1", _S),
+        ("licence", _S),
+        ("row_hash", _S),
+    ]
+)
+
+# Silver features plus the link to a site (SPEC section 9): the source's own reference where
+# there is one (`ref`), else the nearest gold site within 250 m (`nearest`), else none.
+GOLD_FEATURES = pa.schema(
+    [
+        ("feature_uid", _S),
+        ("source_id", _S),
+        ("native_id", _S),
+        ("ama_id", _S),  # null when no site was found
+        ("link_rule", _S),  # ref | nearest | none
+        ("link_distance_m", pa.float64()),  # metres to the linked site's position; null for `none`
+        ("site_native_ref", _S),
+        ("feature_type", _S),
+        ("feature_type_raw", _S),
+        ("condition_raw", _S),
+        ("hazard_raw", _S),
+        ("remediation_status", _S),
+        ("depth_m", pa.float64()),
+        ("lon", pa.float64()),
+        ("lat", pa.float64()),
+        ("coord_crs_src", _S),
+        ("country", _S),
+        ("admin1", _S),
+        ("licence", _S),
     ]
 )

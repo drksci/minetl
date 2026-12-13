@@ -1,0 +1,33 @@
+# IN PROGRESS, not part of the build (A1.3). The loaders read catalog/sources/*.yaml and
+# catalog/mappings/ only, so this file is inert. To promote: append the entry below to
+# catalog/sources/au.yaml, move catalog/pending/au_qld_mineopenings.mapping.yaml to
+# catalog/mappings/au_qld_mineopenings.yaml, then fetch and run the pipeline.
+#
+# Why it is held back: layer 45 returns HTTP 400 "Failed to execute query" for every request that returns
+# geometry for objectid 1210 to 9554 (single rows too; json, geojson and pbf; any outSR; any page size;
+# attribute-only queries work). Only 2,094 of 10,439 openings can be given a position from this endpoint;
+# a partial hazard layer would mislead. Licence: confirmed (service metadata, CC BY 4.0). See the handoff.
+au_qld_mineopenings:
+  title: Queensland Abandoned Mines, mine openings
+  publisher: Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development (Queensland)
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 180
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/45
+  native_id: feature_id
+  page_size: 2000
+  buckets: 8
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer (the service that holds layer 45, Mine openings), served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' Layer 45's own copyrightText reads '© State of Queensland (Department of Resources) 2023'. No data.qld.gov.au dataset record for this service exists (searched)."
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]
+  site_ref_source: au_qld_minocc    # `site_native_ref` is a native id of this site source (SPEC section 9)

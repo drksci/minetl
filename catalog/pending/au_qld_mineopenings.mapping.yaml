@@ -1,0 +1,30 @@
+# Source -> silver-features mapping for au_qld_mineopenings (AbandonedMines MapServer layer 45, "Mine openings").
+# Profiled 2026-12-13 (attributes only; geometry cannot be read for most rows, see au_qld_mineopenings.source.yaml):
+# 10,439 rows, 10,437 distinct feature_id (the "Shaft ID", e.g. "09/520").
+#   feature_type: Vertical shaft 8,272; Unknown 1,057; Portal 804; Inclined shaft 279; Shallow working 27.
+#   rem_status:   Not Remediated 7,649; Remediated 2,749; Unknown 41.
+#   minocc_id (a au_qld_minocc site_no): set on 8,133 rows.
+# A portal is the mouth of an adit or decline: ADIT. "Unknown" and "Shallow working" have no term: OTHER.
+source_id: au_qld_mineopenings
+mapping_version: 1
+fields:
+  site_native_ref:    {from: minocc_id, confidence: 0.8, pinned: false}   # check against au_qld_minocc site_no before promoting
+  feature_type_raw:   {from: feature_type, confidence: 1.0, pinned: false}
+  feature_type:       {from: feature_type, op: map, map: feature_type, confidence: 0.9, pinned: false}
+  condition_raw:      {from: rem_status, confidence: 1.0, pinned: false}
+  remediation_status: {from: rem_status, op: map, map: remediation_status, confidence: 1.0, pinned: false}
+  lon:                {from: _lon, confidence: 1.0, pinned: false}
+  lat:                {from: _lat, confidence: 1.0, pinned: false}
+constants:
+  coord_crs_src: EPSG:4283
+maps:
+  feature_type:
+    Vertical shaft: SHAFT
+    Inclined shaft: SHAFT
+    Portal: ADIT
+    Shallow working: OTHER
+    Unknown: OTHER
+  remediation_status:
+    Remediated: REMEDIATED
+    Not Remediated: NOT_REMEDIATED
+    Unknown: UNKNOWN
