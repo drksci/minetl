@@ -315,6 +315,23 @@ Depends on: B2 and a published sheet `MAP-AU-001`.
 
 Depends on: B3, PM3.
 
+### S1. Permalink routing and on-request pages (Sonnet; reviewed by the lead or Opus)
+
+Depends on: C1, T5. Read `docs/SPEC-PERMALINKS.md`. Verify the Workers static-assets
+file limits first. Card shards, the Worker script, canonical and slug redirects,
+`redirects.parquet` from the gold step with its test, tombstones, `noindex` by host.
+
+### S2. Metadata, structured data and sitemaps (Sonnet)
+
+Depends on: S1. Titles, descriptions, breadcrumbs, JSON-LD chosen after checking
+current search-engine guidance, share images, sitemaps and index; Lighthouse thresholds
+set from a first measurement.
+
+### S3. Cross-links (Sonnet)
+
+Depends on: S1, PM3. Nearby sites, same goldfield, maps and books that include a site,
+and the reverse links from maps and books.
+
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
 SPEC section 6.3. Not scheduled.
