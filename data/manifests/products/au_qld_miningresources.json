@@ -701,6 +701,7 @@
  "missing": {},
  "product": "au_qld_miningresources",
  "status": "complete",
+ "store": "local",
  "tables": {
   "10": {
    "access": [

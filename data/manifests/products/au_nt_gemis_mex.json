@@ -1,0 +1,25 @@
+{
+ "adapter": "package",
+ "discovered": {
+  "mex_reports": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": "uuid",
+   "modified": null,
+   "name": "Minerals Exploration Reports (MEX), collection 1/3",
+   "rows": 30943
+  }
+ },
+ "failed": {
+  "mex_reports": "CountMismatch: landed 30,955 rows, the publisher counts 30,943"
+ },
+ "family": "documents",
+ "gone": [],
+ "missing": {},
+ "product": "au_nt_gemis_mex",
+ "status": "failed",
+ "store": "local",
+ "tables": {},
+ "url": "https://geoscience.nt.gov.au/gemis/server/api"
+}
