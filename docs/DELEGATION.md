@@ -31,6 +31,7 @@ T1 done ─ T2 (sonnet) ─ G2 ─ T3 (opus) ─ G3 ─ T4 (sonnet) ─ G4 ─ T
         ─ T7 (sonnet) ─ G7 ─ T8 (sonnet) ─ G8 ─ T9 (opus + sonnet) ─ G9 ─ T10 (opus) ─ G10
         ─ T6 (haiku), T11 (sonnet) when convenient
 P1 (opus) ─ P2 (lead/opus) ─ P3 (opus) ─ P5, P6 (sonnet);  P4, P7 (sonnet) after T8 and T7
+GS1, GS2 (sonnet) ─ GS3, GS4 (sonnet) ─ GS5 (haiku + opus), after the prospecting tasks they depend on
 ```
 
 Gate checklist (every gate):
@@ -245,6 +246,34 @@ from the component and provenance tables, no language model.
 Depends on: T7. `docs/SPEC-EXPORT.md`. One writer per format as a pure function, the
 presets, the automated acceptance tests, and a checklist for the three manual import
 checks, which a person performs and records.
+
+### GS1. Sheet recipes and editions (Sonnet; design reviewed by the lead)
+
+Depends on: P2, T7. Read `docs/SPEC-GOLDSPUR.md` sections 3 and 4. Files:
+`catalog/sheets/gs-au-001.yaml`, `src/ama/goldspur/**`, tests. Recipe loading, the
+edition manifest and id, immutability, the index and feeds, and the publish gate that
+refuses `status: published` when a gate is unrecorded. Test the gate both ways.
+
+### GS2. Shared app template and the move to `apps/` (Sonnet)
+
+Depends on: T4, T5. Sections 6 of SPEC-GOLDSPUR and SPEC-DEPLOY. Move `site/` to
+`apps/ama/`, extract `apps/_shared/`, parametrise the build script and deploy workflow
+by app, and keep AMA's page and smoke test passing at every commit.
+
+### GS3. Goldspur pages (Sonnet)
+
+Depends on: GS1, GS2, P5. The index and map pages from the mockups, the method and
+access pages, share images and feeds. Record the CARTOGRAPHY checklist.
+
+### GS4. Print sheets at A3 and A1 (Sonnet; cartographic review by the lead or Opus)
+
+Depends on: P6. The sheet template with Goldspur furniture and the conventions of
+SPEC-GOLDSPUR section 1; compare the two vector PDF routes in CARTOGRAPHY.md.
+
+### GS5. First series recipes (Haiku for the files, Opus for the data-sufficiency check)
+
+Depends on: P3, GS1. Recipes for the candidate sheets; for each, the count of hold-out
+sites and a keep-or-drop call.
 
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 

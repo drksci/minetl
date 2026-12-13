@@ -28,6 +28,7 @@ Companion specs, each read only by the tasks that need it:
 | [SPEC-PROSPECTING.md](SPEC-PROSPECTING.md), [prospecting/VISION.md](prospecting/VISION.md) | explainable prospectivity, access and hazards; product vision and mockups | design only |
 | [SPEC-EXPORT.md](SPEC-EXPORT.md) | "Send to..." bundles for mapping apps and devices | design only |
 | [CARTOGRAPHY.md](CARTOGRAPHY.md) | basemap, styles, print pipeline, design review checklist | guidance |
+| [SPEC-GOLDSPUR.md](SPEC-GOLDSPUR.md) | Goldspur, the publishing imprint for prospecting maps at `/dossier-goldspur`; identity, editions, mockups | design only |
 
 Section 14 says exactly what has been run.
 

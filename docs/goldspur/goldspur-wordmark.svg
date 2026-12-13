@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-label="Goldspur prospecting maps">
+  <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square">
+    <path d="M10 14 L32 30 L54 14"/><path d="M10 26 L32 42 L54 26"/><path d="M10 38 L32 54 L54 38"/>
+  </g>
+  <circle cx="32" cy="14" r="4.2" fill="#c27a00"/>
+  <text x="70" y="38" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="30" letter-spacing="-1" fill="currentColor">GOLDSPUR</text>
+  <text x="71" y="55" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="500" font-size="9.5" letter-spacing="1.6" fill="currentColor">PROSPECTING MAPS</text>
+</svg>
