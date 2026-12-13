@@ -59,6 +59,58 @@ The facet file is JSON, not typed binary on the wire: Cloudflare compresses `app
 (brotli, 2.9 MB for 8.2 MB) but not `application/octet-stream`. The worker parses it once into
 typed arrays and every count runs over those.
 
+## Resizable and collapsible panels (R2.1)
+
+Owner request, relayed 2026-12-13. Desktop only; the phone sheets are unchanged (the smoke test
+compares the phone layout with and without stored desktop panel state, and it matched `main`
+element for element at 390×844).
+
+- **Resize**: each panel's inner edge is a handle (`site/panels.js`), invisible until hovered or
+  focused, then a 1 px line (`--ink-22`; ink while dragging; a 2 px pink line on keyboard focus,
+  the site's focus colour). Limits: filters 14 to 30 rem, results 18 to 60 rem, and either panel
+  stops where the map would drop below 16 rem. Double-click the edge to reset the default.
+- **Collapse**: the query bar's Filters toggle (left) and a new results toggle (right, the
+  mirrored icon, after Share) fold their panel to a 40 px band: the panel's name set vertically
+  in the muted sans, with its count in mono ink ("Filters 2", "Results 51,993"; the results count
+  is the sites in the map view, as on the phone's sheet bar). Click the band to expand. No
+  icon on the band: the toggle above it already carries one.
+- **Keyboard**: each handle is `role="separator"` with `aria-valuenow/min/max` in pixels; arrows
+  move 1 rem (Shift: 4 rem), Home and End go to the limits, Enter collapses (focus moves to the
+  band; Enter there expands). Toggles and bands carry `aria-expanded` and `aria-controls`.
+- **Remembered** per device in localStorage (`ama.rail`, `ama.side`, `ama.railW`, `ama.sideW`),
+  read through `store`, which never throws; not in the URL. A stored width larger than the window
+  allows is clamped for that window and kept for a wider one.
+- **Drawer**: still opens over the results at any width (checked at the 288 px minimum). If the
+  results are collapsed when a site is opened (from the map, search or a link), the panel opens
+  for as long as the drawer is open and folds again when it closes, without changing what is
+  remembered.
+- **Table columns follow the panel's width** (`body[data-sw]`, set by a ResizeObserver on the
+  results panel, thresholds 24 and 40 rem): narrow drops Commodities; wide shows Status beside
+  Region and gives Commodities more room; the data rules (one region gives Status instead of
+  Region, no years hides Year) are unchanged. Each cell now has its own grid track, so a hidden
+  column is a zero track; a narrow panel also drops the words "in map view" after the count.
+- **Budgets**: the grid follows two CSS variables written once per animation frame while
+  dragging. The map follows its container through the existing ResizeObserver (at most once a
+  frame); its view events are held during the drag and one refresh follows the drop. The results
+  list repaints only when its height changes, not its width. The smoke test counts zero facet
+  round trips and zero row repaints over an eight-step drag with pauses longer than the view
+  debounce; the facet update median is unchanged (22 to 24 ms locally).
+
+Two layout changes came with this, both visible only away from 1280×900:
+
+- The header and query bar share the panels' columns, but the middle (search, crumbs, chips)
+  keeps at least 25.5 rem (`--qb-mid-min`); the results column of the bar gives way first. So a
+  very wide results panel no longer lines up with the count above it, and between 961 and 1237 px
+  wide the bar's middle no longer shrinks with the map (on `main` the search box was 142 px wide
+  at 1000 px).
+- The bars above the explorer no longer shrink. On `main` the explorer's content height
+  squeezed the header to between 30 and 48 px depending on the window (43 px at 850×800, 30 px at
+  1280×900), so collapsing a panel would have moved the header. It is now always its content
+  height, 30 px, as at 1280×900.
+
+Screenshots (MapLibre unless noted in the handoff): `desktop-panels-default.png`,
+`desktop-panels-collapsed.png`, `desktop-panels-wide.png`.
+
 ## Basemap
 
 - **Mapbox**: `light-v11` in light mode and `dark-v11` in dark mode (following

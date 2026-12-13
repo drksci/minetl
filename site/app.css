@@ -118,11 +118,9 @@ body[data-route="atlas"] footer { display:none; }
 
 /* ---- explore grid: rail | map | results */
 #atlas { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
-.explore { flex:1 1 auto; min-height:0; display:grid; grid-template-columns:var(--rail-w) minmax(0, 1fr) var(--side-w); }
+.explore { flex:1 1 auto; min-height:0; display:grid; grid-template-columns:var(--rail-col) minmax(0, 1fr) var(--side-col); position:relative; }
 /* the ledger: table density gets a wider results column */
 body[data-density="table"] { --side-w: calc(var(--ds-measure-tile) * 2); }
-body[data-rail="closed"] .explore { grid-template-columns:0 minmax(0, 1fr) var(--side-w); }
-body[data-rail="closed"] .rail { visibility:hidden; }
 .sheet-head { display:none; }
 .sheetbar { display:none; }
 
@@ -287,15 +285,26 @@ body[data-rail="closed"] .rail { visibility:hidden; }
 .side-tools { display:flex; align-items:center; gap:var(--ds-space-2); }
 .thead { display:none; }
 body[data-density="table"] .thead { display:grid; }
-.thead, .row.t { grid-template-columns:minmax(0, 1fr) minmax(0, .55fr) calc(var(--ds-space-6) * .75) calc(var(--ds-space-6) * .9); gap:var(--ds-space-2); align-items:center; padding:0 var(--ds-space-3); }
+.thead, .row.t { grid-template-columns:minmax(0, 1fr) var(--tc-c) var(--tc-s) var(--tc-r) var(--tc-y); gap:0; align-items:center; padding:0 var(--ds-space-3); }
 .thead { border-bottom:var(--ds-line-hair) solid var(--ds-color-ink); }
 .thead .th { font:500 var(--ds-step--1) var(--ds-font-mono); letter-spacing:var(--ds-tracking-wide); text-transform:uppercase; color:var(--ds-color-mute); }
 .thead button { background:none; border:0; padding:var(--ds-space-1) 0; text-align:left; font:500 var(--ds-step--1) var(--ds-font-mono); letter-spacing:var(--ds-tracking-wide); text-transform:uppercase; color:var(--ds-color-mute); white-space:nowrap; }
 .thead button[aria-sort]:not([aria-sort="none"]) { color:var(--ds-color-ink); }
 .thead button[aria-sort="ascending"]::after { content:" ↑"; } .thead button[aria-sort="descending"]::after { content:" ↓"; }
 .thead .num, .row.t .num { text-align:right; }
-body[data-tlast="0"] .thead, body[data-tlast="0"] .row.t { grid-template-columns:minmax(0, 1fr) minmax(0, .55fr) calc(var(--ds-space-6) * 1.3); }
-body[data-tlast="0"] .thead .num, body[data-tlast="0"] .row.t .num { display:none; }
+/* table columns: each cell has its own track; a hidden column is a zero track and its cells are
+   not drawn. Data decides region or status and whether the year shows (app.js tableColumns);
+   the panel's width decides commodities and whether status joins region (body[data-sw]) */
+body { --tc-c: minmax(0, .55fr); --tc-s: 0; --tc-r: calc(var(--ds-space-6) * .75); --tc-y: calc(var(--ds-space-6) * .9); }
+body[data-sw="l"] { --tc-c: minmax(0, .8fr); --tc-s: calc(var(--ds-space-6) * 1.6); }
+body[data-tcol="status"] { --tc-r: 0; --tc-s: calc(var(--ds-space-6) * 1.6); }
+body[data-sw="s"] { --tc-c: 0; }
+body[data-tlast="0"] { --tc-y: 0; }
+.thead > *, .row.t > * { min-width:0; }
+.thead > :not(:first-child), .row.t > :not(:first-child) { padding-left:var(--ds-space-2); }
+.t-n { grid-column:1; } .t-c, .th-c { grid-column:2; } .t-s, .th-s { grid-column:3; } .t-r, .th-r { grid-column:4; } .row.t .num, .thead .num { grid-column:5; }
+body:not([data-tcol="status"]):not([data-sw="l"]) :is(.t-s, .th-s), body[data-tcol="status"] :is(.t-r, .th-r), body[data-sw="s"] :is(.t-c, .th-c), body[data-tlast="0"] :is(.row.t .num, .thead .num) { display:none; }
+.row.t .t-r { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .row.t .t-s { font-size:var(--small); color:var(--ds-color-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .row.t { height:calc(var(--ds-space-5) + var(--ds-space-1)); display:grid; flex-direction:row; font-size:var(--ds-step--1); }
 .row.t .t-n { display:flex; align-items:center; gap:var(--ds-space-2); min-width:0; font-weight:600; }
@@ -607,7 +616,7 @@ kbd { border:0; background:none; }
 .jump { justify-self:stretch; }
 /* one grid: the header and the query bar share the explorer's columns, so the search box and
    the crumbs start at the map's edge and the count sits over the results */
-header.top, .querybar { display:grid; grid-template-columns:var(--rail-w) minmax(0, 1fr) var(--side-w); padding:0; gap:0; align-items:center; }
+header.top, .querybar { display:grid; grid-template-columns:minmax(max-content, var(--rail-col)) minmax(0, 1fr) minmax(max-content, var(--side-col)); padding:0; gap:0; align-items:center; }
 header.top > *, .querybar > * { padding:0 var(--ds-space-3); }
 .jump { max-width:calc(var(--ds-measure-body) * 1.1); padding:0; margin:0 var(--ds-space-3); }
 nav[aria-label="Main"] { justify-self:end; margin:0; padding-right:var(--ds-space-2); }
@@ -781,6 +790,53 @@ button.chip-b:hover { background:var(--tint-2); }
 .range input::-webkit-slider-runnable-track { background:var(--ds-color-hair); }
 .range input::-moz-range-track { background:var(--ds-color-hair); }
 
+/* ---- resizable, collapsible panels (R2.1; site/panels.js). The two outer columns follow
+   --rail-w and --side-w, written inline on body only once someone resizes a panel. The edge
+   handle is invisible until hovered or focused, then a fine line; a collapsed panel is a quiet
+   band with its name and count, and its column narrows to --band. Desktop only: on a phone the
+   panels are sheets, so the handles, bands and collapsed state do not apply there. */
+:root { --band: calc(var(--ds-space-5) + var(--ds-space-2)); --gw: var(--ds-space-2); --qb-mid-min: calc(var(--ds-measure-tile) * 1.5); }
+body { --rail-col: var(--rail-w); --side-col: var(--side-w); }
+.gutter, .band { display:none; }
+.ico-side { width:var(--ds-space-3); height:var(--sw); border:var(--ds-line-hair) solid currentColor; border-right-width:calc(var(--ds-line-bold) * 2); }
+#side-toggle { background:none; padding:0 var(--ds-space-1); }
+#side-toggle:hover { background:var(--tint); }
+#side-toggle[aria-expanded="false"] { background:var(--tint-2); color:var(--ds-color-ink); }
+@media (min-width:761px) {
+  #share { margin-left:auto; }
+  .qb-end { gap:var(--ds-space-1); }
+  .qb-end .count { margin-right:var(--ds-space-2); }
+  /* the bars above the explorer keep one height whatever the panels hold (they used to be
+     squeezed by the explorer's content height, so collapsing a panel moved the header) */
+  body[data-route="atlas"] > :not(#atlas) { flex-shrink:0; }
+  body[data-route="atlas"] header.top { height:auto; }
+  /* the header and query bar share the panels' columns, but the middle (search, crumbs, chips)
+     keeps --qb-mid-min: a very wide results panel then no longer lines up with its bar */
+  header.top, .querybar { grid-template-columns:minmax(max-content, var(--rail-col)) minmax(0, 1fr) minmax(max-content, min(var(--side-col), calc(100% - var(--rail-col) - var(--qb-mid-min)))); }
+  body[data-rail="closed"] { --rail-col: var(--band); }
+  body[data-side="closed"] { --side-col: var(--band); }
+  body[data-rail="closed"] #rail-toggle .tool-l { display:none; }
+  body[data-rail="closed"] .rail { overflow:hidden; }
+  body[data-rail="closed"] .rail > :not(.band), body[data-side="closed"] .side > :not(.band) { display:none; }
+  body[data-rail="closed"] .rail > .band, body[data-side="closed"] .side > .band { display:flex; }
+  .band { flex-direction:column; align-items:center; gap:var(--ds-space-3); width:100%; height:100%; margin:0; padding:var(--ds-space-3) 0; border:0; border-radius:0; background:none; color:var(--ds-color-mute); font:500 var(--ds-step--1)/1 var(--ds-font-sans); transition:background var(--t-fast), color var(--t-fast); }
+  .band:hover { background:var(--tint); color:var(--ds-color-ink); }
+  .band-l, .band-n { writing-mode:vertical-rl; white-space:nowrap; }
+  .band-n { font:600 var(--small)/1 var(--ds-font-mono); font-variant-numeric:tabular-nums; color:var(--ds-color-ink); }
+  .band-n:empty { display:none; }
+  .gutter { display:block; position:absolute; top:0; bottom:0; z-index:12; width:var(--gw); cursor:col-resize; touch-action:none; outline:none; }
+  .g-rail { left:calc(var(--rail-col) - var(--gw) / 2); }
+  .g-side { right:calc(var(--side-col) - var(--gw) / 2); }
+  .gutter::after { content:""; position:absolute; top:0; bottom:0; left:calc(50% - var(--ds-line-hair) / 2); width:var(--ds-line-hair); background:transparent; transition:background var(--t-fast); }
+  .gutter:hover::after { background:var(--ink-22); transition-delay:var(--t-fast); }
+  .gutter.on::after { background:var(--ds-color-ink); transition-delay:0s; }
+  .gutter:focus-visible::after { left:calc(50% - var(--ds-line-hair)); width:var(--ds-line-bold); background:var(--ds-pen-pink); }
+  body[data-rail="closed"] .g-rail, body[data-side="closed"] .g-side { display:none; }
+  body[data-sw="s"] .iv-l { display:none; }
+  body[data-resizing] { cursor:col-resize; user-select:none; }
+  body[data-resizing] .mapwrap, body[data-resizing] .side, body[data-resizing] .rail { pointer-events:none; }
+}
+
 /* ---- narrower screens: the results column narrows, then the rail folds away by default */
 @media (max-width:1180px) {
   :root { --side-w: calc(var(--ds-measure-tile) + var(--ds-space-6)); }
@@ -811,7 +867,7 @@ button.chip-b:hover { background:var(--tint-2); }
   nav[aria-label="Main"] { gap:0; }
   nav[aria-label="Main"] a { padding:var(--ds-space-1) calc(var(--ds-space-1) * 1.5); }
   .querybar { flex-wrap:wrap; padding:var(--ds-space-1) var(--ds-space-2); gap:var(--ds-space-1) var(--ds-space-2); }
-  #rail-toggle { display:none; }
+  #rail-toggle, #side-toggle { display:none; }
   .crumbs { border-right:0; padding-right:0; }
   .crumb-b { padding:var(--ds-space-1); }
   .qb-end { gap:var(--ds-space-2); }

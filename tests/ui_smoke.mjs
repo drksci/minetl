@@ -79,6 +79,155 @@ async function checkOpening(page) {
   check(view.ms > 0 && view.ms < 15000, `first points drawn in ${view.ms} ms, before the query engine`);
 }
 
+// Panels (R2.1): the filter and results panels resize by dragging their inner edge, collapse to a
+// band with their name and count, are remembered per device (not in the URL), and work from the
+// keyboard; the map takes the freed space. Dragging must not recount facets or repaint the
+// results list while the pointer moves. A fresh context, so the checks above are unaffected.
+async function checkPanels(browser, baseUrl, errors) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ama.induction.v1", "1"); } catch { /* storage blocked */ } });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", (e) => errors.push(`panels: ${e}`));
+  const ready = async () => {
+    await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+    await pg.waitForFunction(() => window.ama.result() && Number(document.querySelector("#count").dataset.count) > 0, null, { timeout: 120000 });
+  };
+  // widths of the panels and the map, and the map's canvas (the map library resized to fit)
+  const geo = () => pg.evaluate(() => {
+    const w = (s) => Math.round(document.querySelector(s).getBoundingClientRect().width);
+    return { rail: w("#rail"), map: w("#map"), side: w("#side"), canvas: Math.round(window.amaMap.getCanvas().getBoundingClientRect().width) };
+  });
+  const mapFollows = () => pg.waitForFunction(() => Math.abs(window.amaMap.getCanvas().getBoundingClientRect().width - document.querySelector("#map").getBoundingClientRect().width) < 2, null, { timeout: 5000 }).then(() => true, () => false);
+  const near = (a, b, tol = 2) => Math.abs(a - b) <= tol;
+  const attr = (sel, a) => pg.$eval(sel, (e, x) => e.getAttribute(x), a);
+  const quiet = () => pg.waitForTimeout(500);
+  // Count, from here on, result changes (each is a facet round trip) and row repaints.
+  const probe = () => pg.evaluate(() => {
+    const w = (window.__probe = { results: 0, rows: 0, last: window.ama.result(), on: true });
+    const tick = () => { const r = window.ama.result(); if (r !== w.last) { w.results++; w.last = r; } if (w.on) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    new MutationObserver((m) => { w.rows += m.length; }).observe(document.querySelector("#results .vl-rows"), { childList: true });
+  });
+  const probed = () => pg.evaluate(() => ({ results: window.__probe.results, rows: window.__probe.rows }));
+  // Press on an edge, move in steps (pausing longer than the view debounce), and return the release.
+  async function drag(sel, dx, pause = 150) {
+    const b = await pg.locator(sel).boundingBox();
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await pg.mouse.move(x, y); await pg.mouse.down();
+    for (let i = 1; i <= 8; i++) { await pg.mouse.move(x + (dx * i) / 8, y); await pg.waitForTimeout(pause); }
+    return async () => { await pg.mouse.up(); await mapFollows(); await quiet(); };
+  }
+
+  await pg.goto(baseUrl); await ready(); await quiet();
+  const g0 = await geo();
+  check(g0.rail > 200 && g0.side > 200 && g0.map > 200 && near(g0.canvas, g0.map), `panels open by default (filters ${g0.rail} px, map ${g0.map} px, results ${g0.side} px)`);
+  const sep = await pg.$$eval('[role="separator"]', (s) => s.map((e) => [e.id, e.tabIndex, e.getAttribute("aria-orientation"), e.getAttribute("aria-valuenow"), e.getAttribute("aria-valuemin"), e.getAttribute("aria-valuemax")]));
+  check(sep.length === 2 && sep.every(([, t, o, now, min, max]) => t === 0 && o === "vertical" && +min <= +now && +now <= +max && +min > 0) && sep.some((x) => +x[3] === g0.rail) && sep.some((x) => +x[3] === g0.side),
+    `each panel edge is a focusable separator with aria-valuenow/min/max (${sep.map((x) => `${x[0]} ${x[3]} in ${x[4]}..${x[5]}`).join("; ")})`);
+
+  // Drag the results edge 120 px left: wider results, narrower map, nothing recounted mid-drag.
+  await probe();
+  let release = await drag("#gutter-side", -120);
+  const mid = await probed();
+  const gMid = await geo();
+  check(mid.results === 0 && mid.rows === 0 && near(gMid.side, g0.side + 120),
+    `dragging an edge resizes live without a facet recount or a results repaint (${mid.results} recounts, ${mid.rows} row repaints over 8 moves)`);
+  await release();
+  const after = await probed();
+  const g1 = await geo();
+  check(near(g1.side, g0.side + 120) && near(g1.map, g0.map - 120) && near(g1.canvas, g1.map) && +(await attr("#gutter-side", "aria-valuenow")) === g1.side,
+    `drag widens the results panel (${g0.side} -> ${g1.side} px) and the map gives the space (${g0.map} -> ${g1.map} px, canvas ${g1.canvas} px)`);
+  check(after.results >= 1, `one refresh follows the drop (${after.results} after release), so the list matches the new map view`);
+  // the table's columns follow the panel's width: a wide panel shows status beside region
+  check(await pg.evaluate(() => document.body.dataset.sw === "l" && !!document.querySelector(".thead .th-s").offsetParent && !!document.querySelector(".thead .th-r").offsetParent),
+    "a wide results panel shows status beside region in the table");
+
+  release = await drag("#gutter-rail", 60, 0); await release();
+  const g2 = await geo();
+  check(near(g2.rail, g0.rail + 60) && near(g2.map, g1.map - 60) && near(g2.canvas, g2.map), `drag widens the filter panel (${g0.rail} -> ${g2.rail} px; map ${g1.map} -> ${g2.map} px)`);
+
+  // Collapse both to bands: the map takes the space; each band names its panel and count.
+  await pg.click("#rail-toggle"); await pg.click("#side-toggle"); await mapFollows(); await quiet();
+  const g3 = await geo();
+  await pg.waitForFunction(() => document.querySelector("#band-side-n").textContent.replace(/[^0-9]/g, "") === String(window.ama.result().inView), null, { timeout: 5000 }).catch(() => {});
+  const bands = await pg.evaluate(() => ({ rail: document.querySelector("#band-rail").innerText.replace(/\s+/g, " ").trim(), side: document.querySelector("#band-side").innerText.replace(/\s+/g, " ").trim(), inView: window.ama.result().inView, exp: [document.querySelector("#rail-toggle").getAttribute("aria-expanded"), document.querySelector("#side-toggle").getAttribute("aria-expanded")] }));
+  check(g3.rail < 60 && g3.side < 60 && near(g3.map, 1280 - g3.rail - g3.side) && near(g3.canvas, g3.map) && bands.exp.join() === "false,false",
+    `collapse buttons fold both panels to bands (${g3.rail} and ${g3.side} px) and the map fills the rest (${g3.map} px); aria-expanded is false`);
+  check(/^Filters/.test(bands.rail) && /^Results [0-9,]+$/.test(bands.side) && Number(bands.side.replace(/[^0-9]/g, "")) === bands.inView,
+    `collapsed bands read "${bands.rail}" and "${bands.side}" (sites in view: ${bands.inView})`);
+
+  // Remembered on this device, not in the URL.
+  await pg.reload(); await ready(); await mapFollows(); await quiet();
+  const g4 = await geo();
+  check(near(g4.rail, g3.rail) && near(g4.side, g3.side) && !/rail|side|panel/i.test(new URL(pg.url()).hash), "collapsed state survives a reload (localStorage, not the URL)");
+  await pg.click("#band-rail"); await pg.click("#band-side"); await mapFollows(); await quiet();
+  const g5 = await geo();
+  check(near(g5.rail, g2.rail) && near(g5.side, g1.side) && near(g5.canvas, g5.map), `clicking a band expands it to its remembered width (filters ${g5.rail} px, results ${g5.side} px)`);
+
+  // Double-click an edge: back to the default width, and forgotten.
+  await pg.dblclick("#gutter-rail"); await pg.dblclick("#gutter-side"); await mapFollows(); await quiet();
+  const g6 = await geo();
+  const kept = await pg.evaluate(() => [localStorage.getItem("ama.railW"), localStorage.getItem("ama.sideW")]);
+  check(near(g6.rail, g0.rail, 1) && near(g6.side, g0.side, 1) && near(g6.map, g0.map, 1) && kept.every((v) => v === null), `double-click on an edge resets the default width (filters ${g6.rail}, results ${g6.side} px) and forgets the stored one`);
+
+  // Keyboard: arrows resize by 1 rem (16 px), Home goes to the minimum, Enter collapses.
+  await pg.focus("#gutter-rail");
+  await pg.keyboard.press("ArrowRight"); await pg.keyboard.press("ArrowRight"); await mapFollows();
+  const k1 = await geo(), now1 = +(await attr("#gutter-rail", "aria-valuenow"));
+  await pg.keyboard.press("Home"); await mapFollows();
+  const k2 = await geo(), min2 = +(await attr("#gutter-rail", "aria-valuemin")), now2 = +(await attr("#gutter-rail", "aria-valuenow"));
+  check(near(k1.rail, g6.rail + 32) && now1 === k1.rail && k2.rail === min2 && now2 === min2, `keyboard resize: two ArrowRight presses (${g6.rail} -> ${k1.rail} px), Home to the minimum (${k2.rail} px), aria-valuenow follows`);
+  await pg.keyboard.press("Enter"); await quiet();
+  check(await pg.evaluate(() => document.body.dataset.rail === "closed" && document.activeElement.id === "band-rail"), "Enter on the separator collapses the panel and focus moves to its band");
+  await pg.keyboard.press("Enter"); await mapFollows(); await quiet();
+  check(await pg.evaluate(() => document.body.dataset.rail === "open"), "Enter on the band expands the panel again");
+
+  await pg.dblclick("#gutter-rail"); await mapFollows(); await quiet();
+  check(near((await geo()).rail, g0.rail, 1), "double-click restores the default after a keyboard resize");
+
+  // The drawer works at the narrowest results panel, and opens a collapsed panel while it is open.
+  release = await drag("#gutter-side", 600, 0); await release();
+  const gMin = await geo(), sideMin = +(await attr("#gutter-side", "aria-valuemin"));
+  check(gMin.side === sideMin && await pg.evaluate(() => document.body.dataset.sw === "s" && !document.querySelector(".thead .th-c").offsetParent),
+    `the results panel stops at its minimum (${gMin.side} px) and a narrow table drops the commodities column`);
+  await pg.click("#results .row");
+  await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const dr = await pg.evaluate(() => ({ w: Math.round(document.querySelector("#drawer").getBoundingClientRect().width), tabs: document.querySelectorAll("#drawer [role=tab]").length, sideScroll: document.querySelector("#drawer").scrollWidth - document.querySelector("#drawer").clientWidth }));
+  check(near(dr.w, gMin.side) && dr.tabs === 3 && dr.sideScroll <= 0, `the site drawer fills the narrowest results panel (${dr.w} px, ${dr.tabs} tabs, no sideways scroll)`);
+  await pg.keyboard.press("Escape"); await pg.waitForSelector("#drawer", { state: "hidden" });
+  await pg.click("#side-toggle"); await mapFollows(); await quiet();
+  const sel = await pg.evaluate(() => "AMA-" + window.ama.X.ids[window.ama.result().results[0]]);
+  await pg.evaluate((i) => { location.hash = `${location.hash || "#/"}${location.hash.includes("?") ? "&" : "?"}sel=${i}`; }, sel);
+  await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const peekOpen = await pg.evaluate(() => document.body.dataset.side === "open" && document.querySelector("#drawer").getBoundingClientRect().width > 200);
+  await pg.keyboard.press("Escape"); await pg.waitForSelector("#drawer", { state: "hidden" }); await quiet();
+  const peekBack = await pg.evaluate(() => document.body.dataset.side === "closed" && localStorage.getItem("ama.side") === "closed");
+  check(peekOpen && peekBack, "a site opened while the results are collapsed shows its drawer; closing it folds the panel again");
+  await ctx.close();
+
+  // Phone: stored desktop widths and collapsed panels change nothing; sheets as before.
+  const phoneLayout = async (stored) => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    await c.addInitScript((st) => { try { localStorage.setItem("ama.induction.v1", "1"); for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); } catch { /* storage blocked */ } }, stored);
+    const ph = await c.newPage();
+    ph.on("pageerror", (e) => errors.push(`phone panels: ${e}`));
+    await ph.goto(baseUrl); await ph.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+    const rect = (s) => ph.evaluate((x) => { const e = document.querySelector(x); if (!e || !e.offsetParent) return "hidden"; const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(","); }, s);
+    const out = { map: await rect("#map"), gutters: [await rect("#gutter-rail"), await rect("#gutter-side")], bands: [await rect("#band-rail"), await rect("#band-side")] };
+    const still = () => ph.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
+    await ph.click('[data-sheet-btn="facets"]'); await ph.waitForSelector("#rail", { state: "visible" }); await still();
+    out.rail = await rect("#rail"); out.wide1 = await ph.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await ph.click('[data-sheet-btn="results"]'); await ph.waitForSelector("#results .row"); await still();
+    out.side = await rect("#side"); out.wide2 = await ph.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await c.close();
+    return out;
+  };
+  const plain = await phoneLayout({});
+  const stored = await phoneLayout({ "ama.rail": "closed", "ama.side": "closed", "ama.railW": "420", "ama.sideW": "700" });
+  check(JSON.stringify(plain) === JSON.stringify(stored) && [...plain.gutters, ...plain.bands].every((x) => x === "hidden") && plain.wide1 <= 0 && plain.wide2 <= 0,
+    `phone 390x844: sheets unchanged by stored desktop panel state, no edge handles or bands (filters sheet ${plain.rail}, results sheet ${plain.side})`);
+}
+
 async function run(label, baseUrl, opts = {}) {
   console.log(`\n== ${label}: ${baseUrl}`);
   const browser = await chromium.launch();
@@ -312,6 +461,8 @@ async function run(label, baseUrl, opts = {}) {
   await reload(); await ready();
   await page.waitForSelector("#page .card");
   check((await page.$$("#page .card")).length >= 7 && (await page.$$("#page .card table tbody tr")).length > 20, "sources page lists every source with status maps");
+
+  await checkPanels(browser, baseUrl, errors);
 
   // Phone: the map fills the screen, filters and results are sheets, the drawer a full sheet;
   // nothing may scroll sideways in any of those states.

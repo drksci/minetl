@@ -24,13 +24,14 @@
 </header>
 <section id="atlas" aria-label="Atlas">
   <div class="querybar">
-    <button type="button" id="rail-toggle" class="tool" aria-expanded="true" aria-controls="rail" title="Show or hide filters"><span class="ico-rail" aria-hidden="true"></span><span class="tool-l">Filters</span></button>
+    <button type="button" id="rail-toggle" class="tool" aria-expanded="true" aria-controls="rail" aria-label="Filters panel" title="Hide filters"><span class="ico-rail" aria-hidden="true"></span><span class="tool-l">Filters</span></button>
     <div class="qb-mid"><nav id="crumbs" class="crumbs" aria-label="Area"></nav>
     <div id="chips" class="chips" aria-label="Active filters"></div><button type="button" id="chip-clear" class="chip-clear" hidden>Clear all</button></div>
-    <div class="qb-end"><span id="count" class="count" aria-live="polite">Loading…</span><button type="button" id="share" class="tool">Share</button></div>
+    <div class="qb-end"><span id="count" class="count" aria-live="polite">Loading…</span><button type="button" id="share" class="tool">Share</button><button type="button" id="side-toggle" class="tool" aria-expanded="true" aria-controls="side" aria-label="Results panel" title="Hide results"><span class="ico-side" aria-hidden="true"></span></button></div>
   </div>
   <main class="explore">
     <aside id="rail" class="rail sheet" aria-label="Filters">
+      <button type="button" id="band-rail" class="band" aria-controls="rail" aria-expanded="false" title="Show filters"><span class="band-l">Filters</span><b id="band-rail-n" class="band-n"></b></button>
       <div class="sheet-head"><span class="label">Filters</span><button type="button" class="icon-btn" data-sheet-close aria-label="Close filters">×</button></div>
       <div id="facets" class="facets"><p class="msg console-line">Loading facets…</p></div>
     </aside>
@@ -49,15 +50,18 @@
       <div id="hovercard" class="hovercard" hidden></div>
     </div>
     <aside id="side" class="side sheet" aria-label="Results">
+      <button type="button" id="band-side" class="band" aria-controls="side" aria-expanded="false" title="Show results"><span class="band-l">Results</span><b id="band-side-n" class="band-n"></b></button>
       <div class="sheet-head"><span class="label">Results</span><button type="button" class="icon-btn" data-sheet-close aria-label="Close results">×</button></div>
       <div class="side-head"><span id="inview" class="inview" aria-live="polite"></span><span class="side-tools"><label class="sort"><span class="sr">Sort</span><select id="sort" aria-label="Sort results"></select></label><span class="dens" role="group" aria-label="Density"><button type="button" data-density="list" aria-pressed="true" title="Two lines per site">List</button><button type="button" data-density="table" aria-pressed="false" title="One line per site">Table</button></span></span></div>
-      <div class="thead" id="thead" role="row"><button type="button" data-sort="name">Site</button><button type="button" data-sort="commodities" title="Sort by number of commodities">Commodities</button><button type="button" data-sort="state" id="th-3">Region</button><button type="button" class="num" data-sort="year">Year</button></div>
+      <div class="thead" id="thead" role="row"><button type="button" data-sort="name">Site</button><button type="button" data-sort="commodities" class="th-c" title="Sort by number of commodities">Commodities</button><button type="button" data-sort="status" class="th-s">Status</button><button type="button" data-sort="state" class="th-r">Region</button><button type="button" class="num" data-sort="year">Year</button></div>
       <div id="loader" class="loader"></div>
       <div id="empty" class="empty-wrap" hidden></div>
       <div id="results" class="vlist" role="listbox" aria-label="Sites in view" tabindex="-1"></div>
       <div class="side-foot"><span id="dbstate">Query engine loading in the background…</span><span>Data: open government sources, <a href="#/sources">attribution</a></span></div>
       <article id="drawer" class="drawer" aria-label="Site" hidden></article>
     </aside>
+    <div id="gutter-rail" class="gutter g-rail" role="separator" aria-orientation="vertical" aria-controls="rail" aria-label="Resize filters" tabindex="0" title="Drag to resize; double-click to reset"></div>
+    <div id="gutter-side" class="gutter g-side" role="separator" aria-orientation="vertical" aria-controls="side" aria-label="Resize results" tabindex="0" title="Drag to resize; double-click to reset"></div>
   </main>
   <div class="sheetbar" role="toolbar" aria-label="Panels">
     <button type="button" data-sheet-btn="facets">Filters <b id="sb-filters"></b></button>
