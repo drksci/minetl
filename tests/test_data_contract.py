@@ -12,7 +12,7 @@ from ama import config, schema
 
 SOURCES = config.sources()
 REQUIRED_KEYS = {
-    "title", "publisher", "jurisdiction", "priority", "kind", "url", "native_id", "buckets",
+    "title", "publisher", "country", "admin1", "priority", "kind", "url", "native_id", "buckets",
     "crs", "cadence", "licence", "licence_url", "attribution", "redistribute",
 }
 ENUMS = {"status": set(schema.STATUS), "working_type": set(schema.WORKING_TYPE)}
@@ -27,7 +27,11 @@ def files(layer: str, source_id: str) -> list[str]:
 def test_catalogue_entry_is_complete(sid):
     src = SOURCES[sid]
     assert REQUIRED_KEYS <= set(src), f"missing keys: {REQUIRED_KEYS - set(src)}"
-    assert sid.startswith("au_") and sid == sid.lower()
+    assert sid == sid.lower() and sid.startswith(src["country"].lower() + "_")
+    assert src["country"] in config.countries()
+    assert src["admin1"] is None or src["admin1"].startswith(src["country"] + "-")
+    lo, hi = config.countries()[src["country"]]["priority_band"]
+    assert lo <= src["priority"] <= hi
     assert src["redistribute"] is True, "data for a non-redistributable source must not be committed"
     assert src["licence"] and src["licence_url"].startswith("http") and src["attribution"]
 
@@ -45,7 +49,8 @@ def test_mapping_is_valid(sid):
     targets = set(m["fields"]) | set(m.get("constants", {}))
     assert targets <= set(schema.SILVER.names) - derived, f"not silver columns: {targets - set(schema.SILVER.names)}"
     assert {"name", "status", "status_raw", "lon", "lat"} <= set(m["fields"])
-    assert {"jurisdiction", "coord_crs_src", "licence"} <= set(m.get("constants", {}))
+    assert "coord_crs_src" in m.get("constants", {})
+    assert not {"country", "admin1", "licence"} & targets, "country, admin1 and licence come from the catalogue"
     for name, spec in m["fields"].items():
         assert isinstance(spec.get("confidence"), (int, float)) and "pinned" in spec, name
         if spec.get("op") == "map":
@@ -76,14 +81,17 @@ def test_bronze_and_silver_match_manifest(sid):
 @pytest.mark.parametrize("sid", sorted(SOURCES))
 def test_silver_quality(sid):
     g = str(config.DATA / "silver" / sid / "*.parquet")
-    n, n_uid, bad_status, in_bbox, unknown, named = duckdb.execute(
+    x0, y0, x1, y1 = config.countries()[SOURCES[sid]["country"]]["bbox"]
+    n, n_uid, bad_status, in_bbox, unknown, named, bad_prov = duckdb.execute(
         f"""SELECT count(*), count(DISTINCT site_uid),
                    count(*) FILTER (status NOT IN ({", ".join(repr(s) for s in schema.STATUS)})),
-                   count(*) FILTER (lon BETWEEN 96 AND 168 AND lat BETWEEN -55 AND -8),
-                   count(*) FILTER (status = 'UNKNOWN'), count(name)
+                   count(*) FILTER (lon BETWEEN {x0} AND {x1} AND lat BETWEEN {y0} AND {y1}),
+                   count(*) FILTER (status = 'UNKNOWN'), count(name),
+                   count(*) FILTER (country IS DISTINCT FROM '{SOURCES[sid]["country"]}' OR licence IS DISTINCT FROM '{SOURCES[sid]["licence"]}')
             FROM read_parquet('{g}')"""
     ).fetchone()
     assert n == n_uid and bad_status == 0
+    assert bad_prov == 0, "every silver row must carry its country and licence"
     assert in_bbox >= 0.99 * n, "more than 1% of sites have no usable coordinates"
     assert named >= 0.9 * n
     if SOURCES[sid].get("status_available", True):
@@ -103,24 +111,40 @@ def test_every_enum_value_is_mapped(sid):
 
 
 def test_gold_contract():
-    sites = pq.read_table(config.DATA / "gold" / "sites.parquet")
-    members = pq.read_table(config.DATA / "gold" / "site_members.parquet")
-    assert sites.schema.equals(schema.GOLD_SITES) and members.schema.equals(schema.GOLD_MEMBERS)
-    ids = sites["ama_id"].to_pylist()
-    assert ids == sorted(set(ids))
-    assert set(sites["status"].to_pylist()) <= set(schema.LEGACY_STATUS)
+    import json
+
+    gold = config.DATA / "gold"
+    index = json.loads((gold / "index.json").read_text())
+    on_disk = sorted(str(p.relative_to(gold)) for p in (gold / "sites").rglob("*.parquet"))
+    assert sorted(e["path"] for e in index["sites"]) == on_disk
+    all_ids = []
+    for e in index["sites"]:
+        t = pq.read_table(gold / e["path"])
+        assert t.schema.equals(schema.GOLD_SITES), e["path"]
+        assert t.num_rows == e["rows"] and set(t["country"].to_pylist()) == {e["country"]}
+        assert set(t["admin1"].to_pylist()) == {e["admin1"]}
+        ids = t["ama_id"].to_pylist()
+        assert ids == sorted(set(ids))
+        all_ids += ids
+        for status, is_legacy, sources, licences in zip(*(t[c].to_pylist() for c in ("status", "is_legacy", "sources", "licences"))):
+            assert status in schema.STATUS and is_legacy == (status in schema.LEGACY_STATUS)
+            assert sources and licences, "every gold row must carry its sources and licences"
+    assert len(all_ids) == len(set(all_ids))
+    members = pq.read_table(gold / "site_members.parquet")
+    assert members.schema.equals(schema.GOLD_MEMBERS)
     silver = str(config.DATA / "silver" / "*" / "*.parquet")
-    gm = str(config.DATA / "gold" / "site_members.parquet")
-    gs = str(config.DATA / "gold" / "sites.parquet")
-    orphans, dup_member, multi_source, anchors, bad_count = duckdb.execute(
+    gm = str(gold / "site_members.parquet")
+    gs = str(gold / "sites" / "*" / "*.parquet")
+    orphans, dup_member, multi_source, anchors, bad_count, missing = duckdb.execute(
         f"""SELECT
           (SELECT count(*) FROM '{gm}' m ANTI JOIN read_parquet('{silver}') s USING (site_uid)),
           (SELECT count(*) FROM (SELECT site_uid FROM '{gm}' GROUP BY 1 HAVING count(*) > 1)),
           (SELECT count(*) FROM (SELECT ama_id, source_id FROM '{gm}' WHERE match_rule <> 'pin' GROUP BY ALL HAVING count(*) > 1)),
           (SELECT count(*) FROM (SELECT ama_id FROM '{gm}' GROUP BY 1 HAVING count(*) FILTER (is_anchor) <> 1)),
-          (SELECT count(*) FROM '{gs}' g JOIN (SELECT ama_id, count(*) c FROM '{gm}' GROUP BY 1) USING (ama_id) WHERE g.member_count <> c)"""
+          (SELECT count(*) FROM read_parquet('{gs}') g JOIN (SELECT ama_id, count(*) c FROM '{gm}' GROUP BY 1) USING (ama_id) WHERE g.member_count <> c),
+          (SELECT count(*) FROM read_parquet('{silver}') s ANTI JOIN '{gm}' m USING (site_uid) WHERE s.lon IS NOT NULL AND s.lat IS NOT NULL)"""
     ).fetchone()
-    assert (orphans, dup_member, multi_source, anchors, bad_count) == (0, 0, 0, 0, 0)
+    assert (orphans, dup_member, multi_source, anchors, bad_count, missing) == (0, 0, 0, 0, 0, 0)
 
 
 def test_no_oversized_files():

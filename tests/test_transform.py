@@ -13,7 +13,7 @@ MAPPING = {
         "lon": {"from": "x"},
         "lat": {"from": "y"},
     },
-    "constants": {"jurisdiction": "SA"},
+    "constants": {"coord_crs_src": "EPSG:7844"},
     "maps": {"status": {"Abandoned": "ABANDONED"}},
 }
 
@@ -90,3 +90,9 @@ def test_reserved_lon_lat_come_from_geometry():
     r["geometry"] = [133.5, -23.5]
     row = transform.silver_table("src", [r], m).to_pylist()[0]
     assert (row["lon"], row["lat"]) == (133.5, -23.5)
+
+
+def test_provenance_columns_come_from_the_catalogue_entry():
+    src = {"country": "AU", "admin1": "AU-SA", "licence": "CC-BY-4.0"}
+    row = transform.silver_table("au_sa_x", [rec(1)], MAPPING, src).to_pylist()[0]
+    assert (row["country"], row["admin1"], row["licence"]) == ("AU", "AU-SA", "CC-BY-4.0")

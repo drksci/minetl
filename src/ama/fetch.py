@@ -126,15 +126,16 @@ def fetch_arcgis(src: dict) -> list[dict]:
         offset += len(feats)
 
 
-def _mga_epsg(zone: int, datum: str) -> int:
-    base = {"GDA94": 28300, "GDA2020": 7800}[datum]
-    return base + zone
+def _zone_epsg(zone: int, coords: dict) -> int:
+    """EPSG of a zoned projected CRS: `epsg_base + zone` (e.g. 28300 for MGA94, 32700 for
+    WGS84 UTM south). Country-neutral: the base comes from the catalogue."""
+    return int(coords["epsg_base"]) + zone
 
 
 def parse_csv_zip(data: bytes, src: dict) -> list[dict]:
     """Read one CSV member from zip bytes. All values are strings, empty -> None.
 
-    With coords {easting, northing, zone, datum}, projected MGA coordinates are converted
+    With coords {easting, northing, zone, epsg_base, to_epsg}, zoned projected coordinates are converted
     to geographic degrees and returned as the record geometry only; properties stay
     exactly as the source gave them. Mappings read the result as `_lon` / `_lat`.
     """
@@ -142,7 +143,7 @@ def parse_csv_zip(data: bytes, src: dict) -> list[dict]:
     text = z.read(src["member"]).decode(src.get("encoding", "utf-8-sig"))
     rows = list(csv.DictReader(io.StringIO(text)))
     coords = src.get("coords") or {}
-    tf: dict[tuple[int, str], object] = {}
+    tf: dict[int, object] = {}
     out: list[dict] = []
     for row in rows:
         props = {k: (v if v != "" else None) for k, v in row.items()}
@@ -156,11 +157,9 @@ def parse_csv_zip(data: bytes, src: dict) -> list[dict]:
             if e is not None and n is not None and zn is not None:
                 from pyproj import Transformer
 
-                datum = coords.get("datum", "GDA94")
-                key = (int(zn), datum)
+                key = int(zn)
                 if key not in tf:
-                    geo = 4283 if datum == "GDA94" else 7844
-                    tf[key] = Transformer.from_crs(_mga_epsg(int(zn), datum), geo, always_xy=True)
+                    tf[key] = Transformer.from_crs(_zone_epsg(key, coords), int(coords["to_epsg"]), always_xy=True)
                 lon, lat = tf[key].transform(float(e), float(n))
                 geom = [round(lon, 7), round(lat, 7)]
         out.append({"geometry": geom, "properties": props})

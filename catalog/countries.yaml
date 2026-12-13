@@ -1,0 +1,6 @@
+# Countries the atlas covers. Adding a country = an entry here, a file in catalog/sources/,
+# and mappings. Nothing in src/ama may assume a particular country.
+AU:
+  name: Australia
+  bbox: [96.0, -55.0, 168.0, -8.0]   # lon_min, lat_min, lon_max, lat_max; a sanity check, not a border
+  priority_band: [1, 999]            # source priorities for this country live in this range

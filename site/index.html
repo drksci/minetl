@@ -38,19 +38,21 @@
 <header><h1>Abandoned Mines Atlas</h1><span id="stats">Loading data…</span></header>
 <div id="filters">
   <input id="q" type="search" placeholder="Search name or AMA id" aria-label="Search">
+  <select id="view" aria-label="View"><option value="legacy">Abandoned, closed, rehabilitated</option><option value="all">All mine sites and occurrences</option></select>
   <select id="status" aria-label="Status"><option value="">Any status</option></select>
   <select id="commodity" aria-label="Commodity"><option value="">Any commodity</option></select>
-  <select id="jurisdiction" aria-label="State"><option value="">All states</option></select>
+  <select id="country" aria-label="Country"><option value="">All countries</option></select>
+  <select id="admin1" aria-label="Region"><option value="">All regions</option></select>
 </div>
 <main>
   <div id="map"></div>
   <div id="side">
     <div id="detail" hidden></div>
     <div id="msg">Loading…</div>
-    <table hidden><thead><tr><th>Site</th><th>Status</th><th>Commodities</th><th>State</th></tr></thead><tbody></tbody></table>
+    <table hidden><thead><tr><th>Site</th><th>Status</th><th>Commodities</th><th>Region</th></tr></thead><tbody></tbody></table>
   </div>
 </main>
-<footer>Legacy mine sites (closed, abandoned or rehabilitated) harmonised from open government datasets, each CC BY 4.0. Every record lists its sources. Not for navigation or safety decisions: old workings are dangerous and positions can be wrong.</footer>
+<footer>Mine sites and mineral occurrences harmonised from open government datasets, each CC BY 4.0; the default view shows closed, abandoned and rehabilitated sites. Every record lists its sources. Not for navigation or safety decisions: old workings are dangerous and positions can be wrong.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script type="module">
@@ -68,13 +70,15 @@ async function openDb() {
   const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING), worker);
   await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
   const conn = await db.connect();
-  await conn.query(`CREATE TABLE sites AS SELECT * FROM read_parquet('${DATA}gold/sites.parquet')`);
+  const index = await (await fetch(`${DATA}gold/index.json`)).json();   // HTTP readers cannot glob
+  const files = index.sites.map((e) => `'${DATA}gold/${e.path}'`).join(", ");
+  await conn.query(`CREATE TABLE sites AS SELECT * FROM read_parquet([${files}])`);
   await conn.query(`CREATE VIEW members AS SELECT * FROM read_parquet('${DATA}gold/site_members.parquet')`);
   return conn;
 }
 
 const map = new maplibregl.Map({
-  container:"map", center:[134, -28], zoom:3.2,
+  container:"map", center:[0, 10], zoom:1,
   style:{ version:8, sources:{ osm:{ type:"raster", tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize:256, attribution:"© OpenStreetMap contributors" } },
           layers:[{ id:"osm", type:"raster", source:"osm" }] },
 });
@@ -85,18 +89,20 @@ let conn;
 async function refresh() {
   const where = [], args = [];
   if ($("q").value.trim()) { where.push("(name ILIKE ? OR ama_id ILIKE ? OR array_to_string(alt_names, ' ') ILIKE ?)"); const p = `%${$("q").value.trim()}%`; args.push(p, p, p); }
+  if ($("view").value === "legacy") where.push("is_legacy");
   if ($("status").value) { where.push("status = ?"); args.push($("status").value); }
   if ($("commodity").value) { where.push("list_contains(commodity_codes, ?)"); args.push($("commodity").value); }
-  if ($("jurisdiction").value) { where.push("jurisdiction = ?"); args.push($("jurisdiction").value); }
+  if ($("country").value) { where.push("country = ?"); args.push($("country").value); }
+  if ($("admin1").value) { where.push("admin1 = ?"); args.push($("admin1").value); }
   const w = where.length ? "WHERE " + where.join(" AND ") : "";
-  const stmt = await conn.prepare(`SELECT ama_id, name, status, array_to_string(commodity_codes, ', ') AS commodities, jurisdiction, lon, lat FROM sites ${w} ORDER BY name`);
+  const stmt = await conn.prepare(`SELECT ama_id, name, status, array_to_string(commodity_codes, ', ') AS commodities, coalesce(admin1, country) AS region, lon, lat FROM sites ${w} ORDER BY name`);
   const all = rows(await stmt.query(...args));
   await stmt.close();
   $("stats").textContent = `${all.length.toLocaleString()} sites shown`;
   $("msg").hidden = all.length > 0; $("msg").textContent = "No sites match these filters.";
   document.querySelector("table").hidden = all.length === 0;
   document.querySelector("tbody").innerHTML = all.slice(0, 200).map((r) =>
-    `<tr data-id="${esc(r.ama_id)}"><td>${esc(r.name || "(unnamed)")}</td><td><span class="dot" style="background:${COLORS[r.status]}"></span>${esc(r.status)}</td><td>${esc(r.commodities)}</td><td>${esc(r.jurisdiction)}</td></tr>`).join("");
+    `<tr data-id="${esc(r.ama_id)}"><td>${esc(r.name || "(unnamed)")}</td><td><span class="dot" style="background:${COLORS[r.status] || "#777"}"></span>${esc(r.status)}</td><td>${esc(r.commodities)}</td><td>${esc(r.region)}</td></tr>`).join("");
   await mapReady;
   map.getSource("sites").setData({ type:"FeatureCollection", features: all.map((r) => ({ type:"Feature", geometry:{ type:"Point", coordinates:[r.lon, r.lat] }, properties:{ ama_id:r.ama_id, status:r.status } })) });
 }
@@ -108,7 +114,7 @@ async function showDetail(id) {
   const members = rows(await m.query(id)); await m.close();
   if (!s) return;
   $("detail").hidden = false;
-  $("detail").innerHTML = `<h2>${esc(s.name || "(unnamed)")}</h2><div>${esc(s.ama_id)} · ${esc(s.status)} · ${esc(s.jurisdiction)}</div>
+  $("detail").innerHTML = `<h2>${esc(s.name || "(unnamed)")}</h2><div>${esc(s.ama_id)} · ${esc(s.status)} · ${esc(s.admin1 || s.country)}</div>
     <dl><dt>Commodities</dt><dd>${esc(s.commodities) || "–"}</dd><dt>Working</dt><dd>${esc(s.working_type) || "–"}</dd>
     <dt>Also known as</dt><dd>${esc(s.alt) || "–"}</dd><dt>Discovered</dt><dd>${esc(s.discovery_year) || "–"}</dd>
     <dt>Position</dt><dd>${Number(s.lat).toFixed(5)}, ${Number(s.lon).toFixed(5)}${s.coord_accuracy_m != null ? ` (±${esc(s.coord_accuracy_m)} m)` : ""}</dd>
@@ -120,20 +126,22 @@ async function showDetail(id) {
 
 try {
   conn = await openDb();
-  for (const [id, col, from] of [["status", "status", "sites"], ["commodity", "c", "(SELECT unnest(commodity_codes) AS c FROM sites)"], ["jurisdiction", "jurisdiction", "sites"]]) {
+  for (const [id, col, from] of [["status", "status", "sites"], ["commodity", "c", "(SELECT unnest(commodity_codes) AS c FROM sites)"], ["country", "country", "sites"], ["admin1", "admin1", "sites"]]) {
     const opts = rows(await conn.query(`SELECT ${col}, count(*) AS n FROM ${from} GROUP BY 1 ORDER BY n DESC, 1`));
     $(id).insertAdjacentHTML("beforeend", opts.filter((o) => o[col] != null).map((o) => `<option value="${esc(o[col])}">${esc(o[col])} (${Number(o.n).toLocaleString()})</option>`).join(""));
   }
   await mapReady;
   map.addSource("sites", { type:"geojson", data:{ type:"FeatureCollection", features:[] } });
   map.addLayer({ id:"sites", type:"circle", source:"sites", paint:{ "circle-radius":["interpolate", ["linear"], ["zoom"], 3, 2, 10, 5], "circle-opacity":0.8, "circle-stroke-width":0.5, "circle-stroke-color":"#fff",
-    "circle-color":["match", ["get", "status"], "ABANDONED", COLORS.ABANDONED, "CLOSED", COLORS.CLOSED, "REHABILITATED", COLORS.REHABILITATED, "#666"] } });
+    "circle-color":["match", ["get", "status"], "ABANDONED", COLORS.ABANDONED, "CLOSED", COLORS.CLOSED, "REHABILITATED", COLORS.REHABILITATED, "#777"] } });
   map.on("click", "sites", (e) => showDetail(e.features[0].properties.ama_id));
   map.on("mouseenter", "sites", () => (map.getCanvas().style.cursor = "pointer"));
   map.on("mouseleave", "sites", () => (map.getCanvas().style.cursor = ""));
   document.querySelector("tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr"); if (tr) showDetail(tr.dataset.id); });
-  let t; for (const id of ["q", "status", "commodity", "jurisdiction"]) $(id).addEventListener("input", () => { clearTimeout(t); t = setTimeout(refresh, 150); });
+  let t; for (const id of ["q", "view", "status", "commodity", "country", "admin1"]) $(id).addEventListener("input", () => { clearTimeout(t); t = setTimeout(refresh, 150); });
   await refresh();
+  const [b] = rows(await conn.query("SELECT min(lon) x0, min(lat) y0, max(lon) x1, max(lat) y1 FROM sites"));
+  if (b && b.x0 != null) map.fitBounds([[b.x0, b.y0], [b.x1, b.y1]], { padding:30, animate:false });   // no country is assumed
   document.body.dataset.ready = "1";
 } catch (err) {
   $("stats").textContent = "Could not load data"; $("msg").hidden = false; $("msg").textContent = String(err); console.error(err);

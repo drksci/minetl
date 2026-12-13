@@ -1,0 +1,27 @@
+{
+  "members": "site_members.parquet",
+  "schema_version": 3,
+  "sites": [
+    {
+      "admin1": "AU-NT",
+      "country": "AU",
+      "legacy": 934,
+      "path": "sites/AU/AU-NT.parquet",
+      "rows": 3461
+    },
+    {
+      "admin1": "AU-QLD",
+      "country": "AU",
+      "legacy": 15317,
+      "path": "sites/AU/AU-QLD.parquet",
+      "rows": 21380
+    },
+    {
+      "admin1": "AU-SA",
+      "country": "AU",
+      "legacy": 4510,
+      "path": "sites/AU/AU-SA.parquet",
+      "rows": 8801
+    }
+  ]
+}

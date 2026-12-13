@@ -14,9 +14,7 @@ fields:
   lat:                    {from: _lat, confidence: 1.0, pinned: false}
   description:            {from: COMMENTS1, confidence: 0.8, pinned: false}
 constants:
-  jurisdiction: NT
   coord_crs_src: EPSG:4283
-  licence: CC-BY-4.0
 maps:
   # Neither "Historical workings" nor "Ceased mine" says abandoned, so both are CLOSED.
   # The source has no operating status. Deposits, shows and prospects were never worked.

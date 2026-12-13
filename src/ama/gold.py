@@ -1,8 +1,11 @@
-"""Silver -> gold: the golden-record entity layer (one row per legacy mine site).
+"""Silver -> gold: the golden-record entity layer (one row per real-world site).
+
+Every site with coordinates is in gold, whatever its status. "Abandoned" is the
+`is_legacy` flag, not a restriction on what is kept.
 
     python -m ama.gold
 
-v0 resolver: every legacy silver row is its own entity (match_rule = "self"). The
+v0 resolver: every silver row is its own entity (match_rule = "self"). The
 cross-source resolver specified in docs/SPEC.md section 7 replaces `resolve()` only;
 the survivorship and writing code below must not need to change.
 
@@ -13,10 +16,12 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import sys
 
 import duckdb
 import pyarrow as pa
+import pyarrow.compute  # noqa: F401
 
 from . import config, schema, transform
 
@@ -26,13 +31,9 @@ def ama_id(anchor_site_uid: str) -> str:
     return "AMA-" + base64.b32encode(digest).decode()[:10]
 
 
-def load_legacy_silver(con: duckdb.DuckDBPyConnection) -> None:
+def load_silver(con: duckdb.DuckDBPyConnection) -> None:
     glob = str(config.DATA / "silver" / "*" / "*.parquet")
-    legacy = ", ".join(f"'{s}'" for s in schema.LEGACY_STATUS)
-    con.execute(
-        f"CREATE TABLE silver AS SELECT * FROM read_parquet('{glob}') "
-        f"WHERE status IN ({legacy}) AND lon IS NOT NULL AND lat IS NOT NULL"
-    )
+    con.execute(f"CREATE TABLE silver AS SELECT * FROM read_parquet('{glob}') WHERE lon IS NOT NULL AND lat IS NOT NULL")
 
 
 def resolve(con: duckdb.DuckDBPyConnection) -> None:
@@ -46,20 +47,21 @@ def resolve(con: duckdb.DuckDBPyConnection) -> None:
 def build() -> tuple[pa.Table, pa.Table]:
     con = duckdb.connect()
     con.create_function("ama_id", ama_id, ["VARCHAR"], "VARCHAR")
-    load_legacy_silver(con)
+    load_silver(con)
     resolve(con)
     # Survivorship v0: the anchor row supplies scalar values; list columns are unioned.
+    legacy = ", ".join(f"'{x}'" for x in schema.LEGACY_STATUS)
     sites = con.sql(
-        """
+        f"""
         SELECT ama_id(m.anchor_site_uid) AS ama_id,
                a.name,
                list_sort(list_distinct(flatten(list(s.alt_names)))) AS alt_names,
-               a.status, a.working_type,
+               a.status, a.status IN ({legacy}) AS is_legacy, a.working_type,
                list_sort(list_distinct(flatten(list(s.commodity_codes)))) AS commodity_codes,
                a.primary_commodity_code, a.lon, a.lat, a.coord_accuracy_m,
                CAST(min(s.discovery_year) AS INTEGER) AS discovery_year,
                bool_or(s.has_production) AS has_production,
-               a.description, a.jurisdiction,
+               a.description, a.country, a.admin1,
                m.anchor_site_uid,
                CAST(count(*) AS INTEGER) AS member_count,
                list_sort(list_distinct(list(s.source_id))) AS sources,
@@ -82,19 +84,43 @@ def build() -> tuple[pa.Table, pa.Table]:
     return sites.cast(schema.GOLD_SITES), members.cast(schema.GOLD_MEMBERS)
 
 
+def _write(path, body: bytes) -> None:
+    if not path.exists() or path.read_bytes() != body:
+        path.write_bytes(body)
+
+
 def main() -> int:
     sites, members = build()
-    if sites["ama_id"].null_count or len(set(sites["ama_id"].to_pylist())) != sites.num_rows:
+    ids = sites["ama_id"].to_pylist()
+    if sites["ama_id"].null_count or len(set(ids)) != len(ids):
         print("gold: ama_id is not unique", file=sys.stderr)
         return 1
     out = config.DATA / "gold"
-    out.mkdir(parents=True, exist_ok=True)
-    for name, table in (("sites", sites), ("site_members", members)):
-        path = out / f"{name}.parquet"
-        body = transform.to_parquet(table)
-        if not path.exists() or path.read_bytes() != body:
-            path.write_bytes(body)
-    print(f"gold: sites={sites.num_rows} members={members.num_rows}")
+    (out / "sites").mkdir(parents=True, exist_ok=True)
+    # One sites file per country/region keeps every file small and lets a reader fetch one
+    # region. index.json lists the files, because HTTP readers cannot glob.
+    # Path is sites/<country>/<admin1>.parquet; sites from national sources that have no
+    # region yet go to sites/<country>/_.parquet.
+    keys = sorted(set(zip(sites["country"].to_pylist(), [a or "_" for a in sites["admin1"].to_pylist()])))
+    admin_col = pa.compute.fill_null(sites["admin1"], "_")
+    index = {"schema_version": schema.SCHEMA_VERSION, "sites": [], "members": "site_members.parquet"}
+    keep = set()
+    for country, admin1 in keys:
+        mask = pa.compute.and_(pa.compute.equal(sites["country"], country), pa.compute.equal(admin_col, admin1))
+        part = sites.filter(mask)
+        rel = f"sites/{country}/{admin1}.parquet"
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        _write(out / rel, transform.to_parquet(part))
+        keep.add(out / rel)
+        legacy = sum(1 for v in part["is_legacy"].to_pylist() if v)
+        index["sites"].append({"country": country, "admin1": None if admin1 == "_" else admin1, "path": rel, "rows": part.num_rows, "legacy": legacy})
+    for stale in (out / "sites").rglob("*.parquet"):
+        if stale not in keep:
+            stale.unlink()
+    (out / "sites.parquet").unlink(missing_ok=True)  # pre-v2 layout
+    _write(out / "site_members.parquet", transform.to_parquet(members))
+    _write(out / "index.json", (json.dumps(index, indent=2, sort_keys=True) + "\n").encode())
+    print(f"gold: sites={sites.num_rows} legacy={sum(i['legacy'] for i in index['sites'])} members={members.num_rows}")
     return 0
 
 

@@ -1,10 +1,12 @@
-# Source catalogue. One entry per upstream dataset. `id` = au_<jurisdiction>_<dataset>.
+# Source catalogue for Australia (one file per country: catalog/sources/<iso2>.yaml).
+# id = <iso 3166-1 alpha-2, lower>_<region or 'nat'>_<dataset>, globally unique.
 # Licence must be recorded and redistribution confirmed BEFORE `redistribute: true`;
 # sources with `redistribute: false` are processed in CI but their Parquet is not committed.
 au_sa_mindep:
   title: SA Mines and Mineral Deposits (SARIG MINDEP)
   publisher: Geological Survey of South Australia, Department for Energy and Mining
-  jurisdiction: SA
+  country: AU
+  admin1: AU-SA
   priority: 10
   kind: wfs
   url: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs
@@ -21,7 +23,8 @@ au_sa_mindep:
 au_qld_minocc:
   title: Queensland Mines and Mineral Occurrences (MINOCC)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
-  jurisdiction: QLD
+  country: AU
+  admin1: AU-QLD
   priority: 20
   kind: arcgis
   url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12
@@ -37,13 +40,14 @@ au_qld_minocc:
 au_nt_modat:
   title: Northern Territory Mineral Occurrences (MODAT)
   publisher: Northern Territory Geological Survey
-  jurisdiction: NT
+  country: AU
+  admin1: AU-NT
   priority: 30
   kind: csv_zip
   url: https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip
   member: MINERALOCCURRENCES.csv
   encoding: utf-8-sig
-  coords: {easting: EASTING, northing: NORTHING, zone: ZONE_MGA, datum: GDA94}
+  coords: {easting: EASTING, northing: NORTHING, zone: ZONE_MGA, epsg_base: 28300, to_epsg: 4283}  # MGA94 zone NN = EPSG:283NN
   native_id: MODAT_ID
   buckets: 2
   crs: EPSG:4283

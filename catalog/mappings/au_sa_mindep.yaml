@@ -22,9 +22,7 @@ fields:
   has_resource:           {from: db_resource_reserve, op: yn, confidence: 0.9, pinned: false}
   description:            {from: summary_description, confidence: 1.0, pinned: true}
 constants:
-  jurisdiction: SA
   coord_crs_src: EPSG:7844
-  licence: CC-BY-4.0
 maps:
   # Every source value must appear here. An unmapped value becomes UNKNOWN / null and is
   # reported by `ama.checks` as drift (opens an issue); it never fails the build.

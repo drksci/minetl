@@ -15,9 +15,7 @@ fields:
   coord_accuracy_m:       {from: loc_accuracy, op: float, confidence: 0.8, pinned: false}  # assumed metres; unit not stated on the layer
   description:            {from: work_extent_comments, confidence: 0.8, pinned: false}
 constants:
-  jurisdiction: QLD
   coord_crs_src: EPSG:4283
-  licence: CC-BY-4.0
 maps:
   # "ABANDONED MINE" is the source's own word, so ABANDONED. Occurrences were never mines.
   status:

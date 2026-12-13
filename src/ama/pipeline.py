@@ -27,7 +27,7 @@ from . import config, transform
 
 # Bump to force every bucket to recompute (e.g. after changing transform.py helpers,
 # which CocoIndex does not fingerprint because they are not @coco.fn).
-PIPELINE_VERSION = 3
+PIPELINE_VERSION = 4
 
 RAW_DIR = coco.ContextKey[pathlib.Path]("raw_dir")
 DATA_DIR = coco.ContextKey[pathlib.Path]("data_dir")
@@ -43,13 +43,13 @@ def _lifespan(builder: coco.EnvironmentBuilder) -> Iterator[None]:
 
 @coco.fn(memo=True, version=PIPELINE_VERSION)
 async def process_bucket(file: FileLike, source_cfg: str, target: localfs.DirTarget) -> None:
-    """source_cfg is JSON: {"source_id", "schema": {field: type}, "mapping": {...}}."""
+    """source_cfg is JSON: {"source_id", "schema": {field: type}, "mapping": {...}, "source": {...}}."""
     cfg = json.loads(source_cfg)
     source_id = cfg["source_id"]
     records = transform.parse_bucket(await file.read_text())
     name = file.file_path.path.with_suffix(".parquet").name  # bucket-NN.parquet
     bronze = transform.bronze_table(source_id, records, cfg["schema"])
-    silver = transform.silver_table(source_id, records, cfg["mapping"])
+    silver = transform.silver_table(source_id, records, cfg["mapping"], cfg["source"])
     target.declare_file(
         filename=pathlib.PurePath("bronze", source_id, name),
         content=transform.to_parquet(bronze),
@@ -65,12 +65,17 @@ async def process_bucket(file: FileLike, source_cfg: str, target: localfs.DirTar
 @coco.fn
 async def app_main() -> None:
     target = await localfs.mount_dir_target(DATA_DIR)
-    for source_id in sorted(config.sources()):
+    for source_id, src in sorted(config.sources().items()):
         manifest = config.manifest(source_id)
         if manifest is None or not (config.RAW / source_id).is_dir():
             continue  # never fetched in this checkout: leave its committed outputs alone
         source_cfg = json.dumps(
-            {"source_id": source_id, "schema": manifest["schema"], "mapping": config.mapping(source_id)},
+            {
+                "source_id": source_id,
+                "schema": manifest["schema"],
+                "mapping": config.mapping(source_id),
+                "source": {k: src.get(k) for k in ("country", "admin1", "licence")},
+            },
             sort_keys=True,
         )
         files = localfs.walk_dir(

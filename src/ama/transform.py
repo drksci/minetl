@@ -87,8 +87,8 @@ def _apply(spec: dict, props: dict, maps: dict):
     raise ValueError(f"unknown op {op!r}")
 
 
-def silver_table(source_id: str, records: list[dict], mapping: dict) -> pa.Table:
-    """One row per native id. Where a source repeats an id, the first row in raw order
+def silver_table(source_id: str, records: list[dict], mapping: dict, source: dict | None = None) -> pa.Table:
+    """`source` is the catalogue entry (country, admin1, licence). One row per native id. Where a source repeats an id, the first row in raw order
     (canonical JSON order) supplies the values and `source_rows` counts the rest."""
     groups: dict[str, list[dict]] = {}
     for r in records:
@@ -103,6 +103,8 @@ def silver_table(source_id: str, records: list[dict], mapping: dict) -> pa.Table
         for name, spec in mapping["fields"].items():
             row[name] = _apply(spec, props, mapping.get("maps", {}))
         row.update(mapping.get("constants", {}))
+        for k in ("country", "admin1", "licence"):  # provenance comes from the catalogue
+            row[k] = (source or {}).get(k)
         if row["status"] is None:
             row["status"] = "UNKNOWN"
         row["commodity_codes"] = sorted({c.upper() for c in row["commodity_codes"] or []})

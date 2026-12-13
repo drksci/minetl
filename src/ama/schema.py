@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pyarrow as pa
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 3
 
 STATUS = [
     "OPERATING",  # producing now
@@ -19,7 +19,7 @@ STATUS = [
     "OTHER",
     "UNKNOWN",
 ]
-LEGACY_STATUS = ["CLOSED", "ABANDONED", "REHABILITATED"]  # what AMA is an atlas of
+LEGACY_STATUS = ["CLOSED", "ABANDONED", "REHABILITATED"]  # the default "abandoned" view
 
 WORKING_TYPE = ["UNDERGROUND", "OPEN_CUT", "QUARRY", "DIGGINGS", "ALLUVIAL", "OTHER"]
 
@@ -41,7 +41,7 @@ SILVER = pa.schema(
         ("commodities_raw", _S),
         ("commodity_codes", pa.list_(_S)),  # source codes, upper-cased, sorted
         ("primary_commodity_code", _S),
-        ("lon", pa.float64()),  # GDA2020 (GDA94 passed through, see coord_crs_src)
+        ("lon", pa.float64()),  # geographic degrees, WGS84-compatible (see coord_crs_src)
         ("lat", pa.float64()),
         ("coord_crs_src", _S),
         ("coord_accuracy_m", pa.float64()),
@@ -49,20 +49,22 @@ SILVER = pa.schema(
         ("has_production", pa.bool_()),
         ("has_resource", pa.bool_()),
         ("description", _S),
-        ("jurisdiction", _S),
-        ("licence", _S),
+        ("country", _S),  # ISO 3166-1 alpha-2, from the catalogue
+        ("admin1", _S),  # ISO 3166-2 (e.g. AU-SA), from the catalogue; null for national sources
+        ("licence", _S),  # licence id of the source, from the catalogue
         ("source_rows", pa.int32()),  # bronze rows collapsed into this site
         ("row_hash", _S),  # sha256 of the bronze rows for this site, first 16 hex
     ]
 )
 
-# One row per real-world legacy mine site. Sorted by ama_id.
+# One row per real-world site of any status, one file per country/admin1. Sorted by ama_id.
 GOLD_SITES = pa.schema(
     [
         ("ama_id", _S),  # "AMA-" + 10 base32 chars, derived from the anchor member
         ("name", _S),
         ("alt_names", pa.list_(_S)),
         ("status", _S),
+        ("is_legacy", pa.bool_()),  # status in LEGACY_STATUS; the atlas's default filter
         ("working_type", _S),
         ("commodity_codes", pa.list_(_S)),
         ("primary_commodity_code", _S),
@@ -72,7 +74,8 @@ GOLD_SITES = pa.schema(
         ("discovery_year", pa.int32()),
         ("has_production", pa.bool_()),
         ("description", _S),
-        ("jurisdiction", _S),
+        ("country", _S),
+        ("admin1", _S),
         ("anchor_site_uid", _S),  # the member the id and default values come from
         ("member_count", pa.int32()),
         ("sources", pa.list_(_S)),  # distinct source_ids of members, sorted

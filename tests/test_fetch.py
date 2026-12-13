@@ -49,7 +49,7 @@ def test_csv_zip_lon_lat_columns():
 def test_csv_zip_mga_conversion():
     # MGA zone 53 central meridian is 135E; easting 500000 lies on it.
     data = _zip("ID,E,N,Z\n1,500000,7500000,53\n2,,,\n")
-    src = {"member": "d.csv", "coords": {"easting": "E", "northing": "N", "zone": "Z", "datum": "GDA94"}}
+    src = {"member": "d.csv", "coords": {"easting": "E", "northing": "N", "zone": "Z", "epsg_base": 28300, "to_epsg": 4283}}
     out = fetch.parse_csv_zip(data, src)
     lon, lat = out[0]["geometry"]
     assert abs(lon - 135.0) < 1e-6 and -23 < lat < -22

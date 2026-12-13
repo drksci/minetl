@@ -15,7 +15,20 @@ MANIFESTS = DATA / "manifests"
 
 
 def sources() -> dict[str, dict]:
-    return yaml.safe_load((CATALOG / "sources.yaml").read_text())
+    """All sources from catalog/sources/<country>.yaml, keyed by globally unique id."""
+    out: dict[str, dict] = {}
+    for path in sorted((CATALOG / "sources").glob("*.yaml")):
+        for sid, src in (yaml.safe_load(path.read_text()) or {}).items():
+            if sid in out:
+                raise ValueError(f"duplicate source id {sid}")
+            if not sid.startswith(path.stem + "_") or src.get("country") != path.stem.upper():
+                raise ValueError(f"{sid}: id and country must match the file {path.name}")
+            out[sid] = src
+    return out
+
+
+def countries() -> dict[str, dict]:
+    return yaml.safe_load((CATALOG / "countries.yaml").read_text())
 
 
 def mapping(source_id: str) -> dict:

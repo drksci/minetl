@@ -57,10 +57,11 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
         if seen - known:
             drift.append(f"`{source_id}`: unmapped `{spec['from']}` values for `{name}`: {sorted(seen - known)}")
 
+    x0, y0, x1, y1 = config.countries()[config.sources()[source_id]["country"]]["bbox"]
     n, n_uid, bad_status, bad_xy = con.execute(
         f"""SELECT count(*), count(DISTINCT site_uid),
                    count(*) FILTER (status NOT IN ({", ".join(repr(s) for s in schema.STATUS)})),
-                   count(*) FILTER (lon NOT BETWEEN 96 AND 168 OR lat NOT BETWEEN -55 AND -8)
+                   count(*) FILTER (lon NOT BETWEEN {x0} AND {x1} OR lat NOT BETWEEN {y0} AND {y1})
             FROM read_parquet('{silver}')"""
     ).fetchone()
     if n != n_uid:
@@ -70,7 +71,7 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
     if bad_status:
         errors.append(f"`{source_id}`: {bad_status} silver rows have a status outside the enum")
     if bad_xy:
-        drift.append(f"`{source_id}`: {bad_xy} silver rows have coordinates outside Australia's bounding box")
+        drift.append(f"`{source_id}`: {bad_xy} silver rows have coordinates outside the country's bounding box")
 
 
 def main() -> int:
