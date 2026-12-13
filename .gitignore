@@ -7,3 +7,6 @@ __pycache__/
 drift-report.md
 dist/
 docs/ux/data/
+/stage/
+/profile/
+.cocoindex_stage_db/
