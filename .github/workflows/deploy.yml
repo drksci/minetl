@@ -45,11 +45,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Map token status (never prints the value)
+      - name: Map token status (prints only set or not set)
         env:
-          MAPBOX_PUBLIC_TOKEN: ${{ vars.MAPBOX_PUBLIC_TOKEN }}
-        run: |
-          if [ -n "$MAPBOX_PUBLIC_TOKEN" ]; then echo "MAPBOX_PUBLIC_TOKEN: set"; else echo "MAPBOX_PUBLIC_TOKEN: not set"; fi
+          MAPBOX_STATE: ${{ vars.MAPBOX_PUBLIC_TOKEN != '' && 'set' || 'not set' }}
+        run: echo "MAPBOX_PUBLIC_TOKEN: $MAPBOX_STATE"
       - name: Build the site
         env:
           # A public, URL-restricted pk. token (a repository variable, not a secret); the build
