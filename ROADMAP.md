@@ -61,7 +61,7 @@ by directory so they do not collide; the limit on work in progress counts per tr
 
 | | Track A: data | Track B: site |
 |---|---|---|
-| Owns | `src/ama/` (except `explore.py`), `catalog/`, `data/`, `tests/` for data, `sync.yml` and data workflows | `site/`, `src/ama/explore.py`, `scripts/build_site.sh`, `tests/ui_smoke.mjs`, `deploy.yml` |
+| Owns | `src/ama/` (except `explore.py`), `catalog/`, `data/`, `tests/` for data, `sync.yml` and data workflows | `site/`, `apps/web/`, `src/ama/explore.py`, `src/ama/pages.py`, `scripts/build_site.sh`, `tests/ui_smoke.mjs`, `deploy.yml` |
 | Session | Sonnet, medium; lead reviews harmonisation and the licence gate | Opus, high |
 
 **Contract between them.** The site reads gold only through `data/gold/index.json` and

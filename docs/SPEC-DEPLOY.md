@@ -4,6 +4,26 @@ AMA's interface is a static application served under `/dossier-ama`, the first o
 `/dossier-{application}` family. It is built and deployed from this repository, looks
 like drksci.com, and does not couple its release cadence or data size to the main site.
 
+> **Changed by SPEC-APP slice 1 (2026-12-13).** The deployable is now `apps/web/` (TanStack Start on
+> one Worker with static assets), not a static-only `dist/` from `scripts/build_site.sh`. Where this
+> document differs, this box wins; the sections below describe the earlier layout and stay for history.
+>
+> - Build: `uv run python -m ama.pages` writes `apps/web/public/` (data files, the explorer copied from
+>   `site/`, `_redirects`, `_headers`), then `npm ci && npm run build` in `apps/web` writes
+>   `apps/web/dist/`. `scripts/build_site.sh` is unused until slice 3.
+> - URLs are flat (D69): `/dossier-ama` (prerendered landing), `/dossier-ama-explore` (the explorer,
+>   unchanged, still on `#/` state), files under `/dossier-ama-assets/`; old `/dossier-ama/...` paths
+>   redirect (`_redirects`). Hashed app files are immutable; data is cached five minutes; pages revalidate.
+> - Config is `apps/web/wrangler.jsonc`. Production routes are `drksci.com/dossier-ama`,
+>   `drksci.com/dossier-ama-*` and `drksci.com/dossier-ama/*` (still owner-applied, manual run only).
+> - The Cloudflare Vite plugin picks the Wrangler environment **at build time**: `CLOUDFLARE_ENV=production
+>   npm run build` writes the Worker `drksci-ama-dossier-production` with the routes into `dist/server/`;
+>   `wrangler deploy --env production` against the default build changes nothing (the deploy config is
+>   redirected to `dist/`). `deploy.yml` sets the variable only for the production run, and passes no `--env`.
+> - Wrangler is the version pinned in `apps/web/package.json` (4.173.1), not `wrangler@4`.
+> - Mapbox: `ama.pages` writes `config.json` for the explorer from the same `AMA_MAP` and
+>   `MAPBOX_PUBLIC_TOKEN` variables, to a git-ignored file.
+
 ## 1. What was found
 
 - **drksci.com is served by a Cloudflare Worker, `drksci-site`, built from

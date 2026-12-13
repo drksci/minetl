@@ -1,9 +1,11 @@
 name: deploy
-# Publishes the static explorer as the Cloudflare Worker `drksci-ama-dossier` (static assets only).
+# Publishes the app (apps/web: TanStack Start on a Worker with static assets, docs/SPEC-APP.md) as
+# the Cloudflare Worker `drksci-ama-dossier`.
 #   push to main                   -> `wrangler deploy` (workers.dev; never touches drksci.com)
 #   pull request, same repository  -> `wrangler versions upload` (a preview Version URL)
-#   manual run, production ticked  -> `wrangler deploy --env production`, main only: this is
-#                                     the only path that adds the drksci.com/dossier-ama routes
+#   manual run, production ticked  -> the same build with CLOUDFLARE_ENV=production, then
+#                                     `wrangler deploy`, main only: this is the only path that adds
+#                                     the drksci.com/dossier-ama* routes
 # Needs two repository secrets; without them the job builds and skips the deploy, never fails:
 #   CLOUDFLARE_API_TOKEN (Workers: Edit, plus Workers Routes: Edit on the drksci.com zone for
 #   production)   CLOUDFLARE_ACCOUNT_ID
@@ -11,9 +13,9 @@ name: deploy
 on:
   push:
     branches: [main]
-    paths: ["site/**", "data/gold/**", "wrangler.jsonc", "scripts/build_site.sh", ".github/workflows/deploy.yml"]
+    paths: ["site/**", "data/gold/**", "apps/web/**", "src/ama/pages.py", "catalog/dossiers.yaml", ".github/workflows/deploy.yml"]
   pull_request:
-    paths: ["site/**", "wrangler.jsonc", "scripts/build_site.sh", ".github/workflows/deploy.yml"]
+    paths: ["site/**", "apps/web/**", "src/ama/pages.py", "catalog/dossiers.yaml", ".github/workflows/deploy.yml"]
   workflow_dispatch:
     inputs:
       production:
@@ -25,12 +27,10 @@ permissions:
 concurrency:
   group: deploy-${{ github.event_name == 'pull_request' && github.ref || 'cloudflare' }}
   cancel-in-progress: false
-env:
-  WRANGLER: wrangler@4 # pinned major version; see docs/SPEC-DEPLOY.md section 4
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -45,34 +45,53 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
       - name: Map token status (prints only set or not set)
         env:
           MAPBOX_STATE: ${{ vars.MAPBOX_PUBLIC_TOKEN != '' && 'set' || 'not set' }}
         run: |
           echo "MAPBOX_PUBLIC_TOKEN: $MAPBOX_STATE"
-      - name: Build the site
+      - name: Write the app's data files (python -m ama.pages)
         env:
-          # A public, URL-restricted pk. token (a repository variable, not a secret); the build
-          # writes it to dist/ only. Mapbox is chosen only when the variable is non-empty.
+          # A public, URL-restricted pk. token (a repository variable, not a secret); it is written
+          # to a git-ignored file under apps/web/public/ only. Mapbox is chosen only when the
+          # variable is non-empty.
           MAPBOX_PUBLIC_TOKEN: ${{ vars.MAPBOX_PUBLIC_TOKEN }}
           AMA_MAP: ${{ vars.MAPBOX_PUBLIC_TOKEN != '' && 'mapbox' || 'maplibre' }}
-        run: scripts/build_site.sh
+        run: |
+          uv sync --frozen
+          uv run python -m ama.pages
+      - name: Build the app
+        working-directory: apps/web
+        run: |
+          npm ci
+          # The Cloudflare Vite plugin picks the Wrangler environment at build time and writes the
+          # Worker's config (name, routes) into dist/server/wrangler.json; `wrangler deploy --env`
+          # does not reach it. Only the production run sets the variable.
+          if [ "$PRODUCTION" = true ]; then export CLOUDFLARE_ENV=production; fi
+          npm run build
       - name: Check the Worker without credentials (dry run)
-        run: npx --yes "$WRANGLER" deploy --dry-run --env "$([ "$PRODUCTION" = true ] && echo production || echo "")"
+        working-directory: apps/web
+        run: npm run dryrun
       - name: Deploy, or upload a preview version
         id: cf
         # Fork pull requests get no secrets, so the token test also skips them.
         if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: apps/web
         run: |
           set -o pipefail
           if [ "$PRODUCTION" = true ]; then
             mode="production deploy"
-            npx --yes "$WRANGLER" deploy --env production 2>&1 | tee wrangler.log
+            npx wrangler deploy 2>&1 | tee wrangler.log
           elif [ "${{ github.event_name }}" = "pull_request" ]; then
             mode="preview version"
             # The Worker must exist before a version can be uploaded; its first deploy comes
             # from main. That one case ends in a notice; any other error still fails the step.
-            if ! npx --yes "$WRANGLER" versions upload --env "" \
+            if ! npx wrangler versions upload \
               --message "PR #${{ github.event.pull_request.number }} ${{ github.sha }}" 2>&1 | tee wrangler.log; then
               if grep -q "does not yet exist" wrangler.log; then
                 echo "::notice::Worker not deployed yet; no preview. It is created by the first deploy from main."
@@ -83,7 +102,7 @@ jobs:
             fi
           else
             mode="deploy (workers.dev)"
-            npx --yes "$WRANGLER" deploy --env "" 2>&1 | tee wrangler.log
+            npx wrangler deploy 2>&1 | tee wrangler.log
           fi
           {
             echo "### Cloudflare: $mode"
@@ -94,5 +113,5 @@ jobs:
       - name: Skipped
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: |
-          echo "::notice::CLOUDFLARE_API_TOKEN is not set (or this is a fork pull request); built dist/ and dry-ran Wrangler but did not deploy."
-          echo "### Cloudflare: skipped, no secrets. dist/ built and dry-run checked." >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::CLOUDFLARE_API_TOKEN is not set (or this is a fork pull request); built apps/web/dist/ and dry-ran Wrangler but did not deploy."
+          echo "### Cloudflare: skipped, no secrets. apps/web/dist/ built and dry-run checked." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,37 @@
+{
+  // The AMA app (docs/SPEC-APP.md): TanStack Start on one Worker with static assets.
+  // Default deploy = the workers.dev Worker `drksci-ama-dossier`. It never touches drksci.com.
+  // `npm run build` (vite) writes the deployable config to dist/ and a pointer to it in
+  // .wrangler/deploy/config.json, so `wrangler deploy` is run here with no --config.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "drksci-ama-dossier",
+  "compatibility_date": "2026-10-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "assets": {
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "none"
+  },
+  // Read-through cache in front of the Worker for pages the Worker renders (slice 2 on); the
+  // landing page and the explorer are static files and never reach the Worker.
+  "cache": { "enabled": true },
+  // Version URLs (pull request previews from `wrangler versions upload`). Also settable in
+  // the dashboard; stated here so the setting is not left to a default.
+  "preview_urls": true,
+  "env": {
+    // Deployed only by a manual run of deploy.yml with `production` ticked, from main, after
+    // the owner's go-ahead. `routes` is not inherited, so it lives here. Everything else is
+    // inherited; preview URLs are switched off explicitly. The Worker this deploys is named
+    // `drksci-ama-dossier-production` (the env name is appended). Rollback: remove the routes.
+    // See docs/SPEC-DEPLOY.md section 3 and docs/SPEC-APP.md sections 2 and 4.
+    "production": {
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "drksci.com/dossier-ama", "zone_name": "drksci.com" },
+        { "pattern": "drksci.com/dossier-ama-*", "zone_name": "drksci.com" },
+        { "pattern": "drksci.com/dossier-ama/*", "zone_name": "drksci.com" }
+      ]
+    }
+  }
+}

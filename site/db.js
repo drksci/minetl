@@ -1,7 +1,7 @@
 // Data access: DuckDB-WASM over the gold Parquet files. Relative URLs only.
 import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm";
 
-export const DATA = new URL("data/", location.href).href;
+export const DATA = new URL("dossier-ama-assets/data/", location.href).href;
 export const rows = (t) => t.toArray().map((r) => r.toJSON());
 export const getJson = async (name) => {
   const r = await fetch(`${DATA}gold/${name}`, { cache: "no-cache" });
