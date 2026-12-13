@@ -1,14 +1,14 @@
 # Source -> silver-features mapping for au_qld_mineopenings (AbandonedMines MapServer layer 45, "Mine openings").
-# Profiled 2026-12-13 (attributes only; geometry cannot be read for most rows, see au_qld_mineopenings.source.yaml):
-# 10,439 rows, 10,437 distinct feature_id (the "Shaft ID", e.g. "09/520").
+# Profiled 2026-12-13 (attributes for all rows; geometry only for objectid 1 to 1209 and 9555 to 10439, 2,094 rows):
+# 10,439 rows, native id objectid (feature_id repeats on two pairs of distinct openings: 9/418, SH20454) (the "Shaft ID", e.g. "09/520").
 #   feature_type: Vertical shaft 8,272; Unknown 1,057; Portal 804; Inclined shaft 279; Shallow working 27.
 #   rem_status:   Not Remediated 7,649; Remediated 2,749; Unknown 41.
-#   minocc_id (a au_qld_minocc site_no): set on 8,133 rows.
+#   minocc_id (a au_qld_minocc site_no): 0 on 2,936 rows (none), null on 2,306, a site on 5,197 rows (1,539 distinct), of which 5,102 equal an au_qld_minocc site_no.
 # A portal is the mouth of an adit or decline: ADIT. "Unknown" and "Shallow working" have no term: OTHER.
 source_id: au_qld_mineopenings
 mapping_version: 1
 fields:
-  site_native_ref:    {from: minocc_id, confidence: 0.8, pinned: false}   # check against au_qld_minocc site_no before promoting
+  site_native_ref:    {from: minocc_id, null_values: [0], confidence: 1.0, pinned: false}   # 5,102 of the 5,197 real values equal an au_qld_minocc site_no; 0 means none
   feature_type_raw:   {from: feature_type, confidence: 1.0, pinned: false}
   feature_type:       {from: feature_type, op: map, map: feature_type, confidence: 0.9, pinned: false}
   condition_raw:      {from: rem_status, confidence: 1.0, pinned: false}

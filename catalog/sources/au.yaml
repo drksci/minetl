@@ -348,3 +348,30 @@ au_vic_shafts:
   licence_conditions: [attribution]
   redact_emails: true               # a free-text field names a private individual's e-mail address (SPEC section 13: no personal details)
   site_ref_source: au_vic_minsite   # `site_native_ref` is a native id of this site source (SPEC section 9)
+au_qld_mineopenings:
+  title: Queensland Abandoned Mines, mine openings
+  publisher: Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development (Queensland)
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 180
+  kind: arcgis_gappy   # the server cannot return geometry for some rows (objectid 1210 to 9554): attributes are complete, positions are not
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/45
+  native_id: objectid  # feature_id repeats on two pairs of distinct openings (9/418, SH20454)
+  page_size: 1000
+  geometry_window: 2000   # object ids per geometry request before a failing window is probed and split
+  buckets: 8
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer (the service that holds layer 45, Mine openings), served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' Layer 45's own copyrightText reads '© State of Queensland (Department of Resources) 2023'. No data.qld.gov.au dataset record for this service exists (searched)."
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]
+  min_in_bbox: 0.19
+  min_in_bbox_reason: "The service returns geometry for only 2,094 of 10,439 openings (objectid 1210 to 9554 fail with HTTP 400, found 2026-12-13). Queensland mineral occurrences (au_qld_minocc) is the primary record and holds the positions; this layer is a secondary source that enriches it, so an opening without its own position is located by its linked site through minocc_id (a derived position is a later value-model step, not stored here)."
+  site_ref_source: au_qld_minocc    # `site_native_ref` is a native id of this site source (SPEC section 9)

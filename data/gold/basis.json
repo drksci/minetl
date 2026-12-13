@@ -20,6 +20,16 @@
    "mapping_version": 1,
    "source_id": "au_tas_minocc"
   },
+  "100999163": {
+   "analysis_id": "mapping:au_vic_shafts@1+86051ffb",
+   "attribute": "depth_max_m",
+   "fields": [
+    "depth_m"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_vic_shafts"
+  },
   "1020259430": {
    "analysis_id": "mapping:au_vic_shafts@1+bccfec66",
    "attribute": "remediation_status",
@@ -70,6 +80,25 @@
    "mapping_version": 1,
    "source_id": "au_vic_mineralp"
   },
+  "1142833376": {
+   "analysis_id": "catalogue:au_qld_mineopenings@1+441e40e0",
+   "attribute": "country",
+   "fields": [
+    "country"
+   ],
+   "kind": "catalogue",
+   "source_id": "au_qld_mineopenings"
+  },
+  "1148779037": {
+   "analysis_id": "mapping:au_qld_mineopenings@1+c478fa1d",
+   "attribute": "feature_type",
+   "fields": [
+    "feature_type"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_qld_mineopenings"
+  },
   "1184557549": {
    "analysis_id": "mapping:au_vic_shafts@1+469ae9ed",
    "attribute": "depth_m",
@@ -109,6 +138,16 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_nt_modat"
+  },
+  "1303266289": {
+   "analysis_id": "mapping:au_vic_shafts@1+4dae43f1",
+   "attribute": "depth_min_m",
+   "fields": [
+    "depth_m"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_vic_shafts"
   },
   "1328523360": {
    "analysis_id": "catalogue:au_qld_minocc@1+4f2fa860",
@@ -311,6 +350,17 @@
    "rule_id": "site_from_nearest_position",
    "version": 1
   },
+  "1811332462": {
+   "analysis_id": "mapping:au_qld_mineopenings@1+6bf6bd6e",
+   "attribute": "position",
+   "fields": [
+    "_lon",
+    "_lat"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_qld_mineopenings"
+  },
   "1816204621": {
    "analysis_id": "mapping:au_wa_minedex@1+ec41154d",
    "attribute": "name",
@@ -496,6 +546,16 @@
    "kind": "catalogue",
    "source_id": "au_qld_minocc"
   },
+  "212028278": {
+   "analysis_id": "mapping:au_wa_wabmines@1+0ca34b76",
+   "attribute": "depth_max_m",
+   "fields": [
+    "DEPTH"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_wa_wabmines"
+  },
   "213091769": {
    "analysis_id": "mapping:au_nsw_mineview@1+0cb385b9",
    "attribute": "position",
@@ -627,6 +687,16 @@
    ],
    "kind": "catalogue",
    "source_id": "au_sa_mindep"
+  },
+  "395775461": {
+   "analysis_id": "mapping:au_qld_mineopenings@1+97970de5",
+   "attribute": "site_link",
+   "fields": [
+    "minocc_id"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_qld_mineopenings"
   },
   "400821916": {
    "analysis_id": "mapping:au_tas_minocc@1+17e40e9c",
@@ -803,6 +873,15 @@
    "kind": "catalogue",
    "source_id": "au_nat_occurrences"
   },
+  "700810809": {
+   "analysis_id": "catalogue:au_qld_mineopenings@1+a9c58639",
+   "attribute": "admin1",
+   "fields": [
+    "admin1"
+   ],
+   "kind": "catalogue",
+   "source_id": "au_qld_mineopenings"
+  },
   "7187262": {
    "analysis_id": "mapping:au_tas_minocc@1+006dab3e",
    "attribute": "alt_names",
@@ -822,6 +901,16 @@
    "kind": "source",
    "mapping_version": 1,
    "source_id": "au_sa_mindep"
+  },
+  "729442591": {
+   "analysis_id": "mapping:au_wa_wabmines@1+ab7a691f",
+   "attribute": "depth_min_m",
+   "fields": [
+    "DEPTH"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_wa_wabmines"
   },
   "731691309": {
    "analysis_id": "catalogue:au_vic_shafts@1+2b9cb92d",
@@ -961,6 +1050,16 @@
    ],
    "kind": "catalogue",
    "source_id": "au_vic_minsite"
+  },
+  "979072773": {
+   "analysis_id": "mapping:au_qld_mineopenings@1+3a5b7705",
+   "attribute": "remediation_status",
+   "fields": [
+    "rem_status"
+   ],
+   "kind": "source",
+   "mapping_version": 1,
+   "source_id": "au_qld_mineopenings"
   },
   "998746186": {
    "analysis_id": "mapping:au_qld_minocc@1+3b87a84a",
