@@ -20,6 +20,11 @@ au_sa_mindep:
   licence_url: https://creativecommons.org/licenses/by/4.0/
   attribution: "Department for Energy and Mining, the Government of South Australia, Mines and Mineral Deposits, sourced from SARIG"
   redistribute: true
+  licence_evidence: inferred          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "WFS capabilities state fees NONE and access constraints NONE. The publisher releases its sibling SARIG datasets (major mines, tenements, drillholes) on data.sa.gov.au as Creative Commons Attribution. No licence statement was found for this exact layer."
+  licence_statement_url: https://data.sa.gov.au/data/dataset/south-australian-major-mines-quarries
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
 au_qld_minocc:
   title: Queensland Mines and Mineral Occurrences (MINOCC)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
@@ -37,6 +42,11 @@ au_qld_minocc:
   licence_url: https://creativecommons.org/licenses/by/4.0/
   attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
   redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
 au_nt_modat:
   title: Northern Territory Mineral Occurrences (MODAT)
   publisher: Northern Territory Geological Survey
@@ -56,3 +66,8 @@ au_nt_modat:
   licence_url: https://creativecommons.org/licenses/by/4.0/
   attribution: "Northern Territory of Australia (Northern Territory Geological Survey)"
   redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "NTLIS metadata states CC BY 4.0 International, on the condition that the Northern Territory of Australia (Northern Territory Geological Survey) is attributed."
+  licence_statement_url: https://data.nt.gov.au/
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives

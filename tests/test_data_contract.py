@@ -152,3 +152,21 @@ def test_no_oversized_files():
         for n in names:
             p = os.path.join(root, n)
             assert os.path.getsize(p) <= MAX_FILE_BYTES, f"{p} exceeds 25 MB: raise `buckets` for that source"
+
+
+@pytest.mark.parametrize("sid", sorted(SOURCES))
+def test_licence_bibliography_entry(sid):
+    src = SOURCES[sid]
+    assert src["licence_evidence"] in ("confirmed", "inferred")
+    assert src["licence_statement"] and src["licence_statement_url"].startswith("http") and src["licence_checked"]
+    allowed = {"attribution", "share-alike", "non-commercial", "no-derivatives"}
+    assert set(src["licence_conditions"]) <= allowed
+    # Restrictive sources must not be mixed into the permissive committed layers.
+    assert not {"non-commercial", "no-derivatives", "share-alike"} & set(src["licence_conditions"]) or not src["redistribute"]
+
+
+def test_generated_licence_files_are_current():
+    from ama import licences
+
+    for path, gen in licences.TARGETS:
+        assert path.read_text() == gen(), f"{path.name} is stale: run `python -m ama.licences`"

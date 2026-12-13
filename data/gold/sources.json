@@ -1,0 +1,103 @@
+{
+  "au_nt_modat": {
+    "admin1": "AU-NT",
+    "attribution": "Northern Territory of Australia (Northern Territory Geological Survey)",
+    "cadence": "weekly",
+    "content_sha256": "d83045ddce47d80151593457c747ad00b3d703bb411546521d877d0b1a5dfae0",
+    "country": "AU",
+    "fetched_at": "2026-12-13T08:39:04Z",
+    "kind": "csv_zip",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "NTLIS metadata states CC BY 4.0 International, on the condition that the Northern Territory of Australia (Northern Territory Geological Survey) is attributed.",
+    "licence_statement_url": "https://data.nt.gov.au/",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 30,
+    "publisher": "Northern Territory Geological Survey",
+    "redistribute": true,
+    "rows": 3461,
+    "sites": 3461,
+    "status_map": {
+      "Ceased mine": "CLOSED",
+      "Deposit": "UNDEVELOPED",
+      "Historical workings": "CLOSED",
+      "Mineral occurrence": "UNDEVELOPED",
+      "Prospect": "UNDEVELOPED",
+      "Show": "UNDEVELOPED"
+    },
+    "title": "Northern Territory Mineral Occurrences (MODAT)",
+    "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip"
+  },
+  "au_qld_minocc": {
+    "admin1": "AU-QLD",
+    "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+    "cadence": "weekly",
+    "content_sha256": "4dddeffd37a95ca004d8ce0e8845af307079088746731eb6e448cef8d4f1ed40",
+    "country": "AU",
+    "fetched_at": "2026-12-13T08:36:18Z",
+    "kind": "arcgis",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0.",
+    "licence_statement_url": "https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 20,
+    "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
+    "redistribute": true,
+    "rows": 21380,
+    "sites": 21380,
+    "status_map": {
+      "ABANDONED MINE": "ABANDONED",
+      "CARE AND MAINTENANCE": "CARE_MAINTENANCE",
+      "MINERAL OCCURRENCE": "UNDEVELOPED",
+      "OPERATING MINE": "OPERATING"
+    },
+    "title": "Queensland Mines and Mineral Occurrences (MINOCC)",
+    "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12"
+  },
+  "au_sa_mindep": {
+    "admin1": "AU-SA",
+    "attribution": "Department for Energy and Mining, the Government of South Australia, Mines and Mineral Deposits, sourced from SARIG",
+    "cadence": "weekly",
+    "content_sha256": "b7161ddc2c5227bc6fc4e3ed8c94233e05982faaaca32eddfa19adea2b9ad64a",
+    "country": "AU",
+    "fetched_at": "2026-12-13T08:27:48Z",
+    "kind": "wfs",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "inferred",
+    "licence_statement": "WFS capabilities state fees NONE and access constraints NONE. The publisher releases its sibling SARIG datasets (major mines, tenements, drillholes) on data.sa.gov.au as Creative Commons Attribution. No licence statement was found for this exact layer.",
+    "licence_statement_url": "https://data.sa.gov.au/data/dataset/south-australian-major-mines-quarries",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 10,
+    "publisher": "Geological Survey of South Australia, Department for Energy and Mining",
+    "redistribute": true,
+    "rows": 8841,
+    "sites": 8801,
+    "status_map": {
+      "Abandoned": "ABANDONED",
+      "Active Mine": "OPERATING",
+      "Care/ Maintenance": "CARE_MAINTENANCE",
+      "Ceased": "CLOSED",
+      "Exploration": "UNDEVELOPED",
+      "Not worked": "UNDEVELOPED",
+      "Recreation": "OTHER",
+      "Rehabilitated": "REHABILITATED",
+      "Seasonal": "INTERMITTENT",
+      "Unknown": "UNKNOWN"
+    },
+    "title": "SA Mines and Mineral Deposits (SARIG MINDEP)",
+    "url": "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs"
+  }
+}
