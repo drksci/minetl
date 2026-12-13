@@ -15,6 +15,10 @@
       "A status outside the list",
       "The source gives no status"
     ],
+    "group": {
+      "description": "Closed, abandoned or rehabilitated; not operating and not expected to restart",
+      "label": "Disused"
+    },
     "labels": [
       "Operating",
       "Intermittent",

@@ -2,7 +2,7 @@
 // the results and the drawer can mark them in place, and the drawer can say "Matched on" in the
 // words of the query chips. Computed only for the rows on screen and the open site, never in the
 // facet pass, so it does not touch the facet budget. Nothing is marked when no filter is active
-// ("Abandoned & closed", the default, is not counted as a filter here).
+// (the status group, the default view, is not counted as a filter here).
 import { esc, km } from "./ui.js";
 import { KINDS } from "./kinds.js";
 

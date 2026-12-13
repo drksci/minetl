@@ -38,7 +38,7 @@ muted colours". In practice:
 
 | SPEC-UX | Built | Why |
 |---|---|---|
-| Chip row in the rail | One query bar: area crumbs, then chips, then the count and Share | Reads as one sentence ("Australia › Queensland · Abandoned & closed · Gold · Au = 8,132 sites") and keeps the rail for choosing |
+| Chip row in the rail | One query bar: area crumbs, then chips, then the count and Share | Reads as one sentence ("Australia › Queensland · Disused · Gold · Au = 8,132 sites") and keeps the rail for choosing |
 | State shown as a chip | State is the crumb, not a chip | It was said twice otherwise; the crumb is a menu of siblings with live counts |
 | Entry view: state outlines | State cards at the median position of each state's sites, over every matching site as a dot | There are no boundary files in the repository; cards need none and still drill in (sets the State facet, fits to that state's sites) |
 | Cluster ring: dominant commodity group | Ring split by legacy status | Status is the map's symbology everywhere else, and 23 % of commodity occurrences (28,218 of 120,594) are raw source codes outside the vocabulary, so a commodity-group ring would mislead |
@@ -49,7 +49,7 @@ muted colours". In practice:
 | Facet coverage "shown disabled with the reason" | Year, Production and Working type say which states' sources record them | Discovery year and production are recorded only in South Australia; working type only in South Australia and the Northern Territory. Without the note a year range silently drops every other state |
 | Commodity: 98 ontology terms | Ontology terms, plus a group "Source codes not in the vocabulary" (396 codes) | Gold keeps the publishers' codes. A code that spells a term's name (`GOLD`, `COPPER`, `TIN`) is folded into that term in the facet file; nothing fuzzier, since harmonising codes is the pipeline's job (task O1) |
 | One results presentation | List (two lines a site) and Table (one line, sortable column heads, wider column) | The owner asked for two directions; both are useful, so both ship as a switch remembered per device |
-| "Abandoned & closed" (was Legacy only) and Status as separate facets | Choosing any other status turns "Abandoned & closed" off | Otherwise the click returns nothing; the status facet says so while it is on |
+| Disused (was Legacy only) and Status as separate facets | Choosing any other status turns Disused off | Otherwise the click returns nothing; the status facet says so while it is on |
 | Name sort | Names that start with a letter first; "1001", "(unnamed)" last | The A–Z list otherwise opens on numbered prospects |
 | Phone bottom sheets over the map | Sheets take the lower half and the map shrinks above them | The Mapbox logo and attribution stay on the visible map, as the terms require; the drawer is a full-height sheet |
 | Facet budget 50 ms on a mid-range phone | 100 ms on the CI runner, asserted in the smoke test | The brief's figure; a phone was not measured |
@@ -132,7 +132,7 @@ How it looks and behaves:
   badges.
 - The drawer marks in place (title, commodities, Summary rows) and adds a "Matched on" line
   in the chips' words ("Commodity Gold · Status Closed · Name contains “reef”").
-- Nothing is marked when no filter is active. "Abandoned & closed", the default, does not count.
+- Nothing is marked when no filter is active. Disused, the default, does not count.
 - Marks are computed only for the rows on screen and the open site, inside the existing render,
   so the facet budget check covers them: medians 11 ms locally with marks.
 - The search matches names only (the facet file has no alternate names), so "which field
@@ -169,8 +169,10 @@ Screenshots (MapLibre from a local server, 2x): `desktop-match-results.png`,
   regenerate.
 - **Mothballed** is the old "Care and maintenance": "Not operating, kept under care and
   maintenance by an operator; may restart".
-- **"Legacy only" became "Abandoned & closed"** (closed, abandoned and rehabilitated). Calling
-  the group "Abandoned" would clash with the Abandoned status.
+- **"Legacy only" became "Disused"** (owner): one word for closed, abandoned or
+  rehabilitated, "not operating and not expected to restart". It is the vocabulary's `group`
+  label in the same file, so it is also a one-line change. An interim "Abandoned & closed"
+  was dropped. "Abandoned" alone would clash with the Abandoned status.
 - **Unchanged, so data and shared links still work:** the stored codes, the `status`,
   `status_raw` and `is_legacy` columns, state keys, the URL parameter `leg=0`, and file names
   such as `points.legacy`.

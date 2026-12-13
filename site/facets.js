@@ -9,7 +9,7 @@
 //   - the rail is a breakdown of the current results, small multiples of thin bars with live
 //     counts; a bar click filters by that value. It fits without scrolling.
 // Counts are disjunctive: each value's count is taken against all the other facets.
-import { esc, n, h } from "./ui.js";
+import { esc, n, h, groupLabel, groupDesc } from "./ui.js";
 
 const CATEGORY = { precious: "Precious", base: "Base metals", battery: "Battery minerals", rare_earth: "Rare earths", industrial: "Industrial", energy: "Energy", other: "Other", unmapped: "Source codes not in the vocabulary" };
 const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Not recorded" };
@@ -38,7 +38,7 @@ function model(meta, totals) {
 const sel = (f, s) => (f.key === "commodity" ? s.cInc : s[f.stateKey]);
 
 // Toggle a value: include (or, for commodities in exclude mode, exclude). Choosing a status that
-// is not abandoned, closed or rehabilitated turns "Abandoned & closed" off, since together they would match nothing.
+// is not in the group (closed, abandoned, rehabilitated) turns the group toggle off, since together they would match nothing.
 function toggle(f, v, s, meta, mode = "include") {
   if (f.key === "commodity") {
     const inc = s.cInc.includes(v), exc = s.cExc.includes(v);
@@ -73,7 +73,7 @@ export function buildRail(root, meta, totals, act) {
     ${block(st, `<div class="bars">${st.values.filter((x) => x.legacy).map((x) => row(st, x)).join("")}
       <div class="bars-more" id="status-more" hidden>${st.values.filter((x) => !x.legacy).map((x) => row(st, x)).join("")}</div></div>
       <button type="button" class="bar-more" id="status-more-btn" aria-expanded="false" aria-controls="status-more">Other statuses</button>`,
-      `<button class="switch sm" id="legacy-switch" role="switch" aria-checked="true" title="Closed, abandoned and rehabilitated sites only"><span class="switch-l">Abandoned &amp; closed</span><span class="switch-track"><span class="switch-knob"></span></span></button>`)}
+      `<button class="switch sm" id="legacy-switch" role="switch" aria-checked="true" title="${esc(groupDesc())}"><span class="switch-l">${esc(groupLabel())}</span><span class="switch-track"><span class="switch-knob"></span></span></button>`)}
     ${block(byKey.admin1, `<div class="bars cols">${byKey.admin1.values.map((x) => row(byKey.admin1, { ...x, label: x.short })).join("")}</div>`)}
     <section class="fs" data-facet="year"><header class="fs-h"><h3 class="fs-t">Discovered</h3><span class="fs-note" title="Discovery year is recorded only in ${esc(totals.yearStates.join(", "))}: ${n(totals.yearKnown)} sites">${esc(totals.yearCodes.join(", "))} only · <span id="year-note"></span></span><button type="button" class="fs-x" data-clear="year" hidden>Clear</button></header>
       <div class="hist" id="hist" aria-hidden="true">${Array.from({ length: meta.year.bins }, (_, k) => `<i data-b="${k}"></i>`).join("")}</div>
@@ -114,7 +114,7 @@ export function buildRail(root, meta, totals, act) {
 
   const update = (s, c) => {
     root.querySelector("#legacy-switch").setAttribute("aria-checked", String(s.legacy));
-    root.querySelector("#legacy-switch").title = `Abandoned & closed (closed, abandoned and rehabilitated): ${n(c.legacyIn)} of ${n(c.legacyPass)} sites matching the other filters`;
+    root.querySelector("#legacy-switch").title = `${groupLabel()} (${groupDesc().split(";")[0].toLowerCase()}): ${n(c.legacyIn)} of ${n(c.legacyPass)} sites matching the other filters`;
     // bar lengths are relative to the largest value in each facet
     const max = {};
     for (const f of F) { const arr = c[f.count]; let m = 1; for (const x of f.values) if (x.i >= 0 && arr[x.i] > m) m = arr[x.i]; max[f.key] = m; }
@@ -226,7 +226,7 @@ export function chipList(s, meta, F) {
   const chips = [];
   const label = (key, v) => { const f = F.find((x) => x.key === key); const x = f && f.values.find((y) => y.v === v); return x ? x.short || x.label : v; };
   const list = (arr, max = 3) => (arr.length > max ? `${arr.slice(0, max).join(", ")} +${arr.length - max}` : arr.join(", "));
-  if (s.legacy) chips.push({ key: "legacy", label: "Abandoned & closed", title: "Closed, abandoned and rehabilitated sites", drop: (x) => { x.legacy = false; } });
+  if (s.legacy) chips.push({ key: "legacy", label: groupLabel(), title: groupDesc(), drop: (x) => { x.legacy = false; } });
   if (s.cInc.length || s.cExc.length) chips.push({ key: "commodity", edit: "commodity", pre: "Commodity", label: [s.cInc.length ? list(s.cInc.map((v) => label("commodity", v))) : "", s.cExc.length ? `not ${list(s.cExc.map((v) => label("commodity", v)), 2)}` : ""].filter(Boolean).join(" · "), neg: !s.cInc.length, drop: (x) => { x.cInc = []; x.cExc = []; } });
   if (s.kind.length) chips.push({ key: "kind", edit: "kind", pre: "Type", label: list(s.kind.map((v) => label("kind", v)), 2), drop: (x) => { x.kind = []; } });
   if (s.status.length) chips.push({ key: "status", edit: "status", pre: "Status", label: list(s.status.map((v) => label("status", v)), 2), drop: (x) => { x.status = []; } });
@@ -244,7 +244,7 @@ export function renderChips(root, s, meta, act, { clearable, rail }) {
   const chips = chipList(s, meta, F);
   root.innerHTML = `<button type="button" class="chip add" id="add-filter" aria-haspopup="true">+ Filter</button>`
     + chips.map((c, k) => `<span class="chip${c.neg ? " neg" : ""}" data-k="${k}"${c.title ? ` title="${esc(c.title)}"` : ""}>${c.edit ? `<button type="button" class="chip-b" data-edit="${c.edit}" aria-label="Edit ${esc(c.pre)}">` : `<span class="chip-b">`}${c.pre ? `<span class="chip-pre">${esc(c.pre)}</span>` : ""}<span class="chip-l">${esc(c.label)}</span>${c.edit ? "</button>" : "</span>"}<button type="button" class="chip-x" data-k="${k}" aria-label="Remove ${esc((c.pre ? c.pre + " " : "") + c.label)}">×</button></span>`).join("")
-    + (!s.legacy ? `<button type="button" class="chip ghost" id="chip-legacy">+ Abandoned &amp; closed</button>` : "");
+    + (!s.legacy ? `<button type="button" class="chip ghost" id="chip-legacy">+ ${esc(groupLabel())}</button>` : "");
   const clear = document.getElementById("chip-clear");
   clear.hidden = !clearable;
   clear.onclick = () => act((st) => { Object.assign(st, RESET); });

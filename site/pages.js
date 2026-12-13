@@ -1,6 +1,6 @@
 // Site permalink, Sources, Data, About. Each returns HTML for #page.
 import { DATA, query } from "./db.js";
-import { esc, n, mark, link, statusVocab } from "./ui.js";
+import { esc, n, mark, link, statusVocab, groupLabel, groupDesc } from "./ui.js";
 
 // "Operating, Intermittent, …": the status words with their meanings as tooltips
 const statusList = (pred = () => true) => statusVocab().filter(pred).map((v) => `<b title="${esc(v.desc)}">${esc(v.label)}</b>`).join(", ");
@@ -72,7 +72,7 @@ async function fileSize(url) {
 }
 
 export async function dataPage(index, sources) {
-  const files = [...index.sites.map((e) => ({ path: e.path, rows: e.rows, note: `${n(e.legacy)} abandoned and closed` })), { path: index.members, rows: null, note: "site to source membership" }];
+  const files = [...index.sites.map((e) => ({ path: e.path, rows: e.rows, note: `${n(e.legacy)} ${groupLabel().toLowerCase()}` })), { path: index.members, rows: null, note: "site to source membership" }];
   const sizes = await Promise.all(files.map((f) => fileSize(`${DATA}gold/${f.path}`)));
   const lic = {};
   for (const s of Object.values(sources)) (lic[s.licence] ||= []).push(s);
@@ -95,8 +95,8 @@ export async function dataPage(index, sources) {
 export function aboutPage(sources) {
   const names = Object.values(sources).map((s) => s.publisher).filter((v, i, a) => a.indexOf(v) === i).join(", ");
   return `<div class="label">About</div><h1>About this atlas</h1><div class="prose">
-    <h2>What "abandoned &amp; closed" means</h2>
-    <p>Each site has one status, in one word: ${statusList()}. The default view, <b>Abandoned &amp; closed</b>, shows three of them: ${statusList((v) => v.legacy)}. "Abandoned" is a view, not a legal finding: each publisher uses its own words, and the mapping from those words is on the <a href="#/sources">sources</a> page.</p>
+    <h2>What "${esc(groupLabel().toLowerCase())}" means</h2>
+    <p>Each site has one status, in one word: ${statusList()}. <b>${esc(groupLabel())}</b>: ${esc(groupDesc().charAt(0).toLowerCase() + groupDesc().slice(1))}. The default view shows these: ${statusList((v) => v.legacy)}. "Abandoned" is a view, not a legal finding: each publisher uses its own words, and the mapping from those words is on the <a href="#/sources">sources</a> page.</p>
     <h2>Where it comes from</h2>
     <p>Open government datasets from ${esc(names)}, harmonised and merged into one record per site where several sources describe the same place. Every record links back to its source rows.</p>
     <h2>Known gaps</h2>

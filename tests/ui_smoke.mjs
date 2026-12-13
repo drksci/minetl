@@ -300,7 +300,7 @@ async function checkMatchAndRadius(browser, baseUrl, errors) {
   await pg.waitForSelector("#results .row");
   await pg.click("#results .row"); await pg.waitForSelector("#drawer:not([hidden]) h2");
   const none = await pg.evaluate(() => document.querySelectorAll("#results .hit, #drawer .hit, .dr-match").length);
-  check(none === 0, `no filter active ("Abandoned & closed" is the default): nothing is marked (${none} marks)`);
+  check(none === 0, `no filter active (the default status group only): nothing is marked (${none} marks)`);
   await pg.keyboard.press("Escape");
 
   const go = async (hash) => { await pg.evaluate((h) => { location.hash = h; }, hash); await pg.waitForFunction(() => window.ama.result() && document.body.dataset.ready === "1"); await pg.waitForTimeout(400); };
@@ -390,7 +390,9 @@ async function checkStatusWords(browser, baseUrl, errors) {
   await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
   const vocab = await pg.evaluate(async () => (await (await fetch("data/gold/explore/index.json")).json()).status);
   const words = new Set(vocab.labels);
-  const legacyText = await pg.evaluate(() => /Legacy/.test(document.body.innerText) || /Legacy/.test([...document.querySelectorAll("[title], [aria-label]")].map((e) => (e.getAttribute("title") || "") + (e.getAttribute("aria-label") || "")).join(" ")));
+  const retired = /Legacy|Abandoned & closed|Abandoned and closed/i;   // words the owner retired
+  const legacyText = await pg.evaluate((re) => { const r = new RegExp(re, "i"); return r.test(document.body.innerText) || r.test([...document.querySelectorAll("[title], [aria-label]")].map((e) => (e.getAttribute("title") || "") + (e.getAttribute("aria-label") || "")).join(" ")); }, retired.source);
+  const groupShown = await pg.evaluate(() => [document.querySelector("#legacy-switch .switch-l")?.textContent.trim(), [...document.querySelectorAll("#chips .chip-l")].map((e) => e.textContent.trim())]);
   // every status: show them all, with a mothballed site in the table and the drawer
   await pg.evaluate(() => { location.hash = "#/?leg=0&st=CARE_MAINTENANCE,CLOSED"; });
   await pg.waitForFunction(() => window.ama.state().status.length === 2 && window.ama.result());
@@ -406,8 +408,10 @@ async function checkStatusWords(browser, baseUrl, errors) {
   }));
   const all = [...seen.facet, ...seen.legend, ...seen.row, ...seen.drawer];
   const bad = all.filter((w) => !words.has(w));
+  check(/^[A-Z][a-z]+$/.test(vocab.group.label) && groupShown[0] === vocab.group.label && groupShown[1].includes(vocab.group.label),
+    `the status group is one word from the vocabulary ("${vocab.group.label}") on its toggle and chip`);
   check(vocab.labels.length === 9 && vocab.labels.every((w) => /^[A-Z][a-z]+$/.test(w)) && seen.facet.length === 9 && seen.row.length > 0 && seen.drawer.length === 1 && bad.length === 0 && !seen.codes && !legacyText,
-    `every status shown (facet, legend, table, drawer) is one word from the vocabulary (${vocab.labels.join(", ")}); no code and no "Legacy" on the page ${bad.join(", ")}`);
+    `every status shown (facet, legend, table, drawer) is one word from the vocabulary (${vocab.labels.join(", ")}); no code, and neither "Legacy" nor "Abandoned & closed" on the page ${bad.join(", ")}`);
   await ctx.close();
 }
 
@@ -516,12 +520,13 @@ async function run(label, baseUrl, opts = {}) {
   const outside = await page.evaluate(() => !!document.querySelector('#crumbs a[href="#/outside"]') && !document.querySelector('#crumbs a[href="#/outside"]').offsetParent);
   check(outside, "sites outside catalogued countries are offered only as an explicit choice (a link in the area menu, not in the map)");
 
-  // "Abandoned & closed" (was "Legacy only", renamed by the owner) is a default chip; removing it
-  // shows every status (was the "view" select).
-  await page.click('#chips .chip-x[aria-label="Remove Abandoned & closed"]');
+  // The status group (was "Legacy only"; one word from the vocabulary, renamed by the owner) is a
+  // default chip; removing it shows every status (was the "view" select).
+  const group = await page.evaluate(async () => (await (await fetch("data/gold/explore/index.json")).json()).status.group.label);
+  await page.click(`#chips .chip-x[aria-label="Remove ${group}"]`);
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) > n, n0);
   const n1 = await count();
-  check(n1 > n0 && /leg=0/.test(page.url()), `removing "Abandoned & closed" changes count (${n0} -> ${n1}) and URL`);
+  check(n1 > n0 && /leg=0/.test(page.url()), `removing "${group}" changes count (${n0} -> ${n1}) and URL`);
   // the region with the most sites (a small one may hold none of what later checks look for)
   const opt = await page.$$eval('#facets .fv[data-f="admin1"]', (bs) => bs.sort((a, b) => Number(b.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")) - Number(a.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")))[0].dataset.v);
   await page.click(`#facets .fv[data-f="admin1"][data-v="${opt}"]`);

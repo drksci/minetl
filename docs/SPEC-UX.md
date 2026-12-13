@@ -91,7 +91,7 @@ Rules:
   value that would return nothing is shown as zero and greyed, never offered silently.
 - Within a facet, values are OR; between facets, AND; exclusions are AND NOT. The chip
   row states the query in words and each chip removes itself; "Clear all" is one click.
-- Names first, codes second ("Gold · Au"). "Abandoned & closed" (closed, abandoned and rehabilitated; internally the legacy statuses, URL `leg=0` when off) is a default chip, not a hidden mode. The word "legacy" is not shown to readers.
+- Names first, codes second ("Gold · Au"). **Disused** (closed, abandoned or rehabilitated; not operating and not expected to restart; internally the legacy statuses, URL `leg=0` when off) is a default chip, not a hidden mode. The word is the vocabulary's `group` label, kept in one place. The word "legacy" is not shown to readers.
 - Facets whose data does not exist yet for a state are shown disabled with the reason
   ("size is recorded for 4 of 7 sources").
 

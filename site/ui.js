@@ -3,12 +3,16 @@ export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&am
 export const n = (x) => Number(x).toLocaleString("en-AU");
 // Status words (owner, 2026-12-13): one word per status, from catalog/ontology/site_status.yaml
 // through data/gold/explore/index.json, set once at start-up. A code is never shown.
-const VOCAB = { label: {}, desc: {}, legacy: {}, order: [] };
+const VOCAB = { label: {}, desc: {}, legacy: {}, order: [], group: {} };
 export function setStatusVocab(v) {
   if (!v || !v.values) return;
   VOCAB.order = [...v.values];
+  VOCAB.group = v.group || {};
   v.values.forEach((code, i) => { VOCAB.label[code] = v.labels[i]; VOCAB.desc[code] = (v.descriptions || [])[i] || ""; VOCAB.legacy[code] = !!(v.legacy || [])[i]; });
 }
+// The one word for the legacy statuses as a group (the default view and its toggle) and its definition.
+export const groupLabel = () => VOCAB.group.label || VOCAB.order.filter((c) => VOCAB.legacy[c]).map((c) => VOCAB.label[c]).join(", ");
+export const groupDesc = () => VOCAB.group.description || "";
 export const statusVocab = () => VOCAB.order.map((code) => ({ code, label: VOCAB.label[code], desc: VOCAB.desc[code], legacy: VOCAB.legacy[code] }));
 export const statusLabel = (code) => VOCAB.label[code] || (code ? code.charAt(0) + code.slice(1).toLowerCase().replace(/_/g, " ") : "Unknown");
 export const statusDesc = (code) => VOCAB.desc[code] || "";
