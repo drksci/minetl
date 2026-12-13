@@ -839,6 +839,24 @@ body { --rail-col: var(--rail-w); --side-col: var(--side-w); }
   body[data-resizing] .mapwrap, body[data-resizing] .side, body[data-resizing] .rail { pointer-events:none; }
 }
 
+/* ---- why a site matched (R2.2; site/match.js): quiet marks in place, no badges. A fine pen
+   underline on a matched value; a tint behind the matched part of a name */
+.hit { text-decoration:underline; text-decoration-color:var(--ds-pen-pink); text-decoration-thickness:var(--ds-line-hair); text-underline-offset:calc(var(--ds-space-1) * .75); }
+mark.hit { background:var(--tint-2); color:inherit; text-decoration:none; border-radius:calc(var(--r) / 2); }
+.mark.hit { text-decoration:none; }
+.mark.hit { box-shadow:inset 0 calc(var(--ds-line-hair) * -1) 0 var(--ds-pen-pink); }
+.dr-match { display:flex; flex-wrap:wrap; gap:var(--ds-space-1) var(--ds-space-3); margin:var(--ds-space-2) 0 0; font-size:var(--small); }
+.dr-match .dm-k { color:var(--ds-color-mute); }
+.dr-match .dm-i { white-space:nowrap; }
+
+/* ---- radius by dragging (R2.2): two handles on a set radius and the live distance */
+.r-handle { width:var(--ds-space-3); height:var(--ds-space-3); border-radius:50%; background:var(--ds-color-paper); box-shadow:inset 0 0 0 var(--ds-line-bold) var(--ds-pen-pink); cursor:move; touch-action:none; }
+.r-handle.r-e { width:var(--ds-space-2); height:var(--ds-space-4); border-radius:var(--ds-space-1); cursor:ew-resize; }
+.r-handle:hover { background:var(--ds-pen-pink); }
+.ph-touch { display:none; }
+@media (hover:none) { .ph-mouse { display:none; } .ph-touch { display:inline; } }
+.r-live { position:absolute; left:0; top:0; z-index:5; pointer-events:none; margin:calc(var(--ds-space-4) * -1) 0 0 var(--ds-space-2); padding:calc(var(--ds-space-1) / 2) var(--ds-space-1); border-radius:var(--r); background:var(--ds-color-ink); color:var(--ds-color-paper); font:500 var(--small)/1.2 var(--ds-font-mono); white-space:nowrap; }
+
 /* ---- narrower screens: the results column narrows, then the rail folds away by default */
 @media (max-width:1180px) {
   :root { --side-w: calc(var(--ds-measure-tile) + var(--ds-space-6)); }

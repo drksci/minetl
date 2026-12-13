@@ -269,7 +269,8 @@ async function checkLight(browser, baseUrl, errors) {
       halos: ["settlement-major-label", "settlement-minor-label", "settlement-subdivision-label", "state-label"].every((id) => get("paint", id, "text-halo-color") === "#ffffff" && get("paint", id, "text-halo-width") >= 1),
       capital: JSON.stringify(get("paint", "settlement-major-label", "text-color")).includes("capital"), stateZoom: get("zoom", "state-label"),
       fills: get("layout", "landuse", "visibility"), contour: added["plot-contour"] && added["plot-contour"].minzoom, contourBelowRoads: pos("plot-contour") <= order.indexOf("tunnel-simple"),
-      labelsBelowPlaces: pos("plot-contour-label") === order.indexOf("road-label-simple"), coast: !!added["plot-water"], contourFont: JSON.stringify(added["plot-contour-label"].layout["text-font"]),
+      labelsBelowPlaces: pos("plot-contour-label") === order.indexOf("settlement-subdivision-label") && pos("plot-contour-label") > order.indexOf("road-label-simple"),
+      contourInk: JSON.stringify(added["plot-contour"].paint["line-color"]), fineFrom: added["plot-contour-fine"] && added["plot-contour-fine"].minzoom, coast: !!added["plot-water"], contourFont: JSON.stringify(added["plot-contour-label"].layout["text-font"]),
     };
   });
   check(plan.countryInk && plan.country6 > plan.state6 && plan.stateDash && plan.coast && plan.fills === "none",
@@ -278,9 +279,104 @@ async function checkLight(browser, baseUrl, errors) {
     "basemap plan: roads graded by class, road names from zoom 12, no points of interest");
   check(plan.halos && plan.capital && plan.stateZoom && plan.stateZoom[0] === 4.6,
     "basemap plan: place names with paper halos, capitals marked, region names only above the entry zoom (where the region cards are not)");
+  const inkOf = (rgb) => 1 - Number(/rgb\((\d+)/.exec(rgb)[1]) / 255;
+  const [idxInk, lineInk] = JSON.parse(plan.contourInk).slice(2).map(inkOf);
+  check(plan.fineFrom === 12 && idxInk >= 0.5 && lineInk >= 0.3, `basemap plan: contours legible under town streets (all lines from zoom 12; ink ${Math.round(lineInk * 100)} %, index lines ${Math.round(idxInk * 100)} %)`);
   check(plan.contour === 11 && plan.ownSource && plan.contourBelowRoads && plan.labelsBelowPlaces && plan.contourFont === '["DIN Pro Regular"]',
-    "basemap plan: contours from zoom 11 from the style's own terrain source, under the roads, their labels under the place names, in the style's own label font");
+    "basemap plan: contours from zoom 11 from the style's own terrain source, under the roads, their labels above road names and under place names, in the style's own label font");
   await ctx.close();
+}
+
+// Why a site matched (R2.2): matched values are marked in the rows and the drawer, and the drawer
+// says "Matched on" in the chips' words; nothing is marked when no filter is active. The radius
+// is drawn by dragging on the map, then moved and resized by its handles.
+async function checkMatchAndRadius(browser, baseUrl, errors) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ama.induction.v1", "1"); } catch { /* storage blocked */ } });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", (e) => errors.push(`match/radius: ${e}`));
+  await pg.goto(baseUrl);
+  await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  await pg.waitForSelector("#results .row");
+  await pg.click("#results .row"); await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const none = await pg.evaluate(() => document.querySelectorAll("#results .hit, #drawer .hit, .dr-match").length);
+  check(none === 0, `no filter active (Legacy only is the default): nothing is marked (${none} marks)`);
+  await pg.keyboard.press("Escape");
+
+  const go = async (hash) => { await pg.evaluate((h) => { location.hash = h; }, hash); await pg.waitForFunction(() => window.ama.result() && document.body.dataset.ready === "1"); await pg.waitForTimeout(400); };
+  await go("#/?leg=0&c=AU&q=reef&st=CLOSED");
+  const rows = () => pg.$$eval("#results .row", (rs) => rs.slice(0, 8).map((r) => ({
+    name: [...r.querySelectorAll("mark.hit")].map((m) => m.textContent.toLowerCase()),
+    comm: [...r.querySelectorAll(".t-c .hit, .row-c .hit")].map((m) => m.textContent),
+    status: !!r.querySelector(".t-s.hit, .mark.hit") })));
+  const t = await rows();
+  check(t.length > 0 && t.every((r) => r.name.includes("reef") && r.comm.length === 1 && /^au$|^gold$/i.test(r.comm[0]) && r.status),
+    `table rows mark the matched name part, commodity and status (${t.length} rows; first: ${JSON.stringify(t[0])})`);
+  await pg.click('[data-density="list"]'); await pg.waitForTimeout(300);
+  const l = await rows();
+  check(l.length > 0 && l.every((r) => r.name.includes("reef") && r.comm.length === 1 && r.status), "list rows mark the same");
+  await pg.click('[data-density="table"]');
+  await pg.click("#results .row"); await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const dr = await pg.evaluate(() => ({ name: document.querySelector("#dr-h mark.hit")?.textContent, comm: [...document.querySelectorAll(".dr-comm .hit")].map((x) => x.textContent), status: !!document.querySelector(".dr-meta .mark.hit"), line: document.querySelector(".dr-match")?.textContent.replace(/\s+/g, " ").trim() }));
+  check(/reef/i.test(dr.name || "") && dr.comm.join() === "Gold" && dr.status && /^Matched on/.test(dr.line) && /Commodity Gold/.test(dr.line) && /Status Closed/.test(dr.line) && /Name contains “reef”/.test(dr.line),
+    `the drawer marks matches in place and says "${dr.line}"`);
+  await pg.keyboard.press("Escape");
+
+  // Radius: draw by dragging, live distance, no recount while drawing
+  await go("#/?leg=0&v=147.0000,-37.5000,8.00");
+  await pg.click("#radius-btn"); await pg.waitForSelector("#pick-hint:not([hidden])");
+  const box = await pg.locator("#map").boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const before = await pg.evaluate(() => { window.__r0 = window.ama.result(); return true; });
+  await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.mouse.move(cx + 120, cy, { steps: 8 });
+  const mid = await pg.evaluate(() => ({ live: (() => { const e = document.querySelector(".r-live"); return e && !e.hidden ? e.textContent : ""; })(), same: window.ama.result() === window.__r0, r: window.ama.state().radius }));
+  await pg.mouse.up();
+  await pg.waitForFunction(() => window.ama.state().radius && /[?&]r=/.test(location.hash));
+  await pg.waitForTimeout(400);
+  const want = await pg.evaluate(([a, b]) => { const m = window.amaMap, p = m.unproject(a), q = m.unproject(b), r = Math.PI / 180; const h = Math.sin(((q.lat - p.lat) * r) / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(q.lat * r) * Math.sin(((q.lng - p.lng) * r) / 2) ** 2; return 2 * 6371.0088 * Math.asin(Math.sqrt(h)); }, [[box.width / 2, box.height / 2], [box.width / 2 + 120, box.height / 2]]);
+  const r1 = await pg.evaluate(() => ({ r: window.ama.state().radius, sort: window.ama.state().sort, head: document.querySelector("#thead .num").textContent, first: document.querySelector("#results .row .num")?.textContent || "" }));
+  check(before && /km/.test(mid.live) && mid.same && !mid.r && Math.abs(r1.r.km - want) / want < 0.02 && r1.sort === "distance" && r1.head === "Dist." && /km|m$/.test(r1.first),
+    `press and drag draws a radius (live "${mid.live}", no recount while drawing; ${r1.r.km.toFixed(2)} km for ${want.toFixed(2)} km dragged), in the URL, distance column sorted`);
+  // resize by the edge handle, move by the centre handle
+  const drag = async (sel, dx, dy) => { const b = await pg.locator(sel).boundingBox(); await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down(); await pg.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(500); return pg.evaluate(() => window.ama.state().radius); };
+  const r2 = await drag(".r-handle.r-e", 60, 0);
+  const r3 = await drag(".r-handle.r-c", -50, 30);
+  check(r2.km > r1.r.km * 1.3 && Math.abs(r2.lat - r1.r.lat) < 1e-6 && Math.abs(r3.km - r2.km) < 1e-6 && (Math.abs(r3.lat - r2.lat) > 0.01 || Math.abs(r3.lon - r2.lon) > 0.01) && new RegExp(`r=${r3.lat.toFixed(5)}`).test(await pg.evaluate(() => location.hash)),
+    `the edge handle resizes (${r1.r.km.toFixed(1)} -> ${r2.km.toFixed(1)} km) and the centre handle moves it; the URL follows`);
+  // Esc clears it; a click with the tool sets only the centre; the km box still works
+  await pg.evaluate(() => document.activeElement && document.activeElement.blur());
+  await pg.keyboard.press("Escape");
+  await pg.waitForFunction(() => !window.ama.state().radius && !/[?&]r=/.test(location.hash), null, { timeout: 5000 }).catch(() => {});
+  const cleared = await pg.evaluate(() => !window.ama.state().radius);
+  await pg.click("#radius-btn"); await pg.mouse.click(cx - 40, cy + 20);
+  await pg.waitForFunction(() => window.ama.state().radius, null, { timeout: 5000 }).catch(() => {});
+  const clicked = await pg.evaluate(() => window.ama.state().radius);
+  await pg.fill("#rkm", "5"); await pg.press("#rkm", "Enter"); await pg.locator("#rkm").blur();
+  await pg.waitForFunction(() => window.ama.state().radius && window.ama.state().radius.km === 5, null, { timeout: 5000 }).catch(() => {});
+  check(cleared && clicked && clicked.km === 20 && (await pg.evaluate(() => window.ama.state().radius.km)) === 5, "Esc clears the radius; a plain click sets the centre (20 km); the km box still sets the distance");
+  await ctx.close();
+
+  // Touch: hold, then drag, draws; a quick swipe still pans the map.
+  const tc = await browser.newContext({ viewport: { width: 1280, height: 900 }, hasTouch: true });
+  await tc.addInitScript(() => { try { localStorage.setItem("ama.induction.v1", "1"); } catch { /* storage blocked */ } });
+  const tp = await tc.newPage();
+  tp.on("pageerror", (e) => errors.push(`touch radius: ${e}`));
+  await tp.goto(baseUrl + "#/?leg=0&v=147.0000,-37.5000,8.00");
+  await tp.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  const cdp = await tc.newCDPSession(tp);
+  const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const tb = await tp.locator("#map").boundingBox(), tx = tb.x + tb.width / 2, ty = tb.y + tb.height / 2;
+  await tp.click("#radius-btn");
+  const c0 = await tp.evaluate(() => window.amaMap.getCenter().lng);
+  await touch("touchStart", tx, ty); for (let k = 1; k <= 6; k++) { await touch("touchMove", tx - k * 20, ty); await tp.waitForTimeout(16); } await touch("touchEnd");
+  await tp.waitForTimeout(600);
+  const swipe = await tp.evaluate((c) => ({ moved: Math.abs(window.amaMap.getCenter().lng - c) > 0.01, r: window.ama.state().radius }), c0);
+  await touch("touchStart", tx, ty); await tp.waitForTimeout(700);
+  for (let k = 1; k <= 6; k++) { await touch("touchMove", tx + k * 15, ty); await tp.waitForTimeout(30); }
+  await touch("touchEnd");
+  await tp.waitForFunction(() => window.ama.state().radius, null, { timeout: 5000 }).catch(() => {});
+  const held = await tp.evaluate(() => window.ama.state().radius);
+  check(swipe.moved && !swipe.r && held && held.km > 0.5, `touch: a swipe still pans with the tool on; hold then drag draws a radius (${held ? held.km.toFixed(1) + " km" : "none"})`);
+  await tc.close();
 }
 
 async function run(label, baseUrl, opts = {}) {
@@ -369,7 +465,7 @@ async function run(label, baseUrl, opts = {}) {
         const zr = (id) => (m.getLayer(id) ? [m.getLayer(id).minzoom ?? 0, m.getLayer(id).maxzoom ?? 24] : null);
         const showsAt = (id, z) => { const r = zr(id); return vis(id) && r && z >= r[0] && z < r[1]; };
         const out = { order: ids.indexOf("plot-water") < ids.indexOf("dots") && ids.indexOf("plot-contour-label") < ids.indexOf("dots") && ids.slice(-1)[0] === "radius-centre" };
-        for (const [id, z, want] of [["admin-0-boundary", 3, true], ["admin-1-boundary", 5, true], ["plot-water", 3, true], ["road-simple", 8, true], ["settlement-major-label", 5, true], ["settlement-minor-label", 9, true], ["state-label", 4, false], ["state-label", 6, true], ["road-label-simple", 10, false], ["road-label-simple", 13, true], ["plot-contour", 10, false], ["plot-contour", 12, true], ["plot-contour-fine", 15, true], ["plot-contour-label", 13, true], ["poi-label", 15, false]])
+        for (const [id, z, want] of [["admin-0-boundary", 3, true], ["admin-1-boundary", 5, true], ["plot-water", 3, true], ["road-simple", 8, true], ["settlement-major-label", 5, true], ["settlement-minor-label", 9, true], ["state-label", 4, false], ["state-label", 6, true], ["road-label-simple", 10, false], ["road-label-simple", 13, true], ["plot-contour", 10, false], ["plot-contour", 12, true], ["plot-contour-fine", 11.5, false], ["plot-contour-fine", 12.5, true], ["plot-contour-label", 13, true], ["poi-label", 15, false]])
           out[`${id}@${z}`] = showsAt(id, z) === want;
         return out;
       });
@@ -533,6 +629,7 @@ async function run(label, baseUrl, opts = {}) {
 
   await checkLight(browser, baseUrl, errors);
   await checkPanels(browser, baseUrl, errors);
+  await checkMatchAndRadius(browser, baseUrl, errors);
 
   // Phone: the map fills the screen, filters and results are sheets, the drawer a full sheet;
   // nothing may scroll sideways in any of those states.
