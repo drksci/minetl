@@ -35,6 +35,26 @@ Rules:
 - The existing in-app routes (`#/site/<id>`) stay as views inside the explorer and
   link to the permalink as canonical.
 
+## 1a. Landing and index pages (DECISIONS D60)
+
+| Page | URL | How it is made |
+|---|---|---|
+| Landing | `/dossier-ama/` | static, built from the pinned edition |
+| Explorer | `/dossier-ama/explore/` | the interactive application; its state is in its own URL |
+| State | `/dossier-ama/au-qld/` | static |
+| Commodity | `/dossier-ama/commodity/gold/` | static |
+| State by commodity | `/dossier-ama/au-qld/gold/` | static |
+| Status, kind, era | `/dossier-ama/status/abandoned/` and alike | static |
+| District or goldfield | `/dossier-ama/au-qld/palmer-river-goldfield/` | static, once boundaries are in |
+| Site | `/dossier-ama/site/<slug>-<id>` | Worker, on request, cached |
+
+Index pages are paginated lists with counts, breadcrumbs, a light map, links up, down
+and sideways, and a link to the same selection in the explorer; the explorer links back.
+An index with fewer than ten sites is not given its own page: it is merged into its
+parent, or kept with `noindex`. Page titles and descriptions are generated from the
+data ("Abandoned gold mines in Queensland: 4,212 sites"). The sitemap index is split by
+type (indexes, sites by region). Paths use the same slugs as the identifier scheme.
+
 ## 2. Rendering at this scale
 
 There are about 116,000 sites today and more to come. Pre-rendering one HTML file per

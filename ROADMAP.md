@@ -35,6 +35,7 @@ The explorer redesigned on the merged map module with the Mapbox basemap.
 | Facet rail with live counts | commodity (grouped, include and exclude), status, state, year, has production, legacy; kind and interest tier where the data supports them, marked provisional |
 | Area | state entry view with counts, breadcrumbs, one jump box (names, ids, coordinates), radius |
 | Site drawer over the results | card facts, sources and provenance, nearby, open in maps |
+| Paths | the explorer at `/dossier-ama/explore/`; a small static landing at `/dossier-ama/`; old shared links forwarded |
 | States | "Digging up…" loader with real steps, Site Induction on first run, empty states that say what to remove |
 | Everything in the URL; phone layout; keyboard; light and dark |
 
@@ -50,14 +51,25 @@ desktop and phone screenshots reviewed by the lead; owner approves; production d
 Left out of M1 on purpose: polygon drawing, density mode, district boundaries, overlays.
 They join when their data exists.
 
-### M2. Every site has a page  (target: day 6)
+### M2. The atlas is a site  (target: day 7)
 
-Flat permalinks rendered by the Worker, a card on every page (provenance, licence,
-version), sitemaps and structured data. Tasks C1, S1, S2.
-Exit: any site's URL opens a complete page without JavaScript; sitemap submitted;
-production deploy. Design: lead (already specified). Build: Sonnet, medium.
+`/dossier-ama/` is the landing page and the index of everything, branching into static,
+crawlable pages (owner direction, DECISIONS D60). M1 already moves the explorer to
+`/dossier-ama/explore/` and ships a small static landing; M2 builds the rest.
 
-### M3. Data refreshes itself  (target: day 9)
+| Scope | |
+|---|---|
+| Landing | what it is, live counts, state picker, featured sites, entry to the explorer, sources and licences; plain HTML |
+| Index pages, static and interlinked | by state; by commodity; by status; state by commodity ("gold in Queensland"); by district or goldfield as boundaries arrive; each paginated, with counts, breadcrumbs, a light map, and a link to the same selection in the explorer |
+| One page per site | the card (provenance, licence, version), rendered by the Worker on request and cached, complete without JavaScript |
+| Search visibility | canonical URLs from the id scheme, sitemap index split by type, JSON-LD (Place, Dataset, BreadcrumbList, ItemList), titles and descriptions generated from the data, no thin pages (an index with too few sites is merged upward or marked noindex), robots and llms.txt in line with drksci.com |
+
+Tasks C1, S1, S2, S3. Exit: any site's URL and any index URL opens a complete page with
+JavaScript off; the sitemap index validates and is submitted; every explorer selection
+links to its index page and back; production deploy.
+Design: Opus, high (page templates). Build: Sonnet, medium.
+
+### M3. Data refreshes itself  (target: day 10)
 
 The scheduled sync already runs; this adds the Hugging Face mirror with the licence gate,
 dataset cards and edition manifest, and the site build reading a pinned edition.
@@ -65,7 +77,7 @@ Tasks H1, H3, V1 (stamps). Exit: a scheduled run publishes an edition with no ha
 live atlas shows its edition; CI gates block a bad sync. Build: Sonnet, medium; Opus,
 high, reviews the gate.
 
-### M4. Goldspur v0  (target: day 14)
+### M4. Goldspur v0  (target: day 15)
 
 `/dossier-goldspur` live with a small set of goldfield map sheets for tier-1 Queensland
 fields, each with its method and sources, and "Send to" exports (GPX, KML, GeoPDF).
@@ -73,7 +85,7 @@ Tasks P1 to P3 cut to what a first sheet needs, PM1, PM2, P7.
 Exit: at least three sheets downloadable in production; entry on the drksci.com Dossiers
 index. Design: Opus, high (cartography and scoring), lead review. Build: Sonnet, medium.
 
-### M5. Conditions  (target: day 18)
+### M5. Conditions  (target: day 19)
 
 Water forecast v1: event-driven, tier 1, on Goldspur and as badges on AMA site cards.
 Tasks W1 to W4. Exit: a daily run in production for a week with its funnel counts and a
