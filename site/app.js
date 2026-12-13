@@ -372,8 +372,12 @@ async function init() {
     features = X.ids.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [X.lon[i], X.lat[i]] }, properties: { ama_id: "AMA-" + id, i, s: meta.status.values[X.status[i]] } }));
     const all = await runQuery({ legacy: false }, null, "name", { latest: false });
     let wtNone = meta.working_type.values.indexOf(null);
-    const ys = new Set(); for (let i = 0; i < X.year.length; i++) if (X.year[i]) ys.add(X.admin1[i]);
-    totals = { yearStates: [...ys].map((a) => meta.admin1.names[a] || "a national source").sort(), commodity: all.counts.commodity, yearKnown: all.counts.hist.reduce((a, b) => a + b, 0), wtKnown: all.total - (wtNone >= 0 ? all.counts.wtype[wtNone] : 0) };
+    // which states' sources record each optional field, said beside its facet
+    const cov = { year: new Set(), prod: new Set(), wtype: new Set() };
+    const pNone = meta.production.values.indexOf(null), wNone = meta.working_type.values.indexOf(null);
+    for (let i = 0; i < X.year.length; i++) { if (X.year[i]) cov.year.add(X.admin1[i]); if (X.prod[i] !== pNone) cov.prod.add(X.admin1[i]); if (X.wtype[i] !== wNone) cov.wtype.add(X.admin1[i]); }
+    const names = (set) => [...set].map((a) => meta.admin1.names[a] || "a national source").sort();
+    totals = { yearStates: names(cov.year), prodStates: names(cov.prod), wtStates: names(cov.wtype), prodKnown: all.total - (pNone >= 0 ? all.counts.production[pNone] : 0), commodity: all.counts.commodity, yearKnown: all.counts.hist.reduce((a, b) => a + b, 0), wtKnown: all.total - (wtNone >= 0 ? all.counts.wtype[wtNone] : 0) };
     updateRail = buildRail($("facets"), meta, totals, act);
     cards = stateCards(meta, X, pickState);
     M.setEntryCards(cards);
