@@ -15,6 +15,7 @@ import { Drawer } from "./drawer.js";
 import { renderCrumbs, wireJump, renderRadius, stateCards, updateStateCards, closeMenus } from "./area.js";
 import { Loader, induction } from "./stope.js";
 import { initPanels, setCounts as setBandCounts, peek } from "./panels.js";
+import { matchOf, hl, hit } from "./match.js";
 
 const ENTRY_ZOOM = 4.6;   // below this the map shows the entry view: every site as a dot, a card per state
 let index, sources, conn = null, dbPromise = null;
@@ -108,7 +109,7 @@ function render() {
   // results follow the filters and the view
   vlist.set(R.results, S.sel ? findId(S.sel) : -1, active);
   renderEmpty();
-  if (drawer.i >= 0) { drawer.position(); drawer.paintNearby(); }
+  if (drawer.i >= 0) { drawer.position(); drawer.paintNearby(); drawer.repaintMatch(); }
 }
 
 // Region cards in the entry view: a region with no matching site is not labelled (unless it is
@@ -186,17 +187,23 @@ function paintThead() {
   }
 }
 function rowHtml(i, sel, act) {
-  const st = statusOf(i), cs = commodities(i), names = cs.slice(0, 3).map((v) => v.name || v.code);
+  const st = statusOf(i), m = matchOf(i, S, X, meta, R && R.dist);
+  // matched commodities first, so the mark is in sight even where the list is cut short
+  let cs = commodities(i);
+  if (m && m.comm.size) cs = [...cs.filter((v) => m.comm.has(v.code)), ...cs.filter((v) => !m.comm.has(v.code))];
+  const cn = (v) => (v.name || v.code), cm = (v, t) => (m && m.comm.has(v.code) ? `<span class="hit">${esc(t)}</span>` : esc(t));
   const right = S.radius && R && R.dist ? km(R.dist[i]) : X.year[i] || "";
-  const a1 = meta.admin1.values[X.admin1[i]];
+  const rightHit = m && (m.dist || (m.year && !S.radius)) ? " hit" : "";
+  const a1 = meta.admin1.values[X.admin1[i]], name = X.name[i] || "(unnamed)";
+  const nm = X.name[i] ? hl(name, m && m.name) : esc(name);
   if (document.body.dataset.density === "table")
     return `<div class="row t${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
-      <span class="t-n"><i class="dot ${st.code}" title="${esc(st.label)}"></i><span>${esc(X.name[i] || "(unnamed)")}</span></span>
-      <span class="t-c" title="${esc(cs.map((v) => v.name || v.code).join(", "))}">${esc(cs.map((v) => (v.name ? v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.name : v.code)).join(" "))}</span>
-      <span class="t-s">${esc(st.label)}</span><span class="t-r mono mute" title="${esc(meta.admin1.names[X.admin1[i]] || "")}">${esc(a1 ? a1.split("-").pop() : "")}</span><span class="num">${right}</span></div>`;
+      <span class="t-n"><i class="dot ${st.code}" title="${esc(st.label)}"></i><span>${nm}</span></span>
+      <span class="t-c" title="${esc(cs.map(cn).join(", "))}">${cs.map((v) => cm(v, v.name ? v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.name : v.code)).join(" ")}</span>
+      <span class="t-s${hit(m && m.status)}">${esc(st.label)}</span><span class="t-r mono mute" title="${esc(meta.admin1.names[X.admin1[i]] || "")}"><span class="${hit(m && m.region)}">${esc(a1 ? a1.split("-").pop() : "")}</span></span><span class="num"><span class="${rightHit}">${right}</span></span></div>`;
   return `<div class="row${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
-    <div class="row-1"><span class="row-n">${esc(X.name[i] || "(unnamed)")}</span><span class="row-r mono">${right}</span></div>
-    <div class="row-2">${mark(st.code, st.label)}<span class="row-c">${esc(names.join(", "))}${cs.length > 3 ? ` +${cs.length - 3}` : ""}</span><span class="row-s mono">${esc(a1 ? a1.split("-")[1] : "")}</span></div></div>`;
+    <div class="row-1"><span class="row-n">${nm}</span><span class="row-r mono${rightHit}">${right}</span></div>
+    <div class="row-2">${m && m.status ? mark(st.code, st.label).replace('class="mark ', 'class="mark hit ') : mark(st.code, st.label)}<span class="row-c">${cs.slice(0, 3).map((v) => cm(v, cn(v))).join(", ")}${cs.length > 3 ? ` +${cs.length - 3}` : ""}</span><span class="row-s mono${hit(m && m.region)}">${esc(a1 ? a1.split("-")[1] : "")}</span></div></div>`;
 }
 
 // ---- selection and the drawer
@@ -253,7 +260,8 @@ async function moveRadius() {
   if (phone.matches) document.body.dataset.sheet = "";
   try {
     const p = await M.pickPoint();
-    act((s) => { s.radius = { lat: p.lat, lon: p.lon, km: s.radius ? s.radius.km : 20 }; s.sort = "distance"; }, { fitRadius: true });
+    // drawn: keep the view the radius was drawn in; clicked: the centre only, then fit
+    act((s) => { s.radius = { lat: p.lat, lon: p.lon, km: p.km ? Math.min(1000, Math.max(0.05, p.km)) : s.radius ? s.radius.km : 20 }; s.sort = "distance"; }, { fitRadius: !p.km });
   } catch { /* cancelled */ } finally { $("pick-hint").hidden = true; }
 }
 
@@ -449,6 +457,7 @@ function wireMap() {
   M.onSiteClick((id, i) => { if (!X) return; const k = i >= 0 ? i : findId(id); if (k >= 0) select(k); if (phone.matches) document.body.dataset.sheet = ""; });
   M.onSiteHover(hoverSite);
   M.onClusterHover(hoverCluster);
+  M.onRadiusEdit((r) => act((s) => { s.radius = { lat: r.lat, lon: r.lon, km: Math.min(1000, Math.max(0.05, r.km)) }; }));
   viewChanged = debounce((v) => { if (resizing) return; S = { ...S, view: { center: v.center, zoom: v.zoom } }; writeUrl(false); refresh(); }, 120);
   M.onView((v) => viewChanged(v));
   new ResizeObserver(() => M.resize()).observe($("map"));
@@ -477,7 +486,7 @@ function wireStatic() {
   });
   drawer = new Drawer($("drawer"), {
     get X() { return X; }, get meta() { return meta; }, get sources() { return sources; },
-    commodities, mask: () => R && R.mask,
+    commodities, mask: () => R && R.mask, match: (i) => matchOf(i, S, X, meta, R && R.dist),
     position: (i) => [vlist.indexOf(i), vlist.items.length],
     detail: async (id) => siteDetail(await db(), id),
     onDetail: (i, row) => { if (row && row.coord_accuracy_m) M.setSelection({ lon: X.lon[i], lat: X.lat[i], accuracyM: row.coord_accuracy_m }); },
@@ -534,6 +543,7 @@ function onKey(e) {
     if (document.querySelector(".crumb .menu:not([hidden])")) { closeMenus(); return; }
     if (drawer.i >= 0) { e.preventDefault(); closeDrawer(); return; }
     if (document.body.dataset.sheet) { document.body.dataset.sheet = ""; return; }
+    if (S.radius && !typing) { act((s) => { s.radius = null; if (s.sort === "distance") s.sort = "name"; }); return; }   // Esc clears the radius, as its chip's ×
     return;
   }
   if (typing || e.altKey || e.ctrlKey || e.metaKey) return;

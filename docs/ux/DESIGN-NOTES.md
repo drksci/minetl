@@ -114,6 +114,48 @@ request's preview version, as in the B1 handoff): `desktop-panels-default.png`,
 `desktop-basemap-australia.png`, `desktop-basemap-state.png` (Victoria, zoom 6.6) and
 `desktop-basemap-field.png` (Walhalla goldfield, zoom 13.6, every status, contours on).
 
+## Why a site matched, and the radius by dragging (R2.2)
+
+Two owner requests, relayed 2026-12-13.
+
+**Match highlighting** (`site/match.js`). In the table, the list and the drawer, each active
+filter marks the value it matched:
+- the commodity among a site's commodities (matched ones are listed first, so the mark is
+  never cut off);
+- the status, the region, the discovery year, the distance (with a radius);
+- for the text search, the matched part of the name;
+- for a Type filter, the matched word in the name, or the recorded working type when that is
+  what matched.
+
+How it looks and behaves:
+- A matched value gets a fine pen underline; the matched part of a name gets a tint. No
+  badges.
+- The drawer marks in place (title, commodities, Summary rows) and adds a "Matched on" line
+  in the chips' words ("Commodity Gold · Status Closed · Name contains “reef”").
+- Nothing is marked when no filter is active. Legacy only, the default, does not count.
+- Marks are computed only for the rows on screen and the open site, inside the existing render,
+  so the facet budget check covers them: medians 11 ms locally with marks.
+- The search matches names only (the facet file has no alternate names), so "which field
+  matched" is always the name; when alternate names reach the facet file, `matchOf` is where
+  to say so.
+
+**Radius by direct manipulation** (`site/map.js`, still the only file naming a map library).
+- **Draw**: with the Radius tool on, press on the map and drag outward. The press is the
+  centre, the drag the distance, shown live beside the pointer. A plain click still sets only
+  the centre (20 km, or the previous distance) and fits the map to it.
+- **Edit**: once set, drag the centre handle (a pen ring) to move it, or the edge handle (a
+  short bar due east on the circle) to resize it. While dragging only the drawing changes;
+  the URL, the filter and the distance column update once, on release.
+- **Clear**: Escape (when nothing else is open and no field has focus) or the chip's ×.
+- **Touch**: hold for about half a second, then drag; a tap sets the centre. Until the hold
+  fires, pan and pinch behave as usual. The smoke test drives this with CDP touch events.
+- **Keyboard**: the radius panel (distance box, presets, Move centre) is unchanged.
+- **Rectangle (shift-drag) selection**: not built. It needs a new area filter in the engine,
+  the URL, a chip and the empty state; listed for later.
+
+Screenshots (Mapbox, 2x): `desktop-match-results.png`, `desktop-match-drawer.png`,
+`desktop-radius-drag.png`.
+
 ## Basemap
 
 - **Light by default** (owner, R2.1): every AMA page renders light whatever the OS prefers
