@@ -1,4 +1,4 @@
-# PROPOSED (SPEC-ATTRIBUTES section 3). Not read by any code or test until the named step copies the
+# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the
 # `attributes:` block into catalog/mappings/au_sa_mindep.yaml as a new top-level key (existing lines untouched).
 # Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).
 source_id: au_sa_mindep
@@ -7,7 +7,7 @@ attributes:
   facts:
     # db_production / db_resource_reserve are already silver has_production / has_resource; the facts
     # carry the same evidence into the attribute layer with provenance. Quantities are in SARIG's
-    # production and resource tables (SPEC-ATTRIBUTES section 2), not in this layer.
+    # production and resource tables (SPEC-ATTRIBUTES, attributes-proposed/related.yaml), not in this layer.
     - {attribute: PRODUCTION_RECORDED, from: db_production,       op: flag, true_values: [Y], basis: FIELD, confidence: 0.9, pinned: false, step: A1.8d}
     - {attribute: RESOURCE_RECORDED,   from: db_resource_reserve, op: flag, true_values: [Y], basis: FIELD, confidence: 0.9, pinned: false, step: A1.8d}
     - {attribute: REFERENCE, from: main_reference, op: text, qualifier: SARIG_REFERENCE, basis: FIELD, confidence: 1.0, pinned: false, step: A1.8d}

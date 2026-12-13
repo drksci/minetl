@@ -1,7 +1,7 @@
-# PROPOSED (SPEC-ATTRIBUTES section 2). Published tables and layers that carry site attributes and are
+# PROPOSED (SPEC-ATTRIBUTES). Published tables and layers that carry site attributes and are
 # not fetched today, from the per-publisher survey of 2026-12-13 (plain requests, aggregates only).
-# Rendered into docs/SOURCE-ATTRIBUTES.md by scripts/source_attributes.py. `step` is the build step of
-# SPEC-ATTRIBUTES section 4 that ingests it; `in progress` follows D65 (never "blocked").
+# Rendered into docs/SOURCE-ATTRIBUTES.md by scripts/source_attributes.py. `step` is the step of the
+# SPEC-ATTRIBUTES capture list that ingests it; `in progress` follows D65 (never "blocked").
 tables:
   # --- New South Wales ---------------------------------------------------------------------------
   - publisher: Geological Survey of NSW

@@ -15,8 +15,7 @@ from bronze. Each field is marked:
 - `bronze only` kept in bronze, used by nothing;
 - `not fetched` described by the service but absent from bronze.
 
-It also applies the proposed attribute rules (the reference implementation of SPEC-ATTRIBUTES
-section 3) to the committed bronze and reports coverage per attribute per source: those numbers are
+It also applies the proposed attribute rules (their reference implementation, ported in step A1.8a) to the committed bronze and reports coverage per attribute per source: those numbers are
 the acceptance numbers of the build steps.
 
 Writes `docs/SOURCE-ATTRIBUTES.md` and `docs/source-attributes.json` (machine-readable, for the site
@@ -306,7 +305,7 @@ def describe(src: dict) -> dict:
 
 
 # ----------------------------------------------------------------------------------------------
-# Proposed attribute rules, applied to bronze (reference implementation of SPEC-ATTRIBUTES 3)
+# Proposed attribute rules, applied to bronze (reference implementation; ported in step A1.8a)
 # ----------------------------------------------------------------------------------------------
 
 MASS_TO_T = {"t": 1.0, "kt": 1e3, "mt": 1e6, "kg": 1e-3, "g": 1e-6, "oz": 31.1034768e-6, "ozt": 31.1034768e-6, "lb": 0.45359237e-3}
@@ -434,19 +433,24 @@ def preview(con: duckdb.DuckDBPyConnection, sid: str, block: dict, n_rows: int) 
     rows = bronze_rows(con, sid, cols)
     by_attr: dict[str, dict] = {}
     for ln in lines:
-        a = by_attr.setdefault(ln["attribute"], {"sites": set(), "facts": 0, "values": [], "fields": set(), "steps": set()})
+        a = by_attr.setdefault(ln["attribute"], {"sites": set(), "facts": 0, "values": [], "fields": set(), "steps": set(), "source": set(), "derived": set()})
+        prov = "derived" if ln.get("basis") == "PARSED" else "source"  # SPEC-UOD 4.1: a rule over text is derived
         a["fields"].update(_froms(ln.get("from")))
         a["steps"].add(ln.get("step", "?"))
         for r in rows:
             facts = apply_line(ln, r)
             if facts:
                 a["sites"].add(r["_native_id"])
+                a[prov].add(r["_native_id"])
                 a["facts"] += len(facts)
                 a["values"].extend(f["value_num"] for f in facts if f.get("value_num") is not None)
     out = {}
     for name, a in sorted(by_attr.items()):
         vals = sorted(a["values"])
-        item = {"sites": len(a["sites"]), "share": round(len(a["sites"]) / n_rows, 4) if n_rows else 0.0, "facts": a["facts"], "fields": sorted(a["fields"]), "steps": sorted(a["steps"])}
+        src_n = len(a["source"])
+        der_n = len(a["derived"] - a["source"])  # a row with a source value is counted as source
+        item = {"sites": len(a["sites"]), "share": round(len(a["sites"]) / n_rows, 4) if n_rows else 0.0, "facts": a["facts"], "fields": sorted(a["fields"]), "steps": sorted(a["steps"]),
+                "provenance": {"source": src_n, "derived": der_n, "inferred": 0, "unknown": n_rows - src_n - der_n}}
         if vals and name not in {"PRODUCTION_RECORDED", "RESOURCE_RECORDED"}:
             item.update({"median": round(statistics.median(vals), 3), "p90": round(vals[int(0.9 * (len(vals) - 1))], 3), "max": round(vals[-1], 3)})
         out[name] = item
@@ -483,7 +487,7 @@ def build(refresh: set[str] | None) -> dict:
     previous = json.loads(OUT_JSON.read_text()) if OUT_JSON.exists() else {}
     prev_sources = previous.get("sources", {})
     con = duckdb.connect()
-    vocab_path = PROPOSED_ATTRIBUTES / "ontology" / "attribute.yaml"
+    vocab_path = PROPOSED_ATTRIBUTES / "attributes.yaml"
     vocab = yaml.safe_load(vocab_path.read_text()) if vocab_path.exists() else {}
     related_path = PROPOSED_ATTRIBUTES / "related.yaml"
     related = (yaml.safe_load(related_path.read_text()) or {}).get("tables", []) if related_path.exists() else []
@@ -535,28 +539,28 @@ def render(doc: dict) -> str:
     L = ["# Source attributes", "",
          "**Generated** by `scripts/source_attributes.py` from the catalogue, the mappings, the committed bronze and each "
          "service's own description. Do not edit by hand: run `uv run python scripts/source_attributes.py` (add `--refresh` "
-         "to re-read the services). The design that uses it is [SPEC-ATTRIBUTES.md](SPEC-ATTRIBUTES.md); the machine-readable "
+         "to re-read the services). The capture list that uses it is [SPEC-ATTRIBUTES.md](SPEC-ATTRIBUTES.md) (values stored per [SPEC-UOD.md](SPEC-UOD.md)); the machine-readable "
          "copy is [source-attributes.json](source-attributes.json).", "",
          "Field status: **mapped** (read by the committed mapping), **proposed** (read by a proposed block: A1.4 ontology or "
          "SPEC-ATTRIBUTES), **bronze only** (kept, used by nothing), **not fetched** (the service describes it, bronze lacks it). "
          "Coverage is the share of bronze rows with a non-blank value; for numbers it counts sentinels such as -999 and 0 as "
          "values, so read the range columns too.", ""]
-    # attribute coverage matrix from the proposed rules
+    # attribute coverage by provenance (SPEC-UOD 4.1), from the proposed rules
     terms = doc.get("attribute_terms") or sorted({a for s in S.values() for a in s["attributes"]})
-    used = [t for t in terms if any(t in s["attributes"] for s in S.values())]
-    with_attr = [sid for sid, s in S.items() if s["attributes"]]
-    if used:
-        L += ["## Coverage of the proposed attributes (sites with at least one value, share of the source's rows)", "",
-              "| Attribute | " + " | ".join(f"`{sid}`" for sid in with_attr) + " |", "|---|" + "---:|" * len(with_attr)]
-        for t in used:
-            cells = []
-            for sid in with_attr:
-                a = S[sid]["attributes"].get(t)
-                cells.append(f"{a['sites']:,} ({_pct(a['share'])})" if a else "")
-            L.append(f"| {t} | " + " | ".join(cells) + " |")
+    rows = [(t, sid, S[sid]["attributes"][t]) for t in terms for sid in S if t in S[sid]["attributes"]]
+    if rows:
+        L += ["## Coverage of the proposed attributes, by provenance", "",
+              "Records of each source (distinct native ids; **unknown** is the remainder of its bronze rows): **source** (a typed field says so), **derived** (a versioned rule over text computed it), "
+              "**inferred** (a model proposed it: none yet, D53), **unknown** (nothing says). Provenance as SPEC-UOD section 4.1 defines it.", "",
+              "| Attribute | Source | Fields | Step | source | derived | inferred | unknown | Share known |", "|---|---|---|---|---:|---:|---:|---:|---:|"]
+        for t, sid, a in rows:
+            p = a["provenance"]
+            L.append(f"| {t} | `{sid}` | {', '.join('`' + x + '`' for x in a['fields'])} | {', '.join(a['steps'])} | {p['source']:,} | {p['derived']:,} | {p['inferred']:,} | {p['unknown']:,} | {_pct(a['share'])} |")
         L.append("")
     # source summary
-    L += ["## Sources", "", "| Source | Entity | Licence | Bronze rows | Service count | Service | Fields (service / bronze) | mapped | proposed | bronze only | not fetched |",
+    L += ["## Sources", "", "Fields per source: **upstream** (the service describes them), **captured** (in bronze), then of those: **mapped**, "
+          "**proposed**, **captured, unused** (bronze only) and **dropped** (upstream but not in bronze).", "",
+          "| Source | Entity | Licence | Bronze rows | Service count | Service | Upstream / captured | mapped | proposed | captured, unused | dropped |",
           "|---|---|---|---:|---:|---|---|---:|---:|---:|---:|"]
     for sid, s in S.items():
         f = s["fields"]
@@ -596,7 +600,7 @@ def render(doc: dict) -> str:
             L.append(f"| `{r['field']}` | {r['category']} | {typ} | {_pct(r.get('coverage')) if r['in_bronze'] else ''} | {_num(r.get('distinct'))} | {rng} | {r['status']} | {where} |")
         L.append("")
     if doc.get("related"):
-        L += ["## Published but not fetched: related tables and layers (survey, SPEC-ATTRIBUTES section 2)", "",
+        L += ["## Published but not fetched: related tables and layers (survey of 2026-12-13, from attributes-proposed/related.yaml)", "",
               "| Publisher | Table or layer | Endpoint | Rows | Pages | Joins to | Attributes | Licence | State |", "|---|---|---|---:|---|---|---|---|---|"]
         for t in doc["related"]:
             L.append(f"| {t.get('publisher', '')} | {t.get('name', '')} | `{t.get('endpoint', '')}` | {_num(t.get('rows'))} | {t.get('pages', '')} | {t.get('joins', '')} | {t.get('attributes', '')} | {t.get('licence', '')} | {t.get('state', '')} |")

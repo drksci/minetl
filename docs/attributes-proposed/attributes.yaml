@@ -1,7 +1,7 @@
-# PROPOSED (SPEC-ATTRIBUTES, 2026-12-13). Not read by any code or test until step A1.8a copies it to
-# catalog/ontology/attribute.yaml. Terms are added, never renamed or repurposed (SPEC section 6.3).
-# `unit` is the canonical unit of value_num after normalisation (SPEC-ATTRIBUTES section 3.3);
-# `kind` is number | text | flag | year. `headline` names the gold column the term feeds, if any.
+# PROPOSED input to the SPEC-UOD attribute registry (catalog/ontology/attributes.yaml, D77): the
+# attributes the sources publish beyond name, place, status and commodity, each with its meaning and
+# unit. How values, provenance and confidence are stored is SPEC-UOD's, not this file's. `term` is the
+# name the proposed mapping lines use; `headline` is the gold attribute it would feed.
 version: 1
 terms:
   - {term: DEPTH, label: Depth of workings, kind: number, unit: m, headline: depth_m,
@@ -29,7 +29,7 @@ terms:
   - {term: RESOURCE_RECORDED, label: Resource recorded, kind: flag, headline: resource_recorded,
      description: "The source says a resource or reserve record exists, without a quantity in the published fields."}
   - {term: SIZE_CLASS, label: Size class from a related table, kind: number, unit: class,
-     description: "A size grade on the size_class ladder (1 to 5) carried by a related table for a site source whose own row has no size field (NSW deposit class, GA deposit sizes). basis in qualifier (deposit | significance | mine). Feeds gold size_class only as a fallback (SPEC-ATTRIBUTES 3.6)."}
+     description: "A size grade on the size_class ladder (1 to 5) carried by a related table for a site source whose own row has no size field (NSW deposit class, GA deposit sizes). basis in qualifier (deposit | significance | mine). Feeds gold size_class only where no member's own row grades one."}
   - {term: YEAR_DISCOVERED, label: Year discovered, kind: year, unit: year,
      description: "Year of discovery as the source records it. Silver discovery_year keeps its existing meaning; this term carries the same fact for sources whose year is not mapped there."}
   - {term: YEAR_OPENED, label: Year opened, kind: year, unit: year, headline: year_opened,

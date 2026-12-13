@@ -584,6 +584,12 @@
      "fields": [
       "COMPANIES"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 2883,
+      "unknown": 1441
+     },
      "share": 0.6667,
      "sites": 2883,
      "steps": [
@@ -1032,6 +1038,12 @@
      "fields": [
       "owner"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 1527,
+      "unknown": 1026
+     },
      "share": 0.5981,
      "sites": 1527,
      "steps": [
@@ -1991,6 +2003,12 @@
      "max": 1300.0,
      "median": 20.0,
      "p90": 120.0,
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 752,
+      "unknown": 2709
+     },
      "share": 0.2173,
      "sites": 752,
      "steps": [
@@ -2005,6 +2023,12 @@
      "max": 13000.0,
      "median": 100.0,
      "p90": 600.0,
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 1503,
+      "unknown": 1958
+     },
      "share": 0.4343,
      "sites": 1503,
      "steps": [
@@ -2019,6 +2043,12 @@
      "max": 43891.0,
      "median": 2.5,
      "p90": 50.0,
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 1436,
+      "unknown": 2025
+     },
      "share": 0.4149,
      "sites": 1436,
      "steps": [
@@ -2030,6 +2060,12 @@
      "fields": [
       "PROD_COMME"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 605,
+      "unknown": 2856
+     },
      "share": 0.1748,
      "sites": 605,
      "steps": [
@@ -2854,6 +2890,12 @@
      "max": 2015.0,
      "median": 6.0,
      "p90": 37.8,
+     "provenance": {
+      "derived": 10340,
+      "inferred": 0,
+      "source": 0,
+      "unknown": 11040
+     },
      "share": 0.4836,
      "sites": 10340,
      "steps": [
@@ -2868,6 +2910,12 @@
      "max": 20000.0,
      "median": 50.0,
      "p90": 270.0,
+     "provenance": {
+      "derived": 10115,
+      "inferred": 0,
+      "source": 0,
+      "unknown": 11265
+     },
      "share": 0.4731,
      "sites": 10115,
      "steps": [
@@ -2879,6 +2927,12 @@
      "fields": [
       "work_extent"
      ],
+     "provenance": {
+      "derived": 131,
+      "inferred": 0,
+      "source": 0,
+      "unknown": 21249
+     },
      "share": 0.0061,
      "sites": 131,
      "steps": [
@@ -2893,6 +2947,12 @@
      "max": 4000.0,
      "median": 5.0,
      "p90": 50.0,
+     "provenance": {
+      "derived": 9377,
+      "inferred": 0,
+      "source": 0,
+      "unknown": 12003
+     },
      "share": 0.4386,
      "sites": 9377,
      "steps": [
@@ -3587,6 +3647,12 @@
      "fields": [
       "db_production"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 2316,
+      "unknown": 6525
+     },
      "share": 0.262,
      "sites": 2316,
      "steps": [
@@ -3598,6 +3664,12 @@
      "fields": [
       "main_reference"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 6715,
+      "unknown": 2126
+     },
      "share": 0.7595,
      "sites": 6715,
      "steps": [
@@ -3609,6 +3681,12 @@
      "fields": [
       "db_resource_reserve"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 958,
+      "unknown": 7883
+     },
      "share": 0.1084,
      "sites": 958,
      "steps": [
@@ -4588,6 +4666,12 @@
      "fields": [
       "DETAILS"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 8298,
+      "unknown": 3
+     },
      "share": 0.9996,
      "sites": 8298,
      "steps": [
@@ -4599,6 +4683,12 @@
      "fields": [
       "REPORT_REFERENCES"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 4317,
+      "unknown": 3984
+     },
      "share": 0.5201,
      "sites": 4317,
      "steps": [
@@ -4610,6 +4700,12 @@
      "fields": [
       "RESOURCES"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 377,
+      "unknown": 7924
+     },
      "share": 0.0454,
      "sites": 377,
      "steps": [
@@ -5977,6 +6073,12 @@
      "max": 1120.0,
      "median": 45.72,
      "p90": 152.4,
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 2785,
+      "unknown": 16009
+     },
      "share": 0.1482,
      "sites": 2785,
      "steps": [
@@ -5991,6 +6093,12 @@
      "max": 10627.0,
      "median": 213.4,
      "p90": 1400.0,
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 824,
+      "unknown": 17970
+     },
      "share": 0.0438,
      "sites": 824,
      "steps": [
@@ -6006,6 +6114,12 @@
      "max": 100000000.0,
      "median": 0.501,
      "p90": 4598.0,
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 3991,
+      "unknown": 14803
+     },
      "share": 0.2124,
      "sites": 3991,
      "steps": [
@@ -6018,6 +6132,12 @@
       "plan_nos",
       "ref_ids"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 18710,
+      "unknown": 84
+     },
      "share": 0.9955,
      "sites": 18710,
      "steps": [
@@ -7296,6 +7416,12 @@
      "fields": [
       "web_link"
      ],
+     "provenance": {
+      "derived": 0,
+      "inferred": 0,
+      "source": 48589,
+      "unknown": 0
+     },
      "share": 1.0,
      "sites": 48589,
      "steps": [

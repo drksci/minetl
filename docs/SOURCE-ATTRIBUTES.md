@@ -1,31 +1,42 @@
 # Source attributes
 
-**Generated** by `scripts/source_attributes.py` from the catalogue, the mappings, the committed bronze and each service's own description. Do not edit by hand: run `uv run python scripts/source_attributes.py` (add `--refresh` to re-read the services). The design that uses it is [SPEC-ATTRIBUTES.md](SPEC-ATTRIBUTES.md); the machine-readable copy is [source-attributes.json](source-attributes.json).
+**Generated** by `scripts/source_attributes.py` from the catalogue, the mappings, the committed bronze and each service's own description. Do not edit by hand: run `uv run python scripts/source_attributes.py` (add `--refresh` to re-read the services). The capture list that uses it is [SPEC-ATTRIBUTES.md](SPEC-ATTRIBUTES.md) (values stored per [SPEC-UOD.md](SPEC-UOD.md)); the machine-readable copy is [source-attributes.json](source-attributes.json).
 
 Field status: **mapped** (read by the committed mapping), **proposed** (read by a proposed block: A1.4 ontology or SPEC-ATTRIBUTES), **bronze only** (kept, used by nothing), **not fetched** (the service describes it, bronze lacks it). Coverage is the share of bronze rows with a non-blank value; for numbers it counts sentinels such as -999 and 0 as values, so read the range columns too.
 
-## Coverage of the proposed attributes (sites with at least one value, share of the source's rows)
+## Coverage of the proposed attributes, by provenance
 
-| Attribute | `au_nat_deposits` | `au_nat_mineview` | `au_nt_modat` | `au_qld_minocc` | `au_sa_mindep` | `au_tas_minocc` | `au_vic_minsite` | `au_wa_minedex` |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| DEPTH |  |  |  | 10,340 (48.4%) |  |  | 2,785 (14.8%) |  |
-| LENGTH |  |  |  | 10,115 (47.3%) |  |  | 824 (4.4%) |  |
-| WIDTH |  |  |  | 9,377 (43.9%) |  |  |  |  |
-| OREBODY_DEPTH |  |  | 752 (21.7%) |  |  |  |  |  |
-| OREBODY_LENGTH |  |  | 1,503 (43.4%) |  |  |  |  |  |
-| OREBODY_WIDTH |  |  | 1,436 (41.5%) |  |  |  |  |  |
-| PRODUCTION |  |  |  |  |  |  | 3,991 (21.2%) |  |
-| PRODUCTION_RECORDED |  |  |  |  | 2,316 (26.2%) |  |  |  |
-| PRODUCTION_NOTE |  |  | 605 (17.5%) |  |  |  |  |  |
-| RESOURCE_RECORDED |  |  |  |  | 958 (10.8%) | 377 (4.5%) |  |  |
-| OPERATOR | 2,883 (66.7%) | 1,527 (59.8%) |  |  |  |  |  |  |
-| REFERENCE |  |  |  |  | 6,715 (75.9%) | 4,317 (52.0%) | 18,710 (99.6%) |  |
-| DETAIL_URL |  |  |  |  |  | 8,298 (99.9%) |  | 48,589 (100.0%) |
-| REMEDIATION |  |  |  | 131 (0.6%) |  |  |  |  |
+Records of each source (distinct native ids; **unknown** is the remainder of its bronze rows): **source** (a typed field says so), **derived** (a versioned rule over text computed it), **inferred** (a model proposed it: none yet, D53), **unknown** (nothing says). Provenance as SPEC-UOD section 4.1 defines it.
+
+| Attribute | Source | Fields | Step | source | derived | inferred | unknown | Share known |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| DEPTH | `au_qld_minocc` | `work_extent` | A1.8b | 0 | 10,340 | 0 | 11,040 | 48.4% |
+| DEPTH | `au_vic_minsite` | `depth` | A1.8b | 2,785 | 0 | 0 | 16,009 | 14.8% |
+| LENGTH | `au_qld_minocc` | `work_extent` | A1.8b | 0 | 10,115 | 0 | 11,265 | 47.3% |
+| LENGTH | `au_vic_minsite` | `minedleng` | A1.8b | 824 | 0 | 0 | 17,970 | 4.4% |
+| WIDTH | `au_qld_minocc` | `work_extent` | A1.8b | 0 | 9,377 | 0 | 12,003 | 43.9% |
+| OREBODY_DEPTH | `au_nt_modat` | `DEPTH` | A1.8d | 752 | 0 | 0 | 2,709 | 21.7% |
+| OREBODY_LENGTH | `au_nt_modat` | `LENGTH` | A1.8d | 1,503 | 0 | 0 | 1,958 | 43.4% |
+| OREBODY_WIDTH | `au_nt_modat` | `WIDTH` | A1.8d | 1,436 | 0 | 0 | 2,025 | 41.5% |
+| PRODUCTION | `au_vic_minsite` | `gold_ore_t`, `prod` | A1.8b | 3,991 | 0 | 0 | 14,803 | 21.2% |
+| PRODUCTION_RECORDED | `au_sa_mindep` | `db_production` | A1.8d | 2,316 | 0 | 0 | 6,525 | 26.2% |
+| PRODUCTION_NOTE | `au_nt_modat` | `PROD_COMME` | A1.8d | 605 | 0 | 0 | 2,856 | 17.5% |
+| RESOURCE_RECORDED | `au_sa_mindep` | `db_resource_reserve` | A1.8d | 958 | 0 | 0 | 7,883 | 10.8% |
+| RESOURCE_RECORDED | `au_tas_minocc` | `RESOURCES` | A1.8d | 377 | 0 | 0 | 7,924 | 4.5% |
+| OPERATOR | `au_nat_deposits` | `COMPANIES` | A1.8d | 2,883 | 0 | 0 | 1,441 | 66.7% |
+| OPERATOR | `au_nat_mineview` | `owner` | A1.8d | 1,527 | 0 | 0 | 1,026 | 59.8% |
+| REFERENCE | `au_sa_mindep` | `main_reference` | A1.8d | 6,715 | 0 | 0 | 2,126 | 75.9% |
+| REFERENCE | `au_tas_minocc` | `REPORT_REFERENCES` | A1.8d | 4,317 | 0 | 0 | 3,984 | 52.0% |
+| REFERENCE | `au_vic_minsite` | `plan_nos`, `ref_ids` | A1.8b | 18,710 | 0 | 0 | 84 | 99.6% |
+| DETAIL_URL | `au_tas_minocc` | `DETAILS` | A1.8d | 8,298 | 0 | 0 | 3 | 99.9% |
+| DETAIL_URL | `au_wa_minedex` | `web_link` | A1.8d | 48,589 | 0 | 0 | 0 | 100.0% |
+| REMEDIATION | `au_qld_minocc` | `work_extent` | A1.8b | 0 | 131 | 0 | 21,249 | 0.6% |
 
 ## Sources
 
-| Source | Entity | Licence | Bronze rows | Service count | Service | Fields (service / bronze) | mapped | proposed | bronze only | not fetched |
+Fields per source: **upstream** (the service describes them), **captured** (in bronze), then of those: **mapped**, **proposed**, **captured, unused** (bronze only) and **dropped** (upstream but not in bronze).
+
+| Source | Entity | Licence | Bronze rows | Service count | Service | Upstream / captured | mapped | proposed | captured, unused | dropped |
 |---|---|---|---:|---:|---|---|---:|---:|---:|---:|
 | `au_act_minocc` | site | CC-BY-4.0 (confirmed) | 76 | 76 | reachable | 12 / 12 | 7 | 0 | 5 | 0 |
 | `au_nat_deposits` | site | CC-BY-4.0 (confirmed) | 4,324 | 4,324 | reachable | 19 / 19 | 9 | 1 | 9 | 0 |
@@ -563,7 +574,7 @@ Proposed attributes on the committed bronze:
 | `target_com` | commodity | varchar | 99.9% | 50 |  | bronze only |  |
 | `web_link` | reference | varchar | 100.0% | 48,589 |  | proposed | DETAIL_URL (A1.8d) |
 
-## Published but not fetched: related tables and layers (survey, SPEC-ATTRIBUTES section 2)
+## Published but not fetched: related tables and layers (survey of 2026-12-13, from attributes-proposed/related.yaml)
 
 | Publisher | Table or layer | Endpoint | Rows | Pages | Joins to | Attributes | Licence | State |
 |---|---|---|---:|---|---|---|---|---|

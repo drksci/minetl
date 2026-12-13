@@ -74,7 +74,7 @@ def test_contains_rule():
 def test_every_proposed_line_uses_a_vocabulary_term_and_a_bronze_field():
     import yaml
 
-    vocab = {t["term"] for t in yaml.safe_load((sa.PROPOSED_ATTRIBUTES / "ontology" / "attribute.yaml").read_text())["terms"]}
+    vocab = {t["term"] for t in yaml.safe_load((sa.PROPOSED_ATTRIBUTES / "attributes.yaml").read_text())["terms"]}
     for path in sorted((sa.PROPOSED_ATTRIBUTES / "mappings").glob("*.yaml")):
         sid = path.stem
         schema = (sa.config.manifest(sid) or {}).get("schema", {})
@@ -97,4 +97,4 @@ def test_offline_audit_covers_every_catalogued_source_and_bronze_field():
         for r in s["fields"]:
             assert r["status"] in {"mapped", "proposed", "bronze only", "not fetched"}
     md = sa.render(doc)
-    assert md.startswith("# Source attributes") and "## Coverage of the proposed attributes" in md
+    assert md.startswith("# Source attributes") and "## Coverage of the proposed attributes, by provenance" in md

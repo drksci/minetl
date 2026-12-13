@@ -86,22 +86,10 @@ end, on a schedule, into a published edition.
 | A1.5 Naming layers that feed site records | Victorian goldfields, WA mineral fields, Queensland mining districts, the national gazetteer once its licence is settled | `district` on gold sites where a boundary exists |
 | A1.6 Published editions | Hugging Face mirror on every clean sync: licence gate on (South Australia to the private repository), dataset cards, edition manifest and tag | a scheduled run publishes a tagged edition with no hands |
 | A1.7 Operations | incremental sync, failure issue, drift and dedupe checks in CI, a generated status table per source | every source shows its last sync, rows and state |
-| A1.8 Scale inputs and site attributes | every attribute a source publishes, captured as facts with provenance (SPEC-ATTRIBUTES, audit in SOURCE-ATTRIBUTES): depth and extent of workings, production, resources, size from related tables, years, operator, references, publisher page; related tables fetched as `entity: record`; inputs for the three scales of D74; calibration follows as A2 | the coverage numbers of SPEC-ATTRIBUTES section 4 per step |
+| A1.8 Scale inputs and site attributes | every attribute a source publishes, captured per SPEC-UOD (capture list in SPEC-ATTRIBUTES, audit in SOURCE-ATTRIBUTES): depth and extent of workings, production, resources, size from related tables, years, operator, references, publisher page; inputs for the three scales of D74; calibration follows as A2 | the coverage of SOURCE-ATTRIBUTES per step |
 
-**A1.8 steps** (SPEC-ATTRIBUTES section 4; one Sonnet medium session each). Core-file steps queue with
-A1.3, A1.4 B2/B3 and A1.3b: A1.3 → B2 ∥ A1.8b → B3 → A1.8c → A1.8e → A1.3b → A1.8i. Mapping-only steps
-(A1.8d, f, g, h, j) run in parallel after A1.8e and merge one at a time.
-
-| Step | Scope | Gold sites gaining a value | Release |
-|---|---|---|---|
-| A1.8a | `attribute` vocabulary (21 terms), `src/ama/attributes.py` pure functions | none | no |
-| A1.8b | attribute layer; Queensland `work_extent` and Victorian `depth`, `minedleng`, production, references (silver) | silver only: QLD depth 10,340 (1,517 at 30 m or more), VIC depth 2,785 | no |
-| A1.8c | gold facts, eleven headline columns, `attributes.json`; Track B adds the Depth facet and real coverage text | depth 13,125; length 10,939; production 3,991; references 18,710 | **yes** |
-| A1.8d | the rest already in bronze (SA, TAS, WA, NT, GA) | publisher page 56,887; references 29,742; operator 3,193 | **yes** |
-| A1.8e | `entity: record`; NSW MetIndEx table | depth about 15,900; NSW size class 13,802 | **yes** |
-| A1.8f, g, h | WA MINEDEX production, resources, owners; GA resources, sizes, production; SA resources and projects | production about 16,300; resources about 7,900 | **yes**, each |
-| A1.8i | features linked by reference into depth; `openings_count` | after A1.3b | **yes** |
-| A1.8j, k | text rules, TAS and NT tables (NT needs an Access reader); QLD MINOCC zip (in progress, D65) | | as ready |
+**A1.8 steps**: the ranked capture list in SPEC-ATTRIBUTES (Queensland depth first: 10,340 sites from data
+already committed, 13,125 with Victoria), each step per SPEC-UOD. A1.8c is the first data release (Depth facet).
 
 Exit for A1: a scheduled run succeeds for every reachable source; a tagged edition
 exists; the status table is live; the production atlas is rebuilt from that edition.

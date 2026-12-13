@@ -1,4 +1,4 @@
-# PROPOSED (SPEC-ATTRIBUTES section 3). Not read by any code or test until the named step copies the
+# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the
 # `attributes:` block into catalog/mappings/au_wa_minedex.yaml as a new top-level key (existing lines untouched).
 # Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).
 source_id: au_wa_minedex
@@ -6,4 +6,4 @@ attributes:
   mapping_version: 1
   facts:
     - {attribute: DETAIL_URL, from: web_link, op: text, basis: FIELD, confidence: 1.0, pinned: false, step: A1.8d}
-    # proj_code joins this layer to MINEDEX's production and resource tables (SPEC-ATTRIBUTES section 2).
+    # proj_code joins this layer to MINEDEX's production and resource tables (SPEC-ATTRIBUTES, attributes-proposed/related.yaml).
