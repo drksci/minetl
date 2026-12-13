@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

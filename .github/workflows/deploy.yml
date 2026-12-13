@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 30  # about 17,000 static files: the first upload of the site pages takes longer than the app alone
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
