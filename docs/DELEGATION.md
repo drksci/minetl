@@ -14,22 +14,34 @@ The lead reviews at each gate against the acceptance tests before the next task 
 | Haiku | Mechanical generation from existing files: attribution file, README | No judgement, fully checkable |
 | Lead (review) | Gates, the port and schema designs, licence readings, modelling decisions | Reads diffs and evidence, does not re-implement |
 
-**Routing rule (owner direction, D49).** Every worker, whether a delegated session, a
-sub-agent or a pipeline call, gets the cheapest model that fits, named explicitly when it
-is started; nothing inherits the lead's model by default.
+**Routing rule (owner direction, D49 and D53).** Filter with cheap deterministic steps
+first; then the cheapest model that can do the job well, named explicitly with its effort
+when the worker is started; escalate only on a failed test or review, and record it.
+Nothing inherits the lead's model.
 
-| Work | Model |
-|---|---|
-| File and endpoint lookups, registry chores, generated docs, link checks | Haiku |
-| Surveys of live sources, adapters, workflows, tests, and UI plumbing to an agreed design (data files, engines, wiring) | Sonnet |
-| Entity resolution, georeferencing, 3D, evaluation design, licence-sensitive review | Opus |
-| **Any design work** (visual and interaction design, layouts, prototypes and mockups, cartographic style, schema and API design) | **Opus at high effort, or the lead** (owner direction 2026-12-13); never Sonnet or Haiku |
-| Architecture, specs, gates, decisions | lead |
-| Pipeline, bulk (all tiers) | rules, then open models on GPU jobs |
-| Pipeline, tier-1 only | Claude Haiku in batches, Sonnet on disagreement, Opus last |
+| Work | Model | Effort |
+|---|---|---|
+| Mechanical chores: renames, formatting, registry rows, link checks, fixture updates, adapters copied from a template | Haiku | low |
+| Standard implementation: adapters, workflows, tests, card plumbing, UI wiring to an agreed design, live-source surveys | Sonnet | medium |
+| Hard implementation and review: entity resolution, GIS and 3D, georeferencing, evaluation design, licence readings, schema and id reviews | Opus | high |
+| **Any design work**: visual and interaction design, layouts, prototypes, cartographic style, schema and API design | Opus, or the lead | high |
+| Golden design, architecture decisions, final review | lead | |
+| Pipeline, all tiers | rules and filters, then open models on GPU jobs | |
+| Pipeline, tier 1 only | Claude Haiku in batches, Sonnet on disagreement, Opus last | |
 
-The four research agents started on 2026-12-13 before this rule was restated ran on the
-lead's model; later ones follow the table.
+**Audit of workers started so far (2026-12-13):**
+
+| Task | Worker | Model, effort | Verdict |
+|---|---|---|---|
+| T1, T2, T4, T5, T7 | sessions | Sonnet, default | correct tier |
+| T3 entity resolution | session | Opus, default | correct tier |
+| M1 map module | session | Sonnet, default | correct tier; its visual choices get an Opus design review in UX2 |
+| CocoIndex check, Mapbox terms, HF limits and models | sub-agents | lead's model, inherited | **over-provisioned**; Sonnet would have done |
+| Document systems, ancillary sources (two), Quinten prior art | sub-agents | lead's model, inherited | **over-provisioned**; started before the rule was restated and left to finish rather than pay twice |
+| Explorer prototype (UX0) | sub-agent | Sonnet, default | **under-provisioned for design**: kept for the plumbing, followed by an Opus high-effort design pass before the owner sees it |
+| Weather terms, OpenSpec docs, name check | sub-agent | Sonnet, default | correct tier |
+
+From here every start names model and effort, and this table is appended to.
 
 Cost drivers, in order: (1) how much upstream data a session pulls into its context
 (profile with DuckDB and print aggregates, never dump rows); (2) retries against slow

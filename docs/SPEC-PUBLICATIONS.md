@@ -16,7 +16,7 @@ editions and site records, never laid out by hand.
 | Weekend prospector | on a phone or tablet in the field, often offline | EPUB with the map plates as fixed pages; the sheets themselves go to their map app through "Send to..." |
 | Prospector or club | printing at home or at a copy shop | A4 print PDF |
 | Professional | a briefing pack to attach or hand over | the same A4 PDF; the evidence report per sheet (SPEC-EXPORT) for detail |
-| Anyone browsing | reading on the web, sharing a chapter | the web pages under `/dossier-maps`, built from the same content |
+| Anyone browsing | reading on the web, sharing a chapter | the web pages under `/dossier-prospecta`, built from the same content |
 
 **Chosen set for v1:** A4 print PDF, EPUB 3, and the web pages. **Not now:** an A3
 atlas layout (the A3 sheets already exist as single maps), a coffee-table edition, and a
@@ -103,7 +103,7 @@ embedded.
 
 ## 5. Publishing
 
-Each volume has a page under `/dossier-maps`: cover, contents, sample pages,
+Each volume has a page under `/dossier-prospecta`: cover, contents, sample pages,
 editions, downloads, citation, and its card. New editions appear in the feed.
 
 ## 6. Pilot and plan

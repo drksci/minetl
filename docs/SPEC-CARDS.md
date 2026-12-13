@@ -18,7 +18,7 @@ with exactly one per-type section selected by `type`.
 {
   "@context": "context.jsonld",
   "id": "ama:map:MAP-AU-001:1",
-  "url": "https://.../dossier-maps/#/map/MAP-AU-001",
+  "url": "https://.../dossier-prospecta/#/map/MAP-AU-001",
   "type": "map",
   "name": "Palmer River",
   "summary": "...",

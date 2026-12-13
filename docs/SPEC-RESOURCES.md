@@ -22,7 +22,7 @@ artifacts because we deliberately take a copy under an open licence.
 ## 2. Resource record
 
 `catalog/resources/<jurisdiction>.yaml`, one entry per resource, published as the table
-`resources` in `<org>/ama`:
+`resources` in `drksci/ama`:
 
 | Field | Meaning |
 |---|---|
@@ -99,7 +99,7 @@ Documents and maps are acquired for **every** site, in descending order of inter
 | `reason`, `attempts`, `next_attempt_after` | for `blocked_*` and `failed`; backoff doubles from one hour |
 | `documents_found`, `maps_found` | filled as stages complete |
 
-- The queue is the table `acquisition_queue` in `<org>/ama-documents`, written at the
+- The queue is the table `acquisition_queue` in `drksci/ama-documents`, written at the
   end of each batch in one commit, so it survives restarts. Per-item timestamps live in
   run records, not in the table.
 - **Order.** All tier 1 first, then tier 2, and so on. Within a tier, states are taken

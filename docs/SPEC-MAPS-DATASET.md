@@ -3,7 +3,7 @@
 Status: specified, not built (owner request 2026-12-13; DECISIONS D48, D49). A dataset of
 the maps, plans and sections found inside source documents: each one cropped, classified,
 read, linked to its mine, and (where quality allows) georeferenced and vectorised. Called
-`<org>/ama-plans`, to keep "maps" for the sheets we draw ourselves (SPEC-MAPS).
+`drksci/ama-plans`, to keep "maps" for the sheets we draw ourselves (SPEC-MAPS).
 
 It exists for two uses, and the schema is judged against them:
 
@@ -13,8 +13,23 @@ It exists for two uses, and the schema is judged against them:
 
 ## 1. Pipeline
 
-Acquisition (SPEC-RESOURCES sections 5 and 6) delivers documents in interest order. Then,
-per document:
+Acquisition (SPEC-RESOURCES sections 5 and 6) delivers documents in interest order.
+
+**Filter before any model (D53).** Stage 0 narrows candidates with cheap deterministic
+steps, and only what survives reaches a layout, OCR or language model:
+
+| Filter | Signal |
+|---|---|
+| Document relevance, before download | title and keywords, report type, commodity, permit or tenement match to the site, date, publisher's own file labels ("plate", "plan", "map") |
+| Duplicates | file hash; the same plate attached to several reports is processed once |
+| Page triage, before any vision model | PDF structure (embedded image or text), page size and aspect ratio (plates are large or landscape), text density, ink and line density, existing captions ("Fig.", "Plate", "Plan of") |
+| Tier | Claude only for tier-1 sites, and only where the source's terms allow third-party processing |
+
+Each run records its funnel: documents found, after relevance, after dedupe, pages
+rendered, pages passing triage, sent to each model, and cost. Filter thresholds are part
+of the stage's versioned config.
+
+Then, per surviving document:
 
 | Stage | Does | Runs on | Output table |
 |---|---|---|---|
@@ -107,7 +122,9 @@ Cheapest model that meets a measured bar, per stage; escalate only the hard case
 - Every output row carries model id, prompt version and `analysis_id`.
 - **Licence**: a document is sent to the API only where its source terms allow
   processing by a third-party service; recorded per source in the registry. Where they
-  do not, only open models run in our own jobs.
+  do not, only open models run in our own jobs. **As surveyed on 2026-12-13 no state's
+  terms settle this for open-file company reports**, so until a publisher confirms, the
+  Claude pass runs only on departmental publications with a stated open licence.
 - Lower tiers get OCR, open embeddings and rules only, until the owner widens it.
 
 ## 5. Evaluation

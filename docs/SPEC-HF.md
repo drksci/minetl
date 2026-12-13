@@ -10,26 +10,26 @@ slice of section 9.
 
 ## 1. Repositories
 
-All under one organisation namespace, written `<org>` below. **The namespace is not
-chosen yet** (owner; `drksci` is proposed). Everything is created **private** and a
+All under the Hugging Face **user account `drksci`** (owner decision, D52; no
+organisation). Everything is created **private** and a
 repository is made public only when every source in it passes the licence gate
 (section 7) and the owner says so.
 
 | Repository | Kind | Holds | Changes | Target visibility |
 |---|---|---|---|---|
-| `<org>/ama` | dataset | The registry: gold sites, members, features, tenements, sources, ontology, cards | each sync | public |
-| `<org>/ama-sources` | dataset | Silver and bronze per source, manifests | each sync | public |
-| `<org>/ama-derived` | dataset | Model and analysis outputs keyed to sites: terrain metrics, interest, prospectivity, 3D summaries, embeddings | when an analysis version or an edition changes | public |
-| `<org>/ama-documents` | dataset | Reports and plans: files, page text from OCR, links to sites, page embeddings | as documents are harvested | public |
-| `<org>/ama-plans` | dataset | Maps, plans and sections extracted from documents: figures, OCR, type and quality tier, links to sites, georeferencing, vectorised workings (SPEC-MAPS-DATASET.md) | as documents are processed | public where source terms allow; otherwise metadata only |
-| `<org>/ama-rasters` | dataset | Cited raster and point-cloud products: per-site COG clips, overlays, COPC subsets, hillshades, and the dated imagery chips and aerial frames of SPEC-IMAGERY.md | when terrain analysis runs | public |
-| `<org>/ama-publications` | dataset | Map sheets, guidebooks, card images: PDF, PNG, EPUB with an index | per publication edition | public |
-| `<org>/ama-restricted` | dataset | The same layouts for anything that must not be redistributed or whose licence is unconfirmed | as above | **private, always** |
-| `<org>/ama-work` | storage bucket | Unversioned working files: raw fetch cache, staging, rebuildable tile packs (PMTiles) | constantly | private |
+| `drksci/ama` | dataset | The registry: gold sites, members, features, tenements, sources, ontology, cards | each sync | public |
+| `drksci/ama-sources` | dataset | Silver and bronze per source, manifests | each sync | public |
+| `drksci/ama-derived` | dataset | Model and analysis outputs keyed to sites: terrain metrics, interest, prospectivity, 3D summaries, embeddings | when an analysis version or an edition changes | public |
+| `drksci/ama-documents` | dataset | Reports and plans: files, page text from OCR, links to sites, page embeddings | as documents are harvested | public |
+| `drksci/ama-plans` | dataset | Maps, plans and sections extracted from documents: figures, OCR, type and quality tier, links to sites, georeferencing, vectorised workings (SPEC-MAPS-DATASET.md) | as documents are processed | public where source terms allow; otherwise metadata only |
+| `drksci/ama-rasters` | dataset | Cited raster and point-cloud products: per-site COG clips, overlays, COPC subsets, hillshades, and the dated imagery chips and aerial frames of SPEC-IMAGERY.md | when terrain analysis runs | public |
+| `drksci/ama-publications` | dataset | Map sheets, guidebooks, card images: PDF, PNG, EPUB with an index | per publication edition | public |
+| `drksci/ama-restricted` | dataset | The same layouts for anything that must not be redistributed or whose licence is unconfirmed | as above | **private, always** |
+| `drksci/ama-work` | storage bucket | Unversioned working files: raw fetch cache, staging, rebuildable tile packs (PMTiles) | constantly | private |
 
-A Hub **collection** `<org>/ama` lists the public ones. No model repository and no
+A Hub **collection** `drksci/ama` lists the public ones. No model repository and no
 Space exist until there is something to put in them: a fine-tuned footprint model
-(task F1) would get `<org>/ama-footprints`; a Space is not needed because the explorer
+(task F1) would get `drksci/ama-footprints`; a Space is not needed because the explorer
 is the Worker.
 
 Why this split, by the four tests asked for:
@@ -55,13 +55,13 @@ schema for silver, and gold would still need its own).
 
 Every table is a **config** in its repository's README YAML (`configs:` with
 `data_files` globs), so the viewer shows one tab per table and
-`load_dataset("<org>/ama", "sites")` works. Splits are not used for train/test; every
+`load_dataset("drksci/ama", "sites")` works. Splits are not used for train/test; every
 config has the single split `train`, because these are reference tables.
 
 Partition folders are plain (`country=AU/admin1=AU-QLD/part-0.parquet`), so DuckDB and
 `datasets` both read the keys with hive partitioning.
 
-### `<org>/ama`
+### `drksci/ama`
 
 | Config | Path | Key | Notes |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Partition folders are plain (`country=AU/admin1=AU-QLD/part-0.parquet`), so Duck
 | `cards` | `cards/kind=*/*.parquet` | `card_id` | one row per card with its JSON body, per SPEC-CARDS |
 | `points` | `points/*.json` | | the map's first-paint files; not a viewer table |
 
-### `<org>/ama-sources`
+### `drksci/ama-sources`
 
 | Config | Path | Key |
 |---|---|---|
@@ -86,7 +86,7 @@ Partition folders are plain (`country=AU/admin1=AU-QLD/part-0.parquet`), so Duck
 Bronze is one config per source because each source has its own columns; one config
 would give the viewer a table that is mostly nulls.
 
-### `<org>/ama-derived`
+### `drksci/ama-derived`
 
 Every row carries `analysis_id` and `inputs_id` (SPEC-VERSIONING), and every model
 output also `model_id`, `model_revision` (the Hub commit hash of the model),
@@ -104,7 +104,7 @@ an old one is deleted by removing a folder.
 | `site_image_embeddings` | `ama_id, artifact_id` | embedding of an imagery chip, open imagery only |
 | `footprints` | `ama_id, footprint_id` | inferred disturbance polygons, always `provenance = INFERRED` |
 
-### `<org>/ama-documents`
+### `drksci/ama-documents`
 
 | Config | Key | Content |
 |---|---|---|
@@ -118,7 +118,7 @@ Files: `files/<aa>/<sha256>.pdf`, where `<aa>` is the first two characters of th
 `documents` table carries a `file_name` column and sits above `files/`, which is the
 convention the Hub recognises for PDF and image files.
 
-### `<org>/ama-rasters` and `<org>/ama-publications`
+### `drksci/ama-rasters` and `drksci/ama-publications`
 
 File-based with an index table each (`artifacts`, key `artifact_id`): kind, format,
 `ama_id` or sheet id, bounds, CRS, resolution, sha256, bytes, licence, sources used,
@@ -175,15 +175,15 @@ never names a host.
 
 ```yaml
 layers:
-  gold:         hf://datasets/<org>/ama@{edition}/
-  silver:       hf://datasets/<org>/ama-sources@{edition}/silver/
-  bronze:       hf://datasets/<org>/ama-sources@{edition}/bronze/
-  derived:      hf://datasets/<org>/ama-derived@{edition}/
-  documents:    hf://datasets/<org>/ama-documents@{edition}/
-  rasters:      hf://datasets/<org>/ama-rasters@{edition}/
-  publications: hf://datasets/<org>/ama-publications@{edition}/
-  work:         hf://buckets/<org>/ama-work/
-restricted:     hf://datasets/<org>/ama-restricted@{edition}/{layer}/
+  gold:         hf://datasets/drksci/ama@{edition}/
+  silver:       hf://datasets/drksci/ama-sources@{edition}/silver/
+  bronze:       hf://datasets/drksci/ama-sources@{edition}/bronze/
+  derived:      hf://datasets/drksci/ama-derived@{edition}/
+  documents:    hf://datasets/drksci/ama-documents@{edition}/
+  rasters:      hf://datasets/drksci/ama-rasters@{edition}/
+  publications: hf://datasets/drksci/ama-publications@{edition}/
+  work:         hf://buckets/drksci/ama-work/
+restricted:     hf://datasets/drksci/ama-restricted@{edition}/{layer}/
 ```
 
 Reads go through fsspec (`HfFileSystem`) or DuckDB's native `hf://` reader, pinned to a
@@ -233,7 +233,7 @@ are recorded there, not here, because they date quickly. The rules that do not d
 - An **edition** is one id (SPEC-VERSIONING) and, in each repository it touches, one
   commit and one immutable tag `edition-<id>`.
 - Publishing has no cross-repository transaction, so the commit point is a manifest:
-  `editions/<id>.json` in `<org>/ama`, written **last**, listing every repository's
+  `editions/<id>.json` in `drksci/ama`, written **last**, listing every repository's
   commit hash, each table's row count and file hashes, the pipeline version and every
   `analysis_id`. An edition without a manifest does not exist; a reader resolves
   `{edition}` through the manifest to commit hashes. A copy of the manifest is committed

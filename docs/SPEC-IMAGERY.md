@@ -88,7 +88,7 @@ measures real sizes and times and corrects these numbers.
 
 ## 4. Tables and provenance
 
-In `<org>/ama-rasters` (or `ama-restricted` when the gate says so):
+In `drksci/ama-rasters` (or `ama-restricted` when the gate says so):
 
 | Config | Key | Content |
 |---|---|---|
