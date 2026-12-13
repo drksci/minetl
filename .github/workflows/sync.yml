@@ -65,6 +65,23 @@ jobs:
             fi
           fi
           if [ -f drift-report.md ]; then
+            # `gh issue create --label` fails if the label does not exist yet
+            gh label create drift --color D93F0B --description "Source drift: proposed data awaits review" 2>/dev/null || true
             gh issue create --title "Source drift detected $(date -u +%F)" --label drift --body-file drift-report.md
           fi
           if [ -n "$failed" ]; then echo "::error::one or more sources failed to fetch (see Fetch step)"; exit 1; fi
+      - name: Report a failed run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Sync failed"
+          body="The scheduled or manual sync failed: ${RUN_URL}"
+          existing=$(gh issue list --state open --limit 100 --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body ($(date -u +%F))"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
