@@ -6,6 +6,7 @@ def test_classify():
     assert reach.classify(403, b"<html>Just a moment...</html>") == "challenge"
     assert reach.classify(200, b"<script>AwsWafIntegration</script>") == "challenge"
     assert reach.classify(403, b"AccessDenied") == "refused"
+    assert reach.classify(202, b"", waf_action="challenge") == "challenge"  # AWS WAF: 202, empty body
     assert reach.classify(None, b"", "tls") == "tls"
     assert reach.classify(None, b"", "net") == "error"
 
