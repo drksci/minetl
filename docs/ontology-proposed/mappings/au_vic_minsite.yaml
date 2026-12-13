@@ -1,0 +1,55 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of
+# catalog/mappings/au_vic_minsite.yaml. Counts in comments are silver rows at commit 4a27aa0.
+source_id: au_vic_minsite
+fields_add:
+  size_class_raw: {from: size_cat, confidence: 1.0, pinned: false}
+harmonise:
+  site_kind:
+    vocabulary: site_kind
+    vocabulary_version: 2
+    confidence: 0.8
+    pinned: false
+    rules:   # first match wins; every distinct combination of these columns must match one rule
+      - {when: {site_class_raw: [Production Centre]}, then: MINE}   # 17,116
+      - {when: {site_class_raw: [Extractive Ind. Interest Area, Resource Area]}, then: AREA}   # 1,046
+      - {when: {site_class_raw: [Occurrence]}, then: OCCURRENCE}   # 632
+  commodity:
+    vocabulary: commodity
+    vocabulary_version: 2
+    from: commodities_raw
+    sep: ;
+    names: true   # true: a token not in `map` is looked up in the commodity names and aliases
+    confidence: 0.8
+    pinned: false
+    map: {}
+    # 70 distinct tokens resolve through names and aliases; each is listed with its count in
+    # docs/ontology-proposed/commodity-tokens.md
+  size_class:
+    vocabulary: size_class
+    vocabulary_version: 1
+    from: size_class_raw
+    basis: mine
+    confidence: 0.7   # the ladder across sources is a reviewed judgement (SPEC-INTEREST section 2)
+    pinned: false
+    map:   # every distinct value: 1 to 5, or ~ (the source says the size is not known)
+      MAJOR: 4   # 50
+      INTERMEDIATE: 3   # 351
+      MINOR: 2   # 3,828
+      UNKNOWN: ~   # 14,565
+  working_type:
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: working_type_raw
+    sep: ;
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)
+      Shaft: SHAFT   # 8,750
+      Open cut: OPEN_CUT   # 1,360
+      Adit: ADIT   # 889
+      Sluicing: SLUICE   # 153
+      Dredging: ALLUVIAL   # 55
+      Decline: DECLINE   # 11
+      In situ mining or leaching: OTHER   # 6

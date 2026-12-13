@@ -1,0 +1,24 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+
+# Universe of discourse: what kind of thing a source row is. Used to keep non-mine rows
+# (infrastructure, drillholes) out of the site ranking and the default view.
+# Version 2 (A1.4) adds QUARRY, WORKINGS and AREA; no existing term changes meaning. Processing
+# plants are TREATMENT, not INFRASTRUCTURE. `worked` marks the kinds where material was extracted
+# or treated.
+name: site_kind
+label: Site kind
+description: The kind of record, independent of status
+version: 2
+terms:
+  MINE:           {label: Mine, worked: true, description: A place where material was or is extracted}
+  QUARRY:         {label: Quarry, worked: true, description: 'A mine or pit for construction materials: stone, gravel, sand, limestone, clay'}   # new in version 2
+  WORKINGS:       {label: Workings, worked: true, description: 'Minor or informal extraction recorded as an area: diggings, alluvial and shallow workings, pits, dryblowing, scrapings'}   # new in version 2
+  TREATMENT:      {label: Treatment site, worked: true, description: 'A mill, battery, smelter or processing site'}
+  DEPOSIT:        {label: Deposit, worked: false, description: A defined body of mineralisation with or without workings}
+  PROSPECT:       {label: Prospect, worked: false, description: An explored target with no production}
+  OCCURRENCE:     {label: Occurrence, worked: false, description: A recorded showing of mineralisation}
+  AREA:           {label: Area, worked: false, description: 'A named field or area rather than a point site: mineral field, resource area, extractive interest area'}   # new in version 2
+  INFRASTRUCTURE: {label: Infrastructure, worked: false, description: 'Roads, dams, plant, dumps, tailings and other facilities recorded as rows'}
+  OTHER:          {label: Other, worked: false, description: 'Drillholes, targets, observations and anything else that is not a site'}
+  UNKNOWN:        {label: Unknown, worked: false, description: The source does not say}

@@ -1,0 +1,147 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of
+# catalog/mappings/au_nat_deposits.yaml. Counts in comments are silver rows at commit 4a27aa0.
+source_id: au_nat_deposits
+fields_add: {}
+harmonise:
+  site_kind:
+    vocabulary: site_kind
+    vocabulary_version: 2
+    confidence: 0.8
+    pinned: false
+    rules:   # first match wins; every distinct combination of these columns must match one rule
+      - {when: {status_raw: [historic mine, operating mine, care and maintenance, closed]}, then: MINE}   # 1,896
+      - {when: {status_raw: [mineral deposit, scoping, feasibility, pre-feasibility, definitive feasibility, bankable feasibility, under development]}, then: DEPOSIT}   # 2,428
+  commodity:
+    vocabulary: commodity
+    vocabulary_version: 2
+    from: commodity_codes
+    names: false   # true: a token not in `map` is looked up in the commodity names and aliases
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct token: term, list of terms, or ~ (not a commodity, ignored)
+      AU: AU   # 2,074
+      CU: CU   # 649
+      CBL: COAL   # 479
+      FE: FE   # 296
+      AG: AG   # 292
+      NI: NI   # 257
+      FEORE: FE   # 251
+      ZN: ZN   # 226
+      PB: PB   # 216
+      ZRN: ZR   # 204
+      CO: CO   # 196
+      ILM: ILMENITE   # 194
+      RT: RUTILE   # 179
+      SN: SN   # 129
+      LEU: TI   # 124
+      U: U   # 124
+      MN: MN   # 73
+      CBR: COAL   # 72
+      V: V   # 44
+      W: W   # 42
+      BX: BAUX   # 41
+      MO: MO   # 37
+      TI: TI   # 36
+      MNZ: REE   # 35
+      P: PHOS   # 34
+      AL: AL   # 32
+      PGE: PGE   # 32
+      SB: SB   # 32
+      PHOS: PHOS   # 31
+      BI: BI   # 29
+      MGS: MAGNESITE   # 29
+      WO: W   # 29
+      MNSD: HMS   # 26
+      MGO: MAGNESITE   # 24
+      PD: PD   # 24
+      SNO: SN   # 24
+      PT: PT   # 22
+      REO: REE   # 22
+      MAG: FE   # 21
+      TIO: TI   # 21
+      HEM: FE   # 19
+      TA: TA   # 19
+      MNORE: MN   # 18
+      K: POTASH   # 17
+      AS: AS   # 16
+      CR: CR   # 16
+      MG: MG   # 16
+      HM: HMS   # 15
+      OSH: SHALE   # 14
+      SC: SC   # 14
+      F: FLUOR   # 13
+      LI: LI   # 13
+      TH: TH   # 12
+      ASB: ASBESTOS   # 11
+      DMD: DIAM   # 11
+      FL: FLUOR   # 11
+      REE: REE   # 11
+      XEN: REE   # 11
+      GR: GR   # 9
+      HPA: AL   # 9
+      CD: CD   # 8
+      KLN: KAOL   # 8
+      NB: NB   # 8
+      S: SULPHUR   # 7
+      BRT: BARITE   # 6
+      IN: IN   # 6
+      SIC: SILICA   # 6
+      Y: Y   # 6
+      GRT: GARNET   # 5
+      OPL: OPAL   # 5
+      DMDG: DIAM   # 4
+      DMDI: DIAM   # 4
+      DY: DY   # 4
+      IR: IR   # 4
+      RH: RH   # 4
+      SISD: SILICA   # 4
+      ZR: ZR   # 4
+      GP: GYPS   # 3
+      HF: OTHER   # 3
+      HFO: OTHER   # 3
+      HPSI: SILICA   # 3
+      MOS: MO   # 3
+      OS: OS   # 3
+      THO: TH   # 3
+      TLC: TALC   # 3
+      TOZ: GEMS   # 3
+      ZRO: ZR   # 3
+      BA: BARITE   # 2
+      CORS: SAPH   # 2
+      EU: EU   # 2
+      FEL: FLSP   # 2
+      GA: GA   # 2
+      MICA: MICA   # 2
+      ND: ND   # 2
+      PR: PR   # 2
+      RE: RE   # 2
+      SR: OTHER   # 2
+      ALU: OTHER   # 1
+      AP: PHOS   # 1
+      ASBR: ASBESTOS   # 1
+      ATTA: OTHER   # 1
+      COAL: COAL   # 1
+      COR: OTHER   # 1
+      CORR: RUBY   # 1
+      CS: OTHER   # 1
+      CY: CLAY   # 1
+      DOL: DOLO   # 1
+      FECR: CR   # 1
+      GS: GEMS   # 1
+      HG: HG   # 1
+      HPQ: QTZ   # 1
+      JADE: JADE   # 1
+      KY: OTHER   # 1
+      LIME: LIME   # 1
+      MOO: MO   # 1
+      OSIR: PGE   # 1
+      RB: RB   # 1
+      RU: RU   # 1
+      SE: SE   # 1
+      SI: SILICA   # 1
+      TB: TB   # 1
+      VRM: VERM   # 1
+      ZEOL: OTHER   # 1
+  working_type: ~   # the source has no field that names a working type
