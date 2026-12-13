@@ -1,0 +1,118 @@
+// Browser smoke test for the static site. Usage: node tests/ui_smoke.mjs
+// Serves site/ at / and the output of scripts/build_site.sh at /dossier-ama/, and checks both.
+// Playwright is preinstalled in the cloud environment; nothing is installed here.
+import { createRequire } from "node:module";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require("playwright")); } catch { ({ chromium } = await import("playwright")); }
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".parquet": "application/octet-stream" };
+let failures = 0;
+const check = (ok, msg) => { console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); if (!ok) failures++; };
+
+function serve(dir) {   // static server with Range support (DuckDB-WASM reads Parquet by range)
+  const srv = http.createServer((req, res) => {
+    let file = path.join(dir, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
+    if (!file.startsWith(dir) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    const size = fs.statSync(file).size, type = TYPES[path.extname(file)] || "application/octet-stream";
+    const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || "");
+    if (m) {
+      const a = m[1] ? +m[1] : size - +m[2], b = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+      res.writeHead(206, { "content-type": type, "content-range": `bytes ${a}-${b}/${size}`, "accept-ranges": "bytes", "content-length": b - a + 1 });
+      return fs.createReadStream(file, { start: a, end: b }).pipe(res);
+    }
+    res.writeHead(200, { "content-type": type, "content-length": size, "accept-ranges": "bytes" });
+    req.method === "HEAD" ? res.end() : fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv)));
+}
+
+// static greps over site/ (the data symlink is skipped)
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === "data" ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+const bad = [];
+for (const f of walk(path.join(root, "site"))) {
+  const t = fs.readFileSync(f, "utf8");
+  if (/localhost|127\.0\.0\.1/.test(t)) bad.push(`${f}: localhost`);
+  if (/(?:src|href)\s*=\s*["']\/(?!\/)/.test(t) || /url\(\s*["']?\/(?!\/)/.test(t) || /(?:from|import)\s*\(?\s*["']\/(?!\/)/.test(t) || /fetch\(\s*["'`]\//.test(t)) bad.push(`${f}: absolute /... URL`);
+  if (f.endsWith("app.css") && /#[0-9a-fA-F]{3,8}\b|\b\d*\.?\d+(px|rem)\b/.test(t.replace(/@media[^{]*/g, ""))) bad.push(`${f}: colour or size literal`);
+}
+check(bad.length === 0, `site/ has no absolute asset URL, localhost, or literal in app.css ${bad.join("; ")}`);
+
+async function run(label, baseUrl) {
+  console.log(`\n== ${label}: ${baseUrl}`);
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = [], failed = [];
+  page.on("console", (m) => { if (m.type() === "error") errors.push(`${m.text()} ${m.location().url}`); });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("requestfailed", (r) => failed.push(`${r.url()} ${r.failure()?.errorText}`));
+  page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(baseUrl)) failed.push(`${r.status()} ${r.url()}`); });
+  const ready = () => page.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  const count = () => page.$eval("#count", (e) => Number(e.dataset.count));
+
+  await page.goto(baseUrl); await ready();
+  await page.waitForFunction(() => Number(document.querySelector("#count").dataset.count) > 0, null, { timeout: 60000 });
+  const n0 = await count();
+  check(n0 > 0, `atlas loads with ${n0} sites`);
+  check(await page.isVisible(".notice.top"), "safety notice visible on atlas");
+
+  await page.selectOption("#view", "all");
+  await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) > n, n0);
+  const n1 = await count();
+  check(n1 > n0 && /view=all/.test(page.url()), `view=all changes count (${n0} -> ${n1}) and hash`);
+  const opt = await page.$eval("#admin1", (s) => [...s.options].find((o) => o.value)?.value);
+  await page.selectOption("#admin1", opt);
+  await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) < n, n1);
+  const n2 = await count();
+  check(n2 < n1 && page.url().includes("admin1="), `region ${opt} narrows count (${n1} -> ${n2}) and hash`);
+  await page.reload(); await ready();
+  await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) === n, n2);
+  check((await page.$eval("#admin1", (s) => s.value)) === opt, "filters restored from the hash on reload");
+
+  // a real ama_id, read from the data through the page's own list
+  const id = await page.$eval("#rows tr", (tr) => tr.dataset.id);
+  await page.evaluate((i) => { location.hash = `#/site/${i}`; }, id);
+  await page.reload(); await ready();
+  await page.waitForSelector("#page[data-ready='1'] h1");
+  const h1 = await page.$eval("#page h1", (e) => e.textContent);
+  const body = await page.textContent("#page");
+  check(body.includes(id) && (await page.$$("#page table tbody tr")).length > 0 && !/not found/i.test(h1), `deep link #/site/${id} opens "${h1}" with member rows`);
+  check(body.includes("Required attribution") && /CC-BY-4\.0/.test(body), "site page shows licence and attribution");
+  check(await page.isVisible(".notice.top"), "safety notice visible on site page");
+
+  for (const [hash, heading, needle] of [["sources", "Licences and sources", "Geological Survey of NSW"], ["data", "Data", "site_members.parquet"], ["about", "About this atlas", "Known gaps"]]) {
+    await page.evaluate((h) => { location.hash = `#/${h}`; }, hash);
+    await page.reload(); await ready();
+    await page.waitForFunction((h) => document.querySelector("#page h1")?.textContent === h, heading);
+    check((await page.textContent("#page")).includes(needle), `#/${hash} renders "${heading}" with real data ("${needle}")`);
+    check(await page.isVisible(".notice.top"), `safety notice visible on #/${hash}`);
+  }
+  await page.evaluate(() => { location.hash = "#/sources"; });
+  await page.reload(); await ready();
+  await page.waitForSelector("#page .card");
+  check((await page.$$("#page .card")).length >= 7 && (await page.$$("#page .card table tbody tr")).length > 20, "sources page lists every source with status maps");
+
+  check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
+  check(failed.length === 0, `no failed requests to the app ${failed.slice(0, 3).join(" | ")}`);
+  await browser.close();
+}
+
+const dev = await serve(path.join(root, "site"));
+await run("site/", `http://127.0.0.1:${dev.address().port}/`);
+dev.close();
+
+execFileSync("bash", [path.join(root, "scripts/build_site.sh")], { cwd: root, stdio: "inherit" });
+const built = await serve(path.join(root, "dist"));
+await run("built dist (served at /dossier-ama/)", `http://127.0.0.1:${built.address().port}/dossier-ama/`);
+built.close();
+
+console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed");
+process.exit(failures ? 1 : 0);
