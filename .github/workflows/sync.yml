@@ -47,6 +47,8 @@ jobs:
           uv run python -m ama.gold
           uv run python -m ama.explore
           uv run python -m ama.licences
+          # the page manifest is committed with the data (D80); pages.yml uploads what it says changed
+          uv run python -m ama.pages --manifest
           uv run python -m ama.checks
       - name: Commit
         env:

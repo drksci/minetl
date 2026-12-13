@@ -51,3 +51,7 @@ dl.facts dt { color: var(--ds-color-mute); font-size: var(--ds-step--1); }
 dl.facts dd { margin: 0; }
 ul.attrib { max-width: var(--ds-measure-body); padding-left: var(--ds-space-4); }
 h3 { font-size: var(--ds-step-0); margin: var(--ds-space-4) 0 var(--ds-space-2); }
+table.facts { border-collapse: collapse; width: 100%; max-width: var(--ds-measure-frame); margin: var(--ds-space-3) 0 0; font-size: var(--ds-step--1); }
+table.facts th, table.facts td { text-align: left; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-2) 0; border-bottom: var(--ds-line-hair) solid var(--ds-color-hair); vertical-align: top; }
+table.facts thead th { color: var(--ds-color-mute); font-weight: 500; }
+table.facts tbody th { font-weight: 400; color: var(--ds-color-mute); }
