@@ -1,8 +1,8 @@
 {
   // AMA explorer as a static-assets-only Worker: no script (`main`), no bindings, no secrets.
-  // Default deploy = the workers.dev Worker `dossier-ama`. It never touches drksci.com.
+  // Default deploy = the workers.dev Worker `drksci-ama-dossier`. It never touches drksci.com.
   // Checked against Cloudflare's Wrangler configuration docs; see docs/SPEC-DEPLOY.md section 3.
-  "name": "dossier-ama",
+  "name": "drksci-ama-dossier",
   "compatibility_date": "2026-10-06",
   "assets": {
     "directory": "./dist",
@@ -17,7 +17,7 @@
     // the owner's go-ahead. `routes` is not inherited, so it lives here. `assets` and
     // `compatibility_date` are inherited. With routes present `workers_dev` defaults to false;
     // preview URLs are switched off explicitly because `preview_urls` is inherited.
-    // The Worker this deploys is named `dossier-ama-production` (env name is appended).
+    // The Worker this deploys is named `drksci-ama-dossier-production` (env name is appended).
     // Rollback: remove the routes. See docs/SPEC-DEPLOY.md section 3.
     "production": {
       "preview_urls": false,

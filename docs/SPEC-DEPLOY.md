@@ -34,7 +34,7 @@ How it works:
 - `scripts/build_site.sh` assembles `dist/<base>/` (default base `dossier-ama`) with
   `index.html` and `data/gold/`. Because files sit under the base path inside `dist/`,
   request paths map straight to files with no rewriting.
-- `wrangler.jsonc` declares a Worker named `dossier-ama` with static assets only: no
+- `wrangler.jsonc` declares a Worker named `drksci-ama-dossier` with static assets only: no
   script, no bindings, no secrets at runtime.
 - The app uses hash routes (`#/site/<ama_id>`), so deep links need no server fallback.
 - Every URL in `site/` is relative. The data base is `new URL("data/", location.href)`.
@@ -49,7 +49,7 @@ driven in headless Chromium (loads, filters, opens a site, no console errors).
 ## 3. Production route (prepared, not applied)
 
 **Chosen: zone routes on AMA's own Worker.** Because a route outranks the site's Custom
-Domain, adding these two routes to AMA's own Worker (`dossier-ama-production`, see below) sends exactly those paths
+Domain, adding these two routes to AMA's own Worker (`drksci-ama-dossier-production`, see below) sends exactly those paths
 to AMA and leaves everything else with `drksci-site`. The site repository needs no
 change, AMA deploys independently, and the same two lines generalise to
 `/dossier-{application}`.
@@ -88,8 +88,8 @@ routes). What that showed:
   there. `assets` **is** inherited, so the copy inside `env.production` was redundant and is
   removed (the dry run reads the same 24 files without it).
 - **Correction:** an environment deploys a *separate Worker* named `{name}-{env}`, so
-  production is `dossier-ama-production`, not `dossier-ama`. The routes belong to that
-  Worker; the `workers.dev` Worker `dossier-ama` is unaffected.
+  production is `drksci-ama-dossier-production`, not `drksci-ama-dossier`. The routes belong to that
+  Worker; the `workers.dev` Worker `drksci-ama-dossier` is unaffected.
 - With routes present `workers_dev` defaults to false, so production has no `workers.dev`
   address. `preview_urls` is inheritable, so it is set false in `env.production`.
 - Wrangler warns when environments exist and no `--env` is given; the workflow passes
@@ -100,7 +100,7 @@ routes). What that showed:
 ## 4. Deploy workflow and secrets
 
 `.github/workflows/deploy.yml`: on push to `main` it builds and runs `wrangler deploy --env ""`
-(the `workers.dev` Worker `dossier-ama`); on a pull request from this repository it builds and runs
+(the `workers.dev` Worker `drksci-ama-dossier`); on a pull request from this repository it builds and runs
 `wrangler versions upload --env ""` (Version URL, needs preview URLs enabled, see below);
 a manual run with `production` ticked deploys `--env production`, which is the only thing
 that adds the drksci.com routes, and the workflow refuses any deploy not on `main`. Every run
@@ -110,7 +110,7 @@ deployed URLs are written to the job summary. Wrangler is pinned to major versio
 (`wrangler@4`). Deploys run from GitHub Actions, not from an agent session.
 
 Settings the owner must change by hand: the two secrets below; Cloudflare dashboard, Workers
-and Pages, `dossier-ama`, Settings, Domains and routes: Version URLs (preview URLs) on (the
+and Pages, `drksci-ama-dossier`, Settings, Domains and routes: Version URLs (preview URLs) on (the
 config also sets `preview_urls: true`; it takes effect on the first deploy) and a
 `workers.dev` subdomain for the account; the first `wrangler deploy` must have created the
 Worker before pull request previews can be uploaded to it (not verified that
