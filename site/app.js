@@ -14,11 +14,13 @@ import { VirtualList } from "./results.js";
 import { Drawer } from "./drawer.js";
 import { renderCrumbs, wireJump, renderRadius, stateCards, updateStateCards, closeMenus } from "./area.js";
 import { Loader, induction } from "./stope.js";
+import { initPanels, setCounts as setBandCounts, peek } from "./panels.js";
 
 const ENTRY_ZOOM = 4.6;   // below this the map shows the entry view: every site as a dot, a card per state
 let index, sources, conn = null, dbPromise = null;
 let X = null, meta = null, features = null, idIndex = null, totals = null;
 let S = defaults(), R = null, lastMaskKey = "", loader, vlist, drawer, updateRail, cards = [], active = -1;
+let resizing = false, viewChanged = () => {};   // while a panel edge is dragged, view changes wait for the drop
 const ready = { map: null, engine: null };
 const phone = matchMedia("(max-width: 760px)");
 
@@ -89,13 +91,14 @@ function render() {
   $("count").textContent = `${n(R.total)} ${R.total === 1 ? "site matches" : "sites match"}`;
   $("count").title = "Sites matching the filters, wherever they are";
   $("count").dataset.count = R.total;
-  $("inview").innerHTML = !R.total ? "No results" : `<b>${n(R.inView)}</b> in map view`;
+  $("inview").innerHTML = !R.total ? "No results" : `<b>${n(R.inView)}</b><span class="iv-l"> in map view</span>`;
   $("inview").title = `${n(R.inView)} of ${n(R.total)} matching sites are inside the map view`;
   tableColumns();
   paintThead();
   $("sb-results").textContent = n(R.inView);
   const nf = S.status.length + S.admin1.length + S.cInc.length + S.cExc.length + (S.year ? 1 : 0) + S.prod.length + S.wtype.length + S.depth.length + S.kind.length + (S.q ? 1 : 0) + (S.radius ? 1 : 0) + (S.legacy ? 0 : 1);
   $("sb-filters").textContent = nf ? String(nf) : "";
+  setBandCounts(nf, n(R.inView));
   updateRail(S, c);
   const fk = filterKey(S), ck = fk + Array.from(c.admin1).join();
   if (fk !== render.chips) { render.chips = fk; renderChips($("chips"), S, meta, act, { clearable: !isDefaultFilter(S), rail: updateRail }); }
@@ -165,6 +168,8 @@ function renderEmpty() {
 
 // Table columns earn their place: the region column shows status instead when every row is in
 // one region, and the year column goes when no row has a year (unless a radius gives distance).
+// The panel's width decides the rest in CSS (body[data-sw], set by an observer in wireStatic):
+// a narrow panel drops commodities, a wide one shows status beside region.
 function tableColumns() {
   let a1 = -1, many = false, years = false;
   for (const i of R.results) { if (a1 < 0) a1 = X.admin1[i]; else if (X.admin1[i] !== a1) many = true; if (X.year[i]) years = true; if (many && years) break; }
@@ -172,9 +177,6 @@ function tableColumns() {
   document.body.dataset.tlast = S.radius || years ? "1" : "0";
 }
 function paintThead() {
-  const th3 = $("th-3");
-  th3.textContent = document.body.dataset.tcol === "status" ? "Status" : "Region";
-  th3.dataset.sort = document.body.dataset.tcol === "status" ? "status" : "state";
   const last = $("thead").querySelector(".num");
   last.dataset.sort = S.radius ? "distance" : S.sort === "year" ? "yeardesc" : "year";
   last.textContent = S.radius ? "Dist." : "Year";
@@ -191,7 +193,7 @@ function rowHtml(i, sel, act) {
     return `<div class="row t${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
       <span class="t-n"><i class="dot ${st.code}" title="${esc(st.label)}"></i><span>${esc(X.name[i] || "(unnamed)")}</span></span>
       <span class="t-c" title="${esc(cs.map((v) => v.name || v.code).join(", "))}">${esc(cs.map((v) => (v.name ? v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.name : v.code)).join(" "))}</span>
-      ${document.body.dataset.tcol === "status" ? `<span class="t-s">${esc(st.label)}</span>` : `<span class="mono mute" title="${esc(meta.admin1.names[X.admin1[i]] || "")}">${esc(a1 ? a1.split("-").pop() : "")}</span>`}<span class="num">${right}</span></div>`;
+      <span class="t-s">${esc(st.label)}</span><span class="t-r mono mute" title="${esc(meta.admin1.names[X.admin1[i]] || "")}">${esc(a1 ? a1.split("-").pop() : "")}</span><span class="num">${right}</span></div>`;
   return `<div class="row${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
     <div class="row-1"><span class="row-n">${esc(X.name[i] || "(unnamed)")}</span><span class="row-r mono">${right}</span></div>
     <div class="row-2">${mark(st.code, st.label)}<span class="row-c">${esc(names.join(", "))}${cs.length > 3 ? ` +${cs.length - 3}` : ""}</span><span class="row-s mono">${esc(a1 ? a1.split("-")[1] : "")}</span></div></div>`;
@@ -203,6 +205,7 @@ function select(i, { pan = false, fly = false, push = true } = {}) {
   closeHover();
   S = { ...S, sel: idOf(i) };
   writeUrl(push);
+  peek(true);
   drawer.open(i);
   document.body.dataset.drawer = "open";
   M.setSelection({ lon: X.lon[i], lat: X.lat[i] });
@@ -220,6 +223,7 @@ function closeDrawer({ push = true } = {}) {
   const i = drawer.i;
   drawer.close();
   delete document.body.dataset.drawer;
+  peek(false);
   M.setSelection(null);
   S = { ...S, sel: null };
   writeUrl(push);
@@ -340,7 +344,7 @@ function applyUrl(s) {
   $("sort").querySelector('[value="distance"]').disabled = !S.radius;
   if (selChanged) {
     const i = s.sel ? findId(s.sel) : -1;
-    if (i >= 0) select(i, { push: false, pan: !s.view }); else { drawer.close(); delete document.body.dataset.drawer; M.setSelection(null); }
+    if (i >= 0) select(i, { push: false, pan: !s.view }); else { drawer.close(); delete document.body.dataset.drawer; peek(false); M.setSelection(null); }
   }
   if (filtersChanged || !R) refresh();
 }
@@ -445,10 +449,15 @@ function wireMap() {
   M.onSiteClick((id, i) => { if (!X) return; const k = i >= 0 ? i : findId(id); if (k >= 0) select(k); if (phone.matches) document.body.dataset.sheet = ""; });
   M.onSiteHover(hoverSite);
   M.onClusterHover(hoverCluster);
-  const onView = debounce((v) => { S = { ...S, view: { center: v.center, zoom: v.zoom } }; writeUrl(false); refresh(); }, 120);
-  M.onView(onView);
+  viewChanged = debounce((v) => { if (resizing) return; S = { ...S, view: { center: v.center, zoom: v.zoom } }; writeUrl(false); refresh(); }, 120);
+  M.onView((v) => viewChanged(v));
   new ResizeObserver(() => M.resize()).observe($("map"));
   $("sat").hidden = !M.hasSatellite();
+  // contours: on by default (they appear from zoom 11), remembered per device
+  const contours = store.get("ama.contours") !== "0";
+  M.setContours(contours);
+  $("contours").setAttribute("aria-pressed", String(contours));
+  $("contours").hidden = !M.hasContours();
 }
 
 function wireStatic() {
@@ -492,19 +501,25 @@ function wireStatic() {
     catch { window.prompt("Copy this link", location.href); }
     setTimeout(() => { b.textContent = "Share"; }, 1600);
   });
-  $("rail-toggle").addEventListener("click", () => {
-    if (phone.matches) { document.body.dataset.sheet = document.body.dataset.sheet === "facets" ? "" : "facets"; return; }
-    const closed = document.body.dataset.rail !== "closed";
-    document.body.dataset.rail = closed ? "closed" : "open";
-    $("rail-toggle").setAttribute("aria-expanded", String(!closed));
-    store.set("ama.rail", closed ? "closed" : "open");
+  // Panels: drag an edge to resize, collapse to a band. While an edge is dragged the facets are
+  // not recounted and the list is not repainted; one refresh follows the drop (the map's view
+  // box changed). The map itself follows its container (ResizeObserver in wireMap).
+  initPanels({
+    start: () => { resizing = true; closeHover(); },
+    end: () => { resizing = false; if (X) viewChanged(M.getView()); },
   });
-  if (store.get("ama.rail") === "closed") { document.body.dataset.rail = "closed"; $("rail-toggle").setAttribute("aria-expanded", "false"); }
+  // the results table drops or adds columns by the panel's width (thresholds in rem)
+  new ResizeObserver(([e]) => {
+    const r = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, w = e.contentRect.width;
+    const b = w < 24 * r ? "s" : w >= 40 * r ? "l" : "m";
+    if (document.body.dataset.sw !== b) document.body.dataset.sw = b;
+  }).observe($("side"));
   document.querySelectorAll("[data-sheet-btn]").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.sheetBtn; document.body.dataset.sheet = document.body.dataset.sheet === k ? "" : k; }));
   document.querySelectorAll("[data-sheet-close]").forEach((b) => b.addEventListener("click", () => { document.body.dataset.sheet = ""; }));
   $("radius-btn").addEventListener("click", () => { if (S.radius) $("radius-panel").querySelector("input")?.focus(); else moveRadius(); });
   $("fit-btn").addEventListener("click", () => { if (R) fitTo(matchedRows()); });
-  $("sat").addEventListener("click", () => { const sat = M.getBasemap() !== "satellite"; M.setBasemap(sat ? "satellite" : "map"); $("sat").setAttribute("aria-pressed", String(sat)); $("sat").textContent = sat ? "Map" : "Satellite"; });
+  $("sat").addEventListener("click", () => { const sat = M.getBasemap() !== "satellite"; M.setBasemap(sat ? "satellite" : "map"); $("sat").setAttribute("aria-pressed", String(sat)); $("sat").textContent = sat ? "Map" : "Satellite"; $("contours").hidden = !M.hasContours(); });
+  $("contours").addEventListener("click", () => { const on = $("contours").getAttribute("aria-pressed") !== "true"; M.setContours(on); $("contours").setAttribute("aria-pressed", String(on)); store.set("ama.contours", on ? "1" : "0"); });
   document.addEventListener("click", (e) => { if (e.target.closest("[data-induction]")) { e.preventDefault(); induction($("induction"), { force: true }); } });
   document.addEventListener("keydown", onKey);
 }

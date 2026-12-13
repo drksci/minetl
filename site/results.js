@@ -10,7 +10,9 @@ export class VirtualList {
     // right after a write (which would force a synchronous layout of the whole page)
     this.rowH = 0; this.top = 0; this.H = 0;
     root.addEventListener("scroll", () => { this.top = root.scrollTop; this.paint(); }, { passive: true });
-    new ResizeObserver(([e]) => { this.H = e.contentRect.height; this.rowH = 0; this.paint(true); }).observe(root);
+    // Only a change of height changes which rows are in sight; a panel resize that changes only
+    // the width (dragging its edge) leaves the rows alone, and CSS reflows them.
+    new ResizeObserver(([e]) => { const H = e.contentRect.height; if (H === this.H) return; this.H = H; this.rowH = 0; this.layout(); }).observe(root);
     root.addEventListener("click", (e) => { const r = e.target.closest("[data-i]"); if (r) this.onPick(+r.dataset.i); });
     root.addEventListener("mouseover", (e) => { const r = e.target.closest("[data-i]"); this.onHover(r ? +r.dataset.i : null); });
     root.addEventListener("mouseleave", () => this.onHover(null));
@@ -18,15 +20,19 @@ export class VirtualList {
   measure() {
     if (this.rowH) return this.rowH;
     const probe = document.createElement("div"); probe.className = document.body.dataset.density === "table" ? "row t" : "row"; probe.style.visibility = "hidden"; this.rows.append(probe);
-    this.rowH = probe.getBoundingClientRect().height || 1; probe.remove();
-    return this.rowH;
+    const h = probe.getBoundingClientRect().height; probe.remove();
+    this.rowH = h;   // zero while the list is hidden (a collapsed panel): measured again when shown
+    return h || 1;
   }
   // New items (and the selected and active rows) in one paint.
   set(items, selected = this.selected, active = this.active) {
     this.items = items; this.selected = selected; this.active = active;
+    this.layout();
+  }
+  layout() {
     const h = this.measure();
-    this.space.style.height = `${items.length * h}px`;
-    this.top = Math.min(this.top, Math.max(0, items.length * h - this.H));
+    this.space.style.height = `${this.items.length * h}px`;
+    this.top = Math.min(this.top, Math.max(0, this.items.length * h - this.H));
     this.paint(true);
   }
   indexOf(i) { for (let k = 0; k < this.items.length; k++) if (this.items[k] === i) return k; return -1; }
