@@ -96,3 +96,11 @@ def test_provenance_columns_come_from_the_catalogue_entry():
     src = {"country": "AU", "admin1": "AU-SA", "licence": "CC-BY-4.0"}
     row = transform.silver_table("au_sa_x", [rec(1)], MAPPING, src).to_pylist()[0]
     assert (row["country"], row["admin1"], row["licence"]) == ("AU", "AU-SA", "CC-BY-4.0")
+
+
+def test_codes_op_keeps_leading_letters_of_each_part():
+    spec = {"from": "c", "op": "codes", "sep": ";"}
+    apply = transform._apply
+    assert apply(spec, {"c": "Au(vs);Ag(vs)"}, {}) == ["AG", "AU"]
+    assert apply(spec, {"c": " cu ; Cu(x); ;(zz); 12;Pb "}, {}) == ["CU", "PB"]
+    assert apply(spec, {"c": None}, {}) == [] and apply(spec, {"c": "  "}, {}) == []

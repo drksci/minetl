@@ -1,0 +1,30 @@
+# Source -> silver mapping for au_nat_mineview (Geoscience Australia MineView / OZMIN).
+# Profiled 2026-12-13: 2,553 rows, one per `identifier` (a URI); 91 sit outside the Australian
+# bounding box (overseas projects of Australian companies). Commodities are names, not codes.
+source_id: au_nat_mineview
+mapping_version: 1
+fields:
+  name:                   {from: name, confidence: 1.0, pinned: false}
+  status_raw:             {from: status, confidence: 1.0, pinned: false}
+  status:                 {from: status, op: map, map: status, confidence: 0.9, pinned: false}
+  commodities_raw:        {from: commodity, confidence: 1.0, pinned: false}
+  lon:                    {from: _lon, confidence: 1.0, pinned: false}
+  lat:                    {from: _lat, confidence: 1.0, pinned: false}
+constants:
+  coord_crs_src: EPSG:4283
+maps:
+  # Counts: historic mine 1,283; operating mine 675; care and maintenance 203; closed 125;
+  # pre-feasibility 60; scoping 56; definitive feasibility 53; feasibility 47; under
+  # development 39; bankable feasibility 12. "historic" and "closed" do not say abandoned,
+  # so CLOSED. Feasibility stages and "under development" are not yet worked.
+  status:
+    historic mine: CLOSED
+    closed: CLOSED
+    operating mine: OPERATING
+    care and maintenance: CARE_MAINTENANCE
+    pre-feasibility: UNDEVELOPED
+    scoping: UNDEVELOPED
+    definitive feasibility: UNDEVELOPED
+    feasibility: UNDEVELOPED
+    bankable feasibility: UNDEVELOPED
+    under development: UNDEVELOPED

@@ -10,6 +10,10 @@ fields:
   working_type_raw:       {from: MIN_METHOD, confidence: 1.0, pinned: false}
   working_type:           {from: MIN_METHOD, op: map, map: working_type, confidence: 0.7, pinned: false}
   commodities_raw:        {from: COM_MAJOR, confidence: 1.0, pinned: false}
+  # COM_MAJOR holds one commodity NAME (not a code), so `codes` keeps its first word upper-cased:
+  # "Iron ore" -> IRON. COM_MINOR (comma-separated names, 1,000 rows) is not included: a mapping
+  # `from` list takes the first non-null field and cannot union two fields.
+  commodity_codes:        {from: COM_MAJOR, op: codes, sep: ",", confidence: 0.6, pinned: false}
   lon:                    {from: _lon, confidence: 1.0, pinned: false}
   lat:                    {from: _lat, confidence: 1.0, pinned: false}
   description:            {from: COMMENTS1, confidence: 0.8, pinned: false}

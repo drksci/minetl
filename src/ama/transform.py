@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import re
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -68,6 +69,12 @@ def _apply(spec: dict, props: dict, maps: dict):
         if v is None:
             return []
         return sorted({x.strip() for x in str(v).split(spec["sep"]) if x.strip()})
+    if op == "codes":
+        # Leading run of letters of each separated part, upper-cased: "Au(vs);Ag(vs)" -> AU, AG.
+        if v is None:
+            return []
+        parts = (re.match(r"[A-Za-z]+", x.strip()) for x in str(v).split(spec["sep"]))
+        return sorted({m.group().upper() for m in parts if m})
     if op == "map":
         return None if v is None else maps[spec["map"]].get(v)
     if op == "yn":
