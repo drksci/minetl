@@ -1,0 +1,48 @@
+# curie_map:
+#   qldtxt: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.text_kind.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.text_kind.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC 2017 Text 'Type of Text'
+# object_source: amaterm:text_kind
+# comment: "Text (51,978 rows, 34 kinds). The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of text_kind (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. "
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldtxt:mineral-occurrence-remarks	MINERAL OCCURRENCE REMARKS	skos:exactMatch	amaterm:text_kind/remarks	REMARKS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=27113
+qldtxt:old-mining-tenure-information	OLD MINING TENURE INFORMATION	skos:closeMatch	amaterm:text_kind/tenure_history	TENURE_HISTORY	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=7308
+qldtxt:location-accuracy-minocc	LOCATION ACCURACY (MINOCC)	skos:closeMatch	amaterm:text_kind/location_note	LOCATION_NOTE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=5150
+qldtxt:summary-comments	SUMMARY COMMENTS	skos:closeMatch	amaterm:text_kind/summary	SUMMARY	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2743
+qldtxt:other-remarks	OTHER REMARKS	skos:closeMatch	amaterm:text_kind/comment	COMMENT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1733
+qldtxt:historic-mining-field	HISTORIC MINING FIELD	skos:closeMatch	amaterm:text_kind/place_name	PLACE_NAME	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1318
+qldtxt:mine-workings-comments	MINE WORKINGS COMMENTS	skos:closeMatch	amaterm:text_kind/workings	WORKINGS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1316
+qldtxt:web-page-address	WEB PAGE ADDRESS	skos:closeMatch	amaterm:text_kind/web_link	WEB_LINK	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1182
+qldtxt:historical-information-about-site	HISTORICAL INFORMATION ABOUT SITE	skos:closeMatch	amaterm:text_kind/history	HISTORY	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=984
+qldtxt:abstract-summary-of-site	ABSTRACT/SUMMARY OF SITE	skos:closeMatch	amaterm:text_kind/summary	SUMMARY	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=945
+qldtxt:general-site-comments	GENERAL SITE COMMENTS	skos:closeMatch	amaterm:text_kind/comment	COMMENT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=667
+qldtxt:vegetation-at-site	VEGETATION AT SITE	skos:closeMatch	amaterm:text_kind/site_conditions	SITE_CONDITIONS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=361
+qldtxt:topography-at-site	TOPOGRAPHY AT SITE	skos:closeMatch	amaterm:text_kind/site_conditions	SITE_CONDITIONS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=358
+qldtxt:sketch-made-at-site	SKETCH MADE AT SITE	skos:closeMatch	amaterm:text_kind/field_record	FIELD_RECORD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=212
+qldtxt:personal-notes	PERSONAL NOTES	skos:closeMatch	amaterm:text_kind/field_record	FIELD_RECORD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=130
+qldtxt:deposit-ownership-details-ownership-history	DEPOSIT OWNERSHIP DETAILS/OWNERSHIP HISTORY	skos:closeMatch	amaterm:text_kind/ownership	OWNERSHIP	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=112
+qldtxt:site-photograph-details	SITE PHOTOGRAPH DETAILS	skos:closeMatch	amaterm:text_kind/field_record	FIELD_RECORD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=110
+qldtxt:other-comments	OTHER COMMENTS	skos:closeMatch	amaterm:text_kind/comment	COMMENT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=67
+qldtxt:geologically-significant-site	GEOLOGICALLY SIGNIFICANT SITE	skos:closeMatch	amaterm:text_kind/significance	SIGNIFICANCE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=61
+qldtxt:fauna	FAUNA	skos:closeMatch	amaterm:text_kind/site_conditions	SITE_CONDITIONS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=31
+qldtxt:stream-name	STREAM NAME	skos:closeMatch	amaterm:text_kind/place_name	PLACE_NAME	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=19
+qldtxt:gps-parameters	GPS PARAMETERS	skos:closeMatch	amaterm:text_kind/field_record	FIELD_RECORD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=13
+qldtxt:biological-features-at-site	BIOLOGICAL FEATURES AT SITE	skos:closeMatch	amaterm:text_kind/site_conditions	SITE_CONDITIONS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=11
+qldtxt:grid-reference-6-figure-or-yard	GRID REFERENCE (6 FIGURE OR YARD)	skos:closeMatch	amaterm:text_kind/field_record	FIELD_RECORD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=8
+qldtxt:summary-of-area	SUMMARY OF AREA	skos:closeMatch	amaterm:text_kind/summary	SUMMARY	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=7
+qldtxt:pre-regmap-notebook-reference	PRE-REGMAP NOTEBOOK REFERENCE	skos:closeMatch	amaterm:text_kind/field_record	FIELD_RECORD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=6
+qldtxt:project-name	PROJECT NAME	skos:closeMatch	amaterm:text_kind/comment	COMMENT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=3
+qldtxt:drainage-system-name	DRAINAGE SYSTEM NAME	skos:closeMatch	amaterm:text_kind/place_name	PLACE_NAME	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldtxt:map-details	MAP DETAILS	skos:closeMatch	amaterm:text_kind/field_record	FIELD_RECORD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldtxt:proposed-expansion	PROPOSED EXPANSION	skos:closeMatch	amaterm:text_kind/development	DEVELOPMENT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldtxt:aboriginal-significant-site	ABORIGINAL SIGNIFICANT SITE	skos:closeMatch	amaterm:text_kind/significance	SIGNIFICANCE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldtxt:auger-hole-log	AUGER HOLE LOG	skos:closeMatch	amaterm:text_kind/field_record	FIELD_RECORD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldtxt:development-potential	DEVELOPMENT POTENTIAL	skos:closeMatch	amaterm:text_kind/development	DEVELOPMENT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldtxt:regmap-site-cross-reference	REGMAP SITE CROSS-REFERENCE	skos:closeMatch	amaterm:text_kind/field_record	FIELD_RECORD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1

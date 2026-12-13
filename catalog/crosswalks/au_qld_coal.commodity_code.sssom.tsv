@@ -1,0 +1,23 @@
+# curie_map:
+#   qldcoal: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_coal.commodity_code.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_coal.commodity_code.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: Coal layers all_commodities codes
+# object_source: amaterm:commodity
+# comment: "MiningResources coal layers (407 sites). The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of commodity (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. Coal rank codes (non-coking, thermal and coking, coking, coking-thermal-PCI, coking and PCI, thermal and PCI, PCI) are narrower than COAL; the code is kept in term_source_code and as coal_type."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldcoal:cnc	CNC	skos:broadMatch	amaterm:commodity/coal	COAL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=170
+qldcoal:thc	THC	skos:broadMatch	amaterm:commodity/coal	COAL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=45
+qldcoal:ccok	CCOK	skos:broadMatch	amaterm:commodity/coal	COAL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=48
+qldcoal:ctp	CTP	skos:broadMatch	amaterm:commodity/coal	COAL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=17
+qldcoal:cpc	CPC	skos:broadMatch	amaterm:commodity/coal	COAL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=9
+qldcoal:thp	THP	skos:broadMatch	amaterm:commodity/coal	COAL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=20
+qldcoal:pci	PCI	skos:broadMatch	amaterm:commodity/coal	COAL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=11
+qldcoal:coal	COAL	skos:exactMatch	amaterm:commodity/coal	COAL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=91
+qldcoal:bent	BENT	skos:exactMatch	amaterm:commodity/bent	BENT	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=3

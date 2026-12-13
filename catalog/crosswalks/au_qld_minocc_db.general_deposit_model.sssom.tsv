@@ -1,0 +1,32 @@
+# curie_map:
+#   qldgdm: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.general_deposit_model.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.general_deposit_model.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC 2017 Gen_Model 'General Deposit Model'
+# object_source: amaterm:deposit_type
+# comment: "Gen_Model (17,811 rows). The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of deposit_type (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. The publisher's term is kept in term_source_code; related matches are hints, not equivalences."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldgdm:intrusive-related-porphyry-related	INTRUSIVE-RELATED (PORPHYRY-RELATED)	skos:closeMatch	amaterm:deposit_type/intrusion_related	INTRUSION_RELATED	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=5072
+qldgdm:mesothermal-veins-pipe-stockwork	MESOTHERMAL VEINS/PIPE/STOCKWORK	skos:closeMatch	amaterm:deposit_type/mesothermal	MESOTHERMAL	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=4147
+qldgdm:hydrothermal-veins-pipe-stockwork	HYDROTHERMAL VEINS/PIPE/STOCKWORK	skos:closeMatch	amaterm:deposit_type/vein	VEIN	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=3281
+qldgdm:alluvial-placer	ALLUVIAL PLACER	skos:exactMatch	amaterm:deposit_type/alluvial	ALLUVIAL	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2087
+qldgdm:sediment-hosted-deposit	SEDIMENT-HOSTED DEPOSIT	skos:relatedMatch	amaterm:deposit_type/stratabound	STRATABOUND	semapv:ManualMappingCuration	0.50	ama:l3a-model	rows=634
+qldgdm:residual-deposit	RESIDUAL DEPOSIT	skos:relatedMatch	amaterm:deposit_type/laterite	LATERITE	semapv:ManualMappingCuration	0.60	ama:l3a-model	rows=584
+qldgdm:epithermal-veins-pipe-stockwork	EPITHERMAL VEINS/PIPE/STOCKWORK	skos:closeMatch	amaterm:deposit_type/epithermal	EPITHERMAL	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=545
+qldgdm:breccia-hosted	BRECCIA-HOSTED	skos:exactMatch	amaterm:deposit_type/breccia	BRECCIA	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=407
+qldgdm:replacement-deposit	REPLACEMENT DEPOSIT	skos:exactMatch	amaterm:deposit_type/replacement	REPLACEMENT	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=268
+qldgdm:exhalative-related-deposit	EXHALATIVE-RELATED DEPOSIT	skos:relatedMatch	amaterm:deposit_type/sedex	SEDEX	semapv:ManualMappingCuration	0.60	ama:l3a-model	rows=182
+qldgdm:volcanic-hosted-massive-sulphide	VOLCANIC HOSTED MASSIVE SULPHIDE	skos:exactMatch	amaterm:deposit_type/vms	VMS	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=168
+qldgdm:skarn	SKARN	skos:exactMatch	amaterm:deposit_type/skarn	SKARN	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=135
+qldgdm:mafic-volcanic-related-deposit	MAFIC VOLCANIC RELATED DEPOSIT	skos:relatedMatch	amaterm:deposit_type/magmatic	MAGMATIC	semapv:ManualMappingCuration	0.50	ama:l3a-model	rows=91
+qldgdm:dune-deposit	DUNE DEPOSIT	skos:broadMatch	amaterm:deposit_type/placer	PLACER	semapv:ManualMappingCuration	0.70	ama:l3a-model	rows=67
+qldgdm:see-comments	SEE COMMENTS	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=65
+qldgdm:unconformity-related-deposit	UNCONFORMITY-RELATED DEPOSIT	skos:relatedMatch	amaterm:deposit_type/other	OTHER	semapv:ManualMappingCuration	0.50	ama:l3a-model	rows=44
+qldgdm:shoreline-placer	SHORELINE PLACER	skos:broadMatch	amaterm:deposit_type/placer	PLACER	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=18
+qldgdm:diatreme-or-pyroclastic-related-deposits	DIATREME OR PYROCLASTIC-RELATED DEPOSITS	skos:relatedMatch	amaterm:deposit_type/magmatic	MAGMATIC	semapv:ManualMappingCuration	0.50	ama:l3a-model	rows=16

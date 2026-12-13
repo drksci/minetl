@@ -1,0 +1,23 @@
+# curie_map:
+#   qldrescat: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.resource_category.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.resource_category.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC 2017 Resources category (the words before the tonnage in "Resource Ore")
+# object_source: amaterm:measure_category
+# comment: "Resources (1,467 rows). The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of measure_category (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. The reporting code is not stated (reporting_code NOT_STATED; PRE_CODE when the reference year is before 1989: 75 rows)."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldrescat:inferred-mineral-resource	INFERRED MINERAL RESOURCE	skos:exactMatch	amaterm:measure_category/inferred_resource	INFERRED_RESOURCE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=822
+qldrescat:indicated-mineral-resource	INDICATED MINERAL RESOURCE	skos:exactMatch	amaterm:measure_category/indicated_resource	INDICATED_RESOURCE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=410
+qldrescat:measured-mineral-resource	MEASURED MINERAL RESOURCE	skos:exactMatch	amaterm:measure_category/measured_resource	MEASURED_RESOURCE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=159
+qldrescat:probable-ore-reserve	PROBABLE ORE RESERVE	skos:exactMatch	amaterm:measure_category/probable_reserve	PROBABLE_RESERVE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=28
+qldrescat:proved-ore-reserve	PROVED ORE RESERVE	skos:exactMatch	amaterm:measure_category/proved_reserve	PROVED_RESERVE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=25
+qldrescat:measured-indicated-inferred-mineral-resource	MEASURED - INDICATED - INFERRED MINERAL RESOURCE	skos:exactMatch	amaterm:measure_category/measured_indicated_inferred_resource	MEASURED_INDICATED_INFERRED_RESOURCE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=11
+qldrescat:measured-indicated-mineral-resource	MEASURED - INDICATED MINERAL RESOURCE	skos:exactMatch	amaterm:measure_category/measured_indicated_resource	MEASURED_INDICATED_RESOURCE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=5
+qldrescat:inferred-indicated-mineral-resource	INFERRED - INDICATED MINERAL RESOURCE	skos:exactMatch	amaterm:measure_category/indicated_inferred_resource	INDICATED_INFERRED_RESOURCE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=4
+qldrescat:proved-probable-ore-reserve	PROVED - PROBABLE ORE RESERVE	skos:exactMatch	amaterm:measure_category/proved_probable_reserve	PROVED_PROBABLE_RESERVE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=3

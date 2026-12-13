@@ -1,0 +1,35 @@
+# Document type: see docs/SPEC-MODEL.md section 5. Version 1.
+name: document_type
+label: Document type
+description: What a document is; INSPIRE MR cites sources as DocumentCitation
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  COMPANY_REPORT:
+    label: Company report
+    description: A statutory exploration or mining report lodged with the regulator (QLD CR numbers)
+  SURVEY_PUBLICATION:
+    label: Geological survey publication
+    description: Records, bulletins, reports, memoirs of a geological survey
+  GOVERNMENT_REPORT:
+    label: Other government report
+    description: Annual reports of mines departments, wardens' reports
+  JOURNAL_ARTICLE:
+    label: Journal article
+    description: Including government mining journals
+  BOOK:
+    label: Book or monograph
+  THESIS:
+    label: Thesis
+  MAP:
+    label: Map
+  PLAN:
+    label: Mine plan or section
+  WEB_PAGE:
+    label: Web page
+  DATASET:
+    label: Dataset
+  OTHER:
+    label: Other
+  UNKNOWN:
+    label: Unknown

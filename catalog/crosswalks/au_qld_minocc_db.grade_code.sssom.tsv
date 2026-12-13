@@ -1,0 +1,75 @@
+# curie_map:
+#   qldgrade: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.grade_code.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.grade_code.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC 2017 Resources."Commodity Grade" commodity codes (oxide formulas and MINOCC codes)
+# object_source: amaterm:commodity
+# comment: "Resources grade items. The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of commodity (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. CST is cassiterite (as in Total_Ores_Prod CST); MSD is read as mineral sand (unverified)."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldgrade:au	AU	skos:exactMatch	amaterm:commodity/au	AU	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=567
+qldgrade:cu	CU	skos:exactMatch	amaterm:commodity/cu	CU	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=426
+qldgrade:ag	AG	skos:exactMatch	amaterm:commodity/ag	AG	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=213
+qldgrade:zn	ZN	skos:exactMatch	amaterm:commodity/zn	ZN	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=126
+qldgrade:cst	CST	skos:closeMatch	amaterm:commodity/sn	SN	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=112
+qldgrade:pb	PB	skos:exactMatch	amaterm:commodity/pb	PB	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=105
+qldgrade:co	CO	skos:exactMatch	amaterm:commodity/co	CO	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=70
+qldgrade:u3o8	U3O8	skos:closeMatch	amaterm:commodity/u	U	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=55
+qldgrade:sb	SB	skos:exactMatch	amaterm:commodity/sb	SB	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=34
+qldgrade:fe	FE	skos:exactMatch	amaterm:commodity/fe	FE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=33
+qldgrade:ni	NI	skos:exactMatch	amaterm:commodity/ni	NI	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=28
+qldgrade:mo	MO	skos:exactMatch	amaterm:commodity/mo	MO	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=26
+qldgrade:p2o5	P2O5	skos:closeMatch	amaterm:commodity/phos	PHOS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=25
+qldgrade:im	IM	skos:closeMatch	amaterm:commodity/ilmenite	ILMENITE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=23
+qldgrade:oil	OIL	skos:exactMatch	amaterm:commodity/oil	OIL	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=22
+qldgrade:rut	RUT	skos:closeMatch	amaterm:commodity/rutile	RUTILE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=17
+qldgrade:sn	SN	skos:exactMatch	amaterm:commodity/sn	SN	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=15
+qldgrade:zir	ZIR	skos:closeMatch	amaterm:commodity/zr	ZR	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=14
+qldgrade:sc	SC	skos:exactMatch	amaterm:commodity/sc	SC	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=12
+qldgrade:v	V	skos:exactMatch	amaterm:commodity/v	V	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=11
+qldgrade:mt	MT	skos:closeMatch	amaterm:commodity/fe	FE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=11
+qldgrade:wo3	WO3	skos:closeMatch	amaterm:commodity/w	W	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=9
+qldgrade:wolf	WOLF	skos:closeMatch	amaterm:commodity/w	W	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=7
+qldgrade:molb	MOLB	skos:closeMatch	amaterm:commodity/mo	MO	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=7
+qldgrade:mn	MN	skos:exactMatch	amaterm:commodity/mn	MN	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=7
+qldgrade:rhen	RHEN	skos:closeMatch	amaterm:commodity/re	RE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=7
+qldgrade:mg	MG	skos:exactMatch	amaterm:commodity/mg	MG	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=6
+qldgrade:fl	FL	skos:closeMatch	amaterm:commodity/fluor	FLUOR	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=6
+qldgrade:gn	GN	skos:closeMatch	amaterm:commodity/garnet	GARNET	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=4
+qldgrade:gt	GT	skos:closeMatch	amaterm:commodity/gr	GR	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=4
+qldgrade:kao	KAO	skos:closeMatch	amaterm:commodity/kaol	KAOL	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=4
+qldgrade:sis	SIS	skos:closeMatch	amaterm:commodity/silica	SILICA	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=3
+qldgrade:ms	MS	skos:closeMatch	amaterm:commodity/magnesite	MAGNESITE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldgrade:f	F	skos:closeMatch	amaterm:commodity/fluor	FLUOR	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldgrade:as	AS	skos:exactMatch	amaterm:commodity/as	AS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldgrade:msd	MSD	skos:closeMatch	amaterm:commodity/hms	HMS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldgrade:hg	HG	skos:exactMatch	amaterm:commodity/hg	HG	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldgrade:ap	AP	skos:closeMatch	amaterm:commodity/phos	PHOS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldgrade:titmag	TITMAG	skos:closeMatch	amaterm:commodity/fe	FE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2
+qldgrade:bi	BI	skos:exactMatch	amaterm:commodity/bi	BI	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:ti	TI	skos:exactMatch	amaterm:commodity/ti	TI	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:y2o3	Y2O3	skos:closeMatch	amaterm:commodity/y	Y	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:pr2o3	PR2O3	skos:closeMatch	amaterm:commodity/pr	PR	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:bar	BAR	skos:closeMatch	amaterm:commodity/barite	BARITE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:sio	SIO	skos:closeMatch	amaterm:commodity/silica	SILICA	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:ber	BER	skos:closeMatch	amaterm:commodity/be	BE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:in	IN	skos:exactMatch	amaterm:commodity/in	IN	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:sodb	SODB	skos:relatedMatch	amaterm:commodity/other	OTHER	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:sm2o3	SM2O3	skos:closeMatch	amaterm:commodity/sm	SM	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:eu2o3	EU2O3	skos:closeMatch	amaterm:commodity/eu	EU	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:la2o3	LA2O3	skos:closeMatch	amaterm:commodity/la	LA	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:u	U	skos:exactMatch	amaterm:commodity/u	U	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:sche	SCHE	skos:closeMatch	amaterm:commodity/w	W	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:chr	CHR	skos:closeMatch	amaterm:commodity/cr	CR	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:nd2o3	ND2O3	skos:closeMatch	amaterm:commodity/nd	ND	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:dy2o3	DY2O3	skos:closeMatch	amaterm:commodity/dy	DY	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:ceo2	CEO2	skos:closeMatch	amaterm:commodity/ce	CE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:moly	MOLY	skos:closeMatch	amaterm:commodity/mo	MO	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:phr	PHR	skos:closeMatch	amaterm:commodity/phos	PHOS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:ree	REE	skos:exactMatch	amaterm:commodity/ree	REE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1
+qldgrade:y	Y	skos:exactMatch	amaterm:commodity/y	Y	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1

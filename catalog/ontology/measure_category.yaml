@@ -1,0 +1,68 @@
+# Measure category: see docs/SPEC-MODEL.md section 5. Version 1.
+name: measure_category
+label: Measure category
+description: Category of a resource, reserve or endowment estimate. CRIRSCO template categories are the spine (CRIRSCO-UNFC
+  bridging referenced, not copied); combined categories are kept as the source states them, never split
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  MEASURED_RESOURCE:
+    label: Measured mineral resource
+    group: resource
+    crirsco: Measured Mineral Resource
+  INDICATED_RESOURCE:
+    label: Indicated mineral resource
+    group: resource
+    crirsco: Indicated Mineral Resource
+  INFERRED_RESOURCE:
+    label: Inferred mineral resource
+    group: resource
+    crirsco: Inferred Mineral Resource
+  MEASURED_INDICATED_RESOURCE:
+    label: Measured and indicated mineral resource (combined)
+    group: resource
+    combines:
+    - MEASURED_RESOURCE
+    - INDICATED_RESOURCE
+  MEASURED_INDICATED_INFERRED_RESOURCE:
+    label: Measured, indicated and inferred mineral resource (combined)
+    group: resource
+    combines:
+    - MEASURED_RESOURCE
+    - INDICATED_RESOURCE
+    - INFERRED_RESOURCE
+  INDICATED_INFERRED_RESOURCE:
+    label: Indicated and inferred mineral resource (combined)
+    group: resource
+    combines:
+    - INDICATED_RESOURCE
+    - INFERRED_RESOURCE
+  PROVED_RESERVE:
+    label: Proved ore reserve
+    group: reserve
+    crirsco: Proved Mineral Reserve
+  PROBABLE_RESERVE:
+    label: Probable ore reserve
+    group: reserve
+    crirsco: Probable Mineral Reserve
+  PROVED_PROBABLE_RESERVE:
+    label: Proved and probable ore reserve (combined)
+    group: reserve
+    combines:
+    - PROVED_RESERVE
+    - PROBABLE_RESERVE
+  HISTORICAL_ESTIMATE:
+    label: Historical estimate
+    description: An estimate made before or outside a reporting code; never forced into a CRIRSCO category
+    group: other
+  ENDOWMENT:
+    label: Endowment
+    description: Past production plus remaining resources (INSPIRE MR Endowment)
+    group: other
+  UNCLASSIFIED:
+    label: Unclassified
+    description: An estimate the source gives without a category
+    group: other
+  UNKNOWN:
+    label: Unknown
+    group: other

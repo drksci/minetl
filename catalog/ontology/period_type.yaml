@@ -1,0 +1,38 @@
+# Period type: see docs/SPEC-MODEL.md section 5. Version 1.
+name: period_type
+label: Period type
+description: What the time of an activity or measure means; decides whether amounts may be summed
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  INTERVAL:
+    label: Stated interval
+    description: A from and to date or year as the source gives them
+    summable: true
+  CALENDAR_YEAR:
+    label: Calendar year
+    description: 1 January to 31 December
+    summable: true
+  FINANCIAL_YEAR:
+    label: Financial year
+    description: 1 July to 30 June (Australian reporting year)
+    summable: true
+  UNDATED:
+    label: Undated
+    description: An amount with no period stated; summable with other undated rows of the same record set only
+    summable: true
+  CUMULATIVE:
+    label: Cumulative to a date
+    description: A running total to the stated end; never added to intervals
+    summable: false
+  SUMMARY_TOTAL:
+    label: Publisher's total of other rows
+    description: A total the publisher computed from rows also landed (e.g. QLD Total_Ores_Prod); used to check, never summed
+    summable: false
+  AS_AT:
+    label: As at a date
+    description: 'A state at one date: an estimate, a holding, a status'
+    summable: false
+  UNKNOWN:
+    label: Unknown
+    summable: false

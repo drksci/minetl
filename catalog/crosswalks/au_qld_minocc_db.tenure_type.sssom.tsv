@@ -1,0 +1,18 @@
+# curie_map:
+#   qldten: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.tenure_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.tenure_type.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC 2017 Tenure 'Tenure Type'
+# object_source: amaterm:tenure_type
+# comment: "Tenure (3,926 rows). The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of tenure_type (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. "
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldten:mining-lease	MINING LEASE	skos:exactMatch	amaterm:tenure_type/mining_lease	MINING_LEASE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=2548
+qldten:exploration-permit-mineral	EXPLORATION PERMIT MINERAL	skos:broadMatch	amaterm:tenure_type/exploration_permit	EXPLORATION_PERMIT	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=909
+qldten:mining-claim	MINING CLAIM	skos:exactMatch	amaterm:tenure_type/mining_claim	MINING_CLAIM	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=281
+qldten:mineral-development-licence	MINERAL DEVELOPMENT LICENCE	skos:exactMatch	amaterm:tenure_type/mineral_development_licence	MINERAL_DEVELOPMENT_LICENCE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=188
