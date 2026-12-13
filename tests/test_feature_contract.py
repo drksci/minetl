@@ -344,8 +344,8 @@ def test_features_change_no_site_file(tmp_path):
     assert {k: v for k, v in with_feats.items() if k != "features"} == without
     committed = config.DATA / "gold"
 
-    def layer(root):  # the files `gold.write` owns (sources.json is written by `ama.licences`)
-        return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and not str(p.relative_to(root)).startswith("features/") and p.name != "sources.json")
+    def layer(root):  # the files `gold.write` owns (sources.json: `ama.licences`; explore/: `ama.explore`, Track B)
+        return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and not str(p.relative_to(root)).startswith(("features/", "explore/")) and p.name != "sources.json")
 
     assert layer(out) == layer(committed)
     for rel in layer(out):
