@@ -269,6 +269,12 @@
    "note_kinds": [
     "bound"
    ],
+   "note_labels": {
+    "approx": "about",
+    "at_least": "at least",
+    "at_most": "at most",
+    "range": "up to"
+   },
    "survivorship": "max",
    "tables": [
     "silver",

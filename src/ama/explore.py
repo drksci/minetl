@@ -52,10 +52,12 @@ def commodity_values(codes: list[str], terms: dict[str, dict]) -> tuple[list[dic
 def depth_bands() -> dict:
     """The Depth facet's bands from the registry (`depth_m`'s facet: edges and labels), keyed by a stable code for the URL:
     under the first edge `lt10`, between edges `10-30`, from the last edge `ge30`. The last value is Unknown."""
-    f = next(a for a in attributes.attributes("site", "gold") if a["id"] == "depth_m")["facet"]
+    a = next(a for a in attributes.attributes("site", "gold") if a["id"] == "depth_m")
+    f = a["facet"]
     e = f["edges"]
     keys = [f"lt{e[0]:g}"] + [f"{lo:g}-{hi:g}" for lo, hi in zip(e, e[1:])] + [f"ge{e[-1]:g}"]
-    return {"edges": e, "values": keys + [None], "labels": f["labels"] + ["Unknown"]}
+    return {"edges": e, "values": keys + [None], "labels": f["labels"] + ["Unknown"],
+            "how": attributes.registry()["provenance_labels"], "bound": a["note_labels"]}
 
 
 def body(sites: pa.Table, names: dict[str, str], status_terms: dict, terms: dict) -> dict:

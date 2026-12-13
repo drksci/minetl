@@ -27,7 +27,7 @@ source's depth is `unknown`.
   rebuilds that source's silver from committed bronze, checks every column the file already had is identical (except
   `row_hash`, which hashes raw records that bronze does not keep), and takes only the new columns.
 - Gold and `explore/all.json` regenerated; the explore file gains `depth` (`edges`, `values`, `labels`, `i`).
-- Explorer: facet, URL state, chip, drawer line, one smoke assertion (the "30 m and more" count equals a brute-force
+- Explorer: facet, URL state, chip, drawer line, one smoke assertion. No source or region is named in `site/`: the band labels, the words for a provenance code and for a bound come from the registry (`attributes.yaml`) through `explore/all.json`, and the facet carries no "recorded only in" note. To make the rail fit (the existing 'fits without scrolling' assertion), the commodity list shows 5 rows (was 6) and the static 'not in the sources yet' line is gone (the "30 m and more" count equals a brute-force
   count over the facet file). "No depth, tonnage or size in the sources yet" became "No tonnage or size".
 - `derived_from` on `au_nat_mineview`, `au_nat_deposits`, `au_nat_occurrences` (the nine state site sources).
   `values.independent` now collapses a national source into the first listed parent that is among the site's voters, and
@@ -58,7 +58,7 @@ confidences (the `derived_from` effect). Silver: for the 88 site files every pre
 ## Sizes (bytes, before to after)
 | | before | after |
 |---|---|---|
-| `explore/all.json` | 9,579,565 | 9,851,624 |
+| `explore/all.json` | 9,579,565 | 9,851,818 |
 | gold sites (10 files) | 11,389,706 | 11,708,527 |
 | largest gold file | 4,057,864 | 4,060,471 |
 | silver sites (88 files) | 9,796,826 | 10,280,237 |

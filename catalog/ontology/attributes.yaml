@@ -11,6 +11,8 @@
 # catalogue: true = the value comes from the source's catalogue entry, not from the mapping.
 # U1 declares only the attributes that exist today; ontology attributes arrive in U2 (SPEC-UOD section 12).
 version: 1
+# Words the readers' interfaces show for a provenance code and for a note kind; the explorer ships them from here and names none itself.
+provenance_labels: {source: stated by the publisher, derived: read from the publisher's text, inferred: estimated}
 attributes:
   # ---- site
   - {id: site_uid, entity: site, role: key, tables: [silver], type: text}
@@ -33,7 +35,7 @@ attributes:
   - {id: discovery_year, entity: site, label: Discovery year, type: year, tables: [silver, gold], survivorship: min, facet: {control: range}}
   - {id: has_production, entity: site, label: Recorded production, type: flag, tables: [silver, gold], survivorship: max, facet: {control: flag}}
   - {id: has_resource, entity: site, label: Recorded resource, type: flag, tables: [silver], survivorship: none}
-  - {id: depth_m, entity: site, label: Depth, type: number, unit: m, tables: [silver, gold], survivorship: max, note_kinds: [bound], facet: {control: bands, edges: [10, 30], labels: [Under 10 m, 10 to 30 m, 30 m and more]}}
+  - {id: depth_m, entity: site, label: Depth, type: number, unit: m, tables: [silver, gold], survivorship: max, note_kinds: [bound], note_labels: {at_least: at least, at_most: at most, approx: about, range: up to}, facet: {control: bands, edges: [10, 30], labels: [Under 10 m, 10 to 30 m, 30 m and more]}}
   - {id: length_m, entity: site, label: Length of workings, type: number, unit: m, tables: [silver, gold], survivorship: max, note_kinds: [bound]}
   - {id: width_m, entity: site, label: Width of workings, type: number, unit: m, tables: [silver, gold], survivorship: max, note_kinds: [bound]}
   - {id: description, entity: site, label: Description, type: text, tables: [silver, gold], survivorship: first_known, search: true}

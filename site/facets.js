@@ -34,8 +34,7 @@ function model(meta, totals) {
     { key: "admin1", title: "Region", stateKey: "admin1", count: "admin1", values: a1, inCrumbs: true },
     { key: "production", title: "Production", stateKey: "prod", count: "production", values: ["yes", "no", "none"].map((k) => ({ v: k, i: meta.production.values.map(prodKey).indexOf(k), label: PROD[k], short: PROD[k] })),
       note: totals.prodCodes.length ? `${totals.prodCodes.join(", ")} only` : "", noteTitle: `Recorded only in ${totals.prodStates.join(", ")}: ${n(totals.prodKnown)} sites` },
-    { key: "depth", title: "Depth", stateKey: "depth", count: "depth", values: meta.depth.values.map((v, i) => ({ v: v ?? "none", i, label: meta.depth.labels[i], short: meta.depth.labels[i] })),
-      note: totals.depthCodes.length ? `${totals.depthCodes.join(", ")} only` : "", noteTitle: `Depth of the workings is recorded only in ${totals.depthStates.join(" and ")}` },
+    { key: "depth", title: "Depth", stateKey: "depth", count: "depth", values: meta.depth.values.map((v, i) => ({ v: v ?? "none", i, label: meta.depth.labels[i], short: meta.depth.labels[i] })) },
   ];
 }
 const sel = (f, s) => (f.key === "commodity" ? s.cInc : s[f.stateKey]);

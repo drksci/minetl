@@ -5,8 +5,6 @@ import { esc, n, mark, link, km } from "./ui.js";
 import { fmtLL } from "./facets.js";
 
 const RULE = { self: "The record this site is built on", pin: "Merged by hand (a pinned pair)", xref: "A cross-reference in the source names this record", name_exact: "Same name, close by", name_geo: "Similar name, close by" };
-const HOW = { source: "stated by the publisher", derived: "read from the publisher’s text", inferred: "estimated" };
-const BOUND = { at_least: "at least ", at_most: "at most ", approx: "about ", range: "up to " };
 const BEARINGS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
 export function distBearing(lat1, lon1, lat2, lon2) {
@@ -125,7 +123,7 @@ export class Drawer {
     if (!d) return band ? esc(meta.depth.labels[X.depth[this.i]]) : '<span class="mute">Not recorded</span>';
     if (d.depth_m == null) return '<span class="mute">Not recorded</span>';
     const g = d.depth_c >= 0.8 ? "high" : d.depth_c >= 0.5 ? "medium" : "low";
-    return `${BOUND[d.depth_n] || ""}${n(Math.round(d.depth_m * 10) / 10)} m<br><span class="mute">${esc(HOW[d.depth_p] || d.depth_p)} · ${g} confidence</span>`;
+    return `${meta.depth.bound[d.depth_n] ? meta.depth.bound[d.depth_n] + " " : ""}${n(Math.round(d.depth_m * 10) / 10)} m<br><span class="mute">${esc(meta.depth.how[d.depth_p] || d.depth_p)} · ${g} confidence</span>`;
   }
 
   paintSources() {
