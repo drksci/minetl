@@ -333,6 +333,7 @@
    "objects": [
     {
      "bytes": 503696,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 407,
      "sha256": "0174c7ff6233798d9cac2886626482963566ee0840810cab4b6c2719c02e85c9",
@@ -340,6 +341,7 @@
     },
     {
      "bytes": 4758,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "240d8aaf9fbc271e27ad6e7378f62e0429a917e87c688396f882de3243ee2367",
      "uri": "ama://evidence/au_qld_abandonedmines/105/240d8aaf9fbc271e27ad6e7378f62e0429a917e87c688396f882de3243ee2367.layer.json"
@@ -407,6 +409,7 @@
    "objects": [
     {
      "bytes": 40531,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 38,
      "sha256": "ab4843e6a8e379136a8591aa65c1c01c2c34016e49aa209de8ab24dd925c51c0",
@@ -414,6 +417,7 @@
     },
     {
      "bytes": 4840,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "d3557460dcb06d21b9b725a0d17ed4bdde30bc3b4e4a9603eefd09647fd18948",
      "uri": "ama://evidence/au_qld_abandonedmines/110/d3557460dcb06d21b9b725a0d17ed4bdde30bc3b4e4a9603eefd09647fd18948.layer.json"
@@ -473,6 +477,7 @@
    "objects": [
     {
      "bytes": 1898868,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 99,
      "sha256": "307642b6207c50a49be3fc4ae8a24adf1bc485b1743ee239ab47b0fe33473f84",
@@ -480,6 +485,7 @@
     },
     {
      "bytes": 6283,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "5ea497a877238d45b1756642cbe19012ea79f52d594f7650a2cd371cea55ec67",
      "uri": "ama://evidence/au_qld_abandonedmines/14/5ea497a877238d45b1756642cbe19012ea79f52d594f7650a2cd371cea55ec67.layer.json"
@@ -527,6 +533,7 @@
    "objects": [
     {
      "bytes": 760,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 2,
      "sha256": "e6f893187cc29db21e784e697fef7c49181aa5570a11c654c762b7bc79d2127c",
@@ -534,6 +541,7 @@
     },
     {
      "bytes": 5115,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "c5044fc7f3818b89836e2ee2bedd9dc3825b248016eb840a8973234f33471a99",
      "uri": "ama://evidence/au_qld_abandonedmines/25/c5044fc7f3818b89836e2ee2bedd9dc3825b248016eb840a8973234f33471a99.layer.json"
@@ -581,6 +589,7 @@
    "objects": [
     {
      "bytes": 137270,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 1028,
      "sha256": "380060a39c12df5ea5a8d87d7ea4c450bd8d63603199a3287f61631088e18bc1",
@@ -588,6 +597,7 @@
     },
     {
      "bytes": 12594,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "0b88df7a6ca82ff7db1db4770979f8cc64f00252e4d72df2683dec953420793f",
      "uri": "ama://evidence/au_qld_abandonedmines/44/0b88df7a6ca82ff7db1db4770979f8cc64f00252e4d72df2683dec953420793f.layer.json"
@@ -655,6 +665,7 @@
    "objects": [
     {
      "bytes": 2248273,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 10439,
      "sha256": "5b0d8e6df45fcd5a1e4a483ac69893b6b8382cb0dd80b17f339279e61b56ad2c",
@@ -662,6 +673,7 @@
     },
     {
      "bytes": 10403,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "a6d8d4881f19bf74c5149861ca6de9ce691cac30e444aa35dc0e8bbbc80ae128",
      "uri": "ama://evidence/au_qld_abandonedmines/45/a6d8d4881f19bf74c5149861ca6de9ce691cac30e444aa35dc0e8bbbc80ae128.layer.json"
@@ -709,6 +721,7 @@
    "objects": [
     {
      "bytes": 121387,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 337,
      "sha256": "55a993ef906ab952084d60e131ea03ffaa37867b4542bb901e5c7c681f15f19e",
@@ -716,6 +729,7 @@
     },
     {
      "bytes": 4639,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "195c7f2a2b48a23c888ed2a2232dae2bf150d58ebe68e7e633f73476cfb38444",
      "uri": "ama://evidence/au_qld_abandonedmines/60/195c7f2a2b48a23c888ed2a2232dae2bf150d58ebe68e7e633f73476cfb38444.layer.json"
@@ -783,6 +797,7 @@
    "objects": [
     {
      "bytes": 1438610,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 275,
      "sha256": "d88b8c8652f2c0a53476ebe426a73703664f6ab974de1921e9acc281ceb36eef",
@@ -790,6 +805,7 @@
     },
     {
      "bytes": 6164,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "e085bf039778d572875b6bd167e46519d59696454fa461030b1bd45770d9dacc",
      "uri": "ama://evidence/au_qld_abandonedmines/62/e085bf039778d572875b6bd167e46519d59696454fa461030b1bd45770d9dacc.layer.json"
@@ -845,6 +861,7 @@
    "objects": [
     {
      "bytes": 1365407,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 8345,
      "sha256": "82843a7c53cd06367ee1cd081d45338de8cc6e96215514cb17156375d83a454f",
@@ -852,6 +869,7 @@
     },
     {
      "bytes": 6429,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "eea7887526e8ca1b0f770c69125498cb8009ca730d7dbb1b85c929497c8cc152",
      "uri": "ama://evidence/au_qld_abandonedmines/63/eea7887526e8ca1b0f770c69125498cb8009ca730d7dbb1b85c929497c8cc152.layer.json"
@@ -919,6 +937,7 @@
    "objects": [
     {
      "bytes": 37945,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 166,
      "sha256": "f5329aadd5409cfb267f3aebf3147c711ba669fb891b1ad286e4fe2cab8f01e4",
@@ -926,6 +945,7 @@
     },
     {
      "bytes": 5158,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "06665dfe1c414d4dba06b80c0157e5de1d2592e4880314b49043c067acfaa211",
      "uri": "ama://evidence/au_qld_abandonedmines/65/06665dfe1c414d4dba06b80c0157e5de1d2592e4880314b49043c067acfaa211.layer.json"
@@ -993,6 +1013,7 @@
    "objects": [
     {
      "bytes": 25513,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 113,
      "sha256": "03260bdd211dcadbe50ab8a704085aa73b64e1d5c98511bfa0575248b24e07db",
@@ -1000,6 +1021,7 @@
     },
     {
      "bytes": 5660,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "8ed4b74e01ca5d775c97d4ec724434f9557c9444233072dc3a806ddfd2f26de3",
      "uri": "ama://evidence/au_qld_abandonedmines/70/8ed4b74e01ca5d775c97d4ec724434f9557c9444233072dc3a806ddfd2f26de3.layer.json"
@@ -1067,6 +1089,7 @@
    "objects": [
     {
      "bytes": 386097,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 1714,
      "sha256": "6a979719016be101d78cab85a24a2be412affa0f81cf5098f59ddb4e6b5a93d6",
@@ -1074,6 +1097,7 @@
     },
     {
      "bytes": 5003,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "c3fc1de8dc6b25acef37e2e29a326bb2dad3ca7733fb391b522c7fd2c3110abc",
      "uri": "ama://evidence/au_qld_abandonedmines/75/c3fc1de8dc6b25acef37e2e29a326bb2dad3ca7733fb391b522c7fd2c3110abc.layer.json"
@@ -1141,6 +1165,7 @@
    "objects": [
     {
      "bytes": 492843,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 118,
      "sha256": "7dd0365f9017916a4eb59242a8d1f3bd7109e8c4b66525a0f6684262dd0efad6",
@@ -1148,6 +1173,7 @@
     },
     {
      "bytes": 7499,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "a4c59f025920f80907467bb255e3c464994bb7a59dedc8bc56dd80326e8f3b8b",
      "uri": "ama://evidence/au_qld_abandonedmines/85/a4c59f025920f80907467bb255e3c464994bb7a59dedc8bc56dd80326e8f3b8b.layer.json"
@@ -1215,6 +1241,7 @@
    "objects": [
     {
      "bytes": 1012455,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 110,
      "sha256": "c3fa58baf2d2c4e6aecd6bb335a3ebc4054fcf620dbfc4adfb817d1d61136fed",
@@ -1222,6 +1249,7 @@
     },
     {
      "bytes": 41366,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "04f0efa33b9f59adc44dd863facc395cbaaef28a03fe201c53e72c53f8fdf41a",
      "uri": "ama://evidence/au_qld_abandonedmines/90/04f0efa33b9f59adc44dd863facc395cbaaef28a03fe201c53e72c53f8fdf41a.layer.json"
@@ -1289,6 +1317,7 @@
    "objects": [
     {
      "bytes": 2218784,
+     "hash_of": "ndjson",
      "role": "data",
      "rows": 424,
      "sha256": "c95755d1af9a0ba9b3e0881e59dc78bddd6d73cc95b529b1bc65c93ec460baf3",
@@ -1296,6 +1325,7 @@
     },
     {
      "bytes": 16647,
+     "hash_of": "bytes",
      "role": "meta",
      "sha256": "e88b31f35bdc4778b2fb755f00e5459dbf49c542a07679adefef53b71da0743f",
      "uri": "ama://evidence/au_qld_abandonedmines/95/e88b31f35bdc4778b2fb755f00e5459dbf49c542a07679adefef53b71da0743f.layer.json"

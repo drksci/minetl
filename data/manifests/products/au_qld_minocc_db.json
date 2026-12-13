@@ -40,6 +40,7 @@
    "objects": [
     {
      "bytes": 44594759,
+     "hash_of": "bytes",
      "role": "original",
      "sha256": "6ad8fef2b4e8d0b41b2d6ade205c6a1b26f4e3531e43a3ee6e23aa78a780fe43",
      "uri": "ama://evidence/au_qld_minocc_db/6ad8fef2b4e8d0b41b2d6ade205c6a1b26f4e3531e43a3ee6e23aa78a780fe43.zip"

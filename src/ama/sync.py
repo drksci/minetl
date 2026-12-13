@@ -71,7 +71,8 @@ def _land(store, pid: str, p: dict, t, fetched, previous: dict | None, now: dt.d
     if fetched.meta is not None:
         objects.append(evidence.write_meta(store, pid, t.id, *fetched.meta))
     entry = {
-        "objects": [{"role": o.role, "uri": o.uri, "sha256": o.sha256, "bytes": o.bytes, **({"rows": o.rows} if o.rows is not None else {})}
+        "objects": [{"role": o.role, "uri": o.uri, "sha256": o.sha256, "hash_of": "ndjson" if o.role == "data" else "bytes",
+                     "bytes": o.bytes, **({"rows": o.rows} if o.rows is not None else {})}
                     for o in objects],
         "rows_landed": landed, "rows_published": t.rows, "fields": t.fields, "geometry": t.geometry, "key": t.key,
         "crs": fetched.crs, "modified": t.modified, "access_step": fetched.step, "access": fetched.attempts,
