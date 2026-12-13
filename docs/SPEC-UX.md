@@ -95,7 +95,7 @@ Rules:
   in a small legend that doubles as a filter. Always a text label or shape as well as colour.
 - Hover gives a preview card; click selects and opens the drawer; the list highlights in step.
 - Layers panel: basemap (Mapbox styles per D39, MapLibre and open tiles as fallback),
-  and overlays from the resource registry through our proxy as they land (geology,
+  and overlays as they land, as static files where licensed (SPEC-RESOURCES section 3) (geology,
   tenure, terrain, imagery by date).
 - Keyboard: every control reachable; arrow keys move through results and the map follows;
   `/` focuses search; `Esc` closes the drawer. Visible focus, WCAG AA contrast, reduced

@@ -5,6 +5,9 @@ ids are those of [docs/DELEGATION.md](docs/DELEGATION.md).
 
 ## Rules
 
+0. **This is a public website and index, not a service**: static pages, the explorer and
+   downloadable files. No public API, accounts or keys (D61).
+
 1. **Every milestone ends with something deployed to production and usable.**
 2. **At most three items in progress at once**: the milestone being built, the review or
    design for the next one, and one light chore. Nothing else starts until one finishes.
@@ -62,6 +65,7 @@ crawlable pages (owner direction, DECISIONS D60). M1 already moves the explorer 
 | Landing | what it is, live counts, state picker, featured sites, entry to the explorer, sources and licences; plain HTML |
 | Index pages, static and interlinked | by state; by commodity; by status; state by commodity ("gold in Queensland"); by district or goldfield as boundaries arrive; each paginated, with counts, breadcrumbs, a light map, and a link to the same selection in the explorer |
 | One page per site | the card (provenance, licence, version), rendered by the Worker on request and cached, complete without JavaScript |
+| Data section, static and generated from the pinned edition and the registry (Quinten's console adapted to a public reader, read-only) | `/data/` overview with editions, counts, downloads and how to cite; `/data/sources/` and one page per source (publisher, access, licence, cadence, sync history, row counts, field mappings, known issues); `/data/tables/` and one page per table (schema, keys, sample rows); `/data/ontology/` (vocabularies with each source's raw values and counts); `/data/pipeline/` (stages, versions, changelog); `/data/licences/` |
 | Search visibility | canonical URLs from the id scheme, sitemap index split by type, JSON-LD (Place, Dataset, BreadcrumbList, ItemList), titles and descriptions generated from the data, no thin pages (an index with too few sites is merged upward or marked noindex), robots and llms.txt in line with drksci.com |
 
 Tasks C1, S1, S2, S3. Exit: any site's URL and any index URL opens a complete page with
@@ -97,7 +101,7 @@ first score against gauges. Design: Opus, high. Build: Sonnet, medium.
 |---|---|---|
 | Document acquisition queue and the plans dataset | Q1, DS, PL1 to PL4 | NT and SA first; Queensland after its download test; company reports private until publishers answer |
 | Imagery chips and per-site terrain | IM1 to IM4, T9 | |
-| Live-resource proxy and map overlays | R1, R2 | |
+| Resource registry; map overlays as static files, or a narrow pass-through where a licence forbids a copy | R1, R2 | no public API (D61) |
 | Workings and hazards layer; district boundaries | T8, R1 subset | feeds M1's later refinements |
 | Interest calibration | I1, I2 | M1 shows provisional tiers only |
 | Identifier crosswalk and resolver | ID1, ID2 | |
