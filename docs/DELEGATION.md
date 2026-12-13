@@ -444,6 +444,20 @@ Read SPEC-UX.md section 10 for the split. UX0 is a static prototype on real data
 workers.dev preview, the existing smoke test still passing, and the budgets of SPEC-UX
 section 9 asserted. No production deploy from a task session.
 
+### OS1. OpenSpec migration and roadmap (Sonnet, medium, with Haiku, low, for per-file back-fill; lead reviews)
+
+Depends on: pull request #27 merged. Create `openspec/` by hand in the tool's format
+(the installer is not run by a session): one capability spec per domain with
+`## Purpose` and `## Requirements`, each requirement stating SHALL or MUST on the line
+after its header and at least one `#### Scenario:` with WHEN and THEN; requirements are
+moved out of `docs/SPEC-*.md`, which keep the design narrative and a pointer. One change
+per feature ever requested, done ones archived with tasks ticked and their pull requests
+linked. `scripts/roadmap.py` generates `ROADMAP.md` grouped by dossier (AMA, Prospecta,
+drksci.com integration, platform and data) from the `openspec/` tree and the delegation
+plan's model and effort; CI runs `npx @fission-ai/openspec validate --all --strict`, the
+archived check, and `roadmap.py --check`. Done when: CI is green and the report gives
+counts of done, in progress, proposed and blocked, and anything found missing.
+
 ### W1. Weather port and wet-area footprint (Sonnet, medium)
 
 Read SPEC-WATER.md. SILO and Open-Meteo adapters behind one port, the cell index of
