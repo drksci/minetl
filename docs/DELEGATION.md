@@ -32,6 +32,7 @@ T1 done ─ T2 (sonnet) ─ G2 ─ T3 (opus) ─ G3 ─ T4 (sonnet) ─ G4 ─ T
         ─ T6 (haiku), T11 (sonnet) when convenient
 P1 (opus) ─ P2 (lead/opus) ─ P3 (opus) ─ P5, P6 (sonnet);  P4, P7 (sonnet) after T8 and T7
 CG1, CG2 (sonnet) ─ CG3, CG4 (sonnet) ─ CG5 (haiku + opus), after the prospecting tasks they depend on
+C1 (sonnet) can start now; C2, C3 follow. B1 (lead/opus) ─ B2 (sonnet) ─ B3 ─ B4 after the first sheet is published
 ```
 
 Gate checklist (every gate):
@@ -276,6 +277,42 @@ SPEC-CARTERGRAPH section 1; compare the two vector PDF routes in CARTOGRAPHY.md.
 
 Depends on: P3, CG1. Recipes for the candidate sheets; for each, the count of hold-out
 sites and a keep-or-drop call.
+
+### C1. Card schema and generators (Sonnet; schema reviewed by the lead or Opus)
+
+Depends on: T7. Read `docs/SPEC-CARDS.md`. Files: `src/ama/cards/**`,
+`catalog/card.schema.json`, `catalog/card.context.jsonld`, tests. Start with dataset and
+site cards, which need nothing unbuilt; the CI check that every published entity has a
+valid card; changelog entries only on a content-hash change.
+
+### C2. Card component (Sonnet)
+
+Depends on: C1, T4. The compact and expanded card, version switcher and compare view
+in the app, from the mockups.
+
+### C3. Embedding cards in downloads (Sonnet)
+
+Depends on: C1 and the writer it embeds into (P6, P7, B2). PDF, EPUB, bundles, Parquet
+and GeoTIFF, each with a read-back test.
+
+### B1. Book templates and editorial rules (lead or Opus)
+
+Depends on: CG4. Read `docs/SPEC-PUBLICATIONS.md`. The Typst template for the A4 guide,
+the authored text (how-to, legend, notices, method), and the rules for drafted text.
+Settle the two open points in section 3 first.
+
+### B2. Book build: PDF and EPUB (Sonnet)
+
+Depends on: B1, CG1. Recipes, chapter and volume components, the EPUB writer, and every
+check in section 4, including EPUBCheck in CI.
+
+### B3. Pilot volume: Palmer River guide (Sonnet build; Opus review of drafted text against sources)
+
+Depends on: B2 and a published sheet `CG-AU-001`.
+
+### B4. Book pages and feed entries (Sonnet), state-volume recipes (Haiku)
+
+Depends on: B3, CG3.
 
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 

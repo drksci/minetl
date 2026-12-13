@@ -29,6 +29,8 @@ Companion specs, each read only by the tasks that need it:
 | [SPEC-EXPORT.md](SPEC-EXPORT.md) | "Send to..." bundles for mapping apps and devices | design only |
 | [CARTOGRAPHY.md](CARTOGRAPHY.md) | basemap, styles, print pipeline, design review checklist | guidance |
 | [SPEC-CARTERGRAPH.md](SPEC-CARTERGRAPH.md) | Cartergraph, the publishing imprint for prospecting maps at `/dossier-cartergraph`; identity, editions, mockups | design only |
+| [SPEC-PUBLICATIONS.md](SPEC-PUBLICATIONS.md) | goldfield guides and regional volumes as PDF, EPUB and web | design only |
+| [SPEC-CARDS.md](SPEC-CARDS.md) | a generated card for every site, map, book, model and dataset | design only |
 
 Section 14 says exactly what has been run.
 
