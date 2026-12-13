@@ -114,8 +114,8 @@ A session that needs a design choice stops and asks the lead (D84).
 |---|---|---|---|
 | L1 Evidence | catalogue of products, adapters, access ladder, evidence store, manifests, `ama.sync`, the evidence workflow (4, 12, 13 items 1, 2, 9) | Sonnet medium | brief below |
 | L2 Stage and profile | lossless stage, column profiles, relationship discovery, record ledger, generated completeness matrix (5, 13) | Sonnet medium | built in parallel with L1 against L1's fixed file layout; draft pull request `claude/l2-stage`, awaiting the lead's review |
-| L3a Model design | attribute registry for the entity kinds, statement schema, Queensland mappings and reference records (6, 7, 13.2, 14) | Opus high | after L2 |
-| L3b Model build | mapping engine, canonical tables, resolution on them, views that reproduce today's gold (6 to 9) | Sonnet medium | after L3a |
+| L3a Model design | attribute registry for the entity kinds, statement schema, Queensland mappings and reference records (6, 7, 13.2, 14) | Opus high | done: `docs/SPEC-MODEL.md`, `catalog/model/`, Queensland mappings and crosswalks |
+| L3b Model build | mapping engine, canonical tables, resolution on them, views that reproduce today's gold (6 to 9) | Sonnet medium | brief below; after L2 |
 | L4a The Australian catalogue | every Australian publisher's full product declared in the catalogue, discovered, and landed and staged locally to prove it (4, 10) | Sonnet medium | in review: draft pull request `claude/l4a-catalogue`; brief below |
 | L4 Compiler and the rest of Australia | mapping compiler; every product of L4a mapped (7.2) | Sonnet medium builds; Opus high reviews mappings | after L3b |
 | L5 Switch | the Hub as the only store, editions by lockfile, explorer and pages rebuilt (12) | Sonnet medium | after L4 |
@@ -285,6 +285,69 @@ balances; `python -m ama.completeness --check` passes on the committed file. The
 (`docs/handoffs/2026-12-13-l2-stage.md`) says what ran with counts, the choices made and what did not run. Draft
 pull request; not marked ready, not merged.
 
+### L4a. The Australian catalogue (Sonnet, medium)
+
+**Goal.** `catalog/products/au.yaml` declares every product of every Australian publisher of mine, mineral-occurrence,
+workings and report-index data, so that `ama.sync --discover-only` lists every table with the publisher's count and the
+completeness matrix shows the whole picture. For each product: adapter, URL, family (`registry`, `documents`, `context`;
+SPEC-INGEST 4.1), licence fields (copied from the matching source in `catalog/sources/au.yaml` where one exists;
+otherwise the publisher's own statement, with `licence_evidence` recorded honestly, `inferred` or `unconfirmed`, and what
+was read), `tables: all`, `exclude:` with a written reason per excluded table, a `budget`, and the access step it needs.
+Another session (L3b) builds the canonical model in `src/ama/model/`, `gold.py`, `schema.py`, `ids.py`, `sitepages.py`
+and `src/ama/stage/stage.py`: do not edit those. Paths of this layer: `catalog/products/`, `src/ama/acquire/` (only where
+an adapter needs a fix or a new capability), `tests/test_acquire_*.py`, `data/manifests/products/`,
+`docs/completeness-known.yaml`, `docs/COSTS.md` and the handoff.
+
+**What to declare** (the lead's survey of 2026-12-13; verify each against the service before relying on it):
+- Queensland: the GSQ Open Data Portal report index as a `documents` product (CKAN, `package_search?fq=type:report`
+  gave 107,679 reports, `map-collection` 10,958). Index metadata only, never the files. This needs the `package` adapter
+  to page a CKAN search into a table (a `ckan_search` mode) with a test.
+- New South Wales: check the exclusions of `au_nsw_gs` and `au_nsw_public_gs` against the family rules; NSW mine
+  rehabilitation data if a service is found.
+- Victoria: the WFS `opendata.maps.vic.gov.au` has 511 types; one product with an explicit include list of the mining
+  types (minsite, mineralp, shaft, mineral, minhst, min, minten, former_mining_features_crown, gratmin, the coal types);
+  tenement and lease types are `context`.
+- South Australia: the two SARIG WFS (46 mines and mineral deposits types; the mining projects). The commodity and all_*
+  layers are filtered views of `all_mines_and_mineral_deposits`: land them (they are cheap) and say so in a note, or
+  exclude with that reason.
+- Western Australia: the SLIP Industry_and_Mining MapServer (MINEDEX layer 0 registry; WAMEX layer 22, 119,296 rows,
+  documents; tenements, drillholes and geophysics context), the MINEDEX relational extract (DASC file 3981, nine
+  tables) and the WABMINES package (DASC file 4011) as `package` products.
+- Tasmania: the ArcGIS folder `MRT`: Mineral_Occurrences, MRT_AGSON, Mineral_Resources_Tasmania_OGC (50 layers),
+  Map_Indexes (DocumentIndex is documents), HistoricIndexesLIST.
+- Northern Territory: the MODAT package (GEMIS handle 1/81745), the STRIKE CSV downloads (MINERALOCCURRENCES,
+  MINESITES), the GEMIS report index through its DSpace REST API (30,943 mineral exploration reports; a `dspace_search`
+  mode like the CKAN one), and the geoserver `geology.data.nt.gov.au` only through the pinned certificate of D70.
+- Geoscience Australia: the earth-resource WFS is declared; add the Australian Operating Mines and the critical
+  minerals products if they have stable addresses. The ACT has no product of its own: say so in a note.
+
+**Access (D83).** A plain polite request first; if a host refuses or answers a browser check, the headless browser step is
+allowed; record the step per product. One request at a time per host with pauses, honest User-Agent on step 1, no CAPTCHA
+solving, no logins, no credentials from a site's code. Never call a source blocked: record what was tried.
+
+**Do.** (1) Declare the products and run `ama.sync --discover-only` for all; the per-product table goes in the pull request
+and the discovery manifests are committed. (2) Land and stage locally, to prove the adapters (nothing but manifests is
+committed): every `registry` table of South Australia, Tasmania, the Northern Territory, Western Australia (both packages
+included) and Geoscience Australia, and the `documents` indexes, within each product's budget; skip anything over about 300
+MB and say so; rows landed equal the publisher's count or the table carries a written reason; then
+`uv run python -m ama.stage --product <id>`, reporting staged rows and whether each ledger balances; report whether mdbtools
+reads the 2010-format NT `.accdb` and, if not, what was tried (no Java dependency without asking). (3) Evidence here is
+local only: manifests carry `"store": "local"` at product level when the objects are not on the Hub, and the completeness
+generator shows such tables as `partial (landed in a session; not yet in the evidence store)`. (4) Fix or extend adapters only
+where a real product needs it, each with an offline test. (5) Regenerate `docs/SOURCE-COMPLETENESS.md` with
+`uv run python -m ama.completeness` and remove the rows of `docs/completeness-known.yaml` that a manifest now covers.
+(6) Update the upstream-servers row of `docs/COSTS.md` with the hosts and request volumes measured.
+
+**Pace.** Plan first, one pass; run only the tests touched, not the full suite; push once per piece of work; do not wait on
+CI (it is not running) and do not try to fix red checks that show zero steps. If a design choice is open choose the simplest
+and list it in the handoff; if it would change the manifest contract `src/ama/stage/manifest_reader.py` reads, stop and ask the
+lead.
+
+**Done when** discovery lists every declared product; the products in step 2 are landed and staged locally with counts equal
+to the publishers' or reasons written; the matrix is regenerated; `docs/handoffs/2026-12-13-l4a-catalogue.md` says what ran
+with counts per product, the access step each needed, what was skipped and why, and the choices made. Do not mark the pull
+request ready and do not merge.
+
 ### L3b. Model build (Sonnet, medium)
 
 **Goal.** The canonical model of `docs/SPEC-MODEL.md` built and run for Queensland: statements, entities and
@@ -389,69 +452,6 @@ companion spec the task names (map tasks T4, P5, P6 and P7 also read
 `docs/CARTOGRAPHY.md` and record its checklist in the pull request); work on branch `claude/<task id>-<slug>` created from
 `claude/ama-foundation`; open a **draft** pull request with base `claude/ama-foundation`;
 follow SPEC section 13; finish by reporting what ran, with counts, and what did not.
-
-### L4a. The Australian catalogue (Sonnet, medium)
-
-**Goal.** `catalog/products/au.yaml` declares every product of every Australian publisher of mine, mineral-occurrence,
-workings and report-index data, so that `ama.sync --discover-only` lists every table with the publisher's count and the
-completeness matrix shows the whole picture. For each product: adapter, URL, family (`registry`, `documents`, `context`;
-SPEC-INGEST 4.1), licence fields (copied from the matching source in `catalog/sources/au.yaml` where one exists;
-otherwise the publisher's own statement, with `licence_evidence` recorded honestly, `inferred` or `unconfirmed`, and what
-was read), `tables: all`, `exclude:` with a written reason per excluded table, a `budget`, and the access step it needs.
-Another session (L3b) builds the canonical model in `src/ama/model/`, `gold.py`, `schema.py`, `ids.py`, `sitepages.py`
-and `src/ama/stage/stage.py`: do not edit those. Paths of this layer: `catalog/products/`, `src/ama/acquire/` (only where
-an adapter needs a fix or a new capability), `tests/test_acquire_*.py`, `data/manifests/products/`,
-`docs/completeness-known.yaml`, `docs/COSTS.md` and the handoff.
-
-**What to declare** (the lead's survey of 2026-12-13; verify each against the service before relying on it):
-- Queensland: the GSQ Open Data Portal report index as a `documents` product (CKAN, `package_search?fq=type:report`
-  gave 107,679 reports, `map-collection` 10,958). Index metadata only, never the files. This needs the `package` adapter
-  to page a CKAN search into a table (a `ckan_search` mode) with a test.
-- New South Wales: check the exclusions of `au_nsw_gs` and `au_nsw_public_gs` against the family rules; NSW mine
-  rehabilitation data if a service is found.
-- Victoria: the WFS `opendata.maps.vic.gov.au` has 511 types; one product with an explicit include list of the mining
-  types (minsite, mineralp, shaft, mineral, minhst, min, minten, former_mining_features_crown, gratmin, the coal types);
-  tenement and lease types are `context`.
-- South Australia: the two SARIG WFS (46 mines and mineral deposits types; the mining projects). The commodity and all_*
-  layers are filtered views of `all_mines_and_mineral_deposits`: land them (they are cheap) and say so in a note, or
-  exclude with that reason.
-- Western Australia: the SLIP Industry_and_Mining MapServer (MINEDEX layer 0 registry; WAMEX layer 22, 119,296 rows,
-  documents; tenements, drillholes and geophysics context), the MINEDEX relational extract (DASC file 3981, nine
-  tables) and the WABMINES package (DASC file 4011) as `package` products.
-- Tasmania: the ArcGIS folder `MRT`: Mineral_Occurrences, MRT_AGSON, Mineral_Resources_Tasmania_OGC (50 layers),
-  Map_Indexes (DocumentIndex is documents), HistoricIndexesLIST.
-- Northern Territory: the MODAT package (GEMIS handle 1/81745), the STRIKE CSV downloads (MINERALOCCURRENCES,
-  MINESITES), the GEMIS report index through its DSpace REST API (30,943 mineral exploration reports; a `dspace_search`
-  mode like the CKAN one), and the geoserver `geology.data.nt.gov.au` only through the pinned certificate of D70.
-- Geoscience Australia: the earth-resource WFS is declared; add the Australian Operating Mines and the critical
-  minerals products if they have stable addresses. The ACT has no product of its own: say so in a note.
-
-**Access (D83).** A plain polite request first; if a host refuses or answers a browser check, the headless browser step is
-allowed; record the step per product. One request at a time per host with pauses, honest User-Agent on step 1, no CAPTCHA
-solving, no logins, no credentials from a site's code. Never call a source blocked: record what was tried.
-
-**Do.** (1) Declare the products and run `ama.sync --discover-only` for all; the per-product table goes in the pull request
-and the discovery manifests are committed. (2) Land and stage locally, to prove the adapters (nothing but manifests is
-committed): every `registry` table of South Australia, Tasmania, the Northern Territory, Western Australia (both packages
-included) and Geoscience Australia, and the `documents` indexes, within each product's budget; skip anything over about 300
-MB and say so; rows landed equal the publisher's count or the table carries a written reason; then
-`uv run python -m ama.stage --product <id>`, reporting staged rows and whether each ledger balances; report whether mdbtools
-reads the 2010-format NT `.accdb` and, if not, what was tried (no Java dependency without asking). (3) Evidence here is
-local only: manifests carry `"store": "local"` at product level when the objects are not on the Hub, and the completeness
-generator shows such tables as `partial (landed in a session; not yet in the evidence store)`. (4) Fix or extend adapters only
-where a real product needs it, each with an offline test. (5) Regenerate `docs/SOURCE-COMPLETENESS.md` with
-`uv run python -m ama.completeness` and remove the rows of `docs/completeness-known.yaml` that a manifest now covers.
-(6) Update the upstream-servers row of `docs/COSTS.md` with the hosts and request volumes measured.
-
-**Pace.** Plan first, one pass; run only the tests touched, not the full suite; push once per piece of work; do not wait on
-CI (it is not running) and do not try to fix red checks that show zero steps. If a design choice is open choose the simplest
-and list it in the handoff; if it would change the manifest contract `src/ama/stage/manifest_reader.py` reads, stop and ask the
-lead.
-
-**Done when** discovery lists every declared product; the products in step 2 are landed and staged locally with counts equal
-to the publishers' or reasons written; the matrix is regenerated; `docs/handoffs/2026-12-13-l4a-catalogue.md` says what ran
-with counts per product, the access step each needed, what was skipped and why, and the choices made. Do not mark the pull
-request ready and do not merge.
 
 ### T1. Fetch kinds `arcgis` and `csv_zip`, with QLD and NT (Sonnet): done
 
