@@ -15,6 +15,12 @@ on:
       products:
         description: "Space-separated product ids (blank = all)"
         required: false
+      pin_product:
+        description: "A pinned package product to supply an owner copy for (with pin_url)"
+        required: false
+      pin_url:
+        description: "URL of an owner-supplied copy of pin_product, fetched with a plain request and stored only if it matches the pin (sha256 and size)"
+        required: false
 permissions:
   contents: write
   pull-requests: write
@@ -55,6 +61,12 @@ jobs:
           prefixes=$(uv run python -c "from ama.acquire import catalog; print(' '.join(f'{k}/' for k, p in catalog.load().items() if p.get('pin')))")
           # shellcheck disable=SC2086 # a space-separated list of prefixes; splitting is intended
           uv run python -m ama.acquire.hub pull "$BUCKET" $prefixes
+      - name: Store an owner-supplied copy of a pinned product (D83 step 5)
+        if: inputs.pin_url != '' && inputs.pin_product != ''
+        env:
+          PIN_PRODUCT: ${{ inputs.pin_product }}
+          PIN_URL: ${{ inputs.pin_url }}
+        run: uv run python -m ama.sync --product "$PIN_PRODUCT" --pin-url "$PIN_URL"
       - name: Sync
         id: sync
         continue-on-error: true
@@ -95,6 +107,16 @@ jobs:
           title="Re-pin needed: ${REPIN}"
           if [ -n "$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number')" ]; then exit 0; fi
           gh issue create --title "$title" --body "The publisher's listed size or modified date differs from the pin in catalog/products/. Review the new file, then update the pin (D83 step 5). Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+      - name: Say which pinned products need a copy
+        if: steps.sync.outputs.pin_needed != ''
+        env:
+          PIN_NEEDED: ${{ steps.sync.outputs.pin_needed }}
+        run: |
+          {
+            echo "### Pinned copy needed"
+            echo "No access step (plain request, another distribution, the browser) delivered: ${PIN_NEEDED}."
+            echo "The run continued. Supply a copy: re-run this workflow with pin_product and pin_url; it is stored only if it matches the pin."
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Fail when the sync failed
         if: steps.sync.outcome == 'failure'
         run: |

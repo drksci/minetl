@@ -62,7 +62,8 @@ class Upstream:
         self.arc_short = False        # layer 1 returns one row fewer than it counts
         self.wfs_short = False        # ns:Beta returns one row fewer than it counts
         self.pkg_challenge = True     # /pkg/file.zip answers 202 + x-amzn-waf-action
-        self.arc_uses_gap = True
+        self.wfs_nofields = False     # DescribeFeatureType only includes an external schema (GeoSciML app-schema)
+        self.wfs_dupes = False        # the feature ids repeat across pages
         self.requests: list[str] = []
 
     # -- server ----------------------------------------------------------------
@@ -152,12 +153,16 @@ class Upstream:
             return 200, {"Content-Type": "text/xml"}, CAPS.encode()
         name = q.get("typeNames")
         if req == "DescribeFeatureType":
+            if self.wfs_nofields:
+                return 200, {"Content-Type": "text/xml"}, b'<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"><xsd:include schemaLocation="http://x/y.xsd"/></xsd:schema>'
             return 200, {"Content-Type": "text/xml"}, DESCRIBE.encode()
         rows = WFS_ROWS[name]
         if req == "GetFeature" and q.get("resultType") == "hits":
             return 200, {"Content-Type": "text/xml"}, f'<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs/2.0" numberMatched="{len(rows)}" numberReturned="0"/>'.encode()
         start, count = int(q.get("startIndex", 0)), int(q.get("count", 1000))
         page = rows[start: start + count]
+        if self.wfs_dupes:
+            page = [{**r, "id": f"T.{(int(r['id'][2:]) - 1) % 2}"} for r in page]
         if self.wfs_short and name == "ns:Beta":
             page = [r for r in page if r["id"] != f"T.{len(rows)}"]
         return 200, {"Content-Type": "application/json"}, json.dumps({"type": "FeatureCollection", "features": page}).encode()

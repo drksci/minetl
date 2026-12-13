@@ -16,11 +16,40 @@ import sys
 from .acquire import catalog, evidence, manifest
 from .acquire import adapters as adapter_registry
 from .acquire.adapters import pinned
-from .acquire.ladder import Budget, BudgetReached, Http, Ladder
+from .acquire.ladder import Budget, BudgetReached, Http, Ladder, PinNeeded
 
 
 class CountMismatch(Exception):
     pass
+
+
+class Observer:
+    """Reads the rows as they stream into the writer: the fields actually seen (name, JSON types, in first-seen
+    order) and, for a WFS type with no declared key, whether the feature ids are distinct."""
+
+    def __init__(self, track_ids: bool):
+        self.fields: dict[str, set] = {}
+        self.ids: set = set()
+        self.dupes = 0
+        self.track_ids = track_ids
+
+    def __call__(self, rows):
+        for row in rows:
+            for name, v in (row.get("properties") or row.get("attributes") or {}).items():
+                self.fields.setdefault(name, set()).add(_json_type(v))
+            if self.track_ids:
+                i = row.get("id")
+                self.dupes += i in self.ids
+                self.ids.add(i)
+            yield row
+
+    def observed(self) -> list[dict]:
+        return [{"name": n, "types": sorted(t)} for n, t in self.fields.items()]
+
+
+def _json_type(v) -> str:
+    return ("null" if v is None else "boolean" if isinstance(v, bool) else "integer" if isinstance(v, int)
+            else "number" if isinstance(v, float) else "string" if isinstance(v, str) else "array" if isinstance(v, list) else "object")
 
 
 def _iso(now: dt.datetime) -> str:
@@ -60,8 +89,11 @@ def _land(store, pid: str, p: dict, t, fetched, previous: dict | None, now: dt.d
     landed = None
     if fetched.rows is not None:
         w = evidence.TableWriter()
-        w.add(fetched.rows)
+        obs = Observer(track_ids=p["adapter"] == "wfs_service" and not t.key)
+        w.add(obs(fetched.rows))
         landed = w.rows
+        if obs.dupes:
+            raise CountMismatch(f"{obs.dupes:,} feature ids repeat and no `keys:` is declared for {t.id}: paging without a sort key is not safe here")
         reason = (p.get("count_mismatch_reason") or {}).get(t.id)
         if t.rows is not None and landed != t.rows and not reason:
             raise CountMismatch(f"landed {landed:,} rows, the publisher counts {t.rows:,}")
@@ -78,6 +110,8 @@ def _land(store, pid: str, p: dict, t, fetched, previous: dict | None, now: dt.d
         "crs": fetched.crs, "modified": t.modified, "access_step": fetched.step, "access": fetched.attempts,
         "fetched": _iso(now), "geometry_gaps": fetched.gaps,
     }
+    if landed is not None and not t.fields:
+        entry["fields_observed"] = obs.observed()  # the service declared none: the names and order seen in the rows
     if (p.get("count_mismatch_reason") or {}).get(t.id):
         entry["count_mismatch_reason"] = p["count_mismatch_reason"][t.id]
     if previous:
@@ -98,7 +132,7 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
     http = http or Http(budget=budget, pause=float(p.get("pause", 0.5)))
     http.budget = http.budget or budget
     adapter = adapter_registry.get(p["adapter"])
-    result = {"status": "complete", "landed": 0, "skipped": 0, "failed": 0, "missing": 0, "repin": None, "tables": []}
+    result = {"status": "complete", "landed": 0, "skipped": 0, "failed": 0, "missing": 0, "repin": None, "pin_needed": False, "tables": []}
     doc = manifest.load(pid, root) or manifest.new(pid, p)
     try:
         tables = adapter.discover(p, http)
@@ -136,6 +170,10 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
             rows = f"{e['rows_landed']:,} of {t.rows:,} rows" if e["rows_landed"] is not None else f"{size:,} bytes"
             out(f"{pid} {t.id}: landed {rows}, step {e['access_step']}{gaps}")
             result["landed"] += 1
+        except PinNeeded as err:
+            doc["missing"][t.id] = f"pinned copy needed: {err}"
+            result["pin_needed"] = True
+            out(f"{pid} {t.id}: pinned copy needed (no access step delivered it; supply one with --pin-url)")
         except BudgetReached as err:
             for rest in todo[i:]:
                 doc["missing"][rest.id] = f"not reached: {err}"
@@ -151,10 +189,31 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
         result["repin"] = pinned.metadata_change(p["pin"], t.extra.get("listed", {}))
         if result["repin"]:
             out(f"{pid}: re-pin needed, {result['repin']}")
+    result["missing"] = max(result["missing"], len(doc["missing"]))
     result["status"] = "failed" if result["failed"] else "partial" if doc["missing"] else "complete"
     doc["status"] = result["status"]
     manifest.save(doc, root)
     return result
+
+
+def store_pinned_copy(pid: str, p: dict, url: str, store, http: Http | None = None) -> str:
+    """An owner-supplied copy (D83 step 5): download `url` with a plain request, accept it only when its sha256 and
+    size equal the product's pin, then store it as evidence. Returns the object's uri."""
+    import hashlib
+    import pathlib
+    import tempfile
+    from .acquire.adapters import package
+    pin = p.get("pin")
+    if p["adapter"] != "package" or not pin:
+        raise SystemExit(f"{pid} has no pin: pin_url only supplies a pinned package")
+    with tempfile.TemporaryDirectory(prefix="ama-pin-") as tmp:
+        dest = pathlib.Path(tmp) / "copy"
+        (http or Http(pause=1.0)).download(url, dest)
+        data = dest.read_bytes()
+    if hashlib.sha256(data).hexdigest() != pin["sha256"] or len(data) != pin["bytes"]:
+        raise SystemExit(f"{pid}: the copy at the given URL does not match the pin ({len(data):,} bytes, "
+                         f"sha256 {hashlib.sha256(data).hexdigest()[:12]}…); nothing stored")
+    return evidence.write_original(store, pid, data, package.ext_of(p)).uri
 
 
 def _markdown(pid: str, rows) -> str:
@@ -169,6 +228,7 @@ def main(argv=None) -> int:
     ap.add_argument("--discover-only", action="store_true", help="list the tables and the publisher's counts; write nothing")
     ap.add_argument("--force", action="store_true", help="fetch even when the count and date are unchanged")
     ap.add_argument("--store", help="evidence base (path or fsspec URL); default catalog/storage.yaml")
+    ap.add_argument("--pin-url", help="with one --product: store an owner-supplied copy fetched from this URL, only if it matches the pin")
     ap.add_argument("--completeness", action="store_true", help="regenerate the evidence counts in docs/SOURCE-COMPLETENESS.md from the manifests and exit")
     ap.add_argument("--markdown", action="store_true", help="with --discover-only, print table rows for a pull request")
     a = ap.parse_args(argv)
@@ -177,12 +237,17 @@ def main(argv=None) -> int:
         print("docs/SOURCE-COMPLETENESS.md " + ("updated" if completeness.update() else "unchanged"))
         return 0
     products = catalog.load()
+    if a.pin_url:
+        if not a.product or len(a.product) != 1 or a.product[0] not in products:
+            ap.error("--pin-url needs exactly one known --product")
+        print("stored " + store_pinned_copy(a.product[0], products[a.product[0]], a.pin_url, evidence.evidence_store(a.store)))
+        return 0
     ids = a.product or sorted(products)
     unknown = [i for i in ids if i not in products]
     if unknown:
         ap.error(f"unknown product: {', '.join(unknown)}")
     store = None if a.discover_only else evidence.evidence_store(a.store)
-    failed, repin = [], []
+    failed, repin, pin_needed = [], [], []
     for pid in ids:
         r = sync_product(pid, products[pid], store, only=a.table, discover_only=a.discover_only, force=a.force)
         if a.discover_only:
@@ -196,9 +261,11 @@ def main(argv=None) -> int:
             failed.append(pid)
         if r["repin"]:
             repin.append(pid)
+        if r["pin_needed"]:
+            pin_needed.append(pid)
     if out := os.environ.get("GITHUB_OUTPUT"):
         with open(out, "a") as f:
-            f.write(f"repin={' '.join(repin)}\nfailed={' '.join(failed)}\n")
+            f.write(f"repin={' '.join(repin)}\nfailed={' '.join(failed)}\npin_needed={' '.join(pin_needed)}\n")
     return 1 if failed else 0
 
 

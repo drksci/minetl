@@ -35,6 +35,10 @@ class HttpError(Exception):
         self.status, self.headers = status, headers or {}
 
 
+class PinNeeded(HttpError):
+    """Steps 1 to 4 delivered nothing and no stored object matches the pin: an owner-supplied copy is needed (D83 step 5)."""
+
+
 class BudgetReached(Exception):
     """The product's budget (requests, bytes, minutes) is used up (SPEC-INGEST 4.5)."""
 

@@ -8,7 +8,7 @@ import pathlib
 from urllib.parse import urlsplit
 
 from ..catalog import safe_id
-from ..ladder import Http, HttpError, Ladder
+from ..ladder import Http, HttpError, Ladder, PinNeeded
 from . import Fetched, Table, pinned
 
 
@@ -52,7 +52,7 @@ def fetch(product: dict, t: Table, http: Http, store=None, ladder: Ladder | None
         data, step = ladder.fetch_file(product["url"], alternatives=tuple(product.get("distributions") or ()),
                                        start=int(product.get("access_step", 1)), tool=product.get("tool"))
     except HttpError:
-        raise HttpError(None, "no access step delivered the file and no stored object matches the pin; "
+        raise PinNeeded(None, "no access step delivered the file and no stored object matches the pin; "
                               "supply a copy and pin it (D83 step 5)") from None
     if pin and (hashlib.sha256(data).hexdigest() != pin["sha256"] or len(data) != pin["bytes"]):
         raise ValueError(f"the file differs from the pin (sha256 {hashlib.sha256(data).hexdigest()[:12]}…, {len(data):,} bytes): "

@@ -158,3 +158,55 @@ def test_the_manifest_is_deterministic_and_has_no_run_time_but_the_fetch_time(en
     _, _, m, _ = run(env, "wfs_service")
     assert m["tables"]["ns_Alpha"]["fetched"] == "2026-12-13T01:02:03Z"
     assert json.loads(manifest.dumps(m)) == m and manifest.dumps(m).endswith("}\n")
+
+
+def test_a_type_that_declares_no_fields_gets_the_fields_seen_in_its_rows(env):
+    up, *_ = env
+    up.wfs_nofields = True
+    r, _, m, _ = run(env, "wfs_service", product={"keys": {"ns_Alpha": "code", "ns_Beta": "code"}})
+    t = m["tables"]["ns_Alpha"]
+    assert t["fields"] == [] and t["fields_observed"] == [{"name": "code", "types": ["integer"]}, {"name": "label", "types": ["string"]}]
+
+
+def test_repeating_ids_without_a_declared_key_fail_the_table(env):
+    up, *_ = env
+    up.wfs_nofields = True   # no declared fields, so no key can be found by name
+    up.wfs_dupes = True
+    r, _, m, _ = run(env, "wfs_service")
+    assert r["status"] == "failed" and "repeat" in m["failed"]["ns_Alpha"] and not m["tables"]
+
+
+def test_declared_key_allows_the_ids_to_be_trusted_to_the_server(env):
+    up, *_ = env
+    up.wfs_dupes = True
+    r, *_ = run(env, "wfs_service", product={"keys": {"ns_Alpha": "code", "ns_Beta": "code"}})
+    assert r["status"] == "complete"
+
+
+def test_when_no_access_step_works_the_product_reports_a_pinned_copy_is_needed_and_the_run_continues(env):
+    import hashlib
+    from acquire_server import PKG
+    up, *_ = env
+    pin = {"sha256": hashlib.sha256(PKG).hexdigest(), "bytes": len(PKG)}
+    p = up.product("package", pin=pin)
+    from ama.acquire.ladder import HttpError
+    lines = []
+    http = Http(pause=0, backoff=0, sleep=lambda s: None)
+    r = sync.sync_product(p["id"], p, env[1], now=NOW, http=http, root=env[2], out=lines.append,
+                          ladder=Ladder(http, browser=lambda u, d: (_ for _ in ()).throw(HttpError(403, "refused"))))
+    m = manifest.load(p["id"], env[2])
+    assert (r["pin_needed"], r["status"], r["failed"]) == (True, "partial", 0)
+    assert m["missing"]["file"].startswith("pinned copy needed") and any("pinned copy needed" in x for x in lines)
+
+
+def test_an_owner_supplied_copy_is_stored_only_when_it_matches_the_pin(env):
+    import hashlib
+    from acquire_server import ALT
+    up, store, _ = env
+    good = up.product("package", pin={"sha256": hashlib.sha256(ALT).hexdigest(), "bytes": len(ALT)})
+    uri = sync.store_pinned_copy(good["id"], good, f"{up.url}/pkg/alt.zip", store, Http(pause=0, backoff=0, sleep=lambda s: None))
+    assert store.read(uri) == ALT
+    bad = up.product("package", pin={"sha256": "0" * 64, "bytes": 1})
+    with pytest.raises(SystemExit, match="does not match the pin"):
+        sync.store_pinned_copy("xx_test_bad", bad, f"{up.url}/pkg/alt.zip", store, Http(pause=0, backoff=0, sleep=lambda s: None))
+    assert not store.exists(f"ama://evidence/xx_test_bad/{'0' * 64}.zip")
