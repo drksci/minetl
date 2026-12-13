@@ -1,0 +1,179 @@
+# Explorer redesign
+
+Status: design (owner feedback on the live atlas, 2026-12-13; DECISIONS D50, D51). A
+working prototype and screenshots are in [ux/](ux/) once task UX0 lands. Prior art was
+read in Quinten, latlng and the owner's Stope landing page
+([research/ux-prior-art.md](research/ux-prior-art.md)).
+
+## 1. What is wrong today
+
+Audited against four tasks:
+
+| Task | Where it breaks |
+|---|---|
+| "Gold workings in the Palmer River goldfield" | no goldfield or district to pick, search matches site names only, no place jump; the map is panned by hand |
+| "Abandoned copper mines within 20 km of here" | no point, radius or draw tool, no coordinate entry, no distance column |
+| "Everything historic and large in north Queensland" | no size, era or year filter, no sub-region; "historic" is hidden behind a view toggle |
+| "What does this record say and where did it come from" | the provenance table exists, but opening a site leaves the map; commodity codes are not expanded; source rows are not linked |
+
+Underneath: five single-select dropdowns ANDed together; counts that ignore the other
+filters; raw codes as labels; a list of the first 200 names that ignores the map; map
+position and selection not in the URL; combinations that silently return nothing.
+
+## 2. Layout
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ AMA   [ Search sites, places, goldfields, coordinates…        ]   ◐  About   │
+│ Australia › Queensland › Palmer River goldfield            536 sites  Share  │
+├────────────┬─────────────────────────────────────────────┬───────────────────┤
+│ FACETS     │                                             │ RESULTS  ▾ sort   │
+│ Commodity  │                                             │ ▪ name  Au  ABAND │
+│  ▸ Precious│                   MAP                       │ ▪ name  Cu  CLOSED│
+│  ▸ Base    │        clusters · points · density          │ …  (virtual list, │
+│ Status     │        draw ◯ ▭ ⬠   layers ▤                │  follows the map) │
+│ Kind       │                                             ├───────────────────┤
+│ Interest   │                                             │ SITE DRAWER       │
+│ Era · Size │                                             │ card · provenance │
+│ Source     │                                             │ nearby · imagery  │
+│ [chips] ✕  │                                             │                   │
+└────────────┴─────────────────────────────────────────────┴───────────────────┘
+```
+
+- Three columns on desktop: a collapsible facet rail, the map, results. The site opens
+  as a **drawer over the results**, so the map never goes away.
+- Phone: the map fills the screen; facets and results are bottom sheets with a count on
+  the handle; the drawer is a full-height sheet.
+- Every state is in the URL: filters, breadcrumb, map view, drawn shape, selected site,
+  sort. "Share" copies it. Back and forward work.
+
+## 3. Area: breadcrumbs, drill-down, shapes
+
+- **Hierarchy**: country › state › mining district or goldfield › locality › site.
+  Breadcrumbs show it and each crumb is a menu of its siblings with counts.
+- **Entry view** (adapted from Stope): the country drawn as state outlines, each with its
+  live count; hover fills, click drills in. It is the zoomed-out state of the same map,
+  not a separate page.
+- **District level** needs boundary data (historic mining districts and goldfields, per
+  state; SOURCES-REGISTRY group 1). Until a state's boundaries are in, that level is
+  filled by gazetteer localities and a fixed grid, and says so.
+- **Shapes**: radius from a point (click, coordinates, or "near me" only on request),
+  rectangle and polygon. A shape is a filter like any other, with a chip.
+- **Search box** is one jump box: site names and ids, place names, districts, tenement
+  numbers and coordinates in any common format. Results are grouped by kind.
+
+## 4. Facets
+
+Defined as data from the ontology (`catalog/ontology/*.yaml`), not hand-built:
+
+| Facet | Values | Control |
+|---|---|---|
+| Commodity | 98 terms in 7 groups (precious, base, battery, rare earth, industrial, energy, other) | grouped tiles with names, search within, multi-select; each tile cycles include, exclude, off |
+| Status | site status vocabulary | checklist |
+| Kind | mine, prospect, occurrence, working, battery (needs `site_kind` in gold) | checklist |
+| Interest | tiers 1 to 5 and unranked (when SPEC-INTEREST is calibrated) | checklist |
+| Era and year | mining era; discovery-year range | range slider with a histogram |
+| Size | size-class ladder | checklist |
+| Evidence | has production, has documents, has plans, has imagery | toggles |
+| Source and licence | each source; licence | checklist |
+
+Rules:
+
+- **Live counts** beside every value, computed against all *other* active facets, so a
+  value that would return nothing is shown as zero and greyed, never offered silently.
+- Within a facet, values are OR; between facets, AND; exclusions are AND NOT. The chip
+  row states the query in words and each chip removes itself; "Clear all" is one click.
+- Names first, codes second ("Gold · Au"). Legacy-only is a default chip, not a hidden mode.
+- Facets whose data does not exist yet for a state are shown disabled with the reason
+  ("size is recorded for 4 of 7 sources").
+
+## 5. Map
+
+- Clusters at low zoom that show the dominant commodity group as a ring; points from
+  mid zoom; a density (heat) mode toggle for "where is everything".
+- Symbology: colour by status (default) or by commodity group or interest tier, chosen
+  in a small legend that doubles as a filter. Always a text label or shape as well as colour.
+- Hover gives a preview card; click selects and opens the drawer; the list highlights in step.
+- Layers panel: basemap (Mapbox styles per D39, MapLibre and open tiles as fallback),
+  and overlays from the resource registry through our proxy as they land (geology,
+  tenure, terrain, imagery by date).
+- Keyboard: every control reachable; arrow keys move through results and the map follows;
+  `/` focuses search; `Esc` closes the drawer. Visible focus, WCAG AA contrast, reduced
+  motion respected.
+
+## 6. Site drawer
+
+Header (name, id, status, kind, commodities in words), then tabs:
+
+1. **Summary**: the card; key facts; mini-map with accuracy circle; open in Google or
+   Apple Maps; send to a mapping app (SPEC-EXPORT).
+2. **Sources**: each member record with its source, licence and attribution, the match
+   rule and score, the publisher's own values (`status_raw`, `commodities_raw`), and a
+   link to the publisher's page.
+3. **Nearby**: sites within a chosen distance, with bearing and distance.
+4. **Documents and plans**, **Imagery** (by date), **Terrain**: appear as those layers land.
+5. **Versions**: what changed between editions.
+
+The permalink page (SPEC-PERMALINKS) is the same content as a full page.
+
+## 7. Loading, empty and first-run states
+
+- **Loading** (adapted from Stope's "Digging up…" console): a short list of real steps
+  ticking over as they complete, with real numbers: index, points, facets, query engine.
+  It sits in the results column while the map is already usable; it is never a blocking
+  splash.
+- **Empty**: says which chip to remove to get results, with the count each removal gives.
+- **First run: "Site induction"** (adopted from Stope): a one-screen safety and terms
+  acknowledgment (old workings are dangerous; positions can be wrong; not for navigation;
+  respect land access and cultural heritage; licences). Remembered on the device; always
+  reachable from About. The persistent safety line stays.
+
+## 8. Look
+
+App-grade but drksci: the site's tokens, Inter and JetBrains Mono, square corners, hair
+lines, achromatic backgrounds in light and dark, the five pens for meaning only. Motion
+is short and functional (drawer, sheet, cluster expansion).
+
+**Stope** (the owner's earlier landing page) is kept as personality, not as the palette:
+
+| Element | Decision |
+|---|---|
+| State-picker map with counts | **adopt** as the entry view |
+| "Digging up…" console sequence | **adapt** as the loading state, with real steps |
+| "Site Induction" | **adopt** as first-run acknowledgment |
+| Miner mascot in ASCII, block bullets, monospace console voice | **adapt**: loading, empty and induction screens only, drawn in the site's mono type and pens |
+| Neon green and yellow on black, Press Start 2P | **leave** in the main interface (contrast and tokens); available as an optional "Stope" theme limited to those same screens, if the owner wants it |
+| Barbie-pink headings | already close to the pink pen; pink stays for emphasis and the focus ring |
+
+Where Stope elements appear, the credit is shown as in the original, with the owner's
+approval: "Built by Buck and John c/o QLD Abandoned Mines", linking to
+https://www.youtube.com/@qldabandonedmines.
+
+## 9. Performance
+
+- First paint stays as now: extent and points before anything heavy.
+- Facets and counts do **not** wait for DuckDB: gold writes a compact columnar file per
+  view (typed arrays of status, kind, tier, year, region, and commodity bitsets), and
+  counts are computed in the browser over those arrays in a worker. Budget: under 50 ms
+  per interaction for all sites on a mid-range phone; measured in the smoke test.
+- DuckDB-WASM loads in the background for text search, the list's details and exports.
+- Points become PMTiles when features and tenements push past what one file should carry.
+
+Budgets asserted in CI: first points under 2 s on the preview; facet update under 100 ms
+on the CI runner; no layout shift when the drawer opens.
+
+## 10. Build order
+
+M1 (map module, in progress) is the base. Then:
+
+| Task | Content |
+|---|---|
+| UX0 | static prototype of sections 2 to 7 on real data, with desktop and phone screenshots, for the owner to react to before any build |
+| UX1 | columnar facet file from gold; facet engine in a worker; chips; URL state |
+| UX2 | layout, results list tied to the map, site drawer, keyboard and phone sheets |
+| UX3 | area: state entry view, breadcrumbs, jump box, radius and polygon |
+| UX4 | loading console, induction, empty states; density mode; symbology switch |
+| UX5 | `site_kind`, size, era and commodity groups in gold (with O1) so their facets light up |
+
+Each lands as its own pull request with Playwright screenshots at desktop and phone
+widths on the workers.dev preview. Production deploys stay with the owner's parent session.
