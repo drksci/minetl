@@ -25,6 +25,8 @@ Companion specs, each read only by the tasks that need it:
 | [SPEC-DEPLOY.md](SPEC-DEPLOY.md) | the web app at `drksci.com/dossier-ama`, design-system integration | static build run locally; not deployed |
 | [SPEC-ANALYSIS.md](SPEC-ANALYSIS.md) | per-site terrain, hydrology and imagery products | design; one-site prototype |
 | [SPEC-3D.md](SPEC-3D.md) | the north star: per-site 3D models with provenance | design only |
+| [SPEC-PROSPECTING.md](SPEC-PROSPECTING.md), [prospecting/VISION.md](prospecting/VISION.md) | explainable prospectivity, access and hazards; product vision and mockups | design only |
+| [SPEC-EXPORT.md](SPEC-EXPORT.md) | "Send to..." bundles for mapping apps and devices | design only |
 
 Section 14 says exactly what has been run.
 

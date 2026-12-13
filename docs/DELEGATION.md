@@ -30,6 +30,7 @@ reviews at the gate, merges, and starts the next.
 T1 done ─ T2 (sonnet) ─ G2 ─ T3 (opus) ─ G3 ─ T4 (sonnet) ─ G4 ─ T5 (sonnet) ─ G5
         ─ T7 (sonnet) ─ G7 ─ T8 (sonnet) ─ G8 ─ T9 (opus + sonnet) ─ G9 ─ T10 (opus) ─ G10
         ─ T6 (haiku), T11 (sonnet) when convenient
+P1 (opus) ─ P2 (lead/opus) ─ P3 (opus) ─ P5, P6 (sonnet);  P4, P7 (sonnet) after T8 and T7
 ```
 
 Gate checklist (every gate):
@@ -197,6 +198,51 @@ after the lead confirms the documents are usable.
 
 Depends on: T7. Read SPEC section 9. Size the layer first and report before committing
 any data; expected to need object storage.
+
+### P1. Hydrology engine (Opus)
+
+Depends on: T9. Read `docs/SPEC-PROSPECTING.md` section 3. Files: `src/ama/hydro/**`,
+tests. Choose the library by reading its current documentation and testing it; build
+network, Strahler order, reaches, catchments and height above drainage; pass the
+synthetic-surface tests listed in the spec; run the Palmer River fixture and report
+reach counts and run time.
+
+### P2. Scoring model and parameters (lead or Opus)
+
+Depends on: P1. Section 4. Files: `catalog/models/alluvial_gold_v0.yaml`,
+`src/ama/prospect/**`, tests. Every parameter gets a starting value with a written
+reason, a low and high bound, and `status: hypothesis` unless a source was actually
+read. Unit-test each component on hand-built reaches; contributions must sum to the
+score exactly.
+
+### P3. Validation harness and report (Opus; reviewed by the lead)
+
+Depends on: P2. Section 5. Files: `src/ama/prospect/validate.py`,
+`docs/prospecting/validation-alluvial_gold_v0.md`. Hold-out sites must be provably
+absent from the inputs (a test asserts it). Report the capture curve against both
+baselines and state plainly whether the model beat them.
+
+### P4. Access and hazard layers (Sonnet)
+
+Depends on: T8. Section 6. First verify Queensland sources for fossicking areas,
+tenure, parks and heritage places with their licences, and report before building.
+Default verdict is `UNKNOWN`.
+
+### P5. Prospecting interface (Sonnet)
+
+Depends on: P2, T4. Section 9 and the mockups. Target cards, "why here" panel,
+re-weighting in the browser, confidence, access and hazard layers, upstream trace.
+
+### P6. Field sheet and evidence report (Sonnet)
+
+Depends on: P2. `docs/SPEC-EXPORT.md`. A georeferenced PDF sheet and a report built
+from the component and provenance tables, no language model.
+
+### P7. "Send to..." exports (Sonnet)
+
+Depends on: T7. `docs/SPEC-EXPORT.md`. One writer per format as a pure function, the
+presets, the automated acceptance tests, and a checklist for the three manual import
+checks, which a person performs and records.
 
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
