@@ -64,6 +64,7 @@ class Upstream:
         self.pkg_challenge = True     # /pkg/file.zip answers 202 + x-amzn-waf-action
         self.wfs_nofields = False     # DescribeFeatureType only includes an external schema (GeoSciML app-schema)
         self.wfs_dupes = False        # the feature ids repeat across pages
+        self.ckan_repeat = False      # the CKAN repeats a record on its second page
         self.requests: list[str] = []
 
     # -- server ----------------------------------------------------------------
@@ -121,7 +122,29 @@ class Upstream:
         if path == "/pkg/meta.json":
             return 200, j, json.dumps({"result": {"metadata_modified": "2024-01-01T00:00:00", "resources": [
                 {"name": "file.zip", "url": f"{self.url}/pkg/file.zip", "size": len(PKG), "last_modified": None}]}}).encode()
+        if path == "/ckan/package_search":
+            return self.ckan(q)
+        if path == "/dspace/discover/search/objects":
+            return self.dspace(q)
         raise KeyError(path)
+
+    def ckan(self, q: dict):
+        """A CKAN with 7 reports and 2 map collections; `ckan_repeat` makes page two repeat a record."""
+        pool = {"type:report": [f"r{i:02d}" for i in range(7)], "type:map-collection": ["m0", "m1"]}[q["fq"]]
+        start, rows = int(q.get("start", 0)), int(q.get("rows", 10))
+        page = pool[start: start + rows]
+        if self.ckan_repeat and start:
+            page = pool[:1] + page[1:]
+        body = {"success": True, "result": {"count": len(pool), "results": [{"id": i, "title": f"T {i}", "resources": [{"name": "file"}]} for i in page]}}
+        return 200, {"Content-Type": "application/json"}, json.dumps(body).encode()
+
+    def dspace(self, q: dict):
+        """A DSpace collection of 5 items. `size` and `page` as DSpace 7 takes them."""
+        size, page = int(q.get("size", 20)), int(q.get("page", 0))
+        items = [{"uuid": f"u{i}", "name": f"item {i}", "metadata": {"dc.title": [{"value": f"Report {i}"}]}} for i in range(5)][page * size:(page + 1) * size]
+        body = {"_embedded": {"searchResult": {"page": {"number": page, "size": size, "totalElements": 5},
+                                               "_embedded": {"objects": [{"_embedded": {"indexableObject": x}} for x in items]}}}}
+        return 200, {"Content-Type": "application/json"}, json.dumps(body).encode()
 
     def arc_query(self, layer: int, q: dict) -> dict | None:
         n = ROWS[layer]
@@ -174,4 +197,8 @@ class Upstream:
                 "licence": "CC-BY-4.0", "licence_url": "u", "attribution": "a", "redistribute": True, "licence_evidence": "confirmed",
                 "licence_statement": "s", "licence_statement_url": "u", "licence_checked": "2026-12-13", "licence_conditions": ["attribution"]}
         urls = {"arcgis_service": f"{self.url}/arc/MapServer", "wfs_service": f"{self.url}/wfs", "package": f"{self.url}/pkg/file.zip"}
+        if over.get("mode") == "ckan_search":
+            urls["package"] = f"{self.url}/ckan"
+        elif over.get("mode") == "dspace_search":
+            urls["package"] = f"{self.url}/dspace"
         return {**base, "url": urls[adapter], **over}

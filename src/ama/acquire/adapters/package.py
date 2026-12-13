@@ -1,10 +1,19 @@
 """`package`: a file the publisher offers (a URL, a CKAN resource). The original bytes are the evidence; nothing is
-extracted here. Steps 1 to 4 of the access ladder, then step 5, the pin (adapters/pinned.py)."""
+extracted here. Steps 1 to 4 of the access ladder, then step 5, the pin (adapters/pinned.py).
+
+Two search modes land a catalogue's records as rows (the index of a report system: metadata only, never the files):
+  mode: ckan_search     url = the CKAN action API base; `searches: {table: {fq: "type:report"}}`; paged with
+                        `rows`/`start`, sorted on `id`; a row is the package record as the portal gives it
+  mode: dspace_search   url = the DSpace 7+ REST base; `searches: {table: {scope: <collection uuid>}}`; paged with
+                        `page`/`size`; a row is the item object (its metadata map included)
+The table's publisher count is the portal's own total; landed rows must equal it, and a repeated id fails the table."""
 from __future__ import annotations
 
 import hashlib
 import json
 import pathlib
+import sys
+from typing import Iterator
 from urllib.parse import urlsplit
 
 from ..catalog import safe_id
@@ -34,13 +43,72 @@ def listed(product: dict, http: Http) -> dict:
             "name": r.get("name")}
 
 
+SEARCH_MODES = ("ckan_search", "dspace_search")
+
+
+def _qs(base: str, path: str) -> str:
+    return base.rstrip("/") + "/" + path
+
+
+def _ckan(product: dict, http: Http, name: str, start: int, rows: int) -> dict:
+    fq = product["searches"][name]["fq"]
+    res = http.get_json(_qs(product["url"], "package_search"), {"fq": fq, "rows": rows, "start": start, "sort": "id asc"})
+    if not res.get("success"):
+        raise HttpError(None, f"CKAN refused the search for {name}: {str(res.get('error'))[:100]}")
+    return res["result"]
+
+
+def _dspace(product: dict, http: Http, name: str, page: int, size: int) -> dict:
+    scope = product["searches"][name]["scope"]
+    res = http.get_json(_qs(product["url"], "discover/search/objects"),
+                        {"scope": scope, "dsoType": "ITEM", "page": page, "size": size, "sort": "dc.date.accessioned,ASC"})
+    return res["_embedded"]["searchResult"]
+
+
+def _search_tables(product: dict, http: Http) -> list[Table]:
+    ckan = product["mode"] == "ckan_search"
+    out = []
+    for name, spec in product["searches"].items():
+        if ckan:
+            n, key = int(_ckan(product, http, name, 0, 0)["count"]), "id"
+        else:
+            n, key = int(_dspace(product, http, name, 0, 1)["page"]["totalElements"]), "uuid"
+        out.append(Table(id=safe_id(name), name=spec.get("name", name), rows=n, key=key, extra={"search": name}))
+    return out
+
+
+def _search_rows(product: dict, t: Table, http: Http) -> Iterator[dict]:
+    ckan, size = product["mode"] == "ckan_search", int(product.get("page_size", 1000 if product["mode"] == "ckan_search" else 100))
+    name, seen, got = t.extra["search"], set(), 0
+    while True:
+        if ckan:
+            items = _ckan(product, http, name, got, size)["results"]
+        else:
+            items = [o["_embedded"]["indexableObject"] for o in _dspace(product, http, name, got // size, size).get("_embedded", {}).get("objects", [])]
+        for x in items:
+            if x[t.key] in seen:
+                raise ValueError(f"{t.id}: the portal repeated {t.key} {x[t.key]} while paging; the count check cannot be trusted")
+            seen.add(x[t.key])
+            yield x
+        got += len(items)
+        print(f"  {t.id}: {got:,} rows", file=sys.stderr)
+        if len(items) < size or (t.rows is not None and got >= t.rows):
+            return
+
+
 def discover(product: dict, http: Http) -> list[Table]:
+    if product.get("mode") in SEARCH_MODES:
+        return _search_tables(product, http)
     info = listed(product, http)
     return [Table(id=table_id(product), name=info.get("name") or product["title"], rows=None, modified=info.get("modified"),
                   extra={"listed": info, "ext": ext_of(product)})]
 
 
 def fetch(product: dict, t: Table, http: Http, store=None, ladder: Ladder | None = None) -> Fetched:
+    if product.get("mode") in SEARCH_MODES:
+        host = urlsplit(product["url"]).netloc
+        return Fetched(rows=_search_rows(product, t, http), step=1,
+                       attempts=[{"step": 1, "how": "plain", "host": host, "ok": True, "status": 200, "note": f"{product['mode']}, paged"}])
     pin, ext = product.get("pin"), ext_of(product)
     ladder = ladder or Ladder(http)
     if pin and store is not None:  # a pinned product never depends on step 3 or 4 succeeding that day

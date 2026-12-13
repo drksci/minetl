@@ -1,0 +1,289 @@
+{
+ "excluded": {},
+ "product": "au_tas_mrt_occurrences",
+ "skipped_members": [],
+ "stage_version": 1,
+ "tables": {
+  "0": {
+   "columns": [
+    {
+     "distinct": 8301,
+     "fill": 8301,
+     "max": 8301,
+     "min": 1,
+     "name": "GID",
+     "type": "int64"
+    },
+    {
+     "distinct": 8298,
+     "fill": 8301,
+     "max": 16786,
+     "min": 1,
+     "name": "DEPOSIT_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 8298,
+     "fill": 8301,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1199,
+     "fill": 1233,
+     "name": "ALIAS",
+     "type": "string"
+    },
+    {
+     "distinct": 168,
+     "fill": 1924,
+     "max": 16584,
+     "min": 2,
+     "name": "PARENT_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 6,
+     "fill": 8301,
+     "name": "TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 8301,
+     "name": "DEPOSIT_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 8301,
+     "name": "COMMODITY_CATEGORY",
+     "type": "string"
+    },
+    {
+     "distinct": 377,
+     "fill": 8268,
+     "name": "COMMODITIES",
+     "type": "string"
+    },
+    {
+     "distinct": 2959,
+     "fill": 3664,
+     "name": "DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "distinct": 3394,
+     "fill": 6924,
+     "name": "LOCALITY",
+     "type": "string"
+    },
+    {
+     "distinct": 12,
+     "fill": 8217,
+     "name": "LOCATION_ACCURACY",
+     "type": "double"
+    },
+    {
+     "distinct": 8,
+     "fill": 1374,
+     "name": "LOCATION_METHOD",
+     "type": "string"
+    },
+    {
+     "distinct": 155,
+     "fill": 568,
+     "name": "RL",
+     "type": "double"
+    },
+    {
+     "distinct": 7,
+     "fill": 561,
+     "name": "RL_ACC",
+     "type": "double"
+    },
+    {
+     "distinct": 9,
+     "fill": 8209,
+     "name": "OPERATIONAL_STATUS",
+     "type": "string"
+    },
+    {
+     "distinct": 1057,
+     "fill": 2599,
+     "name": "STATUS_DATE",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 6,
+     "fill": 7941,
+     "name": "DEPOSIT_SIZE",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 8301,
+     "name": "RESOURCES",
+     "type": "string"
+    },
+    {
+     "distinct": 66,
+     "fill": 4449,
+     "name": "FORM",
+     "type": "string"
+    },
+    {
+     "distinct": 261,
+     "fill": 950,
+     "name": "STRIKE",
+     "type": "string"
+    },
+    {
+     "distinct": 51,
+     "fill": 197,
+     "name": "DIP",
+     "type": "string"
+    },
+    {
+     "distinct": 334,
+     "fill": 4057,
+     "name": "LITHOSTRATIGRAPHY",
+     "type": "string"
+    },
+    {
+     "distinct": 98,
+     "fill": 4222,
+     "name": "HOST_AGE",
+     "type": "string"
+    },
+    {
+     "distinct": 647,
+     "fill": 5967,
+     "name": "LITHOLOGY",
+     "type": "string"
+    },
+    {
+     "distinct": 30,
+     "fill": 31,
+     "name": "ORE_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "distinct": 35,
+     "fill": 4363,
+     "name": "MINERALAGE",
+     "type": "string"
+    },
+    {
+     "distinct": 622,
+     "fill": 1877,
+     "name": "GANGUE",
+     "type": "string"
+    },
+    {
+     "distinct": 33,
+     "fill": 4673,
+     "name": "EXPLORATION_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 556,
+     "name": "OUTCROPS",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 398,
+     "name": "WEATHERED",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 2670,
+     "name": "EXTRACTABILITY",
+     "type": "string"
+    },
+    {
+     "distinct": 193,
+     "fill": 2785,
+     "name": "USES",
+     "type": "string"
+    },
+    {
+     "distinct": 26,
+     "fill": 1455,
+     "name": "TESTS",
+     "type": "string"
+    },
+    {
+     "distinct": 41,
+     "fill": 3022,
+     "name": "GENETIC",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 512,
+     "name": "DATA_METALLOGENICA",
+     "type": "string"
+    },
+    {
+     "distinct": 2596,
+     "fill": 4321,
+     "name": "REPORT_REFERENCES",
+     "type": "string"
+    },
+    {
+     "distinct": 18,
+     "fill": 21,
+     "name": "ORE_GENESIS",
+     "type": "string"
+    },
+    {
+     "distinct": 4649,
+     "fill": 8301,
+     "name": "DEPOSIT_NAME",
+     "type": "string"
+    }
+   ],
+   "dir": "0",
+   "files": [
+    {
+     "bytes": 703465,
+     "name": "part-0000.parquet",
+     "rows": 8301,
+     "sha256": "bb6afac1a77851c3f9d6a224fc72cfe0bf14df34fd4125ea467fcf82f578a813"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 8301,
+    "rows_with_geometry": 8301,
+    "types": [
+     "Point"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "fa2d8a8817aab45c23b12bb0304c25c526220b0703803fdfd2e8b4956eab6add",
+   "publisher_rows": 8301,
+   "renamed": {},
+   "row_key": "declared:GID",
+   "rows": 8301,
+   "unit": "0cb6d07ddb0cf1ad"
+  }
+ },
+ "units": {
+  "0cb6d07ddb0cf1ad": {
+   "hash_verified": true,
+   "objects": [
+    "632b5ffa5340f9471655041ba57b30c57ca02da39d27cc28f83c3ef5f9d532c9"
+   ],
+   "tables": [
+    "0"
+   ]
+  }
+ }
+}

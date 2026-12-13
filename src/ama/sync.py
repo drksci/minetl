@@ -77,7 +77,7 @@ def _fresh(entry: dict | None, t, p: dict, now: dt.datetime) -> bool:
     """Skip a table whose publisher count and date are unchanged and whose copy is younger than max_age."""
     if not entry or not entry.get("objects"):
         return False
-    if p["adapter"] == "package":
+    if p["adapter"] == "package" and p.get("mode") not in ("ckan_search", "dspace_search"):
         return False  # a file is verified against its pin (or fetched) every run; it costs nothing when pinned
     age = now - dt.datetime.strptime(entry["fetched"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
     return (entry.get("rows_published") == t.rows and entry.get("modified") == t.modified
@@ -147,6 +147,10 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
     doc["gone"] = sorted(previously - set(doc["discovered"]))
     result["tables"] = [(t.id, t.name, t.rows, t.geometry, doc["discovered"][t.id]["excluded"]) for t in tables]
     if discover_only:
+        if not doc["tables"]:  # a product not yet landed: record what the publisher lists, so the matrix shows it with its count
+            doc["status"] = "discovered"
+            doc["store"] = "hub" if os.environ.get("GITHUB_ACTIONS") == "true" else "local"
+            manifest.save(doc, root)
         return result
     todo = [t for t in tables if not doc["discovered"][t.id]["excluded"] and (only is None or t.id == only)]
     doc["failed"], doc["missing"] = {}, {}
@@ -192,6 +196,7 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
     result["missing"] = max(result["missing"], len(doc["missing"]))
     result["status"] = "failed" if result["failed"] else "partial" if doc["missing"] else "complete"
     doc["status"] = result["status"]
+    doc["store"] = "hub" if os.environ.get("GITHUB_ACTIONS") == "true" else "local"  # a session's objects are on this disk only
     manifest.save(doc, root)
     return result
 

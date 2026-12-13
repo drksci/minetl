@@ -140,10 +140,13 @@ def test_a_budget_reached_records_partial_with_what_is_missing(env):
     assert m["status"] == "partial" and m["missing"] and all(v.startswith("not reached") for v in m["missing"].values())
 
 
-def test_discover_only_writes_nothing(env):
+def test_discover_only_writes_no_evidence_but_records_what_the_publisher_lists(env):
+    import json
     up, store, root = env
     r, *_ = run(env, "arcgis_service", discover_only=True)
-    assert len(r["tables"]) == 4 and not list(store.list("ama://evidence/")) and not root.exists()
+    assert len(r["tables"]) == 4 and not list(store.list("ama://evidence/"))
+    doc = json.loads(next(root.glob("*.json")).read_text())
+    assert doc["status"] == "discovered" and doc["tables"] == {} and len(doc["discovered"]) == 4
 
 
 def test_a_failed_discovery_fails_the_product_and_others_continue(env):
