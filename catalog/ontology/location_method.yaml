@@ -1,0 +1,33 @@
+# Location method: see docs/SPEC-MODEL.md section 5. Version 1.
+name: location_method
+label: Location method
+description: How a recorded position was obtained
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  GPS:
+    label: GPS observation
+  FIELD_INSPECTION:
+    label: Field inspection
+  AIR_PHOTO:
+    label: Air photo interpretation
+  SATELLITE_IMAGE:
+    label: Digitised from satellite imagery
+  TOPOGRAPHIC_MAP:
+    label: Topographic map
+  GEOLOGICAL_MAP:
+    label: Geological map
+  LEASE_PLAN:
+    label: Lease plan or lease file
+  TENURE_SYSTEM:
+    label: Tenure location system
+  PUBLISHED_REPORT:
+    label: Published report
+  UNPUBLISHED_REPORT:
+    label: Unpublished report
+  ADJUSTED:
+    label: Adjusted by validation
+  OTHER:
+    label: Other
+  UNKNOWN:
+    label: Unknown

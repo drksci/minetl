@@ -1,0 +1,296 @@
+# Rules and checks of the canonical model (docs/SPEC-MODEL.md sections 6 and 8).
+# Not read by today's pipeline (catalog/ontology/derivations.yaml is, and is unchanged). L3b moves these into the one
+# rules registry when it regenerates gold. A rule is pure, versioned and tested; changing behaviour bumps `version`.
+# `measured` is what the rule did on the data named, on the date named (aggregates only; SPEC-MODEL 12 has the method).
+# Patterns are Python `re` syntax, applied to the text upper-cased and with runs of whitespace collapsed to one space,
+# unless the rule says otherwise.
+version: 1
+rules:
+  # ------------------------------------------------------------------ derivations (view time)
+  - id: primary_commodity_v1
+    version: 1
+    kind: derivation
+    output: primary_commodity
+    inputs: [primary_commodity_code, commodity]
+    reliability: 1.0
+    rule: >-
+      Fold the surviving primary_commodity_code to a commodity term (the term itself, else the term whose name equals the
+      code, as sitepages does today). If that term is among the site's commodity terms, it is the primary commodity.
+      Otherwise the first of the site's commodity terms ordered by (term name, term code). No commodity terms: null
+      (unknown). Every renderer (title, prose, breadcrumbs, lists, cards) reads primary_commodity and nothing else, and
+      lists the other commodities after it in (name, code) order.
+    measured: {data: data/gold 2026-12-13, sites: 135963, multi_commodity_sites: 25139, title_and_prose_differ_today: 2902, of_which_qld: 2516, primary_code_not_among_commodities: 517}
+  - id: working_types_v1
+    version: 1
+    kind: derivation
+    output: [working_types, working_realms]
+    inputs: [working_type (site), working_presence, linked working entities]
+    reliability: 1.0
+    rule: >-
+      The sorted union of (a) the site's working_type terms from SPEC-ONTOLOGY 6A maps, (b) the of_term of every
+      working_presence statement whose value is PRESENT, (c) the working_type of every working linked by rule `ref`.
+      Linked by `nearest` does not count (a 250 m guess is not evidence of a type at the site). Realms follow the terms.
+  - id: worked_years_v1
+    version: 1
+    kind: derivation
+    output: [first_worked_year, last_worked_year]
+    inputs: [activities of type PRODUCTION or MINING_PERIOD with period_type INTERVAL, CALENDAR_YEAR or FINANCIAL_YEAR]
+    reliability: 0.9
+    rule: min(year(t_from)) and max(year(t_to)) over the site's linked activities whose rank is normal or preferred; null when none.
+  - id: production_total_v1
+    version: 1
+    kind: derivation
+    output: production_total
+    inputs: [commodity_amount of PRODUCTION activities]
+    reliability: 1.0
+    rule: >-
+      Per (site, commodity term, unit dimension): the sum of q_si over activities whose period_type is summable
+      (period_type vocabulary). SUMMARY_TOTAL and CUMULATIVE activities are never added. Different product forms of
+      one commodity (BULLION and FINE gold) are summed separately and the view shows each with its form: they are
+      different measurements of the same metal and adding them double counts.
+  - id: has_production_from_activities_v1
+    version: 1
+    kind: derivation
+    output: has_production
+    inputs: [site_activity relations]
+    reliability: 0.95
+    rule: true when the site has a linked PRODUCTION activity with a commodity_amount or ore_amount above zero, or a SUMMARY_TOTAL with a total above zero; otherwise no statement (unknown; never false)
+  - id: party_kind_v1
+    version: 1
+    kind: derivation
+    output: party_kind
+    inputs: [party name]
+    reliability: 0.9
+    rule: >-
+      ORGANISATION when the upper-cased name matches
+      \b(PTY|LTD|LIMITED|CORP|CORPORATION|N\.?L\.?|INC|COMPANY|CO\.?|MINING|MINES|MINERALS?|RESOURCES|SYNDICATE|GROUP|TRUST|HOLDINGS|AUSTRALIA|AUSTRALIAN|ENTERPRISES|EXPLORATION|METALS|GOLD|COPPER|ENERGY|INVESTMENTS|DEVELOPMENTS?|INDUSTRIES|PARTNERS|ASSOCIATES|SERVICES|QUARRIES|QUARRY|CEMENT|COAL|JV|J/V|VENTURE|BHP|CRA|WMC|MIM)\b;
+      GOVERNMENT when it matches \b(STATE|COUNCIL|DEPARTMENT|SHIRE|QUEENSLAND GOVERNMENT|COMMONWEALTH)\b; otherwise PERSON.
+      PERSON and UNKNOWN parties are withheld from public views (name replaced by "a private holder"); the relation is kept.
+    measured: {data: "MINOCC 2017.mdb", tenure_holder_rows: 3926, organisation_or_government: 2967, person: 959, explorer_company_rows: 7027, explorer_organisation: 6555, explorer_person: 472}
+  - id: name_key_v1
+    version: 1
+    kind: derivation
+    output: party id key, place id key
+    rule: NFKD, drop combining marks, casefold, replace every run of characters outside [a-z0-9] with '-', trim '-'; at most 64 characters (a longer key is cut to 55 and suffixed '-' + the first 8 hex of sha256 of the whole key)
+  - id: name_fold_v1
+    version: 1
+    kind: derivation
+    output: n_folded (name statements)
+    rule: >-
+      Unicode NFKC, then casefold, then NFKD with combining marks removed, punctuation (Unicode category P*) to a space,
+      whitespace collapsed. Kept beside, never instead of, today's resolver normalisation (gold.normalised_names), which
+      stays the matching input until a resolution diff is reviewed (SPEC-MODEL 9).
+  - id: biblio_type_v1
+    version: 1
+    kind: derivation
+    output: document_type
+    inputs: [citation_source]
+    reliability: 0.7
+    rule: >-
+      First match on the upper-cased citation source: THESIS (\bTHESIS\b|\bUNIVERSITY\b); MAP (\bMAP\b|1\s*:\s*\d);
+      JOURNAL_ARTICLE (JOURNAL|PROCEEDINGS|BULLETIN OF|ECONOMIC GEOLOGY|AUSIMM|TRANSACTIONS); SURVEY_PUBLICATION
+      (GEOLOGICAL SURVEY|GEOLOGICAL RECORD|QUEENSLAND GOVERNMENT MINING|PUBLICATION|MEMOIR|RECORD\b|BMR|BUREAU OF MINERAL|GEOSCIENCE AUSTRALIA|REPORT \d|RECORDS?\s+\d{4});
+      GOVERNMENT_REPORT (ANNUAL REPORT|DEPARTMENT OF MINES|WARDEN|PARLIAMENT|LEGISLATIVE); COMPANY_REPORT
+      (COMPANY REPORT|\bCR\s*\d+|\bPTY\b|\bLTD\b|LIMITED|N\.L\.); BOOK (PRESS|PUBLISHERS?\b|BOOK); else OTHER; no source: UNKNOWN.
+      The Mining Journal matches JOURNAL first; that is intended (QGMJ articles are journal articles).
+    measured: {data: "MINOCC 2017.mdb Biblio, 7,013 distinct BR documents", COMPANY_REPORT: 1812, JOURNAL_ARTICLE: 1739, SURVEY_PUBLICATION: 1672, OTHER: 1195, THESIS: 188, GOVERNMENT_REPORT: 186, UNKNOWN: 132, BOOK: 51, MAP: 38, typed_share: 0.81}
+  - id: doc_ref_v1
+    version: 1
+    kind: derivation
+    output: document id from a reference code
+    rule: "'BR <n>' -> ama://doc/au-qld/minocc-br/br<n> (system minocc-br: the MINOCC bibliography); 'ERMS <n>' -> ama://doc/au-qld/erms/erms<n> (system erms; meaning of ERMS unverified, read as the survey's report management system); blank -> no relation; anything else -> unhandled."
+    measured: {data: "Gen_Model, Det_Model, Resources REFERENCE (34,996 rows)", BR: 1527, ERMS: 1666, blank: 31803, other: 0}
+  - id: tenure_ref_v1
+    version: 1
+    kind: derivation
+    output: tenure id from a title reference
+    rule: "^\\s*([A-Z]+)\\s*(\\d+)\\s*$ -> ama://tenement/au-qld/minocc/<prefix lower>-<number>; prefix through tenure_prefix crosswalk; blank -> no relation."
+    measured: {data: "Explorer.TENURE (21,371 rows)", with_prefix_and_number: 17339, blank: 4019, unhandled: 13}
+  # ------------------------------------------------------------------ extraction rules (map time, `rule` facets)
+  - id: dimensions_v1
+    version: 1
+    kind: extraction
+    note: registered in catalog/ontology/derivations.yaml (src/ama/measure.py); referenced here, unchanged
+  - id: production_items_v1
+    version: 1
+    kind: extraction
+    output: [commodity_amount, product_form, recovered_grade]
+    inputs: [QLD Production.PRODUCTION]
+    reliability: 0.95
+    rule: >-
+      Tokens: a number (\d[\d.,]*), a unit (KG|T|A\$|KL|CM|M\*3), a grade unit (G/T|%|G/M\*3), or a word (\S+). Grammar
+      per item: [NUMBER UNIT] WORD+ [NUMBER GRADE_UNIT]; a NUMBER UNIT pair after words starts the next item; a NUMBER
+      GRADE_UNIT pair after words is the current item's grade; any other number makes the whole value unparsed (kept as
+      text, counted). An item's words split into commodity and product form: the longest product-form suffix from
+      the QLD product-form crosswalk (catalog/crosswalks/au_qld_minocc_db.product_form.sssom.tsv); the rest is the
+      commodity name, crosswalked by au_qld_minocc_db.production_commodity. Commas are thousands separators. One
+      activity per item: emit key = item index (1-based). Units: KG -> kg, T -> t, KL -> kL, CM -> cm (carat-like
+      gemstone count; kept, no q_si), A$ -> [AUD] (a value, not a mass), M*3 -> m3.
+    measured: {data: "MINOCC 2017.mdb Production", rows: 7408, blank: 484, parsed_rows: 6922, unparsed_rows: 2, items: 8396, items_without_amount: 79, items_without_product_form: 6, distinct_commodity_names: 98, units: {kg: 3932, t: 2834, AUD: 940, kL: 6, cm: 2, m3: 1}}
+  - id: ore_amount_v1
+    version: 1
+    kind: extraction
+    output: ore_amount
+    rule: ^\s*(\d[\d.,]*)?\s*(T|M\*3|M\*3/D|ML|TONNES)\s*$ ; a missing number is no amount (the unit alone is a placeholder). T and TONNES -> t; M*3 -> m3; ML -> ML (megalitre); M*3/D (a rate) -> no statement, text kept.
+    measured: {data: Production."Ore Amount", rows: 7408, with_number: 4756, unit_only: 2652, units: {t: 4675, m3: 81}, Total_Ores_Prod_with_number: 3380}
+  - id: production_date_v1
+    version: 1
+    kind: extraction
+    output: activity period
+    rule: >-
+      Access DateTime. A date before 1900-01-01 is a placeholder, not a date (null): serial 0, printed by mdbtools as 1899-12-30 or 1900-01-00, and serial 1, 1899-12-31.
+      A start on 07-01 and an end on 06-30 of the next year is a FINANCIAL_YEAR; 01-01 to 12-31 of one year a
+      CALENDAR_YEAR; anything else an INTERVAL with day precision. No start and no end: UNDATED. Production has no
+      genuine date before 1900 in this release (the earliest non-zero start is 1900).
+    measured: {data: Production, placeholder_start: 1006, placeholder_end: 571, start_07_01: 2027, start_01_01: 1917, end_12_31: 2469, end_06_30: 2041, end_after_2017: 1}
+  - id: resource_ore_v1
+    version: 1
+    kind: extraction
+    output: [category, ore_tonnage]
+    rule: >-
+      ^(?P<cat>(MEASURED|INDICATED|INFERRED|PROVED|PROBABLE)( - (MEASURED|INDICATED|INFERRED|PROVED|PROBABLE))* (MINERAL RESOURCE|ORE RESERVE))\s*(?P<n>\d[\d.,]*)?\s*(?P<u>T|M\*3|MM\*3|MT|T/VM)?\s*$ ;
+      category through the crosswalk au_qld_minocc_db.resource_category; T -> t, MT -> Mt (x 1e6 t), M*3 -> m3,
+      MM*3 -> Mm3; T/VM (tonnes per vertical metre) -> no ore_tonnage, text kept.
+    measured: {data: Resources."Resource Ore", rows: 1467, category_found: 1467, categories: {INFERRED_RESOURCE: 822, INDICATED_RESOURCE: 410, MEASURED_RESOURCE: 159, PROBABLE_RESERVE: 28, PROVED_RESERVE: 25, MEASURED_INDICATED_INFERRED_RESOURCE: 11, MEASURED_INDICATED_RESOURCE: 5, INDICATED_INFERRED_RESOURCE: 4, PROVED_PROBABLE_RESERVE: 3}, units: {t: 1224, none: 134, m3: 99, t_per_vm: 4, Mm3: 3, Mt: 3}}
+  - id: resource_items_v1
+    version: 1
+    kind: extraction
+    output: [commodity_amount (measure), grade]
+    rule: >-
+      Commodity Tonnage: items NUMBER UNIT WORD+ (units T, KG, BAROL (barrels, [bbl_us]), T/VM, M*3, CM, MT), commodity
+      words crosswalked by au_qld_minocc_db.production_commodity. Commodity Grade: items NUMBER UNIT CODE (units %,
+      G/T, G/M*3, KG/M*3, L/T, PPM, MG/L), CODE crosswalked by au_qld_minocc_db.grade_code (AU, CU, CST (cassiterite),
+      U3O8, P2O5 ...). A grade value with no unit word (a bare code such as BX or LST: 94 rows) gives no grade.
+      Grades and amounts pair by commodity term; an unpaired one is kept alone.
+    measured: {data: Resources, rows: 1467, tonnage_units: {t: 1409, kg: 785, bbl: 24, t_per_vm: 8, m3: 2, cm: 2, Mt: 1}, grade_units: {"%": 1158, "g/t": 749, "g/m3": 62, "kg/m3": 29, "L/t": 22, ppm: 10, "mg/L": 1}, grade_values_without_unit: 18}
+  - id: commodity_list_v1
+    version: 1
+    kind: extraction
+    output: [commodity_codes, commodity, commodity_size_class]
+    rule: >-
+      Split on ';' (live layer) or whitespace (2017 database "All Commodities"). Each part: ^([A-Za-z0-9]+)(?:\(([a-z]+)\))?$.
+      The code is today's `codes` op (leading letters, upper-cased) so commodity_codes stays byte-identical; the term
+      comes from the crosswalk au_qld_minocc.commodity_code; the suffix through au_qld_minocc.commodity_size
+      (vs 1, s 2, m 3, l 4, g 5, vl 5, unk unknown) is commodity_size_class with of_term = the commodity.
+    measured: {data: layer 12 bronze, parts: 31770, suffixes: {vs: 29591, s: 1123, unk: 500, m: 390, l: 155, g: 11}}
+  - id: size_band_v1
+    version: 1
+    kind: extraction
+    output: main_commodity_size
+    rule: >-
+      On main_occur_size_def (live) or the band part of "Main Commodity Size" (2017; the leading size word removed):
+      ^(?P<op><|>)?\s*(?P<a>\d[\d ]*(?:\.\d+)?)\s*(?:-\s*(?P<b>\d[\d ]*(?:\.\d+)?))?\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONNES)$
+      (spaces inside numbers are thousands separators). < gives q_max with qualifier lt; > q_min with gt; a-b a range.
+    measured: {data: layer 12 bronze, values: 20976, distinct: 100, shapes_matched: 13, shapes_total: 13}
+  - id: location_note_v1
+    version: 1
+    kind: extraction
+    output: [location_method, coord_accuracy_m (note only), field_checked]
+    inputs: [QLD Text kind LOCATION ACCURACY (MINOCC)]
+    rule: >-
+      ^\s*(?P<method>[^/]+?)\s*/\s*(?P<acc>\d+(?:\.\d+)?)\s*(?P<u>M|KM)\b\.?\s*$ gives a method text and an accuracy;
+      method: GPS if it contains GPS; FIELD_INSPECTION if FIELD; AIR_PHOTO if AIR and PHOTO; LEASE_PLAN if LEASE or
+      PLAN; TOPOGRAPHIC_MAP if MAP; PUBLISHED_REPORT if a citation (\(\d{4}[a-z]?\) or CR \d+); else OTHER.
+      "NOT BEEN FIELD[- ]CHECKED" gives field_checked = false. The accuracy here never replaces the layer's
+      loc_accuracy (it is a note on the record, provenance derived).
+    measured: {data: "Text, 5,150 rows", method_and_accuracy: 3789, not_field_checked: 461, neither: 900, methods: {FIELD_INSPECTION: 1425, PUBLISHED_REPORT: 1249, GPS: 461, OTHER: 208, LEASE_PLAN: 194, AIR_PHOTO: 130, TOPOGRAPHIC_MAP: 122}}
+  - id: old_tenure_v1
+    version: 1
+    kind: extraction
+    output: historic_tenure_ref (site_tenure relations to historic tenures)
+    inputs: [QLD Text kind OLD MINING TENURE INFORMATION]
+    rule: >-
+      \b(?:OLD\s+)?(GML|GMA|MLA|ML|MC|MF|GMH|MPL|ME|DL|AL|PA|EPM|MDL|TL|ATP)S?\s*(?:NOS?\.?\s*)?((?:\d+[A-Z]?)(?:\s*(?:,|&|AND)\s*\d+[A-Z]?)*)
+      ; each number in the list is one tenure (type prefix, number), keyed ama://tenement/au-qld/minocc-old/<prefix>-<number>;
+      a leading WORD: (a field name, e.g. "HERBERTON:") is kept as the tenure's locality; a quoted lease name is the tenure's name. 'MLs' is the plural of ML (the trailing S? takes it).
+    measured: {data: "Text, 7,308 rows", rows_with_reference: 7048, share: 0.964, references: 14057, by_prefix: {ML: 8657, GML: 3532, MLA: 1029, MC: 450, DL: 148, MF: 81, MDL: 80, PA: 59, EPM: 20, ME: 1}}
+  - id: mining_field_v1
+    version: 1
+    kind: extraction
+    output: site_place relation (place kind MINING_FIELD)
+    rule: the whole text, trimmed, a trailing '.' removed, upper-cased; place key name_key_v1(text)
+    measured: {data: "Text kind HISTORIC MINING FIELD", rows: 1318, distinct_names: 163}
+  - id: url_v1
+    version: 1
+    kind: extraction
+    output: web_link (and a document of type WEB_PAGE keyed by the normalised URL)
+    rule: ^(?:https?://)?(?:www\.)?[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+(?:/\S*)?$ on the trimmed text without a trailing '.'; normalised to lower-case host with https:// when no scheme. Links are recorded, never fetched by the pipeline.
+    measured: {data: "Text kind WEB PAGE ADDRESS", rows: 1182, urls: 1082}
+  - id: depth_phrase_v1
+    version: 1
+    kind: extraction
+    output: depth_m (site), provenance derived
+    rule: >-
+      (\d+(?:\.\d+)?)\s*(M|METRES?|METERS?|FT|FEET|')?\s*(?:DEEP|IN DEPTH)\b | \bDEPTH OF\s*(\d+(?:\.\d+)?)\s*(M|METRES?|FT|FEET)?
+      ; no unit is metres; FT, FEET and ' are feet (x 0.3048); the greatest value in the text is the site's stated
+      depth phrase; a value above 2500 m is a slip and dropped (as dimensions_v1). Applied only to texts of kind
+      WORKINGS, HISTORY and REMARKS. Reliability 0.6 (narrative depths include drillhole and orebody depths).
+    reliability: 0.6
+    measured: {data: Text, rows_with_phrase: {"MINERAL OCCURRENCE REMARKS": 758, "MINE WORKINGS COMMENTS": 170, "HISTORICAL INFORMATION ABOUT SITE": 29, "OTHER REMARKS": 40, "SUMMARY COMMENTS": 25, "GENERAL SITE COMMENTS": 4}, sites_gaining_a_depth: 156}
+  - id: text_join_v1
+    version: 1
+    kind: extraction
+    output: one narrative per (site, text kind)
+    rule: >-
+      Rows of one (SITE_NO, Type of Text) are one text split into chunks of at most 255 characters. Concatenate in the
+      staged row order (_ord, the publisher's export order), joining with one space; collapse whitespace. The narrative
+      statement's evidence lists every contributing _row.
+    measured: {data: Text, groups: 35794, multi_row_groups: 7777, contiguous_in_export_order: 7062, chunk_length_253_to_255: 10848, chunks_starting_lower_case: 9510}
+    unverified: the export order is the only order; 715 multi-row groups are not contiguous in it, so their chunk order is a best guess
+  - id: working_flag_v1
+    version: 1
+    kind: extraction
+    output: [working_presence, working_count]
+    inputs: [QLD Workings type columns]
+    rule: "Y -> working_presence PRESENT, no count; 0 -> ABSENT and working_count 0; a positive integer n -> PRESENT and working_count n; anything else -> no statement, counted as unhandled. of_term = the column's working_type through au_qld_minocc_db.working_column."
+    measured: {data: "Workings, 37,467 filled cells", values_Y: 16091, numeric_values: 21376, of_which_zero: 717, unhandled: 0}
+  - id: host_rock_split_v1
+    version: 1
+    kind: extraction
+    output: [host_unit, host_age, host_lithology]
+    inputs: [QLD Host_Rock "Host Rock 1..3"]
+    rule: "Split on ';' into exactly three parts (stratigraphic unit; geological age; lithology), trim each; an empty part gives no statement; a value without exactly three parts is unhandled. Each part is a source-coded term (term_vocab au_qld_minocc_db.host_unit / host_age / host_lithology, term_code = the part upper-cased)."
+    measured: {data: "Host_Rock, 63,870 cells", unit_parts: 18903, age_parts: 18890, lithology_parts: 17586, not_three_parts: 0}
+  - id: reporting_code_from_year_v1
+    version: 1
+    kind: derivation
+    output: reporting_code (measure)
+    inputs: [as_at_year]
+    rule: "A QLD measure whose reference year is before 1989 (the first JORC Code) is PRE_CODE and its category is kept as the source states it with the qualifier historical; 1989 or later and no code stated is NOT_STATED; no year is UNKNOWN."
+    measured: {data: Resources, before_1989: 75, from_1989: 1057, no_year: 335}
+  # ------------------------------------------------------------------ checks (map time; demote, never delete)
+checks:
+  - id: depth_consistency_v1
+    version: 1
+    applies_to: depth_m (site)
+    rule: >-
+      Fails when (a) depth_m >= 1500, or (b) depth_m >= 500 and depth_m > 10 x max(length_m, width_m) and
+      max(length_m, width_m) >= 10 (the other dimensions describe an excavation, not a shaft collar); and no
+      corroboration exists: another statement of depth_m on the same gold site from another product or member within
+      +-25 %, or a linked working (rule ref) with a depth within +-25 %.
+    on_fail: {rank: deprecated, reason: "check:depth_consistency_v1", confidence_factor: 0.2}
+    measured: {data: "all silver 2026-12-13 (13,125 depths)", fails: 1, failing: ["au_qld_minocc:578045 (ALBION; 115 m long, 15 m wide, 2015 m deep)"], considered_and_not_used: "a size-class trigger (VERY SMALL and >= 500 m) also catches 6 Charters Towers shafts of 600 to 809 m whose depths are plausible"}
+  - id: totals_reconcile_v1
+    version: 1
+    applies_to: SUMMARY_TOTAL activities
+    rule: for each site and commodity, the publisher's total equals the sum of its INTERVAL/UNDATED production items within 1 %; a failure is listed (never demotes either side)
+    measured: {data: "Total_Ores_Prod against Production", AU_equal: 2428, AU_differ: 0, AU_no_production_gold: 2, ORE_equal: 3367, ORE_differ: 12, CU_equal: 738, CU_differ: 1}
+  - id: period_order_v1
+    version: 1
+    applies_to: activity period
+    rule: t_to < t_from, or a year after the release year of the product (2017 for the 2017 database), fails
+    on_fail: {rank: deprecated, reason: "check:period_order_v1", confidence_factor: 0.3, note: "the activity stays; its period statement is demoted and the view shows the period as unknown"}
+    measured: {data: Production and MineHist, Production_end_before_start: 0, Production_end_after_release: 1, MineHist_end_before_start: 6, note: "the 41 Production rows whose raw end precedes the raw start are placeholder pairs (1900-01-00 to 1899-12-31), nulled by production_date_v1 before this check"}
+  - id: repeated_column_v1
+    version: 1
+    applies_to: columns excluded as repeated_from (mapping)
+    rule: the excluded column equals the column it repeats on the joined parent row; the agreement rate is recorded in the ledger and a fall below the mapping's recorded rate is drift
+  - id: commodity_in_vocabulary_v1
+    version: 1
+    applies_to: commodity, commodity_amount (of_term)
+    rule: a term not in the commodity vocabulary, or a code with no crosswalk row, fails (statement kept with term_match unmapped, rank normal, listed in the completeness report)
+  - id: subset_union_v1
+    version: 1
+    applies_to: QLD MiningResources layers 14 to 17
+    rule: the union of the site numbers of layers 14, 15, 16 and 17 equals layer 12's site numbers less those with no mine_status
+    measured: {data: "service 2026-12-13", layer_12: 21380, union_14_to_17: 21378, layer_12_not_in_subsets: 2, null_status_in_12: 2}

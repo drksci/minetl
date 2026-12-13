@@ -1,0 +1,23 @@
+# curie_map:
+#   qldamrem: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_abandonedmines.remediation.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_abandonedmines.remediation.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: Abandoned Mines rem_status (layer 45) and ftr_rehab (layers 62, 65 to 110)
+# object_source: amaterm:remediation_status
+# comment: "layers 45, 62, 65, 70, 75, 85, 90, 95, 105, 110. The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of remediation_status (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. '0' is layer 62's only value (275 rows): a coded-domain code returned without its name; read as unknown (unverified)."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldamrem:remediated	Remediated	skos:exactMatch	amaterm:remediation_status/remediated	REMEDIATED	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=2749
+qldamrem:not-remediated	Not Remediated	skos:exactMatch	amaterm:remediation_status/not_remediated	NOT_REMEDIATED	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=7649
+qldamrem:unknown	Unknown	skos:exactMatch	amaterm:remediation_status/unknown	UNKNOWN	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=41
+qldamrem:none	None	skos:exactMatch	amaterm:remediation_status/not_remediated	NOT_REMEDIATED	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2888
+qldamrem:partial	Partial	skos:exactMatch	amaterm:remediation_status/partly_remediated	PARTLY_REMEDIATED	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=50
+qldamrem:full	Full	skos:exactMatch	amaterm:remediation_status/remediated	REMEDIATED	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=35
+qldamrem:in-progress	In Progress	skos:exactMatch	amaterm:remediation_status/in_progress	IN_PROGRESS	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=0
+qldamrem:n-a	N/A	skos:exactMatch	amaterm:remediation_status/not_applicable	NOT_APPLICABLE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=117
+qldamrem:0	0	skos:exactMatch	amaterm:remediation_status/unknown	UNKNOWN	semapv:ManualMappingCuration	0.50	ama:l3a-model	rows=275

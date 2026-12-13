@@ -1,0 +1,25 @@
+# Party role: see docs/SPEC-MODEL.md section 5. Version 1.
+name: party_role
+label: Party role
+description: The role a party has towards a site, tenure or document over a period
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  OWNER:
+    label: Owner
+  OPERATOR:
+    label: Operator
+  EXPLORER:
+    label: Explorer
+    description: Held exploration title or explored the site
+  TENURE_HOLDER:
+    label: Tenure holder
+    description: Principal holder of a tenure
+  AUTHOR:
+    label: Author
+  PUBLISHER:
+    label: Publisher
+  OTHER:
+    label: Other
+  UNKNOWN:
+    label: Unknown

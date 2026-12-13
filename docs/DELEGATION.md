@@ -114,8 +114,8 @@ A session that needs a design choice stops and asks the lead (D84).
 |---|---|---|---|
 | L1 Evidence | catalogue of products, adapters, access ladder, evidence store, manifests, `ama.sync`, the evidence workflow (4, 12, 13 items 1, 2, 9) | Sonnet medium | brief below |
 | L2 Stage and profile | lossless stage, column profiles, relationship discovery, record ledger, generated completeness matrix (5, 13) | Sonnet medium | after L1 |
-| L3a Model design | attribute registry for the entity kinds, statement schema, Queensland mappings and reference records (6, 7, 13.2, 14) | Opus high | after L2 |
-| L3b Model build | mapping engine, canonical tables, resolution on them, views that reproduce today's gold (6 to 9) | Sonnet medium | after L3a |
+| L3a Model design | attribute registry for the entity kinds, statement schema, Queensland mappings and reference records (6, 7, 13.2, 14) | Opus high | done: `docs/SPEC-MODEL.md`, `catalog/model/`, Queensland mappings and crosswalks |
+| L3b Model build | mapping engine, canonical tables, resolution on them, views that reproduce today's gold (6 to 9) | Sonnet medium | brief below; after L2 |
 | L4 Compiler and the rest of Australia | mapping compiler; every other product landed and mapped (7.2) | Sonnet medium builds; Opus high reviews mappings | after L3b |
 | L5 Switch | the Hub as the only store, editions by lockfile, explorer and pages rebuilt (12) | Sonnet medium | after L4 |
 | L6 Knowledge layer | cards, Markdown twins, tools, document indexes (9, 10) | Opus high designs the card; Sonnet medium builds | after L5 |
@@ -203,6 +203,89 @@ hosts and the Hub), `docs/SOURCE-COMPLETENESS.md`.
 six products with the publishers' counts (put the table in the pull request); a local run lands the two Queensland
 services and reports rows equal to the publishers' counts; nothing under `data/` except `data/manifests/products/`
 changed; the handoff lists each product, the access step it needed, and anything not run.
+
+### L3b. Model build (Sonnet, medium)
+
+**Goal.** The canonical model of `docs/SPEC-MODEL.md` built and run for Queensland: statements, entities and
+relations from the three Queensland products through format-2 mappings; today's gold reproduced through a
+compatibility silver; the related views; the two Albion faults gone and held by reference records. Read
+`docs/SPEC-MODEL.md` in full (it is the design; the catalogue files it names are the input) and SPEC-INGEST 6 to 9
+and 13. Depends on L2 being merged: it reads L2's staged tables (`_row`, `_ord`, publisher column names) and extends
+L2's record ledger with the mapped and resolved stages. If a staged table L2 writes differs from what a mapping file
+names (table id, column name), stop and report it; do not edit the mapping to fit without the lead.
+
+**New files.** `src/ama/model/` (`__init__.py`, `registry.py`, `crosswalk.py`, `statements.py`, `mapping2.py`,
+`rules/` one module per rule family (`production.py`, `resources.py`, `text.py`, `workings.py`, `names.py`,
+`documents.py`), `checks.py`, `engine.py`, `compat.py`, `views.py`); `catalog/pins/corrections.yaml` (empty list);
+`tests/test_model_registry.py`, `tests/test_model_crosswalks.py`, `tests/test_model_mappings.py`,
+`tests/test_model_rules.py`, `tests/test_model_compat.py`, `tests/test_reference_records.py`;
+`tests/fixtures/reference/au_qld/` (one JSON per reference record: staged input row(s) and expected statements,
+relations and view values, stamped with rule versions). **Changed.** `src/ama/ids.py` (kinds, section 2.1);
+`src/ama/gold.py` (matching silver and full silver, step 9); `src/ama/schema.py` (new gold columns, SCHEMA_VERSION 9);
+`catalog/ontology/attributes.yaml` and `derivations.yaml` (the fold of step 10); `catalog/sources/au.yaml` (entries
+`au_qld_coal`, `au_qld_minocc_db`, `au_qld_am`, `au_qld_am_ugw`, `au_qld_am_ugo`, licence fields copied from the
+products); `src/ama/sitepages.py` (step 12 only); `data/gold/**` (regenerated); `docs/SOURCE-COMPLETENESS.md`;
+`docs/SPEC-MODEL.md` only to record what the build found (a dated note in section 13).
+
+**Do.**
+1. *Registry* (`registry.py`): load `catalog/model/{kinds,attributes,rules}.yaml`, the vocabularies and the
+   crosswalks; `attribute(entity, id) -> dict`, `rule(id) -> dict`, `fingerprint() -> str` (hash of every file read).
+   Test: every attribute has storage, value type and (for statements) a cardinality; every rule and check id a mapping
+   names exists at its version; every vocabulary named exists.
+2. *Ids* (`ids.py`): `record` takes 3 or 4 segments; new kinds `activity` (4 to 5), `measure` (4 to 5), `party` (2),
+   `place` (3); `table_segment(name) -> str` (section 2.1). Existing tests stay green.
+3. *Crosswalks* (`crosswalk.py`): read SSSOM TSV (header in `#` lines; use `sssom-py` only if its current
+   documentation shows it reads this layout without network access, else `csv`); `lookup(file, value) ->
+   (vocabulary, code | None, predicate, confidence) | UNMAPPED`. Test: every object term exists (0 failures today);
+   every value in the staged columns a mapping crosswalks has a row, else listed as drift.
+4. *Statements* (`statements.py`): the Arrow schema of SPEC-MODEL 3.1 as `STATEMENT`, `RELATION`, the entity schemas
+   of `kinds.yaml`; `statement_id(...)`; value constructors per family (`quantity(value, unit, qualifier, unit_si)`
+   uses `pint` with UCUM codes; `time(...)`, `name(...)`, `term(...)`, `text(...)`, `geometry(...)` with pyproj to
+   EPSG:4326). Deterministic sort and write (zstd, statistics).
+5. *Mapping loader* (`mapping2.py`): parse format 2 (section 6), resolve templates (`use`, per-column override),
+   validate: every staged column exactly one disposition, every table of the product a disposition, `exclude` reasons
+   from the closed list, crosswalk and rule names resolvable. Format-1 files keep going through `transform`.
+   `tests/test_model_mappings.py` is generated from the catalogue and L2's staged schemas.
+6. *Rules* (`rules/`): implement every extraction rule and derivation of `rules.yaml` exactly as written, each a pure
+   function with its version. Unit tests use the reference records; each rule's measured figures in `rules.yaml` are
+   reproduced by a test over the staged Queensland tables when they are present locally (skipped otherwise), within
+   the exact counts given.
+7. *Engine* (`engine.py`): `map_table(product, table, staged: pa.Table, mapping, registry) -> MappedTable(statements,
+   entities: dict[kind, pa.Table], relations, records)`; overlap and precedence (SPEC-MODEL 3.2, 7.2); checks
+   (`checks.py`) after all tables of a product are mapped (a check may read several attributes); corrections last.
+   One CocoIndex component per staged table, memo key = staged object hash, mapping version, registry fingerprint.
+   Output under the store layer `canonical` (paths of SPEC-MODEL 2.3), never in git.
+8. *Compatibility silver* (`compat.py`): `compat_silver(source_id, canonical) -> pa.Table` with `schema.SILVER` and
+   companions, compiled as SPEC-MODEL 9.1 says; `stage="match" | "full"`. Test (stage A): for `au_qld_minocc` and
+   `au_qld_mineopenings`, `compat_silver(..., "match")` equals `transform.silver_table` on the same staged rows under
+   the format-1 files, byte for byte.
+9. *Gold* (`gold.py`): `connect()` takes a matching silver and a full silver; `resolve` reads the first, `survive`
+   the second; nothing else in the resolver changes. New attach-only sources in `catalog/sources/au.yaml`. Rebuild
+   gold; write `docs/model-diff.md`: per existing column, counts unchanged / filled from unknown / changed, by source;
+   every changed known value must be a listed correction (today only Albion `depth_m`), else stop.
+10. *Registry fold and new columns*: merge `catalog/model/attributes.yaml` into `catalog/ontology/attributes.yaml` and
+    the derivation rules into `derivations.yaml` (existing entries byte-identical; `catalog/model/attributes.yaml`
+    then holds only the non-site/feature kinds, or is removed if the loader reads both, your choice, said in the
+    handoff); append the SPEC-MODEL 9.2 columns to `GOLD_SITES_BASE`, SCHEMA_VERSION 9; regenerate `attributes.json`,
+    `basis.json`, `coverage.json`; report every gold file's size before and after (25 MB limit).
+11. *Views* (`views.py`): `activities`, `measures`, `documents`, `parties`, `workings_summary` (SPEC-MODEL 9.3),
+    partitioned like gold sites, written to the store layer `views` (local by default; the Hub switch is L5).
+    Persons withheld by `party_kind_v1`; `publish: false` texts withheld.
+12. *Fault 1*: `sitepages.Atlas` reads `primary_commodity` for title, prose, breadcrumbs and lists, and lists the
+    other commodities after it. Test: no site page whose title names commodity X has prose naming another first
+    (0 of 2,902 differ).
+13. *Reference records*: from `catalog/reference/au_qld.yaml`, write the fixtures (input rows are CC BY 4.0 text) at
+    the current rule versions; `tests/test_reference_records.py` runs them offline (SPEC-INGEST 13.2, contract 11).
+    A record whose case no longer occurs in the staged data is reported, not silently replaced.
+14. *Ledger and matrix*: extend L2's ledger with `mapped` and `resolved` for every Queensland table (reasons from the
+    closed list, including `no_subject`); regenerate `docs/SOURCE-COMPLETENESS.md`.
+
+**Done when.** Stage A byte-equal (step 8); `docs/model-diff.md` shows no changed known value outside the correction
+list and the Queensland fills of SPEC-MODEL 9.4 (`has_production` 5,136, `depth_m` +156, former names 102) within
+plus or minus 1 % or explained; no existing `ama_id`, member or `feature_uid` changed; the coverage table of
+SPEC-MODEL 12 recomputed from the built views and put in the pull request beside the forecast; the Albion page shows
+no depth and its title and prose agree; reference records, `uv run pytest -q`, `uv run python -m ama.checks` and CI
+green; the handoff lists what ran, the counts, gold sizes, and anything that disagreed with SPEC-MODEL.
 
 ## Tasks
 

@@ -1,0 +1,23 @@
+# Geometry represents: see docs/SPEC-MODEL.md section 5. Version 1.
+name: geometry_represents
+label: Geometry represents
+description: What a recorded geometry stands for
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  COLLAR:
+    label: Shaft collar or hole collar
+  PORTAL:
+    label: Adit or decline portal
+  WORKINGS_CENTRE:
+    label: Centre of the workings
+  SITE_CENTRE:
+    label: Centre of the site
+  OUTLINE:
+    label: Outline of a feature
+  TENURE_CENTRE:
+    label: Centre of a tenure
+  PLANT:
+    label: Processing plant
+  UNSPECIFIED:
+    label: Not specified

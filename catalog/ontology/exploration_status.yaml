@@ -1,0 +1,15 @@
+# Exploration status: see docs/SPEC-MODEL.md section 5. Version 1.
+name: exploration_status
+label: Exploration status
+description: State of exploration at a prospect, separate from the mine's operating status
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  ACTIVE:
+    label: Active prospect
+  INACTIVE:
+    label: Inactive prospect
+  ABANDONED:
+    label: Abandoned prospect
+  UNKNOWN:
+    label: Unknown

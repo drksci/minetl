@@ -1,0 +1,25 @@
+# Remediation status: see docs/SPEC-MODEL.md section 5. Version 1.
+name: remediation_status
+label: Remediation status
+description: Remediation of a working or site. `compat` is the value in the gold features table (schema.REMEDIATION_STATUS)
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  REMEDIATED:
+    label: Remediated
+    compat: REMEDIATED
+  PARTLY_REMEDIATED:
+    label: Partly remediated
+    compat: REMEDIATED
+  IN_PROGRESS:
+    label: Remediation in progress
+    compat: NOT_REMEDIATED
+  NOT_REMEDIATED:
+    label: Not remediated
+    compat: NOT_REMEDIATED
+  NOT_APPLICABLE:
+    label: Not applicable
+    compat: UNKNOWN
+  UNKNOWN:
+    label: Unknown
+    compat: UNKNOWN

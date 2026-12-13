@@ -1,0 +1,27 @@
+# Tenure type: see docs/SPEC-MODEL.md section 5. Version 1.
+name: tenure_type
+label: Tenure type
+description: Kinds of mining and exploration title
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  MINING_LEASE:
+    label: Mining lease
+  MINING_LEASE_APPLICATION:
+    label: Mining lease application
+  MINING_CLAIM:
+    label: Mining claim
+  EXPLORATION_PERMIT:
+    label: Exploration permit
+  MINERAL_DEVELOPMENT_LICENCE:
+    label: Mineral development licence
+  HISTORIC_LEASE:
+    label: Historic lease
+    description: 'A lease of a superseded act: gold mining lease, mineral lease, dredging lease'
+  PROSPECTING_TITLE:
+    label: Prospecting title
+    description: Prospecting area, prospecting permit
+  OTHER:
+    label: Other
+  UNKNOWN:
+    label: Unknown

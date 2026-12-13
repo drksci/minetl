@@ -1,0 +1,162 @@
+# The attribute registry of the canonical model (docs/SPEC-MODEL.md section 4).
+#
+# This file extends catalog/ontology/attributes.yaml without editing it. It lives here because (1) the existing
+# loader dumps catalog/ontology/attributes.yaml into data/gold/attributes.json and tests/test_uod_contract.py
+# compares the two, so any edit there needs regenerated gold, which L3a may not touch; and (2) config.ontology()
+# reads every other file in catalog/ontology as a vocabulary. L3b folds this file into the one registry when it
+# regenerates gold (SPEC-MODEL 10, step 1). Existing ids and meanings are unchanged; `existing: true` marks them.
+#
+# storage:      core      - a typed column of the kind's entity table (kinds.yaml)
+#               statement - rows of the statement table (SPEC-MODEL 3)
+#               relation  - rows of the relation table
+#               view      - computed when a view is compiled (a registered derivation); never stored as a statement
+#               record    - bookkeeping of a record (key, meta, raw); not an attribute
+# value_type:   quantity | time | name | geometry | place_path | term | text | flag | ref | count (a quantity with unit "1")
+# cardinality:  one | many (many: several preferred/normal statements per subject are all true at once)
+# survivorship: as SPEC-UOD 5.3 (first_known | union | anchor | min | max | derived_at_gold | none); for non-site
+#               kinds "none" (one entity per record).
+# unit:         UCUM code of the canonical (normalised) unit: q_si is in this unit.
+# per_term:     the statement carries of_term (the commodity, working type ... it is about), e.g. a count per working type.
+# standard:     the INSPIRE MR 3.0 (D2.8.III.21_v3.0.0, CC BY 4.0) / EarthResourceML name where one exists.
+# facet/search: as catalog/ontology/attributes.yaml.
+version: 1
+attributes:
+  # ======================= site: existing (catalog/ontology/attributes.yaml), storage form now declared
+  - {id: site_uid, entity: site, existing: true, storage: core, role: key}
+  - {id: source_id, entity: site, existing: true, storage: core, role: key, note: "the namespace column; equal to the legacy source id"}
+  - {id: native_id, entity: site, existing: true, storage: core, role: key}
+  - {id: ama_id, entity: site, existing: true, storage: view, role: key, note: gold only}
+  - {id: name, entity: site, existing: true, storage: core, value_type: name, cardinality: one, survivorship: first_known, search: true, standard: "Mine.mineName (MineName.isPreferred = true)", note: "core holds the preferred name; every name (preferred, former, alias) is also a name statement"}
+  - {id: alt_names, entity: site, existing: true, storage: view, value_type: name, cardinality: many, survivorship: union, search: true, derived_from: name statements with n_kind in (alias, former, local), standard: "Mine.mineName (isPreferred = false)"}
+  - {id: status, entity: site, existing: true, storage: core, value_type: term, vocabulary: site_status, cardinality: one, survivorship: first_known, facet: {control: checklist, order: by_count}, standard: Mine.status (MineStatusValue)}
+  - {id: status_raw, entity: site, existing: true, storage: record, role: raw, note: "the status statement's `original`"}
+  - {id: is_legacy, entity: site, existing: true, storage: view, value_type: flag, survivorship: derived_at_gold, derivation: is_legacy_from_status}
+  - {id: site_class_raw, entity: site, existing: true, storage: record, role: raw}
+  - {id: working_type, entity: site, existing: true, storage: statement, value_type: text, cardinality: one, survivorship: first_known, note: "today a free code (schema.WORKING_TYPE) from the exposure or class field; kept as is for the gold view; working_types (terms) is the harmonised successor"}
+  - {id: working_type_raw, entity: site, existing: true, storage: record, role: raw}
+  - {id: commodities_raw, entity: site, existing: true, storage: record, role: raw}
+  - {id: commodity_codes, entity: site, existing: true, storage: statement, value_type: term, vocabulary: "source-coded (the publisher's commodity code list)", cardinality: many, survivorship: union, search: true, note: "term_source_code holds the code, upper-cased; commodity (below) holds the crosswalked term"}
+  - {id: primary_commodity_code, entity: site, existing: true, storage: statement, value_type: term, vocabulary: source-coded, cardinality: one, survivorship: first_known, standard: "Commodity.commodityImportance / commodityRank"}
+  - {id: position, entity: site, existing: true, storage: core, value_type: geometry, cardinality: one, survivorship: anchor, columns: [lon, lat, coord_accuracy_m], note: "every recorded position is also a geometry statement; core holds the preferred one"}
+  - {id: coord_crs_src, entity: site, existing: true, storage: core, role: meta}
+  - {id: discovery_year, entity: site, existing: true, storage: statement, value_type: time, cardinality: one, survivorship: min}
+  - {id: has_production, entity: site, existing: true, storage: statement, value_type: flag, cardinality: one, survivorship: max, note: "stated by a source flag, or derived (has_production_from_activities_v1) from linked PRODUCTION activities"}
+  - {id: has_resource, entity: site, existing: true, storage: statement, value_type: flag, cardinality: one, survivorship: none, note: "silver only today; derived from linked measures when a source has them"}
+  - {id: depth_m, entity: site, existing: true, storage: statement, value_type: quantity, unit: m, cardinality: one, survivorship: max, checks: [depth_consistency_v1], standard: EarthResourceDimension.depth, facet: {control: bands, edges: [10, 30]}}
+  - {id: length_m, entity: site, existing: true, storage: statement, value_type: quantity, unit: m, cardinality: one, survivorship: max, standard: EarthResourceDimension.length}
+  - {id: width_m, entity: site, existing: true, storage: statement, value_type: quantity, unit: m, cardinality: one, survivorship: max, standard: EarthResourceDimension.width}
+  - {id: description, entity: site, existing: true, storage: statement, value_type: text, cardinality: one, survivorship: first_known, search: true}
+  - {id: country, entity: site, existing: true, storage: core, value_type: term, catalogue: true, survivorship: anchor, facet: {control: checklist, order: by_name}}
+  - {id: admin1, entity: site, existing: true, storage: core, value_type: term, catalogue: true, survivorship: anchor, facet: {control: checklist, order: by_name}}
+  - {id: admin1_reported, entity: site, existing: true, storage: statement, value_type: term, role: meta}
+  - {id: licence, entity: site, existing: true, storage: core, role: meta}
+  - {id: source_rows, entity: site, existing: true, storage: record, role: meta}
+  - {id: row_hash, entity: site, existing: true, storage: record, role: meta}
+  - {id: anchor_site_uid, entity: site, existing: true, storage: view, role: key}
+  - {id: member_count, entity: site, existing: true, storage: view, role: meta}
+  - {id: sources, entity: site, existing: true, storage: view, role: meta}
+  - {id: licences, entity: site, existing: true, storage: view, role: meta}
+  # ======================= site: designed in SPEC-ONTOLOGY, unbuilt; storage declared here
+  - {id: site_kind, entity: site, storage: core, value_type: term, vocabulary: site_kind, cardinality: one, survivorship: first_known, facet: {control: checklist, order: by_count}, standard: MineralOccurrence.type (MineralOccurrenceTypeValue)}
+  - {id: commodity, entity: site, storage: statement, value_type: term, vocabulary: commodity, cardinality: many, survivorship: union, facet: {control: checklist, order: by_count}, search: true, standard: Commodity.commodity (CommodityCodeValue), note: "the crosswalked term of each commodity code; commodity_symbols in SPEC-ONTOLOGY 7 is this attribute's view column"}
+  - {id: commodity_groups, entity: site, storage: view, value_type: term, vocabulary: commodity_group, cardinality: many, survivorship: derived_at_gold}
+  - {id: working_types, entity: site, storage: view, value_type: term, vocabulary: working_type, cardinality: many, survivorship: union, derivation: working_types_v1, facet: {control: checklist, order: by_count}}
+  - {id: working_realms, entity: site, storage: view, value_type: term, vocabulary: working_realm, cardinality: many, survivorship: derived_at_gold}
+  - {id: size_class, entity: site, storage: statement, value_type: term, vocabulary: size_class, cardinality: one, survivorship: first_known, companions_with: size_basis}
+  - {id: size_basis, entity: site, storage: statement, value_type: term, cardinality: one, survivorship: first_known}
+  - {id: era, entity: site, storage: view, value_type: term, vocabulary: mining_era, derivation: era_from_discovery_year}
+  # ======================= site: new (L3a)
+  - {id: primary_commodity, entity: site, storage: core, value_type: term, vocabulary: commodity, cardinality: one, survivorship: derived_at_gold, derivation: primary_commodity_v1, note: "the one commodity every title, sentence, breadcrumb and list uses (fault 1)"}
+  - {id: commodity_size_class, entity: site, storage: statement, value_type: term, vocabulary: size_class, per_term: commodity, cardinality: many, survivorship: first_known, standard: Commodity.commodityImportance, note: "QLD all_commodities suffix (vs, s, m, l, g, vl, unk)"}
+  - {id: main_commodity_size, entity: site, storage: statement, value_type: quantity, unit: t, cardinality: one, survivorship: first_known, note: "contained commodity size band the publisher uses for the main commodity, e.g. <0.5 t of gold; a range with qualifiers"}
+  - {id: exploration_status, entity: site, storage: statement, value_type: term, vocabulary: exploration_status, cardinality: one, survivorship: first_known, facet: {control: checklist, order: by_count}, standard: "ExplorationActivity.explorationResult (referenced)"}
+  - {id: working_presence, entity: site, storage: statement, value_type: term, vocabulary: working_presence, per_term: working_type, cardinality: many, survivorship: first_known, note: "per working type: PRESENT or ABSENT as stated"}
+  - {id: working_count, entity: site, storage: statement, value_type: count, unit: "1", per_term: working_type, cardinality: many, survivorship: max, note: "per working type, when a number is stated"}
+  - {id: first_worked_year, entity: site, storage: view, value_type: time, derivation: worked_years_v1, survivorship: min}
+  - {id: last_worked_year, entity: site, storage: view, value_type: time, derivation: worked_years_v1, survivorship: max}
+  - {id: production_total, entity: site, storage: view, value_type: quantity, per_term: commodity, derivation: production_total_v1, note: "sum per commodity and canonical unit over summable PRODUCTION activities; never stored"}
+  - {id: exposure_type, entity: site, storage: statement, value_type: term, vocabulary: "source-coded, crosswalked to working_type", cardinality: one, survivorship: first_known, standard: EarthResource.expression, note: "how the site presents (MINE, OUTCROP, QUARRY ...); input to working_types_v1 and site_kind"}
+  - {id: site_group, entity: site, storage: statement, value_type: term, vocabulary: source-coded, cardinality: many, survivorship: union, note: "the publisher's grouping, e.g. QLD QMIN major mine, QMEX major exploration project, CRES coal mine with resources"}
+  - {id: coal_layer, entity: site, storage: record, role: meta, note: "which QLD coal layer the record came from (a status split of the same schema)"}
+  - {id: locality, entity: site, storage: statement, value_type: text, cardinality: one, survivorship: first_known, search: true}
+  - {id: location_method, entity: site, storage: statement, value_type: term, vocabulary: location_method, cardinality: one, survivorship: anchor}
+  - {id: field_checked, entity: site, storage: statement, value_type: flag, cardinality: one, survivorship: anchor}
+  - {id: record_updated, entity: site, storage: statement, value_type: time, cardinality: one, survivorship: max, role: meta, note: "the publisher's date current / data date of the record; never an era input (SPEC-ONTOLOGY J17)"}
+  - {id: record_created, entity: site, storage: statement, value_type: time, cardinality: one, survivorship: min, role: meta}
+  - {id: in_current_release, entity: site, storage: statement, value_type: flag, cardinality: one, survivorship: max, role: meta, note: "false for a site present in an older release of the publisher's data and absent from the newest (9 QLD sites)"}
+  - {id: host_unit, entity: site, storage: statement, value_type: term, vocabulary: "source-coded (stratigraphic unit name)", cardinality: many, survivorship: union, search: true}
+  - {id: host_age, entity: site, storage: statement, value_type: term, vocabulary: "source-coded (geological time name)", cardinality: many, survivorship: union}
+  - {id: host_lithology, entity: site, storage: statement, value_type: term, vocabulary: "source-coded (lithology)", cardinality: many, survivorship: union, facet: {control: checklist, order: by_count}, search: true}
+  - {id: deposit_model, entity: site, storage: statement, value_type: term, vocabulary: deposit_type, cardinality: many, survivorship: union, facet: {control: checklist, order: by_count}, standard: "MineralDepositModel.mineralDepositGroup", note: "the publisher's general model crosswalked to deposit_type; the publisher's code kept in term_source_code"}
+  - {id: deposit_model_detail, entity: site, storage: statement, value_type: term, vocabulary: "source-coded", cardinality: many, survivorship: union, standard: "MineralDepositModel.mineralDepositType"}
+  - {id: mineralisation_age, entity: site, storage: statement, value_type: time, cardinality: many, survivorship: union, note: "geological time; t_label holds the period name, q-columns hold Ma bounds (q_min = to Ma, q_max = from Ma, unit Ma)"}
+  - {id: ore_mineral, entity: site, storage: statement, value_type: term, vocabulary: "source-coded (mineral name)", cardinality: many, survivorship: union, search: true}
+  - {id: ore_observation, entity: site, storage: statement, value_type: term, vocabulary: "source-coded (observation type: value)", cardinality: many, survivorship: union, standard: "EarthResource.form / expression / shape (by observation type)"}
+  - {id: deposit_form, entity: site, storage: statement, value_type: term, vocabulary: "source-coded", cardinality: many, survivorship: union, standard: EarthResource.form}
+  - {id: deposit_expression, entity: site, storage: statement, value_type: term, vocabulary: "source-coded", cardinality: many, survivorship: union, standard: EarthResource.expression}
+  - {id: alteration, entity: site, storage: statement, value_type: term, vocabulary: "source-coded", cardinality: many, survivorship: union}
+  - {id: orientation, entity: site, storage: statement, value_type: quantity, unit: deg, cardinality: many, survivorship: none, standard: "EarthResource.planarOrientation", note: "emit keys dip, dip_azimuth, strike; of_term the structure type"}
+  - {id: narrative, entity: site, storage: statement, value_type: text, cardinality: many, survivorship: union, search: true, note: "every narrative text with its text kind; facets in the mapping say what may be read out of it"}
+  - {id: web_link, entity: site, storage: statement, value_type: text, cardinality: many, survivorship: union}
+  - {id: historic_tenure_ref, entity: site, storage: relation, relation: site_tenure, note: "tenures named in old-tenure text (old_tenure_v1)"}
+  - {id: document_count, entity: site, storage: view, value_type: count, derivation: count of site_document relations}
+  # ======================= working (feature): existing columns of the features tables, storage declared
+  - {id: feature_uid, entity: working, existing: true, storage: core, role: key}
+  - {id: feature_type, entity: working, existing: true, storage: core, value_type: term, vocabulary: "schema.FEATURE_TYPE (compat of working_type)", note: "compat column: compiled from working_type by working_type.compat_feature_type"}
+  - {id: feature_type_raw, entity: working, existing: true, storage: record, role: raw}
+  - {id: condition_raw, entity: working, existing: true, storage: record, role: raw}
+  - {id: hazard_raw, entity: working, existing: true, storage: record, role: raw}
+  - {id: remediation_status, entity: working, existing: true, storage: statement, value_type: term, vocabulary: remediation_status, cardinality: one, facet: {control: checklist, order: by_count}, note: "the view writes the term's compat value"}
+  - {id: depth_m, entity: working, existing: true, storage: statement, value_type: quantity, unit: m, cardinality: one, note: "depth_min_m and depth_max_m are q_si_min and q_si_max of the same statement"}
+  - {id: position, entity: working, existing: true, storage: core, value_type: geometry}
+  - {id: site_link, entity: working, existing: true, storage: relation, relation: site_working}
+  - {id: working_type, entity: working, storage: core, value_type: term, vocabulary: working_type, standard: "MiningFeatureOccurrence.specification"}
+  - {id: working_name, entity: working, storage: statement, value_type: name, cardinality: many}
+  - {id: working_direction, entity: working, storage: statement, value_type: text, cardinality: one}
+  - {id: rehabilitation_year, entity: working, storage: statement, value_type: time, cardinality: one}
+  - {id: rehabilitation_method, entity: working, storage: statement, value_type: term, vocabulary: "source-coded", cardinality: many}
+  - {id: commodity, entity: working, storage: statement, value_type: term, vocabulary: commodity, cardinality: many}
+  - {id: working_ref, entity: working, storage: statement, value_type: text, cardinality: one, note: "the publisher's own label for a working (QLD Shaft ID), not a key"}
+  - {id: mine_seam, entity: working, storage: statement, value_type: text, cardinality: one}
+  - {id: vent_position, entity: working, storage: statement, value_type: geometry, cardinality: one}
+  - {id: remediation_area, entity: working, storage: statement, value_type: geometry, cardinality: one}
+  - {id: tailings_containment, entity: working, storage: statement, value_type: term, vocabulary: source-coded, cardinality: one}
+  - {id: vent_construction, entity: working, storage: statement, value_type: term, vocabulary: "source-coded", cardinality: one}
+  - {id: area_m2, entity: working, storage: view, value_type: quantity, unit: "m2", derivation: geometry area in an equal-area projection, never the publisher's st_area}
+  # ======================= activity
+  - {id: activity_type, entity: activity, storage: core, value_type: term, vocabulary: activity_type, standard: MiningActivity.activityType}
+  - {id: period, entity: activity, storage: core, value_type: time, columns: [period_type, t_from, t_to, t_precision], standard: MiningActivity.activityDuration}
+  - {id: ore_type, entity: activity, storage: core, value_type: term, vocabulary: ore_type}
+  - {id: ore_amount, entity: activity, storage: statement, value_type: quantity, unit: t, cardinality: one, standard: MiningActivity.oreProcessed, note: "volumes (m3) keep unit m3 and have no q_si in t: no density is assumed"}
+  - {id: commodity_amount, entity: activity, storage: statement, value_type: quantity, per_term: commodity, cardinality: many, note: "q_unit as stated (kg, t, AUD for gemstone value, kL); q_si in the canonical unit of the unit's dimension (kg for mass, L for volume, AUD for value)"}
+  - {id: product_form, entity: activity, storage: statement, value_type: term, vocabulary: product_form, per_term: commodity, cardinality: many}
+  - {id: recovered_grade, entity: activity, storage: statement, value_type: quantity, per_term: commodity, cardinality: many, note: "g/t or % as stated; q_si in the canonical unit of the dimension (g/t for mass ratio)"}
+  - {id: sequence, entity: activity, storage: statement, value_type: count, cardinality: one, note: "the publisher's order of periods (QLD MineHist Sequence Number)"}
+  - {id: mine_life_flag, entity: activity, storage: statement, value_type: flag, cardinality: one, note: "QLD MINE_LIFE Y/N: whether the period is the whole life of the mine (meaning unconfirmed by the publisher)"}
+  - {id: activity_name, entity: activity, storage: statement, value_type: name, cardinality: one, note: "the name the publisher gives the deposit or mine for that period (QLD MineHist Deposit Name)"}
+  - {id: activity_note, entity: activity, storage: statement, value_type: text, cardinality: many, search: true}
+  # ======================= measure
+  - {id: category, entity: measure, storage: core, value_type: term, vocabulary: measure_category, standard: "Resource.category (ResourceCategoryValue) / Reserve.category (ReserveCategoryValue)"}
+  - {id: reporting_code, entity: measure, storage: core, value_type: term, vocabulary: reporting_code, standard: OreMeasure.classificationMethodUsed}
+  - {id: as_at_year, entity: measure, storage: core, value_type: time, standard: OreMeasure.date}
+  - {id: ore_tonnage, entity: measure, storage: statement, value_type: quantity, unit: t, cardinality: one, standard: OreMeasure.ore}
+  - {id: commodity_amount, entity: measure, storage: statement, value_type: quantity, per_term: commodity, cardinality: many, standard: CommodityMeasure.commodityAmount}
+  - {id: grade, entity: measure, storage: statement, value_type: quantity, per_term: commodity, cardinality: many, standard: CommodityMeasure.grade}
+  - {id: size_class, entity: measure, storage: statement, value_type: term, vocabulary: size_class, cardinality: one}
+  # ======================= party, tenure, document, place
+  - {id: party_name, entity: party, storage: core, value_type: name}
+  - {id: party_kind, entity: party, storage: core, value_type: term, vocabulary: party_kind, derivation: party_kind_v1}
+  - {id: tenure_type, entity: tenure, storage: core, value_type: term, vocabulary: tenure_type}
+  - {id: tenure_number, entity: tenure, storage: core, value_type: text}
+  - {id: locality, entity: tenure, storage: statement, value_type: text, cardinality: one}
+  - {id: title, entity: document, storage: core, value_type: text, search: true}
+  - {id: year, entity: document, storage: core, value_type: time}
+  - {id: authors, entity: document, storage: statement, value_type: text, cardinality: one, note: "the author string as written; parties by author are a later split (no rule yet)"}
+  - {id: citation_source, entity: document, storage: statement, value_type: text, cardinality: one, note: "where it was published (QLD Biblio SOURCE)"}
+  - {id: document_type, entity: document, storage: core, value_type: term, vocabulary: document_type, derivation: biblio_type_v1}
+  - {id: place_geometry, entity: place, storage: statement, value_type: geometry, cardinality: one}
+  - {id: program_class, entity: place, storage: statement, value_type: term, vocabulary: source-coded, cardinality: one}
+  - {id: program_status, entity: place, storage: statement, value_type: term, vocabulary: source-coded, cardinality: one}
+  - {id: commodity, entity: place, storage: statement, value_type: term, vocabulary: commodity, cardinality: many}
+  - {id: place_name, entity: place, storage: core, value_type: name}
+  - {id: place_kind, entity: place, storage: core, value_type: term, vocabulary: place_kind}
