@@ -155,6 +155,33 @@ frequencies (`99 LONG, 9 WIDE`, `>99`, `AAA 9999`), top values, length distribut
 keys and joins between tables. Quinten built this (column statistics from Polars); it is the input to
 section 7 and to the completeness matrix.
 
+**Probe: one model reading per table, of the profile, not the rows (D86).** Computation says what a
+column looks like; it cannot say what it means. After profiling, each new or changed table gets one
+probe: the model is given the table's name, the publisher's description and data dictionary where
+one exists, and the compact profile (types, fill, value shapes, small code lists, candidate keys),
+and answers in a fixed schema:
+
+- what the table is (which entity kind or relation, or a lookup, or a view of another table) and
+  which product family it belongs to;
+- for each column: what it means, the attribute it most likely feeds, its unit and whether the unit
+  is fixed or per row, whether it is a key, a code, a quantity, a date, a name or narrative text, and
+  the language;
+- which code lists look like which of our vocabularies;
+- likely joins the measured pass could not see (the third relationship pass below);
+- anything that looks personal or sensitive, to be withheld.
+
+The probe never sees bulk rows, so its cost is a few thousand tokens per table whatever the table's
+size. It is cached by the profile's hash and re-run only when the profile changes; the cheapest
+adequate model answers first and a stronger one is asked only where the first reports low confidence
+or the measured checks contradict it. Its answers are proposals: each is tested by computation (a
+claimed key must be unique, a claimed join must match, a claimed unit must give plausible values)
+before the mapping compiler (section 7.2) builds on it, and they seed the compiler so it starts from
+a draft instead of from nothing.
+
+The same reading is used at discovery: given a publisher's catalogue records and service listings,
+the probe sorts tables into families, flags a summary layer that has a fuller product behind it, and
+finds data dictionaries. That is how "one layer of 21" is noticed by the platform and not by a person.
+
 **Relationships are discovered, not assumed.** Profiling proposes every key and join it can find, in
 three passes, and each proposal is measured before it is accepted:
 
