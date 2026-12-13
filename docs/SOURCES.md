@@ -57,8 +57,14 @@ being absorbed into another regional site; the lead decides whether to relax tha
 - **TAS, `www.mrt.tas.gov.au`**: in progress. It answers a bot challenge (403) from a runner
   too, and is not circumvented. Tasmania itself is ingested from the stategrowth ArcGIS service
   (`au_tas_minocc`); its licence still needs the owner's confirmation.
-- **NT WFS** (`geology.data.nt.gov.au`): in progress. TLS verification fails from the runner
-  as well. Not bypassed; no certificate or trust change made. The NT CSV zip above works.
+- **NT WFS** (`geology.data.nt.gov.au`): reachable with a pinned intermediate (decision D70,
+  step 1). The server sends only its own certificate and omits its issuing intermediate
+  (DigiCert G5 TLS RSA4096 SHA384 2021 CA1). That intermediate, taken from the leaf's AIA URL,
+  is committed in `catalog/certs/` and trusted for that one host only; verification stays on
+  and the chain still ends at a system root (checked from a runner: `openssl verify` OK; reach
+  test 200). Its layers add no sites: `erl:MineralOccurrenceView` has 2,105 rows and 2,098 of
+  its 2,101 distinct names are already in `au_nt_modat`; `er:MiningFeatureOccurrence` answers
+  400 to a GeoJSON request.
 - **NSW Legacy Mines Program** (derelict mines): no public layer found.
 
 ## Counts, for orientation only
