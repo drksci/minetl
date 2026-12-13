@@ -21,7 +21,11 @@ const ENTRY_ZOOM = 4.6;   // below this the map shows the entry view: every site
 let index, sources, conn = null, dbPromise = null;
 let X = null, meta = null, features = null, idIndex = null, totals = null;
 let S = defaults(), R = null, lastMaskKey = "", loader, vlist, drawer, updateRail, cards = [], active = -1;
-let resizing = false, viewChanged = () => {};   // while a panel edge is dragged, view changes wait for the drop
+let resizing = false, viewChanged = () => {};
+// the search box jumps, it does not filter: what is typed is marked in the names on screen, and a
+// site opened from it shows the searched text in its drawer (match.js `look`)
+let jump = null;
+const look = () => { const t = ($("q").value || "").trim(); return { typed: t.length >= 2 ? t : "", jump }; };   // while a panel edge is dragged, view changes wait for the drop
 const ready = { map: null, engine: null };
 const phone = matchMedia("(max-width: 760px)");
 
@@ -187,7 +191,7 @@ function paintThead() {
   }
 }
 function rowHtml(i, sel, act) {
-  const st = statusOf(i), m = matchOf(i, S, X, meta, R && R.dist);
+  const st = statusOf(i), m = matchOf(i, S, X, meta, R && R.dist, look());
   // matched commodities first, so the mark is in sight even where the list is cut short
   let cs = commodities(i);
   if (m && m.comm.size) cs = [...cs.filter((v) => m.comm.has(v.code)), ...cs.filter((v) => !m.comm.has(v.code))];
@@ -475,9 +479,14 @@ function wireStatic() {
     goTo: (ll) => { M.setView({ center: [ll.lon, ll.lat], zoom: 12 }, true); M.setHover({ lon: ll.lon, lat: ll.lat }); },
     radiusAt: (ll, k) => act((s) => { s.radius = { lat: ll.lat, lon: ll.lon, km: k }; s.sort = "distance"; }, { fitRadius: true }),
     state: (code) => pickState(code),
-    site: (i) => { select(i, { fly: true }); if (phone.matches) document.body.dataset.sheet = ""; },
+    site: (i, q) => { jump = q ? { i, q } : null; select(i, { fly: true }); if (phone.matches) document.body.dataset.sheet = ""; },
     nameFilter: (q) => act((s) => { s.q = q; }),
   });
+  // marks follow the search box as it is typed in (rows on screen only; nothing is recounted)
+  let typedFrame = 0;
+  const remark = () => { if (!typedFrame && vlist && X) typedFrame = requestAnimationFrame(() => { typedFrame = 0; vlist.paint(true); }); };
+  $("q").addEventListener("input", remark);
+  $("q").addEventListener("blur", () => setTimeout(remark, 150));
   vlist = new VirtualList($("results"), {
     render: rowHtml,
     onPick: (i) => select(i, { pan: true }),
@@ -485,7 +494,7 @@ function wireStatic() {
   });
   drawer = new Drawer($("drawer"), {
     get X() { return X; }, get meta() { return meta; }, get sources() { return sources; },
-    commodities, mask: () => R && R.mask, match: (i) => matchOf(i, S, X, meta, R && R.dist),
+    commodities, mask: () => R && R.mask, match: (i) => matchOf(i, S, X, meta, R && R.dist, look()),
     position: (i) => [vlist.indexOf(i), vlist.items.length],
     detail: async (id) => siteDetail(await db(), id),
     onDetail: (i, row) => { if (row && row.coord_accuracy_m) M.setSelection({ lon: X.lon[i], lat: X.lat[i], accuracyM: row.coord_accuracy_m }); },

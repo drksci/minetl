@@ -303,6 +303,30 @@ async function checkMatchAndRadius(browser, baseUrl, errors) {
   check(none === 0, `no filter active (the default status group only): nothing is marked (${none} marks)`);
   await pg.keyboard.press("Escape");
 
+  // The search box (the parent's release check): typing marks the text in the names on screen,
+  // in Table and in List, without filtering; Enter opens the top site and its drawer marks the
+  // searched text and says "Matched on Search". Real explore file, real names.
+  const typedRows = async () => pg.$$eval("#results .row", (rs) => rs.map((r) => ({ name: (r.querySelector(".t-n, .row-n")?.textContent || "").toLowerCase(), marks: [...r.querySelectorAll("mark.hit")].map((m) => m.textContent.toLowerCase()) })));
+  const v0 = await pg.evaluate(() => { const c = window.amaMap.getCenter(); return { center: [c.lng, c.lat], zoom: window.amaMap.getZoom() }; });
+  const cBefore = await pg.evaluate(() => Number(document.querySelector("#count").dataset.count));
+  await pg.click("#q"); await pg.keyboard.type("reef", { delay: 20 }); await pg.waitForTimeout(400);
+  const tt = await typedRows();
+  await pg.evaluate(() => document.querySelector('[data-density="list"]').click()); await pg.waitForTimeout(300);
+  const tl = await typedRows();
+  const okRows = (rs) => rs.some((r) => r.name.includes("reef")) && rs.every((r) => (r.name.includes("reef") ? r.marks.includes("reef") : r.marks.length === 0));
+  const suggest = await pg.$$eval("#jump-list mark.hit", (ms) => ms.map((m) => m.textContent.toLowerCase()));
+  const cAfter = await pg.evaluate(() => Number(document.querySelector("#count").dataset.count));
+  check(okRows(tt) && okRows(tl) && suggest.includes("reef") && cAfter === cBefore, `typing in the search box marks the text in the names on screen (Table ${tt.filter((r) => r.marks.length).length} rows, List ${tl.filter((r) => r.marks.length).length} rows, suggestions too) without filtering (${cBefore} sites before and after)`);
+  await pg.evaluate(() => document.querySelector('[data-density="table"]').click());
+  await pg.focus("#q"); await pg.keyboard.press("Enter");
+  await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const jd = await pg.evaluate(() => ({ h: document.querySelector("#dr-h mark.hit")?.textContent.toLowerCase(), line: document.querySelector(".dr-match")?.textContent.replace(/\s+/g, " ").trim() || "" }));
+  check(jd.h === "reef" && /Matched on Search “reef”/.test(jd.line), `Enter opens the top site; its drawer marks the searched text and says "${jd.line}"`);
+  await pg.keyboard.press("Escape");
+  // Enter flew the map to that site: put the view back for the checks that follow
+  await pg.evaluate((v) => window.amaMap.jumpTo(v), v0);
+  await pg.waitForFunction(() => window.ama.result() && window.ama.result().inView > 1000, null, { timeout: 15000 }).catch(() => {});
+
   const go = async (hash) => { await pg.evaluate((h) => { location.hash = h; }, hash); await pg.waitForFunction(() => window.ama.result() && document.body.dataset.ready === "1"); await pg.waitForTimeout(400); };
   await go("#/?leg=0&c=AU&q=reef&st=CLOSED");
   const rows = () => pg.$$eval("#results .row", (rs) => rs.slice(0, 8).map((r) => ({
