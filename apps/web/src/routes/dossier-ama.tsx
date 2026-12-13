@@ -73,8 +73,8 @@ function Landing() {
           </tbody>
         </table>
         <p className="note">
-          Counts are the sites recorded in each region. The explorer opens on closed, abandoned and rehabilitated sites;
-          remove its “Legacy only” filter to see every record.
+          Counts are the sites recorded in each region. The explorer opens on disused sites: closed, abandoned and
+          rehabilitated. Remove its “Disused” filter to see every record.
         </p>
 
         <h2>The data</h2>
