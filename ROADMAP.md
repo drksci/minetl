@@ -39,10 +39,13 @@ Material progress is released and live as soon as it is ready, not saved for a m
 |---|---|---|---|
 | R0 | 2026-12-13 | `e4f8541` | first production deploy: 115,997 sites, 7 sources |
 | R1 | 2026-12-13 | `4a27aa0` (run 49115692493) | data: 136,563 sites, 12 sources (Tasmania, ACT, GA deposits and occurrences, Victorian mineral points); 1,184 national sites placed in regions |
-| R2 | next | #35 | redesigned explorer: query chips, breakdown rail, region entry view, site drawer, pen-plot Mapbox basemap, phone layout |
-| R3 | planned | A1.3 | workings and hazards layer (WA, Victoria; Queensland when its geometry is complete) |
-| R4 | planned | B1 remainder | flat root URLs (D69), static landing page, symbology, site permalinks |
-| R5 | planned | A1.4, A2 | ontology facets; the Workings scale with described tiers and its scale page (D74) |
+| R2 | 2026-12-13 | `3e5e59c` (run 49117879619; #35 merged as `aa29395`) | redesigned explorer: query chips, breakdown rail, region entry view, site drawer, pen-plot Mapbox basemap, phone layout |
+| R2.1 | in progress | Track B session | resizable and collapsible panels; basemap with country and state outlines, major roads, cities and towns; contour lines at site scale |
+| R2.2 | in progress | same session, second PR | results and drawer show what matched the filters and search; radius set by dragging on the map |
+| R2.3 | queued (owner, 2026-12-13) | fresh Opus high session after R2.1 | site labels at site scale: name, and a second line of fine-stroke feature icons with short text (shaft with depths, adit, decline, open cut, battery), with collision handling; the fine-stroke symbol set; drawn from the features layer and richer as attributes land |
+| (data) | 2026-12-13, merged as `0809ab7`, not a visible release | A1.3 | workings and hazards layer in gold: WA 192,523 features, Victoria 29,246 shafts; a completeness check on every fetch. Queensland openings follow in A1.3b, linked to sites by key |
+| R4 | planned | Track B, after the app design | flat root URLs (D69), static landing page, site permalinks, on the stack chosen in `docs/SPEC-APP.md` |
+| R5 | planned | A1.4 B2 and B3, attribute capture, A2 | ontology facets (kind, commodity groups); depth, production and size where sources carry them; the Workings scale with described tiers and its scale page (D74) |
 
 ## In production now
 
