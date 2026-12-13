@@ -253,3 +253,14 @@ Made on 2026-12-13 at the owner's request: SPEC section 10 and rule 13 now allow
 and DECISIONS D78 records the VIP sign-in and the one model endpoint behind it (amends D61).
 `spike/tanstack/` is kept only as slice 1's starting point; slice 1 moves what it needs into
 `apps/web/` and deletes the spike.
+
+Slice 1, as built (2026-12-13), differs from section 4 in these places: the production environment is
+chosen when building (`CLOUDFLARE_ENV=production npm run build`), because with the Vite plugin
+`wrangler deploy --env production` no longer reads `env.production`; `ama.pages` also writes the
+explorer's `config.json` (the Mapbox switch of SPEC-DEPLOY 4.1) and adds one inline line to
+`dossier-ama-explore.html` that moves a `?query` into the explorer's `#/?query` state, because the
+unchanged explorer reads only the hash and the landing page's region links are `?a1=<code>`; every
+file `ama.pages` writes is git-ignored (a committed copy would go stale when `site/` changes in
+another pull request); `@tanstack/react-table` and `react-virtual` are left out of
+`package.json` until the slice that uses them. Production still needs the owner's Cloudflare steps
+listed in the slice 1 handoff.

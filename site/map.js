@@ -53,7 +53,7 @@ const loadLib = (kind) => new Promise((resolve, reject) => {
 
 async function readConfig() {
   try {
-    const r = await fetch(new URL("config.json", location.href), { cache: "no-cache" });
+    const r = await fetch(new URL("dossier-ama-assets/explore/config.json", location.href), { cache: "no-cache" });
     if (!r.ok) return {};
     const c = await r.json();
     return c && typeof c === "object" ? c : {};

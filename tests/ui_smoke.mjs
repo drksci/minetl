@@ -1,5 +1,8 @@
-// Browser smoke test for the static site. Usage: node tests/ui_smoke.mjs
-// Serves site/ at / and the output of scripts/build_site.sh at /dossier-ama/, and checks both.
+// Browser smoke test for the explorer and the landing page. Usage: node tests/ui_smoke.mjs
+// Serves site/ at / (the development tree) and the built app, apps/web/dist/client, as Cloudflare
+// serves it (the explorer at /dossier-ama-explore, the landing page at /dossier-ama), and checks both.
+// The built app comes from `python -m ama.pages` then `npm run build` in apps/web; this test runs
+// them first (set AMA_SMOKE_PREBUILT=1 to use an existing build).
 // Playwright is preinstalled in the cloud environment; nothing is installed here.
 import { createRequire } from "node:module";
 import http from "node:http";
@@ -21,13 +24,19 @@ const redact = (t) => (TOKEN ? String(t).split(TOKEN).join("***") : String(t));
 const check = (ok, msg) => { console.log(`${ok ? "ok  " : "FAIL"} ${redact(msg)}`); if (!ok) failures++; };
 const MAPBOX_HOST = /(^|\.)mapbox\.com$/i;
 
-function serve(dir, overrides = {}) {   // static server with Range support (DuckDB-WASM reads Parquet by range)
+// `aliases` maps a URL prefix to another directory (the development tree has no dossier-ama-assets/
+// folder: its data is served from data/ at the path the built layout uses). A path with no extension
+// is served from its .html file, as Workers static assets do (html_handling).
+function serve(dir, overrides = {}, aliases = {}) {   // static server with Range support (DuckDB-WASM reads Parquet by range)
   const srv = http.createServer((req, res) => {
-    const body = overrides[new URL(req.url, "http://x").pathname];   // generated files, e.g. config.json
+    const pathname = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    const body = overrides[pathname];   // generated files, e.g. config.json
     if (body !== undefined) { res.writeHead(200, { "content-type": "application/json", "cache-control": "no-cache" }); return res.end(body); }
-    let file = path.join(dir, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    const [prefix, to] = Object.entries(aliases).find(([k]) => pathname.startsWith(k)) || ["", dir];
+    let file = path.join(to, pathname.slice(prefix.length));
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
-    if (!file.startsWith(dir) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    else if (!path.extname(file) && fs.existsSync(file + ".html")) file += ".html";
+    if (!file.startsWith(to) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
     const size = fs.statSync(file).size, type = TYPES[path.extname(file)] || "application/octet-stream";
     const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || "");
     if (m) {
@@ -69,7 +78,7 @@ check(bad.length === 0, `site/ has no absolute asset URL, localhost, or literal 
 // world, and points must be drawn from the compact points file before the query engine.
 async function checkOpening(page) {
   const view = await page.evaluate(async () => {
-    const idx = await (await fetch("data/gold/index.json")).json();
+    const idx = await (await fetch(new URL("dossier-ama-assets/data/gold/index.json", location.href))).json();
     const c = window.amaMap.getCenter(), b = window.amaMap.getBounds();
     return { extent: idx.extent, lon: c.lng, lat: c.lat, w: b.getWest(), e: b.getEast(), ms: Number(document.body.dataset.firstPointsMs) };
   });
@@ -249,7 +258,7 @@ async function checkLight(browser, baseUrl, errors) {
   // The basemap plan (pure, no tiles needed): what the Mapbox styles become, checked on a
   // style shaped like light-v11.
   const plan = await pg.evaluate(async () => {
-    const M = await import("./map.js");
+    const M = await import(new URL("map.js", document.querySelector('script[type="module"]').src).href);
     const L = (id, type, sl, extra = {}) => ({ id, type, source: "composite", "source-layer": sl, ...extra });
     const style = { sources: { composite: { type: "vector", url: "mapbox://mapbox.mapbox-streets-v8,mapbox.mapbox-terrain-v2" } }, layers: [
       { id: "land", type: "background" }, L("landuse", "fill", "landuse"), L("water", "fill", "water"), L("waterway", "line", "waterway"),
@@ -412,7 +421,7 @@ async function checkStatusWords(browser, baseUrl, errors) {
   pg.on("pageerror", (e) => errors.push(`status words: ${e}`));
   await pg.goto(baseUrl);
   await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
-  const vocab = await pg.evaluate(async () => (await (await fetch("data/gold/explore/index.json")).json()).status);
+  const vocab = await pg.evaluate(async () => (await (await fetch("dossier-ama-assets/data/gold/explore/index.json")).json()).status);
   const words = new Set(vocab.labels);
   const retired = /Legacy|Abandoned & closed|Abandoned and closed/i;   // words the owner retired
   const legacyText = await pg.evaluate((re) => { const r = new RegExp(re, "i"); return r.test(document.body.innerText) || r.test([...document.querySelectorAll("[title], [aria-label]")].map((e) => (e.getAttribute("title") || "") + (e.getAttribute("aria-label") || "")).join(" ")); }, retired.source);
@@ -429,8 +438,8 @@ async function checkStatusWords(browser, baseUrl, errors) {
     for (const e of document.querySelectorAll("#facets > p, #facets .fp-na")) out.push({ t: e.textContent + " " + (e.getAttribute("title") || ""), note: true });
     return out;
   });
-  const srcIds = await pg.evaluate(async () => Object.keys(await (await fetch("data/gold/sources.json")).json()));
-  const regionWords = await pg.evaluate(async () => (await (await fetch("data/gold/regions.json")).json()).regions.flatMap((r) => [r.code, r.name, r.code.split("-").pop()]).filter(Boolean));
+  const srcIds = await pg.evaluate(async () => Object.keys(await (await fetch("dossier-ama-assets/data/gold/sources.json")).json()));
+  const regionWords = await pg.evaluate(async () => (await (await fetch("dossier-ama-assets/data/gold/regions.json")).json()).regions.flatMap((r) => [r.code, r.name, r.code.split("-").pop()]).filter(Boolean));
   const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const leaks = facetText.flatMap(({ t, note }) => [...srcIds.filter((id) => t.includes(id)), ...(note ? regionWords.filter((w) => new RegExp(`(^|[^A-Za-z0-9])${esc(w)}([^A-Za-z0-9]|$)`).test(t)) : [])]);
   check(facetText.length > 20 && srcIds.length > 5 && leaks.length === 0, `no facet title, note or value names a source, and no facet note names a region (${facetText.length} texts checked) ${[...new Set(leaks)].join(", ")}`);
@@ -465,6 +474,7 @@ async function run(label, baseUrl, opts = {}) {
   // config.json is optional (site/ has none and means MapLibre), so its 404 is expected, in the
   // network log and as the browser's console line. Nothing else is exempt.
   const isOptionalConfig = (u) => new URL(u, baseUrl).pathname.endsWith("/config.json");
+  const isApp = (u) => u.startsWith(new URL(baseUrl).origin + "/");   // every request to the page's own origin
   page.on("console", async (m) => {
     if (m.type() !== "error" || (/\b404\b/.test(m.text()) && isOptionalConfig(m.location().url || "x:/"))) return;
     const l = m.location();
@@ -488,14 +498,14 @@ async function run(label, baseUrl, opts = {}) {
     // (OpenStreetMap tiles, which MapLibre cancels itself when the view moves) are not app
     // failures; a CDN library that failed to load would already break the load and count checks.
     // Every same-origin failure stays fatal.
-    if (!r.url().startsWith(baseUrl)) return;
+    if (!isApp(r.url())) return;
     if (isOptionalConfig(r.url())) return;   // optional file; the app reads it once and moves on
     if (err === "net::ERR_ABORTED" && navigating) return;
     failed.push(`${r.url()} ${err}`);
   });
   page.on("response", (r) => {
     if (MAPBOX_HOST.test(new URL(r.url()).hostname) && (r.status() === 401 || r.status() === 403)) mapboxDenied.push(r.status());
-    if (r.status() >= 400 && r.url().startsWith(baseUrl) && !(r.status() === 404 && isOptionalConfig(r.url()))) failed.push(`${r.status()} ${r.url()}`);
+    if (r.status() >= 400 && isApp(r.url()) && !(r.status() === 404 && isOptionalConfig(r.url()))) failed.push(`${r.status()} ${r.url()}`);
   });
   const ready = () => page.waitForSelector("body[data-ready='1']", { timeout: 120000 });
   // Let the app finish loading its data (site count shown where there is one, and no request
@@ -564,7 +574,7 @@ async function run(label, baseUrl, opts = {}) {
 
   // The status group (was "Legacy only"; one word from the vocabulary, renamed by the owner) is a
   // default chip; removing it shows every status (was the "view" select).
-  const group = await page.evaluate(async () => (await (await fetch("data/gold/explore/index.json")).json()).status.group.label);
+  const group = await page.evaluate(async () => (await (await fetch("dossier-ama-assets/data/gold/explore/index.json")).json()).status.group.label);
   await page.click(`#chips .chip-x[aria-label="Remove ${group}"]`);
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) > n, n0);
   const n1 = await count();
@@ -743,18 +753,83 @@ async function run(label, baseUrl, opts = {}) {
   await browser.close();
 }
 
-const dev = await serve(path.join(root, "site"));
+// The landing page and the old-link forwarding (docs/SPEC-APP.md section 4, acceptance 2). The
+// landing page is prerendered, so it is checked with JavaScript off first: everything a visitor
+// needs is in the file. Then with JavaScript on: old hashes and plain queries reach the explorer.
+async function checkLanding(browser, origin) {
+  const reg = JSON.parse(fs.readFileSync(path.join(root, "data/gold/regions.json"), "utf8"));
+  const total = reg.countries.reduce((a, c) => a + c.sites, 0).toLocaleString("en-AU");
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const pg = await noJs.newPage();
+  const resp = await pg.goto(`${origin}/dossier-ama`);
+  const html = await pg.content();
+  const links = await pg.$$eval("a[href]", (a) => a.map((x) => x.getAttribute("href")));
+  check(resp.status() === 200 && /Abandoned Mines Atlas/.test(await pg.title()) && await pg.textContent("h1") === "Abandoned Mines Atlas",
+    "landing page, JavaScript off: 200, title and heading");
+  check((await pg.textContent(".stats")).includes(total), `landing page, JavaScript off: shows the live site count (${total})`);
+  const regionLinks = links.filter((h) => h.startsWith("/dossier-ama-explore?a1="));
+  check(regionLinks.length === reg.regions.length && reg.regions.every((r) => regionLinks.includes(`/dossier-ama-explore?a1=${r.code}`)),
+    `landing page, JavaScript off: a link to the explorer for each of ${reg.regions.length} regions`);
+  check(/Old mine workings are dangerous/.test(await pg.textContent(".notice")) && links.includes("/dossier-ama-explore"),
+    "landing page, JavaScript off: safety line and 'Open the explorer' link");
+  check(!links.some((h) => h.includes("/dossier-ama/")) && !/\/dossier-ama\/["'#?]/.test(html),
+    "landing page has no link into the old /dossier-ama/ path");
+  check(await pg.getAttribute('link[rel="canonical"]', "href") === "https://drksci.com/dossier-ama", "landing page canonical has no trailing slash");
+  await noJs.close();
+
+  // JavaScript on: forwarding. (A navigation the test starts itself, so aborted loads are expected.)
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(() => { try { localStorage.setItem("ama.induction.v1", "1"); } catch { /* storage blocked */ } });
+  const p = await ctx.newPage();
+  const forwarded = async (from) => {
+    await p.goto(`${origin}${from}`);
+    await p.waitForURL((u) => u.pathname === "/dossier-ama-explore", { timeout: 15000 });
+    return new URL(p.url());
+  };
+  let u = await forwarded("/dossier-ama#/site/AMA-ABCDEFGHIJ");
+  // the explorer's own start-up moves the query into its #/ state at once, so look at both
+  check(u.search === "?sel=AMA-ABCDEFGHIJ" || u.hash === "#/?sel=AMA-ABCDEFGHIJ", `old #/site/<id> link forwards to /dossier-ama-explore?sel=<id> (${u.pathname}${u.search}${u.hash})`);
+  u = await forwarded("/dossier-ama#/?a1=AU-QLD&leg=0");
+  check(u.search === "?a1=AU-QLD&leg=0" || u.hash.startsWith("#/?a1=AU-QLD"), `old #/?... link forwards with its query (${u.pathname}${u.search}${u.hash})`);
+  await p.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  await p.waitForFunction(() => window.ama.result() && Number(document.querySelector("#count").dataset.count) > 0, null, { timeout: 120000 });
+  const st = await p.evaluate(() => window.ama.state());
+  check(JSON.stringify(st.admin1) === '["AU-QLD"]' && st.legacy === false && new URL(p.url()).hash.startsWith("#/?"),
+    "explorer reached from a forwarded link has its state (region AU-QLD, every status); the query moved into the hash");
+  u = await forwarded("/dossier-ama#/sources");
+  check(u.hash === "#/sources", `old #/sources link forwards to the explorer's own page (${u.pathname}${u.hash})`);
+  await ctx.close();
+}
+
+// The built app: apps/web/dist/client, served as Cloudflare serves it. Rebuilt here every run (it
+// takes seconds and a stale copy of site/ would test the wrong thing); CI builds it in an earlier
+// step and sets AMA_SMOKE_PREBUILT=1.
+const dist = path.join(root, "apps/web/dist/client");
+if (process.env.AMA_SMOKE_PREBUILT !== "1") {
+  const web = path.join(root, "apps/web");
+  const sh = (cmd, args, cwd = root) => execFileSync(cmd, args, { cwd, stdio: "inherit" });
+  sh("uv", ["run", "python", "-m", "ama.pages"]);
+  if (!fs.existsSync(path.join(web, "node_modules"))) sh("npm", ["ci"], web);
+  sh("npm", ["run", "build"], web);
+}
+if (!fs.existsSync(path.join(dist, "dossier-ama-explore.html"))) throw new Error("apps/web/dist/client is missing: run python -m ama.pages, then npm run build in apps/web");
+
+const dev = await serve(path.join(root, "site"), {}, { "/dossier-ama-assets/data/": path.join(root, "data") + "/" });
 await run("site/", `http://127.0.0.1:${dev.address().port}/`);
 dev.close();
 
-execFileSync("bash", [path.join(root, "scripts/build_site.sh")], { cwd: root, stdio: "inherit" });
-const built = await serve(path.join(root, "dist"));
-await run("built dist (served at /dossier-ama/)", `http://127.0.0.1:${built.address().port}/dossier-ama/`);
+const built = await serve(dist);
+{
+  const browser = await chromium.launch();
+  await checkLanding(browser, `http://127.0.0.1:${built.address().port}`);
+  await browser.close();
+}
+await run("built app (explorer at /dossier-ama-explore)", `http://127.0.0.1:${built.address().port}/dossier-ama-explore`);
 built.close();
 
 // Extra pass in Mapbox mode, only where a public token is supplied (never needed for forks or local runs).
 if (TOKEN) {
-  const mb = await serve(path.join(root, "site"), { "/config.json": JSON.stringify({ map: "mapbox", mapboxToken: TOKEN }) });
+  const mb = await serve(path.join(root, "site"), { "/dossier-ama-assets/explore/config.json": JSON.stringify({ map: "mapbox", mapboxToken: TOKEN }) }, { "/dossier-ama-assets/data/": path.join(root, "data") + "/" });
   await run("site/ in Mapbox mode (MAPBOX_PUBLIC_TOKEN set)", `http://127.0.0.1:${mb.address().port}/`, { mapboxPass: true });
   mb.close();
 } else console.log("\nMapbox pass skipped: MAPBOX_PUBLIC_TOKEN is not set");

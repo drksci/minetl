@@ -1,3 +1,0 @@
-✨ Read 1040 files from the assets directory /home/user/ama/spike/tanstack/dist/client
-Total Upload: 1113.47 KiB / gzip: 250.19 KiB
-env.ASSETS         Assets        

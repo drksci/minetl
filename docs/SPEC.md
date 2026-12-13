@@ -100,8 +100,10 @@ data/gold/sites/<country>/<admin1>.parquet
 data/gold/features/<country>/<admin1>.parquet     workings and hazards, linked to sites (section 9)
 catalog/pending/                  (when present) sources not ready to build; inert, read by no loader
 site/index.html                   static explorer; site/data -> ../data (symlink)
-scripts/build_site.sh             assembles dist/<base path>/ for deployment
-wrangler.jsonc                    Cloudflare Worker (static assets only)
+scripts/build_site.sh             unused since SPEC-APP slice 1 (kept until slice 3); apps/web builds the deployable
+apps/web/                         the app (SPEC-APP): TanStack Start on one Worker with static assets
+apps/web/wrangler.jsonc           the Worker's configuration, routes in env.production
+src/ama/pages.py                  writes apps/web/public/ from gold, site/ and catalog/dossiers.yaml
 tests/test_transform.py, test_fetch.py   unit tests
 tests/test_data_contract.py       acceptance tests over committed data, all sources
 .github/workflows/ci.yml, sync.yml, deploy.yml
@@ -689,9 +691,9 @@ Vite and deployed as the site's Worker with static assets; it is the only place 
 JS build step or a framework, and it renders data written by Python, never computes it. The
 data pipeline (`src/ama/`, `catalog/`, `data/`) keeps every rule of this section. The Worker
 renders pages and serves the VIP features of D78; it holds no database of site data and
-answers no public data query. Design and slices: SPEC-APP.md. Until slice 1 of SPEC-APP
-merges, `site/` remains the deployed site and `spike/tanstack/` (not built, not deployed) is its
-starting point; slice 1 deletes the spike.
+answers no public data query. Design and slices: SPEC-APP.md. Slice 1 of SPEC-APP moved the
+spike into `apps/web/` and deleted it; `site/` is served unchanged as the explorer at
+`/dossier-ama-explore` until slice 3.
 
 Why DuckDB-WASM: filters are SQL, provenance needs joins across gold, members and
 silver, and there is no server to run them. Cost: about 4.9 MB compressed, once, then

@@ -20,11 +20,15 @@ One source (South Australia) is built so far. Source data is CC BY 4.0; see SOUR
 for attribution. Old mine workings are dangerous and recorded positions can be wrong:
 this dataset is not for navigation or safety decisions.
 
-## Deploying the explorer
+## Deploying the app
 
-`scripts/build_site.sh` writes `dist/` (the site, `data/gold/` and a `_headers` cache file);
-`.github/workflows/deploy.yml` publishes it to Cloudflare Workers as static assets. It needs the
-repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; without them the build
-and a credential-free `wrangler deploy --dry-run` still run and the deploy is skipped. The
-drksci.com routes are added only by a manual run with `production` ticked, from `main`. See
-[docs/SPEC-DEPLOY.md](docs/SPEC-DEPLOY.md). Locally: `node tests/ui_smoke.mjs` (needs Playwright).
+`apps/web/` is a TanStack Start app on one Cloudflare Worker with static assets: a prerendered
+landing page at `/dossier-ama` and the explorer (`site/`, unchanged) at `/dossier-ama-explore`
+([docs/SPEC-APP.md](docs/SPEC-APP.md)). `uv run python -m ama.pages` writes its data files from
+gold, then `npm ci && npm run build` in `apps/web` builds `apps/web/dist/`.
+`.github/workflows/deploy.yml` publishes it. It needs the repository secrets
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; without them the build and a credential-free
+`wrangler deploy --dry-run` still run and the deploy is skipped. The drksci.com routes are added
+only by a manual run with `production` ticked, from `main`. See
+[docs/SPEC-DEPLOY.md](docs/SPEC-DEPLOY.md). Locally: `node tests/ui_smoke.mjs` (needs Playwright;
+it builds the app first when `apps/web/dist/client` is missing).

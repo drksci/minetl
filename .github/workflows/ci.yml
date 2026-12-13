@@ -47,9 +47,9 @@ jobs:
             echo "(empty block above = rebuilt Parquet is byte-identical to the committed Parquet)"
           } >> "$GITHUB_STEP_SUMMARY"
   ui:
-    # Browser smoke test of site/ and of the built /dossier-ama/ layout. Playwright is not
-    # preinstalled on GitHub runners, so it is installed outside the repository (no package.json
-    # here) and Chromium is cached by Playwright version.
+    # Browser smoke test of site/ and of the built app (apps/web/dist/client: the landing page and
+    # the explorer at /dossier-ama-explore). Playwright is not preinstalled on GitHub runners, so it
+    # is installed outside the repository and Chromium is cached by Playwright version.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -60,6 +60,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Build the app (the data files, then the Vite build)
+        run: |
+          uv sync --frozen
+          uv run python -m ama.pages
+          npm ci --prefix apps/web
+          npm run --prefix apps/web build
+          npm run --prefix apps/web typecheck
       - name: Install Playwright
         run: npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" "playwright@${PLAYWRIGHT_VERSION}"
       - uses: actions/cache@v4
@@ -77,6 +89,7 @@ jobs:
       - name: UI smoke test
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          AMA_SMOKE_PREBUILT: "1"   # built by the step above
           # Empty on forks and when the variable is unset: the Mapbox pass is then skipped.
           MAPBOX_PUBLIC_TOKEN: ${{ vars.MAPBOX_PUBLIC_TOKEN }}
         run: node tests/ui_smoke.mjs

@@ -1,6 +1,0 @@
-node_modules/
-dist/
-.wrangler/
-public/dossier-ama-assets/data/
-src/generated/
-measurements/*.png
