@@ -62,15 +62,29 @@ typed arrays and every count runs over those.
 | What | Where | Result |
 |---|---|---|
 | First points drawn | local | 0.4–0.6 s |
-| First points drawn | preview, Mapbox, from the agent sandbox, 3 cold loads | 0.76, 0.84, 0.99 s |
-| Facets usable | preview, same runs | 1.0, 1.2, 1.5 s |
-| Query engine (DuckDB-WASM) ready, in the background | preview, same runs | 5.4, 6.4, 7.0 s |
-| Facet update (filter change to counts, chips and results on screen) | local smoke test | median 15–19 ms |
-| Facet update | CI runner, first commit | median 49–58 ms, worst 98 ms |
-| Facet update | preview, 18 toggles | median about 33 ms, worst 99 ms (the first toggle of a page) |
+| First points drawn | preview (version 476adb88), Mapbox, from the agent sandbox, 3 cold loads | 0.68, 0.68, 0.98 s |
+| Facets usable | preview, same runs | 0.96, 0.98, 1.19 s |
+| Query engine (DuckDB-WASM) ready, in the background | preview, same runs | 5.5, 5.9, 6.0 s |
+| Facet update (filter change to counts, chips and results on screen) | local smoke test | median 15–19 ms (after the rail was made incremental) |
+| Facet update | CI runner, first commit (before the incremental rail) | median 49–58 ms, worst 98 ms |
+| Facet update | preview, 18 toggles | median 26 ms, worst 78 ms (the first toggle of a page) |
 | Worker count pass over 115,906 sites | local | 2–25 ms |
-| Map redraw handed to the map's worker | preview | 4–29 ms (`dataset.mapMs`, measured apart from the facet update) |
+| Map redraw handed to the map's worker | preview | 4–26 ms (`dataset.mapMs`, measured apart from the facet update) |
 | Facet file | `explore/all.json` | 8.2 MB, 2.9 MB brotli as served |
 
 `document.body.dataset` exposes `firstPointsMs`, `facetsReadyMs`, `dbReadyMs`, `facetMs`,
 `facetComputeMs` and `mapMs`.
+
+The preview figures come from Playwright in the agent's cloud sandbox, over its proxy, not
+from a phone or a home connection.
+
+## Mapbox on previews
+
+Pull request previews are Cloudflare version URLs (`<version>-drksci-ama-dossier.<account>.workers.dev`).
+The Mapbox token's URL restriction allows the stable workers.dev host but not these version
+hosts (Mapbox has no wildcards), so on a version URL Mapbox loads its style and then refuses
+tiles (HTTP 403) and the map shows Mapbox's empty background. The Mapbox screenshots in
+`docs/img/m1/` were therefore taken by opening the stable host in the test browser and
+answering every request under it from the pull request's version, byte for byte. A
+`--preview-alias` per branch in `deploy.yml`, added to the token's allowed URLs, would make
+previews show Mapbox directly; that is a deploy change left to the owner.
