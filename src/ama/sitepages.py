@@ -165,6 +165,10 @@ class Atlas:
             s["cods"] = sorted({fold(c) for c in (s["commodity_codes"] or []) if fold(c)}, key=lambda c: (v.commodity[c]["name"], c))
             p = fold(s["primary_commodity_code"]) if s["primary_commodity_code"] else None
             s["prim"] = p if p in s["cods"] else (s["cods"][0] if s["cods"] else None)
+            # one primary commodity for title, prose, breadcrumbs and lists (SPEC-MODEL 7.5, primary_commodity_v1):
+            # the primary first, the others after it in (name, code) order
+            if s["prim"]:
+                s["cods"] = [s["prim"]] + [c for c in s["cods"] if c != s["prim"]]
         self._index_slugs()
         self._site_slugs()
         self.workings = load_workings(gold)

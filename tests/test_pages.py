@@ -278,3 +278,17 @@ def test_the_landing_links_to_region_pages_and_reads_the_status_group(two_runs):
     for g in summ["groups"]:
         assert all((two_runs[0] / f"dossier-ama-{c['slug']}.html").exists() for c in g["commodities"])
     assert summ["disused"]["label"] == config.ontology("site_status")["group"]["label"] and summ["host"] == d["host"]
+
+
+def test_title_and_prose_name_the_same_commodity_first(atlas):
+    """Fault 1 (SPEC-MODEL 7.5): the title's commodity is the one the prose, facts and lists name first (was 2,902 pages)."""
+    v = atlas.vocab
+    differ = 0
+    for s in atlas.sites:
+        if not s["prim"]:
+            continue
+        prose = [v.commodity[c]["name"] for c in s["cods"]]
+        differ += prose[0] != v.commodity[s["prim"]]["name"] or v.commodity[s["prim"]]["name"].lower() not in s["title"].lower()
+    assert differ == 0
+    albion = next(s for s in atlas.sites if s["ama_id"] == "AMA-A64E6TW247")
+    assert albion["cods"][0] == albion["prim"]
