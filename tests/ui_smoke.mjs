@@ -186,7 +186,7 @@ async function run(label, baseUrl, opts = {}) {
   await page.click("#add-filter");
   await page.fill(".menu-pop .mp-q", "alluvial");
   await page.keyboard.press("Enter");
-  await page.waitForFunction(() => /[?&]k=alluvial/.test(location.hash));
+  await page.waitForFunction((n) => /[?&]k=alluvial/.test(location.hash) && Number(document.querySelector("#count").dataset.count) !== n, n2, { timeout: 15000 }).catch(() => {});
   const nK = await count();
   check(nK > 0 && nK < n2, `"+ Filter" search adds Type: Alluvial (${n2} -> ${nK})`);
   await page.click('#chips .chip-b[data-edit="kind"]').catch(() => {});
@@ -241,8 +241,11 @@ async function run(label, baseUrl, opts = {}) {
     const before = await page.evaluate(() => window.ama.result());
     await page.click(`#facets .fv[data-f="commodity"][data-v="${v}"]`, { force: true }).catch(async () => { await page.evaluate((x) => document.querySelector(`#facets .fv[data-f="commodity"][data-v="${x}"]`).click(), v); });
     await page.waitForFunction((b) => window.ama.result() !== b, before).catch(() => {});
-    await page.waitForTimeout(150);
     times.push(Number(await page.evaluate(() => document.body.dataset.facetMs)));
+    // let the map finish redrawing before the next toggle, so each update is measured on its own
+    // (on a two-core runner an overlapping 136k-point redraw would be counted against the facets)
+    await page.waitForFunction(() => window.amaMap.loaded() && !window.amaMap.isMoving(), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
   }
   times.sort((a, b) => a - b);
   const median = times[times.length >> 1];
