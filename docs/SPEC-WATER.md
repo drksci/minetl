@@ -3,7 +3,7 @@
 Status: designed, not built (owner request 2026-12-13; DECISIONS D56). A daily and weekly
 answer, per site of interest, to four questions a prospector asks before a trip: is the
 creek running, has rain recently washed the ground, is there water to pan with, and is
-access likely to be cut. Published by Prospecta as a "conditions" view and as badges on
+access likely to be cut. Published by Goldspur as a "conditions" view and as badges on
 AMA site cards. **It is not a safety forecast** and says so wherever it appears.
 
 Weather terms were read on 2026-12-13
@@ -23,7 +23,7 @@ All through one weather port (`observed(cells, dates)`, `forecast(cells, days)`)
 proxy rules (SPEC-RESOURCES): attribution carried into every output, caching within terms.
 
 **A condition the owner should know.** Open-Meteo's free tier is non-commercial. It fits
-today. If Prospecta sells guidebooks or subscriptions, the forecast feed must move to an
+today. If Goldspur sells guidebooks or subscriptions, the forecast feed must move to an
 Open-Meteo paid plan (price not published on the page read), to self-hosting its
 open-source server, or to ECMWF open data directly. The port makes that a configuration
 change; the decision is recorded as D56's reversal condition.
@@ -59,6 +59,23 @@ runs, calls made). Whether 100 coordinates a request is accepted is untested.
 ## 3. Runoff model
 
 Light, explainable and per catchment; every number has a stated source.
+
+**Reuse, not write** (owner direction; libraries read on 2026-12-13,
+[research/hydrology-libraries.md](research/hydrology-libraries.md)):
+
+| Job | Library | Why |
+|---|---|---|
+| Flow direction, accumulation, basins, slope and flow length on the 30 m DEM | **pyflwdir** (Deltares, MIT, released 2026-11) | maintained, permissive, needs only numba; Geofabric polygons stay the truth and the DEM checks them |
+| Scoring against gauges | **HydroErr** (MIT) | NSE, KGE and the usual metrics |
+| Calibration, if a store model is adopted | **spotpy** (MIT) | standard optimisers |
+| Current wetness cross-check | Bureau **AWRA-L** gridded runoff and soil moisture (5 km, daily) as a live resource | national model output; no forecast, and anonymous access is still to be confirmed |
+| Store model, only if the baseline proves too crude | GR4J, through **hydrogr** if its licence checks out | four parameters need gauges, so not the starting point |
+
+No maintained package exists for the curve-number step; it is a few lines and stays our
+own. Rejected on licence for an MIT project: pysheds, richdem, hydroeval (GPL); the
+Bureau's AWRA modelling code (custom licence). Not useful at this scale: global river
+forecasts (GloFAS, also behind Open-Meteo's flood API), which returned zero flow for a
+Palmer River creek and do not resolve catchments of tens of square kilometres.
 
 - **Catchment**: the Geofabric catchment containing the site, its upstream area, the
   stream segment nearest the site and its perennial or non-perennial attribute (BoM
@@ -104,7 +121,7 @@ was later observed and gauged. Scores are published with the method.
 
 ## 5. Product
 
-- **Prospecta "conditions"**: a map and a list. Where creeks are likely running, where
+- **Goldspur "conditions"**: a map and a list. Where creeks are likely running, where
   ground washed in the last week, where rain is coming; filter by district and commodity;
   each site links to its card.
 - **AMA site card**: small badges (running likely, recently washed, dry, access risk)

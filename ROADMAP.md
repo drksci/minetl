@@ -1,0 +1,112 @@
+# Roadmap
+
+Written by the lead on 2026-12-13 and adopted as the working plan (DECISIONS D59). Task
+ids are those of [docs/DELEGATION.md](docs/DELEGATION.md).
+
+## Rules
+
+1. **Every milestone ends with something deployed to production and usable.**
+2. **At most three items in progress at once**: the milestone being built, the review or
+   design for the next one, and one light chore. Nothing else starts until one finishes.
+3. **Specification work only for the next milestone.** Everything already specified
+   beyond that is parked as proposed; no new specs for parked work.
+4. **Design by Opus at high effort or the lead; Sonnet builds only against an approved
+   design; Haiku does chores.** Filter with cheap deterministic steps before any model.
+5. One delegated session works on the repository at a time.
+6. Production deploys are run by the owner's parent session after a preview is checked.
+
+Dates are estimates in working days from 2026-12-14 and assume the owner reacts to each
+preview within a day. Nothing below has been timed before, so treat them as rough.
+
+## In production now
+
+AMA atlas at drksci.com/dossier-ama: 115,997 sites from 7 sources, opens over Australia,
+first points in about a second, Mapbox basemap with MapLibre fallback (seen on the
+preview by the owner's parent session at `29a5907`; production follows its next deploy).
+
+## Milestones
+
+### M1. An atlas that feels good  (in progress; target: preview day 2, production day 3)
+
+The explorer redesigned on the merged map module with the Mapbox basemap.
+
+| Scope | |
+|---|---|
+| Facet rail with live counts | commodity (grouped, include and exclude), status, state, year, has production, legacy; kind and interest tier where the data supports them, marked provisional |
+| Area | state entry view with counts, breadcrumbs, one jump box (names, ids, coordinates), radius |
+| Site drawer over the results | card facts, sources and provenance, nearby, open in maps |
+| States | "Digging up…" loader with real steps, Site Induction on first run, empty states that say what to remove |
+| Everything in the URL; phone layout; keyboard; light and dark |
+
+Exit: the four tasks in SPEC-UX section 1 each done in under a minute on the preview;
+smoke test and budgets pass (first points under 2 s, facet update under 100 ms);
+desktop and phone screenshots reviewed by the lead; owner approves; production deploy.
+
+| Work | Who | Model, effort |
+|---|---|---|
+| Design and build in `site/` (UX1 to UX4, the gold fields the facets need) | one delegated session | **Opus, high** |
+| Review at the preview | lead | |
+
+Left out of M1 on purpose: polygon drawing, density mode, district boundaries, overlays.
+They join when their data exists.
+
+### M2. Every site has a page  (target: day 6)
+
+Flat permalinks rendered by the Worker, a card on every page (provenance, licence,
+version), sitemaps and structured data. Tasks C1, S1, S2.
+Exit: any site's URL opens a complete page without JavaScript; sitemap submitted;
+production deploy. Design: lead (already specified). Build: Sonnet, medium.
+
+### M3. Data refreshes itself  (target: day 9)
+
+The scheduled sync already runs; this adds the Hugging Face mirror with the licence gate,
+dataset cards and edition manifest, and the site build reading a pinned edition.
+Tasks H1, H3, V1 (stamps). Exit: a scheduled run publishes an edition with no hands; the
+live atlas shows its edition; CI gates block a bad sync. Build: Sonnet, medium; Opus,
+high, reviews the gate.
+
+### M4. Goldspur v0  (target: day 14)
+
+`/dossier-goldspur` live with a small set of goldfield map sheets for tier-1 Queensland
+fields, each with its method and sources, and "Send to" exports (GPX, KML, GeoPDF).
+Tasks P1 to P3 cut to what a first sheet needs, PM1, PM2, P7.
+Exit: at least three sheets downloadable in production; entry on the drksci.com Dossiers
+index. Design: Opus, high (cartography and scoring), lead review. Build: Sonnet, medium.
+
+### M5. Conditions  (target: day 18)
+
+Water forecast v1: event-driven, tier 1, on Goldspur and as badges on AMA site cards.
+Tasks W1 to W4. Exit: a daily run in production for a week with its funnel counts and a
+first score against gauges. Design: Opus, high. Build: Sonnet, medium.
+
+## Backlog: specified, parked, not started
+
+| Item | Tasks | Note |
+|---|---|---|
+| Document acquisition queue and the plans dataset | Q1, DS, PL1 to PL4 | NT and SA first; Queensland after its download test; company reports private until publishers answer |
+| Imagery chips and per-site terrain | IM1 to IM4, T9 | |
+| Live-resource proxy and map overlays | R1, R2 | |
+| Workings and hazards layer; district boundaries | T8, R1 subset | feeds M1's later refinements |
+| Interest calibration | I1, I2 | M1 shows provisional tiers only |
+| Identifier crosswalk and resolver | ID1, ID2 | |
+| Guidebooks as PDF and EPUB | B1 to B4 | |
+| 3D site models | T10 | |
+| Claude pass on tier-1 documents | PL3 | |
+| Tenements; other countries; Interlaken evaluation | T11, IM4, M2 (task) | |
+| Switch the canonical store to Hugging Face; first public edition | H2 | |
+| OpenSpec tree and generated roadmap | OS1 | light chore between milestones, never a blocker |
+| Parked by decision | detecting integration; community notes and photos; inferred footprints; AntV L7 | |
+
+## Waiting on the owner
+
+| Item | Unblocks |
+|---|---|
+| South Australia's licence confirmed by the publisher; decision to make the repository public | any public dataset or public repository |
+| Publishers' position on open-file company reports (QLD and SA first) | public plan images; Claude analysis of company reports |
+| Test that Queensland report files download from a GitHub Actions runner | the first document adapter |
+| Hugging Face credit or PRO | GPU jobs; viewer on private datasets |
+| `ANTHROPIC_API_KEY` secret | stage 5.1 |
+| Goldspur: formal trade mark and business-name checks | selling anything under the name |
+| Run `openspec init --tools claude`, or approve it in the lead session | OpenSpec skills for agents (the rest does not need it) |
+| drksci's real dark-theme token values | exact colours in dark mode |
+| Production deploys | every release to drksci.com |

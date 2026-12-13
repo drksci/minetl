@@ -452,7 +452,7 @@ Depends on: pull request #27 merged. Create `openspec/` by hand in the tool's fo
 after its header and at least one `#### Scenario:` with WHEN and THEN; requirements are
 moved out of `docs/SPEC-*.md`, which keep the design narrative and a pointer. One change
 per feature ever requested, done ones archived with tasks ticked and their pull requests
-linked. `scripts/roadmap.py` generates `ROADMAP.md` grouped by dossier (AMA, Prospecta,
+linked. `scripts/roadmap.py` generates `ROADMAP.md` grouped by dossier (AMA, Goldspur,
 drksci.com integration, platform and data) from the `openspec/` tree and the delegation
 plan's model and effort; CI runs `npx @fission-ai/openspec validate --all --strict`, the
 archived check, and `roadmap.py --check`. Done when: CI is green and the report gives
@@ -476,7 +476,7 @@ Depends on: W2, H3. The tables of SPEC-WATER section 4, the forecast archive, th
 
 ### W4. Conditions view and card badges (Opus, high, for the design; Sonnet, medium, for wiring)
 
-Depends on: W3, UX2. Prospecta conditions map and list; badges on AMA cards; caveats.
+Depends on: W3, UX2. Goldspur conditions map and list; badges on AMA cards; caveats.
 
 ### ID1. Crosswalk and alias tables (Sonnet; reviewed by the lead)
 
