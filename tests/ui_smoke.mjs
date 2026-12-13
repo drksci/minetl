@@ -421,7 +421,7 @@ async function checkStatusWords(browser, baseUrl, errors) {
   pg.on("pageerror", (e) => errors.push(`status words: ${e}`));
   await pg.goto(baseUrl);
   await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
-  const vocab = await pg.evaluate(async () => (await (await fetch("data/gold/explore/index.json")).json()).status);
+  const vocab = await pg.evaluate(async () => (await (await fetch("dossier-ama-assets/data/gold/explore/index.json")).json()).status);
   const words = new Set(vocab.labels);
   const retired = /Legacy|Abandoned & closed|Abandoned and closed/i;   // words the owner retired
   const legacyText = await pg.evaluate((re) => { const r = new RegExp(re, "i"); return r.test(document.body.innerText) || r.test([...document.querySelectorAll("[title], [aria-label]")].map((e) => (e.getAttribute("title") || "") + (e.getAttribute("aria-label") || "")).join(" ")); }, retired.source);
@@ -438,8 +438,8 @@ async function checkStatusWords(browser, baseUrl, errors) {
     for (const e of document.querySelectorAll("#facets > p, #facets .fp-na")) out.push({ t: e.textContent + " " + (e.getAttribute("title") || ""), note: true });
     return out;
   });
-  const srcIds = await pg.evaluate(async () => Object.keys(await (await fetch("data/gold/sources.json")).json()));
-  const regionWords = await pg.evaluate(async () => (await (await fetch("data/gold/regions.json")).json()).regions.flatMap((r) => [r.code, r.name, r.code.split("-").pop()]).filter(Boolean));
+  const srcIds = await pg.evaluate(async () => Object.keys(await (await fetch("dossier-ama-assets/data/gold/sources.json")).json()));
+  const regionWords = await pg.evaluate(async () => (await (await fetch("dossier-ama-assets/data/gold/regions.json")).json()).regions.flatMap((r) => [r.code, r.name, r.code.split("-").pop()]).filter(Boolean));
   const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const leaks = facetText.flatMap(({ t, note }) => [...srcIds.filter((id) => t.includes(id)), ...(note ? regionWords.filter((w) => new RegExp(`(^|[^A-Za-z0-9])${esc(w)}([^A-Za-z0-9]|$)`).test(t)) : [])]);
   check(facetText.length > 20 && srcIds.length > 5 && leaks.length === 0, `no facet title, note or value names a source, and no facet note names a region (${facetText.length} texts checked) ${[...new Set(leaks)].join(", ")}`);
@@ -574,7 +574,7 @@ async function run(label, baseUrl, opts = {}) {
 
   // The status group (was "Legacy only"; one word from the vocabulary, renamed by the owner) is a
   // default chip; removing it shows every status (was the "view" select).
-  const group = await page.evaluate(async () => (await (await fetch("data/gold/explore/index.json")).json()).status.group.label);
+  const group = await page.evaluate(async () => (await (await fetch("dossier-ama-assets/data/gold/explore/index.json")).json()).status.group.label);
   await page.click(`#chips .chip-x[aria-label="Remove ${group}"]`);
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) > n, n0);
   const n1 = await count();

@@ -43,10 +43,10 @@ Material progress is released and live as soon as it is ready, not saved for a m
 | R2.1 | 2026-12-13 | `1e78ab5` (run 49123853412; #47) | resizable and collapsible panels; light by default; basemap with country and state outlines, major roads, cities and towns; contour lines at site scale |
 | R2.2 | 2026-12-13 | `76480ff` (run 49127169503; #52) | results and drawer show what matched the filters; radius set by dragging on the map; contours legible at town scale; R2.1 screenshots taken by a ruled-out route removed |
 | R3 | 2026-12-13 | `1f72372` (run 49129331760; #55) | Depth facet: depth of workings (Queensland and Victoria records), copies counted once |
-| R2.2b | in progress | same session, #53 | one plain word per status (Mothballed), the status group "Disused", no source-specific facet notes, the search box marks what was typed |
-| R2.3 | queued (owner, 2026-12-13) | fresh Opus high session after R2.1 | site labels at site scale: name, and a second line of fine-stroke feature icons with short text (shaft with depths, adit, decline, open cut, battery), with collision handling; the fine-stroke symbol set; drawn from the features layer and richer as attributes land |
+| R2.3 | 2026-12-13 | `5ef3162` (run 49131300483; #53) | one plain word per status (Mothballed), the status group "Disused", no source-specific facet notes, the search box marks what was typed |
+| R2.4 | queued (owner, 2026-12-13) | fresh Opus high session after R2.1 | site labels at site scale: name, and a second line of fine-stroke feature icons with short text (shaft with depths, adit, decline, open cut, battery), with collision handling; the fine-stroke symbol set; drawn from the features layer and richer as attributes land |
 | (data) | 2026-12-13, merged as `0809ab7`, not a visible release | A1.3 | workings and hazards layer in gold: WA 192,523 features, Victoria 29,246 shafts; a completeness check on every fetch. Queensland openings follow in A1.3b, linked to sites by key |
-| R4 | planned | Track B, after the app design | flat root URLs (D69), static landing page, site permalinks, on the stack chosen in `docs/SPEC-APP.md` |
+| R4 | not yet live (#54, slice 1 of SPEC-APP) | Track B | flat root URLs (D69) and a static landing page: `/dossier-ama` landing, the explorer unchanged at `/dossier-ama-explore`, old links redirect; site permalinks follow in slice 2; on the stack chosen in `docs/SPEC-APP.md` |
 | R5 | planned | A1.4 B2 and B3, attribute capture, A2 | ontology facets (kind, commodity groups); depth, production and size where sources carry them; the Workings scale with described tiers and its scale page (D74) |
 
 ## In production now
