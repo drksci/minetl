@@ -15,8 +15,6 @@ on:
   push:
     branches: [main]
     paths: ["site/**", "data/gold/**", "apps/web/**", "src/ama/pages.py", "src/ama/sitepages.py", "src/ama/pagehtml.py", "catalog/dossiers.yaml", ".github/workflows/deploy.yml"]
-  pull_request:
-    paths: ["site/**", "apps/web/**", "src/ama/pages.py", "src/ama/sitepages.py", "src/ama/pagehtml.py", "catalog/dossiers.yaml", ".github/workflows/deploy.yml"]
   workflow_dispatch:
     inputs:
       production:
