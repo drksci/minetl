@@ -81,7 +81,7 @@ One resolver (`ama.ids.resolve`, task ID2) turns an id into where to get it:
 | Kind | Resolves to |
 |---|---|
 | `site`, `source`, `map`, `book`, `card`, `doc`, `dataset`, `model` (ours) | its page on the web app, and its row in a table |
-| `resource` | our proxy (SPEC-RESOURCES section 3): `/dossier-ama/api/r/<path>` |
+| `resource` | its registry record and, for pipelines, the adapter that calls it (SPEC-RESOURCES section 3); there is no public endpoint |
 | `artifact` | the stored file, through the storage port (Hugging Face, section 3 of SPEC-HF) |
 | `record`, `feature`, `tenement` | the row, and the publisher's own URL for it |
 | `analysis` | the rows with that `analysis_id` and subject |

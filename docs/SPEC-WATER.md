@@ -19,8 +19,8 @@ Weather terms were read on 2026-12-13
 | Checking the model against reality | Bureau of Meteorology **Water Data Online** gauges | gauged flow to calibrate and score against | CC BY; service answered from here |
 | Not used | bom.gov.au web pages and FTP products | the Bureau's terms forbid scraping, and its free FTP products are not for supply to others | |
 
-All through one weather port (`observed(cells, dates)`, `forecast(cells, days)`) and our
-proxy rules (SPEC-RESOURCES): attribution carried into every output, caching within terms.
+All through one weather port (`observed(cells, dates)`, `forecast(cells, days)`), called
+only by the scheduled job, under the registry's rules (SPEC-RESOURCES): attribution carried into every output, caching within terms.
 
 **A condition the owner should know.** Open-Meteo's free tier is non-commercial. It fits
 today. If Goldspur sells guidebooks or subscriptions, the forecast feed must move to an
@@ -41,7 +41,7 @@ costs anything:
 | 1 Wet-area footprint | read yesterday's SILO grid (and the last 7 and 30 days from files already held) and the forecast for the **grid cells that contain sites**, not for sites; threshold each cell | one file read; forecast calls for cells only |
 | 2 Threshold | a cell is "wet" if observed or forecast rain passes the depth that could start runoff for its soil and cover group (initial abstraction from the curve number, section 3; default 10 mm in 24 h or 25 mm in 7 days, versioned config) | arithmetic |
 | 3 Intersect | wet cells against site catchments through a prebuilt index (catchment to cells) | a join |
-| 4 Tier | tier 1 always when intersected; lower tiers when intersected and within the day's budget; any site on request from the UI | a filter |
+| 4 Tier | tier 1 always when intersected; lower tiers when intersected and within the day's budget | a filter |
 | 5 Model | run the runoff model for the surviving catchments (not per site: sites share catchments) | the only real compute |
 | 6 Carry forward | every other site decays its last state by the recession rule, in bulk, with no weather call | arithmetic |
 
@@ -112,7 +112,7 @@ with the current row for every site:
 | `access_risk` | low, raised, high: forecast rain and runoff upstream of the approach |
 | `confidence` | lowered by missing soil data, no gauge, large ensemble spread, coarse grid |
 | `reasons` | plain words: "42 mm in the last 3 days on already wet ground; creek is non-perennial; flow likely for 2 to 4 days" |
-| `trigger` | `rain_observed`, `rain_forecast`, `decay`, `on_request` |
+| `trigger` | `rain_observed`, `rain_forecast`, `decay` |
 | `weather_run`, `analysis_id`, `inputs_id` | which weather run and model version (D37) |
 
 Also: `water_weekly` (a weekly summary per site and per district), `wet_footprint_daily`
@@ -135,7 +135,7 @@ was later observed and gauged. Scores are published with the method.
 ## 6. Schedule and cost
 
 Daily Action after the SILO file updates; weekly summary on Mondays. Tier 1 always when
-triggered, lower tiers within a per-run budget, on-demand runs rate-limited. Everything
+triggered, lower tiers within a per-run budget. There are no on-demand runs: the site has no public endpoint (D61). Everything
 is CPU on the runner; no GPU and no paid inference. The funnel and its counts are in each
 run record.
 

@@ -496,11 +496,13 @@ URL. Done when: every example in SPEC-IDS resolves in a test with no network.
 doc, and a weekly Action that refreshes capabilities hashes and health and opens an
 issue on change.
 
-### R2. Proxy route (Sonnet; reviewed by the lead or Opus)
+### R2. Overlays for the explorer (Sonnet, medium; lead reviews)
 
-Depends on: R1, S1. `/dossier-ama/api/r/…` per SPEC-RESOURCES section 3. Done when: an
-unregistered host is refused; a resource whose terms forbid caching is not cached;
-attribution and CORS headers are present; no key appears in any response; preview only.
+Depends on: R1. Per SPEC-RESOURCES section 3: an overlay ships as a static file where the
+licence allows; otherwise a narrow same-origin pass-through for that one layer. Done
+when: a request for any unregistered host, layer or parameter is refused, nothing is
+documented or listable, attribution shows with the layer, and no key reaches a response.
+Parked until an overlay is actually wanted.
 
 ### Q1. Acquisition queue (Sonnet)
 
