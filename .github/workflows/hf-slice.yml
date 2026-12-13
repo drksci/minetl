@@ -1,0 +1,29 @@
+# Hugging Face vertical slice (docs/SPEC-HF.md, task H0). Publishes a small fixture to a
+# PRIVATE scratch dataset and reads it back. Never runs for forks: they get no secret.
+name: hf-slice
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/ama/publish_slice.py
+      - .github/workflows/hf-slice.yml
+permissions:
+  contents: read
+concurrency:
+  group: hf-slice
+  cancel-in-progress: false
+jobs:
+  slice:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HF_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Is the token set
+        run: |
+          if [ -n "$HF_TOKEN" ]; then echo "HUGGINGFACE_TOKEN: set"; else echo "::error::HUGGINGFACE_TOKEN is not set as an Actions secret"; exit 1; fi
+      - name: Publish and read back
+        run: uv run --with huggingface_hub python -m ama.publish_slice
