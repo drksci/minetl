@@ -82,6 +82,7 @@ typed arrays and every count runs over those.
 | Query engine (DuckDB-WASM) ready, in the background | preview, same runs | 7.4, 7.5, 8.1 s |
 | Facet update (filter change to counts, chips and results on screen) | local smoke test | median 15–19 ms (after the rail was made incremental) |
 | Facet update | CI runner, first commit (before the incremental rail) | median 49–58 ms, worst 98 ms |
+| Facet update | CI runner, final head (after the single-paint results list; 135,963 sites) | median 45–46 ms |
 | Facet update | preview, 18 toggles | median 25 ms, worst 70 ms (the first toggle of a page) |
 | Worker count pass over all sites | local | 2–25 ms |
 | Map redraw handed to the map's worker | preview | 5–45 ms (`dataset.mapMs`, measured apart from the facet update) |
