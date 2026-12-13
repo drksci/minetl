@@ -21,7 +21,7 @@ repository is made public only when every source in it passes the licence gate
 | `<org>/ama-sources` | dataset | Silver and bronze per source, manifests | each sync | public |
 | `<org>/ama-derived` | dataset | Model and analysis outputs keyed to sites: terrain metrics, interest, prospectivity, 3D summaries, embeddings | when an analysis version or an edition changes | public |
 | `<org>/ama-documents` | dataset | Reports and plans: files, page text from OCR, links to sites, page embeddings | as documents are harvested | public |
-| `<org>/ama-rasters` | dataset | Cited raster and point-cloud products: per-site COG clips, overlays, COPC subsets, hillshades | when terrain analysis runs | public |
+| `<org>/ama-rasters` | dataset | Cited raster and point-cloud products: per-site COG clips, overlays, COPC subsets, hillshades, and the dated imagery chips and aerial frames of SPEC-IMAGERY.md | when terrain analysis runs | public |
 | `<org>/ama-publications` | dataset | Map sheets, guidebooks, card images: PDF, PNG, EPUB with an index | per publication edition | public |
 | `<org>/ama-restricted` | dataset | The same layouts for anything that must not be redistributed or whose licence is unconfirmed | as above | **private, always** |
 | `<org>/ama-work` | storage bucket | Unversioned working files: raw fetch cache, staging, rebuildable tile packs (PMTiles) | constantly | private |

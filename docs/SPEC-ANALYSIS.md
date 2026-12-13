@@ -61,6 +61,9 @@ nearest_named_dist_m, nearest_named_name, upstream_area_m2, search_radius_m`.
 The Geofabric has no stream order; `strahler_order` is added only when a flow network
 derived from the DEM exists (SPEC-PROSPECTING).
 
+The pixels themselves (dated chips and aerial frames, with provenance) are specified in
+[SPEC-IMAGERY.md](SPEC-IMAGERY.md); the index below is the summary kept on the site.
+
 **`imagery_index`**, long form, one row per site and collection or film:
 `kind (s2 | landsat | aerial), collection_or_film, n_items, n_dates, first_date,
 last_date, cloud_lt, scale, scanned, licence`.

@@ -382,6 +382,31 @@ full stamps. Done when: the report names a model or says none is good enough.
 Depends on: H3. One permissively licensed small model on CPU; `site_text_embeddings`
 with stamps; a test that the same input gives the same vectors.
 
+### IM1. Imagery port and Digital Earth Australia adapters, fixture slice (Sonnet; reviewed by the lead)
+
+Read SPEC-IMAGERY.md. Files: `src/ama/imagery/` (new: port, `stac_cog` adapter, selection,
+chip writer), `catalog/imagery.yaml`, `tests/test_imagery*.py`, an `imagery` dependency
+group. Check `pystac-client` and `rasterio` against current documentation first. Capture
+the full series for the fixture site and for 20 Palmer River sites; publish to a private
+dataset; report real chip sizes, request counts and minutes, and correct the estimates
+in the spec. Done when: the acceptance tests of SPEC-IMAGERY section 6 pass.
+
+### IM2. Historical aerial photographs (Sonnet; licence read by the lead)
+
+Depends on: IM1. Read the licence that covers Geoscience Australia's scanned frames (not
+only the index) and record it; if it allows, the `aerial_frames` adapter and index for
+the fixture areas. If not, index rows only and say so.
+
+### IM3. Scale-out by interest tier (Sonnet)
+
+Depends on: IM1, I1 (interest inputs), H3. Tiers 1 and 2 in full, then `current` and
+`earliest` for every legacy site, as a resumable scheduled job with a budget.
+
+### IM4. Other countries (Sonnet)
+
+Depends on: IM1 and reading the Copernicus Sentinel terms. Earth Search Sentinel-2
+through the same `stac_cog` adapter.
+
 ### F1. Inferred disturbance footprints, experimental (Opus; reviewed by the lead)
 
 Depends on: T9, T8. Read SPEC-3D section 2 on feature detection. A separate job and
