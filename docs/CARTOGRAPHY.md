@@ -30,7 +30,7 @@ generated reaches a map at run time.
 | Prospectivity ramp | A perceptually uniform, colour-blind-safe sequential ramp (batlow or cividis) in five classes | the mockups use a single-hue amber ramp from the drksci pens; test both against the checklist and keep the one that survives greyscale |
 | Plotter look for figures | Fixed pen widths and the five drksci pens | matches the site's figures |
 
-Avoid: PyMuPDF and prettymaps (AGPL), simplekml (dormant), any Mapbox API.
+Avoid: PyMuPDF and prettymaps (AGPL), simplekml (dormant), any Mapbox API in print or export paths (the live map may use Mapbox for display, DECISIONS D39).
 
 ## Design review checklist
 

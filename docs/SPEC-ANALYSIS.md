@@ -33,8 +33,11 @@ Not usable, and why:
   licensed or subscriber-only. Only index rows (which flights cover a point) are used,
   never frames. Queensland, Tasmania and New South Wales have indexes whose terms were
   not read: not used until they are.
-- **Mapbox.** Its product terms forbid caching, storing, bulk queries and deriving data
-  from its content. It is never a data source (DECISIONS D10).
+- **Mapbox.** Its product terms (read 2026-12-13, clauses 1.5, 1.6 and 1.9) forbid
+  deriving or extracting data, machine-learning use, bulk queries, and caching or storing
+  its content. It is used for display in the live map only and is never an input to
+  analysis (DECISIONS D39; research/mapbox-terms.md). The owner's suggestion to use
+  Mapbox satellite and Terrain-DEM for analysis was checked and cannot be adopted.
 
 Global structure: the elevation source for a country comes from the catalogue
 (`catalog/rasters.yaml`: a default of Copernicus GLO-30 and per-country overrides such
