@@ -125,3 +125,23 @@ published terms, not legal advice.
 - Licence reading: **confirmed**, checked 2026-12-13. The Victorian data catalogue record mineral-points-1-1000000 lists Creative Commons Attribution 4.0 International (license_id cc-by); its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text. (https://discover.data.vic.gov.au/dataset/mineral-points-1-1000000)
 - Required attribution: Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action
 - Committed to this repository: yes
+
+## Western Australia Abandoned Mines Inventory (WABMINES)
+
+- Source id: `au_wa_wabmines`
+- Publisher: Department of Mines, Petroleum and Exploration (Western Australia), Geological Survey
+- Endpoint: https://dasc.dmirs.wa.gov.au/download/File/4011 (csv_zip)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The publisher's data package (the download itself) carries DOCUMENTS/Licence_CCBY4.pdf: 'With the exception of the Western Australia's Coat of Arms of State and other logos, and where otherwise noted, these data are provided under a Creative Commons Attribution 4.0 International Licence', copyright State of Western Australia (Department of Mines, Petroleum and Exploration) 2026. The Western Australian data catalogue record 'abandoned-mines' lists license_id cc-by (Creative Commons Attribution 4.0). (https://catalogue.data.wa.gov.au/dataset/abandoned-mines)
+- Required attribution: © State of Western Australia (Department of Mines, Petroleum and Exploration) 2026
+- Committed to this repository: yes
+
+## Victoria Historical Mining Activity (shafts)
+
+- Source id: `au_vic_shafts`
+- Publisher: Department of Energy, Environment and Climate Action (Victoria), Geological Survey of Victoria
+- Endpoint: https://opendata.maps.vic.gov.au/geoserver/wfs (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The Victorian data catalogue record historical-mining-activity (Mine Shaft Locations; its resources include the SHAFT WFS layer open-data-platform:shaft) lists Creative Commons Attribution 4.0 International (license_id cc-by). (https://discover.data.vic.gov.au/dataset/historical-mining-activity)
+- Required attribution: Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action
+- Committed to this repository: yes
