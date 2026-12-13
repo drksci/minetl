@@ -28,13 +28,15 @@ function model(meta, totals) {
   const comm = meta.commodity.values.map((v, i) => ({ v: v.code, i, label: commodityLabel(v), short: v.name || v.code, group: CATEGORY[v.category] || v.category, total: totals.commodity[i], search: (commodityLabel(v) + " " + v.raw.join(" ")).toLowerCase(), raw: v.category === "unmapped" }));
   const a1 = meta.admin1.values.map((code, i) => ({ v: code ?? "_none", i, label: meta.admin1.names[i] || "No region recorded", short: abbr(code) })).sort((a, b) => (a.v === "_none") - (b.v === "_none") || a.label.localeCompare(b.label));
   return [
-    { key: "commodity", title: "Commodity", count: "commodity", values: [...comm].sort((a, b) => b.total - a.total), groups: true, exclude: true, top: 6, search: true },
+    { key: "commodity", title: "Commodity", count: "commodity", values: [...comm].sort((a, b) => b.total - a.total), groups: true, exclude: true, top: 5, search: true },
     { key: "kind", title: "Type", stateKey: "kind", count: "kind", values: meta.kinds.map((k, i) => ({ v: k.key, i, label: k.label, short: k.label, title: KIND_TITLE[k.key] })), note: "name or record",
       noteTitle: `A word in the site name, or the recorded working type (${known(totals.wtKnown, totals.total)} sites)` },
     { key: "status", title: "Status", stateKey: "status", count: "status", values: meta.status.values.map((s, i) => ({ v: s, i, label: meta.status.labels[i], short: meta.status.labels[i], title: (meta.status.descriptions || [])[i], status: s, legacy: meta.status.legacy[i] })) },
     { key: "admin1", title: "Region", stateKey: "admin1", count: "admin1", values: a1, inCrumbs: true },
     { key: "production", title: "Production", stateKey: "prod", count: "production", values: ["yes", "no", "none"].map((k) => ({ v: k, i: meta.production.values.map(prodKey).indexOf(k), label: PROD[k], short: PROD[k] })),
       note: known(totals.prodKnown, totals.total), noteTitle: `Production is ${known(totals.prodKnown, totals.total)} sites; the rest are Unknown` },
+    { key: "depth", title: "Depth", stateKey: "depth", count: "depth", values: meta.depth.values.map((v, i) => ({ v: v ?? "none", i, label: meta.depth.labels[i], short: meta.depth.labels[i] })),
+      note: known(totals.depthKnown, totals.total), noteTitle: `Depth is ${known(totals.depthKnown, totals.total)} sites; the rest are Unknown` },
   ];
 }
 const sel = (f, s) => (f.key === "commodity" ? s.cInc : s[f.stateKey]);
@@ -81,7 +83,8 @@ export function buildRail(root, meta, totals, act) {
       <div class="hist" id="hist" aria-hidden="true">${Array.from({ length: meta.year.bins }, (_, k) => `<i data-b="${k}"></i>`).join("")}</div>
       <div class="range"><input type="range" id="y0" min="${meta.year.min}" max="${meta.year.max}" value="${meta.year.min}" aria-label="Earliest discovery year"><input type="range" id="y1" min="${meta.year.min}" max="${meta.year.max}" value="${meta.year.max}" aria-label="Latest discovery year"></div>
       <div class="range-in" hidden><input type="number" id="y0n" min="${meta.year.min}" max="${meta.year.max}" aria-label="From year"><input type="number" id="y1n" min="${meta.year.min}" max="${meta.year.max}" aria-label="To year"></div></section>
-    ${block(byKey.production, `<div class="bars cols">${byKey.production.values.map((x) => row(byKey.production, x)).join("")}</div>`)}`;
+    ${block(byKey.production, `<div class="bars cols">${byKey.production.values.map((x) => row(byKey.production, x)).join("")}</div>`)}
+    ${block(byKey.depth, `<div class="bars cols">${byKey.depth.values.map((x) => row(byKey.depth, x)).join("")}</div>`)}`;
 
   const editor = makeEditor(F, meta, act);
   root.addEventListener("click", (e) => {
@@ -137,7 +140,7 @@ export function buildRail(root, meta, totals, act) {
       const x = byKey.commodity.values.find((y) => y.v === v);
       if (x) { cbars.append(h(row(byKey.commodity, x, " extra"))); rows.push(cbars.lastElementChild); return update(s, c); }
     }
-    const active = { commodity: s.cInc.length + s.cExc.length, kind: s.kind.length, status: s.status.length, admin1: s.admin1.length, year: s.year ? 1 : 0, production: s.prod.length };
+    const active = { commodity: s.cInc.length + s.cExc.length, kind: s.kind.length, status: s.status.length, admin1: s.admin1.length, year: s.year ? 1 : 0, production: s.prod.length, depth: s.depth.length };
     for (const [k, el] of Object.entries(clears)) if (el) el.hidden = !active[k];
     if (s.status.some((v) => !meta.status.legacy[meta.status.values.indexOf(v)])) { root.querySelector("#status-more").hidden = false; }
     const hmax = Math.max(1, ...c.hist);
@@ -234,12 +237,13 @@ export function chipList(s, meta, F) {
   if (s.year) chips.push({ key: "year", pre: "Discovered", label: `${s.year[0] ?? meta.year.min}–${s.year[1] ?? meta.year.max}`, drop: (x) => { x.year = null; } });
   if (s.prod.length) chips.push({ key: "production", edit: "production", pre: "Production", label: list(s.prod.map((v) => PROD[v] || v)), drop: (x) => { x.prod = []; } });
   if (s.wtype.length) chips.push({ key: "wtype", pre: "Working", label: list(s.wtype.map((v) => WTYPE[v] || v)), drop: (x) => { x.wtype = []; } });
+  if (s.depth.length) chips.push({ key: "depth", edit: "depth", pre: "Depth", label: list(s.depth.map((v) => label("depth", v))), drop: (x) => { x.depth = []; } });
   if (s.q) chips.push({ key: "q", pre: "Name contains", label: `“${s.q}”`, drop: (x) => { x.q = ""; } });
   if (s.radius) chips.push({ key: "radius", pre: "Within", label: `${+s.radius.km.toFixed(2)} km of ${fmtLL(s.radius.lat, s.radius.lon)}`, drop: (x) => { x.radius = null; if (x.sort === "distance") x.sort = "name"; } });
   return chips;
 }
 
-const RESET = { legacy: true, status: [], admin1: [], cInc: [], cExc: [], year: null, prod: [], wtype: [], kind: [], q: "", radius: null, sort: "name" };
+const RESET = { legacy: true, status: [], admin1: [], cInc: [], cExc: [], year: null, prod: [], wtype: [], depth: [], kind: [], q: "", radius: null, sort: "name" };
 export function renderChips(root, s, meta, act, { clearable, rail }) {
   const F = rail.model, editor = rail.editor;
   const chips = chipList(s, meta, F);

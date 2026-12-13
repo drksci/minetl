@@ -308,42 +308,7 @@ def describe(src: dict) -> dict:
 # Proposed attribute rules, applied to bronze (reference implementation; ported in step A1.8a)
 # ----------------------------------------------------------------------------------------------
 
-MASS_TO_T = {"t": 1.0, "kt": 1e3, "mt": 1e6, "kg": 1e-3, "g": 1e-6, "oz": 31.1034768e-6, "ozt": 31.1034768e-6, "lb": 0.45359237e-3}
-
-_NUM = r"(\d+(?:\.\d+)?)"
-_DIM = re.compile(
-    r"(?P<q>[<>~]|ABOUT |APPROX\.? |UP TO |OVER )?" + _NUM + r"(?:\s*(?:-|TO)\s*" + _NUM + r")?\s*(?P<u>METRES|METRE|KM|M|FT|FEET)?\.?\s*"
-    r"(?P<axis>LONG|LENGTH|WIDE|WIDTH|DEEP|DEPTH|HIGH|L|W|D)\b"
-)
-_AXIS = {"LONG": "length", "LENGTH": "length", "L": "length", "WIDE": "width", "WIDTH": "width", "W": "width",
-         "DEEP": "depth", "DEPTH": "depth", "D": "depth", "HIGH": "height"}
-_UNIT_M = {None: 1.0, "M": 1.0, "METRE": 1.0, "METRES": 1.0, "KM": 1000.0, "FT": 0.3048, "FEET": 0.3048}
-
-
-def parse_dimensions(text: str | None) -> dict[str, dict]:
-    """`dimensions_v1`: "12 LONG, 3 WIDE AND >5 DEEP" -> {length: 12, width: 3, depth: {min: 5}}.
-
-    Metres unless the text says FT, FEET or KM; L, W and D abbreviate LONG, WIDE and DEEP. '>' and 'over' give a lower bound only (value_min);
-    '~', 'about', 'approx' keep the value and mark it approximate; a range 'a-b' gives min and max.
-    The first value per axis wins; everything else stays in `raw`."""
-    out: dict[str, dict] = {}
-    if not text:
-        return out
-    for m in _DIM.finditer(text.upper()):
-        axis = _AXIS[m.group("axis")]
-        if axis in out:
-            continue
-        factor = _UNIT_M[m.group("u")]
-        a = float(m.group(2)) * factor
-        b = float(m.group(3)) * factor if m.group(3) else None
-        q = (m.group("q") or "").strip()
-        if q in {">", "OVER"}:
-            out[axis] = {"value_min": a, "value_num": a, "qualifier": "at_least"}
-        elif b is not None:
-            out[axis] = {"value_min": min(a, b), "value_max": max(a, b), "value_num": max(a, b), "qualifier": "range"}
-        else:
-            out[axis] = {"value_num": a, "qualifier": "approx" if q else None}
-    return out
+from ama.measure import MASS_TO_T, parse_dimensions  # noqa: E402,F401  (`dimensions_v1` lives in src/ama/measure.py)
 
 
 def _present(v: object) -> bool:

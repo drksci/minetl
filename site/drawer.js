@@ -115,6 +115,7 @@ export class Drawer {
         <dt>Region</dt><dd><span class="${hit(m && m.region)}">${esc(meta.admin1.names[X.admin1[i]] || "Not recorded")}</span>${meta.country.names[X.country[i]] ? `, ${esc(meta.country.names[X.country[i]])}` : ""}</dd>
         <dt>Discovered</dt><dd>${X.year[i] ? `<span class="${hit(m && m.year)}">${X.year[i]}</span>` : '<span class="mute">Not recorded</span>'}</dd>
         <dt>Working</dt><dd>${wt ? `<span class="${hit(m && m.wtype)}">${esc(wt.replace("_", " ").toLowerCase())}</span>` : `<span class="mute${hit(m && m.wtype)}">Not recorded</span>`}</dd>
+        <dt>Depth</dt><dd>${this.depth()}</dd>
         <dt>Production</dt><dd><span class="${pr == null ? "mute" : ""}${hit(m && m.prod)}">${pr === true ? "Recorded" : pr === false ? "None recorded" : "Not recorded"}</span></dd>
         ${d && d.alt ? `<dt>Also known as</dt><dd>${esc(d.alt)}</dd>` : ""}
         ${d && d.description ? `<dt>Description</dt><dd class="prose">${esc(d.description)}</dd>` : ""}
@@ -126,6 +127,15 @@ export class Drawer {
         <a class="btn" href="#/site/AMA-${esc(X.ids[i])}">Full record</a>
       </div>
       <p class="dr-safety">Recorded positions can be wrong and old workings are dangerous. Not for navigation. Check land access and heritage before any visit.</p>`;
+  }
+
+  // Depth of the workings with how it is known: the facet band at once, the value, its source and grade once the record loads.
+  depth() {
+    const { X, meta } = this.ctx, d = this.detail, band = meta.depth.values[X.depth[this.i]];
+    if (!d) return band ? esc(meta.depth.labels[X.depth[this.i]]) : '<span class="mute">Not recorded</span>';
+    if (d.depth_m == null) return '<span class="mute">Not recorded</span>';
+    const g = d.depth_c >= 0.8 ? "high" : d.depth_c >= 0.5 ? "medium" : "low";
+    return `${meta.depth.bound[d.depth_n] ? meta.depth.bound[d.depth_n] + " " : ""}${n(Math.round(d.depth_m * 10) / 10)} m<br><span class="mute">${esc(meta.depth.how[d.depth_p] || d.depth_p)} · ${g} confidence</span>`;
   }
 
   paintSources() {
