@@ -146,8 +146,83 @@ R5a: the generator and manifest, the landing page's region links, region, commod
 region-by-commodity index first pages as static assets, the index sitemap. R5b: site pages and
 later list pages in R2 with the passthrough, the site sitemaps, the scheduled workflow.
 
+**Site page content (owner, 2026-12-13, relayed by the parent session; part of D80).** Permanent
+permalinks, content as rich as the data allows, built for search, with no model call. Every
+sentence on a page is a template filled from fields; nothing is stated that the data does not hold.
+
+- **Permalink:** the D71 URL, stable; the trailing id routes; a renamed or merged site 301s to the
+  canonical URL.
+- **Title:** `{Name}: {status word} {primary commodity} {kind}, {region}` ("New Queen Cross Lode:
+  abandoned gold mine, Queensland"), dropping any part the data lacks. A locality ("near Charters
+  Towers") is added only when the data carries one; there is no gazetteer yet, so none is invented.
+  Titles and meta descriptions are unique across all pages: a clash is resolved by adding the next
+  distinguishing fact (second commodity, working type, depth band), then the id. The meta
+  description is one sentence from status, commodities, depth, era and workings.
+- **Body, in this order:** `h1` name; a prose summary of two to four sentences chosen from sentence
+  templates by which fields are known (kind and status, commodities, depth and how it is known,
+  workings counts, era, position accuracy), so pages differ where their data differs; a facts table
+  (attribute, value, how it is known: source, derived or unknown, with confidence as a word band);
+  workings and features as counts by type with depth ranges (aggregates only: no positions of
+  individual openings, SPEC-PERMALINKS section 4); commodities, each linking to its commodity page
+  and its region-by-commodity page; nearby sites (the eight nearest within 25 km, name, distance,
+  status, linked); sources and licences with the required attributions (the only place sources are
+  named); "Open in the explorer"; the safety notice.
+- **Breadcrumbs:** Atlas, region, primary commodity in region, site.
+- **Map:** no per-view map cost (D79). A small inline SVG locator (region outline and a dot) if the
+  repository already holds an outline simple enough to inline; otherwise no map in this release.
+  Never a Mapbox request per page view.
+- **Structured data and cards:** JSON-LD `Place` with `geo`, `BreadcrumbList`, and `isBasedOn`
+  links to the source datasets; Open Graph and Twitter card tags (no image until share images
+  exist); canonical. No hreflang.
+- **Thin pages:** every site gets a page. A page is `noindex` (and left out of sitemaps) when the
+  site has no known commodity, no status other than Unknown, no depth and no workings, that is,
+  only a name and a position. The count of such pages is printed by the generator.
+- **Index pages:** keyword-plain titles and an intro paragraph from aggregates (count, top
+  commodities, deepest recorded sites, status split); links between region, commodity and
+  region-by-commodity pages; later pages linked as previous and next; one sitemap per region and a
+  sitemap index.
+- **Checks in CI:** titles and meta descriptions unique across every generated page (a generator
+  test, not a crawl); JSON-LD parses and matches the card on a sample; every indexable page is
+  reachable from an index page or a sitemap; Lighthouse SEO at least 95 on three sample pages (one
+  site, one region, one commodity), run once per pull request that touches the templates.
+
+**Spend safeguards (owner, 2026-12-13, relayed by the parent session; binding, part of D79 and
+D80).** Nothing here may cause spend the owner did not expect.
+
+- **Uploads to R2** put only objects whose manifest hash changed; the manifest is the record of
+  what is stored, and the job never lists the bucket in a loop. Before writing, the job checks
+  three hard caps and fails with a report, uploading nothing, if any is exceeded: objects written
+  in this run (the first full load is one declared run; after it a fixed maximum of changed
+  objects per run), total objects stored, and total bytes stored. The caps are constants in the
+  workflow, set from the measured first load with headroom, and changing one is a reviewed commit.
+- **Worker passthrough:** every response is cached at the edge with a long lifetime, keyed by
+  content hash, so reads from R2 stay low; no R2 list per request; a miss answers 404 with
+  `no-store` and does no further work. If crawl bursts show in the usage figures, add a rate
+  limiting rule; say in `docs/COSTS.md` how a crawler's requests are served (from the edge cache
+  after the first read).
+- **Workflow:** one concurrency group so runs never overlap, a job timeout, triggered weekly and
+  on a data change only, and it exits early when the manifest diff is empty.
+- **`docs/COSTS.md`** gains an R2 row with the current free allowance and prices taken from
+  Cloudflare's documentation (not from memory), the estimated monthly storage, writes and reads
+  against it, and the caps above. For every metered service already listed (Workers, Mapbox, the
+  model API, Hugging Face, GitHub Actions) the table states its hard cap or budget alert, and
+  which alerts are the owner's to switch on: Cloudflare billing and usage notifications for R2 and
+  Workers, the GitHub Actions spending limit at zero.
+
+**Service-wide, not only R2** (owner, same date). The safeguards cover every paid or metered
+dependency: Cloudflare as a whole (Workers requests and CPU, R2, the Cache API or KV if used,
+Access, rate-limit rules, logs), Mapbox (map loads, tiles, static images, geocoding), the model
+API, Hugging Face, GitHub Actions (minutes, artifacts, caches) and upstream APIs. For each,
+`docs/COSTS.md` states: what is metered; the free allowance, verified from the provider's
+documentation; current and projected use; the guard in code (cap, cache, throttle); the owner-side
+alert or limit; and a **kill switch**: one variable or flag per service that turns the metered path
+off and falls back (the open map instead of Mapbox; index pages linking into the explorer instead
+of site pages from R2; inference off), with how to flip it. A kill switch is added in the pull
+request that introduces or next touches that service's metered path, not as a separate project;
+R5b adds the ones for R2 and the Worker passthrough and fills the table's columns for every row.
+
 **Not in R5:** status pages, district and goldfield pages, the data section pages, share images,
-nearby sites, the redirect map for merged ids (SPEC-PERMALINKS tests 3 and 4), Lighthouse
+localities ("near" a town), the redirect map for merged ids (SPEC-PERMALINKS tests 3 and 4), Lighthouse
 thresholds. Each is a later small release.
 
 **Done when:** (R5a) every index page passes SPEC-PERMALINKS tests 1, 5, 6 and 7 on the preview;
