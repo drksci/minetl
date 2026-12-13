@@ -112,6 +112,11 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
         row.update(mapping.get("constants", {}))
         for k in ("country", "admin1", "licence"):  # provenance comes from the catalogue
             row[k] = (source or {}).get(k)
+        bbox = (source or {}).get("bbox")
+        if bbox and row["lon"] is not None and row["lat"] is not None:
+            if not (bbox[0] <= row["lon"] <= bbox[2] and bbox[1] <= row["lat"] <= bbox[3]):
+                # A national source can list sites abroad: they are not in this country.
+                row["country"] = row["admin1"] = None
         if row["status"] is None:
             row["status"] = "UNKNOWN"
         row["commodity_codes"] = sorted({c.upper() for c in row["commodity_codes"] or []})

@@ -203,6 +203,9 @@ au_sa_mindep:
   licence_checked: 2026-12-13
   licence_conditions: [attribution]   # attribution | share-alike | non-commercial | no-derivatives
   status_available: true      # optional; false when the source has no status field
+  native_id_last_segment: false   # optional; true when ids are URIs and the last segment is unique
+  min_in_bbox: 0.99           # optional quality floors (share of rows inside the country box,
+  min_named: 0.9              #   share with a name); lowering one needs a written *_reason
 ```
 
 Fetcher contract: `FETCHERS[kind](src: dict) -> list[dict]`, each item
@@ -579,22 +582,24 @@ Do not:
 
 ## 14. What was actually run (2026-12-13)
 
-- **Sources.** `au_sa_mindep` 8,841 rows / 8,801 sites; `au_qld_minocc` 21,380 /
-  21,380; `au_nt_modat` 3,461 / 3,461. A repeat fetch of all three reported
-  `changed=false`. During the session the SARIG server returned HTTP 502 for several
-  minutes; the fetcher retried, failed cleanly and left existing data alone.
-- **Pipeline.** 26 buckets built by CocoIndex. For the first source, a repeat run
+- **Sources.** Seven: SA 8,801 sites; QLD 21,380; NT 3,461; NSW 13,811; WA 48,589;
+  VIC 18,794 (no status in the source); federal 2,553. During the session the SARIG
+  server returned HTTP 502 for several minutes; the fetcher retried, failed cleanly and
+  left existing data alone.
+- **Pipeline.** 76 buckets built by CocoIndex. For the first source, a repeat run
   (8 unchanged) and a cold-cache run produced identical SHA-256 for every data file.
-- **Gold.** 33,642 sites, 20,761 flagged legacy (SA 4,510; QLD 15,317; NT 934).
-- **Checks and tests.** 0 errors, 0 drift; 35 tests pass.
+- **Gold.** 117,232 sites with coordinates, 48,359 flagged legacy. No cross-source
+  merging yet, so a mine listed by a state and by the federal layer appears twice.
+- **Sizes.** `data/` is 25 MB for all seven sources.
+- **Checks and tests.** 0 errors, 0 drift; 60 tests pass.
 - **GitHub Actions.** `ci` ran green on the pull request for the first source: the
   runner fetched SARIG, rebuilt everything and the Parquet matched the committed files.
 - **Static page.** Driven in headless Chromium from the repository layout and from the
-  built `dist/dossier-ama/` layout: default view 20,761 sites, all-sites view 33,642,
+  built `dist/dossier-ama/` layout: default view 48,359 sites, all-sites view 117,232,
   region filter, text and commodity filter, site panel with its source row. No console
   errors. Screenshot: `docs/img/slice-ui.png`.
-- **Delegation.** Task T1 was done by a Sonnet session and passed its review gate with
-  two corrections (DELEGATION.md).
+- **Delegation.** Tasks T1 and T2 were done by Sonnet sessions and passed their review
+  gates after corrections and decisions by the lead (DELEGATION.md).
 
 Not run or not built: `sync.yml` and `deploy.yml` on GitHub (the first needs to be on
 main, the second needs Cloudflare credentials); cross-source resolution; the storage

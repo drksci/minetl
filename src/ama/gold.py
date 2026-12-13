@@ -99,21 +99,23 @@ def main() -> int:
     (out / "sites").mkdir(parents=True, exist_ok=True)
     # One sites file per country/region keeps every file small and lets a reader fetch one
     # region. index.json lists the files, because HTTP readers cannot glob.
-    # Path is sites/<country>/<admin1>.parquet; sites from national sources that have no
-    # region yet go to sites/<country>/_.parquet.
-    keys = sorted(set(zip(sites["country"].to_pylist(), [a or "_" for a in sites["admin1"].to_pylist()])))
+    # Path is sites/<country>/<admin1>.parquet; `_` stands for unknown: a national source's
+    # sites with no region yet are in sites/<country>/_.parquet, sites outside every
+    # catalogued country in sites/_/_.parquet.
+    keys = sorted(set(zip([c or "_" for c in sites["country"].to_pylist()], [a or "_" for a in sites["admin1"].to_pylist()])))
     admin_col = pa.compute.fill_null(sites["admin1"], "_")
+    country_col = pa.compute.fill_null(sites["country"], "_")
     index = {"schema_version": schema.SCHEMA_VERSION, "sites": [], "members": "site_members.parquet"}
     keep = set()
     for country, admin1 in keys:
-        mask = pa.compute.and_(pa.compute.equal(sites["country"], country), pa.compute.equal(admin_col, admin1))
+        mask = pa.compute.and_(pa.compute.equal(country_col, country), pa.compute.equal(admin_col, admin1))
         part = sites.filter(mask)
         rel = f"sites/{country}/{admin1}.parquet"
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
         _write(out / rel, transform.to_parquet(part))
         keep.add(out / rel)
         legacy = sum(1 for v in part["is_legacy"].to_pylist() if v)
-        index["sites"].append({"country": country, "admin1": None if admin1 == "_" else admin1, "path": rel, "rows": part.num_rows, "legacy": legacy})
+        index["sites"].append({"country": None if country == "_" else country, "admin1": None if admin1 == "_" else admin1, "path": rel, "rows": part.num_rows, "legacy": legacy})
     for stale in (out / "sites").rglob("*.parquet"):
         if stale not in keep:
             stale.unlink()

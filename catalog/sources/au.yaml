@@ -126,7 +126,12 @@ au_nsw_mineview:
   kind: wfs
   url: https://gs.geoscience.nsw.gov.au/geoserver/ows
   type_name: erl:MineView
-  native_id: identifier               # whole URI; the fetcher cannot shorten it
+  native_id: identifier
+  native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
+  min_in_bbox: 0.98
+  min_in_bbox_reason: "157 of 13,811 rows have no geometry in the source"
+  min_named: 0.84
+  min_named_reason: "2,074 of 13,811 rows have no name in the source"
   page_size: 2000
   buckets: 8
   crs: EPSG:4283
@@ -149,7 +154,10 @@ au_nat_mineview:
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
   type_name: erl:MineView
-  native_id: identifier               # whole URI; the fetcher cannot shorten it
+  native_id: identifier
+  native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
+  min_in_bbox: 0.96
+  min_in_bbox_reason: "91 of 2,553 rows are mines outside Australia; their country is left null"
   page_size: 2000
   buckets: 2
   crs: EPSG:4283

@@ -52,6 +52,7 @@ the outputs for the fixture site against the fixture values recorded in the spec
 
 | Gate | Result |
 |---|---|
+| G2 (T2, Sonnet) | Passed 2026-12-13 after lead decisions. WA 48,589 sites and VIC 18,794 arrived clean. NSW and the federal layer were held back by the session because they failed quality floors it was told not to edit, which was the right call. Decisions: quality floors are per-source with a written reason (NSW has 157 rows without geometry and 2,074 without a name; the federal layer lists 91 mines outside Australia, whose country is now left null); a missing source status is honestly `UNKNOWN` and no longer counts against the status map; URI ids keep only their last segment. Follow-ups: NT minor commodities need a two-field union; NSW and federal commodities are unmapped; WA attribution wording is a convention, not the publisher's text. |
 | G1 (T1, Sonnet) | Passed 2026-12-13. Tests, checks and cold rebuild clean; SA bytes unchanged. Two corrections by the lead: the CSV fetcher no longer adds `longitude`/`latitude` fields (mappings read the geometry as `_lon`/`_lat`), and the contract test now accepts list-valued `from`. Follow-ups carried into T2: NT has no commodity codes mapped (`COM_MAJOR`, `COM_MINOR` need a parser), QLD maps only the main commodity, and QLD `working_type_raw` is the exposure type. |
 
 ## Tasks

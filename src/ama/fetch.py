@@ -222,7 +222,10 @@ def mirror(source_id: str) -> bool:
         nid = r["properties"].get(id_field)
         if nid is None:
             raise SystemExit(f"{source_id}: record without native id field {id_field!r}")
-        keyed.append((str(nid), json.dumps({"id": str(nid), **r}, sort_keys=True, ensure_ascii=False)))
+        nid = str(nid)
+        if src.get("native_id_last_segment"):  # ids that are URIs: keep the final path segment
+            nid = nid.rstrip("/").rsplit("/", 1)[-1]
+        keyed.append((nid, json.dumps({"id": nid, **r}, sort_keys=True, ensure_ascii=False)))
     keyed = sorted(set(keyed))  # deterministic order; exact duplicate rows dropped
     ids = {k for k, _ in keyed}
     dupes = len(keyed) - len(ids)

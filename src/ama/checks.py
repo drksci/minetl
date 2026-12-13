@@ -70,7 +70,8 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
         errors.append(f"`{source_id}`: silver has {n} sites, manifest says {m['sites']}")
     if bad_status:
         errors.append(f"`{source_id}`: {bad_status} silver rows have a status outside the enum")
-    if bad_xy:
+    allowed_out = 1 - config.sources()[source_id].get("min_in_bbox", 0.99)
+    if bad_xy > allowed_out * n:
         drift.append(f"`{source_id}`: {bad_xy} silver rows have coordinates outside the country's bounding box")
 
 

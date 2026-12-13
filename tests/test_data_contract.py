@@ -86,16 +86,24 @@ def test_silver_quality(sid):
         f"""SELECT count(*), count(DISTINCT site_uid),
                    count(*) FILTER (status NOT IN ({", ".join(repr(s) for s in schema.STATUS)})),
                    count(*) FILTER (lon BETWEEN {x0} AND {x1} AND lat BETWEEN {y0} AND {y1}),
-                   count(*) FILTER (status = 'UNKNOWN'), count(name),
-                   count(*) FILTER (country IS DISTINCT FROM '{SOURCES[sid]["country"]}' OR licence IS DISTINCT FROM '{SOURCES[sid]["licence"]}')
+                   count(*) FILTER (status = 'UNKNOWN' AND status_raw IS NOT NULL), count(name),
+                   count(*) FILTER (licence IS DISTINCT FROM '{SOURCES[sid]["licence"]}'
+                                    OR (country IS DISTINCT FROM '{SOURCES[sid]["country"]}'
+                                        AND lon BETWEEN {x0} AND {x1} AND lat BETWEEN {y0} AND {y1}))
             FROM read_parquet('{g}')"""
     ).fetchone()
     assert n == n_uid and bad_status == 0
     assert bad_prov == 0, "every silver row must carry its country and licence"
-    assert in_bbox >= 0.99 * n, "more than 1% of sites have no usable coordinates"
-    assert named >= 0.9 * n
+    # Default 99% inside the country's box; a source may lower it with a written reason.
+    min_in_bbox = SOURCES[sid].get("min_in_bbox", 0.99)
+    assert min_in_bbox == 0.99 or SOURCES[sid].get("min_in_bbox_reason"), "min_in_bbox needs min_in_bbox_reason"
+    assert in_bbox >= min_in_bbox * n, "too many sites without usable coordinates in the country"
+    min_named = SOURCES[sid].get("min_named", 0.9)
+    assert min_named == 0.9 or SOURCES[sid].get("min_named_reason"), "min_named needs min_named_reason"
+    assert named >= min_named * n, "too many unnamed sites"
     if SOURCES[sid].get("status_available", True):
-        assert unknown <= 0.10 * n, "too many UNKNOWN statuses: the status map is incomplete"
+        # Rows whose source gives no status are honestly UNKNOWN; this guards the map itself.
+        assert unknown <= 0.10 * n, "too many source statuses map to UNKNOWN: the status map is incomplete"
 
 
 @pytest.mark.parametrize("sid", sorted(SOURCES))

@@ -47,9 +47,16 @@
     {
       "admin1": null,
       "country": "AU",
-      "legacy": 1408,
+      "legacy": 1332,
       "path": "sites/AU/_.parquet",
-      "rows": 2553
+      "rows": 2462
+    },
+    {
+      "admin1": null,
+      "country": null,
+      "legacy": 76,
+      "path": "sites/_/_.parquet",
+      "rows": 91
     }
   ]
 }

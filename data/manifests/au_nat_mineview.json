@@ -1,13 +1,28 @@
 {
   "buckets": {
-    "bucket-00.ndjson": "aa48de62e15130898890a7c468a3b4ab0a811f3082afc3125228fe3df2ee4a83",
-    "bucket-01.ndjson": "99d9153062a36b5d2218df443987a4115d46a66f8e387c0a0a764b2a6c615fe6"
+    "bucket-00.ndjson": "d7762afd72f2226868f037f3bbf9c00c59a438332652378766d1a408dd4bc804",
+    "bucket-01.ndjson": "a5b978f28741eb5ff8fd5c7513cf2939bfd3cef1756a610b399478b5ef609c09"
   },
-  "content_sha256": "90d0ec00cd496edb796efb74f9721ade05f1a062c99da91cd6d54fc159d70d3e",
+  "content_sha256": "7432f43faf2d807591057f0b4459d20508cefea24023f532277e32a183920c9f",
   "extra_rows_sharing_native_id": 0,
-  "fetched_at": "2026-12-13T08:54:14Z",
-  "previous_rows": null,
-  "previous_schema": null,
+  "fetched_at": "2026-12-13T09:03:43Z",
+  "previous_rows": 2553,
+  "previous_schema": {
+    "@featureType": "string",
+    "commodity": "string",
+    "endDate": "string",
+    "identifier": "string",
+    "name": "string",
+    "observationMethod": "string",
+    "owner": "string",
+    "positionalAccuracy": "string",
+    "representativeCommodity_uri": "string",
+    "source": "string",
+    "specification_uri": "string",
+    "startDate": "string",
+    "status": "string",
+    "status_uri": "string"
+  },
   "rows": 2553,
   "schema": {
     "@featureType": "string",
