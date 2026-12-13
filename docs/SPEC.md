@@ -128,7 +128,7 @@ python3 -m http.server -d site 8000       # then open http://localhost:8000/
 | gold | `data/gold/site_members.parquet` | one per (site, member) | `ama_id, site_uid` | `schema.GOLD_MEMBERS` |
 
 `data/gold/index.json` lists the gold site files with row counts, because HTTP readers
-cannot list a directory. Sites from a national source that have no region yet are in
+cannot list a directory. Sites from a national source that have no region (none reported) are in
 `sites/<country>/_.parquet`.
 
 `index.json` also carries `extent` (`[west, south, east, north]` of every site inside a
@@ -225,6 +225,7 @@ au_sa_mindep:
   native_id_last_segment: false   # optional; true when ids are URIs and the last segment is unique
   min_in_bbox: 0.99           # optional quality floors (share of rows inside the country box,
   min_named: 0.9              #   share with a name); lowering one needs a written *_reason
+  attach_only: false          # optional; true for a supplementary layer over another source (section 7)
 ```
 
 Fetcher contract: `FETCHERS[kind](src: dict) -> list[dict]`, each item
@@ -306,6 +307,7 @@ no per-item unit to memoise, and it takes seconds.
 | `has_production`, `has_resource` | bool | source records production / a resource estimate |
 | `description` | string | |
 | `country`, `admin1`, `licence` | string | from the catalogue entry, never from the mapping |
+| `admin1_reported` | string | optional mapping target: the region (ISO 3166-2, a code of `catalog/countries.yaml`) a national source's own state column names, through the `lookup` op; null when the column is missing, blank or unmapped. The resolver never reads it (section 7) |
 | `source_rows` | int32 | bronze rows collapsed into this site |
 | `row_hash` | string | 16 hex of sha256 over those bronze rows |
 
@@ -332,7 +334,7 @@ maps:
 ```
 
 - Ops: none (copy, strings trimmed, empty to null), `split` (with `sep`), `map` (with
-  `map`), `yn` (`Y`/`N` to bool), `int`, `float`, `upper`. `from:` may be a list meaning first
+  `map`), `lookup` (like `map`, but a value without an entry is null and the map is not tied to an enum; used for `admin1_reported`), `yn` (`Y`/`N` to bool), `int`, `float`, `upper`. `from:` may be a list meaning first
   non-null, and may be `_lon` or `_lat` for the record geometry. Each new op needs a unit
   test in `tests/test_transform.py`.
 - Required targets: `name, status, status_raw, lon, lat`; required constant:
@@ -422,6 +424,28 @@ source (a source's own rows are distinct sites unless pinned) or two rows whose 
 values are both non-null and different (a cross-border duplicate needs a pin). Pairs
 under `split` in the pins file are never merged, even through a chain of other edges.
 
+**Region and source guard** (D73). A row from a regional source (catalogue `admin1` set) is
+absorbed into a site only when the anchor is from a different source and has strictly higher
+priority (lower number), and the site holds no different non-null region. A national anchor
+has `admin1` null and may keep absorbing regional rows, as it does today. Cross-region
+absorption and same-source joins are forbidden except by pin.
+`tests/test_gold.py::test_committed_gold_respects_the_region_guard` asserts this on the
+committed data.
+
+**Attach-only sources** (catalogue `attach_only: true`; only `au_vic_mineralp`). A supplementary
+layer must not retire or move any existing id, so its rows are resolved in a second pass,
+after every other row is clustered. Each row joins at most one existing site, by its best
+edge that passes the guards above (and whose anchor has strictly higher priority, so the
+anchor never changes); it never bridges two sites, never pulls a site in through another
+attach-only row, and a row with no accepted edge is its own site. Candidate edges are tried in
+this order: rule strength (`pin`, `xref`, `name_exact`, `name_geo`), then score (higher
+first), then distance, then the target site's anchor priority, then the anchor's `site_uid`,
+then the row's own `site_uid`. An ordinary member's `match_rule` and score are credited only
+from first-pass edges, so an attach-only row never changes how another member is described.
+`tests/test_gold.py::test_attach_only_sources_change_nothing_else` proves on the committed
+data that, with those rows removed, gold's (`ama_id`, `site_uid`, `is_anchor`, `match_rule`)
+are exactly the committed ones.
+
 **Survivorship.** Members are ordered by (`priority`, `site_uid`); the first is the
 anchor. Each scalar gold column takes the first non-null value in that order, except
 that `lon`, `lat` and `coord_accuracy_m` all come from the anchor: a position and its
@@ -431,8 +455,10 @@ true if any member says so.
 
 **Inclusion.** Every cluster is in gold. `is_legacy` is true when the surviving `status`
 is `CLOSED`, `ABANDONED` or `REHABILITATED`. `country` and `admin1` come from the anchor,
-so a site anchored on a national source has a null `admin1` (file `sites/<country>/_.parquet`).
-Placing those sites in a region needs a boundary dataset (follow-up).
+so a site anchored on a national source has a null `admin1` unless its source reports one (below; otherwise file `sites/<country>/_.parquet`).
+A site anchored on a national source takes `admin1` from the anchor's `admin1_reported` when its
+mapping provides one (`coalesce(anchor.admin1, anchor.admin1_reported)`, gold assembly only: matching, merges and ids
+never see it); without one it stays unplaced. Placing the rest needs a boundary dataset (follow-up).
 
 **Provenance.** `site_members` has one row per member with `match_rule` and
 `match_score`; the anchor's own row is `self` with score 1.0, every other member is

@@ -115,3 +115,13 @@ published terms, not legal advice.
 - Licence reading: **confirmed**, checked 2026-12-13. The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE. (https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities)
 - Required attribution: Copyright Commonwealth of Australia (Geoscience Australia) 2022
 - Committed to this repository: yes
+
+## Victoria Mineral Points (1:1,000,000)
+
+- Source id: `au_vic_mineralp`
+- Publisher: Department of Energy, Environment and Climate Action (Victoria)
+- Endpoint: https://opendata.maps.vic.gov.au/geoserver/wfs (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The Victorian data catalogue record mineral-points-1-1000000 lists Creative Commons Attribution 4.0 International (license_id cc-by); its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text. (https://discover.data.vic.gov.au/dataset/mineral-points-1-1000000)
+- Required attribution: Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action
+- Committed to this repository: yes

@@ -3,8 +3,8 @@
     {
       "code": "AU",
       "name": "Australia",
-      "sites": 135601,
-      "unplaced": 12595
+      "sites": 135963,
+      "unplaced": 11411
     }
   ],
   "regions": [
@@ -12,49 +12,49 @@
       "code": "AU-ACT",
       "country": "AU",
       "name": "Australian Capital Territory",
-      "sites": 75
+      "sites": 76
     },
     {
       "code": "AU-NSW",
       "country": "AU",
       "name": "New South Wales",
-      "sites": 13654
+      "sites": 13797
     },
     {
       "code": "AU-NT",
       "country": "AU",
       "name": "Northern Territory",
-      "sites": 3461
+      "sites": 3503
     },
     {
       "code": "AU-QLD",
       "country": "AU",
       "name": "Queensland",
-      "sites": 21380
+      "sites": 21677
     },
     {
       "code": "AU-SA",
       "country": "AU",
       "name": "South Australia",
-      "sites": 8801
+      "sites": 8854
     },
     {
       "code": "AU-TAS",
       "country": "AU",
       "name": "Tasmania",
-      "sites": 8252
+      "sites": 8274
     },
     {
       "code": "AU-VIC",
       "country": "AU",
       "name": "Victoria",
-      "sites": 18794
+      "sites": 19240
     },
     {
       "code": "AU-WA",
       "country": "AU",
       "name": "Western Australia",
-      "sites": 48589
+      "sites": 49131
     }
   ]
 }
