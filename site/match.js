@@ -6,8 +6,8 @@
 import { esc, km } from "./ui.js";
 import { KINDS } from "./kinds.js";
 
-const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Not recorded" };
-const PROD = { yes: "Yes", no: "No", none: "Not stated" };
+const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Unknown" };
+const PROD = { yes: "Yes", no: "No", none: "Unknown" };
 
 export const anyFilter = (s) => !!(s.status.length || s.admin1.length || s.cInc.length || s.year || s.prod.length || s.wtype.length || s.kind.length || s.q || s.radius);
 

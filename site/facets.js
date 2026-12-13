@@ -12,8 +12,10 @@
 import { esc, n, h, groupLabel, groupDesc } from "./ui.js";
 
 const CATEGORY = { precious: "Precious", base: "Base metals", battery: "Battery minerals", rare_earth: "Rare earths", industrial: "Industrial", energy: "Energy", other: "Other", unmapped: "Source codes not in the vocabulary" };
-const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Not recorded" };
-const PROD = { yes: "Yes", no: "No", none: "Not stated" };
+const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Unknown" };
+const PROD = { yes: "Yes", no: "No", none: "Unknown" };
+// coverage said the same way for every optional field: from the data, never by source or region
+const known = (k, total) => `known for ${n(k)} of ${n(total)}`;
 
 export const commodityLabel = (v) => (!v.name ? v.code : v.name.toUpperCase() === v.code ? v.name : `${v.name} · ${v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.code}`);
 export const prodKey = (v) => (v === true ? "yes" : v === false ? "no" : "none");
@@ -28,11 +30,11 @@ function model(meta, totals) {
   return [
     { key: "commodity", title: "Commodity", count: "commodity", values: [...comm].sort((a, b) => b.total - a.total), groups: true, exclude: true, top: 6, search: true },
     { key: "kind", title: "Type", stateKey: "kind", count: "kind", values: meta.kinds.map((k, i) => ({ v: k.key, i, label: k.label, short: k.label, title: KIND_TITLE[k.key] })), note: "name or record",
-      noteTitle: `A word in the site name, or the recorded working type (recorded only in ${totals.wtStates.join(" and ") || "no source"})` },
+      noteTitle: `A word in the site name, or the recorded working type (${known(totals.wtKnown, totals.total)} sites)` },
     { key: "status", title: "Status", stateKey: "status", count: "status", values: meta.status.values.map((s, i) => ({ v: s, i, label: meta.status.labels[i], short: meta.status.labels[i], title: (meta.status.descriptions || [])[i], status: s, legacy: meta.status.legacy[i] })) },
     { key: "admin1", title: "Region", stateKey: "admin1", count: "admin1", values: a1, inCrumbs: true },
     { key: "production", title: "Production", stateKey: "prod", count: "production", values: ["yes", "no", "none"].map((k) => ({ v: k, i: meta.production.values.map(prodKey).indexOf(k), label: PROD[k], short: PROD[k] })),
-      note: totals.prodCodes.length ? `${totals.prodCodes.join(", ")} only` : "", noteTitle: `Recorded only in ${totals.prodStates.join(", ")}: ${n(totals.prodKnown)} sites` },
+      note: known(totals.prodKnown, totals.total), noteTitle: `Production is ${known(totals.prodKnown, totals.total)} sites; the rest are Unknown` },
   ];
 }
 const sel = (f, s) => (f.key === "commodity" ? s.cInc : s[f.stateKey]);
@@ -75,12 +77,11 @@ export function buildRail(root, meta, totals, act) {
       <button type="button" class="bar-more" id="status-more-btn" aria-expanded="false" aria-controls="status-more">Other statuses</button>`,
       `<button class="switch sm" id="legacy-switch" role="switch" aria-checked="true" title="${esc(groupDesc())}"><span class="switch-l">${esc(groupLabel())}</span><span class="switch-track"><span class="switch-knob"></span></span></button>`)}
     ${block(byKey.admin1, `<div class="bars cols">${byKey.admin1.values.map((x) => row(byKey.admin1, { ...x, label: x.short })).join("")}</div>`)}
-    <section class="fs" data-facet="year"><header class="fs-h"><h3 class="fs-t">Discovered</h3><span class="fs-note" title="Discovery year is recorded only in ${esc(totals.yearStates.join(", "))}: ${n(totals.yearKnown)} sites">${esc(totals.yearCodes.join(", "))} only · <span id="year-note"></span></span><button type="button" class="fs-x" data-clear="year" hidden>Clear</button></header>
+    <section class="fs" data-facet="year"><header class="fs-h"><h3 class="fs-t">Discovered</h3><span class="fs-note" title="Discovery year is ${known(totals.yearKnown, totals.total)} sites"><span id="year-note"></span></span><button type="button" class="fs-x" data-clear="year" hidden>Clear</button></header>
       <div class="hist" id="hist" aria-hidden="true">${Array.from({ length: meta.year.bins }, (_, k) => `<i data-b="${k}"></i>`).join("")}</div>
       <div class="range"><input type="range" id="y0" min="${meta.year.min}" max="${meta.year.max}" value="${meta.year.min}" aria-label="Earliest discovery year"><input type="range" id="y1" min="${meta.year.min}" max="${meta.year.max}" value="${meta.year.max}" aria-label="Latest discovery year"></div>
       <div class="range-in" hidden><input type="number" id="y0n" min="${meta.year.min}" max="${meta.year.max}" aria-label="From year"><input type="number" id="y1n" min="${meta.year.min}" max="${meta.year.max}" aria-label="To year"></div></section>
-    ${block(byKey.production, `<div class="bars cols">${byKey.production.values.map((x) => row(byKey.production, x)).join("")}</div>`)}
-    <p class="fp-na" title="Not in any source's data yet: depth, tonnage, size class, site kind, interest tier">No depth, tonnage or size in the sources yet.</p>`;
+    ${block(byKey.production, `<div class="bars cols">${byKey.production.values.map((x) => row(byKey.production, x)).join("")}</div>`)}`;
 
   const editor = makeEditor(F, meta, act);
   root.addEventListener("click", (e) => {
@@ -145,7 +146,7 @@ export function buildRail(root, meta, totals, act) {
     if (document.activeElement !== y0 && document.activeElement !== y1) { y0.value = a; y1.value = b; }
     if (document.activeElement !== y0n && document.activeElement !== y1n) { y0n.value = s.year && a > yr.min ? a : ""; y1n.value = s.year && b < yr.max ? b : ""; }
     paintHist(a, b);
-    root.querySelector("#year-note").textContent = `${s.year ? `${a}–${b}` : `${yr.min}–${yr.max}`} · ${n(c.hist.reduce((x, y) => x + y, 0))} dated`;
+    root.querySelector("#year-note").textContent = `${s.year ? `${a}–${b}` : `${yr.min}–${yr.max}`} · ${n(c.hist.reduce((x, y) => x + y, 0))} known`;
     editor.update(s, c);
   };
   update.editor = editor;

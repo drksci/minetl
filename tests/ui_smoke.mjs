@@ -392,6 +392,24 @@ async function checkStatusWords(browser, baseUrl, errors) {
   const words = new Set(vocab.labels);
   const retired = /Legacy|Abandoned & closed|Abandoned and closed/i;   // words the owner retired
   const legacyText = await pg.evaluate((re) => { const r = new RegExp(re, "i"); return r.test(document.body.innerText) || r.test([...document.querySelectorAll("[title], [aria-label]")].map((e) => (e.getAttribute("title") || "") + (e.getAttribute("aria-label") || "")).join(" ")); }, retired.source);
+  // Owner rule: nothing source-specific in facets. No facet title, note or value holds a source id,
+  // and no note names a region (or a region code) as the reason for coverage; the Region facet's
+  // own values are regions, so they are the one exception.
+  const facetText = await pg.evaluate(() => {
+    const out = [];
+    for (const sec of document.querySelectorAll("#facets .fs")) {
+      const region = sec.dataset.facet === "admin1";
+      for (const e of sec.querySelectorAll(".fs-t, .fs-note")) out.push({ t: e.textContent + " " + (e.getAttribute("title") || ""), note: e.classList.contains("fs-note") });
+      if (!region) for (const e of sec.querySelectorAll(".fv")) out.push({ t: e.textContent + " " + (e.getAttribute("title") || ""), note: false });
+    }
+    for (const e of document.querySelectorAll("#facets > p, #facets .fp-na")) out.push({ t: e.textContent + " " + (e.getAttribute("title") || ""), note: true });
+    return out;
+  });
+  const srcIds = await pg.evaluate(async () => Object.keys(await (await fetch("data/gold/sources.json")).json()));
+  const regionWords = await pg.evaluate(async () => (await (await fetch("data/gold/regions.json")).json()).regions.flatMap((r) => [r.code, r.name, r.code.split("-").pop()]).filter(Boolean));
+  const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const leaks = facetText.flatMap(({ t, note }) => [...srcIds.filter((id) => t.includes(id)), ...(note ? regionWords.filter((w) => new RegExp(`(^|[^A-Za-z0-9])${esc(w)}([^A-Za-z0-9]|$)`).test(t)) : [])]);
+  check(facetText.length > 20 && srcIds.length > 5 && leaks.length === 0, `no facet title, note or value names a source, and no facet note names a region (${facetText.length} texts checked) ${[...new Set(leaks)].join(", ")}`);
   const groupShown = await pg.evaluate(() => [document.querySelector("#legacy-switch .switch-l")?.textContent.trim(), [...document.querySelectorAll("#chips .chip-l")].map((e) => e.textContent.trim())]);
   // every status: show them all, with a mothballed site in the table and the drawer
   await pg.evaluate(() => { location.hash = "#/?leg=0&st=CARE_MAINTENANCE,CLOSED"; });

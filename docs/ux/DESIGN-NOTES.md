@@ -173,6 +173,11 @@ Screenshots (MapLibre from a local server, 2x): `desktop-match-results.png`,
   rehabilitated, "not operating and not expected to restart". It is the vocabulary's `group`
   label in the same file, so it is also a one-line change. An interim "Abandoned & closed"
   was dropped. "Abandoned" alone would clash with the Abandoned status.
+- **No source-specific facet notes** (owner rule): "SA only" on Discovered and Production,
+  the per-state wording in the Type tooltip, and the footer "No depth, tonnage or size in the
+  sources yet" are gone. Coverage is "known for N of M" counted from the data, and missing
+  values are the Unknown bucket (Production, Working type). Provenance stays in the drawer's
+  Sources tab and on the Sources page.
 - **Unchanged, so data and shared links still work:** the stored codes, the `status`,
   `status_raw` and `is_legacy` columns, state keys, the URL parameter `leg=0`, and file names
   such as `points.legacy`.

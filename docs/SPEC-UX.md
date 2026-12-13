@@ -92,8 +92,11 @@ Rules:
 - Within a facet, values are OR; between facets, AND; exclusions are AND NOT. The chip
   row states the query in words and each chip removes itself; "Clear all" is one click.
 - Names first, codes second ("Gold · Au"). **Disused** (closed, abandoned or rehabilitated; not operating and not expected to restart; internally the legacy statuses, URL `leg=0` when off) is a default chip, not a hidden mode. The word is the vocabulary's `group` label, kept in one place. The word "legacy" is not shown to readers.
-- Facets whose data does not exist yet for a state are shown disabled with the reason
-  ("size is recorded for 4 of 7 sources").
+- **Nothing source-specific in facets or the UI** (owner, 2026-12-13): facets speak the
+  ontology's words only. Coverage is said the same way everywhere, from the data ("known for
+  N of M sites", with an Unknown bucket where a facet has values), never by naming a source or
+  a state. Where a value comes from is shown only in the drawer's provenance and on the
+  Sources page, because attribution is a licence condition. No per-source branch in `site/`.
 
 ## 5. Map
 
