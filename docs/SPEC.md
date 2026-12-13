@@ -607,20 +607,20 @@ Do not:
   left existing data alone.
 - **Pipeline.** 76 buckets built by CocoIndex. For the first source, a repeat run
   (8 unchanged) and a cold-cache run produced identical SHA-256 for every data file.
-- **Gold.** 117,232 sites with coordinates, 48,359 flagged legacy. No cross-source
-  merging yet, so a mine listed by a state and by the federal layer appears twice.
+- **Gold.** 117,232 source rows with coordinates resolve to 115,997 sites, 47,650
+  flagged legacy. 1,235 federal rows merged into state rows; no state row merged with
+  another state's. Details and a review sample: `docs/resolution-report.md`.
 - **Sizes.** `data/` is 25 MB for all seven sources.
-- **Checks and tests.** 0 errors, 0 drift; 60 tests pass.
+- **Checks and tests.** 0 errors, 0 drift; 77 tests pass.
 - **GitHub Actions.** `ci` ran green on the pull request for the first source: the
   runner fetched SARIG, rebuilt everything and the Parquet matched the committed files.
 - **Static page.** Driven in headless Chromium from the repository layout and from the
-  built `dist/dossier-ama/` layout: default view 48,359 sites, all-sites view 117,232,
+  built `dist/dossier-ama/` layout: default view and all-sites view (48,359 and 117,232 sites before merging),
   region filter, text and commodity filter, site panel with its source row. No console
   errors. Screenshot: `docs/img/slice-ui.png`.
-- **Delegation.** Tasks T1 and T2 were done by Sonnet sessions and passed their review
-  gates after corrections and decisions by the lead (DELEGATION.md).
+- **Delegation.** Tasks T1 and T2 (Sonnet) and T3 (Opus) passed their review gates after
+  corrections and decisions by the lead (DELEGATION.md).
 
 Not run or not built: `sync.yml` and `deploy.yml` on GitHub (the first needs to be on
-main, the second needs Cloudflare credentials); cross-source resolution; the storage
-port; features and tenements; every screen except the Atlas and the site panel; all of
+main, the second needs Cloudflare credentials); the storage port; features and tenements; every screen except the Atlas and the site panel; all of
 SPEC-ANALYSIS and SPEC-3D beyond what those documents say was prototyped.
