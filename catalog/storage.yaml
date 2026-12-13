@@ -16,4 +16,8 @@
 #       options: {endpoint_url: "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"}
 #       public: "https://data.example.org/bronze"
 default: {base: "file://${REPO}/data", public: "data"}
-layers: {}
+layers:
+  # Written by `python -m ama.stage`. Local and git-ignored: staged tables and profiles can hold values
+  # that must not be committed. Their summaries are in data/manifests/{stage,relations,ledger}/.
+  stage: {base: "file://${REPO}/stage"}
+  profile: {base: "file://${REPO}/profile"}
