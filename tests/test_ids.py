@@ -105,3 +105,18 @@ def test_dossier_prefixes_are_unambiguous_and_clear_of_the_main_site():
         assert not any(fnmatch.fnmatchcase(route, p) for p in patterns), route
     assert any(fnmatch.fnmatchcase("/dossier-ama-explore", p) for p in patterns)
     assert any(fnmatch.fnmatchcase("/dossier-ama-assets/app.js", p) for p in patterns)
+
+
+def test_site_slug_is_descriptive_capped_and_only_the_id_routes():
+    slug = ids.site_slug("Queensland", "Burra West No. 2", ["Gold", "shaft", "battery", "ignored fourth"])
+    assert slug == "queensland-burra-west-no-2-gold-shaft-battery"
+    i = ids.site("AMA-2T645RTO4X")
+    url = ids.site_permalink(i, slug)
+    assert url == "/dossier-ama-queensland-burra-west-no-2-gold-shaft-battery-2t645rto4x"
+    # any description, or none, resolves to the same site: renames and region fixes never break links
+    for other in (url, "/dossier-ama-2t645rto4x", "/dossier-ama-victoria-old-name-tin-2t645rto4x"):
+        assert ids.from_site_permalink(other) == i
+    assert ids.site_slug("Queensland", "Queensland Gold Mine", ["gold"]) == "queensland-gold-mine"      # no repeated words
+    long = ids.site_slug("Western Australia", "x" * 40 + " " + "y" * 40 + " " + "z" * 40, ["gold"])
+    assert len(long) <= ids.MAX_SITE_SLUG and not long.endswith("-")
+    assert ids.site_slug() == "" and ids.site_permalink(i, ids.site_slug()) == "/dossier-ama-2t645rto4x"
