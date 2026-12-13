@@ -72,7 +72,7 @@ Defined as data from the ontology (`catalog/ontology/*.yaml`), not hand-built:
 | Commodity | 98 terms in 7 groups (precious, base, battery, rare earth, industrial, energy, other) | grouped tiles with names, search within, multi-select; each tile cycles include, exclude, off |
 | Status | site status vocabulary | checklist |
 | Kind | mine, prospect, occurrence, working, battery (needs `site_kind` in gold) | checklist |
-| Interest | tiers 1 to 5 and unranked (when SPEC-INTEREST is calibrated) | checklist |
+| Interest | a scale chooser (Workings, Prospective, Notable; SPEC-INTEREST section 0, D74), then tiers 1 to 5 and unranked for the chosen scale, each with its description; shown when the scale's columns exist in gold | scale picker and checklist |
 | Era and year | mining era; discovery-year range | range slider with a histogram |
 | Size | size-class ladder | checklist |
 | Evidence | has production, has documents, has plans, has imagery | toggles |

@@ -45,6 +45,7 @@ jobs:
         run: |
           uv run python -m ama.pipeline
           uv run python -m ama.gold
+          uv run python -m ama.explore
           uv run python -m ama.licences
           uv run python -m ama.checks
       - name: Commit
