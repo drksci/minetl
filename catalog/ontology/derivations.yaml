@@ -1,0 +1,20 @@
+# Rules that produce a `derived` value (docs/SPEC-UOD.md section 6). Only rules already in use are
+# registered; the SPEC-ONTOLOGY rules (era, kind, quarry, size) register with U2 when they are applied.
+# A rule is pure and has a version: changing its behaviour means bumping `version`. `reliability` is a
+# hypothesis until checked against a labelled sample; a derived value's confidence is reliability
+# multiplied by the lowest confidence among its inputs.
+version: 1
+rules:
+  - id: is_legacy_from_status
+    version: 1
+    output: is_legacy
+    inputs: [status]
+    reliability: 1.0
+    rule: true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown
+  - id: site_from_nearest_position
+    version: 1
+    output: site_link
+    inputs: [position]
+    reliability: 0.7
+    params: {max_distance_m: 250, falloff_at_max: 0.5}
+    rule: a feature with no site reference of its own links to the nearest gold site position within max_distance_m (ties to the smaller ama_id); confidence falls linearly with distance to (1 - falloff_at_max) of the reliability at max_distance_m

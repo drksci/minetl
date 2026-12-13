@@ -12,7 +12,7 @@ import re
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from . import schema
+from . import attributes, schema
 
 _PA = {"int": pa.int64(), "float": pa.float64(), "bool": pa.bool_(), "string": pa.string(), "null": pa.string()}
 
@@ -58,6 +58,9 @@ def _clean(v):
 
 def _apply(spec: dict, props: dict, maps: dict):
     src = spec["from"]
+    if spec.get("op") == "join":  # every non-null value, in the listed order
+        parts = [x for x in (_clean(props.get(k)) for k in src) if x is not None and x not in spec.get("null_values", ())]
+        return spec["sep"].join(str(x) for x in parts) if parts else None
     if isinstance(src, list):  # first non-null wins
         v = next((x for x in (_clean(props.get(k)) for k in src) if x is not None), None)
     else:
@@ -98,6 +101,41 @@ def _apply(spec: dict, props: dict, maps: dict):
     raise ValueError(f"unknown op {op!r}")
 
 
+def silver_features_table(source_id: str, records: list[dict], mapping: dict, source: dict | None = None) -> pa.Table:
+    """The feature entity (SPEC section 9): one row per native id, `schema.SILVER_FEATURES`.
+    A value the mapping cannot place is OTHER (feature_type) or UNKNOWN (remediation_status), never dropped:
+    the `*_raw` columns keep what the source said. A row with no usable position keeps null lon/lat."""
+    groups: dict[str, list[dict]] = {}
+    for r in records:
+        groups.setdefault(r["id"], []).append(r)
+    rows = []
+    for nid in sorted(groups):
+        grp = groups[nid]
+        g = grp[0].get("geometry") or [None, None]
+        props = {**grp[0]["properties"], "_lon": g[0], "_lat": g[1]}
+        row = {name: None for name in schema.SILVER_FEATURES_BASE.names}
+        for name, spec in mapping["fields"].items():
+            row[name] = _apply(spec, props, mapping.get("maps", {}))
+        row.update(mapping.get("constants", {}))
+        for k in ("country", "admin1", "licence"):
+            row[k] = (source or {}).get(k)
+        bbox = (source or {}).get("bbox")
+        if bbox and row["lon"] is not None and row["lat"] is not None:
+            if not (bbox[0] <= row["lon"] <= bbox[2] and bbox[1] <= row["lat"] <= bbox[3]):
+                row["country"] = row["admin1"] = None
+        if row["site_native_ref"] is not None:
+            row["site_native_ref"] = str(int(row["site_native_ref"]) if isinstance(row["site_native_ref"], float) and row["site_native_ref"].is_integer() else row["site_native_ref"])
+        row["feature_type"] = row["feature_type"] or "OTHER"
+        row["remediation_status"] = row["remediation_status"] or "UNKNOWN"
+        row["feature_uid"] = f"{source_id}:{nid}"
+        row["source_id"] = source_id
+        row["native_id"] = nid
+        blob = json.dumps(grp, sort_keys=True, ensure_ascii=False).encode()
+        row["row_hash"] = hashlib.sha256(blob).hexdigest()[:16]
+        rows.append(row)
+    return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_FEATURES_BASE), "feature", source_id, mapping)
+
+
 def silver_table(source_id: str, records: list[dict], mapping: dict, source: dict | None = None) -> pa.Table:
     """`source` is the catalogue entry (country, admin1, licence). One row per native id. Where a source repeats an id, the first row in raw order
     (canonical JSON order) supplies the values and `source_rows` counts the rest."""
@@ -110,7 +148,7 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
         g = grp[0].get("geometry") or [None, None]
         # `_lon` / `_lat` are reserved mapping inputs: the record geometry from the fetcher.
         props = {**grp[0]["properties"], "_lon": g[0], "_lat": g[1]}
-        row = {name: None for name in schema.SILVER.names}
+        row = {name: None for name in schema.SILVER_BASE.names}
         for name, spec in mapping["fields"].items():
             row[name] = _apply(spec, props, mapping.get("maps", {}))
         row.update(mapping.get("constants", {}))
@@ -136,4 +174,4 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
         blob = json.dumps(grp, sort_keys=True, ensure_ascii=False).encode()
         row["row_hash"] = hashlib.sha256(blob).hexdigest()[:16]
         rows.append(row)
-    return pa.Table.from_pylist(rows, schema=schema.SILVER)
+    return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_BASE), "site", source_id, mapping)

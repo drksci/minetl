@@ -16,7 +16,7 @@ from . import config
 from .store import open_store, sha256_etag
 
 FIELDS = (
-    "title", "publisher", "country", "admin1", "priority", "url", "kind", "cadence", "licence", "licence_url",
+    "title", "entity", "publisher", "country", "admin1", "priority", "url", "kind", "cadence", "licence", "licence_url",
     "licence_evidence", "licence_statement", "licence_statement_url", "licence_checked", "licence_conditions",
     "attribution", "redistribute",
 )
@@ -24,7 +24,7 @@ FIELDS = (
 
 def sources_json() -> str:
     out = {}
-    for sid, src in sorted(config.sources().items()):
+    for sid, src in sorted(config.all_sources().items()):
         entry = {k: (str(src[k]) if k == "licence_checked" else src[k]) for k in FIELDS if k in src}
         m = config.manifest(sid)
         if m:
@@ -46,7 +46,7 @@ def licences_md() -> str:
         "published terms, not legal advice.",
         "",
     ]
-    for sid, src in sorted(config.sources().items(), key=lambda kv: kv[1]["priority"]):
+    for sid, src in sorted(config.all_sources().items(), key=lambda kv: kv[1]["priority"]):
         lines += [
             f"## {src['title']}",
             "",

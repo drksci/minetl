@@ -65,6 +65,13 @@ position and selection not in the URL; combinations that silently return nothing
 
 ## 4. Facets
 
+**Facets follow from [SPEC-UOD.md](SPEC-UOD.md) section 8** (D77): a facet is an attribute in the
+registry that declares `facet`; its control comes from the attribute's type; every facet has an
+explicit Unknown bucket (and Not applicable where it occurs), shows how its values are known
+(source, derived, inferred, unknown), and obeys the two reader controls, minimum confidence and
+include inferred. The table below is the current list of facet attributes; where it and SPEC-UOD
+differ, SPEC-UOD wins.
+
 Defined as data from the ontology (`catalog/ontology/*.yaml`), not hand-built:
 
 | Facet | Values | Control |

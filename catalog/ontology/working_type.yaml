@@ -1,343 +1,458 @@
 # Universe of discourse: the controlled vocabulary every source is harmonised into.
 # Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
 # reused; add terms, do not repurpose them.
+# Version 2 (A1.4, for the `workings` scale of D74): every term gains `realm`, a term of
+# working_realm that separates underground workings from surface workings, infrastructure and
+# exploration. Realm follows `group`, except TAILINGS (a surface working, as the D74 tier texts
+# say) and DRILLHOLE (exploration). New in version 2: UNDERGROUND_UNSPECIFIED, SURFACE_UNSPECIFIED,
+# DRILLHOLE, FACILITY, SUBSIDENCE (the last for the feature layer's SUBSIDENCE type).
 name: working_type
 label: Working Type
 description: Specific type of mine working or feature
+version: 2
 terms:
   SHAFT:
     label: Shaft
     description: Vertical excavation for access, hoisting, ventilation
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   PRODUCTION_SHAFT:
     label: Production Shaft
     description: Main hoisting shaft for ore
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   SERVICE_SHAFT:
     label: Service Shaft
     description: Personnel and materials shaft
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   VENTILATION_SHAFT:
     label: Ventilation Shaft
     description: Primary ventilation shaft
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   EMERGENCY_SHAFT:
     label: Emergency Shaft
     description: Emergency egress shaft
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   WINZE:
     label: Winze
     description: Internal shaft sunk from one level to lower level
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   RAISE:
     label: Raise
     description: Internal shaft driven upward from one level to higher level
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   DECLINE:
     label: Decline
     description: Inclined ramp for vehicle access
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   INCLINE:
     label: Incline
     description: Inclined shaft (historic term)
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   ADIT:
     label: Adit
     description: Horizontal tunnel driven into hillside
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   PORTAL:
     label: Portal
     description: Entrance to adit or decline
     group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
   DRIVE:
     label: Drive
     description: Horizontal tunnel along ore body
     group: UNDERGROUND_DEVELOPMENT
+    realm: UNDERGROUND
   TUNNEL:
     label: Tunnel
     description: Horizontal underground passage
     group: UNDERGROUND_DEVELOPMENT
+    realm: UNDERGROUND
   CROSSCUT:
     label: Crosscut
     description: Tunnel driven across the strike of ore body
     group: UNDERGROUND_DEVELOPMENT
+    realm: UNDERGROUND
   LEVEL:
     label: Level
     description: Horizontal working at specific depth
     group: UNDERGROUND_DEVELOPMENT
+    realm: UNDERGROUND
   DRIFT:
     label: Drift
     description: Horizontal passage following ore
     group: UNDERGROUND_DEVELOPMENT
+    realm: UNDERGROUND
   HAULAGE:
     label: Haulage
     description: Main transport drive
     group: UNDERGROUND_DEVELOPMENT
+    realm: UNDERGROUND
   ACCESS:
     label: Access Drive
     description: Access to working areas
     group: UNDERGROUND_DEVELOPMENT
+    realm: UNDERGROUND
   EXPLORATORY:
     label: Exploratory Drive
     description: Drive for exploration purposes
     group: UNDERGROUND_DEVELOPMENT
+    realm: UNDERGROUND
   STOPE:
     label: Stope
     description: Excavation where ore is extracted (general)
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   OPEN_STOPE:
     label: Open Stope
     description: Open/unsupported stope
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   CUT_AND_FILL_STOPE:
     label: Cut and Fill Stope
     description: Cut and fill stoping void
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   SHRINKAGE_STOPE:
     label: Shrinkage Stope
     description: Shrinkage stoping void
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   LONGHOLE_STOPE:
     label: Longhole Stope
     description: Longhole open stope
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   SUBLEVEL_STOPE:
     label: Sublevel Stope
     description: Sublevel stoping void
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   BLOCK_CAVE:
     label: Block Cave
     description: Block cave extraction zone
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   PANEL_CAVE:
     label: Panel Cave
     description: Panel cave extraction zone
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   ROOM_AND_PILLAR:
     label: Room and Pillar
     description: Room and pillar working
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   LONGWALL:
     label: Longwall
     description: Longwall extraction face
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   CHAMBER:
     label: Chamber
     description: Large underground void/chamber
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   GLORY_HOLE:
     label: Glory Hole
     description: Vertical or near-vertical ore pass/extraction void
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   DRAWPOINT:
     label: Drawpoint
     description: Block cave drawpoint
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   UNDERCUT:
     label: Undercut
     description: Block/panel cave undercut level
     group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND
   VENT_SHAFT:
     label: Ventilation Shaft
     description: Vertical ventilation opening
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   VENT_RAISE:
     label: Ventilation Raise
     description: Internal ventilation raise
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   ESCAPEWAY:
     label: Escapeway
     description: Emergency escape route
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   ORE_PASS:
     label: Ore Pass
     description: Vertical/inclined ore transfer opening
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   WASTE_PASS:
     label: Waste Pass
     description: Vertical/inclined waste rock transfer
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   MANWAY:
     label: Manway
     description: Personnel access raise/ladder way
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   SUMP:
     label: Sump
     description: Underground water collection point
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   PUMP_STATION:
     label: Pump Station
     description: Underground pump station
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   REFUGE:
     label: Refuge Chamber
     description: Emergency refuge chamber
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   MAGAZINE:
     label: Magazine
     description: Explosives storage
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   WORKSHOP:
     label: Underground Workshop
     description: Underground maintenance area
     group: VENTILATION_AND_SERVICES
+    realm: UNDERGROUND
   OPEN_PIT:
     label: Open Pit
     description: Large open pit mine excavation
     group: SURFACE_WORKINGS
+    realm: SURFACE
   OPEN_CUT:
     label: Open Cut
     description: Surface open cut mine
     group: SURFACE_WORKINGS
+    realm: SURFACE
   PIT:
     label: Pit
     description: General pit/surface excavation
     group: SURFACE_WORKINGS
+    realm: SURFACE
   TRENCH:
     label: Trench
     description: Exploration or extraction trench
     group: SURFACE_WORKINGS
+    realm: SURFACE
   COSTEAN:
     label: Costean
     description: Shallow exploration trench
     group: SURFACE_WORKINGS
+    realm: SURFACE
   COSTEANING:
     label: Costeaning
     description: Multiple shallow trenches
     group: SURFACE_WORKINGS
+    realm: SURFACE
   ALLUVIAL:
     label: Alluvial Workings
     description: Alluvial/placer workings
     group: SURFACE_WORKINGS
+    realm: SURFACE
   SLUICE:
     label: Sluice
     description: Sluice box location
     group: SURFACE_WORKINGS
+    realm: SURFACE
   RACE:
     label: Race
     description: Water race for alluvial mining
     group: SURFACE_WORKINGS
+    realm: SURFACE
   QUARRY:
     label: Quarry
     description: Quarry excavation
     group: SURFACE_WORKINGS
+    realm: SURFACE
   BORROW_PIT:
     label: Borrow Pit
     description: Material borrow pit
     group: SURFACE_WORKINGS
+    realm: SURFACE
   DIGGINGS:
     label: Diggings
     description: Historic diggings area
     group: SURFACE_WORKINGS
+    realm: SURFACE
   FOSSICK:
     label: Fossicking Area
     description: Fossicking/prospecting area
     group: SURFACE_WORKINGS
+    realm: SURFACE
   MULLOCK:
     label: Mullock Heap
     description: Waste rock heap from underground
     group: SURFACE_WORKINGS
+    realm: SURFACE
   DUMP:
     label: Waste Dump
     description: Waste rock dump
     group: SURFACE_WORKINGS
+    realm: SURFACE
   STOCKPILE:
     label: Stockpile
     description: Ore or material stockpile
     group: SURFACE_WORKINGS
+    realm: SURFACE
   HEADFRAME:
     label: Headframe
     description: Shaft headframe/poppet head
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   WINDER:
     label: Winder House
     description: Hoisting winder building
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   PLANT:
     label: Processing Plant
     description: Ore processing facility
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   MILL:
     label: Mill
     description: Grinding/milling facility
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   CRUSHER:
     label: Crusher
     description: Crushing facility
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   BATTERY:
     label: Battery
     description: Historic stamp battery
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   CYANIDE:
     label: Cyanide Plant
     description: Cyanide processing facility
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   LEACH_PAD:
     label: Leach Pad
     description: Heap leach pad
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   DAM:
     label: Dam
     description: Water supply or process dam
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   TAILINGS:
     label: Tailings
     description: Tailings storage facility
     group: SURFACE_INFRASTRUCTURE
+    realm: SURFACE
   SETTLING_POND:
     label: Settling Pond
     description: Process water settling pond
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   TANK:
     label: Tank
     description: Storage tank
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   OFFICE:
     label: Office
     description: Mine office building
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   MAGAZINE_SURFACE:
     label: Surface Magazine
     description: Surface explosives storage
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   WORKSHOP_SURFACE:
     label: Surface Workshop
     description: Surface maintenance workshop
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   POWER:
     label: Power Station
     description: Power generation facility
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   BOILER:
     label: Boiler House
     description: Boiler/steam plant
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   SHACK:
     label: Shack
     description: Small building/shelter
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   HUT:
     label: Hut
     description: Small hut/shelter
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   CAMP:
     label: Camp
     description: Mining camp
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   FOUNDATION:
     label: Foundation
     description: Building/machinery foundation
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   CHIMNEY:
     label: Chimney
     description: Smelter/boiler chimney
     group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
   OTHER:
     label: Other
     description: Other working type not listed
     group: OTHER
+    realm: OTHER
   UNKNOWN:
     label: Unknown
     description: Working type not determined
     group: OTHER
+    realm: OTHER
+  UNDERGROUND_UNSPECIFIED:
+    label: Underground workings
+    description: Underground workings whose type the source does not state
+    group: UNDERGROUND_ACCESS
+    realm: UNDERGROUND
+  SURFACE_UNSPECIFIED:
+    label: Surface workings
+    description: Surface workings or an excavation whose type the source does not state
+    group: SURFACE_WORKINGS
+    realm: SURFACE
+  DRILLHOLE:
+    label: Drillhole
+    description: A drill site or drillhole recorded as the location
+    group: OTHER
+    realm: EXPLORATION
+  FACILITY:
+    label: Other facility
+    description: Roads, railways, airstrips, ports, pipelines, borefields, wells, buildings, loading and storage
+    group: SURFACE_INFRASTRUCTURE
+    realm: INFRASTRUCTURE
+  SUBSIDENCE:
+    label: Subsidence
+    description: Surface collapse over underground workings
+    group: UNDERGROUND_EXTRACTION
+    realm: UNDERGROUND

@@ -1,9 +1,14 @@
 # Universe of discourse: the controlled vocabulary every source is harmonised into.
 # Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
 # reused; add terms, do not repurpose them.
+# Version 2 (A1.4) adds `from_year` (inclusive) and `to_year` (exclusive) to the terms a year can
+# fall in, so an era is a pure function of a year. The descriptions are Quinten's and overlap
+# (LATE_INDUSTRIAL 1900-1950, POST_WAR 1945-1980); the bounds settle it at 1945. PREHISTORIC,
+# MIXED, OTHER and UNKNOWN have no bounds and are never derived from a year.
 name: mining_era
 label: Mining Era
 description: Historical era of mining activity
+version: 2
 terms:
   PREHISTORIC:
     label: Prehistoric
@@ -11,30 +16,48 @@ terms:
   ANCIENT:
     label: Ancient
     description: Ancient civilizations (before 500 CE)
+    from_year: ~
+    to_year: 500
   MEDIEVAL:
     label: Medieval
     description: Medieval period (500-1500 CE)
+    from_year: 500
+    to_year: 1500
   PRE_INDUSTRIAL:
     label: Pre-Industrial
     description: Before industrial revolution
+    from_year: 1500
+    to_year: 1750
   EARLY_INDUSTRIAL:
     label: Early Industrial
     description: Early industrial period (1750-1850)
+    from_year: 1750
+    to_year: 1850
   MID_INDUSTRIAL:
     label: Mid Industrial
     description: Mid industrial (1850-1900)
+    from_year: 1850
+    to_year: 1900
   LATE_INDUSTRIAL:
     label: Late Industrial
     description: Late industrial (1900-1950)
+    from_year: 1900
+    to_year: 1945
   POST_WAR:
     label: Post-War
     description: Post-WWII era (1945-1980)
+    from_year: 1945
+    to_year: 1980
   MODERN:
     label: Modern
     description: Modern era (1980-2010)
+    from_year: 1980
+    to_year: 2010
   CONTEMPORARY:
     label: Contemporary
     description: Contemporary (2010-present)
+    from_year: 2010
+    to_year: ~
   MIXED:
     label: Mixed
     description: Multiple eras of activity

@@ -4,6 +4,7 @@
 name: mining_method
 label: Mining Method
 description: Primary extraction method used
+version: 1
 terms:
   OPEN_PIT:
     label: Open Pit

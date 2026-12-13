@@ -39,10 +39,13 @@ Material progress is released and live as soon as it is ready, not saved for a m
 |---|---|---|---|
 | R0 | 2026-12-13 | `e4f8541` | first production deploy: 115,997 sites, 7 sources |
 | R1 | 2026-12-13 | `4a27aa0` (run 49115692493) | data: 136,563 sites, 12 sources (Tasmania, ACT, GA deposits and occurrences, Victorian mineral points); 1,184 national sites placed in regions |
-| R2 | next | #35 | redesigned explorer: query chips, breakdown rail, region entry view, site drawer, pen-plot Mapbox basemap, phone layout |
-| R3 | planned | A1.3 | workings and hazards layer (WA, Victoria; Queensland when its geometry is complete) |
-| R4 | planned | B1 remainder | flat root URLs (D69), static landing page, symbology, site permalinks |
-| R5 | planned | A1.4, A2 | ontology facets; the Workings scale with described tiers and its scale page (D74) |
+| R2 | 2026-12-13 | `3e5e59c` (run 49117879619; #35 merged as `aa29395`) | redesigned explorer: query chips, breakdown rail, region entry view, site drawer, pen-plot Mapbox basemap, phone layout |
+| R2.1 | in progress | Track B session | resizable and collapsible panels; basemap with country and state outlines, major roads, cities and towns; contour lines at site scale |
+| R2.2 | in progress | same session, second PR | results and drawer show what matched the filters and search; radius set by dragging on the map |
+| R2.3 | queued (owner, 2026-12-13) | fresh Opus high session after R2.1 | site labels at site scale: name, and a second line of fine-stroke feature icons with short text (shaft with depths, adit, decline, open cut, battery), with collision handling; the fine-stroke symbol set; drawn from the features layer and richer as attributes land |
+| (data) | 2026-12-13, merged as `0809ab7`, not a visible release | A1.3 | workings and hazards layer in gold: WA 192,523 features, Victoria 29,246 shafts; a completeness check on every fetch. Queensland openings follow in A1.3b, linked to sites by key |
+| R4 | planned | Track B, after the app design | flat root URLs (D69), static landing page, site permalinks, on the stack chosen in `docs/SPEC-APP.md` |
+| R5 | planned | A1.4 B2 and B3, attribute capture, A2 | ontology facets (kind, commodity groups); depth, production and size where sources carry them; the Workings scale with described tiers and its scale page (D74) |
 
 ## In production now
 
@@ -86,10 +89,23 @@ end, on a schedule, into a published edition.
 | A1.5 Naming layers that feed site records | Victorian goldfields, WA mineral fields, Queensland mining districts, the national gazetteer once its licence is settled | `district` on gold sites where a boundary exists |
 | A1.6 Published editions | Hugging Face mirror on every clean sync: licence gate on (South Australia to the private repository), dataset cards, edition manifest and tag | a scheduled run publishes a tagged edition with no hands |
 | A1.7 Operations | incremental sync, failure issue, drift and dedupe checks in CI, a generated status table per source | every source shows its last sync, rows and state |
-| A1.8 Scale inputs | inputs for the three scales of D74 in silver and gold: workings (opening types, counts, depth, remediation from the features layer), size, production and age; calibration follows as A2 | inputs present for every source that has them |
+| A1.8 Scale inputs and site attributes | every attribute a source publishes, captured per SPEC-UOD (capture list in SPEC-ATTRIBUTES, audit in SOURCE-ATTRIBUTES): depth and extent of workings, production, resources, size from related tables, years, operator, references, publisher page; inputs for the three scales of D74; calibration follows as A2 | the coverage of SOURCE-ATTRIBUTES per step |
+
+**A1.8 steps**: the ranked capture list in SPEC-ATTRIBUTES (Queensland depth first: 10,340 sites from data
+already committed, 13,125 with Victoria), each step per SPEC-UOD. A1.8c is the first data release (Depth facet).
 
 Exit for A1: a scheduled run succeeds for every reachable source; a tagged edition
 exists; the status table is live; the production atlas is rebuilt from that edition.
+
+### A1.4 to A1.8 are built on the value model (D77)
+
+[docs/SPEC-UOD.md](docs/SPEC-UOD.md) is the core data design: every record carries every
+attribute; every value carries provenance, confidence, basis and its source record; unknown and
+not applicable are explicit; inferred values are apart and opt-in. Build order (SPEC-UOD section
+12): U1 the attribute registry, value-model module, companions on today's columns and the
+contract; U2 the ontology columns (SPEC-ONTOLOGY B2 and B3) on that model; U3 the explorer's
+Unknown buckets, coverage, provenance in the drawer and the minimum-confidence control; U4 onward
+attribute capture per source (depth and workings first, Queensland first); inferred values last.
 
 ### A2. Scales and calibration  (target: day 8)   Opus, high.
 
@@ -160,6 +176,17 @@ index. Design: Opus, high (cartography and scoring), lead review. Build: Sonnet,
 Water forecast v1: event-driven, tier 1, on Goldspur and as badges on AMA site cards.
 Tasks W1 to W4. Exit: a daily run in production for a week with its funnel counts and a
 first score against gauges. Design: Opus, high. Build: Sonnet, medium.
+
+### App slices and Stretch: VIP chat and portfolios  (proposed in docs/SPEC-APP.md; after R2)
+
+The site moves to TanStack Start on the same Worker in releasable slices (SPEC-APP section 3):
+new shell, flat URLs and static landing; a page per site; the explorer inside the app; results and
+drawer in React; VIP sign-in (Cloudflare Access with Google); "Ask the atlas" for VIPs; index pages
+and data section (B2); faster first load. **Stretch, sequenced last and never delaying the
+slices:** a chat over the map that builds saved portfolios ("explorable mines within 200 km of
+Cairns") with per-site facts, the tier clause and whatever analysis exists, requesting the rest.
+Depends on A2 (workings scale), A1.3 (features), H5 (embeddings), IM1 to IM4 and T9 (parked).
+Design: Opus, high (done in SPEC-APP); build: Sonnet, medium to high per slice.
 
 ## Backlog: specified, parked, not started
 
