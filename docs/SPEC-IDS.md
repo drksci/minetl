@@ -55,7 +55,7 @@ Jurisdiction is ISO 3166 in lower case: `au` for national, `au-qld` for a state.
    intrinsic. A site's state is not: coordinates get corrected and a site near a border
    can change state. So the canonical site id is `ama://site/<id>` with **no**
    jurisdiction, and `ama://site/au-qld/<id>` is not an id. Browsing by state is a
-   query and a page (`/dossier-ama/queensland`), not a name. This departs from the
+   query and a page (`/dossier-ama-queensland`), not a name. This departs from the
    example in the request, for that reason.
 5. **Merges and splits never delete.** `ids/aliases.parquet` (`alias, canonical, reason,
    since_edition`) is append-only. A merged site's id is an alias of the survivor; a
@@ -98,7 +98,7 @@ against every row:
 | `ama://analysis/interest/…@0.1.0+3fa9c2d1` | `analysis_id = 'interest@0.1.0+3fa9c2d1'` plus the subject key |
 
 Permalinks are the same mapping: `ama://site/2t645rto4x` is
-`/dossier-ama/<slug>-2t645rto4x`, and only the trailing id is read back. Nothing
+`/dossier-ama-<slug>-2t645rto4x`, and only the trailing id is read back. Nothing
 about current permalinks changes.
 
 ## 5. Outside our scheme
