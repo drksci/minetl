@@ -1,8 +1,7 @@
 name: ci
+# Manual only (owner, 2026-12-13: Actions minutes are metered; checks run locally and are reported in the
+# pull request). Start it by hand when a run on GitHub is wanted.
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
