@@ -1,0 +1,28 @@
+# Source -> silver mapping for au_act_minocc (ACT rows of Geoscience Australia's national
+# mineral occurrences compilation, ama:MineralOccurrences with STATE='ACT').
+# Profiled 2026-12-13: 76 rows, one per ENO. CLASS is a site class, not a status, so every
+# site is UNKNOWN (`status_available: false`). 31 are open-cut quarries, 10 alluvial/placer; working_type is left to the ontology step (A1.4).
+source_id: au_act_minocc
+mapping_version: 1
+fields:
+  name:                   {from: OCCURRENCE_NAME, confidence: 1.0, pinned: false}
+  status_raw:             {from: CLASS, confidence: 1.0, pinned: false}
+  status:                 {from: CLASS, op: map, map: status, confidence: 1.0, pinned: false}
+  site_class_raw:         {from: CLASS, confidence: 1.0, pinned: false}
+  working_type_raw:       {from: CLASS, confidence: 1.0, pinned: false}
+  commodities_raw:        {from: COMMODITY_NAMES, confidence: 1.0, pinned: false}
+  commodity_codes:        {from: COMMODITY_CODES, op: codes, sep: ",", confidence: 0.8, pinned: false}
+  lon:                    {from: _lon, op: float, confidence: 1.0, pinned: false}
+  lat:                    {from: _lat, op: float, confidence: 1.0, pinned: false}
+  coord_accuracy_m:       {from: ACCURACY_M, op: float, confidence: 0.8, pinned: false}
+  description:            {from: SOURCE, confidence: 0.6, pinned: false}
+constants:
+  coord_crs_src: EPSG:4283
+maps:
+  status:
+    Mine: UNKNOWN
+    Open Cut Quarry: UNKNOWN
+    Prospect: UNKNOWN
+    Alluvial/Placer Mine: UNKNOWN
+    Occurrence/Anomaly: UNKNOWN
+    Deposit: UNKNOWN

@@ -40,6 +40,7 @@ GET_CAPS = "?service=WFS&request=GetCapabilities"
 QLD_API = "https://geoscience.data.qld.gov.au/api/3/action/package_search?q=Palmer+River&rows=1"
 
 NEW_TARGETS = [
+    ("qld_gsq_portal_file", "https://geoscience.data.qld.gov.au/data/dataset/a0a319ea-cb1b-4d6a-9c2e-e07521ad1db4/resource/7baf3e6a-debb-4fa8-a842-7f207273f3eb/download/cr_8891_ocr.docx", {"Range": "bytes=0-1023"}),
     ("tas_stategrowth_arcgis", "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0?f=json", {}),
     ("tas_stategrowth_wfs", "https://data.stategrowth.tas.gov.au/ags/services/MRT/GeoscienceWFS/MapServer/WFSServer" + GET_CAPS, {}),
     ("tas_mrt_wfs", "https://www.mrt.tas.gov.au/web-services/ows" + GET_CAPS, {}),
@@ -86,7 +87,7 @@ def probe(label: str, url: str, headers: dict | None = None) -> Result:
     for attempt in range(TRIES):
         try:
             req = urllib.request.Request(url, headers=hdrs)
-            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # verifies TLS by default
+            with urllib.request.urlopen(req, timeout=TIMEOUT, context=config.tls_context(url)) as r:  # verifies TLS (pinned intermediate for one host only)
                 status, body = r.status, r.read(MAX_BYTES)
             err = ""
             break

@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import ssl
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -45,3 +47,25 @@ def mapping(source_id: str) -> dict:
 def manifest(source_id: str) -> dict | None:
     p = MANIFESTS / f"{source_id}.json"
     return json.loads(p.read_text()) if p.exists() else None
+
+
+def extra_cas(host: str) -> list[pathlib.Path]:
+    """Intermediate certificates pinned for exactly this host (catalog/certs/hosts.yaml)."""
+    path = CATALOG / "certs" / "hosts.yaml"
+    if not path.exists():
+        return []
+    files = (yaml.safe_load(path.read_text()) or {}).get(host.lower()) or []
+    return [CATALOG / "certs" / f for f in files]
+
+
+def tls_context(url: str) -> ssl.SSLContext | None:
+    """None for every host without a pinned intermediate (urllib then uses its verified default).
+    For a pinned host: the system roots plus that host's intermediates. Verification stays on:
+    hostname check, chain to a system root. A pinned file is never trusted for any other host."""
+    extras = extra_cas(urlsplit(url).hostname or "")
+    if not extras:
+        return None
+    ctx = ssl.create_default_context()
+    for f in extras:
+        ctx.load_verify_locations(cafile=str(f))
+    return ctx

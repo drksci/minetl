@@ -62,6 +62,8 @@ def _apply(spec: dict, props: dict, maps: dict):
         v = next((x for x in (_clean(props.get(k)) for k in src) if x is not None), None)
     else:
         v = _clean(props.get(src))
+    if v is not None and v in spec.get("null_values", ()):  # placeholders such as "Unnamed" are not values
+        v = None
     op = spec.get("op")
     if op is None:
         return v

@@ -497,6 +497,31 @@ def _write(store: Store, uri: str, body: bytes) -> None:
         store.write(uri, body)
 
 
+def regions(entries: list[dict]) -> dict:
+    """The geography present in gold with English names from the catalogue
+    (`catalog/countries.yaml`), so a reader needs no hard-coded list. `unplaced` counts a
+    country's sites that have no region. A code without a catalogue name is an error."""
+    cats = config.countries()
+    countries: dict[str, dict] = {}
+    regs: list[dict] = []
+    for e in sorted(entries, key=lambda e: (e["country"] or "", e["admin1"] or "")):
+        c, a = e["country"], e["admin1"]
+        if c is None:
+            continue  # sites outside every catalogued country have nothing to name
+        if c not in cats:
+            raise ValueError(f"country {c} is not in catalog/countries.yaml")
+        row = countries.setdefault(c, {"code": c, "name": cats[c]["name"], "sites": 0, "unplaced": 0})
+        row["sites"] += e["rows"]
+        if a is None:
+            row["unplaced"] += e["rows"]
+            continue
+        name = (cats[c].get("admin1") or {}).get(a)
+        if name is None:
+            raise ValueError(f"region {a} has no name under {c} in catalog/countries.yaml")
+        regs.append({"code": a, "name": name, "country": c, "sites": e["rows"]})
+    return {"countries": [countries[k] for k in sorted(countries)], "regions": regs}
+
+
 def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path) -> dict:
     """Write the gold layer through the storage port (``ama://gold/...``).
 
@@ -527,6 +552,8 @@ def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path) -> dict
     if store.exists(f"{GOLD}/sites.parquet"):  # pre-v2 layout
         store.delete(f"{GOLD}/sites.parquet")
     _write(store, f"{GOLD}/site_members.parquet", transform.to_parquet(members))
+    _write(store, f"{GOLD}/regions.json", (json.dumps(regions(index["sites"]), indent=2, sort_keys=True) + "\n").encode())
+    index["regions"] = "regions.json"
     index.update(_points(store, sites))
     _write(store, f"{GOLD}/index.json", (json.dumps(index, indent=2, sort_keys=True) + "\n").encode())
     return index
