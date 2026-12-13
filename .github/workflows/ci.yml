@@ -16,7 +16,7 @@ jobs:
     #   anything else        -> the full suite; the browser job only when the site changed
     # A push to main runs the full suite once. The end-to-end re-fetch runs on manual dispatch only
     # (sync.yml already fetches every source weekly).
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 5
     outputs:
       tests: ${{ steps.diff.outputs.tests }}
@@ -42,7 +42,7 @@ jobs:
   test:
     needs: changes
     if: needs.changes.outputs.tests != 'none'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 30  # the end-to-end fetch is slow from a runner (the Queensland geometry pass is sequential)
     steps:
       - uses: actions/checkout@v4
@@ -94,7 +94,7 @@ jobs:
     # Browser smoke test of site/ and of the built app (apps/web/dist/client: the landing page and
     # the explorer at /dossier-ama-explore). Playwright is not preinstalled on GitHub runners, so it
     # is installed outside the repository and Chromium is cached by Playwright version.
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 15
     env:
       PLAYWRIGHT_VERSION: "1.63.0"
@@ -138,7 +138,7 @@ jobs:
           MAPBOX_PUBLIC_TOKEN: ${{ vars.MAPBOX_PUBLIC_TOKEN }}
         run: node tests/ui_smoke.mjs
   actionlint:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
