@@ -1,0 +1,395 @@
+{
+ "adapter": "arcgis_service",
+ "discovered": {
+  "4": {
+   "excluded": null,
+   "fields": [
+    "objectid",
+    "projectname",
+    "state",
+    "latitude",
+    "longitude",
+    "status",
+    "commodities",
+    "source",
+    "shape"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "objectid",
+   "modified": null,
+   "name": "OperatingMines",
+   "rows": 47
+  },
+  "5": {
+   "excluded": null,
+   "fields": [
+    "objectid",
+    "projectname",
+    "state",
+    "latitude",
+    "longitude",
+    "status",
+    "commodities",
+    "source",
+    "shape"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "objectid",
+   "modified": null,
+   "name": "DevelopingMines",
+   "rows": 28
+  },
+  "6": {
+   "excluded": null,
+   "fields": [
+    "objectid",
+    "projectname",
+    "state",
+    "latitude",
+    "longitude",
+    "status",
+    "commodities",
+    "source",
+    "shape"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "objectid",
+   "modified": null,
+   "name": "CareMaintenanceMines",
+   "rows": 42
+  },
+  "7": {
+   "excluded": null,
+   "fields": [
+    "objectid",
+    "projectname",
+    "state",
+    "latitude",
+    "longitude",
+    "status",
+    "commodities",
+    "source",
+    "shape"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "objectid",
+   "modified": null,
+   "name": "MineralDeposit",
+   "rows": 421
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_nat_critical_minerals",
+ "status": "complete",
+ "store": "local",
+ "tables": {
+  "4": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:47:58Z",
+   "fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "projectname",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "state",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "latitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "longitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "commodities",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "source",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    }
+   ],
+   "geometry": "esriGeometryPoint",
+   "geometry_gaps": 0,
+   "key": "objectid",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 15419,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 47,
+     "sha256": "24f0322ae96dc2e53ae06aebff8faffe3aad4fd6ca764317a4b3520d765e640d",
+     "uri": "ama://evidence/au_nat_critical_minerals/4/24f0322ae96dc2e53ae06aebff8faffe3aad4fd6ca764317a4b3520d765e640d.ndjson.zst"
+    },
+    {
+     "bytes": 21237,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "473088906ec0680496cc4cde59607d37e6f1fa3caa58cff892fb71091e21ae58",
+     "uri": "ama://evidence/au_nat_critical_minerals/4/473088906ec0680496cc4cde59607d37e6f1fa3caa58cff892fb71091e21ae58.layer.json"
+    }
+   ],
+   "rows_landed": 47,
+   "rows_published": 47
+  },
+  "5": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:47:58Z",
+   "fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "projectname",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "state",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "latitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "longitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "commodities",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "source",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    }
+   ],
+   "geometry": "esriGeometryPoint",
+   "geometry_gaps": 0,
+   "key": "objectid",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 9509,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 28,
+     "sha256": "d47e363b93be92f13c30d55c992de84180e578bd05ede71829dfba9427bf38b0",
+     "uri": "ama://evidence/au_nat_critical_minerals/5/d47e363b93be92f13c30d55c992de84180e578bd05ede71829dfba9427bf38b0.ndjson.zst"
+    },
+    {
+     "bytes": 18891,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "bf6ebb253c4ae7f3e329c99a37d29d75dfcd9ebe9783797c8245bac11eaa6847",
+     "uri": "ama://evidence/au_nat_critical_minerals/5/bf6ebb253c4ae7f3e329c99a37d29d75dfcd9ebe9783797c8245bac11eaa6847.layer.json"
+    }
+   ],
+   "rows_landed": 28,
+   "rows_published": 28
+  },
+  "6": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:47:58Z",
+   "fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "projectname",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "state",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "latitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "longitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "commodities",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "source",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    }
+   ],
+   "geometry": "esriGeometryPoint",
+   "geometry_gaps": 0,
+   "key": "objectid",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 14133,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 42,
+     "sha256": "48612c8d0bdf71d645ed13dcebe8676e38188ab86161745b0246b74289b3ad00",
+     "uri": "ama://evidence/au_nat_critical_minerals/6/48612c8d0bdf71d645ed13dcebe8676e38188ab86161745b0246b74289b3ad00.ndjson.zst"
+    },
+    {
+     "bytes": 15043,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "0afbe5af44f2e4238e25be2078a35d3a94af30c37cd94b5533f4554a5537a719",
+     "uri": "ama://evidence/au_nat_critical_minerals/6/0afbe5af44f2e4238e25be2078a35d3a94af30c37cd94b5533f4554a5537a719.layer.json"
+    }
+   ],
+   "rows_landed": 42,
+   "rows_published": 42
+  },
+  "7": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:47:58Z",
+   "fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "projectname",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "state",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "latitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "longitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "commodities",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "source",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    }
+   ],
+   "geometry": "esriGeometryPoint",
+   "geometry_gaps": 0,
+   "key": "objectid",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 136840,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 421,
+     "sha256": "8bdab66bb508248d9e53b73533d278ffb5cd9300d8849744b6b70b61c14156db",
+     "uri": "ama://evidence/au_nat_critical_minerals/7/8bdab66bb508248d9e53b73533d278ffb5cd9300d8849744b6b70b61c14156db.ndjson.zst"
+    },
+    {
+     "bytes": 14129,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "4569a3270321f48b474d56d43710cb1bd758d7cd8f0d69dbadf1cbc7ad5cde97",
+     "uri": "ama://evidence/au_nat_critical_minerals/7/4569a3270321f48b474d56d43710cb1bd758d7cd8f0d69dbadf1cbc7ad5cde97.layer.json"
+    }
+   ],
+   "rows_landed": 421,
+   "rows_published": 421
+  }
+ },
+ "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer"
+}
