@@ -112,8 +112,7 @@ an old one is deleted by removing a folder.
 | `page_embeddings` | `document_id, page` | text and page-image embeddings |
 | `page_previews` | `document_id, page` | a small JPEG per page as an image column, for the viewer |
 
-Files: `files/<source_id>/<aa>/<document_id>.pdf`, where `<aa>` is the first two
-characters of the id's hash part, which keeps every folder under 10,000 entries. The
+Files: `files/<aa>/<sha256>.pdf`, where `<aa>` is the first two characters of the hash, which keeps every folder under 10,000 entries. The
 `documents` table carries a `file_name` column and sits above `files/`, which is the
 convention the Hub recognises for PDF and image files.
 
@@ -131,8 +130,8 @@ column so sheets can be browsed in the viewer.
 | `ama_id` | `AMA-` + 10 base32 characters | gold (SPEC section 7); stable across syncs |
 | `site_uid` | `<source_id>:<native_id>` | silver |
 | `source_id` | `au_qld_minocc` | catalogue |
-| `document_id` | `DOC-` + first 12 base32 characters of the SHA-256 of the file bytes | harvest; same file, same id |
-| `artifact_id` | `ART-` + first 12 base32 characters of the SHA-256 of the file bytes | whichever job writes the file |
+| `document_id` | the logical id of SPEC-IDS, e.g. `ama://doc/au-qld/qdex/cr12345`; pages and figures extend it | harvest, from the issuer's own id |
+| `artifact_id` | `ama://artifact/sha256/<hex>` of the file bytes | whichever job writes the file |
 | `card_id` | as SPEC-CARDS | cards |
 | `analysis_id`, `inputs_id` | as SPEC-VERSIONING | each component |
 | `edition` | as SPEC-VERSIONING | publish |

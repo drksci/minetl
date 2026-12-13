@@ -94,7 +94,7 @@ In `<org>/ama-rasters` (or `ama-restricted` when the gate says so):
 |---|---|---|
 | `imagery_scenes` | `source_id, item_id` | every candidate scene per tile: the provider's fields, `properties_hash`, licence |
 | `imagery_chips` | `chip_id` | one row per chip: the COG bytes, a small RGB PNG preview for the viewer, and the provenance columns below. Path `imagery_chips/collection=<c>/cell=<1-degree cell>/part-N.parquet`, 100-row row groups |
-| `aerial_frames` | `artifact_id` | index of photographs, with `file_name` pointing at `aerial/<source_id>/<aa>/<artifact_id>.<ext>` |
+| `aerial_frames` | `artifact_id` | index of photographs, with `file_name` pointing at `aerial/<aa>/<sha256>.<ext>` |
 
 Chips are stored **inside Parquet**, a stated exception to "binaries are files"
 (D42): they are small, there would be millions of them against a limit of 100,000 files
@@ -104,7 +104,7 @@ Provenance on every chip and frame, none of it optional:
 
 | Column | Meaning |
 |---|---|
-| `chip_id` | `ART-` plus hash of the bytes |
+| `chip_id` | the artifact id of the bytes, `ama://artifact/sha256/<hex>` (SPEC-IDS) |
 | `ama_id` | the site |
 | `source_id`, `collection`, `item_id`, `item_href` | which provider, product and acquisition, with the link to the provider's own record |
 | `asset_hrefs` | the exact files read |
