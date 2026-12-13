@@ -6,9 +6,11 @@ export class VirtualList {
     this.items = new Int32Array(0); this.selected = -1; this.active = -1;
     root.innerHTML = `<div class="vl-space"></div><div class="vl-rows"></div>`;
     this.space = root.firstElementChild; this.rows = root.lastElementChild;
-    this.rowH = 0;
-    root.addEventListener("scroll", () => this.paint(), { passive: true });
-    new ResizeObserver(() => { this.rowH = 0; this.paint(); }).observe(root);
+    // scroll position and height are cached from their events, so a paint never reads layout
+    // right after a write (which would force a synchronous layout of the whole page)
+    this.rowH = 0; this.top = 0; this.H = 0;
+    root.addEventListener("scroll", () => { this.top = root.scrollTop; this.paint(); }, { passive: true });
+    new ResizeObserver(([e]) => { this.H = e.contentRect.height; this.rowH = 0; this.paint(true); }).observe(root);
     root.addEventListener("click", (e) => { const r = e.target.closest("[data-i]"); if (r) this.onPick(+r.dataset.i); });
     root.addEventListener("mouseover", (e) => { const r = e.target.closest("[data-i]"); this.onHover(r ? +r.dataset.i : null); });
     root.addEventListener("mouseleave", () => this.onHover(null));
@@ -19,10 +21,17 @@ export class VirtualList {
     this.rowH = probe.getBoundingClientRect().height || 1; probe.remove();
     return this.rowH;
   }
-  set(items) { this.items = items; this.space.style.height = `${items.length * this.measure()}px`; this.paint(true); }
+  // New items (and the selected and active rows) in one paint.
+  set(items, selected = this.selected, active = this.active) {
+    this.items = items; this.selected = selected; this.active = active;
+    const h = this.measure();
+    this.space.style.height = `${items.length * h}px`;
+    this.top = Math.min(this.top, Math.max(0, items.length * h - this.H));
+    this.paint(true);
+  }
   indexOf(i) { for (let k = 0; k < this.items.length; k++) if (this.items[k] === i) return k; return -1; }
   paint(force = false) {
-    const h = this.measure(), top = this.root.scrollTop, H = this.root.clientHeight;
+    const h = this.measure(), top = this.top, H = this.H || this.root.clientHeight;
     const a = Math.max(0, Math.floor(top / h) - 8), b = Math.min(this.items.length, Math.ceil((top + H) / h) + 8);
     if (!force && a === this.a && b === this.b) return;
     this.a = a; this.b = b;
@@ -35,7 +44,9 @@ export class VirtualList {
   // Scroll so that row k is in sight.
   reveal(k) {
     const h = this.measure(), top = k * h;
-    if (top < this.root.scrollTop) this.root.scrollTop = top;
-    else if (top + h > this.root.scrollTop + this.root.clientHeight) this.root.scrollTop = top + h - this.root.clientHeight;
+    const H = this.H || this.root.clientHeight;
+    if (top < this.top) this.root.scrollTop = this.top = top;
+    else if (top + h > this.top + H) this.root.scrollTop = this.top = top + h - H;
+    this.paint();
   }
 }

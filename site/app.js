@@ -101,11 +101,9 @@ function render() {
   if (fk !== render.chips) { render.chips = fk; renderChips($("chips"), S, meta, act, { clearable: !isDefaultFilter(S), rail: updateRail }); }
   if (ck !== render.crumbs) { render.crumbs = ck; renderCrumbs($("crumbs"), S, { meta, counts: c, outside: index.outside, onCountry: () => { act((s) => { s.admin1 = []; }); M.fit([[index.extent[0], index.extent[1]], [index.extent[2], index.extent[3]]], { animate: true, padding: padding() }); }, onState: pickState }); }
   updateStateCards(cards, c, S);
-  layoutCards();
+  requestAnimationFrame(layoutCards);   // reads layout, so it runs after the update is on screen
   // results follow the filters and the view
-  vlist.set(R.results);
-  const sel = S.sel ? findId(S.sel) : -1;
-  vlist.mark(sel, active);
+  vlist.set(R.results, S.sel ? findId(S.sel) : -1, active);
   renderEmpty();
   if (drawer.i >= 0) { drawer.position(); drawer.paintNearby(); }
 }
@@ -113,7 +111,7 @@ function render() {
 // Region cards in the entry view: a region with no matching site is not labelled (unless it is
 // chosen), and where two labels would overlap the one with more sites stays.
 function layoutCards() {
-  if (!cards.length || !R) return;
+  if (!cards.length || !R || !cards[0].el.isConnected) return;   // cards are on the map only in the entry view
   const placed = [], pad = 4;
   for (const c of [...cards].sort((a, b) => R.counts.admin1[b.a] - R.counts.admin1[a.a])) {
     const chosen = S.admin1.includes(c.code);
