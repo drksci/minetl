@@ -15,7 +15,8 @@ try { ({ chromium } = require("playwright")); } catch { ({ chromium } = await im
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".parquet": "application/octet-stream" };
 let failures = 0;
-const check = (ok, msg) => { console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); if (!ok) failures++; };
+let lastMsg = "start";
+const check = (ok, msg) => { lastMsg = msg; console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); if (!ok) failures++; };
 
 function serve(dir) {   // static server with Range support (DuckDB-WASM reads Parquet by range)
   const srv = http.createServer((req, res) => {
@@ -69,7 +70,7 @@ async function run(label, baseUrl) {
     // Every same-origin failure stays fatal.
     if (!r.url().startsWith(baseUrl)) return;
     if (err === "net::ERR_ABORTED" && abortedByReload.has(r)) return;
-    failed.push(`${r.url()} ${err}`);
+    failed.push(`${r.url().split("/").pop()} ${err} inflightAtMark=${abortedByReload.has(r)} after="${lastMsg.slice(0,40)}"`);
   });
   page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(baseUrl)) failed.push(`${r.status()} ${r.url()}`); });
   const ready = () => page.waitForSelector("body[data-ready='1']", { timeout: 120000 });
@@ -131,7 +132,7 @@ async function run(label, baseUrl) {
   check((await page.$$("#page .card")).length >= 7 && (await page.$$("#page .card table tbody tr")).length > 20, "sources page lists every source with status maps");
 
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
-  check(failed.length === 0, `no failed requests to the app ${failed.slice(0, 3).join(" | ")}`);
+  check(failed.length === 0, `no failed requests to the app ${failed.slice(0, 12).join(" | ")}`);
   await browser.close();
 }
 
