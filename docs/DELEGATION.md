@@ -14,6 +14,22 @@ The lead reviews at each gate against the acceptance tests before the next task 
 | Haiku | Mechanical generation from existing files: attribution file, README | No judgement, fully checkable |
 | Lead (review) | Gates, the port and schema designs, licence readings, modelling decisions | Reads diffs and evidence, does not re-implement |
 
+**Routing rule (owner direction, D49).** Every worker, whether a delegated session, a
+sub-agent or a pipeline call, gets the cheapest model that fits, named explicitly when it
+is started; nothing inherits the lead's model by default.
+
+| Work | Model |
+|---|---|
+| File and endpoint lookups, registry chores, generated docs, link checks | Haiku |
+| Surveys of live sources, adapters, UI builds, workflows, tests | Sonnet |
+| Entity resolution, georeferencing, 3D, evaluation design, licence-sensitive review | Opus |
+| Architecture, specs, gates, decisions | lead |
+| Pipeline, bulk (all tiers) | rules, then open models on GPU jobs |
+| Pipeline, tier-1 only | Claude Haiku in batches, Sonnet on disagreement, Opus last |
+
+The four research agents started on 2026-12-13 before this rule was restated ran on the
+lead's model; later ones follow the table.
+
 Cost drivers, in order: (1) how much upstream data a session pulls into its context
 (profile with DuckDB and print aggregates, never dump rows); (2) retries against slow
 or flaky government servers (SARIG returned HTTP 502 for several minutes during the
@@ -406,6 +422,64 @@ Depends on: IM1, I1 (interest inputs), H3. Tiers 1 and 2 in full, then `current`
 
 Depends on: IM1 and reading the Copernicus Sentinel terms. Earth Search Sentinel-2
 through the same `stac_cog` adapter.
+
+### ID1. Crosswalk and alias tables (Sonnet; reviewed by the lead)
+
+Read SPEC-IDS.md. `ids/aliases.parquet` and `ids/same_as.parquet` written by gold;
+`redirects.parquet` becomes a view of aliases; the test that every id ever published
+still resolves. Done when: merging two fixture sites leaves the loser as an alias and
+no alias chains.
+
+### ID2. Resolver (Sonnet)
+
+`ama.ids.resolve(id)` for every kind: page URL, table and key, storage location or proxy
+URL. Done when: every example in SPEC-IDS resolves in a test with no network.
+
+### R1. Resource registry and health check (Haiku for entry chores, Sonnet for the checker; lead reviews licences)
+
+`catalog/resources/*.yaml` from docs/SOURCES-REGISTRY.md, a schema test, the generated
+doc, and a weekly Action that refreshes capabilities hashes and health and opens an
+issue on change.
+
+### R2. Proxy route (Sonnet; reviewed by the lead or Opus)
+
+Depends on: R1, S1. `/dossier-ama/api/r/…` per SPEC-RESOURCES section 3. Done when: an
+unregistered host is refused; a resource whose terms forbid caching is not cached;
+attribution and CORS headers are present; no key appears in any response; preview only.
+
+### Q1. Acquisition queue (Sonnet)
+
+Depends on: I1 or the prototype tiers, H3. The queue table, priority derivation, status
+transitions, backoff and the progress table (SPEC-RESOURCES section 5). Done when: a
+re-sort after changed tiers keeps completed work and a missing adapter blocks only its
+own state.
+
+### DS1. Queensland document adapter, QDEX (Sonnet; licence read by the lead)
+
+Depends on: Q1. The `DocumentSource` port and its first adapter, polite and conditional,
+with provenance rows. Done when: the first 50 tier-1 Queensland sites are processed and
+throughput and cost per 1,000 documents are reported. DS2 onward follow the queue's
+state order, one adapter each.
+
+### PL1. Figure detection, OCR and classification evaluation (Opus designs, Sonnet builds)
+
+Depends on: DS1, H3, GPU job credit. The 300-page labelled sample and the candidate
+comparison of SPEC-MAPS-DATASET section 5.
+
+### PL2. Plans pipeline stages 1 to 7 (Sonnet)
+
+Depends on: PL1. Rules first, open models, versioned tables, the licence gate on images.
+
+### PL3. Claude tier-1 pass (Sonnet builds; lead reviews prompts and budget)
+
+Depends on: PL2 and `ANTHROPIC_API_KEY`. Batches with cached instructions, Haiku then
+Sonnet then Opus by measured need, token-counted estimate and hard cap, per-source
+check that third-party processing is allowed. Done when: the estimate, the cap and the
+actual cost of the first batch are all in the report.
+
+### PL4. Georeferencing and vectorising, tier A (Opus)
+
+Depends on: PL2. Control points, residuals, COG output, reviewed features feeding SPEC-3D.
 
 ### F1. Inferred disturbance footprints, experimental (Opus; reviewed by the lead)
 

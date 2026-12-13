@@ -21,6 +21,7 @@ repository is made public only when every source in it passes the licence gate
 | `<org>/ama-sources` | dataset | Silver and bronze per source, manifests | each sync | public |
 | `<org>/ama-derived` | dataset | Model and analysis outputs keyed to sites: terrain metrics, interest, prospectivity, 3D summaries, embeddings | when an analysis version or an edition changes | public |
 | `<org>/ama-documents` | dataset | Reports and plans: files, page text from OCR, links to sites, page embeddings | as documents are harvested | public |
+| `<org>/ama-plans` | dataset | Maps, plans and sections extracted from documents: figures, OCR, type and quality tier, links to sites, georeferencing, vectorised workings (SPEC-MAPS-DATASET.md) | as documents are processed | public where source terms allow; otherwise metadata only |
 | `<org>/ama-rasters` | dataset | Cited raster and point-cloud products: per-site COG clips, overlays, COPC subsets, hillshades, and the dated imagery chips and aerial frames of SPEC-IMAGERY.md | when terrain analysis runs | public |
 | `<org>/ama-publications` | dataset | Map sheets, guidebooks, card images: PDF, PNG, EPUB with an index | per publication edition | public |
 | `<org>/ama-restricted` | dataset | The same layouts for anything that must not be redistributed or whose licence is unconfirmed | as above | **private, always** |
@@ -68,6 +69,7 @@ Partition folders are plain (`country=AU/admin1=AU-QLD/part-0.parquet`), so Duck
 | `site_members` | `site_members/*.parquet` | `ama_id, site_uid` | which source rows make each site, and by which rule |
 | `features` | `features/country=*/admin1=*/*.parquet` | `feature_uid` | workings and hazards; `ama_id` nullable |
 | `tenements` | `tenements/country=*/*.parquet` | `tenement_uid` | GeoParquet, WKB geometry |
+| `resources` | `resources/resources.parquet` | resource id | the live-resource registry of SPEC-RESOURCES |
 | `sources` | `sources/sources.parquet` | `source_id` | the licence bibliography as a table (publisher, licence, evidence, attribution, checked date) |
 | `ontology` | `ontology/terms.parquet` | `vocabulary, term` | the universe of discourse, flattened |
 | `cards` | `cards/kind=*/*.parquet` | `card_id` | one row per card with its JSON body, per SPEC-CARDS |
