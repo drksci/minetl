@@ -87,7 +87,7 @@ def probe(label: str, url: str, headers: dict | None = None) -> Result:
     for attempt in range(TRIES):
         try:
             req = urllib.request.Request(url, headers=hdrs)
-            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # verifies TLS by default
+            with urllib.request.urlopen(req, timeout=TIMEOUT, context=config.tls_context(url)) as r:  # verifies TLS (pinned intermediate for one host only)
                 status, body = r.status, r.read(MAX_BYTES)
             err = ""
             break

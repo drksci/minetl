@@ -39,7 +39,7 @@ def _get_json(url: str, tries: int = 6) -> dict:
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=120, context=config.tls_context(url)) as r:
                 return json.load(r)
         except Exception as e:  # noqa: BLE001 - retry any transport/parse error
             if i == tries - 1:
@@ -83,7 +83,7 @@ def _get_bytes(url: str, tries: int = 6) -> bytes:
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=300, context=config.tls_context(url)) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001 - retry any transport error
             if i == tries - 1:
