@@ -11,11 +11,17 @@ concurrency:
   cancel-in-progress: true
 jobs:
   changes:
-    # A pull request that changes only Markdown or files under docs/ skips the test and ui jobs (actionlint always runs).
+    # Decide what a pull request needs (owner, 2026-12-13: no duplicated or pointless CI).
+    #   docs only            -> nothing but actionlint
+    #   ingestion paths only -> only the ingestion tests (seconds)
+    #   anything else        -> the full suite; the browser job only when the site changed
+    # A push to main runs the full suite once. The end-to-end re-fetch runs on manual dispatch only
+    # (sync.yml already fetches every source weekly).
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      tests: ${{ steps.diff.outputs.tests }}
+      ui: ${{ steps.diff.outputs.ui }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,12 +31,18 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ "$EVENT" != "pull_request" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if git diff --name-only "$BASE"...HEAD | grep -qvE '(\.md$|^docs/)'; then code=true; else code=false; fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" != "pull_request" ]; then { echo "tests=full"; echo "ui=true"; } >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(git diff --name-only "$BASE"...HEAD)
+          code=$(printf '%s\n' "$files" | grep -vE '(\.md$|^docs/)' || true)
+          ingest='^(src/ama/(acquire|stage)/|src/ama/(sync|completeness)\.py$|catalog/products/|catalog/crosswalks/|catalog/reference/|data/manifests/(products|stage|relations|ledger)/|tests/(test_(acquire|stage|ingest|completeness)|acquire_|stage_)|scripts/browser_fetch\.mjs$|\.github/workflows/evidence\.yml$|\.gitignore$)'
+          other=$(printf '%s\n' "$code" | grep -vE "$ingest" || true)
+          site=$(printf '%s\n' "$code" | grep -E '^(site/|apps/|src/ama/(explore|pages|pagehtml|sitepages)\.py$|scripts/build_site\.sh$|tests/ui_smoke\.mjs$|data/gold/|\.github/workflows/(ci|deploy)\.yml$)' || true)
+          if [ -z "$code" ]; then tests=none; elif [ -z "$other" ]; then tests=ingest; else tests=full; fi
+          if [ -n "$site" ]; then ui=true; else ui=false; fi
+          { echo "tests=$tests"; echo "ui=$ui"; } >> "$GITHUB_OUTPUT"
   test:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.tests != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 30  # the end-to-end fetch is slow from a runner (the Queensland geometry pass is sequential)
     steps:
@@ -39,18 +51,27 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --frozen
-      - run: uv run pytest -q
+      - name: Ingestion tests only
+        if: needs.changes.outputs.tests == 'ingest'
+        run: |
+          shopt -s nullglob
+          files=(tests/test_acquire_*.py tests/test_stage_*.py tests/test_ingest_*.py tests/test_completeness.py)
+          if [ ${#files[@]} -gt 0 ]; then uv run pytest -q "${files[@]}"; fi
+      - name: Full suite
+        if: needs.changes.outputs.tests == 'full'
+        run: uv run pytest -q
       - name: Checks pass on committed data
+        if: needs.changes.outputs.tests == 'full'
         run: uv run python -m ama.checks
-      # End-to-end rebuild from upstream: on pushes to main and manual dispatch, not on every pull request.
+      # End-to-end rebuild from upstream: manual dispatch only.
       # Upstream may be down or may have changed since the last sync, so this reports instead of failing on either.
       - name: Fetch all sources
         id: fetch
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: uv run python -m ama.fetch
       - name: Rebuild bronze, silver, gold
-        if: github.event_name != 'pull_request' && steps.fetch.outcome == 'success'
+        if: github.event_name == 'workflow_dispatch' && steps.fetch.outcome == 'success'
         run: |
           uv run python -m ama.pipeline
           uv run python -m ama.gold
@@ -58,7 +79,7 @@ jobs:
           uv run python -m ama.licences
           uv run python -m ama.checks
       - name: Summarise
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.event_name == 'workflow_dispatch'
         run: |
           {
             echo "### End-to-end rebuild"
@@ -70,7 +91,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
   ui:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.ui == 'true'
     # Browser smoke test of site/ and of the built app (apps/web/dist/client: the landing page and
     # the explorer at /dossier-ama-explore). Playwright is not preinstalled on GitHub runners, so it
     # is installed outside the repository and Chromium is cached by Playwright version.
