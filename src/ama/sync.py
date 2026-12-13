@@ -73,9 +73,12 @@ def _describe(t, reason: str | None) -> dict:
             "fields": [f["name"] for f in t.fields], "excluded": reason}
 
 
-def _fresh(entry: dict | None, t, p: dict, now: dt.datetime) -> bool:
-    """Skip a table whose publisher count and date are unchanged and whose copy is younger than max_age."""
+def _fresh(entry: dict | None, t, p: dict, now: dt.datetime, store=None) -> bool:
+    """Skip a table whose publisher count and date are unchanged, whose copy is younger than max_age, and whose
+    every object the manifest names exists in the store being written (an empty folder or bucket means fetch)."""
     if not entry or not entry.get("objects"):
+        return False
+    if store is not None and not all(store.exists(o["uri"]) for o in entry["objects"]):
         return False
     if p["adapter"] == "package" and p.get("mode") not in ("ckan_search", "dspace_search"):
         return False  # a file is verified against its pin (or fetched) every run; it costs nothing when pinned
@@ -161,7 +164,7 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
     todo = [t for t in todo if t.kind != "refused"]
     for i, t in enumerate(todo):
         entry = doc["tables"].get(t.id)
-        if not force and _fresh(entry, t, p, now):
+        if not force and _fresh(entry, t, p, now, store):
             result["skipped"] += 1
             out(f"{pid} {t.id}: unchanged, skipped ({t.rows:,} rows)")
             continue

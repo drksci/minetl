@@ -149,6 +149,17 @@ def test_discover_only_writes_no_evidence_but_records_what_the_publisher_lists(e
     assert doc["status"] == "discovered" and doc["tables"] == {} and len(doc["discovered"]) == 4
 
 
+def test_a_fresh_manifest_does_not_skip_a_table_whose_objects_are_absent_from_the_store_in_use(env, tmp_path):
+    up, store, root = env
+    run(env, "arcgis_service")
+    empty = local_layer("evidence", tmp_path / "another-empty-evidence-folder")  # a new runner: manifest committed, store empty
+    p = up.product("arcgis_service", page_size=2, geometry_window=4)
+    http = Http(pause=0, backoff=0, sleep=lambda s: None)
+    r = sync.sync_product(p["id"], p, empty, now=NOW + dt.timedelta(days=1), http=http, root=root, out=lambda *_: None)
+    assert (r["landed"], r["skipped"]) == (3, 0)
+    assert list(empty.list("ama://evidence/"))
+
+
 def test_a_failed_discovery_fails_the_product_and_others_continue(env):
     up, store, root = env
     p = up.product("arcgis_service", url=f"{up.url}/nowhere")
