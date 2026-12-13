@@ -404,6 +404,26 @@ Depends on: V1 and at least one scored component (I2 or P2). The version partiti
 `ama.run` with subset selection, `ama.compare` with its report, and pinning in map and
 book manifests.
 
+### M1. Map module and Mapbox display (Sonnet)
+
+Files: `site/map.js` (new), `site/app.js`, `site/index.html`, `scripts/build_site.sh`,
+`.github/workflows/deploy.yml`, `tests/ui_smoke.mjs`. Spec: SPEC-DEPLOY.md section 4.1.
+Done when: the smoke test passes unchanged with `AMA_MAP=maplibre` and no token; with
+`vars.MAPBOX_PUBLIC_TOKEN` the preview shows a Mapbox style with our points, the opening
+extent and first-points checks still pass, and the token appears in no committed file.
+
+### M2. Interlaken evaluation (Sonnet; private, manual run only)
+
+Files: `src/ama/publish_interlaken.py` (new), `.github/workflows/interlaken-eval.yml`
+(manual dispatch), `docs/research/interlaken-eval.md`. Needs `secrets.MAPBOX_SECRET_TOKEN`.
+Done when: the report states upload size and time, the quoted compute units, limits hit,
+and whether a private tileset rendered; nothing public reads from Interlaken.
+
+### M3. Open basemap for print and exports (Haiku check, lead review)
+
+A test that every PDF, EPUB, static image and "Send to" builder names only basemap sources
+whose catalogue entry allows redistribution, and fails on any `mapbox` source.
+
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
 SPEC section 6.4. Not scheduled.

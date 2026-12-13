@@ -121,9 +121,37 @@ Worker before pull request previews can be uploaded to it (not verified that
 | `CLOUDFLARE_API_TOKEN` | Actions secret in `drksci/ama` | account API token from the "Edit Cloudflare Workers" template; scope it to the one account, and to the drksci.com zone only for the production run (Workers Routes Write) |
 | `CLOUDFLARE_ACCOUNT_ID` | Actions secret in `drksci/ama` | account to deploy into |
 
-No Mapbox key. The map is MapLibre with an open basemap. Mapbox is not a data source for
-anything; if it is ever wanted as a basemap it is a public, URL-restricted client token
-supplied at build time.
+### 4.1 Mapbox for display (DECISIONS D39; specified, not built)
+
+The explorer on `main` today is MapLibre with OpenStreetMap tiles. The switch below is a
+follow-up task (DELEGATION M1) and does not gate the production route.
+
+- **Map module.** `site/map.js` is the only file that names a map library. It exports
+  `createMap(container, {extent})`, `setPoints(geojson)`, `fit(bounds)` and
+  `onSiteClick(fn)`. The build variable `AMA_MAP` chooses `mapbox` or `maplibre`
+  (default `maplibre` when no token is supplied, so forks and tests need no account).
+  `tests/ui_smoke.mjs` runs against `maplibre`; one extra run against `mapbox` happens only
+  where the token is present.
+- **Token.** `scripts/build_site.sh` writes `vars.MAPBOX_PUBLIC_TOKEN` into
+  `dist/<base>/config.json`. It is a public `pk.` token, URL-restricted to `drksci.com`
+  and the workers.dev preview host (Mapbox does not support wildcards; a path may be
+  added). It is never committed. `secrets.MAPBOX_SECRET_TOKEN` is read only by the
+  manually run Interlaken evaluation job, never by the site build.
+- **What Mapbox supplies.** Basemap, satellite and terrain styles, hillshade and 3D
+  terrain in the live map, with the Mapbox logo and attribution left in place.
+- **What it never supplies.** Any input to analysis; anything stored in a data layer;
+  any basemap in a PDF, EPUB, static image, offline pack or "Send to" export. Those use
+  open sources (research/mapbox-terms.md has the clauses).
+- **Our data on the map.** Site points come from our own files (`points/*.json` now,
+  PMTiles later), drawn as a layer over the Mapbox style. This works in both libraries.
+- **Interlaken.** A beta, so internal evaluation only and not on the public site. The
+  evaluation (DELEGATION M2) adds an `interlaken` publish adapter beside the storage
+  port: gold Parquet to FlatGeobuf, upload, quote the tiling cost, publish to a private
+  tileset, and report limits met. Parquet stays canonical because Interlaken has no export.
+- **Cost.** 50,000 map loads a month are free, then $5.00 per 1,000; a load is counted
+  on every map initialisation whatever the tile source. Tiling has a free monthly
+  allowance (10,000 MB, 20 compute units) that one publish of our points should sit
+  inside; not measured.
 
 Rollback of a bad deploy: redeploy the previous commit (the build is deterministic from
 the repository), or roll back the Worker version in the Cloudflare dashboard.
