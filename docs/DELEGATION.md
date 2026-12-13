@@ -58,7 +58,8 @@ the outputs for the fixture site against the fixture values recorded in the spec
 ## Tasks
 
 Common to every brief: read `AGENTS.md` and `docs/SPEC.md` in full first, plus the
-companion spec the task names; work on branch `claude/<task id>-<slug>` created from
+companion spec the task names (map tasks T4, P5, P6 and P7 also read
+`docs/CARTOGRAPHY.md` and record its checklist in the pull request); work on branch `claude/<task id>-<slug>` created from
 `claude/ama-foundation`; open a **draft** pull request with base `claude/ama-foundation`;
 follow SPEC section 13; finish by reporting what ran, with counts, and what did not.
 
