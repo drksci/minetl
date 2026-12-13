@@ -116,11 +116,12 @@ export function planBasemap(style, { ink, paper, entryZoom: ez = 4.6, contours =
   const hide = (id) => layout(id, "visibility", "none");
   const byClass = (major, primary, mid, minor) => ["match", ["get", "class"], ROAD_MAJOR, major, ROAD_PRIMARY, primary, ROAD_MID, mid, minor];
   const halo = (id, w = 1.6) => { paint(id, "text-halo-color", paper); paint(id, "text-halo-width", w); paint(id, "text-halo-blur", 0.4); paint(id, "icon-opacity", 0); };
-  let firstSymbol, firstRoad, font;
+  let firstSymbol, firstRoad, firstPlace, font;
   for (const l of style.layers || []) {
     const id = l.id, sl = l["source-layer"] || "";
     if (l.type === "symbol") { firstSymbol ||= id; if (!font && /settlement/.test(id) && l.layout && Array.isArray(l.layout["text-font"])) font = l.layout["text-font"]; }
     if (l.type === "line" && sl === "road") firstRoad ||= id;
+    if (l.type === "symbol" && sl === "place_label") firstPlace ||= id;
     if (l.type === "background") paint(id, "background-color", paper);
     else if (l.type === "fill" && sl === "water") { paint(id, "fill-color", paper); paint(id, "fill-outline-color", paper); }
     else if (l.type === "fill" || l.type === "hillshade" || l.type === "fill-extrusion") hide(id);
@@ -161,15 +162,17 @@ export function planBasemap(style, { ink, paper, entryZoom: ez = 4.6, contours =
     if (!terrain) sources["plot-terrain"] = { type: "vector", url: "mapbox://mapbox.mapbox-terrain-v2" };
     const vis = { visibility: contours ? "visible" : "none" };
     const index = ["match", ["get", "index"], [5, 10], true, false];
-    // every second line from zoom 11 (index 2, 5 and 10), the rest from zoom 14: half the lines
-    // where they are densest, which is what costs frame time on a hilly field
+    // every second line from zoom 11 (index 2, 5 and 10), all of them from zoom 12. Dark and wide
+    // enough to read under a town's grey streets: the first version (20 % ink, 0.35 px, all lines
+    // only from 14) was all but invisible at zoom 13 over Charters Towers (lead, R2.2)
     const line = (id, minzoom, filter) => ({ before: firstRoad || firstSymbol, layer: { id, type: "line", source: tsrc, "source-layer": "contour", minzoom, filter, layout: { ...vis, "line-join": "round" },
-      paint: { "line-color": ["case", index, grey(0.4), grey(0.2)], "line-width": ["interpolate", ["linear"], ["zoom"], 11, ["case", index, 0.6, 0.35], 15, ["case", index, 1, 0.6]] } } });
+      paint: { "line-color": ["case", index, grey(0.58), grey(0.36)], "line-width": ["interpolate", ["linear"], ["zoom"], 11, ["case", index, 0.8, 0.5], 13, ["case", index, 1.1, 0.7], 16, ["case", index, 1.5, 0.9]] } } });
     add.push(line("plot-contour", 11, ["match", ["get", "index"], [2, 5, 10], true, false]));
-    add.push(line("plot-contour-fine", 14, ["==", ["get", "index"], 1]));
-    add.push({ before: firstSymbol, layer: { id: "plot-contour-label", type: "symbol", source: tsrc, "source-layer": "contour", minzoom: 12, filter: index,
-      layout: { ...vis, "symbol-placement": "line", "symbol-spacing": 320, "text-max-angle": 25, "text-field": ["concat", ["to-string", ["get", "ele"]], " m"], "text-font": font || ["DIN Pro Regular", "Arial Unicode MS Regular"], "text-size": 10, "text-padding": 4 },
-      paint: { "text-color": grey(0.5), "text-halo-color": paper, "text-halo-width": 1.5 } } });
+    add.push(line("plot-contour-fine", 12, ["==", ["get", "index"], 1]));
+    // labels above road names (placed first where they collide) and below place names
+    add.push({ before: firstPlace || firstSymbol, layer: { id: "plot-contour-label", type: "symbol", source: tsrc, "source-layer": "contour", minzoom: 12, filter: index,
+      layout: { ...vis, "symbol-placement": "line", "symbol-spacing": 260, "text-max-angle": 40, "text-field": ["concat", ["to-string", ["get", "ele"]], " m"], "text-font": font || ["DIN Pro Regular", "Arial Unicode MS Regular"], "text-size": 10, "text-padding": 4 },
+      paint: { "text-color": grey(0.62), "text-halo-color": paper, "text-halo-width": 1.5 } } });
   }
   return { edits, add, sources };
 }
@@ -286,13 +289,14 @@ const view = () => {
 };
 
 function wireInteraction() {
-  map.on("click", "sites", (e) => { if (!picking) clickFn(e.features[0].properties.ama_id, e.features[0].properties.i); });
-  map.on("click", "dots", (e) => { if (!picking) clickFn(e.features[0].properties.ama_id, e.features[0].properties.i); });
+  const quiet = () => picking || performance.now() - pickedAt < 400;   // a radius was just drawn or set here
+  map.on("click", "sites", (e) => { if (!quiet()) clickFn(e.features[0].properties.ama_id, e.features[0].properties.i); });
+  map.on("click", "dots", (e) => { if (!quiet()) clickFn(e.features[0].properties.ama_id, e.features[0].properties.i); });
   for (const l of ["sites", "dots"]) {
     map.on("mousemove", l, (e) => { if (picking) return; map.getCanvas().style.cursor = "pointer"; const f = e.features[0]; hoverFn({ i: f.properties.i, id: f.properties.ama_id, point: e.point }); });
     map.on("mouseleave", l, () => { if (!picking) map.getCanvas().style.cursor = ""; hoverFn(null); });
   }
-  map.on("click", (e) => { if (picking) { const p = picking; picking = null; map.getCanvas().style.cursor = ""; p.resolve({ lon: e.lngLat.lng, lat: e.lngLat.lat }); } });
+  wireDraw();
   map.on("render", updateClusters);
   map.on("zoom", updateEntry);
   map.on("moveend", () => { updateEntry(); viewFn(view()); });
@@ -398,16 +402,123 @@ export function setSelection(s) {
   selPin.setLngLat([s.lon, s.lat]).addTo(map);
 }
 export const setHover = (s) => setOverlay("hover", s ? { type: "FeatureCollection", features: [pt(s.lon, s.lat)] } : EMPTY);
-export const setRadius = (r) => setOverlay("radius", r ? { type: "FeatureCollection", features: [circle(r.lon, r.lat, r.km), pt(r.lon, r.lat)] } : EMPTY);
+export function setRadius(r) {
+  radiusNow = r ? { lat: r.lat, lon: r.lon, km: r.km } : null;
+  setOverlay("radius", r ? { type: "FeatureCollection", features: [circle(r.lon, r.lat, r.km), pt(r.lon, r.lat)] } : EMPTY);
+  if (map) placeHandles(r);
+}
 export const radiusBounds = (r) => { const ring = circle(r.lon, r.lat, r.km, 32).geometry.coordinates[0]; const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]); return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]]; };
 
-// One click on the map gives a point; cancelPick() abandons it.
+// ---- radius by direct manipulation (owner, R2.2). With the tool on (pickPoint), press on the
+// map and drag outward: the press is the centre, the drag the radius, the distance shown live; a
+// plain click sets only the centre. On touch, touch and hold, then drag: until the hold fires,
+// pan and pinch work as usual. Once a radius is set, two handles edit it: drag the centre to move
+// it, the edge handle to resize it. Every finished gesture is reported once (onRadiusEdit or the
+// pickPoint promise); while dragging only the drawing changes, so nothing is recounted.
+let pickedAt = -1e9, live = null, radiusNow = null, handles = null, radiusEditFn = () => {};
+export const onRadiusEdit = (fn) => { radiusEditFn = fn; };
+const R_EARTH = 6371.0088, rad = Math.PI / 180;
+export function kmBetween(a, b) {
+  const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
+  return 2 * R_EARTH * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function destination(lon, lat, km, bearing) {
+  const d = km / R_EARTH, θ = bearing * rad, φ1 = lat * rad, λ1 = lon * rad;
+  const φ2 = Math.asin(Math.sin(φ1) * Math.cos(d) + Math.cos(φ1) * Math.sin(d) * Math.cos(θ));
+  const λ2 = λ1 + Math.atan2(Math.sin(θ) * Math.sin(d) * Math.cos(φ1), Math.cos(d) - Math.sin(φ1) * Math.sin(φ2));
+  return { lon: λ2 / rad, lat: φ2 / rad };
+}
+const fmtKm = (k) => (k < 1 ? `${Math.round(k * 1000)} m` : k < 10 ? `${k.toFixed(2)} km` : k < 100 ? `${k.toFixed(1)} km` : `${Math.round(k)} km`);
+const ll = (e) => ({ lon: e.lngLat.lng, lat: e.lngLat.lat });
+// live drawing goes straight to the source; the set radius (overlay.radius) is put back after
+const drawCircle = (c, km) => map.getSource("radius")?.setData({ type: "FeatureCollection", features: [circle(c.lon, c.lat, km), pt(c.lon, c.lat)] });
+const restoreCircle = () => map.getSource("radius")?.setData(overlay.radius);
+// the live distance, beside the pointer or the edge handle
+function showLive(text, lngLat) {
+  if (!live) { live = document.createElement("div"); live.className = "r-live"; live.setAttribute("role", "status"); map.getContainer().append(live); }
+  const p = map.project([lngLat.lon, lngLat.lat]);
+  live.textContent = text; live.hidden = false;
+  live.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
+}
+const hideLive = () => { if (live) live.hidden = true; };
+
+function wireDraw() {
+  let start = null, startPx = null, drawing = false, hold = 0, touchStartPx = null;
+  const MOVE_PX = 6;
+  const update = (e) => {
+    const k = kmBetween(start, ll(e));
+    drawCircle(start, k); showLive(fmtKm(k), ll(e));
+  };
+  const finish = (e) => {
+    const p = picking; picking = null; pickedAt = performance.now();
+    const moved = drawing && e && Math.hypot(e.point.x - startPx.x, e.point.y - startPx.y) > MOVE_PX;
+    const r = moved ? { ...start, km: kmBetween(start, ll(e)) } : start;
+    start = null; drawing = false; hideLive(); map.getCanvas().style.cursor = "";
+    map.dragPan.enable();
+    if (!moved) restoreCircle();
+    p && p.resolve(r);
+  };
+  // mouse: the press starts the drawing (and stops the map from panning)
+  map.on("mousedown", (e) => {
+    if (!picking || e.originalEvent.button !== 0) return;
+    e.preventDefault();
+    start = ll(e); startPx = e.point; drawing = true;
+  });
+  map.on("mousemove", (e) => {
+    if (!drawing || !start || e.originalEvent.type.startsWith("touch")) return;
+    if (Math.hypot(e.point.x - startPx.x, e.point.y - startPx.y) > MOVE_PX) update(e);
+  });
+  map.on("mouseup", (e) => { if (picking && drawing) finish(e); });
+  // touch: hold still, then drag; a tap sets the centre
+  map.on("touchstart", (e) => {
+    if (!picking) return;
+    clearTimeout(hold);
+    if (e.points.length !== 1) return;   // pinch: leave it to the map
+    touchStartPx = e.point; const at = ll(e);
+    hold = setTimeout(() => { start = at; startPx = touchStartPx; drawing = true; map.dragPan.disable(); showLive("0 m", at); }, 450);
+  });
+  map.on("touchmove", (e) => {
+    if (!picking) return;
+    if (!drawing) { if (touchStartPx && Math.hypot(e.point.x - touchStartPx.x, e.point.y - touchStartPx.y) > MOVE_PX * 2) clearTimeout(hold); return; }
+    e.preventDefault(); update(e);
+  });
+  map.on("touchend", (e) => {
+    if (!picking) return;
+    clearTimeout(hold);
+    if (drawing) { finish(e); return; }
+    if (touchStartPx && e.points.length === 0 && Math.hypot(e.point.x - touchStartPx.x, e.point.y - touchStartPx.y) <= MOVE_PX * 2) { start = ll(e); startPx = e.point; finish(null); }
+    touchStartPx = null;
+  });
+  map.on("touchcancel", () => { clearTimeout(hold); if (drawing) { drawing = false; start = null; hideLive(); map.dragPan.enable(); restoreCircle(); } });
+}
+
+// Handles on a set radius: the centre (move) and a point on its edge, due east (resize).
+function placeHandles(r) {
+  if (!r) { if (handles) { handles.c.remove(); handles.e.remove(); handles = null; } return; }
+  if (!handles) {
+    const el = (cls, label) => { const d = document.createElement("div"); d.className = `r-handle ${cls}`; d.title = label; d.setAttribute("aria-hidden", "true"); return d; };
+    const c = new lib.Marker({ element: el("r-c", "Drag to move the centre"), draggable: true, anchor: "center" });
+    const e = new lib.Marker({ element: el("r-e", "Drag to change the distance"), draggable: true, anchor: "center" });
+    const centreAt = () => { const p = c.getLngLat(); return { lon: p.lng, lat: p.lat }; };
+    c.on("drag", () => { const o = centreAt(), d = destination(o.lon, o.lat, radiusNow.km, 90); e.setLngLat([d.lon, d.lat]); drawCircle(o, radiusNow.km); showLive(fmtKm(radiusNow.km), d); });
+    c.on("dragend", () => { hideLive(); pickedAt = performance.now(); radiusEditFn({ ...centreAt(), km: radiusNow.km }); });
+    const kmNow = () => { const p = e.getLngLat(); return kmBetween(radiusNow, { lon: p.lng, lat: p.lat }); };
+    e.on("drag", () => { const k = kmNow(), p = e.getLngLat(); drawCircle(radiusNow, k); showLive(fmtKm(k), { lon: p.lng, lat: p.lat }); });
+    e.on("dragend", () => { hideLive(); pickedAt = performance.now(); radiusEditFn({ lat: radiusNow.lat, lon: radiusNow.lon, km: Math.max(0.05, kmNow()) }); });
+    handles = { c, e };
+  }
+  const d = destination(r.lon, r.lat, r.km, 90);
+  handles.c.setLngLat([r.lon, r.lat]).addTo(map);
+  handles.e.setLngLat([d.lon, d.lat]).addTo(map);
+}
+
+// Tool on: resolves with { lon, lat } for a click, or { lon, lat, km } for a drawn radius.
 export function pickPoint() {
   cancelPick();
   map.getCanvas().style.cursor = "crosshair";
   return new Promise((resolve, reject) => { picking = { resolve, reject }; });
 }
-export function cancelPick() { if (picking) { const p = picking; picking = null; map.getCanvas().style.cursor = ""; p.reject(new Error("cancelled")); } }
+export function cancelPick() { if (picking) { const p = picking; picking = null; hideLive(); map.dragPan.enable(); restoreCircle(); map.getCanvas().style.cursor = ""; p.reject(new Error("cancelled")); } }
 
 // Basemap: "map" or "satellite". Satellite is Mapbox only.
 export const hasSatellite = () => provider === "mapbox";

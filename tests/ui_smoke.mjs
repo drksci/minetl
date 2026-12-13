@@ -278,7 +278,8 @@ async function checkLight(browser, baseUrl, errors) {
       halos: ["settlement-major-label", "settlement-minor-label", "settlement-subdivision-label", "state-label"].every((id) => get("paint", id, "text-halo-color") === "#ffffff" && get("paint", id, "text-halo-width") >= 1),
       capital: JSON.stringify(get("paint", "settlement-major-label", "text-color")).includes("capital"), stateZoom: get("zoom", "state-label"),
       fills: get("layout", "landuse", "visibility"), contour: added["plot-contour"] && added["plot-contour"].minzoom, contourBelowRoads: pos("plot-contour") <= order.indexOf("tunnel-simple"),
-      labelsBelowPlaces: pos("plot-contour-label") === order.indexOf("road-label-simple"), coast: !!added["plot-water"], contourFont: JSON.stringify(added["plot-contour-label"].layout["text-font"]),
+      labelsBelowPlaces: pos("plot-contour-label") === order.indexOf("settlement-subdivision-label") && pos("plot-contour-label") > order.indexOf("road-label-simple"),
+      contourInk: JSON.stringify(added["plot-contour"].paint["line-color"]), fineFrom: added["plot-contour-fine"] && added["plot-contour-fine"].minzoom, coast: !!added["plot-water"], contourFont: JSON.stringify(added["plot-contour-label"].layout["text-font"]),
     };
   });
   check(plan.countryInk && plan.country6 > plan.state6 && plan.stateDash && plan.coast && plan.fills === "none",
@@ -287,8 +288,181 @@ async function checkLight(browser, baseUrl, errors) {
     "basemap plan: roads graded by class, road names from zoom 12, no points of interest");
   check(plan.halos && plan.capital && plan.stateZoom && plan.stateZoom[0] === 4.6,
     "basemap plan: place names with paper halos, capitals marked, region names only above the entry zoom (where the region cards are not)");
+  const inkOf = (rgb) => 1 - Number(/rgb\((\d+)/.exec(rgb)[1]) / 255;
+  const [idxInk, lineInk] = JSON.parse(plan.contourInk).slice(2).map(inkOf);
+  check(plan.fineFrom === 12 && idxInk >= 0.5 && lineInk >= 0.3, `basemap plan: contours legible under town streets (all lines from zoom 12; ink ${Math.round(lineInk * 100)} %, index lines ${Math.round(idxInk * 100)} %)`);
   check(plan.contour === 11 && plan.ownSource && plan.contourBelowRoads && plan.labelsBelowPlaces && plan.contourFont === '["DIN Pro Regular"]',
-    "basemap plan: contours from zoom 11 from the style's own terrain source, under the roads, their labels under the place names, in the style's own label font");
+    "basemap plan: contours from zoom 11 from the style's own terrain source, under the roads, their labels above road names and under place names, in the style's own label font");
+  await ctx.close();
+}
+
+// Why a site matched (R2.2): matched values are marked in the rows and the drawer, and the drawer
+// says "Matched on" in the chips' words; nothing is marked when no filter is active. The radius
+// is drawn by dragging on the map, then moved and resized by its handles.
+async function checkMatchAndRadius(browser, baseUrl, errors) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ama.induction.v1", "1"); } catch { /* storage blocked */ } });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", (e) => errors.push(`match/radius: ${e}`));
+  await pg.goto(baseUrl);
+  await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  await pg.waitForSelector("#results .row");
+  await pg.click("#results .row"); await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const none = await pg.evaluate(() => document.querySelectorAll("#results .hit, #drawer .hit, .dr-match").length);
+  check(none === 0, `no filter active (the default status group only): nothing is marked (${none} marks)`);
+  await pg.keyboard.press("Escape");
+
+  // The search box (the parent's release check): typing marks the text in the names on screen,
+  // in Table and in List, without filtering; Enter opens the top site and its drawer marks the
+  // searched text and says "Matched on Search". Real explore file, real names.
+  const typedRows = async () => pg.$$eval("#results .row", (rs) => rs.map((r) => ({ name: (r.querySelector(".t-n, .row-n")?.textContent || "").toLowerCase(), marks: [...r.querySelectorAll("mark.hit")].map((m) => m.textContent.toLowerCase()) })));
+  const v0 = await pg.evaluate(() => { const c = window.amaMap.getCenter(); return { center: [c.lng, c.lat], zoom: window.amaMap.getZoom() }; });
+  const cBefore = await pg.evaluate(() => Number(document.querySelector("#count").dataset.count));
+  await pg.click("#q"); await pg.keyboard.type("reef", { delay: 20 }); await pg.waitForTimeout(400);
+  const tt = await typedRows();
+  await pg.evaluate(() => document.querySelector('[data-density="list"]').click()); await pg.waitForTimeout(300);
+  const tl = await typedRows();
+  const okRows = (rs) => rs.some((r) => r.name.includes("reef")) && rs.every((r) => (r.name.includes("reef") ? r.marks.includes("reef") : r.marks.length === 0));
+  const suggest = await pg.$$eval("#jump-list mark.hit", (ms) => ms.map((m) => m.textContent.toLowerCase()));
+  const cAfter = await pg.evaluate(() => Number(document.querySelector("#count").dataset.count));
+  check(okRows(tt) && okRows(tl) && suggest.includes("reef") && cAfter === cBefore, `typing in the search box marks the text in the names on screen (Table ${tt.filter((r) => r.marks.length).length} rows, List ${tl.filter((r) => r.marks.length).length} rows, suggestions too) without filtering (${cBefore} sites before and after)`);
+  await pg.evaluate(() => document.querySelector('[data-density="table"]').click());
+  await pg.focus("#q"); await pg.keyboard.press("Enter");
+  await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const jd = await pg.evaluate(() => ({ h: document.querySelector("#dr-h mark.hit")?.textContent.toLowerCase(), line: document.querySelector(".dr-match")?.textContent.replace(/\s+/g, " ").trim() || "" }));
+  check(jd.h === "reef" && /Matched on Search “reef”/.test(jd.line), `Enter opens the top site; its drawer marks the searched text and says "${jd.line}"`);
+  await pg.keyboard.press("Escape");
+  // Enter flew the map to that site: put the view back for the checks that follow
+  await pg.evaluate((v) => window.amaMap.jumpTo(v), v0);
+  await pg.waitForFunction(() => window.ama.result() && window.ama.result().inView > 1000, null, { timeout: 15000 }).catch(() => {});
+
+  const go = async (hash) => { await pg.evaluate((h) => { location.hash = h; }, hash); await pg.waitForFunction(() => window.ama.result() && document.body.dataset.ready === "1"); await pg.waitForTimeout(400); };
+  await go("#/?leg=0&c=AU&q=reef&st=CLOSED");
+  const rows = () => pg.$$eval("#results .row", (rs) => rs.slice(0, 8).map((r) => ({
+    name: [...r.querySelectorAll("mark.hit")].map((m) => m.textContent.toLowerCase()),
+    comm: [...r.querySelectorAll(".t-c .hit, .row-c .hit")].map((m) => m.textContent),
+    status: !!r.querySelector(".t-s.hit, .mark.hit") })));
+  const t = await rows();
+  check(t.length > 0 && t.every((r) => r.name.includes("reef") && r.comm.length === 1 && /^au$|^gold$/i.test(r.comm[0]) && r.status),
+    `table rows mark the matched name part, commodity and status (${t.length} rows; first: ${JSON.stringify(t[0])})`);
+  await pg.click('[data-density="list"]'); await pg.waitForTimeout(300);
+  const l = await rows();
+  check(l.length > 0 && l.every((r) => r.name.includes("reef") && r.comm.length === 1 && r.status), "list rows mark the same");
+  await pg.click('[data-density="table"]');
+  await pg.click("#results .row"); await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const dr = await pg.evaluate(() => ({ name: document.querySelector("#dr-h mark.hit")?.textContent, comm: [...document.querySelectorAll(".dr-comm .hit")].map((x) => x.textContent), status: !!document.querySelector(".dr-meta .mark.hit"), line: document.querySelector(".dr-match")?.textContent.replace(/\s+/g, " ").trim() }));
+  check(/reef/i.test(dr.name || "") && dr.comm.join() === "Gold" && dr.status && /^Matched on/.test(dr.line) && /Commodity Gold/.test(dr.line) && /Status Closed/.test(dr.line) && /Name contains “reef”/.test(dr.line),
+    `the drawer marks matches in place and says "${dr.line}"`);
+  await pg.keyboard.press("Escape");
+
+  // Radius: draw by dragging, live distance, no recount while drawing
+  await go("#/?leg=0&v=147.0000,-37.5000,8.00");
+  await pg.click("#radius-btn"); await pg.waitForSelector("#pick-hint:not([hidden])");
+  const box = await pg.locator("#map").boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const before = await pg.evaluate(() => { window.__r0 = window.ama.result(); return true; });
+  await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.mouse.move(cx + 120, cy, { steps: 8 });
+  const mid = await pg.evaluate(() => ({ live: (() => { const e = document.querySelector(".r-live"); return e && !e.hidden ? e.textContent : ""; })(), same: window.ama.result() === window.__r0, r: window.ama.state().radius }));
+  await pg.mouse.up();
+  await pg.waitForFunction(() => window.ama.state().radius && /[?&]r=/.test(location.hash));
+  await pg.waitForTimeout(400);
+  const want = await pg.evaluate(([a, b]) => { const m = window.amaMap, p = m.unproject(a), q = m.unproject(b), r = Math.PI / 180; const h = Math.sin(((q.lat - p.lat) * r) / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(q.lat * r) * Math.sin(((q.lng - p.lng) * r) / 2) ** 2; return 2 * 6371.0088 * Math.asin(Math.sqrt(h)); }, [[box.width / 2, box.height / 2], [box.width / 2 + 120, box.height / 2]]);
+  const r1 = await pg.evaluate(() => ({ r: window.ama.state().radius, sort: window.ama.state().sort, head: document.querySelector("#thead .num").textContent, first: document.querySelector("#results .row .num")?.textContent || "" }));
+  check(before && /km/.test(mid.live) && mid.same && !mid.r && Math.abs(r1.r.km - want) / want < 0.02 && r1.sort === "distance" && r1.head === "Dist." && /km|m$/.test(r1.first),
+    `press and drag draws a radius (live "${mid.live}", no recount while drawing; ${r1.r.km.toFixed(2)} km for ${want.toFixed(2)} km dragged), in the URL, distance column sorted`);
+  // resize by the edge handle, move by the centre handle
+  const drag = async (sel, dx, dy) => { const b = await pg.locator(sel).boundingBox(); await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down(); await pg.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(500); return pg.evaluate(() => window.ama.state().radius); };
+  const r2 = await drag(".r-handle.r-e", 60, 0);
+  const r3 = await drag(".r-handle.r-c", -50, 30);
+  check(r2.km > r1.r.km * 1.3 && Math.abs(r2.lat - r1.r.lat) < 1e-6 && Math.abs(r3.km - r2.km) < 1e-6 && (Math.abs(r3.lat - r2.lat) > 0.01 || Math.abs(r3.lon - r2.lon) > 0.01) && new RegExp(`r=${r3.lat.toFixed(5)}`).test(await pg.evaluate(() => location.hash)),
+    `the edge handle resizes (${r1.r.km.toFixed(1)} -> ${r2.km.toFixed(1)} km) and the centre handle moves it; the URL follows`);
+  // Esc clears it; a click with the tool sets only the centre; the km box still works
+  await pg.evaluate(() => document.activeElement && document.activeElement.blur());
+  await pg.keyboard.press("Escape");
+  await pg.waitForFunction(() => !window.ama.state().radius && !/[?&]r=/.test(location.hash), null, { timeout: 5000 }).catch(() => {});
+  const cleared = await pg.evaluate(() => !window.ama.state().radius);
+  await pg.click("#radius-btn"); await pg.mouse.click(cx - 40, cy + 20);
+  await pg.waitForFunction(() => window.ama.state().radius, null, { timeout: 5000 }).catch(() => {});
+  const clicked = await pg.evaluate(() => window.ama.state().radius);
+  await pg.fill("#rkm", "5"); await pg.press("#rkm", "Enter"); await pg.locator("#rkm").blur();
+  await pg.waitForFunction(() => window.ama.state().radius && window.ama.state().radius.km === 5, null, { timeout: 5000 }).catch(() => {});
+  check(cleared && clicked && clicked.km === 20 && (await pg.evaluate(() => window.ama.state().radius.km)) === 5, "Esc clears the radius; a plain click sets the centre (20 km); the km box still sets the distance");
+  await ctx.close();
+
+  // Touch: hold, then drag, draws; a quick swipe still pans the map.
+  const tc = await browser.newContext({ viewport: { width: 1280, height: 900 }, hasTouch: true });
+  await tc.addInitScript(() => { try { localStorage.setItem("ama.induction.v1", "1"); } catch { /* storage blocked */ } });
+  const tp = await tc.newPage();
+  tp.on("pageerror", (e) => errors.push(`touch radius: ${e}`));
+  await tp.goto(baseUrl + "#/?leg=0&v=147.0000,-37.5000,8.00");
+  await tp.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  const cdp = await tc.newCDPSession(tp);
+  const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const tb = await tp.locator("#map").boundingBox(), tx = tb.x + tb.width / 2, ty = tb.y + tb.height / 2;
+  await tp.click("#radius-btn");
+  const c0 = await tp.evaluate(() => window.amaMap.getCenter().lng);
+  await touch("touchStart", tx, ty); for (let k = 1; k <= 6; k++) { await touch("touchMove", tx - k * 20, ty); await tp.waitForTimeout(16); } await touch("touchEnd");
+  await tp.waitForTimeout(600);
+  const swipe = await tp.evaluate((c) => ({ moved: Math.abs(window.amaMap.getCenter().lng - c) > 0.01, r: window.ama.state().radius }), c0);
+  await touch("touchStart", tx, ty); await tp.waitForTimeout(700);
+  for (let k = 1; k <= 6; k++) { await touch("touchMove", tx + k * 15, ty); await tp.waitForTimeout(30); }
+  await touch("touchEnd");
+  await tp.waitForFunction(() => window.ama.state().radius, null, { timeout: 5000 }).catch(() => {});
+  const held = await tp.evaluate(() => window.ama.state().radius);
+  check(swipe.moved && !swipe.r && held && held.km > 0.5, `touch: a swipe still pans with the tool on; hold then drag draws a radius (${held ? held.km.toFixed(1) + " km" : "none"})`);
+  await tc.close();
+}
+
+// Status words (owner, 2026-12-13): every status shown is one word from the vocabulary's labels
+// (catalog/ontology/site_status.yaml via explore/index.json), never a code; "Legacy" appears nowhere.
+async function checkStatusWords(browser, baseUrl, errors) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ama.induction.v1", "1"); } catch { /* storage blocked */ } });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", (e) => errors.push(`status words: ${e}`));
+  await pg.goto(baseUrl);
+  await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  const vocab = await pg.evaluate(async () => (await (await fetch("data/gold/explore/index.json")).json()).status);
+  const words = new Set(vocab.labels);
+  const retired = /Legacy|Abandoned & closed|Abandoned and closed/i;   // words the owner retired
+  const legacyText = await pg.evaluate((re) => { const r = new RegExp(re, "i"); return r.test(document.body.innerText) || r.test([...document.querySelectorAll("[title], [aria-label]")].map((e) => (e.getAttribute("title") || "") + (e.getAttribute("aria-label") || "")).join(" ")); }, retired.source);
+  // Owner rule: nothing source-specific in facets. No facet title, note or value holds a source id,
+  // and no note names a region (or a region code) as the reason for coverage; the Region facet's
+  // own values are regions, so they are the one exception.
+  const facetText = await pg.evaluate(() => {
+    const out = [];
+    for (const sec of document.querySelectorAll("#facets .fs")) {
+      const region = sec.dataset.facet === "admin1";
+      for (const e of sec.querySelectorAll(".fs-t, .fs-note")) out.push({ t: e.textContent + " " + (e.getAttribute("title") || ""), note: e.classList.contains("fs-note") });
+      if (!region) for (const e of sec.querySelectorAll(".fv")) out.push({ t: e.textContent + " " + (e.getAttribute("title") || ""), note: false });
+    }
+    for (const e of document.querySelectorAll("#facets > p, #facets .fp-na")) out.push({ t: e.textContent + " " + (e.getAttribute("title") || ""), note: true });
+    return out;
+  });
+  const srcIds = await pg.evaluate(async () => Object.keys(await (await fetch("data/gold/sources.json")).json()));
+  const regionWords = await pg.evaluate(async () => (await (await fetch("data/gold/regions.json")).json()).regions.flatMap((r) => [r.code, r.name, r.code.split("-").pop()]).filter(Boolean));
+  const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const leaks = facetText.flatMap(({ t, note }) => [...srcIds.filter((id) => t.includes(id)), ...(note ? regionWords.filter((w) => new RegExp(`(^|[^A-Za-z0-9])${esc(w)}([^A-Za-z0-9]|$)`).test(t)) : [])]);
+  check(facetText.length > 20 && srcIds.length > 5 && leaks.length === 0, `no facet title, note or value names a source, and no facet note names a region (${facetText.length} texts checked) ${[...new Set(leaks)].join(", ")}`);
+  const groupShown = await pg.evaluate(() => [document.querySelector("#legacy-switch .switch-l")?.textContent.trim(), [...document.querySelectorAll("#chips .chip-l")].map((e) => e.textContent.trim())]);
+  // every status: show them all, with a mothballed site in the table and the drawer
+  await pg.evaluate(() => { location.hash = "#/?leg=0&st=CARE_MAINTENANCE,CLOSED"; });
+  await pg.waitForFunction(() => window.ama.state().status.length === 2 && window.ama.result());
+  await pg.waitForTimeout(400);
+  await pg.evaluate(() => { const m = document.querySelector("#status-more"); if (m) m.hidden = false; });
+  await pg.click("#results .row"); await pg.waitForSelector("#drawer:not([hidden]) h2");
+  const seen = await pg.evaluate(() => ({
+    facet: [...document.querySelectorAll('#facets .fv[data-f="status"] .fv-l')].map((e) => e.textContent.trim()),
+    legend: [...document.querySelectorAll(".legend .mark")].map((e) => e.textContent.trim()).filter((t) => t !== "Other"),
+    row: [...document.querySelectorAll("#results .row .t-s, #results .row .mark")].map((e) => e.textContent.trim()),
+    drawer: [...document.querySelectorAll("#drawer .dr-meta .mark")].map((e) => e.textContent.trim()),
+    codes: /\b[A-Z]{3,}_[A-Z_]+\b|\bCARE_MAINTENANCE\b/.test(document.body.innerText),
+  }));
+  const all = [...seen.facet, ...seen.legend, ...seen.row, ...seen.drawer];
+  const bad = all.filter((w) => !words.has(w));
+  check(/^[A-Z][a-z]+$/.test(vocab.group.label) && groupShown[0] === vocab.group.label && groupShown[1].includes(vocab.group.label),
+    `the status group is one word from the vocabulary ("${vocab.group.label}") on its toggle and chip`);
+  check(vocab.labels.length === 9 && vocab.labels.every((w) => /^[A-Z][a-z]+$/.test(w)) && seen.facet.length === 9 && seen.row.length > 0 && seen.drawer.length === 1 && bad.length === 0 && !seen.codes && !legacyText,
+    `every status shown (facet, legend, table, drawer) is one word from the vocabulary (${vocab.labels.join(", ")}); no code, and neither "Legacy" nor "Abandoned & closed" on the page ${bad.join(", ")}`);
   await ctx.close();
 }
 
@@ -379,7 +553,7 @@ async function run(label, baseUrl, opts = {}) {
         const zr = (id) => (m.getLayer(id) ? [m.getLayer(id).minzoom ?? 0, m.getLayer(id).maxzoom ?? 24] : null);
         const showsAt = (id, z) => { const r = zr(id); return vis(id) && r && z >= r[0] && z < r[1]; };
         const out = { order: ids.indexOf("plot-water") < ids.indexOf("dots") && ids.indexOf("plot-contour-label") < ids.indexOf("dots") && ids.slice(-1)[0] === "radius-centre" };
-        for (const [id, z, want] of [["admin-0-boundary", 3, true], ["admin-1-boundary", 5, true], ["plot-water", 3, true], ["road-simple", 8, true], ["settlement-major-label", 5, true], ["settlement-minor-label", 9, true], ["state-label", 4, false], ["state-label", 6, true], ["road-label-simple", 10, false], ["road-label-simple", 13, true], ["plot-contour", 10, false], ["plot-contour", 12, true], ["plot-contour-fine", 15, true], ["plot-contour-label", 13, true], ["poi-label", 15, false]])
+        for (const [id, z, want] of [["admin-0-boundary", 3, true], ["admin-1-boundary", 5, true], ["plot-water", 3, true], ["road-simple", 8, true], ["settlement-major-label", 5, true], ["settlement-minor-label", 9, true], ["state-label", 4, false], ["state-label", 6, true], ["road-label-simple", 10, false], ["road-label-simple", 13, true], ["plot-contour", 10, false], ["plot-contour", 12, true], ["plot-contour-fine", 11.5, false], ["plot-contour-fine", 12.5, true], ["plot-contour-label", 13, true], ["poi-label", 15, false]])
           out[`${id}@${z}`] = showsAt(id, z) === want;
         return out;
       });
@@ -398,11 +572,13 @@ async function run(label, baseUrl, opts = {}) {
   const outside = await page.evaluate(() => !!document.querySelector('#crumbs a[href="#/outside"]') && !document.querySelector('#crumbs a[href="#/outside"]').offsetParent);
   check(outside, "sites outside catalogued countries are offered only as an explicit choice (a link in the area menu, not in the map)");
 
-  // Legacy only is a default chip; removing it shows every status (was the "view" select).
-  await page.click('#chips .chip-x[aria-label="Remove Legacy only"]');
+  // The status group (was "Legacy only"; one word from the vocabulary, renamed by the owner) is a
+  // default chip; removing it shows every status (was the "view" select).
+  const group = await page.evaluate(async () => (await (await fetch("data/gold/explore/index.json")).json()).status.group.label);
+  await page.click(`#chips .chip-x[aria-label="Remove ${group}"]`);
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) > n, n0);
   const n1 = await count();
-  check(n1 > n0 && /leg=0/.test(page.url()), `removing "Legacy only" changes count (${n0} -> ${n1}) and URL`);
+  check(n1 > n0 && /leg=0/.test(page.url()), `removing "${group}" changes count (${n0} -> ${n1}) and URL`);
   // the region with the most sites (a small one may hold none of what later checks look for)
   const opt = await page.$$eval('#facets .fv[data-f="admin1"]', (bs) => bs.sort((a, b) => Number(b.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")) - Number(a.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")))[0].dataset.v);
   await page.click(`#facets .fv[data-f="admin1"][data-v="${opt}"]`);
@@ -444,20 +620,24 @@ async function run(label, baseUrl, opts = {}) {
     };
     const others = (skip) => (i) => Object.entries(pass).every(([k, f]) => k === skip || f(i));
     const N = X.lat.length;
-    let total = 0, gold = 0, closed = 0, nsw = 0;
-    const gi = codes.indexOf("AU"), ci = meta.status.values.indexOf("CLOSED"), ni = meta.admin1.values.indexOf("AU-NSW");
+    let total = 0, gold = 0, closed = 0, nsw = 0, deep = 0, deepNone = 0;
+    const di = meta.depth.values.indexOf("ge30"), dn = meta.depth.values.indexOf(null), gi = codes.indexOf("AU"), ci = meta.status.values.indexOf("CLOSED"), ni = meta.admin1.values.indexOf("AU-NSW");
     for (let i = 0; i < N; i++) {
-      if (others(null)(i)) total++;
+      if (others(null)(i)) { total++; if (X.depth[i] === di) deep++; if (X.depth[i] === dn) deepNone++; }
       if (others("commodity")(i)) for (let k = X.coff[i]; k < X.coff[i + 1]; k++) if (X.cval[k] === gi) gold++;
       if (others("status")(i) && X.status[i] === ci) closed++;
       if (others("admin1")(i) && X.admin1[i] === ni) nsw++;
     }
     const shown = (sel) => Number(document.querySelector(sel).textContent.replace(/[^0-9]/g, ""));
-    return { total, gold, closed, nsw, shownTotal: Number(document.querySelector("#count").dataset.count),
+    return { total, gold, closed, nsw, deep, deepNone, shownDeep: shown('#facets .fv[data-f="depth"][data-v="ge30"] .fv-n'), shownDeepNone: shown('#facets .fv[data-f="depth"][data-v="none"] .fv-n'), shownTotal: Number(document.querySelector("#count").dataset.count),
       shownGold: shown('#facets .fv[data-f="commodity"][data-v="AU"] .fv-n'), shownClosed: shown('#facets .fv[data-f="status"][data-v="CLOSED"] .fv-n'), shownNsw: shown('#facets .fv[data-f="admin1"][data-v="AU-NSW"] .fv-n') };
   });
   check(brute.total === brute.shownTotal && brute.gold === brute.shownGold && brute.closed === brute.shownClosed && brute.nsw === brute.shownNsw && brute.total > 0,
     `facet counts equal a brute-force count in the page (total ${brute.shownTotal}/${brute.total}, Gold ${brute.shownGold}/${brute.gold}, Closed ${brute.shownClosed}/${brute.closed}, NSW ${brute.shownNsw}/${brute.nsw})`);
+  const depthText = await page.$eval('#facets [data-facet="depth"]', (e) => e.textContent + " " + e.title + " " + [...e.querySelectorAll("[title]")].map((x) => x.title).join(" "));
+  const nameless = await page.evaluate((t) => { const m = window.ama.meta; return ![...m.admin1.values, ...m.admin1.names].filter(Boolean).some((w) => new RegExp(`(^|[^A-Za-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9]|$)`).test(t)) && !/\bau_[a-z_]+\b/.test(t); }, depthText);
+  check(nameless, "Depth facet text names no region, state code or source id");
+  check(brute.deepNone > 0 && brute.deep === brute.shownDeep && brute.deepNone === brute.shownDeepNone, `Depth facet counts equal a brute-force count over the facet file (30 m and more ${brute.shownDeep}/${brute.deep}, Unknown ${brute.shownDeepNone}/${brute.deepNone})`);
 
   // Facet update budget: toggle a value several times and read the measured round trip. Measured
   // once the background query engine has finished loading, so the figure is the explorer's own
@@ -543,6 +723,8 @@ async function run(label, baseUrl, opts = {}) {
 
   await checkLight(browser, baseUrl, errors);
   await checkPanels(browser, baseUrl, errors);
+  await checkMatchAndRadius(browser, baseUrl, errors);
+  await checkStatusWords(browser, baseUrl, errors);
 
   // Phone: the map fills the screen, filters and results are sheets, the drawer a full sheet;
   // nothing may scroll sideways in any of those states.

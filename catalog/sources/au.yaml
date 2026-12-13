@@ -151,6 +151,7 @@ au_nat_mineview:
   country: AU
   admin1: null
   priority: 90
+  derived_from: [au_sa_mindep, au_qld_minocc, au_nt_modat, au_nsw_mineview, au_wa_minedex, au_vic_minsite, au_tas_minocc, au_act_minocc, au_vic_mineralp]   # compiled from the state surveys' own records: counts once with a state record that names the same value (SPEC-UOD 4.3)
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
   type_name: erl:MineView
@@ -201,6 +202,7 @@ au_nat_deposits:
   country: AU
   admin1: null
   priority: 110
+  derived_from: [au_sa_mindep, au_qld_minocc, au_nt_modat, au_nsw_mineview, au_wa_minedex, au_vic_minsite, au_tas_minocc, au_act_minocc, au_vic_mineralp]   # compiled from the state surveys' own records: counts once with a state record that names the same value (SPEC-UOD 4.3)
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
   type_name: ama:MineralDeposits
@@ -224,6 +226,7 @@ au_nat_occurrences:
   country: AU
   admin1: null
   priority: 120
+  derived_from: [au_sa_mindep, au_qld_minocc, au_nt_modat, au_nsw_mineview, au_wa_minedex, au_vic_minsite, au_tas_minocc, au_act_minocc, au_vic_mineralp]   # compiled from the state surveys' own records: counts once with a state record that names the same value (SPEC-UOD 4.3)
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
   type_name: erl:MineralOccurrenceView

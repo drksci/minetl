@@ -4,7 +4,7 @@
 //   3. the facet engine (a worker) reads explore/all.json: facets, counts, results, URL state
 //   4. DuckDB-WASM loads in the background, for the drawer's source rows and the full pages
 import { openDb, getJson, query, siteDetail, DATA } from "./db.js";
-import { $, esc, n, mark, debounce, km, store, reducedMotion } from "./ui.js";
+import { $, esc, n, mark, debounce, km, store, reducedMotion, setStatusVocab, groupLabel } from "./ui.js";
 import { sitePage, sourcesPage, dataPage, aboutPage, outsidePage } from "./pages.js";
 import * as M from "./map.js";
 import { startEngine, runQuery } from "./engine.js";
@@ -15,12 +15,17 @@ import { Drawer } from "./drawer.js";
 import { renderCrumbs, wireJump, renderRadius, stateCards, updateStateCards, closeMenus } from "./area.js";
 import { Loader, induction } from "./stope.js";
 import { initPanels, setCounts as setBandCounts, peek } from "./panels.js";
+import { matchOf, hl, hit } from "./match.js";
 
 const ENTRY_ZOOM = 4.6;   // below this the map shows the entry view: every site as a dot, a card per state
 let index, sources, conn = null, dbPromise = null;
 let X = null, meta = null, features = null, idIndex = null, totals = null;
 let S = defaults(), R = null, lastMaskKey = "", loader, vlist, drawer, updateRail, cards = [], active = -1;
-let resizing = false, viewChanged = () => {};   // while a panel edge is dragged, view changes wait for the drop
+let resizing = false, viewChanged = () => {};
+// the search box jumps, it does not filter: what is typed is marked in the names on screen, and a
+// site opened from it shows the searched text in its drawer (match.js `look`)
+let jump = null;
+const look = () => { const t = ($("q").value || "").trim(); return { typed: t.length >= 2 ? t : "", jump }; };   // while a panel edge is dragged, view changes wait for the drop
 const ready = { map: null, engine: null };
 const phone = matchMedia("(max-width: 760px)");
 
@@ -31,7 +36,7 @@ const commodities = (i) => { const out = []; for (let k = X.coff[i]; k < X.coff[
 const findId = (id) => { if (!idIndex) { idIndex = new Map(); X.ids.forEach((v, i) => idIndex.set(v, i)); } const i = idIndex.get(String(id).replace(/^AMA-/, "")); return i ?? -1; };
 const inFilter = (i) => !R || !!R.mask[i];
 const padding = () => (phone.matches ? { top: 60, bottom: 90, left: 24, right: 24 } : 48);
-const engineFilter = (s) => ({ legacy: s.legacy, status: s.status, admin1: s.admin1, cInc: s.cInc, cExc: s.cExc, year: s.year, prod: s.prod, wtype: s.wtype, kind: s.kind, q: s.q, radius: s.radius });
+const engineFilter = (s) => ({ legacy: s.legacy, status: s.status, admin1: s.admin1, cInc: s.cInc, cExc: s.cExc, year: s.year, prod: s.prod, wtype: s.wtype, depth: s.depth, kind: s.kind, q: s.q, radius: s.radius });
 
 // Bounds of a set of rows, 2nd to 98th percentile so a few stray points do not zoom out to the world.
 function boundsOf(rows) {
@@ -96,7 +101,7 @@ function render() {
   tableColumns();
   paintThead();
   $("sb-results").textContent = n(R.inView);
-  const nf = S.status.length + S.admin1.length + S.cInc.length + S.cExc.length + (S.year ? 1 : 0) + S.prod.length + S.wtype.length + S.kind.length + (S.q ? 1 : 0) + (S.radius ? 1 : 0) + (S.legacy ? 0 : 1);
+  const nf = S.status.length + S.admin1.length + S.cInc.length + S.cExc.length + (S.year ? 1 : 0) + S.prod.length + S.wtype.length + S.depth.length + S.kind.length + (S.q ? 1 : 0) + (S.radius ? 1 : 0) + (S.legacy ? 0 : 1);
   $("sb-filters").textContent = nf ? String(nf) : "";
   setBandCounts(nf, n(R.inView));
   updateRail(S, c);
@@ -108,7 +113,7 @@ function render() {
   // results follow the filters and the view
   vlist.set(R.results, S.sel ? findId(S.sel) : -1, active);
   renderEmpty();
-  if (drawer.i >= 0) { drawer.position(); drawer.paintNearby(); }
+  if (drawer.i >= 0) { drawer.position(); drawer.paintNearby(); drawer.repaintMatch(); }
 }
 
 // Region cards in the entry view: a region with no matching site is not labelled (unless it is
@@ -142,7 +147,7 @@ function redrawMap(r) {
   });
 }
 
-const GROUP = { legacy: "Legacy only", status: "Status", admin1: "Region", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", q: "Name contains", radius: "Radius" };
+const GROUP = { get legacy() { return groupLabel(); }, status: "Status", admin1: "Region", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", depth: "Depth", q: "Name contains", radius: "Radius" };
 function renderEmpty() {
   const el = $("empty");
   if (R.total && R.inView) { el.hidden = true; $("results").hidden = false; return; }
@@ -186,17 +191,23 @@ function paintThead() {
   }
 }
 function rowHtml(i, sel, act) {
-  const st = statusOf(i), cs = commodities(i), names = cs.slice(0, 3).map((v) => v.name || v.code);
+  const st = statusOf(i), m = matchOf(i, S, X, meta, R && R.dist, look());
+  // matched commodities first, so the mark is in sight even where the list is cut short
+  let cs = commodities(i);
+  if (m && m.comm.size) cs = [...cs.filter((v) => m.comm.has(v.code)), ...cs.filter((v) => !m.comm.has(v.code))];
+  const cn = (v) => (v.name || v.code), cm = (v, t) => (m && m.comm.has(v.code) ? `<span class="hit">${esc(t)}</span>` : esc(t));
   const right = S.radius && R && R.dist ? km(R.dist[i]) : X.year[i] || "";
-  const a1 = meta.admin1.values[X.admin1[i]];
+  const rightHit = m && (m.dist || (m.year && !S.radius)) ? " hit" : "";
+  const a1 = meta.admin1.values[X.admin1[i]], name = X.name[i] || "(unnamed)";
+  const nm = X.name[i] ? hl(name, m && m.name) : esc(name);
   if (document.body.dataset.density === "table")
     return `<div class="row t${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
-      <span class="t-n"><i class="dot ${st.code}" title="${esc(st.label)}"></i><span>${esc(X.name[i] || "(unnamed)")}</span></span>
-      <span class="t-c" title="${esc(cs.map((v) => v.name || v.code).join(", "))}">${esc(cs.map((v) => (v.name ? v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.name : v.code)).join(" "))}</span>
-      <span class="t-s">${esc(st.label)}</span><span class="t-r mono mute" title="${esc(meta.admin1.names[X.admin1[i]] || "")}">${esc(a1 ? a1.split("-").pop() : "")}</span><span class="num">${right}</span></div>`;
+      <span class="t-n"><i class="dot ${st.code}" title="${esc(st.label)}"></i><span>${nm}</span></span>
+      <span class="t-c" title="${esc(cs.map(cn).join(", "))}">${cs.map((v) => cm(v, v.name ? v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.name : v.code)).join(" ")}</span>
+      <span class="t-s${hit(m && m.status)}">${esc(st.label)}</span><span class="t-r mono mute" title="${esc(meta.admin1.names[X.admin1[i]] || "")}"><span class="${hit(m && m.region)}">${esc(a1 ? a1.split("-").pop() : "")}</span></span><span class="num"><span class="${rightHit}">${right}</span></span></div>`;
   return `<div class="row${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
-    <div class="row-1"><span class="row-n">${esc(X.name[i] || "(unnamed)")}</span><span class="row-r mono">${right}</span></div>
-    <div class="row-2">${mark(st.code, st.label)}<span class="row-c">${esc(names.join(", "))}${cs.length > 3 ? ` +${cs.length - 3}` : ""}</span><span class="row-s mono">${esc(a1 ? a1.split("-")[1] : "")}</span></div></div>`;
+    <div class="row-1"><span class="row-n">${nm}</span><span class="row-r mono${rightHit}">${right}</span></div>
+    <div class="row-2">${m && m.status ? mark(st.code, st.label).replace('class="mark ', 'class="mark hit ') : mark(st.code, st.label)}<span class="row-c">${cs.slice(0, 3).map((v) => cm(v, cn(v))).join(", ")}${cs.length > 3 ? ` +${cs.length - 3}` : ""}</span><span class="row-s mono${hit(m && m.region)}">${esc(a1 ? a1.split("-")[1] : "")}</span></div></div>`;
 }
 
 // ---- selection and the drawer
@@ -253,7 +264,8 @@ async function moveRadius() {
   if (phone.matches) document.body.dataset.sheet = "";
   try {
     const p = await M.pickPoint();
-    act((s) => { s.radius = { lat: p.lat, lon: p.lon, km: s.radius ? s.radius.km : 20 }; s.sort = "distance"; }, { fitRadius: true });
+    // drawn: keep the view the radius was drawn in; clicked: the centre only, then fit
+    act((s) => { s.radius = { lat: p.lat, lon: p.lon, km: p.km ? Math.min(1000, Math.max(0.05, p.km)) : s.radius ? s.radius.km : 20 }; s.sort = "distance"; }, { fitRadius: !p.km });
   } catch { /* cancelled */ } finally { $("pick-hint").hidden = true; }
 }
 
@@ -377,6 +389,7 @@ async function init() {
     let ex;
     [index, sources, ex] = await Promise.all([getJson("index.json"), getJson("sources.json"), getJson("explore/index.json").catch(() => null)]);
     index.outside = index.sites.filter((e) => !e.country).reduce((a, e) => a + e.rows, 0);
+    setStatusVocab(ex && ex.status);
     const catalogued = index.points?.all?.n ?? 0;
     loader.done("index", `${index.sites.length} files · ${n(catalogued)} sites`);
     const { parts, params } = parseHash();
@@ -399,20 +412,19 @@ async function init() {
         $("count").textContent = `${n(p.n)} sites`; $("count").dataset.count = p.n;
       }
       document.body.dataset.firstPointsMs = Math.round(performance.now() - t0);
-      loader.done("points", `${n(p.n)} legacy sites drawn`);
+      loader.done("points", `${n(p.n)} ${groupLabel().toLowerCase()} sites drawn`);
     } else loader.done("points", "skipped: the URL asks for a filtered view");
     const L = await ready.engine;
     X = { ...L.cols, name: L.name, ids: L.ids }; meta = L.meta;
     features = X.ids.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [X.lon[i], X.lat[i]] }, properties: { ama_id: "AMA-" + id, i, s: meta.status.values[X.status[i]] } }));
     const all = await runQuery({ legacy: false }, null, "name", { latest: false });
-    let wtNone = meta.working_type.values.indexOf(null);
-    // which regions' sources record each optional field, said beside its facet
-    const cov = { year: new Set(), prod: new Set(), wtype: new Set() };
-    const pNone = meta.production.values.indexOf(null), wNone = meta.working_type.values.indexOf(null);
-    for (let i = 0; i < X.year.length; i++) { if (X.year[i]) cov.year.add(X.admin1[i]); if (X.prod[i] !== pNone) cov.prod.add(X.admin1[i]); if (X.wtype[i] !== wNone) cov.wtype.add(X.admin1[i]); }
-    const names = (set) => [...set].map((a) => meta.admin1.names[a] || "a national source").sort();
-    const codes = (set) => [...set].map((a) => (meta.admin1.values[a] || "national").split("-").pop()).sort();
-    totals = { yearCodes: codes(cov.year), prodCodes: codes(cov.prod), yearStates: names(cov.year), prodStates: names(cov.prod), wtStates: names(cov.wtype), prodKnown: all.total - (pNone >= 0 ? all.counts.production[pNone] : 0), commodity: all.counts.commodity, yearKnown: all.counts.hist.reduce((a, b) => a + b, 0), wtKnown: all.total - (wtNone >= 0 ? all.counts.wtype[wtNone] : 0) };
+    // how many sites have each optional field: "known for N of M", counted from the data only
+    // (owner: nothing source- or region-specific in facets; where a value comes from is shown
+    // only in the drawer's provenance and on the Sources page)
+    const pNone = meta.production.values.indexOf(null), wtNone = meta.working_type.values.indexOf(null);
+    totals = { total: all.total, commodity: all.counts.commodity, yearKnown: all.counts.hist.reduce((a, b) => a + b, 0),
+      prodKnown: all.total - (pNone >= 0 ? all.counts.production[pNone] : 0), wtKnown: all.total - (wtNone >= 0 ? all.counts.wtype[wtNone] : 0),
+      depthKnown: all.total - all.counts.depth[meta.depth.values.indexOf(null)] };
     updateRail = buildRail($("facets"), meta, totals, act);
     cards = stateCards(meta, X, pickState);
     M.setEntryCards(cards);
@@ -449,6 +461,7 @@ function wireMap() {
   M.onSiteClick((id, i) => { if (!X) return; const k = i >= 0 ? i : findId(id); if (k >= 0) select(k); if (phone.matches) document.body.dataset.sheet = ""; });
   M.onSiteHover(hoverSite);
   M.onClusterHover(hoverCluster);
+  M.onRadiusEdit((r) => act((s) => { s.radius = { lat: r.lat, lon: r.lon, km: Math.min(1000, Math.max(0.05, r.km)) }; }));
   viewChanged = debounce((v) => { if (resizing) return; S = { ...S, view: { center: v.center, zoom: v.zoom } }; writeUrl(false); refresh(); }, 120);
   M.onView((v) => viewChanged(v));
   new ResizeObserver(() => M.resize()).observe($("map"));
@@ -467,9 +480,14 @@ function wireStatic() {
     goTo: (ll) => { M.setView({ center: [ll.lon, ll.lat], zoom: 12 }, true); M.setHover({ lon: ll.lon, lat: ll.lat }); },
     radiusAt: (ll, k) => act((s) => { s.radius = { lat: ll.lat, lon: ll.lon, km: k }; s.sort = "distance"; }, { fitRadius: true }),
     state: (code) => pickState(code),
-    site: (i) => { select(i, { fly: true }); if (phone.matches) document.body.dataset.sheet = ""; },
+    site: (i, q) => { jump = q ? { i, q } : null; select(i, { fly: true }); if (phone.matches) document.body.dataset.sheet = ""; },
     nameFilter: (q) => act((s) => { s.q = q; }),
   });
+  // marks follow the search box as it is typed in (rows on screen only; nothing is recounted)
+  let typedFrame = 0;
+  const remark = () => { if (!typedFrame && vlist && X) typedFrame = requestAnimationFrame(() => { typedFrame = 0; vlist.paint(true); }); };
+  $("q").addEventListener("input", remark);
+  $("q").addEventListener("blur", () => setTimeout(remark, 150));
   vlist = new VirtualList($("results"), {
     render: rowHtml,
     onPick: (i) => select(i, { pan: true }),
@@ -477,7 +495,7 @@ function wireStatic() {
   });
   drawer = new Drawer($("drawer"), {
     get X() { return X; }, get meta() { return meta; }, get sources() { return sources; },
-    commodities, mask: () => R && R.mask,
+    commodities, mask: () => R && R.mask, match: (i) => matchOf(i, S, X, meta, R && R.dist, look()),
     position: (i) => [vlist.indexOf(i), vlist.items.length],
     detail: async (id) => siteDetail(await db(), id),
     onDetail: (i, row) => { if (row && row.coord_accuracy_m) M.setSelection({ lon: X.lon[i], lat: X.lat[i], accuracyM: row.coord_accuracy_m }); },
@@ -534,6 +552,7 @@ function onKey(e) {
     if (document.querySelector(".crumb .menu:not([hidden])")) { closeMenus(); return; }
     if (drawer.i >= 0) { e.preventDefault(); closeDrawer(); return; }
     if (document.body.dataset.sheet) { document.body.dataset.sheet = ""; return; }
+    if (S.radius && !typing) { act((s) => { s.radius = null; if (s.sort === "distance") s.sort = "name"; }); return; }   // Esc clears the radius, as its chip's ×
     return;
   }
   if (typing || e.altKey || e.ctrlKey || e.metaKey) return;

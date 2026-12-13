@@ -7,18 +7,9 @@
 // One pass over all rows: a row that fails no facet counts everywhere; a row that fails exactly
 // one facet counts only toward that facet's values; a row that fails two or more counts nowhere.
 
-const GROUPS = ["legacy", "status", "admin1", "commodity", "year", "production", "wtype", "q", "radius", "kind"];
-// Type of working: the recorded working type (only some sources record one) or a word in the
-// site's name. Said in the interface; nothing is inferred beyond these words.
-export const KINDS = [
-  ["shaft", "Shaft", /\bshafts?\b|\bunderground\b/, "UNDERGROUND"],
-  ["adit", "Adit", /\badits?\b|\btunnels?\b/, null],
-  ["alluvial", "Alluvial", /\balluvials?\b|\bdeep leads?\b|\bsluic/, "ALLUVIAL"],
-  ["diggings", "Diggings", /\bdiggings?\b|\brush\b/, "DIGGINGS"],
-  ["opencut", "Open cut", /\bopen ?cut\b|\bpits?\b/, "OPEN_CUT"],
-  ["quarry", "Quarry", /\bquarr(y|ies)\b/, "QUARRY"],
-  ["battery", "Battery", /\bbattery\b|\bmills?\b|\bsmelter\b|\bcyanide\b|\btreatment\b/, null],
-];
+import { KINDS } from "./kinds.js";
+export { KINDS };
+const GROUPS = ["legacy", "status", "admin1", "commodity", "year", "production", "wtype", "q", "radius", "kind", "depth"];
 const BIN = 5;   // discovery-year histogram bin, years
 let D = null;
 const orders = {};
@@ -49,12 +40,12 @@ async function load({ id, url }) {
   D = {
     n, lon: Float64Array.from(j.lon), lat: Float64Array.from(j.lat),
     status: Uint8Array.from(j.status.i), admin1: Uint8Array.from(j.admin1.i), country: Uint8Array.from(j.country.i),
-    legacy: Uint8Array.from(j.legacy), year: Uint16Array.from(j.year), prod: Uint8Array.from(j.production.i), wtype: Uint8Array.from(j.working_type.i),
+    legacy: Uint8Array.from(j.legacy), year: Uint16Array.from(j.year), prod: Uint8Array.from(j.production.i), wtype: Uint8Array.from(j.working_type.i), depth: Uint8Array.from(j.depth.i),
     coff, cval: Uint16Array.from(j.commodity.v), name: j.name, id: j.id,
     lname: j.name.map((s) => s.toLowerCase()),
     // Name order puts names that start with a letter first; "1001" and "(unnamed)" go last
     skey: j.name.map((s) => { const l = s.toLowerCase().trim(); return /^[a-z]/.test(l) ? l : l ? "~" + l : "~~"; }),
-    meta: { version: j.version, n, status: j.status, admin1: j.admin1, country: j.country, production: j.production, working_type: j.working_type,
+    meta: { version: j.version, n, status: j.status, admin1: j.admin1, country: j.country, production: j.production, working_type: j.working_type, depth: j.depth,
       commodity: { values: j.commodity.values }, year: { min: y0, max: y1, base: yBase, bin: BIN, bins } },
   };
   D.kind = new Uint8Array(n);
@@ -65,8 +56,8 @@ async function load({ id, url }) {
     D.kind[i] = b;
   }
   D.meta.kinds = KINDS.map(([key, label]) => ({ key, label }));
-  delete D.meta.status.i; delete D.meta.admin1.i; delete D.meta.country.i; delete D.meta.production.i; delete D.meta.working_type.i;
-  const cols = ["lon", "lat", "status", "admin1", "country", "legacy", "year", "prod", "wtype", "coff", "cval", "kind"];
+  delete D.meta.status.i; delete D.meta.admin1.i; delete D.meta.country.i; delete D.meta.production.i; delete D.meta.working_type.i; delete D.meta.depth.i;
+  const cols = ["lon", "lat", "status", "admin1", "country", "legacy", "year", "prod", "wtype", "depth", "coff", "cval", "kind"];
   const copy = Object.fromEntries(cols.map((k) => [k, D[k].slice()]));
   self.postMessage({ type: "loaded", id, cols: copy, name: D.name, ids: D.id, meta: D.meta,
     ms: { fetchParse: Math.round(tParsed - t0), total: Math.round(performance.now() - t0) } }, Object.values(copy).map((a) => a.buffer));
@@ -114,7 +105,7 @@ const flags = (values, chosen) => {
 function query({ id, f, bbox, sort }) {
   const t0 = performance.now();
   const { n, meta } = D;
-  const { status, admin1, legacy, year, prod, wtype, coff, cval, lname, lon, lat } = D;
+  const { status, admin1, legacy, year, prod, wtype, depth, coff, cval, lname, lon, lat } = D;
   const legacyOn = !!f.legacy;
   const stF = flags(meta.status.values, f.status);
   const a1F = flags(meta.admin1.values, (f.admin1 || []).map((a) => (a === "_none" ? null : a)));
@@ -123,6 +114,7 @@ function query({ id, f, bbox, sort }) {
   const yr = f.year ? [f.year[0] || 0, f.year[1] || 9999] : null;
   const prF = flags(meta.production.values.map((v) => (v === true ? "yes" : v === false ? "no" : "none")), f.prod);
   const wtF = flags(meta.working_type.values.map((v) => v || "none"), f.wtype);
+  const dpF = flags(meta.depth.values.map((v) => v || "none"), f.depth);
   const q = (f.q || "").trim().toLowerCase();
   const dist = f.radius ? distances(f.radius) : null, km = f.radius ? f.radius.km : 0;
   let kmask = 0;
@@ -131,7 +123,7 @@ function query({ id, f, bbox, sort }) {
   const yb = meta.year.base, ybin = meta.year.bin;
 
   const cStatus = new Int32Array(meta.status.values.length), cAdmin = new Int32Array(meta.admin1.values.length);
-  const cComm = new Int32Array(codes.length), cProd = new Int32Array(3), cW = new Int32Array(meta.working_type.values.length);
+  const cComm = new Int32Array(codes.length), cProd = new Int32Array(3), cW = new Int32Array(meta.working_type.values.length), cDepth = new Int32Array(meta.depth.values.length);
   const hist = new Int32Array(meta.year.bins), gain = new Int32Array(GROUPS.length);
   const mask = new Uint8Array(n);
   let total = 0, legacyIn = 0, yearNone = 0;
@@ -152,6 +144,7 @@ function query({ id, f, bbox, sort }) {
     if (q && lname[i].indexOf(q) < 0) { if (++nf > 1) continue; g = 7; }
     if (dist && dist[i] > km) { if (++nf > 1) continue; g = 8; }
     if (kmask && !(kind[i] & kmask)) { if (++nf > 1) continue; g = 9; }
+    if (dpF && !dpF[depth[i]]) { if (++nf > 1) continue; g = 10; }
     const all = nf === 0;
     if (all) { mask[i] = 1; total++; if (legacy[i]) legacyIn++; } else gain[g]++;
     if (all || g === 1) cStatus[status[i]]++;
@@ -160,6 +153,7 @@ function query({ id, f, bbox, sort }) {
     if (all || g === 4) { const y = year[i]; if (y) hist[((y - yb) / ybin) | 0]++; else yearNone++; }
     if (all || g === 5) cProd[prod[i]]++;
     if (all || g === 6) cW[wtype[i]]++;
+    if (all || g === 10) cDepth[depth[i]]++;
     if ((all || g === 9) && kind[i]) for (let k = 0; k < cKind.length; k++) if (kind[i] & (1 << k)) cKind[k]++;
   }
   const tCount = performance.now();
@@ -183,7 +177,7 @@ function query({ id, f, bbox, sort }) {
   transferables = [mask.buffer, results.buffer, ...(distOut ? [distOut.buffer] : [])];
   return {
     type: "result", id, total, inView: results.length, results, mask, dist: distOut,
-    counts: { kind: cKind, status: cStatus, admin1: cAdmin, commodity: cComm, production: cProd, wtype: cW, hist, yearNone,
+    counts: { kind: cKind, status: cStatus, admin1: cAdmin, commodity: cComm, production: cProd, wtype: cW, depth: cDepth, hist, yearNone,
       legacyPass: legacyOn ? total + gain[0] : total, legacyIn },
     gain: Object.fromEntries(GROUPS.map((k, j) => [k, gain[j]])),
     ms: { count: +(tCount - t0).toFixed(1), total: +(performance.now() - t0).toFixed(1) },

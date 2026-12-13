@@ -12,7 +12,7 @@ import re
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from . import attributes, schema
+from . import attributes, measure, schema
 
 _PA = {"int": pa.int64(), "float": pa.float64(), "bool": pa.bool_(), "string": pa.string(), "null": pa.string()}
 
@@ -95,6 +95,8 @@ def _apply(spec: dict, props: dict, maps: dict):
             return None
         if f != f or f in (float("inf"), float("-inf")):
             return None
+        if ("min_valid" in spec and f < spec["min_valid"]) or ("max_valid" in spec and f > spec["max_valid"]):
+            return None  # outside what the attribute can be (VIC depth -1, a slip such as 99999): not a value
         return int(f) if op == "int" else f
     if op == "upper":
         return None if v is None else str(v).upper()
@@ -143,6 +145,7 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
     for r in records:
         groups.setdefault(r["id"], []).append(r)
     rows = []
+    notes: dict[str, list] = {}
     for nid in sorted(groups):
         grp = groups[nid]
         g = grp[0].get("geometry") or [None, None]
@@ -150,7 +153,11 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
         props = {**grp[0]["properties"], "_lon": g[0], "_lat": g[1]}
         row = {name: None for name in schema.SILVER_BASE.names}
         for name, spec in mapping["fields"].items():
-            row[name] = _apply(spec, props, mapping.get("maps", {}))
+            if spec.get("op") == "parse":  # a rule reads a value out of text and says how it qualified it (a bound, approximate)
+                row[name], note = measure.parse_field(spec, _clean(props.get(spec["from"])))
+                notes.setdefault(name, []).append(note)
+            else:
+                row[name] = _apply(spec, props, mapping.get("maps", {}))
         row.update(mapping.get("constants", {}))
         for k in ("country", "admin1", "licence"):  # provenance comes from the catalogue
             row[k] = (source or {}).get(k)
@@ -174,4 +181,4 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
         blob = json.dumps(grp, sort_keys=True, ensure_ascii=False).encode()
         row["row_hash"] = hashlib.sha256(blob).hexdigest()[:16]
         rows.append(row)
-    return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_BASE), "site", source_id, mapping)
+    return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_BASE), "site", source_id, mapping, notes)

@@ -151,4 +151,4 @@ def test_registry_is_well_formed():
             assert a["survivorship"] in ("first_known", "union", "anchor", "min", "max", "derived_at_gold", "none")
             for r in a.get("derivations", []):
                 assert r in attributes.rules()
-    assert {r["output"] for r in attributes.rules().values()} <= {a["id"] for a in reg}
+    assert {o for r in attributes.rules().values() for o in ([r["output"]] if isinstance(r["output"], str) else r["output"])} <= {a["id"] for a in reg}  # a rule may give several attributes

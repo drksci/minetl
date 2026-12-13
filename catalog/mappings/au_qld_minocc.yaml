@@ -14,6 +14,11 @@ fields:
   lat:                    {from: latitude, op: float, confidence: 1.0, pinned: false}
   coord_accuracy_m:       {from: loc_accuracy, op: float, confidence: 0.8, pinned: false}  # assumed metres; unit not stated on the layer
   description:            {from: work_extent_comments, confidence: 0.8, pinned: false}
+  # work_extent: "12 LONG, 3 WIDE AND >5 DEEP". Derived by dimensions_v1 (no unit means metres: the rule's reliability).
+  # `confidence` is the source text's; `qualifiers` multiply it for a bound, an approximation or a range (hypotheses, like reliabilities).
+  depth_m:                {from: work_extent, op: parse, rule: dimensions_v1, select: depth, max_valid: 2500, confidence: 1.0, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}, pinned: false}
+  length_m:               {from: work_extent, op: parse, rule: dimensions_v1, select: length, max_valid: 20000, confidence: 1.0, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}, pinned: false}
+  width_m:                {from: work_extent, op: parse, rule: dimensions_v1, select: width, max_valid: 5000, confidence: 1.0, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}, pinned: false}
 constants:
   coord_crs_src: EPSG:4283
 maps:

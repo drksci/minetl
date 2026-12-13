@@ -1,6 +1,9 @@
 // Site permalink, Sources, Data, About. Each returns HTML for #page.
 import { DATA, query } from "./db.js";
-import { esc, n, mark, link } from "./ui.js";
+import { esc, n, mark, link, statusVocab, groupLabel, groupDesc } from "./ui.js";
+
+// "Operating, Intermittent, …": the status words with their meanings as tooltips
+const statusList = (pred = () => true) => statusVocab().filter(pred).map((v) => `<b title="${esc(v.desc)}">${esc(v.label)}</b>`).join(", ");
 
 export async function sitePage(conn, id, sources) {
   const [s] = await query(conn, `SELECT * EXCLUDE (alt_names, commodity_codes, sources, licences), array_to_string(alt_names, '; ') AS alt, array_to_string(commodity_codes, ', ') AS commodities, array_to_string(licences, ', ') AS lic FROM sites WHERE ama_id = ?`, id);
@@ -69,7 +72,7 @@ async function fileSize(url) {
 }
 
 export async function dataPage(index, sources) {
-  const files = [...index.sites.map((e) => ({ path: e.path, rows: e.rows, note: `${n(e.legacy)} legacy` })), { path: index.members, rows: null, note: "site to source membership" }];
+  const files = [...index.sites.map((e) => ({ path: e.path, rows: e.rows, note: `${n(e.legacy)} ${groupLabel().toLowerCase()}` })), { path: index.members, rows: null, note: "site to source membership" }];
   const sizes = await Promise.all(files.map((f) => fileSize(`${DATA}gold/${f.path}`)));
   const lic = {};
   for (const s of Object.values(sources)) (lic[s.licence] ||= []).push(s);
@@ -92,8 +95,8 @@ export async function dataPage(index, sources) {
 export function aboutPage(sources) {
   const names = Object.values(sources).map((s) => s.publisher).filter((v, i, a) => a.indexOf(v) === i).join(", ");
   return `<div class="label">About</div><h1>About this atlas</h1><div class="prose">
-    <h2>What "legacy" means</h2>
-    <p>Each site has one status: <b>operating</b>, <b>care and maintenance</b>, <b>intermittent</b>, <b>undeveloped</b>, <b>other</b>, <b>unknown</b>, or one of three that this atlas calls <b>legacy</b>: <b>closed</b>, <b>abandoned</b> and <b>rehabilitated</b>. The default view shows legacy sites only. "Abandoned" is a view, not a legal finding: each publisher uses its own words, and the mapping from those words is on the <a href="#/sources">sources</a> page.</p>
+    <h2>What "${esc(groupLabel().toLowerCase())}" means</h2>
+    <p>Each site has one status, in one word: ${statusList()}. <b>${esc(groupLabel())}</b>: ${esc(groupDesc().charAt(0).toLowerCase() + groupDesc().slice(1))}. The default view shows these: ${statusList((v) => v.legacy)}. "Abandoned" is a view, not a legal finding: each publisher uses its own words, and the mapping from those words is on the <a href="#/sources">sources</a> page.</p>
     <h2>Where it comes from</h2>
     <p>Open government datasets from ${esc(names)}, harmonised and merged into one record per site where several sources describe the same place. Every record links back to its source rows.</p>
     <h2>Known gaps</h2>

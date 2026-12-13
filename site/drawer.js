@@ -3,6 +3,7 @@
 // engine (DuckDB-WASM), which may still be loading.
 import { esc, n, mark, link, km } from "./ui.js";
 import { fmtLL } from "./facets.js";
+import { hl, hit, matchedLine } from "./match.js";
 
 const RULE = { self: "The record this site is built on", pin: "Merged by hand (a pinned pair)", xref: "A cross-reference in the source names this record", name_exact: "Same name, close by", name_geo: "Similar name, close by" };
 const BEARINGS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
@@ -42,11 +43,7 @@ export class Drawer {
     const first = this.i < 0;
     this.i = i; this.detail = null; this.members = null;
     const token = ++this.token;
-    const id = "AMA-" + X.ids[i], name = X.name[i] || "(unnamed)";
-    const st = meta.status.values[X.status[i]], stl = meta.status.labels[X.status[i]];
-    const a1 = meta.admin1.names[X.admin1[i]], country = meta.country.names[X.country[i]];
-    const comm = this.ctx.commodities(i);
-    const year = X.year[i];
+    const id = "AMA-" + X.ids[i];
     this.root.hidden = false;
     this.root.innerHTML = `
       <header class="dr-bar">
@@ -57,9 +54,8 @@ export class Drawer {
       <div class="dr-scroll">
         <div class="dr-title">
           <div class="label"><span class="mono">${esc(id)}</span> <button type="button" class="copy" data-act="copy" data-copy="${esc(id)}" aria-label="Copy id">copy</button></div>
-          <h2 id="dr-h" tabindex="-1">${esc(name)}</h2>
-          <div class="dr-meta">${mark(st, stl)}<span>${esc(a1 || country || "")}</span>${year ? `<span>discovered ${year}</span>` : ""}</div>
-          <p class="dr-comm">${comm.length ? comm.map((c) => `<span title="${esc(c.raw.join(", "))}">${esc(c.name || c.code)}</span>`).join(", ") : '<span class="mute">No commodity recorded</span>'}</p>
+          <h2 id="dr-h" tabindex="-1"></h2>
+          <div id="dr-what"></div>
         </div>
         <div class="tabs" role="tablist" aria-label="Site details">
           <button type="button" role="tab" data-act="tab" data-tab="summary" id="tab-summary" aria-controls="tp-summary">Summary</button>
@@ -70,7 +66,7 @@ export class Drawer {
         <div role="tabpanel" id="tp-sources" aria-labelledby="tab-sources"></div>
         <div role="tabpanel" id="tp-nearby" aria-labelledby="tab-nearby"></div>
       </div>`;
-    this.paintSummary(); this.paintSources(); this.paintNearby(); this.paintTabs(); this.position();
+    this.paintTitle(); this.paintSummary(); this.paintSources(); this.paintNearby(); this.paintTabs(); this.position();
     if (first) this.root.querySelector("#dr-h").focus({ preventScroll: true });
     this.ctx.detail(id).then(([row, members]) => {
       if (token !== this.token) return;
@@ -89,8 +85,24 @@ export class Drawer {
     for (const p of this.root.querySelectorAll("[role=tabpanel]")) p.hidden = p.id !== `tp-${this.tab}`;
   }
 
+  // Name, status, region, year and commodities, with what the query matched marked in place.
+  paintTitle() {
+    const { X, meta } = this.ctx, i = this.i, m = this.ctx.match(i);
+    const name = X.name[i] || "(unnamed)", st = meta.status.values[X.status[i]], stl = meta.status.labels[X.status[i]];
+    const a1 = meta.admin1.names[X.admin1[i]], country = meta.country.names[X.country[i]], year = X.year[i];
+    const comm = this.ctx.commodities(i);
+    this.root.querySelector("#dr-h").innerHTML = X.name[i] ? hl(name, m && m.name) : esc(name);
+    const mk = mark(st, stl);
+    this.root.querySelector("#dr-what").innerHTML = `
+      <div class="dr-meta">${m && m.status ? mk.replace('class="mark ', 'class="mark hit ') : mk}<span class="${hit(m && m.region)}">${esc(a1 || country || "")}</span>${year ? `<span>discovered <span class="${hit(m && m.year)}">${year}</span></span>` : ""}</div>
+      <p class="dr-comm">${comm.length ? comm.map((c) => `<span class="${hit(m && m.comm.has(c.code))}" title="${esc(c.raw.join(", "))}">${esc(c.name || c.code)}</span>`).join(", ") : '<span class="mute">No commodity recorded</span>'}</p>
+      ${matchedLine(m)}`;
+  }
+  // The query changed while the site is open: mark again.
+  repaintMatch() { if (this.i >= 0) { this.paintTitle(); this.paintSummary(); } }
+
   paintSummary() {
-    const { X, meta } = this.ctx, i = this.i, d = this.detail;
+    const { X, meta } = this.ctx, i = this.i, d = this.detail, m = this.ctx.match(i);
     const lat = X.lat[i], lon = X.lon[i];
     const acc = d && d.coord_accuracy_m != null ? `± ${n(d.coord_accuracy_m)} m` : d ? "accuracy not recorded" : "";
     const wt = meta.working_type.values[X.wtype[i]], pr = meta.production.values[X.prod[i]];
@@ -100,10 +112,11 @@ export class Drawer {
     this.root.querySelector("#tp-summary").innerHTML = `
       <dl class="kv">
         <dt>Position</dt><dd><span class="mono">${ll}</span> <button type="button" class="copy" data-act="copy" data-copy="${ll}" aria-label="Copy coordinates">copy</button><br><span class="mute">${acc || "accuracy: loading…"}</span></dd>
-        <dt>Region</dt><dd>${esc(meta.admin1.names[X.admin1[i]] || "Not recorded")}${meta.country.names[X.country[i]] ? `, ${esc(meta.country.names[X.country[i]])}` : ""}</dd>
-        <dt>Discovered</dt><dd>${X.year[i] || '<span class="mute">Not recorded</span>'}</dd>
-        <dt>Working</dt><dd>${wt ? esc(wt.replace("_", " ").toLowerCase()) : '<span class="mute">Not recorded</span>'}</dd>
-        <dt>Production</dt><dd>${pr === true ? "Recorded" : pr === false ? "None recorded" : '<span class="mute">Not recorded</span>'}</dd>
+        <dt>Region</dt><dd><span class="${hit(m && m.region)}">${esc(meta.admin1.names[X.admin1[i]] || "Not recorded")}</span>${meta.country.names[X.country[i]] ? `, ${esc(meta.country.names[X.country[i]])}` : ""}</dd>
+        <dt>Discovered</dt><dd>${X.year[i] ? `<span class="${hit(m && m.year)}">${X.year[i]}</span>` : '<span class="mute">Not recorded</span>'}</dd>
+        <dt>Working</dt><dd>${wt ? `<span class="${hit(m && m.wtype)}">${esc(wt.replace("_", " ").toLowerCase())}</span>` : `<span class="mute${hit(m && m.wtype)}">Not recorded</span>`}</dd>
+        <dt>Depth</dt><dd>${this.depth()}</dd>
+        <dt>Production</dt><dd><span class="${pr == null ? "mute" : ""}${hit(m && m.prod)}">${pr === true ? "Recorded" : pr === false ? "None recorded" : "Not recorded"}</span></dd>
         ${d && d.alt ? `<dt>Also known as</dt><dd>${esc(d.alt)}</dd>` : ""}
         ${d && d.description ? `<dt>Description</dt><dd class="prose">${esc(d.description)}</dd>` : ""}
         ${d ? `<dt>Records</dt><dd>${n(d.member_count)} from ${n(d.nsources)} source${d.nsources === 1 ? "" : "s"} · ${esc(d.lic)}</dd>` : ""}
@@ -114,6 +127,15 @@ export class Drawer {
         <a class="btn" href="#/site/AMA-${esc(X.ids[i])}">Full record</a>
       </div>
       <p class="dr-safety">Recorded positions can be wrong and old workings are dangerous. Not for navigation. Check land access and heritage before any visit.</p>`;
+  }
+
+  // Depth of the workings with how it is known: the facet band at once, the value, its source and grade once the record loads.
+  depth() {
+    const { X, meta } = this.ctx, d = this.detail, band = meta.depth.values[X.depth[this.i]];
+    if (!d) return band ? esc(meta.depth.labels[X.depth[this.i]]) : '<span class="mute">Not recorded</span>';
+    if (d.depth_m == null) return '<span class="mute">Not recorded</span>';
+    const g = d.depth_c >= 0.8 ? "high" : d.depth_c >= 0.5 ? "medium" : "low";
+    return `${meta.depth.bound[d.depth_n] ? meta.depth.bound[d.depth_n] + " " : ""}${n(Math.round(d.depth_m * 10) / 10)} m<br><span class="mute">${esc(meta.depth.how[d.depth_p] || d.depth_p)} · ${g} confidence</span>`;
   }
 
   paintSources() {
