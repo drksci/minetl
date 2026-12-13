@@ -186,6 +186,29 @@ sentence on a page is a template filled from fields; nothing is stated that the 
   reachable from an index page or a sitemap; Lighthouse SEO at least 95 on three sample pages (one
   site, one region, one commodity), run once per pull request that touches the templates.
 
+**Spend safeguards (owner, 2026-12-13, relayed by the parent session; binding, part of D79 and
+D80).** Nothing here may cause spend the owner did not expect.
+
+- **Uploads to R2** put only objects whose manifest hash changed; the manifest is the record of
+  what is stored, and the job never lists the bucket in a loop. Before writing, the job checks
+  three hard caps and fails with a report, uploading nothing, if any is exceeded: objects written
+  in this run (the first full load is one declared run; after it a fixed maximum of changed
+  objects per run), total objects stored, and total bytes stored. The caps are constants in the
+  workflow, set from the measured first load with headroom, and changing one is a reviewed commit.
+- **Worker passthrough:** every response is cached at the edge with a long lifetime, keyed by
+  content hash, so reads from R2 stay low; no R2 list per request; a miss answers 404 with
+  `no-store` and does no further work. If crawl bursts show in the usage figures, add a rate
+  limiting rule; say in `docs/COSTS.md` how a crawler's requests are served (from the edge cache
+  after the first read).
+- **Workflow:** one concurrency group so runs never overlap, a job timeout, triggered weekly and
+  on a data change only, and it exits early when the manifest diff is empty.
+- **`docs/COSTS.md`** gains an R2 row with the current free allowance and prices taken from
+  Cloudflare's documentation (not from memory), the estimated monthly storage, writes and reads
+  against it, and the caps above. For every metered service already listed (Workers, Mapbox, the
+  model API, Hugging Face, GitHub Actions) the table states its hard cap or budget alert, and
+  which alerts are the owner's to switch on: Cloudflare billing and usage notifications for R2 and
+  Workers, the GitHub Actions spending limit at zero.
+
 **Not in R5:** status pages, district and goldfield pages, the data section pages, share images,
 localities ("near" a town), the redirect map for merged ids (SPEC-PERMALINKS tests 3 and 4), Lighthouse
 thresholds. Each is a later small release.
