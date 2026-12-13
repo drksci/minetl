@@ -108,11 +108,53 @@ Two layout changes came with this, both visible only away from 1280×900:
   1280×900), so collapsing a panel would have moved the header. It is now always its content
   height, 30 px, as at 1280×900.
 
-Screenshots, 1440×900 at 2x with Mapbox (the stable workers.dev host answered from the pull
-request's preview version, as in the B1 handoff): `desktop-panels-default.png`,
-`desktop-panels-collapsed.png`, `desktop-panels-wide.png`; the basemap at three scales:
-`desktop-basemap-australia.png`, `desktop-basemap-state.png` (Victoria, zoom 6.6) and
-`desktop-basemap-field.png` (Walhalla goldfield, zoom 13.6, every status, contours on).
+Screenshots, 1440×900 at 2x, MapLibre from a local server: `desktop-panels-default.png`,
+`desktop-panels-collapsed.png`, `desktop-panels-wide.png`. There are no Mapbox screenshots of
+the new basemap: the token allows neither 127.0.0.1 nor a preview version host, and working
+around that restriction is ruled out (see "Mapbox on previews"). They wait on a development
+origin added to the token by the owner.
+
+## Why a site matched, and the radius by dragging (R2.2)
+
+Two owner requests, relayed 2026-12-13.
+
+**Match highlighting** (`site/match.js`). In the table, the list and the drawer, each active
+filter marks the value it matched:
+- the commodity among a site's commodities (matched ones are listed first, so the mark is
+  never cut off);
+- the status, the region, the discovery year, the distance (with a radius);
+- for the text search, the matched part of the name;
+- for a Type filter, the matched word in the name, or the recorded working type when that is
+  what matched.
+
+How it looks and behaves:
+- A matched value gets a fine pen underline; the matched part of a name gets a tint. No
+  badges.
+- The drawer marks in place (title, commodities, Summary rows) and adds a "Matched on" line
+  in the chips' words ("Commodity Gold · Status Closed · Name contains “reef”").
+- Nothing is marked when no filter is active. Legacy only, the default, does not count.
+- Marks are computed only for the rows on screen and the open site, inside the existing render,
+  so the facet budget check covers them: medians 11 ms locally with marks.
+- The search matches names only (the facet file has no alternate names), so "which field
+  matched" is always the name; when alternate names reach the facet file, `matchOf` is where
+  to say so.
+
+**Radius by direct manipulation** (`site/map.js`, still the only file naming a map library).
+- **Draw**: with the Radius tool on, press on the map and drag outward. The press is the
+  centre, the drag the distance, shown live beside the pointer. A plain click still sets only
+  the centre (20 km, or the previous distance) and fits the map to it.
+- **Edit**: once set, drag the centre handle (a pen ring) to move it, or the edge handle (a
+  short bar due east on the circle) to resize it. While dragging only the drawing changes;
+  the URL, the filter and the distance column update once, on release.
+- **Clear**: Escape (when nothing else is open and no field has focus) or the chip's ×.
+- **Touch**: hold for about half a second, then drag; a tap sets the centre. Until the hold
+  fires, pan and pinch behave as usual. The smoke test drives this with CDP touch events.
+- **Keyboard**: the radius panel (distance box, presets, Move centre) is unchanged.
+- **Rectangle (shift-drag) selection**: not built. It needs a new area filter in the engine,
+  the URL, a chip and the empty state; listed for later.
+
+Screenshots (MapLibre from a local server, 2x): `desktop-match-results.png`,
+`desktop-match-drawer.png`, `desktop-radius-drag.png`.
 
 ## Basemap
 
@@ -149,14 +191,15 @@ request's preview version, as in the B1 handoff): `desktop-panels-default.png`,
   marks every 2nd, 5th and 10th line; full coverage from zoom 12, index lines from 9; interval
   50 m at z12, 20 m at z13, 10 m from z14). They are read from the composite source `light-v11`
   already loads, so there is no extra request. Every second line from zoom 11, all lines from
-  zoom 14, thin light grey under the roads; index lines (5th and 10th) slightly heavier and
-  labelled "420 m" along the line, under the place names. A **Contours** toggle in the map
+  zoom 12, mid grey (36 % ink, 0.5 to 0.9 px) under the roads; index lines (5th and 10th)
+  darker (58 %, 0.8 to 1.5 px) and labelled "420 m" along the line, above road names and
+  under place names. (R2.1 shipped them at 20 % ink, 0.35 px and all lines only from zoom 14:
+  at zoom 13 over Charters Towers they were all but invisible among the streets; fixed in R2.2.) A **Contours** toggle in the map
   tools (Mapbox map basemap only), on by default and remembered per device (`ama.contours`).
   Display use only, which D39 and the terms allow (PT 1.6 and 1.9 forbid deriving or storing,
-  not drawing). Frame rate while panning at Walhalla (hilly goldfield), in the sandbox's
-  software WebGL: 60 fps without contours; 41 to 43 with them at z13.5 and 33 to 40 at z14.5
-  (35 to 37 before halving the density below z14). The labels cost nothing measurable; the line
-  count does. A real GPU was not measured.
+  not drawing). The contour density was halved below z14 after a frame-rate comparison taken
+  through a route since ruled out (see the R2.1 handoff); the frame rate has to be measured
+  again on an allowed origin, and on a real GPU.
 - **MapLibre fallback** (no token, or Mapbox fails): OpenStreetMap raster, desaturated and
   lifted to a near-white line drawing (inverted only in dark). It already shows borders, roads
   and place names, but as OpenStreetMap draws them: their weights and label density cannot be
@@ -193,8 +236,11 @@ from a phone or a home connection.
 Pull request previews are Cloudflare version URLs (`<version>-drksci-ama-dossier.<account>.workers.dev`).
 The Mapbox token's URL restriction allows the stable workers.dev host but not these version
 hosts (Mapbox has no wildcards), so on a version URL Mapbox loads its style and then refuses
-tiles (HTTP 403) and the map shows Mapbox's empty background. The Mapbox screenshots in
-`docs/img/m1/` were therefore taken by opening the stable host in the test browser and
-answering every request under it from the pull request's version, byte for byte. A
-`--preview-alias` per branch in `deploy.yml`, added to the token's allowed URLs, would make
-previews show Mapbox directly; that is a deploy change left to the owner.
+tiles (HTTP 403) and the map shows Mapbox's empty background. The M1 Mapbox screenshots in
+`docs/img/m1/` were taken by opening the stable host in the test browser and answering every
+request under it from the pull request's version. **The lead ruled this out on 2026-12-13**
+(it works around the token's URL restriction, an access control the owner set), together with
+serving local files under that origin or faking the origin or referrer in any way. Mapbox
+screenshots and measurements now need an origin the token allows: a `--preview-alias` per
+branch in `deploy.yml` added to the token's allowed URLs, or a development origin; both are the
+owner's to add.

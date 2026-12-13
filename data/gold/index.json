@@ -10,18 +10,55 @@
   ],
   "features": [
     {
+      "admin1": "AU-QLD",
+      "country": "AU",
+      "linked": 6222,
+      "path": "features/AU/AU-QLD.parquet",
+      "positions": 2094,
+      "positions_complete": false,
+      "rows": 10439,
+      "sources": [
+        {
+          "positions": 2094,
+          "positions_complete": false,
+          "rows": 10439,
+          "source_id": "au_qld_mineopenings"
+        }
+      ]
+    },
+    {
       "admin1": "AU-VIC",
       "country": "AU",
       "linked": 18180,
       "path": "features/AU/AU-VIC.parquet",
-      "rows": 29246
+      "positions": 29246,
+      "positions_complete": true,
+      "rows": 29246,
+      "sources": [
+        {
+          "positions": 29246,
+          "positions_complete": true,
+          "rows": 29246,
+          "source_id": "au_vic_shafts"
+        }
+      ]
     },
     {
       "admin1": "AU-WA",
       "country": "AU",
       "linked": 129786,
       "path": "features/AU/AU-WA.parquet",
-      "rows": 192523
+      "positions": 192523,
+      "positions_complete": true,
+      "rows": 192523,
+      "sources": [
+        {
+          "positions": 192523,
+          "positions_complete": true,
+          "rows": 192523,
+          "source_id": "au_wa_wabmines"
+        }
+      ]
     }
   ],
   "members": "site_members.parquet",
@@ -36,7 +73,7 @@
     }
   },
   "regions": "regions.json",
-  "schema_version": 6,
+  "schema_version": 8,
   "sites": [
     {
       "admin1": "AU-ACT",

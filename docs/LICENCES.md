@@ -145,3 +145,13 @@ published terms, not legal advice.
 - Licence reading: **confirmed**, checked 2026-12-13. The Victorian data catalogue record historical-mining-activity (Mine Shaft Locations; its resources include the SHAFT WFS layer open-data-platform:shaft) lists Creative Commons Attribution 4.0 International (license_id cc-by). (https://discover.data.vic.gov.au/dataset/historical-mining-activity)
 - Required attribution: Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action
 - Committed to this repository: yes
+
+## Queensland Abandoned Mines, mine openings
+
+- Source id: `au_qld_mineopenings`
+- Publisher: Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development (Queensland)
+- Endpoint: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/45 (arcgis_gappy)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The publisher's own metadata for the AbandonedMines MapServer (the service that holds layer 45, Mine openings), served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' Layer 45's own copyrightText reads '© State of Queensland (Department of Resources) 2023'. No data.qld.gov.au dataset record for this service exists (searched). (https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata)
+- Required attribution: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026
+- Committed to this repository: yes

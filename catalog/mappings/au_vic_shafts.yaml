@@ -20,6 +20,8 @@ fields:
   condition_raw:      {from: recl_meth, confidence: 1.0, pinned: false}
   remediation_status: {from: recl_meth, op: map, map: remediation_status, confidence: 0.8, pinned: false}
   depth_m:            {from: depth_m, op: float, null_values: [0], confidence: 0.8, pinned: false}
+  depth_min_m:        {from: depth_m, op: float, null_values: [0], confidence: 0.8, pinned: false}
+  depth_max_m:        {from: depth_m, op: float, null_values: [0], confidence: 0.8, pinned: false}
   lon:                {from: _lon, confidence: 1.0, pinned: false}
   lat:                {from: _lat, confidence: 1.0, pinned: false}
 constants:

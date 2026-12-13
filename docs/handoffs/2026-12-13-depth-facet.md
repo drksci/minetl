@@ -27,7 +27,7 @@ source's depth is `unknown`.
   rebuilds that source's silver from committed bronze, checks every column the file already had is identical (except
   `row_hash`, which hashes raw records that bronze does not keep), and takes only the new columns.
 - Gold and `explore/all.json` regenerated; the explore file gains `depth` (`edges`, `values`, `labels`, `i`).
-- Explorer: facet, URL state, chip, drawer line, one smoke assertion. No source or region is named in `site/`: the band labels, the words for a provenance code and for a bound come from the registry (`attributes.yaml`) through `explore/all.json`, and the facet carries no "recorded only in" note. To make the rail fit (the existing 'fits without scrolling' assertion), the commodity list shows 5 rows (was 6) and the static 'not in the sources yet' line is gone (the "30 m and more" count equals a brute-force
+- Explorer: facet, URL state, chip, drawer line, one smoke assertion. No source or region is named in `site/`: the band labels, the words for a provenance code and for a bound come from the registry (`attributes.yaml`) through `explore/all.json`, and the facet states its coverage generically ("known for N of M", from the facet counts), naming no source or region; a smoke assertion checks the facet text holds no region code, name or source id. To make the rail fit (the existing 'fits without scrolling' assertion), the commodity list shows 5 rows (was 6) and the static 'not in the sources yet' line is gone (the "30 m and more" count equals a brute-force
   count over the facet file). "No depth, tonnage or size in the sources yet" became "No tonnage or size".
 - `derived_from` on `au_nat_mineview`, `au_nat_deposits`, `au_nat_occurrences` (the nine state site sources).
   `values.independent` now collapses a national source into the first listed parent that is among the site's voters, and
@@ -75,3 +75,5 @@ confidences (the `derived_from` effect). Silver: for the 88 site files every pre
 5. VIC depth of 30 m or more is 1,905 sites; the brief gave only the Queensland figure.
 6. No raw is in the checkout, so silver was brought forward from bronze as above; CI's full rebuild from raw should give
    the same bytes.
+7. `SCHEMA_VERSION` is 8 (sites gain three columns; additive). Merged with `main` after #49 (schema 7) and #52.
+8. Every committed silver and gold file is what the current code writes (same writer as the pipeline). U1's committed site silver differed from a fresh rebuild by a few bytes of embedded Arrow schema with identical table content; rewriting them here removes that byte difference, which is expected and content-identical.

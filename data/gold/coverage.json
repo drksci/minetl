@@ -4,75 +4,179 @@
    "all": {
     "admin1": {
      "grade": {
-      "high": 221769
+      "high": 232208
      },
-     "n": 221769,
+     "n": 232208,
      "provenance": {
-      "source": 221769
+      "source": 232208
      }
     },
     "country": {
      "grade": {
-      "high": 221769
+      "high": 232208
      },
-     "n": 221769,
+     "n": 232208,
      "provenance": {
-      "source": 221769
+      "source": 232208
      }
     },
     "depth_m": {
      "grade": {
       "high": 6139
      },
-     "n": 221769,
+     "n": 232208,
      "provenance": {
       "source": 6139,
-      "unknown": 215630
+      "unknown": 226069
+     }
+    },
+    "depth_max_m": {
+     "grade": {
+      "high": 121908
+     },
+     "n": 232208,
+     "provenance": {
+      "source": 121908,
+      "unknown": 110300
+     }
+    },
+    "depth_min_m": {
+     "grade": {
+      "high": 125337
+     },
+     "n": 232208,
+     "provenance": {
+      "source": 125337,
+      "unknown": 106871
      }
     },
     "feature_type": {
      "grade": {
-      "high": 221769
+      "high": 232208
      },
-     "n": 221769,
+     "n": 232208,
      "provenance": {
-      "source": 221769
+      "source": 232208
      }
     },
     "position": {
      "grade": {
-      "high": 221769
+      "high": 223863
      },
-     "n": 221769,
+     "n": 232208,
      "provenance": {
-      "source": 221769
+      "source": 223863,
+      "unknown": 8345
      }
     },
     "remediation_status": {
      "grade": {
-      "high": 20566
+      "high": 30964
      },
-     "n": 221769,
+     "n": 232208,
      "provenance": {
-      "source": 20566,
-      "unknown": 201203
+      "source": 30964,
+      "unknown": 201244
      }
     },
     "site_link": {
      "grade": {
-      "high": 1901,
-      "low": 38788,
-      "medium": 107277
+      "high": 7003,
+      "low": 38983,
+      "medium": 108202
      },
-     "n": 221769,
+     "n": 232208,
      "provenance": {
-      "derived": 146065,
-      "source": 1901,
-      "unknown": 73803
+      "derived": 147185,
+      "source": 7003,
+      "unknown": 78020
      }
     }
    },
    "region": {
+    "AU-QLD": {
+     "admin1": {
+      "grade": {
+       "high": 10439
+      },
+      "n": 10439,
+      "provenance": {
+       "source": 10439
+      }
+     },
+     "country": {
+      "grade": {
+       "high": 10439
+      },
+      "n": 10439,
+      "provenance": {
+       "source": 10439
+      }
+     },
+     "depth_m": {
+      "grade": {},
+      "n": 10439,
+      "provenance": {
+       "unknown": 10439
+      }
+     },
+     "depth_max_m": {
+      "grade": {},
+      "n": 10439,
+      "provenance": {
+       "unknown": 10439
+      }
+     },
+     "depth_min_m": {
+      "grade": {},
+      "n": 10439,
+      "provenance": {
+       "unknown": 10439
+      }
+     },
+     "feature_type": {
+      "grade": {
+       "high": 10439
+      },
+      "n": 10439,
+      "provenance": {
+       "source": 10439
+      }
+     },
+     "position": {
+      "grade": {
+       "high": 2094
+      },
+      "n": 10439,
+      "provenance": {
+       "source": 2094,
+       "unknown": 8345
+      }
+     },
+     "remediation_status": {
+      "grade": {
+       "high": 10398
+      },
+      "n": 10439,
+      "provenance": {
+       "source": 10398,
+       "unknown": 41
+      }
+     },
+     "site_link": {
+      "grade": {
+       "high": 5102,
+       "low": 195,
+       "medium": 925
+      },
+      "n": 10439,
+      "provenance": {
+       "derived": 1120,
+       "source": 5102,
+       "unknown": 4217
+      }
+     }
+    },
     "AU-VIC": {
      "admin1": {
       "grade": {
@@ -93,6 +197,26 @@
       }
      },
      "depth_m": {
+      "grade": {
+       "high": 6139
+      },
+      "n": 29246,
+      "provenance": {
+       "source": 6139,
+       "unknown": 23107
+      }
+     },
+     "depth_max_m": {
+      "grade": {
+       "high": 6139
+      },
+      "n": 29246,
+      "provenance": {
+       "source": 6139,
+       "unknown": 23107
+      }
+     },
+     "depth_min_m": {
       "grade": {
        "high": 6139
       },
@@ -168,6 +292,26 @@
       "n": 192523,
       "provenance": {
        "unknown": 192523
+      }
+     },
+     "depth_max_m": {
+      "grade": {
+       "high": 115769
+      },
+      "n": 192523,
+      "provenance": {
+       "source": 115769,
+       "unknown": 76754
+      }
+     },
+     "depth_min_m": {
+      "grade": {
+       "high": 119198
+      },
+      "n": 192523,
+      "provenance": {
+       "source": 119198,
+       "unknown": 73325
       }
      },
      "feature_type": {
@@ -1772,6 +1916,76 @@
  "grade_of": "values with provenance source, derived or inferred",
  "silver": {
   "feature": {
+   "au_qld_mineopenings": {
+    "admin1": {
+     "grade": {
+      "high": 10439
+     },
+     "n": 10439,
+     "provenance": {
+      "source": 10439
+     }
+    },
+    "country": {
+     "grade": {
+      "high": 10439
+     },
+     "n": 10439,
+     "provenance": {
+      "source": 10439
+     }
+    },
+    "depth_m": {
+     "grade": {},
+     "n": 10439,
+     "provenance": {
+      "unknown": 10439
+     }
+    },
+    "depth_max_m": {
+     "grade": {},
+     "n": 10439,
+     "provenance": {
+      "unknown": 10439
+     }
+    },
+    "depth_min_m": {
+     "grade": {},
+     "n": 10439,
+     "provenance": {
+      "unknown": 10439
+     }
+    },
+    "feature_type": {
+     "grade": {
+      "high": 10439
+     },
+     "n": 10439,
+     "provenance": {
+      "source": 10439
+     }
+    },
+    "position": {
+     "grade": {
+      "high": 2094
+     },
+     "n": 10439,
+     "provenance": {
+      "source": 2094,
+      "unknown": 8345
+     }
+    },
+    "remediation_status": {
+     "grade": {
+      "high": 10398
+     },
+     "n": 10439,
+     "provenance": {
+      "source": 10398,
+      "unknown": 41
+     }
+    }
+   },
    "au_vic_shafts": {
     "admin1": {
      "grade": {
@@ -1792,6 +2006,26 @@
      }
     },
     "depth_m": {
+     "grade": {
+      "high": 6139
+     },
+     "n": 29246,
+     "provenance": {
+      "source": 6139,
+      "unknown": 23107
+     }
+    },
+    "depth_max_m": {
+     "grade": {
+      "high": 6139
+     },
+     "n": 29246,
+     "provenance": {
+      "source": 6139,
+      "unknown": 23107
+     }
+    },
+    "depth_min_m": {
      "grade": {
       "high": 6139
      },
@@ -1854,6 +2088,26 @@
      "n": 192523,
      "provenance": {
       "unknown": 192523
+     }
+    },
+    "depth_max_m": {
+     "grade": {
+      "high": 115769
+     },
+     "n": 192523,
+     "provenance": {
+      "source": 115769,
+      "unknown": 76754
+     }
+    },
+    "depth_min_m": {
+     "grade": {
+      "high": 119198
+     },
+     "n": 192523,
+     "provenance": {
+      "source": 119198,
+      "unknown": 73325
      }
     },
     "feature_type": {

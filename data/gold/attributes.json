@@ -547,6 +547,30 @@
    "unit": "m"
   },
   {
+   "entity": "feature",
+   "id": "depth_min_m",
+   "label": "Depth (lower bound)",
+   "survivorship": "none",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "number",
+   "unit": "m"
+  },
+  {
+   "entity": "feature",
+   "id": "depth_max_m",
+   "label": "Depth (upper bound)",
+   "survivorship": "none",
+   "tables": [
+    "silver",
+    "gold"
+   ],
+   "type": "number",
+   "unit": "m"
+  },
+  {
    "columns": [
     "lon",
     "lat"

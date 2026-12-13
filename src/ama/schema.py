@@ -8,7 +8,7 @@ import pyarrow as pa
 
 from . import attributes as _attrs
 
-SCHEMA_VERSION = 6  # 6: value-model companion columns on every attribute (docs/SPEC-UOD.md), appended after the base columns; base columns unchanged. 5: feature entity added (SILVER_FEATURES, GOLD_FEATURES); site columns unchanged. 4: silver gains admin1_reported
+SCHEMA_VERSION = 8  # 8: sites gain depth_m, length_m, width_m (additive; docs/SPEC-ATTRIBUTES.md A1.8b, c). 7: features gain DECLINE, depth_min_m, depth_max_m (additive). 6: value-model companion columns on every attribute (docs/SPEC-UOD.md), appended after the base columns; base columns unchanged. 5: feature entity added (SILVER_FEATURES, GOLD_FEATURES); site columns unchanged. 4: silver gains admin1_reported
 
 STATUS = [
     "OPERATING",  # producing now
@@ -104,7 +104,7 @@ GOLD_MEMBERS = pa.schema(
     ]
 )
 
-FEATURE_TYPE = ["SHAFT", "ADIT", "PIT", "OPEN_CUT", "DUMP", "TAILINGS", "COSTEAN", "SUBSIDENCE", "OTHER"]
+FEATURE_TYPE = ["SHAFT", "ADIT", "DECLINE", "PIT", "OPEN_CUT", "DUMP", "TAILINGS", "COSTEAN", "SUBSIDENCE", "OTHER"]
 REMEDIATION_STATUS = ["REMEDIATED", "NOT_REMEDIATED", "UNKNOWN"]
 
 # SPEC section 9. One row per (source, native id), sorted by feature_uid. Never a site.
@@ -119,7 +119,9 @@ SILVER_FEATURES_BASE = pa.schema(
         ("condition_raw", _S),
         ("hazard_raw", _S),
         ("remediation_status", _S),  # one of REMEDIATION_STATUS
-        ("depth_m", pa.float64()),
+        ("depth_m", pa.float64()),  # a measured depth; null where the source gives only a band
+        ("depth_min_m", pa.float64()),  # lower bound of the depth the source states (= depth_m when measured)
+        ("depth_max_m", pa.float64()),  # upper bound; null for an open band such as ">20 m"
         ("lon", pa.float64()),
         ("lat", pa.float64()),
         ("coord_crs_src", _S),
@@ -146,7 +148,9 @@ GOLD_FEATURES_BASE = pa.schema(
         ("condition_raw", _S),
         ("hazard_raw", _S),
         ("remediation_status", _S),
-        ("depth_m", pa.float64()),
+        ("depth_m", pa.float64()),  # a measured depth; null where the source gives only a band
+        ("depth_min_m", pa.float64()),  # lower bound of the depth the source states (= depth_m when measured)
+        ("depth_max_m", pa.float64()),  # upper bound; null for an open band such as ">20 m"
         ("lon", pa.float64()),
         ("lat", pa.float64()),
         ("coord_crs_src", _S),

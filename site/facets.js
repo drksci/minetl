@@ -34,7 +34,8 @@ function model(meta, totals) {
     { key: "admin1", title: "Region", stateKey: "admin1", count: "admin1", values: a1, inCrumbs: true },
     { key: "production", title: "Production", stateKey: "prod", count: "production", values: ["yes", "no", "none"].map((k) => ({ v: k, i: meta.production.values.map(prodKey).indexOf(k), label: PROD[k], short: PROD[k] })),
       note: totals.prodCodes.length ? `${totals.prodCodes.join(", ")} only` : "", noteTitle: `Recorded only in ${totals.prodStates.join(", ")}: ${n(totals.prodKnown)} sites` },
-    { key: "depth", title: "Depth", stateKey: "depth", count: "depth", values: meta.depth.values.map((v, i) => ({ v: v ?? "none", i, label: meta.depth.labels[i], short: meta.depth.labels[i] })) },
+    { key: "depth", title: "Depth", stateKey: "depth", count: "depth", values: meta.depth.values.map((v, i) => ({ v: v ?? "none", i, label: meta.depth.labels[i], short: meta.depth.labels[i] })),
+      note: `known for ${n(totals.depthKnown)} of ${n(totals.depthOf)}`, noteTitle: "Sites whose depth is recorded, of all sites in the atlas" },
   ];
 }
 const sel = (f, s) => (f.key === "commodity" ? s.cInc : s[f.stateKey]);
