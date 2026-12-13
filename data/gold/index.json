@@ -8,7 +8,7 @@
   "members": "site_members.parquet",
   "points": {
     "all": {
-      "n": 135601,
+      "n": 135963,
       "path": "points/all.json"
     },
     "legacy": {
@@ -66,7 +66,7 @@
       "country": "AU",
       "legacy": 40,
       "path": "sites/AU/AU-VIC.parquet",
-      "rows": 18878
+      "rows": 19240
     },
     {
       "admin1": "AU-WA",

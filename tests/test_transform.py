@@ -104,6 +104,9 @@ def test_codes_op_keeps_leading_letters_of_each_part():
     assert apply(spec, {"c": "Au(vs);Ag(vs)"}, {}) == ["AG", "AU"]
     assert apply(spec, {"c": " cu ; Cu(x); ;(zz); 12;Pb "}, {}) == ["CU", "PB"]
     assert apply(spec, {"c": None}, {}) == [] and apply(spec, {"c": "  "}, {}) == []
+    # A quoted pair split on its comma: the quote sits on the first and last part.
+    assert apply({**spec, "sep": ","}, {"c": '"BA,BX"'}, {}) == ["BA", "BX"]
+    assert apply({**spec, "sep": ","}, {"c": "DS-Granite"}, {}) == ["DS"]
 
 
 def test_lookup_op_gives_null_for_values_without_an_entry():

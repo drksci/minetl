@@ -3,7 +3,7 @@
     {
       "code": "AU",
       "name": "Australia",
-      "sites": 135601,
+      "sites": 135963,
       "unplaced": 11411
     }
   ],
@@ -48,7 +48,7 @@
       "code": "AU-VIC",
       "country": "AU",
       "name": "Victoria",
-      "sites": 18878
+      "sites": 19240
     },
     {
       "code": "AU-WA",

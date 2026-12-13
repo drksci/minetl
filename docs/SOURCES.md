@@ -37,10 +37,9 @@ rows); `ama:MajorResourceProjects` (219 mostly proposed projects, not mines or o
 `ama:MineralOccurrences` beyond ACT (193,651 rows copied from the state layers);
 `ama:MineWaste` (1,509 waste deposits, a different entity); VIC `minhst` (mining licence
 polygons, a tenement layer), `mineral` (237 polygons; the fetcher reads points only) and
-`former_mining_features_crown` (258,524 polygons, features for A1.3). VIC `mineralp` (620 points,
-CC BY 4.0 confirmed on the publisher's catalogue record) is ready but not added: 246 of its rows
-resolve into `au_vic_minsite` sites, and `tests/test_gold.py` currently forbids a regional row
-being absorbed into another regional site; the lead decides whether to relax that.
+`former_mining_features_crown` (258,524 polygons, features for A1.3). VIC `mineralp` (620 points, CC BY 4.0 confirmed on the publisher's catalogue record
+`mineral-points-1-1000000`) is built as `au_vic_mineralp`, priority 150, `attach_only` (SPEC section 7,
+D73): 258 rows join existing sites, 362 are new sites, no existing id retired or moved.
 
 ## Later layers (not v1)
 

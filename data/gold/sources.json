@@ -308,6 +308,37 @@
     "title": "Tasmania Mineral Occurrences (Mineral Resources Tasmania)",
     "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0"
   },
+  "au_vic_mineralp": {
+    "admin1": "AU-VIC",
+    "attribution": "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action",
+    "cadence": "weekly",
+    "content_sha256": "d5a7d8b47ad06df3e8e645508ed0a5ac8115377bbce7ee48a31a6cbb0f895e5c",
+    "country": "AU",
+    "fetched_at": "2026-12-13T12:55:38Z",
+    "kind": "wfs",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The Victorian data catalogue record mineral-points-1-1000000 lists Creative Commons Attribution 4.0 International (license_id cc-by); its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text.",
+    "licence_statement_url": "https://discover.data.vic.gov.au/dataset/mineral-points-1-1000000",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 150,
+    "publisher": "Department of Energy, Environment and Climate Action (Victoria)",
+    "redistribute": true,
+    "rows": 620,
+    "sites": 620,
+    "status_map": {
+      "": "UNKNOWN",
+      "Major Deposit": "UNKNOWN",
+      "Minor Deposit": "UNKNOWN",
+      "Occurrence": "UNKNOWN"
+    },
+    "title": "Victoria Mineral Points (1:1,000,000)",
+    "url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
+  },
   "au_vic_minsite": {
     "admin1": "AU-VIC",
     "attribution": "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action",

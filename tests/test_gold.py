@@ -17,6 +17,7 @@ SOURCES = {
     "xx_b_state": {"country": "XX", "admin1": "XX-B", "priority": 20, "licence": "L-B"},
     "xx_nat_low": {"country": "XX", "admin1": None, "priority": 5, "licence": "L-Z"},
     "xx_nat_fed": {"country": "XX", "admin1": None, "priority": 90, "licence": "L-N"},
+    "xx_a_sib": {"country": "XX", "admin1": "XX-A", "priority": 150, "licence": "L-S", "attach_only": True},
 }
 LAT = -30.0
 M_PER_DEG_LON = math.pi / 180 * gold.EARTH_RADIUS_M * math.cos(math.radians(LAT))
@@ -90,6 +91,18 @@ ROWS = [
     ("xx_a_state", "A22", "Victory", east(157.0, 50), LAT, "CLOSED", None),
     ("xx_nat_fed", "N23", "Golden Hope North", 158.0, LAT, "CLOSED", None),
     ("xx_a_state", "A23", "GOLDEN HOPE NORTH MINE", east(158.0, 50), LAT, "CLOSED", None),
+    # 24: an attach-only row between two sites that do not match each other (700 m apart): it
+    #     joins the better one and does not bring the other with it (no bridge, no singleton pulled in).
+    ("xx_a_state", "A24", "Silver Hopes", 160.0, LAT, "CLOSED", None),
+    ("xx_nat_fed", "N24", "Silver Hopo", east(160.0, 700), LAT, "CLOSED", None),
+    ("xx_a_sib", "S24", "Silver Hope", east(160.0, 340), LAT, "UNKNOWN", None),
+    # 25: an attach-only row 50 m from a row of another region, same name: refused, stands alone.
+    ("xx_b_state", "B25", "Bright Star", 161.0, LAT, "CLOSED", None),
+    ("xx_a_sib", "S25", "Bright Star", east(161.0, 50), LAT, "UNKNOWN", None),
+    # 26: attach-only rows of one source near one site: only one joins (same source), the other stands alone.
+    ("xx_a_state", "A26", "Copper Hill", 162.0, LAT, "CLOSED", None),
+    ("xx_a_sib", "S26", "Copper Hill", east(162.0, 20), LAT, "UNKNOWN", None),
+    ("xx_a_sib", "S26B", "Copper Hill", east(162.0, 40), LAT, "UNKNOWN", None),
 ]
 PINS = {
     "merge": [("xx_a_state:A4", "xx_b_state:B4"), ("xx_a_state:A4", "xx_a_state:A5")],
@@ -237,6 +250,28 @@ def test_regional_row_joins_a_regional_anchor_of_the_same_region_only():
     assert [(r[0], r[1], r[-1]) for r in refused] == [("c:1", "b:1", "cross_region")]
 
 
+def test_attach_only_row_joins_one_site_and_never_bridges(fixture):
+    con, sites, members = fixture
+    s = site_of(members)
+    assert s["xx_a_sib:S24"] == s["xx_a_state:A24"]
+    assert s["xx_nat_fed:N24"] != s["xx_a_state:A24"]  # the singleton is not pulled in
+    assert member(members, "xx_nat_fed:N24")["match_rule"] == "self" and s["xx_nat_fed:N24"] == gold.ama_id("xx_nat_fed:N24")
+    assert site(sites, members, "xx_a_state:A24")["member_count"] == 2
+    # Both of its edges were real; the one it did not take is not an accepted edge.
+    assert con.execute("SELECT count(*) FROM edges WHERE 'xx_a_sib:S24' IN (a, b)").fetchone()[0] == 2
+    assert con.execute("SELECT count(*) FROM accepted WHERE 'xx_a_sib:S24' IN (a, b)").fetchone()[0] == 1
+    assert member(members, "xx_a_sib:S24")["match_rule"] == "name_geo"
+
+
+def test_attach_only_row_keeps_the_guards(fixture):
+    con, _, members = fixture
+    s = site_of(members)
+    assert s["xx_a_sib:S25"] != s["xx_b_state:B25"]
+    assert ("xx_a_sib:S25", "xx_b_state:B25", "cross_region") in con.execute("SELECT a, b, reason FROM refused").fetchall()
+    assert len({s["xx_a_sib:S26"], s["xx_a_sib:S26B"]}) == 2 and s["xx_a_sib:S26"] == s["xx_a_state:A26"]
+    assert ("xx_a_sib:S26B", "xx_a_state:A26", "same_source") in con.execute("SELECT a, b, reason FROM refused").fetchall()
+
+
 def test_weaker_name_needs_shared_commodity_only_when_both_have_codes(fixture):
     con, _, members = fixture
     s = site_of(members)
@@ -294,7 +329,7 @@ def test_output_contract(fixture, tmp_path):
     con, sites, members = fixture
     assert sites.schema.equals(schema.GOLD_SITES) and members.schema.equals(schema.GOLD_MEMBERS)
     assert members.num_rows == len(ROWS)
-    merged = ["N1", "N2", "N3", "B4", "A5", "N7", "B9", "N10", "N15", "N13", "N17", "N23"]
+    merged = ["N1", "N2", "N3", "B4", "A5", "N7", "B9", "N10", "N15", "N13", "N17", "N23", "S24", "S26"]
     assert sites.num_rows == len(ROWS) - len(merged)
     ids = sites["ama_id"].to_pylist()
     assert ids == sorted(set(ids))
@@ -358,3 +393,29 @@ def test_committed_gold_respects_the_region_guard():
                                   HAVING count(DISTINCT admin1) > 1 AND bool_and(match_rule <> 'pin'))"""
     ).fetchone()[0]
     assert mixed == 0
+
+
+def test_attach_only_sources_change_nothing_else(tmp_path):
+    """Condition for an attach-only source: with its rows removed, gold resolves to exactly the
+    committed members of every other source (ama_id, site_uid, is_anchor, match_rule), so adding
+    the layer retired no id and moved no member."""
+    sources = config.sources()
+    attach = sorted(sid for sid, s in sources.items() if s.get("attach_only"))
+    assert attach == ["au_vic_mineralp"]  # only the Victorian sibling layer, by decision D73
+    for sid in sources:
+        if sid not in attach:
+            (tmp_path / sid).symlink_to(config.DATA / "silver" / sid, target_is_directory=True)
+    rest = {sid: s for sid, s in sources.items() if sid not in attach}
+    con = gold.connect(silver_glob=str(tmp_path / "*" / "*.parquet"), sources=rest, pins=gold.load_pins())
+    _, members = gold.survive(con)
+    expected = duckdb.execute(
+        f"SELECT ama_id, site_uid, is_anchor, match_rule FROM '{config.DATA / 'gold' / 'site_members.parquet'}' "
+        f"WHERE source_id NOT IN ({', '.join(repr(a) for a in attach)}) ORDER BY 1, 2"
+    ).fetchall()
+    got = sorted((r["ama_id"], r["site_uid"], r["is_anchor"], r["match_rule"]) for r in members.to_pylist())
+    assert got == sorted(expected)
+    # And each attach-only row is in at most one site with at most one accepted attachment.
+    rows = duckdb.execute(
+        f"SELECT count(*), count(DISTINCT site_uid) FROM '{config.DATA / 'gold' / 'site_members.parquet'}' WHERE source_id IN ({', '.join(repr(a) for a in attach)})"
+    ).fetchone()
+    assert rows[0] == rows[1]

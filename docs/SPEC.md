@@ -225,6 +225,7 @@ au_sa_mindep:
   native_id_last_segment: false   # optional; true when ids are URIs and the last segment is unique
   min_in_bbox: 0.99           # optional quality floors (share of rows inside the country box,
   min_named: 0.9              #   share with a name); lowering one needs a written *_reason
+  attach_only: false          # optional; true for a supplementary layer over another source (section 7)
 ```
 
 Fetcher contract: `FETCHERS[kind](src: dict) -> list[dict]`, each item
@@ -422,6 +423,28 @@ then `site_uid`s. Union two clusters unless the result would hold two rows of th
 source (a source's own rows are distinct sites unless pinned) or two rows whose `admin1`
 values are both non-null and different (a cross-border duplicate needs a pin). Pairs
 under `split` in the pins file are never merged, even through a chain of other edges.
+
+**Region and source guard** (D73). A row from a regional source (catalogue `admin1` set) is
+absorbed into a site only when the anchor is from a different source and has strictly higher
+priority (lower number), and the site holds no different non-null region. A national anchor
+has `admin1` null and may keep absorbing regional rows, as it does today. Cross-region
+absorption and same-source joins are forbidden except by pin.
+`tests/test_gold.py::test_committed_gold_respects_the_region_guard` asserts this on the
+committed data.
+
+**Attach-only sources** (catalogue `attach_only: true`; only `au_vic_mineralp`). A supplementary
+layer must not retire or move any existing id, so its rows are resolved in a second pass,
+after every other row is clustered. Each row joins at most one existing site, by its best
+edge that passes the guards above (and whose anchor has strictly higher priority, so the
+anchor never changes); it never bridges two sites, never pulls a site in through another
+attach-only row, and a row with no accepted edge is its own site. Candidate edges are tried in
+this order: rule strength (`pin`, `xref`, `name_exact`, `name_geo`), then score (higher
+first), then distance, then the target site's anchor priority, then the anchor's `site_uid`,
+then the row's own `site_uid`. An ordinary member's `match_rule` and score are credited only
+from first-pass edges, so an attach-only row never changes how another member is described.
+`tests/test_gold.py::test_attach_only_sources_change_nothing_else` proves on the committed
+data that, with those rows removed, gold's (`ama_id`, `site_uid`, `is_anchor`, `match_rule`)
+are exactly the committed ones.
 
 **Survivorship.** Members are ordered by (`priority`, `site_uid`); the first is the
 anchor. Each scalar gold column takes the first non-null value in that order, except

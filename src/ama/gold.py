@@ -131,10 +131,10 @@ def load_silver(con: duckdb.DuckDBPyConnection, silver_glob: str | None = None) 
 
 
 def load_sources(con: duckdb.DuckDBPyConnection, sources: dict[str, dict]) -> None:
-    rows = sorted((sid, int(s["priority"]), s.get("admin1") is not None) for sid, s in sources.items())
-    con.execute("CREATE TABLE src (source_id VARCHAR, priority INTEGER, regional BOOLEAN)")
+    rows = sorted((sid, int(s["priority"]), s.get("admin1") is not None, bool(s.get("attach_only"))) for sid, s in sources.items())
+    con.execute("CREATE TABLE src (source_id VARCHAR, priority INTEGER, regional BOOLEAN, attach_only BOOLEAN)")
     if rows:
-        con.executemany("INSERT INTO src VALUES (?, ?, ?)", rows)
+        con.executemany("INSERT INTO src VALUES (?, ?, ?, ?)", rows)
     missing = con.execute("SELECT DISTINCT source_id FROM silver ANTI JOIN src USING (source_id) ORDER BY 1").fetchall()
     if missing:
         raise ValueError(f"silver sources missing from the catalogue: {[m[0] for m in missing]}")
@@ -359,6 +359,72 @@ def cluster(nodes: list[tuple[str, str, int, str | None]], edges: list[tuple], s
     return {u: find(u) for u in parent}, accepted, refused
 
 
+def attach(nodes: list[tuple[str, str, int, str | None]], edges: list[tuple], root: dict[str, str], attach_sources: set[str],
+           splits: list[tuple[str, str]]):
+    """Second pass for `attach_only` sources: after every other row is clustered, each such
+    row joins at most one existing site, by its best edge that passes the guards. It never
+    bridges two sites (it has one edge), never pulls a site in through another attach-only
+    row, and a row with no accepted edge is its own site.
+
+    Order of candidate edges (SPEC section 7): rule strength, then score (higher first), then
+    distance, then the target site's anchor priority, then the anchor's site_uid, then the
+    row's own site_uid. Guards, unless the edge is a pin: a different source from every member,
+    no different non-null region, and the site's anchor must have strictly higher priority
+    (lower number) than the row, so the anchor never changes. Returns (root of each attached row,
+    accepted edges, refused edges with the reason)."""
+    info = {u: (s, p, r) for u, s, p, r in nodes}
+    members: dict[str, list[str]] = {}
+    for u, s, *_ in nodes:
+        if s not in attach_sources:
+            members.setdefault(root[u], []).append(u)
+    anchor = {r: min((info[u][1], u) for u in us) for r, us in members.items()}
+    sources = {r: {info[u][0] for u in us} for r, us in members.items()}
+    regions = {r: {info[u][2] for u in us} - {None} for r, us in members.items()}
+    split_with: dict[str, set[str]] = {}
+    for a, b in splits:
+        split_with.setdefault(a, set()).add(b)
+        split_with.setdefault(b, set()).add(a)
+    cands = []
+    for e in edges:
+        a, b, rule, score, dist = e
+        a_att, b_att = info[a][0] in attach_sources, info[b][0] in attach_sources
+        if a_att == b_att:
+            continue  # two attach-only rows never join each other; non-attach edges were clustered already
+        u, o = (a, b) if a_att else (b, a)
+        r = root[o]
+        cands.append((RULE_RANK[rule], -score, dist, anchor[r][0], anchor[r][1], u, e, r))
+    cands.sort(key=lambda c: c[:6])
+    new_root: dict[str, str] = {}
+    accepted, refused = [], []
+    for *_, u, e, r in cands:
+        if u in new_root:
+            continue
+        rule = e[2]
+        if split_with.get(u, set()) & set(members[r]):
+            if rule == "pin":
+                raise ValueError(f"pinned merge {e[0]} + {e[1]} would join a pinned split")
+            refused.append((*e, "split"))
+            continue
+        su, pu, ru = info[u]
+        if rule != "pin":
+            reason = (
+                "same_source" if su in sources[r]
+                else "cross_region" if ru and regions[r] and regions[r] != {ru}
+                else "priority" if pu <= anchor[r][0]
+                else None
+            )
+            if reason:
+                refused.append((*e, reason))
+                continue
+        new_root[u] = r
+        members[r].append(u)
+        sources[r].add(su)
+        if ru:
+            regions[r].add(ru)
+        accepted.append(e)
+    return new_root, accepted, refused
+
+
 def resolve(con: duckdb.DuckDBPyConnection, pins: dict | None = None) -> None:
     """Create members(anchor_site_uid, site_uid, match_rule, match_score) and the
     working tables cand, exact, edges, accepted, refused used by the report."""
@@ -373,8 +439,17 @@ def resolve(con: duckdb.DuckDBPyConnection, pins: dict | None = None) -> None:
     nodes = con.execute(
         "SELECT s.site_uid, s.source_id, p.priority, s.admin1 FROM silver s JOIN src p USING (source_id) ORDER BY s.site_uid"
     ).fetchall()
+    attach_sources = {r[0] for r in con.execute("SELECT source_id FROM src WHERE attach_only ORDER BY 1").fetchall()}
     edges = con.execute(f"SELECT a, b, rule, score, dist_m FROM edges ORDER BY score DESC, {RULE_RANK_SQL}, dist_m, a, b").fetchall()
-    root, accepted, refused = cluster(nodes, edges, pins["split"])
+    src_of = {u: s for u, s, *_ in nodes}
+    # First pass: every row of an ordinary source. Attach-only rows and their edges are left out,
+    # so adding or removing such a source cannot change this result.
+    main_nodes = [n for n in nodes if n[1] not in attach_sources]
+    main_edges = [e for e in edges if src_of[e[0]] not in attach_sources and src_of[e[1]] not in attach_sources]
+    root, accepted, refused = cluster(main_nodes, main_edges, pins["split"])
+    # Second pass: attach-only rows.
+    new_root, att_accepted, att_refused = attach(nodes, edges, root, attach_sources, pins["split"])
+    root = {**root, **{u: new_root.get(u, u) for u, s, *_ in nodes if s in attach_sources}}
 
     # Anchor: lowest (priority, site_uid) in each cluster.
     prio = {u: p for u, _, p, _ in nodes}
@@ -384,13 +459,22 @@ def resolve(con: duckdb.DuckDBPyConnection, pins: dict | None = None) -> None:
         if r not in anchor or (p, u) < (prio[anchor[r]], anchor[r]):
             anchor[r] = u
     # Each non-anchor member is credited with its best accepted edge, by RULE_RANK, then
-    # higher score, then the other end's site_uid.
+    # higher score, then the other end's site_uid. An ordinary row is credited only from the
+    # first pass, so an attach-only row never changes how another member is described.
     best: dict[str, tuple] = {}
+
+    def credit(u: str, other: str, rule: str, score: float) -> None:
+        key = (RULE_RANK[rule], -score, other)
+        if u not in best or key < best[u][0]:
+            best[u] = (key, rule, score)
+
     for a, b, rule, score, _ in accepted:
-        for u, other in ((a, b), (b, a)):
-            key = (RULE_RANK[rule], -score, other)
-            if u not in best or key < best[u][0]:
-                best[u] = (key, rule, score)
+        credit(a, b, rule, score)
+        credit(b, a, rule, score)
+    for a, b, rule, score, _ in att_accepted:
+        u, other = (a, b) if src_of[a] in attach_sources else (b, a)
+        credit(u, other, rule, score)
+    accepted, refused = accepted + att_accepted, refused + att_refused
     rows = {"anchor_site_uid": [], "site_uid": [], "match_rule": [], "match_score": []}
     for u, *_ in nodes:
         a = anchor[root[u]]
