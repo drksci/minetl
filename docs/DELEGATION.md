@@ -14,6 +14,9 @@ The lead reviews at each gate against the acceptance tests before the next task 
 | Haiku | Mechanical generation from existing files: attribution file, README | No judgement, fully checkable |
 | Lead (review) | Gates, the port and schema designs, licence readings, modelling decisions | Reads diffs and evidence, does not re-implement |
 
+**Who decides (owner, D84).** Lesser models do not plan for or direct higher ones. A relaying session passes on the
+owner's words verbatim and facts it verified; delegated sessions report and propose; the lead decides.
+
 **Routing rule (owner direction, D49 and D53).** Filter with cheap deterministic steps
 first; then the cheapest model that can do the job well, named explicitly with its effort
 when the worker is started; escalate only on a failed test or review, and record it.
@@ -98,6 +101,108 @@ the outputs for the fixture site against the fixture values recorded in the spec
 | G3 (T3, Opus) | Passed 2026-12-13 after one revision round. First pass: 965 merges, but three state-anchored ids changed through cross-border merges, and the session listed seven problems in the spec's rules. Lead decisions, implemented by the same session: no automatic merge across regions; a new exact-name rule up to 5 km when the state-side match is unique; a qualifier guard (North, numbers and similar must agree); the commodity condition applies only when both rows have codes. Result: 1,235 federal rows merged into state rows (770 by exact name, 465 by name and distance), 115,997 gold sites, 47,650 legacy, every state-anchored id unchanged, gold byte-identical on rebuild, 77 tests. Follow-ups: 459 pairs blocked only by the guard, 302 of them WA names with a bracketed number suffix that the WA mapping should strip; 69 exact-name merges are 1 to 5 km apart (mostly town and field names) and want a human sample; regions for the 1,318 unmerged federal rows need a boundary dataset. |
 | G2 (T2, Sonnet) | Passed 2026-12-13 after lead decisions. WA 48,589 sites and VIC 18,794 arrived clean. NSW and the federal layer were held back by the session because they failed quality floors it was told not to edit, which was the right call. Decisions: quality floors are per-source with a written reason (NSW has 157 rows without geometry and 2,074 without a name; the federal layer lists 91 mines outside Australia, whose country is now left null); a missing source status is honestly `UNKNOWN` and no longer counts against the status map; URI ids keep only their last segment. Follow-ups: NT minor commodities need a two-field union; NSW and federal commodities are unmapped; WA attribution wording is a convention, not the publisher's text. |
 | G1 (T1, Sonnet) | Passed 2026-12-13. Tests, checks and cold rebuild clean; SA bytes unchanged. Two corrections by the lead: the CSV fetcher no longer adds `longitude`/`latitude` fields (mappings read the geometry as `_lon`/`_lat`), and the contract test now accepts list-valued `from`. Follow-ups carried into T2: NT has no commodity codes mapped (`COM_MAJOR`, `COM_MINOR` need a parser), QLD maps only the main commodity, and QLD `working_type_raw` is the exposure type. |
+
+
+## Ingestion build (SPEC-INGEST): layers and briefs
+
+Owner direction, 2026-12-13: build it from the ground up, layer by layer, efficiently. One build session at a time,
+Sonnet at medium effort unless a row says otherwise; each layer is one pull request into `main`, with a handoff in
+`docs/handoffs/`. The lead writes the brief, reviews the diff and the evidence, and asks the parent session to merge.
+A session that needs a design choice stops and asks the lead (D84).
+
+| Layer | Scope (SPEC-INGEST sections) | Model | State |
+|---|---|---|---|
+| L1 Evidence | catalogue of products, adapters, access ladder, evidence store, manifests, `ama.sync`, the evidence workflow (4, 12, 13 items 1, 2, 9) | Sonnet medium | brief below |
+| L2 Stage and profile | lossless stage, column profiles, relationship discovery, record ledger, generated completeness matrix (5, 13) | Sonnet medium | after L1 |
+| L3a Model design | attribute registry for the entity kinds, statement schema, Queensland mappings and reference records (6, 7, 13.2, 14) | Opus high | after L2 |
+| L3b Model build | mapping engine, canonical tables, resolution on them, views that reproduce today's gold (6 to 9) | Sonnet medium | after L3a |
+| L4 Compiler and the rest of Australia | mapping compiler; every other product landed and mapped (7.2) | Sonnet medium builds; Opus high reviews mappings | after L3b |
+| L5 Switch | the Hub as the only store, editions by lockfile, explorer and pages rebuilt (12) | Sonnet medium | after L4 |
+| L6 Knowledge layer | cards, Markdown twins, tools, document indexes (9, 10) | Opus high designs the card; Sonnet medium builds | after L5 |
+| L7 Abroad | one non-Australian product with no schema or code change | Sonnet medium | after L6 |
+
+Common to every brief: read `AGENTS.md`, `docs/SPEC-INGEST.md` and the sections named; branch
+`claude/<layer>-<slug>` from `main`; draft pull request into `main`; `uv run pytest -q` and
+`uv run python -m ama.checks` before every commit; print aggregates, never rows; check every library call against
+its current documentation before using it; do not touch `tests/test_data_contract.py`, `src/ama/schema.py`,
+`gold.py`, or committed files under `data/` except `data/manifests/` unless the brief says so; finish with a
+handoff that says what ran, with counts, and what did not.
+
+### L1. Evidence (Sonnet, medium)
+
+**Goal.** The publisher's full product, landed unmodified, content-addressed and pinned, driven by the catalogue.
+Nothing downstream changes: `ama.fetch`, the pipeline and gold keep working untouched.
+
+**New files.** `catalog/products/au.yaml`; `src/ama/acquire/` (`__init__.py`, `catalog.py`, `evidence.py`,
+`manifest.py`, `ladder.py`, `adapters/arcgis_service.py`, `adapters/wfs_service.py`, `adapters/package.py`,
+`adapters/pinned.py`); `src/ama/sync.py`; `tests/test_acquire_*.py`; `tests/test_ingest_contract.py`;
+`.github/workflows/evidence.yml`. **Changed.** `catalog/storage.yaml` (an `evidence` layer),
+`pyproject.toml` and `uv.lock` (dependencies), `.gitignore` (`evidence/`), `docs/COSTS.md` (rows for the upstream
+hosts and the Hub), `docs/SOURCE-COMPLETENESS.md`.
+
+**Do.**
+1. *Products.* `catalog/products/au.yaml` with, at least: `au_qld_miningresources` and `au_qld_abandonedmines`
+   (`arcgis_service`, the two MapServer URLs in `docs/SOURCE-COMPLETENESS.md`); `au_qld_minocc_db` (`package`,
+   the ds000004 zip, access step 3, with `pin:` sha256 `6ad8fef2b4e8d0b41b2d6ade205c6a1b26f4e3531e43a3ee6e23aa78a780fe43`
+   and 44,594,759 bytes, and `metadata_url` the portal's CKAN `package_show?id=ds000004`); `au_nsw_gs` and
+   `au_nsw_public_gs` (`wfs_service`, the two GeoServer endpoints); `au_nat_earthresource` (`wfs_service`,
+   `services.ga.gov.au/gis/earthresource/ows`). Each has `family: registry`, the licence fields of SPEC section 4
+   copied from the matching source in `catalog/sources/au.yaml`, `tables: all`, `exclude: {id: reason}` where a
+   reason exists (group layers need none), and a `budget` (requests, bytes, minutes). A loader validates the file
+   and rejects an unknown adapter or a missing licence field.
+2. *Adapters.* Each exposes `discover(product) -> list[Table]` (id, name, publisher's row count, declared fields,
+   geometry type, modified date where the service gives one) and `fetch(product, table) -> iterator of pages`.
+   No renaming, cleaning or reprojecting; full geometry in the layer's own reference system, never generalised.
+   - `arcgis_service`: use `esridump` if, on reading its current documentation, it pages by object id, keeps
+     geometry whole and can include non-spatial tables; otherwise page by object id directly. Record the layer
+     JSON. The Queensland AbandonedMines layer 45 fails geometry requests for some object ids (see
+     `fetch_arcgis_gappy` in `src/ama/fetch.py`): attributes must still be complete and the gap counted.
+   - `wfs_service`: capabilities and DescribeFeatureType through OWSLib; GetFeature paged with a sort on a unique
+     key; `numberMatched` as the publisher's count. An optional `namespaces:` filter.
+   - `package`: a URL, a CKAN record or a DSpace handle; the original bytes are the evidence. No extraction in
+     this layer.
+   - `pinned`: verifies the stored object against the pin; reads `metadata_url` and reports a change in the
+     publisher's listed size or modified date.
+3. *Access ladder* (`ladder.py`, D83): plain request; another declared distribution; a headless Chromium with an
+   ordinary desktop Chrome User-Agent that lets the page's own check run (the working recipe for the Queensland
+   zip is: navigate to the file URL, wait for the download event); a named tool per host; the pin. One request at
+   a time per host with a pause, an honest User-Agent on step 1, retries with backoff on 429 and 5xx, a resumable
+   fetch. No CAPTCHA solving, no logins, no credentials from site code, TLS always verified except through the
+   existing `config.tls_context` for the D70 host. The step used is recorded per table. The browser step is
+   behind one function and is exercised only in the workflow, not in unit tests.
+4. *Evidence store* (`evidence.py`): through the existing `Store` port, layer `evidence`. Originals at
+   `<product>/<sha256>.<ext>`; service tables at `<product>/<table>/<sha256>.ndjson.zst`, one canonical JSON row
+   per line (sorted keys), sorted by the publisher's key, hashed over every page. Writing is `if_absent`; an
+   existing hash is never rewritten. Default base `file://${REPO}/evidence` (git-ignored); the workflow sets the
+   Hub bucket by environment.
+5. *Manifest* (`manifest.py`): `data/manifests/products/<product>.json`, deterministic, rewritten only when
+   content changes: per table the object hashes, rows landed, the publisher's count, fields, geometry type,
+   access step, fetched time, previous fields and count; discovery results including excluded tables with their
+   reasons. A fetch fails when rows landed differ from the publisher's count, unless the table carries a written
+   `count_mismatch_reason` in the catalogue.
+6. *Skip unchanged.* Before fetching a table, compare the publisher's count and modified date with the manifest;
+   skip when unchanged and younger than `max_age` (default four cadences).
+7. *CLI.* `python -m ama.sync --product <id> [--table <id>] [--discover-only] [--store <base>]`: discover, fetch
+   what changed, write evidence and manifest, print one line per table (aggregates). Exit non-zero on a failed
+   product; other products continue. A product that reaches its budget is recorded `partial` with what is missing.
+8. *Contract* (`tests/test_ingest_contract.py`, generated from the catalogue and the committed manifests, skipped
+   for a product with no manifest yet): every discovered table is landed or excluded with a reason; rows landed
+   equal the publisher's count; no file under `evidence/` or any `.ndjson.zst` is tracked by git.
+9. *Unit tests* offline: a local HTTP server (or mocked transport) serving a small ArcGIS service with two layers
+   and a table, a WFS with two types, and a package; paging to the end; a geometry gap; a count mismatch failing;
+   a second run fetching nothing; identical bytes and manifest on a re-run.
+10. *Workflow* `evidence.yml`: manual dispatch with a `products` input, and weekly. It runs `ama.sync` against
+    the Hub bucket with `secrets.HUGGINGFACE_TOKEN` (as `HF_TOKEN`, never printed), creating the private bucket
+    `drksci/ama-evidence` if it is missing, then opens a pull request with the changed manifests and the
+    regenerated counts in `docs/SOURCE-COMPLETENESS.md`. Check the bucket API in the current `huggingface_hub`
+    documentation first; if buckets are not usable with the token, use a private dataset repository
+    `drksci/ama-evidence` with one commit per run and say so in the handoff. **The first run against the Hub is
+    from the merged workflow, never from a session.**
+
+**Done when.** Tests, checks and CI are green; from the session, `ama.sync --discover-only` lists every table of the
+six products with the publishers' counts (put the table in the pull request); a local run lands the two Queensland
+services and reports rows equal to the publishers' counts; nothing under `data/` except `data/manifests/products/`
+changed; the handoff lists each product, the access step it needed, and anything not run.
 
 ## Tasks
 
