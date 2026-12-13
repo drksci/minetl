@@ -76,6 +76,8 @@ jobs:
       - name: UI smoke test
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          # Empty on forks and when the variable is unset: the Mapbox pass is then skipped.
+          MAPBOX_PUBLIC_TOKEN: ${{ vars.MAPBOX_PUBLIC_TOKEN }}
         run: node tests/ui_smoke.mjs
   actionlint:
     runs-on: ubuntu-latest
