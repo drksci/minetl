@@ -1,0 +1,20 @@
+# curie_map:
+#   qldsize: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc.deposit_size.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc.deposit_size.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC Deposit Size (and the coal layers' deposit_size)
+# object_source: amaterm:size_class
+# comment: "layer 12 deposit_size plus the six coal layers. The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of size_class (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. VERY LARGE appears only on coal layers (>1,000 Mt)"
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldsize:giant	GIANT	skos:exactMatch	amaterm:size_class/5	5	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=8
+qldsize:large	LARGE	skos:exactMatch	amaterm:size_class/4	4	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=214
+qldsize:medium	MEDIUM	skos:exactMatch	amaterm:size_class/3	3	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=470
+qldsize:small	SMALL	skos:exactMatch	amaterm:size_class/2	2	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=824
+qldsize:very-small	VERY SMALL	skos:exactMatch	amaterm:size_class/1	1	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=19977
+qldsize:very-large	VERY LARGE	skos:closeMatch	amaterm:size_class/5	5	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=25

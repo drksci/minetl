@@ -1,0 +1,56 @@
+# curie_map:
+#   qldexpo: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc.exposure_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc.exposure_type.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC exposure type (live layer only; not in the 2017 database)
+# object_source: amaterm:working_type
+# comment: "layer 12 exposure_type. The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of working_type (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. From docs/ontology-proposed (SPEC-ONTOLOGY 6A.2). Natural exposures and MINE name no working."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldexpo:mine	MINE	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=14899
+qldexpo:outcrop	OUTCROP	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=3243
+qldexpo:prospect	PROSPECT	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=1184
+qldexpo:pit	PIT	skos:exactMatch	amaterm:working_type/pit	PIT	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=424
+qldexpo:quarry	QUARRY	skos:exactMatch	amaterm:working_type/quarry	QUARRY	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=417
+qldexpo:pits	PITS	skos:exactMatch	amaterm:working_type/pit	PIT	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=336
+qldexpo:alluvial-workings	ALLUVIAL WORKINGS	skos:exactMatch	amaterm:working_type/alluvial	ALLUVIAL	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=255
+qldexpo:open-cut	OPEN CUT	skos:exactMatch	amaterm:working_type/open_cut	OPEN_CUT	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=102
+qldexpo:drill-site	DRILL SITE	skos:exactMatch	amaterm:working_type/drillhole	DRILLHOLE	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=79
+qldexpo:costean	COSTEAN	skos:exactMatch	amaterm:working_type/costean	COSTEAN	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=72
+qldexpo:stream-creek-river	STREAM/CREEK/RIVER	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=69
+qldexpo:trench	TRENCH	skos:exactMatch	amaterm:working_type/trench	TRENCH	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=56
+qldexpo:mine-dump	MINE DUMP	skos:exactMatch	amaterm:working_type/dump	DUMP	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=48
+qldexpo:float	FLOAT	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=42
+qldexpo:excavation-unspecified	EXCAVATION (UNSPECIFIED)	skos:exactMatch	amaterm:working_type/surface_unspecified	SURFACE_UNSPECIFIED	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=24
+qldexpo:ridge	RIDGE	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=14
+qldexpo:shoreline-coastline	SHORELINE/COASTLINE	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=12
+qldexpo:soil	SOIL	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=11
+qldexpo:beach	BEACH	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=10
+qldexpo:gravel-scrape	GRAVEL SCRAPE	skos:exactMatch	amaterm:working_type/borrow_pit	BORROW_PIT	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=9
+qldexpo:gully-washout	GULLY/WASHOUT	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=8
+qldexpo:isolated-hill	ISOLATED HILL	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=7
+qldexpo:road-highway-cutting	ROAD/HIGHWAY CUTTING	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=7
+qldexpo:sub-outcrop	SUB-OUTCROP	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=6
+qldexpo:processing-plant-operational-or-abandoned	PROCESSING PLANT (OPERATIONAL OR ABANDONED)	skos:exactMatch	amaterm:working_type/plant	PLANT	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=5
+qldexpo:coastline	COASTLINE	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=4
+qldexpo:escarpment	ESCARPMENT	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=4
+qldexpo:mine-tailings	MINE TAILINGS	skos:exactMatch	amaterm:working_type/tailings	TAILINGS	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=4
+qldexpo:dam	DAM	skos:exactMatch	amaterm:working_type/dam	DAM	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=3
+qldexpo:diamond-drillhole	DIAMOND DRILLHOLE	skos:exactMatch	amaterm:working_type/drillhole	DRILLHOLE	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=3
+qldexpo:scree	SCREE	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=3
+qldexpo:track	TRACK	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=3
+qldexpo:bluff	BLUFF	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=2
+qldexpo:boulder-s	BOULDER(S)	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=2
+qldexpo:capping	CAPPING	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=2
+qldexpo:gorge	GORGE	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=2
+qldexpo:rubble	RUBBLE	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=2
+qldexpo:cliff	CLIFF	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=1
+qldexpo:mesa	MESA	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=1
+qldexpo:percussion-drillhole	PERCUSSION DRILLHOLE	skos:exactMatch	amaterm:working_type/drillhole	DRILLHOLE	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=1
+qldexpo:railway-cutting	RAILWAY CUTTING	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=1
+qldexpo:reef-rocks-submerged-at-high-tide	REEF (ROCKS SUBMERGED AT HIGH TIDE)	skos:exactMatch	sssom:NoTermFound		semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=1

@@ -1,0 +1,27 @@
+# Place kind: see docs/SPEC-MODEL.md section 5. Version 1.
+name: place_kind
+label: Place kind
+description: Kinds of node in the geography
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  COUNTRY:
+    label: Country
+  ADMIN1:
+    label: First-level region
+  ADMIN2:
+    label: Second-level region
+  MINING_FIELD:
+    label: Mining field or goldfield
+  MINING_DISTRICT:
+    label: Mining district
+  MAP_SHEET:
+    label: Map sheet
+    description: A topographic or geological map sheet used as an index
+  DRAINAGE:
+    label: Stream or drainage
+  PROGRAM_SITE:
+    label: Program site
+    description: A remediation program's site (QLD Abandoned Mines program)
+  OTHER:
+    label: Other

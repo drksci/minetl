@@ -1,0 +1,17 @@
+# curie_map:
+#   qldcoalst: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_coal.site_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_coal.site_type.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: Coal layers site_type
+# object_source: amaterm:site_kind
+# comment: "coal layers site_type. The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of site_kind (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. "
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldcoalst:coal-resource-measured-indicated	COAL RESOURCE (MEASURED+INDICATED)	skos:closeMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=258
+qldcoalst:coal-resource-inferred	COAL RESOURCE (INFERRED)	skos:closeMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=85
+qldcoalst:coal-occurrence	COAL OCCURRENCE	skos:exactMatch	amaterm:site_kind/occurrence	OCCURRENCE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=64

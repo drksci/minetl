@@ -1,0 +1,57 @@
+# Text kind: see docs/SPEC-MODEL.md section 5. Version 1.
+name: text_kind
+label: Text kind
+description: What a narrative text is about; decides its extraction facets
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  REMARKS:
+    label: Remarks
+    description: 'General narrative about the occurrence: geology, workings, history mixed'
+  SUMMARY:
+    label: Summary
+    description: A summary or abstract of the site
+  HISTORY:
+    label: History
+    description: Historical information about the site
+  WORKINGS:
+    label: Workings
+    description: Comments on the mine workings
+  WORK_EXTENT:
+    label: Extent of workings
+    description: Dimensions of the workings (QLD WORK_EXTENT)
+  LOCATION_NOTE:
+    label: Location note
+    description: How the position was obtained and how accurate it is
+  LOCALITY:
+    label: Locality
+    description: A description of where the site is relative to places
+  TENURE_HISTORY:
+    label: Tenure history
+    description: Old leases and claims over the site
+  OWNERSHIP:
+    label: Ownership
+    description: Ownership details or history
+  PLACE_NAME:
+    label: Place name
+    description: A mining field, stream or drainage name
+  SITE_CONDITIONS:
+    label: Site conditions
+    description: Vegetation, topography, fauna and other conditions at the site
+  FIELD_RECORD:
+    label: Field record
+    description: Sketches, photographs, notebooks, GPS settings, map details
+  DEVELOPMENT:
+    label: Development
+    description: Proposed expansion or development potential
+  SIGNIFICANCE:
+    label: Significance
+    description: Geological, cultural or other significance of the site
+  WEB_LINK:
+    label: Web link
+    description: An address on the web
+  COMMENT:
+    label: Comment
+    description: Any other comment
+  OTHER:
+    label: Other

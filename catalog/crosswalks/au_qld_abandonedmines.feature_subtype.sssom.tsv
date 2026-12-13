@@ -1,0 +1,39 @@
+# curie_map:
+#   qldamsub: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_abandonedmines.feature_subtype.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_abandonedmines.feature_subtype.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: Abandoned Mines ftr_sub (layers 63, 65 to 110)
+# object_source: amaterm:working_type
+# comment: "layers 63, 65, 70, 75, 85, 90, 95, 105, 110. The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of working_type (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. Tailings layer 90's subtypes describe containment; the containment is kept as a statement (tailings_containment) from the same column."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldamsub:shaft	shaft	skos:exactMatch	amaterm:working_type/shaft	SHAFT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=7408
+qldamsub:tunnel	tunnel	skos:exactMatch	amaterm:working_type/tunnel	TUNNEL	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=586
+qldamsub:tunnel	Tunnel	skos:exactMatch	amaterm:working_type/tunnel	TUNNEL	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=0
+qldamsub:adit	adit	skos:exactMatch	amaterm:working_type/adit	ADIT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=220
+qldamsub:decline	decline	skos:exactMatch	amaterm:working_type/decline	DECLINE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=121
+qldamsub:underlie	underlie	skos:closeMatch	amaterm:working_type/incline	INCLINE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=28
+qldamsub:subsidence-area	subsidence area	skos:exactMatch	amaterm:working_type/subsidence	SUBSIDENCE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=15
+qldamsub:shallow-pit	shallow pit	skos:closeMatch	amaterm:working_type/pit	PIT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=1657
+qldamsub:alluvial	alluvial	skos:exactMatch	amaterm:working_type/alluvial	ALLUVIAL	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=52
+qldamsub:trench	trench	skos:exactMatch	amaterm:working_type/trench	TRENCH	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=228
+qldamsub:costean	costean	skos:exactMatch	amaterm:working_type/costean	COSTEAN	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=182
+qldamsub:open-cut-benched	Open Cut - benched	skos:broadMatch	amaterm:working_type/open_cut	OPEN_CUT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=230
+qldamsub:open-cut-un-benched	Open Cut - un-benched	skos:broadMatch	amaterm:working_type/open_cut	OPEN_CUT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=45
+qldamsub:strip-mining	Strip mining	skos:relatedMatch	amaterm:working_type/open_cut	OPEN_CUT	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=8
+qldamsub:mullock-piles	mullock piles	skos:exactMatch	amaterm:working_type/mullock	MULLOCK	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=118
+qldamsub:waste-rock-dumps	waste rock dumps	skos:closeMatch	amaterm:working_type/dump	DUMP	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=319
+qldamsub:ore-dumps	ore dumps	skos:closeMatch	amaterm:working_type/stockpile	STOCKPILE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=46
+qldamsub:leach-heaps	leach heaps	skos:closeMatch	amaterm:working_type/leach_pad	LEACH_PAD	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=12
+qldamsub:core-and-sampling-materials	core and sampling materials	skos:relatedMatch	amaterm:working_type/other	OTHER	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=3
+qldamsub:slags	slags	skos:relatedMatch	amaterm:working_type/dump	DUMP	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=15
+qldamsub:soil-stockpile	soil stockpile	skos:closeMatch	amaterm:working_type/stockpile	STOCKPILE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=24
+qldamsub:contained	Contained	skos:broadMatch	amaterm:working_type/tailings	TAILINGS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=57
+qldamsub:uncontained	Uncontained	skos:broadMatch	amaterm:working_type/tailings	TAILINGS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=36
+qldamsub:slimes-contained	Slimes (Contained)	skos:broadMatch	amaterm:working_type/tailings	TAILINGS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=11
+qldamsub:slimes-uncontained	Slimes (Uncontained)	skos:broadMatch	amaterm:working_type/tailings	TAILINGS	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=6

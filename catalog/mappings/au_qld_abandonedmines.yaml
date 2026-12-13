@@ -1,0 +1,134 @@
+# Mapping, format 2 (docs/SPEC-MODEL.md section 6), for product au_qld_abandonedmines: the Queensland
+# GeoscientificInformation/AbandonedMines MapServer (15 layers, none of them group layers). Not executed until L3b.
+# Field lists from ?f=json; values from an attributes-only read of every layer on 2026-12-13 (aggregates only).
+#
+# Layer 45 is today's source au_qld_mineopenings: feature_uid, priority (180) and silver features are unchanged; the
+# format-1 file catalog/mappings/au_qld_mineopenings.yaml stays the compat oracle (SPEC-MODEL 9.1). Every other layer
+# adds new workings (feature_uid <namespace>:<ams_id or objectid>) or statements on layer-45 workings; none creates a site.
+format: 2
+product: au_qld_abandonedmines
+mapping_version: 1
+jurisdiction: au-qld
+release: {as_at: fetch, precedence: 1}
+namespaces:
+  au_qld_mineopenings: {kind: working, legacy_source_id: au_qld_mineopenings, native_id: objectid, legacy_mapping: catalog/mappings/au_qld_mineopenings.yaml}
+  au_qld_am_ugw: {kind: working, new_source_id: au_qld_am_ugw, native_id: objectid, note: "layer 63 underground workings; objectid is the only key (no ams_id)"}
+  au_qld_am_ugo: {kind: working, new_source_id: au_qld_am_ugo, native_id: mine_no, note: "layer 62 outlines; mine_no unique (275 of 275); not a MINOCC site number (0 of 275 match)"}
+  au_qld_am: {kind: working, new_source_id: au_qld_am, native_id: ams_id, note: "layers 65 to 110; ams_id unique across all eight layers (3,090 ids, 0 repeated)"}
+  au_qld_am_program: {kind: place, place_kind: PROGRAM_SITE, native_id: program_site_id}
+crosswalks:
+  feature_type: au_qld_abandonedmines.feature_type
+  feature_subtype: au_qld_abandonedmines.feature_subtype
+  remediation: au_qld_abandonedmines.remediation
+defaults: {lang: en, confidence: 1.0, null_values: ["", " "], zero_is_null: [minocc_id, rehab_yr]}
+joins:
+  - {id: openings_site, from: {table: "45", cols: [minocc_id]}, to: {product: au_qld_miningresources, table: "12", cols: [site_no]}, null_values: [0], measured: {rows_with_value: 5197, matched: 5102, distinct_sites: 1539}, note: "as today (catalog/mappings/au_qld_mineopenings.yaml site_native_ref)"}
+  - {id: vent_opening, from: {table: "44", cols: [shaft_id]}, to: {table: "45", cols: [feature_id]}, cardinality: many_to_one, measured: {rows_with_value: 1026, matched: 1019}}
+  - {id: remediation_opening, from: {table: "60", cols: [shaftno]}, to: {table: "45", cols: [feature_id]}, cardinality: many_to_one, measured: {rows_with_value: 333, matched: 328}}
+  - {id: am_site, from: {table: ["65", "70", "75", "85", "90", "95", "105", "110"], cols: [minocc_id]}, to: {product: au_qld_miningresources, table: "12", cols: [site_no]}, null_values: [0],
+     measured: {"65": [22, 22], "70": [34, 34], "75": [881, 838], "85": [27, 27], "90": [16, 16], "95": [98, 98], "105": [257, 253], "110": [12, 12]}, note: "[non-zero values, matched]"}
+  - {id: am_program, from: {table: ["65", "70", "75", "85", "90", "95", "105", "110"], cols: [program_site_id]}, to: {table: "14", cols: [program_site_id]},
+     measured: {"65": [11, 8], "70": [28, 25], "75": [40, 38], "85": [62, 54], "90": [101, 97], "95": [319, 300], "105": [93, 79], "110": [12, 11]}}
+  - {id: underground_vs_openings, from: {table: "63"}, to: {table: "45"}, measured: null,
+     note: "UNVERIFIED: layer 63 has 8,345 rows, exactly the number of layer-45 openings whose geometry the server fails to return (objectid 1210 to 9554). L3b measures a same_as by position and name before using either to locate the other."}
+
+templates:
+  am_feature:   # layers 65, 70, 75, 85, 90, 95, 105, 110 share these nine fields
+    row: {kind: working, namespace: au_qld_am, key: [ams_id], relation: site_working}
+    columns:
+      objectid: {exclude: {reason: system_id}}
+      ftr_sub: {map: working_type, crosswalk: feature_subtype}
+      program_site_id: {relate: {kind: place, namespace: au_qld_am_program, key: "{program_site_id}", relation: working_place}}
+      ams_id: {key: native_id}
+      pr_method: {map: rehabilitation_method, term: {source_coded: true, fold_case: true}}
+      ftr_rehab: {map: remediation_status, crosswalk: remediation}
+      rehab_yr: {map: rehabilitation_year, period: {precision: year}, note: "0 means not recorded (zero_is_null)"}
+      minocc_id: {relate: {kind: site, namespace: au_qld_minocc, key: "{minocc_id}", relation: site_working, link_rule: ref}}
+      shape: {map: position, geometry: true, represents: OUTLINE}
+
+tables:
+  "45":   # Mine openings: 10,439 points; geometry returned for 2,094 only (server fault, objectid 1210 to 9554)
+    disposition: map
+    row: {kind: working, namespace: au_qld_mineopenings, key: [objectid], relation: site_working}
+    profile: {feature_type: {Vertical shaft: 8272, Unknown: 1057, Portal: 804, Inclined shaft: 279, Shallow working: 27}, rem_status: {Not Remediated: 7649, Remediated: 2749, Unknown: 41}, commodity: "18 lower-case names; null 379"}
+    columns:
+      objectid: {key: native_id}
+      feature_type: {map: working_type, crosswalk: feature_type, note: "compat feature_type keeps today's map (Portal to ADIT, Inclined shaft to SHAFT, others OTHER)"}
+      feature_id: {map: working_ref, note: "the Shaft ID, e.g. 09/520; repeats on 2 pairs of distinct openings, so not a key"}
+      mine_name: {map: working_name, name: {kind: preferred, lang: en}}       # 3,616 filled
+      rem_status: {map: remediation_status, crosswalk: remediation}
+      minocc_id: {relate: {kind: site, namespace: au_qld_minocc, key: "{minocc_id}", relation: site_working, link_rule: ref, null_values: [0]}}
+      direction: {map: working_direction}                                     # 594 filled, free text
+      commodity: {map: commodity, term: {by_name: commodity}}                 # gold 6,260; tin 1,451; coal 1,346 ...
+      shape: {map: position, geometry: true, represents: COLLAR}
+  "44":   # Mine openings vent (survey): 1,028 points; statements on the layer-45 opening they survey
+    disposition: map
+    row: {kind: statements, subject: {kind: working, join: vent_opening}}
+    columns:
+      objectid: {exclude: {reason: system_id}}
+      shaft_id: {key: subject}
+      vent_const: {map: vent_construction, term: {source_coded: true}}       # Centred 505; Offset 387; Grated 97; Combined 37; null 2
+      shape: {map: vent_position, geometry: true, represents: COLLAR}
+  "60":   # Mine openings remediation (survey): 337 polygons over layer-45 openings
+    disposition: map
+    row: {kind: statements, subject: {kind: working, join: remediation_opening}}
+    columns:
+      objectid: {exclude: {reason: system_id}}
+      shaftno: {key: subject}
+      shape: {map: remediation_area, geometry: true, represents: OUTLINE}
+      st_area(shape): {exclude: {reason: geometry_metric, note: "area in the service's projection; area_m2 is computed from the geometry"}}
+  "14":   # Program sites: 99 polygons, the state's abandoned-mine program sites
+    disposition: map
+    row: {kind: place, namespace: au_qld_am_program, key: [program_site_id], place_kind: PROGRAM_SITE}
+    columns:
+      class: {map: program_class, term: {source_coded: true}}                # Legacy 62; Terminated 37
+      main_commodity: {map: commodity, term: {by_name: commodity, split: " / |, "}}   # 22 values
+      mine_name: {map: place_name, name: {kind: preferred, lang: en}}
+      objectid: {exclude: {reason: system_id}}
+      program_site_id: {key: native_id}
+      shape: {map: place_geometry, geometry: true, represents: OUTLINE}
+      status: {map: program_status, term: {source_coded: true}}              # Surveillance 59; Priority 40
+    relations: [{relation: site_place, rule: "sites whose position lies inside the polygon (spatial; link_rule within)"}]
+  "25":   # Urban remediation areas: 2 polygons (Gympie, Charters Towers)
+    disposition: map
+    row: {kind: place, key: [objectid], place_kind: OTHER}
+    columns:
+      objectid: {key: native_id}
+      proj_area: {map: place_name, name: {kind: preferred, lang: en}}
+      shape: {map: place_geometry, geometry: true, represents: OUTLINE}
+      st_area(shape): {exclude: {reason: geometry_metric}}
+  "62":   # Underground workings outline: 275 polygons (mine plans of underground workings)
+    disposition: map
+    row: {kind: working, namespace: au_qld_am_ugo, key: [mine_no], constants: {working_type: UNDERGROUND_UNSPECIFIED}, relation: site_working}
+    columns:
+      ftr_rehab: {map: remediation_status, crosswalk: remediation, note: "'0' on all 275 rows (a coded-domain code): UNKNOWN"}
+      mine_name: {map: working_name, name: {kind: preferred, lang: en}}       # 273 distinct
+      mine_no: {key: native_id}
+      objectid: {exclude: {reason: system_id}}
+      plan_no: {relate: {kind: document, key: "au-qld/mine-plan/{plan_no}", document_type: PLAN, relation: working_document, split: ",|;"}}   # 270 filled
+      rehab_yr: {map: rehabilitation_year, period: {precision: year}}        # 0 on all 275 (not recorded)
+      se_anno_cad_data: {exclude: {reason: empty, note: "annotation blob, 0 filled"}}
+      sec_method: {exclude: {reason: empty, note: "0 filled"}}
+      shape: {map: position, geometry: true, represents: OUTLINE}
+  "63":   # Underground Workings: 8,345 points
+    disposition: map
+    row: {kind: working, namespace: au_qld_am_ugw, key: [objectid], relation: site_working, link_rule: nearest}
+    columns:
+      ftr_name: {map: working_name, name: {kind: preferred, lang: en}}       # 2,129 filled
+      mine_seam: {map: mine_seam}                                             # 1,333 filled: the mine or coal seam
+      objectid: {key: native_id}
+      shape: {map: position, geometry: true, represents: COLLAR}
+      ftr_sub: {map: working_type, crosswalk: feature_subtype}               # shaft 7,378; tunnel 586; adit 218; decline 118; underlie 27; subsidence area 12; null 6
+      rehab_yr: {map: rehabilitation_year, period: {precision: year}}        # 0 on 4,791; years 2000 to 2025 on 1,101
+  "65": {disposition: map, use: am_feature, profile: {ftr_sub: {Open Cut - benched: 165, Strip mining: 1}}}                                    # Pit (point) 166
+  "70": {disposition: map, use: am_feature, profile: {ftr_sub: {mullock piles: 50, waste rock dumps: 41, ore dumps: 14, leach heaps: 4, core and sampling materials: 2, slags: 2}}}   # Mineral material (point) 113
+  "75": {disposition: map, use: am_feature, profile: {ftr_sub: {shallow pit: 1374, trench: 181, costean: 158, shaft: 1}}}                       # Shallow working (point) 1,714
+  "85": {disposition: map, use: am_feature, profile: {ftr_sub: {Open Cut - benched: 65, Open Cut - un-benched: 45, Strip mining: 7, null: 1}}}   # Pit 118
+  "90":   # Tailings 110
+    disposition: map
+    use: am_feature
+    columns:
+      ftr_sub: {map: [working_type, tailings_containment], crosswalk: feature_subtype, note: "Contained 57; Uncontained 36; Slimes (Contained) 11; Slimes (Uncontained) 6: every value is TAILINGS, the words are the containment"}
+  "95": {disposition: map, use: am_feature, profile: {ftr_sub: {waste rock dumps: 278, mullock piles: 68, ore dumps: 32, soil stockpile: 24, slags: 13, leach heaps: 8, core and sampling materials: 1}}}   # Mineral material 424
+  "105": {disposition: map, use: am_feature, profile: {ftr_sub: {shallow pit: 283, alluvial: 52, trench: 47, costean: 24, null: 1}}}            # Shallow workings area 407
+  "110": {disposition: map, use: am_feature, profile: {ftr_sub: {shaft: 29, decline: 3, subsidence area: 3, adit: 2, underlie: 1}}}             # Mine openings area 38
