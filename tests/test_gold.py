@@ -4,6 +4,7 @@ Each scenario sits at its own longitude, tens of kilometres from the others, so 
 candidate pairs are the ones the scenario intends."""
 import math
 
+import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
@@ -30,32 +31,36 @@ ROWS = [
     # 1. xref: the federal row's bronze field `state_ref` names A1; the names share nothing.
     ("xx_nat_fed", "N1", "Alpha Mine", 140.0, LAT, "CLOSED", None),
     ("xx_a_state", "A1", "Totally Different", east(140.0, 50), LAT, "CLOSED", None),
-    # 2. name and distance: same name after normalisation, about 190 m apart.
+    # 2. name and distance: a misspelt name (not identical, so not name_exact), about 190 m apart.
     ("xx_b_state", "B1", "Bravo Creek", 141.0, LAT, "ABANDONED", None),
-    ("xx_nat_fed", "N2", "BRAVO CREEK MINE", east(141.0, 190), LAT, "CLOSED", None),
+    ("xx_nat_fed", "N2", "BRAVO CREK MINE", east(141.0, 190), LAT, "CLOSED", None),
     # 3. two same-source neighbours with one name; a federal row 10 m from A2, 20 m from A3.
+    #    name_exact does not apply: the regional side is not unique.
     ("xx_a_state", "A2", "Charlie", 142.0, LAT, "CLOSED", None),
     ("xx_a_state", "A3", "Charlie", east(142.0, 30), LAT, "CLOSED", None),
     ("xx_nat_fed", "N3", "Charlie", east(142.0, 10), LAT, "CLOSED", None),
-    # 4. pinned merge across sources 10 km apart with different names, plus a same-source pin.
+    # 4. pinned merge across sources and regions 10 km apart with different names, plus a
+    #    same-source pin.
     ("xx_a_state", "A4", "Delta", 143.0, LAT, "CLOSED", None),
     ("xx_b_state", "B4", "Echo", east(143.0, 10_000), LAT, "CLOSED", None),
     ("xx_a_state", "A5", "Delta Extended", east(143.0, 20_000), LAT, "CLOSED", None),
-    # 5. pinned split: would merge by name and distance.
+    # 5. pinned split: would merge by name.
     ("xx_b_state", "B6", "Foxtrot", 144.0, LAT, "CLOSED", None),
     ("xx_nat_fed", "N6", "Foxtrot", east(144.0, 100), LAT, "CLOSED", None),
     # 6. anchor with UNKNOWN status: the federal member supplies the status.
     ("xx_a_state", "A7", "Golf", 145.0, LAT, "UNKNOWN", None),
     ("xx_nat_fed", "N7", "Golf Mine", east(145.0, 100), LAT, "CLOSED", None),
-    # 7. a national source with the lowest priority anchors; region from the nearest regional member.
+    # 7. a national source with the lowest priority anchors; the site keeps admin1 null.
     ("xx_nat_low", "Z1", "Hotel", 146.0, LAT, "OPERATING", None),
     ("xx_b_state", "B9", "Hotel", east(146.0, 80), LAT, "OPERATING", None),
-    # 8. weaker name (0.889) within 100 m: merges only with a shared commodity code.
-    ("xx_a_state", "A10", "Kilo", 147.0, LAT, "CLOSED", ["AU"]),
-    ("xx_b_state", "B10", "Kilometre", east(147.0, 60), LAT, "CLOSED", ["AU", "CU"]),
-    ("xx_a_state", "A11", "Kilo", 148.0, LAT, "CLOSED", ["AU"]),
-    ("xx_b_state", "B11", "Kilometre", east(148.0, 60), LAT, "CLOSED", ["CU"]),
-    # 9. same name 600 m apart: outside the candidate radius.
+    # 8. weaker name (0.889) within 100 m: needs a shared code only when both rows have codes.
+    ("xx_nat_fed", "N10", "Kilo", 147.0, LAT, "CLOSED", ["AU"]),
+    ("xx_a_state", "A10", "Kilometre", east(147.0, 60), LAT, "CLOSED", ["AU", "CU"]),
+    ("xx_nat_fed", "N11", "Kilo", 148.0, LAT, "CLOSED", ["CU"]),
+    ("xx_a_state", "A11", "Kilometre", east(148.0, 60), LAT, "CLOSED", ["AU"]),
+    ("xx_nat_fed", "N15", "Kilo", 148.5, LAT, "CLOSED", None),
+    ("xx_a_state", "A15", "Kilometre", east(148.5, 60), LAT, "CLOSED", ["AU"]),
+    # 9. same short name 600 m apart: outside the radius and too short for name_exact.
     ("xx_a_state", "A12", "Lima", 149.0, LAT, "CLOSED", None),
     ("xx_nat_fed", "N12", "Lima", east(149.0, 600), LAT, "CLOSED", None),
     # 10. near the pole cells are narrow: about 386 m apart but two cells of longitude apart.
@@ -63,6 +68,28 @@ ROWS = [
     ("xx_nat_fed", "N13", "Mike", 10.0201, 80.0, "CLOSED", None),
     # 11. a federal row alone.
     ("xx_nat_fed", "N14", "November", 150.0, LAT, "CLOSED", None),
+    # 12. two regional rows of different regions, same name, 50 m apart: never merged automatically.
+    ("xx_a_state", "A16", "Quebec Hill", 151.0, LAT, "CLOSED", None),
+    ("xx_b_state", "B16", "Quebec Hill", east(151.0, 50), LAT, "CLOSED", None),
+    # 13. name_exact: identical normalised names 2 km apart, one national row.
+    ("xx_nat_fed", "N17", "Juliet Reef", 152.0, LAT, "CLOSED", None),
+    ("xx_b_state", "B17", "JULIET REEF MINE", east(152.0, 2000), LAT, "CLOSED", None),
+    # 14. name_exact ambiguous: two rows of one regional source with the name within 5 km.
+    ("xx_nat_fed", "N18", "Oscar Creek", 153.0, LAT, "CLOSED", None),
+    ("xx_a_state", "A18", "Oscar Creek", east(153.0, 1000), LAT, "CLOSED", None),
+    ("xx_a_state", "A18B", "Oscar Creek", east(153.0, 3000), LAT, "CLOSED", None),
+    # 15. name_exact needs at least 6 characters.
+    ("xx_nat_fed", "N19", "Papa", 154.0, LAT, "CLOSED", None),
+    ("xx_a_state", "A19", "Papa", east(154.0, 1000), LAT, "CLOSED", None),
+    # 16. qualifier guard: direction words, digits and roman numerals must agree.
+    ("xx_nat_fed", "N20", "Marvel Loch", 155.0, LAT, "CLOSED", None),
+    ("xx_b_state", "B20", "Marvel Loch North", east(155.0, 100), LAT, "CLOSED", None),
+    ("xx_nat_fed", "N21", "Berry", 156.0, LAT, "CLOSED", None),
+    ("xx_a_state", "A21", "Berry No. 1", east(156.0, 50), LAT, "CLOSED", None),
+    ("xx_nat_fed", "N22", "Victory II", 157.0, LAT, "CLOSED", None),
+    ("xx_a_state", "A22", "Victory", east(157.0, 50), LAT, "CLOSED", None),
+    ("xx_nat_fed", "N23", "Golden Hope North", 158.0, LAT, "CLOSED", None),
+    ("xx_a_state", "A23", "GOLDEN HOPE NORTH MINE", east(158.0, 50), LAT, "CLOSED", None),
 ]
 PINS = {
     "merge": [("xx_a_state:A4", "xx_b_state:B4"), ("xx_a_state:A4", "xx_a_state:A5")],
@@ -137,7 +164,7 @@ def test_name_and_distance_pair_merges(fixture):
     s = site_of(members)
     assert s["xx_nat_fed:N2"] == s["xx_b_state:B1"]
     m = member(members, "xx_nat_fed:N2")
-    assert m["match_rule"] == "name_geo" and m["match_score"] == pytest.approx(1.0)
+    assert m["match_rule"] == "name_geo" and 0.92 <= m["match_score"] < 1.0
     row = site(sites, members, "xx_b_state:B1")
     assert row["anchor_site_uid"] == "xx_b_state:B1" and row["status"] == "ABANDONED"
     assert row["sources"] == ["xx_b_state", "xx_nat_fed"] and row["licences"] == ["L-B", "L-N"]
@@ -179,22 +206,59 @@ def test_unknown_anchor_takes_first_known_status(fixture):
     assert (row["country"], row["admin1"]) == ("XX", "XX-A")
 
 
-def test_national_anchor_takes_region_of_nearest_regional_member(fixture):
+def test_national_anchor_keeps_admin1_null(fixture):
     _, sites, members = fixture
     row = site(sites, members, "xx_b_state:B9")
     assert row["anchor_site_uid"] == "xx_nat_low:Z1"
-    assert (row["country"], row["admin1"]) == ("XX", "XX-B")
+    assert (row["country"], row["admin1"]) == ("XX", None)
     alone = site(sites, members, "xx_nat_fed:N14")
     assert (alone["country"], alone["admin1"]) == ("XX", None)
 
 
-def test_weaker_name_needs_a_shared_commodity_within_100_m(fixture):
+def test_weaker_name_needs_shared_commodity_only_when_both_have_codes(fixture):
     con, _, members = fixture
     s = site_of(members)
     sim = con.execute("SELECT sim FROM cand WHERE a = 'xx_a_state:A10'").fetchall()[0][0]
     assert 0.85 <= sim < 0.92
-    assert s["xx_a_state:A10"] == s["xx_b_state:B10"]
-    assert s["xx_a_state:A11"] != s["xx_b_state:B11"]
+    assert s["xx_a_state:A10"] == s["xx_nat_fed:N10"]  # both coded, shared AU
+    assert s["xx_a_state:A11"] != s["xx_nat_fed:N11"]  # both coded, nothing shared
+    assert s["xx_a_state:A15"] == s["xx_nat_fed:N15"]  # the national row has no codes
+    assert member(members, "xx_nat_fed:N15")["match_rule"] == "name_geo"
+
+
+def test_different_regions_never_merge_automatically(fixture):
+    con, _, members = fixture
+    s = site_of(members)
+    assert s["xx_a_state:A16"] != s["xx_b_state:B16"]
+    assert con.execute("SELECT rule, reason FROM refused WHERE a = 'xx_a_state:A16'").fetchall() == [("name_geo", "cross_region")]
+    # A pin still joins two regions (scenario 4: A4 in XX-A, B4 in XX-B).
+    assert s["xx_a_state:A4"] == s["xx_b_state:B4"]
+
+
+def test_name_exact(fixture):
+    con, _, members = fixture
+    s = site_of(members)
+    assert s["xx_nat_fed:N17"] == s["xx_b_state:B17"] == gold.ama_id("xx_b_state:B17")
+    m = member(members, "xx_nat_fed:N17")
+    assert (m["match_rule"], m["match_score"]) == ("name_exact", 1.0)
+    # Ambiguous on the regional side: no edge to either row.
+    assert len({s["xx_nat_fed:N18"], s["xx_a_state:A18"], s["xx_a_state:A18B"]}) == 3
+    assert con.execute("SELECT count(*) FROM exact WHERE nat_uid = 'xx_nat_fed:N18' AND unique_side").fetchall() == [(0,)]
+    # Too short.
+    assert s["xx_nat_fed:N19"] != s["xx_a_state:A19"]
+    # Two regional rows are never a name_exact pair.
+    assert con.execute("SELECT count(*) FROM edges WHERE rule = 'name_exact' AND a = 'xx_a_state:A16'").fetchall() == [(0,)]
+
+
+def test_qualifier_guard(fixture):
+    con, _, members = fixture
+    s = site_of(members)
+    for nat, reg in (("N20", "xx_b_state:B20"), ("N21", "xx_a_state:A21"), ("N22", "xx_a_state:A22")):
+        assert s[f"xx_nat_fed:{nat}"] != s[reg], nat
+        assert con.execute(f"SELECT count(*) FROM edges WHERE 'xx_nat_fed:{nat}' IN (a, b)").fetchall() == [(0,)]
+    raw = con.execute("SELECT raw_sim, sim FROM cand WHERE b = 'xx_nat_fed:N20'").fetchall()
+    assert raw[0][0] >= 0.92 and raw[0][1] is None  # Marvel Loch / Marvel Loch North
+    assert s["xx_nat_fed:N23"] == s["xx_a_state:A23"]  # same qualifiers
 
 
 def test_radius_and_polar_blocking(fixture):
@@ -208,7 +272,8 @@ def test_output_contract(fixture, tmp_path):
     con, sites, members = fixture
     assert sites.schema.equals(schema.GOLD_SITES) and members.schema.equals(schema.GOLD_MEMBERS)
     assert members.num_rows == len(ROWS)
-    assert sites.num_rows == len(ROWS) - 9  # merged: N1, N2, N3, B4, A5, N7, B9, B10, N13
+    merged = ["N1", "N2", "N3", "B4", "A5", "N7", "B9", "N10", "N15", "N13", "N17", "N23"]
+    assert sites.num_rows == len(ROWS) - len(merged)
     ids = sites["ama_id"].to_pylist()
     assert ids == sorted(set(ids))
     con.register("gm", members)
@@ -242,3 +307,18 @@ def test_pins_file_validation(tmp_path):
 
 def test_committed_pins_file_is_valid():
     gold.load_pins()
+
+
+def test_committed_gold_respects_the_region_guard():
+    """On the committed data: no site joins two regions except by pin, and every regional
+    row whose id existed before resolution (every regional row) is still an anchor or pinned."""
+    gm = str(config.DATA / "gold" / "site_members.parquet")
+    silver = str(config.DATA / "silver" / "*" / "*.parquet")
+    mixed, absorbed = duckdb.execute(
+        f"""WITH m AS (SELECT g.*, s.admin1 FROM '{gm}' g JOIN read_parquet('{silver}') s USING (site_uid))
+            SELECT (SELECT count(*) FROM (SELECT ama_id FROM m WHERE admin1 IS NOT NULL GROUP BY 1
+                                          HAVING count(DISTINCT admin1) > 1 AND bool_and(match_rule <> 'pin'))),
+                   (SELECT count(*) FROM m JOIN m a ON a.ama_id = m.ama_id AND a.is_anchor
+                    WHERE m.admin1 IS NOT NULL AND a.admin1 IS NOT NULL AND NOT m.is_anchor AND m.match_rule <> 'pin')"""
+    ).fetchone()
+    assert (mixed, absorbed) == (0, 0)
