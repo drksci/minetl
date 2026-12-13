@@ -1,0 +1,19 @@
+# Where each data layer lives (SPEC section 8). Code only ever sees ama://<layer>/<path>.
+#
+# default.base    location that holds one directory per layer: <base>/<layer>/<path>
+# default.public  what a browser prefixes to the same <layer>/<path> (relative or absolute URL)
+# layers.<name>   overrides for one layer. Its `base` is the layer's own root (no layer
+#                 directory is appended); `options` go to fsspec; `readonly: true` makes
+#                 writes raise; `public` is the layer's own public root.
+#
+# ${VAR} is expanded from the environment when a layer is first used. REPO defaults to
+# the repository root. A variable that is needed but unset is an error, never an empty string.
+#
+# Example: bronze moved to an R2 bucket (configuration only; needs s3fs, not installed):
+#   layers:
+#     bronze:
+#       base: "s3://ama-bronze"
+#       options: {endpoint_url: "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"}
+#       public: "https://data.example.org/bronze"
+default: {base: "file://${REPO}/data", public: "data"}
+layers: {}
