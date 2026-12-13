@@ -333,6 +333,15 @@ set from a first measurement.
 Depends on: S1, PM3. Nearby sites, same goldfield, maps and books that include a site,
 and the reverse links from maps and books.
 
+### H1. Publish to Hugging Face (Sonnet)
+
+Depends on: T7, C1. Read SPEC section 8.1. Files: `src/ama/publish.py`,
+`catalog/storage.yaml` (a commented `publish` target), the dataset-card generator,
+tests, a step in `sync.yml` that runs only when `HF_TOKEN` is set. Verify
+`huggingface_hub` and `HfFileSystem` against current documentation first. The store
+contract tests run against Hugging Face only when a token is present; without one the
+publish step is skipped with a notice, never failed. The dataset is created private.
+
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
 SPEC section 6.3. Not scheduled.

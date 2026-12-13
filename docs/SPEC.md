@@ -471,6 +471,42 @@ over `memory://` and a temporary `file://`; MinIO only when an env var opts in):
 11. `public_url` follows the configured `public` base;
 12. a read-only backend raises a typed error on write.
 
+### 8.1 Hugging Face as the published home of the data
+
+Proposed by the owner; specified here, not built. Hugging Face fits the port directly:
+its `HfFileSystem` is an fsspec filesystem (`hf://datasets/<namespace>/<name>/...`), so
+it is one more base in `catalog/storage.yaml`, and DuckDB 2 reads `hf://` paths natively
+(both read in Hugging Face's current documentation; neither exercised here).
+
+| Hugging Face product | Used for | Why |
+|---|---|---|
+| A **dataset repository** (versioned, with a dataset viewer) | the published copy of bronze, silver, gold and the cards | anyone can browse it, query it with DuckDB or load it in Python without cloning this repository; every sync is a commit there, so versions are citable |
+| A **storage bucket** (unversioned, S3-compatible) or a second dataset | large derived files: overlays, tile packs, map and book PDFs | nothing large has to live in git or in Worker assets |
+
+Documented limits are far above what AMA needs: 500 GB per file, under 10,000 files per
+folder and under 100,000 per repository recommended.
+
+How it is introduced, in two steps so nothing depends on it prematurely:
+
+1. **Mirror.** Git stays the source of truth. After a clean sync, `python -m ama.publish`
+   copies changed files through the port to the dataset repository (compared by our
+   sha256), and writes the dataset card (`README.md` with its metadata block) from the
+   licence bibliography and the dataset cards of SPEC-CARDS. Start with the dataset
+   **private**.
+2. **Move.** A layer that outgrows git (bronze first, then anything raster) is switched
+   to live only on Hugging Face by changing its base in `catalog/storage.yaml`; git
+   keeps its manifest and hashes.
+
+Conditions:
+
+- A public Hugging Face dataset is public redistribution, so it has the same gate as
+  making this repository public: every included source must be `redistribute: true`
+  with its licence confirmed (South Australia is still inferred, DECISIONS D5).
+- The web app keeps reading its own copy of gold from the Worker's assets. Whether a
+  browser can range-read Parquet from Hugging Face cross-origin was not checked.
+- Needs a namespace (user or organisation) and a write token as the Actions secret
+  `HF_TOKEN`. Neither exists yet.
+
 GitHub release assets have no filesystem library: they are read over HTTPS and written
 with `gh release upload` in a workflow step.
 
