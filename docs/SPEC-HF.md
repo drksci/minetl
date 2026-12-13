@@ -319,5 +319,7 @@ Tasks are H0 to H5 in DELEGATION.md.
 - Read back pinned to the commit: row counts through DuckDB `hf://` equal the local
   build for every table, and every file's SHA-256 equals the local bytes.
 - Not yet shown: the viewer (private repository, plan unknown), `datasets.load_dataset`,
-  content-defined chunking, and anything at full size. The stale-parent and
-  no-second-commit results are recorded in the pull request that added this section.
+  content-defined chunking, and anything at full size.
+- A second run of the same build made **no new commit** (0 of 5 files changed, same
+  commit hash). A commit attempted against an old parent was refused by the Hub with
+  HTTP 412, the branch head did not move and the probe file was not written.
