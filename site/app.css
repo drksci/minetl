@@ -295,9 +295,10 @@ body[data-density="table"] .thead { display:grid; }
 /* table columns: each cell has its own track; a hidden column is a zero track and its cells are
    not drawn. Data decides region or status and whether the year shows (app.js tableColumns);
    the panel's width decides commodities and whether status joins region (body[data-sw]) */
-body { --tc-c: minmax(0, .55fr); --tc-s: 0; --tc-r: calc(var(--ds-space-6) * .75); --tc-y: calc(var(--ds-space-6) * .9); }
-body[data-sw="l"] { --tc-c: minmax(0, .8fr); --tc-s: calc(var(--ds-space-6) * 1.6); }
-body[data-tcol="status"] { --tc-r: 0; --tc-s: calc(var(--ds-space-6) * 1.6); }
+/* (fixed tracks include the cell's left padding, which stands in for the old column gap) */
+body { --tc-c: minmax(0, .55fr); --tc-s: 0; --tc-r: calc(var(--ds-space-6) * .75 + var(--ds-space-2)); --tc-y: calc(var(--ds-space-6) * .9 + var(--ds-space-2)); }
+body[data-sw="l"] { --tc-c: minmax(0, .8fr); --tc-s: calc(var(--ds-space-6) * 1.6 + var(--ds-space-2)); }
+body[data-tcol="status"] { --tc-r: 0; --tc-s: calc(var(--ds-space-6) * 1.6 + var(--ds-space-2)); }
 body[data-sw="s"] { --tc-c: 0; }
 body[data-tlast="0"] { --tc-y: 0; }
 .thead > *, .row.t > * { min-width:0; }
