@@ -423,6 +423,14 @@ Depends on: IM1, I1 (interest inputs), H3. Tiers 1 and 2 in full, then `current`
 Depends on: IM1 and reading the Copernicus Sentinel terms. Earth Search Sentinel-2
 through the same `stac_cog` adapter.
 
+### UX0 to UX5. Explorer redesign (lead designs and reviews; Sonnet builds)
+
+Read SPEC-UX.md section 10 for the split. UX0 is a static prototype on real data under
+`docs/ux/` for the owner to react to; UX1 to UX5 are separate pull requests against
+`site/` after M1, each with Playwright screenshots at desktop and phone widths from the
+workers.dev preview, the existing smoke test still passing, and the budgets of SPEC-UX
+section 9 asserted. No production deploy from a task session.
+
 ### ID1. Crosswalk and alias tables (Sonnet; reviewed by the lead)
 
 Read SPEC-IDS.md. `ids/aliases.parquet` and `ids/same_as.parquet` written by gold;
