@@ -398,13 +398,28 @@ def parse_schema(text: str) -> tuple[dict[str, list[tuple[str, str]]], list[dict
     return tables, rels
 
 
-def parse_mdb_csv(text: str) -> tuple[list[str], list[dict]]:
-    """Parse `mdb-export` output; a field equal to the NULL sentinel is None (an empty string stays "")."""
+def schema_column_names(text: str) -> dict[str, list[str]]:
+    """Every column name of every table in `mdb-schema` output, in order, whatever its type is written like
+    (`Numeric (6, 0)` has a comma, which `parse_schema`'s type pattern does not read)."""
+    out: dict[str, list[str]] = {}
+    for m in re.finditer(r"CREATE TABLE\s+\[([^\]]+)\]\s*\((.*?)\n\s*\)\s*;", text, re.S | re.I):
+        out[m.group(1)] = [c for c in re.findall(r"^\s*\[([^\]]+)\]", m.group(2), re.M)]
+    return out
+
+
+def parse_mdb_csv(text: str, declared: list[str] | None = None) -> tuple[list[str], list[dict]]:
+    """Parse `mdb-export` output; a field equal to the NULL sentinel is None (an empty string stays "").
+
+    `mdb-export` does not quote its header line, so a column name that contains a comma ("Map Name (100,000)") is split
+    in two and every later value would land one column to the left. When the header is exactly the declared column
+    names joined by commas (from `mdb-schema`), the declared names are the header."""
     reader = csv.reader(io.StringIO(text, newline=""))
     try:
         header = next(reader)
     except StopIteration:
         return [], []
+    if declared and len(header) > len(declared) and ",".join(header) == ",".join(declared):
+        header = list(declared)
     cols = unique_headers(header)
     rows = []
     for rec in reader:
@@ -419,8 +434,9 @@ def _access(path: pathlib.Path, name: str) -> list[Extracted]:
     try:
         schema_text = _mdb(["mdb-schema", "--no-indexes", "--no-comments", "--no-drop-table", "--relations", str(path), "access"])
         schema, rels = parse_schema(schema_text)
+        names_by_table = schema_column_names(schema_text)
     except ExtractError:
-        schema, rels = {}, []
+        schema, rels, names_by_table = {}, [], {}
     out: list[Extracted] = []
     for tname in names:
         count = int(_mdb(["mdb-count", str(path), tname]).strip())
@@ -428,8 +444,8 @@ def _access(path: pathlib.Path, name: str) -> list[Extracted]:
             "mdb-export", "-D", "%Y-%m-%d %H:%M:%S", "-T", "%Y-%m-%d %H:%M:%S", "-0", NULL_SENTINEL, "-b", "hex",
             str(path), tname,
         ])
-        cols, rows = parse_mdb_csv(raw)
         decl = schema.get(tname)
+        cols, rows = parse_mdb_csv(raw, names_by_table.get(tname))
         kinds = {c: access_kind(t) for c, t in decl} if decl else None
         if kinds is not None:
             kinds = {c: kinds[c] for c in cols if c in kinds} or None
