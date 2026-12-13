@@ -56,8 +56,8 @@ end, on a schedule, into a published edition.
 
 | Step | Scope | Exit |
 |---|---|---|
-| A1.1 Reach test | from a GitHub Actions runner: Tasmania (MRT), NT geoserver, Queensland report files, Victoria's document search; each marked reachable or blocked with the reason | a report in the pull request; nothing is called blocked on the lead's environment alone |
-| A1.2 Remaining site sources | Geoscience Australia EarthResource layers beyond the one in use (mineral deposits, operating mines, critical minerals); Tasmania if reachable; ACT recorded as having none | each passes the per-source data contract and floors |
+| A1.1 Reach test | from a GitHub Actions runner: Tasmania (MRT), NT geoserver, Queensland report files, Victoria's document search; each recorded as reachable, or as in progress with what was tried | a report in the pull request; **nothing is marked blocked without the owner's approval** |
+| A1.2 Remaining site sources | Geoscience Australia EarthResource layers beyond the one in use (mineral deposits, operating mines, critical minerals); Tasmania through the State Growth ArcGIS service; Victoria's sibling layers; ACT recorded as having none | each passes the per-source data contract and floors |
 | A1.3 Workings and hazards | WA abandoned mines inventory, Queensland abandoned mines, Victorian shafts, as the `feature` entity | gold features linked to sites |
 | A1.4 Harmonise to the ontology | site kind, commodity groups, size class, era, added to silver and gold (additive) | mappings reviewed by the lead; counts per term published |
 | A1.5 Naming layers that feed site records | Victorian goldfields, WA mineral fields, Queensland mining districts, the national gazetteer once its licence is settled | `district` on gold sites where a boundary exists |
@@ -156,7 +156,7 @@ first score against gauges. Design: Opus, high. Build: Sonnet, medium.
 |---|---|
 | South Australia's licence confirmed by the publisher; decision to make the repository public | any public dataset or public repository |
 | Publishers' position on open-file company reports (QLD and SA first) | public plan images; Claude analysis of company reports |
-| Test that Queensland report files download from a GitHub Actions runner | the first document adapter |
+| Send the drafted email to the Geological Survey of Queensland (`docs/outreach/gsq-report-files.md`) | Queensland report files, which refuse automated download |
 | Hugging Face credit or PRO | GPU jobs; viewer on private datasets |
 | `ANTHROPIC_API_KEY` secret | stage 5.1 |
 | Goldspur: formal trade mark and business-name checks | selling anything under the name |
