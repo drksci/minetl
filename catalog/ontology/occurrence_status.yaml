@@ -4,6 +4,7 @@
 name: occurrence_status
 label: Occurrence Status
 description: Status of a mineral occurrence or mine
+version: 1
 terms:
   ACTIVE:
     label: Active

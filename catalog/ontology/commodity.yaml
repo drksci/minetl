@@ -1,301 +1,497 @@
 # Universe of discourse: the controlled vocabulary every source is harmonised into.
 # Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
 # reused; add terms, do not repurpose them.
+# Version 2 (A1.4): every term gains `group` (a term of commodity_group) and, where sources spell it
+# another way, `aliases` (upper-case names, matched after token cleaning; the term's own `name`,
+# upper-cased, always matches too). `category` is Quinten's and is kept for lineage only.
+# New in version 2: PGE, HMS, DIMSTONE, STONE, GARNET, JADE, OCHRE, RB (each more than 50 source
+# token occurrences with no existing term that fits; see SPEC-ONTOLOGY section 4.2).
 name: commodity
 label: Commodity
-description: Commodities by symbol, with a category
+description: Commodities by symbol, with a category and a group
+version: 2
+# A name that stands for more than one commodity.
+compound_aliases:
+  LEAD-ZINC: [PB, ZN]
+  SAND AND GRAVEL: [SAND, GRAVEL]
 terms:
   AU:
     name: Gold
     category: precious
+    group: PRECIOUS
   AG:
     name: Silver
     category: precious
+    group: PRECIOUS
   PT:
     name: Platinum
     category: precious
+    group: PRECIOUS
   PD:
     name: Palladium
     category: precious
+    group: PRECIOUS
   RH:
     name: Rhodium
     category: precious
+    group: PRECIOUS
   IR:
     name: Iridium
     category: precious
+    group: PRECIOUS
   RU:
     name: Ruthenium
     category: precious
+    group: PRECIOUS
   OS:
     name: Osmium
     category: precious
+    group: PRECIOUS
   CU:
     name: Copper
     category: base
+    group: BASE
   ZN:
     name: Zinc
     category: base
+    group: BASE
   PB:
     name: Lead
     category: base
+    group: BASE
+    aliases: [CROCOITE]
   SN:
     name: Tin
     category: base
+    group: BASE
+    aliases: [TIN OXIDE/CASSITERITE]
   NI:
     name: Nickel
     category: base
+    group: BASE
   AL:
     name: Aluminium
     category: base
+    group: BASE
+    aliases: [ALUMINA, HIGH PURITY ALUMINA]
   FE:
     name: Iron
     category: base
+    group: FERROUS
+    aliases: [HEMATITE, IRON ORE, IRON OXIDE, IRONSTONE, LIMONITE, MAGNETITE, MAGNETITE - INDUSTRIAL, MICACEOUS HEMATITE, TITANOMAGNETITE]
   MN:
     name: Manganese
     category: base
+    group: FERROUS
+    aliases: [MANGANESE ORE, MANGANESE OXIDE]
   CR:
     name: Chromium
     category: base
+    group: FERROUS
+    aliases: [CHROMITE, CHROMIUM OXIDE]
   W:
     name: Tungsten
     category: base
+    group: FERROUS
+    aliases: [TUNGSTEN TRIOXIDE (WOLFRAMITE, TUNGSTEN TRIOXIDE (WOLFRAMITE), TUNGSTEN TRIOXIDE (WOLFRAMITE))]
   MO:
     name: Molybdenum
     category: base
+    group: FERROUS
+    aliases: [MOLYBDENITE, MOLYBDENITE CONCENTRATE, MOLYBDENUM TRIOXIDE]
   SB:
     name: Antimony
     category: base
+    group: BASE
   BI:
     name: Bismuth
     category: base
+    group: BASE
   CD:
     name: Cadmium
     category: base
+    group: BASE
   GA:
     name: Gallium
     category: base
+    group: TECH
+    aliases: [GALLIUM OXIDE]
   GE:
     name: Germanium
     category: base
+    group: TECH
   IN:
     name: Indium
     category: base
+    group: TECH
   TE:
     name: Tellurium
     category: base
+    group: TECH
   SE:
     name: Selenium
     category: base
+    group: TECH
   LI:
     name: Lithium
     category: battery
+    group: TECH
+    aliases: [LITHIUM OXIDE]
   CO:
     name: Cobalt
     category: battery
+    group: TECH
   GR:
     name: Graphite
     category: battery
+    group: TECH
+    aliases: [GRAPHITE - FLAKE, GRAPHITE - VEIN]
   V:
     name: Vanadium
     category: battery
+    group: FERROUS
+    aliases: [VANADIUM OXIDE, VANADIUM PENTOXIDE]
   REE:
     name: Rare Earth Elements
     category: rare_earth
+    group: TECH
+    aliases: [ALLANITE, MONAZITE, RARE EARTH OXIDES, RARE EARTHS, REE, TOTAL RARE EARTH OXIDES, XENOTIME]
   SC:
     name: Scandium
     category: rare_earth
+    group: TECH
   Y:
     name: Yttrium
     category: rare_earth
+    group: TECH
+    aliases: [YTTRIUM OXIDE]
   LA:
     name: Lanthanum
     category: rare_earth
+    group: TECH
   CE:
     name: Cerium
     category: rare_earth
+    group: TECH
   PR:
     name: Praseodymium
     category: rare_earth
+    group: TECH
+    aliases: [PRASEODYMIUM(III) OXIDE, PRASEODYMIUM(III) OXIDE)]
   ND:
     name: Neodymium
     category: rare_earth
+    group: TECH
+    aliases: [NEODYMIUM(III) OXIDE, NEODYMIUM(III) OXIDE)]
   SM:
     name: Samarium
     category: rare_earth
+    group: TECH
   EU:
     name: Europium
     category: rare_earth
+    group: TECH
+    aliases: [EUROPIUM(III) OXIDE]
   GD:
     name: Gadolinium
     category: rare_earth
+    group: TECH
   TB:
     name: Terbium
     category: rare_earth
+    group: TECH
+    aliases: [TERBIUM(III]
   DY:
     name: Dysprosium
     category: rare_earth
+    group: TECH
+    aliases: [(DYSPROSIUM(III) OXIDE, DYSPROSIUM(III) OXIDE, DYSPROSIUM(III) OXIDE)]
   HO:
     name: Holmium
     category: rare_earth
+    group: TECH
   ER:
     name: Erbium
     category: rare_earth
+    group: TECH
   TM:
     name: Thulium
     category: rare_earth
+    group: TECH
   YB:
     name: Ytterbium
     category: rare_earth
+    group: TECH
   LU:
     name: Lutetium
     category: rare_earth
+    group: TECH
   KAOL:
     name: Kaolin
     category: industrial
+    group: INDUSTRIAL
+    aliases: [HALLOYSITE, KAOLIN / KAOLINITE, KAOLINISED GRANITE, KAOLINITE]
   TALC:
     name: Talc
     category: industrial
+    group: INDUSTRIAL
+    aliases: [PYROPHYLLITE, TALC (STEATITE]
   MICA:
     name: Mica
     category: industrial
+    group: INDUSTRIAL
   FLSP:
     name: Feldspar
     category: industrial
+    group: INDUSTRIAL
+    aliases: [ALBITE, ANORTHOCLASE]
   QTZ:
     name: Quartz
     category: industrial
+    group: INDUSTRIAL
+    aliases: [HIGH PURITY QUARTZ, LUMP SILICA, QUARTZ (LUMP FORM), QUARTZ - UNDIFFERENTIATED]
   BAUX:
     name: Bauxite
     category: industrial
+    group: BASE
   PHOS:
     name: Phosphate
     category: industrial
+    group: INDUSTRIAL
+    aliases: [APATITE, PHOSPHATE ROCK, PHOSPHATE ROCK (PHOSPHORITE, PHOSPHORUS, PHOSPHORUS OXIDE]
   SALT:
     name: Salt
     category: industrial
+    group: INDUSTRIAL
+    aliases: [BRINE SALT]
   GYPS:
     name: Gypsum
     category: industrial
+    group: INDUSTRIAL
   LIME:
     name: Limestone
     category: industrial
+    group: CONSTRUCTION
+    aliases: [AGRICULTURAL LIME, CALCITE, LIME, LIME SAND, LIME SANDS, SHELL GRIT]
   DOLO:
     name: Dolomite
     category: industrial
+    group: CONSTRUCTION
   SAND:
     name: Sand
     category: industrial
+    group: CONSTRUCTION
   GRAVEL:
     name: Gravel
     category: industrial
+    group: CONSTRUCTION
+    aliases: [GRAVEL - AGGREGATE]
   CLAY:
     name: Clay
     category: industrial
+    group: CONSTRUCTION
+    aliases: [BRICK CLAY, POTTERY CLAY, SHALE]
   BENT:
     name: Bentonite
     category: industrial
+    group: INDUSTRIAL
   PERLITE:
     name: Perlite
     category: industrial
+    group: INDUSTRIAL
   VERM:
     name: Vermiculite
     category: industrial
+    group: INDUSTRIAL
   DIATO:
     name: Diatomite
     category: industrial
+    group: INDUSTRIAL
   FLUOR:
     name: Fluorite
     category: industrial
+    group: INDUSTRIAL
+    aliases: [FLOURITE, FLUORINE]
   BARITE:
     name: Barite
     category: industrial
+    group: INDUSTRIAL
+    aliases: [BARIUM]
   MAGNESITE:
     name: Magnesite
     category: industrial
+    group: INDUSTRIAL
+    aliases: [MAGNESIA (MAGNESIUM OXIDE, MAGNESIA (MAGNESIUM OXIDE), MAGNESIA (MAGNESIUM OXIDE)), MAGNESIUM OXIDE]
   POTASH:
     name: Potash
     category: industrial
+    group: INDUSTRIAL
+    aliases: [POTASSIUM, POTASSIUM SULFATE]
   SULPHUR:
     name: Sulphur
     category: industrial
+    group: INDUSTRIAL
+    aliases: [PYRITE, SULPHUR AS PYRITE]
   SILICA:
     name: Silica Sand
     category: industrial
+    group: INDUSTRIAL
+    aliases: [HIGH PURITY SILICA, SILICA, SILICON]
   COAL:
     name: Coal
     category: energy
+    group: ENERGY
+    aliases: [BLACK COAL, BROWN COAL, COAL - BLACK, COAL - BROWN, COAL - UNDIFFERENTIATED, COAL -BLACK, COAL -BROWN, COAL -GENERAL, COAL -LIGNITE]
   U:
     name: Uranium
     category: energy
+    group: ENERGY
+    aliases: [URANIUM OXIDE]
   TH:
     name: Thorium
     category: energy
+    group: ENERGY
+    aliases: [THORIUM OXIDE]
   OIL:
     name: Oil/Petroleum
     category: energy
+    group: ENERGY
+    aliases: [BITUMEN, OIL, PETROLEUM]
   GAS:
     name: Natural Gas
     category: energy
+    group: ENERGY
+    aliases: [GAS]
   SHALE:
     name: Oil Shale
     category: energy
+    group: ENERGY
   GEMS:
     name: Gemstones
     category: other
+    group: GEMSTONES
+    aliases: [AGATE, AMAZONITE, AMETHYST, AQUAMARINE, AZURITE, CHALCEDONY, CHIASTOLITE, CHRYSOPRASE, CITRINE, EPIDOTE, GEMS, GEMSTONE, JASPER, PERIDOT, PETRIFIED WOOD, PREHNITE, RHODONITE, SCHOLZITE, THUNDER EGG, TOPAZ, TOURMALINE, TURQUOISE, ZIRCON-GEM]
   OPAL:
     name: Opal
     category: other
+    group: GEMSTONES
+    aliases: [OPALISED WOOD]
   SAPH:
     name: Sapphire
     category: other
+    group: GEMSTONES
+    aliases: [CORUNDUM - SAPPHIRE]
   RUBY:
     name: Ruby
     category: other
+    group: GEMSTONES
+    aliases: [CORUNDUM - RUBY]
   EMER:
     name: Emerald
     category: other
+    group: GEMSTONES
   DIAM:
     name: Diamond
     category: other
+    group: GEMSTONES
+    aliases: [DIAMOND - GEM AND CHEAP GEM, DIAMOND - INDUSTRIAL, DIAMOND - UNDIFFERENTIATED, DIAMONDS]
   ZR:
     name: Zircon
     category: other
+    group: MINERAL_SANDS
+    aliases: [ZIRCONIA, ZIRCONIUM]
   TI:
     name: Titanium
     category: other
+    group: MINERAL_SANDS
+    aliases: [LEUCOXENE, TITANIUM DIOXIDE]
   ILMENITE:
     name: Ilmenite
     category: other
+    group: MINERAL_SANDS
   RUTILE:
     name: Rutile
     category: other
+    group: MINERAL_SANDS
   NB:
     name: Niobium
     category: other
+    group: TECH
+    aliases: [NIOBIUM / COLUMBIUM, NIOBIUM PENTOXIDE]
   TA:
     name: Tantalum
     category: other
+    group: TECH
+    aliases: [TANTALUM PENTOXIDE]
   AS:
     name: Arsenic
     category: other
+    group: BASE
   HG:
     name: Mercury
     category: other
+    group: BASE
   ASBESTOS:
     name: Asbestos
     category: other
+    group: INDUSTRIAL
+    aliases: [ASBESTOS - CROCIDOLITE]
   BE:
     name: Beryllium
     category: other
+    group: TECH
+    aliases: [BERYL]
   MG:
     name: Magnesium
     category: other
+    group: INDUSTRIAL
   RE:
     name: Rhenium
     category: other
+    group: TECH
   OTHER:
     name: Other
     category: other
+    group: OTHER
+    aliases: [ALUNITE, ANDALUSITE, ATTAPULGITE, CARPHOSIDERITE, CELESTITE, CESIUM, CORUNDUM, CORUNDUM - UNDIFFERENTIATED, EPSOMITE, EVAPORITES, GEOTHERMAL ENERGY, HAFNIUM, HAFNIUM OXIDE, KYANITE, PALYGORSKITE, PEAT, POZZOLAN (VOLCANIC ASH, RADIUM, SILLIMANITE, STRONTIUM, TRONA, WOLLASTONITE, WOLLOSTONITE, ZEOLITE]
   UNKNOWN:
     name: Unknown
     category: other
+    group: OTHER
+  PGE:
+    name: Platinum-group elements
+    category: precious
+    group: PRECIOUS
+    aliases: [OSMIRIDIUM, OSMIUM-IRIDIUM, PLATINOIDS, PLATINUM GROUP ELEMENTS, PLATINUM GROUP METAL, PLATINUM GROUP METALS]
+  HMS:
+    name: Heavy mineral sands
+    category: other
+    group: MINERAL_SANDS
+    aliases: [HEAVY, HEAVY MINERAL SAND, HEAVY MINERALS, MINERAL SANDS]
+  DIMSTONE:
+    name: Dimension stone
+    category: industrial
+    group: CONSTRUCTION
+    aliases: [BUILDING STONE, DIMENSION, MARBLE, ORNAMENTAL STONE, SLATE]
+  STONE:
+    name: Construction stone and aggregate
+    category: industrial
+    group: CONSTRUCTION
+    aliases: [AGGREGATE, AGGREGATE - CRUSHED ROCK, AMPHIBOLITE, BASALT, CALCRETE, CONSTRUCTION MATERIAL, CONSTRUCTION MATERIALS, DOLERITE, GABBRO, GNEISS, GRANITE, HORNFELS, IRONSTONE - CONSTRUCTION MATERIALS, METASILTSTONE, NORITE, PEGMATITE, QUARRY ROCK, QUARTZITE, RHYODACITE, RHYOLITE, ROCK (UNSPECIFIED), SANDSTONE, SCHIST, SCORIA, SEDIMENTARY ROCK, SILTSTONE, SOIL, TRACHYTE, TUFF]
+  GARNET:
+    name: Garnet
+    category: industrial
+    group: INDUSTRIAL
+  JADE:
+    name: Jade
+    category: other
+    group: GEMSTONES
+    aliases: [NEPHRITE]
+  OCHRE:
+    name: Ochre
+    category: industrial
+    group: INDUSTRIAL
+  RB:
+    name: Rubidium
+    category: other
+    group: TECH
