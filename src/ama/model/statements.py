@@ -10,6 +10,7 @@ import functools
 import hashlib
 import json
 
+import numpy
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
@@ -161,7 +162,7 @@ def _transformer(crs: str):
 def geometry(wkb: bytes, crs: str = "EPSG:4283", accuracy_m: float | None = None, represents: str | None = None):
     """WKB whole in the source reference system, and in EPSG:4326 (pyproj)."""
     geom = shapely.from_wkb(wkb)
-    out = shapely.to_wkb(shapely.ops.transform(_transformer(crs).transform, geom)) if crs not in (None, "EPSG:4326") else wkb
+    out = shapely.to_wkb(shapely.transform(geom, lambda xy: numpy.column_stack(_transformer(crs).transform(xy[:, 0], xy[:, 1])))) if crs not in (None, "EPSG:4326") else wkb
     return "geometry", {"g_wkb": wkb, "g_crs": crs, "g_wkb_wgs84": out, "g_accuracy_m": accuracy_m, "g_represents": represents}
 
 
