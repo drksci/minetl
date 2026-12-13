@@ -360,6 +360,10 @@ maps:
 
 ### 6.3 The universe of discourse
 
+The full design of the universe of discourse (entities, the attribute registry, and the value
+model in which every value carries provenance and confidence) is [SPEC-UOD.md](SPEC-UOD.md)
+(D77). This section lists the vocabularies it uses.
+
 `catalog/ontology/` holds the controlled vocabulary that every source is harmonised
 into and every rule refers to. It carries over the useful core of Quinten's canonical
 ontology: the vocabularies, without the machinery that tried to derive them with a
