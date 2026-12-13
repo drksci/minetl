@@ -16,6 +16,7 @@
       "path": "points/legacy.json"
     }
   },
+  "regions": "regions.json",
   "schema_version": 3,
   "sites": [
     {
