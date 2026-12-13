@@ -1,0 +1,107 @@
+# Mapping, format 2 (docs/SPEC-MODEL.md section 6), for product au_qld_miningresources: the Queensland
+# GeoscientificInformation/MiningResources MapServer. Not executed until L3b. Field lists read from the service with
+# ?f=json on 2026-12-13; values profiled from the committed bronze (layer 12) and an attributes-only read of the
+# other layers (aggregates only). Group layers (0, 5, 11, 13, 18, 35, 201) hold no rows and need no disposition.
+#
+# Layer 12 is today's source au_qld_minocc: its site_uid, priority (20) and silver are unchanged. The format-1 file
+# catalog/mappings/au_qld_minocc.yaml stays the oracle for the compat silver until M4 (SPEC-MODEL 9.1): the statements
+# compiled from this file must reproduce it column for column.
+format: 2
+product: au_qld_miningresources
+mapping_version: 1
+jurisdiction: au-qld
+release: {as_at: fetch, precedence: 1}   # the live release: wins on overlap with au_qld_minocc_db
+namespaces:
+  au_qld_minocc: {kind: site, legacy_source_id: au_qld_minocc, native_id: site_no, legacy_mapping: catalog/mappings/au_qld_minocc.yaml}
+  au_qld_coal: {kind: site, new_source_id: au_qld_coal, native_id: site_no, priority: 21, attach_only: true,
+                note: "407 rows, 406 sites in the six coal layers (one site_no is in two layers: the rows collapse to one site record, ordered by layer id then objectid, as source_rows does today); site numbers disjoint from layer 12 and from the 2017 database (0 shared); attach-only so no existing anchor or ama_id changes"}
+crosswalks:
+  mine_status: au_qld_minocc.mine_status
+  exploration_status: au_qld_minocc.exploration_status
+  deposit_size: au_qld_minocc.deposit_size
+  commodity_code: au_qld_minocc.commodity_code
+  commodity_size: au_qld_minocc.commodity_size
+  exposure_type: au_qld_minocc.exposure_type
+  location_method: au_qld_minocc.location_method
+  coal_commodity: au_qld_coal.commodity_code
+  coal_site_type: au_qld_coal.site_type
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " ", "\t", "\n"]}
+joins:
+  - {id: subsets_of_12, from: {table: ["14", "15", "16", "17"], cols: [site_no]}, to: {table: "12", cols: [site_no]}, cardinality: one_to_one, measured: {"14": [747, 747], "15": [105, 105], "16": [15317, 15317], "17": [5209, 5209], union: 21378, layer_12: 21380}}
+  - {id: coal_disjoint, from: {table: ["2", "101", "102", "103", "104", "105"], cols: [site_no]}, to: {table: "12", cols: [site_no]}, measured: {coal_rows: 407, coal_sites: 406, matched: 0}, note: "also 0 of 407 in the 2017 database"}
+
+templates:
+  minocc_site:   # the 31 fields shared by layers 2, 12, 14 to 17 and 101 to 105
+    row: {kind: site, key: [site_no]}
+    columns:
+      objectid: {exclude: {reason: system_id, note: "the service's row id; not stable across republication; site_no is the key"}}
+      site_no: {key: native_id}
+      occur_name: {map: name, name: {kind: preferred, lang: en}}
+      site_locality: {text: {attribute: locality, kind: LOCALITY, facets: [{mode: display}]}}
+      loc_method: {map: location_method, crosswalk: location_method}
+      loc_accuracy: {part_of: shape, as: accuracy_m, op: float, confidence: 0.8, note: "metres (alias 'Location accuracy (m)')"}
+      sheet_100_no: {relate: {kind: place, place_kind: MAP_SHEET, key: "sheet100k-{sheet_100_no}", name_from: sheet_100_name, relation: site_place}}
+      sheet_100_name: {part_of: sheet_100_no}
+      latitude: {part_of: shape, as: compat_lat, op: float, note: "gold lat reads this field, as today (catalog/mappings/au_qld_minocc.yaml)"}
+      longitude: {part_of: shape, as: compat_lon, op: float}
+      zone: {exclude: {reason: projection_of, of: [latitude, longitude]}}
+      easting: {exclude: {reason: projection_of, of: [latitude, longitude]}}
+      northing: {exclude: {reason: projection_of, of: [latitude, longitude]}}
+      date_current: {map: record_updated, op: epoch_ms_date}
+      date_recorded: {map: record_created, op: epoch_ms_date, check: "a date after the fetch date is a slip (one value is 2099): rank deprecated"}
+      site_type: {exclude: {reason: constant, note: "layer 12 and its subsets: one value on every row; the coal layers override this line"}}
+      group_code: {map: site_group, term: {source_coded: true}}     # QMIN 696 (major mine); QMEX 318 (major exploration project); CRES (coal mines with resources)
+      group_name: {part_of: group_code, as: label}
+      mine_status: {map: status, crosswalk: mine_status}
+      explore_status: {map: exploration_status, crosswalk: exploration_status}
+      exposure_type: {map: exposure_type, crosswalk: exposure_type, note: "feeds working_types (SPEC-ONTOLOGY 6A) and the site_kind rules; the compat column working_type_raw is this statement's original"}
+      work_extent: {text: {kind: WORK_EXTENT, facets: [{mode: rule, rule: dimensions_v1, attributes: [depth_m, length_m, width_m], max_valid: {depth_m: 2500, length_m: 20000, width_m: 5000}, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}}, {mode: display}]}}
+      work_extent_comments: {text: {attribute: description, kind: WORKINGS, confidence: 0.8, facets: [{mode: rule, rule: depth_phrase_v1, attributes: [depth_m]}, {mode: infer, attributes: [working_presence, working_count, depth_m]}, {mode: display}]}}
+      deposit_size: {map: size_class, crosswalk: deposit_size, basis: deposit}
+      main_commodity: {part_of: main_commodity_code, as: label}
+      main_commodity_code: {map: primary_commodity_code, op: upper, confidence: 0.9}
+      main_occur_size: {map: commodity_size_class, crosswalk: deposit_size, of_term: {from: main_commodity_code, crosswalk: commodity_code}}
+      main_occur_size_def: {map: main_commodity_size, rule: size_band_v1}
+      all_commodities: {map: [commodity_codes, commodity, commodity_size_class], rule: commodity_list_v1, sep: ";", crosswalk: commodity_code, size_crosswalk: commodity_size, confidence: 0.9}
+      contact: {exclude: {reason: constant, note: "the publisher's enquiry address, one value on every row; recorded once in the product catalogue"}}
+      shape: {map: position, geometry: true, accuracy_m: loc_accuracy, represents: SITE_CENTRE, check: "geometry equals (longitude, latitude) within 1e-7 degrees"}
+
+tables:
+  "12":   # Mines and mineral occurrence by status: 21,380 rows, one per site_no. Today's source au_qld_minocc.
+    disposition: map
+    use: minocc_site
+    namespace: au_qld_minocc
+    profile: {mine_status: {ABANDONED MINE: 15317, MINERAL OCCURRENCE: 5209, OPERATING MINE: 747, CARE AND MAINTENANCE: 105, null: 2},
+              explore_status: {ACTIVE PROSPECT: 2415, ABANDONED PROSPECT: 2029, INACTIVE PROSPECT: 333, null: 16603},
+              deposit_size: {VERY SMALL: 19896, SMALL: 722, MEDIUM: 330, LARGE: 171, GIANT: 8, null: 253},
+              site_type: {"MINERAL OCCURRENCE - GEOLOGICAL DATA ADDITIONAL": 21380}, exposure_type: "42 values (crosswalk exposure_type)", loc_method: "20 values (crosswalk location_method)"}
+    checks: [depth_consistency_v1]
+  "14": {disposition: staged_only, reason: "subset_of 12 (Operating mine: mine_status = OPERATING MINE); 747 rows, every site_no in layer 12; checked by subset_union_v1"}
+  "15": {disposition: staged_only, reason: "subset_of 12 (Care and maintenance); 105 rows; subset_union_v1"}
+  "16": {disposition: staged_only, reason: "subset_of 12 (Historical workings = ABANDONED MINE); 15,317 rows; subset_union_v1"}
+  "17": {disposition: staged_only, reason: "subset_of 12 (Mineral occurrence); 5,209 rows; subset_union_v1"}
+  "2":   # Coal mine: 61
+    disposition: map
+    use: minocc_site
+    namespace: au_qld_coal
+    constants: {coal_layer: COAL_MINE}
+    columns: &coal_cols
+      site_type: {map: site_kind, crosswalk: coal_site_type, note: "COAL RESOURCE (MEASURED+INDICATED) and (INFERRED) -> DEPOSIT; COAL OCCURRENCE -> OCCURRENCE; the resource class is kept in original"}
+      main_commodity_code: {map: primary_commodity_code, op: upper, confidence: 0.9, crosswalk: coal_commodity}
+      all_commodities: {map: [commodity_codes, commodity, commodity_size_class], rule: commodity_list_v1, sep: ";", crosswalk: coal_commodity, size_crosswalk: commodity_size, confidence: 0.9}
+      main_occur_size: {map: commodity_size_class, crosswalk: deposit_size, of_term: {from: main_commodity_code, crosswalk: coal_commodity}}
+  "101": {disposition: map, use: minocc_site, namespace: au_qld_coal, constants: {coal_layer: COAL_MINE_CARE_MAINTENANCE}, columns: *coal_cols}   # 24
+  "102": {disposition: map, use: minocc_site, namespace: au_qld_coal, constants: {coal_layer: HISTORICAL_COAL_WORKINGS}, columns: *coal_cols}    # 33
+  "103": {disposition: map, use: minocc_site, namespace: au_qld_coal, constants: {coal_layer: ADVANCED_COAL_PROJECT}, columns: *coal_cols}       # 16
+  "104": {disposition: map, use: minocc_site, namespace: au_qld_coal, constants: {coal_layer: COAL_PROJECT}, columns: *coal_cols}                # 221
+  "105": {disposition: map, use: minocc_site, namespace: au_qld_coal, constants: {coal_layer: COAL_OCCURRENCE}, columns: *coal_cols}             # 52
+  "19": {disposition: staged_only, reason: "petroleum resource sites (456): outside the atlas's scope (mines and mineral occurrences); landed and counted; 0 shared site numbers with layer 12"}
+  "6": {disposition: staged_only, reason: "KRA transport route (extractive resource planning line, 166): not a mine or occurrence"}
+  "7": {disposition: staged_only, reason: "KRA haulage corridor (2): planning line"}
+  "8": {disposition: staged_only, reason: "KRA transport route separation area (166): planning polygon"}
+  "9": {disposition: staged_only, reason: "KRA resource/processing area (173): planning polygon; a candidate place layer (extractive areas) for a later view"}
+  "10": {disposition: staged_only, reason: "KRA separation area (171): planning polygon"}
+  "202": {disposition: staged_only, reason: "KRA transport route proposed (0 rows)"}
+  "203": {disposition: staged_only, reason: "KRA transport route separation area proposed (0 rows)"}
+  "204": {disposition: staged_only, reason: "KRA resource/processing area proposed (0 rows)"}
+  "205": {disposition: staged_only, reason: "KRA separation area proposed (0 rows)"}

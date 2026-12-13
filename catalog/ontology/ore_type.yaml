@@ -1,0 +1,32 @@
+# Ore type: see docs/SPEC-MODEL.md section 5. Version 1.
+name: ore_type
+label: Ore type
+description: The class of material an activity worked, as sources state it
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  HARD_ROCK:
+    label: Hard rock ore (reef)
+  OXIDE:
+    label: Oxide ore
+  SULPHIDE:
+    label: Sulphide ore
+  ALLUVIAL:
+    label: Alluvium
+  SOIL_REGOLITH:
+    label: Soil or regolith
+  SANDS:
+    label: Marine or dune sands
+  TAILINGS:
+    label: Tailings
+  DUMP:
+    label: Dump
+  WATER:
+    label: Water
+  OIL:
+    label: Oil
+  UNSPECIFIED:
+    label: Not specified
+    description: The source records production without a material class
+  UNKNOWN:
+    label: Unknown

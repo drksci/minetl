@@ -1,0 +1,16 @@
+# Working presence: see docs/SPEC-MODEL.md section 5. Version 1.
+name: working_presence
+label: Working presence
+description: Whether a source states that a site has a kind of working, independent of a count or a position
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  PRESENT:
+    label: Present
+    description: The source states the working exists (a flag, or a count above zero)
+  ABSENT:
+    label: Absent
+    description: The source positively states none (a count of zero)
+  UNKNOWN:
+    label: Unknown
+    description: The source is silent

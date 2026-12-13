@@ -1,0 +1,34 @@
+# curie_map:
+#   qldloc: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc.location_method.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc.location_method.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC loc_method (layer 12 and the coal layers)
+# object_source: amaterm:location_method
+# comment: "layer 12 and coal layers loc_method. The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of location_method (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. The datum in brackets (AMG-66, AMG-84, GDA94, WGS-84) is the datum of the GPS observation, kept in `original`; published positions are GDA94."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldloc:topographic-map-scale-unspecified	TOPOGRAPHIC MAP (SCALE UNSPECIFIED)	skos:exactMatch	amaterm:location_method/topographic_map	TOPOGRAPHIC_MAP	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=8009
+qldloc:gps-observation-amg-66	GPS OBSERVATION (AMG-66)	skos:exactMatch	amaterm:location_method/gps	GPS	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=4305
+qldloc:report-unpublished	REPORT (UNPUBLISHED)	skos:exactMatch	amaterm:location_method/unpublished_report	UNPUBLISHED_REPORT	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=2927
+qldloc:report-published	REPORT (PUBLISHED)	skos:exactMatch	amaterm:location_method/published_report	PUBLISHED_REPORT	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=1379
+qldloc:gps-observation-gda94	GPS OBSERVATION (GDA94)	skos:exactMatch	amaterm:location_method/gps	GPS	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=1437
+qldloc:global-positioning-system	GLOBAL POSITIONING SYSTEM	skos:exactMatch	amaterm:location_method/gps	GPS	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=932
+qldloc:based-on-departmental-tenure-location-system	BASED ON DEPARTMENTAL TENURE LOCATION SYSTEM	skos:exactMatch	amaterm:location_method/tenure_system	TENURE_SYSTEM	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=935
+qldloc:topographic-map-1-100-000-scale-100m-accuracy	TOPOGRAPHIC MAP (1:100 000 SCALE) (100M ACCURACY)	skos:exactMatch	amaterm:location_method/topographic_map	TOPOGRAPHIC_MAP	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=570
+qldloc:gps-observation-amg-84	GPS OBSERVATION (AMG-84)	skos:exactMatch	amaterm:location_method/gps	GPS	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=349
+qldloc:unknown-survey-method	UNKNOWN SURVEY METHOD	skos:exactMatch	amaterm:location_method/unknown	UNKNOWN	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=338
+qldloc:digitised-from-satelite-imagery	DIGITISED FROM SATELITE IMAGERY	skos:exactMatch	amaterm:location_method/satellite_image	SATELLITE_IMAGE	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=152
+qldloc:geological-map-1-100-000-scale-100m-accuracy	GEOLOGICAL MAP (1:100 000 SCALE) (100M ACCURACY)	skos:exactMatch	amaterm:location_method/geological_map	GEOLOGICAL_MAP	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=132
+qldloc:digitised-from-airphoto-compilation-sheet	DIGITISED FROM AIRPHOTO COMPILATION SHEET	skos:exactMatch	amaterm:location_method/air_photo	AIR_PHOTO	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=131
+qldloc:topographic-map-1-50-000-scale-50m-accuracy	TOPOGRAPHIC MAP (1:50 000 SCALE) (50M ACCURACY)	skos:exactMatch	amaterm:location_method/topographic_map	TOPOGRAPHIC_MAP	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=68
+qldloc:topographic-map-1-25-000-scale-25m-accuracy	TOPOGRAPHIC MAP (1:25 000 SCALE) (25M ACCURACY)	skos:exactMatch	amaterm:location_method/topographic_map	TOPOGRAPHIC_MAP	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=9
+qldloc:geological-map-1-25-000-scale-25m-accuracy	GEOLOGICAL MAP (1:25 000 SCALE) (25M ACCURACY)	skos:exactMatch	amaterm:location_method/geological_map	GEOLOGICAL_MAP	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=9
+qldloc:geological-map-1-250-000-scale-250m-accuracy	GEOLOGICAL MAP (1:250 000 SCALE) (250M ACCURACY)	skos:exactMatch	amaterm:location_method/geological_map	GEOLOGICAL_MAP	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=16
+qldloc:location-adjusted-to-agree-with-point-in-polygon-validation	LOCATION ADJUSTED TO AGREE WITH POINT-IN-POLYGON VALIDATION	skos:exactMatch	amaterm:location_method/adjusted	ADJUSTED	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=2
+qldloc:surveyed-unspecified	SURVEYED (UNSPECIFIED)	skos:relatedMatch	amaterm:location_method/other	OTHER	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=1
+qldloc:gps-observation-wgs-84	GPS OBSERVATION (WGS-84)	skos:exactMatch	amaterm:location_method/gps	GPS	semapv:ManualMappingCuration	0.95	ama:l3a-model	rows=1

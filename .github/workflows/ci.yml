@@ -1,4 +1,6 @@
 name: ci
+# Manual only (owner, 2026-12-13: Actions minutes are metered; checks run locally and are reported in the
+# pull request). Start it by hand when a run on GitHub is wanted.
 on:
   pull_request:
   push:
@@ -95,7 +97,7 @@ jobs:
     # Browser smoke test of site/ and of the built app (apps/web/dist/client: the landing page and
     # the explorer at /dossier-ama-explore). Playwright is not preinstalled on GitHub runners, so it
     # is installed outside the repository and Chromium is cached by Playwright version.
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 15
     env:
       PLAYWRIGHT_VERSION: "1.63.0"
@@ -139,7 +141,7 @@ jobs:
           MAPBOX_PUBLIC_TOKEN: ${{ vars.MAPBOX_PUBLIC_TOKEN }}
         run: node tests/ui_smoke.mjs
   actionlint:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

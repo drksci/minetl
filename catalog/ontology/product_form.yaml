@@ -1,0 +1,53 @@
+# Product form: see docs/SPEC-MODEL.md section 5. Version 1.
+name: product_form
+label: Product form
+description: The form in which a produced commodity was recorded
+version: 1
+added_by: L3a (docs/SPEC-MODEL.md section 5)
+terms:
+  BULLION:
+    label: Bullion
+  FINE:
+    label: Fine (refined content)
+  METAL:
+    label: Metal
+  MATTE:
+    label: Matte
+  CONCENTRATE:
+    label: Concentrate
+  UPGRADED_CONCENTRATE:
+    label: Upgraded concentrate
+  ALLUVIAL_CONCENTRATE:
+    label: Alluvial concentrate
+  ORE:
+    label: Ore
+  ALLUVIAL_ORE:
+    label: Alluvial ore
+  BENEFICIATED_ORE:
+    label: Beneficiated ore
+  METALLURGICAL_ORE:
+    label: Metallurgical ore
+  HAND_SORTED:
+    label: Hand sorted
+  PRECIPITATE:
+    label: Precipitate
+  PLATE:
+    label: Plate
+  ROUGH_GEMSTONE:
+    label: Rough gemstone
+  SPECIMEN:
+    label: Specimen
+  CRUSHED_ROCK:
+    label: Crushed rock
+  DIMENSION_STONE:
+    label: Dimension stone
+  AGGREGATE:
+    label: Aggregate or decorative aggregate
+  ABRASIVE:
+    label: Abrasive
+  CRUDE_PETROLEUM:
+    label: Crude petroleum
+  OTHER:
+    label: Other
+  UNKNOWN:
+    label: Unknown

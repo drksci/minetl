@@ -1,0 +1,34 @@
+# curie_map:
+#   qldtpre: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.tenure_prefix.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.tenure_prefix.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: Tenure prefixes in MINOCC 2017 old-tenure text (old_tenure_v1) and Explorer.TENURE
+# object_source: amaterm:tenure_type
+# comment: "old_tenure_v1 references (Text) plus Explorer.TENURE prefixes. The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of tenure_type (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. Prefixes with confidence below 0.6 are unverified readings (MF, ME, GMA, GMH, MPL, AL, TL, ATP, MFS, CPA, NTR); MLs is the plural of ML."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldtpre:ml	ML	skos:exactMatch	amaterm:tenure_type/mining_lease	MINING_LEASE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=9151
+qldtpre:gml	GML	skos:broadMatch	amaterm:tenure_type/historic_lease	HISTORIC_LEASE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=3532
+qldtpre:mla	MLA	skos:exactMatch	amaterm:tenure_type/mining_lease_application	MINING_LEASE_APPLICATION	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=1029
+qldtpre:mc	MC	skos:exactMatch	amaterm:tenure_type/mining_claim	MINING_CLAIM	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=452
+qldtpre:dl	DL	skos:broadMatch	amaterm:tenure_type/historic_lease	HISTORIC_LEASE	semapv:ManualMappingCuration	0.70	ama:l3a-model	rows=148
+qldtpre:mf	MF	skos:relatedMatch	amaterm:tenure_type/other	OTHER	semapv:ManualMappingCuration	0.40	ama:l3a-model	rows=81
+qldtpre:mdl	MDL	skos:exactMatch	amaterm:tenure_type/mineral_development_licence	MINERAL_DEVELOPMENT_LICENCE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=155
+qldtpre:pa	PA	skos:closeMatch	amaterm:tenure_type/prospecting_title	PROSPECTING_TITLE	semapv:ManualMappingCuration	0.60	ama:l3a-model	rows=59
+qldtpre:epm	EPM	skos:exactMatch	amaterm:tenure_type/exploration_permit	EXPLORATION_PERMIT	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=16793
+qldtpre:me	ME	skos:relatedMatch	amaterm:tenure_type/other	OTHER	semapv:ManualMappingCuration	0.30	ama:l3a-model	rows=1
+qldtpre:gma	GMA	skos:relatedMatch	amaterm:tenure_type/historic_lease	HISTORIC_LEASE	semapv:ManualMappingCuration	0.50	ama:l3a-model	rows=0
+qldtpre:gmh	GMH	skos:relatedMatch	amaterm:tenure_type/historic_lease	HISTORIC_LEASE	semapv:ManualMappingCuration	0.50	ama:l3a-model	rows=0
+qldtpre:mpl	MPL	skos:relatedMatch	amaterm:tenure_type/other	OTHER	semapv:ManualMappingCuration	0.30	ama:l3a-model	rows=0
+qldtpre:al	AL	skos:relatedMatch	amaterm:tenure_type/historic_lease	HISTORIC_LEASE	semapv:ManualMappingCuration	0.40	ama:l3a-model	rows=0
+qldtpre:tl	TL	skos:relatedMatch	amaterm:tenure_type/other	OTHER	semapv:ManualMappingCuration	0.30	ama:l3a-model	rows=0
+qldtpre:atp	ATP	skos:relatedMatch	amaterm:tenure_type/other	OTHER	semapv:ManualMappingCuration	0.30	ama:l3a-model	rows=0
+qldtpre:mfs	MFS	skos:relatedMatch	amaterm:tenure_type/other	OTHER	semapv:ManualMappingCuration	0.30	ama:l3a-model	rows=4
+qldtpre:eps	EPS	skos:closeMatch	amaterm:tenure_type/exploration_permit	EXPLORATION_PERMIT	semapv:ManualMappingCuration	0.50	ama:l3a-model	rows=2
+qldtpre:cpa	CPA	skos:relatedMatch	amaterm:tenure_type/prospecting_title	PROSPECTING_TITLE	semapv:ManualMappingCuration	0.30	ama:l3a-model	rows=1
+qldtpre:ntr	NTR	skos:relatedMatch	amaterm:tenure_type/other	OTHER	semapv:ManualMappingCuration	0.30	ama:l3a-model	rows=1

@@ -1,0 +1,163 @@
+# Entity and relation kinds of the canonical model (docs/SPEC-MODEL.md sections 2 and 3).
+# Read by the L3b engine; not read by today's pipeline. Ids follow docs/SPEC-IDS.md (lower case, segments a-z 0-9 . _ -).
+#
+# id_kind: the SPEC-IDS kind used for the entity's ama:// id. `record` gains a 4-segment form (L3b widens ids.KINDS
+#   record to (3, 4)); activity, measure, party and place are new SPEC-IDS kinds L3b adds to ids.KINDS.
+# identity: how one entity is recognised.
+#   row      - one staged row is one entity; id is its record id (+ "/" + emit key when one row emits several).
+#   key      - many rows describe one entity; id is built from a declared key (documents, parties, tenures, places).
+#   legacy   - existing identity, unchanged: site_uid = <namespace>:<native id>; ama_id from the anchor; feature_uid likewise.
+# core: the typed columns of the kind's entity table (everything else is a statement). Types are Arrow types.
+version: 1
+record_id: "ama://record/<jurisdiction>/<product>/<table>/<_row>"   # jurisdiction e.g. au-qld; table = staged table id, lower-cased, spaces and other characters outside [a-z0-9._-] replaced by '-'
+entity_kinds:
+  site:
+    standard: [INSPIRE MR MineralOccurrence, INSPIRE MR Mine]
+    id_kind: site
+    identity: legacy
+    member_id: "site_uid = <namespace>:<native id>"         # a member record of a gold site; namespace per table in the mapping
+    golden_id: "ama_id = AMA- + base32(sha1(anchor site_uid))[:10]"   # gold.ama_id, unchanged
+    core:
+      - {name: site_uid, type: string}            # primary key of canonical sites (one row per member record)
+      - {name: namespace, type: string}           # = today's source_id for existing sources
+      - {name: native_id, type: string}
+      - {name: product, type: string}
+      - {name: record_id, type: string}           # the defining record (the row that first declared the site)
+      - {name: name, type: string}                # preferred name, the publisher's spelling
+      - {name: site_kind, type: string}           # site_kind term (SPEC-ONTOLOGY 3); UNKNOWN until U2 rules run
+      - {name: status, type: string}              # site_status term
+      - {name: primary_commodity, type: string}   # commodity term chosen by primary_commodity_v1
+      - {name: geom_wkb, type: binary}            # primary geometry, source reference system
+      - {name: crs, type: string}                 # e.g. EPSG:4283
+      - {name: lon, type: float64}                # WGS84-compatible, as gold today
+      - {name: lat, type: float64}
+      - {name: accuracy_m, type: float64}
+      - {name: country, type: string}
+      - {name: admin1, type: string}
+      - {name: licence, type: string}
+    parquet: canonical/sites/<product>.parquet       # sorted by site_uid
+  working:
+    standard: [INSPIRE MR MiningFeatureOccurrence]
+    id_kind: feature
+    identity: legacy                                  # feature_uid = <namespace>:<native id>; ama://feature/<jurisdiction>/<namespace>/<native id>
+    core:
+      - {name: feature_uid, type: string}
+      - {name: namespace, type: string}
+      - {name: native_id, type: string}
+      - {name: product, type: string}
+      - {name: record_id, type: string}
+      - {name: working_type, type: string}          # working_type term
+      - {name: geom_wkb, type: binary}
+      - {name: crs, type: string}
+      - {name: lon, type: float64}                  # a representative point (centroid for an outline), WGS84-compatible
+      - {name: lat, type: float64}
+      - {name: geometry_type, type: string}         # Point | Polygon | MultiPolygon | LineString ...
+      - {name: country, type: string}
+      - {name: admin1, type: string}
+      - {name: licence, type: string}
+    parquet: canonical/workings/<product>.parquet
+  activity:
+    standard: [INSPIRE MR MiningActivity, INSPIRE MR ExplorationActivity]
+    id_kind: activity                                 # ama://activity/<jurisdiction>/<product>/<table>/<_row>[/<emit key>] -> as the record id with kind activity
+    identity: row
+    core:
+      - {name: activity_id, type: string}
+      - {name: product, type: string}
+      - {name: record_id, type: string}
+      - {name: emit_key, type: string}              # null, or the item index / column that distinguishes several activities of one row
+      - {name: activity_type, type: string}         # activity_type term
+      - {name: period_type, type: string}           # period_type term
+      - {name: t_from, type: date32}
+      - {name: t_to, type: date32}
+      - {name: t_precision, type: string}           # day | month | year | decade | unknown
+      - {name: ore_type, type: string}              # ore_type term or null
+      - {name: summary_of, type: string}            # for SUMMARY_TOTAL: the table it totals, else null
+      - {name: licence, type: string}
+    parquet: canonical/activities/<product>.parquet
+  measure:
+    standard: [INSPIRE MR OreMeasure (Resource, Reserve, Endowment), INSPIRE MR CommodityMeasure]
+    id_kind: measure
+    identity: row
+    core:
+      - {name: measure_id, type: string}
+      - {name: product, type: string}
+      - {name: record_id, type: string}
+      - {name: emit_key, type: string}
+      - {name: category, type: string}              # measure_category term
+      - {name: reporting_code, type: string}        # reporting_code term
+      - {name: as_at_year, type: int32}
+      - {name: deposit_part, type: string}          # the publisher's name of the part estimated (QLD "Resource Name"), else null
+      - {name: licence, type: string}
+    parquet: canonical/measures/<product>.parquet
+  party:
+    standard: []
+    id_kind: party
+    identity: key                                     # ama://party/<jurisdiction>/<name key>; name key = name_key_v1(name) (rules.yaml)
+    core:
+      - {name: party_id, type: string}
+      - {name: name, type: string}                  # the most frequent spelling among the rows that share the key
+      - {name: party_kind, type: string}            # party_kind term (party_kind_v1); PERSON and UNKNOWN are withheld from public views
+      - {name: jurisdiction, type: string}
+    parquet: canonical/parties/<jurisdiction>.parquet
+  tenure:
+    standard: [INSPIRE Area management/restriction zones (referenced only)]
+    id_kind: tenement
+    identity: key                                     # ama://tenement/<jurisdiction>/<system>/<type>-<number>, e.g. ama://tenement/au-qld/minocc/ml-1234
+    core:
+      - {name: tenure_id, type: string}
+      - {name: tenure_type, type: string}           # tenure_type term
+      - {name: type_code, type: string}             # the publisher's prefix (ML, GML, EPM ...)
+      - {name: number, type: string}
+      - {name: historic, type: bool}                # true for titles named only in old-tenure text
+      - {name: jurisdiction, type: string}
+    parquet: canonical/tenures/<jurisdiction>.parquet
+  document:
+    standard: [INSPIRE MR DocumentCitation (via sourceReference)]
+    id_kind: doc
+    identity: key                                     # ama://doc/<jurisdiction>/<system>/<id>, e.g. ama://doc/au-qld/qdex/cr4121, ama://doc/au-qld/minocc-br/br1234
+    core:
+      - {name: document_id, type: string}
+      - {name: system, type: string}                # qdex | minocc-br | web | ...
+      - {name: native_ref, type: string}            # the publisher's key as written (CR 4121, BR 1234)
+      - {name: document_type, type: string}         # document_type term
+      - {name: title, type: string}
+      - {name: year, type: int32}
+      - {name: url, type: string}                   # only when the publisher gives or documents one
+      - {name: licence, type: string}
+    parquet: canonical/documents/<jurisdiction>.parquet
+  place:
+    standard: []
+    id_kind: place
+    identity: key                                     # ama://place/<jurisdiction>/<place_kind lower>/<slug or code>
+    core:
+      - {name: place_id, type: string}
+      - {name: place_kind, type: string}            # place_kind term
+      - {name: name, type: string}
+      - {name: code, type: string}                  # publisher's code where there is one (map sheet number, field id)
+      - {name: parent_id, type: string}
+    parquet: canonical/places/<jurisdiction>.parquet
+  term:
+    standard: [SKOS Concept]
+    id_kind: term                                     # ama://term/<vocabulary>/<code lower>
+    identity: key
+    core: [{name: vocabulary, type: string}, {name: code, type: string}, {name: label, type: string}, {name: version, type: int32}]
+    parquet: canonical/terms.parquet                  # compiled from catalog/ontology; never edited
+relation_kinds:
+  # Every relation row: relation_id, relation, from_id, to_id, role, valid_from, valid_to, t_precision, link_rule,
+  #   link_distance_m, provenance, confidence, basis, evidence, record_id, rank. Stored at canonical/relations/<product>.parquet.
+  site_working:   {from: site, to: working, link_rules: [ref, nearest, none], note: "gold.link_features rules unchanged"}
+  site_activity:  {from: site, to: activity, link_rules: [ref]}
+  site_measure:   {from: site, to: measure, link_rules: [ref]}
+  site_party:     {from: site, to: party, roles: party_role, period: true}
+  site_tenure:    {from: site, to: tenure, period: true}
+  tenure_party:   {from: tenure, to: party, roles: party_role, period: true}
+  activity_party: {from: activity, to: party, roles: party_role}
+  activity_tenure: {from: activity, to: tenure}
+  site_document:  {from: site, to: document, roles: [cited_by, report_on, reference_for_measure, reference_for_model]}
+  measure_document: {from: measure, to: document}
+  document_party: {from: document, to: party, roles: party_role}
+  site_place:     {from: site, to: place}
+  working_place:  {from: working, to: place}
+  working_document: {from: working, to: document, roles: [plan_of]}
+  site_site:      {from: site, to: site, roles: [same_as, part_of, parent_of, duplicate_of, coal_counterpart_of]}
+  working_working: {from: working, to: working, roles: [same_as, part_of, survey_of]}

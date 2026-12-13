@@ -1,0 +1,27 @@
+# curie_map:
+#   qldwk: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.working_column.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.working_column.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC 2017 Workings column names (each column is one working type)
+# object_source: amaterm:working_type
+# comment: "Workings, rows with a value per column. The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of working_type (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. Values: Y (present, no count), 0 (stated absent), a number (present, that many). INSITU (2 rows) is not defined by the publisher."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldwk:open-cut	OPEN_CUT	skos:exactMatch	amaterm:working_type/open_cut	OPEN_CUT	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=3226
+qldwk:underground-workings	UNDERGROUND_WORKINGS	skos:exactMatch	amaterm:working_type/underground_unspecified	UNDERGROUND_UNSPECIFIED	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=4287
+qldwk:shafts	SHAFTS	skos:exactMatch	amaterm:working_type/shaft	SHAFT	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=9572
+qldwk:adit	ADIT	skos:exactMatch	amaterm:working_type/adit	ADIT	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=1971
+qldwk:stopes	STOPES	skos:exactMatch	amaterm:working_type/stope	STOPE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=412
+qldwk:inclined	INCLINED	skos:closeMatch	amaterm:working_type/incline	INCLINE	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=168
+qldwk:decline	DECLINE	skos:exactMatch	amaterm:working_type/decline	DECLINE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=223
+qldwk:pits	PITS	skos:exactMatch	amaterm:working_type/pit	PIT	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=9450
+qldwk:trenches	TRENCHES	skos:exactMatch	amaterm:working_type/trench	TRENCH	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=4648
+qldwk:insitu	INSITU	skos:relatedMatch	amaterm:working_type/other	OTHER	semapv:ManualMappingCuration	0.50	ama:l3a-model	rows=2
+qldwk:surface-workings	SURFACE_WORKINGS	skos:exactMatch	amaterm:working_type/surface_unspecified	SURFACE_UNSPECIFIED	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=1779
+qldwk:dredging	DREDGING	skos:broadMatch	amaterm:working_type/alluvial	ALLUVIAL	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=1580
+qldwk:gully-raking	GULLY_RAKING	skos:broadMatch	amaterm:working_type/alluvial	ALLUVIAL	semapv:ManualMappingCuration	0.80	ama:l3a-model	rows=149

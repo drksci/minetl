@@ -1,0 +1,453 @@
+# Mapping, format 2 (docs/SPEC-MODEL.md section 6), for product au_qld_minocc_db: the Geological Survey of
+# Queensland mineral occurrence database, April 2017 release ("MINOCC 2017.mdb", sha256 6ad8fef2...fe43).
+# Not executed until L3b. Every column of every one of the 19 tables has exactly one disposition.
+# Profiled 2026-12-13 from the publisher's file (aggregates only); counts below are rows unless stated.
+#
+# The site numbers (SITE_NO) are the same key space as MiningResources layer 12 site_no (source au_qld_minocc): a row
+# here is another record of the same site, so every statement's subject is site_uid au_qld_minocc:<SITE_NO>
+# (namespace au_qld_minocc, legacy source id unchanged). 21,281 of 21,290 Location rows match a layer 12 site; 9 do
+# not (4 MINERAL OCCURRENCE, 5 ABANDONED MINE); layer 12 has 99 sites not in this release.
+format: 2
+product: au_qld_minocc_db
+mapping_version: 1
+jurisdiction: au-qld
+release: {as_at: 2017-04-01, precedence: 2}   # the live layer (au_qld_miningresources) has precedence 1 and wins on overlap
+namespaces:
+  au_qld_minocc: {kind: site, legacy_source_id: au_qld_minocc, native_id: SITE_NO, normalise: int_text}   # "036271" and 36271 are one site
+  au_qld_minocc_db: {kind: site, new_source_id: au_qld_minocc_db, native_id: SITE_NO, priority: 22, attach_only: true,
+                     note: "only for the 9 sites absent from the live layer: site_uid au_qld_minocc_db:<SITE_NO>, alias same_as au_qld_minocc:<SITE_NO> for the day the site returns; attach-only so no existing anchor or ama_id changes"}
+subject_rule: "a row's site subject is au_qld_minocc:<SITE_NO> when that site is in the newest release of layer 12, else au_qld_minocc_db:<SITE_NO> when SITE_NO is in Location, else unresolved (ledger reason no_subject)"
+crosswalks:   # local name -> catalog/crosswalks/<file>.sssom.tsv
+  mine_status: au_qld_minocc.mine_status
+  exploration_status: au_qld_minocc.exploration_status
+  deposit_size: au_qld_minocc.deposit_size
+  commodity_code: au_qld_minocc.commodity_code
+  working_column: au_qld_minocc_db.working_column
+  text_kind: au_qld_minocc_db.text_kind
+  ore_type: au_qld_minocc_db.ore_type
+  product_form: au_qld_minocc_db.product_form
+  production_commodity: au_qld_minocc_db.production_commodity
+  grade_code: au_qld_minocc_db.grade_code
+  resource_category: au_qld_minocc_db.resource_category
+  general_deposit_model: au_qld_minocc_db.general_deposit_model
+  tenure_type: au_qld_minocc_db.tenure_type
+  tenure_prefix: au_qld_minocc_db.tenure_prefix
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " "]}
+units:   # the publisher's unit words -> UCUM (SPEC-MODEL 3.3)
+  KG: kg
+  T: t
+  TONNES: t
+  tonnes: t
+  KL: kL
+  ML: ML
+  M*3: m3
+  cubic metres: m3
+  MM*3: "Mm3"
+  MT: "Mt"
+  A$: "[AUD]"
+  BAROL: "[bbl_us]"
+  CM: "{carat_measure}"   # gemstone measure of unknown meaning: kept, never converted (2 production items, 2 resource items)
+  G/T: g/t
+  "%": "%"
+  G/M*3: g/m3
+  KG/M*3: kg/m3
+  L/T: L/t
+  PPM: "[ppm]"
+  MG/L: mg/L
+
+joins:   # measured 2026-12-13; a later sync whose match rate falls below `matched` is drift (SPEC-INGEST 5)
+  - {id: location_site, from: {table: Location, cols: [SITE_NO]}, to: {product: au_qld_miningresources, table: "12", cols: [site_no]}, normalise: int, cardinality: one_to_one, measured: {left: 21290, right: 21380, matched: 21281, left_only: 9, right_only: 99}}
+  - {id: child_location, from: {table: "*", cols: [SITE_NO]}, to: {table: Location, cols: [SITE_NO]}, cardinality: many_to_one,
+     measured: {Workings: [21251, 21249], Host_Rock: [21290, 21290], Oremin_Age: [20725, 20725], Gen_Model: [17811, 17811], Det_Model: [15718, 15718], OreObs: [76293, 76293], OrebodyObs: [39064, 39064],
+                OrebodyOrient: [11557, 11556], Explorer: [21371, 21371], MineHist: [8916, 8916], Production: [7408, 7408], Resources: [1467, 1467], Tenure: [3926, 3926], Text: [51978, 51978],
+                Biblio: [62045, 59250], "Company reports": [29956, 29135], Total_Ores_Prod: [3753, 3753], Total_Alluvial_Prod: [219, 219]},
+     note: "[rows, rows whose SITE_NO is in Location]. Rows whose site is in neither Location nor layer 12 (Biblio 2,756 rows / 471 site numbers, Company reports 818 / 170, Workings 1) keep their relation with an unresolved subject: ledger reason no_subject."}
+  - {id: totals_production, from: {table: Total_Ores_Prod, cols: [SITE_NO]}, to: {table: Production, cols: [SITE_NO]}, cardinality: one_to_many, measured: {left_sites: 3742, matched_sites: 3742}, note: "checked by totals_reconcile_v1"}
+  - {id: company_report_qdex, from: {table: "Company reports", cols: ["CR number"]}, to: {product: au_qld_gsq_reports, table: reports, cols: [cr_number]}, cardinality: many_to_one, measured: null, note: "the GSQ report index (DS1) is not landed yet; the relation is created by key and resolved when it is"}
+
+overlap:   # this release and the live layer describe the same sites (SPEC-MODEL 7.2)
+  - with: {product: au_qld_miningresources, table: "12"}
+    join: location_site
+    rule: newer_release_wins
+    attributes: [name, status, exploration_status, size_class, position, primary_commodity_code, commodity_codes, commodity, commodity_size_class, main_commodity_size, depth_m, length_m, width_m, description, locality, record_updated]
+    measured_agreement: {name: 21179, status: 21214, size_class: 21265, accuracy: 21230, position_within_10m: 21216, exploration_status: 20990, work_extent: 21280, work_extent_comments: 21277, main_commodity: 21270, commodity_codes: 21145, of: 21281}
+
+tables:
+  Location:   # 21,290 rows x 21 columns; one row per site; key SITE_NO (unique)
+    disposition: map
+    row: {kind: site, namespace: au_qld_minocc, key: [SITE_NO]}
+    columns:
+      SITE_NO: {key: native_id}
+      FIELD_ID: {relate: {kind: place, place_kind: MINING_FIELD, key: "field-{FIELD_ID}", name_from: null, relation: site_place}, note: "the publisher's mining-field code (715 distinct, 37.7 % filled); its name, where known, comes from Text kind HISTORIC MINING FIELD"}
+      Mine Name: {map: name, name: {kind: preferred, lang: en}, overlap_as: former}   # 2017 names that differ from layer 12 (102 sites) become former names
+      LAT94: {map: position, lon: long94, accuracy_m: "Location Accuracy (m)", crs: "EPSG:4283", represents: SITE_CENTRE}
+      long94: {part_of: LAT94}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [LAT94, long94], note: "MGA94 zone of the same point"}}
+      EASTING94: {exclude: {reason: projection_of, of: [LAT94, long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [LAT94, long94]}}
+      LOCALITY: {text: {attribute: locality, kind: LOCALITY, facets: [{mode: display}, {mode: infer, attributes: [nearest_town], prompt: null, note: "not scheduled"}]}}
+      Mine Status: {map: status, crosswalk: mine_status}             # ABANDONED MINE 15,338; MINERAL OCCURRENCE 5,159; OPERATING MINE 695; CARE AND MAINTENANCE 96; null 2
+      Exploration Status: {map: exploration_status, crosswalk: exploration_status}   # ACTIVE 2,107; ABANDONED 2,026; INACTIVE 302; null 16,855
+      Deposit Size: {map: size_class, crosswalk: deposit_size, basis: deposit}       # VERY SMALL 19,843; SMALL 700; MEDIUM 318; LARGE 167; GIANT 8; null 254
+      Size Order: {exclude: {reason: code_of, of: Deposit Size, note: "1 to 5, equal to the size class"}}
+      Data Date: {map: record_updated, period: {precision: day}}     # 1967 to 2017; 2 null
+      Location Accuracy (m): {part_of: LAT94}                        # 28 distinct values, metres; 18 null
+      Main Commodity: {map: primary_commodity_code, term: {by_name: commodity}, note: "a name (GOLD, TIN / TUNGSTEN ...), 108 distinct; folded by commodity names as sitepages folds today"}
+      Main Commodity Size: {map: main_commodity_size, rule: size_band_v1, strip_prefix: [VERY SMALL, SMALL, MEDIUM, LARGE, GIANT], note: "the leading size word repeats Deposit Size"}
+      All Commodities: {map: [commodity_codes, commodity], rule: commodity_list_v1, sep: whitespace, crosswalk: commodity_code}
+      Map Name (100,000): {relate: {kind: place, place_kind: MAP_SHEET, key: "sheet100k-{value}", relation: site_place}}
+      WORK_EXTENT: {text: {kind: WORK_EXTENT, facets: [{mode: rule, rule: dimensions_v1, attributes: [depth_m, length_m, width_m], max_valid: {depth_m: 2500, length_m: 20000, width_m: 5000}, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}}, {mode: display}]}}
+      WORK_EXTENT_COMMENTS: {text: {attribute: description, kind: WORKINGS, facets: [{mode: rule, rule: depth_phrase_v1, attributes: [depth_m]}, {mode: infer, attributes: [working_presence, working_count, depth_m]}, {mode: display}]}}
+    checks: [depth_consistency_v1]
+
+  Workings:   # 21,251 rows x 28; one row per site except 22 repeated SITE_NO (both rows kept: presence unions, counts take the maximum)
+    disposition: map
+    row: {kind: statements, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Mine Name: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      OCCUR_SIZE_CODE: {exclude: {reason: code_of, of: Location.Deposit Size}}
+      SIZE_ORDER: {exclude: {reason: code_of, of: Location.Deposit Size}}
+      # one working type per column: Y = present; 0 = stated absent; n = present, n of them (working_flag_v1)
+      OPEN_CUT: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: OPEN_CUT}, emit_key: OPEN_CUT}                          # Y 1,593; numbers 1,633
+      UNDERGROUND_WORKINGS: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: UNDERGROUND_WORKINGS}, emit_key: UNDERGROUND_WORKINGS}   # Y 4,262; numbers 25
+      SHAFTS: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: SHAFTS}, emit_key: SHAFTS}                                # Y 1,714; numbers 7,858 (156 zero)
+      ADIT: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: ADIT}, emit_key: ADIT}                                    # Y 252; numbers 1,719 (278 zero)
+      STOPES: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: STOPES}, emit_key: STOPES}                                # Y 400; numbers 12
+      INCLINED: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: INCLINED}, emit_key: INCLINED}                          # Y 49; numbers 119
+      DECLINE: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: DECLINE}, emit_key: DECLINE}                            # Y 64; numbers 159
+      PITS: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: PITS}, emit_key: PITS}                                    # Y 2,950; numbers 6,500 (100 zero)
+      TRENCHES: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: TRENCHES}, emit_key: TRENCHES}                          # Y 1,313; numbers 3,335 (183 zero)
+      INSITU: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: INSITU}, emit_key: INSITU}                                # Y 2
+      SURFACE_WORKINGS: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: SURFACE_WORKINGS}, emit_key: SURFACE_WORKINGS}  # Y 1,767; numbers 12
+      DREDGING: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: DREDGING}, emit_key: DREDGING}                          # Y 1,576; numbers 4
+      GULLY_RAKING: {map: [working_presence, working_count], rule: working_flag_v1, of_term: {crosswalk: working_column, value: GULLY_RAKING}, emit_key: GULLY_RAKING}              # Y 149
+      SITE_LOCALITY: {exclude: {reason: repeated_from, of: Location.LOCALITY}}
+      MINE_STATUS_CODE: {exclude: {reason: code_of, of: Location.Mine Status, note: "AB 15,391; MO 5,144; OP 631; CAM 81: an older coding that disagrees with Location on some rows; repeated_column_v1 measures it"}}
+      EXPLORE_STATUS_CODE: {exclude: {reason: code_of, of: Location.Exploration Status}}
+      WORK_EXTENT: {exclude: {reason: repeated_from, of: Location.WORK_EXTENT}}
+      WORK_EXTENT_COMMENTS: {exclude: {reason: repeated_from, of: Location.WORK_EXTENT_COMMENTS}}
+      LOC_ACCURACY: {exclude: {reason: repeated_from, of: "Location.Location Accuracy (m)"}}
+
+  OreObs:   # 76,293 rows x 12; observations on the ore of a site (MINERALS 64,660 ...)
+    disposition: map
+    row: {kind: statements, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Mine Name: {exclude: {reason: empty, note: "0 of 76,293 filled"}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Ore Rock Name: {part_of: VALUE, as: context, note: "ORE 76,287; VOLCANICLASTICS 3; GOSSAN 2; ALLUVIUM 1: written to the statement's note"}
+      Observation Type: {part_of: VALUE, as: route}
+      VALUE: {map: {route_by: Observation Type, routes: {MINERALS: ore_mineral, MINERAL DEPOSIT FORM: deposit_form, MINERAL DEPOSIT EXPRESSION: deposit_expression, ALTERATION: alteration}, default: ore_observation}, term: {source_coded: true, of_term_from: Observation Type}}   # 612 distinct values; 29 null (no statement, counted)
+      QUALIFIER: {part_of: VALUE, as: note, note: "abundance or habit (93 distinct): the statement's note"}
+      COMMENTS: {text: {kind: COMMENT, facets: [{mode: display}]}}
+
+  OrebodyObs:   # 39,064 rows x 11; observations on the orebody (form 22,367; alteration 7,083; expression 5,242 ...)
+    disposition: map
+    row: {kind: statements, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Mine Name: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Observation type: {part_of: VALUE, as: route}
+      VALUE: {map: {route_by: Observation type, routes: {MINERAL DEPOSIT FORM: deposit_form, MINERAL DEPOSIT EXPRESSION: deposit_expression, ALTERATION: alteration, MINERALS: ore_mineral}, default: ore_observation}, term: {source_coded: true, of_term_from: Observation type}}   # 234 distinct
+      QUALIFIER: {part_of: VALUE, as: note}      # 1,113 filled; ranges such as "2-5 M WIDE" stay notes (no rule yet)
+      COMMENTS: {text: {kind: COMMENT, facets: [{mode: display}, {mode: infer, attributes: [orebody_width_m, orebody_length_m], note: "not scheduled"}]}}
+
+  OrebodyOrient:   # 11,557 rows x 11
+    disposition: map
+    row: {kind: statements, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Mine Name: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Structural Type: {part_of: [DIP, Dip Azimuth, STRIKE], as: of_term, note: "19 types; OREBODY ORIENTATION 10,527; ALIGNMENT OF MINE WORKINGS 515 ..."}
+      DIP: {map: orientation, unit: deg, emit_key: dip, of_term: {source_coded: true, from: Structural Type}}            # 6,698 filled
+      Dip Azimuth: {map: orientation, unit: deg, emit_key: dip_azimuth, of_term: {source_coded: true, from: Structural Type}}   # 5,821
+      STRIKE: {map: orientation, unit: deg, emit_key: strike, of_term: {source_coded: true, from: Structural Type}}       # 11,529
+
+  Oremin_Age:   # 20,725 rows x 14
+    disposition: map
+    row: {kind: statements, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Mine Name: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      OCCUR_SIZE_CODE: {exclude: {reason: code_of, of: Location.Deposit Size}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      ORE: {part_of: Ore Mineralogy, as: note}       # ORE 17,942; 8 other material names; 2,767 null
+      Ore Mineralogy: {text: {attribute: narrative, kind: REMARKS, facets: [{mode: infer, attributes: [ore_mineral], note: "a mineral list with habits in brackets; 358 distinct mineral words; a rule is the M4 compiler's first candidate"}, {mode: display}]}}
+      From Age: {map: mineralisation_age, period: {from_label: From Age, to_label: To Age, from_ma: From MA, to_ma: To MA, unit: Ma}}   # 47 period names; 11,746 filled
+      From MA: {part_of: From Age}
+      To Age: {part_of: From Age}
+      To MA: {part_of: From Age}
+
+  Host_Rock:   # 21,290 rows x 10; one per site
+    disposition: map
+    row: {kind: statements, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Mine Name: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Host Rock 1: {map: [host_unit, host_age, host_lithology], rule: host_rock_split_v1, emit_key: "1"}   # 3,121 distinct
+      Host Rock 2: {map: [host_unit, host_age, host_lithology], rule: host_rock_split_v1, emit_key: "2"}   # 543 distinct ("; ; " on 19,943)
+      Host Rock 3: {map: [host_unit, host_age, host_lithology], rule: host_rock_split_v1, emit_key: "3"}   # 50 distinct ("; ; " on 21,221)
+
+  Gen_Model:   # 17,811 rows x 11
+    disposition: map
+    row: {kind: statements, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      NAME: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Deposit Size: {exclude: {reason: repeated_from, of: Location.Deposit Size}}
+      General Deposit Model: {map: deposit_model, crosswalk: general_deposit_model}   # 18 values, 100 % filled
+      COMMENTS: {text: {kind: COMMENT, facets: [{mode: display}]}}                    # 5,828
+      REFERENCE: {relate: {kind: document, key_rule: doc_ref_v1, relation: site_document, role: reference_for_model}}   # BR 247; ERMS 1,347; blank 16,217
+
+  Det_Model:   # 15,718 rows x 11
+    disposition: map
+    row: {kind: statements, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      NAME: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      Deposit Size: {exclude: {reason: repeated_from, of: Location.Deposit Size}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Detailed Deposit Model: {map: deposit_model_detail, term: {source_coded: true}}   # 100 distinct, source-coded (no crosswalk yet)
+      COMMENTS: {text: {kind: COMMENT, facets: [{mode: display}]}}                      # 430
+      REFERENCE: {relate: {kind: document, key_rule: doc_ref_v1, relation: site_document, role: reference_for_model}}   # 196 filled
+
+  Explorer:   # 21,371 rows x 12; one row = one exploration period by a party under a title
+    disposition: map
+    row: {kind: activity, activity_type: EXPLORATION, relation: site_activity, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      NAME: {exclude: {reason: repeated_from, of: Location.Mine Name, note: "equal on 21,371 of 21,371"}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      TENURE: {relate: {kind: tenure, key_rule: tenure_ref_v1, crosswalk: tenure_prefix, relation: activity_tenure}}   # EPM 16,773; ML 494; MDL 75; other 10; blank 4,019
+      Start_Year: {map: period, period: {from: Start_Year, to: End_Year, precision: year, type: INTERVAL}}           # 18,074 / 16,029 filled
+      End_Year: {part_of: Start_Year}
+      Company Name: {relate: {kind: party, key_rule: name_key_v1, relation: activity_party, role: EXPLORER, party_kind_rule: party_kind_v1}}   # 7,027 filled; 881 distinct
+      COMMENTS: {text: {attribute: activity_note, kind: COMMENT, facets: [{mode: display}, {mode: infer, attributes: [exploration_result], note: "not scheduled"}]}}
+
+  MineHist:   # 8,916 rows x 13; periods of mining, ordered by Sequence Number within a site
+    disposition: map
+    row: {kind: activity, activity_type: MINING_PERIOD, relation: site_activity, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Sequence Number: {map: sequence}                               # 1 to 16
+      Deposit Name: {map: activity_name, name: {kind: preferred, lang: en}}   # 3,466 distinct: the name the mine had in that period
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Sheet name (100,000): {exclude: {reason: repeated_from, of: "Location.Map Name (100,000)"}}
+      MINE_LIFE: {map: mine_life_flag, op: yn}                        # Y 112; N 9; null 8,795
+      Start Year: {map: period, period: {from: Start Year, to: End Year, precision: year, type: INTERVAL}}   # 8,538 / 8,008 filled; 2,082 starts before 1900
+      End Year: {part_of: Start Year}
+      COMMENTS: {text: {attribute: activity_note, kind: HISTORY, facets: [{mode: rule, rule: depth_phrase_v1, attributes: [depth_m], to: site}, {mode: infer, attributes: [operator, production_note]}, {mode: display}]}}
+    checks: [period_order_v1]
+
+  Production:   # 7,408 rows x 13; one row = one production period; its PRODUCTION memo holds 1 to 6 items
+    disposition: map
+    row: {kind: activity, activity_type: PRODUCTION, relation: site_activity, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Mine Name: {exclude: {reason: repeated_from, of: Location.Mine Name, note: "4,218 distinct; the site's name, not a period name"}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Start Year: {map: period, rule: production_date_v1, period: {from: Start Year, to: End Year}}
+      End Year: {part_of: Start Year}
+      Ore Type: {map: ore_type, crosswalk: ore_type}                  # 12 values (crosswalk)
+      Ore Amount: {map: ore_amount, rule: ore_amount_v1}              # number + unit on 4,756; unit only 2,652
+      PRODUCTION: {map: [commodity_amount, product_form, recovered_grade], rule: production_items_v1, crosswalks: {commodity: production_commodity, product_form: product_form}, emit_key: item}
+      COMMENTS: {text: {attribute: activity_note, kind: COMMENT, facets: [{mode: display}, {mode: infer, attributes: [operator]}]}}   # 2,331
+    checks: [period_order_v1]
+
+  Resources:   # 1,467 rows x 14; one row = one estimate (measure)
+    disposition: map
+    row: {kind: measure, relation: site_measure, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Mine Name: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      OCCUR_SIZE_CODE: {exclude: {reason: code_of, of: Location.Deposit Size}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Resource Name: {map: deposit_part}                              # 1,156 filled, 738 distinct (pit, zone or deposit names)
+      Resource Ore: {map: [category, ore_tonnage], rule: resource_ore_v1, crosswalk: resource_category}
+      Commodity Tonnage: {map: commodity_amount, rule: resource_items_v1, crosswalk: production_commodity, emit_key: item}
+      Commodity Grade: {map: grade, rule: resource_items_v1, crosswalk: grade_code, emit_key: item}
+      REFERENCE: {relate: {kind: document, key_rule: doc_ref_v1, relation: measure_document}}   # BR 1,132; ERMS 271; blank 64
+      Reference Year: {map: as_at_year, derive: reporting_code_from_year_v1}                 # 1904 to 2017; 335 null
+
+  Tenure:   # 3,926 rows x 6; one row = one current title over a site, with its principal holder
+    disposition: map
+    row: {kind: link, relation: site_tenure, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      MIne Name: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      SITE_LOCALITY: {exclude: {reason: repeated_from, of: Location.LOCALITY}}
+      Tenure Type: {key: part, of: tenure, crosswalk: tenure_type}      # MINING LEASE 2,548; EPM 909; MINING CLAIM 281; MDL 188
+      Tenure Number: {key: part, of: tenure}                            # 2,081 distinct
+      Principal Holder Name: {relate: {kind: party, key_rule: name_key_v1, relation: tenure_party, role: TENURE_HOLDER, party_kind_rule: party_kind_v1}}   # 854 distinct; 959 rows read as persons (withheld publicly)
+    entity: {kind: tenure, key: "au-qld/minocc/{Tenure Type code}-{Tenure Number}", core: {tenure_type: {crosswalk: tenure_type, from: Tenure Type}, number: Tenure Number, historic: false}}
+
+  Text:   # 51,978 rows x 4; 34 kinds; long texts are split across rows of 255 characters (text_join_v1)
+    disposition: map
+    row: {kind: statements, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}, group_by: [SITE_NO, Type of Text], order_by: [_ord], join_rule: text_join_v1}
+    columns:
+      SITE_NO: {key: subject}
+      MAIN_OCCUR_NAME: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      Type of Text: {key: group, crosswalk: text_kind}
+      TEXT: {text: {attribute: narrative, kind_from: Type of Text, facets_by_kind: text_facets}}
+    text_facets:   # per publisher kind: rows, what it can yield, mode (SPEC-MODEL 7.4 has the table with reasons)
+      MINERAL OCCURRENCE REMARKS: [{mode: rule, rule: depth_phrase_v1, attributes: [depth_m]}, {mode: infer, attributes: [working_presence, working_count, depth_m, discovery_year, first_worked_year, ore_mineral, deposit_form]}, {mode: display}]
+      OLD MINING TENURE INFORMATION: [{mode: rule, rule: old_tenure_v1, attributes: [historic_tenure_ref]}, {mode: display}]
+      LOCATION ACCURACY (MINOCC): [{mode: rule, rule: location_note_v1, attributes: [location_method, field_checked]}, {mode: display}]
+      SUMMARY COMMENTS: [{mode: infer, attributes: [operator, production_note, resource_note, exploration_result]}, {mode: display}]
+      OTHER REMARKS: [{mode: rule, rule: depth_phrase_v1, attributes: [depth_m]}, {mode: infer, attributes: [hazard_note, working_presence]}, {mode: display}]
+      HISTORIC MINING FIELD: [{mode: rule, rule: mining_field_v1, attributes: [mining_field]}]
+      MINE WORKINGS COMMENTS: [{mode: rule, rule: depth_phrase_v1, attributes: [depth_m]}, {mode: infer, attributes: [working_presence, working_count, depth_m, working_condition]}, {mode: display}]
+      WEB PAGE ADDRESS: [{mode: rule, rule: url_v1, attributes: [web_link]}]
+      HISTORICAL INFORMATION ABOUT SITE: [{mode: rule, rule: depth_phrase_v1, attributes: [depth_m]}, {mode: infer, attributes: [discovery_year, first_worked_year, last_worked_year, operator]}, {mode: display}]
+      ABSTRACT/SUMMARY OF SITE: [{mode: infer, attributes: [ore_mineral, host_lithology]}, {mode: display}]
+      GENERAL SITE COMMENTS: [{mode: infer, attributes: [field_checked, hazard_note]}, {mode: display}]
+      VEGETATION AT SITE: [{mode: display}]
+      TOPOGRAPHY AT SITE: [{mode: display}]
+      SKETCH MADE AT SITE: [{mode: display}]
+      PERSONAL NOTES: [{mode: display, publish: false, note: "field staff's notes; withheld pending the owner's word (SPEC-MODEL 11, decision M14)"}]
+      DEPOSIT OWNERSHIP DETAILS/OWNERSHIP HISTORY: [{mode: infer, attributes: [owner]}, {mode: display}]
+      SITE PHOTOGRAPH DETAILS: [{mode: display}]
+      OTHER COMMENTS: [{mode: display}]
+      GEOLOGICALLY SIGNIFICANT SITE: [{mode: display}]
+      FAUNA: [{mode: display}]
+      STREAM NAME: [{mode: rule, rule: mining_field_v1, attributes: [drainage], note: "same whole-text rule; place kind DRAINAGE"}]
+      GPS PARAMETERS: [{mode: display}]
+      BIOLOGICAL FEATURES AT SITE: [{mode: display}]
+      GRID REFERENCE (6 FIGURE OR YARD): [{mode: display}]
+      SUMMARY OF AREA: [{mode: display}]
+      PRE-REGMAP NOTEBOOK REFERENCE: [{mode: display}]
+      PROJECT NAME: [{mode: display}]
+      DRAINAGE SYSTEM NAME: [{mode: rule, rule: mining_field_v1, attributes: [drainage]}]
+      MAP DETAILS: [{mode: display}]
+      PROPOSED EXPANSION: [{mode: display}]
+      ABORIGINAL SIGNIFICANT SITE: [{mode: display, publish: false, note: "cultural information; withheld pending the owner's word (decision M14)"}]
+      AUGER HOLE LOG: [{mode: display}]
+      DEVELOPMENT POTENTIAL: [{mode: display}]
+      REGMAP SITE CROSS-REFERENCE: [{mode: display}]
+
+  Biblio:   # 62,045 rows x 6; a link table: each row cites one BR document for one site; 7,013 documents
+    disposition: map
+    row: {kind: link, relation: site_document, role: cited_by, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      REFERENCE: {relate: {kind: document, key: "au-qld/minocc-br/{REFERENCE lower, no space}", system: minocc-br, relation: site_document}}   # "BR 1234"; 7,013 distinct
+      AUTHOR: {map: authors, to: document, dedupe: true}       # consistent within each BR (0 conflicts measured)
+      YEAR: {map: year, to: document, dedupe: true}
+      TITLE: {map: title, to: document, dedupe: true}
+      SOURCE: {map: citation_source, to: document, dedupe: true, derive: biblio_type_v1}
+
+  Company reports:   # 29,956 rows x 3; links sites to statutory company reports (8,366 distinct CR numbers)
+    disposition: map
+    row: {kind: link, relation: site_document, role: report_on, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      REFERENCE: {relate: {kind: document, key: "au-qld/qdex/cr{CR number int}", system: qdex, document_type: COMPANY_REPORT, relation: site_document}}
+      CR number: {exclude: {reason: duplicate_of, of: REFERENCE, note: "REFERENCE = 'CR ' + CR number on 29,956 of 29,956"}}
+
+  Total_Ores_Prod:   # 3,753 rows x 26; the publisher's per-site totals of Production (totals_reconcile_v1: AU 2,428 of 2,428 equal)
+    disposition: map
+    row: {kind: activity, activity_type: PRODUCTION, period_type: SUMMARY_TOTAL, summary_of: Production, relation: site_activity, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      MINE_NAME: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      OCCUR_SIZE_CODE: {exclude: {reason: code_of, of: Location.Deposit Size}}
+      SIZE_ORDER: {exclude: {reason: code_of, of: Location.Deposit Size}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Ore Amount: {exclude: {reason: duplicate_of, of: ORE, note: "'<n> tonnes' equals ORE on 3,380 of 3,380 numbered rows; 373 unit-only placeholders"}}
+      Commodity total: {exclude: {reason: duplicate_of, of: [AU, AG, CU, PB, ZN, CO, CST], note: "the same totals as text; repeated_column_v1 measures the agreement"}}
+      ORE: {map: ore_amount, unit: t}
+      AU: {map: commodity_amount, of_term: {commodity: AU}, unit_from: Au units, emit_key: AU}
+      Au units: {part_of: AU}          # KG 2,429; T 1
+      AG: {map: commodity_amount, of_term: {commodity: AG}, unit_from: Ag units, emit_key: AG}
+      Ag units: {part_of: AG}          # KG 532
+      CU: {map: commodity_amount, of_term: {commodity: CU}, unit_from: Cu units, emit_key: CU}
+      Cu units: {part_of: CU}          # T 740
+      PB: {map: commodity_amount, of_term: {commodity: PB}, unit_from: Pb units, emit_key: PB}
+      Pb units: {part_of: PB}          # T 183
+      ZN: {map: commodity_amount, of_term: {commodity: ZN}, unit_from: Zn units, emit_key: ZN}
+      Zn units: {part_of: ZN}          # T 20
+      CO: {map: commodity_amount, of_term: {commodity: CO}, unit_from: Co units, emit_key: CO}
+      Co units: {part_of: CO}          # T 9
+      CST: {map: commodity_amount, of_term: {commodity: SN}, product_form: CONCENTRATE, unit_from: Cst units, emit_key: CST, note: "cassiterite concentrate"}
+      Cst units: {part_of: CST}        # T 782
+    checks: [totals_reconcile_v1]
+
+  Total_Alluvial_Prod:   # 219 rows x 16; per-site totals of alluvial production
+    disposition: map
+    row: {kind: activity, activity_type: PRODUCTION, period_type: SUMMARY_TOTAL, summary_of: Production, ore_type: ALLUVIAL, relation: site_activity, subject: {kind: site, namespace: au_qld_minocc, key: SITE_NO}}
+    columns:
+      SITE_NO: {key: subject}
+      Mine Name: {exclude: {reason: repeated_from, of: Location.Mine Name}}
+      LAT94: {exclude: {reason: repeated_from, of: Location.LAT94}}
+      long94: {exclude: {reason: repeated_from, of: Location.long94}}
+      MGA_ZONE: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      EASTING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      NORTHING94: {exclude: {reason: projection_of, of: [Location.LAT94, Location.long94]}}
+      Ore Amount: {exclude: {reason: duplicate_of, of: ORE, note: "'<n> cubic metres'; 167 unit-only placeholders"}}
+      Commodity Total: {exclude: {reason: duplicate_of, of: [AU, AG, CST]}}
+      ORE: {map: ore_amount, unit: m3}
+      AU: {map: commodity_amount, of_term: {commodity: AU}, unit_from: Au units, emit_key: AU}
+      Au units: {part_of: AU}          # KG 180
+      AG: {map: commodity_amount, of_term: {commodity: AG}, unit_from: Ag units, emit_key: AG}
+      Ag units: {part_of: AG}          # KG 23
+      CST: {map: commodity_amount, of_term: {commodity: SN}, product_form: CONCENTRATE, unit_from: Cst units, emit_key: CST}
+      Cst units: {part_of: CST}        # T 38
+    checks: [totals_reconcile_v1]

@@ -1,0 +1,26 @@
+# curie_map:
+#   qldore: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.ore_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+#   ama: https://github.com/drksci/ama#
+# mapping_set_id: https://github.com/drksci/ama/blob/main/catalog/crosswalks/au_qld_minocc_db.ore_type.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: MINOCC 2017 Production 'Ore Type'
+# object_source: amaterm:ore_type
+# comment: "Production (7,408 rows). The engine matches the publisher's value, trimmed, against subject_label exactly; object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of ore_type (a stated non-value, not an error). Row counts in `comment` are from the profile of 2026-12-13. The two KNOWN HISTORIC rows classes are production with no ore class and usually no dates (2,024 of 2,746 undated)."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldore:hard-rock-ore-or-reef	HARD ROCK ORE (OR REEF)	skos:exactMatch	amaterm:ore_type/hard_rock	HARD_ROCK	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=3340
+qldore:known-historic-production	KNOWN HISTORIC PRODUCTION	skos:closeMatch	amaterm:ore_type/unspecified	UNSPECIFIED	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=2746
+qldore:alluvium	ALLUVIUM	skos:exactMatch	amaterm:ore_type/alluvial	ALLUVIAL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=839
+qldore:soil-regolith	SOIL/REGOLITH	skos:exactMatch	amaterm:ore_type/soil_regolith	SOIL_REGOLITH	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=208
+qldore:oxide-ore	OXIDE ORE	skos:exactMatch	amaterm:ore_type/oxide	OXIDE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=120
+qldore:sands-marine-or-dune	SANDS (MARINE OR DUNE)	skos:exactMatch	amaterm:ore_type/sands	SANDS	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=45
+qldore:sulphide-ore	SULPHIDE ORE	skos:exactMatch	amaterm:ore_type/sulphide	SULPHIDE	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=35
+qldore:tailings	TAILINGS	skos:exactMatch	amaterm:ore_type/tailings	TAILINGS	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=33
+qldore:known-historic-alluvial-production	KNOWN HISTORIC ALLUVIAL PRODUCTION	skos:broadMatch	amaterm:ore_type/alluvial	ALLUVIAL	semapv:ManualMappingCuration	0.90	ama:l3a-model	rows=19
+qldore:dump	DUMP	skos:exactMatch	amaterm:ore_type/dump	DUMP	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=18
+qldore:water	WATER	skos:exactMatch	amaterm:ore_type/water	WATER	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=4
+qldore:oil	OIL	skos:exactMatch	amaterm:ore_type/oil	OIL	semapv:ManualMappingCuration	1.00	ama:l3a-model	rows=1
