@@ -27,6 +27,7 @@ Companion specs, each read only by the tasks that need it:
 | [SPEC-3D.md](SPEC-3D.md) | the north star: per-site 3D models with provenance | design only |
 | [SPEC-PROSPECTING.md](SPEC-PROSPECTING.md), [prospecting/VISION.md](prospecting/VISION.md) | explainable prospectivity, access and hazards; product vision and mockups | design only |
 | [SPEC-EXPORT.md](SPEC-EXPORT.md) | "Send to..." bundles for mapping apps and devices | design only |
+| [CARTOGRAPHY.md](CARTOGRAPHY.md) | basemap, styles, print pipeline, design review checklist | guidance |
 
 Section 14 says exactly what has been run.
 
