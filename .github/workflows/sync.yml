@@ -38,7 +38,9 @@ jobs:
       - name: Fetch
         env:
           SOURCES: ${{ inputs.sources }}
-        run: uv run python -m ama.fetch $SOURCES || echo "failed=1" >> "$GITHUB_ENV"
+        run: |
+          # shellcheck disable=SC2086 # SOURCES is a space-separated list; splitting is intended
+          uv run python -m ama.fetch $SOURCES || echo "failed=1" >> "$GITHUB_ENV"
       - name: Build
         run: |
           uv run python -m ama.pipeline
@@ -58,6 +60,7 @@ jobs:
               git switch -c "$branch"
               git commit -m "data: sync (drift, needs review)"
               git push origin "$branch"
+              # shellcheck disable=SC2016 # the backticks are literal Markdown
               printf '\nProposed data is on branch `%s`. Compare: %s/compare/main...%s\n' "$branch" "${{ github.server_url }}/${{ github.repository }}" "$branch" >> drift-report.md
             else
               git commit -m "data: sync $(date -u +%F)"

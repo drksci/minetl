@@ -15,7 +15,8 @@ try { ({ chromium } = require("playwright")); } catch { ({ chromium } = await im
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".parquet": "application/octet-stream" };
 let failures = 0;
-const check = (ok, msg) => { console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); if (!ok) failures++; };
+let lastMsg = "start";
+const check = (ok, msg) => { lastMsg = msg; console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); if (!ok) failures++; };
 
 function serve(dir) {   // static server with Range support (DuckDB-WASM reads Parquet by range)
   const srv = http.createServer((req, res) => {
@@ -53,9 +54,36 @@ async function run(label, baseUrl) {
   const errors = [], failed = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(`${m.text()} ${m.location().url}`); });
   page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("requestfailed", (r) => failed.push(`${r.url()} ${r.failure()?.errorText}`));
+  // The test reloads or changes route itself. A request still in flight at that moment is aborted by
+  // the browser (net::ERR_ABORTED), and Playwright may report it after reload() has returned.
+  // That is the test's own doing, not an app failure, so a failure is ignored only if it is
+  // net::ERR_ABORTED AND the request was in flight when the test itself reloaded or changed route. Anything else counts.
+  const inflight = new Set(), abortedByReload = new Set();
+  page.on("request", (r) => inflight.add(r));
+  page.on("requestfinished", (r) => inflight.delete(r));
+  page.on("requestfailed", (r) => {
+    inflight.delete(r);
+    const err = r.failure()?.errorText;
+    // Only requests to the app count, as in the response check below. Third-party requests
+    // (OpenStreetMap tiles, which MapLibre cancels itself when the view moves) are not app
+    // failures; a CDN library that failed to load would already break the load and count checks.
+    // Every same-origin failure stays fatal.
+    if (!r.url().startsWith(baseUrl)) return;
+    if (err === "net::ERR_ABORTED" && abortedByReload.has(r)) return;
+    failed.push(`${r.url().split("/").pop()} ${err} inflightAtMark=${abortedByReload.has(r)} after="${lastMsg.slice(0,40)}"`);
+  });
   page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(baseUrl)) failed.push(`${r.status()} ${r.url()}`); });
   const ready = () => page.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  // Let the app finish loading its data (site count shown where there is one, and no request
+  // in flight) before the test navigates away, so it does not abort its own requests.
+  const settle = async () => {
+    await ready();
+    if (await page.isVisible("#count")) await page.waitForFunction(() => Number(document.querySelector("#count").dataset.count) > 0, null, { timeout: 120000 });
+    await page.waitForLoadState("networkidle", { timeout: 120000 });
+  };
+  // Mark what is in flight before the test itself navigates (route change or reload).
+  const markInflight = async () => { await settle(); for (const r of inflight) abortedByReload.add(r); };
+  const reload = async () => { await markInflight(); await page.reload(); };
   const count = () => page.$eval("#count", (e) => Number(e.dataset.count));
 
   await page.goto(baseUrl); await ready();
@@ -73,14 +101,15 @@ async function run(label, baseUrl) {
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) < n, n1);
   const n2 = await count();
   check(n2 < n1 && page.url().includes("admin1="), `region ${opt} narrows count (${n1} -> ${n2}) and hash`);
-  await page.reload(); await ready();
+  await reload(); await ready();
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) === n, n2);
   check((await page.$eval("#admin1", (s) => s.value)) === opt, "filters restored from the hash on reload");
 
   // a real ama_id, read from the data through the page's own list
   const id = await page.$eval("#rows tr", (tr) => tr.dataset.id);
+  await markInflight();
   await page.evaluate((i) => { location.hash = `#/site/${i}`; }, id);
-  await page.reload(); await ready();
+  await reload(); await ready();
   await page.waitForSelector("#page[data-ready='1'] h1");
   const h1 = await page.$eval("#page h1", (e) => e.textContent);
   const body = await page.textContent("#page");
@@ -89,19 +118,21 @@ async function run(label, baseUrl) {
   check(await page.isVisible(".notice.top"), "safety notice visible on site page");
 
   for (const [hash, heading, needle] of [["sources", "Licences and sources", "Geological Survey of NSW"], ["data", "Data", "site_members.parquet"], ["about", "About this atlas", "Known gaps"]]) {
+    await markInflight();
     await page.evaluate((h) => { location.hash = `#/${h}`; }, hash);
-    await page.reload(); await ready();
+    await reload(); await ready();
     await page.waitForFunction((h) => document.querySelector("#page h1")?.textContent === h, heading);
     check((await page.textContent("#page")).includes(needle), `#/${hash} renders "${heading}" with real data ("${needle}")`);
     check(await page.isVisible(".notice.top"), `safety notice visible on #/${hash}`);
   }
+  await markInflight();
   await page.evaluate(() => { location.hash = "#/sources"; });
-  await page.reload(); await ready();
+  await reload(); await ready();
   await page.waitForSelector("#page .card");
   check((await page.$$("#page .card")).length >= 7 && (await page.$$("#page .card table tbody tr")).length > 20, "sources page lists every source with status maps");
 
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
-  check(failed.length === 0, `no failed requests to the app ${failed.slice(0, 3).join(" | ")}`);
+  check(failed.length === 0, `no failed requests to the app ${failed.slice(0, 12).join(" | ")}`);
   await browser.close();
 }
 
