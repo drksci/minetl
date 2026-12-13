@@ -74,7 +74,13 @@ async function run(label, baseUrl, opts = {}) {
   // config.json is optional (site/ has none and means MapLibre), so its 404 is expected, in the
   // network log and as the browser's console line. Nothing else is exempt.
   const isOptionalConfig = (u) => new URL(u, baseUrl).pathname.endsWith("/config.json");
-  page.on("console", (m) => { if (m.type() === "error" && !(/\b404\b/.test(m.text()) && isOptionalConfig(m.location().url || "x:/"))) errors.push(`${m.text()} ${m.location().url}`); });
+  page.on("console", async (m) => {
+    if (m.type() !== "error" || (/\b404\b/.test(m.text()) && isOptionalConfig(m.location().url || "x:/"))) return;
+    const l = m.location();
+    // arguments (an Error object prints as just its name in text()) help to find the cause
+    const args = await Promise.all(m.args().map((a) => a.evaluate((v) => (v instanceof Error ? `${v.name}: ${v.message}` : typeof v === "object" ? JSON.stringify(v, Object.getOwnPropertyNames(v || {})).slice(0, 300) : String(v))).catch(() => "?")));
+    errors.push(`${m.text()} [${l.url}:${l.lineNumber}] args=${args.join(" ; ")}`);
+  });
   const mapboxHits = [], mapboxDenied = [];   // requests to *.mapbox.com, and any answered 401/403
   page.on("request", (r) => { if (MAPBOX_HOST.test(new URL(r.url()).hostname)) mapboxHits.push(new URL(r.url()).hostname); });
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -92,6 +98,7 @@ async function run(label, baseUrl, opts = {}) {
     // failures; a CDN library that failed to load would already break the load and count checks.
     // Every same-origin failure stays fatal.
     if (!r.url().startsWith(baseUrl)) return;
+    if (isOptionalConfig(r.url())) return;   // optional file; the app reads it once and moves on
     if (err === "net::ERR_ABORTED" && navigating) return;
     failed.push(`${r.url()} ${err}`);
   });
