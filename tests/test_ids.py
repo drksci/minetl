@@ -61,9 +61,20 @@ def test_every_gold_site_maps_both_ways_and_keeps_its_permalink():
         i = ids.site(a)
         assert ids.ama_id(i) == a
     i = ids.site("AMA-2T645RTO4X")
-    assert ids.site_permalink(i, "burra-west") == "/dossier-ama/site/burra-west-2t645rto4x"
-    assert ids.from_site_permalink("/dossier-ama/site/burra-west-2t645rto4x") == i
-    assert ids.from_site_permalink("/dossier-ama/site/wrong-slug-2t645rto4x") == i
+    assert ids.site_permalink(i, "burra-west") == "/dossier-ama/burra-west-2t645rto4x"
+    assert ids.from_site_permalink("/dossier-ama/burra-west-2t645rto4x") == i
+    assert ids.from_site_permalink("/dossier-ama/wrong-slug-2t645rto4x") == i
+    assert ids.from_site_permalink("/dossier-ama/2t645rto4x") == i
+    assert ids.from_site_permalink("/dossier-ama/site/burra-west-2t645rto4x") == i      # older nested form
+    v3 = ids.Id("site", ("2t645rto4x",), "3")
+    assert ids.site_permalink(v3, "burra-west") == "/dossier-ama/burra-west-2t645rto4x-v3"
+    assert ids.from_site_permalink("/dossier-ama/burra-west-2t645rto4x-v3") == v3
+    with pytest.raises(ValueError):
+        ids.from_site_permalink("/dossier-ama/explore")
+    # A flat namespace cannot be told apart by shape alone: "queensland" is ten base32
+    # letters. The router therefore resolves reserved words and index slugs first and only
+    # then looks a trailing id up in the data (SPEC-PERMALINKS section 1a).
+    assert ids.from_site_permalink("/dossier-ama/gold-in-queensland").segments == ("queensland",)
 
 
 def test_minted_ids_are_deterministic_and_slugs_are_segments():

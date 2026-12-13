@@ -10,14 +10,21 @@ Sites, datasets and models live under `/dossier-ama`; maps and books under
 
 ## 1. URLs
 
+**Every page is one segment under its dossier, with no trailing slash and no nested
+paths** (owner, DECISIONS D63), in every dossier. The type of a page is carried by its
+slug and, for things with an id, by the id at the end.
+
 | Entity | URL | Authoritative part |
 |---|---|---|
-| Site | `/dossier-ama/site/<slug>-<id>` e.g. `/dossier-ama/site/burra-west-2t645rto4x` | the last 10 characters: the `ama_id` without its prefix, lower case |
-| Dataset | `/dossier-ama/dataset/<source_id>` e.g. `/dossier-ama/dataset/au_sa_mindep` | the source id |
-| Model | `/dossier-ama/model/<model_id>` | the model id |
-| Map | `/dossier-goldspur/map/<slug>-<sheet id>` e.g. `/dossier-goldspur/map/palmer-river-map-au-001` | the sheet id |
-| Book | `/dossier-goldspur/book/<slug>-<book id>` | the book id |
-| A version | append `/v/<n>` (sites) or `/edition/<n>` (maps, books) | |
+| Site | `/dossier-ama/<slug>-<id>` e.g. `/dossier-ama/burra-west-2t645rto4x` | the last 10 characters: the `ama_id` without its prefix, lower case |
+| Dataset (a source) | `/dossier-ama/source-<source id>` e.g. `/dossier-ama/source-au-sa-mindep` | the source id |
+| Model | `/dossier-ama/model-<model id>` | the model id |
+| Map | `/dossier-goldspur/<slug>-<sheet id>` e.g. `/dossier-goldspur/palmer-river-map-au-001` | the sheet id |
+| Book | `/dossier-goldspur/<slug>-<book id>` e.g. `/dossier-goldspur/palmer-river-guide-au-001` | the book id |
+| A version | the same with `-v<n>` (sites) or `-e<n>` (maps, books) appended: `/dossier-ama/burra-west-2t645rto4x-v3` | |
+
+Static files (data, images, downloads) are files, not pages, and keep their folders
+(`/dossier-ama/data/gold/…`).
 
 Rules:
 
@@ -34,19 +41,34 @@ Rules:
 - **Withdrawn** entities return a tombstone page with the card and the reason, not a 404.
 - The existing in-app routes (`#/site/<id>`) stay as views inside the explorer and
   link to the permalink as canonical.
+- No trailing slash: the canonical link and every internal link use the bare form.
 
-## 1a. Landing and index pages (DECISIONS D60)
+## 1a. Landing and index pages (DECISIONS D60, D63)
 
 | Page | URL | How it is made |
 |---|---|---|
 | Landing | `/dossier-ama/` | static, built from the pinned edition |
-| Explorer | `/dossier-ama/explore/` | the interactive application; its state is in its own URL |
-| State | `/dossier-ama/au-qld/` | static |
-| Commodity | `/dossier-ama/commodity/gold/` | static |
-| State by commodity | `/dossier-ama/au-qld/gold/` | static |
-| Status, kind, era | `/dossier-ama/status/abandoned/` and alike | static |
-| District or goldfield | `/dossier-ama/au-qld/palmer-river-goldfield/` | static, once boundaries are in |
-| Site | `/dossier-ama/site/<slug>-<id>` | Worker, on request, cached |
+| Explorer | `/dossier-ama/explore` | the interactive application; its state is in its own URL |
+| State | `/dossier-ama/queensland` | static |
+| Commodity | `/dossier-ama/gold` | static |
+| State by commodity | `/dossier-ama/gold-in-queensland` | static |
+| Status | `/dossier-ama/abandoned-mines`, with a place: `/dossier-ama/abandoned-mines-in-queensland` | static |
+| District or goldfield | `/dossier-ama/palmer-river-goldfield` | static, once boundaries are in |
+| Later pages of a list | `/dossier-ama/gold-in-queensland-page-2` | static |
+| Data section | `/dossier-ama/data`, `/dossier-ama/sources`, `/dossier-ama/tables`, `/dossier-ama/table-sites`, `/dossier-ama/ontology`, `/dossier-ama/pipeline`, `/dossier-ama/licences`, `/dossier-ama/about` | static |
+| Site | `/dossier-ama/<slug>-<id>` | Worker, on request, cached |
+
+One flat namespace needs rules so two pages never want the same slug: a fixed list of
+reserved words (`explore`, `data`, `sources`, `tables`, `ontology`, `pipeline`,
+`licences`, `about`, and the `source-`, `table-`, `model-` prefixes); index slugs come
+from a generated table that is checked for collisions at build time (a place and a
+commodity with the same word get a qualifier); a site slug always ends in its id. Shape alone does not separate the two
+("queensland" is itself ten valid id characters), so the router resolves in a fixed
+order: reserved words, then the generated index table, then a site whose id is the
+trailing ten characters **and exists in the data**; the build fails if an index slug's
+last ten characters equal a live site id. A request with a trailing slash or an old nested or hash
+URL is redirected to the flat one. Goldspur follows the same rules
+(`/dossier-goldspur/conditions`, `/dossier-goldspur/palmer-river-map-au-001`).
 
 Index pages are paginated lists with counts, breadcrumbs, a light map, links up, down
 and sideways, and a link to the same selection in the explorer; the explorer links back.

@@ -125,11 +125,16 @@ def artifact(data: bytes) -> Id:
 
 
 def site_permalink(i: Id, name_slug: str = "") -> str:
-    """The flat page URL of SPEC-PERMALINKS; only the trailing id is authoritative."""
+    """The flat page URL of SPEC-PERMALINKS: one segment, the id last (or before `-v<n>`)."""
     assert i.kind == "site"
-    return f"/dossier-ama/site/{name_slug + '-' if name_slug else ''}{i.segments[0]}"
+    return f"/dossier-ama/{name_slug + '-' if name_slug else ''}{i.segments[0]}" + (f"-v{i.version}" if i.version else "")
 
 
 def from_site_permalink(path: str) -> Id:
+    """Read the id back from a flat URL; the slug is decoration. Older nested forms
+    (`/dossier-ama/site/<slug>-<id>`) are accepted too, so their redirects can be built."""
     last = path.rstrip("/").rsplit("/", 1)[-1]
-    return parse(f"ama://site/{last[-10:]}")
+    m = re.fullmatch(r"(?:.*-)?([a-z2-7]{10})(?:-v(\d+))?", last)
+    if not m:
+        raise ValueError(f"not a site page URL: {path!r}")
+    return Id("site", (m[1],), m[2])
