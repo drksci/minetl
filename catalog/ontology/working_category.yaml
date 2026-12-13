@@ -4,6 +4,7 @@
 name: working_category
 label: Working Category
 description: High-level category of mine working
+version: 1
 terms:
   UNDERGROUND_ACCESS:
     label: Underground Access

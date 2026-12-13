@@ -3,6 +3,7 @@
 name: site_status
 label: Site status
 description: Lifecycle status of a mine site or occurrence, harmonised across sources
+version: 1
 terms:
   OPERATING:        {label: Operating, description: Producing now, quinten: ACTIVE}
   INTERMITTENT:     {label: Intermittent, description: Worked seasonally or on and off, quinten: INACTIVE}

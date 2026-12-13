@@ -1,0 +1,12 @@
+# Universe of discourse: where a working is. Every working_type term names one realm. Terms are
+# never renamed or reused.
+name: working_realm
+label: Working realm
+description: Underground, surface, infrastructure or exploration
+version: 1
+terms:
+  UNDERGROUND: {label: Underground, order: 1, description: 'Shafts, adits, declines, drives, stopes and other underground workings'}
+  SURFACE: {label: Surface workings, order: 2, description: 'Open cuts, pits, quarries, trenches, costeans, alluvial workings, dumps and tailings'}
+  INFRASTRUCTURE: {label: Infrastructure, order: 3, description: 'Plant, dams, ponds, camps and other facilities'}
+  EXPLORATION: {label: Exploration, order: 4, description: Drill sites and drillholes}
+  OTHER: {label: Other or unknown, order: 5, description: A working of another or unknown type}
