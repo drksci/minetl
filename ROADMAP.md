@@ -39,7 +39,7 @@ Material progress is released and live as soon as it is ready, not saved for a m
 |---|---|---|---|
 | R0 | 2026-12-13 | `e4f8541` | first production deploy: 115,997 sites, 7 sources |
 | R1 | 2026-12-13 | `4a27aa0` (run 49115692493) | data: 136,563 sites, 12 sources (Tasmania, ACT, GA deposits and occurrences, Victorian mineral points); 1,184 national sites placed in regions |
-| R2 | merged 2026-12-13 as `aa29395`; workers.dev verified by the parent; **production pending the owner's confirmation in the parent session** | #35 | redesigned explorer: query chips, breakdown rail, region entry view, site drawer, pen-plot Mapbox basemap, phone layout |
+| R2 | 2026-12-13 | `3e5e59c` (run 49117879619; #35 merged as `aa29395`) | redesigned explorer: query chips, breakdown rail, region entry view, site drawer, pen-plot Mapbox basemap, phone layout |
 | R3 | planned | A1.3 | workings and hazards layer (WA, Victoria; Queensland when its geometry is complete) |
 | R4 | planned | B1 remainder | flat root URLs (D69), static landing page, symbology, site permalinks |
 | R5 | planned | A1.4, A2 | ontology facets; the Workings scale with described tiers and its scale page (D74) |
