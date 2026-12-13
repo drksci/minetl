@@ -113,7 +113,7 @@ def ingested_targets() -> list[tuple[str, str, dict]]:
         kind, url = s["kind"], s["url"]
         if kind == "wfs":
             out.append((src_id, url + ("&" if "?" in url else "?") + GET_CAPS.lstrip("?"), {}))
-        elif kind == "arcgis":
+        elif kind in ("arcgis", "arcgis_gappy"):
             out.append((src_id, url + "?f=json", {}))
         else:  # file URL: a small range request, never the whole file
             out.append((src_id, url, {"Range": "bytes=0-1023"}))

@@ -8,14 +8,14 @@
 # values. A value with no fitting term of SPEC section 9's nine maps to OTHER and is reported, not
 # forced: "Shallow workings" (99,093 rows, the extremely shallow diggings of the goldfields) is the
 # largest. "Rubbish Dump" is domestic rubbish, not mine waste. Open stopes and decline portals have
-# no term of their own.
+# no term of their own; "Decline" (17 rows) is DECLINE (the owner names declines explicitly).
 #
 # remediation_status: the inventory's FEATURE_GR (feature group). "Rehabilitated" is the only group that
 # says work was done (18,398 rows); no other group says anything about remediation, so the rest are
 # UNKNOWN, never NOT_REMEDIATED.
 #
 # hazard_raw joins EDGE_STABI (stability of the edges of a working) and DEPTH (a band of text such as
-# "Deep (5-10 m)"); there is no numeric depth, so depth_m is null. ORIGINATOR (the recorder's name) is
+# "Deep (5-10 m)"); there is no numeric depth, so depth_m is null; depth_min_m and depth_max_m are the bounds the band states (an open band such as ">20 m" has no upper bound; the "Discontinued dd/mm/yyyy" bands, recorded by a method dropped on that date, state a range in the same way). The raw band stays in hazard_raw. ORIGINATOR (the recorder's name) is
 # not carried to silver. Numeric -9999 placeholders occur only in columns this mapping does not read.
 source_id: au_wa_wabmines
 mapping_version: 1
@@ -25,6 +25,8 @@ fields:
   condition_raw:      {from: CONDITION, confidence: 1.0, pinned: false}
   hazard_raw:         {from: [EDGE_STABI, DEPTH], op: join, sep: " | ", confidence: 0.9, pinned: false}
   remediation_status: {from: FEATURE_GR, op: map, map: remediation_status, confidence: 0.9, pinned: false}
+  depth_min_m:        {from: DEPTH, op: lookup, map: depth_min_m, confidence: 1.0, pinned: false}
+  depth_max_m:        {from: DEPTH, op: lookup, map: depth_max_m, confidence: 1.0, pinned: false}
   lon:                {from: _lon, confidence: 1.0, pinned: false}
   lat:                {from: _lat, confidence: 1.0, pinned: false}
 constants:
@@ -48,7 +50,7 @@ maps:
     Unspecified: OTHER
     Rubbish Dump: OTHER
     Open Stope: OTHER
-    Decline: OTHER
+    Decline: DECLINE
     Collapsed Drillhole: OTHER
     Well: OTHER
     Dam/Sump: OTHER
@@ -70,3 +72,25 @@ maps:
     Collapsed Shaft: UNKNOWN
     Infrastructure: UNKNOWN
     Under Infrastructure: UNKNOWN
+  depth_min_m:
+    Extremely Shallow (0-0.5 m): 0
+    Very Shallow (0.5-1 m): 0.5
+    Moderately Shallow (1-2 m): 1
+    Moderately Deep (2-5 m): 2
+    Deep (5-10 m): 5
+    Very Deep (10-20 m): 10
+    Extremely Deep (>20 m): 20
+    Discontinued 31/08/2002; 0 to 2 m: 0
+    Discontinued 31/07/2002; >10 m: 10
+    Discontinued 28/02/2000; 0 to 5 m: 0
+  depth_max_m:
+    Extremely Shallow (0-0.5 m): 0.5
+    Very Shallow (0.5-1 m): 1
+    Moderately Shallow (1-2 m): 2
+    Moderately Deep (2-5 m): 5
+    Deep (5-10 m): 10
+    Very Deep (10-20 m): 20
+    Extremely Deep (>20 m): null
+    Discontinued 31/08/2002; 0 to 2 m: 2
+    Discontinued 31/07/2002; >10 m: null
+    Discontinued 28/02/2000; 0 to 5 m: 5

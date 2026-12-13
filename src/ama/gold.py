@@ -642,7 +642,7 @@ def link_features(
                   CASE WHEN r.ama_id IS NOT NULL THEN 'ref' WHEN n.ama_id IS NOT NULL THEN 'nearest' ELSE 'none' END AS link_rule,
                   round(coalesce(r.dist_m, n.dist_m), 1) AS link_distance_m,
                   f.site_native_ref, f.feature_type, f.feature_type_raw, f.condition_raw, f.hazard_raw,
-                  f.remediation_status, f.depth_m, f.lon, f.lat, f.coord_crs_src, f.country, f.admin1, f.licence
+                  f.remediation_status, f.depth_m, f.depth_min_m, f.depth_max_m, f.lon, f.lat, f.coord_crs_src, f.country, f.admin1, f.licence
            FROM f LEFT JOIN by_ref r USING (feature_uid) LEFT JOIN nearest n USING (feature_uid)
            ORDER BY f.feature_uid"""
     ).to_arrow_table()
@@ -696,8 +696,18 @@ def write_features(store: Store, features: pa.Table) -> list[dict]:
         _write(store, f"{GOLD}/{rel}", transform.to_parquet(part))
         keep.add(f"{GOLD}/{rel}")
         linked = part.num_rows - pa.compute.sum(pa.compute.equal(part["link_rule"], "none")).as_py()
+        by_source = {}
+        for sid, lon in zip(part["source_id"].to_pylist(), part["lon"].to_pylist()):
+            row = by_source.setdefault(sid, {"source_id": sid, "rows": 0, "positions": 0})
+            row["rows"] += 1
+            row["positions"] += lon is not None
+        for row in by_source.values():  # a map layer is drawn only where every opening has a position
+            row["positions_complete"] = row["positions"] == row["rows"]
         entries.append({"country": None if country == "_" else country, "admin1": None if admin1 == "_" else admin1,
-                        "path": rel, "rows": part.num_rows, "linked": linked})
+                        "path": rel, "rows": part.num_rows, "linked": linked,
+                        "positions": sum(r["positions"] for r in by_source.values()),
+                        "positions_complete": all(r["positions_complete"] for r in by_source.values()),
+                        "sources": [by_source[k] for k in sorted(by_source)]})
     for stale in store.list(f"{GOLD}/features/"):
         if stale.uri.endswith(".parquet") and stale.uri not in keep:
             store.delete(stale.uri)

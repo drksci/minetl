@@ -128,6 +128,61 @@ def fetch_arcgis(src: dict) -> list[dict]:
         offset += len(feats)
 
 
+def _arcgis_query(src: dict, **kw) -> dict:
+    q = urllib.parse.urlencode({"f": "json", **kw})
+    return _get_json(f"{src['url'].rstrip('/')}/query?{q}")
+
+
+def fetch_arcgis_gappy(src: dict) -> list[dict]:
+    """An ArcGIS layer whose server cannot return geometry for some rows (catalogue `kind: arcgis_gappy`).
+
+    Pass 1 pages every row's attributes by object id (keyset, `src["page_size"]` rows, no geometry), so the
+    layer is complete as a table. Pass 2 asks for geometry over object-id windows and bisects a failing window
+    (HTTP 400 "Failed to execute query") down to single rows; a window of at most 64 rows whose first, middle
+    and last single rows all fail is taken as failing as a whole. A row with no geometry keeps `geometry: null`:
+    it is never given a position. One request at a time; the counts are printed and kept in the manifest."""
+    oid = src.get("oid_field", "objectid")
+    attrs: list[dict] = []
+    last = -1
+    while True:
+        page = _arcgis_query(src, where=f"{oid}>{last}", outFields="*", returnGeometry="false", orderByFields=oid, resultRecordCount=src["page_size"])
+        if "error" in page:
+            raise RuntimeError(f"arcgis error: {page['error']}")
+        feats = page.get("features", [])
+        attrs += [f["attributes"] for f in feats]
+        print(f"  attributes {len(attrs)}", file=sys.stderr)
+        if len(feats) < src["page_size"]:
+            break
+        last = feats[-1]["attributes"][oid]
+    ids = sorted(a[oid] for a in attrs)
+    geom: dict[int, list] = {}
+
+    def window(lo: int, hi: int) -> dict | None:  # geometry for oids lo..hi inclusive, or None when the server fails
+        page = _arcgis_query(src, where=f"{oid}>={lo} AND {oid}<={hi}", outFields=oid, returnGeometry="true", outSR=4283)
+        if "error" in page:
+            return None
+        return {f["attributes"][oid]: [f["geometry"]["x"], f["geometry"]["y"]] for f in page["features"] if f.get("geometry") and f["geometry"].get("x") is not None}
+
+    def cover(part: list[int]) -> None:
+        got = window(part[0], part[-1])
+        if got is not None:
+            geom.update(got)
+            return
+        if len(part) == 1:
+            return
+        if len(part) <= 64 and all(window(i, i) is None for i in (part[0], part[len(part) // 2], part[-1])):
+            return  # the whole small window fails
+        mid = len(part) // 2
+        cover(part[:mid])
+        cover(part[mid:])
+
+    step = int(src.get("geometry_window", 500))
+    for i in range(0, len(ids), step):
+        cover(ids[i : i + step])
+    print(f"  geometry for {len(geom)} of {len(ids)} rows", file=sys.stderr)
+    return [{"geometry": geom.get(a[oid]), "properties": a} for a in attrs]
+
+
 def _zone_epsg(zone: int, coords: dict) -> int:
     """EPSG of a zoned projected CRS: `epsg_base + zone` (e.g. 28300 for MGA94, 32700 for
     WGS84 UTM south). Country-neutral: the base comes from the catalogue."""
@@ -175,7 +230,7 @@ def fetch_csv_zip(src: dict) -> list[dict]:
 def reported_count(src: dict) -> int | None:
     """The service's own count of the layer, to prove a fetch is complete: ArcGIS `returnCountOnly`, WFS
     `numberMatched` (one row requested). None for a download (its row count is the parsed row count)."""
-    if src["kind"] == "arcgis":
+    if src["kind"] in ("arcgis", "arcgis_gappy"):
         page = _get_json(f"{src['url'].rstrip('/')}/query?" + urllib.parse.urlencode({"where": "1=1", "returnCountOnly": "true", "f": "json"}))
         if "error" in page:
             raise RuntimeError(f"arcgis error: {page['error']}")
@@ -192,7 +247,7 @@ def reported_count(src: dict) -> int | None:
     return None
 
 
-FETCHERS = {"wfs": fetch_wfs, "arcgis": fetch_arcgis, "csv_zip": fetch_csv_zip}
+FETCHERS = {"wfs": fetch_wfs, "arcgis": fetch_arcgis, "arcgis_gappy": fetch_arcgis_gappy, "csv_zip": fetch_csv_zip}
 
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
@@ -306,6 +361,7 @@ def mirror(source_id: str) -> bool:
         "schema": infer_schema(records),
         "fetched_rows": len(records),
         "reported_rows": reported if reported is not None else len(records),
+        "positions": sum(1 for r in records if r.get("geometry")),
         **({"redacted_values": redacted} if src.get("redact_emails") else {}),
     }
     old = config.manifest(source_id)

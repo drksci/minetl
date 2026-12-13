@@ -96,7 +96,7 @@ data/silver_features/<source>/bucket-NN.parquet   silver of `entity: feature` so
 data/gold/index.json, sources.json, site_members.parquet, points/{legacy,all}.json
 data/gold/sites/<country>/<admin1>.parquet
 data/gold/features/<country>/<admin1>.parquet     workings and hazards, linked to sites (section 9)
-catalog/pending/                  sources not ready to build (licence or data not confirmed); inert, read by no loader
+catalog/pending/                  (when present) sources not ready to build; inert, read by no loader
 site/index.html                   static explorer; site/data -> ../data (symlink)
 scripts/build_site.sh             assembles dist/<base path>/ for deployment
 wrangler.jsonc                    Cloudflare Worker (static assets only)
@@ -631,7 +631,7 @@ condition_raw, hazard_raw, remediation_status, depth_m, lon, lat, coord_crs_src,
 country, admin1, licence, row_hash`. `feature_type` is one of `SHAFT, ADIT, PIT,
 OPEN_CUT, DUMP, TAILINGS, COSTEAN, SUBSIDENCE, OTHER`; `remediation_status` is
 `REMEDIATED, NOT_REMEDIATED, UNKNOWN`. A source value with no fitting `feature_type` is `OTHER`
-(and reported), a blank or unlisted remediation value is `UNKNOWN`: a blank is never read as "not
+(and reported; a decline is `DECLINE`, the owner names declines explicitly), a blank or unlisted remediation value is `UNKNOWN`: a blank is never read as "not
 remediated", and `*_raw` keeps what the source said. Gold:
 `data/gold/features/<country>/<admin1>.parquet`, with `ama_id` set from the source's own
 site reference where one exists, else the nearest gold site within 250 m, else null.
@@ -647,6 +647,8 @@ smaller `ama_id`. Features are linked after sites and members are final, so they
 move or retire a site: the site files are byte-identical with and without them
 (`tests/test_feature_contract.py::test_features_change_no_site_file`). `index.json` gains a `features` list
 (`country, admin1, path, rows, linked`); nothing else in it changes except `schema_version`.
+Depth: `depth_m` is a measured depth only; `depth_min_m` and `depth_max_m` are the bounds the source states (equal to `depth_m` when measured; from a text band such as "Deep (5-10 m)" the band's bounds; an open band such as ">20 m" has no `depth_max_m`); the raw band is kept in `hazard_raw`. A feature may have a null position (`lon`, `lat`): a source whose server cannot return geometry for some rows (`kind: arcgis_gappy`, Queensland openings) is ingested attribute-complete, and the row still links by `site_native_ref`; such a row is never given a position, never reaches `nearest`, and its source's index entry has `positions_complete: false` with the count of `positions`, so a map draws a hazards layer only where positions are complete while per-site counts stay usable. Each `features` index entry carries `rows, linked, positions, positions_complete` and a `sources` list of `{source_id, rows, positions, positions_complete}`.
+
 Hazard rule (D31, SPEC-PERMALINKS section 4): a feature has no page, permalink or sitemap entry;
 it appears only as a map symbol and in exports.
 
