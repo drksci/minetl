@@ -56,7 +56,7 @@ export class Drawer {
       </header>
       <div class="dr-scroll">
         <div class="dr-title">
-          <div class="label">Site · <span class="mono">${esc(id)}</span> <button type="button" class="copy" data-act="copy" data-copy="${esc(id)}" aria-label="Copy id">copy</button></div>
+          <div class="label"><span class="mono">${esc(id)}</span> <button type="button" class="copy" data-act="copy" data-copy="${esc(id)}" aria-label="Copy id">copy</button></div>
           <h2 id="dr-h" tabindex="-1">${esc(name)}</h2>
           <div class="dr-meta">${mark(st, stl)}<span>${esc(a1 || country || "")}</span>${year ? `<span>discovered ${year}</span>` : ""}</div>
           <p class="dr-comm">${comm.length ? comm.map((c) => `<span title="${esc(c.raw.join(", "))}">${esc(c.name || c.code)}</span>`).join(", ") : '<span class="mute">No commodity recorded</span>'}</p>

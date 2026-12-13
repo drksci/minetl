@@ -17,6 +17,14 @@ muted colours". In practice:
   rehabilitated) at the plot kit's weights (1.6 to 2.4). Every other status is an **ink** ring,
   not grey. This departs from SPEC-DEPLOY section 5 ("ink at mute strength") on the owner's
   later word. Cluster rings are SVG arcs in the same pens, each arc a status share.
+- After seeing the first preview the owner found it "bloated, clunky, heavy" and asked to
+  "avoid all the borders": a shadcn- or Apple-like polish. Controls are now filled with a quiet
+  ink tint instead of outlined; segmented controls are a tint track with a white active
+  segment; panes, rows and facet sections are separated by space, not rules; labels are
+  sentence case in Inter (mono is kept for numbers and ids); controls are 30 px and list rows
+  48 px. Floating popovers (crumb menus, search suggestions) keep one hairline because they
+  may not cast a shadow; table column heads keep their rule. Corners stay square, as the
+  house rules require.
 - The status Mark is a dot, as in the drksci Mark block: filled pen dot for legacy statuses,
   ink ring for the rest, always beside the word.
 
