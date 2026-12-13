@@ -31,7 +31,8 @@ export async function query(conn, sql, ...args) {
 // One site's full record and its source rows, for the drawer.
 export async function siteDetail(conn, id) {
   const [row] = await query(conn, `SELECT ama_id, coord_accuracy_m, description, member_count::INTEGER AS member_count, array_to_string(alt_names, '; ') AS alt,
-    array_to_string(licences, ', ') AS lic, len(sources)::INTEGER AS nsources FROM sites WHERE ama_id = ?`, id);
+    array_to_string(licences, ', ') AS lic, len(sources)::INTEGER AS nsources,
+    depth_m, depth_m__provenance AS depth_p, depth_m__confidence AS depth_c, depth_m__note AS depth_n FROM sites WHERE ama_id = ?`, id);
   const members = await query(conn, `SELECT site_uid, source_id, is_anchor, match_rule, match_score FROM members WHERE ama_id = ? ORDER BY is_anchor DESC, site_uid`, id);
   return [row || null, members];
 }

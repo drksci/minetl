@@ -13,6 +13,9 @@ fields:
   site_class_raw:         {from: mine_type, confidence: 1.0, pinned: false}
   working_type_raw:       {from: miningmeth, confidence: 1.0, pinned: false}
   commodities_raw:        {from: pri_comm, confidence: 1.0, pinned: false}
+  # depth and minedleng: -999 = none, 0 = not recorded. The unit is undocumented; values such as 30.5, 61.0, 91.4 are converted feet, so metres.
+  depth_m:                {from: depth, op: float, null_values: [-999, 0], min_valid: 0.1, confidence: 0.8, pinned: false}
+  length_m:               {from: minedleng, op: float, null_values: [-999, 0], min_valid: 0.1, confidence: 0.8, pinned: false}
   lon:                    {from: _lon, confidence: 1.0, pinned: false}
   lat:                    {from: _lat, confidence: 1.0, pinned: false}
 constants:

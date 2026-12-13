@@ -16,6 +16,7 @@ in a fixed order, and a file is rewritten only when its bytes change.
 """
 from __future__ import annotations
 
+import bisect
 import json
 import pathlib
 import sys
@@ -23,7 +24,7 @@ import sys
 import duckdb
 import pyarrow as pa
 
-from . import config, schema
+from . import attributes, config, schema
 
 VERSION = 1
 
@@ -48,16 +49,28 @@ def commodity_values(codes: list[str], terms: dict[str, dict]) -> tuple[list[dic
     return values, {c: pos[t or c] for c, t in raw_to_term.items()}
 
 
+def depth_bands() -> dict:
+    """The Depth facet's bands from the registry (`depth_m`'s facet: edges and labels), keyed by a stable code for the URL:
+    under the first edge `lt10`, between edges `10-30`, from the last edge `ge30`. The last value is Unknown."""
+    a = next(a for a in attributes.attributes("site", "gold") if a["id"] == "depth_m")
+    f = a["facet"]
+    e = f["edges"]
+    keys = [f"lt{e[0]:g}"] + [f"{lo:g}-{hi:g}" for lo, hi in zip(e, e[1:])] + [f"ge{e[-1]:g}"]
+    return {"edges": e, "values": keys + [None], "labels": f["labels"] + ["Unknown"],
+            "how": attributes.registry()["provenance_labels"], "bound": a["note_labels"]}
+
+
 def body(sites: pa.Table, names: dict[str, str], status_terms: dict, terms: dict) -> dict:
     """The facet file's content for a gold sites table (any row order)."""
     cols = {c: sites[c].to_pylist() for c in ("ama_id", "name", "lon", "lat", "status", "country", "admin1", "is_legacy",
-                                              "discovery_year", "has_production", "working_type", "commodity_codes")}
+                                              "discovery_year", "has_production", "working_type", "commodity_codes", "depth_m")}
     rows = sorted((r for r in zip(*cols.values()) if r[5] is not None), key=lambda r: r[0])
     admins = sorted({r[6] for r in rows if r[6] is not None}) + ([None] if any(r[6] is None for r in rows) else [])
     countries = sorted({r[5] for r in rows})
     wtypes = list(schema.WORKING_TYPE) + [None]
     prod = [True, False, None]
     cvalues, cpos = commodity_values([c for r in rows for c in (r[11] or [])], terms)
+    depth = depth_bands()
     flat, per_row = [], []
     for r in rows:
         idx = sorted({cpos[c] for c in (r[11] or [])})
@@ -77,6 +90,7 @@ def body(sites: pa.Table, names: dict[str, str], status_terms: dict, terms: dict
         "production": {"values": prod, "i": [prod.index(r[9]) for r in rows]},
         "working_type": {"values": wtypes, "i": [wtypes.index(r[10]) for r in rows]},
         "commodity": {"values": cvalues, "n": per_row, "v": flat},
+        "depth": {**depth, "i": [len(depth["edges"]) + 1 if r[12] is None else bisect.bisect_right(depth["edges"], r[12]) for r in rows]},
     }
 
 

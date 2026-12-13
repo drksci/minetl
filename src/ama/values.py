@@ -50,18 +50,24 @@ def corroborate(confidences: Iterable[float]) -> float:
 
 
 def independent(items: Iterable[tuple[str, float]], derived_from: Mapping[str, list[str]] | None = None) -> list[float]:
-    """Collapse (source_id, confidence) pairs so a source that copies another counts once: each source maps to the
-    root of its `derived_from` chain (first listed parent), and a group keeps its highest confidence."""
+    """Collapse (source_id, confidence) pairs so a source that copies another counts once. `derived_from[s]` lists the
+    sources s may copy; s counts with the first listed parent that is itself among the voters (following that chain),
+    so a national source that copies "a state" counts once when that state's record is there, and alone when none is.
+    A group keeps its highest confidence."""
     derived_from = derived_from or {}
+    items = list(items)
+    voters = {sid for sid, _ in items}
 
     def root(s: str) -> str:
-        seen = {s}
-        while derived_from.get(s):
-            s = derived_from[s][0]
-            if s in seen:
-                break
-            seen.add(s)
-        return s
+        best, cur, seen = s, s, {s}
+        while True:
+            parents = [p for p in derived_from.get(cur) or [] if p not in seen]
+            if not parents:
+                return best
+            cur = next((p for p in parents if p in voters), parents[0])
+            seen.add(cur)
+            if cur in voters:
+                best = cur
 
     best: dict[str, float] = {}
     for sid, c in items:
