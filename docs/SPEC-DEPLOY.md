@@ -34,7 +34,7 @@ How it works:
 - `scripts/build_site.sh` assembles `dist/<base>/` (default base `dossier-ama`) with
   `index.html` and `data/gold/`. Because files sit under the base path inside `dist/`,
   request paths map straight to files with no rewriting.
-- `wrangler.jsonc` declares a Worker named `dossier-ama` with static assets only: no
+- `wrangler.jsonc` declares a Worker named `drksci-ama-dossier` with static assets only: no
   script, no bindings, no secrets at runtime.
 - The app uses hash routes (`#/site/<ama_id>`), so deep links need no server fallback.
 - Every URL in `site/` is relative. The data base is `new URL("data/", location.href)`.
@@ -49,7 +49,7 @@ driven in headless Chromium (loads, filters, opens a site, no console errors).
 ## 3. Production route (prepared, not applied)
 
 **Chosen: zone routes on AMA's own Worker.** Because a route outranks the site's Custom
-Domain, adding these two routes to the `dossier-ama` Worker sends exactly those paths
+Domain, adding these two routes to the `drksci-ama-dossier` Worker sends exactly those paths
 to AMA and leaves everything else with `drksci-site`. The site repository needs no
 change, AMA deploys independently, and the same two lines generalise to
 `/dossier-{application}`.
