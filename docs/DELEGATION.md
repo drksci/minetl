@@ -444,6 +444,26 @@ Read SPEC-UX.md section 10 for the split. UX0 is a static prototype on real data
 workers.dev preview, the existing smoke test still passing, and the budgets of SPEC-UX
 section 9 asserted. No production deploy from a task session.
 
+### W1. Weather port and wet-area footprint (Sonnet, medium)
+
+Read SPEC-WATER.md. SILO and Open-Meteo adapters behind one port, the cell index of
+sites, thresholds as versioned config, the daily footprint artifact, the funnel counts.
+Slice: five Palmer River sites, seven days of observed and forecast rain. Done when: the
+limits test passes and the 100-coordinates-a-request assumption is confirmed or corrected.
+
+### W2. Catchment linking and runoff model (Opus, high; lead reviews the model)
+
+Depends on: W1, T9 (terrain). Geofabric catchments and permanence per site, curve number
+from land cover, antecedent index, recession; calibration check against gauges.
+
+### W3. Outputs, archive and scoring (Sonnet, medium)
+
+Depends on: W2, H3. The tables of SPEC-WATER section 4, the forecast archive, the scoring job.
+
+### W4. Conditions view and card badges (Opus, high, for the design; Sonnet, medium, for wiring)
+
+Depends on: W3, UX2. Prospecta conditions map and list; badges on AMA cards; caveats.
+
 ### ID1. Crosswalk and alias tables (Sonnet; reviewed by the lead)
 
 Read SPEC-IDS.md. `ids/aliases.parquet` and `ids/same_as.parquet` written by gold;
