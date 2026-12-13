@@ -1,0 +1,12 @@
+# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the
+# `attributes:` block into catalog/mappings/au_nat_mineview.yaml as a new top-level key (existing lines untouched).
+# Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).
+source_id: au_nat_mineview
+attributes:
+  mapping_version: 1
+  facts:
+    - {attribute: OPERATOR,    from: owner,     op: text, qualifier: OWNER, basis: FIELD, confidence: 0.8, pinned: false, step: A1.8d}
+    # startDate / endDate are NOT opening and closure years: 591 of 675 operating mines and every
+    # feasibility-stage project carry a startDate, 754 of 1,069 values are 2010 or later, and only 42 of
+    # 1,283 historic mines have one. They read as the date the current status began. Left in bronze
+    # (SPEC-ATTRIBUTES judgement call 4) until GA's definition is read.
