@@ -90,7 +90,7 @@ GOLD_MEMBERS = pa.schema(
         ("site_uid", _S),
         ("source_id", _S),
         ("is_anchor", pa.bool_()),
-        ("match_rule", _S),  # self | xref | name_geo | pin
+        ("match_rule", _S),  # self | pin | xref | name_exact | name_geo
         ("match_score", pa.float64()),  # 1.0 for self/xref/pin
     ]
 )
