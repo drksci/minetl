@@ -1,0 +1,32 @@
+{
+  "buckets": {
+    "bucket-00.ndjson": "aa48de62e15130898890a7c468a3b4ab0a811f3082afc3125228fe3df2ee4a83",
+    "bucket-01.ndjson": "99d9153062a36b5d2218df443987a4115d46a66f8e387c0a0a764b2a6c615fe6"
+  },
+  "content_sha256": "90d0ec00cd496edb796efb74f9721ade05f1a062c99da91cd6d54fc159d70d3e",
+  "extra_rows_sharing_native_id": 0,
+  "fetched_at": "2026-12-13T08:54:14Z",
+  "previous_rows": null,
+  "previous_schema": null,
+  "rows": 2553,
+  "schema": {
+    "@featureType": "string",
+    "commodity": "string",
+    "endDate": "string",
+    "identifier": "string",
+    "name": "string",
+    "observationMethod": "string",
+    "owner": "string",
+    "positionalAccuracy": "string",
+    "representativeCommodity_uri": "string",
+    "source": "string",
+    "specification_uri": "string",
+    "startDate": "string",
+    "status": "string",
+    "status_uri": "string"
+  },
+  "sites": 2553,
+  "source_id": "au_nat_mineview",
+  "type_name": "erl:MineView",
+  "url": "https://services.ga.gov.au/gis/earthresource/ows"
+}

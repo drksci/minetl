@@ -36,6 +36,16 @@ published terms, not legal advice.
 - Required attribution: Northern Territory of Australia (Northern Territory Geological Survey)
 - Committed to this repository: yes
 
+## NSW Mines (Geological Survey of NSW MineView)
+
+- Source id: `au_nsw_mineview`
+- Publisher: Geological Survey of NSW
+- Endpoint: https://gs.geoscience.nsw.gov.au/geoserver/ows (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The publisher's own WFS GetCapabilities (service metadata) gives AccessConstraints 'CC-BY-4.0 International Attribution' and Fees NONE. No attribution wording beyond naming the Geological Survey of NSW was found; no separate catalogue record for this layer was located. (https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities)
+- Required attribution: Geological Survey of NSW
+- Committed to this repository: yes
+
 ## WA MINEDEX mines and mineral deposits
 
 - Source id: `au_wa_minedex`
@@ -54,4 +64,14 @@ published terms, not legal advice.
 - Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
 - Licence reading: **confirmed**, checked 2026-12-13. The Victorian data catalogue record mines-and-mineral-occurrence-sites lists Creative Commons Attribution 4.0 International; its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text. (https://discover.data.vic.gov.au/dataset/mines-and-mineral-occurrence-sites)
 - Required attribution: Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action
+- Committed to this repository: yes
+
+## Geoscience Australia Mineral Deposits and Mines (MineView, OZMIN)
+
+- Source id: `au_nat_mineview`
+- Publisher: Geoscience Australia
+- Endpoint: https://services.ga.gov.au/gis/earthresource/ows (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The publisher's own WFS GetCapabilities states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE. (https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities)
+- Required attribution: Copyright Commonwealth of Australia (Geoscience Australia) 2022
 - Committed to this repository: yes

@@ -3,6 +3,13 @@
   "schema_version": 3,
   "sites": [
     {
+      "admin1": "AU-NSW",
+      "country": "AU",
+      "legacy": 5942,
+      "path": "sites/AU/AU-NSW.parquet",
+      "rows": 13654
+    },
+    {
       "admin1": "AU-NT",
       "country": "AU",
       "legacy": 934,
@@ -36,6 +43,13 @@
       "legacy": 20248,
       "path": "sites/AU/AU-WA.parquet",
       "rows": 48589
+    },
+    {
+      "admin1": null,
+      "country": "AU",
+      "legacy": 1408,
+      "path": "sites/AU/_.parquet",
+      "rows": 2553
     }
   ]
 }

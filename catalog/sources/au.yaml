@@ -117,3 +117,49 @@ au_vic_minsite:
   licence_checked: 2026-12-13
   licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
   status_available: false
+au_nsw_mineview:
+  title: NSW Mines (Geological Survey of NSW MineView)
+  publisher: Geological Survey of NSW
+  country: AU
+  admin1: AU-NSW
+  priority: 40
+  kind: wfs
+  url: https://gs.geoscience.nsw.gov.au/geoserver/ows
+  type_name: erl:MineView
+  native_id: identifier               # whole URI; the fetcher cannot shorten it
+  page_size: 2000
+  buckets: 8
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Geological Survey of NSW"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The publisher's own WFS GetCapabilities (service metadata) gives AccessConstraints 'CC-BY-4.0 International Attribution' and Fees NONE. No attribution wording beyond naming the Geological Survey of NSW was found; no separate catalogue record for this layer was located."
+  licence_statement_url: https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_nat_mineview:
+  title: Geoscience Australia Mineral Deposits and Mines (MineView, OZMIN)
+  publisher: Geoscience Australia
+  country: AU
+  admin1: null
+  priority: 90
+  kind: wfs
+  url: https://services.ga.gov.au/gis/earthresource/ows
+  type_name: erl:MineView
+  native_id: identifier               # whole URI; the fetcher cannot shorten it
+  page_size: 2000
+  buckets: 2
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright Commonwealth of Australia (Geoscience Australia) 2022"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The publisher's own WFS GetCapabilities states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE."
+  licence_statement_url: https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
