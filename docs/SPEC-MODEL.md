@@ -105,6 +105,19 @@ Every file sorted by its primary key, zstd, statistics on; rows hold no timestam
 file larger than 256 MB (none in Queensland: the largest, `Text` and `OreObs`, are under 100 k rows) splits into
 `<table>-<nn>.parquet` by `subject_id` hash modulo a declared count. Storage repositories follow SPEC-INGEST 12.
 
+### 2.4 What the model relies on from staging
+
+L2's staged tables (`src/ama/stage/`) are the input. Per table: the publisher's column names and order; `_row`, the
+stable row key (the publisher's key, a declared composite, or a content hash); `_geometry`, `_crs`, `_lon`, `_lat`
+for spatial tables; and `_ord` (int64), the publisher's row order within the original file for tables extracted from
+files (Access, CSV, xlsx, ogr), null for service tables. `_ord` is not built by L2 as merged (#66); L3b step 0 adds
+it. It is relied on in exactly three places: `text_join_v1` (the `Text` table's chunks are joined in `_ord` order
+within a site and kind; there is no sequence column and `_row` is a content hash, so without `_ord` the order is
+lost); the collapse of repeated keys (`Workings`' 22 repeated `SITE_NO`, the coal site in two layers: the first by
+`_ord`, then by layer id, supplies single-valued compat columns, as `source_rows` does today); and the tie-break of
+section 3.2 for statements from one table (`record_id` order follows `_row`, `_ord` breaks nothing else). Table ids:
+service layers are their layer ids; Access tables are `<file>/<table>`, matched by their last segment.
+
 ## 3. The statement table
 
 ### 3.1 Columns
@@ -675,11 +688,11 @@ What `gold.py` reads today, and where it comes from in the model:
 | M14 | PERSONAL NOTES and ABORIGINAL SIGNIFICANT SITE texts `publish: false` | publish | field staff notes and cultural information; **for the owner** |
 | M15 | Layers 14 to 17 `staged_only` with a union check | map them | they are filtered views of layer 12 |
 | M16 | Petroleum and KRA layers `staged_only` | map as sites or places | outside the atlas's scope; KRA areas may become a place layer later |
-| M17 | `_ord` (publisher row order) required from staging for `Text` | sort by content | order carries meaning for split texts; no sequence column exists. L2 as merged (#66) sorts by `_row` and keeps no order: L3b adds `_ord` to staging (brief) |
+| M17 | `_ord` (publisher row order) required from staging (section 2.4) | sort by content | order carries meaning for split texts; no sequence column exists. L2 as merged (#66) keeps none: L3b step 0 adds it |
 
-**For the lead to decide** (none changes SPEC-INGEST's architecture): M14 (publication of the two text kinds);
-whether the 9 sites only in the 2017 release should appear in public views at all (designed: yes, marked);
-whether coal sites should anchor new gold sites (designed: yes, attach-only).
+**Decided by the lead (2026-12-13):** M14 stands: both text kinds are withheld, and cultural information is never
+published (D31). The 9 sites only in the 2017 release and the coal sites appear in public views as designed
+(attach-only, marked).
 
 ## 12. Coverage forecast (Queensland, computed from the data)
 

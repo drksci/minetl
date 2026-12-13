@@ -290,16 +290,18 @@ pull request; not marked ready, not merged.
 relations from the three Queensland products through format-2 mappings; today's gold reproduced through a
 compatibility silver; the related views; the two Albion faults gone and held by reference records. Read
 `docs/SPEC-MODEL.md` in full (it is the design; the catalogue files it names are the input) and SPEC-INGEST 6 to 9
-and 13. Depends on L2 being merged: it reads L2's staged tables (`_row`, `_ord`, publisher column names) and extends
+and 13. Depends on L1 and L2: it reads L2's staged tables (`_row`, `_ord`, publisher column names) and extends
 L2's record ledger with the mapped and resolved stages. If a staged table L2 writes differs from what a mapping file
 names (table id, column name), stop and report it; do not edit the mapping to fit without the lead.
-Two gaps against L2 as merged (#66), found by L3a after the merge: (a) L2 sorts staged rows by `_row`, which is a
-content hash for tables without a key, so the publisher's export order is lost; `Text` needs it (`text_join_v1`).
-Add `_ord` (int64, 0-based position in the extractor's output, which for mdb-export is deterministic per file) to
-`src/ama/stage/stage.py` beside `_row`, bump the stage version, and test it; this is the only change to L2's code
-this brief allows. (b) L2 names Access tables `<file>/<table>` (e.g. `MINOCC 2017.mdb/Location`); the mapping files
-key tables by the table name alone, so the loader matches a mapping table key against the last segment of the
-staged table id, and fails if two staged tables of one product share it.
+
+**Data.** L1 (pull request #67) provides `python -m ama.sync --product <id>` to land evidence locally and L2
+`python -m ama.stage --product <id>` to stage it. Before anything else, land and stage the three Queensland products
+locally: `au_qld_miningresources`, `au_qld_abandonedmines`, `au_qld_minocc_db`. ArcGIS evidence is Esri JSON
+converted to GeoJSON at stage time; staged table ids for service layers are the layer ids (`12`, `45` ...); L2 names
+Access tables `<file>/<table>` (`MINOCC 2017.mdb/Location`), and the mapping loader matches a mapping's table key
+against the last segment of the staged table id (failing if two staged tables of one product share it). Then check
+every table id and column name in the three mapping files against the staged schemas, and report any mismatch to
+the lead before writing engine code; do not edit a mapping to fit without the lead.
 
 **New files.** `src/ama/model/` (`__init__.py`, `registry.py`, `crosswalk.py`, `statements.py`, `mapping2.py`,
 `rules/` one module per rule family (`production.py`, `resources.py`, `text.py`, `workings.py`, `names.py`,
@@ -307,7 +309,7 @@ staged table id, and fails if two staged tables of one product share it.
 `tests/test_model_registry.py`, `tests/test_model_crosswalks.py`, `tests/test_model_mappings.py`,
 `tests/test_model_rules.py`, `tests/test_model_compat.py`, `tests/test_reference_records.py`;
 `tests/fixtures/reference/au_qld/` (one JSON per reference record: staged input row(s) and expected statements,
-relations and view values, stamped with rule versions). **Changed.** `src/ama/ids.py` (kinds, section 2.1);
+relations and view values, stamped with rule versions). **Changed.** `src/ama/stage/stage.py` and its test (`_ord`, step 0 only); `src/ama/ids.py` (kinds, section 2.1);
 `src/ama/gold.py` (matching silver and full silver, step 9); `src/ama/schema.py` (new gold columns, SCHEMA_VERSION 9);
 `catalog/ontology/attributes.yaml` and `derivations.yaml` (the fold of step 10); `catalog/sources/au.yaml` (entries
 `au_qld_coal`, `au_qld_minocc_db`, `au_qld_am`, `au_qld_am_ugw`, `au_qld_am_ugo`, licence fields copied from the
@@ -315,6 +317,11 @@ products); `src/ama/sitepages.py` (step 12 only); `data/gold/**` (regenerated); 
 `docs/SPEC-MODEL.md` only to record what the build found (a dated note in section 13).
 
 **Do.**
+0. *Row order in staging* (`src/ama/stage/`): staging records `_ord` (int64), the publisher's row order within the
+   original file, for tables extracted from files (Access, CSV, xlsx, ogr); service tables get `_ord` null. Add it
+   beside `_row` in `stage.py`, with its test and a bump of the stage version. `_row` stays the key and the sort
+   order; `_ord` is a column. This is the only change to L2's code this brief allows. SPEC-MODEL section 2.4 says
+   where `_ord` is relied on.
 1. *Registry* (`registry.py`): load `catalog/model/{kinds,attributes,rules}.yaml`, the vocabularies and the
    crosswalks; `attribute(entity, id) -> dict`, `rule(id) -> dict`, `fingerprint() -> str` (hash of every file read).
    Test: every attribute has storage, value type and (for statements) a cardinality; every rule and check id a mapping
