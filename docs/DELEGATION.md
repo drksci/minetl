@@ -14,6 +14,35 @@ The lead reviews at each gate against the acceptance tests before the next task 
 | Haiku | Mechanical generation from existing files: attribution file, README | No judgement, fully checkable |
 | Lead (review) | Gates, the port and schema designs, licence readings, modelling decisions | Reads diffs and evidence, does not re-implement |
 
+**Routing rule (owner direction, D49 and D53).** Filter with cheap deterministic steps
+first; then the cheapest model that can do the job well, named explicitly with its effort
+when the worker is started; escalate only on a failed test or review, and record it.
+Nothing inherits the lead's model.
+
+| Work | Model | Effort |
+|---|---|---|
+| Mechanical chores: renames, formatting, registry rows, link checks, fixture updates, adapters copied from a template | Haiku | low |
+| Standard implementation: adapters, workflows, tests, card plumbing, UI wiring to an agreed design, live-source surveys | Sonnet | medium |
+| Hard implementation and review: entity resolution, GIS and 3D, georeferencing, evaluation design, licence readings, schema and id reviews | Opus | high |
+| **Any design work**: visual and interaction design, layouts, prototypes, cartographic style, schema and API design | Opus, or the lead | high |
+| Golden design, architecture decisions, final review | lead | |
+| Pipeline, all tiers | rules and filters, then open models on GPU jobs | |
+| Pipeline, tier 1 only | Claude Haiku in batches, Sonnet on disagreement, Opus last | |
+
+**Audit of workers started so far (2026-12-13):**
+
+| Task | Worker | Model, effort | Verdict |
+|---|---|---|---|
+| T1, T2, T4, T5, T7 | sessions | Sonnet, default | correct tier |
+| T3 entity resolution | session | Opus, default | correct tier |
+| M1 map module | session | Sonnet, default | correct tier; its visual choices get an Opus design review in UX2 |
+| CocoIndex check, Mapbox terms, HF limits and models | sub-agents | lead's model, inherited | **over-provisioned**; Sonnet would have done |
+| Document systems, ancillary sources (two), Quinten prior art | sub-agents | lead's model, inherited | **over-provisioned**; started before the rule was restated and left to finish rather than pay twice |
+| Explorer prototype (UX0) | sub-agent | Sonnet, default | **under-provisioned for design**: kept for the plumbing, followed by an Opus high-effort design pass before the owner sees it |
+| Weather terms, OpenSpec docs, name check | sub-agent | Sonnet, default | correct tier |
+
+From here every start names model and effort, and this table is appended to.
+
 Cost drivers, in order: (1) how much upstream data a session pulls into its context
 (profile with DuckDB and print aggregates, never dump rows); (2) retries against slow
 or flaky government servers (SARIG returned HTTP 502 for several minutes during the
@@ -406,6 +435,106 @@ Depends on: IM1, I1 (interest inputs), H3. Tiers 1 and 2 in full, then `current`
 
 Depends on: IM1 and reading the Copernicus Sentinel terms. Earth Search Sentinel-2
 through the same `stac_cog` adapter.
+
+### UX0 to UX5. Explorer redesign (lead designs and reviews; Opus at high effort for every design and visual pass; Sonnet only for plumbing)
+
+Read SPEC-UX.md section 10 for the split. UX0 is a static prototype on real data under
+`docs/ux/` for the owner to react to; UX1 to UX5 are separate pull requests against
+`site/` after M1, each with Playwright screenshots at desktop and phone widths from the
+workers.dev preview, the existing smoke test still passing, and the budgets of SPEC-UX
+section 9 asserted. No production deploy from a task session.
+
+### OS1. OpenSpec migration and roadmap (Sonnet, medium, with Haiku, low, for per-file back-fill; lead reviews)
+
+Depends on: pull request #27 merged. Create `openspec/` by hand in the tool's format
+(the installer is not run by a session): one capability spec per domain with
+`## Purpose` and `## Requirements`, each requirement stating SHALL or MUST on the line
+after its header and at least one `#### Scenario:` with WHEN and THEN; requirements are
+moved out of `docs/SPEC-*.md`, which keep the design narrative and a pointer. One change
+per feature ever requested, done ones archived with tasks ticked and their pull requests
+linked. `scripts/roadmap.py` generates `ROADMAP.md` grouped by dossier (AMA, Prospecta,
+drksci.com integration, platform and data) from the `openspec/` tree and the delegation
+plan's model and effort; CI runs `npx @fission-ai/openspec validate --all --strict`, the
+archived check, and `roadmap.py --check`. Done when: CI is green and the report gives
+counts of done, in progress, proposed and blocked, and anything found missing.
+
+### W1. Weather port and wet-area footprint (Sonnet, medium)
+
+Read SPEC-WATER.md. SILO and Open-Meteo adapters behind one port, the cell index of
+sites, thresholds as versioned config, the daily footprint artifact, the funnel counts.
+Slice: five Palmer River sites, seven days of observed and forecast rain. Done when: the
+limits test passes and the 100-coordinates-a-request assumption is confirmed or corrected.
+
+### W2. Catchment linking and runoff model (Opus, high; lead reviews the model)
+
+Depends on: W1, T9 (terrain). Geofabric catchments and permanence per site, curve number
+from land cover, antecedent index, recession; calibration check against gauges.
+
+### W3. Outputs, archive and scoring (Sonnet, medium)
+
+Depends on: W2, H3. The tables of SPEC-WATER section 4, the forecast archive, the scoring job.
+
+### W4. Conditions view and card badges (Opus, high, for the design; Sonnet, medium, for wiring)
+
+Depends on: W3, UX2. Prospecta conditions map and list; badges on AMA cards; caveats.
+
+### ID1. Crosswalk and alias tables (Sonnet; reviewed by the lead)
+
+Read SPEC-IDS.md. `ids/aliases.parquet` and `ids/same_as.parquet` written by gold;
+`redirects.parquet` becomes a view of aliases; the test that every id ever published
+still resolves. Done when: merging two fixture sites leaves the loser as an alias and
+no alias chains.
+
+### ID2. Resolver (Sonnet)
+
+`ama.ids.resolve(id)` for every kind: page URL, table and key, storage location or proxy
+URL. Done when: every example in SPEC-IDS resolves in a test with no network.
+
+### R1. Resource registry and health check (Haiku for entry chores, Sonnet for the checker; lead reviews licences)
+
+`catalog/resources/*.yaml` from docs/SOURCES-REGISTRY.md, a schema test, the generated
+doc, and a weekly Action that refreshes capabilities hashes and health and opens an
+issue on change.
+
+### R2. Proxy route (Sonnet; reviewed by the lead or Opus)
+
+Depends on: R1, S1. `/dossier-ama/api/r/…` per SPEC-RESOURCES section 3. Done when: an
+unregistered host is refused; a resource whose terms forbid caching is not cached;
+attribution and CORS headers are present; no key appears in any response; preview only.
+
+### Q1. Acquisition queue (Sonnet)
+
+Depends on: I1 or the prototype tiers, H3. The queue table, priority derivation, status
+transitions, backoff and the progress table (SPEC-RESOURCES section 5). Done when: a
+re-sort after changed tiers keeps completed work and a missing adapter blocks only its
+own state.
+
+### DS1. Queensland document adapter, QDEX (Sonnet; licence read by the lead)
+
+Depends on: Q1. The `DocumentSource` port and its first adapter, polite and conditional,
+with provenance rows. Done when: the first 50 tier-1 Queensland sites are processed and
+throughput and cost per 1,000 documents are reported. DS2 onward follow the queue's
+state order, one adapter each.
+
+### PL1. Figure detection, OCR and classification evaluation (Opus designs, Sonnet builds)
+
+Depends on: DS1, H3, GPU job credit. The 300-page labelled sample and the candidate
+comparison of SPEC-MAPS-DATASET section 5.
+
+### PL2. Plans pipeline stages 1 to 7 (Sonnet)
+
+Depends on: PL1. Rules first, open models, versioned tables, the licence gate on images.
+
+### PL3. Claude tier-1 pass (Sonnet builds; lead reviews prompts and budget)
+
+Depends on: PL2 and `ANTHROPIC_API_KEY`. Batches with cached instructions, Haiku then
+Sonnet then Opus by measured need, token-counted estimate and hard cap, per-source
+check that third-party processing is allowed. Done when: the estimate, the cap and the
+actual cost of the first batch are all in the report.
+
+### PL4. Georeferencing and vectorising, tier A (Opus)
+
+Depends on: PL2. Control points, residuals, COG output, reviewed features feeding SPEC-3D.
 
 ### F1. Inferred disturbance footprints, experimental (Opus; reviewed by the lead)
 

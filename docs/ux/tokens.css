@@ -1,0 +1,28 @@
+/* drksci design tokens, by their own names (docs/SPEC-DEPLOY.md section 5).
+   Values copied from the :root blocks of docs/prospecting/mockups/index.html: the
+   design-system service's default theme returns colours as indirections
+   (var(--color-fd-*)) with no concrete values, so the mockup values are used.
+   This file is the only place colour, size and spacing values are written.
+
+   Backgrounds are achromatic in both themes. The dark values are the light theme's
+   neutral ink and paper swapped (near-black paper, off-white ink, grey steps between).
+   An earlier version used navy dark values reported by the design sheet; those were
+   wrong for drksci and were removed. The end state is to link the site's own stylesheet
+   so these roles resolve to the site's background tokens directly. */
+:root {
+  --ds-color-paper:#ffffff; --ds-color-ink:#0c0c0b; --ds-color-mute:#474643; --ds-color-sunken:#f3f3f0;
+  --ds-color-raised:#ffffff; --ds-color-hair:#d2d1cc;
+  --ds-pen-pink:#ff2e7e; --ds-pen-blue:#2d5bff; --ds-pen-teal:#009488; --ds-pen-amber:#c27a00; --ds-pen-violet:#7b3cff;
+  --ds-font-sans:"Inter", system-ui, sans-serif; --ds-font-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  --ds-space-1:.25rem; --ds-space-2:.5rem; --ds-space-3:.875rem; --ds-space-4:1.25rem; --ds-space-5:2rem; --ds-space-6:3.25rem;
+  --ds-step--1:.8125rem; --ds-step-0:1.0625rem; --ds-step-1:1.375rem; --ds-step-2:1.625rem; --ds-step-4:2.5rem;
+  --ds-line-hair:1px; --ds-line-bold:2px;
+  --ds-measure-body:38rem; --ds-measure-frame:76rem; --ds-measure-tile:17rem;
+  --ds-tracking-label:.12em; --ds-tracking-wide:.06em; --ds-tracking-tight:-.03em; --ds-tracking-display:-.035em; --ds-leading-tight:1.05; --ds-leading-body:1.5;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ds-color-paper:#0c0c0b; --ds-color-ink:#f3f3f0; --ds-color-mute:#a3a29e; --ds-color-sunken:#1a1a19; --ds-color-raised:#131312; --ds-color-hair:#3a3a37;
+  --ds-pen-pink:#ff7fb2; --ds-pen-blue:#93aaff; --ds-pen-teal:#58efd9; --ds-pen-amber:#ffc95c; --ds-pen-violet:#c6acff; } }
+:root[data-theme="dark"] {
+  --ds-color-paper:#0c0c0b; --ds-color-ink:#f3f3f0; --ds-color-mute:#a3a29e; --ds-color-sunken:#1a1a19; --ds-color-raised:#131312; --ds-color-hair:#3a3a37;
+  --ds-pen-pink:#ff7fb2; --ds-pen-blue:#93aaff; --ds-pen-teal:#58efd9; --ds-pen-amber:#ffc95c; --ds-pen-violet:#c6acff; }

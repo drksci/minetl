@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AMA explorer prototype</title>
+<meta name="description" content="Static prototype of the redesigned Abandoned Mines Atlas explorer (docs/SPEC-UX.md).">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body data-sheet="">
+<a class="skip" href="#map">Skip to map</a>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="AMA, reset view">AMA</a>
+  <div class="jump">
+    <input id="jump" type="search" role="combobox" aria-expanded="false" aria-controls="jumplist" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search sites, places, coordinates…" aria-label="Search sites, places and coordinates">
+    <kbd aria-hidden="true">/</kbd>
+    <ul id="jumplist" role="listbox" hidden></ul>
+  </div>
+  <button id="theme" class="ibtn" type="button" aria-label="Switch light or dark theme" title="Light / dark">◐</button>
+  <button id="induction-link" class="textbtn" type="button">Induction</button>
+</header>
+
+<div class="crumbs">
+  <nav aria-label="Area" class="crumbnav">
+    <button id="crumb-root" type="button">Australia</button>
+    <span class="sep" aria-hidden="true">›</span>
+    <label class="visually-hidden" for="crumb-state">State</label>
+    <select id="crumb-state"></select>
+  </nav>
+  <p id="count" class="countline" aria-live="polite"><b id="count-n">…</b> <span>sites</span> <span id="count-view" class="mute"></span></p>
+  <button id="share" type="button" class="btn">Share</button>
+</div>
+
+<div class="chiprow" id="chiprow" aria-label="Active query">
+  <span class="label">Query</span>
+  <ul id="chips"></ul>
+  <button id="clearall" type="button" class="textbtn" hidden>Clear all</button>
+</div>
+
+<main id="app">
+  <aside id="rail" aria-label="Facets">
+    <div class="rail-head">
+      <button id="rail-toggle" type="button" class="ibtn" aria-expanded="true" aria-controls="facets" title="Collapse facets"><span aria-hidden="true">‹</span><span class="visually-hidden">Collapse facets</span></button>
+      <h2 class="label">Facets</h2>
+      <button id="rail-clear" type="button" class="textbtn">Clear</button>
+      <button class="ibtn sheet-close" type="button" data-close-sheet aria-label="Close facets">×</button>
+    </div>
+    <div id="facets" class="rail-body"></div>
+    <p class="safety">Old workings are dangerous. Positions may be wrong. Not for navigation. <button type="button" class="textbtn" data-induction>Induction</button></p>
+  </aside>
+
+  <section id="mapwrap" aria-label="Map">
+    <div id="map" tabindex="-1"></div>
+    <div class="maptools" role="toolbar" aria-label="Map tools">
+      <button id="t-radius" type="button" class="btn" aria-pressed="false">Radius</button>
+      <button id="t-heat" type="button" class="btn" aria-pressed="false">Density</button>
+      <button id="t-fit" type="button" class="btn">Fit matches</button>
+    </div>
+    <p id="maphint" class="maphint" hidden></p>
+    <div id="radpanel" class="radpanel" role="group" aria-label="Radius filter" hidden>
+      <p class="label">Radius around <span id="rad-ll" class="mono"></span></p>
+      <div class="radrow">
+        <label for="rad-km">Distance</label>
+        <input id="rad-km" type="number" inputmode="decimal" min="1" max="1000" step="1" value="20"><span>km</span>
+        <button id="rad-ok" type="button" class="btn primary">Apply</button>
+        <button id="rad-cancel" type="button" class="btn">Cancel</button>
+      </div>
+    </div>
+    <div class="legend" id="legend" aria-label="Status legend (also a filter)"></div>
+    <div id="hover" class="hover" role="status" hidden></div>
+    <p id="notiles" class="notiles" hidden>Basemap tiles did not load; showing sites on a blank background.</p>
+  </section>
+
+  <aside id="results" aria-label="Results">
+    <div class="res-head">
+      <div class="res-title">
+        <h2 class="label">Results</h2>
+        <button class="ibtn sheet-close" type="button" data-close-sheet aria-label="Close results">×</button>
+      </div>
+      <p id="res-sub" class="mute">In view: …</p>
+      <label class="sortlbl"><span class="visually-hidden">Sort by</span>
+        <select id="sort" aria-label="Sort results">
+          <option value="name">Name A–Z</option>
+          <option value="year">Year, oldest first</option>
+          <option value="yeard">Year, newest first</option>
+        </select></label>
+    </div>
+    <div id="console" class="console" aria-live="polite"></div>
+    <div id="list" class="list" role="listbox" aria-label="Sites in view" tabindex="0" hidden><div id="spacer"></div></div>
+    <div id="empty" class="empty" hidden></div>
+    <details id="logbox" class="logbox" hidden><summary>Load log</summary></details>
+    <aside id="drawer" class="drawer" hidden aria-label="Site details">
+      <div class="d-head">
+        <div class="d-title">
+          <h2 id="d-name"></h2>
+          <p id="d-id" class="mono mute"></p>
+        </div>
+        <div class="d-actions">
+          <button id="d-prev" class="ibtn" type="button" aria-label="Previous result">↑</button>
+          <button id="d-next" class="ibtn" type="button" aria-label="Next result">↓</button>
+          <button id="d-close" class="ibtn" type="button" aria-label="Close site (Esc)">×</button>
+        </div>
+      </div>
+      <p id="d-status" class="d-status"></p>
+      <div class="tabs" role="tablist" aria-label="Site sections">
+        <button role="tab" id="tab-summary" aria-controls="pane-summary" aria-selected="true" data-tab="summary" type="button">Summary</button>
+        <button role="tab" id="tab-sources" aria-controls="pane-sources" aria-selected="false" data-tab="sources" type="button" tabindex="-1">Sources</button>
+        <button role="tab" id="tab-nearby" aria-controls="pane-nearby" aria-selected="false" data-tab="nearby" type="button" tabindex="-1">Nearby</button>
+      </div>
+      <div class="d-body">
+        <div role="tabpanel" id="pane-summary" aria-labelledby="tab-summary"></div>
+        <div role="tabpanel" id="pane-sources" aria-labelledby="tab-sources" hidden></div>
+        <div role="tabpanel" id="pane-nearby" aria-labelledby="tab-nearby" hidden></div>
+      </div>
+    </aside>
+    <p id="dbg" class="dbg mono" title="Facet update time">facets: …</p>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span>Old workings are dangerous. Positions may be wrong. Not for navigation.</span>
+  <span class="mute">Prototype: static, no analytics, no geolocation. Basemap © OpenStreetMap contributors.</span>
+</footer>
+
+<nav id="handles" aria-label="Panels">
+  <button id="h-facets" type="button" aria-expanded="false"><span>Facets</span> <b id="h-fcount">0</b></button>
+  <button id="h-results" type="button" aria-expanded="false"><span>Results</span> <b id="h-rcount">0</b></button>
+</nav>
+
+<dialog id="induction" aria-labelledby="ind-title">
+  <form method="dialog">
+    <pre class="ascii" aria-hidden="true" id="ind-ascii"></pre>
+    <h2 id="ind-title">Site induction</h2>
+    <p class="mute">Read this before you use the atlas. It takes a minute.</p>
+    <ul class="ind-list">
+      <li><b>Old workings are dangerous.</b> Shafts, open stopes, unstable ground and bad air are not marked and may not be visible.</li>
+      <li><b>Positions can be wrong.</b> Many records are decades old or approximate. A dot on this map is a lead, not a location.</li>
+      <li><b>Not for navigation.</b> Do not use this atlas to find your way to, or onto, a site.</li>
+      <li><b>Respect land access and cultural heritage.</b> Sites sit on private, leased, protected and Traditional Owner land. Get permission and do not disturb heritage.</li>
+      <li><b>Data licences apply.</b> Records come from public sources under their own licences; attribution is kept with each record.</li>
+    </ul>
+    <div class="ind-actions">
+      <button id="ind-ok" class="btn primary" value="ok">I understand, enter the atlas</button>
+    </div>
+    <p class="credit mute"><a href="https://www.youtube.com/@qldabandonedmines" target="_blank" rel="noopener">Built by Buck and John c/o QLD Abandoned Mines</a></p>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module" src="proto.js"></script>
+</body>
+</html>

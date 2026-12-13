@@ -6,7 +6,7 @@
 Every site, map, book, scoring model and source dataset gets one flat, permanent URL
 that serves a real HTML page built from its card (SPEC-CARDS), with links between them.
 Sites, datasets and models live under `/dossier-ama`; maps and books under
-`/dossier-maps`.
+`/dossier-prospecta`.
 
 ## 1. URLs
 
@@ -15,8 +15,8 @@ Sites, datasets and models live under `/dossier-ama`; maps and books under
 | Site | `/dossier-ama/site/<slug>-<id>` e.g. `/dossier-ama/site/burra-west-2t645rto4x` | the last 10 characters: the `ama_id` without its prefix, lower case |
 | Dataset | `/dossier-ama/dataset/<source_id>` e.g. `/dossier-ama/dataset/au_sa_mindep` | the source id |
 | Model | `/dossier-ama/model/<model_id>` | the model id |
-| Map | `/dossier-maps/map/<slug>-<sheet id>` e.g. `/dossier-maps/map/palmer-river-map-au-001` | the sheet id |
-| Book | `/dossier-maps/book/<slug>-<book id>` | the book id |
+| Map | `/dossier-prospecta/map/<slug>-<sheet id>` e.g. `/dossier-prospecta/map/palmer-river-map-au-001` | the sheet id |
+| Book | `/dossier-prospecta/book/<slug>-<book id>` | the book id |
 | A version | append `/v/<n>` (sites) or `/edition/<n>` (maps, books) | |
 
 Rules:
