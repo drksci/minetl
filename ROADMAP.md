@@ -60,6 +60,11 @@ basemap with outlines, roads and towns, match highlighting, radius select, a Dep
 static region, commodity and region-by-commodity index pages; static site pages for the 16,322 sites those pages list.
 Work stopped here on the owner's direction; first two live bugs, then R5b-2 (`docs/handoffs/2026-12-13-lead-4.md`).
 
+**Current work (owner, 2026-12-13, D81 and D82): complete ingestion.** Full source data first, then map, as one
+catalogue-driven layer with data on Hugging Face. Design and milestones M1 to M7: [docs/SPEC-INGEST.md](docs/SPEC-INGEST.md).
+What is and is not ingested, per table and layer: [docs/SOURCE-COMPLETENESS.md](docs/SOURCE-COMPLETENESS.md).
+This supersedes the order of A1.8 and H1 to H2 below; R5b-2 and the site track wait for M5.
+
 ## Two tracks, in parallel
 
 The owner's order (2026-12-13, DECISIONS D64): **data ingestion is the top priority, and

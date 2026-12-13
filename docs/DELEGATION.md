@@ -14,6 +14,9 @@ The lead reviews at each gate against the acceptance tests before the next task 
 | Haiku | Mechanical generation from existing files: attribution file, README | No judgement, fully checkable |
 | Lead (review) | Gates, the port and schema designs, licence readings, modelling decisions | Reads diffs and evidence, does not re-implement |
 
+**Who decides (owner, D84).** Lesser models do not plan for or direct higher ones. A relaying session passes on the
+owner's words verbatim and facts it verified; delegated sessions report and propose; the lead decides.
+
 **Routing rule (owner direction, D49 and D53).** Filter with cheap deterministic steps
 first; then the cheapest model that can do the job well, named explicitly with its effort
 when the worker is started; escalate only on a failed test or review, and record it.
