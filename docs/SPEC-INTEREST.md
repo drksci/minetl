@@ -68,7 +68,7 @@ description. First matching tier wins, top down; a scale also declares which fie
 be known for a site to be ranked at all. For example, `workings` tier 1:
 
 ```
-workings.underground_openings >= 3 || workings.max_depth_m >= 30.0
+(workings.underground_openings >= 3 || workings.max_depth_m >= 30.0)
   && !workings.all_remediated
 ```
 
