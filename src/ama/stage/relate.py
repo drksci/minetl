@@ -281,8 +281,16 @@ def fingerprint(manifests: dict[str, dict]) -> str:
     return sha256_hex(canonical({"v": RELATE_VERSION, "m": {p: m["tables"] for p, m in sorted(manifests.items())}}))
 
 
+def staged_here(ctx: Context, product: str, m: dict) -> bool:
+    """Every file of every table of the product's stage manifest exists in the stage store in use."""
+    return all(ctx.store.exists(f"ama://stage/{product}/{t['dir']}/{f['name']}") for t in m["tables"].values() for f in t["files"])
+
+
 def relate_all(ctx: Context, products: list[str], manifests: dict[str, dict], declared_rels: dict[str, list[dict]]) -> dict[str, bool]:
     """Write `data/manifests/relations/<product>.json` for each product whose inputs changed. Returns product -> rewritten."""
+    here = {q: m for q, m in manifests.items() if q in products or staged_here(ctx, q, m)}
+    absent = sorted(set(manifests) - set(here))  # committed stage manifests whose Parquet is not on this machine
+    manifests = here
     fp = fingerprint(manifests)
     out: dict[str, bool] = {}
     for p in products:
@@ -294,6 +302,7 @@ def relate_all(ctx: Context, products: list[str], manifests: dict[str, dict], de
                 out[p] = False
                 continue
         rel = relate_product(ctx, p, manifests, declared_rels.get(p, []))
+        rel["not_staged_here"] = absent  # recorded, not an error: relationships to these were not measured on this run
         rel["inputs"] = fp
         out[p] = write_if_changed(path, pretty(rel))
     return out

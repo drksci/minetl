@@ -95,3 +95,15 @@ def test_second_product_is_related_against_the_keys_of_the_first(tmp_path):
     rel = json.loads((ctx.out_dir("relations") / "b.json").read_text())
     (m,) = rel["measured"]
     assert m["parent"] == {"product": "a", "table": "sites", "column": "SITE_CODE"} and m["child"]["product"] == "b"
+
+
+def test_a_committed_stage_manifest_whose_files_are_not_here_is_recorded_not_fatal(tmp_path):
+    ctx = make_ctx(tmp_path)
+    h = put_service(ctx, "p", "sites", sites())
+    write_manifest(ctx, "p", {"sites": table_entry([h], 60)})
+    absent = {"product": "other", "tables": {"t": {"dir": "t", "files": [{"name": "part-0000.parquet"}], "rows": 5, "columns": []}}}
+    (ctx.out_dir("stage") / "other.json").parent.mkdir(parents=True, exist_ok=True)
+    (ctx.out_dir("stage") / "other.json").write_text(json.dumps(absent))
+    app.run(ctx, products=["p"], db_path=tmp_path / "db")
+    rel = json.loads((ctx.out_dir("relations") / "p.json").read_text())
+    assert rel["not_staged_here"] == ["other"] and "SITE_CODE" in rel["candidate_keys"]["sites"]
