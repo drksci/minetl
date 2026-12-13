@@ -1,7 +1,7 @@
 {
   // AMA explorer as a static-assets-only Worker. No script, no bindings, no secrets.
   // Default deploy = the workers.dev preview Worker. It never touches drksci.com.
-  "name": "dossier-ama",
+  "name": "drksci-ama-dossier",
   "compatibility_date": "2026-10-06",
   "assets": {
     "directory": "./dist",
