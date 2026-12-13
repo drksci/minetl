@@ -55,7 +55,7 @@ On 2026-12-13 the owner replied "all approved" to four items put to them directl
 |---|---|---|
 | Merge pull request #1 | merging the foundation into `main` | approved; the merge itself is pending |
 | Cloudflare secrets | the owner adds `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to `drksci/ama` | owner's action; not yet present |
-| Production route for `drksci.com/dossier-ama` (D8) | running the production deploy once a preview has been checked | approved; blocked until the secrets exist |
+| Production route for `drksci.com/dossier-ama` (D8) | running the production deploy once a preview has been checked | approved; blocked until the secrets exist **Done 2026-12-13:** the owner's parent session ran the production deploy from `main` at `e4f8541`; `https://drksci.com/dossier-ama/` answered 200 with the new index (extent and points files) when checked from the lead session |
 | South Australian licence (D5) | the owner accepts the inferred CC BY 4.0 reading | accepted by the owner; the publisher's own statement is still unread, so the catalogue keeps `licence_evidence: inferred` |
 
 Making the repository public was not one of the four items and has not been done (D4).
