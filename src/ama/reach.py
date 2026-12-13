@@ -10,7 +10,10 @@ bot protection, login or robots rule is bypassed. The verdict is evidence only:
     refused     4xx/5xx without a challenge marker
     tls         certificate verification failed
     error       DNS, timeout or connection failure
-A source may be called "blocked" only when this run says challenge, refused or tls.
+Nothing is called "blocked" without the owner's approval: challenge, refused and tls are
+shown as "in progress (<reason>)" and the next steps (browser-like headers, a headless
+browser letting a JS challenge clear, alternative distributions, then a draft email to the
+publisher) are worked and recorded. No access control is ever defeated.
 """
 from __future__ import annotations
 
@@ -37,6 +40,8 @@ GET_CAPS = "?service=WFS&request=GetCapabilities"
 QLD_API = "https://geoscience.data.qld.gov.au/api/3/action/package_search?q=Palmer+River&rows=1"
 
 NEW_TARGETS = [
+    ("tas_stategrowth_arcgis", "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0?f=json", {}),
+    ("tas_stategrowth_wfs", "https://data.stategrowth.tas.gov.au/ags/services/MRT/GeoscienceWFS/MapServer/WFSServer" + GET_CAPS, {}),
     ("tas_mrt_wfs", "https://www.mrt.tas.gov.au/web-services/ows" + GET_CAPS, {}),
     ("nt_ntgs_wfs", "https://geology.data.nt.gov.au/geoserver/ows" + GET_CAPS, {}),
     ("ga_earthresource_wfs", "https://services.ga.gov.au/gis/earthresource/wfs" + GET_CAPS, {}),
@@ -129,10 +134,16 @@ def qld_file_probe() -> Result:
     return Result("qld_gsq_report_file", QLD_API, None, 0, "error", "API returned no resource URL")
 
 
+def display_verdict(r: Result) -> str:
+    v = "reachable" if r.verdict == "reachable" else (
+        f"in progress ({r.verdict})" if r.verdict in ("challenge", "refused", "tls") else f"error ({r.note or 'network'})")
+    return v
+
+
 def render(results: list[Result]) -> str:
     rows = ["| Probe | Host | HTTP | Bytes | Verdict |", "|---|---|---|---|---|"]
     for r in results:
-        rows.append(f"| {r.label} | {r.host} | {r.status if r.status is not None else '-'} | {r.nbytes} | {r.verdict}{' (' + r.note + ')' if r.note else ''} |")
+        rows.append(f"| {r.label} | {r.host} | {r.status if r.status is not None else '-'} | {r.nbytes} | {display_verdict(r)} |")
     return "\n".join(rows) + "\n"
 
 
