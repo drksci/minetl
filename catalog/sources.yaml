@@ -5,6 +5,7 @@ au_sa_mindep:
   title: SA Mines and Mineral Deposits (SARIG MINDEP)
   publisher: Geological Survey of South Australia, Department for Energy and Mining
   jurisdiction: SA
+  priority: 10
   kind: wfs
   url: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs
   type_name: mines_and_mineral_deposits:all_mines_and_mineral_deposits
