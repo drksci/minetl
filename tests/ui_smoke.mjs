@@ -83,7 +83,7 @@ async function run(label, baseUrl, opts = {}) {
   });
   const mapboxHits = [], mapboxDenied = [];   // requests to *.mapbox.com, and any answered 401/403
   page.on("request", (r) => { if (MAPBOX_HOST.test(new URL(r.url()).hostname)) mapboxHits.push(new URL(r.url()).hostname); });
-  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("pageerror", (e) => errors.push(`${e} name=${e && e.name} message=${e && e.message} stack=${String(e && e.stack).split("\n").slice(0, 4).join(" / ")}`));
   // The test reloads or changes route itself. Requests still in flight at that moment are
   // aborted by the browser (net::ERR_ABORTED), and the data requests come from DuckDB's worker
   // and are reported late, so they cannot be matched one by one. That is the test's own doing,
