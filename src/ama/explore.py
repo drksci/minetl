@@ -1,0 +1,124 @@
+"""The explorer's facet file, written from gold (Track B; gold itself is Track A's).
+
+    python -m ama.explore          # after `python -m ama.gold`; writes data/gold/explore/
+
+Reads `data/gold/index.json`, the gold sites Parquet it lists and `regions.json` (display names
+for countries and first-level regions), and writes:
+
+- `explore/all.json`: one compact columnar JSON of every catalogued-country site, read by the
+  browser and counted in a Web Worker over typed arrays, so facets never wait for the query
+  engine (docs/SPEC-UX.md section 9). Same rows and order as `points/all.json`.
+- `explore/index.json`: what this step wrote, so the site finds it without touching gold's index.
+
+Columns that gold may gain later (Track A: `site_kind`, `commodity_groups`, `size_class`, ...)
+are optional here: a facet is built when its column exists. Deterministic: no clock, every list
+in a fixed order, and a file is rewritten only when its bytes change.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+
+import duckdb
+import pyarrow as pa
+
+from . import config, schema
+
+VERSION = 1
+
+
+def commodity_values(codes: list[str], terms: dict[str, dict]) -> tuple[list[dict], dict[str, int]]:
+    """Facet values for the Commodity facet, and the raw code -> value index map.
+
+    A raw code that is an ontology term is that term. A raw code that spells a term's name
+    (``GOLD`` for Gold, ``COPPER`` for Copper) is folded into the term, since the ontology's own
+    name says so; nothing fuzzier is attempted (harmonising codes is the pipeline's job).
+    Every other raw code stays a value of its own in the ``unmapped`` category. Values are
+    ordered by category (the ontology's order of first appearance), then name, then code.
+    """
+    by_name = {str(t.get("name", "")).upper(): k for k, t in terms.items()}
+    raw_to_term = {c: (c if c in terms else by_name.get(c)) for c in sorted(set(codes))}
+    cats = list(dict.fromkeys(t["category"] for t in terms.values()))
+    keys = sorted({t or c for c, t in raw_to_term.items()},
+                  key=lambda k: (cats.index(terms[k]["category"]) if k in terms else len(cats), terms.get(k, {}).get("name", k), k))
+    values = [{"code": k, "name": terms[k]["name"] if k in terms else None, "category": terms[k]["category"] if k in terms else "unmapped",
+               "raw": sorted(c for c, t in raw_to_term.items() if (t or c) == k)} for k in keys]
+    pos = {k: i for i, k in enumerate(keys)}
+    return values, {c: pos[t or c] for c, t in raw_to_term.items()}
+
+
+def body(sites: pa.Table, names: dict[str, str], status_terms: dict, terms: dict) -> dict:
+    """The facet file's content for a gold sites table (any row order)."""
+    cols = {c: sites[c].to_pylist() for c in ("ama_id", "name", "lon", "lat", "status", "country", "admin1", "is_legacy",
+                                              "discovery_year", "has_production", "working_type", "commodity_codes")}
+    rows = sorted((r for r in zip(*cols.values()) if r[5] is not None), key=lambda r: r[0])
+    admins = sorted({r[6] for r in rows if r[6] is not None}) + ([None] if any(r[6] is None for r in rows) else [])
+    countries = sorted({r[5] for r in rows})
+    wtypes = list(schema.WORKING_TYPE) + [None]
+    prod = [True, False, None]
+    cvalues, cpos = commodity_values([c for r in rows for c in (r[11] or [])], terms)
+    flat, per_row = [], []
+    for r in rows:
+        idx = sorted({cpos[c] for c in (r[11] or [])})
+        per_row.append(len(idx)); flat.extend(idx)
+    return {
+        "version": VERSION, "n": len(rows),
+        "id": [r[0][4:] for r in rows],  # ama_id without the "AMA-" prefix
+        "name": [r[1] or "" for r in rows],
+        "lon": [round(r[2], 5) for r in rows], "lat": [round(r[3], 5) for r in rows],
+        "legacy": [1 if r[7] else 0 for r in rows],
+        "year": [r[8] or 0 for r in rows],
+        "status": {"values": list(schema.STATUS), "labels": [status_terms.get(s, {}).get("label", s) for s in schema.STATUS],
+                   "legacy": [s in schema.LEGACY_STATUS for s in schema.STATUS], "i": [schema.STATUS.index(r[4]) for r in rows]},
+        "country": {"values": countries, "names": [names.get(c, c) for c in countries], "i": [countries.index(r[5]) for r in rows]},
+        "admin1": {"values": admins, "names": [names.get(a, a) if a else None for a in admins],
+                   "country": [a.split("-")[0] if a else None for a in admins], "i": [admins.index(r[6]) for r in rows]},
+        "production": {"values": prod, "i": [prod.index(r[9]) for r in rows]},
+        "working_type": {"values": wtypes, "i": [wtypes.index(r[10]) for r in rows]},
+        "commodity": {"values": cvalues, "n": per_row, "v": flat},
+    }
+
+
+def region_names(gold: pathlib.Path, index: dict) -> dict[str, str]:
+    """Display names for country and region codes: gold's regions file, else the catalogue."""
+    names: dict[str, str] = {}
+    if index.get("regions") and (gold / index["regions"]).exists():
+        reg = json.loads((gold / index["regions"]).read_text())
+        names.update({c["code"]: c["name"] for c in reg.get("countries", []) if c.get("name")})
+        names.update({r["code"]: r["name"] for r in reg.get("regions", []) if r.get("name")})
+        return names
+    for code, c in sorted(config.countries().items()):
+        names[code] = c.get("name", code)
+        names.update(c.get("admin1") or {})
+    return names
+
+
+def _write(path: pathlib.Path, text: str) -> None:
+    """Write only when the bytes differ, so an unchanged rebuild touches nothing."""
+    data = text.encode()
+    if not (path.exists() and path.read_bytes() == data):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+
+def write(gold: pathlib.Path | None = None) -> dict:
+    gold = gold or (config.DATA / "gold")
+    index = json.loads((gold / "index.json").read_text())
+    files = [str(gold / e["path"]) for e in index["sites"]]
+    sites = duckdb.connect().sql(f"SELECT * FROM read_parquet({files!r})").to_arrow_table()
+    b = body(sites, region_names(gold, index), config.ontology("site_status")["terms"], config.ontology("commodity")["terms"])
+    _write(gold / "explore" / "all.json", json.dumps(b, separators=(",", ":"), sort_keys=True) + "\n")
+    out = {"version": VERSION, "all": {"path": "explore/all.json", "n": b["n"]}}
+    _write(gold / "explore" / "index.json", json.dumps(out, indent=2, sort_keys=True) + "\n")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    out = write()
+    print(f"explore: {out['all']['n']} sites -> data/gold/{out['all']['path']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

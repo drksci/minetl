@@ -4,6 +4,7 @@
 name: size_class
 label: Size class
 description: Harmonised size or significance of a site
+version: 1
 terms:
   5: {label: World class, description: 'Of world-wide significance, or giant'}
   4: {label: Major, description: 'Of national significance, or large'}

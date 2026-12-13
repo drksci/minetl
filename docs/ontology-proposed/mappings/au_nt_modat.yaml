@@ -1,0 +1,55 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of
+# catalog/mappings/au_nt_modat.yaml. Counts in comments are silver rows at commit 4a27aa0.
+source_id: au_nt_modat
+fields_add:
+  size_class_raw: {from: OCCUR_SIZE, confidence: 1.0, pinned: false}
+harmonise:
+  site_kind:
+    vocabulary: site_kind
+    vocabulary_version: 2
+    confidence: 0.7
+    pinned: false
+    rules:   # first match wins; every distinct combination of these columns must match one rule
+      - {when: {status_raw: [Ceased mine, Historical workings]}, then: MINE}   # 934; judgement J6: historical workings counted as a mine
+      - {when: {status_raw: [Deposit]}, then: DEPOSIT}   # 319
+      - {when: {status_raw: [Prospect]}, then: PROSPECT}   # 36
+      - {when: {status_raw: [Mineral occurrence, Show]}, then: OCCURRENCE}   # 2,172
+  commodity:
+    vocabulary: commodity
+    vocabulary_version: 2
+    from: commodity_codes
+    names: true   # true: a token not in `map` is looked up in the commodity names and aliases
+    confidence: 0.8
+    pinned: false
+    map: {}
+    # 58 distinct tokens resolve through names and aliases; each is listed with its count in
+    # docs/ontology-proposed/commodity-tokens.md
+  size_class:
+    vocabulary: size_class
+    vocabulary_version: 1
+    from: size_class_raw
+    basis: deposit
+    confidence: 0.7   # the ladder across sources is a reviewed judgement (SPEC-INTEREST section 2)
+    pinned: false
+    map:   # every distinct value: 1 to 5, or ~ (the source says the size is not known)
+      Large: 4   # 23
+      Medium: 3   # 174
+      Small: 2   # 268
+      Occurrence only: 1   # 2,840
+      Occurrence Only: 1   # 44
+      Unknown: ~   # 44
+  working_type:
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: working_type_raw
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)
+      Open Cut: OPEN_CUT   # 419
+      Underground: UNDERGROUND_UNSPECIFIED   # 305
+      Surface: SURFACE_UNSPECIFIED   # 299
+      Open Cut/Underground: [OPEN_CUT, UNDERGROUND_UNSPECIFIED]   # 157
+      Surface/Underground: [SURFACE_UNSPECIFIED, UNDERGROUND_UNSPECIFIED]   # 6
+      Open cut: OPEN_CUT   # 1

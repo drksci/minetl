@@ -61,6 +61,8 @@ QUALIFIER_TOKENS = ["NORTH", "SOUTH", "EAST", "WEST", "CENTRAL", "UPPER", "LOWER
 RULE_RANK = {"pin": 0, "xref": 1, "name_exact": 2, "name_geo": 3}
 RULE_RANK_SQL = "CASE rule " + " ".join(f"WHEN '{k}' THEN {v}" for k, v in RULE_RANK.items()) + " END"
 EARTH_RADIUS_M = 6371008.8
+# SPEC section 9: a feature with no site reference joins the nearest gold site within this radius.
+FEATURE_LINK_M = 250.0
 
 HAVERSINE_SQL = (
     "2 * {r} * asin(sqrt(pow(sin(radians({lat2} - {lat1}) / 2), 2) + "
@@ -573,6 +575,80 @@ def build(con: duckdb.DuckDBPyConnection | None = None) -> tuple[pa.Table, pa.Ta
     return survive(con or connect())
 
 
+# --------------------------------------------------------------------------- features (SPEC section 9)
+
+
+def link_features(
+    sites: pa.Table,
+    members: pa.Table,
+    sources: dict[str, dict] | None = None,
+    silver_glob: str | None = None,
+) -> pa.Table:
+    """Gold features: every silver feature row (one row per feature, `schema.GOLD_FEATURES`) with its site.
+
+    Link, in order: `ref`, the source's own site reference (catalogue `site_ref_source` names the site source;
+    the reference is a native id of it, resolved through `members` to the gold site; any distance); `nearest`,
+    the closest gold site position within FEATURE_LINK_M (ties: smaller `ama_id`); else `none` (ama_id null).
+    A feature never creates, moves or retires a site: it reads the finished sites and members.
+    Blocking is the 3 x 3 block of CELL_DEG cells around the feature, which covers 250 m at any latitude
+    inside a catalogued country (a longitude cell is still over 250 m wide at 75 degrees)."""
+    sources = sources if sources is not None else config.feature_sources()
+    glob = silver_glob or str(config.DATA / "silver_features" / "*" / "*.parquet")
+    con = duckdb.connect()
+    con.create_function("ama_id", ama_id, ["VARCHAR"], "VARCHAR")
+    con.execute(f"CREATE TABLE f AS SELECT * FROM read_parquet('{glob}')")
+    con.register("g_in", sites.select(["ama_id", "lon", "lat"]))
+    con.register("m_in", members.select(["ama_id", "site_uid"]))
+    con.execute("CREATE TABLE g AS SELECT * FROM g_in")
+    con.execute("CREATE TABLE m AS SELECT * FROM m_in")
+    refs = sorted((sid, s["site_ref_source"]) for sid, s in sources.items() if s.get("site_ref_source"))
+    con.execute("CREATE TABLE fsrc (source_id VARCHAR, ref_source VARCHAR)")
+    if refs:
+        con.executemany("INSERT INTO fsrc VALUES (?, ?)", refs)
+    con.execute(
+        f"""CREATE TABLE by_ref AS
+            SELECT f.feature_uid, m.ama_id,
+                   CASE WHEN f.lon IS NULL THEN NULL ELSE {haversine_sql('f', 'g')} END AS dist_m
+            FROM f JOIN fsrc USING (source_id)
+            JOIN m ON m.site_uid = fsrc.ref_source || ':' || f.site_native_ref
+            JOIN g ON g.ama_id = m.ama_id
+            WHERE f.site_native_ref IS NOT NULL"""
+    )
+    con.execute(
+        f"""CREATE TABLE fexp AS
+            SELECT feature_uid, lon, lat, cy + dy AS ncy, cx + dx AS ncx
+            FROM (SELECT feature_uid, lon, lat,
+                         CAST(floor(lat / {CELL_DEG}) AS BIGINT) AS cy, CAST(floor(lon / {CELL_DEG}) AS BIGINT) AS cx
+                  FROM f WHERE lon IS NOT NULL AND lat IS NOT NULL AND feature_uid NOT IN (SELECT feature_uid FROM by_ref))
+            CROSS JOIN range(-1, 2) a(dy) CROSS JOIN range(-1, 2) b(dx)"""
+    )
+    con.execute(
+        f"""CREATE TABLE gcell AS
+            SELECT ama_id, lon, lat, CAST(floor(lat / {CELL_DEG}) AS BIGINT) AS cy, CAST(floor(lon / {CELL_DEG}) AS BIGINT) AS cx FROM g"""
+    )
+    con.execute(
+        f"""CREATE TABLE nearest AS
+            SELECT feature_uid, ama_id, dist_m FROM (
+              SELECT feature_uid, ama_id, dist_m,
+                     row_number() OVER (PARTITION BY feature_uid ORDER BY dist_m, ama_id) AS rn
+              FROM (SELECT e.feature_uid, c.ama_id, {haversine_sql('e', 'c')} AS dist_m
+                    FROM fexp e JOIN gcell c ON c.cy = e.ncy AND c.cx = e.ncx)
+              WHERE dist_m <= {FEATURE_LINK_M})
+            WHERE rn = 1"""
+    )
+    out = con.sql(
+        """SELECT f.feature_uid, f.source_id, f.native_id,
+                  coalesce(r.ama_id, n.ama_id) AS ama_id,
+                  CASE WHEN r.ama_id IS NOT NULL THEN 'ref' WHEN n.ama_id IS NOT NULL THEN 'nearest' ELSE 'none' END AS link_rule,
+                  round(coalesce(r.dist_m, n.dist_m), 1) AS link_distance_m,
+                  f.site_native_ref, f.feature_type, f.feature_type_raw, f.condition_raw, f.hazard_raw,
+                  f.remediation_status, f.depth_m, f.lon, f.lat, f.coord_crs_src, f.country, f.admin1, f.licence
+           FROM f LEFT JOIN by_ref r USING (feature_uid) LEFT JOIN nearest n USING (feature_uid)
+           ORDER BY f.feature_uid"""
+    ).to_arrow_table()
+    return out.cast(schema.GOLD_FEATURES)
+
+
 # --------------------------------------------------------------------------- writing
 
 
@@ -607,10 +683,32 @@ def regions(entries: list[dict]) -> dict:
     return {"countries": [countries[k] for k in sorted(countries)], "regions": regs}
 
 
-def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path) -> dict:
+def write_features(store: Store, features: pa.Table) -> list[dict]:
+    """features/<country>/<admin1>.parquet, like sites (`_` for unknown); returns the index entries."""
+    admin_col = pa.compute.fill_null(features["admin1"], "_")
+    country_col = pa.compute.fill_null(features["country"], "_")
+    keys = sorted(set(zip(country_col.to_pylist(), admin_col.to_pylist())))
+    entries, keep = [], set()
+    for country, admin1 in keys:
+        mask = pa.compute.and_(pa.compute.equal(country_col, country), pa.compute.equal(admin_col, admin1))
+        part = features.filter(mask)
+        rel = f"features/{country}/{admin1}.parquet"
+        _write(store, f"{GOLD}/{rel}", transform.to_parquet(part))
+        keep.add(f"{GOLD}/{rel}")
+        linked = part.num_rows - pa.compute.sum(pa.compute.equal(part["link_rule"], "none")).as_py()
+        entries.append({"country": None if country == "_" else country, "admin1": None if admin1 == "_" else admin1,
+                        "path": rel, "rows": part.num_rows, "linked": linked})
+    for stale in store.list(f"{GOLD}/features/"):
+        if stale.uri.endswith(".parquet") and stale.uri not in keep:
+            store.delete(stale.uri)
+    return entries
+
+
+def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path, features: pa.Table | None = None) -> dict:
     """Write the gold layer through the storage port (``ama://gold/...``).
 
-    ``out`` is a Store, or a directory that becomes the ``gold`` layer (tests).
+    ``out`` is a Store, or a directory that becomes the ``gold`` layer (tests). `features`, when given, adds
+    features/<country>/<admin1>.parquet and a `features` list to index.json (additive: nothing else changes).
     """
     store = local_layer("gold", out) if isinstance(out, pathlib.Path) else out
     # One sites file per country/region keeps every file small and lets a reader fetch one
@@ -640,6 +738,8 @@ def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path) -> dict
     _write(store, f"{GOLD}/regions.json", (json.dumps(regions(index["sites"]), indent=2, sort_keys=True) + "\n").encode())
     index["regions"] = "regions.json"
     index.update(_points(store, sites))
+    if features is not None:
+        index["features"] = write_features(store, features)
     _write(store, f"{GOLD}/index.json", (json.dumps(index, indent=2, sort_keys=True) + "\n").encode())
     return index
 
@@ -911,12 +1011,17 @@ def main(argv: list[str] | None = None) -> int:
     if sites["ama_id"].null_count or len(set(ids)) != len(ids):
         print("gold: ama_id is not unique", file=sys.stderr)
         return 1
-    index = write(sites, members, open_store())
+    sources = config.feature_sources()
+    features = link_features(sites, members, sources) if sources and list((config.DATA / "silver_features").glob("*/*.parquet")) else None
+    index = write(sites, members, open_store(), features)
     rules = dict(con.execute("SELECT rule, count(*) FROM accepted GROUP BY 1 ORDER BY 1").fetchall())
     print(
         f"gold: sites={sites.num_rows} legacy={sum(i['legacy'] for i in index['sites'])} members={members.num_rows} "
         f"merged_edges={sum(rules.values())} " + " ".join(f"{k}={v}" for k, v in rules.items())
     )
+    if features is not None:
+        by = dict(duckdb.sql("SELECT link_rule, count(*) FROM features GROUP BY 1 ORDER BY 1").fetchall())
+        print(f"gold: features={features.num_rows} " + " ".join(f"{k}={v}" for k, v in by.items()))
     if report_path:
         previous = report_path.read_text() if report_path.exists() else ""
         report_path.write_text(render_report(con, sites, previous))

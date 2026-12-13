@@ -52,6 +52,19 @@ for (const f of walk(path.join(root, "site"))) {
 }
 check(bad.length === 0, `site/ has no absolute asset URL, localhost, or literal in app.css ${bad.join("; ")}`);
 
+// Regions arrive only through data (DECISIONS D67): no region name or code is written in site/.
+// The credit "c/o QLD Abandoned Mines" is the name of a channel, not a region, and is set aside.
+{
+  const reg = JSON.parse(fs.readFileSync(path.join(root, "data/gold/regions.json"), "utf8"));
+  const words = reg.regions.flatMap((r) => [r.code, r.name, r.code.split("-").pop()]);
+  const hits = [];
+  for (const f of walk(path.join(root, "site")).filter((x) => /\.(js|html)$/.test(x))) {
+    const t = fs.readFileSync(f, "utf8").replace(/c\/o QLD Abandoned Mines/g, "");
+    for (const w of words) if (new RegExp(`(^|[^A-Za-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9]|$)`).test(t)) hits.push(`${path.basename(f)}: ${w}`);
+  }
+  check(hits.length === 0, `no region name or code is hard-coded in site/ ${hits.join("; ")}`);
+}
+
 // Regression: the map must open over the catalogued countries (index.json extent), not the
 // world, and points must be drawn from the compact points file before the query engine.
 async function checkOpening(page) {
@@ -119,7 +132,13 @@ async function run(label, baseUrl, opts = {}) {
   const reload = async () => { await markInflight(); await page.reload(); await ready(); await page.waitForLoadState("networkidle", { timeout: 120000 }); navigating = false; };
   const count = () => page.$eval("#count", (e) => Number(e.dataset.count));
 
-  await page.goto(baseUrl); await ready();
+  await page.goto(baseUrl);
+  // First run: the site induction opens once, over a map that is already loading.
+  await page.waitForSelector("dialog#induction[open]", { timeout: 30000 }).catch(() => {});
+  check(await page.isVisible("dialog#induction[open]") && /Site induction/.test(await page.textContent("dialog#induction")) && /Built by Buck and John c\/o QLD Abandoned Mines/.test(await page.textContent("dialog#induction")),
+    "site induction shows on the first visit, with the credit");
+  if (await page.isVisible("#ind-ok")) await page.click("#ind-ok");
+  await ready();
   await page.waitForFunction(() => Number(document.querySelector("#count").dataset.count) > 0, null, { timeout: 60000 });
   const n0 = await count();
   check(n0 > 0, `atlas loads with ${n0} sites`);
@@ -145,24 +164,131 @@ async function run(label, baseUrl, opts = {}) {
     await browser.close();
     return;
   }
-  const outside = await page.evaluate(() => [...document.querySelectorAll("#country option")].some((o) => o.value === "_outside"));
-  check(outside, "sites outside catalogued countries are offered only as an explicit choice");
+  await settle();
+  const rail = await page.$eval("#rail", (r) => [r.scrollHeight, r.clientHeight]);
+  check(rail[0] <= rail[1] + 1, `filter panel fits without scrolling at 1280x900 (${rail[0]} of ${rail[1]} px)`);
+  const outside = await page.evaluate(() => !!document.querySelector('#crumbs a[href="#/outside"]') && !document.querySelector('#crumbs a[href="#/outside"]').offsetParent);
+  check(outside, "sites outside catalogued countries are offered only as an explicit choice (a link in the area menu, not in the map)");
 
-  await page.selectOption("#view", "all");
+  // Legacy only is a default chip; removing it shows every status (was the "view" select).
+  await page.click('#chips .chip-x[aria-label="Remove Legacy only"]');
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) > n, n0);
   const n1 = await count();
-  check(n1 > n0 && /view=all/.test(page.url()), `view=all changes count (${n0} -> ${n1}) and hash`);
-  const opt = await page.$eval("#admin1", (s) => [...s.options].find((o) => o.value)?.value);
-  await page.selectOption("#admin1", opt);
+  check(n1 > n0 && /leg=0/.test(page.url()), `removing "Legacy only" changes count (${n0} -> ${n1}) and URL`);
+  // the region with the most sites (a small one may hold none of what later checks look for)
+  const opt = await page.$$eval('#facets .fv[data-f="admin1"]', (bs) => bs.sort((a, b) => Number(b.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")) - Number(a.querySelector(".fv-n").textContent.replace(/[^0-9]/g, "")))[0].dataset.v);
+  await page.click(`#facets .fv[data-f="admin1"][data-v="${opt}"]`);
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) < n, n1);
   const n2 = await count();
-  check(n2 < n1 && page.url().includes("admin1="), `region ${opt} narrows count (${n1} -> ${n2}) and hash`);
-  await reload(); await ready();
-  await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) === n, n2);
-  check((await page.$eval("#admin1", (s) => s.value)) === opt, "filters restored from the hash on reload");
+  check(n2 < n1 && page.url().includes("a1="), `state ${opt} narrows count (${n1} -> ${n2}) and URL`);
+
+  // "+ Filter" finds a value in any facet; the commodity editor excludes with its switch.
+  await page.click("#add-filter");
+  await page.fill(".menu-pop .mp-q", "alluvial");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction((n) => /[?&]k=alluvial/.test(location.hash) && Number(document.querySelector("#count").dataset.count) !== n, n2, { timeout: 15000 }).catch(() => {});
+  const nK = await count();
+  check(nK > 0 && nK < n2, `"+ Filter" search adds Type: Alluvial (${n2} -> ${nK})`);
+  await page.click('#chips .chip-b[data-edit="kind"]').catch(() => {});
+  await page.evaluate(() => document.querySelector("#facets .bar-more[data-edit]").click());
+  await page.waitForSelector(".pop.editor:not([hidden]) .ed-i");
+  await page.click('.pop.editor [data-mode="exclude"]');
+  await page.click('.pop.editor .ed-i[data-v="AU"]');
+  const excluded = await page.waitForFunction(() => /[?&]cx=AU/.test(location.hash) && /not Gold/.test(document.querySelector("#chips").textContent), null, { timeout: 15000 }).then(() => true, () => false);
+  check(excluded, "commodity editor excludes a value; the chip reads it as a sentence");
+  await page.keyboard.press("Escape");
+
+  // Live counts: each count shown equals a brute-force count over the facet file in the page,
+  // under several facets at once (OR within a facet, AND between, exclusions AND NOT).
+  await page.evaluate(() => { location.hash = "#/?a1=AU-SA,AU-NSW&c=AU,CU&cx=FE&y=1850-1950&leg=0"; });
+  await page.waitForFunction(() => document.body.dataset.ready === "1" && window.ama.state().cExc.includes("FE") && window.ama.result() && window.ama.result().total >= 0);
+  await page.waitForTimeout(400);
+  const brute = await page.evaluate(() => {
+    const { X, meta } = window.ama, s = window.ama.state();
+    const codes = meta.commodity.values.map((v) => v.code);
+    const has = (i, set) => { for (let k = X.coff[i]; k < X.coff[i + 1]; k++) if (set.includes(codes[X.cval[k]])) return true; return false; };
+    const pass = {
+      legacy: (i) => !s.legacy || X.legacy[i] === 1,
+      status: (i) => !s.status.length || s.status.includes(meta.status.values[X.status[i]]),
+      admin1: (i) => !s.admin1.length || s.admin1.includes(meta.admin1.values[X.admin1[i]] ?? "_none"),
+      commodity: (i) => (!s.cInc.length || has(i, s.cInc)) && !has(i, s.cExc),
+      year: (i) => !s.year || (X.year[i] > 0 && X.year[i] >= s.year[0] && X.year[i] <= s.year[1]),
+    };
+    const others = (skip) => (i) => Object.entries(pass).every(([k, f]) => k === skip || f(i));
+    const N = X.lat.length;
+    let total = 0, gold = 0, closed = 0, nsw = 0;
+    const gi = codes.indexOf("AU"), ci = meta.status.values.indexOf("CLOSED"), ni = meta.admin1.values.indexOf("AU-NSW");
+    for (let i = 0; i < N; i++) {
+      if (others(null)(i)) total++;
+      if (others("commodity")(i)) for (let k = X.coff[i]; k < X.coff[i + 1]; k++) if (X.cval[k] === gi) gold++;
+      if (others("status")(i) && X.status[i] === ci) closed++;
+      if (others("admin1")(i) && X.admin1[i] === ni) nsw++;
+    }
+    const shown = (sel) => Number(document.querySelector(sel).textContent.replace(/[^0-9]/g, ""));
+    return { total, gold, closed, nsw, shownTotal: Number(document.querySelector("#count").dataset.count),
+      shownGold: shown('#facets .fv[data-f="commodity"][data-v="AU"] .fv-n'), shownClosed: shown('#facets .fv[data-f="status"][data-v="CLOSED"] .fv-n'), shownNsw: shown('#facets .fv[data-f="admin1"][data-v="AU-NSW"] .fv-n') };
+  });
+  check(brute.total === brute.shownTotal && brute.gold === brute.shownGold && brute.closed === brute.shownClosed && brute.nsw === brute.shownNsw && brute.total > 0,
+    `facet counts equal a brute-force count in the page (total ${brute.shownTotal}/${brute.total}, Gold ${brute.shownGold}/${brute.gold}, Closed ${brute.shownClosed}/${brute.closed}, NSW ${brute.shownNsw}/${brute.nsw})`);
+
+  // Facet update budget: toggle a value several times and read the measured round trip. Measured
+  // once the background query engine has finished loading, so the figure is the explorer's own
+  // (on a two-core CI runner the engine's start-up competes for CPU).
+  await page.waitForFunction(() => document.body.dataset.dbReady === "1", null, { timeout: 120000 });
+  const times = [];
+  const vals = await page.$$eval('#facets .fv[data-f="commodity"]', (b) => b.map((x) => x.dataset.v).filter((v) => v !== "AU" && v !== "CU").slice(0, 3));
+  for (const v of [vals[0], vals[1], vals[0], vals[1], vals[2], vals[2]]) {
+    const before = await page.evaluate(() => window.ama.result());
+    await page.click(`#facets .fv[data-f="commodity"][data-v="${v}"]`, { force: true }).catch(async () => { await page.evaluate((x) => document.querySelector(`#facets .fv[data-f="commodity"][data-v="${x}"]`).click(), v); });
+    await page.waitForFunction((b) => window.ama.result() !== b, before).catch(() => {});
+    times.push(Number(await page.evaluate(() => document.body.dataset.facetMs)));
+    // let the map finish redrawing before the next toggle, so each update is measured on its own
+    // (on a two-core runner an overlapping 136k-point redraw would be counted against the facets)
+    await page.waitForFunction(() => window.amaMap.loaded() && !window.amaMap.isMoving(), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  times.sort((a, b) => a - b);
+  const median = times[times.length >> 1];
+  check(median > 0 && median < 100, `facet update under 100 ms for ${await page.evaluate(() => window.ama.X.lat.length)} sites (median ${median} ms, all ${times.join(", ")} ms)`);
+
+  // Reload restores the same state from the URL: filters, sort, selection and map view.
+  await page.evaluate(() => { location.hash = "#/?a1=AU-SA&c=AU,CU&y=1840-1900&sort=year&v=138.6000,-34.0000,6.00"; });
+  await page.waitForFunction(() => window.ama.state().sort === "year" && window.ama.result());
+  await page.waitForTimeout(600);
+  const rowId = await page.$eval("#results .row", (r) => r.dataset.id);
+  await page.click(`#results .row[data-id="${rowId}"]`);
+  await page.waitForSelector("#drawer:not([hidden]) h2");
+  const snap = () => page.evaluate(() => { const s = window.ama.state(), c = window.amaMap.getCenter(); return { key: JSON.stringify([s.legacy, s.status, s.admin1, s.cInc, s.cExc, s.year, s.sort, s.sel]), count: Number(document.querySelector("#count").dataset.count), lon: c.lng, lat: c.lat, zoom: window.amaMap.getZoom(), drawer: document.querySelector("#drawer h2")?.textContent || "" }; });
+  const s1 = await snap();
+  await reload();
+  await page.waitForSelector("#drawer:not([hidden]) h2");
+  await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) === n, s1.count);
+  const s2 = await snap();
+  check(s1.key === s2.key && s1.count === s2.count && s1.drawer === s2.drawer && Math.abs(s1.lon - s2.lon) < 0.01 && Math.abs(s1.lat - s2.lat) < 0.01 && Math.abs(s1.zoom - s2.zoom) < 0.05,
+    `reload restores filters, sort, selected site "${s2.drawer}" and map view from the URL`);
+  check(!(await page.isVisible("dialog#induction[open]")), "site induction does not show again on this device");
+
+  // The drawer opens over the results: the map stays, same canvas, same size (no layout shift).
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#drawer", { state: "hidden" });
+  const mapBefore = await page.evaluate(() => { const c = window.amaMap.getCanvas(); c.dataset.probe = "1"; const r = document.querySelector("#map").getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+  await page.click("#results .row");
+  await page.waitForSelector("#drawer:not([hidden]) h2");
+  const mapAfter = await page.evaluate(() => { const r = document.querySelector("#map").getBoundingClientRect(); return { rect: [r.x, r.y, r.width, r.height], same: window.amaMap.getCanvas().dataset.probe === "1" && document.querySelector("#map canvas").dataset.probe === "1", visible: !!document.querySelector("#map").offsetParent }; });
+  check(mapAfter.same && mapAfter.visible && JSON.stringify(mapAfter.rect) === JSON.stringify(mapBefore), "site drawer opens without replacing or moving the map");
+  const tabs = await page.$$eval("#drawer [role=tab]", (t) => t.map((x) => x.textContent.trim().split(/\s/)[0]));
+  check(tabs.join() === "Summary,Sources,Nearby", `drawer has Summary, Sources and Nearby tabs (${tabs.join(", ")})`);
+  await page.click('#drawer [data-tab="sources"]');
+  await page.waitForSelector("#tp-sources .src", { timeout: 120000 });
+  check(/CC-BY-4\.0|CC BY/.test(await page.textContent("#tp-sources")), "drawer Sources tab lists member records with licence and attribution");
+  await page.keyboard.press("Escape");
+  check(await page.isHidden("#drawer"), "Esc closes the drawer");
+  await page.keyboard.press("/");
+  check(await page.evaluate(() => document.activeElement && document.activeElement.id === "q"), '"/" focuses the search box');
+  await page.keyboard.press("Escape");
 
   // a real ama_id, read from the data through the page's own list
-  const id = await page.$eval("#rows tr", (tr) => tr.dataset.id);
+  const id = await page.$eval("#results .row", (r) => r.dataset.id);
   await markInflight();
   await page.evaluate((i) => { location.hash = `#/site/${i}`; }, id);
   await reload(); await ready();
@@ -186,6 +312,26 @@ async function run(label, baseUrl, opts = {}) {
   await reload(); await ready();
   await page.waitForSelector("#page .card");
   check((await page.$$("#page .card")).length >= 7 && (await page.$$("#page .card table tbody tr")).length > 20, "sources page lists every source with status maps");
+
+  // Phone: the map fills the screen, filters and results are sheets, the drawer a full sheet;
+  // nothing may scroll sideways in any of those states.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    const ph = await ctx.newPage();
+    ph.on("pageerror", (e) => errors.push(`phone: ${e}`));
+    await ph.goto(baseUrl + "#/?a1=AU-QLD");
+    await ph.waitForSelector("dialog#induction[open]");
+    await ph.click("#ind-ok");
+    await ph.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+    const wide = () => ph.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const w = [await wide()];
+    await ph.click('[data-sheet-btn="facets"]'); await ph.waitForSelector("#rail", { state: "visible" }); w.push(await wide());
+    await ph.click('[data-sheet-btn="results"]'); await ph.waitForSelector("#results .row"); w.push(await wide());
+    await ph.click("#results .row"); await ph.waitForSelector("#drawer:not([hidden]) h2"); w.push(await wide());
+    const full = await ph.evaluate(() => { const r = document.querySelector("#drawer").getBoundingClientRect(); return r.height >= window.innerHeight * 0.9; });
+    check(w.every((x) => x <= 0) && full, `phone 390x844: no horizontal scroll (map, filters sheet, results sheet, drawer: ${w.join(", ")}); drawer is full height`);
+    await ctx.close();
+  }
 
   check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
   check(failed.length === 0, `no failed requests to the app ${failed.slice(0, 3).join(" | ")}`);

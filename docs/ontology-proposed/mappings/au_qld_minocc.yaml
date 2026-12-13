@@ -1,0 +1,236 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of
+# catalog/mappings/au_qld_minocc.yaml. Counts in comments are silver rows at commit 4a27aa0.
+source_id: au_qld_minocc
+fields_add:
+  size_class_raw: {from: deposit_size, confidence: 1.0, pinned: false}
+harmonise:
+  site_kind:
+    vocabulary: site_kind
+    vocabulary_version: 2
+    confidence: 0.8
+    pinned: false
+    rules:   # first match wins; every distinct combination of these columns must match one rule
+      - {when: {working_type_raw: [PROCESSING PLANT (OPERATIONAL OR ABANDONED)], status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE]}, then: TREATMENT}   # 5
+      - {when: {working_type_raw: [MINE DUMP, MINE TAILINGS, DAM], status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE]}, then: INFRASTRUCTURE}   # 51
+      - {when: {working_type_raw: [QUARRY, GRAVEL SCRAPE], status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE, ~]}, then: QUARRY}   # 412
+      - {when: {working_type_raw: [PIT, PITS, ALLUVIAL WORKINGS, COSTEAN, TRENCH, EXCAVATION (UNSPECIFIED), STREAM/CREEK/RIVER, GULLY/WASHOUT, BEACH, SHORELINE/COASTLINE, COASTLINE], status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE]}, then: WORKINGS}   # 685
+      - {when: {status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE]}, then: MINE}   # 15,017
+      - {when: {working_type_raw: [PROSPECT, PIT, PITS, COSTEAN, TRENCH, EXCAVATION (UNSPECIFIED), ALLUVIAL WORKINGS, GRAVEL SCRAPE], status_raw: [MINERAL OCCURRENCE]}, then: PROSPECT}   # 1,613
+      - {when: {status_raw: [MINERAL OCCURRENCE, ~]}, then: OCCURRENCE}   # 3,597
+  commodity:
+    vocabulary: commodity
+    vocabulary_version: 2
+    from: commodity_codes
+    names: false   # true: a token not in `map` is looked up in the commodity names and aliases
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct token: term, list of terms, or ~ (not a commodity, ignored)
+      AU: AU   # 10,058
+      CU: CU   # 5,487
+      SN: SN   # 3,648
+      AG: AG   # 3,038
+      PB: PB   # 1,680
+      W: W   # 1,142
+      ZN: ZN   # 948
+      OP: OPAL   # 601
+      MO: MO   # 484
+      U: U   # 406
+      LST: LIME   # 352
+      SB: SB   # 340
+      SAPP: SAPH   # 256
+      BI: BI   # 212
+      MN: MN   # 207
+      FL: FLUOR   # 190
+      QR: STONE   # 187
+      CO: CO   # 151
+      FE: FE   # 121
+      ZIR: ZR   # 117
+      BLST: DIMSTONE   # 115
+      BX: BAUX   # 108
+      MT: FE   # 101
+      GV: GRAVEL   # 100
+      NI: NI   # 93
+      IM: ILMENITE   # 83
+      AS: AS   # 80
+      RUT: RUTILE   # 72
+      BKCY: CLAY   # 71
+      HG: HG   # 70
+      KAO: KAOL   # 69
+      SD: SAND   # 62
+      MARB: DIMSTONE   # 58
+      ELIM: LIME   # 50
+      SIO: SILICA   # 48
+      SIS: SILICA   # 46
+      CHR: CR   # 41
+      PHR: PHOS   # 38
+      MZ: REE   # 34
+      SST: STONE   # 34
+      GR: STONE   # 31
+      V: V   # 28
+      PT: PT   # 27
+      BER: BE   # 26
+      MI: MICA   # 26
+      DIAT: DIATO   # 25
+      OSH: SHALE   # 24
+      CY: CLAY   # 22
+      TA: TA   # 21
+      TPZ: GEMS   # 21
+      BAR: BARITE   # 18
+      MS: MAGNESITE   # 18
+      IN: IN   # 17
+      REE: REE   # 17
+      BENT: BENT   # 16
+      LIME: LIME   # 16
+      AME: GEMS   # 15
+      GN: GARNET   # 15
+      GT: GR   # 15
+      GYP: GYPS   # 15
+      SF: SILICA   # 15
+      ST: DIMSTONE   # 15
+      AGGREG: STONE   # 13
+      Q: QTZ   # 12
+      PD: PD   # 11
+      RHEN: RE   # 11
+      SIL: QTZ   # 11
+      FS: FLSP   # 10
+      CHRY: GEMS   # 9
+      DMD: DIAM   # 9
+      TE: TE   # 9
+      WOL: OTHER   # 9
+      AE: GEMS   # 8
+      CHDY: GEMS   # 8
+      SC: SC   # 8
+      TH: TH   # 8
+      THEG: GEMS   # 8
+      Y: Y   # 8
+      FEST: FE   # 7
+      LI: LI   # 7
+      PERL: PERLITE   # 7
+      LCX: TI   # 6
+      NB: NB   # 6
+      TITMAG: FE   # 6
+      ZEOL: OTHER   # 6
+      AQUA: GEMS   # 5
+      ASB: ASBESTOS   # 5
+      CALC: LIME   # 5
+      CN: OTHER   # 5
+      JASP: GEMS   # 5
+      RHY: STONE   # 5
+      CD: CD   # 4
+      KY: OTHER   # 4
+      RHN: GEMS   # 4
+      SALT: SALT   # 4
+      AP: PHOS   # 3
+      CP: CLAY   # 3
+      ND: ND   # 3
+      OS: OS   # 3
+      PERD: GEMS   # 3
+      PY: SULPHUR   # 3
+      SP: GEMS   # 3
+      UNK: UNKNOWN   # 3
+      VE: VERM   # 3
+      ANDL: OTHER   # 2
+      BE: BE   # 2
+      DY: DY   # 2
+      GA: GA   # 2
+      GS: GEMS   # 2
+      LAN: LA   # 2
+      OPW: OPAL   # 2
+      PEAT: OTHER   # 2
+      PG: PGE   # 2
+      PW: GEMS   # 2
+      RM: OTHER   # 2
+      RUBY: RUBY   # 2
+      S: SULPHUR   # 2
+      SE: SE   # 2
+      SODA: OTHER   # 2
+      STAU: OTHER   # 2
+      TC: TALC   # 2
+      TI: TI   # 2
+      AL: AL   # 1
+      ALGIN: SHALE   # 1
+      AM: OTHER   # 1
+      ANOR: FLSP   # 1
+      ARAG: LIME   # 1
+      BR: OTHER   # 1
+      BTM: OIL   # 1
+      CE: CE   # 1
+      CHYC: GEMS   # 1
+      CORD: GEMS   # 1
+      DO: DOLO   # 1
+      HEM: FE   # 1
+      K: POTASH   # 1
+      LZL: GEMS   # 1
+      MOLY: MO   # 1
+      NACL: SALT   # 1
+      NEP: OTHER   # 1
+      OLN: GEMS   # 1
+      SODB: OTHER   # 1
+      SR: OTHER   # 1
+      TOU: GEMS   # 1
+      TQ: GEMS   # 1
+      ZR: ZR   # 1
+  size_class:
+    vocabulary: size_class
+    vocabulary_version: 1
+    from: size_class_raw
+    basis: deposit
+    confidence: 0.7   # the ladder across sources is a reviewed judgement (SPEC-INTEREST section 2)
+    pinned: false
+    map:   # every distinct value: 1 to 5, or ~ (the source says the size is not known)
+      GIANT: 5   # 8
+      LARGE: 4   # 171
+      MEDIUM: 3   # 330
+      SMALL: 2   # 722
+      VERY SMALL: 1   # 19,896
+  working_type:
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: working_type_raw
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)
+      MINE: ~   # 14,899
+      OUTCROP: ~   # 3,243
+      PROSPECT: ~   # 1,184
+      PIT: PIT   # 424
+      QUARRY: QUARRY   # 417
+      PITS: PIT   # 336
+      ALLUVIAL WORKINGS: ALLUVIAL   # 255
+      OPEN CUT: OPEN_CUT   # 102
+      DRILL SITE: DRILLHOLE   # 79
+      COSTEAN: COSTEAN   # 72
+      STREAM/CREEK/RIVER: ~   # 69
+      TRENCH: TRENCH   # 56
+      MINE DUMP: DUMP   # 48
+      FLOAT: ~   # 42
+      EXCAVATION (UNSPECIFIED): SURFACE_UNSPECIFIED   # 24
+      RIDGE: ~   # 14
+      SHORELINE/COASTLINE: ~   # 12
+      SOIL: ~   # 11
+      BEACH: ~   # 10
+      GRAVEL SCRAPE: BORROW_PIT   # 9
+      GULLY/WASHOUT: ~   # 8
+      ISOLATED HILL: ~   # 7
+      ROAD/HIGHWAY CUTTING: ~   # 7
+      SUB-OUTCROP: ~   # 6
+      PROCESSING PLANT (OPERATIONAL OR ABANDONED): PLANT   # 5
+      COASTLINE: ~   # 4
+      ESCARPMENT: ~   # 4
+      MINE TAILINGS: TAILINGS   # 4
+      DAM: DAM   # 3
+      DIAMOND DRILLHOLE: DRILLHOLE   # 3
+      SCREE: ~   # 3
+      TRACK: ~   # 3
+      BLUFF: ~   # 2
+      BOULDER(S): ~   # 2
+      CAPPING: ~   # 2
+      GORGE: ~   # 2
+      RUBBLE: ~   # 2
+      CLIFF: ~   # 1
+      MESA: ~   # 1
+      PERCUSSION DRILLHOLE: DRILLHOLE   # 1
+      RAILWAY CUTTING: ~   # 1
+      REEF (ROCKS SUBMERGED AT HIGH TIDE): ~   # 1

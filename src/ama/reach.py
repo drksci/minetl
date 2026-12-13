@@ -109,7 +109,7 @@ def probe(label: str, url: str, headers: dict | None = None) -> Result:
 def ingested_targets() -> list[tuple[str, str, dict]]:
     """One minimal request per already-ingested source, derived from the catalogue."""
     out = []
-    for src_id, s in sorted(config.sources().items()):
+    for src_id, s in sorted(config.all_sources().items()):
         kind, url = s["kind"], s["url"]
         if kind == "wfs":
             out.append((src_id, url + ("&" if "?" in url else "?") + GET_CAPS.lstrip("?"), {}))

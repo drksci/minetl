@@ -16,8 +16,8 @@ DATA = ROOT / "data"  # committed Parquet + manifests
 MANIFESTS = DATA / "manifests"
 
 
-def sources() -> dict[str, dict]:
-    """All sources from catalog/sources/<country>.yaml, keyed by globally unique id."""
+def all_sources() -> dict[str, dict]:
+    """Every source of every entity from catalog/sources/<country>.yaml, keyed by globally unique id."""
     out: dict[str, dict] = {}
     for path in sorted((CATALOG / "sources").glob("*.yaml")):
         for sid, src in (yaml.safe_load(path.read_text()) or {}).items():
@@ -27,6 +27,27 @@ def sources() -> dict[str, dict]:
                 raise ValueError(f"{sid}: id and country must match the file {path.name}")
             out[sid] = src
     return out
+
+
+def entity(src: dict) -> str:
+    return src.get("entity", "site")
+
+
+def sources() -> dict[str, dict]:
+    """The site sources (`entity: site`, the default): what resolution and the site data contract see."""
+    return {sid: s for sid, s in all_sources().items() if entity(s) == "site"}
+
+
+def feature_sources() -> dict[str, dict]:
+    """The `entity: feature` sources (SPEC section 9): workings and hazards that link to sites."""
+    return {sid: s for sid, s in all_sources().items() if entity(s) == "feature"}
+
+
+def silver_dir(source_id: str) -> pathlib.Path:
+    """Where a source's silver Parquet lives: features have their own schema and layer directory,
+    so a glob over data/silver (the site layer) never meets a feature file."""
+    layer = "silver_features" if entity(all_sources()[source_id]) == "feature" else "silver"
+    return DATA / layer / source_id
 
 
 def countries() -> dict[str, dict]:

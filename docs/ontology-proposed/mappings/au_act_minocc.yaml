@@ -1,0 +1,47 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of
+# catalog/mappings/au_act_minocc.yaml. Counts in comments are silver rows at commit 4a27aa0.
+source_id: au_act_minocc
+fields_add: {}
+harmonise:
+  site_kind:
+    vocabulary: site_kind
+    vocabulary_version: 2
+    confidence: 0.8
+    pinned: false
+    rules:   # first match wins; every distinct combination of these columns must match one rule
+      - {when: {site_class_raw: [Open Cut Quarry]}, then: QUARRY}   # 31
+      - {when: {site_class_raw: [Mine, Alluvial/Placer Mine]}, then: MINE}   # 20
+      - {when: {site_class_raw: [Deposit]}, then: DEPOSIT}   # 1
+      - {when: {site_class_raw: [Prospect]}, then: PROSPECT}   # 19
+      - {when: {site_class_raw: [Occurrence/Anomaly]}, then: OCCURRENCE}   # 5
+  commodity:
+    vocabulary: commodity
+    vocabulary_version: 2
+    from: commodity_codes
+    names: false   # true: a token not in `map` is looked up in the commodity names and aliases
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct token: term, list of terms, or ~ (not a commodity, ignored)
+      AU: AU   # 35
+      CMAT: STONE   # 31
+      CU: CU   # 8
+      FE: FE   # 4
+      PB: PB   # 4
+      AG: AG   # 2
+      ZN: ZN   # 2
+      MN: MN   # 1
+  working_type:
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: working_type_raw
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)
+      Open Cut Quarry: QUARRY   # 31
+      Prospect: ~   # 19
+      Alluvial/Placer Mine: ALLUVIAL   # 10
+      Mine: ~   # 10
+      Occurrence/Anomaly: ~   # 5
+      Deposit: ~   # 1

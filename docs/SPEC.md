@@ -92,8 +92,11 @@ src/ama/licences.py               generates docs/LICENCES.md and data/gold/sourc
 src/ama/checks.py                 drift and quality checks
 data/manifests/<source>.json      hash, counts, source schema
 data/bronze|silver/<source>/bucket-NN.parquet
+data/silver_features/<source>/bucket-NN.parquet   silver of `entity: feature` sources (section 9)
 data/gold/index.json, sources.json, site_members.parquet, points/{legacy,all}.json
 data/gold/sites/<country>/<admin1>.parquet
+data/gold/features/<country>/<admin1>.parquet     workings and hazards, linked to sites (section 9)
+catalog/pending/                  sources not ready to build (licence or data not confirmed); inert, read by no loader
 site/index.html                   static explorer; site/data -> ../data (symlink)
 scripts/build_site.sh             assembles dist/<base path>/ for deployment
 wrangler.jsonc                    Cloudflare Worker (static assets only)
@@ -126,6 +129,8 @@ python3 -m http.server -d site 8000       # then open http://localhost:8000/
 | silver | `data/silver/<source>/bucket-NN.parquet` | one per (source, native id) | `site_uid` | `schema.SILVER` |
 | gold | `data/gold/sites/<country>/<admin1>.parquet` | one per real-world site, any status | `ama_id` | `schema.GOLD_SITES` |
 | gold | `data/gold/site_members.parquet` | one per (site, member) | `ama_id, site_uid` | `schema.GOLD_MEMBERS` |
+| silver (features) | `data/silver_features/<source>/bucket-NN.parquet` | one per (source, native id) | `feature_uid` | `schema.SILVER_FEATURES` |
+| gold (features) | `data/gold/features/<country>/<admin1>.parquet` | one per feature | `feature_uid` | `schema.GOLD_FEATURES` |
 
 `data/gold/index.json` lists the gold site files with row counts, because HTTP readers
 cannot list a directory. Sites from a national source that have no region (none reported) are in
@@ -226,7 +231,13 @@ au_sa_mindep:
   min_in_bbox: 0.99           # optional quality floors (share of rows inside the country box,
   min_named: 0.9              #   share with a name); lowering one needs a written *_reason
   attach_only: false          # optional; true for a supplementary layer over another source (section 7)
+  site_ref_source: au_x_y     # optional, features: the site source whose native ids `site_native_ref` holds (section 9)
+  redact_emails: true         # optional: the fetcher replaces e-mail addresses in values by "[email removed]" (section 13)
 ```
+
+`config.sources()` returns the site sources only (`entity` absent or `site`; what resolution and
+`tests/test_data_contract.py` see); `config.feature_sources()` the `entity: feature` ones;
+`config.all_sources()` every source (fetch, pipeline, licences and checks use it).
 
 Fetcher contract: `FETCHERS[kind](src: dict) -> list[dict]`, each item
 `{"geometry": [lon, lat] | None, "properties": {source_field: json_scalar}}`. The
@@ -240,7 +251,7 @@ through the reserved names `_lon` and `_lat`.
 | `arcgis` (built) | `page_size` | layer `/query`, `where=1=1`, `outFields=*`, `outSR=4283`, `orderByFields=native_id`, `resultOffset` paging until `exceededTransferLimit` is absent |
 | `csv_zip` (built) | `member`, `encoding`, `coords` | download zip, read one CSV, all values as strings, empty string to null; `coords: {lon:, lat:}` or `{easting:, northing:, zone:, epsg_base:, to_epsg:}` |
 
-The manifest `data/manifests/<source>.json` holds `content_sha256`, `rows`, `sites`,
+The manifest `data/manifests/<source>.json` holds `content_sha256`, `rows`, `sites`, `fetched_rows` and `reported_rows` (the service's own count: ArcGIS `returnCountOnly`, WFS `numberMatched`, or the download's parsed rows; a fetch fails if they differ, unless the catalogue entry has a written `count_mismatch_reason`),
 `extra_rows_sharing_native_id`, per-bucket hashes, `schema` (field to
 `int|float|bool|string|null`), and the previous schema and row count. It is rewritten
 only when content changes.
@@ -334,7 +345,7 @@ maps:
 ```
 
 - Ops: none (copy, strings trimmed, empty to null), `split` (with `sep`), `map` (with
-  `map`), `lookup` (like `map`, but a value without an entry is null and the map is not tied to an enum; used for `admin1_reported`), `yn` (`Y`/`N` to bool), `int`, `float`, `upper`. `from:` may be a list meaning first
+  `map`), `lookup` (like `map`, but a value without an entry is null and the map is not tied to an enum; used for `admin1_reported`), `yn` (`Y`/`N` to bool), `int`, `float`, `upper`, `join` (`from` is a list; every non-blank value in order, joined by `sep`; null when there is none). `from:` may be a list meaning first
   non-null, and may be `_lon` or `_lat` for the record geometry. Each new op needs a unit
   test in `tests/test_transform.py`.
 - Required targets: `name, status, status_raw, lon, lat`; required constant:
@@ -349,6 +360,10 @@ maps:
 
 ### 6.3 The universe of discourse
 
+The full design of the universe of discourse (entities, the attribute registry, and the value
+model in which every value carries provenance and confidence) is [SPEC-UOD.md](SPEC-UOD.md)
+(D77). This section lists the vocabularies it uses.
+
 `catalog/ontology/` holds the controlled vocabulary that every source is harmonised
 into and every rule refers to. It carries over the useful core of Quinten's canonical
 ontology: the vocabularies, without the machinery that tried to derive them with a
@@ -357,12 +372,19 @@ language model.
 | File | Terms | Used by |
 |---|---|---|
 | `site_status` | AMA's nine statuses, each with its Quinten equivalent and whether it is legacy | silver `status`; tested equal to `schema.STATUS` |
-| `site_kind` | mine, deposit, prospect, occurrence, treatment, infrastructure, other | keeping non-mine rows out of ranking and the default view |
+| `site_kind` | 11 terms (version 2): mine, quarry, workings, treatment, deposit, prospect, occurrence, area, infrastructure, other, unknown; each has a `worked` flag | silver and gold `site_kind` (A1.4); keeping non-mine rows out of ranking |
 | `size_class` | a five-step ladder with the basis each source grades on | interest (SPEC-INTEREST) |
-| `working_type`, `working_category` | 84 working and feature types in seven groups (shaft, adit, stope, open pit, trench, costean, dump, tailings, battery ...) | the features layer; interest; hazards; 3D elements |
-| `working_status`, `mining_method`, `mining_era`, `deposit_type` | ported as they were | features, cards, deposit models |
-| `commodity` | 98 commodities by symbol with a category | cross-source commodity harmonisation |
+| `working_type`, `working_category` | 89 working and feature types (version 2) in seven groups (shaft, adit, stope, open pit, trench, costean, dump, tailings, battery ...). Every term has a `realm` | the features layer; interest; hazards; 3D elements; `working_types` and `working_realms` (A1.4) |
+| `working_realm` | 5 terms (version 1): underground, surface, infrastructure, exploration, other | separates underground from surface workings (the D74 `workings` scale) |
+| `working_status`, `mining_method`, `deposit_type` | ported as they were | features, cards, deposit models |
+| `mining_era` | ported, plus year bounds (version 2) | `era`, derived from `discovery_year` |
+| `commodity` | 106 commodities by symbol (version 2: 98 plus 8). Each has a `group`, and optional `aliases`; `compound_aliases` map a name to several terms | cross-source commodity harmonisation (`commodity_symbols`) |
+| `commodity_group` | 10 groups (version 1): precious, base, ferrous, tech, mineral sands, energy, gemstones, industrial, construction, other | `commodity_groups`; the commodity facet |
 | `occurrence_status` | Quinten's original status list | lineage only |
+
+Versions: from A1.4 every vocabulary file has an integer `version`, bumped when terms are
+added. Terms are never removed or renamed. A mapping's `harmonise:` block names the
+vocabulary version its rules were reviewed against (docs/SPEC-ONTOLOGY.md section 2).
 
 Rules: a mapping's `maps` may only produce terms that exist in the ontology (tested for
 status); terms are added, never renamed or repurposed; a source value with no fitting
@@ -619,9 +641,25 @@ pits, dumps and tailings (WA WABMINES, VIC shafts, QLD mine openings). Silver co
 condition_raw, hazard_raw, remediation_status, depth_m, lon, lat, coord_crs_src,
 country, admin1, licence, row_hash`. `feature_type` is one of `SHAFT, ADIT, PIT,
 OPEN_CUT, DUMP, TAILINGS, COSTEAN, SUBSIDENCE, OTHER`; `remediation_status` is
-`REMEDIATED, NOT_REMEDIATED, UNKNOWN`. Gold:
+`REMEDIATED, NOT_REMEDIATED, UNKNOWN`. A source value with no fitting `feature_type` is `OTHER`
+(and reported), a blank or unlisted remediation value is `UNKNOWN`: a blank is never read as "not
+remediated", and `*_raw` keeps what the source said. Gold:
 `data/gold/features/<country>/<admin1>.parquet`, with `ama_id` set from the source's own
 site reference where one exists, else the nearest gold site within 250 m, else null.
+
+Built (A1.3). Feature silver is `schema.SILVER_FEATURES` in `data/silver_features/<source>/` (the
+site data contract and `gold.load_silver` read `data/silver` only, so a feature file never meets
+them); `tests/test_feature_contract.py` is the same contract for feature sources. Gold is
+`schema.GOLD_FEATURES`: the silver columns (without `row_hash`) plus `ama_id`, `link_rule`
+(`ref`, `nearest` or `none`) and `link_distance_m`. `ref`: the catalogue's `site_ref_source`
+names the site source and `site_native_ref` is a native id of it, resolved through
+`site_members` (any distance). `nearest`: the closest gold site position within 250 m, ties to the
+smaller `ama_id`. Features are linked after sites and members are final, so they never create,
+move or retire a site: the site files are byte-identical with and without them
+(`tests/test_feature_contract.py::test_features_change_no_site_file`). `index.json` gains a `features` list
+(`country, admin1, path, rows, linked`); nothing else in it changes except `schema_version`.
+Hazard rule (D31, SPEC-PERMALINKS section 4): a feature has no page, permalink or sitemap entry;
+it appears only as a map symbol and in exports.
 
 **Tenements** (`entity: tenement`): polygons, so GeoParquet with WKB geometry. Not
 sized; expected to be the first layer to need object storage.
@@ -757,5 +795,5 @@ Do not:
   corrections and decisions by the lead (DELEGATION.md).
 
 Not run or not built: `sync.yml` and `deploy.yml` on GitHub (the first needs to be on
-main, the second needs Cloudflare credentials);  features and tenements; all of
+main, the second needs Cloudflare credentials);  tenements (features: see section 9); all of
 SPEC-ANALYSIS and SPEC-3D beyond what those documents say was prototyped.

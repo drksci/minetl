@@ -4,6 +4,7 @@
 name: working_status
 label: Working Status
 description: Current physical status/condition of the working
+version: 1
 terms:
   ACTIVE:
     label: Active

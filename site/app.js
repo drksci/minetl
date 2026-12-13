@@ -1,110 +1,535 @@
-import { openDb, getJson, query } from "./db.js";
-import { $, esc, n, mark } from "./ui.js";
-import { sitePage, sourcesPage, dataPage, aboutPage } from "./pages.js";
-import { createMap, setPoints, fit as fitMap, resize as resizeMap, onSiteClick } from "./map.js";
+// The explorer (docs/SPEC-UX.md; DECISIONS D38, D50, D51). Order of work on load:
+//   1. index.json and sources.json; the map opens over the catalogued extent
+//   2. the compact points file is drawn (first paint), while
+//   3. the facet engine (a worker) reads explore/all.json: facets, counts, results, URL state
+//   4. DuckDB-WASM loads in the background, for the drawer's source rows and the full pages
+import { openDb, getJson, query, siteDetail, DATA } from "./db.js";
+import { $, esc, n, mark, debounce, km, store, reducedMotion } from "./ui.js";
+import { sitePage, sourcesPage, dataPage, aboutPage, outsidePage } from "./pages.js";
+import * as M from "./map.js";
+import { startEngine, runQuery } from "./engine.js";
+import { defaults, parse, serialize, filterKey, isDefaultFilter, SORTS } from "./state.js";
+import { buildRail, renderChips, clearFacet, fmtLL } from "./facets.js";
+import { VirtualList } from "./results.js";
+import { Drawer } from "./drawer.js";
+import { renderCrumbs, wireJump, renderRadius, stateCards, updateStateCards, closeMenus } from "./area.js";
+import { Loader, induction } from "./stope.js";
 
-const FILTERS = ["q", "view", "status", "commodity", "country", "admin1"];
-let conn, index, sources, mapReady;
+const ENTRY_ZOOM = 4.6;   // below this the map shows the entry view: every site as a dot, a card per state
+let index, sources, conn = null, dbPromise = null;
+let X = null, meta = null, features = null, idIndex = null, totals = null;
+let S = defaults(), R = null, lastMaskKey = "", loader, vlist, drawer, updateRail, cards = [], active = -1;
+const ready = { map: null, engine: null };
+const phone = matchMedia("(max-width: 760px)");
 
-// ---- hash routing: #/  #/?q=..&status=..  #/site/<id>  #/sources  #/data  #/about
+// ---- helpers over the facet file's columns
+const idOf = (i) => "AMA-" + X.ids[i];
+const statusOf = (i) => ({ code: meta.status.values[X.status[i]], label: meta.status.labels[X.status[i]] });
+const commodities = (i) => { const out = []; for (let k = X.coff[i]; k < X.coff[i + 1]; k++) out.push(meta.commodity.values[X.cval[k]]); return out; };
+const findId = (id) => { if (!idIndex) { idIndex = new Map(); X.ids.forEach((v, i) => idIndex.set(v, i)); } const i = idIndex.get(String(id).replace(/^AMA-/, "")); return i ?? -1; };
+const inFilter = (i) => !R || !!R.mask[i];
+const padding = () => (phone.matches ? { top: 60, bottom: 90, left: 24, right: 24 } : 48);
+const engineFilter = (s) => ({ legacy: s.legacy, status: s.status, admin1: s.admin1, cInc: s.cInc, cExc: s.cExc, year: s.year, prod: s.prod, wtype: s.wtype, kind: s.kind, q: s.q, radius: s.radius });
+
+// Bounds of a set of rows, 2nd to 98th percentile so a few stray points do not zoom out to the world.
+function boundsOf(rows) {
+  if (!rows.length) return null;
+  const q = (arr, p) => arr[Math.floor((arr.length - 1) * p)];
+  const xs = rows.map((i) => X.lon[i]).sort((a, b) => a - b), ys = rows.map((i) => X.lat[i]).sort((a, b) => a - b);
+  const lo = rows.length > 50 ? 0.02 : 0, hi = rows.length > 50 ? 0.98 : 1;
+  return [[q(xs, lo), q(ys, lo)], [q(xs, hi), q(ys, hi)]];
+}
+const matchedRows = (pred = () => true) => { const out = []; for (let i = 0; i < R.mask.length; i++) if (R.mask[i] && pred(i)) out.push(i); return out; };
+function fitTo(rows) { const b = boundsOf(rows); if (b) M.fit(b, { animate: true, padding: padding() }); }
+
+// ---- URL
+function writeUrl(push) {
+  const url = serialize(S);
+  if (url === location.hash || (url === "#/" && !location.hash)) return;
+  history[push ? "pushState" : "replaceState"](null, "", url);
+  routed = location.href;
+}
+let routed = "";   // the URL the screen shows; back, forward and edits that change it are routed
+// Change the state: mutate a copy, record it in the URL (a history entry), and refresh.
+function act(mut, opts = {}) {
+  const s = structuredClone(S);
+  mut(s);
+  if (!s.radius && s.sort === "distance") s.sort = "name";
+  commit(s, opts);
+}
+function commit(s, { push = true, fitRadius = false } = {}) {
+  S = s;
+  writeUrl(push);
+  if (fitRadius && S.radius) M.fit(M.radiusBounds(S.radius), { animate: true, padding: padding() });
+  M.setRadius(S.radius);
+  renderRadius($("radius-panel"), S, act, moveRadius);
+  $("sort").value = S.sort;
+  $("sort").querySelector('[value="distance"]').disabled = !S.radius;
+  refresh();
+}
+
+// ---- engine round trip and render
+async function refresh() {
+  if (!X || !updateRail) return;
+  const t0 = performance.now();
+  const v = M.getView();
+  const r = await runQuery(engineFilter(S), v.bbox, S.sort);
+  if (!r) return;
+  R = r;
+  render();
+  // facetMs: from the filter change to updated counts, chips and results on screen. The map
+  // redraw that follows (handing the points to the map's own worker) is measured as mapMs.
+  document.body.dataset.facetMs = Math.round(performance.now() - t0);
+  document.body.dataset.facetComputeMs = r.ms.total;
+  redrawMap(r);
+}
+
+function render() {
+  const c = R.counts;
+  $("count").textContent = `${n(R.total)} ${R.total === 1 ? "site matches" : "sites match"}`;
+  $("count").title = "Sites matching the filters, wherever they are";
+  $("count").dataset.count = R.total;
+  $("inview").innerHTML = !R.total ? "No results" : `<b>${n(R.inView)}</b> in map view`;
+  $("inview").title = `${n(R.inView)} of ${n(R.total)} matching sites are inside the map view`;
+  tableColumns();
+  paintThead();
+  $("sb-results").textContent = n(R.inView);
+  const nf = S.status.length + S.admin1.length + S.cInc.length + S.cExc.length + (S.year ? 1 : 0) + S.prod.length + S.wtype.length + S.kind.length + (S.q ? 1 : 0) + (S.radius ? 1 : 0) + (S.legacy ? 0 : 1);
+  $("sb-filters").textContent = nf ? String(nf) : "";
+  updateRail(S, c);
+  const fk = filterKey(S), ck = fk + Array.from(c.admin1).join();
+  if (fk !== render.chips) { render.chips = fk; renderChips($("chips"), S, meta, act, { clearable: !isDefaultFilter(S), rail: updateRail }); }
+  if (ck !== render.crumbs) { render.crumbs = ck; renderCrumbs($("crumbs"), S, { meta, counts: c, outside: index.outside, onCountry: () => { act((s) => { s.admin1 = []; }); M.fit([[index.extent[0], index.extent[1]], [index.extent[2], index.extent[3]]], { animate: true, padding: padding() }); }, onState: pickState }); }
+  updateStateCards(cards, c, S);
+  requestAnimationFrame(layoutCards);   // reads layout, so it runs after the update is on screen
+  // results follow the filters and the view
+  vlist.set(R.results, S.sel ? findId(S.sel) : -1, active);
+  renderEmpty();
+  if (drawer.i >= 0) { drawer.position(); drawer.paintNearby(); }
+}
+
+// Region cards in the entry view: a region with no matching site is not labelled (unless it is
+// chosen), and where two labels would overlap the one with more sites stays.
+function layoutCards() {
+  if (!cards.length || !R || !cards[0].el.isConnected) return;   // cards are on the map only in the entry view
+  const placed = [], pad = 4;
+  for (const c of [...cards].sort((a, b) => R.counts.admin1[b.a] - R.counts.admin1[a.a])) {
+    const chosen = S.admin1.includes(c.code);
+    c.el.classList.toggle("hide", R.counts.admin1[c.a] === 0 && !chosen);
+    if (c.el.classList.contains("hide")) continue;
+    const r = c.el.getBoundingClientRect();
+    if (!r.width) continue;
+    const hit = placed.some((p) => r.left < p.right + pad && r.right > p.left - pad && r.top < p.bottom + pad && r.bottom > p.top - pad);
+    if (hit && !chosen) { c.el.classList.add("hide"); continue; }
+    placed.push(r);
+  }
+}
+
+// Map points follow the filters (not the view), redrawn after the facets are on screen.
+function redrawMap(r) {
+  const key = filterKey(S);
+  if (key === lastMaskKey) return;
+  lastMaskKey = key;
+  requestAnimationFrame(() => {
+    if (R !== r) { lastMaskKey = ""; return; }
+    const t0 = performance.now(), fs = [];
+    for (let i = 0; i < r.mask.length; i++) if (r.mask[i]) fs.push(features[i]);
+    M.setPoints({ type: "FeatureCollection", features: fs });
+    document.body.dataset.mapMs = Math.round(performance.now() - t0);
+  });
+}
+
+const GROUP = { legacy: "Legacy only", status: "Status", admin1: "Region", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", q: "Name contains", radius: "Radius" };
+function renderEmpty() {
+  const el = $("empty");
+  if (R.total && R.inView) { el.hidden = true; $("results").hidden = false; return; }
+  $("results").hidden = true; el.hidden = false;
+  if (!R.total) {
+    const active = Object.keys(GROUP).filter((g) => (g === "legacy" ? S.legacy : g === "commodity" ? S.cInc.length + S.cExc.length : g === "year" ? S.year : g === "production" ? S.prod.length : g === "wtype" ? S.wtype.length : g === "kind" ? S.kind.length : g === "q" ? S.q : g === "radius" ? S.radius : S[g].length));
+    const opts = active.map((g) => ({ g, k: R.gain[g] })).sort((a, b) => b.k - a.k);
+    el.innerHTML = `<div class="empty"><pre class="miner sm" aria-hidden="true">  ?  \n (o.o)\n /|_|\\</pre><h3>Nothing matches all of these</h3>
+      <p class="hint">Each filter below is the only one standing in the way of the sites beside it. Remove one:</p>
+      <ul class="gains">${opts.map((o) => `<li><button type="button" class="gain" data-g="${o.g}"${o.k ? "" : " disabled"}><span>Remove <b>${GROUP[o.g]}</b></span><span class="mono">${o.k ? `→ ${n(o.k)} ${o.k === 1 ? "site" : "sites"}` : "not enough alone"}</span></button></li>`).join("")}</ul>
+      <button type="button" class="btn-s" data-g="all">Clear all filters</button></div>`;
+  } else {
+    el.innerHTML = `<div class="empty"><h3>None in this view</h3><p class="hint">${n(R.total)} ${R.total === 1 ? "site matches" : "sites match"} the filters, outside the map view.</p><button type="button" class="btn-s" data-g="fit">Show all ${n(R.total)} on the map</button></div>`;
+  }
+  el.onclick = (e) => {
+    const g = e.target.closest("[data-g]")?.dataset.g;
+    if (!g) return;
+    if (g === "fit") return fitTo(matchedRows());
+    if (g === "all") return act((s) => Object.assign(s, { ...defaults(), sort: "name", sel: s.sel, view: s.view }));
+    act((s) => { if (g === "legacy") s.legacy = false; else if (g === "q") s.q = ""; else if (g === "radius") s.radius = null; else clearFacet(s, g === "production" ? "production" : g); });
+  };
+}
+
+// Table columns earn their place: the region column shows status instead when every row is in
+// one region, and the year column goes when no row has a year (unless a radius gives distance).
+function tableColumns() {
+  let a1 = -1, many = false, years = false;
+  for (const i of R.results) { if (a1 < 0) a1 = X.admin1[i]; else if (X.admin1[i] !== a1) many = true; if (X.year[i]) years = true; if (many && years) break; }
+  document.body.dataset.tcol = many ? "region" : "status";
+  document.body.dataset.tlast = S.radius || years ? "1" : "0";
+}
+function paintThead() {
+  const th3 = $("th-3");
+  th3.textContent = document.body.dataset.tcol === "status" ? "Status" : "Region";
+  th3.dataset.sort = document.body.dataset.tcol === "status" ? "status" : "state";
+  const last = $("thead").querySelector(".num");
+  last.dataset.sort = S.radius ? "distance" : S.sort === "year" ? "yeardesc" : "year";
+  last.textContent = S.radius ? "Dist." : "Year";
+  for (const b of $("thead").querySelectorAll("button")) {
+    const on = ["name", "state", "status", "commodities"].includes(b.dataset.sort) ? S.sort === b.dataset.sort : S.radius ? S.sort === "distance" : S.sort === "year" || S.sort === "yeardesc";
+    b.setAttribute("aria-sort", on ? (S.sort === "yeardesc" ? "descending" : "ascending") : "none");
+  }
+}
+function rowHtml(i, sel, act) {
+  const st = statusOf(i), cs = commodities(i), names = cs.slice(0, 3).map((v) => v.name || v.code);
+  const right = S.radius && R && R.dist ? km(R.dist[i]) : X.year[i] || "";
+  const a1 = meta.admin1.values[X.admin1[i]];
+  if (document.body.dataset.density === "table")
+    return `<div class="row t${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
+      <span class="t-n"><i class="dot ${st.code}" title="${esc(st.label)}"></i><span>${esc(X.name[i] || "(unnamed)")}</span></span>
+      <span class="t-c" title="${esc(cs.map((v) => v.name || v.code).join(", "))}">${esc(cs.map((v) => (v.name ? v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.name : v.code)).join(" "))}</span>
+      ${document.body.dataset.tcol === "status" ? `<span class="t-s">${esc(st.label)}</span>` : `<span class="mono mute" title="${esc(meta.admin1.names[X.admin1[i]] || "")}">${esc(a1 ? a1.split("-").pop() : "")}</span>`}<span class="num">${right}</span></div>`;
+  return `<div class="row${sel ? " sel" : ""}${act ? " act" : ""}" role="option" aria-selected="${sel}" id="row-${i}" data-i="${i}" data-id="${idOf(i)}">
+    <div class="row-1"><span class="row-n">${esc(X.name[i] || "(unnamed)")}</span><span class="row-r mono">${right}</span></div>
+    <div class="row-2">${mark(st.code, st.label)}<span class="row-c">${esc(names.join(", "))}${cs.length > 3 ? ` +${cs.length - 3}` : ""}</span><span class="row-s mono">${esc(a1 ? a1.split("-")[1] : "")}</span></div></div>`;
+}
+
+// ---- selection and the drawer
+function select(i, { pan = false, fly = false, push = true } = {}) {
+  if (i < 0) return;
+  closeHover();
+  S = { ...S, sel: idOf(i) };
+  writeUrl(push);
+  drawer.open(i);
+  document.body.dataset.drawer = "open";
+  M.setSelection({ lon: X.lon[i], lat: X.lat[i] });
+  active = i;
+  vlist.mark(i, i);
+  const k = vlist.indexOf(i);
+  if (k >= 0) vlist.reveal(k);
+  const v = M.getView(), [w, s, e, nn] = v.bbox, lon = X.lon[i], lat = X.lat[i];
+  const out = lon < w || lon > e || lat < s || lat > nn;
+  if (fly) M.setView({ center: [lon, lat], zoom: Math.max(v.zoom, 12) }, true);
+  else if (pan && out) M.setView({ center: [lon, lat], zoom: v.zoom < 8 ? 11 : v.zoom }, true);
+}
+function closeDrawer({ push = true } = {}) {
+  if (drawer.i < 0 && !S.sel) return;
+  const i = drawer.i;
+  drawer.close();
+  delete document.body.dataset.drawer;
+  M.setSelection(null);
+  S = { ...S, sel: null };
+  writeUrl(push);
+  vlist.mark(-1, active);
+  const row = i >= 0 && document.getElementById(`row-${i}`);
+  if (row) row.focus?.();
+}
+function step(d) {
+  const items = vlist.items;
+  if (!items.length) return;
+  const cur = drawer.i >= 0 ? drawer.i : active;
+  let k = vlist.indexOf(cur);
+  k = k < 0 ? (d > 0 ? 0 : items.length - 1) : Math.max(0, Math.min(items.length - 1, k + d));
+  const i = items[k];
+  if (drawer.i >= 0) select(i, { push: false });
+  else { active = i; vlist.mark(-1, i); vlist.reveal(k); M.setHover({ lon: X.lon[i], lat: X.lat[i] }); }
+}
+
+// ---- area actions
+function pickState(code) {
+  act((s) => { s.admin1 = code ? [code] : []; });
+  const a = code ? meta.admin1.values.indexOf(code === "_none" ? null : code) : -1;
+  setTimeout(() => fitTo(matchedRows((i) => a < 0 || X.admin1[i] === a)), 0);
+}
+async function moveRadius() {
+  $("pick-hint").hidden = false;
+  if (phone.matches) document.body.dataset.sheet = "";
+  try {
+    const p = await M.pickPoint();
+    act((s) => { s.radius = { lat: p.lat, lon: p.lon, km: s.radius ? s.radius.km : 20 }; s.sort = "distance"; }, { fitRadius: true });
+  } catch { /* cancelled */ } finally { $("pick-hint").hidden = true; }
+}
+
+// ---- hover card (map points and clusters)
+function closeHover() { $("hovercard").hidden = true; }
+function placeCard(x, y) {
+  const card = $("hovercard"), wrap = card.parentElement.getBoundingClientRect(), r = card.getBoundingClientRect();
+  const gap = 14;
+  let left = x + gap, top = y + gap;
+  if (left + r.width > wrap.width - 8) left = x - r.width - gap;
+  if (top + r.height > wrap.height - 8) top = y - r.height - gap;
+  left = Math.min(Math.max(8, left), wrap.width - r.width - 8);
+  top = Math.min(Math.max(8, top), wrap.height - r.height - 8);
+  card.style.transform = `translate(${left}px, ${top}px)`;
+}
+function hoverSite(h) {
+  if (!h || !X) { closeHover(); M.setHover(active >= 0 && drawer.i < 0 ? { lon: X.lon[active], lat: X.lat[active] } : null); return; }
+  const i = h.i >= 0 ? h.i : findId(h.id);
+  if (i < 0) return;
+  const st = statusOf(i), cs = commodities(i);
+  const card = $("hovercard");
+  card.innerHTML = `<div class="hc-n">${esc(X.name[i] || "(unnamed)")}</div>
+    <div class="hc-m">${mark(st.code, st.label)}<span class="mute">${esc(meta.admin1.names[X.admin1[i]] || "")}${X.year[i] ? ` · ${X.year[i]}` : ""}</span></div>
+    ${cs.length ? `<div class="hc-c">${esc(cs.slice(0, 4).map((v) => v.name || v.code).join(", "))}${cs.length > 4 ? ` +${cs.length - 4}` : ""}</div>` : ""}
+    <div class="hc-f mono">Click to open</div>`;
+  card.hidden = false;
+  placeCard(h.point.x, h.point.y);
+}
+function hoverCluster(c, el) {
+  if (!c) return closeHover();
+  const other = c.n - c.abandoned - c.closed - c.rehabilitated;
+  const card = $("hovercard");
+  card.innerHTML = `<div class="hc-n">${n(c.n)} sites</div><ul class="hc-l">
+    ${[["ABANDONED", "Abandoned", c.abandoned], ["CLOSED", "Closed", c.closed], ["REHABILITATED", "Rehabilitated", c.rehabilitated], ["OTHER", "Other statuses", other]].filter((x) => x[2]).map(([k, l, v]) => `<li>${mark(k, l)}<span class="mono">${n(v)}</span></li>`).join("")}</ul>
+    <div class="hc-f mono">Click to zoom in</div>`;
+  card.hidden = false;
+  const wrap = card.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect();
+  placeCard(r.left - wrap.left + r.width / 2, r.top - wrap.top + r.height / 2);
+}
+
+// ---- routing: #/ is the atlas; #/site/<id>, #/sources, #/data, #/about, #/outside are pages
 const parseHash = () => {
   const [path, qs = ""] = location.hash.replace(/^#/, "").split("?");
   return { parts: path.split("/").filter(Boolean), params: new URLSearchParams(qs) };
 };
-const setFilterHash = () => {
-  const p = new URLSearchParams();
-  for (const id of FILTERS) { const v = $(id).value.trim(); if (v && !(id === "view" && v === "legacy")) p.set(id, v); }
-  const qs = p.toString();
-  location.hash = `#/${qs ? "?" + qs : ""}`;
-};
-
-// ---- atlas
-function filterState(params) { const s = {}; for (const id of FILTERS) s[id] = params.get(id) || (id === "view" ? "legacy" : ""); return s; }
-let lastKey = "", fitted = false;
-async function showAtlas(params) {
-  const f = filterState(params);
-  for (const id of FILTERS) if ($(id).value !== f[id]) $(id).value = f[id];
-  const key = JSON.stringify(f);
-  if (key === lastKey) return;
-  lastKey = key;
-  const where = [], args = [];
-  if (f.q) { where.push("(name ILIKE ? OR ama_id ILIKE ? OR array_to_string(alt_names, ' ') ILIKE ?)"); const p = `%${f.q}%`; args.push(p, p, p); }
-  if (f.view === "legacy") where.push("is_legacy");
-  if (f.status) { where.push("status = ?"); args.push(f.status); }
-  if (f.commodity) { where.push("list_contains(commodity_codes, ?)"); args.push(f.commodity); }
-  // Sites a national source lists outside every catalogued country are shown only on request.
-  if (f.country === "_outside") where.push("country IS NULL");
-  else if (f.country) { where.push("country = ?"); args.push(f.country); }
-  else where.push("country IS NOT NULL");
-  if (f.admin1) { where.push("admin1 = ?"); args.push(f.admin1); }
-  const w = where.length ? "WHERE " + where.join(" AND ") : "";
-  $("count").textContent = "Loading…";
-  const all = await query(conn, `SELECT ama_id, name, status, array_to_string(commodity_codes, ', ') AS commodities, coalesce(admin1, country) AS region, lon, lat FROM sites ${w} ORDER BY name`, ...args);
-  if (key !== lastKey) return;
-  $("count").textContent = `${n(all.length)} sites shown`;
-  $("count").dataset.count = all.length;
-  $("msg").hidden = all.length > 0; $("msg").textContent = "No sites match these filters.";
-  $("results").hidden = all.length === 0;
-  $("rows").innerHTML = all.slice(0, 200).map((r) => `<tr data-id="${esc(r.ama_id)}"><td><a href="#/site/${esc(r.ama_id)}">${esc(r.name || "(unnamed)")}</a></td><td>${mark(r.status)}</td><td>${esc(r.commodities)}</td><td>${esc(r.region)}</td></tr>`).join("");
-  $("limit").hidden = all.length <= 200; $("limit").textContent = `First 200 of ${n(all.length)} shown in the list; the map shows all.`;
-  await mapReady;
-  setPoints({ type: "FeatureCollection", features: all.map((r) => ({ type: "Feature", geometry: { type: "Point", coordinates: [r.lon, r.lat] }, properties: { ama_id: r.ama_id, status: r.status } })) });
-  if (all.length && (f.country || f.admin1 || !fitted)) { fitted = true; fit(all); }
-}
-function fit(all) {   // 2nd to 98th percentile, so a few stray points do not zoom the map out to the world
-  const q = (k, p) => { const v = all.map((r) => r[k]).sort((a, b) => a - b); return v[Math.floor((v.length - 1) * p)]; };
-  fitMap([[q("lon", 0.02), q("lat", 0.02)], [q("lon", 0.98), q("lat", 0.98)]]);   // no country is assumed
-}
-
-// ---- router
-const NAV = { "": "atlas", sources: "sources", data: "data", about: "about" };
+const NAV = { "": "atlas", sources: "sources", data: "data", about: "about", outside: "atlas" };
+const db = () => (dbPromise ||= startDb());
 async function route() {
   const { parts, params } = parseHash();
   const head = parts[0] || "";
   const current = head === "site" ? "atlas" : NAV[head];
-  document.querySelectorAll("nav a[data-nav]").forEach((a) => a.dataset.nav === current ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll("nav a[data-nav]").forEach((a) => (a.dataset.nav === current ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   const atlas = head === "";
+  document.body.dataset.route = atlas ? "atlas" : "page";
   $("atlas").hidden = !atlas; $("page").hidden = atlas;
-  if (atlas) { resizeMap(); await showAtlas(params); document.title = "Abandoned Mines Atlas"; return; }
-  const page = $("page"); page.innerHTML = `<div class="wrap"><p class="msg">Loading…</p></div>`; window.scrollTo(0, 0);
+  if (atlas) {
+    document.title = "Abandoned Mines Atlas";
+    M.resize();
+    if (X) applyUrl(parse(params));
+    return;
+  }
+  closeHover();
+  const page = $("page"); delete page.dataset.ready;
+  page.innerHTML = `<div class="wrap"><p class="msg">Loading…</p></div>`; window.scrollTo(0, 0);
   try {
     let html, title;
-    if (head === "site" && parts[1]) { html = await sitePage(conn, decodeURIComponent(parts[1]), sources); title = "Site"; }
+    if (head === "site" && parts[1]) { html = await sitePage(await db(), decodeURIComponent(parts[1]), sources); title = "Site"; }
     else if (head === "sources") { html = sourcesPage(sources); title = "Licences and sources"; }
     else if (head === "data") { html = await dataPage(index, sources); title = "Data"; }
     else if (head === "about") { html = aboutPage(sources); title = "About"; }
+    else if (head === "outside") { html = await outsidePage(await db()); title = "Outside catalogued countries"; }
     else { html = `<h1>Not found</h1><p><a href="#/">Back to the atlas</a></p>`; title = "Not found"; }
     page.innerHTML = `<div class="wrap">${html}</div>`; document.title = `${title} · Abandoned Mines Atlas`;
   } catch (err) { console.error(err); page.innerHTML = `<div class="wrap"><h1>Error</h1><p class="msg">${esc(err)}</p></div>`; }
   page.dataset.ready = "1";
 }
 
-async function init() {
-  try {
-        const t0 = performance.now();
-    [index, sources] = await Promise.all([getJson("index.json"), getJson("sources.json")]);
-    // Open over the catalogued countries straight away; the extent comes from the data index.
-    mapReady = createMap("map", { extent: index.extent });
-    if (index.extent) fitted = true;
-    onSiteClick((id) => { location.hash = `#/site/${id}`; });
-    await mapReady;
-    // First paint: a compact points file, so the map is drawn before the query engine loads.
-    if (index.points && !location.hash.replace(/^#\/?/, "")) {
-      const p = await getJson(index.points.legacy.path);
-      setPoints({ type: "FeatureCollection", features: p.id.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon[i], p.lat[i]] }, properties: { ama_id: "AMA-" + id, status: p.status[p.s[i]] } })) });
-      $("count").textContent = `${n(p.n)} sites shown`;
-      document.body.dataset.firstPointsMs = Math.round(performance.now() - t0);
-    }
-    conn = await openDb(index);
-    for (const [id, col, from] of [["status", "status", "sites"], ["commodity", "c", "(SELECT unnest(commodity_codes) AS c FROM sites)"], ["country", "country", "sites"], ["admin1", "admin1", "sites"]]) {
-      const opts = await query(conn, `SELECT ${col}, count(*) AS n FROM ${from} GROUP BY 1 ORDER BY n DESC, 1`);
-      $(id).insertAdjacentHTML("beforeend", opts.filter((o) => o[col] != null).map((o) => `<option value="${esc(o[col])}">${esc(o[col])} (${n(o.n)})</option>`).join(""));
-    }
-        $("country").insertAdjacentHTML("beforeend", `<option value="_outside">Outside catalogued countries</option>`);
-    let t; for (const id of FILTERS) $(id).addEventListener("input", () => { clearTimeout(t); t = setTimeout(setFilterHash, 200); });
-    window.addEventListener("hashchange", route);
-    await route();
-    document.body.dataset.ready = "1";
-  } catch (err) { console.error(err); $("count").textContent = "Could not load data"; $("msg").hidden = false; $("msg").textContent = String(err); }
+// Back, forward, a pasted link or a reload: make the screen match the URL.
+function applyUrl(s) {
+  const filtersChanged = filterKey(s) !== filterKey(S) || s.sort !== S.sort;
+  const selChanged = s.sel !== S.sel;
+  const prevView = S.view;
+  S = s;
+  if (s.view && (!prevView || Math.abs(prevView.zoom - s.view.zoom) > 0.01 || Math.abs(prevView.center[0] - s.view.center[0]) > 1e-4 || Math.abs(prevView.center[1] - s.view.center[1]) > 1e-4)) M.setView(s.view);
+  M.setRadius(S.radius);
+  renderRadius($("radius-panel"), S, act, moveRadius);
+  $("sort").value = S.sort;
+  $("sort").querySelector('[value="distance"]').disabled = !S.radius;
+  if (selChanged) {
+    const i = s.sel ? findId(s.sel) : -1;
+    if (i >= 0) select(i, { push: false, pan: !s.view }); else { drawer.close(); delete document.body.dataset.drawer; M.setSelection(null); }
+  }
+  if (filtersChanged || !R) refresh();
 }
+
+// ---- start-up
+async function startDb() {
+  try {
+    const c = await openDb(index);
+    const [{ k }] = await query(c, "SELECT count(*)::INTEGER AS k FROM sites");
+    conn = c;
+    loader.done("engine", `DuckDB-WASM · ${n(k)} rows`);
+    $("dbstate").textContent = `Query engine ready · ${n(k)} rows`;
+    document.body.dataset.dbReady = "1";
+    document.body.dataset.dbReadyMs = Math.round(performance.now());
+    return c;
+  } catch (err) {
+    loader.done("engine", "could not start", true);
+    $("dbstate").textContent = "Query engine could not start; source rows are unavailable.";
+    throw err;
+  }
+}
+
+async function init() {
+  const t0 = performance.now();
+  loader = new Loader($("loader"));
+  loader.step("index", "index"); loader.step("points", "points"); loader.step("facets", "facets"); loader.step("engine", "query engine");
+  wireStatic();
+  if (!document.querySelector("dialog[open]")) induction($("induction"));
+  try {
+    let ex;
+    [index, sources, ex] = await Promise.all([getJson("index.json"), getJson("sources.json"), getJson("explore/index.json").catch(() => null)]);
+    index.outside = index.sites.filter((e) => !e.country).reduce((a, e) => a + e.rows, 0);
+    const catalogued = index.points?.all?.n ?? 0;
+    loader.done("index", `${index.sites.length} files · ${n(catalogued)} sites`);
+    const { parts, params } = parseHash();
+    const atlasFirst = !parts[0];
+    const initial = atlasFirst ? parse(params) : defaults();
+    S = { ...initial, sel: null };
+    if (!atlasFirst) document.body.dataset.route = "page";
+    ready.map = M.createMap("map", { extent: index.extent, entryZoom: ENTRY_ZOOM });
+    ready.engine = ex ? startEngine(`${DATA}gold/${ex.all.path}`) : Promise.reject(new Error("no explore/index.json: run python -m ama.explore"));
+    ready.engine.catch(() => {});
+    if (!atlasFirst) route();
+    await ready.map;
+    wireMap();
+    if (S.view) M.setView(S.view);
+    // First paint: the compact points file, so the map is drawn before anything heavy.
+    if (index.points && isDefaultFilter(S) && !X) {
+      const p = await getJson(index.points.legacy.path);
+      if (!X) {
+        M.setPoints({ type: "FeatureCollection", features: p.id.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon[i], p.lat[i]] }, properties: { ama_id: "AMA-" + id, i: -1, s: p.status[p.s[i]] } })) });
+        $("count").textContent = `${n(p.n)} sites`; $("count").dataset.count = p.n;
+      }
+      document.body.dataset.firstPointsMs = Math.round(performance.now() - t0);
+      loader.done("points", `${n(p.n)} legacy sites drawn`);
+    } else loader.done("points", "skipped: the URL asks for a filtered view");
+    const L = await ready.engine;
+    X = { ...L.cols, name: L.name, ids: L.ids }; meta = L.meta;
+    features = X.ids.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [X.lon[i], X.lat[i]] }, properties: { ama_id: "AMA-" + id, i, s: meta.status.values[X.status[i]] } }));
+    const all = await runQuery({ legacy: false }, null, "name", { latest: false });
+    let wtNone = meta.working_type.values.indexOf(null);
+    // which regions' sources record each optional field, said beside its facet
+    const cov = { year: new Set(), prod: new Set(), wtype: new Set() };
+    const pNone = meta.production.values.indexOf(null), wNone = meta.working_type.values.indexOf(null);
+    for (let i = 0; i < X.year.length; i++) { if (X.year[i]) cov.year.add(X.admin1[i]); if (X.prod[i] !== pNone) cov.prod.add(X.admin1[i]); if (X.wtype[i] !== wNone) cov.wtype.add(X.admin1[i]); }
+    const names = (set) => [...set].map((a) => meta.admin1.names[a] || "a national source").sort();
+    const codes = (set) => [...set].map((a) => (meta.admin1.values[a] || "national").split("-").pop()).sort();
+    totals = { yearCodes: codes(cov.year), prodCodes: codes(cov.prod), yearStates: names(cov.year), prodStates: names(cov.prod), wtStates: names(cov.wtype), prodKnown: all.total - (pNone >= 0 ? all.counts.production[pNone] : 0), commodity: all.counts.commodity, yearKnown: all.counts.hist.reduce((a, b) => a + b, 0), wtKnown: all.total - (wtNone >= 0 ? all.counts.wtype[wtNone] : 0) };
+    updateRail = buildRail($("facets"), meta, totals, act);
+    cards = stateCards(meta, X, pickState);
+    M.setEntryCards(cards);
+    loader.done("facets", `${n(meta.n)} sites · ${n(meta.commodity.values.length)} commodity values · ${L.ms.total} ms`);
+    $("loader").classList.add("done");
+    setTimeout(() => { $("loader").hidden = true; }, reducedMotion() ? 0 : 500);
+    document.body.dataset.engineReady = "1";
+    document.body.dataset.facetsReadyMs = Math.round(performance.now() - t0);
+    if (atlasFirst) {
+      applyUrl(initial);
+      // a link with filters but no map view opens on what it asks for
+      if (!initial.view && !initial.sel) {
+        if (initial.radius) M.fit(M.radiusBounds(initial.radius), { padding: padding() });
+        else if (!isDefaultFilter(initial)) { await new Promise((r) => { const t = setInterval(() => { if (R) { clearInterval(t); r(); } }, 20); }); fitTo(matchedRows()); }
+      }
+    }
+    // the query engine waits until the explorer is usable, unless a page already asked for it
+    db().catch((err) => console.warn("query engine:", err && err.message));
+    routed = location.href;
+    const onNav = () => { if (location.href === routed) return; routed = location.href; route(); };
+    window.addEventListener("hashchange", onNav);
+    window.addEventListener("popstate", onNav);
+    if (atlasFirst) { await new Promise((r) => { const t = setInterval(() => { if (R) { clearInterval(t); r(); } }, 20); }); document.body.dataset.ready = "1"; }
+    else { const wait = () => ($("page").dataset.ready ? (document.body.dataset.ready = "1") : setTimeout(wait, 50)); wait(); }
+  } catch (err) {
+    console.error(err);
+    $("count").textContent = "Could not load data";
+    $("loader").hidden = false;
+    loader.done("facets", String(err.message || err), true);
+  }
+}
+
+function wireMap() {
+  M.onSiteClick((id, i) => { if (!X) return; const k = i >= 0 ? i : findId(id); if (k >= 0) select(k); if (phone.matches) document.body.dataset.sheet = ""; });
+  M.onSiteHover(hoverSite);
+  M.onClusterHover(hoverCluster);
+  const onView = debounce((v) => { S = { ...S, view: { center: v.center, zoom: v.zoom } }; writeUrl(false); refresh(); }, 120);
+  M.onView(onView);
+  new ResizeObserver(() => M.resize()).observe($("map"));
+  $("sat").hidden = !M.hasSatellite();
+}
+
+function wireStatic() {
+  wireJump($("q"), $("jump-list"), {
+    get X() { return X; }, get meta() { return meta; }, statusOf, inFilter,
+    stateCount: (i) => (R ? R.counts.admin1[i] : 0),
+    goTo: (ll) => { M.setView({ center: [ll.lon, ll.lat], zoom: 12 }, true); M.setHover({ lon: ll.lon, lat: ll.lat }); },
+    radiusAt: (ll, k) => act((s) => { s.radius = { lat: ll.lat, lon: ll.lon, km: k }; s.sort = "distance"; }, { fitRadius: true }),
+    state: (code) => pickState(code),
+    site: (i) => { select(i, { fly: true }); if (phone.matches) document.body.dataset.sheet = ""; },
+    nameFilter: (q) => act((s) => { s.q = q; }),
+  });
+  vlist = new VirtualList($("results"), {
+    render: rowHtml,
+    onPick: (i) => select(i, { pan: true }),
+    onHover: (i) => { if (!X) return; M.setHover(i == null ? (active >= 0 ? { lon: X.lon[active], lat: X.lat[active] } : null) : { lon: X.lon[i], lat: X.lat[i] }); },
+  });
+  drawer = new Drawer($("drawer"), {
+    get X() { return X; }, get meta() { return meta; }, get sources() { return sources; },
+    commodities, mask: () => R && R.mask,
+    position: (i) => [vlist.indexOf(i), vlist.items.length],
+    detail: async (id) => siteDetail(await db(), id),
+    onDetail: (i, row) => { if (row && row.coord_accuracy_m) M.setSelection({ lon: X.lon[i], lat: X.lat[i], accuracyM: row.coord_accuracy_m }); },
+    onClose: () => closeDrawer(), onStep: step, onSelect: (i, o) => select(i, o),
+  });
+  $("sort").innerHTML = Object.entries(SORTS).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("sort").addEventListener("change", () => act((s) => { s.sort = $("sort").value; }));
+  $("thead").addEventListener("click", (e) => { const b = e.target.closest("[data-sort]"); if (b) act((s) => { s.sort = b.dataset.sort; }); });
+  const density = (d) => {
+    document.body.dataset.density = d;
+    document.querySelectorAll("[data-density]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.density === d)));
+    store.set("ama.density", d);
+    vlist.rowH = 0; if (R) vlist.set(R.results);
+  };
+  document.querySelectorAll("[data-density]").forEach((b) => b.addEventListener("click", () => density(b.dataset.density)));
+  // Table is the desktop default (the lead's call for dense data); the phone keeps the list
+  density(phone.matches ? "list" : store.get("ama.density") === "list" ? "list" : "table");
+  $("share").addEventListener("click", async () => {
+    const b = $("share");
+    try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; }
+    catch { window.prompt("Copy this link", location.href); }
+    setTimeout(() => { b.textContent = "Share"; }, 1600);
+  });
+  $("rail-toggle").addEventListener("click", () => {
+    if (phone.matches) { document.body.dataset.sheet = document.body.dataset.sheet === "facets" ? "" : "facets"; return; }
+    const closed = document.body.dataset.rail !== "closed";
+    document.body.dataset.rail = closed ? "closed" : "open";
+    $("rail-toggle").setAttribute("aria-expanded", String(!closed));
+    store.set("ama.rail", closed ? "closed" : "open");
+  });
+  if (store.get("ama.rail") === "closed") { document.body.dataset.rail = "closed"; $("rail-toggle").setAttribute("aria-expanded", "false"); }
+  document.querySelectorAll("[data-sheet-btn]").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.sheetBtn; document.body.dataset.sheet = document.body.dataset.sheet === k ? "" : k; }));
+  document.querySelectorAll("[data-sheet-close]").forEach((b) => b.addEventListener("click", () => { document.body.dataset.sheet = ""; }));
+  $("radius-btn").addEventListener("click", () => { if (S.radius) $("radius-panel").querySelector("input")?.focus(); else moveRadius(); });
+  $("fit-btn").addEventListener("click", () => { if (R) fitTo(matchedRows()); });
+  $("sat").addEventListener("click", () => { const sat = M.getBasemap() !== "satellite"; M.setBasemap(sat ? "satellite" : "map"); $("sat").setAttribute("aria-pressed", String(sat)); $("sat").textContent = sat ? "Map" : "Satellite"; });
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-induction]")) { e.preventDefault(); induction($("induction"), { force: true }); } });
+  document.addEventListener("keydown", onKey);
+}
+
+function onKey(e) {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable;
+  if (document.querySelector("dialog[open]")) return;
+  if (document.body.dataset.route !== "atlas") return;
+  if (e.key === "/" && !typing) { e.preventDefault(); $("q").focus(); return; }
+  if (e.key === "Escape") {
+    if (!$("pick-hint").hidden) { M.cancelPick(); return; }
+    if (document.querySelector(".crumb .menu:not([hidden])")) { closeMenus(); return; }
+    if (drawer.i >= 0) { e.preventDefault(); closeDrawer(); return; }
+    if (document.body.dataset.sheet) { document.body.dataset.sheet = ""; return; }
+    return;
+  }
+  if (typing || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest && e.target.closest("#rail, .menu, .tabs, .seg")) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); step(e.key === "ArrowDown" ? 1 : -1); }
+  else if (e.key === "Enter" && active >= 0 && drawer.i < 0 && e.target === document.body) { e.preventDefault(); select(active, { pan: true }); }
+}
+
+// Fonts: Inter and JetBrains Mono, loaded without blocking the first paint.
+for (const href of ["https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/latin-400.css", "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/latin-500.css", "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/latin-600.css", "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/latin-700.css", "https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.1.0/latin-400.css", "https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.1.0/latin-500.css"]) {
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.append(l);
+}
+window.ama = { get X() { return X; }, get meta() { return meta; }, state: () => S, result: () => R, findId };
 init();

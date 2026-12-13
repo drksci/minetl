@@ -131,6 +131,10 @@ terms and which sources feed each input, with coverage per source and region; ho
 sites are `unranked` and which missing input caused it; and example sites per tier. A
 site card shows the tier, its description and the clause that placed it there.
 
+**Values come with provenance and confidence** (SPEC-UOD, D77). An expression may read an
+attribute's value, its provenance and its confidence (`depth_m.confidence >= 0.5`,
+`depth_m.provenance == "source"`), and an unknown input is never treated as zero.
+
 **What every scale shares.** Deterministic rules over harmonised terms (SPEC-ONTOLOGY once
 A1.4 lands), parameters versioned, unknown is never zero (section 2), each component's
 contribution on the site card, calibration on a labelled sample per scale. Gold gains, per
