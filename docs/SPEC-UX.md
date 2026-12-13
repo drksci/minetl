@@ -105,6 +105,13 @@ Rules:
 - Layers panel: basemap (Mapbox styles per D39, MapLibre and open tiles as fallback),
   and overlays as they land, as static files where licensed (SPEC-RESOURCES section 3) (geology,
   tenure, terrain, imagery by date).
+- Basemap (R2.1, owner): the plotter look keeps the map readable: coastline and country
+  border in ink, state borders dashed, roads graded by class from the zoom the tiles carry
+  them (names from zoom 12), cities, towns and suburbs with halos (capitals marked), region
+  names from the basemap only above the entry zoom, and contours from zoom 11 (Mapbox
+  Terrain, display only; a Contours toggle in the map tools, on by default, remembered per
+  device). Our points, clusters and selection draw above all of it. Details and measurements
+  in `ux/DESIGN-NOTES.md`.
 - Keyboard: every control reachable; arrow keys move through results and the map follows;
   `/` focuses search; `Esc` closes the drawer. Visible focus, WCAG AA contrast, reduced
   motion respected.
@@ -142,6 +149,10 @@ The permalink page (SPEC-PERMALINKS) is the same content as a full page.
 and components on white, never off-white or cream; dense, compact data, no overview hero
 or filler; figures in the drksci articles' figure style from the site's own tokens,
 blocks and plot kit. Where the paragraphs below differ, this wins.
+
+**Light by default** (owner, R2.1): every AMA page, the map style, panels, sheets, induction
+and drawer render light whatever the OS prefers. Dark is only ever an explicit, remembered
+choice, and there is no toggle for it yet; the dark tokens stay, unused by default.
 
 App-grade but drksci: the site's tokens, Inter and JetBrains Mono, square corners, hair
 lines, achromatic backgrounds in light and dark, the five pens for meaning only. Motion

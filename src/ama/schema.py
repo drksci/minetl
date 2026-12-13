@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import pyarrow as pa
 
-SCHEMA_VERSION = 6  # 6: features gain DECLINE, depth_min_m, depth_max_m (additive). 5: feature entity added (SILVER_FEATURES, GOLD_FEATURES); site columns unchanged. 4: silver gains admin1_reported
+from . import attributes as _attrs
+
+SCHEMA_VERSION = 7  # 7: features gain DECLINE, depth_min_m, depth_max_m (additive). 6: value-model companion columns on every attribute (docs/SPEC-UOD.md), appended after the base columns; base columns unchanged. 5: feature entity added (SILVER_FEATURES, GOLD_FEATURES); site columns unchanged. 4: silver gains admin1_reported
 
 STATUS = [
     "OPERATING",  # producing now
@@ -25,8 +27,8 @@ WORKING_TYPE = ["UNDERGROUND", "OPEN_CUT", "QUARRY", "DIGGINGS", "ALLUVIAL", "OT
 
 _S = pa.string()
 
-# One row per (source, native id). Sorted by site_uid.
-SILVER = pa.schema(
+# One row per (source, native id). Sorted by site_uid. The base columns, then the value-model companions.
+SILVER_BASE = pa.schema(
     [
         ("site_uid", _S),  # "<source_id>:<native_id>", stable primary key
         ("source_id", _S),
@@ -59,7 +61,7 @@ SILVER = pa.schema(
 )
 
 # One row per real-world site of any status, one file per country/admin1. Sorted by ama_id.
-GOLD_SITES = pa.schema(
+GOLD_SITES_BASE = pa.schema(
     [
         ("ama_id", _S),  # "AMA-" + 10 base32 chars, derived from the anchor member
         ("name", _S),
@@ -100,7 +102,7 @@ FEATURE_TYPE = ["SHAFT", "ADIT", "DECLINE", "PIT", "OPEN_CUT", "DUMP", "TAILINGS
 REMEDIATION_STATUS = ["REMEDIATED", "NOT_REMEDIATED", "UNKNOWN"]
 
 # SPEC section 9. One row per (source, native id), sorted by feature_uid. Never a site.
-SILVER_FEATURES = pa.schema(
+SILVER_FEATURES_BASE = pa.schema(
     [
         ("feature_uid", _S),  # "<source_id>:<native_id>"
         ("source_id", _S),
@@ -126,7 +128,7 @@ SILVER_FEATURES = pa.schema(
 
 # Silver features plus the link to a site (SPEC section 9): the source's own reference where
 # there is one (`ref`), else the nearest gold site within 250 m (`nearest`), else none.
-GOLD_FEATURES = pa.schema(
+GOLD_FEATURES_BASE = pa.schema(
     [
         ("feature_uid", _S),
         ("source_id", _S),
@@ -151,3 +153,14 @@ GOLD_FEATURES = pa.schema(
         ("licence", _S),
     ]
 )
+
+
+def _with_companions(base: pa.Schema, entity: str, table: str) -> pa.Schema:
+    """The base columns, then the registry's companion columns (catalog/ontology/attributes.yaml)."""
+    return pa.schema(list(base) + _attrs.companion_fields(entity, table))
+
+
+SILVER = _with_companions(SILVER_BASE, "site", "silver")
+GOLD_SITES = _with_companions(GOLD_SITES_BASE, "site", "gold")
+SILVER_FEATURES = _with_companions(SILVER_FEATURES_BASE, "feature", "silver")
+GOLD_FEATURES = _with_companions(GOLD_FEATURES_BASE, "feature", "gold")

@@ -1,0 +1,20 @@
+# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the
+# `attributes:` block into catalog/mappings/au_vic_minsite.yaml as a new top-level key (existing lines untouched).
+# Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).
+source_id: au_vic_minsite
+attributes:
+  mapping_version: 1
+  facts:
+    # depth and minedleng: -999 = none; 0 = not recorded (416 and 1,363 rows). Unit undocumented by the
+    # publisher; values such as 30.5, 61.0, 91.4 are converted feet, so metres (confidence 0.8).
+    - {attribute: DEPTH,  from: depth,     op: number, null_values: [-999, 0], min_valid: 0.1, unit: m, qualifier: SITE_DEEPEST, basis: FIELD, confidence: 0.8, pinned: false, step: A1.8b}
+    - {attribute: LENGTH, from: minedleng, op: number, null_values: [-999, 0], min_valid: 0.1, unit: m, basis: FIELD, confidence: 0.8, pinned: false, step: A1.8b}
+    # prod / prod_units / prod_comm are parallel ';'-lists ("1234;" "OZ;" "GOLD"). OZ is troy ounces.
+    # gold_p_gms is the same gold figure in grams (15 oz = 466 g), so it is not mapped twice.
+    - {attribute: PRODUCTION, from: prod, op: aligned, sep: ";", unit_from: prod_units, commodity_from: prod_comm,
+       unit_map: {oz: 3.11034768e-5, t: 1.0}, unit: t, qualifier: PRODUCT, basis: FIELD, confidence: 0.8, pinned: false, step: A1.8b}
+    - {attribute: PRODUCTION, from: gold_ore_t, op: number, null_values: [0], unit: t, qualifier: ORE, commodity: AU, basis: FIELD, confidence: 0.8, pinned: false, step: A1.8b}
+    # `ore`/`ore_units` also use units S and C that are not defined anywhere found: left in bronze.
+    - {attribute: REFERENCE, from: ref_ids,  op: split, sep: ";", qualifier: GSV_REFERENCE, basis: FIELD, confidence: 1.0, pinned: false, step: A1.8b}
+    - {attribute: REFERENCE, from: plan_nos, op: split, sep: ";", null_values: ["UNKNOWN PLAN NO"], qualifier: MINE_PLAN, basis: FIELD, confidence: 0.9, pinned: false, step: A1.8b}
+    # mine_size / size_cat are a dollar value at 1985 gold prices (size_cat is A1.4's size_class_raw).

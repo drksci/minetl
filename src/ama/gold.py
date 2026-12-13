@@ -36,9 +36,10 @@ import sys
 import duckdb
 import pyarrow as pa
 import pyarrow.compute  # noqa: F401
+import pyarrow.parquet as pq
 import yaml
 
-from . import config, schema, transform
+from . import attributes, config, schema, transform
 from .store import Store, local_layer, open_store, sha256_etag
 
 GOLD = "ama://gold"
@@ -500,7 +501,7 @@ def resolve(con: duckdb.DuckDBPyConnection, pins: dict | None = None) -> None:
 # --------------------------------------------------------------------------- survivorship
 
 
-def survive(con: duckdb.DuckDBPyConnection) -> tuple[pa.Table, pa.Table]:
+def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = None) -> tuple[pa.Table, pa.Table]:
     legacy = ", ".join(f"'{x}'" for x in schema.LEGACY_STATUS)
     order = "ORDER BY p.priority, s.site_uid"
 
@@ -551,7 +552,20 @@ def survive(con: duckdb.DuckDBPyConnection) -> tuple[pa.Table, pa.Table]:
         ORDER BY ama_id, site_uid
         """
     ).to_arrow_table()
-    return sites.cast(schema.GOLD_SITES), members.cast(schema.GOLD_MEMBERS)
+    # The value model (docs/SPEC-UOD.md): which member each surviving value rests on, its provenance and confidence.
+    sources = sources if sources is not None else config.sources()
+    attrs = attributes.attributes("site", "gold")
+    want = {"site_uid", "source_id", "admin1_reported"} | {c for a in attrs if a.get("survivorship") != "derived_at_gold" for c in attributes.value_columns(a)}
+    comp = [n for a in attrs for n in (a["id"] + attributes.PROV, a["id"] + attributes.CONF, a["id"] + attributes.BASIS)
+            if a.get("survivorship") != "derived_at_gold"]
+    select = ", ".join([f"s.{c}" for c in sorted(want | set(comp))])
+    rows = con.sql(
+        f"SELECT m.anchor_site_uid AS anchor, p.priority, {select} FROM members m "
+        "JOIN silver s ON s.site_uid = m.site_uid JOIN src p ON p.source_id = s.source_id"
+    ).to_arrow_table().to_pylist()
+    derived_from = {sid: list(src["derived_from"]) for sid, src in sources.items() if src.get("derived_from")}
+    out = attributes.site_companions(sites.cast(schema.GOLD_SITES_BASE), rows, derived_from, attributes.reported_bases(sources))
+    return out.cast(schema.GOLD_SITES), members.cast(schema.GOLD_MEMBERS)
 
 
 def connect(
@@ -642,11 +656,13 @@ def link_features(
                   CASE WHEN r.ama_id IS NOT NULL THEN 'ref' WHEN n.ama_id IS NOT NULL THEN 'nearest' ELSE 'none' END AS link_rule,
                   round(coalesce(r.dist_m, n.dist_m), 1) AS link_distance_m,
                   f.site_native_ref, f.feature_type, f.feature_type_raw, f.condition_raw, f.hazard_raw,
-                  f.remediation_status, f.depth_m, f.depth_min_m, f.depth_max_m, f.lon, f.lat, f.coord_crs_src, f.country, f.admin1, f.licence
+                  f.remediation_status, f.depth_m, f.depth_min_m, f.depth_max_m, f.lon, f.lat, f.coord_crs_src, f.country, f.admin1, f.licence,
+                  """ + ", ".join(f"f.{c}" for c in attributes.feature_passthrough()) + """
            FROM f LEFT JOIN by_ref r USING (feature_uid) LEFT JOIN nearest n USING (feature_uid)
            ORDER BY f.feature_uid"""
     ).to_arrow_table()
-    return out.cast(schema.GOLD_FEATURES)
+    out = attributes.feature_link_companions(out, attributes.ref_bases(sources))
+    return out.select(schema.GOLD_FEATURES.names).cast(schema.GOLD_FEATURES)
 
 
 # --------------------------------------------------------------------------- writing
@@ -714,11 +730,24 @@ def write_features(store: Store, features: pa.Table) -> list[dict]:
     return entries
 
 
+def silver_tables() -> dict[tuple[str, str], pa.Table]:
+    """Each source's committed silver (entity, source_id) -> table, for the coverage report."""
+    out = {}
+    for sid, src in sorted(config.all_sources().items()):
+        files = sorted(config.silver_dir(sid).glob("*.parquet"))
+        if files:
+            out[(config.entity(src), sid)] = pa.concat_tables([pq.read_table(f) for f in files])
+    return out
+
+
 def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path, features: pa.Table | None = None) -> dict:
     """Write the gold layer through the storage port (``ama://gold/...``).
 
     ``out`` is a Store, or a directory that becomes the ``gold`` layer (tests). `features`, when given, adds
     features/<country>/<admin1>.parquet and a `features` list to index.json (additive: nothing else changes).
+    `attributes.json` (the registry), `basis.json` (every basis in use, from the catalogue) and `coverage.json`
+    (counts by provenance and grade, from these tables and the committed silver) are written too and listed in
+    index.json (docs/SPEC-UOD.md section 10).
     """
     store = local_layer("gold", out) if isinstance(out, pathlib.Path) else out
     # One sites file per country/region keeps every file small and lets a reader fetch one
@@ -750,6 +779,11 @@ def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path, feature
     index.update(_points(store, sites))
     if features is not None:
         index["features"] = write_features(store, features)
+    docs = {"attributes": attributes.attributes_json(), "basis": attributes.basis_json(attributes.all_bases()),
+            "coverage": attributes.coverage(sites, features, silver_tables())}
+    for key, doc in docs.items():
+        _write(store, f"{GOLD}/{key}.json", (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode())
+        index[key] = f"{key}.json"
     _write(store, f"{GOLD}/index.json", (json.dumps(index, indent=2, sort_keys=True) + "\n").encode())
     return index
 

@@ -12,6 +12,7 @@ export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)"
 export const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered on this device */ } },
+  del: (k) => { try { localStorage.removeItem(k); } catch { /* nothing to forget */ } },
 };
 export const km = (d) => (d < 1 ? `${Math.round(d * 1000)} m` : d < 10 ? `${d.toFixed(1)} km` : `${Math.round(d)} km`);
 export const plural = (k, one, many = one + "s") => `${n(k)} ${k === 1 ? one : many}`;

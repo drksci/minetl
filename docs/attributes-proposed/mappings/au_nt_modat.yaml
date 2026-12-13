@@ -1,0 +1,16 @@
+# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the
+# `attributes:` block into catalog/mappings/au_nt_modat.yaml as a new top-level key (existing lines untouched).
+# Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).
+source_id: au_nt_modat
+attributes:
+  mapping_version: 1
+  facts:
+    # DEPTH, LENGTH, WIDTH (numbers as text, metres) are the mineralised zone's dimensions, not workings:
+    # the MODAT system documentation (NTGS Record 1999-002, p. 11) defines them so, the 2023 release
+    # names the depth column VerticalExtent, and 266 of the 752 DEPTH rows are unworked occurrences
+    # (SPEC-ONTOLOGY J20). They never feed depth_m. Real workings dimensions (Opencut_Length, _Width,
+    # _Depth) are only in the full MODAT database (attributes-proposed/related.yaml, step A1.8j).
+    - {attribute: OREBODY_DEPTH,  from: DEPTH,  op: number, null_values: [0], unit: m, basis: FIELD, confidence: 0.9, pinned: false, step: A1.8d}
+    - {attribute: OREBODY_LENGTH, from: LENGTH, op: number, null_values: [0], unit: m, basis: FIELD, confidence: 0.9, pinned: false, step: A1.8d}
+    - {attribute: OREBODY_WIDTH,  from: WIDTH,  op: number, null_values: [0], unit: m, basis: FIELD, confidence: 0.9, pinned: false, step: A1.8d}
+    - {attribute: PRODUCTION_NOTE, from: PROD_COMME, op: text, basis: FIELD, confidence: 1.0, pinned: false, step: A1.8d}

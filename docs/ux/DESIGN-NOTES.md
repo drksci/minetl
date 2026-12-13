@@ -59,17 +59,111 @@ The facet file is JSON, not typed binary on the wire: Cloudflare compresses `app
 (brotli, 2.9 MB for 8.2 MB) but not `application/octet-stream`. The worker parses it once into
 typed arrays and every count runs over those.
 
+## Resizable and collapsible panels (R2.1)
+
+Owner request, relayed 2026-12-13. Desktop only; the phone sheets are unchanged (the smoke test
+compares the phone layout with and without stored desktop panel state, and it matched `main`
+element for element at 390×844).
+
+- **Resize**: each panel's inner edge is a handle (`site/panels.js`), invisible until hovered or
+  focused, then a 1 px line (`--ink-22`; ink while dragging; a 2 px pink line on keyboard focus,
+  the site's focus colour). Limits: filters 14 to 30 rem, results 18 to 60 rem, and either panel
+  stops where the map would drop below 16 rem. Double-click the edge to reset the default.
+- **Collapse**: the query bar's Filters toggle (left) and a new results toggle (right, the
+  mirrored icon, after Share) fold their panel to a 40 px band: the panel's name set vertically
+  in the muted sans, with its count in mono ink ("Filters 2", "Results 51,993"; the results count
+  is the sites in the map view, as on the phone's sheet bar). Click the band to expand. No
+  icon on the band: the toggle above it already carries one.
+- **Keyboard**: each handle is `role="separator"` with `aria-valuenow/min/max` in pixels; arrows
+  move 1 rem (Shift: 4 rem), Home and End go to the limits, Enter collapses (focus moves to the
+  band; Enter there expands). Toggles and bands carry `aria-expanded` and `aria-controls`.
+- **Remembered** per device in localStorage (`ama.rail`, `ama.side`, `ama.railW`, `ama.sideW`),
+  read through `store`, which never throws; not in the URL. A stored width larger than the window
+  allows is clamped for that window and kept for a wider one.
+- **Drawer**: still opens over the results at any width (checked at the 288 px minimum). If the
+  results are collapsed when a site is opened (from the map, search or a link), the panel opens
+  for as long as the drawer is open and folds again when it closes, without changing what is
+  remembered.
+- **Table columns follow the panel's width** (`body[data-sw]`, set by a ResizeObserver on the
+  results panel, thresholds 24 and 40 rem): narrow drops Commodities; wide shows Status beside
+  Region and gives Commodities more room; the data rules (one region gives Status instead of
+  Region, no years hides Year) are unchanged. Each cell now has its own grid track, so a hidden
+  column is a zero track; a narrow panel also drops the words "in map view" after the count.
+- **Budgets**: the grid follows two CSS variables written once per animation frame while
+  dragging. The map follows its container through the existing ResizeObserver (at most once a
+  frame); its view events are held during the drag and one refresh follows the drop. The results
+  list repaints only when its height changes, not its width. The smoke test counts zero facet
+  round trips and zero row repaints over an eight-step drag with pauses longer than the view
+  debounce; the facet update median is unchanged (22 to 24 ms locally).
+
+Two layout changes came with this, both visible only away from 1280×900:
+
+- The header and query bar share the panels' columns, but the middle (search, crumbs, chips)
+  keeps at least 25.5 rem (`--qb-mid-min`); the results column of the bar gives way first. So a
+  very wide results panel no longer lines up with the count above it, and between 961 and 1237 px
+  wide the bar's middle no longer shrinks with the map (on `main` the search box was 142 px wide
+  at 1000 px).
+- The bars above the explorer no longer shrink. On `main` the explorer's content height
+  squeezed the header to between 30 and 48 px depending on the window (43 px at 850×800, 30 px at
+  1280×900), so collapsing a panel would have moved the header. It is now always its content
+  height, 30 px, as at 1280×900.
+
+Screenshots, 1440×900 at 2x with Mapbox (the stable workers.dev host answered from the pull
+request's preview version, as in the B1 handoff): `desktop-panels-default.png`,
+`desktop-panels-collapsed.png`, `desktop-panels-wide.png`; the basemap at three scales:
+`desktop-basemap-australia.png`, `desktop-basemap-state.png` (Victoria, zoom 6.6) and
+`desktop-basemap-field.png` (Walhalla goldfield, zoom 13.6, every status, contours on).
+
 ## Basemap
 
-- **Mapbox**: `light-v11` in light mode and `dark-v11` in dark mode (following
-  `prefers-color-scheme`), `satellite-streets-v12` for Satellite. These are Mapbox's achromatic
+- **Light by default** (owner, R2.1): every AMA page renders light whatever the OS prefers
+  (`<html data-theme="light">`; `map.js` reads the page's theme, not `prefers-color-scheme`).
+  There is no theme toggle, so dark is not offered; the dark tokens and `dark-v11` stay in place
+  for a later toggle (`applyTheme()` in `map.js` restyles the map). The smoke test checks a
+  first render with `prefers-color-scheme: dark` emulated: page, panels and induction white,
+  basemap light.
+- **Mapbox**: `light-v11` (and `dark-v11` only if the page is set dark), `satellite-streets-v12` for Satellite. These are Mapbox's achromatic
   styles: quiet grey line work and labels, so the pens on our rings are the only colour and
   the data reads first. `outdoors-v12` (the M1 default) was dropped: its greens, browns and
   hillshade compete with the pens. Mapbox Standard with its monochrome theme was considered;
   the classic styles were kept because they are flat (no 3D buildings or lighting) and behave
   predictably across `setStyle` for the satellite and theme switches.
+- **Outlines, roads, places (owner, R2.1).** The first pen-plot repaint read as coastline and
+  points with little else. `planBasemap()` in `map.js` (pure: style in, edits out, checked by
+  the smoke test without tiles) now keeps the plotter look (no fills, white paper) and grades
+  the line work, heaviest first:
+  - coastline and lake shores: one ink line drawn from the water polygons;
+  - country borders: ink, 0.8 to 1.8 px by zoom (Australia has no land border, so its outline
+    is the coastline); state borders: dashed mid grey, 0.6 to 1.3 px, below the country line;
+  - roads from the Mapbox Streets `road` layer, graded by class: motorway and trunk darkest and
+    widest, then primary, then secondary and tertiary, then streets, which the tiles carry only
+    from about zoom 11; road names from zoom 12 (light-v11 has no shield layer); paths and rail
+    as faint lines; no points of interest;
+  - places from the basemap's own `place_label` layers (D67: nothing hard-coded): cities, then
+    towns, then suburbs, in ink grading from 85 % to 50 %, capitals in full ink, all with paper
+    halos so they read over our points; region names (`state-label`) only above the entry zoom
+    (4.6), so they never collide with our region cards, which are the region labels below it.
+  - Labels use the style's own font (DIN Pro). The site's Inter cannot be used in Mapbox's glyph
+    server without uploading it to the account (owner's side).
+- **Contours (owner, R2.1)** from Mapbox Terrain v2 (`contour` layer: `ele` in metres; `index`
+  marks every 2nd, 5th and 10th line; full coverage from zoom 12, index lines from 9; interval
+  50 m at z12, 20 m at z13, 10 m from z14). They are read from the composite source `light-v11`
+  already loads, so there is no extra request. Every second line from zoom 11, all lines from
+  zoom 14, thin light grey under the roads; index lines (5th and 10th) slightly heavier and
+  labelled "420 m" along the line, under the place names. A **Contours** toggle in the map
+  tools (Mapbox map basemap only), on by default and remembered per device (`ama.contours`).
+  Display use only, which D39 and the terms allow (PT 1.6 and 1.9 forbid deriving or storing,
+  not drawing). Frame rate while panning at Walhalla (hilly goldfield), in the sandbox's
+  software WebGL: 60 fps without contours; 41 to 43 with them at z13.5 and 33 to 40 at z14.5
+  (35 to 37 before halving the density below z14). The labels cost nothing measurable; the line
+  count does. A real GPU was not measured.
 - **MapLibre fallback** (no token, or Mapbox fails): OpenStreetMap raster, desaturated and
-  lifted to a near-white line drawing in light mode, inverted to near-black in dark mode.
+  lifted to a near-white line drawing (inverted only in dark). It already shows borders, roads
+  and place names, but as OpenStreetMap draws them: their weights and label density cannot be
+  changed, region names may collide with our cards, and there are **no contours** (no free
+  vector contour source is wired in; none added without the lead's say).
+- **Outlines we do not have**: goldfield, mining-district or mineral-field boundaries are not
+  in any basemap; they need our own boundary data (roadmap A1.5), so none are drawn.
 - Mapbox content stays display only; the logo and attribution are never hidden or covered.
 
 ## Measured

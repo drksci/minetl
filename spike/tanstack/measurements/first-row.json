@@ -1,0 +1,248 @@
+[
+ {
+  "target": "spike (TanStack Start, client route)",
+  "profile": "unthrottled",
+  "run": 0,
+  "filterMs": 71,
+  "firstRow": 1523,
+  "fcp": 32,
+  "ds": {
+   "engineMs": "741",
+   "queryMs": "12",
+   "tableMs": "23",
+   "firstRowMs": "1530"
+  },
+  "kib": 3166,
+  "errors": []
+ },
+ {
+  "target": "spike (TanStack Start, client route)",
+  "profile": "unthrottled",
+  "run": 1,
+  "filterMs": 87,
+  "firstRow": 1007,
+  "fcp": 24,
+  "ds": {
+   "engineMs": "271",
+   "queryMs": "18",
+   "tableMs": "28",
+   "firstRowMs": "1018"
+  },
+  "kib": 3166,
+  "errors": []
+ },
+ {
+  "target": "spike (TanStack Start, client route)",
+  "profile": "unthrottled",
+  "run": 2,
+  "filterMs": 82,
+  "firstRow": 945,
+  "fcp": 24,
+  "ds": {
+   "engineMs": "214",
+   "queryMs": "14",
+   "tableMs": "26",
+   "firstRowMs": "956"
+  },
+  "kib": 3166,
+  "errors": []
+ },
+ {
+  "target": "spike (TanStack Start, client route)",
+  "profile": "4g-cpu4x",
+  "run": 0,
+  "filterMs": 127,
+  "firstRow": 4698,
+  "fcp": 112,
+  "ds": {
+   "engineMs": "3049",
+   "queryMs": "7",
+   "tableMs": "48",
+   "firstRowMs": "4743"
+  },
+  "kib": 3166,
+  "errors": []
+ },
+ {
+  "target": "spike (TanStack Start, client route)",
+  "profile": "4g-cpu4x",
+  "run": 1,
+  "filterMs": 160,
+  "firstRow": 4667,
+  "fcp": 128,
+  "ds": {
+   "engineMs": "3026",
+   "queryMs": "12",
+   "tableMs": "60",
+   "firstRowMs": "4691"
+  },
+  "kib": 3166,
+  "errors": []
+ },
+ {
+  "target": "spike (TanStack Start, client route)",
+  "profile": "4g-cpu4x",
+  "run": 2,
+  "filterMs": 109,
+  "firstRow": 4836,
+  "fcp": 112,
+  "ds": {
+   "engineMs": "3113",
+   "queryMs": "10",
+   "tableMs": "36",
+   "firstRowMs": "4865"
+  },
+  "kib": 3166,
+  "errors": []
+ },
+ {
+  "target": "current explorer (#35, vanilla)",
+  "profile": "unthrottled",
+  "run": 0,
+  "filterMs": null,
+  "firstRow": 1998,
+  "fcp": 72,
+  "ds": {
+   "route": "atlas",
+   "density": "table",
+   "inductionState": "open",
+   "map": "maplibre",
+   "firstPointsMs": "852",
+   "engineReady": "1",
+   "facetsReadyMs": "1260",
+   "tcol": "region",
+   "tlast": "1",
+   "facetMs": "77",
+   "facetComputeMs": "32.8",
+   "mapMs": "62",
+   "ready": "1"
+  },
+  "kib": 4658,
+  "errors": []
+ },
+ {
+  "target": "current explorer (#35, vanilla)",
+  "profile": "unthrottled",
+  "run": 1,
+  "filterMs": null,
+  "firstRow": 1426,
+  "fcp": 40,
+  "ds": {
+   "route": "atlas",
+   "density": "table",
+   "inductionState": "open",
+   "map": "maplibre",
+   "firstPointsMs": "496",
+   "engineReady": "1",
+   "facetsReadyMs": "820",
+   "tcol": "region",
+   "tlast": "1",
+   "facetMs": "40",
+   "facetComputeMs": "26.4",
+   "mapMs": "44",
+   "ready": "1"
+  },
+  "kib": 4658,
+  "errors": []
+ },
+ {
+  "target": "current explorer (#35, vanilla)",
+  "profile": "unthrottled",
+  "run": 2,
+  "filterMs": null,
+  "firstRow": 1499,
+  "fcp": 48,
+  "ds": {
+   "route": "atlas",
+   "density": "table",
+   "inductionState": "open",
+   "map": "maplibre",
+   "firstPointsMs": "555",
+   "engineReady": "1",
+   "facetsReadyMs": "889",
+   "tcol": "region",
+   "tlast": "1",
+   "facetMs": "37",
+   "facetComputeMs": "19.4",
+   "mapMs": "49",
+   "ready": "1"
+  },
+  "kib": 4658,
+  "errors": []
+ },
+ {
+  "target": "current explorer (#35, vanilla)",
+  "profile": "4g-cpu4x",
+  "run": 0,
+  "filterMs": null,
+  "firstRow": 6238,
+  "fcp": 240,
+  "ds": {
+   "route": "atlas",
+   "density": "table",
+   "inductionState": "open",
+   "map": "maplibre",
+   "firstPointsMs": "2763",
+   "engineReady": "1",
+   "facetsReadyMs": "5292",
+   "tcol": "region",
+   "tlast": "1",
+   "facetMs": "80",
+   "facetComputeMs": "16.8",
+   "mapMs": "207",
+   "ready": "1"
+  },
+  "kib": 4808,
+  "errors": []
+ },
+ {
+  "target": "current explorer (#35, vanilla)",
+  "profile": "4g-cpu4x",
+  "run": 1,
+  "filterMs": null,
+  "firstRow": 5871,
+  "fcp": 268,
+  "ds": {
+   "route": "atlas",
+   "density": "table",
+   "inductionState": "open",
+   "map": "maplibre",
+   "firstPointsMs": "3000",
+   "engineReady": "1",
+   "facetsReadyMs": "5173",
+   "tcol": "region",
+   "tlast": "1",
+   "facetMs": "97",
+   "facetComputeMs": "20",
+   "mapMs": "190",
+   "ready": "1"
+  },
+  "kib": 4808,
+  "errors": []
+ },
+ {
+  "target": "current explorer (#35, vanilla)",
+  "profile": "4g-cpu4x",
+  "run": 2,
+  "filterMs": null,
+  "firstRow": 5728,
+  "fcp": 244,
+  "ds": {
+   "route": "atlas",
+   "density": "table",
+   "inductionState": "open",
+   "map": "maplibre",
+   "firstPointsMs": "2901",
+   "engineReady": "1",
+   "facetsReadyMs": "5007",
+   "tcol": "region",
+   "tlast": "1",
+   "facetMs": "69",
+   "facetComputeMs": "16.1",
+   "mapMs": "227",
+   "ready": "1"
+  },
+  "kib": 10867,
+  "errors": []
+ }
+]

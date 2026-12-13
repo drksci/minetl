@@ -12,7 +12,7 @@ import re
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from . import schema
+from . import attributes, schema
 
 _PA = {"int": pa.int64(), "float": pa.float64(), "bool": pa.bool_(), "string": pa.string(), "null": pa.string()}
 
@@ -113,7 +113,7 @@ def silver_features_table(source_id: str, records: list[dict], mapping: dict, so
         grp = groups[nid]
         g = grp[0].get("geometry") or [None, None]
         props = {**grp[0]["properties"], "_lon": g[0], "_lat": g[1]}
-        row = {name: None for name in schema.SILVER_FEATURES.names}
+        row = {name: None for name in schema.SILVER_FEATURES_BASE.names}
         for name, spec in mapping["fields"].items():
             row[name] = _apply(spec, props, mapping.get("maps", {}))
         row.update(mapping.get("constants", {}))
@@ -133,7 +133,7 @@ def silver_features_table(source_id: str, records: list[dict], mapping: dict, so
         blob = json.dumps(grp, sort_keys=True, ensure_ascii=False).encode()
         row["row_hash"] = hashlib.sha256(blob).hexdigest()[:16]
         rows.append(row)
-    return pa.Table.from_pylist(rows, schema=schema.SILVER_FEATURES)
+    return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_FEATURES_BASE), "feature", source_id, mapping)
 
 
 def silver_table(source_id: str, records: list[dict], mapping: dict, source: dict | None = None) -> pa.Table:
@@ -148,7 +148,7 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
         g = grp[0].get("geometry") or [None, None]
         # `_lon` / `_lat` are reserved mapping inputs: the record geometry from the fetcher.
         props = {**grp[0]["properties"], "_lon": g[0], "_lat": g[1]}
-        row = {name: None for name in schema.SILVER.names}
+        row = {name: None for name in schema.SILVER_BASE.names}
         for name, spec in mapping["fields"].items():
             row[name] = _apply(spec, props, mapping.get("maps", {}))
         row.update(mapping.get("constants", {}))
@@ -174,4 +174,4 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
         blob = json.dumps(grp, sort_keys=True, ensure_ascii=False).encode()
         row["row_hash"] = hashlib.sha256(blob).hexdigest()[:16]
         rows.append(row)
-    return pa.Table.from_pylist(rows, schema=schema.SILVER)
+    return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_BASE), "site", source_id, mapping)

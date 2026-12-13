@@ -1,0 +1,255 @@
+# The atlas as an app: TanStack, VIP chat, portfolios
+
+**Status:** design (Track B, 2026-12-13). Owner direction: TanStack and TanStack AI for the
+interface, progressive loading, then a VIP sign-in with a chat over the map that builds portfolios.
+R2 (PR #35, vanilla) ships as it is; this is what follows. A spike in `spike/tanstack/` proved the
+shape (results in its `measurements/README.md`); no further measurement is planned here.
+
+## 1. Stack, and why
+
+**TanStack Start (React) on the existing Cloudflare Worker**, with Router, Query, Table, Virtual
+and TanStack AI (Anthropic adapter). Landing, index and data pages are prerendered to static files;
+one page per site is rendered by the Worker on request and cached; the explorer is a client-only
+route; the chat endpoint is a server route in the same Worker. **Python keeps writing all page data
+as JSON; React only renders it.** Reason in one paragraph: the site card is the same content on the
+site page, in the explorer's drawer and in index lists and portfolios (SPEC-UX section 6); Start
+renders it with one component on the server and in the browser, keeps D71's resolution order in one
+router, and puts the chat endpoint beside the pages. The alternative (TanStack libraries in a Vite
+app, Python templates for pages, a hand-written Worker) renders the card three ways in two languages.
+The spike showed the cost: about 96 KiB brotli of framework JavaScript per page (loaded async; pages
+read without it), and it builds and dry-runs as one Worker with static assets.
+
+Kept untouched by the port: the facet engine worker and its typed arrays, the explore file format,
+`map.js` as the only file naming a map library (mounted by React, never re-rendered), DuckDB-WASM in
+the background, the budgets (first points under 2 s, facet update under 100 ms), all state in the URL
+with today's keys (`leg, st, a1, c, cx, y, pr, wt, k, q, r, sort, sel, v`, now typed search params
+with a custom comma-list serializer), light and dark, phone layout, the smoke test's assertions.
+One rule from the spike: TanStack Table is given only the rows in the virtual window, never all
+135,963 (a full row model costs 23 to 60 ms per update).
+
+Pins: those in `spike/tanstack/package.json` (Start 1.170.1, Router 1.171.0, Table 9.3.1, Virtual
+3.14.34; add `@tanstack/ai` 1.13.1, `@tanstack/ai-anthropic` and `@tanstack/ai-react` 1.4.0), with
+`@cloudflare/vite-plugin` held at **1.72.2** (2.x ignores `wrangler.jsonc` and needs the beta `cf`
+CLI). API drift already met is listed in `spike/tanstack/README.md`.
+
+## 2. URLs (D69, D71)
+
+| URL | Rendered | Access |
+|---|---|---|
+| `/dossier-ama` | prerendered `dossier-ama.html` | public |
+| `/dossier-ama-explore?…` | shell prerendered, explorer in the browser | public |
+| `/dossier-ama-about`, `/dossier-ama-data…`, index slugs | prerendered | public |
+| `/dossier-ama-<description>-<id>` | Worker on request; Workers Caching (`"cache": {"enabled": true}`); 301 to the canonical description | public |
+| `/dossier-ama-vip` | the explorer with the chat (client route) | **VIP (Cloudflare Access)** |
+| `/dossier-ama-vip-ask` | chat endpoint, POST, SSE | **VIP** |
+| `/dossier-ama-vip-portfolio-<description>-<id>` | Worker on request from stored portfolio | **VIP** |
+| `/dossier-ama-assets/…` | built files and page data | public |
+| `/dossier-ama/…` | `_redirects`, 301 to the flat URL | |
+
+Route files: `dossier-ama.tsx`, `dossier-ama-explore.tsx`, `dossier-ama-vip.tsx`,
+`dossier-ama-vip-ask.ts`, `dossier-ama-vip-portfolio-{$slug}.tsx`, `dossier-ama-{$slug}.tsx` (static
+routes outrank the prefix parameter route; verified in the spike). Inside `dossier-ama-{$slug}`: the
+index table first, then a site by its trailing ten characters (`[a-z2-7]{10}`) that exists in its
+card shard, else 404. Reserved words gain `vip` and everything beginning `vip-`: the page-data step
+fails the build if any public slug starts with `vip` (a region-less site named "VIP" gets `site-`
+prefixed), so no public page falls under the VIP path. Cache headers are chosen from the loader's
+result (the spike showed a route's `headers()` also applies to its 404).
+
+## 3. Slices
+
+Each slice is one pull request that goes live and is visible to the owner. Sonnet builds against
+this document; the lead reviews. Revert = revert the pull request and redeploy.
+
+| # | Slice (what the owner sees live) | Done when |
+|---|---|---|
+| 1 | **New shell, flat URLs, static landing.** `drksci.com/dossier-ama` is a real landing page; the R2 explorer, unchanged, at `/dossier-ama-explore`; old links redirect (B1 items 1 and 2) | section 4 |
+| 2 | **A page per site.** `/dossier-ama-<description>-<id>` with card, sources and licence, complete without JavaScript; the drawer's Share copies it (B1 item 4) | SPEC-PERMALINKS tests 1, 2, 7 on the preview; `tests/test_pages.py` |
+| 3 | **Explorer inside the app.** Same explorer, now a React route; client navigation from the landing; `#/` links forwarded | smoke test unchanged and green; budgets met |
+| 4 | **Results table and drawer in React**, the drawer showing the same `SiteCard` as the site page | text of drawer and page equal for 20 sampled sites; budgets met |
+| 5 | **VIP sign-in.** "VIP" button; `/dossier-ama-vip` behind Cloudflare Access with Google (section 5); signed-in name shown | a non-allowlisted Google account is refused; Worker rejects requests without a valid Access token, including on workers.dev |
+| 6 | **Ask the atlas (VIP).** Floating input over the map, side panel streaming the model's steps and answer, driving the explorer through client tools (section 6) | 30 questions written by the lead answered with numbers that match the engine; cost per question recorded from usage |
+| 7 | **Index pages and the data section** (B2) | B2's exit tests |
+| 8 | **Faster first load**: explore file split into core, names and ids (core carries map and counts in about 40 % of the bytes) | first points and facets sooner on a throttled profile; budgets met |
+| S | **Stretch: portfolios** (section 7) | section 7 |
+
+Symbology (B1 item 3) is `map.js` work in either code base: its own slice whenever there is room.
+
+## 4. Slice 1, concretely
+
+Branch from main after #35 merges. Copy `spike/tanstack/` as the starting point; delete its explorer,
+site route, card code and measurement scripts.
+
+Files:
+
+- `apps/web/package.json`, `package-lock.json` (pins of section 1; scripts `build` = `vite build`,
+  `dryrun` = `wrangler deploy --dry-run`), `tsconfig.json`, `.gitignore` (`node_modules/`, `dist/`,
+  `.wrangler/`, `public/dossier-ama-assets/data/`, `public/dossier-ama-assets/explore/`).
+- `apps/web/vite.config.ts`: as the spike: `build.assetsDir: 'dossier-ama-assets/_app'`; plugins in
+  the order `cloudflare({ viteEnvironment: { name: 'ssr' } })`, `tanstackStart({ prerender: {
+  enabled: true, autoSubfolderIndex: false, autoStaticPathsDiscovery: false, crawlLinks: false,
+  failOnError: true, filter: ({ path }) => path.startsWith('/dossier-ama') }, pages: [{ path:
+  '/dossier-ama' }] })`, `viteReact()`.
+- `apps/web/wrangler.jsonc`: **moved from the root** (delete the root file in the same PR). Keep
+  `name`, `compatibility_date`, `preview_urls`, `env.production`; add `main:
+  "@tanstack/react-start/server-entry"`, `compatibility_flags: ["nodejs_compat"]`, `assets: {
+  binding: "ASSETS", html_handling: "drop-trailing-slash", not_found_handling: "none" }`, `cache: {
+  enabled: true }`. Production routes: `drksci.com/dossier-ama`, `drksci.com/dossier-ama-*`,
+  `drksci.com/dossier-ama/*` (applied by the owner's side at deploy).
+- `apps/web/src/router.tsx`, `src/routes/__root.tsx` (html shell, `tokens.css`, safety line,
+  `noindex` meta when `location.hostname !== 'drksci.com'` at render, and canonical links),
+  `src/routes/dossier-ama.tsx` (landing).
+- `src/ama/pages.py` (Track B; `python -m ama.pages`, after `ama.explore`): writes into
+  `apps/web/public/`: `dossier-ama-assets/data/pages/summary.json` (edition, site count, regions with
+  names and counts from `regions.json`, source count; sorted keys, no clock), `_redirects` and
+  `_headers` (from `catalog/dossiers.yaml`: no base name written in code). It copies `site/` into
+  `apps/web/public/dossier-ama-assets/explore/` and the `data/gold/` files the explorer reads into
+  `apps/web/public/dossier-ama-assets/data/`, and writes `apps/web/public/dossier-ama-explore.html`
+  from `site/index.html` with its `tokens.css`, `app.css` and `app.js` references rewritten to
+  `dossier-ama-assets/explore/…`. The R2 explorer otherwise runs unchanged, except two lines in
+  `site/`: `db.js` `DATA = new URL("dossier-ama-assets/data/", location.href)` and `map.js`'s
+  `config.json` fetch from `dossier-ama-assets/explore/config.json` (`build_site.sh` keeps working
+  if it writes its files to match). Not a `<base>` element: it would also resolve the explorer's
+  `#/` history URLs against the assets path.
+- `_redirects`: `/dossier-ama/explore /dossier-ama-explore 301`, `/dossier-ama/ /dossier-ama 301`,
+  `/dossier-ama/* /dossier-ama-:splat 301`. `_headers`: `/dossier-ama-assets/_app/*` immutable for a
+  year; `/dossier-ama-assets/data/*` `public, max-age=300, stale-while-revalidate=86400`;
+  `*/index.json` and HTML `no-cache`; no overlapping rules.
+- Landing content (prerendered, readable without JavaScript, D68 look from `tokens.css`): what the
+  atlas is in two sentences; live counts; regions with counts, each linking to
+  `/dossier-ama-explore?a1=<code>`; "Open the explorer"; the safety line; links to sources, data
+  and about (about may stay the explorer's About until B2). A small inline script forwards old
+  hashes: `#/site/<id>` → `/dossier-ama-explore?sel=<id>` (slice 2 changes it to the site page),
+  `#/?…` → `/dossier-ama-explore?…`.
+- `.github/workflows/deploy.yml` and `ci.yml`: set up Node 22, run `uv run python -m ama.pages`,
+  `npm ci && npm run build` in `apps/web`, deploy with `wrangler deploy` from `apps/web` (the Vite
+  plugin writes `.wrangler/deploy/config.json`; do not pass `--config`). The smoke test serves
+  `apps/web/dist/client`. Keep `scripts/build_site.sh` until slice 3, unused.
+- `tests/test_pages.py`: `ama.pages` output is byte-identical across two runs; summary counts equal
+  gold's; `_redirects` lines are as above.
+
+Acceptance (all in the PR, with output):
+
+1. `uv run pytest -q`, `uv run python -m ama.checks`, smoke test against the built layout: green.
+2. `/dossier-ama` complete with JavaScript disabled (Playwright, `javaScriptEnabled: false`): title,
+   counts, region links, safety line present.
+3. On the preview: 200 for `/dossier-ama` and `/dossier-ama-explore`; 301 for `/dossier-ama/` and
+   `/dossier-ama/explore?st=ABANDONED` (query kept); no link containing `/dossier-ama/` in either
+   page; canonical without a trailing slash; the `_headers` values seen on responses.
+4. `npm run dryrun` lists the three production routes for `--env production`.
+5. Desktop and phone screenshots of the landing for the lead.
+
+## 5. VIP sign-in: Cloudflare Access with Google
+
+No account system or list of ours. Access (Cloudflare One, Zero Trust) sits in front of the VIP
+paths on `drksci.com`; the allowlist is individual Google accounts held **only in the Access
+policy**. Addresses are never written in the repository, a workflow, a log or a test. Cloudflare One
+is free for up to 50 users.
+
+The Worker trusts nothing else: on every VIP request (page, endpoint, portfolio) it verifies the
+`Cf-Access-Jwt-Assertion` header with `jose` (`createRemoteJWKSet` on
+`${TEAM_DOMAIN}/cdn-cgi/access/certs`, `jwtVerify` with `issuer: TEAM_DOMAIN`, `audience:
+POLICY_AUD`) and reads `email` from the payload. `ctx.access` cannot be used: Cloudflare documents
+that Workers with static assets, TanStack Start among them, do not receive it. A request without a
+valid token gets 403; this also closes the workers.dev host, which is not behind the drksci.com
+Access application. `TEAM_DOMAIN` and `POLICY_AUD` are Worker vars (not secret). The email is used
+only as the key for per-person limits and as a portfolio's owner, never logged.
+
+Owner's steps (dashboard; once):
+
+1. **Google OAuth client.** Google Cloud console → new project → APIs & Services → Credentials →
+   Configure consent screen (Get started; app name; support email; Audience **External**; contact
+   email; Create) → Create OAuth client → Web application. Authorized JavaScript origin
+   `https://<team>.cloudflareaccess.com`; authorized redirect URI
+   `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback`. Copy the client ID and secret.
+2. **Identity provider.** Cloudflare One → Integrations → Identity providers → Add → Google → paste
+   the client ID and secret → Save → Test.
+3. **Policy.** Access → Policies → Add: name "AMA VIP", action Allow, include rule **Emails** with
+   each invited Google address. This list is the allowlist.
+4. **Application.** Access → Applications → Add → Self-hosted. Destinations: `drksci.com/dossier-ama-vip`
+   and `drksci.com/dossier-ama-vip-*` (if the dashboard does not accept the wildcard, add the three
+   paths of section 2 separately). Policy "AMA VIP"; identity provider Google only; instant
+   authentication on; session 24 h. Copy the application's **AUD tag** and the team domain into the
+   Worker vars `POLICY_AUD` and `TEAM_DOMAIN` (they are not secret).
+5. **Add or remove a person:** edit the "AMA VIP" policy's Emails rule. Removing someone takes
+   effect at their next sign-in; to end a live session at once, revoke it under Access → Users.
+
+Fallback only if path destinations fail on this zone: a separate host (`ama-vip.drksci.com`) as its
+own Access application, served by the same Worker.
+
+## 6. Ask the atlas (VIP)
+
+A floating input over the map; a side panel that streams the steps as they happen (each tool call
+with its arguments and result, e.g. "lookup Cairns → place, 16.92 S 145.77 E"; "radius 200 km";
+"scale workings, tiers 1–2"; "1,284 sites → 37"), then a short answer that states what was set.
+Client: `useChat` from `@tanstack/ai-react` with `fetchServerSentEvents('/dossier-ama-vip-ask')`.
+Server: `chat({ adapter: createAnthropicChat('claude-haiku-5-5', env.ANTHROPIC_API_KEY), tools,
+agentLoopStrategy: maxIterations(8), modelOptions: { max_tokens: 1024 } })` returned with
+`toServerSentEventsResponse`. Model output is the one place SSE is used; static data stays cached
+files. Draft prompt and tool schemas: `spike/tanstack/ask-draft/`.
+
+**Client tools** (run in the browser against the engine and router; the server holds definitions
+only): `lookup(text, kinds)` (regions, commodities, statuses, working types, site and place names
+from the jump-box index; returns codes and coordinates), `set_filters({...})`, `set_area({lat, lon,
+km} | clear)`, `set_scale({scale, tiers})` (registered only when the edition has scales), `get_counts({facet})`,
+`select_site({id})`, `list_results({sort, limit ≤ 50})` (the current matches, ranked, with tier
+and the clause that placed each).
+
+**Server tools** (what the browser cannot do; each reads published files, never a database):
+`search_records(query, ids?)` (retrieval over site embeddings and document text: needs H5),
+`get_analysis(id)` (the analysis manifest of one site: which products exist, with provenance:
+needs IM1 to IM4, T9), `save_portfolio({...})` (section 7).
+
+Limits: per signed-in person 50 questions and US$1 a day; a global hard cap of US$3 a day in a
+SQLite-backed Durable Object (`AskLedger`), reserved before each model call and settled from the
+token usage on `RUN_FINISHED`; body at most 32 KiB; question at most 1,000 characters; a client-sent
+`system` message or unknown tool is a 400; `forwardedProps` ignored (model and tools fixed
+server-side); same-origin only, no CORS; `ASK_ENABLED` kill switch. Haiku 5.5 first (D49); the owner
+may set Sonnet 5.5 in config for VIP use. Nothing stored except counters, unless the person saves a
+portfolio. The Worker never logs message text. Secrets, set by the owner: `ANTHROPIC_API_KEY`.
+
+Cost: about US$0.001 per simple question on Haiku 5.5 and a few times that for a multi-step
+portfolio question, estimated from character counts of the drafted prompt and tools.
+
+## 7. Stretch: portfolios
+
+"Give me all explorable mines within 200 km of Cairns" → the chat sets the area, the `workings`
+scale's top tiers (SPEC-INTEREST section 0), ranks, picks candidates and offers **Save portfolio**.
+
+- **Page:** `/dossier-ama-vip-portfolio-<description>-<id>` (D71 style: description from the
+  question, ten-character random base32 id; only the id routes). Lists the question, the steps, and
+  per candidate: the card facts, the tier and the **clause that placed it** (the scale's expression,
+  printed), and each analysis product that exists (imagery chips, terrain or lidar hillshade and
+  derived features, plans, documents) with its source, date, licence and method. Products not yet
+  made show as **pending**, never as placeholders that look like results. Analysis is never invented;
+  every figure and image carries its provenance.
+- **Storage and visibility:** one JSON document per portfolio in an R2 bucket bound to the Worker
+  (question, steps, candidate ids, tier and clause per candidate, owner email, created date). Visible
+  to signed-in VIPs only; publishing a portfolio publicly is a later owner decision (it would need
+  every source to allow redistribution and nothing from the features layer).
+- **Requesting missing analysis:** saving a portfolio appends its missing products to a request
+  list (R2 `requests/`), which the analysis jobs (Track A; GPU and imagery jobs under D49 and D53)
+  read on their schedule, order by interest tier and the requesting portfolio's rank, and run within
+  a monthly compute budget; finished products are published to the analysis manifest, and the page
+  fills them in on its next load.
+- **Responsible indexing:** beside every result: "Explorable describes the records (recorded
+  openings, depth, extent); it is not a statement about safety or legal access." Individual
+  openings from the features layer still get no page; portfolios list sites only.
+
+Dependencies, honestly: the chat, area and filters work after slice 6; ranking by "explorable" needs
+the `workings` scale (A2); the printed clause needs the scale's expressions (A2); recorded openings
+and depth come from the features layer (A1.3); `search_records` needs site embeddings (H5);
+imagery chips and terrain need IM1 to IM4 and T9 (parked today), so until then a portfolio shows the
+record and its clause, with every analysis product pending.
+
+## 8. Not measured (one line each)
+
+Worker CPU per site-page render and per streamed answer (Workers Free allows 10 ms; may need Paid).
+`_redirects`, `_headers` and Workers Caching on a live Cloudflare response (seen only locally).
+Token counts with `count_tokens`. Access wildcard destinations on this zone. Timings on a phone.
+
+## 9. Amendments
+
+Made on 2026-12-13 at the owner's request: SPEC section 10 and rule 13 now allow `apps/web/`,
+and DECISIONS D78 records the VIP sign-in and the one model endpoint behind it (amends D61).
+`spike/tanstack/` is kept only as slice 1's starting point; slice 1 moves what it needs into
+`apps/web/` and deletes the spike.

@@ -1,4 +1,7 @@
 {
+  "attributes": "attributes.json",
+  "basis": "basis.json",
+  "coverage": "coverage.json",
   "extent": [
     105.65,
     -43.59417,
@@ -70,7 +73,7 @@
     }
   },
   "regions": "regions.json",
-  "schema_version": 6,
+  "schema_version": 7,
   "sites": [
     {
       "admin1": "AU-ACT",
