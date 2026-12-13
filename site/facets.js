@@ -9,12 +9,13 @@
 //   - the rail is a breakdown of the current results, small multiples of thin bars with live
 //     counts; a bar click filters by that value. It fits without scrolling.
 // Counts are disjunctive: each value's count is taken against all the other facets.
-import { esc, n, h } from "./ui.js";
+import { esc, n, h, groupLabel, groupDesc } from "./ui.js";
 
 const CATEGORY = { precious: "Precious", base: "Base metals", battery: "Battery minerals", rare_earth: "Rare earths", industrial: "Industrial", energy: "Energy", other: "Other", unmapped: "Source codes not in the vocabulary" };
-const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Not recorded" };
-const PROD = { yes: "Yes", no: "No", none: "Not stated" };
-const STATUS_SHORT = { CARE_MAINTENANCE: "Care and maintenance" };
+const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Unknown" };
+const PROD = { yes: "Yes", no: "No", none: "Unknown" };
+// coverage said the same way for every optional field: from the data, never by source or region
+const known = (k, total) => `known for ${n(k)} of ${n(total)}`;
 
 export const commodityLabel = (v) => (!v.name ? v.code : v.name.toUpperCase() === v.code ? v.name : `${v.name} · ${v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.code}`);
 export const prodKey = (v) => (v === true ? "yes" : v === false ? "no" : "none");
@@ -29,19 +30,19 @@ function model(meta, totals) {
   return [
     { key: "commodity", title: "Commodity", count: "commodity", values: [...comm].sort((a, b) => b.total - a.total), groups: true, exclude: true, top: 5, search: true },
     { key: "kind", title: "Type", stateKey: "kind", count: "kind", values: meta.kinds.map((k, i) => ({ v: k.key, i, label: k.label, short: k.label, title: KIND_TITLE[k.key] })), note: "name or record",
-      noteTitle: `A word in the site name, or the recorded working type (recorded only in ${totals.wtStates.join(" and ") || "no source"})` },
-    { key: "status", title: "Status", stateKey: "status", count: "status", values: meta.status.values.map((s, i) => ({ v: s, i, label: STATUS_SHORT[s] || meta.status.labels[i], short: meta.status.labels[i], status: s, legacy: meta.status.legacy[i] })) },
+      noteTitle: `A word in the site name, or the recorded working type (${known(totals.wtKnown, totals.total)} sites)` },
+    { key: "status", title: "Status", stateKey: "status", count: "status", values: meta.status.values.map((s, i) => ({ v: s, i, label: meta.status.labels[i], short: meta.status.labels[i], title: (meta.status.descriptions || [])[i], status: s, legacy: meta.status.legacy[i] })) },
     { key: "admin1", title: "Region", stateKey: "admin1", count: "admin1", values: a1, inCrumbs: true },
     { key: "production", title: "Production", stateKey: "prod", count: "production", values: ["yes", "no", "none"].map((k) => ({ v: k, i: meta.production.values.map(prodKey).indexOf(k), label: PROD[k], short: PROD[k] })),
-      note: totals.prodCodes.length ? `${totals.prodCodes.join(", ")} only` : "", noteTitle: `Recorded only in ${totals.prodStates.join(", ")}: ${n(totals.prodKnown)} sites` },
+      note: known(totals.prodKnown, totals.total), noteTitle: `Production is ${known(totals.prodKnown, totals.total)} sites; the rest are Unknown` },
     { key: "depth", title: "Depth", stateKey: "depth", count: "depth", values: meta.depth.values.map((v, i) => ({ v: v ?? "none", i, label: meta.depth.labels[i], short: meta.depth.labels[i] })),
-      note: `known for ${n(totals.depthKnown)} of ${n(totals.depthOf)}`, noteTitle: "Sites whose depth is recorded, of all sites in the atlas" },
+      note: known(totals.depthKnown, totals.total), noteTitle: `Depth is ${known(totals.depthKnown, totals.total)} sites; the rest are Unknown` },
   ];
 }
 const sel = (f, s) => (f.key === "commodity" ? s.cInc : s[f.stateKey]);
 
 // Toggle a value: include (or, for commodities in exclude mode, exclude). Choosing a status that
-// is not a legacy status turns Legacy only off, since together they would match nothing.
+// is not in the group (closed, abandoned, rehabilitated) turns the group toggle off, since together they would match nothing.
 function toggle(f, v, s, meta, mode = "include") {
   if (f.key === "commodity") {
     const inc = s.cInc.includes(v), exc = s.cExc.includes(v);
@@ -76,9 +77,9 @@ export function buildRail(root, meta, totals, act) {
     ${block(st, `<div class="bars">${st.values.filter((x) => x.legacy).map((x) => row(st, x)).join("")}
       <div class="bars-more" id="status-more" hidden>${st.values.filter((x) => !x.legacy).map((x) => row(st, x)).join("")}</div></div>
       <button type="button" class="bar-more" id="status-more-btn" aria-expanded="false" aria-controls="status-more">Other statuses</button>`,
-      `<button class="switch sm" id="legacy-switch" role="switch" aria-checked="true" title="Closed, abandoned and rehabilitated sites only"><span class="switch-l">Legacy only</span><span class="switch-track"><span class="switch-knob"></span></span></button>`)}
+      `<button class="switch sm" id="legacy-switch" role="switch" aria-checked="true" title="${esc(groupDesc())}"><span class="switch-l">${esc(groupLabel())}</span><span class="switch-track"><span class="switch-knob"></span></span></button>`)}
     ${block(byKey.admin1, `<div class="bars cols">${byKey.admin1.values.map((x) => row(byKey.admin1, { ...x, label: x.short })).join("")}</div>`)}
-    <section class="fs" data-facet="year"><header class="fs-h"><h3 class="fs-t">Discovered</h3><span class="fs-note" title="Discovery year is recorded only in ${esc(totals.yearStates.join(", "))}: ${n(totals.yearKnown)} sites">${esc(totals.yearCodes.join(", "))} only · <span id="year-note"></span></span><button type="button" class="fs-x" data-clear="year" hidden>Clear</button></header>
+    <section class="fs" data-facet="year"><header class="fs-h"><h3 class="fs-t">Discovered</h3><span class="fs-note" title="Discovery year is ${known(totals.yearKnown, totals.total)} sites"><span id="year-note"></span></span><button type="button" class="fs-x" data-clear="year" hidden>Clear</button></header>
       <div class="hist" id="hist" aria-hidden="true">${Array.from({ length: meta.year.bins }, (_, k) => `<i data-b="${k}"></i>`).join("")}</div>
       <div class="range"><input type="range" id="y0" min="${meta.year.min}" max="${meta.year.max}" value="${meta.year.min}" aria-label="Earliest discovery year"><input type="range" id="y1" min="${meta.year.min}" max="${meta.year.max}" value="${meta.year.max}" aria-label="Latest discovery year"></div>
       <div class="range-in" hidden><input type="number" id="y0n" min="${meta.year.min}" max="${meta.year.max}" aria-label="From year"><input type="number" id="y1n" min="${meta.year.min}" max="${meta.year.max}" aria-label="To year"></div></section>
@@ -117,7 +118,7 @@ export function buildRail(root, meta, totals, act) {
 
   const update = (s, c) => {
     root.querySelector("#legacy-switch").setAttribute("aria-checked", String(s.legacy));
-    root.querySelector("#legacy-switch").title = `Legacy only: ${n(c.legacyIn)} of ${n(c.legacyPass)} sites matching the other filters`;
+    root.querySelector("#legacy-switch").title = `${groupLabel()} (${groupDesc().split(";")[0].toLowerCase()}): ${n(c.legacyIn)} of ${n(c.legacyPass)} sites matching the other filters`;
     // bar lengths are relative to the largest value in each facet
     const max = {};
     for (const f of F) { const arr = c[f.count]; let m = 1; for (const x of f.values) if (x.i >= 0 && arr[x.i] > m) m = arr[x.i]; max[f.key] = m; }
@@ -148,7 +149,7 @@ export function buildRail(root, meta, totals, act) {
     if (document.activeElement !== y0 && document.activeElement !== y1) { y0.value = a; y1.value = b; }
     if (document.activeElement !== y0n && document.activeElement !== y1n) { y0n.value = s.year && a > yr.min ? a : ""; y1n.value = s.year && b < yr.max ? b : ""; }
     paintHist(a, b);
-    root.querySelector("#year-note").textContent = `${s.year ? `${a}–${b}` : `${yr.min}–${yr.max}`} · ${n(c.hist.reduce((x, y) => x + y, 0))} dated`;
+    root.querySelector("#year-note").textContent = `${s.year ? `${a}–${b}` : `${yr.min}–${yr.max}`} · ${n(c.hist.reduce((x, y) => x + y, 0))} known`;
     editor.update(s, c);
   };
   update.editor = editor;
@@ -229,7 +230,7 @@ export function chipList(s, meta, F) {
   const chips = [];
   const label = (key, v) => { const f = F.find((x) => x.key === key); const x = f && f.values.find((y) => y.v === v); return x ? x.short || x.label : v; };
   const list = (arr, max = 3) => (arr.length > max ? `${arr.slice(0, max).join(", ")} +${arr.length - max}` : arr.join(", "));
-  if (s.legacy) chips.push({ key: "legacy", label: "Legacy only", title: "Closed, abandoned and rehabilitated sites", drop: (x) => { x.legacy = false; } });
+  if (s.legacy) chips.push({ key: "legacy", label: groupLabel(), title: groupDesc(), drop: (x) => { x.legacy = false; } });
   if (s.cInc.length || s.cExc.length) chips.push({ key: "commodity", edit: "commodity", pre: "Commodity", label: [s.cInc.length ? list(s.cInc.map((v) => label("commodity", v))) : "", s.cExc.length ? `not ${list(s.cExc.map((v) => label("commodity", v)), 2)}` : ""].filter(Boolean).join(" · "), neg: !s.cInc.length, drop: (x) => { x.cInc = []; x.cExc = []; } });
   if (s.kind.length) chips.push({ key: "kind", edit: "kind", pre: "Type", label: list(s.kind.map((v) => label("kind", v)), 2), drop: (x) => { x.kind = []; } });
   if (s.status.length) chips.push({ key: "status", edit: "status", pre: "Status", label: list(s.status.map((v) => label("status", v)), 2), drop: (x) => { x.status = []; } });
@@ -248,7 +249,7 @@ export function renderChips(root, s, meta, act, { clearable, rail }) {
   const chips = chipList(s, meta, F);
   root.innerHTML = `<button type="button" class="chip add" id="add-filter" aria-haspopup="true">+ Filter</button>`
     + chips.map((c, k) => `<span class="chip${c.neg ? " neg" : ""}" data-k="${k}"${c.title ? ` title="${esc(c.title)}"` : ""}>${c.edit ? `<button type="button" class="chip-b" data-edit="${c.edit}" aria-label="Edit ${esc(c.pre)}">` : `<span class="chip-b">`}${c.pre ? `<span class="chip-pre">${esc(c.pre)}</span>` : ""}<span class="chip-l">${esc(c.label)}</span>${c.edit ? "</button>" : "</span>"}<button type="button" class="chip-x" data-k="${k}" aria-label="Remove ${esc((c.pre ? c.pre + " " : "") + c.label)}">×</button></span>`).join("")
-    + (!s.legacy ? `<button type="button" class="chip ghost" id="chip-legacy">+ Legacy only</button>` : "");
+    + (!s.legacy ? `<button type="button" class="chip ghost" id="chip-legacy">+ ${esc(groupLabel())}</button>` : "");
   const clear = document.getElementById("chip-clear");
   clear.hidden = !clearable;
   clear.onclick = () => act((st) => { Object.assign(st, RESET); });

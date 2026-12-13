@@ -2,7 +2,7 @@
 // reload, back and forward and a shared link all give the same view:
 //   #/?leg=0&st=ABANDONED,CLOSED&a1=<region code>&c=AU,CU&cx=FE&y=1850-1900&pr=yes&wt=UNDERGROUND
 //      &k=alluvial,shaft&q=palmer&r=-16.10000,144.80000,20&sort=year&sel=AMA-XXXXXXXXXX&v=144.812,-16.104,9.20
-// Legacy only is the default and is written only when off (leg=0).
+// The status group (the legacy statuses; shown as one word from the vocabulary) is the default and is written only when off (leg=0).
 export const SORTS = { name: "Name A–Z", year: "Oldest first", yeardesc: "Newest first", status: "Status", state: "Region", commodities: "Most commodities", distance: "Nearest first" };
 
 export const defaults = () => ({ legacy: true, status: [], admin1: [], cInc: [], cExc: [], year: null, prod: [], wtype: [], depth: [], kind: [], q: "", radius: null, sort: "name", sel: null, view: null });

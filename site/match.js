@@ -2,20 +2,27 @@
 // the results and the drawer can mark them in place, and the drawer can say "Matched on" in the
 // words of the query chips. Computed only for the rows on screen and the open site, never in the
 // facet pass, so it does not touch the facet budget. Nothing is marked when no filter is active
-// (Legacy only, the default, is not counted as a filter here).
+// (the status group, the default view, is not counted as a filter here).
 import { esc, km } from "./ui.js";
 import { KINDS } from "./kinds.js";
 
-const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Not recorded" };
-const PROD = { yes: "Yes", no: "No", none: "Not stated" };
+const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Unknown" };
+const PROD = { yes: "Yes", no: "No", none: "Unknown" };
 
 export const anyFilter = (s) => !!(s.status.length || s.admin1.length || s.cInc.length || s.year || s.prod.length || s.wtype.length || s.kind.length || s.q || s.radius);
 
-// { name: [[from, to]], comm: Set(code), status, region, year, prod, wtype, dist, words: [..] } or null
-export function matchOf(i, s, X, meta, dist) {
-  if (!anyFilter(s)) return null;
+// { name: [[from, to]], comm: Set(code), status, region, year, prod, wtype, dist, words: [..] } or null.
+// `look` is the search box, which jumps rather than filters: `typed` (what is in the box now)
+// marks that text in the names on screen; `jump` ({ i, q }) is the site last opened from the box,
+// whose drawer marks the searched text and says so.
+export function matchOf(i, s, X, meta, dist, look = {}) {
+  const typed = (look.typed || "").toLowerCase(), jumped = look.jump && look.jump.i === i ? look.jump.q.toLowerCase() : "";
+  if (!anyFilter(s) && !typed && !jumped) return null;
   const m = { name: [], comm: new Set(), status: false, region: false, year: false, prod: false, wtype: false, dist: false, words: [] };
   const name = X.name[i] || "", lname = name.toLowerCase();
+  for (const t of [typed, jumped]) { const at = t ? lname.indexOf(t) : -1; if (at >= 0) m.name.push([at, at + t.length]); }
+  if (jumped && lname.includes(jumped)) m.words.push(["Search", `“${look.jump.q}”`]);
+  if (!anyFilter(s)) return m;
   if (s.cInc.length) {
     for (let k = X.coff[i]; k < X.coff[i + 1]; k++) { const c = meta.commodity.values[X.cval[k]]; if (s.cInc.includes(c.code)) m.comm.add(c.code); }
     if (m.comm.size) m.words.push(["Commodity", [...m.comm].map((c) => meta.commodity.values.find((v) => v.code === c)?.name || c).join(", ")]);

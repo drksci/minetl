@@ -77,7 +77,7 @@ Defined as data from the ontology (`catalog/ontology/*.yaml`), not hand-built:
 | Facet | Values | Control |
 |---|---|---|
 | Commodity | 98 terms in 7 groups (precious, base, battery, rare earth, industrial, energy, other) | grouped tiles with names, search within, multi-select; each tile cycles include, exclude, off |
-| Status | site status vocabulary | checklist |
+| Status | site status vocabulary, shown as one word each: Operating, Intermittent, Mothballed, Closed, Abandoned, Rehabilitated, Undeveloped, Other, Unknown (the `label` in `catalog/ontology/site_status.yaml`, the only place the words live; codes are never shown) | checklist |
 | Kind | mine, prospect, occurrence, working, battery (needs `site_kind` in gold) | checklist |
 | Interest | a scale chooser (Workings, Prospective, Notable; SPEC-INTEREST section 0, D74), then tiers 1 to 5 and unranked for the chosen scale, each with its description; shown when the scale's columns exist in gold | scale picker and checklist |
 | Era and year | mining era; discovery-year range | range slider with a histogram |
@@ -91,9 +91,12 @@ Rules:
   value that would return nothing is shown as zero and greyed, never offered silently.
 - Within a facet, values are OR; between facets, AND; exclusions are AND NOT. The chip
   row states the query in words and each chip removes itself; "Clear all" is one click.
-- Names first, codes second ("Gold · Au"). Legacy-only is a default chip, not a hidden mode.
-- Facets whose data does not exist yet for a state are shown disabled with the reason
-  ("size is recorded for 4 of 7 sources").
+- Names first, codes second ("Gold · Au"). **Disused** (closed, abandoned or rehabilitated; not operating and not expected to restart; internally the legacy statuses, URL `leg=0` when off) is a default chip, not a hidden mode. The word is the vocabulary's `group` label, kept in one place. The word "legacy" is not shown to readers.
+- **Nothing source-specific in facets or the UI** (owner, 2026-12-13): facets speak the
+  ontology's words only. Coverage is said the same way everywhere, from the data ("known for
+  N of M sites", with an Unknown bucket where a facet has values), never by naming a source or
+  a state. Where a value comes from is shown only in the drawer's provenance and on the
+  Sources page, because attribution is a licence condition. No per-source branch in `site/`.
 
 ## 5. Map
 

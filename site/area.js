@@ -3,6 +3,7 @@
 // the state cards of the zoomed-out entry view.
 import { esc, n, h } from "./ui.js";
 import { fmtLL } from "./facets.js";
+import { hl } from "./match.js";
 
 // ---- coordinates in common forms: "-16.1, 144.8", "16.1S 144.8E", "16°06'S 144°48'E", "144.8 -16.1"
 const C = String.raw`([NSEW])?\s*([-+−]?\d+(?:\.\d+)?)(?:\s*°\s*(?:(\d+(?:\.\d+)?)\s*['′]\s*)?(?:(\d+(?:\.\d+)?)\s*["″]\s*)?)?\s*([NSEW])?`;
@@ -129,8 +130,9 @@ function suggest(q, ctx) {
     hits.sort((a, b) => a[0] - b[0] || (inFilter(b[1]) - inFilter(a[1])) || L[a[1]].length - L[b[1]].length || a[1] - b[1]);
     for (const [, i] of hits.slice(0, 7)) {
       const st = statusOf(i);
-      out.push({ group: "Sites", html: `${esc(X.name[i] || "(unnamed)")} <span class="mark ${st.code}">${esc(st.label)}</span>`,
-        aside: `${esc((meta.admin1.values[X.admin1[i]] || "").split("-")[1] || "")}${inFilter(i) ? "" : " · outside filters"}`, run: () => ctx.site(i) });
+      const at = L[i].indexOf(lq);   // the searched text, marked in the suggestion
+      out.push({ group: "Sites", html: `${X.name[i] ? hl(X.name[i], at >= 0 ? [[at, at + lq.length]] : []) : "(unnamed)"} <span class="mark ${st.code}">${esc(st.label)}</span>`,
+        aside: `${esc((meta.admin1.values[X.admin1[i]] || "").split("-")[1] || "")}${inFilter(i) ? "" : " · outside filters"}`, run: () => ctx.site(i, q) });
     }
     out.push({ group: "Filter", html: `Name contains “${esc(q)}”`, aside: "filter", run: () => ctx.nameFilter(q) });
   }
