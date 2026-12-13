@@ -1,0 +1,37 @@
+# Source -> silver mapping for au_nt_modat (NT MODAT mineral occurrences CSV).
+# Profiled 2026-12-13: 3,461 rows, one per MODAT_ID. longitude/latitude are added by the
+# csv_zip fetcher from MGA94 easting/northing/zone (pyproj).
+source_id: au_nt_modat
+mapping_version: 1
+fields:
+  name:                   {from: NAME, confidence: 1.0, pinned: false}
+  status_raw:             {from: STATUS, confidence: 1.0, pinned: false}
+  status:                 {from: STATUS, op: map, map: status, confidence: 0.8, pinned: false}
+  working_type_raw:       {from: MIN_METHOD, confidence: 1.0, pinned: false}
+  working_type:           {from: MIN_METHOD, op: map, map: working_type, confidence: 0.7, pinned: false}
+  commodities_raw:        {from: COM_MAJOR, confidence: 1.0, pinned: false}
+  lon:                    {from: longitude, op: float, confidence: 1.0, pinned: false}
+  lat:                    {from: latitude, op: float, confidence: 1.0, pinned: false}
+  description:            {from: COMMENTS1, confidence: 0.8, pinned: false}
+constants:
+  jurisdiction: NT
+  coord_crs_src: EPSG:4283
+  licence: CC-BY-4.0
+maps:
+  # Neither "Historical workings" nor "Ceased mine" says abandoned, so both are CLOSED.
+  # The source has no operating status. Deposits, shows and prospects were never worked.
+  status:
+    Historical workings: CLOSED
+    Ceased mine: CLOSED
+    Mineral occurrence: UNDEVELOPED
+    Deposit: UNDEVELOPED
+    Show: UNDEVELOPED
+    Prospect: UNDEVELOPED
+  # Empty MIN_METHOD stays null. Mixed methods are OTHER.
+  working_type:
+    Open Cut: OPEN_CUT
+    Open cut: OPEN_CUT
+    Underground: UNDERGROUND
+    Surface: OTHER
+    Open Cut/Underground: OTHER
+    Surface/Underground: OTHER

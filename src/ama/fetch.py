@@ -17,14 +17,17 @@ $GITHUB_OUTPUT when present.
 """
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import sys
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 import zlib
 
 from . import config
@@ -75,7 +78,102 @@ def fetch_wfs(src: dict) -> list[dict]:
         start += len(feats)
 
 
-FETCHERS = {"wfs": fetch_wfs}
+def _get_bytes(url: str, tries: int = 6) -> bytes:
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001 - retry any transport error
+            if i == tries - 1:
+                raise
+            print(f"  retry {i + 1} after {type(e).__name__}: {e}", file=sys.stderr)
+            time.sleep(5 * 2**i)
+    raise AssertionError
+
+
+def fetch_arcgis(src: dict) -> list[dict]:
+    """Page an ArcGIS REST layer /query, ordered by native id, until no exceededTransferLimit.
+
+    Points are requested in outSR=4283 (GDA94 geographic), so geometry is [lon, lat].
+    """
+    out: list[dict] = []
+    offset = 0
+    while True:
+        q = urllib.parse.urlencode(
+            {
+                "where": "1=1",
+                "outFields": "*",
+                "outSR": 4283,
+                "returnGeometry": "true",
+                "orderByFields": src["native_id"],
+                "resultOffset": offset,
+                "resultRecordCount": src["page_size"],
+                "f": "json",
+            }
+        )
+        page = _get_json(f"{src['url'].rstrip('/')}/query?{q}")
+        if "error" in page:
+            raise RuntimeError(f"arcgis error: {page['error']}")
+        feats = page.get("features", [])
+        for f in feats:
+            g = f.get("geometry") or {}
+            coords = [g["x"], g["y"]] if g.get("x") is not None and g.get("y") is not None else None
+            out.append({"geometry": coords, "properties": f.get("attributes", {})})
+        print(f"  fetched {len(out)}", file=sys.stderr)
+        if not page.get("exceededTransferLimit") or not feats:
+            return out
+        offset += len(feats)
+
+
+def _mga_epsg(zone: int, datum: str) -> int:
+    base = {"GDA94": 28300, "GDA2020": 7800}[datum]
+    return base + zone
+
+
+def parse_csv_zip(data: bytes, src: dict) -> list[dict]:
+    """Read one CSV member from zip bytes. All values are strings, empty -> None.
+
+    With coords {easting, northing, zone, datum}, projected MGA coordinates are converted
+    to geographic degrees and ALSO added as properties `longitude`/`latitude` (the
+    mapping needs a source field to read lon/lat from; see PR note).
+    """
+    z = zipfile.ZipFile(io.BytesIO(data))
+    text = z.read(src["member"]).decode(src.get("encoding", "utf-8-sig"))
+    rows = list(csv.DictReader(io.StringIO(text)))
+    coords = src.get("coords") or {}
+    tf: dict[tuple[int, str], object] = {}
+    out: list[dict] = []
+    for row in rows:
+        props = {k: (v if v != "" else None) for k, v in row.items()}
+        geom = None
+        if "lon" in coords:
+            lon, lat = props.get(coords["lon"]), props.get(coords["lat"])
+            if lon is not None and lat is not None:
+                geom = [float(lon), float(lat)]
+        elif "easting" in coords:
+            e, n, zn = props.get(coords["easting"]), props.get(coords["northing"]), props.get(coords["zone"])
+            if e is not None and n is not None and zn is not None:
+                from pyproj import Transformer
+
+                datum = coords.get("datum", "GDA94")
+                key = (int(zn), datum)
+                if key not in tf:
+                    geo = 4283 if datum == "GDA94" else 7844
+                    tf[key] = Transformer.from_crs(_mga_epsg(int(zn), datum), geo, always_xy=True)
+                lon, lat = tf[key].transform(float(e), float(n))
+                geom = [round(lon, 7), round(lat, 7)]
+                props.setdefault("longitude", geom[0])
+                props.setdefault("latitude", geom[1])
+        out.append({"geometry": geom, "properties": props})
+    return out
+
+
+def fetch_csv_zip(src: dict) -> list[dict]:
+    return parse_csv_zip(_get_bytes(src["url"]), src)
+
+
+FETCHERS = {"wfs": fetch_wfs, "arcgis": fetch_arcgis, "csv_zip": fetch_csv_zip}
 
 
 def bucket_of(native_id: str, n: int) -> int:

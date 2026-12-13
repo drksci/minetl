@@ -56,7 +56,11 @@ def _clean(v):
 
 
 def _apply(spec: dict, props: dict, maps: dict):
-    v = _clean(props.get(spec["from"]))
+    src = spec["from"]
+    if isinstance(src, list):  # first non-null wins
+        v = next((x for x in (_clean(props.get(k)) for k in src) if x is not None), None)
+    else:
+        v = _clean(props.get(src))
     op = spec.get("op")
     if op is None:
         return v
@@ -68,6 +72,18 @@ def _apply(spec: dict, props: dict, maps: dict):
         return None if v is None else maps[spec["map"]].get(v)
     if op == "yn":
         return {"Y": True, "N": False}.get(v)
+    if op in ("int", "float"):
+        if v is None:
+            return None
+        try:
+            f = float(v)
+        except (TypeError, ValueError):
+            return None
+        if f != f or f in (float("inf"), float("-inf")):
+            return None
+        return int(f) if op == "int" else f
+    if op == "upper":
+        return None if v is None else str(v).upper()
     raise ValueError(f"unknown op {op!r}")
 
 

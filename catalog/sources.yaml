@@ -18,3 +18,37 @@ au_sa_mindep:
   licence_url: https://creativecommons.org/licenses/by/4.0/
   attribution: "Department for Energy and Mining, the Government of South Australia, Mines and Mineral Deposits, sourced from SARIG"
   redistribute: true
+au_qld_minocc:
+  title: Queensland Mines and Mineral Occurrences (MINOCC)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  jurisdiction: QLD
+  priority: 20
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12
+  native_id: site_no
+  page_size: 2000
+  buckets: 16
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+au_nt_modat:
+  title: Northern Territory Mineral Occurrences (MODAT)
+  publisher: Northern Territory Geological Survey
+  jurisdiction: NT
+  priority: 30
+  kind: csv_zip
+  url: https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip
+  member: MINERALOCCURRENCES.csv
+  encoding: utf-8-sig
+  coords: {easting: EASTING, northing: NORTHING, zone: ZONE_MGA, datum: GDA94}
+  native_id: MODAT_ID
+  buckets: 2
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Northern Territory of Australia (Northern Territory Geological Survey)"
+  redistribute: true
