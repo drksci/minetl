@@ -53,5 +53,5 @@ def test_csv_zip_mga_conversion():
     out = fetch.parse_csv_zip(data, src)
     lon, lat = out[0]["geometry"]
     assert abs(lon - 135.0) < 1e-6 and -23 < lat < -22
-    assert out[0]["properties"]["longitude"] == lon
+    assert set(out[0]["properties"]) == {"ID", "E", "N", "Z"}  # fetcher adds no fields
     assert out[1]["geometry"] is None

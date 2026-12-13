@@ -135,8 +135,8 @@ def parse_csv_zip(data: bytes, src: dict) -> list[dict]:
     """Read one CSV member from zip bytes. All values are strings, empty -> None.
 
     With coords {easting, northing, zone, datum}, projected MGA coordinates are converted
-    to geographic degrees and ALSO added as properties `longitude`/`latitude` (the
-    mapping needs a source field to read lon/lat from; see PR note).
+    to geographic degrees and returned as the record geometry only; properties stay
+    exactly as the source gave them. Mappings read the result as `_lon` / `_lat`.
     """
     z = zipfile.ZipFile(io.BytesIO(data))
     text = z.read(src["member"]).decode(src.get("encoding", "utf-8-sig"))
@@ -163,8 +163,6 @@ def parse_csv_zip(data: bytes, src: dict) -> list[dict]:
                     tf[key] = Transformer.from_crs(_mga_epsg(int(zn), datum), geo, always_xy=True)
                 lon, lat = tf[key].transform(float(e), float(n))
                 geom = [round(lon, 7), round(lat, 7)]
-                props.setdefault("longitude", geom[0])
-                props.setdefault("latitude", geom[1])
         out.append({"geometry": geom, "properties": props})
     return out
 

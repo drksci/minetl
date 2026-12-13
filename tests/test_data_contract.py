@@ -52,7 +52,10 @@ def test_mapping_is_valid(sid):
             values = set(m["maps"][spec["map"]].values())
             assert values <= ENUMS[name], f"{name}: {values - ENUMS[name]} not in enum"
     manifest = config.manifest(sid)
-    assert {spec["from"] for spec in m["fields"].values()} <= set(manifest["schema"])
+    froms = set()
+    for spec in m["fields"].values():
+        froms |= set(spec["from"]) if isinstance(spec["from"], list) else {spec["from"]}
+    assert froms <= set(manifest["schema"]) | {"_lon", "_lat"}
 
 
 @pytest.mark.parametrize("sid", sorted(SOURCES))

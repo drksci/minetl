@@ -1,5 +1,5 @@
 # Source -> silver mapping for au_nt_modat (NT MODAT mineral occurrences CSV).
-# Profiled 2026-12-13: 3,461 rows, one per MODAT_ID. longitude/latitude are added by the
+# Profiled 2026-12-13: 3,461 rows, one per MODAT_ID. _lon/_lat are the geometry computed by the
 # csv_zip fetcher from MGA94 easting/northing/zone (pyproj).
 source_id: au_nt_modat
 mapping_version: 1
@@ -10,8 +10,8 @@ fields:
   working_type_raw:       {from: MIN_METHOD, confidence: 1.0, pinned: false}
   working_type:           {from: MIN_METHOD, op: map, map: working_type, confidence: 0.7, pinned: false}
   commodities_raw:        {from: COM_MAJOR, confidence: 1.0, pinned: false}
-  lon:                    {from: longitude, op: float, confidence: 1.0, pinned: false}
-  lat:                    {from: latitude, op: float, confidence: 1.0, pinned: false}
+  lon:                    {from: _lon, confidence: 1.0, pinned: false}
+  lat:                    {from: _lat, confidence: 1.0, pinned: false}
   description:            {from: COMMENTS1, confidence: 0.8, pinned: false}
 constants:
   jurisdiction: NT

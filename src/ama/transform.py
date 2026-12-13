@@ -96,7 +96,9 @@ def silver_table(source_id: str, records: list[dict], mapping: dict) -> pa.Table
     rows = []
     for nid in sorted(groups):
         grp = groups[nid]
-        props = grp[0]["properties"]
+        g = grp[0].get("geometry") or [None, None]
+        # `_lon` / `_lat` are reserved mapping inputs: the record geometry from the fetcher.
+        props = {**grp[0]["properties"], "_lon": g[0], "_lat": g[1]}
         row = {name: None for name in schema.SILVER.names}
         for name, spec in mapping["fields"].items():
             row[name] = _apply(spec, props, mapping.get("maps", {}))

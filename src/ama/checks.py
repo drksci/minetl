@@ -35,8 +35,10 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
         if retyped:
             drift.append(f"`{source_id}`: source field types changed {[(k, prev[k], m['schema'][k]) for k in retyped]}")
 
-    used = {spec["from"] for spec in mapping["fields"].values()}
-    missing = sorted(used - set(m["schema"]))
+    used: set[str] = set()
+    for spec in mapping["fields"].values():
+        used |= set(spec["from"]) if isinstance(spec["from"], list) else {spec["from"]}
+    missing = sorted(used - set(m["schema"]) - {"_lon", "_lat"})
     if missing:
         errors.append(f"`{source_id}`: mapping reads fields that are not in the source: {missing}")
 

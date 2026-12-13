@@ -82,3 +82,11 @@ def test_list_valued_from_takes_first_non_null():
     assert _op(spec, {"a": "first", "b": "second"}) == "first"
     assert _op(spec, {}) is None
     assert _op({"from": ["a", "b"], "op": "float"}, {"b": "2"}) == 2.0
+
+
+def test_reserved_lon_lat_come_from_geometry():
+    m = {**MAPPING, "fields": {**MAPPING["fields"], "lon": {"from": "_lon"}, "lat": {"from": "_lat"}}}
+    r = rec(1, x=None, y=None)
+    r["geometry"] = [133.5, -23.5]
+    row = transform.silver_table("src", [r], m).to_pylist()[0]
+    assert (row["lon"], row["lat"]) == (133.5, -23.5)
