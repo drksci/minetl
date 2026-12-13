@@ -270,3 +270,27 @@ au_act_minocc:
   licence_statement_url: https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities
   licence_checked: 2026-12-13
   licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_vic_mineralp:
+  title: Victoria Mineral Points (1:1,000,000)
+  publisher: Department of Energy, Environment and Climate Action (Victoria)
+  country: AU
+  admin1: AU-VIC
+  priority: 150
+  kind: wfs
+  url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  type_name: open-data-platform:mineralp
+  native_id: mineralid
+  page_size: 5000
+  buckets: 1
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The Victorian data catalogue record mineral-points-1-1000000 lists Creative Commons Attribution 4.0 International (license_id cc-by); its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text."
+  licence_statement_url: https://discover.data.vic.gov.au/dataset/mineral-points-1-1000000
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+  status_available: false

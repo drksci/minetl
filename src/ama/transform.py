@@ -72,10 +72,10 @@ def _apply(spec: dict, props: dict, maps: dict):
             return []
         return sorted({x.strip() for x in str(v).split(spec["sep"]) if x.strip()})
     if op == "codes":
-        # Leading run of letters of each separated part, upper-cased: "Au(vs);Ag(vs)" -> AU, AG.
+        # Leading run of letters of each separated part (surrounding quotes removed), upper-cased: "Au(vs);Ag(vs)" -> AU, AG.
         if v is None:
             return []
-        parts = (re.match(r"[A-Za-z]+", x.strip()) for x in str(v).split(spec["sep"]))
+        parts = (re.match(r"[A-Za-z]+", x.strip().strip('"')) for x in str(v).split(spec["sep"]))
         return sorted({m.group().upper() for m in parts if m})
     if op == "map":
         return None if v is None else maps[spec["map"]].get(v)
