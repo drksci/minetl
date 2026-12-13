@@ -21,8 +21,9 @@ is started; nothing inherits the lead's model by default.
 | Work | Model |
 |---|---|
 | File and endpoint lookups, registry chores, generated docs, link checks | Haiku |
-| Surveys of live sources, adapters, UI builds, workflows, tests | Sonnet |
+| Surveys of live sources, adapters, workflows, tests, and UI plumbing to an agreed design (data files, engines, wiring) | Sonnet |
 | Entity resolution, georeferencing, 3D, evaluation design, licence-sensitive review | Opus |
+| **Any design work** (visual and interaction design, layouts, prototypes and mockups, cartographic style, schema and API design) | **Opus at high effort, or the lead** (owner direction 2026-12-13); never Sonnet or Haiku |
 | Architecture, specs, gates, decisions | lead |
 | Pipeline, bulk (all tiers) | rules, then open models on GPU jobs |
 | Pipeline, tier-1 only | Claude Haiku in batches, Sonnet on disagreement, Opus last |
@@ -423,7 +424,7 @@ Depends on: IM1, I1 (interest inputs), H3. Tiers 1 and 2 in full, then `current`
 Depends on: IM1 and reading the Copernicus Sentinel terms. Earth Search Sentinel-2
 through the same `stac_cog` adapter.
 
-### UX0 to UX5. Explorer redesign (lead designs and reviews; Sonnet builds)
+### UX0 to UX5. Explorer redesign (lead designs and reviews; Opus at high effort for every design and visual pass; Sonnet only for plumbing)
 
 Read SPEC-UX.md section 10 for the split. UX0 is a static prototype on real data under
 `docs/ux/` for the owner to react to; UX1 to UX5 are separate pull requests against
