@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pyarrow as pa
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4  # 4: silver gains admin1_reported (additive; gold columns unchanged)
 
 STATUS = [
     "OPERATING",  # producing now
@@ -51,6 +51,7 @@ SILVER = pa.schema(
         ("description", _S),
         ("country", _S),  # ISO 3166-1 alpha-2, from the catalogue
         ("admin1", _S),  # ISO 3166-2 (e.g. AU-SA), from the catalogue; null for national sources
+        ("admin1_reported", _S),  # ISO 3166-2 mapped from the source's own state column; never used by the resolver
         ("licence", _S),  # licence id of the source, from the catalogue
         ("source_rows", pa.int32()),  # bronze rows collapsed into this site
         ("row_hash", _S),  # sha256 of the bronze rows for this site, first 16 hex

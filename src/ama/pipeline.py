@@ -27,7 +27,7 @@ from . import config, transform
 
 # Bump to force every bucket to recompute (e.g. after changing transform.py helpers,
 # which CocoIndex does not fingerprint because they are not @coco.fn).
-PIPELINE_VERSION = 6
+PIPELINE_VERSION = 7
 
 RAW_DIR = coco.ContextKey[pathlib.Path]("raw_dir")
 DATA_DIR = coco.ContextKey[pathlib.Path]("data_dir")

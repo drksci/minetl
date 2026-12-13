@@ -423,8 +423,9 @@ def survive(con: duckdb.DuckDBPyConnection) -> tuple[pa.Table, pa.Table]:
 
     # Position and its stated accuracy are one fact and come from the anchor together
     # (every member has a position, so the first non-null position is the anchor's).
-    # country and admin1 come from the anchor; a site anchored on a national source keeps
-    # admin1 null until a boundary dataset can place it.
+    # country and admin1 come from the anchor; a site anchored on a national source takes the
+    # region its own state column reports (admin1_reported), else stays unplaced. The resolver
+    # never sees admin1_reported, so matching, merges and ids do not depend on it.
     sites = con.sql(
         f"""
         WITH agg AS (
@@ -449,7 +450,7 @@ def survive(con: duckdb.DuckDBPyConnection) -> tuple[pa.Table, pa.Table]:
                g.name, g.alt_names, g.status, g.status IN ({legacy}) AS is_legacy, g.working_type,
                g.commodity_codes, g.primary_commodity_code, a.lon, a.lat, a.coord_accuracy_m,
                g.discovery_year, g.has_production, g.description,
-               a.country, a.admin1,
+               a.country, coalesce(a.admin1, a.admin1_reported) AS admin1,
                g.anchor_site_uid, g.member_count, g.sources, g.licences
         FROM agg g
         JOIN silver a ON a.site_uid = g.anchor_site_uid

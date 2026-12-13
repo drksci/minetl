@@ -79,6 +79,8 @@ def _apply(spec: dict, props: dict, maps: dict):
         return sorted({m.group().upper() for m in parts if m})
     if op == "map":
         return None if v is None else maps[spec["map"]].get(v)
+    if op == "lookup":  # like map, but a value without an entry is null, not an error (regions)
+        return None if v is None else maps[spec["map"]].get(v)
     if op == "yn":
         return {"Y": True, "N": False}.get(v)
     if op in ("int", "float"):
@@ -119,6 +121,8 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
             if not (bbox[0] <= row["lon"] <= bbox[2] and bbox[1] <= row["lat"] <= bbox[3]):
                 # A national source can list sites abroad: they are not in this country.
                 row["country"] = row["admin1"] = None
+        if row["country"] is None:
+            row["admin1_reported"] = None  # abroad: no region of this country
         if row["status"] is None:
             row["status"] = "UNKNOWN"
         row["commodity_codes"] = sorted({c.upper() for c in row["commodity_codes"] or []})

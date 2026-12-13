@@ -140,15 +140,15 @@ Before = one site per silver row with coordinates (the previous resolver). After
 
 | country | region | before | after | change |
 |---|---|---|---|---|
-| AU | AU-ACT | 76 | 75 | -1 |
-| AU | AU-NSW | 13,654 | 13,654 | 0 |
-| AU | AU-NT | 3,461 | 3,461 | 0 |
-| AU | AU-QLD | 21,380 | 21,380 | 0 |
-| AU | AU-SA | 8,801 | 8,801 | 0 |
-| AU | AU-TAS | 8,298 | 8,252 | -46 |
-| AU | AU-VIC | 18,794 | 18,794 | 0 |
-| AU | AU-WA | 48,589 | 48,589 | 0 |
-| AU | _ | 23,585 | 12,595 | -10,990 |
+| AU | AU-ACT | 76 | 76 | 0 |
+| AU | AU-NSW | 13,654 | 13,797 | 143 |
+| AU | AU-NT | 3,461 | 3,503 | 42 |
+| AU | AU-QLD | 21,380 | 21,677 | 297 |
+| AU | AU-SA | 8,801 | 8,854 | 53 |
+| AU | AU-TAS | 8,298 | 8,274 | -24 |
+| AU | AU-VIC | 18,794 | 18,878 | 84 |
+| AU | AU-WA | 48,589 | 49,131 | 542 |
+| AU | _ | 23,585 | 11,411 | -12,174 |
 | _ | _ | 691 | 600 | -91 |
 
 ## National rows: merged into a regional row or not

@@ -128,7 +128,7 @@ python3 -m http.server -d site 8000       # then open http://localhost:8000/
 | gold | `data/gold/site_members.parquet` | one per (site, member) | `ama_id, site_uid` | `schema.GOLD_MEMBERS` |
 
 `data/gold/index.json` lists the gold site files with row counts, because HTTP readers
-cannot list a directory. Sites from a national source that have no region yet are in
+cannot list a directory. Sites from a national source that have no region (none reported) are in
 `sites/<country>/_.parquet`.
 
 `index.json` also carries `extent` (`[west, south, east, north]` of every site inside a
@@ -306,6 +306,7 @@ no per-item unit to memoise, and it takes seconds.
 | `has_production`, `has_resource` | bool | source records production / a resource estimate |
 | `description` | string | |
 | `country`, `admin1`, `licence` | string | from the catalogue entry, never from the mapping |
+| `admin1_reported` | string | optional mapping target: the region (ISO 3166-2, a code of `catalog/countries.yaml`) a national source's own state column names, through the `lookup` op; null when the column is missing, blank or unmapped. The resolver never reads it (section 7) |
 | `source_rows` | int32 | bronze rows collapsed into this site |
 | `row_hash` | string | 16 hex of sha256 over those bronze rows |
 
@@ -332,7 +333,7 @@ maps:
 ```
 
 - Ops: none (copy, strings trimmed, empty to null), `split` (with `sep`), `map` (with
-  `map`), `yn` (`Y`/`N` to bool), `int`, `float`, `upper`. `from:` may be a list meaning first
+  `map`), `lookup` (like `map`, but a value without an entry is null and the map is not tied to an enum; used for `admin1_reported`), `yn` (`Y`/`N` to bool), `int`, `float`, `upper`. `from:` may be a list meaning first
   non-null, and may be `_lon` or `_lat` for the record geometry. Each new op needs a unit
   test in `tests/test_transform.py`.
 - Required targets: `name, status, status_raw, lon, lat`; required constant:
@@ -431,8 +432,10 @@ true if any member says so.
 
 **Inclusion.** Every cluster is in gold. `is_legacy` is true when the surviving `status`
 is `CLOSED`, `ABANDONED` or `REHABILITATED`. `country` and `admin1` come from the anchor,
-so a site anchored on a national source has a null `admin1` (file `sites/<country>/_.parquet`).
-Placing those sites in a region needs a boundary dataset (follow-up).
+so a site anchored on a national source has a null `admin1` unless its source reports one (below; otherwise file `sites/<country>/_.parquet`).
+A site anchored on a national source takes `admin1` from the anchor's `admin1_reported` when its
+mapping provides one (`coalesce(anchor.admin1, anchor.admin1_reported)`, gold assembly only: matching, merges and ids
+never see it); without one it stays unplaced. Placing the rest needs a boundary dataset (follow-up).
 
 **Provenance.** `site_members` has one row per member with `match_rule` and
 `match_score`; the anchor's own row is `self` with score 1.0, every other member is

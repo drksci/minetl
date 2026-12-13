@@ -1,5 +1,8 @@
 # Source -> silver mapping for au_nat_deposits (Geoscience Australia OZMIN mineral deposits,
-# ama:MineralDeposits). Profiled 2026-12-13: 4,324 rows, one per ENO. STATE is blank on 128 rows.
+# ama:MineralDeposits). Profiled 2026-12-13: 4,324 rows, one per ENO. STATE counts: WA 2,058; QLD 936;
+# NSW 481; VIC 220; NT 201; SA 187; TAS 111; blank 128; IOT 1 (Indian Ocean Territories, not a
+# first-level region of catalog/countries.yaml, so null); ACT 1. STATE becomes `admin1_reported`:
+# carried in silver, used only to place a site in a region at gold assembly, never by the resolver.
 source_id: au_nat_deposits
 mapping_version: 1
 fields:
@@ -13,6 +16,7 @@ fields:
   lon:                    {from: _lon, op: float, confidence: 1.0, pinned: false}
   lat:                    {from: _lat, op: float, confidence: 1.0, pinned: false}
   coord_accuracy_m:       {from: ACCURACY_M, op: float, confidence: 0.9, pinned: false}
+  admin1_reported:        {from: STATE, op: lookup, map: admin1, confidence: 0.9, pinned: false}
 constants:
   coord_crs_src: EPSG:4283
 maps:
@@ -29,3 +33,13 @@ maps:
     definitive feasibility: UNDEVELOPED
     bankable feasibility: UNDEVELOPED
     under development: UNDEVELOPED
+  admin1:   # `lookup`: a value without an entry (blank, or a territory outside countries.yaml) is null
+    WA: AU-WA
+    QLD: AU-QLD
+    NSW: AU-NSW
+    VIC: AU-VIC
+    NT: AU-NT
+    SA: AU-SA
+    TAS: AU-TAS
+    ACT: AU-ACT
+    IOT: null

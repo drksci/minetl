@@ -104,3 +104,13 @@ def test_codes_op_keeps_leading_letters_of_each_part():
     assert apply(spec, {"c": "Au(vs);Ag(vs)"}, {}) == ["AG", "AU"]
     assert apply(spec, {"c": " cu ; Cu(x); ;(zz); 12;Pb "}, {}) == ["CU", "PB"]
     assert apply(spec, {"c": None}, {}) == [] and apply(spec, {"c": "  "}, {}) == []
+
+
+def test_lookup_op_gives_null_for_values_without_an_entry():
+    m = {**MAPPING, "fields": {**MAPPING["fields"], "admin1_reported": {"from": "state", "op": "lookup", "map": "admin1"}},
+         "maps": {**MAPPING["maps"], "admin1": {"WA": "AU-WA", "IOT": None}}}
+    src = {"country": "AU", "admin1": None, "licence": "L", "bbox": [96.0, -55.0, 168.0, -8.0]}
+    recs = [rec(1, state="WA"), rec(2, state="IOT"), rec(3, state="  "), rec(4, state="XX"), rec(5, state="WA", x=0, y=0)]
+    recs[4]["geometry"] = [10.0, 50.0]  # outside the country box: no region of this country
+    got = {r["native_id"]: r["admin1_reported"] for r in transform.silver_table("src", recs, m, src).to_pylist()}
+    assert got == {"1": "AU-WA", "2": None, "3": None, "4": None, "5": None}

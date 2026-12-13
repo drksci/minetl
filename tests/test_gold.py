@@ -217,6 +217,26 @@ def test_national_anchor_keeps_admin1_null(fixture):
     assert (alone["country"], alone["admin1"]) == ("XX", None)
 
 
+def test_reported_region_places_a_national_anchor_without_changing_matching(fixture):
+    con, sites, members = fixture
+    con.execute("UPDATE silver SET admin1_reported = 'XX-B' WHERE site_uid IN ('xx_nat_low:Z1', 'xx_nat_fed:N14')")
+    sites2, members2 = gold.survive(con)
+    assert members2.equals(members)  # the resolver never reads admin1_reported
+    assert (site(sites2, members2, "xx_b_state:B9")["admin1"], site(sites2, members2, "xx_nat_fed:N14")["admin1"]) == ("XX-B", "XX-B")
+    # A regional anchor keeps its own region whatever a member reports.
+    con.execute("UPDATE silver SET admin1_reported = 'XX-B' WHERE site_uid = 'xx_a_state:A7'")
+    assert site(gold.survive(con)[0], members, "xx_a_state:A7")["admin1"] == "XX-A"
+
+
+def test_regional_row_joins_a_regional_anchor_of_the_same_region_only():
+    # (site_uid, source, priority, admin1)
+    nodes = [("a:1", "a", 10, "XX-A"), ("c:1", "c", 30, "XX-A"), ("b:1", "b", 20, "XX-B"), ("n:1", "n", 90, None)]
+    edges = [("a:1", "c:1", "name_geo", 0.99, 5.0), ("c:1", "b:1", "name_geo", 0.98, 5.0), ("a:1", "n:1", "name_geo", 0.97, 5.0)]
+    root, accepted, refused = gold.cluster(nodes, edges, [])
+    assert root["a:1"] == root["c:1"] == root["n:1"] and root["b:1"] != root["a:1"]
+    assert [(r[0], r[1], r[-1]) for r in refused] == [("c:1", "b:1", "cross_region")]
+
+
 def test_weaker_name_needs_shared_commodity_only_when_both_have_codes(fixture):
     con, _, members = fixture
     s = site_of(members)
@@ -312,15 +332,29 @@ def test_committed_pins_file_is_valid():
 
 
 def test_committed_gold_respects_the_region_guard():
-    """On the committed data: no site joins two regions except by pin, and every regional
-    row whose id existed before resolution (every regional row) is still an anchor or pinned."""
+    """On the committed data a regional row (a source with a catalogue admin1) is absorbed into
+    a site only when the anchor is from a different source, with the same admin1 (or a national
+    anchor, which has none), and strictly higher priority; and no site holds two regions. A pin
+    is the only way round any of this."""
     gm = str(config.DATA / "gold" / "site_members.parquet")
     silver = str(config.DATA / "silver" / "*" / "*.parquet")
-    mixed, absorbed = duckdb.execute(
+    pr = {sid: (int(s["priority"]), s.get("admin1")) for sid, s in config.sources().items()}
+    rows = duckdb.execute(
+        f"""WITH m AS (SELECT g.ama_id, g.source_id, g.is_anchor, g.match_rule, s.admin1
+                       FROM '{gm}' g JOIN read_parquet('{silver}') s USING (site_uid))
+            SELECT m.source_id, a.source_id, m.admin1, a.admin1, count(*)
+            FROM m JOIN m a ON a.ama_id = m.ama_id AND a.is_anchor
+            WHERE NOT m.is_anchor AND m.match_rule <> 'pin' AND m.admin1 IS NOT NULL
+              AND NOT EXISTS (SELECT 1 FROM m p WHERE p.ama_id = m.ama_id AND p.match_rule = 'pin')
+            GROUP BY ALL"""
+    ).fetchall()
+    for src, anchor_src, adm, anchor_adm, n in rows:
+        assert src != anchor_src, (src, n)
+        assert anchor_adm is None or anchor_adm == adm, (src, anchor_src, adm, anchor_adm, n)
+        assert pr[anchor_src][0] < pr[src][0], (src, anchor_src, n)
+    mixed = duckdb.execute(
         f"""WITH m AS (SELECT g.*, s.admin1 FROM '{gm}' g JOIN read_parquet('{silver}') s USING (site_uid))
-            SELECT (SELECT count(*) FROM (SELECT ama_id FROM m WHERE admin1 IS NOT NULL GROUP BY 1
-                                          HAVING count(DISTINCT admin1) > 1 AND bool_and(match_rule <> 'pin'))),
-                   (SELECT count(*) FROM m JOIN m a ON a.ama_id = m.ama_id AND a.is_anchor
-                    WHERE m.admin1 IS NOT NULL AND a.admin1 IS NOT NULL AND NOT m.is_anchor AND m.match_rule <> 'pin')"""
-    ).fetchone()
-    assert (mixed, absorbed) == (0, 0)
+            SELECT count(*) FROM (SELECT ama_id FROM m WHERE admin1 IS NOT NULL GROUP BY 1
+                                  HAVING count(DISTINCT admin1) > 1 AND bool_and(match_rule <> 'pin'))"""
+    ).fetchone()[0]
+    assert mixed == 0
