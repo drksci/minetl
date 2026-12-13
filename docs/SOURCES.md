@@ -48,3 +48,14 @@ and before Victoria (which has no status). This is arithmetic on observed counts
 an estimate of how many abandoned mines exist. Published figures (about 50,000 in Unger
 et al. 2012; 80,000 or more inactive sites in Werner et al. 2020, Minerals 10(9):745)
 were recalled from the literature and have not been checked against the papers.
+
+## Other layers and jurisdictions noted, not yet verified in this session
+
+| Item | What is known | State |
+|---|---|---|
+| SA tenements | WFS `https://services.sarig.sa.gov.au/vector/mineral_tenements/wfs` (used by Quinten); data.sa.gov.au lists mineral tenements as Creative Commons Attribution | endpoint from Quinten's code, not re-fetched here |
+| WA tenements | ArcGIS `https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer` layer 3 (used by Quinten) | not re-fetched here; licence not read |
+| Australian Capital Territory | no mine-site dataset was looked for | not researched |
+| GA mineral occurrences compilation (`ama:MineralOccurrences`, 193,651 rows) | a national compilation of the state datasets | left out of v1 to avoid ingesting the states twice; revisit for states with no direct source |
+| Access layers (fossicking areas, parks, heritage registers) | needed by SPEC-PROSPECTING | not researched; task P4 |
+| Elevation, hydrology, imagery | see SPEC-ANALYSIS.md | verified there |
