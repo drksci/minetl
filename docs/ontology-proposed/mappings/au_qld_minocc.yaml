@@ -185,3 +185,52 @@ harmonise:
       MEDIUM: 3   # 330
       SMALL: 2   # 722
       VERY SMALL: 1   # 19,896
+  working_type:
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: working_type_raw
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)
+      MINE: ~   # 14,899
+      OUTCROP: ~   # 3,243
+      PROSPECT: ~   # 1,184
+      PIT: PIT   # 424
+      QUARRY: QUARRY   # 417
+      PITS: PIT   # 336
+      ALLUVIAL WORKINGS: ALLUVIAL   # 255
+      OPEN CUT: OPEN_CUT   # 102
+      DRILL SITE: DRILLHOLE   # 79
+      COSTEAN: COSTEAN   # 72
+      STREAM/CREEK/RIVER: ~   # 69
+      TRENCH: TRENCH   # 56
+      MINE DUMP: DUMP   # 48
+      FLOAT: ~   # 42
+      EXCAVATION (UNSPECIFIED): SURFACE_UNSPECIFIED   # 24
+      RIDGE: ~   # 14
+      SHORELINE/COASTLINE: ~   # 12
+      SOIL: ~   # 11
+      BEACH: ~   # 10
+      GRAVEL SCRAPE: BORROW_PIT   # 9
+      GULLY/WASHOUT: ~   # 8
+      ISOLATED HILL: ~   # 7
+      ROAD/HIGHWAY CUTTING: ~   # 7
+      SUB-OUTCROP: ~   # 6
+      PROCESSING PLANT (OPERATIONAL OR ABANDONED): PLANT   # 5
+      COASTLINE: ~   # 4
+      ESCARPMENT: ~   # 4
+      MINE TAILINGS: TAILINGS   # 4
+      DAM: DAM   # 3
+      DIAMOND DRILLHOLE: DRILLHOLE   # 3
+      SCREE: ~   # 3
+      TRACK: ~   # 3
+      BLUFF: ~   # 2
+      BOULDER(S): ~   # 2
+      CAPPING: ~   # 2
+      GORGE: ~   # 2
+      RUBBLE: ~   # 2
+      CLIFF: ~   # 1
+      MESA: ~   # 1
+      PERCUSSION DRILLHOLE: DRILLHOLE   # 1
+      RAILWAY CUTTING: ~   # 1
+      REEF (ROCKS SUBMERGED AT HIGH TIDE): ~   # 1

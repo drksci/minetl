@@ -44,3 +44,15 @@ harmonise:
       'Small: 100 t - 10 000 t': 2   # 700
       'Very small: less than 100 tonnes or m^3': 1   # 324
       Not determined: ~   # 5,483
+  working_type:
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: site_class_raw
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)
+      Mine or Prospect: ~   # 6,959
+      Area of alluvial workings: ALLUVIAL   # 745
+      Mineral Occurrence: ~   # 508
+      Mineral Field: ~   # 74
+      Tailings: TAILINGS   # 12

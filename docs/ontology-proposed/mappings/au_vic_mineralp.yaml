@@ -78,3 +78,4 @@ harmonise:
       Major Deposit: 4   # 44
       Minor Deposit: 2   # 294
       Occurrence: 1   # 270
+  working_type: ~   # the source has no field that names a working type

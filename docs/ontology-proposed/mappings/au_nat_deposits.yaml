@@ -144,3 +144,4 @@ harmonise:
       TB: TB   # 1
       VRM: VERM   # 1
       ZEOL: OTHER   # 1
+  working_type: ~   # the source has no field that names a working type

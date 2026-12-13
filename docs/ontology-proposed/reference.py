@@ -106,6 +106,24 @@ def quarry_rule(kind: str, groups: list[str]) -> str:
     return "QUARRY" if kind == "MINE" and groups and set(groups) <= {"CONSTRUCTION"} else kind
 
 
+def working_types(row: dict, spec: dict | None) -> tuple[list[str], list[str]]:
+    """(sorted working_type terms, unmapped raw values). `sep` splits a multi-valued field."""
+    if spec is None or row[spec["from"]] is None:
+        return [], []
+    raw = row[spec["from"]]
+    parts = [p.strip() for p in raw.split(spec["sep"]) if p.strip()] if spec.get("sep") else [raw]
+    out: set[str] = set()
+    unmapped = []
+    for p in parts:
+        if p not in spec["map"]:
+            unmapped.append(p)
+            continue
+        v = spec["map"][p]
+        if v is not None:
+            out |= set(v) if isinstance(v, list) else {v}
+    return sorted(out), unmapped
+
+
 def size_class(raw: str | None, spec: dict | None) -> tuple[int | None, str | None, bool]:
     """(size_class, size_basis, mapped). An unmapped raw value gives (None, None, False)."""
     if spec is None or raw is None:
@@ -132,6 +150,8 @@ def main() -> None:
     con = duckdb.connect()
     sources = yaml.safe_load((ROOT / "catalog/sources/au.yaml").read_text())
     com, kinds_v, eras = vocab("commodity"), vocab("site_kind"), vocab("mining_era")
+    wtv = vocab("working_type")
+    realm = {t: s["realm"] for t, s in wtv["terms"].items()}
     names = commodity_names(com)
     group = {t: s["group"] for t, s in com["terms"].items()}
     silver: dict[str, dict] = {}
@@ -152,9 +172,12 @@ def main() -> None:
             stats["no_rule"] += k is None
             stats["unmapped_tokens"] += len(unmapped)
             k = quarry_rule(k or "UNKNOWN", groups)
+            wts, wun = working_types(r, h.get("working_type"))
+            stats["unmapped_working"] += len(wun)
             sc, basis, ok = size_class(r["size_class_raw"], h.get("size_class"))
             stats["unmapped_size"] += not ok
             r.update(site_kind=k, commodity_symbols=syms, commodity_groups=groups, size_class=sc, size_basis=basis,
+                     working_types=wts, working_realms=sorted({realm[w] for w in wts}),
                      era=era(r["discovery_year"], eras), source_id=sid)
             silver[r["site_uid"]] = r
         per_source[sid] = (rows, stats)
@@ -168,18 +191,28 @@ def main() -> None:
         print(f"| `{sid}` | {len(rows):,} | " + " | ".join(f"{c[k]:,}" if c[k] else "" for k in K) + " |")
     print("\nNo rule matched:", sum(st["no_rule"] for _, st in per_source.values()),
           "| unmapped commodity tokens:", sum(st["unmapped_tokens"] for _, st in per_source.values()),
-          "| unmapped size values:", sum(st["unmapped_size"] for _, st in per_source.values()))
+          "| unmapped size values:", sum(st["unmapped_size"] for _, st in per_source.values()),
+          "| unmapped working types:", sum(st["unmapped_working"] for _, st in per_source.values()))
 
     print("\n## Silver: coverage per source\n")
-    print("| Source | Rows | kind known | with commodity symbols | with size class | with era |")
-    print("|---|---:|---:|---:|---:|---:|")
+    print("| Source | Rows | kind known | with commodity symbols | with working types | with size class | with era |")
+    print("|---|---:|---:|---:|---:|---:|---:|")
     for sid, (rows, _) in per_source.items():
         n = len(rows)
         kk = sum(r["site_kind"] != "UNKNOWN" for r in rows)
         cs = sum(bool(r["commodity_symbols"]) for r in rows)
         sz = sum(r["size_class"] is not None for r in rows)
         er = sum(r["era"] is not None for r in rows)
-        print(f"| `{sid}` | {n:,} | {kk:,} | {cs:,} | {sz:,} | {er:,} |")
+        wt = sum(bool(r["working_types"]) for r in rows)
+        print(f"| `{sid}` | {n:,} | {kk:,} | {cs:,} | {wt:,} | {sz:,} | {er:,} |")
+
+    RE = list(vocab("working_realm")["terms"])
+    print("\n## Silver: working realms per source (rows holding the realm)\n")
+    print("| Source | rows with a working type | " + " | ".join(RE) + " |")
+    print("|---|---:|" + "---:|" * len(RE))
+    for sid, (rows, _) in per_source.items():
+        c = collections.Counter(x for r in rows for x in r["working_realms"])
+        print(f"| `{sid}` | {sum(bool(r['working_types']) for r in rows):,} | " + " | ".join(f"{c[x]:,}" if c[x] else "" for x in RE) + " |")
 
     # gold: survivorship (section 7)
     pri = {sid: s["priority"] for sid, s in sources.items()}
@@ -203,12 +236,19 @@ def main() -> None:
         G["size_class"][sz[0]] += 1
         G["size_basis"][sz[1]] += 1
         G["mining_era"][era(gyear[ama_id], eras)] += 1
+        wts = sorted({w for r in rows for w in r["working_types"]})
+        for w in wts:
+            G["working_type"][w] += 1
+        for x in sorted({realm[w] for w in wts}):
+            G["working_realm"][x] += 1
+        G["working_realm"]["(none)"] += not wts
     print(f"\n## Gold: sites per term ({len(members):,} sites)\n")
     order = {"site_kind": K, "commodity_group": [*vocab("commodity_group")["terms"], "(none)"],
              "size_class": [5, 4, 3, 2, 1, None], "size_basis": ["significance", "deposit", "mine", None],
-             "mining_era": [*eras["terms"], None]}
+             "mining_era": [*eras["terms"], None], "working_realm": [*vocab("working_realm")["terms"], "(none)"]}
     for v, terms in order.items():
         print(f"- `{v}`: " + ", ".join(f"{'null' if t is None else t} {G[v][t]:,}" for t in terms if G[v][t]))
+    print("- `working_type`: " + ", ".join(f"{t} {n:,}" for t, n in G["working_type"].most_common()))
     print("- `commodity` (top 30): " + ", ".join(f"{t} {n:,}" for t, n in G["commodity"].most_common(30)))
 
 

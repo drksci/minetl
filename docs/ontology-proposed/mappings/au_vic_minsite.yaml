@@ -38,3 +38,18 @@ harmonise:
       INTERMEDIATE: 3   # 351
       MINOR: 2   # 3,828
       UNKNOWN: ~   # 14,565
+  working_type:
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: working_type_raw
+    sep: ;
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)
+      Shaft: SHAFT   # 8,750
+      Open cut: OPEN_CUT   # 1,360
+      Adit: ADIT   # 889
+      Sluicing: SLUICE   # 153
+      Dredging: ALLUVIAL   # 55
+      Decline: DECLINE   # 11
+      In situ mining or leaching: OTHER   # 6

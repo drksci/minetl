@@ -25,3 +25,4 @@ harmonise:
       IV) OXIDE: ~   # 18; not a commodity: the tail of "Terbium(III,IV) oxide" split on its comma
     # 162 distinct tokens resolve through names and aliases; each is listed with its count in
     # docs/ontology-proposed/commodity-tokens.md
+  working_type: ~   # the source has no field that names a working type

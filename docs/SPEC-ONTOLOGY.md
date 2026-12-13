@@ -6,6 +6,11 @@ section 12 and numbered by the lead. Every number below was measured on the comm
 [`ontology-proposed/reference.py`](ontology-proposed/reference.py). That script reads only the
 proposed files and the committed Parquet, so anyone can re-run it.
 
+**Extended the same day** at the lead's request, following D74 (several interest scales, among them
+`workings`, which ranks sites by explorable underground workings). Section 6A adds a `working_type`
+harmonisation that separates underground from surface workings, and reports which sources carry depth
+or extent. Scoring stays with A2.
+
 **Builds on, does not replace:**
 
 - SPEC section 6.3, the universe of discourse in `catalog/ontology/`. `site_kind`, `size_class`,
@@ -27,6 +32,8 @@ Proposed files, not read by any code or test until a build step copies them into
 | [`ontology-proposed/ontology/commodity_group.yaml`](ontology-proposed/ontology/commodity_group.yaml) | new: 10 groups |
 | [`ontology-proposed/ontology/mining_era.yaml`](ontology-proposed/ontology/mining_era.yaml) | version 2: year bounds |
 | [`ontology-proposed/ontology/size_class.yaml`](ontology-proposed/ontology/size_class.yaml) | unchanged apart from `version: 1` |
+| [`ontology-proposed/ontology/working_type.yaml`](ontology-proposed/ontology/working_type.yaml) | version 2: a `realm` on every term, 5 new terms |
+| [`ontology-proposed/ontology/working_realm.yaml`](ontology-proposed/ontology/working_realm.yaml) | new: UNDERGROUND, SURFACE, INFRASTRUCTURE, EXPLORATION, OTHER |
 | [`ontology-proposed/mappings/<source>.yaml`](ontology-proposed/mappings/) | one per source: the `harmonise:` block, plus the `size_class_raw` field line for the six sources that have a size field |
 | [`ontology-proposed/commodity-tokens.md`](ontology-proposed/commodity-tokens.md) | every commodity token of every source, with its count and term |
 | [`ontology-proposed/reference.py`](ontology-proposed/reference.py) | the algorithm in plain Python, and the script that prints the acceptance tables |
@@ -54,16 +61,21 @@ Each call is a reviewed judgement, not a fact. Where a call moves a lot of rows,
 | J15 | **Codes with no published code list** are resolved from each source's own context: the paired name where the source gives one, otherwise WA's `commodity` and `target_com` groups. Low confidence: WA `ST`, `SPN`, `GSP`, `MGSNI`, `TTL`, `GRU`, `DIG`, `GDL`, `STO`, `FROC`, `CA`, `CARB`; QLD `BTM`, `RM`, `BR`, `LZL`, `SP`, `GS`, `OLN`. These are all under 60 tokens; uncertain ones go to OTHER or to the broad term | 114 tokens |
 | J16 | **Size ladder:** TAS "Very large: greater than 10 000 000 t" → 5, which is 102 rows (QLD has only 8 GIANT); VIC `size_cat` MAJOR → 4 (VIC grades no 5); NT Large → 4; VIC mineral points Minor Deposit → 2 and Occurrence → 1; QLD uses `deposit_size`, not `main_occur_size` | section 5 |
 | J17 | **Era comes only from `discovery_year`**, which only SA has. Era is null elsewhere: MineView `startDate` and `endDate`, QLD `date_recorded` and TAS `STATUS_DATE` are record dates, not mining dates. The bounds settle Quinten's overlapping descriptions at 1945 | 5,963 silver rows |
+| J18 | **Working realm.** Every `working_type` term gets a `realm` that follows its existing `group`, with two exceptions. TAILINGS is SURFACE, as the D74 tier texts treat tailings as a surface working. DRILLHOLE is EXPLORATION. The new SUBSIDENCE term (for the feature layer's type) is UNDERGROUND, because it marks voids below | section 6A |
+| J19 | **Which raw values are workings.** QLD exposure types that describe a natural exposure (outcrop, float, creek, ridge, soil and others), or that only say MINE or PROSPECT, give no working type. WA targets, outcrops, environment and "Unspecified" give none. TAS has no working field, so its class gives ALLUVIAL and TAILINGS. Generic values get new terms: SA `UG` and NT "Underground" become UNDERGROUND_UNSPECIFIED; NT "Surface" and QLD "EXCAVATION (UNSPECIFIED)" become SURFACE_UNSPECIFIED | QLD: 1,838 of 21,378 rows give a working type |
+| J20 | **NT `DEPTH`, `LENGTH` and `WIDTH` are not used as working dimensions.** 266 of the 752 rows with a DEPTH are unworked occurrences, so they read as orebody dimensions. They are left alone until the publisher's field definition is read | 752 / 1,503 / 1,436 |
+| J21 | **Depth and extent columns stay in A1.8**, as SPEC-INTEREST assigns them. A1.4 reports only where the evidence is (section 6A.3) | n/a |
 
 ## 1. Scope, and what must not change
 
-A1.4 adds harmonised **kind, commodity, size and era** to silver and gold. Nothing else changes:
+A1.4 adds harmonised **kind, commodity, working type, size and era** to silver and gold. Nothing else changes:
 
 - Existing silver and gold columns, `ama_id`s, `site_members` and the resolver are untouched. Nothing
   added here is read by matching, clustering or ids. `commodity_codes` stays as it is: `name_geo`
   reads it, so changing it could move ids.
 - Existing pinned mapping lines are not edited. Each mapping gains a new top-level `harmonise:` block
-  and, for six sources, one new `fields` line (`size_class_raw`).
+  and, for six sources, one new `fields` line (`size_class_raw`). The existing coarse `working_type`
+  column (the six-value enum) is kept as it is; the new `working_types` sits beside it.
 - `tests/test_data_contract.py` needs **no edit**, and the design depends on that:
   - It checks that `fields` and `constants` targets are silver columns. `size_class_raw` becomes one.
   - It checks that `op: map` targets are in its fixed `ENUMS`. The harmonise block is not a `fields`
@@ -80,7 +92,8 @@ columns and `ontology.json` when it is ready, under the additive contract).
 
 **Vocabularies stay in `catalog/ontology/`** (SPEC section 6.3). From A1.4 every vocabulary file has an
 integer `version`, bumped when terms are added; terms are never removed or renamed. Files changed
-here get 2 (`site_kind`, `commodity`, `mining_era`). `commodity_group` is new at 1. Every other file
+here get 2 (`site_kind`, `commodity`, `mining_era`, `working_type`). `commodity_group` and
+`working_realm` are new at 1. Every other file
 gets `version: 1`.
 
 **A mapping references a vocabulary by name and version** in a new top-level block. The
@@ -112,6 +125,14 @@ harmonise:
     confidence: 0.7
     pinned: false
     map: {GIANT: 5, LARGE: 4, MEDIUM: 3, SMALL: 2, VERY SMALL: 1}
+  working_type:                  # ~ when the source has no working field
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: working_type_raw
+    sep: ";"                     # only where one value lists several workings (VIC)
+    confidence: 0.8
+    pinned: false
+    map: {Shaft: SHAFT, Adit: ADIT, Open cut: OPEN_CUT, Sluicing: SLUICE}
 ```
 
 Rules read **silver columns only**: `site_class_raw`, `working_type_raw`, `status_raw`,
@@ -387,6 +408,87 @@ Bounds (`from_year` inclusive, `to_year` exclusive), added to `mining_era` versi
 
 PREHISTORIC, MIXED, OTHER and UNKNOWN have no bounds and are never derived from a year.
 
+## 6A. Working types, depth and extent (D74 `workings` scale)
+
+### 6A.1 Vocabulary (`working_type` version 2, `working_realm` version 1)
+
+The existing `working_type` vocabulary (84 terms in 7 groups, carried over from Quinten) is kept.
+Every term gains `realm`, a term of the new `working_realm`:
+
+| Realm | Means | `working_type` terms |
+|---|---|---|
+| UNDERGROUND | underground access, development and extraction | the groups UNDERGROUND_ACCESS (SHAFT and its kinds, WINZE, RAISE, DECLINE, INCLINE, ADIT, PORTAL), UNDERGROUND_DEVELOPMENT (DRIVE, TUNNEL, CROSSCUT, LEVEL...), UNDERGROUND_EXTRACTION (STOPE and its kinds, caves, GLORY_HOLE...) and VENTILATION_AND_SERVICES; new **UNDERGROUND_UNSPECIFIED** and **SUBSIDENCE** |
+| SURFACE | surface workings | the group SURFACE_WORKINGS (OPEN_PIT, OPEN_CUT, PIT, TRENCH, COSTEAN, ALLUVIAL, SLUICE, RACE, QUARRY, BORROW_PIT, DIGGINGS, FOSSICK, MULLOCK, DUMP, STOCKPILE), plus TAILINGS; new **SURFACE_UNSPECIFIED** |
+| INFRASTRUCTURE | facilities | the group SURFACE_INFRASTRUCTURE except TAILINGS (PLANT, MILL, BATTERY, DAM, SETTLING_POND, LEACH_PAD, CAMP, POWER...); new **FACILITY** (roads, rail, airstrips, ports, pipelines, borefields, wells, buildings) |
+| EXPLORATION | drilling | new **DRILLHOLE** |
+| OTHER | other or unknown | OTHER, UNKNOWN |
+
+The existing group names do not all match the `working_category` vocabulary: VENTILATION_AND_SERVICES
+and SURFACE_INFRASTRUCTURE have no category of that name, and the category EXPLORATION is never used.
+`realm` makes the underground and surface split explicit without renaming anything. `working_category`
+is left as it is.
+
+The A1.3 feature layer (SPEC section 9) uses `feature_type` SHAFT, ADIT, PIT, OPEN_CUT, DUMP, TAILINGS,
+COSTEAN, SUBSIDENCE and OTHER. Each is a `working_type` term of the same name (SUBSIDENCE is new for
+that reason), so features and sites share one vocabulary and one realm for the `workings` scale.
+Feature raw values are profiled in A1.3, not here.
+
+### 6A.2 Per source
+
+`working_types` is the sorted set of terms from one silver column per source. VIC sites split it on
+`;`. Each map is complete (tested); `~` means the value names no working. The table gives silver rows
+with at least one term, and the rows holding each realm:
+
+| Source | Field | Distinct values | Rows with a working type | UNDERGROUND | SURFACE | INFRASTRUCTURE | EXPLORATION | OTHER |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `au_act_minocc` | `working_type_raw` (class) | 6 | 41 |  | 41 |  |  |  |
+| `au_nt_modat` | `working_type_raw` (`MIN_METHOD`) | 6 | 1,187 | 468 | 882 |  |  |  |
+| `au_qld_minocc` | `working_type_raw` (`exposure_type`) | 42 | 1,838 |  | 1,747 | 8 | 83 |  |
+| `au_sa_mindep` | `working_type_raw` (`operation_type`) | 5 | 5,558 | 2,308 | 3,224 |  |  | 26 |
+| `au_tas_minocc` | `site_class_raw` | 5 | 757 |  | 757 |  |  |  |
+| `au_vic_minsite` | `working_type_raw` (`miningmeth`, split on `;`) | 7 | 10,679 | 9,366 | 1,529 |  |  | 6 |
+| `au_wa_minedex` | `working_type_raw` (`site_sub_t`) | 38 | 23,188 | 1,669 | 13,510 | 3,061 | 4,577 | 371 |
+| the other five | none | | 0 | | | | | |
+
+Every raw value with its count and term is in the `working_type` block of each proposed mapping file.
+
+Gold (union over members), sites per realm: UNDERGROUND 13,811 · SURFACE 21,690 · INFRASTRUCTURE 3,069 ·
+EXPLORATION 4,660 · OTHER 403 · none 93,315.
+
+Sites per term: SHAFT 9,885 · OPEN_PIT 8,140 · DRILLHOLE 4,660 · OPEN_CUT 2,855 ·
+UNDERGROUND_UNSPECIFIED 2,776 · QUARRY 2,453 · DUMP 1,779 · DIGGINGS 1,464 · FACILITY 1,419 ·
+ALLUVIAL 1,073 · TAILINGS 994 · PLANT 946 · ADIT 906 · PIT 760 · DECLINE 464 · FOSSICK 440 ·
+STOCKPILE 438 · BORROW_PIT 432 · OTHER 403 · COSTEAN 363 · SURFACE_UNSPECIFIED 329 · CAMP 297 ·
+POWER 215 · SLUICE 153 · SETTLING_POND 97 · STOPE 63 · TRENCH 56 · DAM 52 · LEACH_PAD 43 · TUNNEL 1.
+
+Underground evidence on sites is concentrated in VIC (shafts and adits), SA (`UG`) and WA (shafts and
+declines). QLD's site layer records almost no underground type; its underground evidence is the A1.3
+mine openings layer and the free text below. NSW and the national layers have no working field at all.
+
+### 6A.3 Depth and extent: where the evidence is
+
+No column is added in A1.4 (J21). This table is the map for A1.8 and A2:
+
+| Source | Field | Kind | Rows with a value | Note |
+|---|---|---|---:|---|
+| `au_vic_minsite` | `depth` | number, metres (many are converted feet: 30.5, 61.0, 91.4) | 2,785 (> 0); 2,301 of them shafts; 1,905 at 30 m or more | −999 means none; 416 rows say 0, read as not recorded |
+| `au_vic_minsite` | `minedleng` | number, metres of mined length | 824 (> 0) | −999 means none; 1,363 say 0 |
+| `au_qld_minocc` | `work_extent` | free text ("15 DEEP", "3 LONG, 2 WIDE AND 2 DEEP"), metres implied | 11,694 with text: 10,046 give a depth, 9,797 a length | parseable with one pattern; 122 say BACKFILL |
+| `au_qld_minocc` | `work_extent_comments` (silver `description`) | free text | 1,205: 428 name an underground working, 63 a depth | |
+| `au_sa_mindep` | `summary_description` (silver `description`) | free text | 8,780: 466 name an underground working, 1,244 have a number before DEEP or DEPTH | needs review: drillhole depths also match |
+| `au_tas_minocc` | `DESCRIPTION` (silver `description`) | free text | 3,664: 1,402 name an underground working, 69 a depth | |
+| `au_nt_modat` | `DEPTH`, `LENGTH`, `WIDTH` | numbers | 752 / 1,503 / 1,436 | probably orebody dimensions (J20) |
+| `au_nt_modat` | `COMMENTS1` (silver `description`) | free text | 620: 1 names an underground working | |
+| A1.3 features (WA WABMINES, QLD mine openings, VIC shafts) | `depth_m` | number | measured in A1.3 | the main depth source for the `workings` scale |
+| WA, NSW, ACT, VIC mineral points, the national layers | none | | 0 | |
+
+How the free-text counts were taken:
+
+- "Names an underground working" means the upper-cased text matches
+  `\b(SHAFTS?|ADITS?|DECLINES?|WINZES?|TUNNELS?|DRIVES?|STOPES?|STOPING|UNDERGROUND|INCLINE)\b`.
+- "A depth" means a number, an optional unit, then DEEP, DEPTH or IN DEPTH.
+- These are coverage counts, not parsed values.
+
 ## 7. Columns and survivorship
 
 **Silver** (`schema.SILVER`), appended after `row_hash` in this order:
@@ -396,6 +498,8 @@ PREHISTORIC, MIXED, OTHER and UNKNOWN have no bounds and are never derived from 
 | `site_kind` | string | section 3; never null (UNKNOWN when no rule matches) |
 | `commodity_symbols` | list\<string\> | section 4 |
 | `commodity_groups` | list\<string\> | section 4 |
+| `working_types` | list\<string\> | section 6A; empty when the source has no working field or the value names none |
+| `working_realms` | list\<string\> | the `realm` of each of `working_types`, sorted and distinct |
 | `size_class` | int32 | section 5 |
 | `size_class_raw` | string | `fields` line, verbatim |
 | `size_basis` | string | section 5; null exactly when `size_class` is null |
@@ -409,6 +513,7 @@ PREHISTORIC, MIXED, OTHER and UNKNOWN have no bounds and are never derived from 
 | `site_kind` | first member value that is not UNKNOWN, else UNKNOWN (like `status`) (J9) |
 | `commodity_symbols` | sorted union (like `commodity_codes`) |
 | `commodity_groups` | sorted union; equal to the groups of `commodity_symbols` (tested) |
+| `working_types`, `working_realms` | sorted union; realms equal to the realms of `working_types` (tested) |
 | `size_class`, `size_basis` | both from the first member whose `size_class` is not null; they are one fact, like a position and its accuracy |
 | `era` | `era(gold.discovery_year)`, so the era of the minimum year across members; not a survivorship of member eras |
 
@@ -423,6 +528,7 @@ Gold result (136,563 sites):
 | `size_class` | 5: 112 · 4: 447 · 3: 2,084 · 2: 6,586 · 1: 31,217 · null 96,117 |
 | `size_basis` | significance 8,721 · deposit 27,496 · mine 4,229 · null 96,117 |
 | `era` | EARLY_INDUSTRIAL 109 · MID_INDUSTRIAL 1,184 · LATE_INDUSTRIAL 1,309 · POST_WAR 1,511 · MODERN 1,590 · CONTEMPORARY 260 · null 130,600 |
+| `working_realms` | UNDERGROUND 13,811 · SURFACE 21,690 · INFRASTRUCTURE 3,069 · EXPLORATION 4,660 · OTHER 403 · none 93,315 |
 | `commodity_symbols` (top 15) | AU 60,593 · AG 15,966 · CU 14,546 · SN 6,062 · GRAVEL 5,927 · PB 5,535 · FE 5,445 · ZN 4,089 · SAND 3,594 · STONE 3,417 · NI 3,108 · LIME 2,178 · W 2,008 · CO 1,896 · U 1,886 |
 
 All 106 commodity terms are used by at least one site.
@@ -453,6 +559,8 @@ keys sorted, lists sorted by raw value, no timestamps.
     "commodity_group": {"version": 1, "terms": [{"term": "PRECIOUS", "label": "Precious metals", "order": 1, "sites": 63913}], "null_sites": 16915},
     "commodity":       {"version": 2, "terms": [{"term": "AU", "label": "Gold", "group": "PRECIOUS", "sites": 60593}]},
     "size_class":      {"version": 1, "terms": [{"term": 5, "label": "World class", "sites": 112}], "null_sites": 96117, "by_basis": {"deposit": 27496, "mine": 4229, "significance": 8721}},
+    "working_type":    {"version": 2, "terms": [{"term": "SHAFT", "label": "Shaft", "group": "UNDERGROUND_ACCESS", "realm": "UNDERGROUND", "sites": 9885}]},
+    "working_realm":   {"version": 1, "terms": [{"term": "UNDERGROUND", "label": "Underground", "order": 1, "sites": 13811}], "null_sites": 93315},
     "mining_era":      {"version": 2, "terms": [{"term": "MID_INDUSTRIAL", "label": "Mid Industrial", "from_year": 1850, "to_year": 1900, "sites": 1184}], "null_sites": 130600}
   },
   "sources": {
@@ -461,6 +569,8 @@ keys sorted, lists sorted by raw value, no timestamps.
                      "values": [{"raw": ["Mine", "Openpit"], "term": "MINE", "rows": 8140}], "unmatched_rows": 0},
       "commodity":  {"vocabulary_version": 2, "from": "commodity_codes",
                      "values": [{"raw": "AU", "terms": ["AU"], "rows": 25085}], "unmapped": [], "rows_with_symbols": 48192},
+      "working_type": {"vocabulary_version": 2, "from": "working_type_raw",
+                     "values": [{"raw": "Shaft", "terms": ["SHAFT"], "rows": 1135}], "unmapped": [], "rows_with_types": 23188},
       "size_class": null,
       "era":        {"from": "discovery_year", "rows_with_era": 0}
     }
@@ -481,11 +591,12 @@ keys sorted, lists sorted by raw value, no timestamps.
 
 **Code** (new module `src/ama/harmonise.py`, ported from the functions marked PORT in the reference):
 `clean_token`, `commodity_names`, `tokens`, `commodity_terms`, `site_kind`, `quarry_rule`,
-`size_class`, `era`. Also `apply(row, mapping, vocab) -> row`, which sets the seven silver columns, and
+`working_types`, `size_class`, `era`. Also `apply(row, mapping, vocab) -> row`, which sets the nine
+silver columns, and
 `ontology_report(silver, gold, vocab, mappings) -> dict`, which builds `ontology.json`.
 
 `transform.silver_table` calls `harmonise.apply` last. `pipeline` adds a `"vocab"` key (the parsed
-`commodity`, `site_kind`, `size_class` and `mining_era` files) to each bucket's `source_cfg`, so
+`commodity`, `site_kind`, `size_class`, `mining_era` and `working_type` files) to each bucket's `source_cfg`, so
 CocoIndex rebuilds when a vocabulary changes; `PIPELINE_VERSION` 9.
 
 **`ama.checks`** (DRIFT, at sync), for each source:
@@ -493,6 +604,7 @@ CocoIndex rebuilds when a vocabulary changes; `PIPELINE_VERSION` 9.
 - rule combinations with no rule (those rows were set to UNKNOWN);
 - unmapped commodity tokens;
 - unmapped `size_class_raw` values;
+- unmapped working-type values;
 - `vocabulary_version` lower than the vocabulary's `version`.
 
 **Tests the builder writes:**
@@ -508,27 +620,34 @@ CocoIndex rebuilds when a vocabulary changes; `PIPELINE_VERSION` 9.
   - `quarry_rule`: MINE + [CONSTRUCTION] → QUARRY; MINE + [CONSTRUCTION, PRECIOUS] → MINE; MINE + [] →
     MINE; PROSPECT + [CONSTRUCTION] → PROSPECT.
   - `size_class`: a mapped value, `~`, an unmapped value, and null.
+  - `working_types`: a split value (`Adit; Shaft;` → [ADIT, SHAFT]), a list value, `~`, an unmapped
+    value, and null.
   - `era` on 1849, 1850, 1944, 1945, 2009, 2010 and None.
 - `tests/test_ontology.py`, additions:
   - every vocabulary has an int `version` ≥ 1;
   - `schema.SITE_KIND` equals the `site_kind` terms;
   - every commodity `group` is a `commodity_group` term, and every group is used;
+  - every `working_type` term has a `realm` that is a `working_realm` term; once A1.3 adds the
+    `feature_type` values to `schema`, each is a `working_type` term;
   - `commodity_names` raises on nothing, and every compound alias names existing terms;
   - the `mining_era` bounds are ascending and do not overlap;
   - every mapping has `harmonise.site_kind` and `harmonise.commodity`;
   - `vocabulary_version` ≤ the vocabulary's `version`;
   - every `then` is a `site_kind` term; every commodity map value is a term, a list of terms or null;
-    every size map value is a `size_class` term or null;
+    every size map value is a `size_class` term or null; every working-type map value is a
+    `working_type` term, a list of them, or null;
   - a mapping has a `size_class` block exactly when it has a `size_class_raw` field;
   - every rule names at least one column.
 - `tests/test_ontology_data.py`, over the committed data and every source:
   - every distinct combination of rule columns in silver matches a rule;
   - zero unmapped commodity tokens;
   - every distinct `size_class_raw` is a map key;
-  - the seven silver columns equal `harmonise.apply` recomputed from the silver raw columns;
+  - every distinct working-type value (after the split) is a map key;
+  - the nine silver columns equal `harmonise.apply` recomputed from the silver raw columns;
   - (B3) gold `site_kind` is a term and never null;
   - (B3) `commodity_groups` equals the groups of `commodity_symbols`;
   - (B3) `size_basis` is null exactly when `size_class` is null;
+  - (B3) `working_realms` equals the realms of `working_types`;
   - (B3) `era == era(discovery_year)`;
   - (B3) gold `site_kind` and `size_class` equal the survivorship recomputed in DuckDB;
   - (B3) `ontology.json` equals a fresh `ontology_report` (as `test_generated_licence_files_are_current`
@@ -558,9 +677,9 @@ with the committed columns.
 ### B1: vocabularies and the pure functions
 
 - **Do:**
-  - Copy the five proposed vocabulary files into `catalog/ontology/`, dropping the `PROPOSED` header
+  - Copy the seven proposed vocabulary files into `catalog/ontology/`, dropping the `PROPOSED` header
     and keeping every other comment.
-  - Add `version: 1` to the six other vocabulary files.
+  - Add `version: 1` to the five other vocabulary files.
   - Create `src/ama/harmonise.py` with the pure functions (section 9), ported from the reference.
   - Write `tests/test_harmonise.py` and the vocabulary-level additions to `tests/test_ontology.py`.
   - Update SPEC section 6.3: the table gains `commodity_group`, the version rule, and the new term
@@ -570,6 +689,7 @@ with the committed columns.
   - `site_kind` has 11 terms;
   - `commodity` has 106 terms, each with a group;
   - `commodity_group` has 10 terms;
+  - `working_type` has 89 terms, each with a realm; `working_realm` has 5 terms;
   - `commodity_names(...)` has no conflicts (1 name per key);
   - pytest is green;
   - `git diff --stat` shows only `catalog/ontology/`, `src/ama/harmonise.py`, `tests/`, `docs/SPEC.md`.
@@ -579,7 +699,7 @@ with the committed columns.
 - **Do:**
   - Copy each proposed `harmonise:` block, and `fields_add` into `fields:`, into the 12
     `catalog/mappings/*.yaml`. Leave existing lines unchanged.
-  - `schema.py`: `SILVER` gains the seven columns (section 7); `SITE_KIND` constant;
+  - `schema.py`: `SILVER` gains the nine columns (section 7); `SITE_KIND` constant;
     `SCHEMA_VERSION = 5`.
   - Add `harmonise.apply` to `transform.silver_table`, `vocab` to the pipeline config, and
     `PIPELINE_VERSION = 9`.
@@ -588,21 +708,21 @@ with the committed columns.
   - Re-fetch all sources, then run `pipeline`, `gold`, `licences` and `checks`.
   - Update SPEC 6.1 (columns) and 6.2 (the `harmonise` block).
 - **Accept:**
-  - The section 3.5 table and the section 4.4 and 5.2 coverage tables match: run
+  - The section 3.5 table and the section 4.4, 5.2 and 6A.2 coverage tables match: run
     `reference.py --catalog`, and the DuckDB query
     `SELECT source_id, site_kind, count(*) FROM read_parquet('data/silver/*/*.parquet') GROUP BY ALL`
     must agree with it.
-  - 0 unmatched combinations, 0 unmapped tokens, 0 unmapped size values.
+  - 0 unmatched combinations, 0 unmapped tokens, 0 unmapped size values, 0 unmapped working values.
   - For each source, the 27 existing silver columns are identical to `main`. Check with
     `git worktree add /tmp/base origin/main`, then
-    `SELECT * EXCLUDE (<7 new>) FROM new EXCEPT SELECT * FROM base` (and the reverse) returns 0 rows.
+    `SELECT * EXCLUDE (<9 new>) FROM new EXCEPT SELECT * FROM base` (and the reverse) returns 0 rows.
   - Every gold file is byte-identical to `main`: gold does not read the new columns yet.
   - The schema change has the lead's sign-off in the PR (SPEC section 13).
 
 ### B3: gold and the published counts
 
 - **Do:**
-  - `GOLD_SITES` gains six columns (section 7); `SCHEMA_VERSION = 6`.
+  - `GOLD_SITES` gains eight columns (section 7); `SCHEMA_VERSION = 6`.
   - Add survivorship to `gold.survive`, plus the era.
   - Write `ontology.json` and add `"ontology"` to `index.json`.
   - Write the gold part of `tests/test_ontology_data.py`.
@@ -618,7 +738,7 @@ with the committed columns.
   - `ontology.json` is under 300 KB and listed in the index.
   - The lead signs off the schema change.
 
-After B3, Track B can enable the kind, commodity group, size and era facets and build
+After B3, Track B can enable the kind, commodity group, workings, size and era facets and build
 `/data/ontology/` from `ontology.json`, with no change to Track A.
 
 ## 11. Open questions
@@ -642,7 +762,7 @@ After B3, Track B can enable the kind, commodity group, size and era facets and 
 
 | # | Decision | Options considered | Why | Evidence | To reverse |
 |---|---|---|---|---|---|
-| D? | **Harmonise sites to the ontology by declared, exhaustive rules** (A1.4). Each mapping gains a `harmonise:` block that references a versioned vocabulary in `catalog/ontology/`. `site_kind` comes from ordered first-match rules over silver raw columns, with QUARRY, WORKINGS and AREA added and a cross-source quarry rule. `commodity_symbols` and `commodity_groups` come from per-source token maps (complete for code sources, names and aliases for name sources) into `commodity` version 2, which has 8 new terms and 10 groups. `size_class` with `size_basis` maps the six sources that grade size onto the existing five-step ladder. `era` comes from `discovery_year` through year bounds on `mining_era`. Silver gains seven columns and gold six; gold takes kind by priority, commodities as a union, size and its basis together from one member, and era from the gold year. Counts per term and every source's raw values are published in `data/gold/ontology.json`. Existing columns, ids and members do not change, and every raw value must be mapped or explicitly unknown (tested) | Map in the resolver or at gold time only; a catch-all default rule; a "most worked" kind ladder; a single cross-source code table; keep Quinten's 7 categories | Rules over silver keep harmonisation a pure, testable function of each row, and never touch matching. Exhaustive tests make a new upstream value visible instead of silently unknown. Codes conflict across sources (QLD `GR` is granite), so each source has its own map. The counts let the site show honest coverage | docs/SPEC-ONTOLOGY.md; `docs/ontology-proposed/`; handoff 2026-12-13-a1-4-ontology-design.md | Drop the `harmonise` blocks and the new columns (schema version bump); the vocabularies' added terms stay, unused |
+| D? | **Harmonise sites to the ontology by declared, exhaustive rules** (A1.4). Each mapping gains a `harmonise:` block that references a versioned vocabulary in `catalog/ontology/`. `site_kind` comes from ordered first-match rules over silver raw columns, with QUARRY, WORKINGS and AREA added and a cross-source quarry rule. `commodity_symbols` and `commodity_groups` come from per-source token maps (complete for code sources, names and aliases for name sources) into `commodity` version 2, which has 8 new terms and 10 groups. `working_types` and `working_realms` come from per-source maps into `working_type` version 2, whose terms gain a `realm` that separates underground from surface workings (for the D74 `workings` scale). `size_class` with `size_basis` maps the six sources that grade size onto the existing five-step ladder. `era` comes from `discovery_year` through year bounds on `mining_era`. Silver gains nine columns and gold eight; gold takes kind by priority, commodities and working types as unions, size and its basis together from one member, and era from the gold year. Counts per term and every source's raw values are published in `data/gold/ontology.json`. Existing columns, ids and members do not change, and every raw value must be mapped or explicitly unknown (tested) | Map in the resolver or at gold time only; a catch-all default rule; a "most worked" kind ladder; a single cross-source code table; keep Quinten's 7 categories | Rules over silver keep harmonisation a pure, testable function of each row, and never touch matching. Exhaustive tests make a new upstream value visible instead of silently unknown. Codes conflict across sources (QLD `GR` is granite), so each source has its own map. The counts let the site show honest coverage | docs/SPEC-ONTOLOGY.md; `docs/ontology-proposed/`; handoff 2026-12-13-a1-4-ontology-design.md | Drop the `harmonise` blocks and the new columns (schema version bump); the vocabularies' added terms stay, unused |
 
 ## Appendix A. Site kind: every raw combination per source
 

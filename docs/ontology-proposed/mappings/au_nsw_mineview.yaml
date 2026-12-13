@@ -23,3 +23,4 @@ harmonise:
     confidence: 0.8
     pinned: false
     map: {}   # the source has no commodity field
+  working_type: ~   # the source has no field that names a working type

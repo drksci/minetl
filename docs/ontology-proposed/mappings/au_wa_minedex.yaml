@@ -339,3 +339,48 @@ harmonise:
       TRQ: GEMS   # 1
       ZRO2: ZR   # 1
       ZRO2-FUSED: ZR   # 1
+  working_type:
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: working_type_raw
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)
+      Unspecified: ~   # 19,997
+      Openpit: OPEN_PIT   # 8,140
+      Drillhole: DRILLHOLE   # 4,577
+      Outcrop: ~   # 2,140
+      Environment: ~   # 1,837
+      Dump (waste): DUMP   # 1,662
+      Shaft: SHAFT   # 1,135
+      Tailings storage facility: TAILINGS   # 978
+      Untested: ~   # 953
+      Shallow workings: DIGGINGS   # 948
+      Processing Plant: PLANT   # 941
+      Tested: ~   # 474
+      Decline: DECLINE   # 453
+      Scraping-Detecting area: FOSSICK   # 440
+      Stockpile: STOCKPILE   # 438
+      Borrow Pit: BORROW_PIT   # 423
+      Other: OTHER   # 371
+      Road: FACILITY   # 367
+      Handling-loading-storage: FACILITY   # 336
+      Town/Village/Camp: CAMP   # 297
+      Costean/Trench: COSTEAN   # 291
+      Building: FACILITY   # 251
+      Power Plant: POWER   # 215
+      Borefield: FACILITY   # 151
+      Pipeline: FACILITY   # 128
+      Dryblowing area: DIGGINGS   # 113
+      Pond: SETTLING_POND   # 97
+      Airstrip: FACILITY   # 91
+      Port: FACILITY   # 70
+      Dump (unspecified): DUMP   # 69
+      Stope: STOPE   # 63
+      Dam: DAM   # 49
+      Heap leach pad: LEACH_PAD   # 43
+      Railway: FACILITY   # 24
+      Adit: ADIT   # 17
+      Dredging Area: ALLUVIAL   # 8
+      Tunnel: TUNNEL   # 1
+      Well: FACILITY   # 1

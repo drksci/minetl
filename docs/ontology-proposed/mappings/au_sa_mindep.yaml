@@ -172,3 +172,15 @@ harmonise:
       Significant to SA: 3   # 50
       Locally Significant: 2   # 799
       Low Significance: 1   # 7,860
+  working_type:
+    vocabulary: working_type
+    vocabulary_version: 2
+    from: working_type_raw
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)
+      UG: UNDERGROUND_UNSPECIFIED   # 2,308
+      OQ: QUARRY   # 2,005
+      PC: OPEN_CUT   # 816
+      DG: DIGGINGS   # 403
+      OTH: OTHER   # 26
