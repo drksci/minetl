@@ -78,6 +78,19 @@ a measured check (a CEL library in the build, or CEL compiled to DuckDB SQL for 
 pass), and fixes the variables an expression may use to named ontology terms and derived
 inputs, so a rule can never reach a raw source field.
 
+**Inferred inputs** (owner, 2026-12-13). A clause in a tier expression, combined with
+`&&` or `||` like any other, may test an input produced by inference instead of a source
+field: an embedding similarity (for example a site's text against a description of
+"extensive underground workings", from Interlaken or an open embedding model), or an
+answer extracted from the site's documents by the Claude API with retrieval. Such an
+input is a named, stored value like the rest (`inferred.underground_extent`, with its
+model, version, date, evidence reference and confidence), computed ahead of time and
+cached per site, so evaluating a tier stays deterministic and repeatable. The routing
+rules hold (D49, D53): cheap deterministic clauses narrow the candidates first, only the
+remainder reaches a model, the cheapest capable model is used, the Claude API is limited
+to tier-1 candidates under a spend cap, and each run records its funnel. The scale page
+marks inferred clauses as inferred and shows how many sites each one decided.
+
 **Scale pages.** Each scale has a static page in the data section
 (`/dossier-ama-data-scale-workings`, generated at build like the ontology pages) that
 shows the rules against the data, in the drksci figure style (D68): the tiers as a ladder
