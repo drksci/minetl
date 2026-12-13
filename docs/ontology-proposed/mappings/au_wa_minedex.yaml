@@ -1,0 +1,341 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of
+# catalog/mappings/au_wa_minedex.yaml. Counts in comments are silver rows at commit 4a27aa0.
+source_id: au_wa_minedex
+fields_add: {}
+harmonise:
+  site_kind:
+    vocabulary: site_kind
+    vocabulary_version: 2
+    confidence: 0.8
+    pinned: false
+    rules:   # first match wins; every distinct combination of these columns must match one rule
+      - {when: {site_class_raw: [Infrastructure], working_type_raw: [Processing Plant]}, then: TREATMENT}   # 941
+      - {when: {site_class_raw: [Infrastructure]}, then: INFRASTRUCTURE}   # 5,168
+      - {when: {site_class_raw: [Mine], working_type_raw: [Heap leach pad]}, then: TREATMENT}   # 43
+      - {when: {site_class_raw: [Mine], working_type_raw: [Tailings storage facility, Pond, Stockpile, Dump (waste), Dump (unspecified)]}, then: INFRASTRUCTURE}   # 203
+      - {when: {site_class_raw: [Mine], working_type_raw: [Borrow Pit]}, then: QUARRY}   # 422
+      - {when: {site_class_raw: [Mine], working_type_raw: [Shallow workings, Scraping-Detecting area, Dryblowing area, Costean/Trench, Dredging Area]}, then: WORKINGS}   # 1,110
+      - {when: {site_class_raw: [Mine]}, then: MINE}   # 22,242
+      - {when: {site_class_raw: [Deposit]}, then: DEPOSIT}   # 3,646
+      - {when: {site_class_raw: [Prospect]}, then: PROSPECT}   # 6,745
+      - {when: {site_class_raw: [Occurrence]}, then: OCCURRENCE}   # 4,787
+      - {when: {site_class_raw: [Other], working_type_raw: [Dump (unspecified)]}, then: INFRASTRUCTURE}   # 1
+      - {when: {site_class_raw: [Target, Geological Observation, Other]}, then: OTHER}   # 3,280
+      - {when: {site_class_raw: [Unknown]}, then: UNKNOWN}   # 1
+  commodity:
+    vocabulary: commodity
+    vocabulary_version: 2
+    from: commodity_codes
+    names: false   # true: a token not in `map` is looked up in the commodity names and aliases
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct token: term, list of terms, or ~ (not a commodity, ignored)
+      AU: AU   # 25,085
+      AG: AG   # 10,733
+      CU: CU   # 4,175
+      FE: FE   # 3,244
+      GVL: GRAVEL   # 2,276
+      NI: NI   # 2,141
+      SD: SAND   # 1,795
+      PB: PB   # 1,639
+      ZN: ZN   # 1,358
+      DMD: DIAM   # 1,356
+      CO: CO   # 1,012
+      MN: MN   # 910
+      HM: HMS   # 861
+      TA: TA   # 700
+      LST: LIME   # 663
+      ILM: ILMENITE   # 662
+      SN: SN   # 650
+      LI: LI   # 630
+      ZRN: ZR   # 624
+      MAG: FE   # 615
+      AGG: STONE   # 582
+      U: U   # 543
+      REE: REE   # 415
+      GP: GYPS   # 414
+      W: W   # 405
+      LEU: TI   # 384
+      PGE: PGE   # 315
+      BRL: BE   # 301
+      RT: RUTILE   # 298
+      DST: DIMSTONE   # 279
+      COAL: COAL   # 256
+      LSD: LIME   # 251
+      PD: PD   # 246
+      POWER: ~   # 246
+      KLN: KAOL   # 243
+      V: V   # 236
+      CR: CR   # 230
+      BX: BAUX   # 224
+      PT: PT   # 224
+      GRAN: STONE   # 212
+      MNZ: REE   # 196
+      SNO2: SN   # 189
+      SISD: SILICA   # 178
+      NB: NB   # 175
+      BRT: BARITE   # 168
+      H2O: ~   # 159
+      K2SO4: POTASH   # 142
+      TI: TI   # 137
+      MO: MO   # 136
+      GR: GR   # 135
+      SALT: SALT   # 133
+      K: POTASH   # 129
+      UN: UNKNOWN   # 128
+      GRT: GARNET   # 125
+      CYFI: CLAY   # 113
+      PHOS: PHOS   # 111
+      SB: SB   # 111
+      MGCO3: MAGNESITE   # 108
+      AGGC: STONE   # 106
+      ASBS: ASBESTOS   # 104
+      TLC: TALC   # 99
+      FL: FLUOR   # 93
+      AGLIME: LIME   # 87
+      BRCK: CLAY   # 82
+      SDC: SAND   # 82
+      CLAY: CLAY   # 78
+      MARB: DIMSTONE   # 78
+      ASBR: ASBESTOS   # 76
+      DOL: DOLO   # 76
+      MICA: MICA   # 76
+      DLT: STONE   # 70
+      AS: AS   # 66
+      LST-LSD: LIME   # 62
+      ORNSTONE: GEMS   # 62
+      FEORE: FE   # 61
+      QTZ: QTZ   # 61
+      BI: BI   # 60
+      BAS: STONE   # 58
+      RB: RB   # 58
+      NATURALGAS: GAS   # 56
+      ST: OTHER   # 55
+      AGGM: STONE   # 53
+      Y: Y   # 53
+      ND: ND   # 48
+      BENT: BENT   # 47
+      DIAT: DIATO   # 47
+      PR: PR   # 47
+      SDST: STONE   # 46
+      TA2O5: TA   # 45
+      HEM: FE   # 43
+      BALL: CLAY   # 42
+      BLACKGRAN: DIMSTONE   # 42
+      FEL: FLSP   # 42
+      SC: SC   # 42
+      SIO2: SILICA   # 42
+      CAO: LIME   # 40
+      CHRP: GEMS   # 40
+      LIGNITE: COAL   # 40
+      OPALC: OPAL   # 40
+      CALI: STONE   # 39
+      DY: DY   # 39
+      TUR: GEMS   # 39
+      CS: OTHER   # 36
+      GA: GA   # 36
+      K2O: POTASH   # 33
+      CLAY-WHITE: CLAY   # 32
+      CHERT: GEMS   # 31
+      SHALE: CLAY   # 30
+      BRLE: EMER   # 29
+      JASP: GEMS   # 28
+      CRUDE OIL: OIL   # 26
+      KY: OTHER   # 26
+      OCHRE: OCHRE   # 26
+      TH: TH   # 26
+      CMAT: STONE   # 25
+      GLT: OTHER   # 25
+      LAPID-ROCK: GEMS   # 24
+      SOIL: STONE   # 24
+      CLC: GEMS   # 22
+      HREE: REE   # 22
+      TANB2O5: [NB, TA]   # 22
+      TIEYE: GEMS   # 21
+      ZR: ZR   # 21
+      BA: BARITE   # 20
+      COR: GEMS   # 20
+      EU: EU   # 20
+      ILMRT-SYN: TI   # 20
+      QTZA: GEMS   # 19
+      ALU: OTHER   # 17
+      CEMENT: LIME   # 16
+      CYBK: CLAY   # 16
+      QTZE: STONE   # 16
+      TOZ: GEMS   # 16
+      AL2O3: AL   # 15
+      AL2O3BAYER: AL   # 15
+      LNG: GAS   # 15
+      PISOGRAVEL: GRAVEL   # 15
+      SPON: DIATO   # 15
+      AGGD: STONE   # 14
+      LA: LA   # 14
+      SHELL: LIME   # 14
+      AGA: GEMS   # 13
+      BE: BE   # 13
+      CHERTR: GEMS   # 13
+      LPD: LI   # 13
+      SLIMES: HMS   # 13
+      AL: AL   # 12
+      CE: CE   # 12
+      ROADMETAL: STONE   # 12
+      ATH: ASBESTOS   # 11
+      BRICK: CLAY   # 11
+      HF: OTHER   # 11
+      MG: MG   # 11
+      SPN: OTHER   # 11
+      TE: TE   # 11
+      VRS: GEMS   # 11
+      BRLA: GEMS   # 10
+      MOOKAITE: GEMS   # 10
+      NH4: ~   # 10
+      VRM: VERM   # 10
+      CHAR: ~   # 9
+      MGSNI: GEMS   # 9
+      PEAT: OTHER   # 9
+      TTL: TA   # 9
+      CYCE: CLAY   # 8
+      GSP: GEMS   # 8
+      INDCLAY: CLAY   # 8
+      PRH: GEMS   # 8
+      QTZR: GEMS   # 8
+      S: SULPHUR   # 8
+      ZEB: GEMS   # 8
+      CYDO: CLAY   # 7
+      GAB: STONE   # 7
+      GEMS: GEMS   # 7
+      NH4NO3: ~   # 7
+      PEG: OTHER   # 7
+      PY: SULPHUR   # 7
+      SRP: OTHER   # 7
+      TIMBER: ~   # 7
+      XEN: REE   # 7
+      ASBA: ASBESTOS   # 6
+      CBE: GEMS   # 6
+      CONDENSATE: OIL   # 6
+      CUSPEC: CU   # 6
+      HG: HG   # 6
+      OPALG: OPAL   # 6
+      SPD: LI   # 6
+      TB: TB   # 6
+      TIIRON: GEMS   # 6
+      TIO2: TI   # 6
+      BLACKJADE: JADE   # 5
+      FESPEC: FE   # 5
+      GD: GD   # 5
+      HEM-MIO: FE   # 5
+      HLY: KAOL   # 5
+      MAL: CU   # 5
+      MNT: BENT   # 5
+      PETWOOD: GEMS   # 5
+      RH: RH   # 5
+      UREA: ~   # 5
+      ATTA: OTHER   # 4
+      BRLH: GEMS   # 4
+      BRLM: GEMS   # 4
+      CCL: CU   # 4
+      CLCR: GEMS   # 4
+      CORS: SAPH   # 4
+      FE2O3: FE   # 4
+      FECALCINED: FE   # 4
+      MGCL2: MG   # 4
+      MNPG: MN   # 4
+      SM: SM   # 4
+      STO: STONE   # 4
+      VRSG: GEMS   # 4
+      ALEX: GEMS   # 3
+      AMAZ: GEMS   # 3
+      AND: OTHER   # 3
+      ASB: ASBESTOS   # 3
+      BITTERN: SALT   # 3
+      CGL: DIMSTONE   # 3
+      CORR: RUBY   # 3
+      CRS: QTZ   # 3
+      DIOR: DIMSTONE   # 3
+      FE-DRI: FE   # 3
+      IR: IR   # 3
+      LSTAGCONN: LIME   # 3
+      MAGCRYST: GEMS   # 3
+      NB2O5: NB   # 3
+      ORBICGRAN: DIMSTONE   # 3
+      PIGIRON: FE   # 3
+      PTL: LI   # 3
+      QTZS: GEMS   # 3
+      REO: REE   # 3
+      SIL: OTHER   # 3
+      SPDCONC: LI   # 3
+      STEEL: FE   # 3
+      V2O5: V   # 3
+      BIT: OIL   # 2
+      CBM: GAS   # 2
+      CD: CD   # 2
+      CHLORALKA: ~   # 2
+      CORE: OTHER   # 2
+      ER: ER   # 2
+      FE-PELLETS: FE   # 2
+      FROC: DIMSTONE   # 2
+      GTL-FUELS: ~   # 2
+      HO: HO   # 2
+      JAR: OTHER   # 2
+      LPG-BUTANE: GAS   # 2
+      LREE: REE   # 2
+      LU: LU   # 2
+      METHANOL: ~   # 2
+      MN-EMD: MN   # 2
+      NACN: ~   # 2
+      P: PHOS   # 2
+      PROPANE: GAS   # 2
+      QTZC: GEMS   # 2
+      SI: SILICA   # 2
+      SLATE: DIMSTONE   # 2
+      TGC: GR   # 2
+      TM: TM   # 2
+      UNAKITE: GEMS   # 2
+      Y2O3: Y   # 2
+      YB: YB   # 2
+      AGAM: GEMS   # 1
+      AL2O3FUSED: AL   # 1
+      ANH: GYPS   # 1
+      AP: PHOS   # 1
+      C: ~   # 1
+      CA: OTHER   # 1
+      CACO3: LIME   # 1
+      CAL: LIME   # 1
+      CARB: OTHER   # 1
+      CHALK: LIME   # 1
+      CHR: CR   # 1
+      CLCC: GEMS   # 1
+      CLCP: GEMS   # 1
+      CNL: POTASH   # 1
+      CRD: GEMS   # 1
+      DIG: GEMS   # 1
+      DMDG: DIAM   # 1
+      DME: ~   # 1
+      DY2O3: DY   # 1
+      FEMAGNETIC: FE   # 1
+      GDL: GEMS   # 1
+      GRU: GEMS   # 1
+      HNO3: ~   # 1
+      LSTDST: DIMSTONE   # 1
+      MG(OH)2: MG   # 1
+      MGSO4: MG   # 1
+      MNSO4: MN   # 1
+      MOONSTONE: GEMS   # 1
+      MOSSOPAL: OPAL   # 1
+      NISO4: NI   # 1
+      OS: OS   # 1
+      PILBJADE: JADE   # 1
+      PRL: TALC   # 1
+      QTZG: GEMS   # 1
+      RDN: MN   # 1
+      SE: SE   # 1
+      SR: OTHER   # 1
+      SULSPEC: SULPHUR   # 1
+      TB2O3: TB   # 1
+      THULITE: GEMS   # 1
+      TR: ASBESTOS   # 1
+      TRQ: GEMS   # 1
+      ZRO2: ZR   # 1
+      ZRO2-FUSED: ZR   # 1

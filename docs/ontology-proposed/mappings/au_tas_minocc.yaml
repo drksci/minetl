@@ -1,0 +1,46 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of
+# catalog/mappings/au_tas_minocc.yaml. Counts in comments are silver rows at commit 4a27aa0.
+source_id: au_tas_minocc
+fields_add:
+  size_class_raw: {from: DEPOSIT_SIZE, confidence: 1.0, pinned: false}
+harmonise:
+  site_kind:
+    vocabulary: site_kind
+    vocabulary_version: 2
+    confidence: 0.8
+    pinned: false
+    rules:   # first match wins; every distinct combination of these columns must match one rule
+      - {when: {site_class_raw: [Tailings]}, then: INFRASTRUCTURE}   # 12
+      - {when: {site_class_raw: [Mineral Field]}, then: AREA}   # 74
+      - {when: {site_class_raw: [Area of alluvial workings]}, then: WORKINGS}   # 745
+      - {when: {status_raw: [Abandoned, Non-operating, Fully Operating, Occasionally Operating]}, then: MINE}   # 5,372
+      - {when: {status_raw: [Prospect, New area]}, then: PROSPECT}   # 1,145
+      - {when: {status_raw: [Mineral occurrence, Mineralised area]}, then: OCCURRENCE}   # 488
+      - {when: {site_class_raw: [Mineral Occurrence]}, then: OCCURRENCE}   # 44
+      - {when: {site_class_raw: [Mine or Prospect], status_raw: [Unknown, ~]}, then: UNKNOWN}   # 418
+  commodity:
+    vocabulary: commodity
+    vocabulary_version: 2
+    from: commodity_codes
+    names: true   # true: a token not in `map` is looked up in the commodity names and aliases
+    confidence: 0.8
+    pinned: false
+    map: {}
+    # 76 distinct tokens resolve through names and aliases; each is listed with its count in
+    # docs/ontology-proposed/commodity-tokens.md
+  size_class:
+    vocabulary: size_class
+    vocabulary_version: 1
+    from: size_class_raw
+    basis: deposit
+    confidence: 0.7   # the ladder across sources is a reviewed judgement (SPEC-INTEREST section 2)
+    pinned: false
+    map:   # every distinct value: 1 to 5, or ~ (the source says the size is not known)
+      'Very large: greater than 10 000 000 t': 5   # 102
+      'Large: 1 000 000 t - 10 000 000 t': 4   # 152
+      'Medium: 10 000 t - 1 000 000 t': 3   # 1,179
+      'Small: 100 t - 10 000 t': 2   # 700
+      'Very small: less than 100 tonnes or m^3': 1   # 324
+      Not determined: ~   # 5,483

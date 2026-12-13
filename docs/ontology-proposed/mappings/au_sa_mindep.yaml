@@ -1,0 +1,174 @@
+# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step
+# named in SPEC-ONTOLOGY section 9 copies it into catalog/.
+# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of
+# catalog/mappings/au_sa_mindep.yaml. Counts in comments are silver rows at commit 4a27aa0.
+source_id: au_sa_mindep
+fields_add:
+  size_class_raw: {from: size_type_value, confidence: 1.0, pinned: false}
+harmonise:
+  site_kind:
+    vocabulary: site_kind
+    vocabulary_version: 2
+    confidence: 0.8
+    pinned: false
+    rules:   # first match wins; every distinct combination of these columns must match one rule
+      - {when: {site_class_raw: [TREATMENT SITE]}, then: TREATMENT}   # 27
+      - {when: {status_raw: [Not worked, Exploration], site_class_raw: [DEPOSIT]}, then: DEPOSIT}   # 245
+      - {when: {status_raw: [Not worked, Exploration], site_class_raw: [PROSPECT]}, then: PROSPECT}   # 251
+      - {when: {status_raw: [Not worked, Exploration], site_class_raw: [OCCURRENCE]}, then: OCCURRENCE}   # 2,512
+      - {when: {working_type_raw: [OQ]}, then: QUARRY}   # 1,998
+      - {when: {working_type_raw: [UG, PC]}, then: MINE}   # 3,111
+      - {when: {working_type_raw: [DG]}, then: WORKINGS}   # 403
+      - {when: {status_raw: [Active Mine, Seasonal, Abandoned, Ceased, Care/ Maintenance, Rehabilitated, Recreation]}, then: MINE}   # 187
+      - {when: {site_class_raw: [DEPOSIT]}, then: DEPOSIT}   # 19
+      - {when: {site_class_raw: [PROSPECT]}, then: PROSPECT}   # 7
+      - {when: {site_class_raw: [OCCURRENCE]}, then: OCCURRENCE}   # 25
+      - {when: {site_class_raw: [~]}, then: UNKNOWN}   # 16
+  commodity:
+    vocabulary: commodity
+    vocabulary_version: 2
+    from: commodity_codes
+    names: false   # true: a token not in `map` is looked up in the commodity names and aliases
+    confidence: 0.8
+    pinned: false
+    map:   # every distinct token: term, list of terms, or ~ (not a commodity, ignored)
+      CU: CU   # 1,611
+      AU: AU   # 1,536
+      SAND: SAND   # 647
+      CALI: STONE   # 513
+      LMST: LIME   # 486
+      CLAY: CLAY   # 397
+      PB: PB   # 388
+      AG: AG   # 383
+      U: U   # 300
+      SDST: STONE   # 299
+      MSLT: STONE   # 286
+      ZN: ZN   # 268
+      FE: FE   # 255
+      QTZE: STONE   # 217
+      BAR: BARITE   # 174
+      GRVL: GRAVEL   # 146
+      OPAL: OPAL   # 145
+      DOL: DOLO   # 138
+      GYPS: GYPS   # 130
+      SHA: CLAY   # 126
+      HMIN: HMS   # 122
+      TALC: TALC   # 122
+      MN: MN   # 117
+      JADE: JADE   # 113
+      GRNT: STONE   # 108
+      SALT: SALT   # 107
+      PHOS: PHOS   # 99
+      CO: CO   # 94
+      SLAT: DIMSTONE   # 87
+      GRPH: GR   # 77
+      SLST: STONE   # 77
+      KAO: KAOL   # 73
+      MAGS: MAGNESITE   # 72
+      COAL: COAL   # 71
+      DIA: DIAM   # 70
+      NI: NI   # 69
+      MARB: DIMSTONE   # 63
+      FELD: FLSP   # 60
+      REE: REE   # 59
+      SIS: SILICA   # 56
+      FEORE: FE   # 53
+      FEST: STONE   # 51
+      U3O8: U   # 50
+      ASBT: ASBESTOS   # 41
+      SIO2: SILICA   # 38
+      SGRT: LIME   # 37
+      GNSS: STONE   # 32
+      LSND: LIME   # 30
+      MO: MO   # 30
+      CELES: OTHER   # 29
+      OCR: OCHRE   # 29
+      SCHT: STONE   # 27
+      BAS: STONE   # 26
+      BRL: BE   # 26
+      W: W   # 26
+      MIC: MICA   # 21
+      BI: BI   # 19
+      TH: TH   # 19
+      ALU: OTHER   # 18
+      SN: SN   # 18
+      CR: CR   # 16
+      CYP: GEMS   # 16
+      EPS: OTHER   # 16
+      PTM: PGE   # 16
+      RT: RUTILE   # 15
+      CHI: GEMS   # 14
+      AB: FLSP   # 12
+      AS: AS   # 12
+      RHYO: STONE   # 10
+      V: V   # 10
+      BE: BE   # 9
+      COR: OTHER   # 9
+      MGO: MAGNESITE   # 9
+      PALY: OTHER   # 9
+      SILL: OTHER   # 9
+      AGA: GEMS   # 8
+      DIAT: DIATO   # 8
+      FLUR: FLUOR   # 8
+      KYN: OTHER   # 8
+      MHEM: FE   # 8
+      QZ: QTZ   # 8
+      WOLL: OTHER   # 8
+      GARN: GARNET   # 7
+      GAS: GAS   # 7
+      ILM: ILMENITE   # 7
+      PEAT: OTHER   # 7
+      S: SULPHUR   # 7
+      CAL: LIME   # 6
+      DOLR: STONE   # 6
+      KAOL: KAOL   # 6
+      NORT: STONE   # 6
+      POZZ: OTHER   # 6
+      AMPH: STONE   # 5
+      AMY: GEMS   # 5
+      AND: OTHER   # 5
+      HLY: KAOL   # 5
+      TI: TI   # 5
+      VERM: VERM   # 5
+      AL: AL   # 3
+      GRNTK: KAOL   # 3
+      HG: HG   # 3
+      MG: MG   # 3
+      OSH: SHALE   # 3
+      RA: OTHER   # 3
+      SAPP: SAPH   # 3
+      TOZ: GEMS   # 3
+      ALN: REE   # 2
+      CARP: OTHER   # 2
+      GBRO: STONE   # 2
+      GTH: OTHER   # 2
+      LI: LI   # 2
+      MNZ: REE   # 2
+      PEGM: STONE   # 2
+      POT: POTASH   # 2
+      SB: SB   # 2
+      TA: TA   # 2
+      TOUR: GEMS   # 2
+      ZRN: ZR   # 2
+      AMZ: GEMS   # 1
+      EVAP: OTHER   # 1
+      NPT: JADE   # 1
+      PD: PD   # 1
+      PT: PT   # 1
+      RUBY: RUBY   # 1
+      SHZ: GEMS   # 1
+      TRN: OTHER   # 1
+      TRQ: GEMS   # 1
+  size_class:
+    vocabulary: size_class
+    vocabulary_version: 1
+    from: size_class_raw
+    basis: significance
+    confidence: 0.7   # the ladder across sources is a reviewed judgement (SPEC-INTEREST section 2)
+    pinned: false
+    map:   # every distinct value: 1 to 5, or ~ (the source says the size is not known)
+      World-wide Significance: 5   # 2
+      Significant to Australia: 4   # 10
+      Significant to SA: 3   # 50
+      Locally Significant: 2   # 799
+      Low Significance: 1   # 7,860
