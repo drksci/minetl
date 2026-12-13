@@ -116,7 +116,13 @@ Rules for AMA's interface:
   design system's token export. It is a consumed artefact, regenerated, never edited.
   The better end state is a small tokens package or stylesheet published by the site
   that AMA links to; that needs a change in the site repository and is a follow-up.
-- Both themes: light and dark values come from the tokens.
+- Both themes: light and dark values come from the tokens. **Backgrounds are
+  achromatic in both**: paper, sunken, raised and hair are neutral greys, near-white in
+  light and near-black in dark. No tinted or coloured background anywhere; colour is
+  only ever a pen on a mark, a line or a word. (The design sheet reported navy dark
+  values; the owner confirmed those are not the drksci backgrounds, so they are not
+  used. The site's `--ds-color-*` roles resolve to its own background tokens, which is
+  why linking the site's stylesheet is the end state.)
 - Status colour uses pens only: abandoned = pink, closed = amber, rehabilitated = teal;
   every other status is ink at mute strength. Each has a text label and a mark.
 - No rounded corners, shadows or gradients.
