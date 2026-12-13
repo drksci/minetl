@@ -1,0 +1,63 @@
+# The attribute registry (docs/SPEC-UOD.md section 3). Every column of every site and feature
+# table is declared here once; code and the contract test read this file instead of naming fields.
+#
+# role: attribute (default; carries the value-model companions), or key / raw / meta (a column that is
+#   not an attribute: identity, a source's verbatim value, bookkeeping; no companions).
+# tables: where the column exists (silver, gold). columns: the physical columns (default: the id).
+# value_columns: the columns that say whether a value is known (default: columns).
+# survivorship (SPEC-UOD 5.3): first_known | union | anchor | min | max | derived_at_gold | none (1:1 rows).
+# unknown_value: the stated-unknown value of a term ("UNKNOWN"); null means the column is null when unknown.
+# catalogue: true = the value comes from the source's catalogue entry, not from the mapping.
+# U1 declares only the attributes that exist today; ontology attributes arrive in U2 (SPEC-UOD section 12).
+version: 1
+attributes:
+  # ---- site
+  - {id: site_uid, entity: site, role: key, tables: [silver], type: text}
+  - {id: source_id, entity: site, role: key, tables: [silver], type: text}
+  - {id: native_id, entity: site, role: key, tables: [silver], type: text}
+  - {id: ama_id, entity: site, role: key, tables: [gold], type: text}
+  - {id: name, entity: site, label: Name, type: text, tables: [silver, gold], survivorship: first_known, search: true}
+  - {id: alt_names, entity: site, label: Other names, type: texts, tables: [silver, gold], survivorship: union, search: true}
+  - {id: status, entity: site, label: Status, type: term, vocabulary: site_status, unknown_value: UNKNOWN, tables: [silver, gold], survivorship: first_known, note_kinds: [disagreement], facet: {control: checklist, order: by_count}}
+  - {id: status_raw, entity: site, role: raw, tables: [silver], type: text}
+  - {id: is_legacy, entity: site, label: Legacy, type: flag, tables: [gold], survivorship: derived_at_gold, derivations: [is_legacy_from_status], facet: {control: flag}}
+  - {id: site_class_raw, entity: site, role: raw, tables: [silver], type: text}
+  - {id: working_type, entity: site, label: Working type, type: text, tables: [silver, gold], survivorship: first_known, note_kinds: [disagreement], facet: {control: checklist, order: by_count}}
+  - {id: working_type_raw, entity: site, role: raw, tables: [silver], type: text}
+  - {id: commodities_raw, entity: site, role: raw, tables: [silver], type: text}
+  - {id: commodity_codes, entity: site, label: Commodities, type: texts, tables: [silver, gold], survivorship: union, facet: {control: checklist, order: by_count}, search: true}
+  - {id: primary_commodity_code, entity: site, label: Primary commodity, type: text, tables: [silver, gold], survivorship: first_known, note_kinds: [disagreement]}
+  - {id: position, entity: site, label: Position, type: position, columns: [lon, lat, coord_accuracy_m], value_columns: [lon, lat], tables: [silver, gold], survivorship: anchor, note_kinds: [accuracy_m]}
+  - {id: coord_crs_src, entity: site, role: meta, tables: [silver], type: text}
+  - {id: discovery_year, entity: site, label: Discovery year, type: year, tables: [silver, gold], survivorship: min, facet: {control: range}}
+  - {id: has_production, entity: site, label: Recorded production, type: flag, tables: [silver, gold], survivorship: max, facet: {control: flag}}
+  - {id: has_resource, entity: site, label: Recorded resource, type: flag, tables: [silver], survivorship: none}
+  - {id: description, entity: site, label: Description, type: text, tables: [silver, gold], survivorship: first_known, search: true}
+  - {id: country, entity: site, label: Country, type: text, catalogue: true, tables: [silver, gold], survivorship: anchor, facet: {control: checklist, order: by_name}}
+  - {id: admin1, entity: site, label: Region, type: text, catalogue: true, reported_column: admin1_reported, tables: [silver, gold], survivorship: anchor, facet: {control: checklist, order: by_name}}
+  - {id: admin1_reported, entity: site, role: meta, tables: [silver], type: text}
+  - {id: licence, entity: site, role: meta, tables: [silver], type: text}
+  - {id: source_rows, entity: site, role: meta, tables: [silver], type: number}
+  - {id: row_hash, entity: site, role: meta, tables: [silver], type: text}
+  - {id: anchor_site_uid, entity: site, role: key, tables: [gold], type: text}
+  - {id: member_count, entity: site, role: meta, tables: [gold], type: number}
+  - {id: sources, entity: site, role: meta, tables: [gold], type: texts}
+  - {id: licences, entity: site, role: meta, tables: [gold], type: texts}
+  # ---- feature (workings and hazards, SPEC section 9)
+  - {id: feature_uid, entity: feature, role: key, tables: [silver, gold], type: text}
+  - {id: source_id, entity: feature, role: key, tables: [silver, gold], type: text}
+  - {id: native_id, entity: feature, role: key, tables: [silver, gold], type: text}
+  - {id: site_native_ref, entity: feature, role: meta, tables: [silver, gold], type: text}
+  - {id: feature_type, entity: feature, label: Feature type, type: text, tables: [silver, gold], survivorship: none, facet: {control: checklist, order: by_count}}
+  - {id: feature_type_raw, entity: feature, role: raw, tables: [silver, gold], type: text}
+  - {id: condition_raw, entity: feature, role: raw, tables: [silver, gold], type: text}
+  - {id: hazard_raw, entity: feature, role: raw, tables: [silver, gold], type: text}
+  - {id: remediation_status, entity: feature, label: Remediation, type: term, unknown_value: UNKNOWN, tables: [silver, gold], survivorship: none, facet: {control: checklist, order: by_count}}
+  - {id: depth_m, entity: feature, label: Depth, type: number, unit: m, tables: [silver, gold], survivorship: none, facet: {control: range}}
+  - {id: position, entity: feature, label: Position, type: position, columns: [lon, lat], tables: [silver, gold], survivorship: none}
+  - {id: coord_crs_src, entity: feature, role: meta, tables: [silver, gold], type: text}
+  - {id: country, entity: feature, label: Country, type: text, catalogue: true, tables: [silver, gold], survivorship: none}
+  - {id: admin1, entity: feature, label: Region, type: text, catalogue: true, tables: [silver, gold], survivorship: none}
+  - {id: licence, entity: feature, role: meta, tables: [silver, gold], type: text}
+  - {id: row_hash, entity: feature, role: meta, tables: [silver], type: text}
+  - {id: site_link, entity: feature, label: Site, type: text, columns: [ama_id, link_rule, link_distance_m], value_columns: [ama_id], tables: [gold], survivorship: derived_at_gold, derivations: [site_from_nearest_position]}

@@ -54,11 +54,14 @@ def countries() -> dict[str, dict]:
     return yaml.safe_load((CATALOG / "countries.yaml").read_text())
 
 
+NOT_VOCABULARIES = ("attributes", "derivations")  # the registry and the rules sit in catalog/ontology but are not vocabularies
+
+
 def ontology(name: str | None = None) -> dict:
     """The universe of discourse: catalog/ontology/<name>.yaml, or all of them by name."""
     if name is not None:
         return yaml.safe_load((CATALOG / "ontology" / f"{name}.yaml").read_text())
-    return {p.stem: yaml.safe_load(p.read_text()) for p in sorted((CATALOG / "ontology").glob("*.yaml"))}
+    return {p.stem: yaml.safe_load(p.read_text()) for p in sorted((CATALOG / "ontology").glob("*.yaml")) if p.stem not in NOT_VOCABULARIES}
 
 
 def mapping(source_id: str) -> dict:

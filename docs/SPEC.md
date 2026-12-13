@@ -79,13 +79,15 @@ catalog/countries.yaml            countries covered: name, bbox, priority band
 catalog/sources/<iso2>.yaml       one file per country, one entry per source (section 4)
 catalog/mappings/<source>.yaml    source -> silver mapping (section 6)
 catalog/ontology/<name>.yaml      the universe of discourse: controlled vocabularies (section 6.3)
+catalog/ontology/attributes.yaml, derivations.yaml   the attribute registry and the derivation rules (SPEC-UOD.md; not vocabularies)
 catalog/pins/merges.yaml          human merge/split overrides (section 7; not yet present)
 catalog/storage.yaml              layer -> storage location (section 8)
 src/ama/config.py                 paths, catalogue loaders
 src/ama/fetch.py                  mirror + manifest; FETCHERS by kind
 src/ama/transform.py              pure functions raw -> bronze, raw -> silver
 src/ama/pipeline.py               CocoIndex app
-src/ama/schema.py                 SILVER, GOLD_SITES, GOLD_MEMBERS, enums
+src/ama/schema.py                 SILVER, GOLD_SITES, GOLD_MEMBERS, enums (the base columns plus the registry's companions)
+src/ama/values.py, attributes.py  the value model: provenance codes, confidence arithmetic, registry, companions, basis and coverage (SPEC-UOD.md)
 src/ama/gold.py                   resolution + survivorship
 src/ama/store.py                  the storage port (fsspec)
 src/ama/licences.py               generates docs/LICENCES.md and data/gold/sources.json
@@ -321,6 +323,13 @@ no per-item unit to memoise, and it takes seconds.
 | `admin1_reported` | string | optional mapping target: the region (ISO 3166-2, a code of `catalog/countries.yaml`) a national source's own state column names, through the `lookup` op; null when the column is missing, blank or unmapped. The resolver never reads it (section 7) |
 | `source_rows` | int32 | bronze rows collapsed into this site |
 | `row_hash` | string | 16 hex of sha256 over those bronze rows |
+
+**Companion columns (SCHEMA_VERSION 6, SPEC-UOD.md section 4.4).** After the columns above, every attribute
+of the registry (`catalog/ontology/attributes.yaml`) has `<id>__provenance`, `<id>__confidence` and `<id>__basis`
+(gold sites also `__member`; `__note` where the attribute declares `note_kinds`) in silver, gold and the feature
+tables. `schema.SILVER`, `GOLD_SITES`, `SILVER_FEATURES` and `GOLD_FEATURES` are the base columns plus these; the
+base columns, their order and their values are unchanged. `data/gold/` gains `attributes.json`, `basis.json` and
+`coverage.json`, listed in `index.json`.
 
 Status enum: `OPERATING, INTERMITTENT, CARE_MAINTENANCE, CLOSED, ABANDONED,
 REHABILITATED, UNDEVELOPED, OTHER, UNKNOWN`. Legacy = `CLOSED, ABANDONED,

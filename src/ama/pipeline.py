@@ -23,11 +23,11 @@ import cocoindex as coco
 from cocoindex.connectors import localfs
 from cocoindex.resources.file import FileLike, PatternFilePathMatcher
 
-from . import config, transform
+from . import attributes, config, transform
 
 # Bump to force every bucket to recompute (e.g. after changing transform.py helpers,
 # which CocoIndex does not fingerprint because they are not @coco.fn).
-PIPELINE_VERSION = 8
+PIPELINE_VERSION = 9  # 9: value-model companion columns (docs/SPEC-UOD.md)
 
 RAW_DIR = coco.ContextKey[pathlib.Path]("raw_dir")
 DATA_DIR = coco.ContextKey[pathlib.Path]("data_dir")
@@ -77,6 +77,7 @@ async def app_main() -> None:
                 "source_id": source_id,
                 "schema": manifest["schema"],
                 "mapping": config.mapping(source_id),
+                "registry": attributes.fingerprint(),  # an edit to the attribute registry or the rules re-runs the buckets
                 "source": {**{k: src.get(k) for k in ("country", "admin1", "licence")}, **({"entity": src["entity"]} if "entity" in src else {}), "bbox": config.countries()[src["country"]]["bbox"]},
             },
             sort_keys=True,
