@@ -1,11 +1,11 @@
 # Cards: one description for every published thing
 
 **Status:** design only. Mockups (site, map and book cards):
-[cartergraph/mockups/books-and-cards.html](cartergraph/mockups/books-and-cards.html).
+[maps/mockups/books-and-cards.html](maps/mockups/books-and-cards.html).
 Vocabulary checks and what was tested: [research/publishing-cards.md](research/publishing-cards.md).
 
 Every published entity has a card, in the spirit of model cards and datasheets for
-datasets: sites (AMA gold records), maps (Cartergraph editions), books, scoring models
+datasets: sites (AMA gold records), maps (drksci editions), books, scoring models
 and source datasets. Cards are generated from manifests and the licence bibliography.
 Nobody writes one by hand.
 
@@ -17,8 +17,8 @@ with exactly one per-type section selected by `type`.
 ```json
 {
   "@context": "context.jsonld",
-  "id": "ama:map:CG-AU-001:1",
-  "url": "https://.../dossier-cartergraph/#/map/CG-AU-001",
+  "id": "ama:map:MAP-AU-001:1",
+  "url": "https://.../dossier-maps/#/map/MAP-AU-001",
   "type": "map",
   "name": "Palmer River",
   "summary": "...",
@@ -37,7 +37,7 @@ with exactly one per-type section selected by `type`.
   "files": [{"path": "...", "media_type": "...", "bytes": 0, "sha256": "..."}],
   "citation": "...",
   "changelog": [{"version": "1", "date": "...", "kind": "first", "summary": "...", "inputs_changed": [], "stats": {}}],
-  "map": {"recipe": "catalog/sheets/cg-au-001.yaml", "aoi": [143.7, -16.6, 144.4, -15.9], "template": "sheet-a3-landscape", "layers": ["..."], "coverage_gaps": ["..."]}
+  "map": {"recipe": "catalog/sheets/map-au-001.yaml", "aoi": [143.7, -16.6, 144.4, -15.9], "template": "sheet-a3-landscape", "layers": ["..."], "coverage_gaps": ["..."]}
 }
 ```
 

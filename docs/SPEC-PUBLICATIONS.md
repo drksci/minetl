@@ -1,11 +1,11 @@
-# Cartergraph publications: goldfield guides and regional volumes
+# drksci publications: goldfield guides and regional volumes
 
 **Status:** design only. Mockups (cover, three sample pages):
-[cartergraph/mockups/books-and-cards.html](cartergraph/mockups/books-and-cards.html).
+[maps/mockups/books-and-cards.html](maps/mockups/books-and-cards.html).
 Tool evaluation, what was run and what was not:
 [research/publishing-cards.md](research/publishing-cards.md).
 
-Map sheets (SPEC-CARTERGRAPH) are compiled into books: a guide per goldfield, and
+Map sheets (SPEC-MAPS) are compiled into books: a guide per goldfield, and
 regional volumes assembled from goldfield chapters. Books are generated from map
 editions and site records, never laid out by hand.
 
@@ -16,7 +16,7 @@ editions and site records, never laid out by hand.
 | Weekend prospector | on a phone or tablet in the field, often offline | EPUB with the map plates as fixed pages; the sheets themselves go to their map app through "Send to..." |
 | Prospector or club | printing at home or at a copy shop | A4 print PDF |
 | Professional | a briefing pack to attach or hand over | the same A4 PDF; the evidence report per sheet (SPEC-EXPORT) for detail |
-| Anyone browsing | reading on the web, sharing a chapter | the web pages under `/dossier-cartergraph`, built from the same content |
+| Anyone browsing | reading on the web, sharing a chapter | the web pages under `/dossier-maps`, built from the same content |
 
 **Chosen set for v1:** A4 print PDF, EPUB 3, and the web pages. **Not now:** an A3
 atlas layout (the A3 sheets already exist as single maps), a coffee-table edition, and a
@@ -24,7 +24,7 @@ separate georeferenced atlas (the individual sheets are the georeferenced produc
 
 ## 2. Structure of a volume
 
-1. Cover in the Cartergraph identity; imprint and edition page with the book's card.
+1. Cover in the drksci identity; imprint and edition page with the book's card.
 2. How to use this guide; the legend; the notice.
 3. Overview map and an index map of sheets.
 4. Per goldfield (a chapter): history and context; geology and deposit model in brief;
@@ -51,12 +51,12 @@ paraphrased as advice.
 ## 3. Pipeline
 
 ```yaml
-# catalog/books/cgb-au-001.yaml
-id: CGB-AU-001
-series: Cartergraph Goldfield Guides
+# catalog/books/guide-au-001.yaml
+id: GUIDE-AU-001
+series: drksci Goldfield Guides
 title: Palmer River
 kind: goldfield            # goldfield | region
-sheets: [CG-AU-001]
+sheets: [MAP-AU-001]
 chapters: [palmer-river]
 template: guide-a4
 formats: [pdf, epub, web]
@@ -67,7 +67,7 @@ A book edition is built from specific map editions and recorded in its manifest.
 CocoIndex component for a chapter is memoised on the editions it uses and its text
 files; the component for a volume on its chapters. A volume rebuilds, and gets a new
 edition, only when a constituent edition or text changes. Outputs go through the
-storage port to `ama://cartergraph/books/<id>/<edition>/`.
+storage port to `ama://maps/books/<id>/<edition>/`.
 
 **Typesetting: Typst**, through its Python package, with no system dependencies. In the
 evaluation it produced a book with running heads, page numbers, footnotes,
@@ -103,13 +103,13 @@ embedded.
 
 ## 5. Publishing
 
-Each volume has a page under `/dossier-cartergraph`: cover, contents, sample pages,
+Each volume has a page under `/dossier-maps`: cover, contents, sample pages,
 editions, downloads, citation, and its card. New editions appear in the feed.
 
 ## 6. Pilot and plan
 
-Pilot: the Palmer River goldfield guide (`CGB-AU-001`) as PDF and EPUB, built from
-sheet `CG-AU-001`. Then a Queensland volume from the Queensland goldfield chapters, and
+Pilot: the Palmer River goldfield guide (`GUIDE-AU-001`) as PDF and EPUB, built from
+sheet `MAP-AU-001`. Then a Queensland volume from the Queensland goldfield chapters, and
 the same template for the other states. A volume is not started until its sheets have
 passed their own gates.
 

@@ -31,7 +31,7 @@ T1 done ─ T2 (sonnet) ─ G2 ─ T3 (opus) ─ G3 ─ T4 (sonnet) ─ G4 ─ T
         ─ T7 (sonnet) ─ G7 ─ T8 (sonnet) ─ G8 ─ T9 (opus + sonnet) ─ G9 ─ T10 (opus) ─ G10
         ─ T6 (haiku), T11 (sonnet) when convenient
 P1 (opus) ─ P2 (lead/opus) ─ P3 (opus) ─ P5, P6 (sonnet);  P4, P7 (sonnet) after T8 and T7
-CG1, CG2 (sonnet) ─ CG3, CG4 (sonnet) ─ CG5 (haiku + opus), after the prospecting tasks they depend on
+PM1, PM2 (sonnet) ─ PM3, PM4 (sonnet) ─ PM5 (haiku + opus), after the prospecting tasks they depend on
 C1 (sonnet) can start now; C2, C3 follow. B1 (lead/opus) ─ B2 (sonnet) ─ B3 ─ B4 after the first sheet is published
 ```
 
@@ -250,32 +250,32 @@ Depends on: T7. `docs/SPEC-EXPORT.md`. One writer per format as a pure function,
 presets, the automated acceptance tests, and a checklist for the three manual import
 checks, which a person performs and records.
 
-### CG1. Sheet recipes and editions (Sonnet; design reviewed by the lead)
+### PM1. Sheet recipes and editions (Sonnet; design reviewed by the lead)
 
-Depends on: P2, T7. Read `docs/SPEC-CARTERGRAPH.md` sections 3 and 4. Files:
-`catalog/sheets/cg-au-001.yaml`, `src/ama/cartergraph/**`, tests. Recipe loading, the
+Depends on: P2, T7. Read `docs/SPEC-MAPS.md` sections 3 and 4. Files:
+`catalog/sheets/map-au-001.yaml`, `src/ama/maps/**`, tests. Recipe loading, the
 edition manifest and id, immutability, the index and feeds, and the publish gate that
 refuses `status: published` when a gate is unrecorded. Test the gate both ways.
 
-### CG2. Shared app template and the move to `apps/` (Sonnet)
+### PM2. Shared app template and the move to `apps/` (Sonnet)
 
-Depends on: T4, T5. Sections 6 of SPEC-CARTERGRAPH and SPEC-DEPLOY. Move `site/` to
+Depends on: T4, T5. Sections 6 of SPEC-MAPS and SPEC-DEPLOY. Move `site/` to
 `apps/ama/`, extract `apps/_shared/`, parametrise the build script and deploy workflow
 by app, and keep AMA's page and smoke test passing at every commit.
 
-### CG3. Cartergraph pages (Sonnet)
+### PM3. drksci pages (Sonnet)
 
-Depends on: CG1, CG2, P5. The index and map pages from the mockups, the method and
+Depends on: PM1, PM2, P5. The index and map pages from the mockups, the method and
 access pages, share images and feeds. Record the CARTOGRAPHY checklist.
 
-### CG4. Print sheets at A3 and A1 (Sonnet; cartographic review by the lead or Opus)
+### PM4. Print sheets at A3 and A1 (Sonnet; cartographic review by the lead or Opus)
 
-Depends on: P6. The sheet template with Cartergraph furniture and the conventions of
-SPEC-CARTERGRAPH section 1; compare the two vector PDF routes in CARTOGRAPHY.md.
+Depends on: P6. The sheet template with drksci furniture and the conventions of
+SPEC-MAPS section 1; compare the two vector PDF routes in CARTOGRAPHY.md.
 
-### CG5. First series recipes (Haiku for the files, Opus for the data-sufficiency check)
+### PM5. First series recipes (Haiku for the files, Opus for the data-sufficiency check)
 
-Depends on: P3, CG1. Recipes for the candidate sheets; for each, the count of hold-out
+Depends on: P3, PM1. Recipes for the candidate sheets; for each, the count of hold-out
 sites and a keep-or-drop call.
 
 ### C1. Card schema and generators (Sonnet; schema reviewed by the lead or Opus)
@@ -297,22 +297,22 @@ and GeoTIFF, each with a read-back test.
 
 ### B1. Book templates and editorial rules (lead or Opus)
 
-Depends on: CG4. Read `docs/SPEC-PUBLICATIONS.md`. The Typst template for the A4 guide,
+Depends on: PM4. Read `docs/SPEC-PUBLICATIONS.md`. The Typst template for the A4 guide,
 the authored text (how-to, legend, notices, method), and the rules for drafted text.
 Settle the two open points in section 3 first.
 
 ### B2. Book build: PDF and EPUB (Sonnet)
 
-Depends on: B1, CG1. Recipes, chapter and volume components, the EPUB writer, and every
+Depends on: B1, PM1. Recipes, chapter and volume components, the EPUB writer, and every
 check in section 4, including EPUBCheck in CI.
 
 ### B3. Pilot volume: Palmer River guide (Sonnet build; Opus review of drafted text against sources)
 
-Depends on: B2 and a published sheet `CG-AU-001`.
+Depends on: B2 and a published sheet `MAP-AU-001`.
 
 ### B4. Book pages and feed entries (Sonnet), state-volume recipes (Haiku)
 
-Depends on: B3, CG3.
+Depends on: B3, PM3.
 
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
