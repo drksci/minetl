@@ -237,6 +237,7 @@ body[data-rail="closed"] .rail { visibility:hidden; }
 .state-card:hover, .state-card.on { background:var(--ds-color-ink); color:var(--ds-color-paper); }
 .state-card.zero { border-style:dashed; color:var(--ds-color-mute); }
 .state-card.on.zero { color:var(--ds-color-paper); }
+.state-card.hide { visibility:hidden; pointer-events:none; }
 
 /* map library chrome, squared to match */
 .maplibregl-ctrl-group, .mapboxgl-ctrl-group { border-radius:0 !important; box-shadow:none !important; border:var(--ds-line-hair) solid var(--ds-color-ink); background:var(--ds-color-raised) !important; }
@@ -637,7 +638,7 @@ nav[aria-label="Main"] { justify-self:end; margin:0; padding-right:var(--ds-spac
 .fs { padding:0 var(--ds-space-3); margin-top:var(--ds-space-3); }
 .fs-h { display:flex; align-items:baseline; gap:var(--ds-space-2); margin-bottom:calc(var(--ds-space-1) * 1.5); }
 .fs-t { margin:0; font:600 var(--ds-step--1)/1.2 var(--ds-font-sans); }
-.fs-note { font-size:var(--small); color:var(--ds-color-mute); cursor:help; }
+.fs-note { font-size:var(--small); color:var(--ds-color-mute); cursor:help; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .fs-x { margin-left:auto; background:none; border:0; padding:0; font:var(--small) var(--ds-font-sans); color:var(--ds-color-mute); }
 .fs-x:hover { color:var(--ds-pen-pink); }
 .tags { display:flex; flex-wrap:wrap; gap:var(--ds-space-1); }

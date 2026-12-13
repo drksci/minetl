@@ -13,7 +13,7 @@ import { esc, n, h } from "./ui.js";
 
 const CATEGORY = { precious: "Precious", base: "Base metals", battery: "Battery minerals", rare_earth: "Rare earths", industrial: "Industrial", energy: "Energy", other: "Other", unmapped: "Source codes not in the vocabulary" };
 const WTYPE = { UNDERGROUND: "Underground", OPEN_CUT: "Open cut", QUARRY: "Quarry", DIGGINGS: "Diggings", ALLUVIAL: "Alluvial", OTHER: "Other", none: "Not recorded" };
-const PROD = { yes: "Produced", no: "No production", none: "Not stated" };
+const PROD = { yes: "Yes", no: "No", none: "Not stated" };
 const STATUS_SHORT = { CARE_MAINTENANCE: "Care and maintenance" };
 
 export const commodityLabel = (v) => (!v.name ? v.code : v.name.toUpperCase() === v.code ? v.name : `${v.name} · ${v.code.length <= 2 ? v.code[0] + v.code.slice(1).toLowerCase() : v.code}`);
@@ -76,7 +76,7 @@ export function buildRail(root, meta, totals, act) {
       <button type="button" class="bar-more" id="status-more-btn" aria-expanded="false" aria-controls="status-more">Other statuses</button>`,
       `<button class="switch sm" id="legacy-switch" role="switch" aria-checked="true" title="Closed, abandoned and rehabilitated sites only"><span class="switch-l">Legacy only</span><span class="switch-track"><span class="switch-knob"></span></span></button>`)}
     ${block(byKey.admin1, `<div class="bars cols">${byKey.admin1.values.map((x) => row(byKey.admin1, { ...x, label: x.short })).join("")}</div>`)}
-    <section class="fs" data-facet="year"><header class="fs-h"><h3 class="fs-t">Discovered</h3><span class="fs-note" title="Discovery year is recorded only in ${esc(totals.yearStates.join(", "))}: ${n(totals.yearKnown)} sites">${esc(totals.yearCodes.join(", "))} only</span><span class="fs-note" id="year-note"></span><button type="button" class="fs-x" data-clear="year" hidden>Clear</button></header>
+    <section class="fs" data-facet="year"><header class="fs-h"><h3 class="fs-t">Discovered</h3><span class="fs-note" title="Discovery year is recorded only in ${esc(totals.yearStates.join(", "))}: ${n(totals.yearKnown)} sites">${esc(totals.yearCodes.join(", "))} only · <span id="year-note"></span></span><button type="button" class="fs-x" data-clear="year" hidden>Clear</button></header>
       <div class="hist" id="hist" aria-hidden="true">${Array.from({ length: meta.year.bins }, (_, k) => `<i data-b="${k}"></i>`).join("")}</div>
       <div class="range"><input type="range" id="y0" min="${meta.year.min}" max="${meta.year.max}" value="${meta.year.min}" aria-label="Earliest discovery year"><input type="range" id="y1" min="${meta.year.min}" max="${meta.year.max}" value="${meta.year.max}" aria-label="Latest discovery year"></div>
       <div class="range-in" hidden><input type="number" id="y0n" min="${meta.year.min}" max="${meta.year.max}" aria-label="From year"><input type="number" id="y1n" min="${meta.year.min}" max="${meta.year.max}" aria-label="To year"></div></section>
