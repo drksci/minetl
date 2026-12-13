@@ -71,8 +71,9 @@ exists; the status table is live; the production atlas is rebuilt from that edit
 ### A2. Scales and calibration  (target: day 8)   Opus, high.
 
 The `workings`, `prospect` and `notable` scales of SPEC-INTEREST section 0, each with
-described tiers; `workings` first, calibrated on Queensland. Exit: tiers per scale in gold
-and selectable in the explorer.
+described tiers defined as expressions (CEL or equivalent); `workings` first, calibrated on
+Queensland. Exit: tiers per scale in gold, selectable in the explorer, and a scale page per
+scale showing its rules against the data.
 ### A3. Refresh and editions as the canonical store  (H2; target: day 10)
 
 ## Track B milestones

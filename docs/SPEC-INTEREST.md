@@ -27,7 +27,8 @@ can be added without code.
 | `notable` ("Notable") | How significant is the site as a matter of record and history? | sections 2 to 4 below, unchanged: size, production, era, documentation, corroboration, significance | `interest_v0` (to be renamed `notable_v0`) |
 
 **Tier descriptions.** These are the texts shown to readers. Thresholds in square brackets
-are hypotheses until calibrated (A2), Queensland first.
+are hypotheses until calibrated (A2), Queensland first. The scale names and tier texts
+below were approved by the owner on 2026-12-13.
 
 `workings`
 | Tier | Name | Description |
@@ -58,6 +59,33 @@ are hypotheses until calibrated (A2), Queensland first.
 | 4 | Minor | A small working with little record |
 | 5 | Trace | A trench, costean, single pit or occurrence point |
 | unranked | Not enough information | Too little is known to place it |
+
+**Tier rules are expressions, and they are shown** (owner, 2026-12-13). Each tier of each
+scale is defined by a declarative expression over the harmonised site record and its
+linked features, written in CEL (Common Expression Language) or an equivalent small, safe
+expression language, in `catalog/models/scales.yaml` beside the tier's name and
+description. First matching tier wins, top down; a scale also declares which fields must
+be known for a site to be ranked at all. For example, `workings` tier 1:
+
+```
+workings.underground_openings >= 3 || workings.max_depth_m >= 30.0
+  && !workings.all_remediated
+```
+
+The expression is the single definition: the build evaluates it for every site, the tests
+evaluate it on fixtures, and the site prints it. The A2 design chooses the evaluator after
+a measured check (a CEL library in the build, or CEL compiled to DuckDB SQL for the bulk
+pass), and fixes the variables an expression may use to named ontology terms and derived
+inputs, so a rule can never reach a raw source field.
+
+**Scale pages.** Each scale has a static page in the data section
+(`/dossier-ama-data-scale-workings`, generated at build like the ontology pages) that
+shows the rules against the data, in the drksci figure style (D68): the tiers as a ladder
+with name, description, the expression and the count of sites in each; for each input the
+expression uses, its distribution across sites with the thresholds marked; which ontology
+terms and which sources feed each input, with coverage per source and region; how many
+sites are `unranked` and which missing input caused it; and example sites per tier. A
+site card shows the tier, its description and the clause that placed it there.
 
 **What every scale shares.** Deterministic rules over harmonised terms (SPEC-ONTOLOGY once
 A1.4 lands), parameters versioned, unknown is never zero (section 2), each component's
