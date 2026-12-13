@@ -8,8 +8,6 @@ name: evidence
 # Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 # First run: from the merged workflow, by manual dispatch, never from a session.
 on:
-  schedule:
-    - cron: "43 19 * * 0"   # Mondays ~05:43 AEST
   workflow_dispatch:
     inputs:
       products:
@@ -34,7 +32,7 @@ env:
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
 jobs:
   evidence:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
@@ -46,10 +44,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright and Chromium
+      # Never fatal: a product that needs the browser reports it; the others do not depend on it.
+      - name: Install Playwright and a browser it can launch
         run: |
           npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" "playwright@${PLAYWRIGHT_VERSION}"
-          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          if "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium; then
+            echo "bundled Chromium installed"
+          elif [ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]; then
+            # The bundled Chromium does not support this OS (macOS 13): use the installed Google Chrome.
+            echo "AMA_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+            echo "::notice::bundled Chromium unsupported here; using the installed Google Chrome"
+          else
+            echo "::warning::no browser available: products that need the browser step will report it"
+          fi
       - name: Make sure the bucket exists
         env:
           HF_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}

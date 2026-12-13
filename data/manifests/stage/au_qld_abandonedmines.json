@@ -2,7 +2,7 @@
  "excluded": {},
  "product": "au_qld_abandonedmines",
  "skipped_members": [],
- "stage_version": 4,
+ "stage_version": 1,
  "tables": {
   "105": {
    "columns": [
@@ -64,10 +64,10 @@
    "dir": "105",
    "files": [
     {
-     "bytes": 157245,
+     "bytes": 157027,
      "name": "part-0000.parquet",
      "rows": 407,
-     "sha256": "011eaa4cd960ff64336a5d752f9305fd0618eb46e9521ff98d5802364b7faea7"
+     "sha256": "96d597dc5d3e93d77afc73bc7ccf34d5e0948f2e7703af0208b85e5c1c5762c2"
     }
    ],
    "geometry": {
@@ -149,10 +149,10 @@
    "dir": "110",
    "files": [
     {
-     "bytes": 22425,
+     "bytes": 22213,
      "name": "part-0000.parquet",
      "rows": 38,
-     "sha256": "d04cfa37fb432a3653b49d9b2df5f0c606c161757205c9f832e23b64c554feb9"
+     "sha256": "b8754ef9956ac5bb78126787fc4d01408837f52151478dc10e431d9f9757a1b7"
     }
    ],
    "geometry": {
@@ -217,10 +217,10 @@
    "dir": "14",
    "files": [
     {
-     "bytes": 643835,
+     "bytes": 643630,
      "name": "part-0000.parquet",
      "rows": 99,
-     "sha256": "e89c415c0493c2a5e6ac9cadc5455e880fe42c05982d072bb73887505cfaf163"
+     "sha256": "76dbc8d866708b7569c803a73d49dc8be88abd277ca0c7975d2b700f86fde473"
     }
    ],
    "geometry": {
@@ -268,10 +268,10 @@
    "dir": "25",
    "files": [
     {
-     "bytes": 6025,
+     "bytes": 5826,
      "name": "part-0000.parquet",
      "rows": 2,
-     "sha256": "70cb65ea44d1fc9d77b3ba5023813b73f866fe0852be049d0752716fb40867f9"
+     "sha256": "86ff2f3b5590069637294a5f75b9723f767032b8f10b9fcb8f7dc37b39ba6f45"
     }
    ],
    "geometry": {
@@ -318,10 +318,10 @@
    "dir": "44",
    "files": [
     {
-     "bytes": 46236,
+     "bytes": 46017,
      "name": "part-0000.parquet",
      "rows": 1028,
-     "sha256": "0b25050a9ae5cf3d20d8e73dd45e2d81b32e2737e45dc0507abb51dd80420a39"
+     "sha256": "3f4ed440e853116833f48f997efa4ab12261a43c9ad803f35713491258813de2"
     }
    ],
    "geometry": {
@@ -400,10 +400,10 @@
    "dir": "45",
    "files": [
     {
-     "bytes": 195792,
+     "bytes": 195577,
      "name": "part-0000.parquet",
      "rows": 10439,
-     "sha256": "5ddd4dfe3e4b1335350e92131a4366d4e099a611020d4558d832ceaa3b6728ed"
+     "sha256": "9f6de2a1f289565fc7b49a791f6c97e0aab03bf0a7b199403dd6abc1d90f425e"
     }
    ],
    "geometry": {
@@ -450,10 +450,10 @@
    "dir": "60",
    "files": [
     {
-     "bytes": 36854,
+     "bytes": 36649,
      "name": "part-0000.parquet",
      "rows": 337,
-     "sha256": "37eaaf101328f787ce72632bab53606fbbbf18010e2eaf3a37d77b8b0353d168"
+     "sha256": "14c3ddf6fea46187dafe9cac3b57f5104214d35c033ade94e6df21c3ecf55596"
     }
    ],
    "geometry": {
@@ -532,10 +532,10 @@
    "dir": "62",
    "files": [
     {
-     "bytes": 462708,
+     "bytes": 462490,
      "name": "part-0000.parquet",
      "rows": 275,
-     "sha256": "081f25c959a3e83bc517571ab122e81aeaa5fdf5bd25355c194a95fef26d5bc1"
+     "sha256": "006112484aec61bf916ccd18d55ab3bec40538797c26c2288f4e847c4cfdcbc8"
     }
    ],
    "geometry": {
@@ -597,10 +597,10 @@
    "dir": "63",
    "files": [
     {
-     "bytes": 346409,
+     "bytes": 346195,
      "name": "part-0000.parquet",
      "rows": 8345,
-     "sha256": "9f9c69153cf8a3cd5ea12a4a3d44f9f11cc5f233abd47be57c381c7aaf4bd0c2"
+     "sha256": "a11b2bc6463ca12110fb33c6037483c2c672bc30724b5e4200d614237f6b2b7d"
     }
    ],
    "geometry": {
@@ -681,10 +681,10 @@
    "dir": "65",
    "files": [
     {
-     "bytes": 13785,
+     "bytes": 13579,
      "name": "part-0000.parquet",
      "rows": 166,
-     "sha256": "d3aedcded8283f4eaeae88b8d1714f376606235bb91e24283b0ab6dca3211826"
+     "sha256": "3ffa473ec28d9749d6eae307a718a8bf997f751fc500a4a67b9a8a9a3f17bee2"
     }
    ],
    "geometry": {
@@ -765,10 +765,10 @@
    "dir": "70",
    "files": [
     {
-     "bytes": 12006,
+     "bytes": 11800,
      "name": "part-0000.parquet",
      "rows": 113,
-     "sha256": "473e6ddb2bdd0b7a7204f543083e1c87ad5ba630a1e969223565350090c6ada6"
+     "sha256": "29e54f3b547fb1af0e2d3e27f6162d590f6b927d5fc89425624d337faec2000c"
     }
    ],
    "geometry": {
@@ -849,10 +849,10 @@
    "dir": "75",
    "files": [
     {
-     "bytes": 79828,
+     "bytes": 79608,
      "name": "part-0000.parquet",
      "rows": 1714,
-     "sha256": "c7c8a496779583ca21e3301436c0e05cf467f0bdd5dfcbbe5a580f044bde8843"
+     "sha256": "d618c1cf99efc87737a954cf48ce7447238a00425779fd6b2d5a22225fe40423"
     }
    ],
    "geometry": {
@@ -933,10 +933,10 @@
    "dir": "85",
    "files": [
     {
-     "bytes": 175320,
+     "bytes": 175114,
      "name": "part-0000.parquet",
      "rows": 118,
-     "sha256": "ffae8ae1c44a63298cc253221703242dfb1b6e1ebb4a6a0dce4fd9fe998086dc"
+     "sha256": "39b72fc239cf7331737886000c6a51c7dd07e0ba70205ad95671ca517d7418ea"
     }
    ],
    "geometry": {
@@ -1018,10 +1018,10 @@
    "dir": "90",
    "files": [
     {
-     "bytes": 345981,
+     "bytes": 345767,
      "name": "part-0000.parquet",
      "rows": 110,
-     "sha256": "d0ad37c9ee1721d3a20321d8d21bab582ea118bcf60cea365e8c16e300654ea7"
+     "sha256": "4610e0a8130efaa7ea67348f0ccc7bb84b38bbb806e635ec5638f49d38a463d7"
     }
    ],
    "geometry": {
@@ -1102,10 +1102,10 @@
    "dir": "95",
    "files": [
     {
-     "bytes": 704928,
+     "bytes": 704722,
      "name": "part-0000.parquet",
      "rows": 424,
-     "sha256": "049b6b69466f7ef9de7280d7e3c2c6226f8941286507f43f1688efc8e1598a54"
+     "sha256": "f337199b2475068756e4ab4a3629911055cb93832a480880192386688681edd2"
     }
    ],
    "geometry": {
