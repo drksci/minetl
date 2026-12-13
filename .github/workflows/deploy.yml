@@ -2,7 +2,8 @@ name: deploy
 # Publishes the app (apps/web: TanStack Start on a Worker with static assets, docs/SPEC-APP.md) as
 # the Cloudflare Worker `drksci-ama-dossier`.
 #   push to main                   -> `wrangler deploy` (workers.dev; never touches drksci.com)
-#   pull request, same repository  -> `wrangler versions upload` (a preview Version URL)
+#   pull request, same repository  -> `wrangler versions upload` (a preview Version URL, and the fixed
+#                                     alias `preview`, which always points at the latest pull request)
 #   manual run, production ticked  -> the same build with CLOUDFLARE_ENV=production, then
 #                                     `wrangler deploy`, main only: this is the only path that adds
 #                                     the drksci.com/dossier-ama* routes
@@ -92,6 +93,7 @@ jobs:
             # The Worker must exist before a version can be uploaded; its first deploy comes
             # from main. That one case ends in a notice; any other error still fails the step.
             if ! npx wrangler versions upload \
+              --preview-alias preview \
               --message "PR #${{ github.event.pull_request.number }} ${{ github.sha }}" 2>&1 | tee wrangler.log; then
               if grep -q "does not yet exist" wrangler.log; then
                 echo "::notice::Worker not deployed yet; no preview. It is created by the first deploy from main."
