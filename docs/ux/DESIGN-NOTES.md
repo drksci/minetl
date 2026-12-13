@@ -108,8 +108,11 @@ Two layout changes came with this, both visible only away from 1280×900:
   1280×900), so collapsing a panel would have moved the header. It is now always its content
   height, 30 px, as at 1280×900.
 
-Screenshots (MapLibre unless noted in the handoff): `desktop-panels-default.png`,
-`desktop-panels-collapsed.png`, `desktop-panels-wide.png`.
+Screenshots, 1440×900 at 2x with Mapbox (the stable workers.dev host answered from the pull
+request's preview version, as in the B1 handoff): `desktop-panels-default.png`,
+`desktop-panels-collapsed.png`, `desktop-panels-wide.png`; the basemap at three scales:
+`desktop-basemap-australia.png`, `desktop-basemap-state.png` (Victoria, zoom 6.6) and
+`desktop-basemap-field.png` (Walhalla goldfield, zoom 13.6, every status, contours on).
 
 ## Basemap
 
