@@ -31,6 +31,13 @@ def countries() -> dict[str, dict]:
     return yaml.safe_load((CATALOG / "countries.yaml").read_text())
 
 
+def ontology(name: str | None = None) -> dict:
+    """The universe of discourse: catalog/ontology/<name>.yaml, or all of them by name."""
+    if name is not None:
+        return yaml.safe_load((CATALOG / "ontology" / f"{name}.yaml").read_text())
+    return {p.stem: yaml.safe_load(p.read_text()) for p in sorted((CATALOG / "ontology").glob("*.yaml"))}
+
+
 def mapping(source_id: str) -> dict:
     return yaml.safe_load((CATALOG / "mappings" / f"{source_id}.yaml").read_text())
 

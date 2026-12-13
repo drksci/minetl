@@ -12,6 +12,8 @@ which reviewed the repositories and topic pages the owner pointed to.
 | generative-ai-mapmaking | Skip | Generates raster tiles with a diffusion model; needs a GPU, is not reproducible, and has no licence file |
 | GitHub topics `geography` and `map` | Mostly not relevant | Useful and permissively licensed: osmnx, contextily, prettymapp. Avoid: BlenderGIS (GPL), prettymaps (AGPL in its repository) |
 
+| AntV L7 | Watch; not adopted | MIT, needs no key and can sit on MapLibre, but it adds to MapLibre instead of replacing it (about 300 kB gzipped more), uses the same clustering library so brings no gain for 120,000 points, and its version 3 rewrite is still alpha. Detail: [research/geoai-l7.md](research/geoai-l7.md) |
+
 A language model may help at design time (for example, proposing a style), as in
 CartoAgent's loop, only if the result is a committed file a person reviewed. Nothing
 generated reaches a map at run time.

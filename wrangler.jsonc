@@ -1,25 +1,30 @@
 {
-  // AMA explorer as a static-assets-only Worker. No script, no bindings, no secrets.
-  // Default deploy = the workers.dev preview Worker. It never touches drksci.com.
+  // AMA explorer as a static-assets-only Worker: no script (`main`), no bindings, no secrets.
+  // Default deploy = the workers.dev Worker `drksci-ama-dossier`. It never touches drksci.com.
+  // Checked against Cloudflare's Wrangler configuration docs; see docs/SPEC-DEPLOY.md section 3.
   "name": "drksci-ama-dossier",
   "compatibility_date": "2026-10-06",
   "assets": {
     "directory": "./dist",
+    // dist/_headers (written by scripts/build_site.sh) sets the cache headers.
     "not_found_handling": "404-page"
   },
+  // Version URLs (pull request previews from `wrangler versions upload`). Also settable in
+  // the dashboard; stated here so the setting is not left to a default.
+  "preview_urls": true,
   "env": {
-    // Deployed only by a manual run of deploy.yml with `production` ticked, after the
-    // owner's go-ahead. These two routes outrank the main site's Custom Domain for
-    // exactly these paths. Rollback: remove the routes. See docs/SPEC-DEPLOY.md section 3.
+    // Deployed only by a manual run of deploy.yml with `production` ticked, from main, after
+    // the owner's go-ahead. `routes` is not inherited, so it lives here. `assets` and
+    // `compatibility_date` are inherited. With routes present `workers_dev` defaults to false;
+    // preview URLs are switched off explicitly because `preview_urls` is inherited.
+    // The Worker this deploys is named `drksci-ama-dossier-production` (env name is appended).
+    // Rollback: remove the routes. See docs/SPEC-DEPLOY.md section 3.
     "production": {
+      "preview_urls": false,
       "routes": [
         { "pattern": "drksci.com/dossier-ama", "zone_name": "drksci.com" },
         { "pattern": "drksci.com/dossier-ama/*", "zone_name": "drksci.com" }
-      ],
-      "assets": {
-        "directory": "./dist",
-        "not_found_handling": "404-page"
-      }
+      ]
     }
   }
 }

@@ -1,0 +1,301 @@
+# Universe of discourse: the controlled vocabulary every source is harmonised into.
+# Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
+# reused; add terms, do not repurpose them.
+name: commodity
+label: Commodity
+description: Commodities by symbol, with a category
+terms:
+  AU:
+    name: Gold
+    category: precious
+  AG:
+    name: Silver
+    category: precious
+  PT:
+    name: Platinum
+    category: precious
+  PD:
+    name: Palladium
+    category: precious
+  RH:
+    name: Rhodium
+    category: precious
+  IR:
+    name: Iridium
+    category: precious
+  RU:
+    name: Ruthenium
+    category: precious
+  OS:
+    name: Osmium
+    category: precious
+  CU:
+    name: Copper
+    category: base
+  ZN:
+    name: Zinc
+    category: base
+  PB:
+    name: Lead
+    category: base
+  SN:
+    name: Tin
+    category: base
+  NI:
+    name: Nickel
+    category: base
+  AL:
+    name: Aluminium
+    category: base
+  FE:
+    name: Iron
+    category: base
+  MN:
+    name: Manganese
+    category: base
+  CR:
+    name: Chromium
+    category: base
+  W:
+    name: Tungsten
+    category: base
+  MO:
+    name: Molybdenum
+    category: base
+  SB:
+    name: Antimony
+    category: base
+  BI:
+    name: Bismuth
+    category: base
+  CD:
+    name: Cadmium
+    category: base
+  GA:
+    name: Gallium
+    category: base
+  GE:
+    name: Germanium
+    category: base
+  IN:
+    name: Indium
+    category: base
+  TE:
+    name: Tellurium
+    category: base
+  SE:
+    name: Selenium
+    category: base
+  LI:
+    name: Lithium
+    category: battery
+  CO:
+    name: Cobalt
+    category: battery
+  GR:
+    name: Graphite
+    category: battery
+  V:
+    name: Vanadium
+    category: battery
+  REE:
+    name: Rare Earth Elements
+    category: rare_earth
+  SC:
+    name: Scandium
+    category: rare_earth
+  Y:
+    name: Yttrium
+    category: rare_earth
+  LA:
+    name: Lanthanum
+    category: rare_earth
+  CE:
+    name: Cerium
+    category: rare_earth
+  PR:
+    name: Praseodymium
+    category: rare_earth
+  ND:
+    name: Neodymium
+    category: rare_earth
+  SM:
+    name: Samarium
+    category: rare_earth
+  EU:
+    name: Europium
+    category: rare_earth
+  GD:
+    name: Gadolinium
+    category: rare_earth
+  TB:
+    name: Terbium
+    category: rare_earth
+  DY:
+    name: Dysprosium
+    category: rare_earth
+  HO:
+    name: Holmium
+    category: rare_earth
+  ER:
+    name: Erbium
+    category: rare_earth
+  TM:
+    name: Thulium
+    category: rare_earth
+  YB:
+    name: Ytterbium
+    category: rare_earth
+  LU:
+    name: Lutetium
+    category: rare_earth
+  KAOL:
+    name: Kaolin
+    category: industrial
+  TALC:
+    name: Talc
+    category: industrial
+  MICA:
+    name: Mica
+    category: industrial
+  FLSP:
+    name: Feldspar
+    category: industrial
+  QTZ:
+    name: Quartz
+    category: industrial
+  BAUX:
+    name: Bauxite
+    category: industrial
+  PHOS:
+    name: Phosphate
+    category: industrial
+  SALT:
+    name: Salt
+    category: industrial
+  GYPS:
+    name: Gypsum
+    category: industrial
+  LIME:
+    name: Limestone
+    category: industrial
+  DOLO:
+    name: Dolomite
+    category: industrial
+  SAND:
+    name: Sand
+    category: industrial
+  GRAVEL:
+    name: Gravel
+    category: industrial
+  CLAY:
+    name: Clay
+    category: industrial
+  BENT:
+    name: Bentonite
+    category: industrial
+  PERLITE:
+    name: Perlite
+    category: industrial
+  VERM:
+    name: Vermiculite
+    category: industrial
+  DIATO:
+    name: Diatomite
+    category: industrial
+  FLUOR:
+    name: Fluorite
+    category: industrial
+  BARITE:
+    name: Barite
+    category: industrial
+  MAGNESITE:
+    name: Magnesite
+    category: industrial
+  POTASH:
+    name: Potash
+    category: industrial
+  SULPHUR:
+    name: Sulphur
+    category: industrial
+  SILICA:
+    name: Silica Sand
+    category: industrial
+  COAL:
+    name: Coal
+    category: energy
+  U:
+    name: Uranium
+    category: energy
+  TH:
+    name: Thorium
+    category: energy
+  OIL:
+    name: Oil/Petroleum
+    category: energy
+  GAS:
+    name: Natural Gas
+    category: energy
+  SHALE:
+    name: Oil Shale
+    category: energy
+  GEMS:
+    name: Gemstones
+    category: other
+  OPAL:
+    name: Opal
+    category: other
+  SAPH:
+    name: Sapphire
+    category: other
+  RUBY:
+    name: Ruby
+    category: other
+  EMER:
+    name: Emerald
+    category: other
+  DIAM:
+    name: Diamond
+    category: other
+  ZR:
+    name: Zircon
+    category: other
+  TI:
+    name: Titanium
+    category: other
+  ILMENITE:
+    name: Ilmenite
+    category: other
+  RUTILE:
+    name: Rutile
+    category: other
+  NB:
+    name: Niobium
+    category: other
+  TA:
+    name: Tantalum
+    category: other
+  AS:
+    name: Arsenic
+    category: other
+  HG:
+    name: Mercury
+    category: other
+  ASBESTOS:
+    name: Asbestos
+    category: other
+  BE:
+    name: Beryllium
+    category: other
+  MG:
+    name: Magnesium
+    category: other
+  RE:
+    name: Rhenium
+    category: other
+  OTHER:
+    name: Other
+    category: other
+  UNKNOWN:
+    name: Unknown
+    category: other

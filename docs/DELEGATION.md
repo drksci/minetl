@@ -31,6 +31,8 @@ T1 done ─ T2 (sonnet) ─ G2 ─ T3 (opus) ─ G3 ─ T4 (sonnet) ─ G4 ─ T
         ─ T7 (sonnet) ─ G7 ─ T8 (sonnet) ─ G8 ─ T9 (opus + sonnet) ─ G9 ─ T10 (opus) ─ G10
         ─ T6 (haiku), T11 (sonnet) when convenient
 P1 (opus) ─ P2 (lead/opus) ─ P3 (opus) ─ P5, P6 (sonnet);  P4, P7 (sonnet) after T8 and T7
+PM1, PM2 (sonnet) ─ PM3, PM4 (sonnet) ─ PM5 (haiku + opus), after the prospecting tasks they depend on
+C1 (sonnet) can start now; C2, C3 follow. B1 (lead/opus) ─ B2 (sonnet) ─ B3 ─ B4 after the first sheet is published
 ```
 
 Gate checklist (every gate):
@@ -52,6 +54,10 @@ the outputs for the fixture site against the fixture values recorded in the spec
 
 | Gate | Result |
 |---|---|
+| G5 (T5, Sonnet) | Passed 2026-12-13 with no corrections. Wrangler configuration and commands were checked against current Cloudflare documentation and exercised with `--dry-run` for the default and production environments; a cache-headers file is written at build; limits recorded (25 MiB per file; 20,000 files on the free plan, 100,000 paid). It found that the production environment deploys a separately named Worker and corrected the spec. After a real pull-request run failed because the Worker had never been deployed, a pull-request upload that ends in exactly that message now exits with a notice. The Worker is named `drksci-ama-dossier`, matching the owner's rename. Production deploys only by manual run from `main`. Not yet exercised: a real deploy, the sync failure-issue path, the new CI browser and lint jobs on GitHub. |
+| G4 (T4, Sonnet) | Passed 2026-12-13 with no corrections. The explorer is restyled with the drksci tokens in light and dark and has the atlas (filters in the hash), site permalink with member rows, licence and required attribution, licences-and-sources, data and about routes. The smoke test passes against `site/` and against the built `/dossier-ama/` layout; the lead re-ran it and reviewed the screenshots. Follow-ups: cluster rings carry no count (no glyph source without a self-hosted basemap); the OpenStreetMap basemap stays light in dark mode; no scale bar; the SQL box on the data page is a placeholder. The first three go away with the self-hosted basemap in CARTOGRAPHY.md. |
+| G7 (T7, Sonnet) | Passed 2026-12-13 with no corrections. The port is implemented on fsspec with 29 contract tests over in-memory and local backends; gold and the licence generator write through it and committed bytes are unchanged; 106 tests. The session added `delete` (gold needs it for stale files), now part of the specified protocol, and flagged that `list` hashes every object, recorded as a known limit. |
+| G3 (T3, Opus) | Passed 2026-12-13 after one revision round. First pass: 965 merges, but three state-anchored ids changed through cross-border merges, and the session listed seven problems in the spec's rules. Lead decisions, implemented by the same session: no automatic merge across regions; a new exact-name rule up to 5 km when the state-side match is unique; a qualifier guard (North, numbers and similar must agree); the commodity condition applies only when both rows have codes. Result: 1,235 federal rows merged into state rows (770 by exact name, 465 by name and distance), 115,997 gold sites, 47,650 legacy, every state-anchored id unchanged, gold byte-identical on rebuild, 77 tests. Follow-ups: 459 pairs blocked only by the guard, 302 of them WA names with a bracketed number suffix that the WA mapping should strip; 69 exact-name merges are 1 to 5 km apart (mostly town and field names) and want a human sample; regions for the 1,318 unmerged federal rows need a boundary dataset. |
 | G2 (T2, Sonnet) | Passed 2026-12-13 after lead decisions. WA 48,589 sites and VIC 18,794 arrived clean. NSW and the federal layer were held back by the session because they failed quality floors it was told not to edit, which was the right call. Decisions: quality floors are per-source with a written reason (NSW has 157 rows without geometry and 2,074 without a name; the federal layer lists 91 mines outside Australia, whose country is now left null); a missing source status is honestly `UNKNOWN` and no longer counts against the status map; URI ids keep only their last segment. Follow-ups: NT minor commodities need a two-field union; NSW and federal commodities are unmapped; WA attribution wording is a convention, not the publisher's text. |
 | G1 (T1, Sonnet) | Passed 2026-12-13. Tests, checks and cold rebuild clean; SA bytes unchanged. Two corrections by the lead: the CSV fetcher no longer adds `longitude`/`latitude` fields (mappings read the geometry as `_lon`/`_lat`), and the contract test now accepts list-valued `from`. Follow-ups carried into T2: NT has no commodity codes mapped (`COM_MAJOR`, `COM_MINOR` need a parser), QLD maps only the main commodity, and QLD `working_type_raw` is the exposure type. |
 
@@ -246,6 +252,158 @@ Depends on: T7. `docs/SPEC-EXPORT.md`. One writer per format as a pure function,
 presets, the automated acceptance tests, and a checklist for the three manual import
 checks, which a person performs and records.
 
+### PM1. Sheet recipes and editions (Sonnet; design reviewed by the lead)
+
+Depends on: P2, T7. Read `docs/SPEC-MAPS.md` sections 3 and 4. Files:
+`catalog/sheets/map-au-001.yaml`, `src/ama/maps/**`, tests. Recipe loading, the
+edition manifest and id, immutability, the index and feeds, and the publish gate that
+refuses `status: published` when a gate is unrecorded. Test the gate both ways.
+
+### PM2. Shared app template and the move to `apps/` (Sonnet)
+
+Depends on: T4, T5. Sections 6 of SPEC-MAPS and SPEC-DEPLOY. Move `site/` to
+`apps/ama/`, extract `apps/_shared/`, parametrise the build script and deploy workflow
+by app, and keep AMA's page and smoke test passing at every commit.
+
+### PM3. drksci pages (Sonnet)
+
+Depends on: PM1, PM2, P5. The index and map pages from the mockups, the method and
+access pages, share images and feeds. Record the CARTOGRAPHY checklist.
+
+### PM4. Print sheets at A3 and A1 (Sonnet; cartographic review by the lead or Opus)
+
+Depends on: P6. The sheet template with drksci furniture and the conventions of
+SPEC-MAPS section 1; compare the two vector PDF routes in CARTOGRAPHY.md.
+
+### PM5. First series recipes (Haiku for the files, Opus for the data-sufficiency check)
+
+Depends on: P3, PM1. Recipes for the candidate sheets; for each, the count of hold-out
+sites and a keep-or-drop call.
+
+### C1. Card schema and generators (Sonnet; schema reviewed by the lead or Opus)
+
+Depends on: T7. Read `docs/SPEC-CARDS.md`. Files: `src/ama/cards/**`,
+`catalog/card.schema.json`, `catalog/card.context.jsonld`, tests. Start with dataset and
+site cards, which need nothing unbuilt; the CI check that every published entity has a
+valid card; changelog entries only on a content-hash change.
+
+### C2. Card component (Sonnet)
+
+Depends on: C1, T4. The compact and expanded card, version switcher and compare view
+in the app, from the mockups.
+
+### C3. Embedding cards in downloads (Sonnet)
+
+Depends on: C1 and the writer it embeds into (P6, P7, B2). PDF, EPUB, bundles, Parquet
+and GeoTIFF, each with a read-back test.
+
+### B1. Book templates and editorial rules (lead or Opus)
+
+Depends on: PM4. Read `docs/SPEC-PUBLICATIONS.md`. The Typst template for the A4 guide,
+the authored text (how-to, legend, notices, method), and the rules for drafted text.
+Settle the two open points in section 3 first.
+
+### B2. Book build: PDF and EPUB (Sonnet)
+
+Depends on: B1, PM1. Recipes, chapter and volume components, the EPUB writer, and every
+check in section 4, including EPUBCheck in CI.
+
+### B3. Pilot volume: Palmer River guide (Sonnet build; Opus review of drafted text against sources)
+
+Depends on: B2 and a published sheet `MAP-AU-001`.
+
+### B4. Book pages and feed entries (Sonnet), state-volume recipes (Haiku)
+
+Depends on: B3, PM3.
+
+### S1. Permalink routing and on-request pages (Sonnet; reviewed by the lead or Opus)
+
+Depends on: C1, T5. Read `docs/SPEC-PERMALINKS.md`. Verify the Workers static-assets
+file limits first. Card shards, the Worker script, canonical and slug redirects,
+`redirects.parquet` from the gold step with its test, tombstones, `noindex` by host.
+
+### S2. Metadata, structured data and sitemaps (Sonnet)
+
+Depends on: S1. Titles, descriptions, breadcrumbs, JSON-LD chosen after checking
+current search-engine guidance, share images, sitemaps and index; Lighthouse thresholds
+set from a first measurement.
+
+### S3. Cross-links (Sonnet)
+
+Depends on: S1, PM3. Nearby sites, same goldfield, maps and books that include a site,
+and the reverse links from maps and books.
+
+### H1. Mirror to Hugging Face (Sonnet)
+
+Depends on: T7, C1. Read SPEC section 8.1 and `docs/research/huggingface.md`. Files:
+`src/ama/publish.py`, the dataset-card generator, tests, a step in `sync.yml` that runs
+only when `HF_TOKEN` is set. Publish with one `create_commit` against the expected
+parent plus a tag, never through per-file file-system writes; verify the calls against
+current `huggingface_hub` documentation first. Without a token the step is skipped with
+a notice. The dataset is created private.
+
+### H2. Switch the canonical store to Hugging Face (Sonnet; reviewed by the lead)
+
+Depends on: H1 having run cleanly for several syncs, and the owner's go-ahead. Make
+Hugging Face the default base in `catalog/storage.yaml`, publish editions instead of
+committing data to `main`, reduce `data/` in git to fixtures, pin the edition in CI and
+in the site build.
+
+### F1. Inferred disturbance footprints, experimental (Opus; reviewed by the lead)
+
+Depends on: T9, T8. Read SPEC-3D section 2 on feature detection. A separate job and
+optional dependency group using `geoai` with a permissively licensed small model on the
+fixture site only; outputs `INFERRED` with model hash, prompt and threshold; compare
+against the feature registers and report precision honestly before any wider run.
+
+### O1. Harmonise sources to the universe of discourse (Sonnet; maps reviewed by the lead)
+
+Depends on: nothing now. Read SPEC section 6.3. Add a `commodity` map per source into
+the canonical symbols and a `commodity_symbols` silver column beside the source codes;
+map each source's kind and working fields to `site_kind` and `working_type` terms;
+extend the status test so every map (not only status) may produce only ontology terms.
+Report, per source, the share of values harmonised and the values left as `OTHER`.
+Do this together with I1 if convenient: both are the sanctioned schema change.
+
+### I1. Interest inputs in silver (Sonnet)
+
+Depends on: nothing now. Read `docs/SPEC-INTEREST.md` and
+`docs/research/interest-profile.md`. Add the new silver columns (the sanctioned schema
+change), map each source's size, production, depth, extent and kind fields with the raw
+values kept, and move Western Australian infrastructure-type rows out of the default
+site view by `site_kind`. Report coverage per source.
+
+### I2. Interest model and calibration (Opus; reviewed by the lead)
+
+Depends on: I1. The model file, the scoring with confidence and the `unranked` rule,
+the labelled sample with a source per label, and the agreement report. State plainly
+where the model cannot rank.
+
+### I3. Better evidence for Western Australia and New South Wales (Sonnet)
+
+Depends on: I1. Ingest the WA production and resource tables from the bulk download
+and the NSW mineral occurrence layer as supporting sources (licence fields required),
+joined by the publisher's own site ids.
+
+### I4. Wire interest into lists, map, sitemaps and build order (Sonnet)
+
+Depends on: I2, S2. Sorting, search ranking, symbol priority, sitemap thresholds and
+the order of per-site components.
+
+### V1. Component registry, stamps and run records (Sonnet; design reviewed by the lead or Opus)
+
+Depends on: T7. Read `docs/SPEC-VERSIONING.md`. The registry and lock with the CI hash
+check, `analysis_id` and `inputs_id` on rows and in file metadata, run records, and the
+CocoIndex memo version derived from the registry in place of `PIPELINE_VERSION`. Start
+with the components that exist (harmonise, resolve); committed data bytes may change
+once, when the stamp columns are added, and must then be stable.
+
+### V2. Version partitions, re-run and compare (Sonnet)
+
+Depends on: V1 and at least one scored component (I2 or P2). The version partitions,
+`ama.run` with subset selection, `ama.compare` with its report, and pinning in map and
+book manifests.
+
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
-SPEC section 6.3. Not scheduled.
+SPEC section 6.4. Not scheduled.

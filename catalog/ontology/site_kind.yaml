@@ -1,0 +1,14 @@
+# Universe of discourse: what kind of thing a source row is. Used to keep non-mine rows
+# (infrastructure, drillholes) out of the site ranking and the default view.
+name: site_kind
+label: Site kind
+description: The kind of record, independent of status
+terms:
+  MINE:           {label: Mine, description: A place where material was or is extracted}
+  DEPOSIT:        {label: Deposit, description: A defined body of mineralisation with or without workings}
+  PROSPECT:       {label: Prospect, description: An explored target with no production}
+  OCCURRENCE:     {label: Occurrence, description: A recorded showing of mineralisation}
+  TREATMENT:      {label: Treatment site, description: 'A mill, battery, smelter or processing site'}
+  INFRASTRUCTURE: {label: Infrastructure, description: 'Roads, dams, plant, dumps, tailings and other facilities recorded as rows'}
+  OTHER:          {label: Other, description: 'Drillholes, targets, observations and anything else that is not a site'}
+  UNKNOWN:        {label: Unknown, description: The source does not say}

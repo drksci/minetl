@@ -48,6 +48,20 @@ inferring voids from InSAR, gravity or resistivity; vectorising scanned plans wi
 person. Vision-language models are suitable for reading labels on plans, not for
 geometry. Anything from these is published only as an `INFERRED` hypothesis.
 
+**Feature detection from imagery (L1).** The `geoai` package (MIT, a wrapper over
+PyTorch, torchgeo and transformers; reviewed in [research/geoai-l7.md](research/geoai-l7.md))
+is adopted for one optional, isolated job only: proposing disturbance footprints from
+imagery. It has no pretrained model for mine features; its one mining example is a
+zero-shot text-prompted segmentation of "open pit mine" with no accuracy figures, and
+shafts, adits or hillshade features would need labelled training data that does not
+exist yet. So: it never becomes a core dependency (PyTorch alone is over 500 MB); it
+runs as its own job, small models on a CPU runner, anything larger on a GPU job
+elsewhere; only permissively licensed weights are used (the gated, custom-licensed
+families are excluded); and every output is `INFERRED`, with the model hash, prompt and
+threshold recorded, and is checked against the feature registers before it is shown.
+For change through time on Sentinel-2 or Landsat, plain index differencing comes first.
+It is not a tool for digitising scanned plans.
+
 Tool choices, from the memo: LoopStructural (MIT) for implicit modelling; GemPy v3 as a
 cross-check only (EUPL copyleft); PDAL, laspy, PyVista and trimesh for point clouds and
 meshes; three.js for the per-site scene, with MapLibre as the national map and the

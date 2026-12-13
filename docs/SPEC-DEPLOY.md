@@ -49,7 +49,7 @@ driven in headless Chromium (loads, filters, opens a site, no console errors).
 ## 3. Production route (prepared, not applied)
 
 **Chosen: zone routes on AMA's own Worker.** Because a route outranks the site's Custom
-Domain, adding these two routes to the `drksci-ama-dossier` Worker sends exactly those paths
+Domain, adding these two routes to AMA's own Worker (`drksci-ama-dossier-production`, see below) sends exactly those paths
 to AMA and leaves everything else with `drksci-site`. The site repository needs no
 change, AMA deploys independently, and the same two lines generalise to
 `/dossier-{application}`.
@@ -77,20 +77,48 @@ a change and a production deploy of the main site for every new application, and
 nothing over a route. It becomes the better choice only if AMA needs the site's
 sign-in or its header rendered by the site.
 
-Not verified: the exact Wrangler environment syntax and commands (task T5 checks them
-against current documentation before the first real deploy).
+Checked in task T5 against Cloudflare's current Wrangler documentation (configuration,
+environments, commands, Version URLs) and with `wrangler deploy --dry-run` (Wrangler 4.173.1,
+no credentials; it parses the file, reads `dist/` and, for `--env production`, lists the two
+routes). What that showed:
+
+- A static-assets-only Worker needs only `name`, `compatibility_date` and `assets`; `main`
+  is optional. The file was valid.
+- `env.production` with `routes` is valid. `routes` is **not** inherited, so it must be
+  there. `assets` **is** inherited, so the copy inside `env.production` was redundant and is
+  removed (the dry run reads the same 24 files without it).
+- **Correction:** an environment deploys a *separate Worker* named `{name}-{env}`, so
+  production is `drksci-ama-dossier-production`, not `drksci-ama-dossier`. The routes belong to that
+  Worker; the `workers.dev` Worker `drksci-ama-dossier` is unaffected.
+- With routes present `workers_dev` defaults to false, so production has no `workers.dev`
+  address. `preview_urls` is inheritable, so it is set false in `env.production`.
+- Wrangler warns when environments exist and no `--env` is given; the workflow passes
+  `--env ""` for the top-level Worker and `--env production` for production.
+- The token that deploys routes needs Workers edit for the Worker and `Workers Routes Write`
+  on every affected zone (documented under Workers authorization).
 
 ## 4. Deploy workflow and secrets
 
-`.github/workflows/deploy.yml`: on push to `main` it builds and runs `wrangler deploy` (the
-`workers.dev` preview Worker); on a pull request it builds and uploads a preview version;
-a manual run with `production` ticked deploys the `production` environment, which is the
-only thing that adds the drksci.com routes; with no secrets it builds and skips the
-deploy with a notice. Deploys run from GitHub Actions, not from an agent session.
+`.github/workflows/deploy.yml`: on push to `main` it builds and runs `wrangler deploy --env ""`
+(the `workers.dev` Worker `drksci-ama-dossier`); on a pull request from this repository it builds and runs
+`wrangler versions upload --env ""` (Version URL, needs preview URLs enabled, see below);
+a manual run with `production` ticked deploys `--env production`, which is the only thing
+that adds the drksci.com routes, and the workflow refuses any deploy not on `main`. Every run
+first does `wrangler deploy --dry-run`, which needs no credentials. With no secrets
+(or on a fork pull request) it builds, dry-runs, and skips the deploy with a notice. The
+deployed URLs are written to the job summary. Wrangler is pinned to major version 4
+(`wrangler@4`). Deploys run from GitHub Actions, not from an agent session.
+
+Settings the owner must change by hand: the two secrets below; Cloudflare dashboard, Workers
+and Pages, `drksci-ama-dossier`, Settings, Domains and routes: Version URLs (preview URLs) on (the
+config also sets `preview_urls: true`; it takes effect on the first deploy) and a
+`workers.dev` subdomain for the account; the first `wrangler deploy` must have created the
+Worker before pull request previews can be uploaded to it (not verified that
+`versions upload` can create a Worker).
 
 | Secret | Where | For |
 |---|---|---|
-| `CLOUDFLARE_API_TOKEN` | Actions secret in `drksci/ama` | token with Workers Scripts edit (and Workers Routes edit for variant 1) |
+| `CLOUDFLARE_API_TOKEN` | Actions secret in `drksci/ama` | account API token from the "Edit Cloudflare Workers" template; scope it to the one account, and to the drksci.com zone only for the production run (Workers Routes Write) |
 | `CLOUDFLARE_ACCOUNT_ID` | Actions secret in `drksci/ama` | account to deploy into |
 
 No Mapbox key. The map is MapLibre with an open basemap. Mapbox is not a data source for
@@ -116,7 +144,13 @@ Rules for AMA's interface:
   design system's token export. It is a consumed artefact, regenerated, never edited.
   The better end state is a small tokens package or stylesheet published by the site
   that AMA links to; that needs a change in the site repository and is a follow-up.
-- Both themes: light and dark values come from the tokens.
+- Both themes: light and dark values come from the tokens. **Backgrounds are
+  achromatic in both**: paper, sunken, raised and hair are neutral greys, near-white in
+  light and near-black in dark. No tinted or coloured background anywhere; colour is
+  only ever a pen on a mark, a line or a word. (The design sheet reported navy dark
+  values; the owner confirmed those are not the drksci backgrounds, so they are not
+  used. The site's `--ds-color-*` roles resolve to its own background tokens, which is
+  why linking the site's stylesheet is the end state.)
 - Status colour uses pens only: abandoned = pink, closed = amber, rehabilitated = teal;
   every other status is ink at mute strength. Each has a text label and a mark.
 - No rounded corners, shadows or gradients.
@@ -149,10 +183,21 @@ application configuration.
 - Same origin for page and data, so no CORS today. A bucket on its own domain must
   allow `Range` and expose `Content-Range` and `Accept-Ranges`.
 - `index.json` and `sources.json` must not be cached for long; Parquet files can be
-  cached briefly. Set with the static-assets headers file. Not yet configured and not
-  verified against current Cloudflare documentation.
-- The 25 MB per-file cap in this repository is also inside the static-assets per-file
-  limit reported for Workers (not re-verified here).
+  cached briefly. Verified: `_headers` is supported natively by Workers static assets.
+  It is a plain text file named `_headers` at the root of the assets directory (not
+  served itself); each block is a URL path then indented `Name: value` lines; one `*`
+  splat per pattern; matching rules are additive and a header set twice is comma-joined,
+  so rules must not overlap; it does not apply to responses generated by Worker code
+  (there is none here); at most 100 rules, 2,000 characters a line. `scripts/build_site.sh`
+  writes `dist/_headers` (paths include the base path): `Cache-Control: no-cache` (stored,
+  revalidated on every request) for `index.html`, `index.json` and `sources.json`, and
+  `public, max-age=300` for Parquet. Everything else keeps Cloudflare's default.
+  Not exercised: the headers were not seen on a live response; Wrangler's dry run does not
+  report them.
+- Static-assets limits (Cloudflare Workers limits page): **25 MiB per file** on both plans;
+  **20,000 files per Worker version on Free, 100,000 on Paid** (the higher count needs
+  Wrangler 4.34.0 or later). This repository's 25 MB cap is inside the per-file limit.
+  The built site is 24 files today.
 
 ## 7. Acceptance tests (task T5)
 

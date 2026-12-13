@@ -1,11 +1,27 @@
 {
+  "extent": [
+    105.65,
+    -42.7279,
+    153.627,
+    -10.07979
+  ],
   "members": "site_members.parquet",
+  "points": {
+    "all": {
+      "n": 115906,
+      "path": "points/all.json"
+    },
+    "legacy": {
+      "n": 47574,
+      "path": "points/legacy.json"
+    }
+  },
   "schema_version": 3,
   "sites": [
     {
       "admin1": "AU-NSW",
       "country": "AU",
-      "legacy": 5942,
+      "legacy": 5952,
       "path": "sites/AU/AU-NSW.parquet",
       "rows": 13654
     },
@@ -33,7 +49,7 @@
     {
       "admin1": "AU-VIC",
       "country": "AU",
-      "legacy": 0,
+      "legacy": 48,
       "path": "sites/AU/AU-VIC.parquet",
       "rows": 18794
     },
@@ -47,9 +63,9 @@
     {
       "admin1": null,
       "country": "AU",
-      "legacy": 1332,
+      "legacy": 565,
       "path": "sites/AU/_.parquet",
-      "rows": 2462
+      "rows": 1227
     },
     {
       "admin1": null,

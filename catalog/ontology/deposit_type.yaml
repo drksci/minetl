@@ -1,0 +1,100 @@
+# Universe of discourse: the controlled vocabulary every source is harmonised into.
+# Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
+# reused; add terms, do not repurpose them.
+name: deposit_type
+label: Deposit Type
+description: Geological classification of the mineral deposit
+terms:
+  VEIN:
+    label: Vein
+    description: Hydrothermal vein deposit
+  STOCKWORK:
+    label: Stockwork
+    description: Network of small veins
+  EPITHERMAL:
+    label: Epithermal
+    description: Low temperature hydrothermal
+  MESOTHERMAL:
+    label: Mesothermal
+    description: Medium temperature hydrothermal
+  HYPOTHERMAL:
+    label: Hypothermal
+    description: High temperature hydrothermal
+  OROGENIC:
+    label: Orogenic
+    description: Orogenic gold deposit
+  STRATABOUND:
+    label: Stratabound
+    description: Deposit conformable to bedding
+  STRATIFORM:
+    label: Stratiform
+    description: Layered parallel to bedding
+  SEDEX:
+    label: SEDEX
+    description: Sedimentary exhalative
+  MVT:
+    label: MVT
+    description: Mississippi Valley Type
+  BANDED_IRON:
+    label: Banded Iron Formation
+    description: BIF-hosted iron ore
+  PORPHYRY:
+    label: Porphyry
+    description: Porphyry-related copper/gold/molybdenum
+  SKARN:
+    label: Skarn
+    description: Contact metamorphic deposit
+  MAGMATIC:
+    label: Magmatic
+    description: Magmatic segregation
+  INTRUSION_RELATED:
+    label: Intrusion Related
+    description: Related to igneous intrusion
+  PEGMATITE:
+    label: Pegmatite
+    description: Coarse-grained igneous
+  GREISEN:
+    label: Greisen
+    description: Greisen-associated deposit
+  MASSIVE_SULFIDE:
+    label: Massive Sulfide
+    description: VMS type
+  VMS:
+    label: VMS
+    description: Volcanogenic massive sulfide
+  PLACER:
+    label: Placer
+    description: Alluvial concentration
+  ALLUVIAL:
+    label: Alluvial
+    description: Alluvial/colluvial deposit
+  ELUVIAL:
+    label: Eluvial
+    description: Residual concentration
+  LATERITE:
+    label: Laterite
+    description: Weathering-related deposit
+  SUPERGENE:
+    label: Supergene
+    description: Secondary enrichment
+  DISSEMINATED:
+    label: Disseminated
+    description: Fine-grained ore throughout rock
+  REPLACEMENT:
+    label: Replacement
+    description: Replacement deposit
+  BRECCIA:
+    label: Breccia
+    description: Breccia-hosted
+  IOCG:
+    label: IOCG
+    description: Iron oxide copper gold
+  CARLIN:
+    label: Carlin
+    description: Carlin-type gold
+  OTHER:
+    label: Other
+    description: Other deposit type not listed
+  UNKNOWN:
+    label: Unknown
+    description: Deposit type not determined

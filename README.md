@@ -19,3 +19,12 @@ python3 -m http.server -d site 8000   # explorer at http://localhost:8000/
 One source (South Australia) is built so far. Source data is CC BY 4.0; see SOURCES.md
 for attribution. Old mine workings are dangerous and recorded positions can be wrong:
 this dataset is not for navigation or safety decisions.
+
+## Deploying the explorer
+
+`scripts/build_site.sh` writes `dist/` (the site, `data/gold/` and a `_headers` cache file);
+`.github/workflows/deploy.yml` publishes it to Cloudflare Workers as static assets. It needs the
+repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; without them the build
+and a credential-free `wrangler deploy --dry-run` still run and the deploy is skipped. The
+drksci.com routes are added only by a manual run with `production` ticked, from `main`. See
+[docs/SPEC-DEPLOY.md](docs/SPEC-DEPLOY.md). Locally: `node tests/ui_smoke.mjs` (needs Playwright).

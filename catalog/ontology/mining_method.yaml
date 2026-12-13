@@ -1,0 +1,73 @@
+# Universe of discourse: the controlled vocabulary every source is harmonised into.
+# Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
+# reused; add terms, do not repurpose them.
+name: mining_method
+label: Mining Method
+description: Primary extraction method used
+terms:
+  OPEN_PIT:
+    label: Open Pit
+    description: Surface mining with open pit
+  OPEN_CUT:
+    label: Open Cut
+    description: Surface mining with open cut
+  STRIP:
+    label: Strip Mining
+    description: Surface strip mining
+  QUARRY:
+    label: Quarry
+    description: Quarry extraction
+  DREDGE:
+    label: Dredge
+    description: Dredge mining
+  ALLUVIAL:
+    label: Alluvial
+    description: Alluvial/placer mining
+  HYDRAULIC:
+    label: Hydraulic
+    description: Hydraulic mining
+  UNDERGROUND:
+    label: Underground
+    description: General underground mining
+  SHAFT:
+    label: Shaft
+    description: Vertical shaft access
+  ADIT:
+    label: Adit
+    description: Horizontal tunnel access
+  DECLINE:
+    label: Decline
+    description: Sloped tunnel access
+  ROOM_AND_PILLAR:
+    label: Room and Pillar
+    description: Room and pillar method
+  LONGWALL:
+    label: Longwall
+    description: Longwall mining
+  CUT_AND_FILL:
+    label: Cut and Fill
+    description: Cut and fill stoping
+  SUBLEVEL_STOPING:
+    label: Sublevel Stoping
+    description: Sublevel stoping
+  BLOCK_CAVING:
+    label: Block Caving
+    description: Block cave mining
+  SHRINKAGE:
+    label: Shrinkage Stoping
+    description: Shrinkage stope method
+  IN_SITU:
+    label: In-Situ
+    description: In-situ recovery/leaching
+  SOLUTION:
+    label: Solution Mining
+    description: Solution mining/ISR
+  COMBINATION:
+    label: Combination
+    description: Multiple methods combined
+  OTHER:
+    label: Other
+    description: Other method not listed
+  UNKNOWN:
+    label: Unknown
+    description: Mining method not determined

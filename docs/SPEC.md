@@ -28,6 +28,12 @@ Companion specs, each read only by the tasks that need it:
 | [SPEC-PROSPECTING.md](SPEC-PROSPECTING.md), [prospecting/VISION.md](prospecting/VISION.md) | explainable prospectivity, access and hazards; product vision and mockups | design only |
 | [SPEC-EXPORT.md](SPEC-EXPORT.md) | "Send to..." bundles for mapping apps and devices | design only |
 | [CARTOGRAPHY.md](CARTOGRAPHY.md) | basemap, styles, print pipeline, design review checklist | guidance |
+| [SPEC-MAPS.md](SPEC-MAPS.md) | drksci, the publishing imprint for prospecting maps at `/dossier-maps`; identity, editions, mockups | design only |
+| [SPEC-PUBLICATIONS.md](SPEC-PUBLICATIONS.md) | goldfield guides and regional volumes as PDF, EPUB and web | design only |
+| [SPEC-CARDS.md](SPEC-CARDS.md) | a generated card for every site, map, book, model and dataset | design only |
+| [SPEC-VERSIONING.md](SPEC-VERSIONING.md) | version identity per analysis component, stamps on every output, run records, re-analysis and compare | design only |
+| [SPEC-INTEREST.md](SPEC-INTEREST.md) | ordering sites by notability; what the data supports; model and behaviours | design; data profiled |
+| [SPEC-PERMALINKS.md](SPEC-PERMALINKS.md) | permanent URLs, on-request pages, redirects, sitemaps, what is indexable | design only |
 
 Section 14 says exactly what has been run.
 
@@ -59,7 +65,7 @@ Design rules that explain most decisions:
 3. **CocoIndex state is a cache, never a source of truth.** `.cocoindex_db/` can be
    deleted at any time.
 4. **No LLM in the scheduled path.** Mappings are YAML files reviewed in pull requests.
-   Anything a model proposes lands as a file a human approves (section 6.3).
+   Anything a model proposes lands as a file a human approves (section 6.4).
 5. **Nothing assumes a country.** Country, region, bounding box and coordinate
    conversion all come from the catalogue.
 6. **Every row says where it came from and under what licence.**
@@ -72,19 +78,21 @@ Design rules that explain most decisions:
 catalog/countries.yaml            countries covered: name, bbox, priority band
 catalog/sources/<iso2>.yaml       one file per country, one entry per source (section 4)
 catalog/mappings/<source>.yaml    source -> silver mapping (section 6)
+catalog/ontology/<name>.yaml      the universe of discourse: controlled vocabularies (section 6.3)
 catalog/pins/merges.yaml          human merge/split overrides (section 7; not yet present)
-catalog/storage.yaml              layer -> storage location (section 8; not yet present)
+catalog/storage.yaml              layer -> storage location (section 8)
 src/ama/config.py                 paths, catalogue loaders
 src/ama/fetch.py                  mirror + manifest; FETCHERS by kind
 src/ama/transform.py              pure functions raw -> bronze, raw -> silver
 src/ama/pipeline.py               CocoIndex app
 src/ama/schema.py                 SILVER, GOLD_SITES, GOLD_MEMBERS, enums
 src/ama/gold.py                   resolution + survivorship
+src/ama/store.py                  the storage port (fsspec)
 src/ama/licences.py               generates docs/LICENCES.md and data/gold/sources.json
 src/ama/checks.py                 drift and quality checks
 data/manifests/<source>.json      hash, counts, source schema
 data/bronze|silver/<source>/bucket-NN.parquet
-data/gold/index.json, sources.json, site_members.parquet
+data/gold/index.json, sources.json, site_members.parquet, points/{legacy,all}.json
 data/gold/sites/<country>/<admin1>.parquet
 site/index.html                   static explorer; site/data -> ../data (symlink)
 scripts/build_site.sh             assembles dist/<base path>/ for deployment
@@ -122,6 +130,16 @@ python3 -m http.server -d site 8000       # then open http://localhost:8000/
 `data/gold/index.json` lists the gold site files with row counts, because HTTP readers
 cannot list a directory. Sites from a national source that have no region yet are in
 `sites/<country>/_.parquet`.
+
+`index.json` also carries `extent` (`[west, south, east, north]` of every site inside a
+catalogued country) and `points` (`points/legacy.json` and `points/all.json`): parallel
+arrays `id` (the `ama_id` without its `AMA-` prefix), `lon`, `lat` (5 decimals), `s` (index
+into `status`) and `r` (index into `regions`), sorted by id. The UI fits the map to `extent`
+and draws `points/legacy.json` before it loads the query engine. Sites a national source
+lists outside every catalogued country (91 today, with null `country`) are in the Parquet
+but not in `extent` or the point files, and the UI shows them only when "Outside catalogued
+countries" is chosen. `tests/ui_smoke.mjs` asserts the opening view and the time to first
+points; `tests/test_data_contract.py` asserts the files.
 
 **Buckets.** A source's rows are split into `buckets` files by
 `crc32(native_id) % buckets`. A bucket is the unit of CocoIndex memoisation and of git
@@ -327,7 +345,36 @@ maps:
   unknown value at sync time becomes `UNKNOWN`/null, is reported as drift, and opens an
   issue; it never silently disappears because `*_raw` keeps it.
 
-### 6.3 Where a model may help
+### 6.3 The universe of discourse
+
+`catalog/ontology/` holds the controlled vocabulary that every source is harmonised
+into and every rule refers to. It carries over the useful core of Quinten's canonical
+ontology: the vocabularies, without the machinery that tried to derive them with a
+language model.
+
+| File | Terms | Used by |
+|---|---|---|
+| `site_status` | AMA's nine statuses, each with its Quinten equivalent and whether it is legacy | silver `status`; tested equal to `schema.STATUS` |
+| `site_kind` | mine, deposit, prospect, occurrence, treatment, infrastructure, other | keeping non-mine rows out of ranking and the default view |
+| `size_class` | a five-step ladder with the basis each source grades on | interest (SPEC-INTEREST) |
+| `working_type`, `working_category` | 84 working and feature types in seven groups (shaft, adit, stope, open pit, trench, costean, dump, tailings, battery ...) | the features layer; interest; hazards; 3D elements |
+| `working_status`, `mining_method`, `mining_era`, `deposit_type` | ported as they were | features, cards, deposit models |
+| `commodity` | 98 commodities by symbol with a category | cross-source commodity harmonisation |
+| `occurrence_status` | Quinten's original status list | lineage only |
+
+Rules: a mapping's `maps` may only produce terms that exist in the ontology (tested for
+status); terms are added, never renamed or repurposed; a source value with no fitting
+term maps to `OTHER` and is reported, not forced.
+
+**Commodity harmonisation is the first gap this exposes.** Measured against the
+`commodity` vocabulary, the share of source commodity codes that are already canonical
+symbols is 89% for Queensland, 76% for Western Australia, 63% for South Australia and
+9% for the Northern Territory (which gives names such as GOLD). The rest are
+state-specific codes (gravel, sand, limestone, heavy minerals). Task O1 adds a
+per-source commodity map and a canonical `commodity_symbols` column, keeping the source
+codes beside it.
+
+### 6.4 Where a model may help
 
 Not in the scheduled workflow. A new source's mapping is written by the implementing
 agent or a person and reviewed in a pull request. If an in-repo proposer is wanted
@@ -338,41 +385,58 @@ only secret would be `ANTHROPIC_API_KEY`, held in Actions secrets. v1 needs no s
 
 ## 7. Gold: the golden-record entity layer
 
-Built today: every silver row with coordinates is its own entity (`match_rule = self`)
-and gold holds all of them, flagged `is_legacy`. To build (task T3 in DELEGATION.md):
+Built (task T3): `src/ama/gold.py` resolves every silver row with coordinates into sites;
+`docs/resolution-report.md` gives the counts and review samples and is regenerated by
+`python -m ama.gold --report docs/resolution-report.md`.
 
 **Input.** All silver rows with coordinates, from all sources, whatever their status.
 
 **Candidate pairs.** Rows from different sources within 500 m (grid-cell blocking on
-0.01 degree cells plus neighbours, then haversine).
+0.01 degree cells plus enough neighbouring cells to cover the radius at the row's
+latitude, then haversine). `name_exact` searches its own 5 km radius the same way.
 
-**Match rules**, strongest first:
+**Match rules**, strongest first. Each pair keeps only its strongest rule.
 
 | Rule | Condition | Score |
 |---|---|---|
-| `pin` | pair listed under `merge` in `catalog/pins/merges.yaml` | 1.0 |
-| `xref` | one row carries the other's native id in a declared cross-reference field | 1.0 |
-| `name_geo` | name similarity ≥ 0.92 and distance ≤ 500 m, or ≥ 0.85 and ≤ 100 m with a shared commodity code | similarity |
+| `pin` | pair listed under `merge` in `catalog/pins/merges.yaml`; any distance | 1.0 |
+| `xref` | one row carries the other's native id in a declared cross-reference field; any distance, different sources only | 1.0 |
+| `name_exact` | identical normalised names of at least 6 characters, distance ≤ 5 km, exactly one row from a national source (catalogue `admin1` null), and no other row of the regional row's source has that normalised name within 5 km of the national row | 1.0 |
+| `name_geo` | name similarity ≥ 0.92 and distance ≤ 500 m, or ≥ 0.85 and ≤ 100 m with a shared commodity code when both rows have codes (if either has none, no code is needed) | similarity |
+
+A cross-reference field is declared in the referring source's mapping file:
+`xref: [{from: <bronze field>, source: <other source_id>, sep: ";"}]` (`sep` optional).
 
 Name similarity is the maximum Jaro-Winkler over all name and alt-name pairs after
-normalising: upper case, strip punctuation, drop the tokens `MINE, MINES, PROSPECT,
-WORKINGS, SHAFT, NO`. The thresholds are starting values, not measured; T3 must report
-match counts per rule and a review sample so the owner can tune them.
+normalising: upper case, strip accents and punctuation, drop the tokens `MINE, MINES,
+PROSPECT, WORKINGS, SHAFT, NO`. **Qualifier guard** (every name rule): a name's
+qualifiers are its tokens `NORTH, SOUTH, EAST, WEST, CENTRAL, UPPER, LOWER, NEW, OLD,
+EXTENDED, DEEPS`, the roman numerals `I` to `X` as whole tokens, and every run of
+digits. Two names whose qualifier sets differ are not compared, so `Marvel Loch` never
+matches `Marvel Loch North`. The thresholds are starting values; the report gives match
+counts per rule and a review sample so the owner can tune them.
 
-**Clustering.** Process edges by descending score; union two clusters unless the result
-would hold two rows of the same source (a source's own rows are distinct sites unless
-pinned). Pairs under `split` in the pins file are never merged.
+**Clustering.** Process edges by descending score, then rule order above, then distance,
+then `site_uid`s. Union two clusters unless the result would hold two rows of the same
+source (a source's own rows are distinct sites unless pinned) or two rows whose `admin1`
+values are both non-null and different (a cross-border duplicate needs a pin). Pairs
+under `split` in the pins file are never merged, even through a chain of other edges.
 
 **Survivorship.** Members are ordered by (`priority`, `site_uid`); the first is the
-anchor. Each scalar gold column takes the first non-null value in that order. `status`
-takes the first value that is not `UNKNOWN`. List columns are the sorted union.
-`discovery_year` is the minimum, `has_production` is true if any member says so.
+anchor. Each scalar gold column takes the first non-null value in that order, except
+that `lon`, `lat` and `coord_accuracy_m` all come from the anchor: a position and its
+stated accuracy are one fact. `status` takes the first value that is not `UNKNOWN`.
+List columns are the sorted union. `discovery_year` is the minimum, `has_production` is
+true if any member says so.
 
 **Inclusion.** Every cluster is in gold. `is_legacy` is true when the surviving `status`
-is `CLOSED`, `ABANDONED` or `REHABILITATED`. `country` and `admin1` come from the anchor.
+is `CLOSED`, `ABANDONED` or `REHABILITATED`. `country` and `admin1` come from the anchor,
+so a site anchored on a national source has a null `admin1` (file `sites/<country>/_.parquet`).
+Placing those sites in a region needs a boundary dataset (follow-up).
 
 **Provenance.** `site_members` has one row per member with `match_rule` and
-`match_score`; the UI shows it on every site.
+`match_score`; the anchor's own row is `self` with score 1.0, every other member is
+credited with its strongest accepted edge. The UI shows it on every site.
 
 ## 8. Storage port
 
@@ -390,7 +454,8 @@ assets (SPEC-ANALYSIS.md). CocoIndex v1 has a file target only for the local fil
 so the pipeline keeps writing to a local staging directory and a publish step copies
 changed files through the port.
 
-To build (task T7), in `src/ama/store.py`:
+Built (task T7), in `src/ama/store.py`; gold and the licence generator already write
+through it:
 
 ```python
 class ObjectInfo(NamedTuple):
@@ -405,6 +470,7 @@ class Store(Protocol):
     def read_range(self, uri: str, start: int, end: int) -> bytes: ...
     def write(self, uri: str, data: bytes, *, if_absent: bool = False) -> ObjectInfo: ...
     def etag(self, uri: str) -> str: ...
+    def delete(self, uri: str) -> None: ...                              # missing key is not an error
     def resolve(self, uri: str) -> tuple[AbstractFileSystem, str]: ...   # for pyarrow / DuckDB
     def public_url(self, uri: str) -> str | None: ...                    # what a browser fetches
 ```
@@ -412,7 +478,9 @@ class Store(Protocol):
 Logical URIs are `ama://<layer>/<path>` (for example
 `ama://silver/au_sa_mindep/bucket-03.parquet`); manifests and indexes store these, never
 hosts or absolute paths. `etag` is our own sha256 because backends disagree on what an
-ETag is. `catalog/storage.yaml` maps layers to locations:
+ETag is. `read_range` takes a half-open byte range `[start, end)`. Known limit: `list`
+reads each object to hash it, which is slow on a large remote layer; a per-layer hash
+manifest will replace that when the first layer moves to object storage. `catalog/storage.yaml` maps layers to locations:
 
 ```yaml
 # everything in the git checkout (today)
@@ -444,6 +512,63 @@ over `memory://` and a temporary `file://`; MinIO only when an env var opts in):
 10. the same `ama://` URI resolves after the layer's base is swapped in configuration;
 11. `public_url` follows the configured `public` base;
 12. a read-only backend raises a typed error on write.
+
+### 8.1 Hugging Face as the canonical data store
+
+Proposed by the owner; decided (DECISIONS D33), not built. The evaluation, with what was
+read in current documentation and what was tested, is
+[research/huggingface.md](research/huggingface.md).
+
+**End state.** A Hugging Face dataset repository is the canonical home of every data
+layer (bronze, silver, gold, derived products, cards, editions). GitHub keeps code,
+specs, workflows, the catalogue and small test fixtures. The storage port stays the only
+seam, so local disk and in-memory backends remain for tests.
+
+| Hugging Face product | Used for |
+|---|---|
+| A **dataset repository** (versioned, with a viewer) | all Parquet layers and cards; each sync is one commit and one tag |
+| A **storage bucket** (unversioned, S3-compatible) or a second dataset | large derived files: overlays, tile packs, map and book PDFs |
+
+What the evaluation established:
+
+- **Reads from a browser on another origin work.** Tested: the file URL redirects to a
+  CDN that answers range requests with permissive CORS. Each range read is two hops, and
+  the first counts against a per-visitor request quota.
+- **Publish with one commit, not through the file-system interface.** The fsspec
+  interface makes one commit per file. A sync is published as a single
+  `create_commit` against the expected parent commit, followed by a tag.
+- **An edition is a commit hash plus a tag.** Consumers pin the hash; Hugging Face's
+  per-file sha256 is a stable content hash that matches our own.
+- Limits are far above need (500 GB per file, under 100,000 files per repository).
+  Free public storage is described as best-effort. A DOI can be minted, and locks the
+  repository against deletion, renaming and visibility change.
+- DuckDB reads `hf://` paths natively.
+
+**How it is introduced.**
+
+1. **Mirror** (task H1). Git stays the source of truth; after a clean sync the changed
+   files are published to a **private** dataset in one commit, tagged, with a generated
+   dataset card. This proves the publish path without changing CI or review.
+2. **Switch** (task H2). `catalog/storage.yaml` makes Hugging Face the default base;
+   the sync workflow stops committing data to `main` and publishes an edition instead
+   (which replaces decision D7); `data/` in git shrinks to fixtures; CI reads the pinned
+   edition. Done only after the mirror has run cleanly for several syncs.
+
+**The web app keeps its own copy.** The Worker serves gold from its assets (later R2),
+built from a pinned edition. It does not read Hugging Face at run time: if Hugging Face
+were down the app would be down too, and every visitor's range reads would count
+against a quota.
+
+Conditions: a public dataset is public redistribution and has the same gate as making
+this repository public (South Australia's licence is still inferred, D5). If Hugging
+Face is unreachable during a sync, the sync fails with no partial edition and retries
+next run. Needs a namespace and a fine-grained write token for that one repository as
+the Actions secret `HF_TOKEN`; neither exists yet, so GitHub remains the working store.
+
+**Compute.** Not needed now. Embedding about 120,000 short records needs only a CPU
+runner with a small permissively licensed model. Hugging Face Jobs (billed per minute,
+needs a credit balance) is the candidate for batch GPU work such as the optional
+footprint job of SPEC-3D; nothing is committed to it.
 
 GitHub release assets have no filesystem library: they are read over HTTPS and written
 with `gh release upload` in a workflow step.
@@ -490,10 +615,10 @@ Parquet reader with in-memory filtering; do not start there.
 | Screen | Route | Content | State |
 |---|---|---|---|
 | Atlas | `#/` | map of sites coloured by status; view switch (abandoned, closed and rehabilitated by default, or all sites); filters for text, status, commodity, country, region; result count; list of the first 200 matches | built |
-| Site | `#/site/<ama_id>` | name, status, commodities, position with accuracy, description; **Sources** table: one row per member with source title, native id, raw status, match rule and score, link to the publisher; licence and attribution | panel built; route, source titles and links to build |
-| Licences and sources | `#/sources` | from `data/gold/sources.json`: per source publisher, licence, how the licence was confirmed, required attribution, last fetched, row counts, the status mapping table | data built; screen to build |
-| Data | `#/data` | file list with sizes, copy-paste DuckDB and Python snippets, a SQL box | to build |
-| About | `#/about` | what legacy means here, known gaps, safety notice | to build |
+| Site | `#/site/<ama_id>` | name, status, commodities, position with accuracy, description; **Sources** table: one row per member with source title, native id, match rule and score, licence and required attribution | built |
+| Licences and sources | `#/sources` | from `data/gold/sources.json`: per source publisher, licence, how the licence was confirmed, required attribution, last fetched, row counts, the status mapping table | built |
+| Data | `#/data` | file list with row counts, copy-paste DuckDB and Python snippets; the SQL box is a placeholder | built except the SQL box |
+| About | `#/about` | what legacy means here, known gaps, safety notice | built |
 
 Information design rules:
 
@@ -526,7 +651,7 @@ optional raw snapshot as a release asset.
 Secrets, all optional and all in GitHub Actions secrets, never in the repository:
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (deploy); later `R2_ACCESS_KEY_ID`,
 `R2_SECRET_ACCESS_KEY` and `R2_ACCOUNT_ID` (object storage) and `ANTHROPIC_API_KEY` (only
-if the optional mapping proposer of section 6.3 is built).
+if the optional mapping proposer of section 6.4 is built).
 
 Cost: no LLM calls. One CI run took about one minute of runner time for one source.
 
@@ -589,20 +714,20 @@ Do not:
   left existing data alone.
 - **Pipeline.** 76 buckets built by CocoIndex. For the first source, a repeat run
   (8 unchanged) and a cold-cache run produced identical SHA-256 for every data file.
-- **Gold.** 117,232 sites with coordinates, 48,359 flagged legacy. No cross-source
-  merging yet, so a mine listed by a state and by the federal layer appears twice.
+- **Gold.** 117,232 source rows with coordinates resolve to 115,997 sites, 47,650
+  flagged legacy. 1,235 federal rows merged into state rows; no state row merged with
+  another state's. Details and a review sample: `docs/resolution-report.md`.
 - **Sizes.** `data/` is 25 MB for all seven sources.
-- **Checks and tests.** 0 errors, 0 drift; 60 tests pass.
+- **Checks and tests.** 0 errors, 0 drift; 110 tests pass.
 - **GitHub Actions.** `ci` ran green on the pull request for the first source: the
   runner fetched SARIG, rebuilt everything and the Parquet matched the committed files.
 - **Static page.** Driven in headless Chromium from the repository layout and from the
-  built `dist/dossier-ama/` layout: default view 48,359 sites, all-sites view 117,232,
+  built `dist/dossier-ama/` layout: default view and all-sites view (48,359 and 117,232 sites before merging),
   region filter, text and commodity filter, site panel with its source row. No console
-  errors. Screenshot: `docs/img/slice-ui.png`.
-- **Delegation.** Tasks T1 and T2 were done by Sonnet sessions and passed their review
-  gates after corrections and decisions by the lead (DELEGATION.md).
+  errors. Screenshots: `docs/img/t4-*.png`.
+- **Delegation.** Tasks T1, T2, T4 and T7 (Sonnet) and T3 (Opus) passed their review gates after
+  corrections and decisions by the lead (DELEGATION.md).
 
 Not run or not built: `sync.yml` and `deploy.yml` on GitHub (the first needs to be on
-main, the second needs Cloudflare credentials); cross-source resolution; the storage
-port; features and tenements; every screen except the Atlas and the site panel; all of
+main, the second needs Cloudflare credentials);  features and tenements; all of
 SPEC-ANALYSIS and SPEC-3D beyond what those documents say was prototyped.

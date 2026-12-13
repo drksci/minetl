@@ -1,0 +1,46 @@
+# Universe of discourse: the controlled vocabulary every source is harmonised into.
+# Ported from Quinten's canonical ontology (quintology/enums.ts). Terms are never renamed or
+# reused; add terms, do not repurpose them.
+name: mining_era
+label: Mining Era
+description: Historical era of mining activity
+terms:
+  PREHISTORIC:
+    label: Prehistoric
+    description: Pre-recorded history mining
+  ANCIENT:
+    label: Ancient
+    description: Ancient civilizations (before 500 CE)
+  MEDIEVAL:
+    label: Medieval
+    description: Medieval period (500-1500 CE)
+  PRE_INDUSTRIAL:
+    label: Pre-Industrial
+    description: Before industrial revolution
+  EARLY_INDUSTRIAL:
+    label: Early Industrial
+    description: Early industrial period (1750-1850)
+  MID_INDUSTRIAL:
+    label: Mid Industrial
+    description: Mid industrial (1850-1900)
+  LATE_INDUSTRIAL:
+    label: Late Industrial
+    description: Late industrial (1900-1950)
+  POST_WAR:
+    label: Post-War
+    description: Post-WWII era (1945-1980)
+  MODERN:
+    label: Modern
+    description: Modern era (1980-2010)
+  CONTEMPORARY:
+    label: Contemporary
+    description: Contemporary (2010-present)
+  MIXED:
+    label: Mixed
+    description: Multiple eras of activity
+  OTHER:
+    label: Other
+    description: Other era not listed
+  UNKNOWN:
+    label: Unknown
+    description: Era not determined
