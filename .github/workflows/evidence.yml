@@ -83,7 +83,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
         run: uv run python -m ama.acquire.hub push "$BUCKET"
       - name: Regenerate the counts
-        run: uv run python -m ama.sync --completeness
+        run: uv run python -m ama.completeness
       - name: Open a pull request with the manifests and counts
         env:
           GH_TOKEN: ${{ github.token }}

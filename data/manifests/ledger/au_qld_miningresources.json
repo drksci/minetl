@@ -1,0 +1,540 @@
+{
+ "excluded": {
+  "0": "group layer: holds no rows of its own",
+  "11": "group layer: holds no rows of its own",
+  "13": "group layer: holds no rows of its own",
+  "18": "group layer: holds no rows of its own",
+  "201": "group layer: holds no rows of its own",
+  "35": "group layer: holds no rows of its own",
+  "5": "group layer: holds no rows of its own"
+ },
+ "problems": [],
+ "product": "au_qld_miningresources",
+ "reasons": [
+  "excluded_table",
+  "duplicate_row",
+  "no_key",
+  "failed_check",
+  "outside_country",
+  "withheld_by_licence",
+  "no_rule_yet",
+  "budget_reached",
+  "publisher_count_mismatch"
+ ],
+ "tables": {
+  "10": {
+   "stages": [
+    {
+     "count": 171,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 171,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 171,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 171,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "101": {
+   "stages": [
+    {
+     "count": 24,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 24,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 24,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 24,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "102": {
+   "stages": [
+    {
+     "count": 33,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 33,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 33,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 33,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "103": {
+   "stages": [
+    {
+     "count": 16,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 16,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 16,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 16,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "104": {
+   "stages": [
+    {
+     "count": 221,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 221,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 221,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 221,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "105": {
+   "stages": [
+    {
+     "count": 52,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 52,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 52,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 52,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "12": {
+   "stages": [
+    {
+     "count": 21380,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 21380,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 21380,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 21380,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "14": {
+   "stages": [
+    {
+     "count": 747,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 747,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 747,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 747,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "15": {
+   "stages": [
+    {
+     "count": 105,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 105,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 105,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 105,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "16": {
+   "stages": [
+    {
+     "count": 15317,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 15317,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 15317,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 15317,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "17": {
+   "stages": [
+    {
+     "count": 5209,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 5209,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 5209,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 5209,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "19": {
+   "stages": [
+    {
+     "count": 456,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 456,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 456,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 456,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "2": {
+   "stages": [
+    {
+     "count": 61,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 61,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 61,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 61,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "202": {
+   "stages": [
+    {
+     "count": 0,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "203": {
+   "stages": [
+    {
+     "count": 0,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "204": {
+   "stages": [
+    {
+     "count": 0,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "205": {
+   "stages": [
+    {
+     "count": 0,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "6": {
+   "stages": [
+    {
+     "count": 166,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 166,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 166,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 166,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "7": {
+   "stages": [
+    {
+     "count": 2,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "8": {
+   "stages": [
+    {
+     "count": 166,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 166,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 166,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 166,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "9": {
+   "stages": [
+    {
+     "count": 173,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 173,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 173,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 173,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  }
+ },
+ "totals": {
+  "excluded_tables": 7,
+  "rows_by_stage": {
+   "discovered": 44299,
+   "fetched": 44299,
+   "persisted": 44299,
+   "staged": 44299
+  },
+  "tables": 21
+ }
+}

@@ -229,13 +229,8 @@ def main(argv=None) -> int:
     ap.add_argument("--force", action="store_true", help="fetch even when the count and date are unchanged")
     ap.add_argument("--store", help="evidence base (path or fsspec URL); default catalog/storage.yaml")
     ap.add_argument("--pin-url", help="with one --product: store an owner-supplied copy fetched from this URL, only if it matches the pin")
-    ap.add_argument("--completeness", action="store_true", help="regenerate the evidence counts in docs/SOURCE-COMPLETENESS.md from the manifests and exit")
     ap.add_argument("--markdown", action="store_true", help="with --discover-only, print table rows for a pull request")
     a = ap.parse_args(argv)
-    if a.completeness:
-        from .acquire import completeness
-        print("docs/SOURCE-COMPLETENESS.md " + ("updated" if completeness.update() else "unchanged"))
-        return 0
     products = catalog.load()
     if a.pin_url:
         if not a.product or len(a.product) != 1 or a.product[0] not in products:

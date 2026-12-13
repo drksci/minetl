@@ -204,3 +204,18 @@ def test_an_existing_object_is_never_rewritten(tmp_path):
     mtime = path.stat().st_mtime_ns
     again = evidence.write_original(store, "p", b"abc", "bin")
     assert first.written and not again.written and first.uri == again.uri and path.stat().st_mtime_ns == mtime
+
+
+# -- the stage layer reads what the ArcGIS adapter stores ----------------------------
+
+def test_esri_geometry_becomes_geojson_with_holes_and_parts():
+    from ama.stage.extract import esri_to_geojson as g
+    assert g({"x": 1, "y": 2}) == {"type": "Point", "coordinates": [1, 2]}
+    assert g({"paths": [[[0, 0], [1, 1]]]})["type"] == "LineString"
+    outer = [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]]       # clockwise
+    hole = [[2, 2], [8, 2], [8, 8], [2, 8], [2, 2]]            # counter-clockwise
+    poly = g({"rings": [outer, hole]})
+    assert poly["type"] == "Polygon" and len(poly["coordinates"]) == 2
+    other = [[20, 0], [20, 5], [25, 5], [25, 0], [20, 0]]
+    assert g({"rings": [outer, hole, other]})["type"] == "MultiPolygon"
+    assert g({}) is None

@@ -8,3 +8,6 @@ drift-report.md
 dist/
 docs/ux/data/
 evidence/
+/stage/
+/profile/
+.cocoindex_stage_db/
