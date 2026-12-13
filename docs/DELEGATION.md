@@ -113,7 +113,7 @@ A session that needs a design choice stops and asks the lead (D84).
 | Layer | Scope (SPEC-INGEST sections) | Model | State |
 |---|---|---|---|
 | L1 Evidence | catalogue of products, adapters, access ladder, evidence store, manifests, `ama.sync`, the evidence workflow (4, 12, 13 items 1, 2, 9) | Sonnet medium | brief below |
-| L2 Stage and profile | lossless stage, column profiles, relationship discovery, record ledger, generated completeness matrix (5, 13) | Sonnet medium | after L1 |
+| L2 Stage and profile | lossless stage, column profiles, relationship discovery, record ledger, generated completeness matrix (5, 13) | Sonnet medium | built in parallel with L1 against L1's fixed file layout; draft pull request `claude/l2-stage`, awaiting the lead's review |
 | L3a Model design | attribute registry for the entity kinds, statement schema, Queensland mappings and reference records (6, 7, 13.2, 14) | Opus high | done: `docs/SPEC-MODEL.md`, `catalog/model/`, Queensland mappings and crosswalks |
 | L3b Model build | mapping engine, canonical tables, resolution on them, views that reproduce today's gold (6 to 9) | Sonnet medium | brief below; after L2 |
 | L4 Compiler and the rest of Australia | mapping compiler; every other product landed and mapped (7.2) | Sonnet medium builds; Opus high reviews mappings | after L3b |
@@ -204,6 +204,86 @@ six products with the publishers' counts (put the table in the pull request); a 
 services and reports rows equal to the publishers' counts; nothing under `data/` except `data/manifests/products/`
 changed; the handoff lists each product, the access step it needed, and anything not run.
 
+### L2. Stage and profile (Sonnet, medium)
+
+**Goal.** Every table of the evidence layer staged to Parquet without loss, profiled, related and accounted for, in a
+new CocoIndex app that leaves the existing one (`src/ama/pipeline.py`) untouched. Built in parallel with L1 against
+the evidence layout below, with synthetic fixtures; L1 owns `src/ama/acquire/`, `src/ama/sync.py` and
+`catalog/products/`, which L2 must not create or edit. Pace (owner, 2026-12-13, overrides AGENTS.md rule 3 for this
+work): plan the whole layer, build it in one pass, push once when it works; while iterating run only the layer's own
+tests, and run the full suite and `uv run python -m ama.checks` once before opening the pull request. Do not edit
+`.github/workflows/ci.yml` (L1 is changing it).
+
+**Input contract (what L1 writes).**
+- Evidence layer through the Store port, layer name `evidence`, default base `file://${REPO}/evidence` (git-ignored).
+  Originals: `<product>/<sha256>.<ext>`. Service tables: `<product>/<table>/<sha256>.ndjson.zst`, one canonical JSON
+  object per line with sorted keys: `{"id": <publisher key or null>, "geometry": <GeoJSON geometry in the layer's own
+  reference system, or null>, "properties": {<field>: <json scalar>}}`.
+- Manifest `data/manifests/products/<product>.json`: `{"product", "adapter", "tables": {<table id>: {"name",
+  "objects": [sha256...], "rows", "publisher_rows", "fields": [{"name","type"}...], "geometry_type", "crs",
+  "access_step", "fetched_at"}}, "originals": [{"sha256","ext","bytes","name"}], "excluded": {<table id>: reason}}`.
+  If L1's real manifest differs in detail, only the reader function changes: all manifest reading is in one module.
+
+**New.** `src/ama/stage/` (`__init__.py`, `manifest_reader.py`, `extract.py`, `stage.py`, `profile.py`, `relate.py`,
+`ledger.py`, `app.py`), `src/ama/completeness.py`, `tests/test_stage_*.py`, `tests/test_completeness.py`.
+**Changed.** `catalog/storage.yaml` (layers `stage` and `profile`, git-ignored local defaults), `.gitignore`,
+`pyproject.toml` and `uv.lock`, `docs/SOURCE-COMPLETENESS.md` (generated), `docs/COSTS.md` if a metered service is touched.
+
+**Do.**
+1. *Extractors* (`extract.py`), turning an original file into tables at stage time, each yielding (table name, rows as
+   dicts, declared fields if any): `zip` (every member, recursing into the others by extension); `csv`; `xlsx`;
+   `access` for `.mdb` and `.accdb` with mdbtools as a separate program (list tables with `mdb-tables -1`, one name
+   per line, because names contain spaces such as "Company reports"; export with `mdb-export`; staged row counts equal
+   `mdb-count`; skip system tables; memo and date fields survive); `ogr` for file geodatabase, GeoPackage, shapefile
+   and MapInfo through pyogrio or DuckDB spatial (whichever carries the drivers in its wheel). Check each tool's
+   current documentation. Unit-test offline what can be; the access extractor is tested only where mdbtools is
+   installed; build a fixture only if a permissively usable one can be made without committing publisher data.
+2. *Stage* (`stage.py`): every table to Parquet without loss. Columns are the publisher's names in the publisher's
+   order, typed from the declared fields where given, else inferred; a value that does not fit its column's type is
+   never dropped: it is kept as text in a sibling column `<name>__raw`. Add `_row` (the publisher's key if unique and
+   non-null for every row, else a declared composite, else a hash of the canonical row), `_geometry` (WKB), `_crs`,
+   and `_lon`, `_lat` for points (WGS84, via pyproj). Write GeoParquet metadata. Output
+   `stage/<product>/<table>/part-NNNN.parquet` in layer `stage`, deterministic bytes (`transform.to_parquet`'s
+   settings; sorted by `_row`), files under 25 MB. Stage manifest `data/manifests/stage/<product>.json` in git: per
+   table rows, columns with types, file hashes.
+3. *Profile* (`profile.py`): per column: type, fill count, distinct count, min and max for numbers and dates, length
+   distribution for text, the top value-shape patterns with counts (digits to 9, letters to A, punctuation kept), and
+   top values with counts only when the column has at most 200 distinct values (never free text or names). Output
+   `profile/<product>/<table>.json` in layer `profile` and a compact summary in the stage manifest.
+4. *Relationships* (`relate.py`), passes one and two of SPEC-INGEST section 5: declared (ArcGIS relationship classes,
+   Access relationships where mdbtools exposes them) and measured (candidate keys per table; for column pairs within
+   a product and against the keys of other staged products, the share of values that match and the cardinality, tried
+   directly and under normalisations: case, trimming and zero-padding, the last segment of a URI, the digits of a
+   string). Keep it tractable. Output `data/manifests/relations/<product>.json`: accepted candidates with match rates
+   and unmatched counts on each side. The inferred pass is a later layer.
+5. *Ledger* (`ledger.py`), SPEC-INGEST 13.1: per table, the stages discovered, fetched, persisted, staged, with the
+   number carried forward and the number stopped at each arrow by reason from a closed list. It must balance or the
+   run fails. The structure lets later layers add stages (mapped, resolved, in a view, on a card, and per extraction
+   facet) without changing it. Output `data/manifests/ledger/<product>.json`.
+6. *CocoIndex* (`app.py`): stage and profile run as memoised components, one per evidence object, in a new app that
+   leaves the existing one untouched and unaffected. Memo key: the object's hash and a stage version. Entry point
+   `python -m ama.stage [--product <id>]`.
+7. *Completeness* (`completeness.py`): `python -m ama.completeness [--check]` generates `docs/SOURCE-COMPLETENESS.md`
+   from the product catalogue (if present), product, stage, relation and ledger manifests, `catalog/sources/au.yaml`
+   and `data/manifests/*.json`, and the mapping files: one row per table of every product; columns raw landed,
+   staged, mapped, harmonised, in gold, in the explorer and site pages, text fields tagged, tests, notes; cells only
+   `done`, `partial (what is missing)` or `not started`. The hand-written rows of the earlier file for tables with no
+   manifest yet move to `docs/completeness-known.yaml`, which the generator reads, so nothing known is lost.
+8. *Tests* offline with synthetic evidence written through the Store: lossless round trip (every column and row back,
+   including odd values and nulls), type-misfit kept in `__raw`, mixed geometry types, `_row` stability across two
+   runs, identical bytes on a re-run, a second run doing no work, profile shapes, a measured relationship found under
+   a normalisation, a ledger that fails when a row goes missing.
+
+**Rules that matter most.** Print aggregates, never rows; never commit staged data or profiles with values from free
+text; do not touch `tests/test_data_contract.py`, `src/ama/schema.py`, `gold.py`, `fetch.py`, `pipeline.py`, or `data/`
+except `data/manifests/{stage,relations,ledger}/`; if a design choice is open choose the simplest thing that satisfies
+the brief and list it in the handoff; if it would change the contracts above, stop and ask the lead.
+
+**Done when.** Tests and checks pass; `python -m ama.stage` on synthetic evidence stages, profiles, relates and
+balances; `python -m ama.completeness --check` passes on the committed file. The handoff
+(`docs/handoffs/2026-12-13-l2-stage.md`) says what ran with counts, the choices made and what did not run. Draft
+pull request; not marked ready, not merged.
+
 ### L3b. Model build (Sonnet, medium)
 
 **Goal.** The canonical model of `docs/SPEC-MODEL.md` built and run for Queensland: statements, entities and
@@ -213,6 +293,13 @@ compatibility silver; the related views; the two Albion faults gone and held by 
 and 13. Depends on L2 being merged: it reads L2's staged tables (`_row`, `_ord`, publisher column names) and extends
 L2's record ledger with the mapped and resolved stages. If a staged table L2 writes differs from what a mapping file
 names (table id, column name), stop and report it; do not edit the mapping to fit without the lead.
+Two gaps against L2 as merged (#66), found by L3a after the merge: (a) L2 sorts staged rows by `_row`, which is a
+content hash for tables without a key, so the publisher's export order is lost; `Text` needs it (`text_join_v1`).
+Add `_ord` (int64, 0-based position in the extractor's output, which for mdb-export is deterministic per file) to
+`src/ama/stage/stage.py` beside `_row`, bump the stage version, and test it; this is the only change to L2's code
+this brief allows. (b) L2 names Access tables `<file>/<table>` (e.g. `MINOCC 2017.mdb/Location`); the mapping files
+key tables by the table name alone, so the loader matches a mapping table key against the last segment of the
+staged table id, and fails if two staged tables of one product share it.
 
 **New files.** `src/ama/model/` (`__init__.py`, `registry.py`, `crosswalk.py`, `statements.py`, `mapping2.py`,
 `rules/` one module per rule family (`production.py`, `resources.py`, `text.py`, `workings.py`, `names.py`,

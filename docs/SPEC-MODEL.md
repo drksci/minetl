@@ -675,7 +675,7 @@ What `gold.py` reads today, and where it comes from in the model:
 | M14 | PERSONAL NOTES and ABORIGINAL SIGNIFICANT SITE texts `publish: false` | publish | field staff notes and cultural information; **for the owner** |
 | M15 | Layers 14 to 17 `staged_only` with a union check | map them | they are filtered views of layer 12 |
 | M16 | Petroleum and KRA layers `staged_only` | map as sites or places | outside the atlas's scope; KRA areas may become a place layer later |
-| M17 | `_ord` (publisher row order) required from staging for `Text` | sort by content | order carries meaning for split texts; no sequence column exists |
+| M17 | `_ord` (publisher row order) required from staging for `Text` | sort by content | order carries meaning for split texts; no sequence column exists. L2 as merged (#66) sorts by `_row` and keeps no order: L3b adds `_ord` to staging (brief) |
 
 **For the lead to decide** (none changes SPEC-INGEST's architecture): M14 (publication of the two text kinds);
 whether the 9 sites only in the 2017 release should appear in public views at all (designed: yes, marked);
