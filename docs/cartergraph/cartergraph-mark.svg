@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Goldspur mark: three contour lines bending around a spur, with a dot at its toe">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cartergraph mark: three contour lines bending around a spur, with a dot at its toe">
   <!-- A spur on a contour map: contours bend downhill around the ridge. The dot is the find at its toe. -->
   <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
     <path d="M10 14 L32 30 L54 14"/>
