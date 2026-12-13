@@ -333,14 +333,21 @@ set from a first measurement.
 Depends on: S1, PM3. Nearby sites, same goldfield, maps and books that include a site,
 and the reverse links from maps and books.
 
-### H1. Publish to Hugging Face (Sonnet)
+### H1. Mirror to Hugging Face (Sonnet)
 
-Depends on: T7, C1. Read SPEC section 8.1. Files: `src/ama/publish.py`,
-`catalog/storage.yaml` (a commented `publish` target), the dataset-card generator,
-tests, a step in `sync.yml` that runs only when `HF_TOKEN` is set. Verify
-`huggingface_hub` and `HfFileSystem` against current documentation first. The store
-contract tests run against Hugging Face only when a token is present; without one the
-publish step is skipped with a notice, never failed. The dataset is created private.
+Depends on: T7, C1. Read SPEC section 8.1 and `docs/research/huggingface.md`. Files:
+`src/ama/publish.py`, the dataset-card generator, tests, a step in `sync.yml` that runs
+only when `HF_TOKEN` is set. Publish with one `create_commit` against the expected
+parent plus a tag, never through per-file file-system writes; verify the calls against
+current `huggingface_hub` documentation first. Without a token the step is skipped with
+a notice. The dataset is created private.
+
+### H2. Switch the canonical store to Hugging Face (Sonnet; reviewed by the lead)
+
+Depends on: H1 having run cleanly for several syncs, and the owner's go-ahead. Make
+Hugging Face the default base in `catalog/storage.yaml`, publish editions instead of
+committing data to `main`, reduce `data/` in git to fixtures, pin the edition in CI and
+in the site build.
 
 ### F1. Inferred disturbance footprints, experimental (Opus; reviewed by the lead)
 

@@ -471,41 +471,62 @@ over `memory://` and a temporary `file://`; MinIO only when an env var opts in):
 11. `public_url` follows the configured `public` base;
 12. a read-only backend raises a typed error on write.
 
-### 8.1 Hugging Face as the published home of the data
+### 8.1 Hugging Face as the canonical data store
 
-Proposed by the owner; specified here, not built. Hugging Face fits the port directly:
-its `HfFileSystem` is an fsspec filesystem (`hf://datasets/<namespace>/<name>/...`), so
-it is one more base in `catalog/storage.yaml`, and DuckDB 2 reads `hf://` paths natively
-(both read in Hugging Face's current documentation; neither exercised here).
+Proposed by the owner; decided (DECISIONS D33), not built. The evaluation, with what was
+read in current documentation and what was tested, is
+[research/huggingface.md](research/huggingface.md).
 
-| Hugging Face product | Used for | Why |
-|---|---|---|
-| A **dataset repository** (versioned, with a dataset viewer) | the published copy of bronze, silver, gold and the cards | anyone can browse it, query it with DuckDB or load it in Python without cloning this repository; every sync is a commit there, so versions are citable |
-| A **storage bucket** (unversioned, S3-compatible) or a second dataset | large derived files: overlays, tile packs, map and book PDFs | nothing large has to live in git or in Worker assets |
+**End state.** A Hugging Face dataset repository is the canonical home of every data
+layer (bronze, silver, gold, derived products, cards, editions). GitHub keeps code,
+specs, workflows, the catalogue and small test fixtures. The storage port stays the only
+seam, so local disk and in-memory backends remain for tests.
 
-Documented limits are far above what AMA needs: 500 GB per file, under 10,000 files per
-folder and under 100,000 per repository recommended.
+| Hugging Face product | Used for |
+|---|---|
+| A **dataset repository** (versioned, with a viewer) | all Parquet layers and cards; each sync is one commit and one tag |
+| A **storage bucket** (unversioned, S3-compatible) or a second dataset | large derived files: overlays, tile packs, map and book PDFs |
 
-How it is introduced, in two steps so nothing depends on it prematurely:
+What the evaluation established:
 
-1. **Mirror.** Git stays the source of truth. After a clean sync, `python -m ama.publish`
-   copies changed files through the port to the dataset repository (compared by our
-   sha256), and writes the dataset card (`README.md` with its metadata block) from the
-   licence bibliography and the dataset cards of SPEC-CARDS. Start with the dataset
-   **private**.
-2. **Move.** A layer that outgrows git (bronze first, then anything raster) is switched
-   to live only on Hugging Face by changing its base in `catalog/storage.yaml`; git
-   keeps its manifest and hashes.
+- **Reads from a browser on another origin work.** Tested: the file URL redirects to a
+  CDN that answers range requests with permissive CORS. Each range read is two hops, and
+  the first counts against a per-visitor request quota.
+- **Publish with one commit, not through the file-system interface.** The fsspec
+  interface makes one commit per file. A sync is published as a single
+  `create_commit` against the expected parent commit, followed by a tag.
+- **An edition is a commit hash plus a tag.** Consumers pin the hash; Hugging Face's
+  per-file sha256 is a stable content hash that matches our own.
+- Limits are far above need (500 GB per file, under 100,000 files per repository).
+  Free public storage is described as best-effort. A DOI can be minted, and locks the
+  repository against deletion, renaming and visibility change.
+- DuckDB reads `hf://` paths natively.
 
-Conditions:
+**How it is introduced.**
 
-- A public Hugging Face dataset is public redistribution, so it has the same gate as
-  making this repository public: every included source must be `redistribute: true`
-  with its licence confirmed (South Australia is still inferred, DECISIONS D5).
-- The web app keeps reading its own copy of gold from the Worker's assets. Whether a
-  browser can range-read Parquet from Hugging Face cross-origin was not checked.
-- Needs a namespace (user or organisation) and a write token as the Actions secret
-  `HF_TOKEN`. Neither exists yet.
+1. **Mirror** (task H1). Git stays the source of truth; after a clean sync the changed
+   files are published to a **private** dataset in one commit, tagged, with a generated
+   dataset card. This proves the publish path without changing CI or review.
+2. **Switch** (task H2). `catalog/storage.yaml` makes Hugging Face the default base;
+   the sync workflow stops committing data to `main` and publishes an edition instead
+   (which replaces decision D7); `data/` in git shrinks to fixtures; CI reads the pinned
+   edition. Done only after the mirror has run cleanly for several syncs.
+
+**The web app keeps its own copy.** The Worker serves gold from its assets (later R2),
+built from a pinned edition. It does not read Hugging Face at run time: if Hugging Face
+were down the app would be down too, and every visitor's range reads would count
+against a quota.
+
+Conditions: a public dataset is public redistribution and has the same gate as making
+this repository public (South Australia's licence is still inferred, D5). If Hugging
+Face is unreachable during a sync, the sync fails with no partial edition and retries
+next run. Needs a namespace and a fine-grained write token for that one repository as
+the Actions secret `HF_TOKEN`; neither exists yet, so GitHub remains the working store.
+
+**Compute.** Not needed now. Embedding about 120,000 short records needs only a CPU
+runner with a small permissively licensed model. Hugging Face Jobs (billed per minute,
+needs a credit balance) is the candidate for batch GPU work such as the optional
+footprint job of SPEC-3D; nothing is committed to it.
 
 GitHub release assets have no filesystem library: they are read over HTTPS and written
 with `gh release upload` in a workflow step.
