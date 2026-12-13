@@ -1,0 +1,43 @@
+{
+  "buckets": {
+    "bucket-00.ndjson": "7d9633d2837aaf714af86da3cdbdc0156dc263670af1bc5bdedfe27572a48904",
+    "bucket-01.ndjson": "70fe985a045a5ed1deec0dd4331498a3cfe4262462c4b58921b0b6293acadde4",
+    "bucket-02.ndjson": "70d613d4f53ccc447670812b70c411c6b3157c51dfd8dae3d10bc292ed9e7fef",
+    "bucket-03.ndjson": "9142112b2f221cdc745a2a61e6a34867d01ff90aae1c423e06dc5a2cc4de9763",
+    "bucket-04.ndjson": "3628b06f78ddce07da433671f313eab6d73e27f6829188d461402273aef5bfc1",
+    "bucket-05.ndjson": "7cdb2be5cd17895e0d977395c151e3479f1ea3b57f522921b9c187faa590dc40",
+    "bucket-06.ndjson": "953a8cdb6372a4c82c6415ccb51dd7f27b92203cde779c4a3bcbb9bdb2880aa4",
+    "bucket-07.ndjson": "4f5a9b2a41ccda8c21e21cc6f44f52fd6e90cb94183e2d666df95b8b71fc11be"
+  },
+  "content_sha256": "9dec18c643fd60a5bfe8125c0405de22c38380e3b325e2b9cdbc4cde3e2bf5c1",
+  "extra_rows_sharing_native_id": 0,
+  "fetched_at": "2026-12-13T09:03:39Z",
+  "previous_rows": 13811,
+  "previous_schema": {
+    "@featureType": "string",
+    "identifier": "string",
+    "name": "string",
+    "observationMethod": "string",
+    "positionalAccuracy": "string",
+    "source": "string",
+    "specification_uri": "string",
+    "status": "string",
+    "status_uri": "string"
+  },
+  "rows": 13811,
+  "schema": {
+    "@featureType": "string",
+    "identifier": "string",
+    "name": "string",
+    "observationMethod": "string",
+    "positionalAccuracy": "string",
+    "source": "string",
+    "specification_uri": "string",
+    "status": "string",
+    "status_uri": "string"
+  },
+  "sites": 13811,
+  "source_id": "au_nsw_mineview",
+  "type_name": "erl:MineView",
+  "url": "https://gs.geoscience.nsw.gov.au/geoserver/ows"
+}

@@ -1,0 +1,8 @@
+raw/
+.cocoindex_db/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+drift-report.md
+dist/

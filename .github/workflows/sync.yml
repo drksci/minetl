@@ -1,0 +1,70 @@
+name: sync
+# Mirror every source, rebuild Parquet, commit what changed.
+#   clean run            -> commit to main
+#   drift (needs human)  -> push branch sync/<run id>, open an issue; main untouched
+#   error                -> fail, nothing committed
+on:
+  schedule:
+    - cron: "17 18 * * 0" # Mondays ~04:17 AEST
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "Space-separated source ids (blank = all)"
+        required: false
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      # raw/ and .cocoindex_db/ MUST be cached together (see docs/SPEC.md section 5).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            raw
+            .cocoindex_db
+          key: ama-state-${{ github.run_id }}
+          restore-keys: ama-state-
+      - name: Fetch
+        env:
+          SOURCES: ${{ inputs.sources }}
+        run: uv run python -m ama.fetch $SOURCES || echo "failed=1" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          uv run python -m ama.pipeline
+          uv run python -m ama.gold
+          uv run python -m ama.licences
+          uv run python -m ama.checks
+      - name: Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "ama-sync[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/LICENCES.md
+          if git diff --cached --quiet; then echo "No data changes."; else
+            if [ -f drift-report.md ]; then
+              branch="sync/${{ github.run_id }}"
+              git switch -c "$branch"
+              git commit -m "data: sync (drift, needs review)"
+              git push origin "$branch"
+              printf '\nProposed data is on branch `%s`. Compare: %s/compare/main...%s\n' "$branch" "${{ github.server_url }}/${{ github.repository }}" "$branch" >> drift-report.md
+            else
+              git commit -m "data: sync $(date -u +%F)"
+              git push origin HEAD:main
+            fi
+          fi
+          if [ -f drift-report.md ]; then
+            gh issue create --title "Source drift detected $(date -u +%F)" --label drift --body-file drift-report.md
+          fi
+          if [ -n "$failed" ]; then echo "::error::one or more sources failed to fetch (see Fetch step)"; exit 1; fi

@@ -1,0 +1,47 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run pytest -q
+      - name: Checks pass on committed data
+        run: uv run python -m ama.checks
+      # End-to-end rebuild from upstream. Upstream may be down or may have changed since
+      # the last sync, so this job reports instead of failing on either.
+      - name: Fetch all sources
+        id: fetch
+        continue-on-error: true
+        run: uv run python -m ama.fetch
+      - name: Rebuild bronze, silver, gold
+        if: steps.fetch.outcome == 'success'
+        run: |
+          uv run python -m ama.pipeline
+          uv run python -m ama.gold
+          uv run python -m ama.licences
+          uv run python -m ama.checks
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "### End-to-end rebuild"
+            echo "fetch: ${{ steps.fetch.outcome }}"
+            echo '```'
+            git status --porcelain -- data | head -50
+            echo '```'
+            echo "(empty block above = rebuilt Parquet is byte-identical to the committed Parquet)"
+          } >> "$GITHUB_STEP_SUMMARY"

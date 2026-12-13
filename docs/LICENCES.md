@@ -1,0 +1,77 @@
+# Licences and sources
+
+Generated from `catalog/sources/` by `python -m ama.licences`. Do not edit.
+
+Each record in this dataset carries the id and licence of the source it came from.
+Upstream terms govern upstream data; see `LICENSE-DATA`. This is a reading of
+published terms, not legal advice.
+
+## SA Mines and Mineral Deposits (SARIG MINDEP)
+
+- Source id: `au_sa_mindep`
+- Publisher: Geological Survey of South Australia, Department for Energy and Mining
+- Endpoint: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **inferred**, checked 2026-12-13. WFS capabilities state fees NONE and access constraints NONE. The publisher releases its sibling SARIG datasets (major mines, tenements, drillholes) on data.sa.gov.au as Creative Commons Attribution. No licence statement was found for this exact layer. (https://data.sa.gov.au/data/dataset/south-australian-major-mines-quarries)
+- Required attribution: Department for Energy and Mining, the Government of South Australia, Mines and Mineral Deposits, sourced from SARIG
+- Committed to this repository: yes
+
+## Queensland Mines and Mineral Occurrences (MINOCC)
+
+- Source id: `au_qld_minocc`
+- Publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+- Endpoint: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12 (arcgis)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0. (https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series)
+- Required attribution: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026
+- Committed to this repository: yes
+
+## Northern Territory Mineral Occurrences (MODAT)
+
+- Source id: `au_nt_modat`
+- Publisher: Northern Territory Geological Survey
+- Endpoint: https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip (csv_zip)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. NTLIS metadata states CC BY 4.0 International, on the condition that the Northern Territory of Australia (Northern Territory Geological Survey) is attributed. (https://data.nt.gov.au/)
+- Required attribution: Northern Territory of Australia (Northern Territory Geological Survey)
+- Committed to this repository: yes
+
+## NSW Mines (Geological Survey of NSW MineView)
+
+- Source id: `au_nsw_mineview`
+- Publisher: Geological Survey of NSW
+- Endpoint: https://gs.geoscience.nsw.gov.au/geoserver/ows (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The publisher's own WFS GetCapabilities (service metadata) gives AccessConstraints 'CC-BY-4.0 International Attribution' and Fees NONE. No attribution wording beyond naming the Geological Survey of NSW was found; no separate catalogue record for this layer was located. (https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities)
+- Required attribution: Geological Survey of NSW
+- Committed to this repository: yes
+
+## WA MINEDEX mines and mineral deposits
+
+- Source id: `au_wa_minedex`
+- Publisher: Department of Energy, Mines, Industry Regulation and Safety (Western Australia)
+- Endpoint: https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0 (arcgis)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The WA data catalogue record minedex-dmirs-001 (Minedex DMIRS-001, owner Department of Energy, Mines, Industry Regulation and Safety) lists Creative Commons Attribution 4.0. The ArcGIS layer's own copyright text only says 'SLIP / DMIRS'; the attribution wording here follows the State convention and is not a quoted publisher instruction. (https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001)
+- Required attribution: © State of Western Australia (Department of Energy, Mines, Industry Regulation and Safety)
+- Committed to this repository: yes
+
+## Victoria Mines and Mineral Occurrence Sites (MINSITE)
+
+- Source id: `au_vic_minsite`
+- Publisher: Department of Energy, Environment and Climate Action (Victoria)
+- Endpoint: https://opendata.maps.vic.gov.au/geoserver/wfs (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The Victorian data catalogue record mines-and-mineral-occurrence-sites lists Creative Commons Attribution 4.0 International; its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text. (https://discover.data.vic.gov.au/dataset/mines-and-mineral-occurrence-sites)
+- Required attribution: Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action
+- Committed to this repository: yes
+
+## Geoscience Australia Mineral Deposits and Mines (MineView, OZMIN)
+
+- Source id: `au_nat_mineview`
+- Publisher: Geoscience Australia
+- Endpoint: https://services.ga.gov.au/gis/earthresource/ows (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The publisher's own WFS GetCapabilities states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE. (https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities)
+- Required attribution: Copyright Commonwealth of Australia (Geoscience Australia) 2022
+- Committed to this repository: yes

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abandoned Mines Atlas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root { --bg:#fbfaf7; --fg:#1d1b18; --muted:#6b665e; --line:#dcd7cd; --panel:#fff; --accent:#9a4a16;
+          --ABANDONED:#b3402a; --CLOSED:#8a6d1f; --REHABILITATED:#2f7a4d; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171614; --fg:#ece8e0; --muted:#a09a8f; --line:#38352f; --panel:#201f1c; --accent:#e0915a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; }
+  h1 { font-size:18px; margin:0; }
+  #stats { color:var(--muted); }
+  #filters { padding:10px 16px; display:flex; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--line); }
+  #filters input, #filters select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:4px; background:var(--panel); color:var(--fg); }
+  #filters input { flex:1 1 180px; min-width:0; }
+  main { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); height:calc(100vh - 110px); min-height:480px; }
+  #map { min-height:280px; }
+  #side { overflow:auto; border-left:1px solid var(--line); }
+  @media (max-width:760px) { main { grid-template-columns:1fr; height:auto; } #map { height:55vh; } #side { border-left:0; border-top:1px solid var(--line); } }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { position:sticky; top:0; background:var(--bg); font-weight:600; color:var(--muted); font-size:12px; }
+  tbody tr { cursor:pointer; } tbody tr:hover { background:var(--panel); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  #detail { padding:12px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  #detail h2 { margin:0 0 4px; font-size:16px; } #detail dl { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:8px 0 0; }
+  #detail dt { color:var(--muted); } #detail dd { margin:0; overflow-wrap:anywhere; }
+  #msg { padding:16px; color:var(--muted); }
+  footer { padding:10px 16px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header><h1>Abandoned Mines Atlas</h1><span id="stats">Loading data…</span></header>
+<div id="filters">
+  <input id="q" type="search" placeholder="Search name or AMA id" aria-label="Search">
+  <select id="view" aria-label="View"><option value="legacy">Abandoned, closed, rehabilitated</option><option value="all">All mine sites and occurrences</option></select>
+  <select id="status" aria-label="Status"><option value="">Any status</option></select>
+  <select id="commodity" aria-label="Commodity"><option value="">Any commodity</option></select>
+  <select id="country" aria-label="Country"><option value="">All countries</option></select>
+  <select id="admin1" aria-label="Region"><option value="">All regions</option></select>
+</div>
+<main>
+  <div id="map"></div>
+  <div id="side">
+    <div id="detail" hidden></div>
+    <div id="msg">Loading…</div>
+    <table hidden><thead><tr><th>Site</th><th>Status</th><th>Commodities</th><th>Region</th></tr></thead><tbody></tbody></table>
+  </div>
+</main>
+<footer>Mine sites and mineral occurrences harmonised from open government datasets, each CC BY 4.0; the default view shows closed, abandoned and rehabilitated sites. Every record lists its sources. Not for navigation or safety decisions: old workings are dangerous and positions can be wrong.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module">
+import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm";
+
+const DATA = new URL("data/", location.href).href;   // site/data -> ../data (symlink; copied on deploy)
+const COLORS = { ABANDONED:"#b3402a", CLOSED:"#8a6d1f", REHABILITATED:"#2f7a4d" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const rows = (t) => t.toArray().map((r) => r.toJSON());
+
+async function openDb() {
+  const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+  const worker = new Worker(URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type:"text/javascript" })));
+  const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING), worker);
+  await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+  const conn = await db.connect();
+  const index = await (await fetch(`${DATA}gold/index.json`)).json();   // HTTP readers cannot glob
+  const files = index.sites.map((e) => `'${DATA}gold/${e.path}'`).join(", ");
+  await conn.query(`CREATE TABLE sites AS SELECT * FROM read_parquet([${files}])`);
+  await conn.query(`CREATE VIEW members AS SELECT * FROM read_parquet('${DATA}gold/site_members.parquet')`);
+  return conn;
+}
+
+const map = new maplibregl.Map({
+  container:"map", center:[0, 10], zoom:1,
+  style:{ version:8, sources:{ osm:{ type:"raster", tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize:256, attribution:"© OpenStreetMap contributors" } },
+          layers:[{ id:"osm", type:"raster", source:"osm" }] },
+});
+map.addControl(new maplibregl.NavigationControl(), "top-right");
+const mapReady = new Promise((res) => map.on("load", res));
+
+let conn;
+async function refresh() {
+  const where = [], args = [];
+  if ($("q").value.trim()) { where.push("(name ILIKE ? OR ama_id ILIKE ? OR array_to_string(alt_names, ' ') ILIKE ?)"); const p = `%${$("q").value.trim()}%`; args.push(p, p, p); }
+  if ($("view").value === "legacy") where.push("is_legacy");
+  if ($("status").value) { where.push("status = ?"); args.push($("status").value); }
+  if ($("commodity").value) { where.push("list_contains(commodity_codes, ?)"); args.push($("commodity").value); }
+  if ($("country").value) { where.push("country = ?"); args.push($("country").value); }
+  if ($("admin1").value) { where.push("admin1 = ?"); args.push($("admin1").value); }
+  const w = where.length ? "WHERE " + where.join(" AND ") : "";
+  const stmt = await conn.prepare(`SELECT ama_id, name, status, array_to_string(commodity_codes, ', ') AS commodities, coalesce(admin1, country) AS region, lon, lat FROM sites ${w} ORDER BY name`);
+  const all = rows(await stmt.query(...args));
+  await stmt.close();
+  $("stats").textContent = `${all.length.toLocaleString()} sites shown`;
+  $("msg").hidden = all.length > 0; $("msg").textContent = "No sites match these filters.";
+  document.querySelector("table").hidden = all.length === 0;
+  document.querySelector("tbody").innerHTML = all.slice(0, 200).map((r) =>
+    `<tr data-id="${esc(r.ama_id)}"><td>${esc(r.name || "(unnamed)")}</td><td><span class="dot" style="background:${COLORS[r.status] || "#777"}"></span>${esc(r.status)}</td><td>${esc(r.commodities)}</td><td>${esc(r.region)}</td></tr>`).join("");
+  await mapReady;
+  map.getSource("sites").setData({ type:"FeatureCollection", features: all.map((r) => ({ type:"Feature", geometry:{ type:"Point", coordinates:[r.lon, r.lat] }, properties:{ ama_id:r.ama_id, status:r.status } })) });
+}
+
+async function showDetail(id) {
+  const stmt = await conn.prepare(`SELECT * EXCLUDE (alt_names, commodity_codes, sources, licences), array_to_string(alt_names, '; ') AS alt, array_to_string(commodity_codes, ', ') AS commodities, array_to_string(licences, ', ') AS lic FROM sites WHERE ama_id = ?`);
+  const [s] = rows(await stmt.query(id)); await stmt.close();
+  const m = await conn.prepare(`SELECT site_uid, match_rule, match_score FROM members WHERE ama_id = ? ORDER BY site_uid`);
+  const members = rows(await m.query(id)); await m.close();
+  if (!s) return;
+  $("detail").hidden = false;
+  $("detail").innerHTML = `<h2>${esc(s.name || "(unnamed)")}</h2><div>${esc(s.ama_id)} · ${esc(s.status)} · ${esc(s.admin1 || s.country)}</div>
+    <dl><dt>Commodities</dt><dd>${esc(s.commodities) || "–"}</dd><dt>Working</dt><dd>${esc(s.working_type) || "–"}</dd>
+    <dt>Also known as</dt><dd>${esc(s.alt) || "–"}</dd><dt>Discovered</dt><dd>${esc(s.discovery_year) || "–"}</dd>
+    <dt>Position</dt><dd>${Number(s.lat).toFixed(5)}, ${Number(s.lon).toFixed(5)}${s.coord_accuracy_m != null ? ` (±${esc(s.coord_accuracy_m)} m)` : ""}</dd>
+    <dt>Description</dt><dd>${esc(s.description) || "–"}</dd>
+    <dt>Sources</dt><dd>${members.map((x) => `${esc(x.site_uid)} <small>(${esc(x.match_rule)})</small>`).join("<br>")}</dd><dt>Licence</dt><dd>${esc(s.lic)}</dd></dl>`;
+  map.flyTo({ center:[s.lon, s.lat], zoom:Math.max(map.getZoom(), 10) });
+  $("side").scrollTop = 0;
+}
+
+try {
+  conn = await openDb();
+  for (const [id, col, from] of [["status", "status", "sites"], ["commodity", "c", "(SELECT unnest(commodity_codes) AS c FROM sites)"], ["country", "country", "sites"], ["admin1", "admin1", "sites"]]) {
+    const opts = rows(await conn.query(`SELECT ${col}, count(*) AS n FROM ${from} GROUP BY 1 ORDER BY n DESC, 1`));
+    $(id).insertAdjacentHTML("beforeend", opts.filter((o) => o[col] != null).map((o) => `<option value="${esc(o[col])}">${esc(o[col])} (${Number(o.n).toLocaleString()})</option>`).join(""));
+  }
+  await mapReady;
+  map.addSource("sites", { type:"geojson", data:{ type:"FeatureCollection", features:[] } });
+  map.addLayer({ id:"sites", type:"circle", source:"sites", paint:{ "circle-radius":["interpolate", ["linear"], ["zoom"], 3, 2, 10, 5], "circle-opacity":0.8, "circle-stroke-width":0.5, "circle-stroke-color":"#fff",
+    "circle-color":["match", ["get", "status"], "ABANDONED", COLORS.ABANDONED, "CLOSED", COLORS.CLOSED, "REHABILITATED", COLORS.REHABILITATED, "#777"] } });
+  map.on("click", "sites", (e) => showDetail(e.features[0].properties.ama_id));
+  map.on("mouseenter", "sites", () => (map.getCanvas().style.cursor = "pointer"));
+  map.on("mouseleave", "sites", () => (map.getCanvas().style.cursor = ""));
+  document.querySelector("tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr"); if (tr) showDetail(tr.dataset.id); });
+  let t; for (const id of ["q", "view", "status", "commodity", "country", "admin1"]) $(id).addEventListener("input", () => { clearTimeout(t); t = setTimeout(refresh, 150); });
+  await refresh();
+  const [b] = rows(await conn.query("SELECT min(lon) x0, min(lat) y0, max(lon) x1, max(lat) y1 FROM sites"));
+  if (b && b.x0 != null) map.fitBounds([[b.x0, b.y0], [b.x1, b.y1]], { padding:30, animate:false });   // no country is assumed
+  document.body.dataset.ready = "1";
+} catch (err) {
+  $("stats").textContent = "Could not load data"; $("msg").hidden = false; $("msg").textContent = String(err); console.error(err);
+}
+</script>
+</body>
+</html>

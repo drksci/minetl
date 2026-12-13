@@ -1,0 +1,173 @@
+# Source catalogue for Australia (one file per country: catalog/sources/<iso2>.yaml).
+# id = <iso 3166-1 alpha-2, lower>_<region or 'nat'>_<dataset>, globally unique.
+# Licence must be recorded and redistribution confirmed BEFORE `redistribute: true`;
+# sources with `redistribute: false` are processed in CI but their Parquet is not committed.
+au_sa_mindep:
+  title: SA Mines and Mineral Deposits (SARIG MINDEP)
+  publisher: Geological Survey of South Australia, Department for Energy and Mining
+  country: AU
+  admin1: AU-SA
+  priority: 10
+  kind: wfs
+  url: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs
+  type_name: mines_and_mineral_deposits:all_mines_and_mineral_deposits
+  native_id: mineral_deposit_no
+  page_size: 2000
+  buckets: 8
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Department for Energy and Mining, the Government of South Australia, Mines and Mineral Deposits, sourced from SARIG"
+  redistribute: true
+  licence_evidence: inferred          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "WFS capabilities state fees NONE and access constraints NONE. The publisher releases its sibling SARIG datasets (major mines, tenements, drillholes) on data.sa.gov.au as Creative Commons Attribution. No licence statement was found for this exact layer."
+  licence_statement_url: https://data.sa.gov.au/data/dataset/south-australian-major-mines-quarries
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_qld_minocc:
+  title: Queensland Mines and Mineral Occurrences (MINOCC)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 20
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12
+  native_id: site_no
+  page_size: 2000
+  buckets: 16
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_nt_modat:
+  title: Northern Territory Mineral Occurrences (MODAT)
+  publisher: Northern Territory Geological Survey
+  country: AU
+  admin1: AU-NT
+  priority: 30
+  kind: csv_zip
+  url: https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip
+  member: MINERALOCCURRENCES.csv
+  encoding: utf-8-sig
+  coords: {easting: EASTING, northing: NORTHING, zone: ZONE_MGA, epsg_base: 28300, to_epsg: 4283}  # MGA94 zone NN = EPSG:283NN
+  native_id: MODAT_ID
+  buckets: 2
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Northern Territory of Australia (Northern Territory Geological Survey)"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "NTLIS metadata states CC BY 4.0 International, on the condition that the Northern Territory of Australia (Northern Territory Geological Survey) is attributed."
+  licence_statement_url: https://data.nt.gov.au/
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_wa_minedex:
+  title: WA MINEDEX mines and mineral deposits
+  publisher: Department of Energy, Mines, Industry Regulation and Safety (Western Australia)
+  country: AU
+  admin1: AU-WA
+  priority: 50
+  kind: arcgis
+  url: https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0
+  native_id: site_code
+  page_size: 5000
+  buckets: 32
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Western Australia (Department of Energy, Mines, Industry Regulation and Safety)"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The WA data catalogue record minedex-dmirs-001 (Minedex DMIRS-001, owner Department of Energy, Mines, Industry Regulation and Safety) lists Creative Commons Attribution 4.0. The ArcGIS layer's own copyright text only says 'SLIP / DMIRS'; the attribution wording here follows the State convention and is not a quoted publisher instruction."
+  licence_statement_url: https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_vic_minsite:
+  title: Victoria Mines and Mineral Occurrence Sites (MINSITE)
+  publisher: Department of Energy, Environment and Climate Action (Victoria)
+  country: AU
+  admin1: AU-VIC
+  priority: 60
+  kind: wfs
+  url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  type_name: open-data-platform:minsite
+  native_id: siteid
+  page_size: 5000
+  buckets: 8
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The Victorian data catalogue record mines-and-mineral-occurrence-sites lists Creative Commons Attribution 4.0 International; its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text."
+  licence_statement_url: https://discover.data.vic.gov.au/dataset/mines-and-mineral-occurrence-sites
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+  status_available: false
+au_nsw_mineview:
+  title: NSW Mines (Geological Survey of NSW MineView)
+  publisher: Geological Survey of NSW
+  country: AU
+  admin1: AU-NSW
+  priority: 40
+  kind: wfs
+  url: https://gs.geoscience.nsw.gov.au/geoserver/ows
+  type_name: erl:MineView
+  native_id: identifier
+  native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
+  min_in_bbox: 0.98
+  min_in_bbox_reason: "157 of 13,811 rows have no geometry in the source"
+  min_named: 0.84
+  min_named_reason: "2,074 of 13,811 rows have no name in the source"
+  page_size: 2000
+  buckets: 8
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Geological Survey of NSW"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The publisher's own WFS GetCapabilities (service metadata) gives AccessConstraints 'CC-BY-4.0 International Attribution' and Fees NONE. No attribution wording beyond naming the Geological Survey of NSW was found; no separate catalogue record for this layer was located."
+  licence_statement_url: https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_nat_mineview:
+  title: Geoscience Australia Mineral Deposits and Mines (MineView, OZMIN)
+  publisher: Geoscience Australia
+  country: AU
+  admin1: null
+  priority: 90
+  kind: wfs
+  url: https://services.ga.gov.au/gis/earthresource/ows
+  type_name: erl:MineView
+  native_id: identifier
+  native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
+  min_in_bbox: 0.96
+  min_in_bbox_reason: "91 of 2,553 rows are mines outside Australia; their country is left null"
+  page_size: 2000
+  buckets: 2
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright Commonwealth of Australia (Geoscience Australia) 2022"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The publisher's own WFS GetCapabilities states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE."
+  licence_statement_url: https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&request=GetCapabilities
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives

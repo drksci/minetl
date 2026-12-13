@@ -1,0 +1,41 @@
+name: deploy
+# Publishes the static explorer to Cloudflare Workers (workers.dev preview URL).
+# Needs two repository secrets; without them the job is skipped, never failed:
+#   CLOUDFLARE_API_TOKEN   (Workers Scripts: Edit)   CLOUDFLARE_ACCOUNT_ID
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "data/gold/**", "wrangler.jsonc", "scripts/build_site.sh"]
+  pull_request:
+    paths: ["site/**", "wrangler.jsonc", "scripts/build_site.sh"]
+  workflow_dispatch:
+    inputs:
+      production:
+        description: "Deploy the production environment (adds the drksci.com/dossier-ama routes). Owner go-ahead required."
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/build_site.sh
+      - name: Deploy (main) or upload a preview version (pull request)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          if [ "${{ inputs.production }}" = "true" ]; then
+            npx --yes wrangler@4 deploy --env production
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            npx --yes wrangler@4 versions upload
+          else
+            npx --yes wrangler@4 deploy
+          fi
+      - name: Skipped
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN is not set; built dist/ but did not deploy."

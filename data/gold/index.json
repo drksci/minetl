@@ -1,0 +1,62 @@
+{
+  "members": "site_members.parquet",
+  "schema_version": 3,
+  "sites": [
+    {
+      "admin1": "AU-NSW",
+      "country": "AU",
+      "legacy": 5942,
+      "path": "sites/AU/AU-NSW.parquet",
+      "rows": 13654
+    },
+    {
+      "admin1": "AU-NT",
+      "country": "AU",
+      "legacy": 934,
+      "path": "sites/AU/AU-NT.parquet",
+      "rows": 3461
+    },
+    {
+      "admin1": "AU-QLD",
+      "country": "AU",
+      "legacy": 15317,
+      "path": "sites/AU/AU-QLD.parquet",
+      "rows": 21380
+    },
+    {
+      "admin1": "AU-SA",
+      "country": "AU",
+      "legacy": 4510,
+      "path": "sites/AU/AU-SA.parquet",
+      "rows": 8801
+    },
+    {
+      "admin1": "AU-VIC",
+      "country": "AU",
+      "legacy": 0,
+      "path": "sites/AU/AU-VIC.parquet",
+      "rows": 18794
+    },
+    {
+      "admin1": "AU-WA",
+      "country": "AU",
+      "legacy": 20248,
+      "path": "sites/AU/AU-WA.parquet",
+      "rows": 48589
+    },
+    {
+      "admin1": null,
+      "country": "AU",
+      "legacy": 1332,
+      "path": "sites/AU/_.parquet",
+      "rows": 2462
+    },
+    {
+      "admin1": null,
+      "country": null,
+      "legacy": 76,
+      "path": "sites/_/_.parquet",
+      "rows": 91
+    }
+  ]
+}

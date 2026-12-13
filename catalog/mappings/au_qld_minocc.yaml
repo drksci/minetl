@@ -1,0 +1,25 @@
+# Source -> silver mapping for au_qld_minocc (QLD Mines and mineral occurrences, layer 12).
+# Profiled 2026-12-13: 21,380 rows, one per site_no.
+source_id: au_qld_minocc
+mapping_version: 1
+fields:
+  name:                   {from: occur_name, confidence: 1.0, pinned: false}
+  status_raw:             {from: mine_status, confidence: 1.0, pinned: false}
+  status:                 {from: mine_status, op: map, map: status, confidence: 0.9, pinned: false}
+  working_type_raw:       {from: exposure_type, confidence: 1.0, pinned: false}
+  commodities_raw:        {from: all_commodities, confidence: 1.0, pinned: false}
+  commodity_codes:        {from: all_commodities, op: codes, sep: ";", confidence: 0.9, pinned: false}  # "Au(vs);Ag(vs)" -> AG, AU
+  primary_commodity_code: {from: main_commodity_code, op: upper, confidence: 0.9, pinned: false}
+  lon:                    {from: longitude, op: float, confidence: 1.0, pinned: false}
+  lat:                    {from: latitude, op: float, confidence: 1.0, pinned: false}
+  coord_accuracy_m:       {from: loc_accuracy, op: float, confidence: 0.8, pinned: false}  # assumed metres; unit not stated on the layer
+  description:            {from: work_extent_comments, confidence: 0.8, pinned: false}
+constants:
+  coord_crs_src: EPSG:4283
+maps:
+  # "ABANDONED MINE" is the source's own word, so ABANDONED. Occurrences were never mines.
+  status:
+    ABANDONED MINE: ABANDONED
+    OPERATING MINE: OPERATING
+    CARE AND MAINTENANCE: CARE_MAINTENANCE
+    MINERAL OCCURRENCE: UNDEVELOPED
