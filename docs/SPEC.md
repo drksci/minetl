@@ -74,13 +74,14 @@ catalog/countries.yaml            countries covered: name, bbox, priority band
 catalog/sources/<iso2>.yaml       one file per country, one entry per source (section 4)
 catalog/mappings/<source>.yaml    source -> silver mapping (section 6)
 catalog/pins/merges.yaml          human merge/split overrides (section 7; not yet present)
-catalog/storage.yaml              layer -> storage location (section 8; not yet present)
+catalog/storage.yaml              layer -> storage location (section 8)
 src/ama/config.py                 paths, catalogue loaders
 src/ama/fetch.py                  mirror + manifest; FETCHERS by kind
 src/ama/transform.py              pure functions raw -> bronze, raw -> silver
 src/ama/pipeline.py               CocoIndex app
 src/ama/schema.py                 SILVER, GOLD_SITES, GOLD_MEMBERS, enums
 src/ama/gold.py                   resolution + survivorship
+src/ama/store.py                  the storage port (fsspec)
 src/ama/licences.py               generates docs/LICENCES.md and data/gold/sources.json
 src/ama/checks.py                 drift and quality checks
 data/manifests/<source>.json      hash, counts, source schema
@@ -408,7 +409,8 @@ assets (SPEC-ANALYSIS.md). CocoIndex v1 has a file target only for the local fil
 so the pipeline keeps writing to a local staging directory and a publish step copies
 changed files through the port.
 
-To build (task T7), in `src/ama/store.py`:
+Built (task T7), in `src/ama/store.py`; gold and the licence generator already write
+through it:
 
 ```python
 class ObjectInfo(NamedTuple):
@@ -423,6 +425,7 @@ class Store(Protocol):
     def read_range(self, uri: str, start: int, end: int) -> bytes: ...
     def write(self, uri: str, data: bytes, *, if_absent: bool = False) -> ObjectInfo: ...
     def etag(self, uri: str) -> str: ...
+    def delete(self, uri: str) -> None: ...                              # missing key is not an error
     def resolve(self, uri: str) -> tuple[AbstractFileSystem, str]: ...   # for pyarrow / DuckDB
     def public_url(self, uri: str) -> str | None: ...                    # what a browser fetches
 ```
@@ -430,7 +433,9 @@ class Store(Protocol):
 Logical URIs are `ama://<layer>/<path>` (for example
 `ama://silver/au_sa_mindep/bucket-03.parquet`); manifests and indexes store these, never
 hosts or absolute paths. `etag` is our own sha256 because backends disagree on what an
-ETag is. `catalog/storage.yaml` maps layers to locations:
+ETag is. `read_range` takes a half-open byte range `[start, end)`. Known limit: `list`
+reads each object to hash it, which is slow on a large remote layer; a per-layer hash
+manifest will replace that when the first layer moves to object storage. `catalog/storage.yaml` maps layers to locations:
 
 ```yaml
 # everything in the git checkout (today)
@@ -611,16 +616,16 @@ Do not:
   flagged legacy. 1,235 federal rows merged into state rows; no state row merged with
   another state's. Details and a review sample: `docs/resolution-report.md`.
 - **Sizes.** `data/` is 25 MB for all seven sources.
-- **Checks and tests.** 0 errors, 0 drift; 77 tests pass.
+- **Checks and tests.** 0 errors, 0 drift; 106 tests pass.
 - **GitHub Actions.** `ci` ran green on the pull request for the first source: the
   runner fetched SARIG, rebuilt everything and the Parquet matched the committed files.
 - **Static page.** Driven in headless Chromium from the repository layout and from the
   built `dist/dossier-ama/` layout: default view and all-sites view (48,359 and 117,232 sites before merging),
   region filter, text and commodity filter, site panel with its source row. No console
   errors. Screenshot: `docs/img/slice-ui.png`.
-- **Delegation.** Tasks T1 and T2 (Sonnet) and T3 (Opus) passed their review gates after
+- **Delegation.** Tasks T1, T2 and T7 (Sonnet) and T3 (Opus) passed their review gates after
   corrections and decisions by the lead (DELEGATION.md).
 
 Not run or not built: `sync.yml` and `deploy.yml` on GitHub (the first needs to be on
-main, the second needs Cloudflare credentials); the storage port; features and tenements; every screen except the Atlas and the site panel; all of
+main, the second needs Cloudflare credentials);  features and tenements; every screen except the Atlas and the site panel; all of
 SPEC-ANALYSIS and SPEC-3D beyond what those documents say was prototyped.
