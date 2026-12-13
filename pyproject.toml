@@ -10,10 +10,15 @@ dependencies = [
   "pyyaml>=6",
   "pyproj>=3.8.0",
   "fsspec>=2024.10",
+  "owslib>=0.36.0",
+  "zstandard>=0.26.0",
 ]
 
 [dependency-groups]
 dev = ["pytest>=8"]
+hub = [
+    "huggingface-hub>=2.7.0",
+]
 
 [build-system]
 requires = ["hatchling"]

@@ -1,0 +1,160 @@
+"""`ama.sync` end to end against a local server: landing, counts, skipping, determinism, failures, budgets."""
+import datetime as dt
+import hashlib
+import json
+
+import pytest
+
+from acquire_server import GAPPY, PKG, POINTS, TABLE, Upstream
+from ama import sync
+from ama.acquire import manifest
+from ama.acquire.ladder import Http, Ladder
+from ama.store import local_layer
+
+NOW = dt.datetime(2026, 12, 13, 1, 2, 3, tzinfo=dt.timezone.utc)
+
+
+@pytest.fixture(autouse=True)
+def _no_proxy(monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+
+
+@pytest.fixture
+def env(tmp_path):
+    with Upstream() as up:
+        yield up, local_layer("evidence", tmp_path / "evidence"), tmp_path / "manifests"
+
+
+def run(env, adapter, now=NOW, **kw):
+    up, store, root = env
+    over = kw.pop("product", {})
+    p = up.product(adapter, **{"page_size": 2, "geometry_window": 4, **over})
+    lines: list[str] = []
+    http = Http(pause=0, backoff=0, sleep=lambda s: None)
+    r = sync.sync_product(p["id"], p, store, now=now, http=http, root=root, out=lines.append,
+                          ladder=Ladder(http, browser=lambda u, d: d.write_bytes(PKG)), **kw)
+    return r, lines, manifest.load(p["id"], root), p
+
+
+def test_two_arcgis_layers_and_a_table_land_with_counts_equal_to_the_publishers(env):
+    r, lines, m, p = run(env, "arcgis_service")
+    assert (r["status"], r["landed"], r["failed"]) == ("complete", 3, 0)
+    t = m["tables"]
+    assert (t["1"]["rows_landed"], t["2"]["rows_landed"], t["3"]["rows_landed"]) == (POINTS, GAPPY, TABLE)
+    assert all(t[i]["rows_landed"] == t[i]["rows_published"] for i in t)
+    assert t["2"]["geometry_gaps"] == 3 and t["1"]["geometry_gaps"] == 0
+    assert m["discovered"]["0"]["excluded"].startswith("group layer")
+    assert {o["role"] for o in t["1"]["objects"]} == {"data", "meta"}
+    assert t["1"]["access_step"] == 1 and t["1"]["crs"] == "EPSG:4283"
+    assert any("landed 7 of 7 rows" in x and "3 without geometry" in x for x in lines)
+
+
+def test_a_wfs_lands_two_types(env):
+    r, _, m, _ = run(env, "wfs_service")
+    assert r["status"] == "complete"
+    assert {k: v["rows_landed"] for k, v in m["tables"].items()} == {"ns_Alpha": 5, "ns_Beta": 3}
+
+
+def test_a_package_is_landed_byte_for_byte_by_the_browser_step(env):
+    up, store, _ = env
+    r, _, m, p = run(env, "package", product={"access_step": 3})
+    (o,) = m["tables"]["file"]["objects"]
+    assert o["role"] == "original" and o["sha256"] == hashlib.sha256(PKG).hexdigest()
+    assert store.read(o["uri"]) == PKG and m["tables"]["file"]["access_step"] == 3
+
+
+def test_a_second_run_fetches_nothing_and_leaves_manifest_and_evidence_unchanged(env):
+    up, store, root = env
+    run(env, "arcgis_service")
+    before_manifest = manifest.path_of("xx_test_arcgis", root).read_text()
+    before_objects = [(o.uri, o.etag) for o in store.list("ama://evidence/")]
+    query_calls = sum(v for k, v in up.hits.items() if k.endswith("/query") and k.rsplit("/", 2)[1] in "123")
+    r, lines, _, _ = run(env, "arcgis_service", now=NOW + dt.timedelta(days=1))
+    assert (r["landed"], r["skipped"]) == (0, 3) and all("skipped" in x for x in lines)
+    assert manifest.path_of("xx_test_arcgis", root).read_text() == before_manifest
+    assert [(o.uri, o.etag) for o in store.list("ama://evidence/")] == before_objects
+    # only counts were asked (discover); no row page was fetched
+    assert sum(1 for x in up.requests if x.endswith("/query")) - query_calls <= 3
+
+
+def test_a_forced_rerun_gives_identical_bytes_and_manifest(env):
+    up, store, root = env
+    run(env, "arcgis_service")
+    m1 = manifest.path_of("xx_test_arcgis", root).read_text()
+    objs = [(o.uri, o.etag) for o in store.list("ama://evidence/")]
+    run(env, "arcgis_service", force=True)
+    assert manifest.path_of("xx_test_arcgis", root).read_text() == m1
+    assert [(o.uri, o.etag) for o in store.list("ama://evidence/")] == objs
+
+
+def test_a_table_older_than_max_age_is_fetched_again(env):
+    run(env, "wfs_service")
+    r, *_ = run(env, "wfs_service", now=NOW + dt.timedelta(days=29))
+    assert r["landed"] == 2 and r["skipped"] == 0
+
+
+def test_a_changed_publisher_count_is_fetched_and_the_previous_count_kept(env):
+    up, store, root = env
+    run(env, "wfs_service")
+    from acquire_server import WFS_ROWS, _wfs_rows
+    WFS_ROWS["ns:Beta"] = _wfs_rows(4)
+    try:
+        r, _, m, _ = run(env, "wfs_service", now=NOW + dt.timedelta(days=1))
+    finally:
+        WFS_ROWS["ns:Beta"] = _wfs_rows(3)
+    assert (r["landed"], r["skipped"]) == (1, 1)
+    assert (m["tables"]["ns_Beta"]["rows_landed"], m["tables"]["ns_Beta"]["previous_rows"]) == (4, 3)
+
+
+def test_a_count_mismatch_fails_the_table_and_lands_nothing_for_it(env):
+    up, store, root = env
+    up.arc_short = True
+    r, lines, m, _ = run(env, "arcgis_service")
+    assert (r["status"], r["failed"], r["landed"]) == ("failed", 1, 2)
+    assert "1" not in m["tables"] and "landed 4 rows, the publisher counts 5" in m["failed"]["1"]
+    assert not any("/1/" in o.uri for o in store.list("ama://evidence/"))
+
+
+def test_a_written_reason_allows_a_count_mismatch(env):
+    up, *_ = env
+    up.arc_short = True
+    r, _, m, _ = run(env, "arcgis_service", product={"count_mismatch_reason": {"1": "the service drops its last row"}})
+    assert r["status"] == "complete" and m["tables"]["1"]["rows_landed"] == POINTS - 1
+    assert m["tables"]["1"]["count_mismatch_reason"] == "the service drops its last row"
+
+
+def test_an_excluded_table_is_recorded_with_its_reason_and_not_fetched(env):
+    up, *_ = env
+    r, _, m, _ = run(env, "wfs_service", product={"exclude": {"ns_Beta": "context family"}})
+    assert set(m["tables"]) == {"ns_Alpha"} and m["discovered"]["ns_Beta"]["excluded"] == "context family"
+
+
+def test_a_table_not_in_the_list_is_excluded_by_name(env):
+    r, _, m, _ = run(env, "wfs_service", product={"tables": ["ns_Alpha"]})
+    assert set(m["tables"]) == {"ns_Alpha"}
+
+
+def test_a_budget_reached_records_partial_with_what_is_missing(env):
+    r, _, m, _ = run(env, "arcgis_service", product={"budget": {"requests": 14, "bytes": 10**9, "minutes": 5}})
+    assert r["status"] == "partial" and r["missing"] >= 1
+    assert m["status"] == "partial" and m["missing"] and all(v.startswith("not reached") for v in m["missing"].values())
+
+
+def test_discover_only_writes_nothing(env):
+    up, store, root = env
+    r, *_ = run(env, "arcgis_service", discover_only=True)
+    assert len(r["tables"]) == 4 and not list(store.list("ama://evidence/")) and not root.exists()
+
+
+def test_a_failed_discovery_fails_the_product_and_others_continue(env):
+    up, store, root = env
+    p = up.product("arcgis_service", url=f"{up.url}/nowhere")
+    lines = []
+    r = sync.sync_product(p["id"], p, store, http=Http(pause=0, backoff=0, retries=0, sleep=lambda s: None), root=root, out=lines.append)
+    assert r["status"] == "failed" and "discovery failed" in lines[0]
+
+
+def test_the_manifest_is_deterministic_and_has_no_run_time_but_the_fetch_time(env):
+    _, _, m, _ = run(env, "wfs_service")
+    assert m["tables"]["ns_Alpha"]["fetched"] == "2026-12-13T01:02:03Z"
+    assert json.loads(manifest.dumps(m)) == m and manifest.dumps(m).endswith("}\n")

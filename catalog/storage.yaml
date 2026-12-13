@@ -16,4 +16,7 @@
 #       options: {endpoint_url: "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"}
 #       public: "https://data.example.org/bronze"
 default: {base: "file://${REPO}/data", public: "data"}
-layers: {}
+layers:
+  # Evidence (SPEC-INGEST 4.5): immutable objects addressed by hash, git-ignored. Locally a folder; in the evidence
+  # workflow the folder is pushed to the private Hub bucket drksci/ama-evidence (`ama.acquire.hub`).
+  evidence: {base: "file://${REPO}/evidence"}
