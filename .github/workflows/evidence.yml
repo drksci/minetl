@@ -1,0 +1,124 @@
+name: evidence
+# Land the publishers' full products as evidence (SPEC-INGEST section 4) and open a pull request with the changed
+# manifests and the regenerated counts in docs/SOURCE-COMPLETENESS.md.
+#   - evidence (large, immutable, content-addressed) goes to the private Hub bucket drksci/ama-evidence, never to git;
+#   - manifests (data/manifests/products/) and the counts go to a pull request;
+#   - a pinned product whose publisher metadata changed opens one "re-pin" issue.
+# Needs the repository secret HUGGINGFACE_TOKEN (write access to drksci). Opening the pull request needs
+# Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+# First run: from the merged workflow, by manual dispatch, never from a session.
+on:
+  schedule:
+    - cron: "43 19 * * 0"   # Mondays ~05:43 AEST
+  workflow_dispatch:
+    inputs:
+      products:
+        description: "Space-separated product ids (blank = all)"
+        required: false
+      pin_product:
+        description: "A pinned package product to supply an owner copy for (with pin_url)"
+        required: false
+      pin_url:
+        description: "URL of an owner-supplied copy of pin_product, fetched with a plain request and stored only if it matches the pin (sha256 and size)"
+        required: false
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: evidence
+  cancel-in-progress: false
+env:
+  BUCKET: drksci/ama-evidence
+  PLAYWRIGHT_VERSION: "1.63.0"
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --group hub
+      # The browser step of the access ladder (D83 step 3): Playwright is installed outside the repository.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" "playwright@${PLAYWRIGHT_VERSION}"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Make sure the bucket exists
+        env:
+          HF_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+        run: uv run python -m ama.acquire.hub ensure "$BUCKET"
+      - name: Fetch the stored originals of pinned products (a pinned product never depends on the browser step)
+        env:
+          HF_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+        run: |
+          prefixes=$(uv run python -c "from ama.acquire import catalog; print(' '.join(f'{k}/' for k, p in catalog.load().items() if p.get('pin')))")
+          # shellcheck disable=SC2086 # a space-separated list of prefixes; splitting is intended
+          uv run python -m ama.acquire.hub pull "$BUCKET" $prefixes
+      - name: Store an owner-supplied copy of a pinned product (D83 step 5)
+        if: inputs.pin_url != '' && inputs.pin_product != ''
+        env:
+          PIN_PRODUCT: ${{ inputs.pin_product }}
+          PIN_URL: ${{ inputs.pin_url }}
+        run: uv run python -m ama.sync --product "$PIN_PRODUCT" --pin-url "$PIN_URL"
+      - name: Sync
+        id: sync
+        continue-on-error: true
+        env:
+          PRODUCTS: ${{ inputs.products }}
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: |
+          args=""
+          for p in $PRODUCTS; do args="$args --product $p"; done
+          # shellcheck disable=SC2086 # --product options built above; splitting is intended
+          uv run python -m ama.sync $args
+      - name: Upload new evidence to the bucket
+        env:
+          HF_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+        run: uv run python -m ama.acquire.hub push "$BUCKET"
+      - name: Regenerate the counts
+        run: uv run python -m ama.completeness
+      - name: Open a pull request with the manifests and counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/manifests/products docs/SOURCE-COMPLETENESS.md
+          if git diff --cached --quiet; then echo "No manifest changes."; exit 0; fi
+          branch="evidence/${GITHUB_RUN_ID}"
+          git config user.name "ama-evidence[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "Evidence: manifests and counts from run ${GITHUB_RUN_ID}"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Evidence: manifests from run ${GITHUB_RUN_ID}" \
+            --body "Changed manifests under data/manifests/products/ and the regenerated counts in docs/SOURCE-COMPLETENESS.md. The evidence itself is in the private bucket ${BUCKET}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+      - name: Open one re-pin issue when a pinned product's publisher metadata changed
+        if: steps.sync.outputs.repin != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPIN: ${{ steps.sync.outputs.repin }}
+        run: |
+          title="Re-pin needed: ${REPIN}"
+          if [ -n "$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number')" ]; then exit 0; fi
+          gh issue create --title "$title" --body "The publisher's listed size or modified date differs from the pin in catalog/products/. Review the new file, then update the pin (D83 step 5). Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+      - name: Say which pinned products need a copy
+        if: steps.sync.outputs.pin_needed != ''
+        env:
+          PIN_NEEDED: ${{ steps.sync.outputs.pin_needed }}
+        run: |
+          {
+            echo "### Pinned copy needed"
+            echo "No access step (plain request, another distribution, the browser) delivered: ${PIN_NEEDED}."
+            echo "The run continued. Supply a copy: re-run this workflow with pin_product and pin_url; it is stored only if it matches the pin."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Fail when the sync failed
+        if: steps.sync.outcome == 'failure'
+        run: |
+          echo "ama.sync failed for: ${{ steps.sync.outputs.failed }}"
+          exit 1

@@ -62,8 +62,38 @@ class ExtractError(RuntimeError):
 # service tables (the evidence layer's ndjson.zst)
 
 
+def esri_to_geojson(g: dict) -> dict | None:
+    """An Esri JSON geometry (point, multipoint, polyline, polygon) as GeoJSON, coordinates unchanged.
+    Esri polygons list rings: a clockwise ring is an outer ring, a counter-clockwise ring a hole of the outer ring that
+    contains it (a hole with no outer ring is kept as an outer ring)."""
+    if g.get("x") is not None and g.get("y") is not None:
+        return {"type": "Point", "coordinates": [g["x"], g["y"], *([g["z"]] if g.get("z") is not None else [])]}
+    if g.get("points"):
+        return {"type": "MultiPoint", "coordinates": g["points"]}
+    if g.get("paths"):
+        paths = g["paths"]
+        return {"type": "LineString", "coordinates": paths[0]} if len(paths) == 1 else {"type": "MultiLineString", "coordinates": paths}
+    if g.get("rings"):
+        outers: list[list] = []
+        holes: list[list] = []
+        for ring in g["rings"]:
+            ring = ring if ring[0] == ring[-1] else [*ring, ring[0]]
+            area = sum((x2 - x1) * (y2 + y1) for (x1, y1, *_), (x2, y2, *_) in zip(ring, ring[1:]))  # > 0: clockwise
+            (outers if area > 0 else holes).append(ring)
+        if not outers:
+            outers, holes = holes, []
+        polys = [[o] for o in outers]
+        for h in holes:
+            pt = shapely.geometry.Point(h[0][0], h[0][1])
+            owner = next((p for p in polys if shapely.geometry.Polygon(p[0]).contains(pt)), polys[0])
+            owner.append(h)
+        return {"type": "Polygon", "coordinates": polys[0]} if len(polys) == 1 else {"type": "MultiPolygon", "coordinates": polys}
+    return None
+
+
 def read_service(blobs: list[bytes]) -> Extracted:
-    """Rows of a service table: canonical JSON lines {"id", "geometry", "properties"}, in object order."""
+    """Rows of a service table: canonical JSON lines, in object order. A WFS row is {"id", "geometry" (GeoJSON),
+    "properties"}; an ArcGIS row is {"attributes", "geometry" (Esri JSON)}."""
     rows: list[dict] = []
     ids: list = []
     geoms: list[bytes | None] = []
@@ -74,9 +104,12 @@ def read_service(blobs: list[bytes]) -> Extracted:
             if not line.strip():
                 continue
             rec = json.loads(line)
-            rows.append(rec.get("properties") or {})
+            esri = "attributes" in rec
+            rows.append(rec.get("attributes" if esri else "properties") or {})
             ids.append(rec.get("id"))
             g = rec.get("geometry")
+            if g and esri:
+                g = esri_to_geojson(g)
             if g:
                 geom = shapely.geometry.shape(g)
                 types.add(geom.geom_type)
