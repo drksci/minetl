@@ -130,7 +130,12 @@ async function run(label, baseUrl, opts = {}) {
     check(mapboxHits.length > 0 || lib !== "mapbox", "Mapbox mode requests Mapbox hosts");
     if (lib === "mapbox") {
       check(true, "map library in use is Mapbox GL JS");
-      check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
+      // A URL-restricted token is refused tiles on 127.0.0.1 (403): origin restriction, not a code
+      // failure. Only those Mapbox 401/403 lines are set aside, and said so; any other error fails.
+      const refused = errors.filter((e) => /status of 40[13]/.test(e) && /api\.mapbox\.com/.test(e));
+      const other = errors.filter((e) => !refused.includes(e));
+      if (refused.length) console.log(`note: ${refused.length} Mapbox 401/403 console error(s) set aside: token not valid for the test origin 127.0.0.1`);
+      check(other.length === 0, `no console errors ${other.slice(0, 3).join(" | ")}`);
     } else if (mapboxDenied.length) {   // a URL-restricted token is refused on 127.0.0.1: not a code failure, but say so loudly
       console.log(`SKIP Mapbox pass: Mapbox answered ${[...new Set(mapboxDenied)].join("/")} for this origin (token invalid or URL-restricted) and the app fell back to MapLibre`);
     } else check(false, `Mapbox pass ran on "${lib}", not Mapbox`);
