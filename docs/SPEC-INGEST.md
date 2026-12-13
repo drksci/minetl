@@ -374,9 +374,24 @@ authors, and its link to sites), landed in full like any registry table; then **
 interest tier through the queue of SPEC-RESOURCES section 5 under a budget, with company reports kept
 private until the publishers' position is known (D55).
 
-The Queensland database already links sites to reports by key (`Company reports`, 29,956 rows;
-`Biblio`, 62,045). Per-system facts (QDEX, DIGS, WAMEX, SARIG, GEMIS, MRT, GSV, GA) are in
-`docs/research/` from the survey of 2026-12-13 and are added to this section when it reports.
+What the systems hold and how each can be read (surveyed 2026-12-13; counts are the systems' own):
+
+| System | Records | Enumerated by | Link to sites | Files | Licence as stated |
+|---|---|---|---|---|---|
+| Queensland GSQ portal (successor to QDEX) | 107,679 reports; 10,958 map collections | CKAN API (answers plain requests) | by key: the database's `Company reports` (29,956 rows) and `Biblio` (62,045); also a footprint polygon and permit number | PDF, TIFF, OCR text | CC BY on every record |
+| WA WAMEX | 119,296 reports | ArcGIS layer | A-numbers on the historical exploration layers; none on MINEDEX; footprint polygon | short-lived signed links from a page behind a browser check; a full copy is offered on a hard drive | CC BY 4.0 on the index; files not stated |
+| Victoria GSV | 160,932 records, 13,510 historic mining plans | the search page only (its API carries an embedded credential, which is not used) | a site-id field, and tenement | PDF and TIFF, plain requests | not found |
+| NSW DIGS | over 140,000 reports, about 3.5 million pages | its search returned nothing on the day; not enumerated | report-number text in the occurrence table (`reference` on 23,572 rows) | untested | not found; confidential while a title is active |
+| NT GEMIS | 30,943 mineral exploration reports | DSpace REST API | mine or prospect name and tenure text | PDF, plain requests | no licence field |
+| Tasmania MRT | 12,959 indexed | ArcGIS layer | tenement, map sheet, a deposits field | detail pages open in a browser; no file link seen | not found |
+| SA SARIG | not found | catalogue refused both a plain request and a browser | not found | untested | not found |
+
+Three things follow. The index lands in full and cheaply everywhere it is enumerable. Linking is by
+key in Queensland and Victoria, by number-in-text in NSW, and by name, tenure and footprint
+elsewhere, so the relationship discovery of section 5 and a spatial footprint join are both needed.
+And only Queensland states a licence for the reports themselves: files from the other systems stay
+private until each publisher's position is read or asked (D55), while their index rows, which the
+publishers do license, are published.
 
 ## 11. Processing
 
