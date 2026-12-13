@@ -673,6 +673,15 @@ One static site, no build step, no framework, no npm: `site/index.html` plus ES 
 if it grows. Data access is DuckDB-WASM reading `data/gold/` over HTTP. Deployment, the
 `/dossier-ama` base path and the drksci design system are in SPEC-DEPLOY.md.
 
+**Amended 2026-12-13 (D78, owner).** `apps/web/` is a TanStack Start application built with
+Vite and deployed as the site's Worker with static assets; it is the only place with npm, a
+JS build step or a framework, and it renders data written by Python, never computes it. The
+data pipeline (`src/ama/`, `catalog/`, `data/`) keeps every rule of this section. The Worker
+renders pages and serves the VIP features of D78; it holds no database of site data and
+answers no public data query. Design and slices: SPEC-APP.md. Until slice 1 of SPEC-APP
+merges, `site/` remains the deployed site and `spike/tanstack/` (not built, not deployed) is its
+starting point; slice 1 deletes the spike.
+
 Why DuckDB-WASM: filters are SQL, provenance needs joins across gold, members and
 silver, and there is no server to run them. Cost: about 4.9 MB compressed, once, then
 cached (measured from the CDN). If first load proves too slow, the fallback is a small
@@ -753,7 +762,8 @@ Do:
 
 Do not:
 
-- Do not add a database, a server, a JS build step, a framework or Git LFS.
+- Do not add a database, a server, a JS build step, a framework or Git LFS. The one exception is
+  `apps/web/` as section 10 and D78 define it.
 - Do not call an LLM from `src/ama` or from a scheduled workflow.
 - Do not write Parquet except through `transform.to_parquet`.
 - Do not use the clock, randomness or unordered iteration in anything that reaches a

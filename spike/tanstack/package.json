@@ -1,0 +1,30 @@
+{
+  "name": "ama-tanstack-spike",
+  "private": true,
+  "type": "module",
+  "description": "SPIKE ONLY (docs/SPEC-APP.md). Not part of the build, CI or deploy.",
+  "scripts": {
+    "data": "node scripts/prepare-data.mjs",
+    "build": "vite build",
+    "dryrun": "wrangler deploy --dry-run",
+    "sizes": "node scripts/sizes.mjs",
+    "measure": "node scripts/measure.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "@tanstack/react-table": "9.3.1",
+    "@tanstack/react-virtual": "3.14.34",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.2",
+    "wrangler": "4.173.1"
+  }
+}
