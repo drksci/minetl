@@ -22,6 +22,20 @@
       "legacy": 4510,
       "path": "sites/AU/AU-SA.parquet",
       "rows": 8801
+    },
+    {
+      "admin1": "AU-VIC",
+      "country": "AU",
+      "legacy": 0,
+      "path": "sites/AU/AU-VIC.parquet",
+      "rows": 18794
+    },
+    {
+      "admin1": "AU-WA",
+      "country": "AU",
+      "legacy": 20248,
+      "path": "sites/AU/AU-WA.parquet",
+      "rows": 48589
     }
   ]
 }

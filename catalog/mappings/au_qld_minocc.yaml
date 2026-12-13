@@ -8,7 +8,7 @@ fields:
   status:                 {from: mine_status, op: map, map: status, confidence: 0.9, pinned: false}
   working_type_raw:       {from: exposure_type, confidence: 1.0, pinned: false}
   commodities_raw:        {from: all_commodities, confidence: 1.0, pinned: false}
-  commodity_codes:        {from: main_commodity_code, op: split, sep: ";", confidence: 0.6, pinned: false}  # main commodity only; all_commodities has "Au(vs);Ag(vs)" forms needing a parser op
+  commodity_codes:        {from: all_commodities, op: codes, sep: ";", confidence: 0.9, pinned: false}  # "Au(vs);Ag(vs)" -> AG, AU
   primary_commodity_code: {from: main_commodity_code, op: upper, confidence: 0.9, pinned: false}
   lon:                    {from: longitude, op: float, confidence: 1.0, pinned: false}
   lat:                    {from: latitude, op: float, confidence: 1.0, pinned: false}

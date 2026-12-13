@@ -35,3 +35,23 @@ published terms, not legal advice.
 - Licence reading: **confirmed**, checked 2026-12-13. NTLIS metadata states CC BY 4.0 International, on the condition that the Northern Territory of Australia (Northern Territory Geological Survey) is attributed. (https://data.nt.gov.au/)
 - Required attribution: Northern Territory of Australia (Northern Territory Geological Survey)
 - Committed to this repository: yes
+
+## WA MINEDEX mines and mineral deposits
+
+- Source id: `au_wa_minedex`
+- Publisher: Department of Energy, Mines, Industry Regulation and Safety (Western Australia)
+- Endpoint: https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0 (arcgis)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The WA data catalogue record minedex-dmirs-001 (Minedex DMIRS-001, owner Department of Energy, Mines, Industry Regulation and Safety) lists Creative Commons Attribution 4.0. The ArcGIS layer's own copyright text only says 'SLIP / DMIRS'; the attribution wording here follows the State convention and is not a quoted publisher instruction. (https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001)
+- Required attribution: © State of Western Australia (Department of Energy, Mines, Industry Regulation and Safety)
+- Committed to this repository: yes
+
+## Victoria Mines and Mineral Occurrence Sites (MINSITE)
+
+- Source id: `au_vic_minsite`
+- Publisher: Department of Energy, Environment and Climate Action (Victoria)
+- Endpoint: https://opendata.maps.vic.gov.au/geoserver/wfs (wfs)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-13. The Victorian data catalogue record mines-and-mineral-occurrence-sites lists Creative Commons Attribution 4.0 International; its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text. (https://discover.data.vic.gov.au/dataset/mines-and-mineral-occurrence-sites)
+- Required attribution: Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action
+- Committed to this repository: yes

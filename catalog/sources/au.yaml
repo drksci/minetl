@@ -71,3 +71,49 @@ au_nt_modat:
   licence_statement_url: https://data.nt.gov.au/
   licence_checked: 2026-12-13
   licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_wa_minedex:
+  title: WA MINEDEX mines and mineral deposits
+  publisher: Department of Energy, Mines, Industry Regulation and Safety (Western Australia)
+  country: AU
+  admin1: AU-WA
+  priority: 50
+  kind: arcgis
+  url: https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0
+  native_id: site_code
+  page_size: 5000
+  buckets: 32
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Western Australia (Department of Energy, Mines, Industry Regulation and Safety)"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The WA data catalogue record minedex-dmirs-001 (Minedex DMIRS-001, owner Department of Energy, Mines, Industry Regulation and Safety) lists Creative Commons Attribution 4.0. The ArcGIS layer's own copyright text only says 'SLIP / DMIRS'; the attribution wording here follows the State convention and is not a quoted publisher instruction."
+  licence_statement_url: https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_vic_minsite:
+  title: Victoria Mines and Mineral Occurrence Sites (MINSITE)
+  publisher: Department of Energy, Environment and Climate Action (Victoria)
+  country: AU
+  admin1: AU-VIC
+  priority: 60
+  kind: wfs
+  url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  type_name: open-data-platform:minsite
+  native_id: siteid
+  page_size: 5000
+  buckets: 8
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action"
+  redistribute: true
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The Victorian data catalogue record mines-and-mineral-occurrence-sites lists Creative Commons Attribution 4.0 International; its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text."
+  licence_statement_url: https://discover.data.vic.gov.au/dataset/mines-and-mineral-occurrence-sites
+  licence_checked: 2026-12-13
+  licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+  status_available: false

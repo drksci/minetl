@@ -99,5 +99,66 @@
     },
     "title": "SA Mines and Mineral Deposits (SARIG MINDEP)",
     "url": "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs"
+  },
+  "au_vic_minsite": {
+    "admin1": "AU-VIC",
+    "attribution": "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action",
+    "cadence": "weekly",
+    "content_sha256": "8b8826c292f0ba6522d2be0f6f16205afefe8c137ddb2404a8cb8fc296ff06bb",
+    "country": "AU",
+    "fetched_at": "2026-12-13T08:54:11Z",
+    "kind": "wfs",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The Victorian data catalogue record mines-and-mineral-occurrence-sites lists Creative Commons Attribution 4.0 International; its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text.",
+    "licence_statement_url": "https://discover.data.vic.gov.au/dataset/mines-and-mineral-occurrence-sites",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 60,
+    "publisher": "Department of Energy, Environment and Climate Action (Victoria)",
+    "redistribute": true,
+    "rows": 18794,
+    "sites": 18794,
+    "status_map": {
+      "": "UNKNOWN"
+    },
+    "title": "Victoria Mines and Mineral Occurrence Sites (MINSITE)",
+    "url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
+  },
+  "au_wa_minedex": {
+    "admin1": "AU-WA",
+    "attribution": "© State of Western Australia (Department of Energy, Mines, Industry Regulation and Safety)",
+    "cadence": "weekly",
+    "content_sha256": "c51af686eb5d2e2a7913638e2dc08616fa23dd155c537590d38af881cacb624e",
+    "country": "AU",
+    "fetched_at": "2026-12-13T08:53:59Z",
+    "kind": "arcgis",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-13",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The WA data catalogue record minedex-dmirs-001 (Minedex DMIRS-001, owner Department of Energy, Mines, Industry Regulation and Safety) lists Creative Commons Attribution 4.0. The ArcGIS layer's own copyright text only says 'SLIP / DMIRS'; the attribution wording here follows the State convention and is not a quoted publisher instruction.",
+    "licence_statement_url": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 50,
+    "publisher": "Department of Energy, Mines, Industry Regulation and Safety (Western Australia)",
+    "redistribute": true,
+    "rows": 48589,
+    "sites": 48589,
+    "status_map": {
+      "Care and Maintenance": "CARE_MAINTENANCE",
+      "Operating": "OPERATING",
+      "Proposed": "UNDEVELOPED",
+      "Shut": "CLOSED",
+      "Under Development": "UNDEVELOPED",
+      "Undeveloped": "UNDEVELOPED"
+    },
+    "title": "WA MINEDEX mines and mineral deposits",
+    "url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0"
   }
 }
