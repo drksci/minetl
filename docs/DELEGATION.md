@@ -342,6 +342,13 @@ tests, a step in `sync.yml` that runs only when `HF_TOKEN` is set. Verify
 contract tests run against Hugging Face only when a token is present; without one the
 publish step is skipped with a notice, never failed. The dataset is created private.
 
+### F1. Inferred disturbance footprints, experimental (Opus; reviewed by the lead)
+
+Depends on: T9, T8. Read SPEC-3D section 2 on feature detection. A separate job and
+optional dependency group using `geoai` with a permissively licensed small model on the
+fixture site only; outputs `INFERRED` with model hash, prompt and threshold; compare
+against the feature registers and report precision honestly before any wider run.
+
 ### T12. Optional mapping proposer (Sonnet, only if the owner asks)
 
 SPEC section 6.3. Not scheduled.
