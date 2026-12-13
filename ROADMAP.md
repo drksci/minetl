@@ -21,9 +21,32 @@ ids are those of [docs/DELEGATION.md](docs/DELEGATION.md).
 Dates are estimates in working days from 2026-12-14 and assume the owner reacts to each
 preview within a day. Nothing below has been timed before, so treat them as rough.
 
+## Release cadence (owner, 2026-12-13)
+
+Material progress is released and live as soon as it is ready, not saved for a milestone.
+
+- Every merge that changes what a visitor sees (a data edition, or the site) is a release.
+  Pushes to `main` deploy to workers.dev automatically; the lead checks that build and sends
+  the parent session "release Rn: main SHA, what changed, what to check"; the parent runs
+  the production deploy the same day.
+- Work is cut so that each track has something releasable at least daily: a step that
+  cannot ship in a day is split, and a pull request that is good enough ships with its
+  defects listed for the next session.
+- Fetchers page every service to the end and record the service's own count beside the
+  rows fetched; a mismatch without a written reason fails the fetch.
+
+| Release | Date | main | What went live |
+|---|---|---|---|
+| R0 | 2026-12-13 | `e4f8541` | first production deploy: 115,997 sites, 7 sources |
+| R1 | 2026-12-13 | `4a27aa0` (run 49115692493) | data: 136,563 sites, 12 sources (Tasmania, ACT, GA deposits and occurrences, Victorian mineral points); 1,184 national sites placed in regions |
+| R2 | next | #35 | redesigned explorer: query chips, breakdown rail, region entry view, site drawer, pen-plot Mapbox basemap, phone layout |
+| R3 | planned | A1.3 | workings and hazards layer (WA, Victoria; Queensland when its geometry is complete) |
+| R4 | planned | B1 remainder | flat root URLs (D69), static landing page, symbology, site permalinks |
+| R5 | planned | A1.4, A2 | ontology facets; the Workings scale with described tiers and its scale page (D74) |
+
 ## In production now
 
-AMA atlas at drksci.com/dossier-ama: 115,997 sites from 7 sources, opens over Australia,
+AMA atlas at drksci.com/dossier-ama: 136,563 sites from 12 sources (release R1), opens over Australia,
 first points in about a second, Mapbox basemap with MapLibre fallback (seen on the
 preview by the owner's parent session at `29a5907`; production follows its next deploy).
 
@@ -63,12 +86,18 @@ end, on a schedule, into a published edition.
 | A1.5 Naming layers that feed site records | Victorian goldfields, WA mineral fields, Queensland mining districts, the national gazetteer once its licence is settled | `district` on gold sites where a boundary exists |
 | A1.6 Published editions | Hugging Face mirror on every clean sync: licence gate on (South Australia to the private repository), dataset cards, edition manifest and tag | a scheduled run publishes a tagged edition with no hands |
 | A1.7 Operations | incremental sync, failure issue, drift and dedupe checks in CI, a generated status table per source | every source shows its last sync, rows and state |
-| A1.8 Interest inputs | size, production and age signals in silver; calibration follows as A2 | inputs present for every source that has them |
+| A1.8 Scale inputs | inputs for the three scales of D74 in silver and gold: workings (opening types, counts, depth, remediation from the features layer), size, production and age; calibration follows as A2 | inputs present for every source that has them |
 
 Exit for A1: a scheduled run succeeds for every reachable source; a tagged edition
 exists; the status table is live; the production atlas is rebuilt from that edition.
 
-### A2. Interest calibration  (target: day 8)   Opus, high.
+### A2. Scales and calibration  (target: day 8)   Opus, high.
+
+The `workings`, `prospect` and `notable` scales of SPEC-INTEREST section 0, each with
+described tiers defined as expressions (CEL or equivalent); `workings` first, calibrated on
+Queensland. Exit: tiers per scale in gold, selectable in the explorer, and a scale page per
+scale showing its rules against the data. Includes site text embeddings (H5) for concept
+clauses and retrieval.
 ### A3. Refresh and editions as the canonical store  (H2; target: day 10)
 
 ## Track B milestones
