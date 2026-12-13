@@ -87,20 +87,30 @@ function mix(a, b, t) {
   const [x, y] = [p(a), p(b)];
   return `rgb(${x.map((v, i) => Math.round(v * t + y[i] * (1 - t))).join(",")})`;
 }
-// Mapbox's light and dark styles, flattened to the page: land is paper, water a faint ink tint,
-// land-use, park and hillshade fills dropped, so the only colour on the map is our pens.
+// Mapbox's light and dark styles redrawn as a pen plot on paper: no fills at all; the coast and
+// lakes as an ink line, boundaries dashed, roads fine grey strokes, labels quiet. The only colour
+// on the map is our pens. (The map language for later views too: plans, sections, 3D.)
 function flattenBasemap() {
   if (provider !== "mapbox" || basemap !== "map" || !map.getStyle()) return;
   const paper = tok("--ds-color-paper"), ink = tok("--ds-color-ink");
-  const water = mix(ink, paper, dark.matches ? 0.1 : 0.07);
+  const fine = mix(ink, paper, 0.22), mid = mix(ink, paper, 0.5), label = mix(ink, paper, 0.62);
+  let firstSymbol;
   for (const l of map.getStyle().layers) {
     if (l.source === "sites" || l.source === "dots" || ["sel", "hover", "radius"].includes(l.source)) continue;
     try {
       if (l.type === "background") map.setPaintProperty(l.id, "background-color", paper);
-      else if (l.type === "fill" && /water/.test(l.id)) { map.setPaintProperty(l.id, "fill-color", water); map.setPaintProperty(l.id, "fill-outline-color", water); }
-      else if (l.type === "fill" && /land|park|national|pitch|building|aeroway/.test(l.id)) map.setLayoutProperty(l.id, "visibility", "none");
-      else if (l.type === "hillshade") map.setLayoutProperty(l.id, "visibility", "none");
+      else if (l.type === "fill" && /water/.test(l.id)) { map.setPaintProperty(l.id, "fill-color", paper); map.setPaintProperty(l.id, "fill-outline-color", paper); }
+      else if (l.type === "fill" || l.type === "hillshade" || l.type === "fill-extrusion") map.setLayoutProperty(l.id, "visibility", "none");
+      else if (l.type === "line" && /admin|boundary/.test(l.id)) { map.setPaintProperty(l.id, "line-color", mid); }
+      else if (l.type === "line" && /water|river|stream|canal/.test(l.id)) map.setPaintProperty(l.id, "line-color", fine);
+      else if (l.type === "line") map.setPaintProperty(l.id, "line-color", fine);
+      else if (l.type === "symbol") { firstSymbol ||= l.id; map.setPaintProperty(l.id, "text-color", label); map.setPaintProperty(l.id, "text-halo-color", paper); map.setPaintProperty(l.id, "icon-opacity", 0); }
     } catch { /* a layer this style does not paint that way */ }
+  }
+  // the coastline and lake shores, drawn from the water polygons as one ink line
+  const src = Object.entries(map.getStyle().sources).find(([, v]) => v.type === "vector" && /mapbox-streets/.test(v.url || ""));
+  if (src && !map.getLayer("plot-water")) {
+    try { map.addLayer({ id: "plot-water", type: "line", source: src[0], "source-layer": "water", paint: { "line-color": ink, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.6, 10, 1.1], "line-opacity": 0.8 } }, firstSymbol); } catch { /* style without that layer */ }
   }
 }
 

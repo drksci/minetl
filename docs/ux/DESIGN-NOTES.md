@@ -25,6 +25,12 @@ muted colours". In practice:
   48 px. Floating popovers (crumb menus, search suggestions) keep one hairline because they
   may not cast a shadow; table column heads keep their rule. Corners stay square, as the
   house rules require.
+- Rounded corners (6 px controls, 12 px popovers) on the owner's instruction to diverge from
+  drksci's square corners for a shadcn-like interface; the flat paper look stays (no shadows).
+- The Mapbox basemap is redrawn as a **pen plot**: no fills, the coastline and lake shores as
+  one ink line, boundaries in mid grey, roads as fine grey strokes, quiet labels. The owner
+  asked for this plotter style for the map views and, later, the 3D views. The open fallback
+  is a raster and can only be lightened, not redrawn.
 - The status Mark is a dot, as in the drksci Mark block: filled pen dot for legacy statuses,
   ink ring for the rest, always beside the word.
 
@@ -38,7 +44,8 @@ muted colours". In practice:
 | Cluster ring: dominant commodity group | Ring split by legacy status | Status is the map's symbology everywhere else, and 23 % of commodity occurrences (28,218 of 120,594) are raw source codes outside the vocabulary, so a commodity-group ring would mislead |
 | Density (heat) mode, symbology switch, layers panel | Not built | Outside this milestone's brief (SPEC-UX task UX4 and later) |
 | Status in pen colours as text | Ink text with a pen dot | Pens as small text fail WCAG AA on white (pink and amber are each about 3.5:1) |
-| Kind, Interest, Size, Era facets | Kind and Interest shown disabled with the reason; Working type added | Gold has no `site_kind`, no tiers, sizes or eras. Working type is real data, so it is offered, with its coverage stated |
+| Kind, Interest, Size, Era facets | A **Type** facet (shaft or underground, adit or tunnel, alluvial, diggings or rush, open cut or pit, quarry, battery or mill); depth, tonnage, size class, site kind and interest tier listed as "not in the source data yet" | The owner asked for types, depth, tonnage and years. Type is matched from the recorded working type (recorded only in SA and NT) or a word in the site name, and the facet says so; no source in gold records depth or tonnage, so nothing is offered for them |
+| Facet sections with checklists in the rail | Filters live in the query bar as a sentence, one chip per facet ("Commodity · Gold, Copper · not Iron"); a chip opens that facet's **editor** (every value with its live count, search, and an explicit Include / Exclude switch for commodities); **+ Filter** opens a menu that searches every facet's values at once. The rail is a **breakdown** of the current results: small multiples of bars with live counts, where a click filters. It fits without scrolling (asserted at 1280×900) | The owner found successive versions clunky, wanted something "thought through", easy to modify, clear and add to, with no scrolling. The triple-click include/exclude cycle was hidden; an explicit switch replaces it |
 | Facet coverage "shown disabled with the reason" | Year, Production and Working type say which states' sources record them | Discovery year and production are recorded only in South Australia; working type only in South Australia and the Northern Territory. Without the note a year range silently drops every other state |
 | Commodity: 98 ontology terms | Ontology terms, plus a group "Source codes not in the vocabulary" (396 codes) | Gold keeps the publishers' codes. A code that spells a term's name (`GOLD`, `COPPER`, `TIN`) is folded into that term in the facet file; nothing fuzzier, since harmonising codes is the pipeline's job (task O1) |
 | One results presentation | List (two lines a site) and Table (one line, sortable column heads, wider column) | The owner asked for two directions; both are useful, so both ship as a switch remembered per device |

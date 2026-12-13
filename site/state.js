@@ -1,11 +1,11 @@
 // Explorer state and its URL form. Everything that defines what is on screen is in the hash, so
 // reload, back and forward and a shared link all give the same view:
 //   #/?leg=0&st=ABANDONED,CLOSED&a1=AU-QLD&c=AU,CU&cx=FE&y=1850-1900&pr=yes&wt=UNDERGROUND
-//      &q=palmer&r=-16.10000,144.80000,20&sort=year&sel=AMA-XXXXXXXXXX&v=144.812,-16.104,9.20
+//      &k=alluvial,shaft&q=palmer&r=-16.10000,144.80000,20&sort=year&sel=AMA-XXXXXXXXXX&v=144.812,-16.104,9.20
 // Legacy only is the default and is written only when off (leg=0).
 export const SORTS = { name: "Name A–Z", year: "Oldest first", yeardesc: "Newest first", status: "Status", state: "State", distance: "Nearest first" };
 
-export const defaults = () => ({ legacy: true, status: [], admin1: [], cInc: [], cExc: [], year: null, prod: [], wtype: [], q: "", radius: null, sort: "name", sel: null, view: null });
+export const defaults = () => ({ legacy: true, status: [], admin1: [], cInc: [], cExc: [], year: null, prod: [], wtype: [], kind: [], q: "", radius: null, sort: "name", sel: null, view: null });
 
 const list = (v) => (v ? v.split(",").map(decodeURIComponent).filter(Boolean) : []);
 const num = (v) => (v === "" || v == null || Number.isNaN(Number(v)) ? null : Number(v));
@@ -17,7 +17,7 @@ export function parse(params) {
   s.cInc = list(params.get("c")); s.cExc = list(params.get("cx"));
   const y = (params.get("y") || "").split("-");
   if (y.length === 2 && (num(y[0]) || num(y[1]))) s.year = [num(y[0]), num(y[1])];
-  s.prod = list(params.get("pr")); s.wtype = list(params.get("wt"));
+  s.prod = list(params.get("pr")); s.wtype = list(params.get("wt")); s.kind = list(params.get("k"));
   s.q = params.get("q") || "";
   const r = (params.get("r") || "").split(",").map(num);
   if (r.length === 3 && r.every((x) => x != null) && r[2] > 0) s.radius = { lat: r[0], lon: r[1], km: r[2] };
@@ -39,6 +39,7 @@ export function serialize(s, { view = true } = {}) {
   if (s.year) p.push(`y=${s.year[0] ?? ""}-${s.year[1] ?? ""}`);
   if (s.prod.length) p.push(`pr=${enc(s.prod)}`);
   if (s.wtype.length) p.push(`wt=${enc(s.wtype)}`);
+  if (s.kind.length) p.push(`k=${enc(s.kind)}`);
   if (s.q) p.push(`q=${encodeURIComponent(s.q)}`);
   if (s.radius) p.push(`r=${s.radius.lat.toFixed(5)},${s.radius.lon.toFixed(5)},${+s.radius.km.toFixed(2)}`);
   if (s.sort !== (s.radius ? "distance" : "name")) p.push(`sort=${s.sort}`);
@@ -48,5 +49,5 @@ export function serialize(s, { view = true } = {}) {
 }
 
 // The filter part only (what the facet engine sees).
-export const filterKey = (s) => JSON.stringify([s.legacy, s.status, s.admin1, s.cInc, s.cExc, s.year, s.prod, s.wtype, s.q, s.radius]);
+export const filterKey = (s) => JSON.stringify([s.legacy, s.status, s.admin1, s.cInc, s.cExc, s.year, s.prod, s.wtype, s.kind, s.q, s.radius]);
 export const isDefaultFilter = (s) => filterKey(s) === filterKey(defaults());

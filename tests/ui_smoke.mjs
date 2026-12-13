@@ -152,6 +152,8 @@ async function run(label, baseUrl, opts = {}) {
     return;
   }
   await settle();
+  const rail = await page.$eval("#rail", (r) => [r.scrollHeight, r.clientHeight]);
+  check(rail[0] <= rail[1] + 1, `filter panel fits without scrolling at 1280x900 (${rail[0]} of ${rail[1]} px)`);
   const outside = await page.evaluate(() => !!document.querySelector('#crumbs a[href="#/outside"]') && !document.querySelector('#crumbs a[href="#/outside"]').offsetParent);
   check(outside, "sites outside catalogued countries are offered only as an explicit choice (a link in the area menu, not in the map)");
 
@@ -165,6 +167,22 @@ async function run(label, baseUrl, opts = {}) {
   await page.waitForFunction((n) => Number(document.querySelector("#count").dataset.count) < n, n1);
   const n2 = await count();
   check(n2 < n1 && page.url().includes("a1="), `state ${opt} narrows count (${n1} -> ${n2}) and URL`);
+
+  // "+ Filter" finds a value in any facet; the commodity editor excludes with its switch.
+  await page.click("#add-filter");
+  await page.fill(".menu-pop .mp-q", "alluvial");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => /[?&]k=alluvial/.test(location.hash));
+  const nK = await count();
+  check(nK > 0 && nK < n2, `"+ Filter" search adds Type: Alluvial (${n2} -> ${nK})`);
+  await page.click('#chips .chip-b[data-edit="kind"]').catch(() => {});
+  await page.evaluate(() => document.querySelector("#facets .bar-more[data-edit]").click());
+  await page.waitForSelector(".pop.editor:not([hidden]) .ed-i");
+  await page.click('.pop.editor [data-mode="exclude"]');
+  await page.click('.pop.editor .ed-i[data-v="AU"]');
+  const excluded = await page.waitForFunction(() => /[?&]cx=AU/.test(location.hash) && /not Gold/.test(document.querySelector("#chips").textContent), null, { timeout: 15000 }).then(() => true, () => false);
+  check(excluded, "commodity editor excludes a value; the chip reads it as a sentence");
+  await page.keyboard.press("Escape");
 
   // Live counts: each count shown equals a brute-force count over the facet file in the page,
   // under several facets at once (OR within a facet, AND between, exclusions AND NOT).
@@ -204,7 +222,8 @@ async function run(label, baseUrl, opts = {}) {
   // (on a two-core CI runner the engine's start-up competes for CPU).
   await page.waitForFunction(() => document.body.dataset.dbReady === "1", null, { timeout: 120000 });
   const times = [];
-  for (const v of ["SN", "AG", "SN", "AG", "PB", "PB"]) {
+  const vals = await page.$$eval('#facets .fv[data-f="commodity"]', (b) => b.map((x) => x.dataset.v).filter((v) => v !== "AU" && v !== "CU").slice(0, 3));
+  for (const v of [vals[0], vals[1], vals[0], vals[1], vals[2], vals[2]]) {
     const before = await page.evaluate(() => window.ama.result());
     await page.click(`#facets .fv[data-f="commodity"][data-v="${v}"]`, { force: true }).catch(async () => { await page.evaluate((x) => document.querySelector(`#facets .fv[data-f="commodity"][data-v="${x}"]`).click(), v); });
     await page.waitForFunction((b) => window.ama.result() !== b, before).catch(() => {});
