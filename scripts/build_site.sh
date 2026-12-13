@@ -44,6 +44,8 @@ cat > dist/_headers <<HEADERS
   Cache-Control: public, max-age=300
 /$BASE/data/gold/points/*
   Cache-Control: public, max-age=300
+/$BASE/data/gold/explore/*
+  Cache-Control: public, max-age=300
 HEADERS
 find dist -type f | wc -l
 du -sh dist
