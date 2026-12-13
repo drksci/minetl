@@ -1,0 +1,31 @@
+# Source -> silver mapping for au_nat_deposits (Geoscience Australia OZMIN mineral deposits,
+# ama:MineralDeposits). Profiled 2026-12-13: 4,324 rows, one per ENO. STATE is blank on 128 rows.
+source_id: au_nat_deposits
+mapping_version: 1
+fields:
+  name:                   {from: DEPOSIT_NAME, confidence: 1.0, pinned: false}
+  alt_names:              {from: SYNONYMS, op: split, sep: ";", confidence: 0.8, pinned: false}
+  status_raw:             {from: OPERATING_STATUS, confidence: 1.0, pinned: false}
+  status:                 {from: OPERATING_STATUS, op: map, map: status, confidence: 0.8, pinned: false}
+  site_class_raw:         {from: DEPOSIT_TYPE, confidence: 1.0, pinned: false}
+  commodities_raw:        {from: COMMODITY_NAMES, confidence: 1.0, pinned: false}
+  commodity_codes:        {from: COMMODITY_CODES, op: codes, sep: ",", confidence: 0.8, pinned: false}  # "Fe, (FeOre)" -> FE
+  lon:                    {from: _lon, op: float, confidence: 1.0, pinned: false}
+  lat:                    {from: _lat, op: float, confidence: 1.0, pinned: false}
+  coord_accuracy_m:       {from: ACCURACY_M, op: float, confidence: 0.9, pinned: false}
+constants:
+  coord_crs_src: EPSG:4283
+maps:
+  # "historic mine" is a mine that no longer operates; the source does not say abandoned, so CLOSED.
+  status:
+    mineral deposit: UNDEVELOPED
+    historic mine: CLOSED
+    operating mine: OPERATING
+    care and maintenance: CARE_MAINTENANCE
+    closed: CLOSED
+    scoping: UNDEVELOPED
+    pre-feasibility: UNDEVELOPED
+    feasibility: UNDEVELOPED
+    definitive feasibility: UNDEVELOPED
+    bankable feasibility: UNDEVELOPED
+    under development: UNDEVELOPED

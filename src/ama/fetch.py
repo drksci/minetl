@@ -64,6 +64,7 @@ def fetch_wfs(src: dict) -> list[dict]:
                 "sortBy": src["native_id"],
                 "count": src["page_size"],
                 "startIndex": start,
+                **({"cql_filter": src["cql_filter"]} if src.get("cql_filter") else {}),  # optional, GeoServer
             }
         )
         page = _get_json(f"{src['url']}?{q}")

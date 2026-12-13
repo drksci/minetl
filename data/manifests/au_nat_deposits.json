@@ -1,0 +1,37 @@
+{
+  "buckets": {
+    "bucket-00.ndjson": "89d0cb146a3d0bf35e7a19d079e7222e4571dde7f1059d3b319c81c84e1cbea2",
+    "bucket-01.ndjson": "a8e7ed446e37c1dbd20995e08d7ce78bdc19c35cc7b826a7ec22a6ae6c2a774b"
+  },
+  "content_sha256": "9e30ca6dbce9101d0e2491d08a8a001d9f9b7aa73d88e04b7791eb763607eece",
+  "extra_rows_sharing_native_id": 0,
+  "fetched_at": "2026-12-13T12:11:42Z",
+  "previous_rows": null,
+  "previous_schema": null,
+  "rows": 4324,
+  "schema": {
+    "ACCURACY_M": "int",
+    "COMMODITY_CODES": "string",
+    "COMMODITY_NAMES": "string",
+    "COMPANIES": "string",
+    "COMPANY_WEBSITES": "string",
+    "DEPOSIT_ENVIRONMENT": "string",
+    "DEPOSIT_GROUP": "string",
+    "DEPOSIT_MODEL": "string",
+    "DEPOSIT_NAME": "string",
+    "DEPOSIT_TYPE": "string",
+    "ENO": "int",
+    "GEOLOGIC_AGE": "string",
+    "LAT_GDA94": "float",
+    "LINKED_FILES": "string",
+    "LONG_GDA94": "float",
+    "OPERATING_STATUS": "string",
+    "PROVINCES": "string",
+    "STATE": "string",
+    "SYNONYMS": "string"
+  },
+  "sites": 4324,
+  "source_id": "au_nat_deposits",
+  "type_name": "ama:MineralDeposits",
+  "url": "https://services.ga.gov.au/gis/earthresource/ows"
+}
