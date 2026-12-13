@@ -9,6 +9,11 @@ on:
   pull_request:
     paths: ["site/**", "wrangler.jsonc", "scripts/build_site.sh"]
   workflow_dispatch:
+    inputs:
+      production:
+        description: "Deploy the production environment (adds the drksci.com/dossier-ama routes). Owner go-ahead required."
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -24,7 +29,9 @@ jobs:
       - name: Deploy (main) or upload a preview version (pull request)
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if [ "${{ inputs.production }}" = "true" ]; then
+            npx --yes wrangler@4 deploy --env production
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
             npx --yes wrangler@4 versions upload
           else
             npx --yes wrangler@4 deploy

@@ -6,13 +6,18 @@ like drksci.com, and does not couple its release cadence or data size to the mai
 
 ## 1. What was found
 
-- `drksci/drksci` (read on 2026-12-13) is an Astro 5 site deployed to **Vercel**, with
-  Cloudflare used for DNS only in that repository's infrastructure code. It has no
-  Worker, no `/dossier*` route and no published design package.
-- The drksci design tools describe a different, Fumadocs-based system with `--ds-*`
-  tokens, light and dark themes and a block catalogue. That points to
-  `drksci/drksci-fumadocs` as the live site. **That repository could not be attached to
-  this session, so what serves the apex today, and how, is unverified.**
+- **drksci.com is served by a Cloudflare Worker, `drksci-site`, built from
+  `drksci/drksci-fumadocs`** (Next.js with fumadocs on OpenNext), with the whole hostname
+  attached as a Custom Domain, deploys on merge to `main`, and preview URLs for other
+  branches. This comes from the parent session's reading of that repository; this
+  session could not attach it, so it is reported, not verified here.
+- `drksci/drksci`, which this session did read, is the retired Astro site on Vercel.
+- The site repository already proxies some first path segments to another origin (a
+  multi-zone pattern), which would be the precedent for option (c) below.
+- Verified in Cloudflare's documentation: a Worker on a **route** takes precedence over
+  a Worker on a **Custom Domain** for the same hostname, and can pass requests on to it.
+- The drksci design tools describe a token system (`--ds-*`), light and dark themes and
+  a block catalogue.
 - Quinten's `apps/web/app/dossier` is the precedent for the word: a map-led, curated,
   data-backed brief on one subject, built inside its host app with bundled JSON.
 
@@ -43,33 +48,45 @@ driven in headless Chromium (loads, filters, opens a site, no console errors).
 
 ## 3. Production route (prepared, not applied)
 
-Two variants, depending on what serves `drksci.com`:
+**Chosen: zone routes on AMA's own Worker.** Because a route outranks the site's Custom
+Domain, adding these two routes to the `dossier-ama` Worker sends exactly those paths
+to AMA and leaves everything else with `drksci-site`. The site repository needs no
+change, AMA deploys independently, and the same two lines generalise to
+`/dossier-{application}`.
 
-1. **Apex is proxied by Cloudflare** (a Worker, or an orange-cloud record). Add to
-   `wrangler.jsonc` and deploy:
-   ```jsonc
-   "routes": [
-     { "pattern": "drksci.com/dossier-ama",   "zone_name": "drksci.com" },
-     { "pattern": "drksci.com/dossier-ama/*", "zone_name": "drksci.com" }
-   ]
-   ```
-   Two patterns, not `dossier-ama*`, which would also match `/dossier-amazing`. The
-   main site needs no change. Rollback: remove the routes and deploy again; the path
-   falls through to the main site.
-2. **Apex is DNS-only on another host** (Vercel, per `drksci/drksci`). Worker routes do
-   not fire on DNS-only records. Add one rewrite in the site repository that proxies
-   `/dossier-ama` and `/dossier-ama/:path*` to the Worker's `workers.dev` host, through a
-   reviewed pull request with a preview. Rollback: revert that pull request. Not verified:
-   that range requests pass through such a rewrite.
+```jsonc
+// wrangler.jsonc, env.production
+"routes": [
+  { "pattern": "drksci.com/dossier-ama",   "zone_name": "drksci.com" },
+  { "pattern": "drksci.com/dossier-ama/*", "zone_name": "drksci.com" }
+]
+```
 
-Which variant applies must be checked in the repository that serves the apex. Neither
-has been applied; see DECISIONS.md D8.
+Two patterns, not `dossier-ama*`, which would also match `/dossier-amazing`.
+
+The routes live only in the `production` environment of `wrangler.jsonc`. A normal
+deploy publishes the preview Worker on `workers.dev` and touches nothing on drksci.com.
+Production is a separate, manual run of the deploy workflow with `production` ticked,
+after the preview has been checked. **It has not been run and must not be run without
+the owner's go-ahead.** Rollback: delete the two routes (dashboard, or deploy with them
+removed); the paths fall back to the main site at once.
+
+Rejected for now: a service binding from `drksci-site` with a rewrite in the site
+repository. It works and follows that repository's existing proxy pattern, but it needs
+a change and a production deploy of the main site for every new application, and gains
+nothing over a route. It becomes the better choice only if AMA needs the site's
+sign-in or its header rendered by the site.
+
+Not verified: the exact Wrangler environment syntax and commands (task T5 checks them
+against current documentation before the first real deploy).
 
 ## 4. Deploy workflow and secrets
 
-`.github/workflows/deploy.yml`: on push to `main` it builds and runs `wrangler deploy`;
-on a pull request it builds and uploads a preview version; with no secrets it builds and
-skips the deploy with a notice.
+`.github/workflows/deploy.yml`: on push to `main` it builds and runs `wrangler deploy` (the
+`workers.dev` preview Worker); on a pull request it builds and uploads a preview version;
+a manual run with `production` ticked deploys the `production` environment, which is the
+only thing that adds the drksci.com routes; with no secrets it builds and skips the
+deploy with a notice. Deploys run from GitHub Actions, not from an agent session.
 
 | Secret | Where | For |
 |---|---|---|
