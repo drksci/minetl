@@ -44,10 +44,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright and Chromium
+      # Never fatal: a product that needs the browser reports it; the others do not depend on it.
+      - name: Install Playwright and a browser it can launch
         run: |
           npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" "playwright@${PLAYWRIGHT_VERSION}"
-          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          if "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium; then
+            echo "bundled Chromium installed"
+          elif [ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]; then
+            # The bundled Chromium does not support this OS (macOS 13): use the installed Google Chrome.
+            echo "AMA_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+            echo "::notice::bundled Chromium unsupported here; using the installed Google Chrome"
+          else
+            echo "::warning::no browser available: products that need the browser step will report it"
+          fi
       - name: Make sure the bucket exists
         env:
           HF_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
