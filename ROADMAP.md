@@ -21,6 +21,29 @@ ids are those of [docs/DELEGATION.md](docs/DELEGATION.md).
 Dates are estimates in working days from 2026-12-14 and assume the owner reacts to each
 preview within a day. Nothing below has been timed before, so treat them as rough.
 
+## Release cadence (owner, 2026-12-13)
+
+Material progress is released and live as soon as it is ready, not saved for a milestone.
+
+- Every merge that changes what a visitor sees (a data edition, or the site) is a release.
+  Pushes to `main` deploy to workers.dev automatically; the lead checks that build and sends
+  the parent session "release Rn: main SHA, what changed, what to check"; the parent runs
+  the production deploy the same day.
+- Work is cut so that each track has something releasable at least daily: a step that
+  cannot ship in a day is split, and a pull request that is good enough ships with its
+  defects listed for the next session.
+- Fetchers page every service to the end and record the service's own count beside the
+  rows fetched; a mismatch without a written reason fails the fetch.
+
+| Release | Date | main | What went live |
+|---|---|---|---|
+| R0 | 2026-12-13 | `e4f8541` | first production deploy: 115,997 sites, 7 sources |
+| R1 | requested 2026-12-13 | `4a27aa0` or later | data: 136,563 sites, 12 sources (Tasmania, ACT, GA deposits and occurrences, Victorian mineral points); 1,184 national sites placed in regions |
+| R2 | next | #35 | redesigned explorer: query chips, breakdown rail, region entry view, site drawer, pen-plot Mapbox basemap, phone layout |
+| R3 | planned | A1.3 | workings and hazards layer (WA, Victoria; Queensland when its geometry is complete) |
+| R4 | planned | B1 remainder | flat root URLs (D69), static landing page, symbology, site permalinks |
+| R5 | planned | A1.4, A2 | ontology facets; the Workings scale with described tiers and its scale page (D74) |
+
 ## In production now
 
 AMA atlas at drksci.com/dossier-ama: 115,997 sites from 7 sources, opens over Australia,
