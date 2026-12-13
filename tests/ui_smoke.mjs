@@ -199,7 +199,10 @@ async function run(label, baseUrl, opts = {}) {
   check(brute.total === brute.shownTotal && brute.gold === brute.shownGold && brute.closed === brute.shownClosed && brute.nsw === brute.shownNsw && brute.total > 0,
     `facet counts equal a brute-force count in the page (total ${brute.shownTotal}/${brute.total}, Gold ${brute.shownGold}/${brute.gold}, Closed ${brute.shownClosed}/${brute.closed}, NSW ${brute.shownNsw}/${brute.nsw})`);
 
-  // Facet update budget: toggle a value several times and read the measured round trip.
+  // Facet update budget: toggle a value several times and read the measured round trip. Measured
+  // once the background query engine has finished loading, so the figure is the explorer's own
+  // (on a two-core CI runner the engine's start-up competes for CPU).
+  await page.waitForFunction(() => document.body.dataset.dbReady === "1", null, { timeout: 120000 });
   const times = [];
   for (const v of ["SN", "AG", "SN", "AG", "PB", "PB"]) {
     const before = await page.evaluate(() => window.ama.result());

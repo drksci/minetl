@@ -16,7 +16,9 @@ export async function openDb(index) {
   await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
   const conn = await db.connect();
   const files = index.sites.map((e) => `'${DATA}gold/${e.path}'`).join(", ");   // HTTP readers cannot glob
-  await conn.query(`CREATE TABLE sites AS SELECT * FROM read_parquet([${files}])`);
+  // A view, not a copy: queries read only the row groups they need by HTTP range, so loading
+  // the engine in the background does not compete with the explorer for CPU.
+  await conn.query(`CREATE VIEW sites AS SELECT * FROM read_parquet([${files}])`);
   await conn.query(`CREATE VIEW members AS SELECT * FROM read_parquet('${DATA}gold/${index.members}')`);
   return conn;
 }
