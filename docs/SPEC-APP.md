@@ -146,8 +146,48 @@ R5a: the generator and manifest, the landing page's region links, region, commod
 region-by-commodity index first pages as static assets, the index sitemap. R5b: site pages and
 later list pages in R2 with the passthrough, the site sitemaps, the scheduled workflow.
 
+**Site page content (owner, 2026-12-13, relayed by the parent session; part of D80).** Permanent
+permalinks, content as rich as the data allows, built for search, with no model call. Every
+sentence on a page is a template filled from fields; nothing is stated that the data does not hold.
+
+- **Permalink:** the D71 URL, stable; the trailing id routes; a renamed or merged site 301s to the
+  canonical URL.
+- **Title:** `{Name}: {status word} {primary commodity} {kind}, {region}` ("New Queen Cross Lode:
+  abandoned gold mine, Queensland"), dropping any part the data lacks. A locality ("near Charters
+  Towers") is added only when the data carries one; there is no gazetteer yet, so none is invented.
+  Titles and meta descriptions are unique across all pages: a clash is resolved by adding the next
+  distinguishing fact (second commodity, working type, depth band), then the id. The meta
+  description is one sentence from status, commodities, depth, era and workings.
+- **Body, in this order:** `h1` name; a prose summary of two to four sentences chosen from sentence
+  templates by which fields are known (kind and status, commodities, depth and how it is known,
+  workings counts, era, position accuracy), so pages differ where their data differs; a facts table
+  (attribute, value, how it is known: source, derived or unknown, with confidence as a word band);
+  workings and features as counts by type with depth ranges (aggregates only: no positions of
+  individual openings, SPEC-PERMALINKS section 4); commodities, each linking to its commodity page
+  and its region-by-commodity page; nearby sites (the eight nearest within 25 km, name, distance,
+  status, linked); sources and licences with the required attributions (the only place sources are
+  named); "Open in the explorer"; the safety notice.
+- **Breadcrumbs:** Atlas, region, primary commodity in region, site.
+- **Map:** no per-view map cost (D79). A small inline SVG locator (region outline and a dot) if the
+  repository already holds an outline simple enough to inline; otherwise no map in this release.
+  Never a Mapbox request per page view.
+- **Structured data and cards:** JSON-LD `Place` with `geo`, `BreadcrumbList`, and `isBasedOn`
+  links to the source datasets; Open Graph and Twitter card tags (no image until share images
+  exist); canonical. No hreflang.
+- **Thin pages:** every site gets a page. A page is `noindex` (and left out of sitemaps) when the
+  site has no known commodity, no status other than Unknown, no depth and no workings, that is,
+  only a name and a position. The count of such pages is printed by the generator.
+- **Index pages:** keyword-plain titles and an intro paragraph from aggregates (count, top
+  commodities, deepest recorded sites, status split); links between region, commodity and
+  region-by-commodity pages; later pages linked as previous and next; one sitemap per region and a
+  sitemap index.
+- **Checks in CI:** titles and meta descriptions unique across every generated page (a generator
+  test, not a crawl); JSON-LD parses and matches the card on a sample; every indexable page is
+  reachable from an index page or a sitemap; Lighthouse SEO at least 95 on three sample pages (one
+  site, one region, one commodity), run once per pull request that touches the templates.
+
 **Not in R5:** status pages, district and goldfield pages, the data section pages, share images,
-nearby sites, the redirect map for merged ids (SPEC-PERMALINKS tests 3 and 4), Lighthouse
+localities ("near" a town), the redirect map for merged ids (SPEC-PERMALINKS tests 3 and 4), Lighthouse
 thresholds. Each is a later small release.
 
 **Done when:** (R5a) every index page passes SPEC-PERMALINKS tests 1, 5, 6 and 7 on the preview;
