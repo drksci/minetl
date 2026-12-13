@@ -10,33 +10,44 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as DossierAmaRouteImport } from './routes/dossier-ama'
+import { Route as DossierAmaChar123slugChar125RouteImport } from './routes/dossier-ama-{$slug}'
 
 const DossierAmaRoute = DossierAmaRouteImport.update({
   id: '/dossier-ama',
   path: '/dossier-ama',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DossierAmaChar123slugChar125Route =
+  DossierAmaChar123slugChar125RouteImport.update({
+    id: '/dossier-ama-{$slug}',
+    path: '/dossier-ama-{$slug}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/dossier-ama': typeof DossierAmaRoute
+  '/dossier-ama-{$slug}': typeof DossierAmaChar123slugChar125Route
 }
 export interface FileRoutesByTo {
   '/dossier-ama': typeof DossierAmaRoute
+  '/dossier-ama-{$slug}': typeof DossierAmaChar123slugChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/dossier-ama': typeof DossierAmaRoute
+  '/dossier-ama-{$slug}': typeof DossierAmaChar123slugChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/dossier-ama'
+  fullPaths: '/dossier-ama' | '/dossier-ama-{$slug}'
   fileRoutesByTo: FileRoutesByTo
-  to: '/dossier-ama'
-  id: '__root__' | '/dossier-ama'
+  to: '/dossier-ama' | '/dossier-ama-{$slug}'
+  id: '__root__' | '/dossier-ama' | '/dossier-ama-{$slug}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   DossierAmaRoute: typeof DossierAmaRoute
+  DossierAmaChar123slugChar125Route: typeof DossierAmaChar123slugChar125Route
 }
 
 declare module '@tanstack/react-router' {
@@ -48,21 +59,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DossierAmaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dossier-ama-{$slug}': {
+      id: '/dossier-ama-{$slug}'
+      path: '/dossier-ama-{$slug}'
+      fullPath: '/dossier-ama-{$slug}'
+      preLoaderRoute: typeof DossierAmaChar123slugChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   DossierAmaRoute: DossierAmaRoute,
+  DossierAmaChar123slugChar125Route: DossierAmaChar123slugChar125Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

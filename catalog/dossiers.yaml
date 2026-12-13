@@ -5,8 +5,10 @@ dossiers:
   - name: ama
     title: Abandoned Mines Atlas
     assets: dossier-ama-assets
+    host: drksci.com
   - name: goldspur
     title: Goldspur
     assets: dossier-goldspur-assets
+    host: drksci.com
 # Paths the main drksci.com site serves that a dossier route must never capture.
 main_site_routes: ["/", "/dossiers", "/research", "/labs", "/about"]
