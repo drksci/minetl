@@ -8,8 +8,6 @@ name: evidence
 # Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 # First run: from the merged workflow, by manual dispatch, never from a session.
 on:
-  schedule:
-    - cron: "43 19 * * 0"   # Mondays ~05:43 AEST
   workflow_dispatch:
     inputs:
       products:
@@ -34,7 +32,7 @@ env:
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
 jobs:
   evidence:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4

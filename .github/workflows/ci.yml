@@ -2,9 +2,6 @@ name: ci
 # Manual only (owner, 2026-12-13: Actions minutes are metered; checks run locally and are reported in the
 # pull request). Start it by hand when a run on GitHub is wanted.
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +16,7 @@ jobs:
     #   anything else        -> the full suite; the browser job only when the site changed
     # A push to main runs the full suite once. The end-to-end re-fetch runs on manual dispatch only
     # (sync.yml already fetches every source weekly).
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 5
     outputs:
       tests: ${{ steps.diff.outputs.tests }}
@@ -45,7 +42,7 @@ jobs:
   test:
     needs: changes
     if: needs.changes.outputs.tests != 'none'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
     timeout-minutes: 30  # the end-to-end fetch is slow from a runner (the Queensland geometry pass is sequential)
     steps:
       - uses: actions/checkout@v4

@@ -1,0 +1,32 @@
+{
+ "adapter": "package",
+ "discovered": {
+  "map_collections": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": "id",
+   "modified": null,
+   "name": "Map collections (type:map-collection)",
+   "rows": 10958
+  },
+  "reports": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": "id",
+   "modified": null,
+   "name": "Reports (type:report)",
+   "rows": 107679
+  }
+ },
+ "failed": {},
+ "family": "documents",
+ "gone": [],
+ "missing": {},
+ "product": "au_qld_gsq_reports",
+ "status": "discovered",
+ "store": "local",
+ "tables": {},
+ "url": "https://geoscience.data.qld.gov.au/api/3/action/"
+}

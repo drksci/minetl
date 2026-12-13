@@ -1,0 +1,565 @@
+{
+ "adapter": "arcgis_service",
+ "discovered": {
+  "28": {
+   "excluded": null,
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID",
+    "SHAPE_Length",
+    "SHAPE_Area"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "Historic15840Index",
+   "rows": 32
+  },
+  "29": {
+   "excluded": null,
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID",
+    "SHAPE_Length",
+    "SHAPE_Area"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "Historic20000Index",
+   "rows": 38
+  },
+  "30": {
+   "excluded": null,
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID",
+    "SHAPE_Length",
+    "SHAPE_Area"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "Historic25000Index",
+   "rows": 219
+  },
+  "31": {
+   "excluded": null,
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID",
+    "SHAPE_Length",
+    "SHAPE_Area"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "HistoricMineralChartsIndex",
+   "rows": 218
+  },
+  "32": {
+   "excluded": null,
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID",
+    "SHAPE_Length",
+    "SHAPE_Area"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "HistoricLandDistrictIndex",
+   "rows": 139
+  }
+ },
+ "failed": {},
+ "family": "documents",
+ "gone": [],
+ "missing": {},
+ "product": "au_tas_mrt_historic_indexes",
+ "status": "complete",
+ "store": "local",
+ "tables": {
+  "28": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:46:16Z",
+   "fields": [
+    {
+     "name": "MAP_VERSION_ID",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "TITLE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DETAILS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SERIES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_NUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SCALE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "PUBLICATION_DATE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "MAP_ID",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "SHAPE_Length",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "SHAPE_Area",
+     "type": "esriFieldTypeDouble"
+    }
+   ],
+   "geometry": "esriGeometryPolygon",
+   "geometry_gaps": 0,
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 19366,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 32,
+     "sha256": "52ab235c7338d196bcc3e91819de76d9e4bc8ccc06d8f025b2d226f82803ee73",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/28/52ab235c7338d196bcc3e91819de76d9e4bc8ccc06d8f025b2d226f82803ee73.ndjson.zst"
+    },
+    {
+     "bytes": 6950,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "53dc1258bdcb43f8bb8fd5fd5d214de31ea72666065fd241b35e95735ea252e6",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/28/53dc1258bdcb43f8bb8fd5fd5d214de31ea72666065fd241b35e95735ea252e6.layer.json"
+    }
+   ],
+   "rows_landed": 32,
+   "rows_published": 32
+  },
+  "29": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:46:16Z",
+   "fields": [
+    {
+     "name": "MAP_VERSION_ID",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "TITLE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DETAILS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SERIES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_NUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SCALE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "PUBLICATION_DATE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "MAP_ID",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "SHAPE_Length",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "SHAPE_Area",
+     "type": "esriFieldTypeDouble"
+    }
+   ],
+   "geometry": "esriGeometryPolygon",
+   "geometry_gaps": 0,
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 22724,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 38,
+     "sha256": "ac90647586dab5458388c34a2ea447f09a095d97018260cbadf7352397c385c1",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/29/ac90647586dab5458388c34a2ea447f09a095d97018260cbadf7352397c385c1.ndjson.zst"
+    },
+    {
+     "bytes": 6932,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "a1a685793323431b1a1c5b407d7b78113982c6d7b520174782ffa615026025a3",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/29/a1a685793323431b1a1c5b407d7b78113982c6d7b520174782ffa615026025a3.layer.json"
+    }
+   ],
+   "rows_landed": 38,
+   "rows_published": 38
+  },
+  "30": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:46:16Z",
+   "fields": [
+    {
+     "name": "MAP_VERSION_ID",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "TITLE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DETAILS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SERIES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_NUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SCALE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "PUBLICATION_DATE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "MAP_ID",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "SHAPE_Length",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "SHAPE_Area",
+     "type": "esriFieldTypeDouble"
+    }
+   ],
+   "geometry": "esriGeometryPolygon",
+   "geometry_gaps": 0,
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 128354,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 219,
+     "sha256": "8b1cf49f69613b2c8a2df0a75701669c3475484fddaf7765f581d889e6b8d363",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/30/8b1cf49f69613b2c8a2df0a75701669c3475484fddaf7765f581d889e6b8d363.ndjson.zst"
+    },
+    {
+     "bytes": 7751,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "d6eedc1a47d1688910057c60f1098e0206689098b8f3f25b64ffef2d1ba80fb0",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/30/d6eedc1a47d1688910057c60f1098e0206689098b8f3f25b64ffef2d1ba80fb0.layer.json"
+    }
+   ],
+   "rows_landed": 219,
+   "rows_published": 219
+  },
+  "31": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:46:16Z",
+   "fields": [
+    {
+     "name": "MAP_VERSION_ID",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "TITLE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DETAILS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SERIES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_NUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SCALE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "PUBLICATION_DATE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "MAP_ID",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "SHAPE_Length",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "SHAPE_Area",
+     "type": "esriFieldTypeDouble"
+    }
+   ],
+   "geometry": "esriGeometryPolygon",
+   "geometry_gaps": 0,
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 130800,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 218,
+     "sha256": "50b2532e428be3104ee648127d7efdbe593d078ba56d2a523183d7cedccfe762",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/31/50b2532e428be3104ee648127d7efdbe593d078ba56d2a523183d7cedccfe762.ndjson.zst"
+    },
+    {
+     "bytes": 7791,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "0e92aeb87ca4a992c7ec47bbbf7e41625768872aabed5a25e92d03960d0c07c5",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/31/0e92aeb87ca4a992c7ec47bbbf7e41625768872aabed5a25e92d03960d0c07c5.layer.json"
+    }
+   ],
+   "rows_landed": 218,
+   "rows_published": 218
+  },
+  "32": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:46:16Z",
+   "fields": [
+    {
+     "name": "MAP_VERSION_ID",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "TITLE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DETAILS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SERIES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_NUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MAP_SCALE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "NUMBER_OF_VERSIONS",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "PUBLICATION_DATE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "MAP_ID",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "SHAPE_Length",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "SHAPE_Area",
+     "type": "esriFieldTypeDouble"
+    }
+   ],
+   "geometry": "esriGeometryPolygon",
+   "geometry_gaps": 0,
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 68150589,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 139,
+     "sha256": "7fd811e6fdda67ad742f14e4df6f0a0c63fee615277b3f416aec39b30a31a726",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/32/7fd811e6fdda67ad742f14e4df6f0a0c63fee615277b3f416aec39b30a31a726.ndjson.zst"
+    },
+    {
+     "bytes": 7716,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "37b335cacdf74ae1f19c4297cb0c89f4fa6949c6292aa08a174966842f59d7b2",
+     "uri": "ama://evidence/au_tas_mrt_historic_indexes/32/37b335cacdf74ae1f19c4297cb0c89f4fa6949c6292aa08a174966842f59d7b2.layer.json"
+    }
+   ],
+   "rows_landed": 139,
+   "rows_published": 139
+  }
+ },
+ "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/HistoricIndexesLIST/MapServer"
+}
