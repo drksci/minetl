@@ -45,7 +45,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: scripts/build_site.sh
+      - name: Map token status (prints only set or not set)
+        env:
+          MAPBOX_STATE: ${{ vars.MAPBOX_PUBLIC_TOKEN != '' && 'set' || 'not set' }}
+        run: |
+          echo "MAPBOX_PUBLIC_TOKEN: $MAPBOX_STATE"
+      - name: Build the site
+        env:
+          # A public, URL-restricted pk. token (a repository variable, not a secret); the build
+          # writes it to dist/ only. Mapbox is chosen only when the variable is non-empty.
+          MAPBOX_PUBLIC_TOKEN: ${{ vars.MAPBOX_PUBLIC_TOKEN }}
+          AMA_MAP: ${{ vars.MAPBOX_PUBLIC_TOKEN != '' && 'mapbox' || 'maplibre' }}
+        run: scripts/build_site.sh
       - name: Check the Worker without credentials (dry run)
         run: npx --yes "$WRANGLER" deploy --dry-run --env "$([ "$PRODUCTION" = true ] && echo production || echo "")"
       - name: Deploy, or upload a preview version

@@ -121,22 +121,38 @@ Worker before pull request previews can be uploaded to it (not verified that
 | `CLOUDFLARE_API_TOKEN` | Actions secret in `drksci/ama` | account API token from the "Edit Cloudflare Workers" template; scope it to the one account, and to the drksci.com zone only for the production run (Workers Routes Write) |
 | `CLOUDFLARE_ACCOUNT_ID` | Actions secret in `drksci/ama` | account to deploy into |
 
-### 4.1 Mapbox for display (DECISIONS D39; specified, not built)
+### 4.1 Mapbox for display (DECISIONS D39; built in M1)
 
-The explorer on `main` today is MapLibre with OpenStreetMap tiles. The switch below is a
-follow-up task (DELEGATION M1) and does not gate the production route.
+The explorer opens on MapLibre with OpenStreetMap tiles unless a public Mapbox token is
+supplied at build time. The switch is DELEGATION M1 and does not gate the production route.
 
 - **Map module.** `site/map.js` is the only file that names a map library. It exports
-  `createMap(container, {extent})`, `setPoints(geojson)`, `fit(bounds)` and
-  `onSiteClick(fn)`. The build variable `AMA_MAP` chooses `mapbox` or `maplibre`
-  (default `maplibre` when no token is supplied, so forks and tests need no account).
-  `tests/ui_smoke.mjs` runs against `maplibre`; one extra run against `mapbox` happens only
-  where the token is present.
-- **Token.** `scripts/build_site.sh` writes `vars.MAPBOX_PUBLIC_TOKEN` into
-  `dist/<base>/config.json`. It is a public `pk.` token, URL-restricted to `drksci.com`
-  and the workers.dev preview host (Mapbox does not support wildcards; a path may be
-  added). It is never committed. `secrets.MAPBOX_SECRET_TOKEN` is read only by the
+  `createMap(container, {extent})` (async; resolves once the point layers exist),
+  `setPoints(geojson)`, `fit(bounds)`, `onSiteClick(fn)`, plus `resize()` and `mapProvider()`.
+  It loads the chosen library itself (MapLibre 4.7.1 from jsDelivr; Mapbox GL JS 3.36.0 from
+  `api.mapbox.com`), so `index.html` names no map library. The library is chosen at run time
+  from `config.json` next to `index.html`: `{"map": "mapbox" | "maplibre", "mapboxToken": "pk..."}`.
+  A missing file, a missing token or `"maplibre"` means MapLibre. If Mapbox fails to start
+  (rejected or URL-restricted token, CDN down) the map falls back to MapLibre.
+- **Build.** `scripts/build_site.sh` writes `dist/<base>/config.json` from `AMA_MAP` and
+  `MAPBOX_PUBLIC_TOKEN` (an empty token forces `maplibre`) and adds a `no-cache` header rule for
+  it. `deploy.yml` passes `vars.MAPBOX_PUBLIC_TOKEN` and sets `AMA_MAP=mapbox` only when the
+  variable is non-empty; a step prints only "set" or "not set". The dev tree `site/` has no
+  `config.json` and runs MapLibre.
+- **Tests.** `tests/ui_smoke.mjs` runs against MapLibre and asserts no request goes to any
+  `mapbox.com` host. When `MAPBOX_PUBLIC_TOKEN` is in the environment (CI passes the variable)
+  it adds one pass in Mapbox mode with the same extent and first-points checks. A token
+  URL-restricted to `drksci.com` is refused on `127.0.0.1`, so that pass reports "SKIP" rather
+  than failing; to exercise it in CI the token must also allow the test origin, or the pass is
+  run against a deployed preview by hand.
+- **Token.** A public `pk.` token, URL-restricted to `drksci.com` and the workers.dev preview
+  host (Mapbox does not support wildcards; a path may be added). It is a repository variable,
+  never a secret and never committed. `secrets.MAPBOX_SECRET_TOKEN` is read only by the
   manually run Interlaken evaluation job, never by the site build.
+- **Mapbox mode.** Style `outdoors-v12` with a Satellite toggle (`satellite-streets-v12`); our
+  points are a clustered GeoJSON source added on every `style.load`, with the same colours.
+  The Mapbox logo and attribution stay on. No code reads pixels or elevation from Mapbox
+  tiles, or caches or exports them.
 - **What Mapbox supplies.** Basemap, satellite and terrain styles, hillshade and 3D
   terrain in the live map, with the Mapbox logo and attribution left in place.
 - **What it never supplies.** Any input to analysis; anything stored in a data layer;

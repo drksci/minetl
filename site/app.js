@@ -1,9 +1,10 @@
 import { openDb, getJson, query } from "./db.js";
-import { $, esc, n, mark, tok } from "./ui.js";
+import { $, esc, n, mark } from "./ui.js";
 import { sitePage, sourcesPage, dataPage, aboutPage } from "./pages.js";
+import { createMap, setPoints, fit as fitMap, resize as resizeMap, onSiteClick } from "./map.js";
 
 const FILTERS = ["q", "view", "status", "commodity", "country", "admin1"];
-let conn, index, sources;
+let conn, index, sources, mapReady;
 
 // ---- hash routing: #/  #/?q=..&status=..  #/site/<id>  #/sources  #/data  #/about
 const parseHash = () => {
@@ -16,45 +17,6 @@ const setFilterHash = () => {
   const qs = p.toString();
   location.hash = `#/${qs ? "?" + qs : ""}`;
 };
-
-// ---- map
-let map, mapReady;
-function initMap() {
-  map = new maplibregl.Map({
-    container: "map", center: [0, 0], zoom: 0,
-    style: { version: 8,
-      sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors" } },
-      layers: [{ id: "osm", type: "raster", source: "osm" }] },
-  });
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-  mapReady = new Promise((res) => map.on("load", res));
-  window.amaMap = map; // read by tests/ui_smoke.mjs
-}
-function sitePaint() {
-  return { "circle-color": ["match", ["get", "status"], "ABANDONED", tok("--ds-pen-pink"), "CLOSED", tok("--ds-pen-amber"), "REHABILITATED", tok("--ds-pen-teal"), tok("--ds-color-mute")],
-    "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 2, 10, 5], "circle-stroke-width": 1, "circle-stroke-color": tok("--ds-color-paper") };
-}
-function applyTheme() {
-  if (!map || !map.getLayer("sites")) return;
-  for (const [k, v] of Object.entries(sitePaint())) map.setPaintProperty("sites", k, v);
-  map.setPaintProperty("clusters", "circle-color", tok("--ds-color-paper"));
-  map.setPaintProperty("clusters", "circle-stroke-color", tok("--ds-color-ink"));
-}
-async function addLayers() {
-  await mapReady;
-  map.addSource("sites", { type: "geojson", cluster: true, clusterRadius: 40, clusterMaxZoom: 11, data: { type: "FeatureCollection", features: [] } });
-  map.addLayer({ id: "clusters", type: "circle", source: "sites", filter: ["has", "point_count"],
-    paint: { "circle-color": tok("--ds-color-paper"), "circle-stroke-color": tok("--ds-color-ink"), "circle-stroke-width": 1.5,
-      "circle-radius": ["step", ["get", "point_count"], 12, 100, 16, 1000, 22, 10000, 28] } });
-  map.addLayer({ id: "sites", type: "circle", source: "sites", filter: ["!", ["has", "point_count"]], paint: sitePaint() });
-  map.on("click", "sites", (e) => { location.hash = `#/site/${e.features[0].properties.ama_id}`; });
-  map.on("click", "clusters", async (e) => {
-    const f = e.features[0]; const z = await map.getSource("sites").getClusterExpansionZoom(f.properties.cluster_id);
-    map.easeTo({ center: f.geometry.coordinates, zoom: z });
-  });
-  for (const l of ["sites", "clusters"]) { map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer")); map.on("mouseleave", l, () => (map.getCanvas().style.cursor = "")); }
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
-}
 
 // ---- atlas
 function filterState(params) { const s = {}; for (const id of FILTERS) s[id] = params.get(id) || (id === "view" ? "legacy" : ""); return s; }
@@ -86,12 +48,12 @@ async function showAtlas(params) {
   $("rows").innerHTML = all.slice(0, 200).map((r) => `<tr data-id="${esc(r.ama_id)}"><td><a href="#/site/${esc(r.ama_id)}">${esc(r.name || "(unnamed)")}</a></td><td>${mark(r.status)}</td><td>${esc(r.commodities)}</td><td>${esc(r.region)}</td></tr>`).join("");
   $("limit").hidden = all.length <= 200; $("limit").textContent = `First 200 of ${n(all.length)} shown in the list; the map shows all.`;
   await mapReady;
-  map.getSource("sites").setData({ type: "FeatureCollection", features: all.map((r) => ({ type: "Feature", geometry: { type: "Point", coordinates: [r.lon, r.lat] }, properties: { ama_id: r.ama_id, status: r.status } })) });
+  setPoints({ type: "FeatureCollection", features: all.map((r) => ({ type: "Feature", geometry: { type: "Point", coordinates: [r.lon, r.lat] }, properties: { ama_id: r.ama_id, status: r.status } })) });
   if (all.length && (f.country || f.admin1 || !fitted)) { fitted = true; fit(all); }
 }
 function fit(all) {   // 2nd to 98th percentile, so a few stray points do not zoom the map out to the world
   const q = (k, p) => { const v = all.map((r) => r[k]).sort((a, b) => a - b); return v[Math.floor((v.length - 1) * p)]; };
-  map.fitBounds([[q("lon", 0.02), q("lat", 0.02)], [q("lon", 0.98), q("lat", 0.98)]], { padding: 30, animate: false });   // no country is assumed
+  fitMap([[q("lon", 0.02), q("lat", 0.02)], [q("lon", 0.98), q("lat", 0.98)]]);   // no country is assumed
 }
 
 // ---- router
@@ -103,7 +65,7 @@ async function route() {
   document.querySelectorAll("nav a[data-nav]").forEach((a) => a.dataset.nav === current ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   const atlas = head === "";
   $("atlas").hidden = !atlas; $("page").hidden = atlas;
-  if (atlas) { map.resize(); await showAtlas(params); document.title = "Abandoned Mines Atlas"; return; }
+  if (atlas) { resizeMap(); await showAtlas(params); document.title = "Abandoned Mines Atlas"; return; }
   const page = $("page"); page.innerHTML = `<div class="wrap"><p class="msg">Loading…</p></div>`; window.scrollTo(0, 0);
   try {
     let html, title;
@@ -120,15 +82,16 @@ async function route() {
 async function init() {
   try {
         const t0 = performance.now();
-    initMap();
     [index, sources] = await Promise.all([getJson("index.json"), getJson("sources.json")]);
     // Open over the catalogued countries straight away; the extent comes from the data index.
-    if (index.extent) { const [x0, y0, x1, y1] = index.extent; map.fitBounds([[x0, y0], [x1, y1]], { padding: 30, animate: false }); fitted = true; }
-    await addLayers();
+    mapReady = createMap("map", { extent: index.extent });
+    if (index.extent) fitted = true;
+    onSiteClick((id) => { location.hash = `#/site/${id}`; });
+    await mapReady;
     // First paint: a compact points file, so the map is drawn before the query engine loads.
     if (index.points && !location.hash.replace(/^#\/?/, "")) {
       const p = await getJson(index.points.legacy.path);
-      map.getSource("sites").setData({ type: "FeatureCollection", features: p.id.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon[i], p.lat[i]] }, properties: { ama_id: "AMA-" + id, status: p.status[p.s[i]] } })) });
+      setPoints({ type: "FeatureCollection", features: p.id.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon[i], p.lat[i]] }, properties: { ama_id: "AMA-" + id, status: p.status[p.s[i]] } })) });
       $("count").textContent = `${n(p.n)} sites shown`;
       document.body.dataset.firstPointsMs = Math.round(performance.now() - t0);
     }
