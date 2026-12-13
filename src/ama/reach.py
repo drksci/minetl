@@ -39,7 +39,11 @@ CHALLENGE_MARKERS = (b"cf-chl", b"Just a moment", b"challenge-platform", b"awswa
 GET_CAPS = "?service=WFS&request=GetCapabilities"
 QLD_API = "https://geoscience.data.qld.gov.au/api/3/action/package_search?q=Palmer+River&rows=1"
 
+QLD_MINOCC_ZIP = "https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip"
+
 NEW_TARGETS = [
+    # GSQ ds000004, the full MINOCC database (44.6 MB zip): first KiB only, a plain request (D65, D81).
+    ("qld_minocc_zip", QLD_MINOCC_ZIP, {"Range": "bytes=0-1023"}),
     ("qld_gsq_portal_file", "https://geoscience.data.qld.gov.au/data/dataset/a0a319ea-cb1b-4d6a-9c2e-e07521ad1db4/resource/7baf3e6a-debb-4fa8-a842-7f207273f3eb/download/cr_8891_ocr.docx", {"Range": "bytes=0-1023"}),
     ("tas_stategrowth_arcgis", "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0?f=json", {}),
     ("tas_stategrowth_wfs", "https://data.stategrowth.tas.gov.au/ags/services/MRT/GeoscienceWFS/MapServer/WFSServer" + GET_CAPS, {}),
@@ -66,12 +70,13 @@ class Result:
         return urlsplit(self.url).netloc
 
 
-def classify(status: int | None, body: bytes, err: str = "") -> str:
+def classify(status: int | None, body: bytes, err: str = "", waf_action: str = "") -> str:
     if err == "tls":
         return "tls"
     if status is None:
         return "error"
-    challenged = any(m in body[:MAX_BYTES] for m in CHALLENGE_MARKERS)
+    # AWS WAF answers a challenge as HTTP 202 with an empty body and this header: not a success.
+    challenged = bool(waf_action) or any(m in body[:MAX_BYTES] for m in CHALLENGE_MARKERS)
     if 200 <= status < 300 and not challenged:
         return "reachable"
     if challenged:
@@ -84,15 +89,18 @@ def probe(label: str, url: str, headers: dict | None = None) -> Result:
     status: int | None = None
     body = b""
     err = ""
+    waf = ""
     for attempt in range(TRIES):
         try:
             req = urllib.request.Request(url, headers=hdrs)
             with urllib.request.urlopen(req, timeout=TIMEOUT, context=config.tls_context(url)) as r:  # verifies TLS (pinned intermediate for one host only)
                 status, body = r.status, r.read(MAX_BYTES)
+                waf = r.headers.get("x-amzn-waf-action", "")
             err = ""
             break
         except urllib.error.HTTPError as e:
             status, body, err = e.code, e.read(MAX_BYTES), ""
+            waf = e.headers.get("x-amzn-waf-action", "") if e.headers else ""
             if e.code < 500 and e.code != 429:
                 break
         except urllib.error.URLError as e:
@@ -103,7 +111,7 @@ def probe(label: str, url: str, headers: dict | None = None) -> Result:
         except (socket.timeout, TimeoutError, OSError):
             status, body, err = None, b"", "net"
         time.sleep(2)
-    return Result(label, url, status, len(body), classify(status, body, err), err)
+    return Result(label, url, status, len(body), classify(status, body, err, waf), err or (f"waf:{waf}" if waf else ""))
 
 
 def ingested_targets() -> list[tuple[str, str, dict]]:
