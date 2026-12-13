@@ -1,0 +1,5267 @@
+{
+ "adapter": "wfs_service",
+ "discovered": {
+  "ama_AustraliaIdentifiedMineralResources": {
+   "excluded": null,
+   "fields": [
+    "YEAR",
+    "COMMODITY",
+    "COMMODITY_NAME",
+    "UNIT",
+    "JORC_RESERVES",
+    "EDR",
+    "PARAMARGINAL",
+    "SUBMARGINAL",
+    "INFERRED",
+    "ACCESSIBLE_EDR",
+    "INSITU",
+    "OPERATING_MINES",
+    "AUS_MINE_PRODUCTION",
+    "WORLD_EDR",
+    "WORLD_MINE_PRODUCTION",
+    "COMMODITY_COMMENTS",
+    "AIMR_SNAPSHOT_NO",
+    "AustraliaIdentifiedMineralResources"
+   ],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "ama:AustraliaIdentifiedMineralResources",
+   "rows": 698
+  },
+  "ama_CriticalMineralResourcesAndMines": {
+   "excluded": null,
+   "fields": [
+    "RESOURCE_TOTAL_ID",
+    "YEAR",
+    "COMMODITY",
+    "COMMODITY_CODE",
+    "NUMBER_OF_OPERATING_MINES",
+    "TOTAL_MINERAL_RESERVE_TONNES",
+    "TOTAL_RESERVE_TONNAGE_TONNES",
+    "AVERAGE_RESERVE_GRADE_PERCENT",
+    "TOTAL_MINERAL_TONNES",
+    "TOTAL_ORE_TONNAGE_TONNES",
+    "AVERAGE_GRADE_PERCENT",
+    "CriticalMineralResourcesAndMines"
+   ],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "ama:CriticalMineralResourcesAndMines",
+   "rows": 277
+  },
+  "ama_ExplorationResults": {
+   "excluded": null,
+   "fields": [
+    "company",
+    "deposit",
+    "state",
+    "latitude_dd",
+    "longitude_dd",
+    "exploration_results",
+    "commodity",
+    "from_m",
+    "year",
+    "ExplorationResults"
+   ],
+   "geometry": "Point",
+   "key": null,
+   "modified": null,
+   "name": "ama:ExplorationResults",
+   "rows": 2372
+  },
+  "ama_MajorResourceProjects": {
+   "excluded": null,
+   "fields": [
+    "ENO",
+    "PROJECT_NAME",
+    "PROJECT_DESC",
+    "STATE",
+    "COMMODITY",
+    "PROJECT_TYPE",
+    "PRINCIPAL_COMPANY",
+    "CAPACITY",
+    "PROJECT_STATUS",
+    "REMARK",
+    "EMPLOYMENT",
+    "PROJECT_LOCATION_DESC",
+    "PROJECT_REF",
+    "CAPITAL_EXPENDITURE",
+    "PROJECT_TECHNOLOGY",
+    "COMMENCEMENT_YEAR",
+    "LONG_GDA94",
+    "LAT_GDA94",
+    "ACCURACY_M",
+    "EXPIRY_DATE",
+    "REF_TITLE1",
+    "REF_URL1",
+    "REF_TITLE2",
+    "REF_URL2",
+    "REF_TITLE3",
+    "REF_URL3",
+    "MajorResourceProjects"
+   ],
+   "geometry": "Point",
+   "key": "ENO",
+   "modified": null,
+   "name": "ama:MajorResourceProjects",
+   "rows": 219
+  },
+  "ama_MineWaste": {
+   "excluded": null,
+   "fields": [
+    "ENO",
+    "MINE_WASTE_NAME",
+    "LONGITUDE_GDA94",
+    "LATITUDE_GDA94",
+    "STATE",
+    "LOCATION_DESCRIPTION",
+    "WASTE_TYPE",
+    "WASTE_STRUCTURE",
+    "WASTE_COMMODITIES",
+    "WASTE_MINERALOGY",
+    "MINERAL_LIBERATION",
+    "STORAGE_TYPE",
+    "WASTE_STATUS",
+    "BACKFILL",
+    "REHABILITATED",
+    "REHABILITATION_DESCRIPTION",
+    "ENVIRONMENTAL_DESCRIPTION",
+    "MINE_WASTE_HEIGHT",
+    "HEIGHT_UNITS",
+    "CURRENT_VOLUME",
+    "PLANNED_VOLUME",
+    "VOLUME_UNITS",
+    "ASSOCIATED_MINES_AND_DEPOSITS",
+    "DEPOSIT_MODELS",
+    "DEPOSIT_COMMODITIES",
+    "GROUPED_DEPOSIT_COMMODITIES",
+    "ASSOCIATED_PROCESSING_PLANTS",
+    "MINING_PROCESSING_PERIOD",
+    "COMMENTS",
+    "REFERENCES",
+    "MineWaste"
+   ],
+   "geometry": "Geometry",
+   "key": "ENO",
+   "modified": null,
+   "name": "ama:MineWaste",
+   "rows": 1509
+  },
+  "ama_MineWasteGeochem": {
+   "excluded": null,
+   "fields": [
+    "MINE_WASTE_ENO",
+    "MINE_WASTE_NAME",
+    "WASTE_TYPE",
+    "WASTE_STRUCTURE",
+    "STORAGE_TYPE",
+    "WASTE_SOURCES",
+    "ASSOCIATED_DEPOSIT_MODELS",
+    "ASSOCIATED_DEPOSIT_COMMODITIES",
+    "GROUPED_COMMODITIES",
+    "MINE_WASTE_REFERENCE",
+    "MINE_WASTE_LATITUDE_GDA94",
+    "MINE_WASTE_LONGITUDE_GDA94",
+    "SAMPLENO",
+    "SAMPLEID",
+    "SAMPLE_PID",
+    "ORIGINATOR",
+    "PROJECT",
+    "SAMPLE_REFERENCE",
+    "SAMPLE_LATITUDE_GDA94",
+    "SAMPLE_LONGITUDE_GDA94",
+    "SAMPLE_LOCATION_ACCURACY",
+    "SAMPLE_LOCATION_DESCRIPTION",
+    "SAMPLING_METHOD",
+    "SAMPLING_FEATURE_TYPE",
+    "SAMPLING_FEATURE_ENO",
+    "SAMPLING_FEATURE_NAME",
+    "SAMPLING_FEATURE_PID",
+    "TOP_DEPTH_M",
+    "BASE_DEPTH_M",
+    "SAMPLE_TYPE",
+    "SAMPLE_TYPE_URI",
+    "MATERIAL_CLASS",
+    "MATERIAL_CLASS_URI",
+    "EARTH_MATERIAL_GROUP",
+    "QUALIFIER",
+    "EARTH_MATERIAL",
+    "MINERALS",
+    "SAMPLE_DESCRIPTION",
+    "SUBSAMPLEID",
+    "ANALYSIS_DATETIME",
+    "JOBNO_LIST",
+    "RESULTBATCHNO_LIST",
+    "TECHNIQUE_LIST",
+    "METHOD_LIST",
+    "SIO2_WEIGHT_PERCENT",
+    "SIO2_METHOD",
+    "TIO2_WEIGHT_PERCENT",
+    "TIO2_METHOD",
+    "AL2O3_WEIGHT_PERCENT",
+    "AL2O3_METHOD",
+    "FE2O3TOT_WEIGHT_PERCENT",
+    "FE2O3TOT_METHOD",
+    "FE2O3_WEIGHT_PERCENT",
+    "FE2O3_METHOD",
+    "FEO_WEIGHT_PERCENT",
+    "FEO_METHOD",
+    "MNO_WEIGHT_PERCENT",
+    "MNO_METHOD",
+    "MGO_WEIGHT_PERCENT",
+    "MGO_METHOD",
+    "CAO_WEIGHT_PERCENT",
+    "CAO_METHOD",
+    "NA2O_WEIGHT_PERCENT",
+    "NA2O_METHOD",
+    "K2O_WEIGHT_PERCENT",
+    "K2O_METHOD",
+    "P2O5_WEIGHT_PERCENT",
+    "P2O5_METHOD",
+    "SO3_WEIGHT_PERCENT",
+    "SO3_METHOD",
+    "MLOI_WEIGHT_PERCENT",
+    "MLOI_METHOD",
+    "TOTAL_WEIGHT_PERCENT",
+    "TOTAL_METHOD",
+    "AG_PPM",
+    "AG_METHOD",
+    "AL_PPM",
+    "AL_METHOD",
+    "AS_PPM",
+    "AS_METHOD",
+    "AU_PPB",
+    "AU_METHOD",
+    "B_PPM",
+    "B_METHOD",
+    "BA_PPM",
+    "BA_METHOD",
+    "BE_PPM",
+    "BE_METHOD",
+    "BI_PPM",
+    "BI_METHOD",
+    "BR_PPM",
+    "BR_METHOD",
+    "C_PPM",
+    "C_METHOD",
+    "CA_PPM",
+    "CA_METHOD",
+    "CD_PPM",
+    "CD_METHOD",
+    "CE_PPM",
+    "CE_METHOD",
+    "CL_PPM",
+    "CL_METHOD",
+    "CO_PPM",
+    "CO_METHOD",
+    "CR_PPM",
+    "CR_METHOD",
+    "CS_PPM",
+    "CS_METHOD",
+    "CU_PPM",
+    "CU_METHOD",
+    "DY_PPM",
+    "DY_METHOD",
+    "ER_PPM",
+    "ER_METHOD",
+    "EU_PPM",
+    "EU_METHOD",
+    "F_PPM",
+    "F_METHOD",
+    "FE_PPM",
+    "FE_METHOD",
+    "GA_PPM",
+    "GA_METHOD",
+    "GD_PPM",
+    "GD_METHOD",
+    "GE_PPM",
+    "GE_METHOD",
+    "HF_PPM",
+    "HF_METHOD",
+    "HG_PPB",
+    "HG_METHOD",
+    "HO_PPM",
+    "HO_METHOD",
+    "IN_PPM",
+    "IN_METHOD",
+    "IR_PPM",
+    "IR_METHOD",
+    "K_PPM",
+    "K_METHOD",
+    "LA_PPM",
+    "LA_METHOD",
+    "LI_PPM",
+    "LI_METHOD",
+    "LU_PPM",
+    "LU_METHOD",
+    "MG_PPM",
+    "MG_METHOD",
+    "MN_PPM",
+    "MN_METHOD",
+    "MO_PPM",
+    "MO_METHOD",
+    "NA_PPM",
+    "NA_METHOD",
+    "NB_PPM",
+    "NB_METHOD",
+    "ND_PPM",
+    "ND_METHOD",
+    "NI_PPM",
+    "NI_METHOD",
+    "OS_PPB",
+    "OS_METHOD",
+    "P_PPM",
+    "P_METHOD",
+    "PB_PPM",
+    "PB_METHOD",
+    "PD_PPB",
+    "PD_METHOD",
+    "PR_PPM",
+    "PR_METHOD",
+    "PT_PPB",
+    "PT_METHOD",
+    "RB_PPM",
+    "RB_METHOD",
+    "RE_PPB",
+    "RE_METHOD",
+    "RH_PPB",
+    "RH_METHOD",
+    "RU_PPB",
+    "RU_METHOD",
+    "S_PPM",
+    "S_METHOD",
+    "SB_PPM",
+    "SB_METHOD",
+    "SC_PPM",
+    "SC_METHOD",
+    "SE_PPM",
+    "SE_METHOD",
+    "SI_PPM",
+    "SI_METHOD",
+    "SM_PPM",
+    "SM_METHOD",
+    "SN_PPM",
+    "SN_METHOD",
+    "SR_PPM",
+    "SR_METHOD",
+    "TA_PPM",
+    "TA_METHOD",
+    "TB_PPM",
+    "TB_METHOD",
+    "TE_PPM",
+    "TE_METHOD",
+    "TH_PPM",
+    "TH_METHOD",
+    "TI_PPM",
+    "TI_METHOD",
+    "TL_PPM",
+    "TL_METHOD",
+    "TM_PPM",
+    "TM_METHOD",
+    "U_PPM",
+    "U_METHOD",
+    "V_PPM",
+    "V_METHOD",
+    "W_PPM",
+    "W_METHOD",
+    "Y_PPM",
+    "Y_METHOD",
+    "YB_PPM",
+    "YB_METHOD",
+    "ZN_PPM",
+    "ZN_METHOD",
+    "ZR_PPM",
+    "ZR_METHOD",
+    "LREE_PPM",
+    "HREE_PPM",
+    "REE_PPM",
+    "REE_Y_PPM",
+    "MAJOR_DATA",
+    "TRACE_DATA",
+    "STATE",
+    "COUNTRY",
+    "FINALISED_GEOCHEMISTRY_ID",
+    "MineWasteGeochem"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "ama:MineWasteGeochem",
+   "rows": 1022
+  },
+  "ama_MineralDepositTemporalControls": {
+   "excluded": null,
+   "fields": [
+    "DEPOSIT_ENO",
+    "DEPOSIT_PID",
+    "DEPOSIT_NAME",
+    "SYNONYMS",
+    "LONGITUDE_GDA94",
+    "LATITUDE_GDA94",
+    "STATE",
+    "COMMODITIES",
+    "OPERATING_STATUS",
+    "MINING_DISTRICT",
+    "SUPERPROVINCE_ENO",
+    "SUPERPROVINCE_NAME",
+    "PROVINCE_ENO",
+    "PROVINCE_NAME",
+    "SUBPROVINCE_ENO",
+    "SUBPROVINCE_NAME",
+    "DEPOSIT_ENVIRONMENT",
+    "DEPOSIT_GROUP",
+    "DEPOSIT_TYPE",
+    "FIRST_EVENTNO",
+    "FIRST_EVENT_NAME",
+    "FIRST_EVENT_TIMING",
+    "FIRST_CONTRIBUTION",
+    "FIRST_EVENT_DEPOSIT_ENVIRONMENT",
+    "FIRST_EVENT_DEPOSIT_GROUP",
+    "FIRST_EVENT_DEPOSIT_TYPE",
+    "FIRST_AGE_MA",
+    "FIRST_AGE_ERROR",
+    "FIRST_AGE_TYPE",
+    "FIRST_AGE_BASIS",
+    "FIRST_MINERAL_DATED",
+    "FIRST_AGE_SYSTEM",
+    "FIRST_RADIOMETRIC_AGE_TYPE",
+    "FIRST_AGE_INSTRUMENTATION",
+    "FIRST_AGE_CONFIDENCE",
+    "SECOND_EVENTNO",
+    "SECOND_EVENT_NAME",
+    "SECOND_EVENT_TIMING",
+    "SECOND_CONTRIBUTION",
+    "SECOND_EVENT_DEPOSIT_ENVIRONMENT",
+    "SECOND_EVENT_DEPOSIT_GROUP",
+    "SECOND_EVENT_DEPOSIT_TYPE",
+    "SECOND_AGE_MA",
+    "SECOND_AGE_ERROR",
+    "SECOND_AGE_TYPE",
+    "SECOND_AGE_BASIS",
+    "SECOND_MINERAL_DATED",
+    "SECOND_AGE_SYSTEM",
+    "SECOND_RADIOMETRIC_AGE_TYPE",
+    "SECOND_AGE_INSTRUMENTATION",
+    "SECOND_AGE_CONFIDENCE",
+    "THIRD_EVENTNO",
+    "THIRD_EVENT_NAME",
+    "THIRD_EVENT_TIMING",
+    "THIRD_CONTRIBUTION",
+    "THIRD_EVENT_DEPOSIT_ENVIRONMENT",
+    "THIRD_EVENT_DEPOSIT_GROUP",
+    "THIRD_EVENT_DEPOSIT_TYPE",
+    "THIRD_AGE_MA",
+    "THIRD_AGE_ERROR",
+    "THIRD_AGE_TYPE",
+    "THIRD_AGE_BASIS",
+    "THIRD_MINERAL_DATED",
+    "THIRD_AGE_SYSTEM",
+    "THIRD_RADIOMETRIC_AGE_TYPE",
+    "THIRD_AGE_INSTRUMENTATION",
+    "THIRD_AGE_CONFIDENCE",
+    "ENDOWMENT_TONNAGE_MT",
+    "ENDOWMENT_BRINE_VOLUME_MM3",
+    "CU_PERCENT",
+    "ZN_PERCENT",
+    "PB_PERCENT",
+    "AG_GRAMS_PER_TONNE",
+    "AU_GRAMS_PER_TONNE",
+    "BARITE_PERCENT",
+    "SB_PERCENT",
+    "CD_PERCENT",
+    "SN_PERCENT",
+    "WO3_PERCENT",
+    "MO_PERCENT",
+    "RE_GRAMS_PER_TONNE",
+    "IN_GRAMS_PER_TONNE",
+    "F_PERCENT",
+    "BI_PERCENT",
+    "TA_GRAMS_PER_TONNE",
+    "NB_PERCENT",
+    "LI2O_PERCENT",
+    "REO_PERCENT",
+    "Y_PERCENT",
+    "HF_PERCENT",
+    "U3O8_KILOGRAMS_PER_TONNE",
+    "NI_PERCENT",
+    "CO_PERCENT",
+    "PT_GRAMS_PER_TONNE",
+    "PD_GRAMS_PER_TONNE",
+    "RH_GRAMS_PER_TONNE",
+    "IR_GRAMS_PER_TONNE",
+    "OS_GRAMS_PER_TONNE",
+    "ZRN_PERCENT",
+    "FE_PERCENT",
+    "V2O5_PERCENT",
+    "SC_KILOGRAMS_PER_TONNE",
+    "CR2O3_PERCENT",
+    "MG_PERCENT",
+    "MN_PERCENT",
+    "AL2O3_PERCENT",
+    "DIAMOND_CARATS_PER_TONNE",
+    "HEAVY_MINERALS_PERCENT",
+    "P2O5_PERCENT",
+    "SALT_PERCENT",
+    "K_PERCENT",
+    "GRAPHITE_PERCENT",
+    "CAF2_PERCENT",
+    "CU_MEGATONNES",
+    "ZN_MEGATONNES",
+    "PB_MEGATONNES",
+    "AG_KILOTONNES",
+    "AU_TONNES",
+    "BARITE_MEGATONNES",
+    "SB_KILOTONNES",
+    "CD_KILOTONNES",
+    "SN_KILOTONNES",
+    "WO3_KILOTONNES",
+    "MO_KILOTONNES",
+    "RE_MEGATONNES",
+    "IN_KILOTONNES",
+    "F_KILOTONNES",
+    "BI_KILOTONNES",
+    "TA_KILOTONNES",
+    "NB_KILOTONNES",
+    "LI_KILOTONNES",
+    "REO_MEGATONNES",
+    "Y_MEGATONNES",
+    "HF_MEGATONNES",
+    "U3O8_TONNES",
+    "NI_MEGATONNES",
+    "CO_KILOTONNES",
+    "PT_TONNES",
+    "PD_TONNES",
+    "RH_TONNES",
+    "IR_TONNES",
+    "OS_TONNES",
+    "ZR_MEGATONNES",
+    "FE_MEGATONNES",
+    "V2O5_KILOTONNES",
+    "SC_TONNES",
+    "CR2O3_MEGATONNES",
+    "MG_MEGATONNES",
+    "MN_MEGATONNES",
+    "AL2O3_GIGATONNES",
+    "DIAMOND_MEGACARATS",
+    "HEAVY_MINERALS_MEGATONNES",
+    "P2O5_MEGATONNES",
+    "SALT_MEGATONNES",
+    "K2SO4_KILOTONNES",
+    "GR_MEGATONNES",
+    "FL_KILOTONNES",
+    "FIRST_HOST_ROCK_STRATNO",
+    "FIRST_HOST_ROCK_PID",
+    "FIRST_HOST_ROCK_NAME",
+    "FIRST_HOST_ROCK_DESCRIPTION",
+    "FIRST_HOST_ROCK_AGE",
+    "SECOND_HOST_ROCK_STRATNO",
+    "SECOND_HOST_ROCK_PID",
+    "SECOND_HOST_ROCK_NAME",
+    "SECOND_HOST_ROCK_DESCRIPTION",
+    "SECOND_HOST_ROCK_AGE",
+    "THIRD_HOST_ROCK_STRATNO",
+    "THIRD_HOST_ROCK_PID",
+    "THIRD_HOST_ROCK_NAME",
+    "THIRD_HOST_ROCK_DESCRIPTION",
+    "THIRD_HOST_ROCK_AGE",
+    "FOURTH_HOST_ROCK_STRATNO",
+    "FOURTH_HOST_ROCK_PID",
+    "FOURTH_HOST_ROCK_NAME",
+    "FOURTH_HOST_ROCK_DESCRIPTION",
+    "FOURTH_HOST_ROCK_AGE",
+    "FIFTH_HOST_ROCK_STRATNO",
+    "FIFTH_HOST_ROCK_PID",
+    "FIFTH_HOST_ROCK_NAME",
+    "FIFTH_HOST_ROCK_DESCRIPTION",
+    "FIFTH_HOST_ROCK_AGE",
+    "SIXTH_HOST_ROCK_STRATNO",
+    "SIXTH_HOST_ROCK_PID",
+    "SIXTH_HOST_ROCK_NAME",
+    "SIXTH_HOST_ROCK_DESCRIPTION",
+    "SIXTH_HOST_ROCK_AGE",
+    "FIRST_IGNEOUS_ROCK_STRATNO",
+    "FIRST_IGNEOUS_ROCK_PID",
+    "FIRST_IGNEOUS_ROCK_NAME",
+    "FIRST_IGNEOUS_ROCK_DESCRIPTION",
+    "FIRST_IGNEOUS_ROCK_AGE",
+    "FIRST_IGNEOUS_ROCK_RELATIVE_TIMING",
+    "SECOND_IGNEOUS_ROCK_STRATNO",
+    "SECOND_IGNEOUS_ROCK_PID",
+    "SECOND_IGNEOUS_ROCK_NAME",
+    "SECOND_IGNEOUS_ROCK_DESCRIPTION",
+    "SECOND_IGNEOUS_ROCK_AGE",
+    "SECOND_IGNEOUS_ROCK_RELATIVE_TIMING",
+    "THIRD_IGNEOUS_ROCK_STRATNO",
+    "THIRD_IGNEOUS_ROCK_PID",
+    "THIRD_IGNEOUS_ROCK_NAME",
+    "THIRD_IGNEOUS_ROCK_DESCRIPTION",
+    "THIRD_IGNEOUS_ROCK_AGE",
+    "THIRD_IGNEOUS_ROCK_RELATIVE_TIMING",
+    "FOURTH_IGNEOUS_ROCK_STRATNO",
+    "FOURTH_IGNEOUS_ROCK_PID",
+    "FOURTH_IGNEOUS_ROCK_NAME",
+    "FOURTH_IGNEOUS_ROCK_DESCRIPTION",
+    "FOURTH_IGNEOUS_ROCK_AGE",
+    "FOURTH_IGNEOUS_ROCK_RELATIVE_TIMING",
+    "FIFTH_IGNEOUS_ROCK_STRATNO",
+    "FIFTH_IGNEOUS_ROCK_PID",
+    "FIFTH_IGNEOUS_ROCK_NAME",
+    "FIFTH_IGNEOUS_ROCK_DESCRIPTION",
+    "FIFTH_IGNEOUS_ROCK_AGE",
+    "FIFTH_IGNEOUS_ROCK_RELATIVE_TIMING",
+    "SIXTH_IGNEOUS_ROCK_STRATNO",
+    "SIXTH_IGNEOUS_ROCK_PID",
+    "SIXTH_IGNEOUS_ROCK_NAME",
+    "SIXTH_IGNEOUS_ROCK_DESCRIPTION",
+    "SIXTH_IGNEOUS_ROCK_AGE",
+    "SIXTH_IGNEOUS_ROCK_RELATIVE_TIMING",
+    "REGIONAL_ALTERATION_ASSEMBLAGE",
+    "PROXIMAL_ALTERATION_ASSEMBLAGE",
+    "FIRST_FE_S_O_MINERAL",
+    "FE_S_O_RELATIONSHIP_FIRST_TO_SECOND",
+    "SECOND_FE_S_O_MINERAL",
+    "FE_S_O_RELATIONSHIP_SECOND_TO_THIRD",
+    "THIRD_FE_S_O_MINERAL",
+    "FE_S_O_RELATIONSHIP_THIRD_TO_FOURTH",
+    "FOURTH_FE_S_O_MINERAL",
+    "FIRST_SULFATE_MINERAL",
+    "FIRST_SULFATE_MINERAL_ABUNDANCE",
+    "SECOND_SULFATE_MINERAL",
+    "SECOND_SULFATE_MINERAL_ABUNDANCE",
+    "THIRD_SULFATE_MINERAL",
+    "THIRD_SULFATE_MINERAL_ABUNDANCE",
+    "PEAK_META_MORPHIC_GRADE_LOWER_LIMIT",
+    "PEAK_META_MORPHIC_GRADE_UPPER_LIMIT",
+    "METAMORPHIC_TIMING",
+    "ALTERATION_GROUP",
+    "CITATIONS",
+    "DOIS",
+    "COMMENTS",
+    "MineralDepositTemporalControls"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "ama:MineralDepositTemporalControls",
+   "rows": 989
+  },
+  "ama_MineralDeposits": {
+   "excluded": null,
+   "fields": [
+    "ENO",
+    "DEPOSIT_NAME",
+    "SYNONYMS",
+    "STATE",
+    "LONG_GDA94",
+    "LAT_GDA94",
+    "ACCURACY_M",
+    "OPERATING_STATUS",
+    "COMMODITY_CODES",
+    "COMMODITY_NAMES",
+    "COMPANIES",
+    "COMPANY_WEBSITES",
+    "PROVINCES",
+    "GEOLOGIC_AGE",
+    "DEPOSIT_MODEL",
+    "LINKED_FILES",
+    "DEPOSIT_ENVIRONMENT",
+    "DEPOSIT_GROUP",
+    "DEPOSIT_TYPE",
+    "MineralDeposits"
+   ],
+   "geometry": "Geometry",
+   "key": "ENO",
+   "modified": null,
+   "name": "ama:MineralDeposits",
+   "rows": 4324
+  },
+  "ama_MineralDepositsSizes": {
+   "excluded": null,
+   "fields": [
+    "DEPOSIT_SIZE_UID",
+    "ENO",
+    "PROJECT_NAME",
+    "STATE",
+    "LONGITUDE_GDA94",
+    "LATITUDE_GDA94",
+    "ACCURACY_M",
+    "OPERATING_STATUS",
+    "COMMODITY",
+    "RESOURCES_TONNES",
+    "ORE_TONNAGE_TONNES",
+    "GRADE_PERCENT",
+    "RESOURCE_CATEGORY",
+    "DEPOSIT_SIZE",
+    "DEPOSIT_SIZE_CLASS",
+    "ALL_COMMODITIES",
+    "COMPANY_1_NAME",
+    "COMPANY_1_WEBSITE",
+    "COMPANY_2_NAME",
+    "COMPANY_2_WEBSITE",
+    "COMPANY_3_NAME",
+    "COMPANY_3_WEBSITE",
+    "MineralDepositsSizes"
+   ],
+   "geometry": "Geometry",
+   "key": "ENO",
+   "modified": null,
+   "name": "ama:MineralDepositsSizes",
+   "rows": 3994
+  },
+  "ama_MineralOccurrences": {
+   "excluded": null,
+   "fields": [
+    "ENO",
+    "OTHER_ID",
+    "OCCURRENCE_NAME",
+    "PROJECT",
+    "CLASS",
+    "STATE",
+    "COMMODITY_CODES",
+    "COMMODITY_NAMES",
+    "LONG_GDA94",
+    "LAT_GDA94",
+    "ACCURACY_M",
+    "SOURCE",
+    "MineralOccurrences"
+   ],
+   "geometry": "Point",
+   "key": "ENO",
+   "modified": null,
+   "name": "ama:MineralOccurrences",
+   "rows": 193651
+  },
+  "ama_MineralOccurrencesDiscoveryAndExploration": {
+   "excluded": null,
+   "fields": [
+    "OCCURRENCE_ENO",
+    "OCCURRENCE_NAME",
+    "STATE",
+    "OTHERID",
+    "LONGITUDE_GDA94",
+    "LATITUDE_GDA94",
+    "ACCURACY",
+    "COMMODITY_CODES",
+    "COMMODITY_NAMES",
+    "OCCURRENCE_CLASSIFICATION",
+    "OCCURRENCE_PROJECT",
+    "OCCURRENCE_SOURCE",
+    "OCCURRENCE_SOURCE_URL",
+    "OCCURRENCE_IDENTIFIER",
+    "DEPOSIT_ENVIRONMENT",
+    "DEPOSIT_GROUP",
+    "DEPOSIT_TYPE",
+    "DISCOVERY_YEAR",
+    "DISCOVERY_YEAR_QUALIFIER",
+    "DISCOVERY_METHOD",
+    "DISCOVERY_METHOD_DESCRIPTION",
+    "DRILLED",
+    "FOLLOWED_UP",
+    "DISCOVERY_DESCRIPTION",
+    "OCCURRENCE_SIZE",
+    "OCCURRENCE_SHAPE",
+    "RELATED_DEPOSIT_ENO",
+    "RELATED_DEPOSIT_IDENTIFIER",
+    "RELATED_DEPOSIT_NAME",
+    "COMMENTS",
+    "MineralOccurrencesDiscoveryAndExploration"
+   ],
+   "geometry": "Point",
+   "key": null,
+   "modified": null,
+   "name": "ama:MineralOccurrencesDiscoveryAndExploration",
+   "rows": 1924
+  },
+  "ama_ProcessingPlants": {
+   "excluded": null,
+   "fields": [
+    "ENO",
+    "PLANT_NAME",
+    "PLANT_TYPE",
+    "OWNERS",
+    "PLANT_STATUS",
+    "STATE",
+    "LONG_GDA94",
+    "LAT_GDA94",
+    "FEEDSTOCK_SOURCE",
+    "COMMODITIES_PROCESSED",
+    "PROCESSING_TYPE",
+    "PROCESSING_PRODUCTS",
+    "REMARK",
+    "ProcessingPlants"
+   ],
+   "geometry": "Geometry",
+   "key": "ENO",
+   "modified": null,
+   "name": "ama:ProcessingPlants",
+   "rows": 293
+  },
+  "ama_ReservesAndResources": {
+   "excluded": null,
+   "fields": [
+    "ENO",
+    "DEPOSIT_NAME",
+    "LONG_GDA94",
+    "LAT_GDA94",
+    "STATE",
+    "OPERATING_STATUS",
+    "ZONE_ENO",
+    "ZONE_NAME",
+    "RESOURCE_NO",
+    "RECORD_DATE",
+    "CLASSIFICATION_METHOD",
+    "INCLUSIVE",
+    "ZEROED",
+    "TONNAGE_UNIT",
+    "PROVEN_RESERVES",
+    "PROBABLE_RESERVES",
+    "PROVEN_PROBABLE_RESERVES",
+    "MEASURED_RESOURCES",
+    "INDICATED_RESOURCES",
+    "MEASURED_INDICATED_RESOURCES",
+    "INFERRED_RESOURCES",
+    "OTHER_RESOURCES",
+    "GRADE_NO",
+    "COMMODITY_CODE",
+    "COMMODITY_NAME",
+    "GRADE_UNIT",
+    "PROVEN_GRADE",
+    "PROBABLE_GRADE",
+    "PROVEN_PROBABLE_GRADE",
+    "MEASURED_GRADE",
+    "INDICATED_GRADE",
+    "MEASURED_INDICATED_GRADE",
+    "INFERRED_GRADE",
+    "OTHER_GRADE",
+    "RESOURCE_REF",
+    "ReservesAndResources"
+   ],
+   "geometry": "Geometry",
+   "key": "ENO",
+   "modified": null,
+   "name": "ama:ReservesAndResources",
+   "rows": 19849
+  },
+  "er_Commodity": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "er:Commodity",
+   "rows": 24263
+  },
+  "er_Mine": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "er:Mine",
+   "rows": 2018
+  },
+  "er_MineralOccurrence": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "er:MineralOccurrence",
+   "rows": 13395
+  },
+  "er_MiningActivity": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "er:MiningActivity",
+   "rows": 520
+  },
+  "erl_CommodityResourceView": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "erl:CommodityResourceView",
+   "rows": 10432
+  },
+  "erl_MineView": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "erl:MineView",
+   "rows": 2553
+  },
+  "erl_MineralOccurrenceView": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "erl:MineralOccurrenceView",
+   "rows": 17399
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_nat_earthresource",
+ "status": "complete",
+ "tables": {
+  "ama_AustraliaIdentifiedMineralResources": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:404000",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "YEAR",
+     "type": "decimal"
+    },
+    {
+     "name": "COMMODITY",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY_NAME",
+     "type": "string"
+    },
+    {
+     "name": "UNIT",
+     "type": "string"
+    },
+    {
+     "name": "JORC_RESERVES",
+     "type": "decimal"
+    },
+    {
+     "name": "EDR",
+     "type": "decimal"
+    },
+    {
+     "name": "PARAMARGINAL",
+     "type": "decimal"
+    },
+    {
+     "name": "SUBMARGINAL",
+     "type": "string"
+    },
+    {
+     "name": "INFERRED",
+     "type": "decimal"
+    },
+    {
+     "name": "ACCESSIBLE_EDR",
+     "type": "decimal"
+    },
+    {
+     "name": "INSITU",
+     "type": "string"
+    },
+    {
+     "name": "OPERATING_MINES",
+     "type": "decimal"
+    },
+    {
+     "name": "AUS_MINE_PRODUCTION",
+     "type": "string"
+    },
+    {
+     "name": "WORLD_EDR",
+     "type": "string"
+    },
+    {
+     "name": "WORLD_MINE_PRODUCTION",
+     "type": "decimal"
+    },
+    {
+     "name": "COMMODITY_COMMENTS",
+     "type": "string"
+    },
+    {
+     "name": "AIMR_SNAPSHOT_NO",
+     "type": "decimal"
+    },
+    {
+     "name": "AustraliaIdentifiedMineralResources",
+     "type": "AustraliaIdentifiedMineralResourcesType"
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 323422,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 698,
+     "sha256": "cdeb5a5ca3ba80ef312b25b6270a98763e9b0e8b57623ff3c5cc5035d9cb302e",
+     "uri": "ama://evidence/au_nat_earthresource/ama_AustraliaIdentifiedMineralResources/cdeb5a5ca3ba80ef312b25b6270a98763e9b0e8b57623ff3c5cc5035d9cb302e.ndjson.zst"
+    },
+    {
+     "bytes": 6071,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "652b0f3114424c0340568c11574b4fb82fea41038266b3532f48630422e7157e",
+     "uri": "ama://evidence/au_nat_earthresource/ama_AustraliaIdentifiedMineralResources/652b0f3114424c0340568c11574b4fb82fea41038266b3532f48630422e7157e.describe.xml"
+    }
+   ],
+   "rows_landed": 698,
+   "rows_published": 698
+  },
+  "ama_CriticalMineralResourcesAndMines": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:404000",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "RESOURCE_TOTAL_ID",
+     "type": "string"
+    },
+    {
+     "name": "YEAR",
+     "type": "decimal"
+    },
+    {
+     "name": "COMMODITY",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY_CODE",
+     "type": "string"
+    },
+    {
+     "name": "NUMBER_OF_OPERATING_MINES",
+     "type": "decimal"
+    },
+    {
+     "name": "TOTAL_MINERAL_RESERVE_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "TOTAL_RESERVE_TONNAGE_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "AVERAGE_RESERVE_GRADE_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "TOTAL_MINERAL_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "TOTAL_ORE_TONNAGE_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "AVERAGE_GRADE_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "CriticalMineralResourcesAndMines",
+     "type": "CriticalMineralResourcesAndMinesType"
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 121650,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 277,
+     "sha256": "1d8e915bf96d15a459c6f3d7f254060aba9b543ca771381b67e154681476f95e",
+     "uri": "ama://evidence/au_nat_earthresource/ama_CriticalMineralResourcesAndMines/1d8e915bf96d15a459c6f3d7f254060aba9b543ca771381b67e154681476f95e.ndjson.zst"
+    },
+    {
+     "bytes": 4339,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "5f3f7fd840baba772dda974395b1a37e96e5eb395f162c735a05692a6984e5b5",
+     "uri": "ama://evidence/au_nat_earthresource/ama_CriticalMineralResourcesAndMines/5f3f7fd840baba772dda974395b1a37e96e5eb395f162c735a05692a6984e5b5.describe.xml"
+    }
+   ],
+   "rows_landed": 277,
+   "rows_published": 277
+  },
+  "ama_ExplorationResults": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "company",
+     "type": "string"
+    },
+    {
+     "name": "deposit",
+     "type": "string"
+    },
+    {
+     "name": "state",
+     "type": "string"
+    },
+    {
+     "name": "latitude_dd",
+     "type": "double"
+    },
+    {
+     "name": "longitude_dd",
+     "type": "double"
+    },
+    {
+     "name": "exploration_results",
+     "type": "string"
+    },
+    {
+     "name": "commodity",
+     "type": "string"
+    },
+    {
+     "name": "from_m",
+     "type": "string"
+    },
+    {
+     "name": "year",
+     "type": "long"
+    },
+    {
+     "name": "ExplorationResults",
+     "type": "ExplorationResultsType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 813832,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 2372,
+     "sha256": "e0a921e66e27a8bd200027854903c8e325936a463b24cb6d8dac93b519b78aba",
+     "uri": "ama://evidence/au_nat_earthresource/ama_ExplorationResults/e0a921e66e27a8bd200027854903c8e325936a463b24cb6d8dac93b519b78aba.ndjson.zst"
+    },
+    {
+     "bytes": 1853,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "5924f395c7e31856dd1307af4382438afa5183ec0681c85ddcd51e0924c9dbef",
+     "uri": "ama://evidence/au_nat_earthresource/ama_ExplorationResults/5924f395c7e31856dd1307af4382438afa5183ec0681c85ddcd51e0924c9dbef.describe.xml"
+    }
+   ],
+   "rows_landed": 2372,
+   "rows_published": 2372
+  },
+  "ama_MajorResourceProjects": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "PROJECT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "PROJECT_DESC",
+     "type": "string"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY",
+     "type": "string"
+    },
+    {
+     "name": "PROJECT_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "PRINCIPAL_COMPANY",
+     "type": "string"
+    },
+    {
+     "name": "CAPACITY",
+     "type": "string"
+    },
+    {
+     "name": "PROJECT_STATUS",
+     "type": "string"
+    },
+    {
+     "name": "REMARK",
+     "type": "string"
+    },
+    {
+     "name": "EMPLOYMENT",
+     "type": "string"
+    },
+    {
+     "name": "PROJECT_LOCATION_DESC",
+     "type": "string"
+    },
+    {
+     "name": "PROJECT_REF",
+     "type": "string"
+    },
+    {
+     "name": "CAPITAL_EXPENDITURE",
+     "type": "string"
+    },
+    {
+     "name": "PROJECT_TECHNOLOGY",
+     "type": "string"
+    },
+    {
+     "name": "COMMENCEMENT_YEAR",
+     "type": "string"
+    },
+    {
+     "name": "LONG_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "LAT_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "ACCURACY_M",
+     "type": "decimal"
+    },
+    {
+     "name": "EXPIRY_DATE",
+     "type": "date"
+    },
+    {
+     "name": "REF_TITLE1",
+     "type": "string"
+    },
+    {
+     "name": "REF_URL1",
+     "type": "string"
+    },
+    {
+     "name": "REF_TITLE2",
+     "type": "string"
+    },
+    {
+     "name": "REF_URL2",
+     "type": "string"
+    },
+    {
+     "name": "REF_TITLE3",
+     "type": "string"
+    },
+    {
+     "name": "REF_URL3",
+     "type": "string"
+    },
+    {
+     "name": "MajorResourceProjects",
+     "type": "MajorResourceProjectsType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": "ENO",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 205649,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 219,
+     "sha256": "c43932d6dabada6fa68827241a984d386ec1e9424dc4adb538d742fa99429a46",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MajorResourceProjects/c43932d6dabada6fa68827241a984d386ec1e9424dc4adb538d742fa99429a46.ndjson.zst"
+    },
+    {
+     "bytes": 3704,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "ab0cfe12a3d0ac96d61d7731dbe047452c158d4f2ee853e1051f71b78f91b1a0",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MajorResourceProjects/ab0cfe12a3d0ac96d61d7731dbe047452c158d4f2ee853e1051f71b78f91b1a0.describe.xml"
+    }
+   ],
+   "rows_landed": 219,
+   "rows_published": 219
+  },
+  "ama_MineWaste": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "MINE_WASTE_NAME",
+     "type": "string"
+    },
+    {
+     "name": "LONGITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "LATITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "LOCATION_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "WASTE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "WASTE_STRUCTURE",
+     "type": "string"
+    },
+    {
+     "name": "WASTE_COMMODITIES",
+     "type": "string"
+    },
+    {
+     "name": "WASTE_MINERALOGY",
+     "type": "string"
+    },
+    {
+     "name": "MINERAL_LIBERATION",
+     "type": "string"
+    },
+    {
+     "name": "STORAGE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "WASTE_STATUS",
+     "type": "string"
+    },
+    {
+     "name": "BACKFILL",
+     "type": "string"
+    },
+    {
+     "name": "REHABILITATED",
+     "type": "string"
+    },
+    {
+     "name": "REHABILITATION_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "ENVIRONMENTAL_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "MINE_WASTE_HEIGHT",
+     "type": "decimal"
+    },
+    {
+     "name": "HEIGHT_UNITS",
+     "type": "string"
+    },
+    {
+     "name": "CURRENT_VOLUME",
+     "type": "decimal"
+    },
+    {
+     "name": "PLANNED_VOLUME",
+     "type": "decimal"
+    },
+    {
+     "name": "VOLUME_UNITS",
+     "type": "string"
+    },
+    {
+     "name": "ASSOCIATED_MINES_AND_DEPOSITS",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_MODELS",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_COMMODITIES",
+     "type": "string"
+    },
+    {
+     "name": "GROUPED_DEPOSIT_COMMODITIES",
+     "type": "string"
+    },
+    {
+     "name": "ASSOCIATED_PROCESSING_PLANTS",
+     "type": "string"
+    },
+    {
+     "name": "MINING_PROCESSING_PERIOD",
+     "type": "string"
+    },
+    {
+     "name": "COMMENTS",
+     "type": "string"
+    },
+    {
+     "name": "REFERENCES",
+     "type": "string"
+    },
+    {
+     "name": "MineWaste",
+     "type": "MineWasteType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": "ENO",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 1885098,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 1509,
+     "sha256": "74d79c83f9f39f5a48bb9a2e1a4f77c257022e98c234b184fda11d5fd15bbb27",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineWaste/74d79c83f9f39f5a48bb9a2e1a4f77c257022e98c234b184fda11d5fd15bbb27.ndjson.zst"
+    },
+    {
+     "bytes": 10559,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "560bc2994bc5939e606b7a44df1a9f90dfbbe92b729a74f3515528afc8c084c7",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineWaste/560bc2994bc5939e606b7a44df1a9f90dfbbe92b729a74f3515528afc8c084c7.describe.xml"
+    }
+   ],
+   "rows_landed": 1509,
+   "rows_published": 1509
+  },
+  "ama_MineWasteGeochem": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "MINE_WASTE_ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "MINE_WASTE_NAME",
+     "type": "string"
+    },
+    {
+     "name": "WASTE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "WASTE_STRUCTURE",
+     "type": "string"
+    },
+    {
+     "name": "STORAGE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "WASTE_SOURCES",
+     "type": "string"
+    },
+    {
+     "name": "ASSOCIATED_DEPOSIT_MODELS",
+     "type": "string"
+    },
+    {
+     "name": "ASSOCIATED_DEPOSIT_COMMODITIES",
+     "type": "string"
+    },
+    {
+     "name": "GROUPED_COMMODITIES",
+     "type": "string"
+    },
+    {
+     "name": "MINE_WASTE_REFERENCE",
+     "type": "string"
+    },
+    {
+     "name": "MINE_WASTE_LATITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "MINE_WASTE_LONGITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "SAMPLENO",
+     "type": "decimal"
+    },
+    {
+     "name": "SAMPLEID",
+     "type": "string"
+    },
+    {
+     "name": "SAMPLE_PID",
+     "type": "string"
+    },
+    {
+     "name": "ORIGINATOR",
+     "type": "string"
+    },
+    {
+     "name": "PROJECT",
+     "type": "string"
+    },
+    {
+     "name": "SAMPLE_REFERENCE",
+     "type": "string"
+    },
+    {
+     "name": "SAMPLE_LATITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "SAMPLE_LONGITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "SAMPLE_LOCATION_ACCURACY",
+     "type": "decimal"
+    },
+    {
+     "name": "SAMPLE_LOCATION_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "SAMPLING_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "SAMPLING_FEATURE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "SAMPLING_FEATURE_ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "SAMPLING_FEATURE_NAME",
+     "type": "string"
+    },
+    {
+     "name": "SAMPLING_FEATURE_PID",
+     "type": "string"
+    },
+    {
+     "name": "TOP_DEPTH_M",
+     "type": "decimal"
+    },
+    {
+     "name": "BASE_DEPTH_M",
+     "type": "decimal"
+    },
+    {
+     "name": "SAMPLE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "SAMPLE_TYPE_URI",
+     "type": "string"
+    },
+    {
+     "name": "MATERIAL_CLASS",
+     "type": "string"
+    },
+    {
+     "name": "MATERIAL_CLASS_URI",
+     "type": "string"
+    },
+    {
+     "name": "EARTH_MATERIAL_GROUP",
+     "type": "string"
+    },
+    {
+     "name": "QUALIFIER",
+     "type": "string"
+    },
+    {
+     "name": "EARTH_MATERIAL",
+     "type": "string"
+    },
+    {
+     "name": "MINERALS",
+     "type": "string"
+    },
+    {
+     "name": "SAMPLE_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "SUBSAMPLEID",
+     "type": "string"
+    },
+    {
+     "name": "ANALYSIS_DATETIME",
+     "type": "date"
+    },
+    {
+     "name": "JOBNO_LIST",
+     "type": "string"
+    },
+    {
+     "name": "RESULTBATCHNO_LIST",
+     "type": "string"
+    },
+    {
+     "name": "TECHNIQUE_LIST",
+     "type": "string"
+    },
+    {
+     "name": "METHOD_LIST",
+     "type": "string"
+    },
+    {
+     "name": "SIO2_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "SIO2_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "TIO2_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "TIO2_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "AL2O3_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "AL2O3_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "FE2O3TOT_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "FE2O3TOT_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "FE2O3_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "FE2O3_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "FEO_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "FEO_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "MNO_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "MNO_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "MGO_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "MGO_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "CAO_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "CAO_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "NA2O_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "NA2O_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "K2O_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "K2O_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "P2O5_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "P2O5_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "SO3_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "SO3_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "MLOI_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "MLOI_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "TOTAL_WEIGHT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "TOTAL_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "AG_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "AG_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "AL_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "AL_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "AS_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "AS_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "AU_PPB",
+     "type": "decimal"
+    },
+    {
+     "name": "AU_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "B_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "B_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "BA_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "BA_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "BE_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "BE_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "BI_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "BI_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "BR_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "BR_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "C_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "C_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "CA_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "CA_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "CD_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "CD_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "CE_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "CE_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "CL_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "CL_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "CO_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "CO_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "CR_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "CR_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "CS_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "CS_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "CU_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "CU_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "DY_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "DY_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "ER_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "ER_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "EU_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "EU_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "F_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "F_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "FE_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "FE_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "GA_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "GA_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "GD_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "GD_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "GE_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "GE_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "HF_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "HF_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "HG_PPB",
+     "type": "decimal"
+    },
+    {
+     "name": "HG_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "HO_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "HO_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "IN_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "IN_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "IR_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "IR_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "K_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "K_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "LA_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "LA_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "LI_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "LI_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "LU_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "LU_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "MG_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "MG_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "MN_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "MN_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "MO_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "MO_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "NA_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "NA_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "NB_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "NB_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "ND_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "ND_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "NI_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "NI_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "OS_PPB",
+     "type": "decimal"
+    },
+    {
+     "name": "OS_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "P_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "P_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "PB_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "PB_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "PD_PPB",
+     "type": "decimal"
+    },
+    {
+     "name": "PD_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "PR_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "PR_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "PT_PPB",
+     "type": "decimal"
+    },
+    {
+     "name": "PT_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "RB_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "RB_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "RE_PPB",
+     "type": "decimal"
+    },
+    {
+     "name": "RE_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "RH_PPB",
+     "type": "decimal"
+    },
+    {
+     "name": "RH_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "RU_PPB",
+     "type": "decimal"
+    },
+    {
+     "name": "RU_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "S_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "S_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "SB_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "SB_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "SC_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "SC_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "SE_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "SE_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "SI_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "SI_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "SM_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "SM_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "SN_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "SN_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "SR_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "SR_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "TA_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "TA_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "TB_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "TB_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "TE_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "TE_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "TH_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "TH_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "TI_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "TI_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "TL_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "TL_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "TM_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "TM_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "U_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "U_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "V_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "V_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "W_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "W_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "Y_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "Y_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "YB_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "YB_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "ZN_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "ZN_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "ZR_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "ZR_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "LREE_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "HREE_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "REE_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "REE_Y_PPM",
+     "type": "decimal"
+    },
+    {
+     "name": "MAJOR_DATA",
+     "type": "string"
+    },
+    {
+     "name": "TRACE_DATA",
+     "type": "string"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "COUNTRY",
+     "type": "string"
+    },
+    {
+     "name": "FINALISED_GEOCHEMISTRY_ID",
+     "type": "string"
+    },
+    {
+     "name": "MineWasteGeochem",
+     "type": "MineWasteGeochemType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 5613712,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 1022,
+     "sha256": "2a159ecb92e50a97761516372ede8ed279cdaf089e0b460f0b5b5cfa87d92a8b",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineWasteGeochem/2a159ecb92e50a97761516372ede8ed279cdaf089e0b460f0b5b5cfa87d92a8b.ndjson.zst"
+    },
+    {
+     "bytes": 69314,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "338d0cbd24c499b8f03ae62f00c306fcf5b55b39647211f48c1d5321ab8ba6ad",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineWasteGeochem/338d0cbd24c499b8f03ae62f00c306fcf5b55b39647211f48c1d5321ab8ba6ad.describe.xml"
+    }
+   ],
+   "rows_landed": 1022,
+   "rows_published": 1022
+  },
+  "ama_MineralDepositTemporalControls": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "DEPOSIT_ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "DEPOSIT_PID",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "SYNONYMS",
+     "type": "string"
+    },
+    {
+     "name": "LONGITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "LATITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITIES",
+     "type": "string"
+    },
+    {
+     "name": "OPERATING_STATUS",
+     "type": "string"
+    },
+    {
+     "name": "MINING_DISTRICT",
+     "type": "string"
+    },
+    {
+     "name": "SUPERPROVINCE_ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "SUPERPROVINCE_NAME",
+     "type": "string"
+    },
+    {
+     "name": "PROVINCE_ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "PROVINCE_NAME",
+     "type": "string"
+    },
+    {
+     "name": "SUBPROVINCE_ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "SUBPROVINCE_NAME",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_ENVIRONMENT",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_GROUP",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_EVENTNO",
+     "type": "decimal"
+    },
+    {
+     "name": "FIRST_EVENT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_EVENT_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_CONTRIBUTION",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_EVENT_DEPOSIT_ENVIRONMENT",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_EVENT_DEPOSIT_GROUP",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_EVENT_DEPOSIT_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_AGE_MA",
+     "type": "decimal"
+    },
+    {
+     "name": "FIRST_AGE_ERROR",
+     "type": "decimal"
+    },
+    {
+     "name": "FIRST_AGE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_AGE_BASIS",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_MINERAL_DATED",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_AGE_SYSTEM",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_RADIOMETRIC_AGE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_AGE_INSTRUMENTATION",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_AGE_CONFIDENCE",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_EVENTNO",
+     "type": "decimal"
+    },
+    {
+     "name": "SECOND_EVENT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_EVENT_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_CONTRIBUTION",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_EVENT_DEPOSIT_ENVIRONMENT",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_EVENT_DEPOSIT_GROUP",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_EVENT_DEPOSIT_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_AGE_MA",
+     "type": "decimal"
+    },
+    {
+     "name": "SECOND_AGE_ERROR",
+     "type": "decimal"
+    },
+    {
+     "name": "SECOND_AGE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_AGE_BASIS",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_MINERAL_DATED",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_AGE_SYSTEM",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_RADIOMETRIC_AGE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_AGE_INSTRUMENTATION",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_AGE_CONFIDENCE",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_EVENTNO",
+     "type": "decimal"
+    },
+    {
+     "name": "THIRD_EVENT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_EVENT_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_CONTRIBUTION",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_EVENT_DEPOSIT_ENVIRONMENT",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_EVENT_DEPOSIT_GROUP",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_EVENT_DEPOSIT_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_AGE_MA",
+     "type": "decimal"
+    },
+    {
+     "name": "THIRD_AGE_ERROR",
+     "type": "decimal"
+    },
+    {
+     "name": "THIRD_AGE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_AGE_BASIS",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_MINERAL_DATED",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_AGE_SYSTEM",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_RADIOMETRIC_AGE_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_AGE_INSTRUMENTATION",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_AGE_CONFIDENCE",
+     "type": "string"
+    },
+    {
+     "name": "ENDOWMENT_TONNAGE_MT",
+     "type": "decimal"
+    },
+    {
+     "name": "ENDOWMENT_BRINE_VOLUME_MM3",
+     "type": "decimal"
+    },
+    {
+     "name": "CU_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "ZN_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "PB_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "AG_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "AU_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "BARITE_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "SB_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "CD_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "SN_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "WO3_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "MO_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "RE_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "IN_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "F_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "BI_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "TA_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "NB_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "LI2O_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "REO_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "Y_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "HF_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "U3O8_KILOGRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "NI_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "CO_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "PT_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "PD_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "RH_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "IR_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "OS_GRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "ZRN_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "FE_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "V2O5_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "SC_KILOGRAMS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "CR2O3_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "MG_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "MN_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "AL2O3_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "DIAMOND_CARATS_PER_TONNE",
+     "type": "decimal"
+    },
+    {
+     "name": "HEAVY_MINERALS_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "P2O5_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "SALT_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "K_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "GRAPHITE_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "CAF2_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "CU_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "ZN_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "PB_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "AG_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "AU_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "BARITE_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "SB_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "CD_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "SN_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "WO3_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "MO_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "RE_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "IN_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "F_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "BI_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "TA_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "NB_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "LI_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "REO_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "Y_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "HF_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "U3O8_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "NI_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "CO_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "PT_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "PD_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "RH_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "IR_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "OS_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "ZR_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "FE_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "V2O5_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "SC_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "CR2O3_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "MG_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "MN_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "AL2O3_GIGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "DIAMOND_MEGACARATS",
+     "type": "decimal"
+    },
+    {
+     "name": "HEAVY_MINERALS_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "P2O5_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "SALT_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "K2SO4_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "GR_MEGATONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "FL_KILOTONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "FIRST_HOST_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "FIRST_HOST_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_HOST_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_HOST_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_HOST_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_HOST_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "SECOND_HOST_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_HOST_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_HOST_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_HOST_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_HOST_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "THIRD_HOST_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_HOST_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_HOST_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_HOST_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_HOST_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "FOURTH_HOST_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_HOST_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_HOST_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_HOST_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "FIFTH_HOST_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "FIFTH_HOST_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "FIFTH_HOST_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "FIFTH_HOST_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "FIFTH_HOST_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "SIXTH_HOST_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "SIXTH_HOST_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "SIXTH_HOST_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "SIXTH_HOST_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "SIXTH_HOST_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_IGNEOUS_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "FIRST_IGNEOUS_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_IGNEOUS_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_IGNEOUS_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_IGNEOUS_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_IGNEOUS_ROCK_RELATIVE_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_IGNEOUS_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "SECOND_IGNEOUS_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_IGNEOUS_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_IGNEOUS_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_IGNEOUS_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_IGNEOUS_ROCK_RELATIVE_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_IGNEOUS_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "THIRD_IGNEOUS_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_IGNEOUS_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_IGNEOUS_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_IGNEOUS_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_IGNEOUS_ROCK_RELATIVE_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_IGNEOUS_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "FOURTH_IGNEOUS_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_IGNEOUS_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_IGNEOUS_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_IGNEOUS_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_IGNEOUS_ROCK_RELATIVE_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "FIFTH_IGNEOUS_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "FIFTH_IGNEOUS_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "FIFTH_IGNEOUS_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "FIFTH_IGNEOUS_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "FIFTH_IGNEOUS_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "FIFTH_IGNEOUS_ROCK_RELATIVE_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "SIXTH_IGNEOUS_ROCK_STRATNO",
+     "type": "decimal"
+    },
+    {
+     "name": "SIXTH_IGNEOUS_ROCK_PID",
+     "type": "string"
+    },
+    {
+     "name": "SIXTH_IGNEOUS_ROCK_NAME",
+     "type": "string"
+    },
+    {
+     "name": "SIXTH_IGNEOUS_ROCK_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "SIXTH_IGNEOUS_ROCK_AGE",
+     "type": "string"
+    },
+    {
+     "name": "SIXTH_IGNEOUS_ROCK_RELATIVE_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "REGIONAL_ALTERATION_ASSEMBLAGE",
+     "type": "string"
+    },
+    {
+     "name": "PROXIMAL_ALTERATION_ASSEMBLAGE",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_FE_S_O_MINERAL",
+     "type": "string"
+    },
+    {
+     "name": "FE_S_O_RELATIONSHIP_FIRST_TO_SECOND",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_FE_S_O_MINERAL",
+     "type": "string"
+    },
+    {
+     "name": "FE_S_O_RELATIONSHIP_SECOND_TO_THIRD",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_FE_S_O_MINERAL",
+     "type": "string"
+    },
+    {
+     "name": "FE_S_O_RELATIONSHIP_THIRD_TO_FOURTH",
+     "type": "string"
+    },
+    {
+     "name": "FOURTH_FE_S_O_MINERAL",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_SULFATE_MINERAL",
+     "type": "string"
+    },
+    {
+     "name": "FIRST_SULFATE_MINERAL_ABUNDANCE",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_SULFATE_MINERAL",
+     "type": "string"
+    },
+    {
+     "name": "SECOND_SULFATE_MINERAL_ABUNDANCE",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_SULFATE_MINERAL",
+     "type": "string"
+    },
+    {
+     "name": "THIRD_SULFATE_MINERAL_ABUNDANCE",
+     "type": "string"
+    },
+    {
+     "name": "PEAK_META_MORPHIC_GRADE_LOWER_LIMIT",
+     "type": "string"
+    },
+    {
+     "name": "PEAK_META_MORPHIC_GRADE_UPPER_LIMIT",
+     "type": "string"
+    },
+    {
+     "name": "METAMORPHIC_TIMING",
+     "type": "string"
+    },
+    {
+     "name": "ALTERATION_GROUP",
+     "type": "string"
+    },
+    {
+     "name": "CITATIONS",
+     "type": "string"
+    },
+    {
+     "name": "DOIS",
+     "type": "string"
+    },
+    {
+     "name": "COMMENTS",
+     "type": "string"
+    },
+    {
+     "name": "MineralDepositTemporalControls",
+     "type": "MineralDepositTemporalControlsType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 7464271,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 989,
+     "sha256": "59fbc8f15e03efd00be091ae4f248d88ee8e2157a451b26459c9ac41c0ea5e46",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralDepositTemporalControls/59fbc8f15e03efd00be091ae4f248d88ee8e2157a451b26459c9ac41c0ea5e46.ndjson.zst"
+    },
+    {
+     "bytes": 28920,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "b0a09638c93a8c975456abee48817fe1dfd585586e178be75491379b50d5fb07",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralDepositTemporalControls/b0a09638c93a8c975456abee48817fe1dfd585586e178be75491379b50d5fb07.describe.xml"
+    }
+   ],
+   "rows_landed": 989,
+   "rows_published": 989
+  },
+  "ama_MineralDeposits": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "DEPOSIT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "SYNONYMS",
+     "type": "string"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "LONG_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "LAT_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "ACCURACY_M",
+     "type": "decimal"
+    },
+    {
+     "name": "OPERATING_STATUS",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY_CODES",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY_NAMES",
+     "type": "string"
+    },
+    {
+     "name": "COMPANIES",
+     "type": "string"
+    },
+    {
+     "name": "COMPANY_WEBSITES",
+     "type": "string"
+    },
+    {
+     "name": "PROVINCES",
+     "type": "string"
+    },
+    {
+     "name": "GEOLOGIC_AGE",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_MODEL",
+     "type": "string"
+    },
+    {
+     "name": "LINKED_FILES",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_ENVIRONMENT",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_GROUP",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "MineralDeposits",
+     "type": "MineralDepositsType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": "ENO",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 2722198,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 4324,
+     "sha256": "5585c007e1b66168d72cc01bcc79bec9ccfd801c4e3df375e0b1e2d8e229194f",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralDeposits/5585c007e1b66168d72cc01bcc79bec9ccfd801c4e3df375e0b1e2d8e229194f.ndjson.zst"
+    },
+    {
+     "bytes": 6996,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "b1782a623e3ee4af6215e895fc048c9583cd3e89cbe35f7d8091d40c99000f2b",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralDeposits/b1782a623e3ee4af6215e895fc048c9583cd3e89cbe35f7d8091d40c99000f2b.describe.xml"
+    }
+   ],
+   "rows_landed": 4324,
+   "rows_published": 4324
+  },
+  "ama_MineralDepositsSizes": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "DEPOSIT_SIZE_UID",
+     "type": "string"
+    },
+    {
+     "name": "ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "PROJECT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "LONGITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "LATITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "ACCURACY_M",
+     "type": "decimal"
+    },
+    {
+     "name": "OPERATING_STATUS",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY",
+     "type": "string"
+    },
+    {
+     "name": "RESOURCES_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "ORE_TONNAGE_TONNES",
+     "type": "decimal"
+    },
+    {
+     "name": "GRADE_PERCENT",
+     "type": "decimal"
+    },
+    {
+     "name": "RESOURCE_CATEGORY",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_SIZE",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_SIZE_CLASS",
+     "type": "string"
+    },
+    {
+     "name": "ALL_COMMODITIES",
+     "type": "string"
+    },
+    {
+     "name": "COMPANY_1_NAME",
+     "type": "string"
+    },
+    {
+     "name": "COMPANY_1_WEBSITE",
+     "type": "string"
+    },
+    {
+     "name": "COMPANY_2_NAME",
+     "type": "string"
+    },
+    {
+     "name": "COMPANY_2_WEBSITE",
+     "type": "string"
+    },
+    {
+     "name": "COMPANY_3_NAME",
+     "type": "string"
+    },
+    {
+     "name": "COMPANY_3_WEBSITE",
+     "type": "string"
+    },
+    {
+     "name": "MineralDepositsSizes",
+     "type": "MineralDepositsSizesType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": "ENO",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 3063003,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 3994,
+     "sha256": "e40b1fba1bb68eafc2c9b90e87f28e197431d487da44886b5467f6805d7b1c67",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralDepositsSizes/e40b1fba1bb68eafc2c9b90e87f28e197431d487da44886b5467f6805d7b1c67.ndjson.zst"
+    },
+    {
+     "bytes": 8016,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "2995012660786451bae39777f36d02b46087a8ac6c0c9bf0454e18bedfd48878",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralDepositsSizes/2995012660786451bae39777f36d02b46087a8ac6c0c9bf0454e18bedfd48878.describe.xml"
+    }
+   ],
+   "rows_landed": 3994,
+   "rows_published": 3994
+  },
+  "ama_MineralOccurrences": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "OTHER_ID",
+     "type": "string"
+    },
+    {
+     "name": "OCCURRENCE_NAME",
+     "type": "string"
+    },
+    {
+     "name": "PROJECT",
+     "type": "string"
+    },
+    {
+     "name": "CLASS",
+     "type": "string"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY_CODES",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY_NAMES",
+     "type": "string"
+    },
+    {
+     "name": "LONG_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "LAT_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "ACCURACY_M",
+     "type": "decimal"
+    },
+    {
+     "name": "SOURCE",
+     "type": "string"
+    },
+    {
+     "name": "MineralOccurrences",
+     "type": "MineralOccurrencesType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": "ENO",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 71676116,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 193651,
+     "sha256": "a3a356d6e1a5ed6c250361dde268c35cd76bc1e261d29cb36ba89c3fe8a8c0c2",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralOccurrences/a3a356d6e1a5ed6c250361dde268c35cd76bc1e261d29cb36ba89c3fe8a8c0c2.ndjson.zst"
+    },
+    {
+     "bytes": 2188,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "3673d9e286517e8a1dff585507e900cf99412212e8f89cf8c50571ad3b8657ae",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralOccurrences/3673d9e286517e8a1dff585507e900cf99412212e8f89cf8c50571ad3b8657ae.describe.xml"
+    }
+   ],
+   "rows_landed": 193651,
+   "rows_published": 193651
+  },
+  "ama_MineralOccurrencesDiscoveryAndExploration": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "OCCURRENCE_ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "OCCURRENCE_NAME",
+     "type": "string"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "OTHERID",
+     "type": "string"
+    },
+    {
+     "name": "LONGITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "LATITUDE_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "ACCURACY",
+     "type": "decimal"
+    },
+    {
+     "name": "COMMODITY_CODES",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY_NAMES",
+     "type": "string"
+    },
+    {
+     "name": "OCCURRENCE_CLASSIFICATION",
+     "type": "string"
+    },
+    {
+     "name": "OCCURRENCE_PROJECT",
+     "type": "string"
+    },
+    {
+     "name": "OCCURRENCE_SOURCE",
+     "type": "string"
+    },
+    {
+     "name": "OCCURRENCE_SOURCE_URL",
+     "type": "string"
+    },
+    {
+     "name": "OCCURRENCE_IDENTIFIER",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_ENVIRONMENT",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_GROUP",
+     "type": "string"
+    },
+    {
+     "name": "DEPOSIT_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "DISCOVERY_YEAR",
+     "type": "decimal"
+    },
+    {
+     "name": "DISCOVERY_YEAR_QUALIFIER",
+     "type": "string"
+    },
+    {
+     "name": "DISCOVERY_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "DISCOVERY_METHOD_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "DRILLED",
+     "type": "string"
+    },
+    {
+     "name": "FOLLOWED_UP",
+     "type": "string"
+    },
+    {
+     "name": "DISCOVERY_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "name": "OCCURRENCE_SIZE",
+     "type": "string"
+    },
+    {
+     "name": "OCCURRENCE_SHAPE",
+     "type": "string"
+    },
+    {
+     "name": "RELATED_DEPOSIT_ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "RELATED_DEPOSIT_IDENTIFIER",
+     "type": "string"
+    },
+    {
+     "name": "RELATED_DEPOSIT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "COMMENTS",
+     "type": "string"
+    },
+    {
+     "name": "MineralOccurrencesDiscoveryAndExploration",
+     "type": "MineralOccurrencesDiscoveryAndExplorationType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 2181177,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 1924,
+     "sha256": "60ddcc084f92229b9a5111db0439a4a75234ffdbd7040e1ea70aea598b68e323",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralOccurrencesDiscoveryAndExploration/60ddcc084f92229b9a5111db0439a4a75234ffdbd7040e1ea70aea598b68e323.ndjson.zst"
+    },
+    {
+     "bytes": 4326,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "9d676dca2f169a1524fe7580c562cbc1ff1ca698dc967e4e8f810b67970c2c5d",
+     "uri": "ama://evidence/au_nat_earthresource/ama_MineralOccurrencesDiscoveryAndExploration/9d676dca2f169a1524fe7580c562cbc1ff1ca698dc967e4e8f810b67970c2c5d.describe.xml"
+    }
+   ],
+   "rows_landed": 1924,
+   "rows_published": 1924
+  },
+  "ama_ProcessingPlants": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "PLANT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "PLANT_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "OWNERS",
+     "type": "string"
+    },
+    {
+     "name": "PLANT_STATUS",
+     "type": "string"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "LONG_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "LAT_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "FEEDSTOCK_SOURCE",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITIES_PROCESSED",
+     "type": "string"
+    },
+    {
+     "name": "PROCESSING_TYPE",
+     "type": "string"
+    },
+    {
+     "name": "PROCESSING_PRODUCTS",
+     "type": "string"
+    },
+    {
+     "name": "REMARK",
+     "type": "string"
+    },
+    {
+     "name": "ProcessingPlants",
+     "type": "ProcessingPlantsType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": "ENO",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 135189,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 293,
+     "sha256": "6ba705c674e132454701a09bb93de1b7cb9d6c31180b79727050d875558689f9",
+     "uri": "ama://evidence/au_nat_earthresource/ama_ProcessingPlants/6ba705c674e132454701a09bb93de1b7cb9d6c31180b79727050d875558689f9.ndjson.zst"
+    },
+    {
+     "bytes": 5125,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "e1dff5a49b67584edfb9c38cc19b6a70fe24694b9d2bf6d741244137506de415",
+     "uri": "ama://evidence/au_nat_earthresource/ama_ProcessingPlants/e1dff5a49b67584edfb9c38cc19b6a70fe24694b9d2bf6d741244137506de415.describe.xml"
+    }
+   ],
+   "rows_landed": 293,
+   "rows_published": 293
+  },
+  "ama_ReservesAndResources": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [
+    {
+     "name": "ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "DEPOSIT_NAME",
+     "type": "string"
+    },
+    {
+     "name": "LONG_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "LAT_GDA94",
+     "type": "decimal"
+    },
+    {
+     "name": "STATE",
+     "type": "string"
+    },
+    {
+     "name": "OPERATING_STATUS",
+     "type": "string"
+    },
+    {
+     "name": "ZONE_ENO",
+     "type": "decimal"
+    },
+    {
+     "name": "ZONE_NAME",
+     "type": "string"
+    },
+    {
+     "name": "RESOURCE_NO",
+     "type": "decimal"
+    },
+    {
+     "name": "RECORD_DATE",
+     "type": "date"
+    },
+    {
+     "name": "CLASSIFICATION_METHOD",
+     "type": "string"
+    },
+    {
+     "name": "INCLUSIVE",
+     "type": "string"
+    },
+    {
+     "name": "ZEROED",
+     "type": "string"
+    },
+    {
+     "name": "TONNAGE_UNIT",
+     "type": "string"
+    },
+    {
+     "name": "PROVEN_RESERVES",
+     "type": "decimal"
+    },
+    {
+     "name": "PROBABLE_RESERVES",
+     "type": "decimal"
+    },
+    {
+     "name": "PROVEN_PROBABLE_RESERVES",
+     "type": "decimal"
+    },
+    {
+     "name": "MEASURED_RESOURCES",
+     "type": "decimal"
+    },
+    {
+     "name": "INDICATED_RESOURCES",
+     "type": "decimal"
+    },
+    {
+     "name": "MEASURED_INDICATED_RESOURCES",
+     "type": "decimal"
+    },
+    {
+     "name": "INFERRED_RESOURCES",
+     "type": "decimal"
+    },
+    {
+     "name": "OTHER_RESOURCES",
+     "type": "decimal"
+    },
+    {
+     "name": "GRADE_NO",
+     "type": "decimal"
+    },
+    {
+     "name": "COMMODITY_CODE",
+     "type": "string"
+    },
+    {
+     "name": "COMMODITY_NAME",
+     "type": "string"
+    },
+    {
+     "name": "GRADE_UNIT",
+     "type": "string"
+    },
+    {
+     "name": "PROVEN_GRADE",
+     "type": "decimal"
+    },
+    {
+     "name": "PROBABLE_GRADE",
+     "type": "decimal"
+    },
+    {
+     "name": "PROVEN_PROBABLE_GRADE",
+     "type": "decimal"
+    },
+    {
+     "name": "MEASURED_GRADE",
+     "type": "decimal"
+    },
+    {
+     "name": "INDICATED_GRADE",
+     "type": "decimal"
+    },
+    {
+     "name": "MEASURED_INDICATED_GRADE",
+     "type": "decimal"
+    },
+    {
+     "name": "INFERRED_GRADE",
+     "type": "decimal"
+    },
+    {
+     "name": "OTHER_GRADE",
+     "type": "decimal"
+    },
+    {
+     "name": "RESOURCE_REF",
+     "type": "string"
+    },
+    {
+     "name": "ReservesAndResources",
+     "type": "ReservesAndResourcesType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": "ENO",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 20229140,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 19849,
+     "sha256": "77146dd203662732192ad2b0b0071145d52e6b4117d01b1aa2d249dc07dfacb1",
+     "uri": "ama://evidence/au_nat_earthresource/ama_ReservesAndResources/77146dd203662732192ad2b0b0071145d52e6b4117d01b1aa2d249dc07dfacb1.ndjson.zst"
+    },
+    {
+     "bytes": 4766,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "99fc4b499eeb28bd6dc3dd9c4f3ae1b39edf529091e0495434f212b641424f34",
+     "uri": "ama://evidence/au_nat_earthresource/ama_ReservesAndResources/99fc4b499eeb28bd6dc3dd9c4f3ae1b39edf529091e0495434f212b641424f34.describe.xml"
+    }
+   ],
+   "rows_landed": 19849,
+   "rows_published": 19849
+  },
+  "er_Commodity": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:404000",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "commodity",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "commodityImportance",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "commodityRank",
+     "types": [
+      "integer"
+     ]
+    },
+    {
+     "name": "source",
+     "types": [
+      "object"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 12408368,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 24263,
+     "sha256": "eecb2b1531ed1a664e9cea794cba06ae5ce5f44905c9c87f2abec6bf4f76cde7",
+     "uri": "ama://evidence/au_nat_earthresource/er_Commodity/eecb2b1531ed1a664e9cea794cba06ae5ce5f44905c9c87f2abec6bf4f76cde7.ndjson.zst"
+    },
+    {
+     "bytes": 451,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "eb51da08561cb25c682b238739fec6bb195aeccee8331fa8a217050c3507ae6d",
+     "uri": "ama://evidence/au_nat_earthresource/er_Commodity/eb51da08561cb25c682b238739fec6bb195aeccee8331fa8a217050c3507ae6d.describe.xml"
+    }
+   ],
+   "rows_landed": 24263,
+   "rows_published": 24263
+  },
+  "er_Mine": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "mineName",
+     "types": [
+      "array"
+     ]
+    },
+    {
+     "name": "status",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "occurrence",
+     "types": [
+      "array"
+     ]
+    },
+    {
+     "name": "startDate",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "beginLifespanVersion",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "endLifespanVersion",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "relatedMine",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "relatedActivity",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "endDate",
+     "types": [
+      "object"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 5081952,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 2018,
+     "sha256": "7c6d736148f818776322179289748e2b1c4794e740d5a3b96400104623098034",
+     "uri": "ama://evidence/au_nat_earthresource/er_Mine/7c6d736148f818776322179289748e2b1c4794e740d5a3b96400104623098034.ndjson.zst"
+    },
+    {
+     "bytes": 605,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "9c0d5db1643c3bbf294759592f6ba7e9a4360294d31aa6f3dfe89f89f837d29e",
+     "uri": "ama://evidence/au_nat_earthresource/er_Mine/9c0d5db1643c3bbf294759592f6ba7e9a4360294d31aa6f3dfe89f89f837d29e.describe.xml"
+    }
+   ],
+   "rows_landed": 2018,
+   "rows_published": 2018
+  },
+  "er_MineralOccurrence": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "name",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "observationMethod",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "purpose",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "occurrence",
+     "types": [
+      "array"
+     ]
+    },
+    {
+     "name": "relatedFeature",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "classifier",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "metadata",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "explorationHistory",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "dimension",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "expression",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "form",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "linearOrientation",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "planarOrientation",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "shape",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "sourceReference",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "beginLifespanVersion",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "endLifespanVersion",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "parent",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "child",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "composition",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "commodityDescription",
+     "types": [
+      "array"
+     ]
+    },
+    {
+     "name": "resourceExtraction",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "oreAmount",
+     "types": [
+      "array",
+      "object"
+     ]
+    },
+    {
+     "name": "classification",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "supergeneModification",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "geneticDescription",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "type",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "endusePotential",
+     "types": [
+      "object"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 233822041,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 13395,
+     "sha256": "e5e7e3125a013b6e3622f7c9376e3a87c8c0aea24c1a4c40c1f7840c1081b0fe",
+     "uri": "ama://evidence/au_nat_earthresource/er_MineralOccurrence/e5e7e3125a013b6e3622f7c9376e3a87c8c0aea24c1a4c40c1f7840c1081b0fe.ndjson.zst"
+    },
+    {
+     "bytes": 749,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "007214befa9b7d3a1d73b34b2b8f83148ca3714a39d83c6a74b5942168de86f6",
+     "uri": "ama://evidence/au_nat_earthresource/er_MineralOccurrence/007214befa9b7d3a1d73b34b2b8f83148ca3714a39d83c6a74b5942168de86f6.describe.xml"
+    }
+   ],
+   "rows_landed": 13395,
+   "rows_published": 13395
+  },
+  "er_MiningActivity": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "occurrence",
+     "types": [
+      "array"
+     ]
+    },
+    {
+     "name": "activityDuration",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "activityType",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "processingType",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "oreProcessed",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "producedWaste",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "producedMaterial",
+     "types": [
+      "array"
+     ]
+    },
+    {
+     "name": "rawMaterial",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "deposit",
+     "types": [
+      "object"
+     ]
+    },
+    {
+     "name": "associatedMine",
+     "types": [
+      "object"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 1273952,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 520,
+     "sha256": "8d42ecefbe056b420ecc042f013eb0983d576d9b843c0016cb577274ae3720f1",
+     "uri": "ama://evidence/au_nat_earthresource/er_MiningActivity/8d42ecefbe056b420ecc042f013eb0983d576d9b843c0016cb577274ae3720f1.ndjson.zst"
+    },
+    {
+     "bytes": 605,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "9c0d5db1643c3bbf294759592f6ba7e9a4360294d31aa6f3dfe89f89f837d29e",
+     "uri": "ama://evidence/au_nat_earthresource/er_MiningActivity/9c0d5db1643c3bbf294759592f6ba7e9a4360294d31aa6f3dfe89f89f837d29e.describe.xml"
+    }
+   ],
+   "rows_landed": 520,
+   "rows_published": 520
+  },
+  "erl_CommodityResourceView": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "commodity",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "commodityRank",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineralOccurrenceName",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineName",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "classificationMethodUsed",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "observationMethod",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "positionalAccuracy",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "commodity_uri",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "mineralOccurrence_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mine_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "classificationMethodUsed_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "specification_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "source",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "oreMeasure",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "oreMeasureAssessmentCategory",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "oreMeasureAssessmentCategory_uri",
+     "types": [
+      "string"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 9785217,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 10432,
+     "sha256": "3af5fdec09899c7c28e2bfdc08cab45878b414e2ea33d76de28cc69c4296c1b2",
+     "uri": "ama://evidence/au_nat_earthresource/erl_CommodityResourceView/3af5fdec09899c7c28e2bfdc08cab45878b414e2ea33d76de28cc69c4296c1b2.ndjson.zst"
+    },
+    {
+     "bytes": 481,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "7eec22e4d2c0bfba3bf8f515145b908d116a4efb58dcf9e5fcf3ad908d28aa44",
+     "uri": "ama://evidence/au_nat_earthresource/erl_CommodityResourceView/7eec22e4d2c0bfba3bf8f515145b908d116a4efb58dcf9e5fcf3ad908d28aa44.describe.xml"
+    }
+   ],
+   "rows_landed": 10432,
+   "rows_published": 10432
+  },
+  "erl_MineView": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "name",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "status",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "commodity",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "owner",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "startDate",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "observationMethod",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "positionalAccuracy",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "source",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "status_uri",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "representativeCommodity_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "specification_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "endDate",
+     "types": [
+      "string"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 1793743,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 2553,
+     "sha256": "f803ffd651cbf3d07ac2ad963c372d5ee567e2c68465cb3c1923b34cc9711cd8",
+     "uri": "ama://evidence/au_nat_earthresource/erl_MineView/f803ffd651cbf3d07ac2ad963c372d5ee567e2c68465cb3c1923b34cc9711cd8.ndjson.zst"
+    },
+    {
+     "bytes": 481,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "7eec22e4d2c0bfba3bf8f515145b908d116a4efb58dcf9e5fcf3ad908d28aa44",
+     "uri": "ama://evidence/au_nat_earthresource/erl_MineView/7eec22e4d2c0bfba3bf8f515145b908d116a4efb58dcf9e5fcf3ad908d28aa44.describe.xml"
+    }
+   ],
+   "rows_landed": 2553,
+   "rows_published": 2553
+  },
+  "erl_MineralOccurrenceView": {
+   "access": [
+    {
+     "host": "services.ga.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T23:03:07Z",
+   "fields": [],
+   "fields_observed": [
+    {
+     "name": "@featureType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "identifier",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "name",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineralOccurrenceType",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "commodity",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "mineName",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "observationMethod",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "source",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineralOccurrenceType_uri",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "representativeCommodity_uri",
+     "types": [
+      "null",
+      "string"
+     ]
+    },
+    {
+     "name": "mine_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "specification_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineralDepositModel",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "positionalAccuracy",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "geologicHistory",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "representativeAge_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "representativeOlderAge_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "representativeYoungerAge_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "hostGeologicUnit",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "hostGeologicUnit_uri",
+     "types": [
+      "string"
+     ]
+    },
+    {
+     "name": "mineralOccurrenceShape",
+     "types": [
+      "string"
+     ]
+    }
+   ],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 14338309,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 17399,
+     "sha256": "75cb803cbe320bf9923a583fed242f493d3cbf108b66ba446000fb89ca570233",
+     "uri": "ama://evidence/au_nat_earthresource/erl_MineralOccurrenceView/75cb803cbe320bf9923a583fed242f493d3cbf108b66ba446000fb89ca570233.ndjson.zst"
+    },
+    {
+     "bytes": 481,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "7eec22e4d2c0bfba3bf8f515145b908d116a4efb58dcf9e5fcf3ad908d28aa44",
+     "uri": "ama://evidence/au_nat_earthresource/erl_MineralOccurrenceView/7eec22e4d2c0bfba3bf8f515145b908d116a4efb58dcf9e5fcf3ad908d28aa44.describe.xml"
+    }
+   ],
+   "rows_landed": 17399,
+   "rows_published": 17399
+  }
+ },
+ "url": "https://services.ga.gov.au/gis/earthresource/ows"
+}
