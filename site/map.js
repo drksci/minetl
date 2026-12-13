@@ -78,8 +78,31 @@ function paints() {
 }
 // The open fallback: OpenStreetMap's colourful raster, made achromatic (and inverted in dark mode).
 const osmPaint = () => (dark.matches
-  ? { "raster-saturation": -1, "raster-brightness-min": 0.82, "raster-brightness-max": 0.02, "raster-contrast": -0.2 }
-  : { "raster-saturation": -1, "raster-brightness-min": 0.55, "raster-brightness-max": 1, "raster-contrast": -0.3 });
+  ? { "raster-saturation": -1, "raster-brightness-min": 0.88, "raster-brightness-max": 0.03, "raster-contrast": 0.1 }
+  : { "raster-saturation": -1, "raster-brightness-min": 0.8, "raster-brightness-max": 1, "raster-contrast": -0.25 });
+
+// Mix two token colours (hex) in sRGB: t of a into b.
+function mix(a, b, t) {
+  const p = (h) => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map((c) => c + c).join(""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+  const [x, y] = [p(a), p(b)];
+  return `rgb(${x.map((v, i) => Math.round(v * t + y[i] * (1 - t))).join(",")})`;
+}
+// Mapbox's light and dark styles, flattened to the page: land is paper, water a faint ink tint,
+// land-use, park and hillshade fills dropped, so the only colour on the map is our pens.
+function flattenBasemap() {
+  if (provider !== "mapbox" || basemap !== "map" || !map.getStyle()) return;
+  const paper = tok("--ds-color-paper"), ink = tok("--ds-color-ink");
+  const water = mix(ink, paper, dark.matches ? 0.1 : 0.07);
+  for (const l of map.getStyle().layers) {
+    if (l.source === "sites" || l.source === "dots" || ["sel", "hover", "radius"].includes(l.source)) continue;
+    try {
+      if (l.type === "background") map.setPaintProperty(l.id, "background-color", paper);
+      else if (l.type === "fill" && /water/.test(l.id)) { map.setPaintProperty(l.id, "fill-color", water); map.setPaintProperty(l.id, "fill-outline-color", water); }
+      else if (l.type === "fill" && /land|park|national|pitch|building|aeroway/.test(l.id)) map.setLayoutProperty(l.id, "visibility", "none");
+      else if (l.type === "hillshade") map.setLayoutProperty(l.id, "visibility", "none");
+    } catch { /* a layer this style does not paint that way */ }
+  }
+}
 
 function applyTheme() {
   if (!map) return;
@@ -204,7 +227,8 @@ async function start(kind, container, bounds, token) {
     m.once("style.load", () => { clearTimeout(timer); resolve(); });
   }).catch((err) => { try { m.remove(); } catch { /* already gone */ } throw err; });
   map = m; provider = kind;
-  m.on("style.load", () => { addLayers(); entryShown = !isEntry(); updateEntry(); });   // later style changes
+  m.on("style.load", () => { flattenBasemap(); addLayers(); entryShown = !isEntry(); updateEntry(); });   // later style changes
+  flattenBasemap();
   addLayers();
   entryShown = !isEntry(); updateEntry();
   wireInteraction();
