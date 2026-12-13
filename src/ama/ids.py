@@ -11,9 +11,13 @@ from typing import NamedTuple
 KINDS: dict[str, tuple[int, int]] = {
     "site": (1, 1),        # ama://site/2t645rto4x
     "source": (2, 2),      # ama://source/au-qld/minocc
-    "record": (3, 3),      # ama://record/au-qld/minocc/<native id>
+    "record": (3, 4),      # ama://record/au-qld/minocc/<native id> (3: a site record alias) or .../<product>/<table>/<_row> (4)
     "feature": (3, 3),
     "tenement": (3, 3),
+    "activity": (4, 5),    # ama://activity/au-qld/<product>/<table>/<_row>[/<emit key>] (SPEC-MODEL 2.1)
+    "measure": (4, 5),     # likewise
+    "party": (2, 2),       # ama://party/au-qld/<name key>
+    "place": (3, 3),       # ama://place/au-qld/<place kind>/<key>
     "resource": (3, 5),    # ama://resource/au/ga/magnetics-tmi[/layer...]
     "doc": (3, 6),         # ama://doc/au-qld/qdex/cr12345[/p17[/fig2]]
     "artifact": (2, 2),    # ama://artifact/sha256/<64 hex>
@@ -61,7 +65,7 @@ def parse(text: str) -> Id:
     lo, hi = KINDS[kind]
     if not lo <= len(segments) <= hi:
         raise ValueError(f"{kind} takes {lo} to {hi} segments, got {len(segments)}")
-    if kind in {"source", "record", "feature", "tenement", "resource", "doc", "map", "book"} and not JURISDICTION.match(segments[0]):
+    if kind in {"source", "record", "feature", "tenement", "resource", "doc", "map", "book", "activity", "measure", "party", "place"} and not JURISDICTION.match(segments[0]):
         raise ValueError(f"first segment of a {kind} id must be a jurisdiction such as 'au' or 'au-qld'")
     if kind == "artifact" and not (segments[0] == "sha256" and re.fullmatch(r"[0-9a-f]{64}", segments[1])):
         raise ValueError("artifact ids are ama://artifact/sha256/<64 hex characters>")
@@ -83,6 +87,27 @@ def slug(native: str) -> str:
     if not s:
         raise ValueError("empty id")
     return s if len(s) <= 64 else s[:51].rstrip("-._") + "-" + mint(native, length=12)
+
+
+def table_segment(name: str) -> str:
+    """A staged table id as one id segment (SPEC-MODEL 2.1): the last path segment of the table id (an Access table
+    is `<file>/<table>`), lower-cased, every character outside [a-z0-9._-] replaced by '-' (`Company reports` ->
+    `company-reports`). Not shortened: a table id is short."""
+    last = name.rsplit("/", 1)[-1]
+    s = re.sub(r"[^a-z0-9._-]", "-", last.lower()).strip("-._")
+    if not s:
+        raise ValueError("empty table id")
+    return s
+
+
+def row_segment(row: str) -> str:
+    """A staged `_row` value as one id segment: lower-cased, other characters to '-'. A value that had to change gets
+    a short hash of the original, so two different rows never share a segment."""
+    s = re.sub(r"[^a-z0-9._-]", "-", row.lower()).strip("-._")
+    if s != row or not s or len(s) > 63:
+        h = hashlib.sha256(row.encode()).hexdigest()[:8]
+        s = (s[:50].strip("-._") + "-" + h) if s else h
+    return s
 
 
 def mint(*parts: str, length: int = 10) -> str:
