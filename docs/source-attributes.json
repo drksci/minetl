@@ -1,0 +1,7741 @@
+{
+ "attribute_terms": [
+  "DEPTH",
+  "LENGTH",
+  "WIDTH",
+  "OREBODY_DEPTH",
+  "OREBODY_LENGTH",
+  "OREBODY_WIDTH",
+  "PRODUCTION",
+  "PRODUCTION_RECORDED",
+  "PRODUCTION_NOTE",
+  "RESOURCE",
+  "RESERVE",
+  "RESOURCE_RECORDED",
+  "SIZE_CLASS",
+  "YEAR_DISCOVERED",
+  "YEAR_OPENED",
+  "YEAR_CLOSED",
+  "OPERATOR",
+  "REFERENCE",
+  "DETAIL_URL",
+  "REMEDIATION",
+  "WORKINGS_NOTE"
+ ],
+ "related": [
+  {
+   "attributes": "depth 2,765; length 2,908; width 2,780 (matched mines; unit not stated); description_workings 4,031; deposit_size 13,802; production text 3,627; resources text 609; operation 399; references 9,698; reports 5,257",
+   "endpoint": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows mineral-occurrence:mineral_occurrence_deposit_class",
+   "joins": "occurrence_id = last segment of au_nsw_mineview identifier: 13,802 of 13,811 match",
+   "licence": "CC BY (data.nsw.gov.au nsw-mineral-occurrences, confirmed); WFS capabilities CC-BY-4.0",
+   "name": "Mineral occurrence deposit class (MetIndEx derivative)",
+   "pages": "WFS startIndex/count (8,000 per page tested; CountDefault 1,000,000)",
+   "publisher": "Geological Survey of NSW",
+   "rows": 30898,
+   "state": "reachable",
+   "step": "A1.8e"
+  },
+  {
+   "attributes": "commodity and rank only; no tonnage or grade despite the name",
+   "endpoint": "https://gs.geoscience.nsw.gov.au/geoserver/ows erl:CommodityResourceView",
+   "joins": "mine_uri = MineView specification_uri: 13,253 mines",
+   "licence": "CC-BY-4.0 (WFS capabilities)",
+   "name": "erl:CommodityResourceView",
+   "pages": "startIndex/count, 10,000 per page",
+   "publisher": "Geological Survey of NSW",
+   "rows": 33846,
+   "state": "reachable",
+   "step": "none (commodity only; A1.4 territory)"
+  },
+  {
+   "attributes": "feature_type (vertical shaft 8,272, portal 804, inclined shaft 279), rem_status (not remediated 7,649, remediated 2,749); no depth",
+   "endpoint": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/45",
+   "joins": "minocc_id = au_qld_minocc site_no: 1,501 of 1,539 distinct ids; 8,038 openings link (A1.3 handoff)",
+   "licence": "CC BY 4.0 per the service's own metadata page (A1.3 handoff); the survey found only a copyright line on the layer JSON: recheck in A1.3b",
+   "name": "AbandonedMines mine openings (layer 45)",
+   "pages": "resultOffset, 2,000 per request",
+   "publisher": "Queensland (DNRMMRRD)",
+   "rows": 10439,
+   "state": "in progress: geometry requests fail for objectid 1210 to 9554 (A1.3); attributes reachable",
+   "step": "A1.3b, then A1.8i"
+  },
+  {
+   "attributes": "feature subtype (shallow pit, trench, costean, adit, decline, tailings), rehabilitation state and year; no depth",
+   "endpoint": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/{65,70,75,85,90,95,105,110}",
+   "joins": "minocc_id on part of each layer (1,701 distinct ids across all layers, 1,647 match site_no)",
+   "licence": "as layer 45",
+   "name": "AbandonedMines shallow workings, pits, tailings, mineral material, openings areas (layers 65, 70, 75, 85, 90, 95, 105, 110)",
+   "pages": "resultOffset, 2,000 per request",
+   "publisher": "Queensland (DNRMMRRD)",
+   "rows": 3090,
+   "state": "reachable",
+   "step": "A1.3b (features)"
+  },
+  {
+   "attributes": "historic and current production and resources, references and history (record notes)",
+   "endpoint": "https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip",
+   "joins": "site_no (stated by the record, not tested); production and resources for the QMIN major-mine group (696 sites flagged group_code QMIN in bronze)",
+   "licence": "CC BY (GSQ Open Data Portal record ds000004)",
+   "name": "Queensland mineral occurrence database (ds000004 zip)",
+   "pages": "one download (44.6 MB)",
+   "publisher": "Geological Survey of Queensland",
+   "rows": null,
+   "state": "in progress: the download answered HTTP 202 with a web-application-firewall challenge from the cloud; not retried. Next: one plain request from a GitHub Actions runner, then the drafted GSQ email (D65)",
+   "step": "A1.8k"
+  },
+  {
+   "attributes": "project status, date of abandonment, mining type",
+   "endpoint": "https://www.data.qld.gov.au/dataset/abandoned-mine-remediation-projects",
+   "joins": "none (name and coordinates only)",
+   "licence": "CC BY 4.0 (data.qld.gov.au record)",
+   "name": "Abandoned mine remediation projects (CSV)",
+   "pages": "one download",
+   "publisher": "Queensland (DNRMMRRD)",
+   "rows": 25,
+   "state": "reachable",
+   "step": "later: 25 rows, name and position match only"
+  },
+  {
+   "attributes": "ResourceEstimates 74,644 rows on 5,034 sites (tonnage, grade, category, contained metal); SiteProduction 27,606 rows on 11,998 sites (1851 to 2002; cumulative, quarterly or annual); Projects 6,161 and ProjectsOwners 8,541 (current holders; 950 individuals); SiteTenements 87,574 (grant and expiry dates); SiteNotes 115,335 free-text notes (5,558 sites mention depth or a shaft)",
+   "endpoint": "https://dasc.dmirs.wa.gov.au/ product MINEDEX, file 3981 (Minedex_GDA2020_CSV.zip, 20.5 MB)",
+   "joins": "SiteCode = au_wa_minedex site_code (all 48,589 bronze sites present); ProjectCode = proj_code",
+   "licence": "CC BY 4.0 (catalogue record minedex-dmirs-001 and Licence_CCBY4.pdf inside the zip)",
+   "name": "MINEDEX relational extract (CSV zip, nine tables)",
+   "pages": "one download",
+   "publisher": "DEMIRS (WA)",
+   "rows": 74644,
+   "state": "reachable",
+   "step": "A1.8f"
+  },
+  {
+   "attributes": "LENGTH and WIDTH numeric metres on about 141,000 rows (-9999 = none), HEIGHT 20,541, DEPTH as seven text bands",
+   "endpoint": "https://dasc.dmirs.wa.gov.au/download/File/4011",
+   "joins": "none by key: its SITE_CODE matches no MINEDEX site_code; A1.3 links by nearest site within 250 m",
+   "licence": "CC BY 4.0",
+   "name": "WABMINES abandoned mine features (A1.3 au_wa_wabmines)",
+   "pages": "one download",
+   "publisher": "DEMIRS (WA)",
+   "rows": 192523,
+   "state": "built as features (A1.3); dimensions not yet in silver",
+   "step": "A1.3b"
+  },
+  {
+   "attributes": "tonnage, grade, resource category, record date, reference; a time series per deposit, zone and commodity",
+   "endpoint": "https://services.ga.gov.au/gis/earthresource/ows ama:ReservesAndResources",
+   "joins": "ENO: 2,600 of 4,324 au_nat_deposits; 1,359 au_nat_mineview",
+   "licence": "CC BY 4.0 (service capabilities, confirmed)",
+   "name": "ama:ReservesAndResources",
+   "pages": "one request (service default 1,000,000)",
+   "publisher": "Geoscience Australia",
+   "rows": 19849,
+   "state": "reachable",
+   "step": "A1.8g"
+  },
+  {
+   "attributes": "deposit size class per commodity, resource and ore tonnage, grade",
+   "endpoint": "https://services.ga.gov.au/gis/earthresource/ows ama:MineralDepositsSizes",
+   "joins": "ENO: 1,796 au_nat_deposits",
+   "licence": "CC BY 4.0 (service capabilities)",
+   "name": "ama:MineralDepositsSizes",
+   "pages": "one request",
+   "publisher": "Geoscience Australia",
+   "rows": 3994,
+   "state": "reachable",
+   "step": "A1.8g"
+  },
+  {
+   "attributes": "ore and product tonnes, grade, activity period (to 2013; begin 1900-01-01 marks a cumulative total)",
+   "endpoint": "https://services.ga.gov.au/gis/earthresource/ows er:MiningActivity",
+   "joins": "deposit and associatedMine hrefs ending in ENO: 331 au_nat_deposits",
+   "licence": "CC BY 4.0 (service capabilities)",
+   "name": "er:MiningActivity",
+   "pages": "one request; nested EarthResourceML JSON",
+   "publisher": "Geoscience Australia",
+   "rows": 520,
+   "state": "reachable",
+   "step": "A1.8g"
+  },
+  {
+   "attributes": "endowment tonnage, contained metal and grade per commodity, citations and DOIs",
+   "endpoint": "https://services.ga.gov.au/gis/earthresource/ows ama:MineralDepositTemporalControls",
+   "joins": "DEPOSIT_ENO: 680 au_nat_deposits",
+   "licence": "CC BY 4.0 (service capabilities)",
+   "name": "ama:MineralDepositTemporalControls",
+   "pages": "one request",
+   "publisher": "Geoscience Australia",
+   "rows": 989,
+   "state": "reachable",
+   "step": "A1.8g"
+  },
+  {
+   "attributes": "estimate date (1908 to 2024), JORC type, class, ore tonnage and unit, contained product, grade and unit, cut-off, reference",
+   "endpoint": "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs mines_and_mineral_deposits:{copper,gold,iron,kaolin,lead,molybdenum,nickel,silver,uranium,zinc}_contained_resource and _contained_reserve",
+   "joins": "mineral_deposit_no: 261 resource deposits and 26 reserve deposits, all in bronze",
+   "licence": "CC-BY-4.0 in the SARIG catalogue licence field (mesac743, mesac194, per-commodity records)",
+   "name": "Contained resource (10 layers) and contained reserve (7 non-empty layers)",
+   "pages": "one request per layer",
+   "publisher": "Geological Survey of South Australia",
+   "rows": 355,
+   "state": "reachable",
+   "step": "A1.8h"
+  },
+  {
+   "attributes": "operating_company 109, asx_code, mining_start_date, production and resource summaries",
+   "endpoint": "https://services.sarig.sa.gov.au/vector/south_australia_mining_projects/wfs (3 layers)",
+   "joins": "mineral_deposit_no / mineral_deposit_number: 107 of 110 rows, all in bronze",
+   "licence": "CC BY (data.sa.gov.au south-australian-major-mines-quarries)",
+   "name": "South Australia mining projects (major mines, major quarries, developing projects)",
+   "pages": "one request per layer",
+   "publisher": "Department for Energy and Mining (SA)",
+   "rows": 110,
+   "state": "reachable",
+   "step": "A1.8h"
+  },
+  {
+   "attributes": "details, geology, commodities, references, history, documents",
+   "endpoint": "https://minerals.sarig.sa.gov.au/MineralDepositDetails.aspx",
+   "joins": "deposit number (query parameter not found in five plain tries)",
+   "licence": "CC BY 3.0 AU (search page footer)",
+   "name": "MINDEP deposit detail page",
+   "pages": "one page per deposit",
+   "publisher": "Geological Survey of South Australia",
+   "rows": null,
+   "state": "in progress: parameter name unknown; pid.sarig.sa.gov.au/mindep/<no> answers 303 (not followed). A DETAIL_URL pattern can be built once the PID target is read",
+   "step": "A1.8h"
+  },
+  {
+   "attributes": "feature type (shaft, adit, open stope, pit) and depth on the LiDAR rows; the MINSITE-copied rows carry a constant depth 5 (unusable)",
+   "endpoint": "https://opendata.maps.vic.gov.au/geoserver/wfs open-data-platform:former_mining_features_crown",
+   "joins": "fdsetname MINSITE rows (10,225) key fdsetkeyv = siteid; LiDAR rows (224,185) have no site key",
+   "licence": "CC BY (data.vic.gov.au fmqf-features-on-crown-land)",
+   "name": "Former mining features on Crown land (FMQF)",
+   "pages": "startIndex/count, 5,000 per page",
+   "publisher": "DEECA / Geological Survey of Victoria",
+   "rows": 258524,
+   "state": "reachable; polygons (A1.3 open item 2)",
+   "step": "A1.3b"
+  },
+  {
+   "attributes": "reference title, author, year",
+   "endpoint": "https://gsv.vic.gov.au/SearchAssistant2/search?q=reference_id:<id>",
+   "joins": "ref_ids (18,710 sites)",
+   "licence": "not read",
+   "name": "GSV reference titles for MINSITE ref_ids",
+   "pages": "per reference",
+   "publisher": "DEECA / Geological Survey of Victoria",
+   "rows": null,
+   "state": "in progress: the page is a script application whose API call carries an embedded credential, which is not used (D65); next: ask GSV for a reference export",
+   "step": "later"
+  },
+  {
+   "attributes": "TOTALRESOURCES 790 and TOTALRESERVES 164 as text ('9540000 t of ore, at 34.9 percent (%)'), category, JORC or not",
+   "endpoint": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/MRT_AGSON/MapServer/1",
+   "joins": "trailing number of MINE_URI = au_tas_minocc DEPOSIT_ID: all 7,513 distinct mines",
+   "licence": "CC BY 3.0 AU (service iteminfo licenseInfo, same publisher service family; the Mineral_Occurrences iteminfo states it)",
+   "name": "ERL_COMMODITYRESOURCEVIEW (MRT_AGSON layer 1)",
+   "pages": "resultOffset, 2,000 per request",
+   "publisher": "Mineral Resources Tasmania",
+   "rows": 9997,
+   "state": "reachable",
+   "step": "A1.8j"
+  },
+  {
+   "attributes": "report title, date, detail URL (the report pages answer a challenge)",
+   "endpoint": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Map_Indexes/MapServer/22",
+   "joins": "REPORT_NO = REPORT_REFERENCES tokens: 2,051 of 3,412 distinct tokens; 3,724 of 4,321 sites have one",
+   "licence": "CC BY 3.0 AU (service iteminfo), to confirm per service",
+   "name": "DocumentIndex (Map_Indexes layer 22)",
+   "pages": "resultOffset, 2,000 per request",
+   "publisher": "Mineral Resources Tasmania",
+   "rows": 12959,
+   "state": "reachable",
+   "step": "A1.8j"
+  },
+  {
+   "attributes": "OWNER, GRANTED, EXPIRED (lease dates, not mine dates)",
+   "endpoint": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Tenements_Land_Management/MapServer/6",
+   "joins": "none by key; polygons, spatial join only",
+   "licence": "CC BY 3.0 AU (service iteminfo), to confirm",
+   "name": "Historic Mining Leases (Tenements_Land_Management layer 6)",
+   "pages": "resultOffset, 2,000 per request",
+   "publisher": "Mineral Resources Tasmania",
+   "rows": 8137,
+   "state": "reachable",
+   "step": "later (a tenement layer; owner names include private persons)"
+  },
+  {
+   "attributes": "production 1,160 periods (ore amount, grade, contained metal); resources 972; reserves 215; citations 6,071 on 2,389 deposits (title, year, authors); Mine_Workings_Description 534; Opencut_Length/Width/Depth about 670 (real workings dimensions)",
+   "endpoint": "https://geoscience.nt.gov.au/gemis/ntgsjspui/handle/1/81745 (bitstream 10d92148-cc19-4ca2-86a8-3e6e71391e32, 14.6 MB)",
+   "joins": "Deposit_Id = MODAT_ID: 3,377 of 3,461 bronze ids",
+   "licence": "CC BY 4.0 (GEMIS record)",
+   "name": "MODAT full database (DIP003-MODAT.zip, Modat.accdb)",
+   "pages": "one download",
+   "publisher": "Northern Territory Geological Survey",
+   "rows": 6071,
+   "state": "reachable; needs an Access reader (mdbtools or a pure-Python reader), a dependency decision for the lead",
+   "step": "A1.8j"
+  }
+ ],
+ "schema": 1,
+ "sources": {
+  "au_act_minocc": {
+   "attributes": {},
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "ACCURACY_M",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "coord_accuracy_m"
+     ],
+     "max": 999,
+     "min": 100,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "decimal",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 6,
+     "field": "CLASS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "site_class_raw",
+      "status",
+      "status_raw",
+      "working_type_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 1.0,
+     "distinct": 13,
+     "field": "COMMODITY_CODES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodity_codes"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 1.0,
+     "distinct": 13,
+     "field": "COMMODITY_NAMES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 76,
+     "field": "ENO",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "max": 654710,
+     "min": 654635,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "decimal",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 75,
+     "field": "LAT_GDA94",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": -35.018644,
+     "min": -35.463745,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "decimal",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 76,
+     "field": "LONG_GDA94",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 149.478297,
+     "min": 148.951208,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "decimal",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 35,
+     "field": "OCCURRENCE_NAME",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 76,
+     "field": "OTHER_ID",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 6,
+     "field": "PROJECT",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 3,
+     "field": "SOURCE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "description"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "STATE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    }
+   ],
+   "kind": "wfs",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "ENO",
+   "publisher": "Geoscience Australia",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 76,
+   "rows_manifest": 76,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=ama%3AMineralOccurrences&request=DescribeFeatureType",
+    "fields": [
+     {
+      "alias": null,
+      "name": "ENO",
+      "type": "decimal"
+     },
+     {
+      "alias": null,
+      "name": "OTHER_ID",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "OCCURRENCE_NAME",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "PROJECT",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "CLASS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "STATE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMMODITY_CODES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMMODITY_NAMES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LONG_GDA94",
+      "type": "decimal"
+     },
+     {
+      "alias": null,
+      "name": "LAT_GDA94",
+      "type": "decimal"
+     },
+     {
+      "alias": null,
+      "name": "ACCURACY_M",
+      "type": "decimal"
+     },
+     {
+      "alias": null,
+      "name": "SOURCE",
+      "type": "string"
+     }
+    ],
+    "pages": "startIndex paging, sorted by the native id, 2000 per request (catalogue)",
+    "relationships": [],
+    "reported_rows": 76,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=ama%3AMineralOccurrences&request=DescribeFeatureType"
+     },
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=ama%3AMineralOccurrences&request=GetFeature&resultType=hits&cql_filter=STATE%3D%27ACT%27"
+     }
+    ]
+   },
+   "title": "ACT Mineral Occurrences (Geoscience Australia national compilation, STATE = ACT)",
+   "url": "https://services.ga.gov.au/gis/earthresource/ows (ama:MineralOccurrences)"
+  },
+  "au_nat_deposits": {
+   "attributes": {
+    "OPERATOR": {
+     "facts": 3788,
+     "fields": [
+      "COMPANIES"
+     ],
+     "share": 0.6667,
+     "sites": 2883,
+     "steps": [
+      "A1.8d"
+     ]
+    }
+   },
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.9505,
+     "distinct": 28,
+     "field": "ACCURACY_M",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "coord_accuracy_m"
+     ],
+     "max": 99951,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 36,
+     "proposed": [],
+     "service_type": "decimal",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9958,
+     "distinct": 752,
+     "field": "COMMODITY_CODES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodity_codes"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9958,
+     "distinct": 752,
+     "field": "COMMODITY_NAMES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "operator",
+     "coverage": 0.6667,
+     "distinct": 1117,
+     "field": "COMPANIES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "OPERATOR (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "operator",
+     "coverage": 0.6247,
+     "distinct": 981,
+     "field": "COMPANY_WEBSITES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.2472,
+     "distinct": 13,
+     "field": "DEPOSIT_ENVIRONMENT",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.2468,
+     "distinct": 41,
+     "field": "DEPOSIT_GROUP",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.2472,
+     "distinct": 113,
+     "field": "DEPOSIT_MODEL",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 4178,
+     "field": "DEPOSIT_NAME",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 0.235,
+     "distinct": 99,
+     "field": "DEPOSIT_TYPE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "site_class_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 4324,
+     "field": "ENO",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "max": 1050825,
+     "min": 333286,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "decimal",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.4463,
+     "distinct": 8,
+     "field": "GEOLOGIC_AGE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 4131,
+     "field": "LAT_GDA94",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": -10.4917,
+     "min": -43.0446,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "decimal",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "LINKED_FILES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 4107,
+     "field": "LONG_GDA94",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 153.6,
+     "min": 105.65,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "decimal",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "status",
+     "coverage": 1.0,
+     "distinct": 11,
+     "field": "OPERATING_STATUS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.8383,
+     "distinct": 390,
+     "field": "PROVINCES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.9704,
+     "distinct": 9,
+     "field": "STATE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "admin1_reported"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 0.4459,
+     "distinct": 1224,
+     "field": "SYNONYMS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "alt_names"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    }
+   ],
+   "kind": "wfs",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "ENO",
+   "publisher": "Geoscience Australia",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 4324,
+   "rows_manifest": 4324,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=ama%3AMineralDeposits&request=DescribeFeatureType",
+    "fields": [
+     {
+      "alias": null,
+      "name": "ENO",
+      "type": "decimal"
+     },
+     {
+      "alias": null,
+      "name": "DEPOSIT_NAME",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "SYNONYMS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "STATE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LONG_GDA94",
+      "type": "decimal"
+     },
+     {
+      "alias": null,
+      "name": "LAT_GDA94",
+      "type": "decimal"
+     },
+     {
+      "alias": null,
+      "name": "ACCURACY_M",
+      "type": "decimal"
+     },
+     {
+      "alias": null,
+      "name": "OPERATING_STATUS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMMODITY_CODES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMMODITY_NAMES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMPANIES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMPANY_WEBSITES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "PROVINCES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "GEOLOGIC_AGE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DEPOSIT_MODEL",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LINKED_FILES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DEPOSIT_ENVIRONMENT",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DEPOSIT_GROUP",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DEPOSIT_TYPE",
+      "type": "string"
+     }
+    ],
+    "pages": "startIndex paging, sorted by the native id, 2000 per request (catalogue)",
+    "relationships": [],
+    "reported_rows": 4324,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=ama%3AMineralDeposits&request=DescribeFeatureType"
+     },
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=ama%3AMineralDeposits&request=GetFeature&resultType=hits"
+     }
+    ]
+   },
+   "title": "Geoscience Australia OZMIN Mineral Deposits",
+   "url": "https://services.ga.gov.au/gis/earthresource/ows (ama:MineralDeposits)"
+  },
+  "au_nat_mineview": {
+   "attributes": {
+    "OPERATOR": {
+     "facts": 1527,
+     "fields": [
+      "owner"
+     ],
+     "share": 0.5981,
+     "sites": 1527,
+     "steps": [
+      "A1.8d"
+     ]
+    }
+   },
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "@featureType",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9996,
+     "distinct": 514,
+     "field": "commodity",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "date",
+     "coverage": 0.0709,
+     "distinct": 27,
+     "field": "endDate",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 2553,
+     "field": "identifier",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 2464,
+     "field": "name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 1.0,
+     "distinct": 14,
+     "field": "observationMethod",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "operator",
+     "coverage": 0.5981,
+     "distinct": 682,
+     "field": "owner",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "OPERATOR (A1.8d)"
+     ],
+     "service_type": "str",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 27,
+     "field": "positionalAccuracy",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9988,
+     "distinct": 70,
+     "field": "representativeCommodity_uri",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 0.5746,
+     "distinct": 609,
+     "field": "source",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 2553,
+     "field": "specification_uri",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "date",
+     "coverage": 0.4187,
+     "distinct": 441,
+     "field": "startDate",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "status",
+     "coverage": 1.0,
+     "distinct": 10,
+     "field": "status",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "status",
+     "coverage": 0.9291,
+     "distinct": 6,
+     "field": "status_uri",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "null",
+     "status": "bronze only",
+     "type": "varchar"
+    }
+   ],
+   "kind": "wfs",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "identifier",
+   "publisher": "Geoscience Australia",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 2553,
+   "rows_manifest": 2553,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineView&request=DescribeFeatureType",
+    "fields": [
+     {
+      "alias": null,
+      "name": "@featureType",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "commodity",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "identifier",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "name",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "observationMethod",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "owner",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "positionalAccuracy",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "representativeCommodity_uri",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "source",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "specification_uri",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "startDate",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "status",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "status_uri",
+      "type": "null"
+     }
+    ],
+    "note": "field list from one GeoJSON feature: DescribeFeatureType imports its schema rather than listing fields",
+    "pages": "startIndex paging, sorted by the native id, 2000 per request (catalogue)",
+    "relationships": [],
+    "reported_rows": 2553,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineView&request=DescribeFeatureType"
+     },
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineView&request=GetFeature&count=1&outputFormat=application%2Fjson"
+     },
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineView&request=GetFeature&resultType=hits"
+     }
+    ]
+   },
+   "title": "Geoscience Australia Mineral Deposits and Mines (MineView, OZMIN)",
+   "url": "https://services.ga.gov.au/gis/earthresource/ows (erl:MineView)"
+  },
+  "au_nat_occurrences": {
+   "attributes": {},
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "@featureType",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.7693,
+     "distinct": 1687,
+     "field": "commodity",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw",
+      "commodity_codes"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.1936,
+     "distinct": 8,
+     "field": "geologicHistory",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.0798,
+     "distinct": 841,
+     "field": "hostGeologicUnit",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.0798,
+     "distinct": 841,
+     "field": "hostGeologicUnit_uri",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 17399,
+     "field": "identifier",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.1517,
+     "distinct": 2640,
+     "field": "mine_uri",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 0.1517,
+     "distinct": 2544,
+     "field": "mineName",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.1389,
+     "distinct": 125,
+     "field": "mineralDepositModel",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.0764,
+     "distinct": 25,
+     "field": "mineralOccurrenceShape",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 3,
+     "field": "mineralOccurrenceType",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "site_class_raw",
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 0.1895,
+     "distinct": 1283,
+     "field": "mineralOccurrenceType_uri",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "null",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 12991,
+     "field": "name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 1.0,
+     "distinct": 3,
+     "field": "observationMethod",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.6759,
+     "distinct": 17,
+     "field": "positionalAccuracy",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.1936,
+     "distinct": 8,
+     "field": "representativeAge_uri",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.7677,
+     "distinct": 105,
+     "field": "representativeCommodity_uri",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.2278,
+     "distinct": 43,
+     "field": "representativeOlderAge_uri",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.2278,
+     "distinct": 43,
+     "field": "representativeYoungerAge_uri",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": null,
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 49,
+     "field": "source",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 17399,
+     "field": "specification_uri",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    }
+   ],
+   "kind": "wfs",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "identifier",
+   "publisher": "Geoscience Australia",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 17399,
+   "rows_manifest": 17399,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineralOccurrenceView&request=DescribeFeatureType",
+    "fields": [
+     {
+      "alias": null,
+      "name": "@featureType",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "commodity",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "identifier",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "mineName",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "mine_uri",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "mineralOccurrenceType",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "mineralOccurrenceType_uri",
+      "type": "null"
+     },
+     {
+      "alias": null,
+      "name": "name",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "observationMethod",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "representativeCommodity_uri",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "source",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "specification_uri",
+      "type": "str"
+     }
+    ],
+    "note": "field list from one GeoJSON feature: DescribeFeatureType imports its schema rather than listing fields",
+    "pages": "startIndex paging, sorted by the native id, 2000 per request (catalogue)",
+    "relationships": [],
+    "reported_rows": 17399,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineralOccurrenceView&request=DescribeFeatureType"
+     },
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineralOccurrenceView&request=GetFeature&count=1&outputFormat=application%2Fjson"
+     },
+     {
+      "status": 200,
+      "url": "https://services.ga.gov.au/gis/earthresource/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineralOccurrenceView&request=GetFeature&resultType=hits"
+     }
+    ]
+   },
+   "title": "Geoscience Australia Mineral Occurrences (EarthResourceML-Lite)",
+   "url": "https://services.ga.gov.au/gis/earthresource/ows (erl:MineralOccurrenceView)"
+  },
+  "au_nsw_mineview": {
+   "attributes": {},
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "@featureType",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 13811,
+     "field": "identifier",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 0.8498,
+     "distinct": 10622,
+     "field": "name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.9873,
+     "distinct": 14,
+     "field": "observationMethod",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.9873,
+     "distinct": 28,
+     "field": "positionalAccuracy",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 0.2865,
+     "distinct": 6,
+     "field": "source",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 13811,
+     "field": "specification_uri",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "status",
+     "coverage": 0.7739,
+     "distinct": 7,
+     "field": "status",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "str",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "status",
+     "coverage": 0.7739,
+     "distinct": 6,
+     "field": "status_uri",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "str",
+     "status": "bronze only",
+     "type": "varchar"
+    }
+   ],
+   "kind": "wfs",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "identifier",
+   "publisher": "Geological Survey of NSW",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 13811,
+   "rows_manifest": 13811,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineView&request=DescribeFeatureType",
+    "fields": [
+     {
+      "alias": null,
+      "name": "@featureType",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "identifier",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "name",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "observationMethod",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "positionalAccuracy",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "source",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "specification_uri",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "status",
+      "type": "str"
+     },
+     {
+      "alias": null,
+      "name": "status_uri",
+      "type": "str"
+     }
+    ],
+    "note": "field list from one GeoJSON feature: DescribeFeatureType imports its schema rather than listing fields",
+    "pages": "startIndex paging, sorted by the native id, 2000 per request (catalogue)",
+    "relationships": [],
+    "reported_rows": 13811,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineView&request=DescribeFeatureType"
+     },
+     {
+      "status": 200,
+      "url": "https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineView&request=GetFeature&count=1&outputFormat=application%2Fjson"
+     },
+     {
+      "status": 200,
+      "url": "https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&typeNames=erl%3AMineView&request=GetFeature&resultType=hits"
+     }
+    ]
+   },
+   "title": "NSW Mines (Geological Survey of NSW MineView)",
+   "url": "https://gs.geoscience.nsw.gov.au/geoserver/ows (erl:MineView)"
+  },
+  "au_nt_modat": {
+   "attributes": {
+    "OREBODY_DEPTH": {
+     "facts": 752,
+     "fields": [
+      "DEPTH"
+     ],
+     "max": 1300.0,
+     "median": 20.0,
+     "p90": 120.0,
+     "share": 0.2173,
+     "sites": 752,
+     "steps": [
+      "A1.8d"
+     ]
+    },
+    "OREBODY_LENGTH": {
+     "facts": 1503,
+     "fields": [
+      "LENGTH"
+     ],
+     "max": 13000.0,
+     "median": 100.0,
+     "p90": 600.0,
+     "share": 0.4343,
+     "sites": 1503,
+     "steps": [
+      "A1.8d"
+     ]
+    },
+    "OREBODY_WIDTH": {
+     "facts": 1436,
+     "fields": [
+      "WIDTH"
+     ],
+     "max": 43891.0,
+     "median": 2.5,
+     "p90": 50.0,
+     "share": 0.4149,
+     "sites": 1436,
+     "steps": [
+      "A1.8d"
+     ]
+    },
+    "PRODUCTION_NOTE": {
+     "facts": 605,
+     "fields": [
+      "PROD_COMME"
+     ],
+     "share": 0.1748,
+     "sites": 605,
+     "steps": [
+      "A1.8d"
+     ]
+    }
+   },
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 1.0,
+     "distinct": 58,
+     "field": "COM_MAJOR",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw",
+      "commodity_codes"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.2884,
+     "distinct": 143,
+     "field": "COM_MINOR",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "description",
+     "coverage": 0.1791,
+     "distinct": 255,
+     "field": "COMMENTS1",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "description"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "description",
+     "coverage": 0.0003,
+     "distinct": 1,
+     "field": "COMMENTS2",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "description",
+     "coverage": 0.0,
+     "distinct": 0,
+     "field": "COMMENTS3",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 0.6079,
+     "distinct": 41,
+     "field": "COX_CLASS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "dimension",
+     "coverage": 0.2173,
+     "distinct": 92,
+     "field": "DEPTH",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "OREBODY_DEPTH (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "dimension",
+     "coverage": 0.3759,
+     "distinct": 49,
+     "field": "DIP",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.3522,
+     "distinct": 84,
+     "field": "DIPDIRECTN",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 3206,
+     "field": "EASTING",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "geometry"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.1274,
+     "distinct": 2,
+     "field": "EON",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.1254,
+     "distinct": 5,
+     "field": "ERA",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.2624,
+     "distinct": 39,
+     "field": "GEOLPRVNCE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 1.0,
+     "distinct": 32,
+     "field": "GEOLREGION",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "size",
+     "coverage": 0.5039,
+     "distinct": 9,
+     "field": "GRAINSIZE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.8211,
+     "distinct": 17,
+     "field": "HOSTRELATN",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "dimension",
+     "coverage": 0.4343,
+     "distinct": 132,
+     "field": "LENGTH",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "OREBODY_LENGTH (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "LOC_ACCURY",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "description",
+     "coverage": 0.1196,
+     "distinct": 216,
+     "field": "LOC_DESC",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "LOC_METHOD",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 261,
+     "field": "MAP100",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 7,
+     "field": "MIN_CATGRY",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.6617,
+     "distinct": 36,
+     "field": "MIN_FIELD",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.343,
+     "distinct": 6,
+     "field": "MIN_METHOD",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "working_type",
+      "working_type_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.7602,
+     "distinct": 13,
+     "field": "MINSTYLE1",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.1965,
+     "distinct": 8,
+     "field": "MINSTYLE2",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 3461,
+     "field": "MODAT_ID",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.8451,
+     "distinct": 39,
+     "field": "MODEL",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 3439,
+     "field": "NAME",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 3271,
+     "field": "NORTHING",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "geometry"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "size",
+     "coverage": 0.9804,
+     "distinct": 6,
+     "field": "OCCUR_SIZE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "size_class_raw (A1.4)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.9711,
+     "distinct": 9,
+     "field": "OREBODYSHP",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.7209,
+     "distinct": 10,
+     "field": "ORECONTRL1",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.1682,
+     "distinct": 8,
+     "field": "ORECONTRL2",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.0497,
+     "distinct": 6,
+     "field": "PERIOD",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "production",
+     "coverage": 0.1748,
+     "distinct": 438,
+     "field": "PROD_COMME",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "PRODUCTION_NOTE (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "status",
+     "coverage": 1.0,
+     "distinct": 6,
+     "field": "STATUS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "dimension",
+     "coverage": 0.4149,
+     "distinct": 108,
+     "field": "WIDTH",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "OREBODY_WIDTH (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "ZONE_MGA",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "geometry"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    }
+   ],
+   "kind": "csv_zip",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "MODAT_ID",
+   "publisher": "Northern Territory Geological Survey",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 3461,
+   "rows_manifest": 3461,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip",
+    "fields": [
+     {
+      "alias": null,
+      "name": "MODAT_ID",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "NAME",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "MIN_CATGRY",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COM_MAJOR",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COM_MINOR",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "STATUS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "MIN_FIELD",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "GEOLREGION",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "GEOLPRVNCE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "EON",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ERA",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "PERIOD",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "MAP100",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "EASTING",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "NORTHING",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ZONE_MGA",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LOC_METHOD",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LOC_ACCURY",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LOC_DESC",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "OCCUR_SIZE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LENGTH",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "WIDTH",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DEPTH",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "OREBODYSHP",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "MODEL",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COX_CLASS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "MINSTYLE1",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "MINSTYLE2",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "GRAINSIZE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ORECONTRL1",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ORECONTRL2",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "HOSTRELATN",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DIPDIRECTN",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DIP",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMMENTS1",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMMENTS2",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMMENTS3",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "PROD_COMME",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "MIN_METHOD",
+      "type": "string"
+     }
+    ],
+    "pages": "one download, no paging",
+    "relationships": [],
+    "reported_rows": 3461,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip"
+     }
+    ],
+    "zip_members": [
+     "MINERALOCCURRENCES.csv"
+    ]
+   },
+   "title": "Northern Territory Mineral Occurrences (MODAT)",
+   "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip"
+  },
+  "au_qld_minocc": {
+   "attributes": {
+    "DEPTH": {
+     "facts": 10340,
+     "fields": [
+      "work_extent"
+     ],
+     "max": 2015.0,
+     "median": 6.0,
+     "p90": 37.8,
+     "share": 0.4836,
+     "sites": 10340,
+     "steps": [
+      "A1.8b"
+     ]
+    },
+    "LENGTH": {
+     "facts": 10115,
+     "fields": [
+      "work_extent"
+     ],
+     "max": 20000.0,
+     "median": 50.0,
+     "p90": 270.0,
+     "share": 0.4731,
+     "sites": 10115,
+     "steps": [
+      "A1.8b"
+     ]
+    },
+    "REMEDIATION": {
+     "facts": 131,
+     "fields": [
+      "work_extent"
+     ],
+     "share": 0.0061,
+     "sites": 131,
+     "steps": [
+      "A1.8b"
+     ]
+    },
+    "WIDTH": {
+     "facts": 9377,
+     "fields": [
+      "work_extent"
+     ],
+     "max": 4000.0,
+     "median": 5.0,
+     "p90": 50.0,
+     "share": 0.4386,
+     "sites": 9377,
+     "steps": [
+      "A1.8b"
+     ]
+    }
+   },
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": "All commodities",
+     "category": "commodity",
+     "coverage": 0.9999,
+     "distinct": 1468,
+     "field": "all_commodities",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw",
+      "commodity_codes"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": "Contact",
+     "category": "operator",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "contact",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Date current",
+     "category": "date",
+     "coverage": 0.9999,
+     "distinct": 3542,
+     "field": "date_current",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 1595635200000,
+     "min": -73440000000,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "date",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": "Date recorded",
+     "category": "date",
+     "coverage": 1.0,
+     "distinct": 3355,
+     "field": "date_recorded",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 4086547200000,
+     "min": 210384000000,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "date",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": "Deposit size",
+     "category": "size",
+     "coverage": 0.9882,
+     "distinct": 5,
+     "field": "deposit_size",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "size_class_raw (A1.4)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": "Easting (MGA94)",
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 17360,
+     "field": "easting",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 818519,
+     "min": 180417,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "integer",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": "Exploration status",
+     "category": "status",
+     "coverage": 0.2234,
+     "distinct": 3,
+     "field": "explore_status",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Exposure type",
+     "category": "workings",
+     "coverage": 0.9999,
+     "distinct": 42,
+     "field": "exposure_type",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "working_type_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": "Group code",
+     "category": "geology",
+     "coverage": 0.0474,
+     "distinct": 2,
+     "field": "group_code",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Group name",
+     "category": "geology",
+     "coverage": 0.0474,
+     "distinct": 2,
+     "field": "group_name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Latitude (GDA94)",
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 21127,
+     "field": "latitude",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "lat"
+     ],
+     "max": -10.079791,
+     "min": -29.022239,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "mapped",
+     "type": "double"
+    },
+    {
+     "alias": "Location accuracy (m)",
+     "category": "location",
+     "coverage": 0.9992,
+     "distinct": 28,
+     "field": "loc_accuracy",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "coord_accuracy_m"
+     ],
+     "max": 10000,
+     "min": 5,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "integer",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": "Location method",
+     "category": "workings",
+     "coverage": 0.9999,
+     "distinct": 20,
+     "field": "loc_method",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Longitude (GDA94)",
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 21155,
+     "field": "longitude",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "lon"
+     ],
+     "max": 153.523224,
+     "min": 138.005853,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "mapped",
+     "type": "double"
+    },
+    {
+     "alias": "Main commodity",
+     "category": "commodity",
+     "coverage": 0.9999,
+     "distinct": 108,
+     "field": "main_commodity",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Main commodity code",
+     "category": "commodity",
+     "coverage": 0.9999,
+     "distinct": 108,
+     "field": "main_commodity_code",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "primary_commodity_code"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": "Main occurrence size",
+     "category": "size",
+     "coverage": 0.9814,
+     "distinct": 5,
+     "field": "main_occur_size",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Main occurrence size def",
+     "category": "size",
+     "coverage": 0.9811,
+     "distinct": 100,
+     "field": "main_occur_size_def",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Mine status",
+     "category": "status",
+     "coverage": 0.9999,
+     "distinct": 4,
+     "field": "mine_status",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": "Northing (MGA94)",
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 17691,
+     "field": "northing",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 8885471,
+     "min": 6788589,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "integer",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": "OBJECTID",
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 21380,
+     "field": "objectid",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 21380,
+     "min": 1,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "oid",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": "Occurrence name",
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 18536,
+     "field": "occur_name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": "100k map sheet name",
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 350,
+     "field": "sheet_100_name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "100k map sheet no",
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 350,
+     "field": "sheet_100_no",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 9643,
+     "min": 6551,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "smallinteger",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": "Site locality",
+     "category": "location",
+     "coverage": 0.9971,
+     "distinct": 16092,
+     "field": "site_locality",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Site no",
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 21380,
+     "field": "site_no",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "max": 612491,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 1,
+     "proposed": [],
+     "service_type": "integer",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": "Site type",
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "site_type",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": "Work extent",
+     "category": "workings",
+     "coverage": 0.5479,
+     "distinct": 9361,
+     "field": "work_extent",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "DEPTH (A1.8b)",
+      "LENGTH (A1.8b)",
+      "REMEDIATION (A1.8b)",
+      "WIDTH (A1.8b)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": "Work extent comments",
+     "category": "workings",
+     "coverage": 0.0564,
+     "distinct": 1115,
+     "field": "work_extent_comments",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "description"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": "Zone (GDA94)",
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 3,
+     "field": "zone",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 56,
+     "min": 54,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "smallinteger",
+     "status": "bronze only",
+     "type": "bigint"
+    }
+   ],
+   "kind": "arcgis",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "site_no",
+   "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 21380,
+   "rows_manifest": 21380,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12?f=json",
+    "fields": [
+     {
+      "alias": "OBJECTID",
+      "name": "objectid",
+      "type": "oid"
+     },
+     {
+      "alias": "Site no",
+      "name": "site_no",
+      "type": "integer"
+     },
+     {
+      "alias": "Occurrence name",
+      "name": "occur_name",
+      "type": "string"
+     },
+     {
+      "alias": "Site locality",
+      "name": "site_locality",
+      "type": "string"
+     },
+     {
+      "alias": "Location method",
+      "name": "loc_method",
+      "type": "string"
+     },
+     {
+      "alias": "Location accuracy (m)",
+      "name": "loc_accuracy",
+      "type": "integer"
+     },
+     {
+      "alias": "100k map sheet no",
+      "name": "sheet_100_no",
+      "type": "smallinteger"
+     },
+     {
+      "alias": "100k map sheet name",
+      "name": "sheet_100_name",
+      "type": "string"
+     },
+     {
+      "alias": "Latitude (GDA94)",
+      "name": "latitude",
+      "type": "double"
+     },
+     {
+      "alias": "Longitude (GDA94)",
+      "name": "longitude",
+      "type": "double"
+     },
+     {
+      "alias": "Zone (GDA94)",
+      "name": "zone",
+      "type": "smallinteger"
+     },
+     {
+      "alias": "Easting (MGA94)",
+      "name": "easting",
+      "type": "integer"
+     },
+     {
+      "alias": "Northing (MGA94)",
+      "name": "northing",
+      "type": "integer"
+     },
+     {
+      "alias": "Date current",
+      "name": "date_current",
+      "type": "date"
+     },
+     {
+      "alias": "Date recorded",
+      "name": "date_recorded",
+      "type": "date"
+     },
+     {
+      "alias": "Site type",
+      "name": "site_type",
+      "type": "string"
+     },
+     {
+      "alias": "Group code",
+      "name": "group_code",
+      "type": "string"
+     },
+     {
+      "alias": "Group name",
+      "name": "group_name",
+      "type": "string"
+     },
+     {
+      "alias": "Mine status",
+      "name": "mine_status",
+      "type": "string"
+     },
+     {
+      "alias": "Exploration status",
+      "name": "explore_status",
+      "type": "string"
+     },
+     {
+      "alias": "Exposure type",
+      "name": "exposure_type",
+      "type": "string"
+     },
+     {
+      "alias": "Work extent",
+      "name": "work_extent",
+      "type": "string"
+     },
+     {
+      "alias": "Work extent comments",
+      "name": "work_extent_comments",
+      "type": "string"
+     },
+     {
+      "alias": "Deposit size",
+      "name": "deposit_size",
+      "type": "string"
+     },
+     {
+      "alias": "Main commodity",
+      "name": "main_commodity",
+      "type": "string"
+     },
+     {
+      "alias": "Main commodity code",
+      "name": "main_commodity_code",
+      "type": "string"
+     },
+     {
+      "alias": "Main occurrence size",
+      "name": "main_occur_size",
+      "type": "string"
+     },
+     {
+      "alias": "Main occurrence size def",
+      "name": "main_occur_size_def",
+      "type": "string"
+     },
+     {
+      "alias": "All commodities",
+      "name": "all_commodities",
+      "type": "string"
+     },
+     {
+      "alias": "Contact",
+      "name": "contact",
+      "type": "string"
+     }
+    ],
+    "max_record_count": 2000,
+    "pages": "resultOffset paging, at most 2000 per request",
+    "relationships": [],
+    "reported_rows": 21380,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12?f=json"
+     },
+     {
+      "status": 200,
+      "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12/query?where=1%3D1&returnCountOnly=true&f=json"
+     }
+    ]
+   },
+   "title": "Queensland Mines and Mineral Occurrences (MINOCC)",
+   "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12"
+  },
+  "au_sa_mindep": {
+   "attributes": {
+    "PRODUCTION_RECORDED": {
+     "facts": 2322,
+     "fields": [
+      "db_production"
+     ],
+     "share": 0.262,
+     "sites": 2316,
+     "steps": [
+      "A1.8d"
+     ]
+    },
+    "REFERENCE": {
+     "facts": 6747,
+     "fields": [
+      "main_reference"
+     ],
+     "share": 0.7595,
+     "sites": 6715,
+     "steps": [
+      "A1.8d"
+     ]
+    },
+    "RESOURCE_RECORDED": {
+     "facts": 981,
+     "fields": [
+      "db_resource_reserve"
+     ],
+     "share": 0.1084,
+     "sites": 958,
+     "steps": [
+      "A1.8d"
+     ]
+    }
+   },
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9957,
+     "distinct": 3,
+     "field": "commodity_species_code",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 0.6247,
+     "distinct": 45,
+     "field": "cox_and_singer_class",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "db_deposit_doc_image",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "db_deposit_file",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "db_deposit_image",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "db_excavation_image",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "production",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "db_production",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "has_production"
+     ],
+     "proposed": [
+      "PRODUCTION_RECORDED (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "resource",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "db_resource_reserve",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "has_resource"
+     ],
+     "proposed": [
+      "RESOURCE_RECORDED (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.998,
+     "distinct": 8,
+     "field": "dep_map_symbol",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9983,
+     "distinct": 798,
+     "field": "deposit_commodities",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9983,
+     "distinct": 798,
+     "field": "deposit_commodity_codes",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodity_codes"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 8239,
+     "field": "deposit_name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 0.6464,
+     "distinct": 4438,
+     "field": "deposit_synonyms",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "alt_names"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "date",
+     "coverage": 0.6782,
+     "distinct": 188,
+     "field": "discovery_year",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "discovery_year"
+     ],
+     "max": 2025,
+     "min": 1837,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "short",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 8744,
+     "field": "easting",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 796626.6,
+     "min": 210121.03,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.253,
+     "distinct": 940,
+     "field": "geochem_association",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.7339,
+     "distinct": 76,
+     "field": "geological_province",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.9998,
+     "distinct": 35,
+     "field": "horiz_accuracy",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "coord_accuracy_m"
+     ],
+     "max": 20000,
+     "min": 1,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.4986,
+     "distinct": 141,
+     "field": "host_lithology",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.4986,
+     "distinct": 141,
+     "field": "host_lithology_code",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.49,
+     "distinct": 434,
+     "field": "host_map_symbol",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.4986,
+     "distinct": 467,
+     "field": "host_strat_name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 8788,
+     "field": "latitude",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "lat"
+     ],
+     "max": -26.0045032,
+     "min": -38.0578186,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "mapped",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.4901,
+     "distinct": 12,
+     "field": "local_ore_control",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "description",
+     "coverage": 0.0524,
+     "distinct": 355,
+     "field": "local_ore_control_comments",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 8788,
+     "field": "longitude",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "lon"
+     ],
+     "max": 141.4998576,
+     "min": 128.7335078,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "mapped",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 0.7631,
+     "distinct": 2213,
+     "field": "main_reference",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "REFERENCE (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9966,
+     "distinct": 115,
+     "field": "major_commodity_code",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "primary_commodity_code"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 0.998,
+     "distinct": 4,
+     "field": "mindep_class_code",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "site_class_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 1.0,
+     "distinct": 8801,
+     "field": "mineral_deposit_no",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "max": 11926,
+     "min": 17,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "int",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 8775,
+     "field": "northing",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 7123801.57,
+     "min": 5787721.44,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.6295,
+     "distinct": 5,
+     "field": "operation_type",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "working_type",
+      "working_type_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.9802,
+     "distinct": 182,
+     "field": "ore_lithology",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.9802,
+     "distinct": 182,
+     "field": "ore_lithology_code",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.9615,
+     "distinct": 551,
+     "field": "ore_map_symbol",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.9802,
+     "distinct": 610,
+     "field": "ore_strat_name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.0776,
+     "distinct": 477,
+     "field": "regional_ore_control",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "description",
+     "coverage": 0.1821,
+     "distinct": 1255,
+     "field": "site_comments",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "size",
+     "coverage": 0.9904,
+     "distinct": 5,
+     "field": "size_type_value",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "size_class_raw (A1.4)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 0.6521,
+     "distinct": 2397,
+     "field": "source_centre",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 0.5022,
+     "distinct": 2113,
+     "field": "source_map_title",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "status",
+     "coverage": 0.9943,
+     "distinct": 10,
+     "field": "status_type_value",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "description",
+     "coverage": 0.9931,
+     "distinct": 8447,
+     "field": "summary_description",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "description"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 1.0,
+     "distinct": 16,
+     "field": "svy_method_horiz",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 3,
+     "field": "zone",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 54,
+     "min": 52,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "short",
+     "status": "bronze only",
+     "type": "bigint"
+    }
+   ],
+   "kind": "wfs",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "inferred",
+   "native_id": "mineral_deposit_no",
+   "publisher": "Geological Survey of South Australia, Department for Energy and Mining",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 8841,
+   "rows_manifest": 8841,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs?service=WFS&version=2.0.0&typeNames=mines_and_mineral_deposits%3Aall_mines_and_mineral_deposits&request=DescribeFeatureType",
+    "fields": [
+     {
+      "alias": null,
+      "name": "mineral_deposit_no",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "deposit_name",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "summary_description",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "main_reference",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "deposit_commodity_codes",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "deposit_commodities",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "major_commodity_code",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "commodity_species_code",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "geochem_association",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "discovery_year",
+      "type": "short"
+     },
+     {
+      "alias": null,
+      "name": "mindep_class_code",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "operation_type",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "dep_map_symbol",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "status_type_value",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "size_type_value",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "geological_province",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "db_resource_reserve",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "db_production",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "db_deposit_doc_image",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "db_excavation_image",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "db_deposit_image",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "db_deposit_file",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "deposit_synonyms",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "cox_and_singer_class",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "regional_ore_control",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "local_ore_control",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "local_ore_control_comments",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ore_lithology_code",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ore_lithology",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ore_strat_name",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ore_map_symbol",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "host_lithology_code",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "host_lithology",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "host_strat_name",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "host_map_symbol",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "easting",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "northing",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "zone",
+      "type": "short"
+     },
+     {
+      "alias": null,
+      "name": "longitude",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "latitude",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "svy_method_horiz",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "horiz_accuracy",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "source_map_title",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "source_centre",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "site_comments",
+      "type": "string"
+     }
+    ],
+    "pages": "startIndex paging, sorted by the native id, 2000 per request (catalogue)",
+    "relationships": [],
+    "reported_rows": 8865,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs?service=WFS&version=2.0.0&typeNames=mines_and_mineral_deposits%3Aall_mines_and_mineral_deposits&request=DescribeFeatureType"
+     },
+     {
+      "status": 200,
+      "url": "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs?service=WFS&version=2.0.0&typeNames=mines_and_mineral_deposits%3Aall_mines_and_mineral_deposits&request=GetFeature&resultType=hits"
+     }
+    ]
+   },
+   "title": "SA Mines and Mineral Deposits (SARIG MINDEP)",
+   "url": "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs (mines_and_mineral_deposits:all_mines_and_mineral_deposits)"
+  },
+  "au_tas_minocc": {
+   "attributes": {
+    "DETAIL_URL": {
+     "facts": 8301,
+     "fields": [
+      "DETAILS"
+     ],
+     "share": 0.9996,
+     "sites": 8298,
+     "steps": [
+      "A1.8d"
+     ]
+    },
+    "REFERENCE": {
+     "facts": 11922,
+     "fields": [
+      "REPORT_REFERENCES"
+     ],
+     "share": 0.5201,
+     "sites": 4317,
+     "steps": [
+      "A1.8d"
+     ]
+    },
+    "RESOURCE_RECORDED": {
+     "facts": 377,
+     "fields": [
+      "RESOURCES"
+     ],
+     "share": 0.0454,
+     "sites": 377,
+     "steps": [
+      "A1.8d"
+     ]
+    }
+   },
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 0.1485,
+     "distinct": 1199,
+     "field": "ALIAS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "alt_names"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.996,
+     "distinct": 377,
+     "field": "COMMODITIES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw",
+      "commodity_codes"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 1.0,
+     "distinct": 8,
+     "field": "COMMODITY_CATEGORY",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.0617,
+     "distinct": 2,
+     "field": "DATA_METALLOGENICA",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 8298,
+     "field": "DEPOSIT_ID",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "max": 16786,
+     "min": 1,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "integer",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 4649,
+     "field": "DEPOSIT_NAME",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "size",
+     "coverage": 0.9566,
+     "distinct": 6,
+     "field": "DEPOSIT_SIZE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "size_class_raw (A1.4)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 5,
+     "field": "DEPOSIT_TYPE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "site_class_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "description",
+     "coverage": 0.4414,
+     "distinct": 2959,
+     "field": "DESCRIPTION",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "description"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 8298,
+     "field": "DETAILS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "DETAIL_URL (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "dimension",
+     "coverage": 0.019,
+     "distinct": 51,
+     "field": "DIP",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 0.5629,
+     "distinct": 33,
+     "field": "EXPLORATION_TYPE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.3216,
+     "distinct": 5,
+     "field": "EXTRACTABILITY",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.536,
+     "distinct": 66,
+     "field": "FORM",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.2261,
+     "distinct": 622,
+     "field": "GANGUE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.3641,
+     "distinct": 41,
+     "field": "GENETIC",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 8301,
+     "field": "GID",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 8301,
+     "min": 1,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "oid",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.5086,
+     "distinct": 98,
+     "field": "HOST_AGE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.7188,
+     "distinct": 647,
+     "field": "LITHOLOGY",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.4887,
+     "distinct": 334,
+     "field": "LITHOSTRATIGRAPHY",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.8341,
+     "distinct": 3394,
+     "field": "LOCALITY",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.9899,
+     "distinct": 12,
+     "field": "LOCATION_ACCURACY",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "coord_accuracy_m"
+     ],
+     "max": 5000,
+     "min": -999,
+     "n_minus999": 89,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.1655,
+     "distinct": 8,
+     "field": "LOCATION_METHOD",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.5256,
+     "distinct": 35,
+     "field": "MINERALAGE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "status",
+     "coverage": 0.9889,
+     "distinct": 9,
+     "field": "OPERATIONAL_STATUS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "description",
+     "coverage": 0.0037,
+     "distinct": 30,
+     "field": "ORE_DESCRIPTION",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.0025,
+     "distinct": 18,
+     "field": "ORE_GENESIS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.067,
+     "distinct": 2,
+     "field": "OUTCROPS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 0.2318,
+     "distinct": 168,
+     "field": "PARENT_ID",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 16584,
+     "min": 2,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "integer",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 0.5205,
+     "distinct": 2596,
+     "field": "REPORT_REFERENCES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "REFERENCE (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "resource",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "RESOURCES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "RESOURCE_RECORDED (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "dimension",
+     "coverage": 0.0684,
+     "distinct": 155,
+     "field": "RL",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 1050.0,
+     "min": -135.0,
+     "n_minus999": 0,
+     "n_zero": 6,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.0676,
+     "distinct": 7,
+     "field": "RL_ACC",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 20000,
+     "min": 2,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "date",
+     "coverage": 0.3131,
+     "distinct": 1057,
+     "field": "STATUS_DATE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 32995432800000,
+     "min": -55773395356000,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "date",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "dimension",
+     "coverage": 0.1143,
+     "distinct": 261,
+     "field": "STRIKE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.1753,
+     "distinct": 26,
+     "field": "TESTS",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 6,
+     "field": "TYPE",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "working_type_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.3355,
+     "distinct": 193,
+     "field": "USES",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.0479,
+     "distinct": 2,
+     "field": "WEATHERED",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    }
+   ],
+   "kind": "arcgis",
+   "licence": "CC-BY-3.0-AU",
+   "licence_evidence": "inferred",
+   "native_id": "DEPOSIT_ID",
+   "publisher": "Mineral Resources Tasmania, Department of State Growth (Tasmania)",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 8301,
+   "rows_manifest": 8301,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0?f=json",
+    "fields": [
+     {
+      "alias": null,
+      "name": "GID",
+      "type": "oid"
+     },
+     {
+      "alias": null,
+      "name": "DEPOSIT_ID",
+      "type": "integer"
+     },
+     {
+      "alias": null,
+      "name": "DETAILS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ALIAS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "PARENT_ID",
+      "type": "integer"
+     },
+     {
+      "alias": null,
+      "name": "TYPE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DEPOSIT_TYPE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMMODITY_CATEGORY",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "COMMODITIES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DESCRIPTION",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LOCALITY",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LOCATION_ACCURACY",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "LOCATION_METHOD",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "RL",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "RL_ACC",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "OPERATIONAL_STATUS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "STATUS_DATE",
+      "type": "date"
+     },
+     {
+      "alias": null,
+      "name": "DEPOSIT_SIZE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "RESOURCES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "FORM",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "STRIKE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DIP",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LITHOSTRATIGRAPHY",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "HOST_AGE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "LITHOLOGY",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ORE_DESCRIPTION",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "MINERALAGE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "GANGUE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "EXPLORATION_TYPE",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "OUTCROPS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "WEATHERED",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "EXTRACTABILITY",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "USES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "TESTS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "GENETIC",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DATA_METALLOGENICA",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "REPORT_REFERENCES",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ORE_GENESIS",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "DEPOSIT_NAME",
+      "type": "string"
+     }
+    ],
+    "max_record_count": 2000,
+    "pages": "resultOffset paging, at most 2000 per request",
+    "relationships": [],
+    "reported_rows": 8301,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0?f=json"
+     },
+     {
+      "status": 200,
+      "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0/query?where=1%3D1&returnCountOnly=true&f=json"
+     }
+    ]
+   },
+   "title": "Tasmania Mineral Occurrences (Mineral Resources Tasmania)",
+   "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0"
+  },
+  "au_vic_mineralp": {
+   "attributes": {},
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9968,
+     "distinct": 93,
+     "field": "commdsc",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9968,
+     "distinct": 48,
+     "field": "commdsc1",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9968,
+     "distinct": 33,
+     "field": "commgrp",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 1.0,
+     "distinct": 93,
+     "field": "commod",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodity_codes"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9968,
+     "distinct": 48,
+     "field": "commod1",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9968,
+     "distinct": 4,
+     "field": "commty1",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9968,
+     "distinct": 4,
+     "field": "commtyd1",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "datum",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 577,
+     "field": "easting",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 766120,
+     "min": 234312,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "gapkg",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 0,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 620,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.9919,
+     "distinct": 274,
+     "field": "gedisno",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "gppkg",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 0,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 620,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "gtpkg",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 0,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 620,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 3,
+     "field": "locacc",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 3,
+     "min": 1,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 3,
+     "field": "locaccd",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 94,
+     "field": "mapno",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 8823,
+     "min": 7121,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 1.0,
+     "distinct": 620,
+     "field": "mineralid",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 568,
+     "field": "name",
+     "in_bronze": true,
+     "in_service": false,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": null,
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 587,
+     "field": "northing",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 6194478,
+     "min": 5689184,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "size",
+     "coverage": 0.9823,
+     "distinct": 5,
+     "field": "rescla",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "size",
+     "coverage": 0.9806,
+     "distinct": 4,
+     "field": "resclad",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "site_class_raw",
+      "status",
+      "status_raw"
+     ],
+     "proposed": [
+      "size_class_raw (A1.4)"
+     ],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "size",
+     "coverage": 0.9806,
+     "distinct": 4,
+     "field": "rescladf",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "zone",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 55,
+     "min": 54,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    }
+   ],
+   "kind": "wfs",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "mineralid",
+   "publisher": "Department of Energy, Environment and Climate Action (Victoria)",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 620,
+   "rows_manifest": 620,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&typeNames=open-data-platform%3Amineralp&request=DescribeFeatureType",
+    "fields": [
+     {
+      "alias": null,
+      "name": "mineralid",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "commod",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "commdsc",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "commgrp",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "commod1",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "commdsc1",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "commty1",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "commtyd1",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "rescla",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "resclad",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "rescladf",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "mapno",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "datum",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "zone",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "easting",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "northing",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "locacc",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "locaccd",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "gedisno",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "gppkg",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "gapkg",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "gtpkg",
+      "type": "int"
+     }
+    ],
+    "pages": "startIndex paging, sorted by the native id, 5000 per request (catalogue)",
+    "relationships": [],
+    "reported_rows": 620,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&typeNames=open-data-platform%3Amineralp&request=DescribeFeatureType"
+     },
+     {
+      "status": 200,
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&typeNames=open-data-platform%3Amineralp&request=GetFeature&resultType=hits"
+     }
+    ]
+   },
+   "title": "Victoria Mineral Points (1:1,000,000)",
+   "url": "https://opendata.maps.vic.gov.au/geoserver/wfs (open-data-platform:mineralp)"
+  },
+  "au_vic_minsite": {
+   "attributes": {
+    "DEPTH": {
+     "facts": 2785,
+     "fields": [
+      "depth"
+     ],
+     "max": 1120.0,
+     "median": 45.72,
+     "p90": 152.4,
+     "share": 0.1482,
+     "sites": 2785,
+     "steps": [
+      "A1.8b"
+     ]
+    },
+    "LENGTH": {
+     "facts": 824,
+     "fields": [
+      "minedleng"
+     ],
+     "max": 10627.0,
+     "median": 213.4,
+     "p90": 1400.0,
+     "share": 0.0438,
+     "sites": 824,
+     "steps": [
+      "A1.8b"
+     ]
+    },
+    "PRODUCTION": {
+     "facts": 6946,
+     "fields": [
+      "gold_ore_t",
+      "prod"
+     ],
+     "max": 100000000.0,
+     "median": 0.501,
+     "p90": 4598.0,
+     "share": 0.2124,
+     "sites": 3991,
+     "steps": [
+      "A1.8b"
+     ]
+    },
+    "REFERENCE": {
+     "facts": 59372,
+     "fields": [
+      "plan_nos",
+      "ref_ids"
+     ],
+     "share": 0.9955,
+     "sites": 18710,
+     "steps": [
+      "A1.8b"
+     ]
+    }
+   },
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.0473,
+     "distinct": 2,
+     "field": "adit",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 11,
+     "field": "ai_symbol",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 925,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 16409,
+     "proposed": [],
+     "service_type": "short",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "date",
+     "coverage": 1.0,
+     "distinct": 37,
+     "field": "audintrend",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 340,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 18718,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.0,
+     "distinct": 1,
+     "field": "av_symbol",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "datum",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.0006,
+     "distinct": 2,
+     "field": "decline",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.8289,
+     "distinct": 11,
+     "field": "dep_style",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 5,
+     "field": "dep_ty_gen",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.5713,
+     "distinct": 25,
+     "field": "dep_ty_sp",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "dimension",
+     "coverage": 1.0,
+     "distinct": 736,
+     "field": "depth",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 1120.0,
+     "min": -999.0,
+     "n_minus999": 15593,
+     "n_zero": 416,
+     "proposed": [
+      "DEPTH (A1.8b)"
+     ],
+     "service_type": "double",
+     "status": "proposed",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.0029,
+     "distinct": 2,
+     "field": "dredging",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 17864,
+     "field": "easting",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 767399.0,
+     "min": 230638.0,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 4,
+     "field": "elev_acc",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 25,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 18702,
+     "proposed": [],
+     "service_type": "short",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 56,
+     "field": "elev_gl",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 8125,
+     "min": -999,
+     "n_minus999": 239,
+     "n_zero": 18454,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.997,
+     "distinct": 4,
+     "field": "elev_meth",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 7,
+     "field": "feat_type",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "feature",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.7924,
+     "distinct": 374,
+     "field": "field_name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "production",
+     "coverage": 1.0,
+     "distinct": 1684,
+     "field": "gold_ore_t",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 8000000,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 15808,
+     "proposed": [
+      "PRODUCTION (A1.8b)"
+     ],
+     "service_type": "int",
+     "status": "proposed",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "production",
+     "coverage": 1.0,
+     "distinct": 2184,
+     "field": "gold_p_gms",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 46023366,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 14953,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 0.4207,
+     "distinct": 263,
+     "field": "host_lith",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.0003,
+     "distinct": 2,
+     "field": "in_situ",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 17880,
+     "field": "latitude",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": -34.1244056323977,
+     "min": -38.8773516738083,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 10,
+     "field": "locn_acc",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 1000,
+     "min": -999,
+     "n_minus999": 1770,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 1.0,
+     "distinct": 18,
+     "field": "locn_meth",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 17880,
+     "field": "longitude",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 149.906365819374,
+     "min": 140.972708631486,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 108,
+     "field": "map100",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 916,
+     "field": "map25",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 24,
+     "field": "map250",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 347,
+     "field": "map50",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 0.0,
+     "distinct": 1,
+     "field": "mi_symbol",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 0.697,
+     "distinct": 541,
+     "field": "min_ass",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 10699,
+     "field": "mine_name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "size",
+     "coverage": 1.0,
+     "distinct": 2471,
+     "field": "mine_size",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 6929012580.0,
+     "min": -1.0,
+     "n_minus999": 0,
+     "n_zero": 260,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 4,
+     "field": "mine_type",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "site_class_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "dimension",
+     "coverage": 1.0,
+     "distinct": 259,
+     "field": "minedleng",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 10627.0,
+     "min": -999.0,
+     "n_minus999": 16607,
+     "n_zero": 1363,
+     "proposed": [
+      "LENGTH (A1.8b)"
+     ],
+     "service_type": "double",
+     "status": "proposed",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.5682,
+     "distinct": 25,
+     "field": "miningmeth",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "working_type_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 17870,
+     "field": "northing",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 6224050.0,
+     "min": 5696364.0,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.0724,
+     "distinct": 2,
+     "field": "open_cut",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "production",
+     "coverage": 0.1626,
+     "distinct": 2101,
+     "field": "ore",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 1.0,
+     "distinct": 71,
+     "field": "ore_d",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 90,
+     "min": -999,
+     "n_minus999": 16366,
+     "n_zero": 413,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "geology",
+     "coverage": 1.0,
+     "distinct": 261,
+     "field": "ore_dd",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 357,
+     "min": -999,
+     "n_minus999": 16538,
+     "n_zero": 435,
+     "proposed": [],
+     "service_type": "int",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "production",
+     "coverage": 0.2469,
+     "distinct": 15,
+     "field": "ore_units",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 0.5262,
+     "distinct": 2204,
+     "field": "plan_nos",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "REFERENCE (A1.8b)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 0.1269,
+     "distinct": 12,
+     "field": "plottype",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9998,
+     "distinct": 187,
+     "field": "pri_comm",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "production",
+     "coverage": 0.2469,
+     "distinct": 2283,
+     "field": "prod",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "PRODUCTION (A1.8b)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "production",
+     "coverage": 0.2469,
+     "distinct": 43,
+     "field": "prod_comm",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "PRODUCTION (A1.8b)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "production",
+     "coverage": 0.2469,
+     "distinct": 5,
+     "field": "prod_units",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "PRODUCTION (A1.8b)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 50,
+     "field": "project",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 0.9955,
+     "distinct": 5405,
+     "field": "ref_ids",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "REFERENCE (A1.8b)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 263,
+     "field": "rot_angle",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 358,
+     "min": 0,
+     "n_minus999": 0,
+     "n_zero": 16908,
+     "proposed": [],
+     "service_type": "short",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.0308,
+     "distinct": 125,
+     "field": "sec_comm",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.4656,
+     "distinct": 2,
+     "field": "shaft",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "site_type",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 18794,
+     "field": "siteid",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "max": 1019644,
+     "min": 361023,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "int",
+     "status": "mapped",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "size",
+     "coverage": 1.0,
+     "distinct": 4,
+     "field": "size_cat",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "size_class_raw (A1.4)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 0.0081,
+     "distinct": 2,
+     "field": "sluicing",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 2,
+     "field": "zone",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 55,
+     "min": 54,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "short",
+     "status": "bronze only",
+     "type": "bigint"
+    }
+   ],
+   "kind": "wfs",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "siteid",
+   "publisher": "Department of Energy, Environment and Climate Action (Victoria)",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 18794,
+   "rows_manifest": 18794,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&typeNames=open-data-platform%3Aminsite&request=DescribeFeatureType",
+    "fields": [
+     {
+      "alias": null,
+      "name": "feature",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "siteid",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "mine_type",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "mine_name",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "field_name",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "feat_type",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "dep_ty_gen",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "dep_ty_sp",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "dep_style",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "mine_size",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "size_cat",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ore_d",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "ore_dd",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "depth",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "minedleng",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "adit",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "in_situ",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "open_cut",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "shaft",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "decline",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "sluicing",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "dredging",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "prod_comm",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "prod",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "prod_units",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ore",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ore_units",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "gold_p_gms",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "gold_ore_t",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "pri_comm",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "sec_comm",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "min_ass",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "host_lith",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ref_ids",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "plan_nos",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "miningmeth",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "project",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "rot_angle",
+      "type": "short"
+     },
+     {
+      "alias": null,
+      "name": "plottype",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "audintrend",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "mi_symbol",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "av_symbol",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "ai_symbol",
+      "type": "short"
+     },
+     {
+      "alias": null,
+      "name": "site_type",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "map25",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "map50",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "map100",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "map250",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "datum",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "zone",
+      "type": "short"
+     },
+     {
+      "alias": null,
+      "name": "easting",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "northing",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "latitude",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "longitude",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "locn_acc",
+      "type": "int"
+     },
+     {
+      "alias": null,
+      "name": "locn_meth",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "elev_gl",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "elev_acc",
+      "type": "short"
+     },
+     {
+      "alias": null,
+      "name": "elev_meth",
+      "type": "string"
+     }
+    ],
+    "pages": "startIndex paging, sorted by the native id, 5000 per request (catalogue)",
+    "relationships": [],
+    "reported_rows": 18794,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&typeNames=open-data-platform%3Aminsite&request=DescribeFeatureType"
+     },
+     {
+      "status": 200,
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&typeNames=open-data-platform%3Aminsite&request=GetFeature&resultType=hits"
+     }
+    ]
+   },
+   "title": "Victoria Mines and Mineral Occurrence Sites (MINSITE)",
+   "url": "https://opendata.maps.vic.gov.au/geoserver/wfs (open-data-platform:minsite)"
+  },
+  "au_wa_minedex": {
+   "attributes": {
+    "DETAIL_URL": {
+     "facts": 48589,
+     "fields": [
+      "web_link"
+     ],
+     "share": 1.0,
+     "sites": 48589,
+     "steps": [
+      "A1.8d"
+     ]
+    }
+   },
+   "entity": "site",
+   "fetched_rows": null,
+   "fields": [
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 1.0,
+     "distinct": 12,
+     "field": "commodity",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "confidenti",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "date",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "extract_da",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 1796860800000,
+     "min": 1796860800000,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "date",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 48589,
+     "field": "gid",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 14717801,
+     "min": 14669213,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "integer",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 43031,
+     "field": "latitude",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": -10.421943,
+     "min": -35.113397,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "location",
+     "coverage": 1.0,
+     "distinct": 41131,
+     "field": "longitude",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 128.997952,
+     "min": 105.651588,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "double",
+     "status": "bronze only",
+     "type": "double"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 48589,
+     "field": "oid",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "max": 48589,
+     "min": 1,
+     "n_minus999": 0,
+     "n_zero": 0,
+     "proposed": [],
+     "service_type": "oid",
+     "status": "bronze only",
+     "type": "bigint"
+    },
+    {
+     "alias": null,
+     "category": "other",
+     "coverage": 1.0,
+     "distinct": 1,
+     "field": "point_conf",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 0.882,
+     "distinct": 4911,
+     "field": "proj_code",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 0.882,
+     "distinct": 4911,
+     "field": "proj_title",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 38623,
+     "field": "short_name",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 48589,
+     "field": "site_code",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "native_id"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9999,
+     "distinct": 1852,
+     "field": "site_commo",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "commodities_raw",
+      "commodity_codes"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "status",
+     "coverage": 1.0,
+     "distinct": 6,
+     "field": "site_stage",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "status",
+      "status_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "workings",
+     "coverage": 1.0,
+     "distinct": 38,
+     "field": "site_sub_t",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "working_type_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "identity",
+     "coverage": 1.0,
+     "distinct": 48589,
+     "field": "site_title",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "name"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "kind",
+     "coverage": 1.0,
+     "distinct": 9,
+     "field": "site_type_",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [
+      "site_class_raw"
+     ],
+     "proposed": [],
+     "service_type": "string",
+     "status": "mapped",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "commodity",
+     "coverage": 0.9999,
+     "distinct": 50,
+     "field": "target_com",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [],
+     "service_type": "string",
+     "status": "bronze only",
+     "type": "varchar"
+    },
+    {
+     "alias": null,
+     "category": "reference",
+     "coverage": 1.0,
+     "distinct": 48589,
+     "field": "web_link",
+     "in_bronze": true,
+     "in_service": true,
+     "mapped_to": [],
+     "proposed": [
+      "DETAIL_URL (A1.8d)"
+     ],
+     "service_type": "string",
+     "status": "proposed",
+     "type": "varchar"
+    }
+   ],
+   "kind": "arcgis",
+   "licence": "CC-BY-4.0",
+   "licence_evidence": "confirmed",
+   "native_id": "site_code",
+   "publisher": "Department of Energy, Mines, Industry Regulation and Safety (Western Australia)",
+   "redistribute": true,
+   "reported_rows_manifest": null,
+   "rows_bronze": 48589,
+   "rows_manifest": 48589,
+   "service": {
+    "checked": "2026-12-13",
+    "description_url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0?f=json",
+    "fields": [
+     {
+      "alias": null,
+      "name": "oid",
+      "type": "oid"
+     },
+     {
+      "alias": null,
+      "name": "gid",
+      "type": "integer"
+     },
+     {
+      "alias": null,
+      "name": "site_code",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "site_title",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "short_name",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "site_commo",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "site_type_",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "site_sub_t",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "site_stage",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "target_com",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "commodity",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "proj_code",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "proj_title",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "confidenti",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "point_conf",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "latitude",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "longitude",
+      "type": "double"
+     },
+     {
+      "alias": null,
+      "name": "web_link",
+      "type": "string"
+     },
+     {
+      "alias": null,
+      "name": "extract_da",
+      "type": "date"
+     }
+    ],
+    "max_record_count": 10000,
+    "pages": "resultOffset paging, at most 10000 per request",
+    "relationships": [],
+    "reported_rows": 48589,
+    "state": "reachable",
+    "tried": [
+     {
+      "status": 200,
+      "url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0?f=json"
+     },
+     {
+      "status": 200,
+      "url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0/query?where=1%3D1&returnCountOnly=true&f=json"
+     }
+    ]
+   },
+   "title": "WA MINEDEX mines and mineral deposits",
+   "url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0"
+  }
+ }
+}

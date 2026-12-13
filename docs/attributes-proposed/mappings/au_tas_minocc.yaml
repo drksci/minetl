@@ -1,0 +1,11 @@
+# PROPOSED (SPEC-ATTRIBUTES section 3). Not read by any code or test until the named step copies the
+# `attributes:` block into catalog/mappings/au_tas_minocc.yaml as a new top-level key (existing lines untouched).
+# Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).
+source_id: au_tas_minocc
+attributes:
+  mapping_version: 1
+  facts:
+    - {attribute: DETAIL_URL, from: DETAILS, op: text, basis: FIELD, confidence: 1.0, pinned: false, step: A1.8d}
+    - {attribute: REFERENCE, from: REPORT_REFERENCES, op: split, sep: ",", qualifier: MRT_REFERENCE, basis: FIELD, confidence: 1.0, pinned: false, step: A1.8d}
+    - {attribute: RESOURCE_RECORDED, from: RESOURCES, op: flag, true_values: [Y], basis: FIELD, confidence: 0.8, pinned: false, step: A1.8d}
+    # STATUS_DATE is the date the status was recorded (J17): not a mining date.

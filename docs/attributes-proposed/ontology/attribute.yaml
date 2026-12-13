@@ -1,0 +1,48 @@
+# PROPOSED (SPEC-ATTRIBUTES, 2026-12-13). Not read by any code or test until step A1.8a copies it to
+# catalog/ontology/attribute.yaml. Terms are added, never renamed or repurposed (SPEC section 6.3).
+# `unit` is the canonical unit of value_num after normalisation (SPEC-ATTRIBUTES section 3.3);
+# `kind` is number | text | flag | year. `headline` names the gold column the term feeds, if any.
+version: 1
+terms:
+  - {term: DEPTH, label: Depth of workings, kind: number, unit: m, headline: depth_m,
+     description: "Vertical depth of a recorded working (shaft, winze, pit, or the site's deepest working). Not orebody depth."}
+  - {term: LENGTH, label: Length of workings, kind: number, unit: m, headline: length_m,
+     description: "Horizontal extent of recorded workings: mined length, drive or adit length, pit or trench length."}
+  - {term: WIDTH, label: Width of workings, kind: number, unit: m,
+     description: "Width of a recorded working (pit, trench, open cut)."}
+  - {term: OREBODY_DEPTH, label: Orebody depth, kind: number, unit: m,
+     description: "Depth extent of the mineralised body as recorded by the source; not a working."}
+  - {term: OREBODY_LENGTH, label: Orebody length, kind: number, unit: m,
+     description: "Strike length of the mineralised body as recorded by the source; not a working."}
+  - {term: OREBODY_WIDTH, label: Orebody width, kind: number, unit: m,
+     description: "Width or thickness of the mineralised body as recorded by the source; not a working."}
+  - {term: PRODUCTION, label: Recorded production, kind: number, unit: t, headline: production_t,
+     description: "A recorded quantity produced. `qualifier` is ORE, METAL, CONCENTRATE or PRODUCT; `commodity` the commodity term; period_from and period_to the years it covers (null for an undated total)."}
+  - {term: PRODUCTION_RECORDED, label: Production recorded, kind: flag, headline: production_recorded,
+     description: "The source says a production record exists, without a quantity in the published fields."}
+  - {term: PRODUCTION_NOTE, label: Production note, kind: text,
+     description: "Production stated in words (for example 'insignificant production'); kept verbatim, parsed later if worth it."}
+  - {term: RESOURCE, label: Mineral resource, kind: number, unit: t, headline: resource_t,
+     description: "A stated mineral resource tonnage. `qualifier` is MEASURED, INDICATED, INFERRED, TOTAL or UNSPECIFIED; grade and grade_unit beside it; period_from is the year of the estimate."}
+  - {term: RESERVE, label: Ore reserve, kind: number, unit: t,
+     description: "A stated ore reserve tonnage. `qualifier` PROVED, PROBABLE, TOTAL or UNSPECIFIED; grade beside it."}
+  - {term: RESOURCE_RECORDED, label: Resource recorded, kind: flag, headline: resource_recorded,
+     description: "The source says a resource or reserve record exists, without a quantity in the published fields."}
+  - {term: SIZE_CLASS, label: Size class from a related table, kind: number, unit: class,
+     description: "A size grade on the size_class ladder (1 to 5) carried by a related table for a site source whose own row has no size field (NSW deposit class, GA deposit sizes). basis in qualifier (deposit | significance | mine). Feeds gold size_class only as a fallback (SPEC-ATTRIBUTES 3.6)."}
+  - {term: YEAR_DISCOVERED, label: Year discovered, kind: year, unit: year,
+     description: "Year of discovery as the source records it. Silver discovery_year keeps its existing meaning; this term carries the same fact for sources whose year is not mapped there."}
+  - {term: YEAR_OPENED, label: Year opened, kind: year, unit: year, headline: year_opened,
+     description: "First year of working or production recorded by the source. Never a record or edit date (SPEC-ONTOLOGY J17)."}
+  - {term: YEAR_CLOSED, label: Year closed, kind: year, unit: year, headline: year_closed,
+     description: "Last year of working or production recorded by the source. Never a record or edit date."}
+  - {term: OPERATOR, label: Operator or owner, kind: text, headline: operator,
+     description: "A company or person named as operator (qualifier OPERATOR) or owner (qualifier OWNER). Organisations only are published; a private person's name stays in bronze."}
+  - {term: REFERENCE, label: Reference, kind: text, headline: reference_count,
+     description: "A bibliographic or report reference: the publisher's own id or citation in value_text, a URL in url when one can be built."}
+  - {term: DETAIL_URL, label: Publisher page, kind: text, headline: detail_url,
+     description: "The publisher's own page for this site."}
+  - {term: REMEDIATION, label: Remediation, kind: text,
+     description: "A remediation state recorded on the site row (value_text REMEDIATED, BACKFILLED or NOT_REMEDIATED). Features carry their own remediation_status (SPEC section 9)."}
+  - {term: WORKINGS_NOTE, label: Workings note, kind: text,
+     description: "Workings described in words, kept verbatim for the rules and the later inference pass (D53)."}

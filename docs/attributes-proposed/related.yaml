@@ -1,0 +1,223 @@
+# PROPOSED (SPEC-ATTRIBUTES section 2). Published tables and layers that carry site attributes and are
+# not fetched today, from the per-publisher survey of 2026-12-13 (plain requests, aggregates only).
+# Rendered into docs/SOURCE-ATTRIBUTES.md by scripts/source_attributes.py. `step` is the build step of
+# SPEC-ATTRIBUTES section 4 that ingests it; `in progress` follows D65 (never "blocked").
+tables:
+  # --- New South Wales ---------------------------------------------------------------------------
+  - publisher: Geological Survey of NSW
+    name: Mineral occurrence deposit class (MetIndEx derivative)
+    endpoint: "https://public-gs.geoscience.nsw.gov.au/geoserver/ows mineral-occurrence:mineral_occurrence_deposit_class"
+    rows: 30898
+    pages: "WFS startIndex/count (8,000 per page tested; CountDefault 1,000,000)"
+    joins: "occurrence_id = last segment of au_nsw_mineview identifier: 13,802 of 13,811 match"
+    attributes: "depth 2,765; length 2,908; width 2,780 (matched mines; unit not stated); description_workings 4,031; deposit_size 13,802; production text 3,627; resources text 609; operation 399; references 9,698; reports 5,257"
+    licence: "CC BY (data.nsw.gov.au nsw-mineral-occurrences, confirmed); WFS capabilities CC-BY-4.0"
+    state: reachable
+    step: A1.8e
+  - publisher: Geological Survey of NSW
+    name: erl:CommodityResourceView
+    endpoint: "https://gs.geoscience.nsw.gov.au/geoserver/ows erl:CommodityResourceView"
+    rows: 33846
+    pages: "startIndex/count, 10,000 per page"
+    joins: "mine_uri = MineView specification_uri: 13,253 mines"
+    attributes: "commodity and rank only; no tonnage or grade despite the name"
+    licence: "CC-BY-4.0 (WFS capabilities)"
+    state: reachable
+    step: none (commodity only; A1.4 territory)
+  # --- Queensland ------------------------------------------------------------------------------
+  - publisher: Queensland (DNRMMRRD)
+    name: AbandonedMines mine openings (layer 45)
+    endpoint: "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/45"
+    rows: 10439
+    pages: "resultOffset, 2,000 per request"
+    joins: "minocc_id = au_qld_minocc site_no: 1,501 of 1,539 distinct ids; 8,038 openings link (A1.3 handoff)"
+    attributes: "feature_type (vertical shaft 8,272, portal 804, inclined shaft 279), rem_status (not remediated 7,649, remediated 2,749); no depth"
+    licence: "CC BY 4.0 per the service's own metadata page (A1.3 handoff); the survey found only a copyright line on the layer JSON: recheck in A1.3b"
+    state: "in progress: geometry requests fail for objectid 1210 to 9554 (A1.3); attributes reachable"
+    step: A1.3b, then A1.8i
+  - publisher: Queensland (DNRMMRRD)
+    name: AbandonedMines shallow workings, pits, tailings, mineral material, openings areas (layers 65, 70, 75, 85, 90, 95, 105, 110)
+    endpoint: "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/{65,70,75,85,90,95,105,110}"
+    rows: 3090
+    pages: "resultOffset, 2,000 per request"
+    joins: "minocc_id on part of each layer (1,701 distinct ids across all layers, 1,647 match site_no)"
+    attributes: "feature subtype (shallow pit, trench, costean, adit, decline, tailings), rehabilitation state and year; no depth"
+    licence: "as layer 45"
+    state: reachable
+    step: A1.3b (features)
+  - publisher: Geological Survey of Queensland
+    name: Queensland mineral occurrence database (ds000004 zip)
+    endpoint: "https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip"
+    rows: null
+    pages: "one download (44.6 MB)"
+    joins: "site_no (stated by the record, not tested); production and resources for the QMIN major-mine group (696 sites flagged group_code QMIN in bronze)"
+    attributes: "historic and current production and resources, references and history (record notes)"
+    licence: "CC BY (GSQ Open Data Portal record ds000004)"
+    state: "in progress: the download answered HTTP 202 with a web-application-firewall challenge from the cloud; not retried. Next: one plain request from a GitHub Actions runner, then the drafted GSQ email (D65)"
+    step: A1.8k
+  - publisher: Queensland (DNRMMRRD)
+    name: Abandoned mine remediation projects (CSV)
+    endpoint: "https://www.data.qld.gov.au/dataset/abandoned-mine-remediation-projects"
+    rows: 25
+    pages: "one download"
+    joins: "none (name and coordinates only)"
+    attributes: "project status, date of abandonment, mining type"
+    licence: "CC BY 4.0 (data.qld.gov.au record)"
+    state: reachable
+    step: "later: 25 rows, name and position match only"
+  # --- Western Australia -----------------------------------------------------------------------
+  - publisher: DEMIRS (WA)
+    name: MINEDEX relational extract (CSV zip, nine tables)
+    endpoint: "https://dasc.dmirs.wa.gov.au/ product MINEDEX, file 3981 (Minedex_GDA2020_CSV.zip, 20.5 MB)"
+    rows: 74644
+    pages: "one download"
+    joins: "SiteCode = au_wa_minedex site_code (all 48,589 bronze sites present); ProjectCode = proj_code"
+    attributes: "ResourceEstimates 74,644 rows on 5,034 sites (tonnage, grade, category, contained metal); SiteProduction 27,606 rows on 11,998 sites (1851 to 2002; cumulative, quarterly or annual); Projects 6,161 and ProjectsOwners 8,541 (current holders; 950 individuals); SiteTenements 87,574 (grant and expiry dates); SiteNotes 115,335 free-text notes (5,558 sites mention depth or a shaft)"
+    licence: "CC BY 4.0 (catalogue record minedex-dmirs-001 and Licence_CCBY4.pdf inside the zip)"
+    state: reachable
+    step: A1.8f
+  - publisher: DEMIRS (WA)
+    name: WABMINES abandoned mine features (A1.3 au_wa_wabmines)
+    endpoint: "https://dasc.dmirs.wa.gov.au/download/File/4011"
+    rows: 192523
+    pages: "one download"
+    joins: "none by key: its SITE_CODE matches no MINEDEX site_code; A1.3 links by nearest site within 250 m"
+    attributes: "LENGTH and WIDTH numeric metres on about 141,000 rows (-9999 = none), HEIGHT 20,541, DEPTH as seven text bands"
+    licence: "CC BY 4.0"
+    state: "built as features (A1.3); dimensions not yet in silver"
+    step: A1.3b
+  # --- Geoscience Australia --------------------------------------------------------------------
+  - publisher: Geoscience Australia
+    name: ama:ReservesAndResources
+    endpoint: "https://services.ga.gov.au/gis/earthresource/ows ama:ReservesAndResources"
+    rows: 19849
+    pages: "one request (service default 1,000,000)"
+    joins: "ENO: 2,600 of 4,324 au_nat_deposits; 1,359 au_nat_mineview"
+    attributes: "tonnage, grade, resource category, record date, reference; a time series per deposit, zone and commodity"
+    licence: "CC BY 4.0 (service capabilities, confirmed)"
+    state: reachable
+    step: A1.8g
+  - publisher: Geoscience Australia
+    name: ama:MineralDepositsSizes
+    endpoint: "https://services.ga.gov.au/gis/earthresource/ows ama:MineralDepositsSizes"
+    rows: 3994
+    pages: "one request"
+    joins: "ENO: 1,796 au_nat_deposits"
+    attributes: "deposit size class per commodity, resource and ore tonnage, grade"
+    licence: "CC BY 4.0 (service capabilities)"
+    state: reachable
+    step: A1.8g
+  - publisher: Geoscience Australia
+    name: er:MiningActivity
+    endpoint: "https://services.ga.gov.au/gis/earthresource/ows er:MiningActivity"
+    rows: 520
+    pages: "one request; nested EarthResourceML JSON"
+    joins: "deposit and associatedMine hrefs ending in ENO: 331 au_nat_deposits"
+    attributes: "ore and product tonnes, grade, activity period (to 2013; begin 1900-01-01 marks a cumulative total)"
+    licence: "CC BY 4.0 (service capabilities)"
+    state: reachable
+    step: A1.8g
+  - publisher: Geoscience Australia
+    name: ama:MineralDepositTemporalControls
+    endpoint: "https://services.ga.gov.au/gis/earthresource/ows ama:MineralDepositTemporalControls"
+    rows: 989
+    pages: "one request"
+    joins: "DEPOSIT_ENO: 680 au_nat_deposits"
+    attributes: "endowment tonnage, contained metal and grade per commodity, citations and DOIs"
+    licence: "CC BY 4.0 (service capabilities)"
+    state: reachable
+    step: A1.8g
+  # --- South Australia -------------------------------------------------------------------------
+  - publisher: Geological Survey of South Australia
+    name: Contained resource (10 layers) and contained reserve (7 non-empty layers)
+    endpoint: "https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs mines_and_mineral_deposits:{copper,gold,iron,kaolin,lead,molybdenum,nickel,silver,uranium,zinc}_contained_resource and _contained_reserve"
+    rows: 355
+    pages: "one request per layer"
+    joins: "mineral_deposit_no: 261 resource deposits and 26 reserve deposits, all in bronze"
+    attributes: "estimate date (1908 to 2024), JORC type, class, ore tonnage and unit, contained product, grade and unit, cut-off, reference"
+    licence: "CC-BY-4.0 in the SARIG catalogue licence field (mesac743, mesac194, per-commodity records)"
+    state: reachable
+    step: A1.8h
+  - publisher: Department for Energy and Mining (SA)
+    name: South Australia mining projects (major mines, major quarries, developing projects)
+    endpoint: "https://services.sarig.sa.gov.au/vector/south_australia_mining_projects/wfs (3 layers)"
+    rows: 110
+    pages: "one request per layer"
+    joins: "mineral_deposit_no / mineral_deposit_number: 107 of 110 rows, all in bronze"
+    attributes: "operating_company 109, asx_code, mining_start_date, production and resource summaries"
+    licence: "CC BY (data.sa.gov.au south-australian-major-mines-quarries)"
+    state: reachable
+    step: A1.8h
+  - publisher: Geological Survey of South Australia
+    name: MINDEP deposit detail page
+    endpoint: "https://minerals.sarig.sa.gov.au/MineralDepositDetails.aspx"
+    rows: null
+    pages: "one page per deposit"
+    joins: "deposit number (query parameter not found in five plain tries)"
+    attributes: "details, geology, commodities, references, history, documents"
+    licence: "CC BY 3.0 AU (search page footer)"
+    state: "in progress: parameter name unknown; pid.sarig.sa.gov.au/mindep/<no> answers 303 (not followed). A DETAIL_URL pattern can be built once the PID target is read"
+    step: A1.8h
+  # --- Victoria --------------------------------------------------------------------------------
+  - publisher: DEECA / Geological Survey of Victoria
+    name: Former mining features on Crown land (FMQF)
+    endpoint: "https://opendata.maps.vic.gov.au/geoserver/wfs open-data-platform:former_mining_features_crown"
+    rows: 258524
+    pages: "startIndex/count, 5,000 per page"
+    joins: "fdsetname MINSITE rows (10,225) key fdsetkeyv = siteid; LiDAR rows (224,185) have no site key"
+    attributes: "feature type (shaft, adit, open stope, pit) and depth on the LiDAR rows; the MINSITE-copied rows carry a constant depth 5 (unusable)"
+    licence: "CC BY (data.vic.gov.au fmqf-features-on-crown-land)"
+    state: "reachable; polygons (A1.3 open item 2)"
+    step: A1.3b
+  - publisher: DEECA / Geological Survey of Victoria
+    name: GSV reference titles for MINSITE ref_ids
+    endpoint: "https://gsv.vic.gov.au/SearchAssistant2/search?q=reference_id:<id>"
+    rows: null
+    pages: "per reference"
+    joins: "ref_ids (18,710 sites)"
+    attributes: "reference title, author, year"
+    licence: "not read"
+    state: "in progress: the page is a script application whose API call carries an embedded credential, which is not used (D65); next: ask GSV for a reference export"
+    step: later
+  # --- Tasmania --------------------------------------------------------------------------------
+  - publisher: Mineral Resources Tasmania
+    name: ERL_COMMODITYRESOURCEVIEW (MRT_AGSON layer 1)
+    endpoint: "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/MRT_AGSON/MapServer/1"
+    rows: 9997
+    pages: "resultOffset, 2,000 per request"
+    joins: "trailing number of MINE_URI = au_tas_minocc DEPOSIT_ID: all 7,513 distinct mines"
+    attributes: "TOTALRESOURCES 790 and TOTALRESERVES 164 as text ('9540000 t of ore, at 34.9 percent (%)'), category, JORC or not"
+    licence: "CC BY 3.0 AU (service iteminfo licenseInfo, same publisher service family; the Mineral_Occurrences iteminfo states it)"
+    state: reachable
+    step: A1.8j
+  - publisher: Mineral Resources Tasmania
+    name: DocumentIndex (Map_Indexes layer 22)
+    endpoint: "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Map_Indexes/MapServer/22"
+    rows: 12959
+    pages: "resultOffset, 2,000 per request"
+    joins: "REPORT_NO = REPORT_REFERENCES tokens: 2,051 of 3,412 distinct tokens; 3,724 of 4,321 sites have one"
+    attributes: "report title, date, detail URL (the report pages answer a challenge)"
+    licence: "CC BY 3.0 AU (service iteminfo), to confirm per service"
+    state: reachable
+    step: A1.8j
+  - publisher: Mineral Resources Tasmania
+    name: Historic Mining Leases (Tenements_Land_Management layer 6)
+    endpoint: "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Tenements_Land_Management/MapServer/6"
+    rows: 8137
+    pages: "resultOffset, 2,000 per request"
+    joins: "none by key; polygons, spatial join only"
+    attributes: "OWNER, GRANTED, EXPIRED (lease dates, not mine dates)"
+    licence: "CC BY 3.0 AU (service iteminfo), to confirm"
+    state: reachable
+    step: "later (a tenement layer; owner names include private persons)"
+  # --- Northern Territory ----------------------------------------------------------------------
+  - publisher: Northern Territory Geological Survey
+    name: MODAT full database (DIP003-MODAT.zip, Modat.accdb)
+    endpoint: "https://geoscience.nt.gov.au/gemis/ntgsjspui/handle/1/81745 (bitstream 10d92148-cc19-4ca2-86a8-3e6e71391e32, 14.6 MB)"
+    rows: 6071
+    pages: "one download"
+    joins: "Deposit_Id = MODAT_ID: 3,377 of 3,461 bronze ids"
+    attributes: "production 1,160 periods (ore amount, grade, contained metal); resources 972; reserves 215; citations 6,071 on 2,389 deposits (title, year, authors); Mine_Workings_Description 534; Opencut_Length/Width/Depth about 670 (real workings dimensions)"
+    licence: "CC BY 4.0 (GEMIS record)"
+    state: "reachable; needs an Access reader (mdbtools or a pure-Python reader), a dependency decision for the lead"
+    step: A1.8j
