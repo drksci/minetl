@@ -40,9 +40,14 @@ was needed for any new product.
 
 Totals staged here: 16 of 17 products balance at discovered, fetched, persisted and staged; 1,334,492 rows in total.
 
-### GEMIS (final result)
+### GEMIS (not finished when this branch was reviewed)
 
-RESULT_GEMIS
+The snapshot landing (`dspace_search`, `snapshot_lag_hours: 2`) of the Minerals Exploration Reports collection (handle 1/3,
+about 30,950 items, 100 a page) was still running when the lead reviewed the branch; **no GEMIS manifest is in this branch**
+and the matrix does not count it as landed. Two earlier landings without a snapshot failed the count check, with nothing
+written, because the live collection grew from 30,943 to 30,955 to 30,992 items during the fetch. Item metadata only (no
+bitstream). Licence: `unconfirmed`, `redistribute: false` (the items carry no rights field), so the index rows stay private
+until the NTGS position is read or asked (D55). Access step 1. The follow-up lands it in the evidence workflow.
 
 ### Declared, discovered with counts, not landed (no run asked for, or context)
 
