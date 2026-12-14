@@ -914,6 +914,7 @@
  "missing": {},
  "product": "au_nat_earthresource",
  "status": "complete",
+ "store": "hub",
  "tables": {
   "ama_AustraliaIdentifiedMineralResources": {
    "access": [

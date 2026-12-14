@@ -84,7 +84,7 @@
  "missing": {},
  "product": "au_nat_critical_minerals",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "4": {
    "access": [
@@ -99,7 +99,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:58Z",
+   "fetched": "2026-12-14T01:23:10Z",
    "fields": [
     {
      "name": "objectid",
@@ -175,7 +175,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:58Z",
+   "fetched": "2026-12-14T01:23:10Z",
    "fields": [
     {
      "name": "objectid",
@@ -251,7 +251,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:58Z",
+   "fetched": "2026-12-14T01:23:10Z",
    "fields": [
     {
      "name": "objectid",
@@ -327,7 +327,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:58Z",
+   "fetched": "2026-12-14T01:23:10Z",
    "fields": [
     {
      "name": "objectid",

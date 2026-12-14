@@ -17,7 +17,7 @@
  "missing": {},
  "product": "au_wa_wabmines_db",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "ABM_AbandonedMines_GDA2020_DB": {
    "access": [
@@ -32,7 +32,7 @@
    ],
    "access_step": 1,
    "crs": null,
-   "fetched": "2026-12-13T22:53:13Z",
+   "fetched": "2026-12-14T03:49:35Z",
    "fields": [],
    "geometry": null,
    "geometry_gaps": 0,

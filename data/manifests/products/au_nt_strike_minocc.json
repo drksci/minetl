@@ -17,7 +17,7 @@
  "missing": {},
  "product": "au_nt_strike_minocc",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "MINERALOCCURRENCES_csv": {
    "access": [
@@ -32,7 +32,7 @@
    ],
    "access_step": 1,
    "crs": null,
-   "fetched": "2026-12-13T22:49:09Z",
+   "fetched": "2026-12-14T01:50:57Z",
    "fields": [],
    "geometry": null,
    "geometry_gaps": 0,

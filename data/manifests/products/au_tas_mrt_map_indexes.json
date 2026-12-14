@@ -453,7 +453,7 @@
  "missing": {},
  "product": "au_tas_mrt_map_indexes",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "1": {
    "access": [
@@ -468,7 +468,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -552,7 +552,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -636,7 +636,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -720,7 +720,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -804,7 +804,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -888,7 +888,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -968,7 +968,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1048,7 +1048,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1128,7 +1128,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1208,7 +1208,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1288,7 +1288,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1372,7 +1372,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "GID",
@@ -1456,7 +1456,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "GID",
@@ -1520,7 +1520,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1604,7 +1604,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1688,7 +1688,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1772,7 +1772,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1856,7 +1856,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",
@@ -1940,7 +1940,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:25Z",
+   "fetched": "2026-12-14T03:36:07Z",
    "fields": [
     {
      "name": "MAP_VERSION_ID",

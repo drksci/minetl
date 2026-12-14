@@ -17,16 +17,18 @@
    "key": "id",
    "modified": null,
    "name": "Reports (type:report)",
-   "rows": 107679
+   "rows": 107682
   }
  },
- "failed": {},
+ "failed": {
+  "reports": "ValueError: reports: the portal repeated id 6a4d329d-a2f7-4a66-b820-f1e071f5bd4b while paging; the count check cannot be trusted"
+ },
  "family": "documents",
  "gone": [],
  "missing": {},
  "product": "au_qld_gsq_reports",
- "status": "complete",
- "store": "local",
+ "status": "failed",
+ "store": "hub",
  "tables": {
   "map_collections": {
    "access": [
@@ -41,7 +43,7 @@
    ],
    "access_step": 1,
    "crs": null,
-   "fetched": "2026-12-13T22:50:02Z",
+   "fetched": "2026-12-14T01:51:13Z",
    "fields": [],
    "fields_observed": [],
    "geometry": null,

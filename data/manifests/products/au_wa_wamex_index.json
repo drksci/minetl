@@ -36,13 +36,15 @@
    "rows": 119296
   }
  },
- "failed": {},
+ "failed": {
+  "22": "HttpError: layer 22: attributes refused where objectid>98000"
+ },
  "family": "documents",
  "gone": [],
  "missing": {},
  "product": "au_wa_wamex_index",
- "status": "complete",
- "store": "local",
+ "status": "failed",
+ "store": "hub",
  "tables": {
   "22": {
    "access": [

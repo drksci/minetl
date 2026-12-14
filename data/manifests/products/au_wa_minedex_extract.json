@@ -17,7 +17,7 @@
  "missing": {},
  "product": "au_wa_minedex_extract",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "Minedex_GDA2020_CSV": {
    "access": [
@@ -32,7 +32,7 @@
    ],
    "access_step": 1,
    "crs": null,
-   "fetched": "2026-12-13T22:53:01Z",
+   "fetched": "2026-12-14T03:43:13Z",
    "fields": [],
    "geometry": null,
    "geometry_gaps": 0,

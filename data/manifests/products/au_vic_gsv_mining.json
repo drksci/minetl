@@ -727,8 +727,1105 @@
  "gone": [],
  "missing": {},
  "product": "au_vic_gsv_mining",
- "status": "discovered",
- "store": "local",
- "tables": {},
+ "status": "complete",
+ "store": "hub",
+ "tables": {
+  "open-data-platform_former_mining_features_crown": {
+   "access": [
+    {
+     "host": "opendata.maps.vic.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:7844",
+   "fetched": "2026-12-14T03:38:48Z",
+   "fields": [
+    {
+     "name": "fdsetname",
+     "type": "string"
+    },
+    {
+     "name": "fdsetkeyv",
+     "type": "string"
+    },
+    {
+     "name": "featgrp",
+     "type": "string"
+    },
+    {
+     "name": "feattype",
+     "type": "string"
+    },
+    {
+     "name": "slocstat",
+     "type": "string"
+    },
+    {
+     "name": "sitename",
+     "type": "string"
+    },
+    {
+     "name": "coordsys",
+     "type": "string"
+    },
+    {
+     "name": "mgazone",
+     "type": "short"
+    },
+    {
+     "name": "easting",
+     "type": "float"
+    },
+    {
+     "name": "northing",
+     "type": "float"
+    },
+    {
+     "name": "latitude",
+     "type": "double"
+    },
+    {
+     "name": "longitude",
+     "type": "double"
+    },
+    {
+     "name": "areasqm",
+     "type": "double"
+    },
+    {
+     "name": "locacc",
+     "type": "short"
+    },
+    {
+     "name": "lganames",
+     "type": "string"
+    },
+    {
+     "name": "spis",
+     "type": "string"
+    },
+    {
+     "name": "parknames",
+     "type": "string"
+    },
+    {
+     "name": "lcats",
+     "type": "string"
+    },
+    {
+     "name": "lmngs",
+     "type": "string"
+    },
+    {
+     "name": "vcodes",
+     "type": "string"
+    },
+    {
+     "name": "descript",
+     "type": "string"
+    },
+    {
+     "name": "sourcecom",
+     "type": "string"
+    },
+    {
+     "name": "commodity",
+     "type": "string"
+    },
+    {
+     "name": "depth",
+     "type": "float"
+    },
+    {
+     "name": "reclmeth",
+     "type": "string"
+    },
+    {
+     "name": "rap_names",
+     "type": "string"
+    },
+    {
+     "name": "jma_names",
+     "type": "string"
+    },
+    {
+     "name": "herival",
+     "type": "string"
+    },
+    {
+     "name": "lyop",
+     "type": "short"
+    },
+    {
+     "name": "verif",
+     "type": "string"
+    },
+    {
+     "name": "ro_key",
+     "type": "string"
+    },
+    {
+     "name": "former_mining_features_crown",
+     "type": "former_mining_features_crownType"
+    }
+   ],
+   "geometry": "MultiSurface",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 427198639,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 258524,
+     "sha256": "c5f9f1ba7ff56da39d5adc8a41af1f654b9d0785c676032ddcb5ce429eb8bf64",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_former_mining_features_crown/c5f9f1ba7ff56da39d5adc8a41af1f654b9d0785c676032ddcb5ce429eb8bf64.ndjson.zst"
+    },
+    {
+     "bytes": 4198,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "9ed745c45e1c06d1f7b4d26383583cdba4a1d2a6510365b789351211e0b2a6d7",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_former_mining_features_crown/9ed745c45e1c06d1f7b4d26383583cdba4a1d2a6510365b789351211e0b2a6d7.describe.xml"
+    }
+   ],
+   "rows_landed": 258524,
+   "rows_published": 258524
+  },
+  "open-data-platform_mineral": {
+   "access": [
+    {
+     "host": "opendata.maps.vic.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:7844",
+   "fetched": "2026-12-14T03:38:48Z",
+   "fields": [
+    {
+     "name": "mineralid",
+     "type": "string"
+    },
+    {
+     "name": "commod",
+     "type": "string"
+    },
+    {
+     "name": "commdsc",
+     "type": "string"
+    },
+    {
+     "name": "commgrp",
+     "type": "string"
+    },
+    {
+     "name": "commod1",
+     "type": "string"
+    },
+    {
+     "name": "commdsc1",
+     "type": "string"
+    },
+    {
+     "name": "commty1",
+     "type": "string"
+    },
+    {
+     "name": "commtyd1",
+     "type": "string"
+    },
+    {
+     "name": "rescla",
+     "type": "string"
+    },
+    {
+     "name": "resclad",
+     "type": "string"
+    },
+    {
+     "name": "rescladf",
+     "type": "string"
+    },
+    {
+     "name": "mapno",
+     "type": "string"
+    },
+    {
+     "name": "zone",
+     "type": "int"
+    },
+    {
+     "name": "locacc",
+     "type": "int"
+    },
+    {
+     "name": "locaccd",
+     "type": "string"
+    },
+    {
+     "name": "gedisno",
+     "type": "string"
+    },
+    {
+     "name": "gppkg",
+     "type": "int"
+    },
+    {
+     "name": "gapkg",
+     "type": "int"
+    },
+    {
+     "name": "gtpkg",
+     "type": "int"
+    },
+    {
+     "name": "comments",
+     "type": "string"
+    },
+    {
+     "name": "cover",
+     "type": "string"
+    },
+    {
+     "name": "mineral",
+     "type": "mineralType"
+    }
+   ],
+   "geometry": "Surface",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 1009428,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 237,
+     "sha256": "6b22bdda014bf932c7ab2567ce69aaa1345a5b21b231c29016f8fb650955e790",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_mineral/6b22bdda014bf932c7ab2567ce69aaa1345a5b21b231c29016f8fb650955e790.ndjson.zst"
+    },
+    {
+     "bytes": 3083,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "85e3e92c32fb73b9135234494db2ee4b5d0a239d8e5b61f622606b02bc54ae13",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_mineral/85e3e92c32fb73b9135234494db2ee4b5d0a239d8e5b61f622606b02bc54ae13.describe.xml"
+    }
+   ],
+   "rows_landed": 237,
+   "rows_published": 237
+  },
+  "open-data-platform_mineralp": {
+   "access": [
+    {
+     "host": "opendata.maps.vic.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:7844",
+   "fetched": "2026-12-14T03:38:48Z",
+   "fields": [
+    {
+     "name": "mineralid",
+     "type": "string"
+    },
+    {
+     "name": "commod",
+     "type": "string"
+    },
+    {
+     "name": "commdsc",
+     "type": "string"
+    },
+    {
+     "name": "commgrp",
+     "type": "string"
+    },
+    {
+     "name": "commod1",
+     "type": "string"
+    },
+    {
+     "name": "commdsc1",
+     "type": "string"
+    },
+    {
+     "name": "commty1",
+     "type": "string"
+    },
+    {
+     "name": "commtyd1",
+     "type": "string"
+    },
+    {
+     "name": "rescla",
+     "type": "string"
+    },
+    {
+     "name": "resclad",
+     "type": "string"
+    },
+    {
+     "name": "rescladf",
+     "type": "string"
+    },
+    {
+     "name": "mapno",
+     "type": "int"
+    },
+    {
+     "name": "datum",
+     "type": "string"
+    },
+    {
+     "name": "zone",
+     "type": "int"
+    },
+    {
+     "name": "easting",
+     "type": "int"
+    },
+    {
+     "name": "northing",
+     "type": "int"
+    },
+    {
+     "name": "locacc",
+     "type": "int"
+    },
+    {
+     "name": "locaccd",
+     "type": "string"
+    },
+    {
+     "name": "gedisno",
+     "type": "string"
+    },
+    {
+     "name": "gppkg",
+     "type": "int"
+    },
+    {
+     "name": "gapkg",
+     "type": "int"
+    },
+    {
+     "name": "gtpkg",
+     "type": "int"
+    },
+    {
+     "name": "mineralp",
+     "type": "mineralpType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 360905,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 620,
+     "sha256": "5344888bbeb84efbd15a41b102e258dc8dc21c84852e8f18868b48bb2ccaed62",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_mineralp/5344888bbeb84efbd15a41b102e258dc8dc21c84852e8f18868b48bb2ccaed62.ndjson.zst"
+    },
+    {
+     "bytes": 3177,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "b568ae22fab4ecc3d7d1df90efe4db83d5808b780919b94aa6b35dd880c49b15",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_mineralp/b568ae22fab4ecc3d7d1df90efe4db83d5808b780919b94aa6b35dd880c49b15.describe.xml"
+    }
+   ],
+   "rows_landed": 620,
+   "rows_published": 620
+  },
+  "open-data-platform_minhst": {
+   "access": [
+    {
+     "host": "opendata.maps.vic.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:7844",
+   "fetched": "2026-12-14T03:38:48Z",
+   "fields": [
+    {
+     "name": "tag",
+     "type": "string"
+    },
+    {
+     "name": "tno",
+     "type": "string"
+    },
+    {
+     "name": "ingres",
+     "type": "string"
+    },
+    {
+     "name": "cover",
+     "type": "string"
+    },
+    {
+     "name": "type",
+     "type": "string"
+    },
+    {
+     "name": "tno_old",
+     "type": "string"
+    },
+    {
+     "name": "typedescm",
+     "type": "string"
+    },
+    {
+     "name": "typedesc",
+     "type": "string"
+    },
+    {
+     "name": "act",
+     "type": "string"
+    },
+    {
+     "name": "actdesc",
+     "type": "string"
+    },
+    {
+     "name": "no",
+     "type": "string"
+    },
+    {
+     "name": "renew",
+     "type": "string"
+    },
+    {
+     "name": "renew_app",
+     "type": "string"
+    },
+    {
+     "name": "own_name",
+     "type": "string"
+    },
+    {
+     "name": "own_addr1",
+     "type": "string"
+    },
+    {
+     "name": "own_addr2",
+     "type": "string"
+    },
+    {
+     "name": "own_town",
+     "type": "string"
+    },
+    {
+     "name": "own_post",
+     "type": "string"
+    },
+    {
+     "name": "own_phone",
+     "type": "string"
+    },
+    {
+     "name": "own_fax",
+     "type": "string"
+    },
+    {
+     "name": "apprec_dt",
+     "type": "dateTime"
+    },
+    {
+     "name": "apprec_dti",
+     "type": "int"
+    },
+    {
+     "name": "grant1_dt",
+     "type": "dateTime"
+    },
+    {
+     "name": "grant1_dti",
+     "type": "int"
+    },
+    {
+     "name": "grantl_dt",
+     "type": "dateTime"
+    },
+    {
+     "name": "grantl_dti",
+     "type": "int"
+    },
+    {
+     "name": "expl_dt",
+     "type": "dateTime"
+    },
+    {
+     "name": "expl_dti",
+     "type": "int"
+    },
+    {
+     "name": "acw_dt",
+     "type": "dateTime"
+    },
+    {
+     "name": "acw_dti",
+     "type": "int"
+    },
+    {
+     "name": "bond",
+     "type": "int"
+    },
+    {
+     "name": "cov_tot",
+     "type": "int"
+    },
+    {
+     "name": "area_curr",
+     "type": "double"
+    },
+    {
+     "name": "area_orig",
+     "type": "double"
+    },
+    {
+     "name": "status",
+     "type": "string"
+    },
+    {
+     "name": "statussdsc",
+     "type": "string"
+    },
+    {
+     "name": "statusldsc",
+     "type": "string"
+    },
+    {
+     "name": "statusadsc",
+     "type": "string"
+    },
+    {
+     "name": "site_name",
+     "type": "string"
+    },
+    {
+     "name": "insp",
+     "type": "string"
+    },
+    {
+     "name": "lga_desc",
+     "type": "string"
+    },
+    {
+     "name": "lvs_reg",
+     "type": "string"
+    },
+    {
+     "name": "lvs_name",
+     "type": "string"
+    },
+    {
+     "name": "lvs_phone",
+     "type": "string"
+    },
+    {
+     "name": "lvs_email",
+     "type": "string"
+    },
+    {
+     "name": "map",
+     "type": "string"
+    },
+    {
+     "name": "lstat_desc",
+     "type": "string"
+    },
+    {
+     "name": "min_desc",
+     "type": "string"
+    },
+    {
+     "name": "corre_name",
+     "type": "string"
+    },
+    {
+     "name": "corre_addr",
+     "type": "string"
+    },
+    {
+     "name": "cso_name",
+     "type": "string"
+    },
+    {
+     "name": "cso_phone",
+     "type": "string"
+    },
+    {
+     "name": "cso_email",
+     "type": "string"
+    },
+    {
+     "name": "dbsource",
+     "type": "string"
+    },
+    {
+     "name": "areasqm",
+     "type": "double"
+    },
+    {
+     "name": "hectares",
+     "type": "double"
+    },
+    {
+     "name": "minhst",
+     "type": "minhstType"
+    }
+   ],
+   "geometry": "MultiSurface",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 4554566,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 2632,
+     "sha256": "bcb3f4bcce5170be6f88d078b28e0b2d598f06f51999ea3704442c2646b40762",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_minhst/bcb3f4bcce5170be6f88d078b28e0b2d598f06f51999ea3704442c2646b40762.ndjson.zst"
+    },
+    {
+     "bytes": 6700,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "a1779e69da2e9dc6235397bccf8746583807bbca00fa4effbd5e7979af31a1b3",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_minhst/a1779e69da2e9dc6235397bccf8746583807bbca00fa4effbd5e7979af31a1b3.describe.xml"
+    }
+   ],
+   "rows_landed": 2632,
+   "rows_published": 2632
+  },
+  "open-data-platform_minsite": {
+   "access": [
+    {
+     "host": "opendata.maps.vic.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:7844",
+   "fetched": "2026-12-14T03:38:48Z",
+   "fields": [
+    {
+     "name": "feature",
+     "type": "string"
+    },
+    {
+     "name": "siteid",
+     "type": "int"
+    },
+    {
+     "name": "mine_type",
+     "type": "string"
+    },
+    {
+     "name": "mine_name",
+     "type": "string"
+    },
+    {
+     "name": "field_name",
+     "type": "string"
+    },
+    {
+     "name": "feat_type",
+     "type": "string"
+    },
+    {
+     "name": "dep_ty_gen",
+     "type": "string"
+    },
+    {
+     "name": "dep_ty_sp",
+     "type": "string"
+    },
+    {
+     "name": "dep_style",
+     "type": "string"
+    },
+    {
+     "name": "mine_size",
+     "type": "double"
+    },
+    {
+     "name": "size_cat",
+     "type": "string"
+    },
+    {
+     "name": "ore_d",
+     "type": "int"
+    },
+    {
+     "name": "ore_dd",
+     "type": "int"
+    },
+    {
+     "name": "depth",
+     "type": "double"
+    },
+    {
+     "name": "minedleng",
+     "type": "double"
+    },
+    {
+     "name": "adit",
+     "type": "string"
+    },
+    {
+     "name": "in_situ",
+     "type": "string"
+    },
+    {
+     "name": "open_cut",
+     "type": "string"
+    },
+    {
+     "name": "shaft",
+     "type": "string"
+    },
+    {
+     "name": "decline",
+     "type": "string"
+    },
+    {
+     "name": "sluicing",
+     "type": "string"
+    },
+    {
+     "name": "dredging",
+     "type": "string"
+    },
+    {
+     "name": "prod_comm",
+     "type": "string"
+    },
+    {
+     "name": "prod",
+     "type": "string"
+    },
+    {
+     "name": "prod_units",
+     "type": "string"
+    },
+    {
+     "name": "ore",
+     "type": "string"
+    },
+    {
+     "name": "ore_units",
+     "type": "string"
+    },
+    {
+     "name": "gold_p_gms",
+     "type": "int"
+    },
+    {
+     "name": "gold_ore_t",
+     "type": "int"
+    },
+    {
+     "name": "pri_comm",
+     "type": "string"
+    },
+    {
+     "name": "sec_comm",
+     "type": "string"
+    },
+    {
+     "name": "min_ass",
+     "type": "string"
+    },
+    {
+     "name": "host_lith",
+     "type": "string"
+    },
+    {
+     "name": "ref_ids",
+     "type": "string"
+    },
+    {
+     "name": "plan_nos",
+     "type": "string"
+    },
+    {
+     "name": "miningmeth",
+     "type": "string"
+    },
+    {
+     "name": "project",
+     "type": "string"
+    },
+    {
+     "name": "rot_angle",
+     "type": "short"
+    },
+    {
+     "name": "plottype",
+     "type": "string"
+    },
+    {
+     "name": "audintrend",
+     "type": "int"
+    },
+    {
+     "name": "mi_symbol",
+     "type": "string"
+    },
+    {
+     "name": "av_symbol",
+     "type": "string"
+    },
+    {
+     "name": "ai_symbol",
+     "type": "short"
+    },
+    {
+     "name": "site_type",
+     "type": "string"
+    },
+    {
+     "name": "map25",
+     "type": "string"
+    },
+    {
+     "name": "map50",
+     "type": "string"
+    },
+    {
+     "name": "map100",
+     "type": "string"
+    },
+    {
+     "name": "map250",
+     "type": "string"
+    },
+    {
+     "name": "datum",
+     "type": "string"
+    },
+    {
+     "name": "zone",
+     "type": "short"
+    },
+    {
+     "name": "easting",
+     "type": "double"
+    },
+    {
+     "name": "northing",
+     "type": "double"
+    },
+    {
+     "name": "latitude",
+     "type": "double"
+    },
+    {
+     "name": "longitude",
+     "type": "double"
+    },
+    {
+     "name": "locn_acc",
+     "type": "int"
+    },
+    {
+     "name": "locn_meth",
+     "type": "string"
+    },
+    {
+     "name": "elev_gl",
+     "type": "double"
+    },
+    {
+     "name": "elev_acc",
+     "type": "short"
+    },
+    {
+     "name": "elev_meth",
+     "type": "string"
+    },
+    {
+     "name": "minsite",
+     "type": "minsiteType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 23155636,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 18794,
+     "sha256": "ba2dbfd9f5571a736f86c37bd04328ca8f037e8e0104c96938a5d9ceb9e69405",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_minsite/ba2dbfd9f5571a736f86c37bd04328ca8f037e8e0104c96938a5d9ceb9e69405.ndjson.zst"
+    },
+    {
+     "bytes": 6997,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "99754d594e9ae22f3a943da91eb4a7e6c2797190219d266f4b27b89b57b5c256",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_minsite/99754d594e9ae22f3a943da91eb4a7e6c2797190219d266f4b27b89b57b5c256.describe.xml"
+    }
+   ],
+   "rows_landed": 18794,
+   "rows_published": 18794
+  },
+  "open-data-platform_shaft": {
+   "access": [
+    {
+     "host": "opendata.maps.vic.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:7844",
+   "fetched": "2026-12-14T03:38:48Z",
+   "fields": [
+    {
+     "name": "id",
+     "type": "int"
+    },
+    {
+     "name": "reef",
+     "type": "string"
+    },
+    {
+     "name": "datum",
+     "type": "string"
+    },
+    {
+     "name": "zone",
+     "type": "short"
+    },
+    {
+     "name": "easting",
+     "type": "double"
+    },
+    {
+     "name": "northing",
+     "type": "double"
+    },
+    {
+     "name": "locacc",
+     "type": "int"
+    },
+    {
+     "name": "shaftid",
+     "type": "string"
+    },
+    {
+     "name": "siteid_ms",
+     "type": "int"
+    },
+    {
+     "name": "depth_m",
+     "type": "double"
+    },
+    {
+     "name": "collar_ft",
+     "type": "string"
+    },
+    {
+     "name": "collar_m",
+     "type": "string"
+    },
+    {
+     "name": "recl_meth",
+     "type": "string"
+    },
+    {
+     "name": "locn_desc",
+     "type": "string"
+    },
+    {
+     "name": "source",
+     "type": "string"
+    },
+    {
+     "name": "sourcecomm",
+     "type": "string"
+    },
+    {
+     "name": "comments",
+     "type": "string"
+    },
+    {
+     "name": "vincent_no",
+     "type": "double"
+    },
+    {
+     "name": "labelstr",
+     "type": "string"
+    },
+    {
+     "name": "shaft",
+     "type": "shaftType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": "id",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 13959171,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 29246,
+     "sha256": "d3467c3809a9e2c20f0a9302844c3332d530494d5be062dacf6f785f9914ffcc",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_shaft/d3467c3809a9e2c20f0a9302844c3332d530494d5be062dacf6f785f9914ffcc.ndjson.zst"
+    },
+    {
+     "bytes": 2889,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "213400ebde4cc1850fe80b4a077b5aa5928ff55bdb200435705754abaeedc353",
+     "uri": "ama://evidence/au_vic_gsv_mining/open-data-platform_shaft/213400ebde4cc1850fe80b4a077b5aa5928ff55bdb200435705754abaeedc353.describe.xml"
+    }
+   ],
+   "rows_landed": 29246,
+   "rows_published": 29246
+  }
+ },
  "url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
 }
