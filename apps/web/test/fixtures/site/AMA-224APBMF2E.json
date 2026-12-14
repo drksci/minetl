@@ -1,0 +1,232 @@
+{
+  "breadcrumbs": [
+    {
+      "href": "/dossier-ama",
+      "label": "Atlas"
+    },
+    {
+      "href": "/dossier-ama-victoria",
+      "label": "Victoria"
+    },
+    {
+      "href": "/dossier-ama-gold-in-victoria",
+      "label": "Gold in Victoria"
+    },
+    {
+      "label": "Harvest Home Reef"
+    }
+  ],
+  "edition": "6c625bf2ffc4",
+  "explorer_href": "/dossier-ama-explore?sel=AMA-224APBMF2E",
+  "id": "AMA-224APBMF2E",
+  "nearby": [
+    {
+      "distance_km": 0.4,
+      "href": "/dossier-ama-victoria-pioneer-reef-jc2vrixvkk",
+      "title": "Pioneer Reef"
+    },
+    {
+      "distance_km": 0.4,
+      "href": "/dossier-ama-victoria-plutus-voj3lgeu4c",
+      "title": "Plutus"
+    },
+    {
+      "distance_km": 0.5,
+      "href": "/dossier-ama-victoria-mother-of-gold-reef-zcu4uao245",
+      "title": "Mother of Gold Reef"
+    },
+    {
+      "distance_km": 0.7,
+      "href": "/dossier-ama-harvest-home-project-gold-3wzu3bz73m",
+      "title": "Harvest Home Project"
+    },
+    {
+      "distance_km": 0.7,
+      "href": "/dossier-ama-harvest-home-project-gold-7l7fkrdbgc",
+      "title": "Harvest Home Project"
+    },
+    {
+      "distance_km": 0.9,
+      "href": "/dossier-ama-victoria-patterson-reef-n4f7jbem6o",
+      "title": "Patterson Reef"
+    },
+    {
+      "distance_km": 0.9,
+      "href": "/dossier-ama-victoria-raysons-qimq3okhgh",
+      "title": "Raysons"
+    },
+    {
+      "distance_km": 1.4,
+      "href": "/dossier-ama-victoria-appletons-reef-gold-kgas6zgrvy",
+      "title": "Appletons Reef"
+    }
+  ],
+  "notices": [],
+  "place": {
+    "lat": -36.812146,
+    "lon": 143.722761,
+    "region": "Victoria"
+  },
+  "sections": [
+    {
+      "blocks": [
+        {
+          "paras": [
+            "Harvest Home Reef is recorded as a gold mine in Victoria. Its recorded depth is 80 m (stated by the publisher). Linked workings: 1 shaft."
+          ],
+          "t": "text"
+        }
+      ],
+      "id": "summary",
+      "title": "Summary"
+    },
+    {
+      "blocks": [
+        {
+          "rows": [
+            {
+              "label": "Status",
+              "value": "Unknown"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Commodities",
+              "note": "stated by the publisher, medium confidence",
+              "source": "Geoscience Australia Mineral Occurrences (EarthResourceML-Lite)",
+              "value": "Gold"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Position",
+              "note": "stated by the publisher, high confidence",
+              "source": "Victoria Mines and Mineral Occurrence Sites (MINSITE)",
+              "value": "-36.81215, 143.72276"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Depth",
+              "note": "stated by the publisher, medium confidence",
+              "source": "Victoria Mines and Mineral Occurrence Sites (MINSITE)",
+              "value": "80 m"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Length of workings",
+              "note": "stated by the publisher, medium confidence",
+              "source": "Victoria Mines and Mineral Occurrence Sites (MINSITE)",
+              "value": "100 m"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Region",
+              "note": "stated by the publisher, high confidence",
+              "source": "Victoria Mines and Mineral Occurrence Sites (MINSITE)",
+              "value": "Victoria"
+            }
+          ],
+          "t": "facts"
+        }
+      ],
+      "id": "facts",
+      "title": "Facts"
+    },
+    {
+      "blocks": [
+        {
+          "t": "note",
+          "text": "Counts by type; individual openings are not listed."
+        },
+        {
+          "columns": [
+            "Working",
+            "Count",
+            "Depth"
+          ],
+          "rows": [
+            [
+              "Shaft",
+              "1",
+              ""
+            ]
+          ],
+          "t": "table"
+        }
+      ],
+      "id": "workings",
+      "title": "Recorded workings"
+    },
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "href": "/dossier-ama-gold",
+              "text": "Gold"
+            },
+            {
+              "href": "/dossier-ama-gold-in-victoria",
+              "text": "Gold in Victoria"
+            }
+          ],
+          "t": "list"
+        }
+      ],
+      "id": "commodities",
+      "title": "Commodities"
+    },
+    {
+      "blocks": [
+        {
+          "caption": "Workings by type",
+          "columns": [
+            "Working",
+            "Realm",
+            "Stated",
+            "Stated count",
+            "Positioned",
+            "Depth",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Shaft",
+              "Underground",
+              "Unknown",
+              "",
+              "0",
+              "",
+              ""
+            ]
+          ],
+          "t": "table"
+        }
+      ],
+      "id": "workings-stated",
+      "title": "Workings in the records"
+    }
+  ],
+  "slug": "victoria-harvest-home-reef-gold",
+  "sources": [
+    {
+      "attribution": "Copyright Commonwealth of Australia (Geoscience Australia) 2022",
+      "licence": "CC-BY-4.0",
+      "name": "Geoscience Australia Mineral Occurrences (EarthResourceML-Lite)",
+      "retrieved": "2026-12-13",
+      "url": "https://services.ga.gov.au/gis/earthresource/ows"
+    },
+    {
+      "attribution": "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action",
+      "licence": "CC-BY-4.0",
+      "name": "Victoria Mines and Mineral Occurrence Sites (MINSITE)",
+      "retrieved": "2026-12-13",
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
+    }
+  ],
+  "status": {
+    "label": "Unknown",
+    "tone": "unknown"
+  },
+  "subtitle": "Gold mine, Victoria",
+  "title": "Harvest Home Reef: gold mine, Victoria",
+  "v": 1
+}
