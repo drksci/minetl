@@ -197,3 +197,19 @@ describe('shared source and date', () => {
     expect(html).toContain('<tr><td>Shaft</td></tr>')
   })
 })
+
+describe('key facts', () => {
+  it('uses key_facts (at most six) when given, leaving the facts sections whole; derives them otherwise', () => {
+    const facts = { id: 'facts', title: 'Facts', blocks: [{ t: 'facts', rows: [{ label: 'Depth', value: '20 m' }] }] }
+    const base = { v: 1, id: 'AMA-AAAAAAAAAA', slug: 'x', title: 'X', sections: [facts] }
+    const key = Array.from({ length: 8 }, (_, i) => ({ label: `K${i}`, value: `v${i}`, doubtful: i === 1 }))
+    const html = renderSite({ ...base, key_facts: [...key, { label: '', value: 'no label' }] }, OPTS)
+    const tiles = html.match(/<dl class="tiles">.*?<\/dl>/s)![0]
+    expect(tiles.match(/<dt>/g)).toHaveLength(6)
+    expect(tiles).toContain('<div class="fact doubtful"><dt>K1</dt>')
+    expect(html).toContain('<h2 id="s-facts">Facts</h2><dl class="kv">')
+    const derived = renderSite(base, OPTS)
+    expect(derived.match(/<dl class="tiles">.*?<\/dl>/s)![0]).toContain('<dt>Depth</dt>')
+    expect(derived).not.toContain('id="s-facts"')
+  })
+})

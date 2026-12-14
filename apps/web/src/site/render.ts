@@ -348,7 +348,9 @@ function renderV1(p: Obj, o: RenderOptions): string {
   const ledeParas = firstBlocks.length && firstBlocks.every((b) => b.t === 'text') ? firstBlocks.flatMap((b) => arr(b.paras).map(str)).filter(Boolean) : []
   if (ledeParas.length) all = all.slice(1)
   // The key facts: the page's first facts block, shown as tiles under the title and taken out of its section.
-  let keyFacts = ''
+  // The payload's own `key_facts` (at most six) when it has them; otherwise the first facts block, taken out of its section.
+  const given = arr(p.key_facts).map(obj).filter((r) => str(r.label) && str(r.value)).slice(0, 6)
+  let keyFacts = given.length ? factsHtml({ rows: given }, 'tiles') : ''
   for (let i = 0; i < all.length && !keyFacts; i++) {
     const blocks = arr(all[i].blocks)
     const j = blocks.findIndex((b) => obj(b).t === 'facts' && arr(obj(b).rows).length > 0)
