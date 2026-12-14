@@ -111,7 +111,35 @@ Rules:
   URLs each, canonical URLs only.
 - Deterministic: the same edition gives byte-identical pages, cards and sitemaps (a test).
 
-**Rendering and cost (D79, D80).** Pages are static. No page content is rendered per request.
+**Rendering and cost (D79, D80, D87).** Index pages are static. **Site pages are rendered per request by the
+Worker from static data shards (D87, 2026-12-14), which replaces the static site HTML and the R2 route below for
+site pages.**
+
+- **Site payload** (`ama.pages`, Python): one JSON object per site of every region (none for a source with
+  `redistribute: false`), presentation-generic, so the renderer knows no attribute: `{"v": 1, "id", "slug",
+  "title", "subtitle"?, "breadcrumbs": [{label, href}], "place": {lat, lon, region}?, "status": {label, tone}?,
+  "notices": [text], "sections": [{"id", "title", "blocks": [...]}], "sources": [{name, licence, attribution, url,
+  retrieved}], "nearby": [{title, href, distance_km}], "explorer_href", "edition"}`. Blocks are only
+  `{"t": "facts", "rows": [{"label", "value", "note"?, "doubtful"?: true, "source"?, "date"?}]}`,
+  `{"t": "table", "caption"?, "columns": [...], "rows": [[...]], "more"?: n}` (at most 50 rows; `more` counts the
+  rest), `{"t": "text", "paras": [...], "attribution"?}`, `{"t": "list", "items": [{"text", "href"?}]}` and
+  `{"t": "note", "text"}`. Values are display strings, already formatted. A value a check flagged carries
+  `doubtful: true` and its wording in `note`; it is never shown as fact. Persons' names and withheld texts
+  (SPEC-MODEL M13, M14) never enter a payload. Sections, their order, labels and wording come from the attribute
+  registry (`catalog/ontology/attributes.yaml` plus the `gold:` columns of `catalog/model/attributes.yaml`), the
+  vocabularies and the related views (`data/gold/views/`).
+- **Shards**: `<assets>/data/sites/<bucket>.json`, each `{ama_id: payload}`, sorted keys, deterministic bytes;
+  `<assets>/data/sites/index.json` gives `{"v": 1, "n": <buckets>, "edition", "sites": <count>}`. The bucket of an
+  id is `int(id[4:7] in base32) mod n`: the three characters after `AMA-` read as a big-endian number in the
+  RFC 4648 alphabet (`A`-`Z` = 0-25, `2`-`7` = 26-31), so Python and TypeScript compute it identically; `n` is
+  chosen by the generator so no shard exceeds about 250 KB, and is printed with the shard count, the largest
+  shard and the total. The pages manifest records each shard's hash; a run rewrites only changed shards.
+- **Worker** (TypeScript, `apps/web`): resolves the trailing id of `/<base>-<slug>-<id>` (redirecting to the
+  payload's `slug` when the description differs), reads the shard, renders the fixed template, and caches at the
+  edge; an unknown id is a `no-store` 404. Fixtures for the renderer are in `apps/web/test/fixtures/site/`.
+- Index pages and sitemaps stay static files; index pages link every site, and the sitemaps list every site with
+  a page (50,000 URLs per file). The static site HTML files and the 17,000-page budget are retired once the
+  renderer lands. What follows about R2 applies to nothing at present and is kept for list pages.
 
 - **Generator** (`ama.pages`): deterministic templates over gold. For every page it records a
   content hash (the page's inputs, the template version and the edition's schema version) in a
