@@ -34,7 +34,7 @@ attributes:
   - {id: coord_crs_src, entity: site, role: meta, tables: [silver], type: text}
   - {id: discovery_year, entity: site, label: Discovery year, type: year, tables: [silver, gold], survivorship: min, facet: {control: range}}
   - {id: has_production, entity: site, label: Recorded production, type: flag, tables: [silver, gold], survivorship: max, facet: {control: flag}}
-  - {id: has_resource, entity: site, label: Recorded resource, type: flag, tables: [silver], survivorship: none}
+  - {id: has_resource, entity: site, label: Recorded resource, type: flag, tables: [silver, gold], survivorship: max, facet: {control: flag}}
   - {id: depth_m, entity: site, label: Depth, type: number, unit: m, tables: [silver, gold], survivorship: max, note_kinds: [bound], note_labels: {at_least: at least, at_most: at most, approx: about, range: up to}, facet: {control: bands, edges: [10, 30], labels: [Under 10 m, 10 to 30 m, 30 m and more]}}
   - {id: length_m, entity: site, label: Length of workings, type: number, unit: m, tables: [silver, gold], survivorship: max, note_kinds: [bound]}
   - {id: width_m, entity: site, label: Width of workings, type: number, unit: m, tables: [silver, gold], survivorship: max, note_kinds: [bound]}

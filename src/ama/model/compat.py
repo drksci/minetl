@@ -207,7 +207,8 @@ def _derived_flags(subjects: set[str], root=None) -> tuple[set[str], set[str]]:
 
 
 def compat_full(match: pa.Table, root=None) -> tuple[pa.Table, dict]:
-    """The full compatibility silver of a site namespace from its stage-A silver: depth, length and width are the first
+    """The full compatibility silver of a site namespace from its stage-A silver (schema.SILVER_FULL): the model's gold
+    columns (SPEC-MODEL 9.2, goldcols) with their companions; depth, length and width are the first
     competing (non-deprecated) statement over every product (a deprecated stage-A value becomes unknown: Albion);
     a value only the other tables give fills an unknown one; has_production and has_resource come from activities and
     measures; former names join alt_names. Every other column is the stage-A value. Returns (table, counts)."""
@@ -246,7 +247,11 @@ def compat_full(match: pa.Table, root=None) -> tuple[pa.Table, dict]:
                 r[col] = True
                 r[col + A.PROV], r[col + A.CONF], r[col + A.BASIS] = values.DERIVED, values.q(rel[rid]), rb(rid)
                 n[f"{col}:filled"] += 1
-    return pa.Table.from_pylist(rows, schema=match.schema), dict(sorted(n.items()))
+    from .. import schema
+    from . import goldcols
+    for k, v in goldcols.compile_rows(rows, root).items():
+        n[f"{k}:filled"] += v
+    return pa.Table.from_pylist(rows, schema=schema.SILVER_FULL), dict(sorted(n.items()))
 
 
 def _rule_of(s: dict) -> str | None:

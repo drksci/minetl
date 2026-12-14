@@ -1,0 +1,41 @@
+{
+  "buckets": {
+    "bucket-00.ndjson": "6aa10ef7a6be8fbf060df0267e142b2d88994b11b55a912bc655abc0478280ba"
+  },
+  "content_sha256": "6aa10ef7a6be8fbf060df0267e142b2d88994b11b55a912bc655abc0478280ba",
+  "extra_rows_sharing_native_id": 0,
+  "fetched_at": "2026-12-14T00:19:16Z",
+  "fetched_rows": 9,
+  "positions": 0,
+  "previous_rows": null,
+  "previous_schema": null,
+  "reported_rows": 9,
+  "rows": 9,
+  "schema": {
+    "All Commodities": "string",
+    "Data Date": "int",
+    "Deposit Size": "string",
+    "EASTING94": "int",
+    "Exploration Status": "null",
+    "FIELD_ID": "string",
+    "LAT94": "float",
+    "LOCALITY": "string",
+    "Location Accuracy (m)": "int",
+    "MGA_ZONE": "int",
+    "Main Commodity": "string",
+    "Main Commodity Size": "string",
+    "Map Name (100,000)": "string",
+    "Mine Name": "string",
+    "Mine Status": "string",
+    "NORTHING94": "int",
+    "SITE_NO": "int",
+    "Size Order": "int",
+    "WORK_EXTENT": "null",
+    "WORK_EXTENT_COMMENTS": "null",
+    "long94": "float"
+  },
+  "sites": 9,
+  "source_id": "au_qld_minocc_db",
+  "type_name": null,
+  "url": "https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip"
+}

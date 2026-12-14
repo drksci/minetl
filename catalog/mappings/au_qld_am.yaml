@@ -1,0 +1,53 @@
+# Format-1 mapping of the feature source au_qld_am: AbandonedMines layers 65, 70, 75, 85, 90, 95, 105, 110 (the
+# format-2 namespace au_qld_am of catalog/mappings/au_qld_abandonedmines.yaml), read from staged evidence (kind: staged).
+# feature_type follows docs/SPEC-MODEL.md 9.1: the ftr_sub word's working_type term (crosswalk
+# au_qld_abandonedmines.feature_subtype) folded to schema.FEATURE_TYPE; remediation by the crosswalk's term compat.
+source_id: au_qld_am
+mapping_version: 1
+fields:
+  site_native_ref:    {from: minocc_id, null_values: [0], confidence: 1.0, pinned: false}   # a MINOCC site_no (am_site join: 1,300 of 1,347 non-zero values match)
+  feature_type_raw:   {from: ftr_sub, confidence: 1.0, pinned: false}
+  feature_type:       {from: ftr_sub, op: map, map: feature_type, confidence: 0.9, pinned: false}
+  condition_raw:      {from: ftr_rehab, confidence: 1.0, pinned: false}
+  remediation_status: {from: ftr_rehab, op: map, map: remediation_status, confidence: 1.0, pinned: false}
+  lon:                {from: _lon, confidence: 1.0, pinned: false}
+  lat:                {from: _lat, confidence: 1.0, pinned: false}
+constants:
+  coord_crs_src: EPSG:7844   # the staged geometry is GDA2020 geographic (staged _crs)
+maps:
+  feature_type:
+    Open Cut - benched: OPEN_CUT
+    Open Cut - un-benched: OPEN_CUT
+    Strip mining: OPEN_CUT
+    mullock piles: DUMP
+    waste rock dumps: DUMP
+    ore dumps: DUMP              # STOCKPILE
+    soil stockpile: DUMP         # STOCKPILE
+    slags: DUMP
+    leach heaps: OTHER           # LEACH_PAD
+    core and sampling materials: OTHER
+    shallow pit: PIT
+    trench: COSTEAN
+    costean: COSTEAN
+    alluvial: OTHER
+    shaft: SHAFT
+    underlie: SHAFT              # INCLINE
+    decline: DECLINE
+    adit: ADIT
+    tunnel: ADIT
+    Tunnel: ADIT
+    subsidence area: SUBSIDENCE
+    Contained: TAILINGS
+    Uncontained: TAILINGS
+    Slimes (Contained): TAILINGS
+    Slimes (Uncontained): TAILINGS
+  remediation_status:
+    Remediated: REMEDIATED
+    Not Remediated: NOT_REMEDIATED
+    Unknown: UNKNOWN
+    None: NOT_REMEDIATED
+    Partial: REMEDIATED          # PARTLY_REMEDIATED
+    Full: REMEDIATED
+    In Progress: NOT_REMEDIATED  # IN_PROGRESS
+    N/A: UNKNOWN                 # NOT_APPLICABLE
+    "0": UNKNOWN

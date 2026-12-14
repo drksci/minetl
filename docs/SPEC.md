@@ -333,6 +333,14 @@ tables. `schema.SILVER`, `GOLD_SITES`, `SILVER_FEATURES` and `GOLD_FEATURES` are
 base columns, their order and their values are unchanged. `data/gold/` gains `attributes.json`, `basis.json` and
 `coverage.json`, listed in `index.json`.
 
+**Model columns (SCHEMA_VERSION 9, SPEC-MODEL.md 9.2).** Gold sites append, after `licences` and before the
+companions, `has_resource` and one column per site attribute of the canonical model that `catalog/model/attributes.yaml`
+declares with `gold:` (`schema.model_fields()`, registry order; `attributes.registry()` appends them to the ontology
+registry, so `attributes.json` carries them). An attribute the model carries but gold does not names why (`omit:`
+view, display_only, relation, record) and where it is shown. Values come from the full compatibility silver
+(`data/silver_full/`, `schema.SILVER_FULL`); a source that is not re-expressed leaves them unknown. The mapping lines
+and rules they rest on are committed in `data/silver_full/bases.json` and listed in `basis.json`.
+
 Status enum: `OPERATING, INTERMITTENT, CARE_MAINTENANCE, CLOSED, ABANDONED,
 REHABILITATED, UNDEVELOPED, OTHER, UNKNOWN`. Legacy = `CLOSED, ABANDONED,
 REHABILITATED`. Use `ABANDONED` only when the source says abandoned; ceased, shut,

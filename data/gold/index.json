@@ -12,12 +12,24 @@
     {
       "admin1": "AU-QLD",
       "country": "AU",
-      "linked": 6222,
+      "linked": 14814,
       "path": "features/AU/AU-QLD.parquet",
-      "positions": 2094,
+      "positions": 13529,
       "positions_complete": false,
-      "rows": 10439,
+      "rows": 21874,
       "sources": [
+        {
+          "positions": 3090,
+          "positions_complete": true,
+          "rows": 3090,
+          "source_id": "au_qld_am"
+        },
+        {
+          "positions": 8345,
+          "positions_complete": true,
+          "rows": 8345,
+          "source_id": "au_qld_am_ugw"
+        },
         {
           "positions": 2094,
           "positions_complete": false,
@@ -64,16 +76,16 @@
   "members": "site_members.parquet",
   "points": {
     "all": {
-      "n": 135963,
+      "n": 136376,
       "path": "points/all.json"
     },
     "legacy": {
-      "n": 51993,
+      "n": 52031,
       "path": "points/legacy.json"
     }
   },
   "regions": "regions.json",
-  "schema_version": 8,
+  "schema_version": 9,
   "sites": [
     {
       "admin1": "AU-ACT",
@@ -99,9 +111,9 @@
     {
       "admin1": "AU-QLD",
       "country": "AU",
-      "legacy": 15317,
+      "legacy": 15355,
       "path": "sites/AU/AU-QLD.parquet",
-      "rows": 21677
+      "rows": 22090
     },
     {
       "admin1": "AU-SA",

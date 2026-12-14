@@ -33,7 +33,7 @@ def files(layer: str, sid: str) -> list[str]:
 
 
 def test_site_and_feature_sources_are_separate():
-    assert set(FEATURES) == {"au_wa_wabmines", "au_vic_shafts", "au_qld_mineopenings"}
+    assert set(FEATURES) == {"au_wa_wabmines", "au_vic_shafts", "au_qld_mineopenings", "au_qld_am", "au_qld_am_ugw"}
     assert not set(FEATURES) & set(config.sources())
     assert set(config.all_sources()) == set(config.sources()) | set(FEATURES)
     pr = [s["priority"] for s in config.all_sources().values()]

@@ -26,6 +26,26 @@ published terms, not legal advice.
 - Required attribution: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026
 - Committed to this repository: yes
 
+## Queensland coal mines, projects and occurrences (MiningResources layers 2, 101 to 105)
+
+- Source id: `au_qld_coal`
+- Publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+- Endpoint: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/2 (staged)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-14. data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0. (https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series)
+- Required attribution: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026
+- Committed to this repository: yes
+
+## Queensland mineral occurrence database, April 2017 release (sites absent from the live layer)
+
+- Source id: `au_qld_minocc_db`
+- Publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+- Endpoint: https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip (staged)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-14. data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0. (https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series)
+- Required attribution: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026
+- Committed to this repository: yes
+
 ## Northern Territory Mineral Occurrences (MODAT)
 
 - Source id: `au_nt_modat`
@@ -153,5 +173,25 @@ published terms, not legal advice.
 - Endpoint: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/45 (arcgis_gappy)
 - Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
 - Licence reading: **confirmed**, checked 2026-12-13. The publisher's own metadata for the AbandonedMines MapServer (the service that holds layer 45, Mine openings), served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' Layer 45's own copyrightText reads '© State of Queensland (Department of Resources) 2023'. No data.qld.gov.au dataset record for this service exists (searched). (https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata)
+- Required attribution: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026
+- Committed to this repository: yes
+
+## Queensland Abandoned Mines, features (layers 65 to 110)
+
+- Source id: `au_qld_am`
+- Publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+- Endpoint: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/65 (staged)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-14. The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service) (https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata)
+- Required attribution: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026
+- Committed to this repository: yes
+
+## Queensland Abandoned Mines, underground workings (layer 63)
+
+- Source id: `au_qld_am_ugw`
+- Publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+- Endpoint: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/63 (staged)
+- Licence: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); conditions: attribution
+- Licence reading: **confirmed**, checked 2026-12-14. The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service) (https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata)
 - Required attribution: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026
 - Committed to this repository: yes

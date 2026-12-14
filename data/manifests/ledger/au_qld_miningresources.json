@@ -84,12 +84,10 @@
     {
      "count": 24,
      "stage": "mapped",
-     "stopped": {
-      "no_rule_yet": 24
-     }
+     "stopped": {}
     },
     {
-     "count": 0,
+     "count": 24,
      "stage": "resolved",
      "stopped": {}
     }
@@ -120,12 +118,10 @@
     {
      "count": 33,
      "stage": "mapped",
-     "stopped": {
-      "no_rule_yet": 33
-     }
+     "stopped": {}
     },
     {
-     "count": 0,
+     "count": 33,
      "stage": "resolved",
      "stopped": {}
     }
@@ -156,12 +152,10 @@
     {
      "count": 16,
      "stage": "mapped",
-     "stopped": {
-      "no_rule_yet": 16
-     }
+     "stopped": {}
     },
     {
-     "count": 0,
+     "count": 16,
      "stage": "resolved",
      "stopped": {}
     }
@@ -192,12 +186,10 @@
     {
      "count": 221,
      "stage": "mapped",
-     "stopped": {
-      "no_rule_yet": 221
-     }
+     "stopped": {}
     },
     {
-     "count": 0,
+     "count": 221,
      "stage": "resolved",
      "stopped": {}
     }
@@ -228,12 +220,10 @@
     {
      "count": 52,
      "stage": "mapped",
-     "stopped": {
-      "no_rule_yet": 52
-     }
+     "stopped": {}
     },
     {
-     "count": 0,
+     "count": 52,
      "stage": "resolved",
      "stopped": {}
     }
@@ -478,12 +468,10 @@
     {
      "count": 61,
      "stage": "mapped",
-     "stopped": {
-      "no_rule_yet": 61
-     }
+     "stopped": {}
     },
     {
-     "count": 0,
+     "count": 61,
      "stage": "resolved",
      "stopped": {}
     }
@@ -785,7 +773,7 @@
    "fetched": 44299,
    "mapped": 21787,
    "persisted": 44299,
-   "resolved": 21380,
+   "resolved": 21787,
    "staged": 44299
   },
   "tables": 21

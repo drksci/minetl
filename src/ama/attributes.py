@@ -24,6 +24,7 @@ import yaml
 
 from . import config, values
 
+NUMERIC = ("number", "count", "year")
 PROV, CONF, BASIS, MEMBER, NOTE = "__provenance", "__confidence", "__basis", "__member", "__note"
 
 
@@ -32,8 +33,52 @@ def _load(name: str) -> dict:
     return yaml.safe_load((config.CATALOG / "ontology" / f"{name}.yaml").read_text())
 
 
+@functools.lru_cache(maxsize=None)
+def _model_registry() -> dict:
+    return yaml.safe_load((config.CATALOG / "model" / "attributes.yaml").read_text())
+
+
+GOLD_OMIT_REASONS = {"view", "display_only", "relation", "record", "withheld", "flagged"}
+
+
+def model_gold(entity: str = "site") -> list[dict]:
+    """The canonical model's attributes (catalog/model/attributes.yaml) that declare `gold:` (SPEC-MODEL 9.2): each
+    one becomes a gold column or names why it is not one (`omit:` view, display_only, relation, record, withheld,
+    flagged). Existing attributes are declared in catalog/ontology/attributes.yaml and are not repeated here."""
+    return [a for a in _model_registry()["attributes"] if a["entity"] == entity and "gold" in a and not a.get("existing")]
+
+
+def _model_entry(a: dict) -> dict:
+    g = a["gold"]
+    e = {"id": g.get("column", a["id"]), "entity": a["entity"], "label": g["label"], "type": g["type"], "tables": ["gold"],
+         "survivorship": g.get("survivorship") or ("union" if g["type"] in ("terms", "texts") else a.get("survivorship") or "first_known"),
+         "model_attribute": a["id"]}
+    vocab = a.get("vocabulary")
+    if vocab and " " not in vocab and "," not in vocab:
+        e["vocabulary"] = vocab
+    for k in ("unit", "unknown_value", "note_kinds", "note"):
+        if k in g:
+            e[k] = g[k]
+    if g.get("derivation") or a.get("derivation"):
+        e["derivations"] = [g.get("derivation") or a.get("derivation")]
+    facet = g.get("facet", a.get("facet"))
+    if facet:
+        e["facet"] = facet
+    if g.get("search", a.get("search")):
+        e["search"] = True
+    return e
+
+
 def registry() -> dict:
-    return _load("attributes")
+    """catalog/ontology/attributes.yaml, then the model's gold columns (model_gold) appended in their declared order."""
+    return _registry()
+
+
+@functools.lru_cache(maxsize=None)
+def _registry() -> dict:
+    base = _load("attributes")
+    extra = [_model_entry(a) for a in model_gold() if "omit" not in a["gold"]]
+    return {**base, "attributes": list(base["attributes"]) + extra}
 
 
 def rules() -> dict[str, dict]:
@@ -153,7 +198,7 @@ def rule_basis(rule_id: str) -> dict:
 def all_bases(sources: dict[str, dict] | None = None, mappings: dict[str, dict] | None = None) -> dict[int, dict]:
     """Every basis in use, from the catalogue and the registry alone: key -> entry (with its analysis_id)."""
     sources = sources if sources is not None else config.all_sources()
-    entries_: list[dict] = [values.UNKNOWN_BASIS] + [rule_basis(r) for r in sorted(rules())]
+    entries_: list[dict] = [values.UNKNOWN_BASIS] + [rule_basis(r) for r in sorted(rules())] + model_bases()
     for sid in sorted(sources):
         mapping = (mappings or {}).get(sid) or config.mapping(sid)
         for _, entry in resolve(sid, config.entity(sources[sid]), mapping).values():
@@ -165,6 +210,16 @@ def all_bases(sources: dict[str, dict] | None = None, mappings: dict[str, dict] 
             raise ValueError(f"basis key collision: {out[k]} and {e}")
         out[k] = e
     return out
+
+
+MODEL_BASES = "bases.json"  # data/silver_full/bases.json: the mapping lines and rules the model's gold values rest on
+
+
+def model_bases() -> list[dict]:
+    """Basis entries of the canonical model's statements that full-silver values rest on (written with the full silver,
+    committed so basis.json rebuilds from git)."""
+    p = config.DATA / "silver_full" / MODEL_BASES
+    return list(json.loads(p.read_text()).values()) if p.exists() else []
 
 
 def basis_json(bases: dict[int, dict]) -> dict:
@@ -287,7 +342,7 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
                     got = site[col]
                     expect = (None if not cands else cands[0][col] if s == "first_known"
                               else min(m[col] for m in cands) if s == "min"
-                              else max(m[col] for m in cands) if a["type"] == "number" else any(m[col] for m in cands))
+                              else max(m[col] for m in cands) if a["type"] in NUMERIC else any(m[col] for m in cands))
                     if expect is None and a.get("unknown_value"):
                         expect = a["unknown_value"]
                 if got != expect:
@@ -311,7 +366,7 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
                 elif s == "min":
                     top = min(cands, key=lambda m: m[col])  # the first member holding the minimum
                     res = (*_comp(a, top), top["site_uid"], None)
-                elif a["type"] == "number":
+                elif a["type"] in NUMERIC:
                     top = max(cands, key=lambda m: m[col])  # the first member holding the greatest value
                     res = (*_comp(a, top), top["site_uid"], top.get(a["id"] + NOTE))  # its own qualifier travels with it
                 else:
@@ -324,6 +379,8 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
                     res = (values.SOURCE, c, b, anchor["site_uid"], None)
                 elif site.get(columns(a)[0]) is not None and all(site.get(c) is not None for c in value_columns(a)):
                     res = (*_comp(a, anchor), anchor["site_uid"], _note(a, site))
+            elif s == "derived_at_gold" and a["type"] != "flag" and site.get(a["id"]) is None:
+                pass  # nothing to derive from (e.g. no discovery year for an era): unknown
             elif s == "derived_at_gold":
                 r = rule[a["id"]]
                 src = done[r["inputs"][0]]  # a single input: status

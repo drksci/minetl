@@ -60,3 +60,83 @@ rules:
     - site_measure relations
     reliability: 0.95
     rule: true when the site has a linked measure (a resource, reserve or historical estimate) with a category; otherwise no statement (unknown; never false)
+  - id: primary_commodity_v1
+    version: 1
+    output: primary_commodity
+    inputs: [primary_commodity_code, commodity]
+    reliability: 1.0
+    rule: the surviving primary_commodity_code folded to a commodity term (the term itself, else the term whose name equals the code); if it is among the site's commodity terms it is the primary commodity, otherwise the first of the site's commodity terms by (term name, term code); no commodity terms gives unknown (catalog/model/rules.yaml)
+  - id: working_types_v1
+    version: 1
+    output: [working_types, working_realms]
+    inputs: [working_presence, linked working entities]
+    reliability: 1.0
+    rule: the sorted union of the of_term of every working_presence statement whose value is PRESENT and the working_type of every working linked by rule ref (not nearest); realms are the realm of each term in catalog/ontology/working_type.yaml
+  - id: worked_years_v1
+    version: 1
+    output: [first_worked_year, last_worked_year]
+    inputs: [activities of type PRODUCTION or MINING_PERIOD]
+    reliability: 0.9
+    rule: min(year(t_from)) and max(year(t_to), else year(t_from)) over the site's linked PRODUCTION and MINING_PERIOD activities whose rank is not deprecated; null when none
+  - id: commodity_groups_v1
+    version: 1
+    output: commodity_groups
+    inputs: [commodity]
+    reliability: 1.0
+    rule: the sorted, distinct `group` of each of the site's commodity terms (catalog/ontology/commodity.yaml)
+  - id: era_from_discovery_year_v1
+    version: 1
+    output: era
+    inputs: [discovery_year]
+    reliability: 1.0
+    rule: the mining_era term whose [from_year, to_year) holds the surviving discovery_year (catalog/ontology/mining_era.yaml); unknown when the year is unknown
+  - id: document_count_v1
+    version: 1
+    output: document_count
+    inputs: [site_document relations]
+    reliability: 1.0
+    rule: the number of distinct documents related to the site (site_document relations of the canonical layer); unknown when none
+  - id: size_band_v1
+    version: 1
+    output: main_commodity_size
+    rule: 'On main_occur_size_def (live) or the band part of "Main Commodity Size" (2017; the leading size word removed): ^(?P<op><|>)?\s*(?P<a>\d[\d ]*(?:\.\d+)?)\s*(?:-\s*(?P<b>\d[\d ]*(?:\.\d+)?))?\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONNES)$ (spaces inside numbers are thousands separators). < gives q_max with qualifier lt; > q_min with gt; a-b a range.'
+    inputs: []
+    reliability: 1.0
+  - id: size_band_v2
+    version: 2
+    output: main_commodity_size
+    rule: as size_band_v1, and the unit MILLION TONES (the publisher's spelling) reads as MILLION TONNES; the original text is kept in the statement (lead's decision 2026-12-14)
+    inputs: []
+    reliability: 1.0
+  - id: location_note_v1
+    version: 1
+    output:
+    - location_method
+    - field_checked
+    inputs:
+    - QLD Text kind LOCATION ACCURACY (MINOCC)
+    rule: '^\s*(?P<method>[^/]+?)\s*/\s*(?P<acc>\d+(?:\.\d+)?)\s*(?P<u>M|KM)\b\.?\s*$ gives a method text and an accuracy; method: GPS if it contains GPS; FIELD_INSPECTION if FIELD; AIR_PHOTO if AIR and PHOTO; LEASE_PLAN if LEASE or PLAN; TOPOGRAPHIC_MAP if MAP; PUBLISHED_REPORT if a citation (\(\d{4}[a-z]?\) or CR\s*\d+; ''CR1234'' with no space counts, 186 rows); else OTHER. "NOT BEEN FIELD[- ]CHECKED" gives field_checked = false. The accuracy here never replaces the layer''s loc_accuracy (it is a note on the record, provenance derived).'
+    reliability: 1.0
+  - id: url_v1
+    version: 1
+    output: web_links
+    rule: ^(?:https?://)?(?:www\.)?[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+(?:/\S*)?$ on the trimmed text without a trailing '.'; normalised to lower-case host with https:// when no scheme. Links are recorded, never fetched by the pipeline.
+    inputs: []
+    reliability: 1.0
+  - id: host_rock_split_v1
+    version: 1
+    output:
+    - host_units
+    - host_ages
+    - host_lithology
+    inputs:
+    - QLD Host_Rock "Host Rock 1..3"
+    rule: Split on ';' into exactly three parts (stratigraphic unit; geological age; lithology), trim each; an empty part gives no statement; a value without exactly three parts is unhandled. Each part is a source-coded term (term_vocab au_qld_minocc_db.host_unit / host_age / host_lithology, term_code = the part upper-cased).
+    reliability: 1.0
+  - id: in_current_release_v1
+    version: 1
+    output: in_current_release
+    inputs:
+    - the site sets of two releases of one publisher
+    reliability: 1.0
+    rule: false for a site present in an older release of the publisher (the 2017 database) and absent from the newest (layer 12); no statement otherwise
