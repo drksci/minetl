@@ -1,0 +1,888 @@
+{
+  "breadcrumbs": [
+    {
+      "href": "/dossier-ama",
+      "label": "Atlas"
+    },
+    {
+      "href": "/dossier-ama-queensland",
+      "label": "Queensland"
+    },
+    {
+      "href": "/dossier-ama-gold-in-queensland",
+      "label": "Gold in Queensland"
+    },
+    {
+      "label": "ALBION"
+    }
+  ],
+  "edition": "6c625bf2ffc4",
+  "explorer_href": "/dossier-ama-explore?sel=AMA-A64E6TW247",
+  "id": "AMA-A64E6TW247",
+  "nearby": [
+    {
+      "distance_km": 0.8,
+      "href": "/dossier-ama-queensland-second-try-gold-cnw5lkax65",
+      "title": "SECOND TRY"
+    },
+    {
+      "distance_km": 0.9,
+      "href": "/dossier-ama-queensland-unnamed-344187-gold-aptkhivf2u",
+      "title": "UNNAMED 344187"
+    },
+    {
+      "distance_km": 0.9,
+      "href": "/dossier-ama-queensland-enterprise-gold-pzregdeuzv",
+      "title": "ENTERPRISE"
+    },
+    {
+      "distance_km": 1.2,
+      "href": "/dossier-ama-queensland-venture-gold-u7xipulpq5",
+      "title": "VENTURE"
+    },
+    {
+      "distance_km": 1.4,
+      "href": "/dossier-ama-queensland-welcome-south-gold-jotr4a57fe",
+      "title": "WELCOME SOUTH"
+    },
+    {
+      "distance_km": 1.7,
+      "href": "/dossier-ama-queensland-welcome-gold-obeh4tfqly",
+      "title": "WELCOME"
+    },
+    {
+      "distance_km": 2.0,
+      "href": "/dossier-ama-queensland-canadian-gold-tvioysjfat",
+      "title": "CANADIAN"
+    },
+    {
+      "distance_km": 2.1,
+      "href": "/dossier-ama-queensland-star-of-hope-gold-ffbho3v65u",
+      "title": "STAR OF HOPE"
+    }
+  ],
+  "notices": [
+    "A recorded value failed a consistency check; it is shown as doubtful, never as a fact."
+  ],
+  "place": {
+    "lat": -20.618577,
+    "lon": 148.287598,
+    "region": "Queensland"
+  },
+  "sections": [
+    {
+      "blocks": [
+        {
+          "paras": [
+            "ALBION is recorded as an abandoned gold mine in Queensland. The records name gold, copper and silver as its commodities. Its position is recorded to about 10 m."
+          ],
+          "t": "text"
+        }
+      ],
+      "id": "summary",
+      "title": "Summary"
+    },
+    {
+      "blocks": [
+        {
+          "rows": [
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Status",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Abandoned"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Commodities",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Gold, Copper, Silver"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Position",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "-20.61858, 148.28760 (recorded to about 10 m)"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Length of workings",
+              "note": "read from the publisher's text, medium confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "115 m"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Width of workings",
+              "note": "read from the publisher's text, medium confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "15 m"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Recorded production",
+              "note": "read from the publisher's text, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Yes"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Region",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Queensland"
+            },
+            {
+              "date": "fetched 2026-12-13; edition 2020-07-12",
+              "doubtful": true,
+              "label": "Depth",
+              "note": "recorded as 2,015 m, doubtful: it fails the depth consistency check",
+              "source": "Queensland Mining Resources (MapServer, 21 feature layers); Queensland Mineral Occurrence Data (database extract, ds000004)",
+              "value": "2,015 m"
+            }
+          ],
+          "t": "facts"
+        }
+      ],
+      "id": "facts",
+      "title": "Facts"
+    },
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "href": "/dossier-ama-gold",
+              "text": "Gold"
+            },
+            {
+              "href": "/dossier-ama-gold-in-queensland",
+              "text": "Gold in Queensland"
+            },
+            {
+              "href": "/dossier-ama-copper",
+              "text": "Copper"
+            },
+            {
+              "href": "/dossier-ama-copper-in-queensland",
+              "text": "Copper in Queensland"
+            },
+            {
+              "href": "/dossier-ama-silver",
+              "text": "Silver"
+            },
+            {
+              "href": "/dossier-ama-silver-in-queensland",
+              "text": "Silver in Queensland"
+            }
+          ],
+          "t": "list"
+        }
+      ],
+      "id": "commodities",
+      "title": "Commodities"
+    },
+    {
+      "blocks": [
+        {
+          "rows": [
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Host rock",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Diorite; Sandstone"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Deposit model",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Mesothermal"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Deposit model (detailed)",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Mesothermal veins, magmatic-related"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Mineralisation age",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Late carboniferous to cretaceous"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Ore minerals",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Gold (native); Limonite; Malachite; Pyrite; Quartz"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Ore observations",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Buck quartz; Comb quartz; Laminated; Shearing"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Deposit form",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Vein"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Deposit expression",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Outcrop"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Alteration",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Silicification"
+            }
+          ],
+          "t": "facts"
+        },
+        {
+          "caption": "Orientation",
+          "columns": [
+            "Structure",
+            "Measure",
+            "Degrees",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Orebody orientation",
+              "",
+              "39°",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Orebody orientation",
+              "",
+              "55°",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Orebody orientation",
+              "",
+              "129°",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ]
+          ],
+          "t": "table"
+        }
+      ],
+      "id": "geology",
+      "title": "Geology"
+    },
+    {
+      "blocks": [
+        {
+          "t": "note",
+          "text": "Totals add the recorded periods of each commodity, form and unit; the publisher's own totals are listed apart and never added."
+        },
+        {
+          "rows": [
+            {
+              "date": "fetched 2026-12-13",
+              "label": "First worked",
+              "note": "read from the publisher's text, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "1872"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Last worked",
+              "note": "read from the publisher's text, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "1968"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Main commodity size (contained)",
+              "note": "read from the publisher's text, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "0.5 t"
+            }
+          ],
+          "t": "facts"
+        },
+        {
+          "caption": "Production totals",
+          "columns": [
+            "Commodity",
+            "Form",
+            "Total",
+            "Periods added",
+            "Years",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Gold",
+              "Bullion",
+              "12.2 kg",
+              "1",
+              "1912",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Ore",
+              "",
+              "453.9 t",
+              "1",
+              "1912",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ]
+          ],
+          "t": "table"
+        },
+        {
+          "caption": "The publisher's totals",
+          "columns": [
+            "Commodity",
+            "Form",
+            "Amount",
+            "Ore",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Gold",
+              "",
+              "12.2 kg",
+              "453.9 t",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ]
+          ],
+          "t": "table"
+        },
+        {
+          "caption": "Production by period",
+          "columns": [
+            "Period",
+            "Commodity",
+            "Form",
+            "Amount",
+            "Ore",
+            "Grade",
+            "Source"
+          ],
+          "rows": [
+            [
+              "to 1912",
+              "Gold",
+              "Bullion",
+              "12.2 kg",
+              "453.9 t",
+              "26.9 g/t",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ]
+          ],
+          "t": "table"
+        },
+        {
+          "caption": "Mining and exploration periods",
+          "columns": [
+            "Activity",
+            "Period",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Mining period",
+              "1872",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Mining period",
+              "1875",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Mining period",
+              "1886 to 1906",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Mining period",
+              "1916",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Mining period",
+              "1966",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Mining period",
+              "1968",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Exploration",
+              "1984 to 1989",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Exploration",
+              "1990 to 1995",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ]
+          ],
+          "t": "table"
+        }
+      ],
+      "id": "production",
+      "title": "Production and activity"
+    },
+    {
+      "blocks": [
+        {
+          "rows": [
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Kinds of workings",
+              "note": "read from the publisher's text, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Adit; Shaft; Stope; Underground workings"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Realms of workings",
+              "note": "read from the publisher's text, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Underground"
+            }
+          ],
+          "t": "facts"
+        },
+        {
+          "caption": "Workings by type",
+          "columns": [
+            "Working",
+            "Realm",
+            "Stated",
+            "Stated count",
+            "Positioned",
+            "Depth",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Adit",
+              "Underground",
+              "Present",
+              "2",
+              "0",
+              "",
+              ""
+            ],
+            [
+              "Shaft",
+              "Underground",
+              "Present",
+              "3",
+              "0",
+              "",
+              ""
+            ],
+            [
+              "Stope",
+              "Underground",
+              "Present",
+              "",
+              "0",
+              "",
+              ""
+            ],
+            [
+              "Underground workings",
+              "Underground",
+              "Present",
+              "",
+              "0",
+              "",
+              ""
+            ]
+          ],
+          "t": "table"
+        }
+      ],
+      "id": "workings-stated",
+      "title": "Workings in the records"
+    },
+    {
+      "blocks": [
+        {
+          "attribution": "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12",
+          "paras": [
+            "Remarks: GOLD (NATIVE) PYRITE QUARTZ LIMONITE MALACHITE"
+          ],
+          "t": "text"
+        },
+        {
+          "attribution": "Queensland Mining Resources (MapServer, 21 feature layers), fetched 2026-12-13",
+          "paras": [
+            "Extent of workings: 115M LONG X 15M WIDE X 2015M DEEP"
+          ],
+          "t": "text"
+        },
+        {
+          "t": "note",
+          "text": "Depth recorded as 2,015 m, doubtful: it fails the depth consistency check."
+        },
+        {
+          "attribution": "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12",
+          "paras": [
+            "Extent of workings: 115M LONG X 15M WIDE X 2015M DEEP"
+          ],
+          "t": "text"
+        },
+        {
+          "t": "note",
+          "text": "Depth recorded as 2,015 m, doubtful: it fails the depth consistency check."
+        },
+        {
+          "attribution": "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12",
+          "paras": [
+            "Tenure history: GML 40; PA 1088"
+          ],
+          "t": "text"
+        }
+      ],
+      "id": "history",
+      "title": "History and description"
+    },
+    {
+      "blocks": [
+        {
+          "rows": [
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Documents",
+              "note": "read from the publisher's text, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "15"
+            }
+          ],
+          "t": "facts"
+        },
+        {
+          "caption": "Documents",
+          "columns": [
+            "Reference",
+            "Type",
+            "Title",
+            "Year",
+            "Authors",
+            "Published in",
+            "Source"
+          ],
+          "rows": [
+            [
+              "BR 7766",
+              "Journal article",
+              "\"ALBION\" MINE, NORMANBY GOLDFIELD",
+              "1966",
+              "LEVINGSTON, K.R.",
+              "QUEENSLAND GOVERNMENT MINING JOURNAL 67 P.375-376",
+              ""
+            ],
+            [
+              "BR 7880",
+              "Geological survey publication",
+              "MEMORANDUM TO THE CHIEF GOVERNMENT GEOLOGIST - \"ALBION\" MINE, NORMANBY GOLDFIELD",
+              "1966",
+              "LEVINGSTON, K.R.",
+              "GEOLOGICAL SURVEY OF QUEENSLAND COMMODITY FILE 4-4-157",
+              ""
+            ],
+            [
+              "BR 7883",
+              "Geological survey publication",
+              "MEMORANDUM TO THE UNDER SECRETARY FOR MINES - APPLICATION FOR ASSISTANCE -\"ALBION\" MINE. NORMANBY GOLDFIELD - L.BREEN AND PARTY",
+              "1948",
+              "MORELY, I.W.",
+              "GEOLOGICAL SURVEY OF QUEENSLAND COMMODITY FILE 4-4-157",
+              ""
+            ],
+            [
+              "BR 7884",
+              "Geological survey publication",
+              "MEMORANDUM TO THE UNDER SECRETARY FOR MINES - ALBION MINE - NORMANBY GOLDFIELD",
+              "1948",
+              "MORTON, C.C.",
+              "GEOLOGICAL SURVEY OF QUEENSLAND COMMODITY FILE 4-4-157",
+              ""
+            ],
+            [
+              "BR 1906",
+              "Other government report",
+              "ANNUAL REPORT OF THE UNDER SECRETARY FOR MINES FOR THE YEAR 1906.",
+              "1906",
+              "ARDM",
+              "DEPARTMENT OF MINES, QUEENSLAND, BRISBANE.",
+              ""
+            ],
+            [
+              "BR 1903",
+              "Other government report",
+              "ANNUAL REPORT OF THE UNDER SECRETARY FOR MINES FOR THE YEAR 1903.",
+              "1903",
+              "ARDM",
+              "DEPARTMENT OF MINES, QUEENSLAND, BRISBANE.",
+              ""
+            ],
+            [
+              "BR 1900",
+              "Other government report",
+              "ANNUAL REPORT OF THE UNDER SECRETARY FOR MINES FOR THE YEAR 1900.",
+              "1900",
+              "ARDM",
+              "DEPARTMENT OF MINES, QUEENSLAND, BRISBANE.",
+              ""
+            ],
+            [
+              "BR 1899",
+              "Other government report",
+              "ANNUAL REPORT OF THE UNDER SECRETARY FOR MINES FOR THE YEAR 1899.",
+              "1899",
+              "ARDM",
+              "DEPARTMENT OF MINES, QUEENSLAND, BRISBANE.",
+              ""
+            ],
+            [
+              "BR 1898",
+              "Other government report",
+              "ANNUAL REPORT OF THE UNDER SECRETARY FOR MINES FOR THE YEAR 1898.",
+              "1898",
+              "ARDM",
+              "DEPARTMENT OF MINES, QUEENSLAND, BRISBANE.",
+              ""
+            ],
+            [
+              "BR 1889",
+              "Other government report",
+              "ANNUAL REPORT OF THE DEPARTMENT OF MINES, QUEENSLAND, FOR THE YEAR 1889.",
+              "1889",
+              "ARDM",
+              "DEPARTMENT OF MINES, QUEENSLAND, BRISBANE.",
+              ""
+            ],
+            [
+              "BR 1888",
+              "Other government report",
+              "ANNUAL REPORT OF THE DEPARTMENT OF MINES, QUEENSLAND, FOR THE YEAR 1888.",
+              "1888",
+              "ARDM",
+              "DEPARTMENT OF MINES, QUEENSLAND, BRISBANE.",
+              ""
+            ],
+            [
+              "BR 1887",
+              "Other government report",
+              "ANNUAL REPORT OF THE DEPARTMENT OF MINES, QUEENSLAND, FOR THE YEAR 1887.",
+              "1887",
+              "ARDM",
+              "DEPARTMENT OF MINES, QUEENSLAND, BRISBANE.",
+              ""
+            ],
+            [
+              "BR 7772",
+              "Geological survey publication",
+              "REPORT TO THE HONOURABLE THE MINISTER FOR MINES ON THE NORMANBY AND MARENGO GOLDFIELDS",
+              "1879",
+              "JACK, R.L.",
+              "GEOLOGICAL SURVEY OF QUEENSLAND PUBLICATION 5",
+              ""
+            ],
+            [
+              "CR 16042",
+              "Company report",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "CR 24030",
+              "Company report",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "t": "table"
+        }
+      ],
+      "id": "documents",
+      "title": "Documents and reports"
+    },
+    {
+      "blocks": [
+        {
+          "caption": "Titles",
+          "columns": [
+            "Type",
+            "Number",
+            "Held",
+            "From",
+            "To",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Historic lease",
+              "40",
+              "historic",
+              "",
+              "",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ],
+            [
+              "Prospecting title",
+              "1088",
+              "historic",
+              "",
+              "",
+              "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
+            ]
+          ],
+          "t": "table"
+        }
+      ],
+      "id": "tenure",
+      "title": "Tenure"
+    },
+    {
+      "blocks": [
+        {
+          "rows": [
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Size class",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Trivial"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Size class by commodity",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Silver: Trivial; Gold: Trivial; Copper: Trivial"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Main commodity",
+              "note": "read from the publisher's text, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Gold"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Commodities (harmonised)",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Silver; Gold; Copper"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Commodity groups",
+              "note": "read from the publisher's text, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Base and minor metals; Precious metals"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Exposure",
+              "note": "stated by the publisher, medium confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "Mine"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Locality",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "67.1 KM S OF BOWEN"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Location method",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "GPS observation"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Record created",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "2007"
+            },
+            {
+              "date": "fetched 2026-12-13",
+              "label": "Record last updated",
+              "note": "stated by the publisher, high confidence",
+              "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
+              "value": "2007"
+            }
+          ],
+          "t": "facts"
+        }
+      ],
+      "id": "record",
+      "title": "Record"
+    }
+  ],
+  "slug": "queensland-albion-gold",
+  "sources": [
+    {
+      "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+      "licence": "CC-BY-4.0",
+      "name": "Queensland Mines and Mineral Occurrences (MINOCC)",
+      "retrieved": "2026-12-13",
+      "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12"
+    },
+    {
+      "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+      "licence": "CC-BY-4.0",
+      "name": "Queensland Mineral Occurrence Data (database extract, ds000004)",
+      "retrieved": "2026-12-13",
+      "url": "https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip"
+    },
+    {
+      "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+      "licence": "CC-BY-4.0",
+      "name": "Queensland Mining Resources (MapServer, 21 feature layers)",
+      "retrieved": "2026-12-13",
+      "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer"
+    }
+  ],
+  "status": {
+    "label": "Abandoned",
+    "tone": "abandoned"
+  },
+  "subtitle": "Abandoned gold mine, Queensland (Copper)",
+  "title": "ALBION: abandoned gold mine, Queensland (Copper)",
+  "v": 1
+}
