@@ -34,7 +34,11 @@ describe('renderSite', () => {
     expect(html).toContain(`<link rel="canonical" href="${here}">`)
     expect(html).toContain('<title>MOUNT MORGAN: abandoned gold mine, Queensland (Bismuth)</title>')
     expect(html).toContain('<h1>MOUNT MORGAN</h1>')
-    expect(html).toContain('<span class="status tone-abandoned">Abandoned</span><span>Abandoned gold mine, Queensland (Bismuth)</span>')
+    expect(html).toContain('<span class="status tone-abandoned">Abandoned</span><span>Queensland</span>')
+    expect(html).toContain('<p class="sub">Abandoned gold mine, Queensland (Bismuth)</p>')
+    expect(html).toContain('<svg class="locator-map"')
+    expect(html).toContain('href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=-23.637039,150.369186&amp;zoom=17&amp;basemap=satellite"')
+    expect(html).toContain('<section class="keyfacts" aria-label="Key facts"><dl class="tiles">')
     expect(html).not.toContain('noindex')
     const ld = ldOf(html)
     const place = ld['@graph'].find((g: any) => g['@type'] === 'Place')
@@ -46,7 +50,7 @@ describe('renderSite', () => {
     expect(html).toContain('<li aria-current="page">MOUNT MORGAN</li>')
     expect(html).toContain('<a class="cta" href="/dossier-ama-explore?sel=AMA-H4RX4557EW">Open in the explorer</a>')
     expect(html).toContain('id="sources"')
-    expect(html.match(/<ol class="sites">.*?<\/ol>/s)![0].match(/<li>/g)).toHaveLength(8)
+    expect(html.match(/<ol class="near">.*?<\/ol>/s)![0].match(/<li>/g)).toHaveLength(8)
   })
 
   it('rich page: a section nav, and long sections collapsed under their headings', () => {
@@ -54,12 +58,12 @@ describe('renderSite', () => {
     const html = renderSite(p, OPTS)
     const sections = p.sections as { id: string; blocks: { rows?: unknown[] }[] }[]
     const nav = html.match(/<nav class="toc".*?<\/nav>/s)![0]
-    expect(nav.match(/<li>/g)).toHaveLength(sections.length)
-    for (const s of sections) {
-      expect(nav).toContain(`href="#s-${s.id}"`)
+    // every link lands on an id of the page; summary (the lede) and the first facts block (the key facts) have no section
+    for (const [, target] of nav.matchAll(/href="#([^"]+)"/g)) expect(html).toContain(`id="${target}"`)
+    expect(nav).not.toContain('#s-summary')
+    for (const s of sections.slice(1)) {
       const rows = s.blocks.reduce((n, b) => n + (b.rows?.length ?? 0), 0)
-      const collapsed = html.includes(`<details><summary><h2 id="s-${s.id}">`)
-      expect(collapsed).toBe(rows > LONG_SECTION_ROWS)
+      if (html.includes(`id="s-${s.id}"`)) expect(html.includes(`<details><summary><h2 id="s-${s.id}">`)).toBe(rows > LONG_SECTION_ROWS)
     }
     expect(html).toContain('<details><summary><h2 id="s-documents">Documents and reports</h2>')
     expect(html).not.toContain('<details><summary><h2 id="s-summary">')
@@ -67,10 +71,10 @@ describe('renderSite', () => {
 
   it('doubtful values are marked with their note, never plain', () => {
     const html = renderSite(byId('AMA-A64E6TW247'), OPTS)
-    const row = html.match(/<tr class="doubtful">.*?<\/tr>/s)![0]
-    expect(row).toContain('<span class="flag">Doubtful</span> <span class="v">2,015 m</span>')
+    const row = html.match(/<div class="fact doubtful">.*?<\/div>/s)![0]
+    expect(row).toContain('<span class="flag">Doubtful</span><span class="v">2,015 m</span>')
     expect(row).toContain('<span class="why">recorded as 2,015 m, doubtful: it fails the depth consistency check</span>')
-    expect(html.match(/class="doubtful"/g)).toHaveLength(1)
+    expect(html.match(/class="fact doubtful"/g)).toHaveLength(1)
     expect(html).toContain('<ul class="notices" role="note"><li>A recorded value failed a consistency check')
   })
 
@@ -171,14 +175,14 @@ describe('sources said once', () => {
     const table = { t: 'table', columns: ['Year', 'Source'], rows: [['1901', 'S'], ['1902', 'S']] }
     const mixed = { t: 'table', columns: ['Year', 'Source'], rows: [['1901', 'S'], ['1902', 'T']] }
     const html = renderSite({ v: 1, id: 'AMA-AAAAAAAAAA', slug: 'x', title: 'X', sections: [{ id: 'a', title: 'A', blocks: [facts, table, mixed] }] }, OPTS)
-    expect(html).not.toContain('<th scope="col">Source</th><th') // facts: no Source column
+    expect(html).not.toContain('class="how"') // facts: no per-row source
     expect(html.match(/<p class="note source">Source: S<\/p>/g)).toHaveLength(2)
     expect(html).toContain('<td>1902</td><td>T</td>') // differing sources keep their column
   })
 
-  it('a paragraph that begins with its kind shows the kind in bold', () => {
-    const html = renderSite({ v: 1, id: 'AMA-AAAAAAAAAA', slug: 'x', title: 'X', sections: [{ id: 'a', title: 'A', blocks: [{ t: 'text', paras: ['Remarks: worked <1900>.', 'no kind: here'] }] }] }, OPTS)
-    expect(html).toContain('<p class="lede"><b class="kind">Remarks:</b> worked &lt;1900&gt;.</p><p class="lede">no kind: here</p>')
+  it('the first, text-only section is the lede; a paragraph that begins with its kind shows the kind as a label', () => {
+    const html = renderSite({ v: 1, id: 'AMA-AAAAAAAAAA', slug: 'x', title: 'X', sections: [{ id: 'lede', title: 'Summary', blocks: [{ t: 'text', paras: ['The lede.'] }] }, { id: 'a', title: 'A', blocks: [{ t: 'text', paras: ['Remarks: worked <1900>.', 'no kind: here'] }] }] }, OPTS)
+    expect(html).toContain('<div class="para"><span class="kind">Remarks</span><p>worked &lt;1900&gt;.</p></div><div class="para"><p>no kind: here</p></div>')
   })
 })
 

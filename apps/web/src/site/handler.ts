@@ -7,7 +7,7 @@ import { canonicalPath, renderSite, type RenderOptions } from './render'
 
 export interface Assets { fetch(input: Request | string | URL, init?: RequestInit): Promise<Response> }
 
-export interface SiteConfig { base: string; assets: string; host: string }
+export interface SiteConfig { base: string; assets: string; host: string; hero?: boolean }
 
 // Browsers revalidate after five minutes (a 304 from the ETag costs no render); the edge keeps a page a day, so a new
 // edition reaches every page within a day of its deploy without a purge. docs/SPEC-APP.md section 3a.
@@ -95,21 +95,26 @@ function notFound(head: boolean): Response {
   return new Response(body, { status: 404, headers: { 'Cache-Control': MISS_CACHE, 'Content-Type': 'text/plain; charset=utf-8' } })
 }
 
+/** The payload of a URL id (`h4rx4557ew`), or null when the index, the shard or the id is missing. */
+export async function findPayload(assets: Assets, origin: string, cfg: SiteConfig, urlId: string): Promise<Record<string, unknown> | null> {
+  const amaId = amaIdOf(urlId)
+  const index = amaId ? await shardIndex(assets, origin, cfg) : null
+  const bucket = amaId && index ? bucketOf(amaId, index.n) : null
+  if (amaId === null || index === null || bucket === null) return null
+  const data = await shard(assets, origin, shardPath(cfg.assets, bucket), index.edition)
+  const payload = data && Object.hasOwn(data, amaId) ? data[amaId] : undefined
+  return payload !== null && typeof payload === 'object' && !Array.isArray(payload) ? (payload as Record<string, unknown>) : null
+}
+
 export async function handleSite(request: Request, assets: Assets, cfg: SiteConfig): Promise<Response | null> {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null
   const url = new URL(request.url)
   const hit = siteIdOf(url.pathname, cfg.base)
   if (!hit) return null
   const head = request.method === 'HEAD'
-  const amaId = amaIdOf(hit.id)
-  const index = amaId ? await shardIndex(assets, url.origin, cfg) : null
-  const bucket = amaId && index ? bucketOf(amaId, index.n) : null
-  if (amaId === null || index === null || bucket === null) return notFound(head)
-  const data = await shard(assets, url.origin, shardPath(cfg.assets, bucket), index.edition)
-  const payload = data && Object.hasOwn(data, amaId) ? data[amaId] : undefined
-  if (payload === undefined || payload === null || typeof payload !== 'object') return notFound(head)
-
-  const p = payload as Record<string, unknown>
+  const p = await findPayload(assets, url.origin, cfg, hit.id)
+  if (!p) return notFound(head)
+  const payload = p
   const slug = typeof p.slug === 'string' ? p.slug : ''
   const canonical = canonicalPath(cfg.base, slug, hit.id)
   if (hit.slug !== canonical.slice(cfg.base.length + 2)) {
@@ -117,7 +122,7 @@ export async function handleSite(request: Request, assets: Assets, cfg: SiteConf
   }
 
   const noindex = url.hostname !== cfg.host
-  const etag = `"${etagPart(p.edition)}-${hit.id}${noindex ? '-n' : ''}"`
+  const etag = `"${etagPart(p.edition)}-${hit.id}${noindex ? '-n' : ''}${cfg.hero ? '-h' : ''}"`
   const headers: Record<string, string> = {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': PAGE_CACHE,
@@ -128,7 +133,7 @@ export async function handleSite(request: Request, assets: Assets, cfg: SiteConf
   if (match && match.split(',').some((t) => t.trim().replace(/^W\//, '') === etag)) {
     return new Response(null, { status: 304, headers })
   }
-  const opts: RenderOptions = { ...cfg, noindex }
+  const opts: RenderOptions = { base: cfg.base, assets: cfg.assets, host: cfg.host, noindex, hero: cfg.hero === true }
   const html = renderSite(payload, opts)
   const bytes = new TextEncoder().encode(html)
   headers['Content-Length'] = String(bytes.byteLength)
