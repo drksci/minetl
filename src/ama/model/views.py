@@ -37,9 +37,17 @@ SCHEMAS = {
                           ("tenure_id", _s)]),
     "workings_summary": pa.schema([("ama_id", _s), ("working_type", _s), ("realm", _s), ("stated_presence", _s), ("stated_count", _i), ("positioned_count", _i),
                                    ("positioned_count_nearest", _i), ("min_depth_m", _f), ("max_depth_m", _f), ("remediated_count", _i)]),
+    "texts": pa.schema([("ama_id", _s), ("text_kind", _s), ("text", _s), ("source_id", _s), ("record_id", _s), ("provenance", _s), ("confidence", pa.float32())]),
+    "orientations": pa.schema([("ama_id", _s), ("structure", _s), ("measure", _s), ("degrees", _f), ("source_id", _s), ("provenance", _s), ("confidence", pa.float32())]),
+    "tenures": pa.schema([("ama_id", _s), ("tenure_id", _s), ("tenure_type", _s), ("number", _s), ("historic", pa.bool_()), ("valid_from", _d), ("valid_to", _d),
+                          ("source_id", _s)]),
+    "doubtful": pa.schema([("ama_id", _s), ("attribute", _s), ("value", _f), ("unit", _s), ("check_id", _s), ("source_id", _s), ("record_id", _s)]),
 }
+WITHHELD_TEXT_NOTE = "publish:false"  # PERSONAL NOTES and ABORIGINAL SIGNIFICANT SITE texts (SPEC-MODEL M14): never in a view
 KEYS = {"activities": ["ama_id", "activity_id", "commodity"], "measures": ["ama_id", "measure_id", "commodity"], "documents": ["ama_id", "document_id", "role"],
-        "parties": ["ama_id", "party_id", "via", "tenure_id", "role"], "workings_summary": ["ama_id", "working_type"]}
+        "parties": ["ama_id", "party_id", "via", "tenure_id", "role"], "workings_summary": ["ama_id", "working_type"],
+        "texts": ["ama_id", "text_kind", "record_id", "text"], "orientations": ["ama_id", "structure", "measure", "degrees", "source_id"],
+        "tenures": ["ama_id", "tenure_id"], "doubtful": ["ama_id", "attribute", "record_id", "value"]}
 
 
 def _read(st, path: str) -> pa.Table | None:
@@ -218,6 +226,30 @@ def compile_views(st=None, gold_dir=None) -> dict[str, pa.Table]:
             c["max_depth_m"] = depth if c["max_depth_m"] is None else max(c["max_depth_m"], depth)
         c["remediated_count"] += rem == "REMEDIATED"
     out["workings_summary"] = list(ws.values())
+    # texts (narrative, withholding applied), orientations, doubtful values (statements a check failed)
+    for sid, rows in site_stm.items():
+        g = ama(sid)
+        if g is None:
+            continue
+        for s_ in rows:
+            src = (s_["evidence"] or "").split("/", 1)[0] or None
+            if s_["attribute"] == "narrative" and s_["rank"] != "deprecated" and s_["note"] != WITHHELD_TEXT_NOTE and s_["x_text"]:
+                out["texts"].append({"ama_id": g, "text_kind": s_["x_kind"], "text": s_["x_text"], "source_id": src, "record_id": s_["record_id"],
+                                     "provenance": s_["provenance"], "confidence": s_["confidence"]})
+            elif s_["attribute"] == "orientation" and s_["rank"] != "deprecated" and s_["q_value"] is not None:
+                out["orientations"].append({"ama_id": g, "structure": (s_["of_term"] or "").split(":", 1)[-1] or None, "measure": s_["emit_key"],
+                                            "degrees": s_["q_value"], "source_id": src, "provenance": s_["provenance"], "confidence": s_["confidence"]})
+            for c in s_["checks_failed"] or []:
+                out["doubtful"].append({"ama_id": g, "attribute": s_["attribute"], "value": s_["q_value"], "unit": s_["q_unit"], "check_id": c,
+                                        "source_id": src, "record_id": s_["record_id"]})
+    tens = {r["tenure_id"]: r for t in [_all(st, "tenures/")] if t is not None for r in t.to_pylist()}
+    seen = set()
+    for r in rels:
+        if r["relation"] != "site_tenure" or (g := ama(r["from_id"])) is None or (t := tens.get(r["to_id"])) is None or (g, t["tenure_id"]) in seen:
+            continue
+        seen.add((g, t["tenure_id"]))
+        out["tenures"].append({"ama_id": g, "tenure_id": t["tenure_id"], "tenure_type": t["tenure_type"], "number": t["number"], "historic": t["historic"],
+                               "valid_from": r["valid_from"], "valid_to": r["valid_to"], "source_id": (r["evidence"] or "").split("/", 1)[0] or None})
     res = {}
     for k, rows in out.items():
         res[k] = S.table(rows, SCHEMAS[k], KEYS[k])
@@ -239,7 +271,11 @@ def write_views(views: dict[str, pa.Table], st=None) -> dict[str, int]:
             parts[(c or "_", r or "_")].append(i)
         for (c, r), idx in sorted(parts.items()):
             part = t.take(pa.array(idx, pa.int64()))
-            st.write(f"ama://views/{name}/{c}/{r}.parquet", S.to_parquet_bytes(part))
+            body = S.to_parquet_bytes(part)
+            st.write(f"ama://views/{name}/{c}/{r}.parquet", body)
+            d = config.DATA / "gold" / "views" / name / c  # committed beside gold: pages and the explorer read them (SPEC-MODEL 9.3)
+            d.mkdir(parents=True, exist_ok=True)
+            (d / f"{r}.parquet").write_bytes(body)
             out[f"{name}/{c}/{r}"] = part.num_rows
     return out
 
