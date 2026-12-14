@@ -16,6 +16,8 @@ like drksci.com, and does not couple its release cadence or data size to the mai
 >   redirect (`_redirects`). Hashed app files are immutable; data is cached five minutes; pages revalidate.
 > - Config is `apps/web/wrangler.jsonc`. Production routes are `drksci.com/dossier-ama`,
 >   `drksci.com/dossier-ama-*` and `drksci.com/dossier-ama/*` (still owner-applied, manual run only).
+>   Amended 2026-12-14: the three routes are now the single pattern `drksci.com/dossier-ama*`, because an exact route does
+>   not match a URL with a query string (`/dossier-ama?utm_source=x` reached the main site and was a 404).
 > - The Cloudflare Vite plugin picks the Wrangler environment **at build time**: `CLOUDFLARE_ENV=production
 >   npm run build` writes the Worker `drksci-ama-dossier-production` with the routes into `dist/server/`;
 >   `wrangler deploy --env production` against the default build changes nothing (the deploy config is
