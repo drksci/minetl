@@ -182,6 +182,12 @@ rules:
       ^(?P<op><|>)?\s*(?P<a>\d[\d ]*(?:\.\d+)?)\s*(?:-\s*(?P<b>\d[\d ]*(?:\.\d+)?))?\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONNES)$
       (spaces inside numbers are thousands separators). < gives q_max with qualifier lt; > q_min with gt; a-b a range.
     measured: {data: layer 12 bronze, values: 20976, distinct: 100, shapes_matched: 13, shapes_total: 13}
+  - id: size_band_v2
+    version: 2
+    kind: extraction
+    output: main_commodity_size
+    rule: as size_band_v1, and the unit MILLION TONES (the publisher's spelling) reads as MILLION TONNES; the original text is kept in the statement (lead's decision 2026-12-14)
+    measured: {data: "MiningResources layers 12, 2, 101 to 105 and the 2017 Location", added_over_v1: 3, layer_104_million_tones: 3}
   - id: location_note_v1
     version: 1
     kind: extraction

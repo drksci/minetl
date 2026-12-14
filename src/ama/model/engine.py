@@ -494,15 +494,16 @@ def _rule_size_band(run, row, subj, kind, col, line, attrs):
     pre = tuple(line.get("strip_prefix") or ())
     if " ".join(str(v).upper().split()) in {x.upper() for x in pre}:
         return  # the size word alone (150 rows of the 2017 Location): no band stated; the word repeats Deposit Size
-    b = r_work.size_band(str(v), pre)
+    rule = line.get("rule", "size_band_v2")
+    b = r_work.size_band(str(v), pre, 2 if rule == "size_band_v2" else 1)
     if b is None:
-        run.count_unhandled("size_band_v1")
+        run.count_unhandled(rule)
         return
     if b["qualifier"] == "eq":
         val = S.quantity(b["value"], b["unit"], "eq", "t")
     else:
         val = S.quantity(None, b["unit"], b["qualifier"], "t", vmin=b["vmin"], vmax=b["vmax"])
-    run.emit(row, subj, kind, "main_commodity_size", val, col, line, original=str(v).strip(), provenance="derived", rule="size_band_v1")
+    run.emit(row, subj, kind, "main_commodity_size", val, col, line, original=str(v).strip(), provenance="derived", rule=rule)
 
 
 def _rule_working_flag(run, row, subj, kind, col, line, attrs):
@@ -641,6 +642,7 @@ RULE_HANDLERS = {
     "resource_items_v1": _rule_resource_items,
     "commodity_list_v1": _rule_commodity_list,
     "size_band_v1": _rule_size_band,
+    "size_band_v2": _rule_size_band,
     "working_flag_v1": _rule_working_flag,
     "host_rock_split_v1": _rule_host_rock,
 }

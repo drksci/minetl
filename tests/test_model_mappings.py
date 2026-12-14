@@ -59,7 +59,6 @@ DECLARED_UNHANDLED = {
     ("au_qld_minocc_db", "Explorer", "tenure_ref_v1"): 13,           # rules.yaml tenure_ref_v1 unhandled 13
     ("au_qld_minocc_db", "Production", "production_items_v1"): 2,    # rules.yaml production_items_v1 unparsed_rows 2
     ("au_qld_minocc_db", "OreObs", "route_null:VALUE"): 29,          # mapping: "29 null (no statement, counted)"
-    ("au_qld_miningresources", "104", "size_band_v1"): 3,            # "MILLION TONES" (publisher's spelling): reported to the lead
 }
 
 

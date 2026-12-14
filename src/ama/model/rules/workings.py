@@ -10,6 +10,7 @@ WORKING_FLAG_V1 = 1
 HOST_ROCK_SPLIT_V1 = 1
 COMMODITY_LIST_V1 = 1
 SIZE_BAND_V1 = 1
+SIZE_BAND_V2 = 2  # v2: MILLION TONES (the publisher's spelling on 3 coal rows) reads as MILLION TONNES (lead, 2026-12-14)
 
 
 def working_flag(value) -> dict | None:
@@ -59,12 +60,12 @@ def commodity_list(text: str | None, sep: str | None = ";") -> list[dict]:
     return out
 
 
-_BAND = re.compile(r"^(?P<op><|>)?\s*(?P<a>\d[\d ]*(?:\.\d+)?)\s*(?:-\s*(?P<b>\d[\d ]*(?:\.\d+)?))?\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONNES)$")
+_BAND = re.compile(r"^(?P<op><|>)?\s*(?P<a>\d[\d ]*(?:\.\d+)?)\s*(?:-\s*(?P<b>\d[\d ]*(?:\.\d+)?))?\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONN?ES)$")
 _UNIT = {"TONNE": "t", "TONNES": "t", "T": "t", "BARRELS": "[bbl_us]", "BILLION BARRELS": "[bbl_us]", "MILLION TONNES": "t"}
 _SCALE = {"BILLION BARRELS": 1e9, "MILLION TONNES": 1e6}
 
 
-def size_band(text: str | None, strip_prefix: tuple[str, ...] = ()) -> dict | None:
+def size_band(text: str | None, strip_prefix: tuple[str, ...] = (), version: int = 2) -> dict | None:
     """The size band of 'main_occur_size_def' (live) or 'Main Commodity Size' (2017: the leading size word removed).
     Returns {qualifier, vmin, vmax, unit} (spaces inside numbers are thousands separators); None when the text is not
     of the shape. `<` gives vmax with qualifier lt; `>` vmin with gt; `a-b` a range."""
@@ -79,9 +80,13 @@ def size_band(text: str | None, strip_prefix: tuple[str, ...] = ()) -> dict | No
     if not m:
         return None
     num = lambda x: float(x.replace(" ", ""))  # noqa: E731
-    scale = _SCALE.get(m.group("u"), 1.0)
+    if m.group("u") == "MILLION TONES":
+        if version < 2:
+            return None
+    u = "MILLION TONNES" if m.group("u") == "MILLION TONES" else m.group("u")
+    scale = _SCALE.get(u, 1.0)
     a, b = num(m.group("a")) * scale, (num(m.group("b")) * scale if m.group("b") else None)
-    unit = _UNIT[m.group("u")]
+    unit = _UNIT[u]
     if m.group("op") == "<":
         return {"qualifier": "lt", "vmin": None, "vmax": a, "unit": unit}
     if m.group("op") == ">":

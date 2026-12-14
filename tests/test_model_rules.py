@@ -33,7 +33,7 @@ def test_rule_versions_match_the_registry():
     reg = registry.load()
     pairs = {"production_items_v1": p.PRODUCTION_ITEMS_V1, "ore_amount_v1": p.ORE_AMOUNT_V1, "production_date_v1": p.PRODUCTION_DATE_V1,
              "resource_ore_v1": r.RESOURCE_ORE_V1, "resource_items_v1": r.RESOURCE_ITEMS_V1, "reporting_code_from_year_v1": r.REPORTING_CODE_FROM_YEAR_V1,
-             "working_flag_v1": w.WORKING_FLAG_V1, "host_rock_split_v1": w.HOST_ROCK_SPLIT_V1, "commodity_list_v1": w.COMMODITY_LIST_V1, "size_band_v1": w.SIZE_BAND_V1,
+             "working_flag_v1": w.WORKING_FLAG_V1, "host_rock_split_v1": w.HOST_ROCK_SPLIT_V1, "commodity_list_v1": w.COMMODITY_LIST_V1, "size_band_v1": w.SIZE_BAND_V1, "size_band_v2": w.SIZE_BAND_V2,
              "doc_ref_v1": d.DOC_REF_V1, "tenure_ref_v1": d.TENURE_REF_V1, "biblio_type_v1": d.BIBLIO_TYPE_V1, "depth_phrase_v1": t.DEPTH_PHRASE_V1,
              "location_note_v1": t.LOCATION_NOTE_V1, "old_tenure_v1": t.OLD_TENURE_V1, "mining_field_v1": t.MINING_FIELD_V1, "url_v1": t.URL_V1,
              "text_join_v1": t.TEXT_JOIN_V1, "name_key_v1": names.NAME_KEY_V1, "name_fold_v1": names.NAME_FOLD_V1, "party_kind_v1": names.PARTY_KIND_V1}

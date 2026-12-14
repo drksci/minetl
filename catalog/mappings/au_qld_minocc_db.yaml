@@ -93,7 +93,7 @@ tables:
       Data Date: {map: record_updated, period: {precision: day}}     # 1967 to 2017; 2 null
       Location Accuracy (m): {part_of: LAT94}                        # 28 distinct values, metres; 18 null
       Main Commodity: {map: primary_commodity_code, term: {by_name: commodity}, note: "a name (GOLD, TIN / TUNGSTEN ...), 108 distinct; folded by commodity names as sitepages folds today"}
-      Main Commodity Size: {map: main_commodity_size, rule: size_band_v1, strip_prefix: [VERY SMALL, SMALL, MEDIUM, LARGE, GIANT], note: "the leading size word repeats Deposit Size"}
+      Main Commodity Size: {map: main_commodity_size, rule: size_band_v2, strip_prefix: [VERY SMALL, SMALL, MEDIUM, LARGE, GIANT], note: "the leading size word repeats Deposit Size"}
       All Commodities: {map: [commodity_codes, commodity], rule: commodity_list_v1, sep: whitespace, crosswalk: commodity_code}
       Map Name (100,000): {relate: {kind: place, place_kind: MAP_SHEET, key: "sheet100k-{value}", relation: site_place}}
       WORK_EXTENT: {text: {kind: WORK_EXTENT, facets: [{mode: rule, rule: dimensions_v1, attributes: [depth_m, length_m, width_m], max_valid: {depth_m: 2500, length_m: 20000, width_m: 5000}, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}}, {mode: display}]}}
