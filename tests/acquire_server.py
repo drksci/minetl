@@ -64,6 +64,7 @@ class Upstream:
         self.pkg_challenge = True     # /pkg/file.zip answers 202 + x-amzn-waf-action
         self.wfs_nofields = False     # DescribeFeatureType only includes an external schema (GeoSciML app-schema)
         self.wfs_dupes = False        # the feature ids repeat across pages
+        self.dspace_grow = 0          # items the DSpace collection gained since the snapshot cut-off
         self.ckan_repeat = False      # the CKAN repeats a record on its second page
         self.requests: list[str] = []
 
@@ -141,8 +142,12 @@ class Upstream:
     def dspace(self, q: dict):
         """A DSpace collection of 5 items. `size` and `page` as DSpace 7 takes them."""
         size, page = int(q.get("size", 20)), int(q.get("page", 0))
-        items = [{"uuid": f"u{i}", "name": f"item {i}", "metadata": {"dc.title": [{"value": f"Report {i}"}]}} for i in range(5)][page * size:(page + 1) * size]
-        body = {"_embedded": {"searchResult": {"page": {"number": page, "size": size, "totalElements": 5},
+        items = [{"uuid": f"u{i}", "name": f"item {i}", "metadata": {"dc.title": [{"value": f"Report {i}"}]}} for i in range(5 + self.dspace_grow)]
+        if "query" in q:  # a snapshot: the items added while the fetch ran (the last `dspace_grow`) are accessioned after the cut-off
+            items = items[:5]
+        total = len(items)
+        items = items[page * size:(page + 1) * size]
+        body = {"_embedded": {"searchResult": {"page": {"number": page, "size": size, "totalElements": total},
                                                "_embedded": {"objects": [{"_embedded": {"indexableObject": x}} for x in items]}}}}
         return 200, {"Content-Type": "application/json"}, json.dumps(body).encode()
 

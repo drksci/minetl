@@ -58,11 +58,22 @@ def _ckan(product: dict, http: Http, name: str, start: int, rows: int) -> dict:
     return res["result"]
 
 
-def _dspace(product: dict, http: Http, name: str, page: int, size: int) -> dict:
+def _dspace(product: dict, http: Http, name: str, page: int, size: int, cut: str | None = None) -> dict:
     scope = product["searches"][name]["scope"]
-    res = http.get_json(_qs(product["url"], "discover/search/objects"),
-                        {"scope": scope, "dsoType": "ITEM", "page": page, "size": size, "sort": "dc.date.accessioned,ASC"})
+    params = {"scope": scope, "dsoType": "ITEM", "page": page, "size": size, "sort": "dc.date.accessioned,ASC"}
+    if cut:  # a snapshot: only items accessioned before the cut-off, so a collection that grows during a long fetch still adds up
+        params["query"] = f"dc.date.accessioned_dt:[* TO {cut}]"
+    res = http.get_json(_qs(product["url"], "discover/search/objects"), params)
     return res["_embedded"]["searchResult"]
+
+
+def _cut(product: dict) -> str | None:
+    """The snapshot cut-off (UTC, `snapshot_lag_hours` before now, so the portal's index has caught up), or None."""
+    hours = product.get("snapshot_lag_hours")
+    if hours is None:
+        return None
+    import datetime as dt
+    return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=float(hours))).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _search_tables(product: dict, http: Http) -> list[Table]:
@@ -72,8 +83,9 @@ def _search_tables(product: dict, http: Http) -> list[Table]:
         if ckan:
             n, key = int(_ckan(product, http, name, 0, 0)["count"]), "id"
         else:
-            n, key = int(_dspace(product, http, name, 0, 1)["page"]["totalElements"]), "uuid"
-        out.append(Table(id=safe_id(name), name=spec.get("name", name), rows=n, key=key, extra={"search": name}))
+            cut = _cut(product)
+            n, key = int(_dspace(product, http, name, 0, 1, cut)["page"]["totalElements"]), "uuid"
+        out.append(Table(id=safe_id(name), name=spec.get("name", name), rows=n, key=key, extra={"search": name, "cut": cut if not ckan else None}))
     return out
 
 
@@ -84,7 +96,7 @@ def _search_rows(product: dict, t: Table, http: Http) -> Iterator[dict]:
         if ckan:
             items = _ckan(product, http, name, got, size)["results"]
         else:
-            items = [o["_embedded"]["indexableObject"] for o in _dspace(product, http, name, got // size, size).get("_embedded", {}).get("objects", [])]
+            items = [o["_embedded"]["indexableObject"] for o in _dspace(product, http, name, got // size, size, t.extra.get("cut")).get("_embedded", {}).get("objects", [])]
         for x in items:
             if x[t.key] in seen:
                 raise ValueError(f"{t.id}: the portal repeated {t.key} {x[t.key]} while paging; the count check cannot be trusted")

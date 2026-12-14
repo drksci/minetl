@@ -718,6 +718,7 @@ au_nt_gemis_mex:
   mode: "dspace_search"
   page_size: 100
   pause: 1.0
+  snapshot_lag_hours: 2
   searches: {"mex_reports": {"scope": "26e21407-f0e6-461a-8b00-e671358d9b1d", "name": "Minerals Exploration Reports (MEX), collection 1/3"}}
   access_step: 1   # the ladder starts here (D83); 1 = plain request
   tables: all

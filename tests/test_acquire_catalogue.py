@@ -62,6 +62,16 @@ def test_dspace_search_pages_a_collection(up):
     assert [r["uuid"] for r in a.fetch(p, t, http()).rows] == [f"u{i}" for i in range(5)]
 
 
+def test_a_dspace_snapshot_counts_and_fetches_the_same_items_while_the_collection_grows(up):
+    up.dspace_grow = 3
+    p = up.product("package", mode="dspace_search", searches={"reports": {"scope": "abc"}}, page_size=2, snapshot_lag_hours=1)
+    a = adapters.get("package")
+    (t,) = a.discover(p, http())
+    assert t.rows == 5 and len(list(a.fetch(p, t, http()).rows)) == 5
+    live = up.product("package", mode="dspace_search", searches={"reports": {"scope": "abc"}}, page_size=2)
+    assert a.discover(live, http())[0].rows == 8  # without a snapshot the count is the live one
+
+
 def test_a_search_product_lands_counted_and_a_rerun_skips_it(up, tmp_path):
     p = up.product("package", mode="ckan_search", searches=CKAN, page_size=3, family="documents")
     store = evidence.evidence_store(str(tmp_path / "ev"))

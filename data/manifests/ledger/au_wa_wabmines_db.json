@@ -1,0 +1,52 @@
+{
+ "excluded": {},
+ "problems": [],
+ "product": "au_wa_wabmines_db",
+ "reasons": [
+  "excluded_table",
+  "duplicate_row",
+  "no_key",
+  "failed_check",
+  "outside_country",
+  "withheld_by_licence",
+  "no_rule_yet",
+  "budget_reached",
+  "publisher_count_mismatch"
+ ],
+ "tables": {
+  "ABM_AbandonedMines_GDA2020_DB/DATABASES/CSV/wabmines_GDA2020.csv": {
+   "stages": [
+    {
+     "count": 192523,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 192523,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 192523,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 192523,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  }
+ },
+ "totals": {
+  "excluded_tables": 0,
+  "rows_by_stage": {
+   "discovered": 192523,
+   "fetched": 192523,
+   "persisted": 192523,
+   "staged": 192523
+  },
+  "tables": 1
+ }
+}
