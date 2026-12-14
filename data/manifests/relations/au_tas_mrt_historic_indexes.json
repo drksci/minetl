@@ -1,0 +1,785 @@
+{
+ "candidate_keys": {
+  "28": [
+   "MAP_VERSION_ID",
+   "MAP_ID",
+   "TITLE",
+   "DETAILS"
+  ],
+  "29": [
+   "MAP_VERSION_ID",
+   "MAP_NUMBER",
+   "MAP_ID",
+   "TITLE",
+   "DETAILS"
+  ],
+  "30": [
+   "MAP_VERSION_ID",
+   "MAP_ID",
+   "TITLE",
+   "DETAILS"
+  ],
+  "31": [
+   "MAP_VERSION_ID",
+   "MAP_NUMBER",
+   "MAP_ID",
+   "DETAILS"
+  ],
+  "32": [
+   "MAP_VERSION_ID",
+   "MAP_NUMBER",
+   "MAP_ID",
+   "TITLE",
+   "DETAILS"
+  ]
+ },
+ "declared": [],
+ "inputs": "1fbb9cbcda9792d2c3b28c012e3ffb6af2496722506d916d8872a644a127d54a",
+ "measured": [
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "28"
+   },
+   "child_distinct": 32,
+   "child_rows": 32,
+   "child_rows_matched": 32,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 32,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "15"
+   },
+   "parent_distinct": 32,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "28"
+   },
+   "child_distinct": 32,
+   "child_rows": 32,
+   "child_rows_matched": 32,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 32,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "15"
+   },
+   "parent_distinct": 32,
+   "row_match_rate": 1.0,
+   "span_ratio": 1.0,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "28"
+   },
+   "child_distinct": 29,
+   "child_rows": 32,
+   "child_rows_matched": 29,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.8966,
+   "matched_distinct": 26,
+   "name_similar": true,
+   "normalisation": "digits",
+   "parent": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "32"
+   },
+   "parent_distinct": 116,
+   "row_match_rate": 0.9062,
+   "span_ratio": null,
+   "unmatched_child_distinct": 3,
+   "unmatched_child_rows": 3,
+   "unmatched_parent_distinct": 90
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "28"
+   },
+   "child_distinct": 29,
+   "child_rows": 32,
+   "child_rows_matched": 29,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.8966,
+   "matched_distinct": 26,
+   "name_similar": true,
+   "normalisation": "digits",
+   "parent": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "19"
+   },
+   "parent_distinct": 116,
+   "row_match_rate": 0.9062,
+   "span_ratio": null,
+   "unmatched_child_distinct": 3,
+   "unmatched_child_rows": 3,
+   "unmatched_parent_distinct": 90
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "28"
+   },
+   "child_distinct": 32,
+   "child_rows": 32,
+   "child_rows_matched": 32,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 32,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "15"
+   },
+   "parent_distinct": 32,
+   "row_match_rate": 1.0,
+   "span_ratio": 1.0,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "TITLE",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "28"
+   },
+   "child_distinct": 32,
+   "child_rows": 32,
+   "child_rows_matched": 32,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 32,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "TITLE",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "15"
+   },
+   "parent_distinct": 32,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "29"
+   },
+   "child_distinct": 38,
+   "child_rows": 38,
+   "child_rows_matched": 38,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 38,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "16"
+   },
+   "parent_distinct": 38,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "29"
+   },
+   "child_distinct": 38,
+   "child_rows": 38,
+   "child_rows_matched": 38,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 38,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "16"
+   },
+   "parent_distinct": 38,
+   "row_match_rate": 1.0,
+   "span_ratio": 1.0,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "29"
+   },
+   "child_distinct": 38,
+   "child_rows": 38,
+   "child_rows_matched": 38,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 38,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "16"
+   },
+   "parent_distinct": 38,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "29"
+   },
+   "child_distinct": 38,
+   "child_rows": 38,
+   "child_rows_matched": 33,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.8684,
+   "matched_distinct": 33,
+   "name_similar": true,
+   "normalisation": "digits",
+   "parent": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "32"
+   },
+   "parent_distinct": 116,
+   "row_match_rate": 0.8684,
+   "span_ratio": null,
+   "unmatched_child_distinct": 5,
+   "unmatched_child_rows": 5,
+   "unmatched_parent_distinct": 83
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "29"
+   },
+   "child_distinct": 38,
+   "child_rows": 38,
+   "child_rows_matched": 33,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.8684,
+   "matched_distinct": 33,
+   "name_similar": true,
+   "normalisation": "digits",
+   "parent": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "19"
+   },
+   "parent_distinct": 116,
+   "row_match_rate": 0.8684,
+   "span_ratio": null,
+   "unmatched_child_distinct": 5,
+   "unmatched_child_rows": 5,
+   "unmatched_parent_distinct": 83
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "29"
+   },
+   "child_distinct": 38,
+   "child_rows": 38,
+   "child_rows_matched": 38,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 38,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "16"
+   },
+   "parent_distinct": 38,
+   "row_match_rate": 1.0,
+   "span_ratio": 1.0,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "TITLE",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "29"
+   },
+   "child_distinct": 38,
+   "child_rows": 38,
+   "child_rows_matched": 38,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 38,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "TITLE",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "16"
+   },
+   "parent_distinct": 38,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "30"
+   },
+   "child_distinct": 219,
+   "child_rows": 219,
+   "child_rows_matched": 216,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9863,
+   "matched_distinct": 216,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "17"
+   },
+   "parent_distinct": 216,
+   "row_match_rate": 0.9863,
+   "span_ratio": null,
+   "unmatched_child_distinct": 3,
+   "unmatched_child_rows": 3,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "30"
+   },
+   "child_distinct": 219,
+   "child_rows": 219,
+   "child_rows_matched": 216,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9863,
+   "matched_distinct": 216,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "17"
+   },
+   "parent_distinct": 216,
+   "row_match_rate": 0.9863,
+   "span_ratio": 1.0,
+   "unmatched_child_distinct": 3,
+   "unmatched_child_rows": 3,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "30"
+   },
+   "child_distinct": 219,
+   "child_rows": 219,
+   "child_rows_matched": 216,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9863,
+   "matched_distinct": 216,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "17"
+   },
+   "parent_distinct": 216,
+   "row_match_rate": 0.9863,
+   "span_ratio": 1.0,
+   "unmatched_child_distinct": 3,
+   "unmatched_child_rows": 3,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "TITLE",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "30"
+   },
+   "child_distinct": 219,
+   "child_rows": 219,
+   "child_rows_matched": 216,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9863,
+   "matched_distinct": 216,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "TITLE",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "17"
+   },
+   "parent_distinct": 216,
+   "row_match_rate": 0.9863,
+   "span_ratio": null,
+   "unmatched_child_distinct": 3,
+   "unmatched_child_rows": 3,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "31"
+   },
+   "child_distinct": 218,
+   "child_rows": 218,
+   "child_rows_matched": 217,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9954,
+   "matched_distinct": 217,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "18"
+   },
+   "parent_distinct": 224,
+   "row_match_rate": 0.9954,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 1,
+   "unmatched_parent_distinct": 7
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "31"
+   },
+   "child_distinct": 218,
+   "child_rows": 218,
+   "child_rows_matched": 217,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9954,
+   "matched_distinct": 217,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "18"
+   },
+   "parent_distinct": 224,
+   "row_match_rate": 0.9954,
+   "span_ratio": 0.7743,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 1,
+   "unmatched_parent_distinct": 7
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "31"
+   },
+   "child_distinct": 218,
+   "child_rows": 218,
+   "child_rows_matched": 217,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9954,
+   "matched_distinct": 217,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "18"
+   },
+   "parent_distinct": 224,
+   "row_match_rate": 0.9954,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 1,
+   "unmatched_parent_distinct": 7
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "31"
+   },
+   "child_distinct": 218,
+   "child_rows": 218,
+   "child_rows_matched": 216,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9908,
+   "matched_distinct": 216,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "18"
+   },
+   "parent_distinct": 224,
+   "row_match_rate": 0.9908,
+   "span_ratio": 0.7742,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 2,
+   "unmatched_parent_distinct": 8
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "32"
+   },
+   "child_distinct": 139,
+   "child_rows": 139,
+   "child_rows_matched": 139,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 139,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "DETAILS",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "19"
+   },
+   "parent_distinct": 139,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "32"
+   },
+   "child_distinct": 139,
+   "child_rows": 139,
+   "child_rows_matched": 139,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 139,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "19"
+   },
+   "parent_distinct": 139,
+   "row_match_rate": 1.0,
+   "span_ratio": 1.0,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "32"
+   },
+   "child_distinct": 139,
+   "child_rows": 139,
+   "child_rows_matched": 139,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 139,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_NUMBER",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "19"
+   },
+   "parent_distinct": 139,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "32"
+   },
+   "child_distinct": 139,
+   "child_rows": 139,
+   "child_rows_matched": 139,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 139,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MAP_VERSION_ID",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "19"
+   },
+   "parent_distinct": 139,
+   "row_match_rate": 1.0,
+   "span_ratio": 1.0,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "TITLE",
+    "product": "au_tas_mrt_historic_indexes",
+    "table": "32"
+   },
+   "child_distinct": 139,
+   "child_rows": 139,
+   "child_rows_matched": 139,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 1.0,
+   "matched_distinct": 139,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "TITLE",
+    "product": "au_tas_mrt_map_indexes",
+    "table": "19"
+   },
+   "parent_distinct": 139,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  }
+ ],
+ "not_staged_here": [
+  "au_qld_abandonedmines",
+  "au_qld_miningresources"
+ ],
+ "pairs": {
+  "cap_reached": false,
+  "screened_out_by_size": 4029,
+  "tested": 4526
+ },
+ "product": "au_tas_mrt_historic_indexes",
+ "relate_version": 1,
+ "thresholds": {
+  "accept_rate": 0.8,
+  "min_distinct": 10,
+  "min_matched": 10,
+  "strong_rate": 0.98
+ }
+}
