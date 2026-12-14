@@ -88,37 +88,61 @@ export function canonicalPath(base: string, slug: string, id: string): string {
 function facts(b: Obj): string {
   const rows = arr(b.rows).map(obj)
   if (!rows.length) return ''
-  const known = rows.some((r) => str(r.source) || str(r.date))
+  // one source for every row is said once under the table, not on each row
+  const shared = sameValue(rows.map((r) => str(r.source)))
+  const how = (r: Obj) => [shared ? '' : str(r.source), str(r.date)].filter(Boolean).join(', ')
+  const known = rows.some((r) => how(r))
   const body = rows.map((r) => {
     const doubtful = r.doubtful === true
     const note = str(r.note) ? `<span class="why">${esc(r.note)}</span>` : ''
     const value = doubtful
       ? `<td class="value"><span class="flag">Doubtful</span> <span class="v">${esc(r.value)}</span>${note}</td>`
       : `<td class="value">${esc(r.value)}${note}</td>`
-    const how = known ? `<td class="how">${esc([str(r.source), str(r.date)].filter(Boolean).join(', '))}</td>` : ''
-    return `<tr${doubtful ? ' class="doubtful"' : ''}><th scope="row">${esc(r.label)}</th>${value}${how}</tr>`
+    const cell = known ? `<td class="how">${esc(how(r))}</td>` : ''
+    return `<tr${doubtful ? ' class="doubtful"' : ''}><th scope="row">${esc(r.label)}</th>${value}${cell}</tr>`
   }).join('')
   const head = `<thead><tr><th scope="col">Fact</th><th scope="col">Value</th>${known ? '<th scope="col">Source</th>' : ''}</tr></thead>`
-  return `<table class="facts site-facts">${head}<tbody>${body}</tbody></table>`
+  return `<table class="facts site-facts">${head}<tbody>${body}</tbody></table>${sourceNote(shared)}`
+}
+
+/** The one value every entry has, or '' when they differ or are empty. */
+function sameValue(values: string[]): string {
+  return values.length > 0 && values[0] && values.every((v) => v === values[0]) ? values[0] : ''
+}
+
+function sourceNote(source: string): string {
+  return source ? `<p class="note source">Source: ${esc(source)}</p>` : ''
 }
 
 function table(b: Obj): string {
-  const columns = arr(b.columns)
-  const rows = arr(b.rows).map(arr)
+  let columns = arr(b.columns)
+  let rows = arr(b.rows).map(arr)
   if (!columns.length && !rows.length) return ''
+  // a last "Source" column with one value in every row is said once under the table
+  const last = columns.length - 1
+  const shared = last >= 0 && str(columns[last]).toLowerCase() === 'source' && rows.every((r) => r.length === columns.length)
+    ? sameValue(rows.map((r) => str(r[last]))) : ''
+  if (shared) {
+    columns = columns.slice(0, last)
+    rows = rows.map((r) => r.slice(0, last))
+  }
   const caption = str(b.caption)
   const head = columns.length ? `<thead><tr>${columns.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>` : ''
   const body = rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
   const more = num(b.more)
   const label = caption ? ` aria-label="${esc(caption)}"` : ' aria-label="Table"'
   return `<div class="scroll" role="region" tabindex="0"${label}><table class="data">${caption ? `<caption>${esc(caption)}</caption>` : ''}${head}<tbody>${body}</tbody></table></div>`
-    + (more !== null && more > 0 ? `<p class="note">And ${esc(thousands(more))} more not shown.</p>` : '')
+    + (more !== null && more > 0 ? `<p class="note">And ${esc(thousands(more))} more not shown.</p>` : '') + sourceNote(shared)
 }
 
 function text(b: Obj): string {
   const paras = arr(b.paras).map(str).filter(Boolean)
   const attribution = str(b.attribution)
-  return paras.map((p) => `<p class="lede">${esc(p)}</p>`).join('') + (attribution ? `<p class="note attribution">${esc(attribution)}</p>` : '')
+  // a paragraph that begins with its kind ("Remarks: ...") shows the kind in bold
+  return paras.map((p) => {
+    const m = /^([A-Z][A-Za-z ]{0,30}): (.+)$/s.exec(p)
+    return m ? `<p class="lede"><b class="kind">${esc(m[1])}:</b> ${esc(m[2])}</p>` : `<p class="lede">${esc(p)}</p>`
+  }).join('') + (attribution ? `<p class="note attribution">${esc(attribution)}</p>` : '')
 }
 
 function list(b: Obj): string {
@@ -178,7 +202,7 @@ function documentHtml(o: RenderOptions, d: Doc): string {
     + '<span class="brand-mark" aria-hidden="true">AMA</span><span class="brand-name">Abandoned Mines Atlas</span></a>'
     + `<nav aria-label="Main"><a href="${explore}">Explorer</a><a href="${explore}#/sources">Sources</a>`
     + `<a href="${explore}#/data">Data</a><a href="${explore}#/about">About</a></nav></header>`
-    + `<main class="site">${d.body}</main>`
+    + `<main class="site" id="top">${d.body}</main>`
     + '<footer><p>Mine sites and mineral occurrences harmonised from open government datasets, each CC BY 4.0; attribution for every source '
     + `is on the <a href="${explore}#/sources">licences and sources</a> page. Not for navigation or safety decisions: old workings are `
     + `dangerous and positions can be wrong.${d.edition ? ` Edition <span class="nowrap">${esc(d.edition)}</span>.` : ''} <a href="https://drksci.com">drksci.com</a></p></footer></body></html>\n`
@@ -279,6 +303,7 @@ function renderV1(p: Obj, o: RenderOptions): string {
     + (notices.length ? `<ul class="notices" role="note">${notices.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
     + `<a class="cta" href="${esc(explorer)}">Open in the explorer</a>`
     + nav + sections + nearbyHtml(p) + sourcesHtml(p)
+    + (nav ? '<p class="totop"><a href="#top">Back to the top</a></p>' : '')
 
   const place = obj(p.place)
   const lat = num(place.lat)

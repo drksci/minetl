@@ -79,7 +79,10 @@ ul.items { max-width: var(--ds-measure-body); padding-left: var(--ds-space-4); }
 ul.items li { padding: var(--ds-space-1) 0; }
 ul.attrib .meta { color: var(--ds-color-mute); }
 table.site-facts td.value .why { display: block; color: var(--ds-color-mute); font-size: var(--ds-step--1); }
-table.site-facts td.how { color: var(--ds-color-mute); }
+table.site-facts td.how { color: var(--ds-color-mute); width: 30%; }
+p.note.source { margin-top: var(--ds-space-2); }
+p.totop { margin: var(--ds-space-5) 0 0; font-size: var(--ds-step--1); }
+.kind { font-weight: 600; }
 table.site-facts tr.doubtful td.value { border-left: var(--ds-line-bold) dashed var(--ds-pen-amber); padding-left: var(--ds-space-2); }
 table.site-facts tr.doubtful .v { color: var(--ds-color-mute); font-style: italic; text-decoration: underline dotted var(--ds-pen-amber); text-underline-offset: var(--ds-space-1); }
 table.site-facts .flag { font: 600 var(--ds-step--1)/1.3 var(--ds-font-mono); letter-spacing: var(--ds-tracking-label); text-transform: uppercase; color: var(--ds-pen-amber); }
@@ -88,6 +91,7 @@ table.site-facts .flag { font: 600 var(--ds-step--1)/1.3 var(--ds-font-mono); le
 table.data { border-collapse: collapse; width: 100%; font-size: var(--ds-step--1); font-variant-numeric: tabular-nums; }
 table.data caption { text-align: left; padding: var(--ds-space-2) var(--ds-space-3); color: var(--ds-color-mute); }
 table.data th, table.data td { text-align: left; padding: var(--ds-space-1) var(--ds-space-3); border-bottom: var(--ds-line-hair) solid var(--ds-color-hair); white-space: nowrap; vertical-align: top; }
+table.data td { white-space: normal; min-width: 4rem; max-width: 24rem; }
 table.data thead th { position: sticky; top: 0; background: var(--ds-color-paper); color: var(--ds-color-mute); font-weight: 500; box-shadow: inset 0 calc(var(--ds-line-hair) * -1) 0 var(--ds-color-hair); }
 .nowrap { white-space: nowrap; }
 table.site-facts { max-width: 52rem; }
@@ -98,5 +102,6 @@ table.site-facts { max-width: 52rem; }
   table.site-facts, table.site-facts tbody, table.site-facts tr, table.site-facts th, table.site-facts td { display: block; }
   table.site-facts tr { border-bottom: var(--ds-line-hair) solid var(--ds-color-hair); padding: var(--ds-space-2) 0; }
   table.site-facts th, table.site-facts td { border: 0; padding: 0; }
-  table.site-facts td.how { font-size: var(--ds-step--1); }
+  table.site-facts td.how { font-size: var(--ds-step--1); width: auto; }
+  nav.toc ul { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
 }

@@ -164,3 +164,20 @@ describe('measure', () => {
     console.log(`site renderer (Node, mean of 500):\n  ${rows.join('\n  ')}`)
   })
 })
+
+describe('sources said once', () => {
+  it('a source shared by every fact row, or a Source column with one value, is a note under the table', () => {
+    const facts = { t: 'facts', rows: [{ label: 'A', value: '1', source: 'S' }, { label: 'B', value: '2', source: 'S' }] }
+    const table = { t: 'table', columns: ['Year', 'Source'], rows: [['1901', 'S'], ['1902', 'S']] }
+    const mixed = { t: 'table', columns: ['Year', 'Source'], rows: [['1901', 'S'], ['1902', 'T']] }
+    const html = renderSite({ v: 1, id: 'AMA-AAAAAAAAAA', slug: 'x', title: 'X', sections: [{ id: 'a', title: 'A', blocks: [facts, table, mixed] }] }, OPTS)
+    expect(html).not.toContain('<th scope="col">Source</th><th') // facts: no Source column
+    expect(html.match(/<p class="note source">Source: S<\/p>/g)).toHaveLength(2)
+    expect(html).toContain('<td>1902</td><td>T</td>') // differing sources keep their column
+  })
+
+  it('a paragraph that begins with its kind shows the kind in bold', () => {
+    const html = renderSite({ v: 1, id: 'AMA-AAAAAAAAAA', slug: 'x', title: 'X', sections: [{ id: 'a', title: 'A', blocks: [{ t: 'text', paras: ['Remarks: worked <1900>.', 'no kind: here'] }] }] }, OPTS)
+    expect(html).toContain('<p class="lede"><b class="kind">Remarks:</b> worked &lt;1900&gt;.</p><p class="lede">no kind: here</p>')
+  })
+})
