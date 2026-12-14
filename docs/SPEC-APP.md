@@ -134,6 +134,13 @@ site pages.**
   RFC 4648 alphabet (`A`-`Z` = 0-25, `2`-`7` = 26-31), so Python and TypeScript compute it identically; `n` is
   chosen by the generator so no shard exceeds about 250 KB, and is printed with the shard count, the largest
   shard and the total. The pages manifest records each shard's hash; a run rewrites only changed shards.
+  Shard files are named by the bucket in decimal without padding (`<assets>/data/sites/17.json`); a shard's keys
+  are the full upper-case id (`AMA-XXXXXXXXXX`), sorted. A site's URL is `/<base>-<slug>-<id10>`, where `id10` is
+  the ten characters after `AMA-` in lower case (`/<base>-<id10>` for a site with no description); the payload's
+  `slug` is the description part alone. Measured 2026-12-14: n = 4,831 shards, largest 249,848 bytes, total
+  597,972,675 bytes for 136,376 payloads, about 7 minutes to generate. A payload may carry `"key_facts": [{label,
+  value, doubtful?}]` (at most 6, in the order primary commodity, status, kind of site, depth, years worked,
+  production or resource, document count, as the site has them).
 - **Worker** (TypeScript, `apps/web`): resolves the trailing id of `/<base>-<slug>-<id>` (redirecting to the
   payload's `slug` when the description differs), reads the shard, renders the fixed template, and caches at the
   edge; an unknown id is a `no-store` 404. Fixtures for the renderer are in `apps/web/test/fixtures/site/`.

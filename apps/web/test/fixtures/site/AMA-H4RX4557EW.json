@@ -19,6 +19,32 @@
   "edition": "6c625bf2ffc4",
   "explorer_href": "/dossier-ama-explore?sel=AMA-H4RX4557EW",
   "id": "AMA-H4RX4557EW",
+  "key_facts": [
+    {
+      "label": "Main commodity",
+      "value": "Gold"
+    },
+    {
+      "label": "Status",
+      "value": "Abandoned"
+    },
+    {
+      "label": "Worked",
+      "value": "1882 to 1990"
+    },
+    {
+      "label": "Recorded production",
+      "value": "Yes"
+    },
+    {
+      "label": "Recorded resource",
+      "value": "Yes"
+    },
+    {
+      "label": "Documents",
+      "value": "47"
+    }
+  ],
   "nearby": [
     {
       "distance_km": 0.7,
@@ -27,7 +53,7 @@
     },
     {
       "distance_km": 0.9,
-      "href": "/dossier-ama-queensland-unnamed-316842-gol4ehzir5",
+      "href": "/dossier-ama-queensland-unnamed-316842-clay-gol4ehzir5",
       "title": "UNNAMED 316842"
     },
     {
@@ -72,7 +98,7 @@
       "blocks": [
         {
           "paras": [
-            "MOUNT MORGAN is recorded as an abandoned gold mine in Queensland. The records name gold, bismuth, copper, silver and zinc as its commodities. Linked workings: 16 waste dumps, 1 open cut and 6 tailingss. Its position is recorded to about 100 m."
+            "MOUNT MORGAN is recorded as an abandoned gold mine in Queensland. The records name gold, bismuth, copper, silver, sulphur and zinc as its commodities. Linked workings: 16 waste dumps, 1 open cut and 6 tailings. Its position is recorded to about 100 m."
           ],
           "t": "text"
         }
@@ -96,7 +122,7 @@
               "label": "Commodities",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Gold, Bismuth, Copper, Silver, Zinc"
+              "value": "Gold, Bismuth, Copper, Silver, Sulphur, Zinc"
             },
             {
               "date": "fetched 2026-12-13",
@@ -166,44 +192,28 @@
         {
           "items": [
             {
-              "href": "/dossier-ama-gold",
+              "href": "/dossier-ama-gold-in-queensland",
               "text": "Gold"
             },
             {
-              "href": "/dossier-ama-gold-in-queensland",
-              "text": "Gold in Queensland"
-            },
-            {
-              "href": "/dossier-ama-bismuth",
+              "href": "/dossier-ama-bismuth-in-queensland",
               "text": "Bismuth"
             },
             {
-              "href": "/dossier-ama-bismuth-in-queensland",
-              "text": "Bismuth in Queensland"
-            },
-            {
-              "href": "/dossier-ama-copper",
+              "href": "/dossier-ama-copper-in-queensland",
               "text": "Copper"
             },
             {
-              "href": "/dossier-ama-copper-in-queensland",
-              "text": "Copper in Queensland"
-            },
-            {
-              "href": "/dossier-ama-silver",
+              "href": "/dossier-ama-silver-in-queensland",
               "text": "Silver"
             },
             {
-              "href": "/dossier-ama-silver-in-queensland",
-              "text": "Silver in Queensland"
-            },
-            {
-              "href": "/dossier-ama-zinc",
-              "text": "Zinc"
+              "href": "/dossier-ama-sulphur",
+              "text": "Sulphur"
             },
             {
               "href": "/dossier-ama-zinc-in-queensland",
-              "text": "Zinc in Queensland"
+              "text": "Zinc"
             }
           ],
           "t": "list"
@@ -228,14 +238,14 @@
               "label": "Host units",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Mount warner volcanics/q"
+              "value": "Mount Warner Volcanics/Q"
             },
             {
               "date": "fetched 2026-12-13",
               "label": "Host rock ages",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Middle devonian"
+              "value": "Middle Devonian"
             },
             {
               "date": "fetched 2026-12-13",
@@ -249,21 +259,21 @@
               "label": "Deposit model (detailed)",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Vms - kuroko style (noranda, felsic to intermed vms type)"
+              "value": "Vms - Kuroko Style (Noranda, Felsic To Intermed Vms Type)"
             },
             {
               "date": "fetched 2026-12-13",
               "label": "Mineralisation age",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Middle devonian"
+              "value": "Middle Devonian"
             },
             {
               "date": "fetched 2026-12-13",
               "label": "Ore minerals",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Arsenopyrite; Biotite; Bismuth (native); Bismuthinite; Carbonate/s; Cassiterite (tin); Chalcopyrite; Chlorite; Coloradoite; Cubanite; Electrum; Galena; Gold (native); Magnetite; Molybdenite; Pyrite; Pyrrhotite; Quartz; Rutile; Sericite; Sphalerite; Tellurides; Tennantite; Wurtzite"
+              "value": "Arsenopyrite; Biotite; Bismuth (Native); Bismuthinite; Carbonate/S; Cassiterite (Tin); Chalcopyrite; Chlorite; Coloradoite; Cubanite; Electrum; Galena; Gold (Native); Magnetite; Molybdenite; Pyrite; Pyrrhotite; Quartz; Rutile; Sericite; Sphalerite; Tellurides; Tennantite; Wurtzite"
             },
             {
               "date": "fetched 2026-12-13",
@@ -1525,7 +1535,7 @@
               "label": "Exposure",
               "note": "stated by the publisher, medium confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Open cut"
+              "value": "Open Cut"
             },
             {
               "date": "fetched 2026-12-13",
@@ -1619,7 +1629,7 @@
     "label": "Abandoned",
     "tone": "abandoned"
   },
-  "subtitle": "Abandoned gold mine, Queensland (Bismuth)",
-  "title": "MOUNT MORGAN: abandoned gold mine, Queensland (Bismuth)",
+  "subtitle": "Abandoned gold mine, Queensland (also bismuth)",
+  "title": "MOUNT MORGAN: abandoned gold mine, Queensland (also bismuth)",
   "v": 1
 }

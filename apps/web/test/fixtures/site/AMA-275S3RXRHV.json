@@ -19,11 +19,25 @@
   "edition": "6c625bf2ffc4",
   "explorer_href": "/dossier-ama-explore?sel=AMA-275S3RXRHV",
   "id": "AMA-275S3RXRHV",
+  "key_facts": [
+    {
+      "label": "Main commodity",
+      "value": "Coal"
+    },
+    {
+      "label": "Status",
+      "value": "Undeveloped"
+    },
+    {
+      "label": "Kind of site",
+      "value": "Occurrence"
+    }
+  ],
   "nearby": [
     {
       "distance_km": 5.1,
       "href": "/dossier-ama-queensland-sienna-3qwyybuvpv",
-      "title": "Sienna"
+      "title": "Sienna (prospect, undeveloped, 5.1 km)"
     },
     {
       "distance_km": 5.1,
@@ -38,7 +52,7 @@
     {
       "distance_km": 5.1,
       "href": "/dossier-ama-sienna-xhplviwbhw",
-      "title": "Sienna"
+      "title": "Sienna (mine, unknown, 5.1 km)"
     },
     {
       "distance_km": 5.1,
@@ -47,7 +61,7 @@
     },
     {
       "distance_km": 5.7,
-      "href": "/dossier-ama-queensland-middlemount-s2i6cgxym3",
+      "href": "/dossier-ama-queensland-middlemount-coal-s2i6cgxym3",
       "title": "MIDDLEMOUNT"
     },
     {
@@ -124,12 +138,8 @@
         {
           "items": [
             {
-              "href": "/dossier-ama-coal",
-              "text": "Coal"
-            },
-            {
               "href": "/dossier-ama-coal-in-queensland",
-              "text": "Coal in Queensland"
+              "text": "Coal"
             }
           ],
           "t": "list"

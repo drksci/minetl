@@ -19,6 +19,16 @@
   "edition": "6c625bf2ffc4",
   "explorer_href": "/dossier-ama-explore?sel=AMA-224APBMF2E",
   "id": "AMA-224APBMF2E",
+  "key_facts": [
+    {
+      "label": "Main commodity",
+      "value": "Gold"
+    },
+    {
+      "label": "Depth",
+      "value": "80 m"
+    }
+  ],
   "nearby": [
     {
       "distance_km": 0.4,
@@ -38,12 +48,12 @@
     {
       "distance_km": 0.7,
       "href": "/dossier-ama-harvest-home-project-gold-3wzu3bz73m",
-      "title": "Harvest Home Project"
+      "title": "Harvest Home Project (mine, unknown, 0.7 km, record 3wzu3bz73m)"
     },
     {
       "distance_km": 0.7,
       "href": "/dossier-ama-harvest-home-project-gold-7l7fkrdbgc",
-      "title": "Harvest Home Project"
+      "title": "Harvest Home Project (mine, unknown, 0.7 km, record 7l7fkrdbgc)"
     },
     {
       "distance_km": 0.9,
@@ -160,12 +170,8 @@
         {
           "items": [
             {
-              "href": "/dossier-ama-gold",
-              "text": "Gold"
-            },
-            {
               "href": "/dossier-ama-gold-in-victoria",
-              "text": "Gold in Victoria"
+              "text": "Gold"
             }
           ],
           "t": "list"

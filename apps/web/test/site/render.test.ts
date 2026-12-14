@@ -33,10 +33,10 @@ describe('renderSite', () => {
     const html = renderSite(byId('AMA-H4RX4557EW'), OPTS)
     const here = 'https://drksci.com/dossier-ama-queensland-mount-morgan-gold-h4rx4557ew'
     expect(html).toContain(`<link rel="canonical" href="${here}">`)
-    expect(html).toContain('<title>MOUNT MORGAN: abandoned gold mine, Queensland (Bismuth)</title>')
+    expect(html).toContain('<title>MOUNT MORGAN: abandoned gold mine, Queensland (also bismuth)</title>')
     expect(html).toContain('<h1>MOUNT MORGAN</h1>')
     expect(html).toContain('<span class="status tone-abandoned">Abandoned</span><span>Queensland</span>')
-    expect(html).toContain('<p class="sub">Abandoned gold mine, Queensland (Bismuth)</p>')
+    expect(html).toContain('<p class="sub">Abandoned gold mine, Queensland (also bismuth)</p>')
     expect(html).toContain('<svg class="locator-map"')
     expect(html).toContain('<div class="livemap" id="livemap" hidden data-lat="-23.637039" data-lon="150.369186" data-assets="dossier-ama-assets"')
     expect(html).toContain('<section class="keyfacts" aria-label="Key facts"><dl class="tiles">')
@@ -72,10 +72,12 @@ describe('renderSite', () => {
 
   it('doubtful values are marked with their note, never plain', () => {
     const html = renderSite(byId('AMA-A64E6TW247'), OPTS)
-    const row = html.match(/<div class="fact doubtful">.*?<\/div>/s)![0]
+    // the key-fact tile flags it; the facts card flags it with its note
+    expect(html.match(/<dl class="tiles">.*?<\/dl>/s)![0]).toContain('<div class="fact doubtful"><dt>Depth</dt><dd><span class="flag">Doubtful</span>')
+    const row = html.match(/<dl class="kv">.*?<\/dl>/s)![0].match(/<div class="fact doubtful">.*?<\/div>/s)![0]
     expect(row).toContain('<span class="flag">Doubtful</span><span class="v">2,015 m</span>')
     expect(row).toContain('<span class="why">recorded as 2,015 m, doubtful: it fails the depth consistency check</span>')
-    expect(html.match(/class="fact doubtful"/g)).toHaveLength(1)
+    expect(html.match(/class="fact doubtful"/g)).toHaveLength(2)
     expect(html).toContain('<ul class="notices" role="note"><li>A recorded value failed a consistency check')
   })
 
