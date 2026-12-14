@@ -23,6 +23,38 @@ BATCH = 6_000  # sites whose detail and view rows are loaded at once
 NOTICE_THIN = "Only a name and a position are recorded for this site."
 NOTICE_DOUBTFUL = "A recorded value failed a consistency check; it is shown as doubtful, never as a fact."
 WORKINGS_NOTE = "Counts by type; individual openings are not listed."
+# key facts: registry attributes in this order, the first KEY_FACTS_MAX a site has ("worked" joins first and last worked)
+KEY_FACTS = ("primary_commodity", "status", "site_kind", "depth_m", "worked", "has_production", "has_resource", "document_count")
+KEY_FACTS_MAX = 6
+
+
+def key_facts(atlas: sitepages.Atlas, s: dict, card: dict) -> list[dict]:
+    """At most six short facts for the top of the page, chosen in a fixed order by what the site has; a doubtful
+    value is flagged, never shown as fact."""
+    v = atlas.vocab
+    d, _ = atlas.site_extra(s)
+    out: list[dict] = []
+    for k in KEY_FACTS:
+        if k == "primary_commodity" and s["prim"]:
+            out.append({"label": v.label("primary_commodity"), "value": v.commodity[s["prim"]]["name"]})
+        elif k == "status" and s["status"] not in ("UNKNOWN", "OTHER"):
+            out.append({"label": v.label("status"), "value": v.status_label[s["status"]]})
+        elif k == "site_kind" and (val := atlas._value(v.attr["site_kind"], d)):
+            out.append({"label": v.label("site_kind"), "value": val})
+        elif k == "depth_m":
+            row = next((r for r in card["f"] if r[0] == v.label("depth_m")), None)
+            if row:
+                out.append({"label": row[0], "value": row[6], "doubtful": True} if len(row) > 6 else {"label": row[0], "value": row[1]})
+        elif k == "worked":
+            first, last = d.get("first_worked_year"), d.get("last_worked_year")
+            if first or last:
+                label = v.label("first_worked_year") if not last else v.label("last_worked_year") if not first else "Worked"
+                out.append({"label": label, "value": str(first or last) if not (first and last) or first == last else f"{first} to {last}"})
+        elif k in ("has_production", "has_resource") and (s if k == "has_production" else d).get(k):
+            out.append({"label": v.label(k), "value": "Yes"})
+        elif k == "document_count" and d.get("document_count"):
+            out.append({"label": v.label("document_count"), "value": f"{d['document_count']:,}"})
+    return out[:KEY_FACTS_MAX]
 
 
 def bucket(ama_id: str, n: int) -> int:
@@ -87,22 +119,33 @@ def _detail_blocks(g: dict) -> list[dict]:
     return blocks
 
 
+def _nearby(atlas: sitepages.Atlas, s: dict, path) -> list[dict]:
+    """The nearest sites; two that share a name are told apart by their kind, status and distance."""
+    near = atlas._nearby(s)
+    names = [o["name"] or "Unnamed site" for _, o in near]
+    out = []
+    long = [f"{n} ({atlas.kind(o)}, {atlas.vocab.status_label.get(o['status'], o['status']).lower()}, {d:.1f} km)" if names.count(n) > 1 else n
+            for (d, o), n in zip(near, names)]
+    for (d, o), name in zip(near, long):
+        if long.count(name) > 1:  # still the same: the record id tells them apart
+            name = f"{name[:-1]}, record {o['id10']})"
+        out.append({"title": name, "href": path(o["slug"]), "distance_km": round(d, 1)})
+    return out
+
+
 def payload(atlas: sitepages.Atlas, s: dict) -> dict:
     """One site's payload (SPEC-APP 3a): display strings only, in the order the page shows them."""
     c = atlas.card(s)
     v = atlas.vocab
-    path = lambda slug: f"/{atlas.base}-{slug}"  # noqa: E731
+    path = lambda slug: f"/{atlas.base}-{slug}"
     sections = [{"id": "summary", "title": "Summary", "blocks": [{"t": "text", "paras": [" ".join(c["p"])]}]},
                 {"id": "facts", "title": "Facts", "blocks": [_facts(c["f"])]}]
     if c["w"]:
         sections.append({"id": "workings", "title": "Recorded workings", "blocks": [
             {"t": "note", "text": WORKINGS_NOTE}, _table(["Working", "Count", "Depth"], [[w[0], f"{w[1]:,}", w[2]] for w in c["w"]])]})
     if c["k"]:
-        items = []
-        for name, cslug, rc in c["k"]:
-            items.append({"text": name, "href": path(cslug)} if cslug else {"text": name})
-            if rc:
-                items.append({"text": f"{name} in {c['r']}", "href": path(rc)})
+        # one item per commodity: its page in this region where there is one, else its national page
+        items = [{"text": name, "href": path(rc or cslug)} if (rc or cslug) else {"text": name} for name, cslug, rc in c["k"]]
         sections.append({"id": "commodities", "title": "Commodities", "blocks": [{"t": "list", "items": items}]})
     if c["x"]:
         sections.append({"id": "description", "title": "Description", "blocks": [{"t": "text", "paras": [c["x"]]}]})
@@ -126,9 +169,11 @@ def payload(atlas: sitepages.Atlas, s: dict) -> dict:
         "place": {"lat": c["la"], "lon": c["lo"], **({"region": c["r"]} if c["r"] else {})},
         "status": {"label": v.status_label.get(s["status"], s["status"]), "tone": s["status"].lower()},
         "notices": notices, "sections": sections, "sources": srcs,
-        "nearby": [{"title": o["name"] or "Unnamed site", "href": path(o["slug"]), "distance_km": round(d, 1)} for d, o in atlas._nearby(s)],
+        "nearby": _nearby(atlas, s, path),
         "explorer_href": c["e"], "edition": atlas.edition,
     }
+    if kf := key_facts(atlas, s, c):
+        out["key_facts"] = kf
     if ": " in title:
         sub = title.split(": ", 1)[1]
         out["subtitle"] = sub[:1].upper() + sub[1:]
@@ -152,6 +197,8 @@ def payloads(atlas: sitepages.Atlas, ids: list[str] | None = None):
 def choose_n(sizes: dict[str, int], target: int = SHARD_TARGET) -> int:
     """The smallest bucket count whose largest shard (the sum of its payloads' bytes) is at most ``target``."""
     total = sum(sizes.values())
+    if max(b + len(a) + 4 for a, b in sizes.items()) > target:
+        raise ValueError(f"one payload is larger than the shard target of {target:,} bytes")
     n = max(1, -(-total // target))
     while True:
         acc: dict[int, int] = defaultdict(int)

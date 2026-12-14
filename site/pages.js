@@ -1,14 +1,112 @@
 // Site permalink, Sources, Data, About. Each returns HTML for #page.
-import { DATA, query } from "./db.js";
+import { DATA, query, getJson } from "./db.js";
 import { esc, n, mark, link, statusVocab, groupLabel, groupDesc } from "./ui.js";
 
 // "Operating, Intermittent, …": the status words with their meanings as tooltips
 const statusList = (pred = () => true) => statusVocab().filter(pred).map((v) => `<b title="${esc(v.desc)}">${esc(v.label)}</b>`).join(", ");
 
+// ---- site detail: every registry attribute and every view row of a site, grouped as on the static site page --------
+// What to show comes from data: attributes.json (labels, types, vocabularies) and pages/detail.json (written by
+// ama.sitepages: view files, groups, column headings, vocabulary labels, product titles and dates, doubtful wording).
+let META = null;
+async function detailMeta() {
+  if (!META) {
+    const [d, a] = await Promise.all([fetch(`${DATA}pages/detail.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null), getJson("attributes.json").catch(() => null)]);
+    META = { D: d, A: a ? a.attributes.filter((x) => x.entity === "site" && (x.tables || []).includes("gold") && (x.role || "attribute") === "attribute") : [] };
+  }
+  return META;
+}
+// the publisher's word as the static payload shows it: each all-capitals word of two or more letters in title case
+const sentence = (w) => {
+  let s = String(w ?? "").trim();
+  if (s.includes("_") && !s.includes(" ")) s = s.replace(/_/g, " ");
+  return s.replace(/[A-Za-z]{2,}/g, (m) => (m === m.toUpperCase() ? m.charAt(0) + m.slice(1).toLowerCase() : m));
+};
+const term = (D, voc, code) => (voc && D.labels[voc] && D.labels[voc][String(code).replace(/^commodity:/, "")]) || sentence(String(code).replace(/^commodity:/, ""));
+const FREE = new Set(["text", "title", "authors", "citation_source", "native_ref", "number", "name", "t_from", "t_to", "valid_from", "valid_to"]);  // shown as written
+const num = (x) => (Number.isInteger(Number(x)) ? n(Number(x)) : Number(x).toLocaleString("en-AU", { maximumFractionDigits: 1 }));
+function attrValue(D, a, s) {
+  const v = s[a.id];
+  if (v == null || (Array.isArray(v) && !v.length) || v === a.unknown_value) return null;
+  if (a.type === "term") return term(D, a.vocabulary, v);
+  if (a.type === "terms") {
+    if (a.id === "commodity_size_classes") return v.map((x) => { const [c, k] = String(x).split("="); return k ? `${term(D, "commodity", c)}: ${term(D, a.vocabulary, k)}` : term(D, "commodity", c); }).join("; ");
+    return v.filter((x) => x !== a.unknown_value).map((x) => term(D, a.vocabulary, x)).join("; ") || null;
+  }
+  if (a.type === "texts") return v.join("; ");
+  if (a.type === "flag") return v ? "Yes" : "No";
+  if (a.type === "number") return `${num(v)}${a.unit ? " " + a.unit : ""}`;
+  return String(v);
+}
+function memberSource(sources, member) {
+  const s = sources[String(member || "").split(":")[0]];
+  return s ? `${s.title}, fetched ${String(s.fetched_at).slice(0, 10)}` : "";
+}
+function rowSource(D, sources, sid, rid) {
+  const parts = String(rid || "").split("/");
+  let prod = rid && rid.startsWith("ama://record/") && parts.length > 5 ? D.products[parts[4]] : null;
+  const table = prod ? parts[5].toLowerCase() : "";
+  if (!prod && D.products[sid]) prod = D.products[sid];
+  if (prod) { const ds = Object.values(prod.dates); const d = prod.dates[table] || (ds.length === 1 ? ds[0] : ""); return d ? `${prod.title}, ${d}` : prod.title; }
+  return sid && sources[sid] ? memberSource(sources, sid) : "";
+}
+const factTable = (rows) => `<div class="tablewrap"><table><thead><tr><th>Fact</th><th>Value</th><th>How it is known</th><th>Source</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="mute">${esc(r[3])}</td></tr>`).join("")}</tbody></table></div>`;
+const dataTable = (cols, rows) => `<div class="window tablewrap"><table><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x, i) => `<td${i === r.length - 1 ? ' class="mute"' : ""}>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+async function siteSections(conn, s, sources) {
+  const { D, A } = await detailMeta();
+  if (!D) return "";
+  const views = {};
+  await Promise.all(Object.entries(D.files).map(async ([v, files]) => {
+    const list = files.map((f) => `'${DATA}gold/${f}'`).join(", ");
+    views[v] = (await query(conn, `SELECT to_json(v)::VARCHAR AS j FROM read_parquet([${list}], union_by_name = true) v WHERE ama_id = ? ORDER BY j`, s.ama_id)).map((r) => JSON.parse(r.j));
+  }));
+  const how = (a) => D.how[s[`${a}__provenance`]] || "not recorded";
+  const sec = Object.fromEntries(D.groups.map(([k, h]) => [k, { h, body: [] }]));
+  const placed = new Set(D.groups.flatMap((g) => g[2]));
+  const shown = new Set([...D.facts, ...D.not_shown]);
+  const rowsOf = (ids) => ids.map((id) => A.find((a) => a.id === id)).filter(Boolean).map((a) => [a, attrValue(D, a, s)]).filter(([, v]) => v != null)
+    .map(([a, v]) => [a.label, v, how(a.id), memberSource(sources, s[`${a.id}__member`])]);
+  for (const [k, , ids] of D.groups) { const r = rowsOf(ids); if (r.length) sec[k].body.push(factTable(r)); }
+  const rest = rowsOf(A.map((a) => a.id).filter((id) => !placed.has(id) && !shown.has(id)));
+  if (rest.length) sec.other.body.push(factTable(rest));
+  // production totals (production_total_v1): summable periods only; the publisher's totals are a separate table, never added
+  const acts = views.activities || [], summable = new Set(D.summable), tot = {};
+  for (const r of acts) {
+    if (r.activity_type !== "PRODUCTION" || r.summary_of || !summable.has(r.period_type) || r.amount == null || !r.commodity) continue;
+    const key = [r.commodity, r.product_form || "", r.unit || ""].join("|");
+    (tot[key] ||= { c: r.commodity, f: r.product_form, u: r.unit, sum: 0, k: 0 }); tot[key].sum += Number(r.amount); tot[key].k += 1;
+  }
+  const totals = Object.values(tot).map((t) => [term(D, "commodity", t.c), t.f ? term(D, "product_form", t.f) : "", `${num(t.sum)} ${String(t.u || "").replace(/[[\]]/g, "")}`, String(t.k)]);
+  if (totals.length) sec.production.body.push(`<h3>Production totals</h3><p class="prose mute">Recorded periods added by commodity, form and unit; the publisher's own totals are rows marked in the table below and are never added.</p>${dataTable(["Commodity", "Form", "Total", "Periods added"], totals)}`);
+  // doubtful values: always in the doubtful words, never as a fact
+  const dmap = new Map(), dRec = new Map();
+  for (const r of views.doubtful || []) {
+    const a = A.find((x) => x.id === r.attribute);
+    const words = D.doubtful.replace("{value}", `${num(r.value)} ${r.unit || ""}`.trim()).replace("{check}", String(r.check_id).replace(/_v\d+$/, "").replace(/_/g, " "));
+    const key = `${r.attribute}|${words}`, src = rowSource(D, sources, r.source_id, r.record_id);
+    if (!dmap.has(key)) dmap.set(key, [a ? a.label : sentence(r.attribute), words, D.how.source, []]);
+    if (src && !dmap.get(key)[3].includes(src)) dmap.get(key)[3].push(src);
+    if (r.record_id) dRec.set(r.record_id, `${a ? a.label : sentence(r.attribute)} ${words}.`);
+  }
+  const doubt = [...dmap.values()].map((r) => [r[0], r[1], r[2], r[3].join("; ")]);
+  for (const [v, [g, h, cols]] of Object.entries(D.views)) {
+    let rows = views[v] || [];
+    if (v === "parties") rows = rows.filter((r) => r.name);  // a person's name is withheld in the view; never shown or inferred
+    if (!rows.length) continue;
+    const cells = rows.map((r) => [...cols.map(([c, , voc]) => (r[c] == null ? "" : voc ? term(D, voc, r[c]) : typeof r[c] === "number" ? num(r[c]) : typeof r[c] === "boolean" ? (r[c] ? "Yes" : "No") : FREE.has(c) ? String(r[c]) + (c === "text" && dRec.has(r.record_id) ? ` (${dRec.get(r.record_id)})` : "") : sentence(r[c]))), rowSource(D, sources, r.source_id, r.record_id)]);
+    sec[g].body.push(`<h3>${esc(h)}</h3>${dataTable([...cols.map((c) => c[1]), "Source"], cells)}`);
+  }
+  const doubtHtml = doubt.length ? `<h2>Doubtful values</h2>${factTable(doubt)}` : "";
+  return doubtHtml + Object.values(sec).filter((x) => x.body.length).map((x) => `<h2>${esc(x.h)}</h2>${x.body.join("")}`).join("");
+}
+
 export async function sitePage(conn, id, sources) {
   const [s] = await query(conn, `SELECT * EXCLUDE (alt_names, commodity_codes, sources, licences), array_to_string(alt_names, '; ') AS alt, array_to_string(commodity_codes, ', ') AS commodities, array_to_string(licences, ', ') AS lic FROM sites WHERE ama_id = ?`, id);
   if (!s) return `<h1>Site not found</h1><p class="prose">No site has the id <code>${esc(id)}</code> in the current data. <a href="#/">Back to the atlas</a>.</p>`;
   const members = await query(conn, `SELECT site_uid, source_id, is_anchor, match_rule, match_score FROM members WHERE ama_id = ? ORDER BY is_anchor DESC, site_uid`, id);
+  const [{ j }] = await query(conn, `SELECT to_json(s)::VARCHAR AS j FROM sites s WHERE ama_id = ?`, id);
+  const full = JSON.parse(j);
   const used = [...new Set(members.map((m) => m.source_id))];
   const memberRows = members.map((m) => {
     const src = sources[m.source_id] || {};
@@ -30,6 +128,7 @@ export async function sitePage(conn, id, sources) {
       <dt>Licences</dt><dd>${esc(s.lic)}</dd>
     </dl>
     <p>${s.country ? `<a class="btn" href="#/?leg=0&sel=${encodeURIComponent(s.ama_id)}">Show in atlas</a>` : `<span class="mute">Outside every catalogued country, so not on the map.</span>`}</p>
+    ${await siteSections(conn, full, sources)}
     <h2>Sources</h2>
     <p class="prose mute">${n(members.length)} source row${members.length === 1 ? "" : "s"} from ${n(used.length)} source${used.length === 1 ? "" : "s"} describe this site. The attribution column is a licence condition.</p>
     <div class="window tablewrap"><table><thead><tr><th>Native id</th><th>Source</th><th>Match rule</th><th class="num">Score</th><th>Licence</th><th>Required attribution</th></tr></thead><tbody>${memberRows}</tbody></table></div>`;

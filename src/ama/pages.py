@@ -41,6 +41,7 @@ GOLD = config.DATA / "gold"
 CSS = config.ROOT / "apps" / "web" / "src" / "styles" / "app.css"  # also the generated pages' stylesheet
 MANIFEST = config.DATA / "pages" / "manifest.json"  # committed: the content hash of every generated page (D80)
 MAX_HEADER_RULES = 100  # Workers static assets limit
+SPLIT_BY_FIRST = 20  # a split directory with more entries than this gets one cache rule per first character
 
 NO_CACHE = "no-cache"
 IMMUTABLE = "public, max-age=31536000, immutable"
@@ -121,6 +122,17 @@ def _data_rules(files: list[pathlib.Path], base_url: str) -> list[tuple[str, str
     def walk(prefix: tuple[str, ...], members: list[tuple[str, ...]]) -> list[tuple[str, str]]:
         direct = sorted({m[len(prefix)] for m in members if len(m) > len(prefix)})
         out = []
+        if len(direct) > SPLIT_BY_FIRST:  # many entries beside a revalidated one (the site shards): one rule per first character
+            groups: dict[str, list[str]] = {}
+            for name in direct:
+                groups.setdefault(name[0], []).append(name)
+            direct = []
+            for ch, names in sorted(groups.items()):
+                below = [m for m in members if m[len(prefix)][0] == ch]
+                if any(m[-1] in REVALIDATE for m in below):
+                    direct += names
+                else:
+                    out.append((base_url + "/".join(prefix + (ch,)) + "*", DATA_CACHE))
         for name in direct:
             below = [m for m in members if m[: len(prefix) + 1] == prefix + (name,)]
             is_file = any(len(m) == len(prefix) + 1 for m in below)
@@ -187,7 +199,8 @@ def write(public: pathlib.Path | None = None, manifest: pathlib.Path | None = No
         return {"base": base, **{k: v for k, v in built.items() if k != "landing"}}
     _write(out / "data" / "pages" / "summary.json", json.dumps({**summary(extra=built["landing"]), "base": base, "host": d["host"]}, indent=2, sort_keys=True) + "\n")
     data_files = _copy_tree(GOLD, out / "data" / "gold")
-    data_files = sorted([pathlib.Path("gold") / f for f in data_files] + [pathlib.Path("pages") / "summary.json"])
+    sites = sorted(p.relative_to(out / "data") for p in (out / "data" / "sites").glob("*.json"))  # the site payload shards (D87)
+    data_files = sorted([pathlib.Path("gold") / f for f in data_files] + [pathlib.Path("pages") / "summary.json"] + sites)
     explorer_files = _copy_tree(SITE, out / "explore", ("*.html", "*.css", "*.js"), keep=("config.json",))
     _write(out / "explore" / "config.json", map_config())
     _write(public / f"{base}-explore.html", explore_html((SITE / "index.html").read_text(), assets))
@@ -202,16 +215,16 @@ def main(argv: list[str] | None = None) -> int:
     manifest and writes nothing; ``--manifest`` writes only the manifest."""
     args = list(argv if argv is not None else sys.argv[1:])
     r = write(dry_run="--dry-run" in args, only_manifest="--manifest" in args)
-    counts = (f"{r['pages']} pages ({r['index_pages']} index first pages, {r['site_pages']} site pages of {r['sites']:,} sites, "
-              f"{r['thin']} of them noindex): {r['added']} added, {r['changed']} changed, {r['removed']} removed, {r['unchanged']} unchanged")
+    counts = (f"{r['pages']} files ({r['index_pages']} index first pages; {r['site_pages']:,} site payloads of {r['sites']:,} sites in {r['shards']:,} shards, "
+              f"n={r['buckets']:,}, largest {r['shard_max']:,} bytes, total {r['shard_total']:,} bytes; {r['thin']:,} thin): "
+              f"{r['added']} added, {r['changed']} changed, {r['removed']} removed, {r['unchanged']} unchanged")
     if "--dry-run" in args:
         print(f"pages (dry run, nothing written): {counts}")
         return 0
     if "--manifest" in args:
         print(f"pages: manifest written: {counts}")
         return 0
-    print(f"pages: {r['base']} -> apps/web/public ({r['data_files']} data files, {r['explorer_files']} explorer files; {counts}; "
-          f"{r['unpublished']:,} sites link into the explorer until their pages are published)")
+    print(f"pages: {r['base']} -> apps/web/public ({r['data_files']} data files, {r['explorer_files']} explorer files; {counts})")
     return 0
 
 

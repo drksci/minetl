@@ -19,6 +19,33 @@
   "edition": "6c625bf2ffc4",
   "explorer_href": "/dossier-ama-explore?sel=AMA-A64E6TW247",
   "id": "AMA-A64E6TW247",
+  "key_facts": [
+    {
+      "label": "Main commodity",
+      "value": "Gold"
+    },
+    {
+      "label": "Status",
+      "value": "Abandoned"
+    },
+    {
+      "doubtful": true,
+      "label": "Depth",
+      "value": "2,015 m"
+    },
+    {
+      "label": "Worked",
+      "value": "1872 to 1968"
+    },
+    {
+      "label": "Recorded production",
+      "value": "Yes"
+    },
+    {
+      "label": "Documents",
+      "value": "15"
+    }
+  ],
   "nearby": [
     {
       "distance_km": 0.8,
@@ -155,28 +182,16 @@
         {
           "items": [
             {
-              "href": "/dossier-ama-gold",
+              "href": "/dossier-ama-gold-in-queensland",
               "text": "Gold"
             },
             {
-              "href": "/dossier-ama-gold-in-queensland",
-              "text": "Gold in Queensland"
-            },
-            {
-              "href": "/dossier-ama-copper",
+              "href": "/dossier-ama-copper-in-queensland",
               "text": "Copper"
             },
             {
-              "href": "/dossier-ama-copper-in-queensland",
-              "text": "Copper in Queensland"
-            },
-            {
-              "href": "/dossier-ama-silver",
-              "text": "Silver"
-            },
-            {
               "href": "/dossier-ama-silver-in-queensland",
-              "text": "Silver in Queensland"
+              "text": "Silver"
             }
           ],
           "t": "list"
@@ -208,28 +223,28 @@
               "label": "Deposit model (detailed)",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Mesothermal veins, magmatic-related"
+              "value": "Mesothermal Veins, Magmatic-Related"
             },
             {
               "date": "fetched 2026-12-13",
               "label": "Mineralisation age",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Late carboniferous to cretaceous"
+              "value": "Late Carboniferous to Cretaceous"
             },
             {
               "date": "fetched 2026-12-13",
               "label": "Ore minerals",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Gold (native); Limonite; Malachite; Pyrite; Quartz"
+              "value": "Gold (Native); Limonite; Malachite; Pyrite; Quartz"
             },
             {
               "date": "fetched 2026-12-13",
               "label": "Ore observations",
               "note": "stated by the publisher, high confidence",
               "source": "Queensland Mines and Mineral Occurrences (MINOCC)",
-              "value": "Buck quartz; Comb quartz; Laminated; Shearing"
+              "value": "Buck Quartz; Comb Quartz; Laminated; Shearing"
             },
             {
               "date": "fetched 2026-12-13",
@@ -265,19 +280,19 @@
           ],
           "rows": [
             [
-              "Orebody orientation",
+              "Orebody Orientation",
               "",
               "39°",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
-              "Orebody orientation",
+              "Orebody Orientation",
               "",
               "55°",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
-              "Orebody orientation",
+              "Orebody Orientation",
               "",
               "129°",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
@@ -882,7 +897,7 @@
     "label": "Abandoned",
     "tone": "abandoned"
   },
-  "subtitle": "Abandoned gold mine, Queensland (Copper)",
-  "title": "ALBION: abandoned gold mine, Queensland (Copper)",
+  "subtitle": "Abandoned gold mine, Queensland (also copper)",
+  "title": "ALBION: abandoned gold mine, Queensland (also copper)",
   "v": 1
 }
