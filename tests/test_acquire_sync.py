@@ -240,3 +240,10 @@ def test_an_owner_supplied_copy_is_stored_only_when_it_matches_the_pin(env):
     with pytest.raises(SystemExit, match="does not match the pin"):
         sync.store_pinned_copy("xx_test_bad", bad, f"{up.url}/pkg/alt.zip", store, Http(pause=0, backoff=0, sleep=lambda s: None))
     assert not store.exists(f"ama://evidence/xx_test_bad/{'0' * 64}.zip")
+
+
+def test_the_hub_list_action_prints_one_object_path_per_line(monkeypatch, capsys):
+    from ama.acquire import hub
+    monkeypatch.setattr(hub, "held_paths", lambda bucket: ["a/1.zip", "b/t/2.ndjson.zst"])
+    assert hub.main(["list", "owner/bucket"]) == 0
+    assert capsys.readouterr().out.split() == ["a/1.zip", "b/t/2.ndjson.zst"]
