@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import os
+import pathlib
 import sys
 
 from .acquire import catalog, evidence, manifest
@@ -73,12 +75,26 @@ def _describe(t, reason: str | None) -> dict:
             "fields": [f["name"] for f in t.fields], "excluded": reason}
 
 
+@functools.lru_cache(maxsize=1)
+def _held_paths() -> frozenset:
+    """Object paths the evidence bucket already holds: the file named by AMA_EVIDENCE_HELD (`ama.acquire.hub list`),
+    one path per line. Empty outside the workflow."""
+    f = os.environ.get("AMA_EVIDENCE_HELD")
+    if not f or not pathlib.Path(f).is_file():
+        return frozenset()
+    return frozenset(line.strip() for line in pathlib.Path(f).read_text().splitlines() if line.strip())
+
+
+def _held(uri: str) -> bool:
+    return uri.removeprefix("ama://evidence/") in _held_paths()
+
+
 def _fresh(entry: dict | None, t, p: dict, now: dt.datetime, store=None) -> bool:
     """Skip a table whose publisher count and date are unchanged, whose copy is younger than max_age, and whose
     every object the manifest names exists in the store being written (an empty folder or bucket means fetch)."""
     if not entry or not entry.get("objects"):
         return False
-    if store is not None and not all(store.exists(o["uri"]) for o in entry["objects"]):
+    if store is not None and not all(store.exists(o["uri"]) or _held(o["uri"]) for o in entry["objects"]):
         return False
     if p["adapter"] == "package" and p.get("mode") not in ("ckan_search", "dspace_search"):
         return False  # a file is verified against its pin (or fetched) every run; it costs nothing when pinned

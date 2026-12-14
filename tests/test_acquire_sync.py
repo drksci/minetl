@@ -160,6 +160,22 @@ def test_a_fresh_manifest_does_not_skip_a_table_whose_objects_are_absent_from_th
     assert list(empty.list("ama://evidence/"))
 
 
+def test_objects_the_bucket_already_holds_count_as_present_so_an_unchanged_table_is_skipped(env, tmp_path, monkeypatch):
+    up, store, root = env
+    run(env, "arcgis_service")
+    doc = json.loads(next(root.glob("*.json")).read_text())
+    held = tmp_path / "held.txt"  # what `ama.acquire.hub list` prints: one object path per line
+    held.write_text("\n".join(o["uri"].removeprefix("ama://evidence/") for t in doc["tables"].values() for o in t["objects"]))
+    monkeypatch.setenv("AMA_EVIDENCE_HELD", str(held))
+    sync._held_paths.cache_clear()
+    empty = local_layer("evidence", tmp_path / "runner-evidence-folder")
+    p = up.product("arcgis_service", page_size=2, geometry_window=4)
+    http = Http(pause=0, backoff=0, sleep=lambda s: None)
+    r = sync.sync_product(p["id"], p, empty, now=NOW + dt.timedelta(hours=1), http=http, root=root, out=lambda *_: None)
+    sync._held_paths.cache_clear()
+    assert (r["landed"], r["skipped"]) == (0, 3)
+
+
 def test_a_failed_discovery_fails_the_product_and_others_continue(env):
     up, store, root = env
     p = up.product("arcgis_service", url=f"{up.url}/nowhere")
