@@ -29,14 +29,14 @@ fetch("/"+assets+"/explore/config.json",{cache:"no-cache"}).then(function(r){ret
 if(c.map!=="mapbox"||!c.mapboxToken)return;var l=document.createElement("link");l.rel="stylesheet";l.href=base+"mapbox-gl.css";document.head.appendChild(l);
 var s=document.createElement("script");s.src=base+"mapbox-gl.js";s.onload=function(){start(c.mapboxToken)};document.head.appendChild(s)}).catch(function(){});
 var STYLES={satellite:"mapbox://styles/mapbox/satellite-streets-v12",relief:"mapbox://styles/mapbox/satellite-streets-v12",terrain:"mapbox://styles/mapbox/outdoors-v12"};
-function start(token){var gl=window.mapboxgl;if(!gl)return;gl.accessToken=token;el.hidden=false;var view="satellite";
+function start(token){var gl=window.mapboxgl;if(!gl)return;gl.accessToken=token;var view="satellite";
 var m=new gl.Map({container:el.querySelector(".livemap-canvas"),style:STYLES[view],center:[lon,lat],zoom:14.5,pitch:50,bearing:-15,cooperativeGestures:true});
 m.addControl(new gl.NavigationControl({visualizePitch:true}),"top-right");m.addControl(new gl.FullscreenControl(),"top-right");m.addControl(new gl.ScaleControl(),"bottom-left");
-new gl.Marker({color:"#ff2e7e"}).setLngLat([lon,lat]).addTo(m);
-function dress(){if(!m.getSource("dem"))m.addSource("dem",{type:"raster-dem",url:"mapbox://mapbox.mapbox-terrain-dem-v1",tileSize:512,maxzoom:14});
+new gl.Marker({color:"#ff2e7e"}).setLngLat([lon,lat]).addTo(m);m.once("load",function(){el.hidden=false;m.resize()});
+function dress(){if(!m.isStyleLoaded())return;try{if(!m.getSource("dem"))m.addSource("dem",{type:"raster-dem",url:"mapbox://mapbox.mapbox-terrain-dem-v1",tileSize:512,maxzoom:14});
 m.setTerrain({source:"dem",exaggeration:view==="relief"?2:1.3});
 if(view==="relief"&&!m.getLayer("relief"))m.addLayer({id:"relief",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":0.9,"hillshade-shadow-color":"#1b1b1b"}});
-if(view!=="relief"&&m.getLayer("relief"))m.removeLayer("relief")}
+if(view!=="relief"&&m.getLayer("relief"))m.removeLayer("relief")}catch(e){}}
 m.on("style.load",dress);
 el.querySelectorAll("button[data-view]").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-view");if(v===view)return;
 var same=STYLES[v]===STYLES[view];view=v;el.querySelectorAll("button[data-view]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
@@ -150,7 +150,8 @@ function facts(b: Obj): string {
 
 /** The one value every entry has, or '' when they differ or are empty. */
 function sameValue(values: string[]): string {
-  return values.length > 0 && values[0] && values.every((v) => v === values[0]) ? values[0] : ''
+  const given = values.filter(Boolean)
+  return given.length > 0 && given.every((v) => v === given[0]) ? given[0] : ''
 }
 
 function sourceNote(source: string): string {
@@ -259,7 +260,7 @@ function documentHtml(o: RenderOptions, d: Doc): string {
     + `<main class="site" id="top">${d.body}</main>`
     + '<footer><p>Mine sites and mineral occurrences harmonised from open government datasets, each CC BY 4.0; attribution for every source '
     + `is on the <a href="${explore}#/sources">licences and sources</a> page. Not for navigation or safety decisions: old workings are `
-    + `dangerous and positions can be wrong.${d.edition ? ` Edition <span class="nowrap">${esc(d.edition)}</span>.` : ''} <a href="https://drksci.com">drksci.com</a></p></footer></body></html>\n`
+    + `dangerous and positions can be wrong.${d.edition ? ` Data edition <span class="nowrap">${esc(d.edition)}</span>.` : ''} <a href="https://drksci.com">drksci.com</a></p></footer></body></html>\n`
 }
 
 function sourcesHtml(p: Obj): string {

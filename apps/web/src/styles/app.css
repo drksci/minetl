@@ -112,7 +112,7 @@ dl.kv .fact.doubtful { padding-left: var(--ds-space-3); }
 p.note.source { margin: var(--ds-space-2) 0 0; font-size: .78rem; }
 
 /* live map band at the head of the page (Mapbox GL; hidden until it starts) */
-.livemap { position: relative; margin: 0 0 var(--ds-space-4); height: clamp(18rem, 48vh, 34rem); background: var(--ds-color-sunken); border: var(--ds-line-hair) solid var(--ds-color-hair); }
+.livemap { position: relative; margin: 0 0 var(--ds-space-4); height: clamp(15rem, 44vh, 34rem); background: var(--ds-color-sunken); border: var(--ds-line-hair) solid var(--ds-color-hair); }
 .livemap[hidden] { display: none; }
 .livemap-canvas { position: absolute; inset: 0; }
 .livemap-views { position: absolute; top: var(--ds-space-2); left: var(--ds-space-2); display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: rgb(0 0 0 / .55); backdrop-filter: blur(6px); }
@@ -187,6 +187,7 @@ p.totop { margin: var(--ds-space-5) 0 0; font-size: var(--ds-step--1); }
   .locator { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--ds-space-3); align-items: center; }
   .locator figcaption { margin: 0; }
   dl.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .livemap { height: 15rem; }
   nav.toc ul { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; padding-right: var(--ds-space-5); -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
   dl.tiles .v { font-size: var(--ds-step-0); }
   section.card { padding: var(--ds-space-3); }
