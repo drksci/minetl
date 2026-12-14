@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "AMA-XSSAAAAAA2",
+ "slug": "western-australia-tom-s-mine",
+ "title": "Tom's <script>alert(1)</script> & \"Sons\" Mine",
+ "subtitle": "gold mine </script><b>bold</b>",
+ "breadcrumbs": [
+  {
+   "label": "Atlas",
+   "href": "/dossier-ama"
+  },
+  {
+   "label": "Western <Australia>",
+   "href": "javascript:alert(1)"
+  }
+ ],
+ "place": {
+  "lat": -31.5,
+  "lon": "121.4",
+  "region": "</script><script>alert(2)</script>"
+ },
+ "status": {
+  "label": "<i>Unknown</i>",
+  "tone": "x\" onmouseover=\"alert(3)"
+ },
+ "notices": [
+  "<img src=x onerror=alert(4)>"
+ ],
+ "sections": [
+  {
+   "id": "\"><script>",
+   "title": "A & B",
+   "blocks": [
+    {
+     "t": "facts",
+     "rows": [
+      {
+       "label": "<b>Label</b>",
+       "value": "1 < 2 & 3 > 2",
+       "note": "\"quoted\" 'single'",
+       "doubtful": true
+      }
+     ]
+    },
+    {
+     "t": "table",
+     "columns": [
+      "<th>"
+     ],
+     "rows": [
+      [
+       "<td>&amp;</td>"
+      ]
+     ]
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "text": "data link",
+       "href": "data:text/html,<script>alert(5)</script>"
+      },
+      {
+       "text": "protocol-relative",
+       "href": "//evil.example/"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "paras": [
+      "Line separator and </script> in prose."
+     ]
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "name": "Source <1>",
+   "licence": "CC BY 4.0",
+   "attribution": "A & B",
+   "url": "javascript:alert(6)",
+   "retrieved": "2026"
+  }
+ ],
+ "nearby": [
+  {
+   "title": "<Near>",
+   "href": "/dossier-ama-x-aaaaaaaaaa",
+   "distance_km": "1.2"
+  }
+ ],
+ "explorer_href": "javascript:alert(7)",
+ "edition": "2026-12-13\"<"
+}

@@ -456,3 +456,36 @@ file `ama.pages` writes is git-ignored (a committed copy would go stale when `si
 another pull request); `@tanstack/react-table` and `react-virtual` are left out of
 `package.json` until the slice that uses them. Production still needs the owner's Cloudflare steps
 listed in the slice 1 handoff.
+
+**D87, the Worker side (2026-12-14).** For a GET or HEAD on `/<base>-<description>-<id>` the Worker
+(`apps/web/src/site/handler.ts`) reads `<assets>/data/sites/index.json` (once per isolate) for `n`, computes the bucket
+of `AMA-<ID>` (`apps/web/src/site/bucket.ts`, the twin of `ama.sitepayload.bucket`, with shared vectors), reads that
+shard through the ASSETS binding, renders the payload with a plain string renderer (`render.ts`, no React; block types
+`facts`, `table`, `text`, `list`, `note`; with four or more sections a section nav; a section of more than twelve table
+and fact rows collapsed under its heading in `<details>`; another payload version renders a plain noindex fallback)
+and answers (the shard files are named `<bucket>.json` with the bucket in decimal):
+
+- **200** with `Cache-Control: public, max-age=300, s-maxage=86400` and `ETag: "<edition>-<id>"` (`-n` added off the
+  canonical host, where the page also carries `noindex` and `X-Robots-Tag: noindex`). Why: the URL carries no edition,
+  so nothing may be cached forever; the edge keeps a page a day, so a new edition reaches every page within a day of its
+  deploy without a purge, and crawlers are served from the edge after the first render; browsers revalidate after five
+  minutes and get a 304 from the ETag, which costs no render. A matching `If-None-Match` gets 304.
+- **301** to the canonical URL (query kept, `public, max-age=86400`) when the description differs or the id is upper case.
+- **404** with `no-store` when the shard or the id is missing.
+- A missing or unreadable `index.json` makes every site URL a 404 (`no-store`) and is read again on the next request.
+
+**The page (owner, 2026-12-14: "engaging, polished, visual, not walls of text and tables").** A hero with the name,
+status, region and lede beside an inline SVG locator (a coarse outline of Australia, schematic, about seventy points, in
+`src/site/locator.ts`; no request); the first facts block as key-fact tiles; a sticky section nav; sections as cards, long ones
+collapsed; facts as label and value cards, a doubtful one hatched and flagged with its note; lists as chips; long
+paragraphs open in place; nearby sites with distance bars. **Live map** (owner, 2026-12-14, amends D79's "never a Mapbox request per page view"): a Mapbox GL band at the head of the
+page, centred on the site, satellite with labels and places in 3D terrain, a relief (hillshade) view and a terrain map,
+switched by buttons. A small fixed inline script starts it only when the explorer's `config.json` names Mapbox with its
+public token (the explorer's own switch); without it, or without JavaScript, the band stays hidden. One map load per page
+view by a browser that runs JavaScript (crawlers mostly do not). Australian LiDAR (Geoscience Australia) as an overlay is
+not built: its services refused requests from the build machine (CloudFront 403), so no endpoint was verified.
+
+No site id is bundled into the Worker (the `canonical.json` lookup is gone). Parsed shards are kept in the isolate (eight
+at most, keyed by edition and path). The `<assets>` folder is `<base>-assets`, as in the registry. A static file matching
+a site URL is served before the Worker runs, so the data step must write no site HTML files. Slugs beginning `vip` are
+never site pages.
