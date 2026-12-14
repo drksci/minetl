@@ -1,0 +1,1481 @@
+{
+ "adapter": "arcgis_service",
+ "discovered": {
+  "0": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Boreholes (39,766))",
+   "fields": [
+    "DRILL_ID",
+    "DETAILS",
+    "NAME",
+    "PURPOSE",
+    "LENGTH",
+    "POSITIONALACCURACY",
+    "AZIMUTH",
+    "DIP",
+    "COREHELDBYMRT",
+    "SHAPE",
+    "KEYWORDS",
+    "ASSOCIATED_TENEMENTS",
+    "COMPANY",
+    "DRILLER_CATEGORY",
+    "DRILL_TYPE",
+    "DATE_DRILLED",
+    "DATE_ACCURACY",
+    "CORE_LOCATION",
+    "LOCATION_METHOD",
+    "RL",
+    "RL_ACCURACY",
+    "PARENTHOLEID",
+    "STARTWEDGE",
+    "COLLARED_UNDERGROUND",
+    "INTERSECTIONS",
+    "RELATED_REPORTS",
+    "CORESTATUS",
+    "HYLOGGED_STATUS"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "DRILL_ID",
+   "modified": null,
+   "name": "Boreholes",
+   "rows": 39766
+  },
+  "1": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Borehole traces)",
+   "fields": [
+    "DRILL_ID",
+    "DETAILS",
+    "NAME",
+    "PURPOSE",
+    "LENGTH",
+    "POSITIONALACCURACY",
+    "AZIMUTH",
+    "DIP",
+    "COREHELDBYMRT",
+    "SHAPE",
+    "KEYWORDS",
+    "ASSOCIATED_TENEMENTS",
+    "COMPANY",
+    "DRILLER_CATEGORY",
+    "DRILL_TYPE",
+    "DATE_DRILLED",
+    "DATE_ACCURACY",
+    "CORE_LOCATION",
+    "LOCATION_METHOD",
+    "RL",
+    "RL_ACCURACY",
+    "PARENTHOLEID",
+    "STARTWEDGE",
+    "COLLARED_UNDERGROUND",
+    "INTERSECTIONS",
+    "RELATED_REPORTS",
+    "CORESTATUS",
+    "HYLOGGED_STATUS"
+   ],
+   "geometry": "esriGeometryPolyline",
+   "key": "DRILL_ID",
+   "modified": null,
+   "name": "BoreholeTrace",
+   "rows": 10499
+  },
+  "10": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide lines)",
+   "fields": [
+    "GID",
+    "DETAILS",
+    "ID_LANDSLIDE",
+    "COMPONENT_MAPPED",
+    "DESCRIPTION_COMPONENT",
+    "NAME",
+    "LOCATION",
+    "FEATURE_TYPE",
+    "CLASSIFICATION_MATERIAL_TYPE",
+    "ACTIVITY_STATE",
+    "EARLIEST_ACTIVITY_KNOWN",
+    "REPORTS_RELATED",
+    "MRT_PLANS_RELATED",
+    "SHAPE",
+    "PARENT_FEATURE_ID",
+    "X",
+    "Y",
+    "DATUM",
+    "ACCURACY",
+    "GEOLOGICAL_SETTING",
+    "GEOMORPH_SETTING",
+    "ALL_INSPECTION_TYPES"
+   ],
+   "geometry": "esriGeometryPolyline",
+   "key": "GID",
+   "modified": null,
+   "name": "LandslideLine",
+   "rows": 2161
+  },
+  "11": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Proclaimed landslip areas)",
+   "fields": [
+    "GID",
+    "AREA_CLASSIFICATION",
+    "STATUTORY_RULE",
+    "SHAPE",
+    "DESCRIPTION"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "GID",
+   "modified": null,
+   "name": "ProclaimedLandslipAreas",
+   "rows": 30
+  },
+  "12": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide damage polygons)",
+   "fields": [
+    "GID",
+    "DAMAGE_ID",
+    "STRUCTURE_TYPE",
+    "CAUSE_OF_DAMAGE",
+    "SEVERITY_OF_DAMAGE",
+    "EARLIEST_DAMAGE_KNOWN",
+    "ID_LANDSLIDE",
+    "REPORTS_RELATED",
+    "SHAPE"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "GID",
+   "modified": null,
+   "name": "LandslideDamagePolygon",
+   "rows": 194
+  },
+  "13": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide polygons)",
+   "fields": [
+    "GID",
+    "DETAILS",
+    "ID_LANDSLIDE",
+    "COMPONENT_MAPPED",
+    "DESCRIPTION_COMPONENT",
+    "NAME",
+    "LOCATION",
+    "FEATURE_TYPE",
+    "CLASSIFICATION_MATERIAL_TYPE",
+    "ACTIVITY_STATE",
+    "EARLIEST_ACTIVITY_KNOWN",
+    "REPORTS_RELATED",
+    "MRT_PLANS_RELATED",
+    "SHAPE",
+    "PARENT_FEATURE_ID",
+    "X",
+    "Y",
+    "DATUM",
+    "ACCURACY",
+    "GEOLOGICAL_SETTING",
+    "GEOMORPH_SETTING",
+    "ALL_INSPECTION_TYPES"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "GID",
+   "modified": null,
+   "name": "LandslidePolygon",
+   "rows": 9889
+  },
+  "14": {
+   "excluded": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data. (PetXplorIndex)",
+   "fields": [
+    "GID",
+    "SEISRVY_ID",
+    "REPORT_ID",
+    "REPORT_NO",
+    "REPT_DATE",
+    "DATE_PRECN",
+    "TITLE",
+    "STATUS",
+    "DETAILS",
+    "SHAPE"
+   ],
+   "geometry": "esriGeometryPolyline",
+   "key": "GID",
+   "modified": null,
+   "name": "PetXplorIndex",
+   "rows": 90
+  },
+  "15": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (DocumentIndex), not here.",
+   "fields": [
+    "GID",
+    "DATASOURCE",
+    "REPORT_ID",
+    "REPORT_NO",
+    "REPT_DATE",
+    "DATE_PRECN",
+    "TITLE",
+    "STATUS",
+    "DETAILS",
+    "REP_AREA",
+    "GEOMETRY"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "GID",
+   "modified": null,
+   "name": "DocumentIndex",
+   "rows": 12959
+  },
+  "16": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "Geology25kIndex",
+   "rows": 232
+  },
+  "17": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "Geology50kIndex",
+   "rows": 50
+  },
+  "18": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "Geology250kIndex",
+   "rows": 5
+  },
+  "19": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "MtReadIndex",
+   "rows": 17
+  },
+  "2": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Geochronology samples)",
+   "fields": [
+    "AGE_NO",
+    "SAMPLE_PID",
+    "IGSN",
+    "SAMPLENO",
+    "SAMPLE_ID",
+    "AGE_MA",
+    "AGE_MA_UNCERTAINTY",
+    "AGE_CONFIDENCE_LEVEL",
+    "AGE_MSWD",
+    "NUMBER_OF_ANALYSES",
+    "CALCULATION_TYPE",
+    "GEOLOGICAL_EVENT",
+    "ISOTOPIC_SYSTEM",
+    "ISOTOPIC_RATIO",
+    "MINERAL",
+    "MOUNT_ID",
+    "ANALYTICAL_EXTRACTION_SYSTEM",
+    "ANALYTICAL_COLLECTION_SYSTEM",
+    "LABORATORY_NAME",
+    "AGE_INTERPRETED_FROM_SOURCE",
+    "OTHER_AGE_INTERP_FROM_SOURCE",
+    "AGE_REMARK_FROM_SOURCE",
+    "AGE_SOURCE",
+    "PROJECT",
+    "STRATNO",
+    "STRAT_UNIT_PID",
+    "STRAT_UNIT_NAME",
+    "INFORMAL_UNIT_NAME",
+    "UNIT_NAME_SOURCE",
+    "MATERIAL_TYPE",
+    "LITHOLOGY_GROUP",
+    "LITHOLOGY",
+    "MODE_OF_OCCURRENCE",
+    "SAMPLE_TYPE",
+    "SAMPLE_DESC",
+    "SAMPLING_FEATURE_NAME",
+    "SAMPLING_FEATURE_TYPE",
+    "SAMPLING_FEATURE_PID",
+    "BOREHOLE_BASE_DEPTH_M",
+    "BOREHOLE_TOP_DEPTH_M",
+    "GEOLOGICAL_PROVINCE",
+    "GEOLOGICAL_REGION_NAME",
+    "REGION_NAME_SOURCE",
+    "STATE",
+    "COUNTRY",
+    "LAT_GDA94",
+    "LONG_GDA94",
+    "ELEV_M_AHD",
+    "ACCURACY_M",
+    "LOCATION_METHOD",
+    "LOCATION_DESC",
+    "SAMPLE_ACQUISITION_DATE",
+    "SAMPLE_PHOTO",
+    "FIELDSITE_PHOTO",
+    "AGE_REF_ID",
+    "AGE_REF",
+    "AGE_PUBLICATION_LINKS",
+    "GEOM"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "AGE_NO",
+   "modified": null,
+   "name": "Geochronology",
+   "rows": 887
+  },
+  "20": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "EarlierLandslideMappingIndex",
+   "rows": 16
+  },
+  "21": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "LauncestonMappingIndex",
+   "rows": 22
+  },
+  "22": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "StHelensParnellaIndex",
+   "rows": 5
+  },
+  "23": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "TaroonaIndex",
+   "rows": 2
+  },
+  "24": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "AcidDrainProjectIndex",
+   "rows": 5
+  },
+  "25": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "LandslideIndex",
+   "rows": 58
+  },
+  "26": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "UrbanEngineeringGeologyIndex",
+   "rows": 3
+  },
+  "27": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "CATEGORIES",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "StatewideMapsIndex",
+   "rows": 15
+  },
+  "28": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "Historic15840Index",
+   "rows": 32
+  },
+  "29": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "Historic20000Index",
+   "rows": 38
+  },
+  "3": {
+   "excluded": null,
+   "fields": [
+    "GID",
+    "DEPOSIT_ID",
+    "DETAILS",
+    "ALIAS",
+    "PARENT_ID",
+    "TYPE",
+    "DEPOSIT_TYPE",
+    "COMMODITY_CATEGORY",
+    "COMMODITIES",
+    "DESCRIPTION",
+    "LOCALITY",
+    "LOCATION_ACCURACY",
+    "LOCATION_METHOD",
+    "RL",
+    "RL_ACC",
+    "OPERATIONAL_STATUS",
+    "STATUS_DATE",
+    "DEPOSIT_SIZE",
+    "RESOURCES",
+    "FORM",
+    "STRIKE",
+    "DIP",
+    "LITHOSTRATIGRAPHY",
+    "HOST_AGE",
+    "LITHOLOGY",
+    "ORE_DESCRIPTION",
+    "MINERALAGE",
+    "GANGUE",
+    "EXPLORATION_TYPE",
+    "OUTCROPS",
+    "WEATHERED",
+    "EXTRACTABILITY",
+    "USES",
+    "TESTS",
+    "GENETIC",
+    "DATA_METALLOGENICA",
+    "REPORT_REFERENCES",
+    "SHAPE",
+    "ORE_GENESIS",
+    "DEPOSIT_NAME"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "GID",
+   "modified": null,
+   "name": "MineralOccurrences",
+   "rows": 8301
+  },
+  "30": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "Historic25000Index",
+   "rows": 216
+  },
+  "31": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "HistoricMineralChartsIndex",
+   "rows": 224
+  },
+  "32": {
+   "excluded": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+   "fields": [
+    "MAP_VERSION_ID",
+    "TITLE",
+    "DETAILS",
+    "MAP_SERIES",
+    "MAP_NUMBER",
+    "MAP_SCALE",
+    "NUMBER_OF_VERSIONS",
+    "PUBLICATION_DATE",
+    "SHAPE",
+    "MAP_ID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "MAP_VERSION_ID",
+   "modified": null,
+   "name": "HistoricLandDistrictIndex",
+   "rows": 139
+  },
+  "33": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Fossicking areas)",
+   "fields": [
+    "ID",
+    "NAME",
+    "TYPE",
+    "DETAILS",
+    "X_COORD",
+    "Y_COORD",
+    "GEOMETRY"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "ID",
+   "modified": null,
+   "name": "FossickingAreas",
+   "rows": 12
+  },
+  "34": {
+   "excluded": null,
+   "fields": [
+    "GID",
+    "SHAPE",
+    "CATEGORY"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "GID",
+   "modified": null,
+   "name": "Strategic_Resources",
+   "rows": 8519
+  },
+  "35": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Strategic prospectivity zones)",
+   "fields": [
+    "GID",
+    "NAME",
+    "SHAPE"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "GID",
+   "modified": null,
+   "name": "StrategicProspectivityZones",
+   "rows": 8
+  },
+  "36": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Current licences)",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "PRODUCTS",
+    "CATEGORY",
+    "OWNER",
+    "STATUS",
+    "PARENT_STATUS",
+    "LICENCE_AREA",
+    "APPLICATIONDATE",
+    "GRANTDATE",
+    "EXPIREDATE",
+    "FILEID",
+    "GEOMETRY"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LicencesCurrent",
+   "rows": 203
+  },
+  "37": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 1)",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "OWNER",
+    "STATUS",
+    "APPLICATIONDATE",
+    "GRANTDATE",
+    "EXPIREDATE",
+    "FILEID",
+    "GEOMETRY",
+    "PRODUCTS",
+    "CATEGORY",
+    "PARENT_STATUS",
+    "LICENCE_AREA"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LicenceCategory1",
+   "rows": 164
+  },
+  "38": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 2)",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "OWNER",
+    "STATUS",
+    "APPLICATIONDATE",
+    "GRANTDATE",
+    "EXPIREDATE",
+    "FILEID",
+    "GEOMETRY",
+    "PRODUCTS",
+    "CATEGORY",
+    "PARENT_STATUS",
+    "LICENCE_AREA"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LicenceCategory2",
+   "rows": 8
+  },
+  "39": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 3)",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "OWNER",
+    "STATUS",
+    "APPLICATIONDATE",
+    "GRANTDATE",
+    "EXPIREDATE",
+    "FILEID",
+    "GEOMETRY",
+    "PRODUCTS",
+    "CATEGORY",
+    "PARENT_STATUS",
+    "LICENCE_AREA"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LicenceCategory3",
+   "rows": 48
+  },
+  "4": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Sample points (802,081))",
+   "fields": [
+    "SHAPE",
+    "SAMPLE_ID",
+    "SAMPLE_NO",
+    "SAMPLE_TYPE",
+    "LITHOLOGY",
+    "LITHOSTRATIGRAPHY",
+    "CHRONOSTRATIGRAPHY",
+    "OBSERV_D",
+    "NOTEBOOK",
+    "OTHER_REF",
+    "STATUS",
+    "REGISTRATION_NO",
+    "LOCALITY_NAME_NUMBER",
+    "FIELD_NO",
+    "DESCRIPTION",
+    "GID"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "GID",
+   "modified": null,
+   "name": "SamplePoints",
+   "rows": 802081
+  },
+  "40": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 4)",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "OWNER",
+    "STATUS",
+    "APPLICATIONDATE",
+    "GRANTDATE",
+    "EXPIREDATE",
+    "FILEID",
+    "GEOMETRY",
+    "PRODUCTS",
+    "CATEGORY",
+    "PARENT_STATUS",
+    "LICENCE_AREA"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LicenceCategory4",
+   "rows": 8
+  },
+  "41": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 5)",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "OWNER",
+    "STATUS",
+    "APPLICATIONDATE",
+    "GRANTDATE",
+    "EXPIREDATE",
+    "FILEID",
+    "GEOMETRY",
+    "PRODUCTS",
+    "CATEGORY",
+    "PARENT_STATUS",
+    "LICENCE_AREA"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LicenceCategory5",
+   "rows": 74
+  },
+  "42": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 6)",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "OWNER",
+    "STATUS",
+    "APPLICATIONDATE",
+    "GRANTDATE",
+    "EXPIREDATE",
+    "FILEID",
+    "GEOMETRY",
+    "PRODUCTS",
+    "CATEGORY",
+    "PARENT_STATUS",
+    "LICENCE_AREA"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LicenceCategory6",
+   "rows": 4
+  },
+  "43": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Historic licences (2,491))",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "PRODUCTS",
+    "OWNER",
+    "STATUS",
+    "LICENCE_AREA",
+    "APPLICATIONDATE",
+    "GRANTED",
+    "EXPIRED",
+    "FILEID",
+    "GEOMETRY"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LicencesHistoric",
+   "rows": 2491
+  },
+  "44": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Current leases (474))",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "COMMODITY",
+    "OWNER",
+    "STATUS",
+    "APPLICATIONDATE",
+    "GRANTDATE",
+    "EXPIREDATE",
+    "FILEID",
+    "GEOMETRY",
+    "LEASE_AREA"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LeasesCurrent",
+   "rows": 474
+  },
+  "45": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Historic leases (8,137))",
+   "fields": [
+    "ID",
+    "NAME",
+    "DETAILS",
+    "TENEMENTTYPE",
+    "COMMODITY",
+    "OWNER",
+    "STATUS",
+    "LEASE_AREA",
+    "APPLICATIONDATE",
+    "GRANTED",
+    "EXPIRED",
+    "FILEID",
+    "GEOMETRY"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "LeasesHistoric",
+   "rows": 8137
+  },
+  "46": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Unavailable areas)",
+   "fields": [
+    "ID",
+    "NAME",
+    "TENEMENTTYPE",
+    "GEOMETRY",
+    "GID"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "GID",
+   "modified": null,
+   "name": "UnavailableAreas",
+   "rows": 2791
+  },
+  "48": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Published 3D models)",
+   "fields": [
+    "GID",
+    "PROJECT",
+    "DETAILS",
+    "VERSION",
+    "SHAPE"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "GID",
+   "modified": null,
+   "name": "Published 3D Models",
+   "rows": 9
+  },
+  "5": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Gravity base stations)",
+   "fields": [
+    "STATION_ID",
+    "DETAILS",
+    "STATION_NUMBER",
+    "STATION_NAME",
+    "STATION_TYPE",
+    "STATION_STATUS",
+    "GEO_DESCRIPTION",
+    "DESCRIPTION",
+    "ORIG_X1",
+    "ORIG_X2",
+    "ORIG_X3",
+    "ORIG_Y1",
+    "ORIG_Y2",
+    "ORIG_Y3",
+    "DATUM_PROJ",
+    "ACCURACY",
+    "HEIGHT",
+    "HEIGHT_ACCURACY",
+    "STATUS",
+    "EASTING",
+    "NORTHING",
+    "SHAPE"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "STATION_ID",
+   "modified": null,
+   "name": "GravityBaseStations",
+   "rows": 176
+  },
+  "51": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide planning map components (4.7 million))",
+   "fields": [
+    "OBJECTID",
+    "COMPONENT",
+    "HAZARD_BAND",
+    "LOCAL_GOVT_AREA",
+    "REGION",
+    "HAZARD_EXP",
+    "VERSION",
+    "FURTHER_INFORMATION",
+    "DRAWING_ORDER",
+    "VALID_DATE",
+    "GEOM"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "OBJECTID",
+   "modified": null,
+   "name": "Landslide_Planning_Map_2025_Components_Interim",
+   "rows": 4726276
+  },
+  "52": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide planning map hazard bands (4.5 million))",
+   "fields": [
+    "OBJECTID",
+    "COMPONENT",
+    "HAZARD_BAND",
+    "LOCAL_GOVT_AREA",
+    "REGION",
+    "HAZARD_EXP",
+    "VERSION",
+    "FURTHER_INFORMATION",
+    "DRAWING_ORDER",
+    "VALID_DATE",
+    "GEOM"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "OBJECTID",
+   "modified": null,
+   "name": "Landslide_Planning_Map_2025_Hazard_Bands_Interim",
+   "rows": 4516152
+  },
+  "6": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Gravity measurements (83,474))",
+   "fields": [
+    "READING_ID",
+    "STATION_NUMBER",
+    "DATA_SET_NAME",
+    "EASTING",
+    "NORTHING",
+    "ELEVATION",
+    "OBSERV_GRAVITY",
+    "THEOR_GRAVITY",
+    "BOUGUER_ANOMALY",
+    "TERRAIN_CORR",
+    "SHAPE"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "READING_ID",
+   "modified": null,
+   "name": "GravityMeasurements",
+   "rows": 83474
+  },
+  "7": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Airborne surveys)",
+   "fields": [
+    "SURVEY_ID",
+    "SURVEY_NAME",
+    "DETAILS",
+    "STATE",
+    "OPERATOR",
+    "OPERATOR_COMMENTS",
+    "CONTRACTOR",
+    "CONTRACTOR_COMMENTS",
+    "PROCESSOR",
+    "PROCESSOR_COMMENTS",
+    "CUSTODIAN",
+    "CUSTODIAN_COMMENTS",
+    "START_DATE",
+    "END_DATE",
+    "TOTAL_KM",
+    "SURVEY_TYPE",
+    "VESSEL_NAME",
+    "VESSEL_TYPE",
+    "ON_OFF_SHORE",
+    "CRYSTAL_VOL",
+    "UPWARD_CRYSTAL_VOL",
+    "MEAN_AGL",
+    "DESCRIPTION",
+    "MRT_SURVEY_ID",
+    "RETIRE_DATE",
+    "STATUS",
+    "TRAVERSE_SPACING",
+    "DIGITAL_DATA_SAMPLED",
+    "SHAPE"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "SURVEY_ID",
+   "modified": null,
+   "name": "AirborneSurveys",
+   "rows": 208
+  },
+  "8": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide damage points)",
+   "fields": [
+    "GID",
+    "DAMAGE_ID",
+    "STRUCTURE_TYPE",
+    "CAUSE_OF_DAMAGE",
+    "SEVERITY_OF_DAMAGE",
+    "EARLIEST_DAMAGE_KNOWN",
+    "ID_LANDSLIDE",
+    "REPORTS_RELATED",
+    "SHAPE"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "GID",
+   "modified": null,
+   "name": "LandslideDamagePoint",
+   "rows": 300
+  },
+  "9": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide points)",
+   "fields": [
+    "GID",
+    "DETAILS",
+    "ID_LANDSLIDE",
+    "PARENT_FEATURE_ID",
+    "COMPONENT_MAPPED",
+    "DESCRIPTION_COMPONENT",
+    "NAME",
+    "LOCATION",
+    "X",
+    "Y",
+    "DATUM",
+    "ACCURACY",
+    "FEATURE_TYPE",
+    "CLASSIFICATION_MATERIAL_TYPE",
+    "ACTIVITY_STATE",
+    "EARLIEST_ACTIVITY_KNOWN",
+    "GEOLOGICAL_SETTING",
+    "GEOMORPH_SETTING",
+    "ALL_INSPECTION_TYPES",
+    "REPORTS_RELATED",
+    "MRT_PLANS_RELATED",
+    "MAIN_POINT",
+    "SHAPE"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "GID",
+   "modified": null,
+   "name": "LandslidePoint",
+   "rows": 9162
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_tas_mrt_ogc",
+ "status": "complete",
+ "store": "local",
+ "tables": {
+  "3": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:50:48Z",
+   "fields": [
+    {
+     "name": "GID",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "DEPOSIT_ID",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "DETAILS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "ALIAS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "PARENT_ID",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "TYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DEPOSIT_TYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "COMMODITY_CATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "COMMODITIES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DESCRIPTION",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "LOCALITY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "LOCATION_ACCURACY",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "LOCATION_METHOD",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "RL",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "RL_ACC",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "OPERATIONAL_STATUS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "STATUS_DATE",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "name": "DEPOSIT_SIZE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "RESOURCES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "FORM",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "STRIKE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DIP",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "LITHOSTRATIGRAPHY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "HOST_AGE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "LITHOLOGY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "ORE_DESCRIPTION",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINERALAGE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "GANGUE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "EXPLORATION_TYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "OUTCROPS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "WEATHERED",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "EXTRACTABILITY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "USES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "TESTS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "GENETIC",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DATA_METALLOGENICA",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "REPORT_REFERENCES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "ORE_GENESIS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DEPOSIT_NAME",
+     "type": "esriFieldTypeString"
+    }
+   ],
+   "geometry": "esriGeometryPoint",
+   "geometry_gaps": 0,
+   "key": "GID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 8814884,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 8301,
+     "sha256": "fb44864724da3a691d7688a014923e45704593cadeb029902dfe5e34346cdbc8",
+     "uri": "ama://evidence/au_tas_mrt_ogc/3/fb44864724da3a691d7688a014923e45704593cadeb029902dfe5e34346cdbc8.ndjson.zst"
+    },
+    {
+     "bytes": 24606,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "e770bd20b1265520d0349129f3ef300e82dde4cbbacbc674b14174ad580ef215",
+     "uri": "ama://evidence/au_tas_mrt_ogc/3/e770bd20b1265520d0349129f3ef300e82dde4cbbacbc674b14174ad580ef215.layer.json"
+    }
+   ],
+   "rows_landed": 8301,
+   "rows_published": 8301
+  },
+  "34": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:28355",
+   "fetched": "2026-12-13T22:50:48Z",
+   "fields": [
+    {
+     "name": "GID",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "CATEGORY",
+     "type": "esriFieldTypeString"
+    }
+   ],
+   "geometry": "esriGeometryPolygon",
+   "geometry_gaps": 0,
+   "key": "GID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 32271285,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 8519,
+     "sha256": "fc844b4fb445b7de447e3ed862b66d190052fdabbc40f030ca690fe1f87ab470",
+     "uri": "ama://evidence/au_tas_mrt_ogc/34/fc844b4fb445b7de447e3ed862b66d190052fdabbc40f030ca690fe1f87ab470.ndjson.zst"
+    },
+    {
+     "bytes": 7078,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "4dab4737e056905d86feae56f402afcea80e40c1693314a640813a3c43a6dd12",
+     "uri": "ama://evidence/au_tas_mrt_ogc/34/4dab4737e056905d86feae56f402afcea80e40c1693314a640813a3c43a6dd12.layer.json"
+    }
+   ],
+   "rows_landed": 8519,
+   "rows_published": 8519
+  }
+ },
+ "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Resources_Tasmania_OGC/MapServer"
+}

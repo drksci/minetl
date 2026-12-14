@@ -74,11 +74,16 @@ jobs:
           PIN_PRODUCT: ${{ inputs.pin_product }}
           PIN_URL: ${{ inputs.pin_url }}
         run: uv run python -m ama.sync --product "$PIN_PRODUCT" --pin-url "$PIN_URL"
+      - name: List what the bucket holds (an unchanged table already there is not fetched again)
+        env:
+          HF_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+        run: uv run python -m ama.acquire.hub list "$BUCKET" > "$RUNNER_TEMP/held.txt"
       - name: Sync
         id: sync
         continue-on-error: true
         env:
           PRODUCTS: ${{ inputs.products }}
+          AMA_EVIDENCE_HELD: ${{ runner.temp }}/held.txt
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: |
           args=""

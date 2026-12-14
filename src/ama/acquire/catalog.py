@@ -51,6 +51,12 @@ def validate(pid: str, p: dict) -> dict:
     for table, reason in {**(p.get("exclude") or {}), **(p.get("count_mismatch_reason") or {})}.items():
         if not str(reason).strip():
             raise CatalogError(f"{pid}: {table} needs a written reason")
+    if p["adapter"] == "package" and p.get("mode") in ("ckan_search", "dspace_search"):
+        if not isinstance(p.get("searches"), dict) or not p["searches"]:
+            raise CatalogError(f"{pid}: a search product needs `searches: {{table: {{fq|scope}}}}`")
+        for name, spec in p["searches"].items():
+            if not (spec or {}).get("fq" if p["mode"] == "ckan_search" else "scope"):
+                raise CatalogError(f"{pid}: search {name} needs `{'fq' if p['mode'] == 'ckan_search' else 'scope'}`")
     if p["adapter"] == "package":
         pin = p.get("pin")
         if pin is not None and not (re.fullmatch(r"[0-9a-f]{64}", str(pin.get("sha256", ""))) and isinstance(pin.get("bytes"), int)):

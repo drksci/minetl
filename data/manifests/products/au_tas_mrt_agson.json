@@ -1,0 +1,538 @@
+{
+ "adapter": "arcgis_service",
+ "discovered": {
+  "0": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (boreholes, 39,766)",
+   "fields": [
+    "BOREHOLE_ID",
+    "METADATA_URI",
+    "NAME",
+    "DRILLING_DESCRIPTION",
+    "PURPOSE",
+    "LOCATION_DESC",
+    "DRILLED_DATE",
+    "CORED_START_DEPTH",
+    "CORED_END_DEPTH",
+    "EOH_LENGTH",
+    "OPERATOR_NAME",
+    "DRILLER_NAME",
+    "SHAPE",
+    "ELEVATION",
+    "DECLIN_FROM_HORIZ",
+    "AZIMUTH",
+    "GML_ID",
+    "COLLAR_ID",
+    "SHAPE_ID",
+    "STARTPOINT",
+    "HYLOGGERDATA"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "BOREHOLE_ID",
+   "modified": null,
+   "name": "GSMLP_BOREHOLEVIEW",
+   "rows": 39766
+  },
+  "1": {
+   "excluded": null,
+   "fields": [
+    "GML_ID",
+    "IDENTIFIER",
+    "COMMODITY",
+    "COMMODITYRANK",
+    "COMMODITYIMPORTANCE",
+    "MINENAME",
+    "MINERALOCCURRENCENAME",
+    "TOTALENDOWMENT",
+    "TOTALRESERVES",
+    "RESERVESCATEGORY",
+    "TOTALRESOURCES",
+    "RESOURCESCATEGORY",
+    "CLASSIFICATIONMETHODUSED",
+    "OBSERVATIONMETHOD",
+    "POSITIONALACCURACY",
+    "SOURCE",
+    "COMMODITYCLASSIFIER_URI",
+    "MINERALOCCURRENCE_URI",
+    "MINE_URI",
+    "RESERVESCATEGORY_URI",
+    "RESOURCESCATEGORY_URI",
+    "CLASSIFICATIONMETHODUSED_URI",
+    "SPECIFICATION_URI",
+    "SHAPE",
+    "OTHERNAMES",
+    "GID"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "GID",
+   "modified": null,
+   "name": "ERL_COMMODITYRESOURCEVIEW",
+   "rows": 9997
+  },
+  "2": {
+   "excluded": null,
+   "fields": [
+    "GML_ID",
+    "IDENTIFIER",
+    "NAME",
+    "STATUS",
+    "OWNER",
+    "STARTDATE",
+    "ENDDATE",
+    "OBSERVATIONMETHOD",
+    "POSITIONALACCURACY",
+    "SOURCE",
+    "STATUS_URI",
+    "SPECIFICATION_URI",
+    "SHAPE",
+    "OTHERNAMES",
+    "DEPOSIT_ID"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "DEPOSIT_ID",
+   "modified": null,
+   "name": "ERL_MINEVIEW",
+   "rows": 7541
+  },
+  "3": {
+   "excluded": null,
+   "fields": [
+    "GML_ID",
+    "IDENTIFIER",
+    "NAME",
+    "MINERALOCCURRENCETYPE",
+    "COMMODITY",
+    "MINENAME",
+    "GEOLOGICHISTORY",
+    "HOSTGEOLOGICUNIT",
+    "OBSERVATIONMETHOD",
+    "POSITIONALACCURACY",
+    "SOURCE",
+    "MINERALOCCURRENCETYPE_URI",
+    "REPRESENTATIVECOMMODITY_URI",
+    "MINE_URI",
+    "HOSTGEOLOGICUNIT_URI",
+    "REPRESENTATIVEAGE_URI",
+    "REPRESENTATIVEAGEOLD_URI",
+    "REPRESENTATIVEAGEYOUNG_URI",
+    "SPECIFICATION_URI",
+    "SHAPE",
+    "OTHERNAMES",
+    "DEPOSIT_ID"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "DEPOSIT_ID",
+   "modified": null,
+   "name": "ERL_MINERALOCCURRENCEVIEW",
+   "rows": 7498
+  },
+  "4": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (mineral tenements)",
+   "fields": [
+    "GML_ID",
+    "URN",
+    "TENEMENTTYPE",
+    "FILEID",
+    "NAME",
+    "STATUS",
+    "AREA",
+    "OWNER",
+    "COMMODITY",
+    "APPLICATIONDATE",
+    "GRANTDATE",
+    "EXPIREDATE",
+    "GENERICSYMBOLIZER",
+    "TENEMENTTYPE_URI",
+    "STATUS_URI",
+    "JURISDICTION_URI",
+    "GEOMETRY"
+   ],
+   "geometry": "esriGeometryPolygon",
+   "key": "FILEID",
+   "modified": null,
+   "name": "MT_MINERALTENEMENT",
+   "rows": 675
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_tas_mrt_agson",
+ "status": "complete",
+ "store": "local",
+ "tables": {
+  "1": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:44:21Z",
+   "fields": [
+    {
+     "name": "GML_ID",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "IDENTIFIER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "COMMODITY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "COMMODITYRANK",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "COMMODITYIMPORTANCE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINENAME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINERALOCCURRENCENAME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "TOTALENDOWMENT",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "TOTALRESERVES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "RESERVESCATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "TOTALRESOURCES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "RESOURCESCATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "CLASSIFICATIONMETHODUSED",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "OBSERVATIONMETHOD",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "POSITIONALACCURACY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SOURCE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "COMMODITYCLASSIFIER_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINERALOCCURRENCE_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINE_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "RESERVESCATEGORY_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "RESOURCESCATEGORY_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "CLASSIFICATIONMETHODUSED_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SPECIFICATION_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "OTHERNAMES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "GID",
+     "type": "esriFieldTypeOID"
+    }
+   ],
+   "geometry": "esriGeometryPoint",
+   "geometry_gaps": 0,
+   "key": "GID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 11274510,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 9997,
+     "sha256": "faddfe3e6f4644fc5dab8519109a870bfa1d86fc0fc6421d3004b6a3c9f69d20",
+     "uri": "ama://evidence/au_tas_mrt_agson/1/faddfe3e6f4644fc5dab8519109a870bfa1d86fc0fc6421d3004b6a3c9f69d20.ndjson.zst"
+    },
+    {
+     "bytes": 6725,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "edb03d00a2993c68c1ffbd49b0a08e42e3cd923a2c8486cd51b6df93ee428d03",
+     "uri": "ama://evidence/au_tas_mrt_agson/1/edb03d00a2993c68c1ffbd49b0a08e42e3cd923a2c8486cd51b6df93ee428d03.layer.json"
+    }
+   ],
+   "rows_landed": 9997,
+   "rows_published": 9997
+  },
+  "2": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:44:21Z",
+   "fields": [
+    {
+     "name": "GML_ID",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "IDENTIFIER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "NAME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "STATUS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "OWNER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "STARTDATE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "ENDDATE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "OBSERVATIONMETHOD",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "POSITIONALACCURACY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SOURCE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "STATUS_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SPECIFICATION_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "OTHERNAMES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DEPOSIT_ID",
+     "type": "esriFieldTypeOID"
+    }
+   ],
+   "geometry": "esriGeometryPoint",
+   "geometry_gaps": 0,
+   "key": "DEPOSIT_ID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 4380493,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 7541,
+     "sha256": "43dcd917e851c61ed203df6363b9089ae5f42f4940d4606150849d410ece73f2",
+     "uri": "ama://evidence/au_tas_mrt_agson/2/43dcd917e851c61ed203df6363b9089ae5f42f4940d4606150849d410ece73f2.ndjson.zst"
+    },
+    {
+     "bytes": 5349,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "d0f84febb86f48431c194ce88083ced4511837bd96d13aba123dffe9fe3db7b2",
+     "uri": "ama://evidence/au_tas_mrt_agson/2/d0f84febb86f48431c194ce88083ced4511837bd96d13aba123dffe9fe3db7b2.layer.json"
+    }
+   ],
+   "rows_landed": 7541,
+   "rows_published": 7541
+  },
+  "3": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:44:21Z",
+   "fields": [
+    {
+     "name": "GML_ID",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "IDENTIFIER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "NAME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINERALOCCURRENCETYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "COMMODITY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINENAME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "GEOLOGICHISTORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "HOSTGEOLOGICUNIT",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "OBSERVATIONMETHOD",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "POSITIONALACCURACY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SOURCE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINERALOCCURRENCETYPE_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "REPRESENTATIVECOMMODITY_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINE_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "HOSTGEOLOGICUNIT_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "REPRESENTATIVEAGE_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "REPRESENTATIVEAGEOLD_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "REPRESENTATIVEAGEYOUNG_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SPECIFICATION_URI",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "OTHERNAMES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DEPOSIT_ID",
+     "type": "esriFieldTypeOID"
+    }
+   ],
+   "geometry": "esriGeometryPoint",
+   "geometry_gaps": 0,
+   "key": "DEPOSIT_ID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 8578445,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 7498,
+     "sha256": "055ab042e2b218c7f039e09461611171dc3281c3f1acab6031255b6625128310",
+     "uri": "ama://evidence/au_tas_mrt_agson/3/055ab042e2b218c7f039e09461611171dc3281c3f1acab6031255b6625128310.ndjson.zst"
+    },
+    {
+     "bytes": 6303,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "5f2ec1502a44d499501309afa2ddba0485b9089db2a0b332572144744d5361e0",
+     "uri": "ama://evidence/au_tas_mrt_agson/3/5f2ec1502a44d499501309afa2ddba0485b9089db2a0b332572144744d5361e0.layer.json"
+    }
+   ],
+   "rows_landed": 7498,
+   "rows_published": 7498
+  }
+ },
+ "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/MRT_AGSON/MapServer"
+}

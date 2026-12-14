@@ -196,3 +196,590 @@ au_nat_earthresource:
   tables: all
   exclude: {}
   budget: {requests: 3000, bytes: 3000000000, minutes: 90}
+
+# ---------------------------------------------------------------------------------------------------------
+# L4a (2026-12-13): every other Australian publisher. One product per service or file; a product has one family,
+# so a service that holds tables of two families is declared twice (a registry product that lists the document
+# tables as excluded with the product that lands them, and the documents product). Context tables are listed with
+# their counts and excluded with the SPEC-INGEST 4.1 reason. `access_step` is where the ladder starts (D83).
+# The ACT has no product of its own: its occurrences are the ACT rows of Geoscience Australia's earth-resource service.
+# ---------------------------------------------------------------------------------------------------------
+
+_licence_sa: &licence_sa
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "Department for Energy and Mining, the Government of South Australia, Mines and Mineral Deposits, sourced from SARIG"
+  redistribute: true
+  licence_evidence: "inferred"
+  licence_statement: "WFS capabilities state fees NONE and access constraints NONE. The publisher releases its sibling SARIG datasets (major mines, tenements, drillholes) on data.sa.gov.au as Creative Commons Attribution. No licence statement was found for this exact layer."
+  licence_statement_url: "https://data.sa.gov.au/data/dataset/south-australian-major-mines-quarries"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_nt: &licence_nt
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "Northern Territory of Australia (Northern Territory Geological Survey)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "NTLIS metadata states CC BY 4.0 International, on the condition that the Northern Territory of Australia (Northern Territory Geological Survey) is attributed."
+  licence_statement_url: "https://data.nt.gov.au/"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_wa_minedex: &licence_wa_minedex
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Western Australia (Department of Energy, Mines, Industry Regulation and Safety)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The WA data catalogue record minedex-dmirs-001 (Minedex DMIRS-001, owner Department of Energy, Mines, Industry Regulation and Safety) lists Creative Commons Attribution 4.0. The ArcGIS layer's own copyright text only says 'SLIP / DMIRS'; the attribution wording here follows the State convention and is not a quoted publisher instruction."
+  licence_statement_url: "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_wa_wabmines: &licence_wa_wabmines
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Western Australia (Department of Mines, Petroleum and Exploration) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The publisher's data package (the download itself) carries DOCUMENTS/Licence_CCBY4.pdf: 'With the exception of the Western Australia's Coat of Arms of State and other logos, and where otherwise noted, these data are provided under a Creative Commons Attribution 4.0 International Licence', copyright State of Western Australia (Department of Mines, Petroleum and Exploration) 2026. The Western Australian data catalogue record 'abandoned-mines' lists license_id cc-by (Creative Commons Attribution 4.0)."
+  licence_statement_url: "https://catalogue.data.wa.gov.au/dataset/abandoned-mines"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_vic: &licence_vic
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The Victorian data catalogue record mines-and-mineral-occurrence-sites lists Creative Commons Attribution 4.0 International; its resources carry the attribution text 'Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action'. The WFS capabilities carry no licence text."
+  licence_statement_url: "https://discover.data.vic.gov.au/dataset/mines-and-mineral-occurrence-sites"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_tas: &licence_tas
+  licence: "CC-BY-3.0-AU"
+  licence_url: "https://creativecommons.org/licenses/by/3.0/au/"
+  attribution: "Mineral Resources Tasmania, Department of State Growth"
+  redistribute: true
+  licence_evidence: "inferred"
+  licence_statement: "NOT CONFIRMED. The service metadata says only copyrightText 'Mineral Resources Tasmania' and the data.gov.au record says licence 'notspecified'. Mineral Resources Tasmania is reported to release its own material under CC BY 3.0 AU, but its site (mrt.tas.gov.au) answers a bot challenge and the statement could not be read. The licence gate therefore keeps this source out of public publication until the owner confirms it."
+  licence_statement_url: "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_wa_wamex: &licence_wa_wamex
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Western Australia (Department of Energy, Mines, Industry Regulation and Safety)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The WA data catalogue records mineral-exploration-reports-wamex (Mineral exploration reports (WAMEX), DMIRS-033) and historical-exploration-activity-points/lines/polygons-dmirs-086/087/088 list license_id cc-by, Creative Commons Attribution 4.0 (read from catalogue.data.wa.gov.au on 2026-12-13). The ArcGIS layer's own copyrightText is empty; the attribution wording follows the State convention and is not a quoted publisher instruction. The licence is stated for the index (the layer), not for the report files."
+  licence_statement_url: "https://catalogue.data.wa.gov.au/dataset/mineral-exploration-reports-wamex"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_ga_mapserver: &licence_ga_mapserver
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© Commonwealth of Australia (Geoscience Australia) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The publisher's own MapServer metadata (copyrightText) states: '© Commonwealth of Australia (Geoscience Australia) 2026. This product is released under the Creative Commons Attribution 4.0 International Licence. http://creativecommons.org/licenses/by/4.0/legalcode'. Read on 2026-12-13 from the AustralianOperatingMines and AustralianCriticalMineralsOperatingMinesAndDeposits services."
+  licence_statement_url: "https://services.ga.gov.au/gis/rest/services/AustralianOperatingMines/MapServer?f=json"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_qld_gsq_reports: &licence_qld_gsq_reports
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Geological Survey of Queensland)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The GSQ Open Data Portal's own CKAN API gives every one of the 107,679 report records license_id 'cc-by' (Creative Commons Attribution, licence URL http://www.opendefinition.org/licenses/cc-by); its facet count for license_id has that one value (read 2026-12-13). The same holds for the map collections. The licence is stated per record by the portal; the index metadata is landed, the files are not."
+  licence_statement_url: "https://geoscience.data.qld.gov.au/api/3/action/package_search?fq=type:report&rows=0&facet.field=%5B%22license_id%22%5D"
+  licence_checked: 2026-12-13
+  licence_conditions: ["attribution"]
+
+_licence_nt_gemis: &licence_nt_gemis
+  licence: "unknown"
+  licence_url: null
+  attribution: "Northern Territory Geological Survey"
+  redistribute: false
+  licence_evidence: "unconfirmed"
+  licence_statement: "Read 2026-12-13: the GEMIS DSpace item records of the Minerals Exploration Reports collection (handle 1/3) carry no rights or licence field, and the collection's own metadata has none; the sibling Digital Information Packages (for example MODAT, handle 1/81745) carry a CC BY 4.0 statement in dc.rights.uri, but that is a different item type. Nothing states the licence of an exploration report record, so it is not assumed; the index rows stay private until the NTGS position is read or asked (SPEC-INGEST 10, D55)."
+  licence_statement_url: "https://geoscience.nt.gov.au/gemis/server/api/core/collections/26e21407-f0e6-461a-8b00-e671358d9b1d"
+  licence_checked: 2026-12-13
+  licence_conditions: []
+
+au_qld_gsq_reports:
+  <<: *licence_qld_gsq_reports
+  title: "Queensland GSQ Open Data Portal: report and map-collection index (CKAN)"
+  publisher: "Geological Survey of Queensland"
+  country: AU
+  admin1: "AU-QLD"
+  family: documents
+  adapter: package
+  url: https://geoscience.data.qld.gov.au/api/3/action/
+  cadence: weekly
+  mode: "ckan_search"
+  page_size: 1000
+  pause: 1.0
+  searches: {"reports": {"fq": "type:report", "name": "Reports (type:report)"}, "map_collections": {"fq": "type:map-collection", "name": "Map collections (type:map-collection)"}}
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  note: "Index metadata only: the package records as the portal gives them, which list their files; no file is fetched (SPEC-INGEST 10). About 16 KB a record, so the download is about 2 GB and the stored (compressed) size well under 300 MB."
+  budget: {requests: 400, bytes: 3500000000, minutes: 90}
+
+au_vic_gsv_mining:
+  <<: *licence_vic
+  title: "Victoria open data platform: mining types (WFS)"
+  publisher: "Geological Survey of Victoria (DEECA)"
+  country: AU
+  admin1: "AU-VIC"
+  family: registry
+  adapter: wfs_service
+  url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  cadence: weekly
+  page_size: 2000
+  include: ["minsite", "mineralp", "shaft", "former_mining_features_crown", "minhst", "mineral", "min", "minten", "gratmin", "coal100_polygon", "coal250_polygon", "coal_bdy", "coal_floor", "coal_isopach", "coal_quality", "coal_res", "coal_resource", "coal_roof", "coalinvflds", "coalinvsbd", "coalinvscrop", "xsec_coal"]
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude:
+    "open-data-platform_min": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_minten": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_gratmin": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coal100_polygon": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coal250_polygon": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coal_bdy": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coal_floor": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coal_isopach": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coal_quality": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coal_res": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coal_resource": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coal_roof": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coalinvflds": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coalinvsbd": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_coalinvscrop": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "open-data-platform_xsec_coal": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+  note: "The server lists 511 feature types; the include list names the mining ones (mines, occurrences, shafts, former mining features, mining history, tenements and coal) so that the others are never described. Tenement and coal-geology types are context."
+  budget: {requests: 3000, bytes: 3000000000, minutes: 90}
+
+au_sa_sarig_mindep:
+  <<: *licence_sa
+  title: "South Australia Mines and Mineral Deposits (SARIG, WFS, 46 types)"
+  publisher: "Department for Energy and Mining, South Australia"
+  country: AU
+  admin1: "AU-SA"
+  family: registry
+  adapter: wfs_service
+  url: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  note: "all_mines_and_mineral_deposits is the whole table; the all_* subsets, the commodity layers (copper, gold, iron ...) and the contained resource and reserve layers are filtered views of it or of its resource records. They are landed anyway because every one is small (a few thousand rows at most), so the staged views can be checked against the whole; none is excluded."
+  budget: {requests: 3000, bytes: 3000000000, minutes: 90}
+
+au_sa_sarig_projects:
+  <<: *licence_sa
+  title: "South Australia mining projects (SARIG, WFS)"
+  publisher: "Department for Energy and Mining, South Australia"
+  country: AU
+  admin1: "AU-SA"
+  family: registry
+  adapter: wfs_service
+  url: https://services.sarig.sa.gov.au/vector/south_australia_mining_projects/wfs
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  budget: {requests: 3000, bytes: 3000000000, minutes: 90}
+
+au_wa_slip_mining:
+  <<: *licence_wa_minedex
+  title: "Western Australia Industry and Mining (SLIP MapServer): MINEDEX"
+  publisher: "Department of Energy, Mines, Industry Regulation and Safety (WA)"
+  country: AU
+  admin1: "AU-WA"
+  family: registry
+  adapter: arcgis_service
+  url: https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude:
+    "1": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "3": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "4": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "5": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "6": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "7": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "8": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "9": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "11": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "12": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "13": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "14": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "15": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "19": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "20": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "21": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "22": "Documents family: landed by au_wa_wamex_index (this service's layer 22), not here."
+    "23": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "24": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "25": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "26": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "28": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "29": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "30": "Out of scope: not mining or mineral data (forestry, tectonics and similar reference layers); counted, never landed."
+    "31": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "32": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "33": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "34": "Out of scope: not mining or mineral data (forestry, tectonics and similar reference layers); counted, never landed."
+    "35": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "36": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "37": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "38": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data."
+    "39": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "40": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "41": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "42": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "43": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "44": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "45": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "46": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+  note: "MINEDEX (layer 0) is the registry table. Tenements, drillholes (3.5 million), geophysics and map-sheet indexes are context. The historical exploration layers (35 to 37, 430,000 rows) carry WAMEX report numbers and are context for now; they are the linking layer for the report index."
+  budget: {requests: 3000, bytes: 3000000000, minutes: 90}
+
+au_wa_wamex_index:
+  <<: *licence_wa_wamex
+  title: "Western Australia WAMEX mineral exploration reports (SLIP layer 22)"
+  publisher: "Department of Energy, Mines, Industry Regulation and Safety (WA)"
+  country: AU
+  admin1: "AU-WA"
+  family: documents
+  adapter: arcgis_service
+  url: https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer
+  cadence: weekly
+  page_size: 1000
+  include: ["22"]
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: ["22"]
+  exclude: {}
+  note: "The report index: 119,296 report footprints with their A-numbers. Index only; the report files sit behind short-lived signed links and are not taken."
+  budget: {requests: 800, bytes: 3000000000, minutes: 90}
+
+au_wa_minedex_extract:
+  <<: *licence_wa_minedex
+  title: "Western Australia MINEDEX relational extract (nine tables, CSV zip)"
+  publisher: "Department of Energy, Mines, Industry Regulation and Safety (WA)"
+  country: AU
+  admin1: "AU-WA"
+  family: registry
+  adapter: package
+  url: https://dasc.dmirs.wa.gov.au/download/File/3981
+  cadence: weekly
+  ext: "zip"
+  table_id: "Minedex_GDA2020_CSV"
+  pause: 2.0
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  note: "DASC product MINEDEX, file 3981 (Minedex_GDA2020_CSV.zip); the download redirects to a signed blob link, so the stable address is the DASC file number."
+  budget: {requests: 20, bytes: 500000000, minutes: 15}
+
+au_wa_wabmines_db:
+  <<: *licence_wa_wabmines
+  title: "Western Australia Abandoned Mines inventory (WABMINES, database package)"
+  publisher: "Department of Energy, Mines, Industry Regulation and Safety (WA)"
+  country: AU
+  admin1: "AU-WA"
+  family: registry
+  adapter: package
+  url: https://dasc.dmirs.wa.gov.au/download/File/4011
+  cadence: weekly
+  ext: "zip"
+  table_id: "ABM_AbandonedMines_GDA2020_DB"
+  pause: 2.0
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  note: "DASC file 4011 (ABM_AbandonedMines_GDA2020_DB.zip, 10,605,252 bytes on 2026-12-13)."
+  budget: {requests: 20, bytes: 500000000, minutes: 15}
+
+au_tas_mrt_occurrences:
+  <<: *licence_tas
+  title: "Tasmania Mineral Occurrences (MapServer)"
+  publisher: "Mineral Resources Tasmania (Department of State Growth)"
+  country: AU
+  admin1: "AU-TAS"
+  family: registry
+  adapter: arcgis_service
+  url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  budget: {requests: 500, bytes: 1000000000, minutes: 30}
+
+au_tas_mrt_agson:
+  <<: *licence_tas
+  title: "Tasmania MRT_AGSON (ERL mine, commodity and occurrence views)"
+  publisher: "Mineral Resources Tasmania (Department of State Growth)"
+  country: AU
+  admin1: "AU-TAS"
+  family: registry
+  adapter: arcgis_service
+  url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/MRT_AGSON/MapServer
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude:
+    "0": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (boreholes, 39,766)"
+    "4": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (mineral tenements)"
+  note: "ERL_MINEVIEW (layer 2), ERL_MINERALOCCURRENCEVIEW (3) and ERL_COMMODITYRESOURCEVIEW (1) are EarthResourceML views of the same occurrences as Mineral_Occurrences layer 0 and the OGC service layer 3; the counts differ and are kept apart so they can be compared."
+  budget: {requests: 3000, bytes: 3000000000, minutes: 90}
+
+au_tas_mrt_ogc:
+  <<: *licence_tas
+  title: "Tasmania Mineral Resources Tasmania OGC service (50 layers)"
+  publisher: "Mineral Resources Tasmania (Department of State Growth)"
+  country: AU
+  admin1: "AU-TAS"
+  family: registry
+  adapter: arcgis_service
+  url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Resources_Tasmania_OGC/MapServer
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude:
+    "0": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Boreholes (39,766))"
+    "1": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Borehole traces)"
+    "2": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Geochronology samples)"
+    "4": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Sample points (802,081))"
+    "5": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Gravity base stations)"
+    "6": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Gravity measurements (83,474))"
+    "7": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Airborne surveys)"
+    "8": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide damage points)"
+    "9": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide points)"
+    "10": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide lines)"
+    "11": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Proclaimed landslip areas)"
+    "12": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide damage polygons)"
+    "13": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide polygons)"
+    "14": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data. (PetXplorIndex)"
+    "15": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (DocumentIndex), not here."
+    "16": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "17": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "18": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "19": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "20": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "21": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "22": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "23": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "24": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "25": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "26": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "27": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "28": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "29": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "30": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "31": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "32": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here."
+    "33": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Fossicking areas)"
+    "35": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Strategic prospectivity zones)"
+    "36": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Current licences)"
+    "37": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 1)"
+    "38": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 2)"
+    "39": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 3)"
+    "40": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 4)"
+    "41": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 5)"
+    "42": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 6)"
+    "43": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Historic licences (2,491))"
+    "44": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Current leases (474))"
+    "45": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Historic leases (8,137))"
+    "46": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Unavailable areas)"
+    "48": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Published 3D models)"
+    "51": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide planning map components (4.7 million))"
+    "52": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide planning map hazard bands (4.5 million))"
+  note: "Registry tables: MineralOccurrences (3) and Strategic_Resources (34). Boreholes, sample points, geophysics, landslides, licences and leases are context."
+  budget: {requests: 500, bytes: 1000000000, minutes: 30}
+
+au_tas_mrt_map_indexes:
+  <<: *licence_tas
+  title: "Tasmania Map_Indexes: document index and map indexes"
+  publisher: "Mineral Resources Tasmania (Department of State Growth)"
+  country: AU
+  admin1: "AU-TAS"
+  family: documents
+  adapter: arcgis_service
+  url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Map_Indexes/MapServer
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude:
+    "21": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data. (PetXplorIndex)"
+  note: "DocumentIndex (layer 22, 12,959 documents of the TasExplor and DomInfo catalogues) and the geological, engineering-geology and historic chart indexes, all small polygon layers."
+  budget: {requests: 500, bytes: 1500000000, minutes: 30}
+
+au_tas_mrt_historic_indexes:
+  <<: *licence_tas
+  title: "Tasmania HistoricIndexesLIST (historic chart indexes)"
+  publisher: "Mineral Resources Tasmania (Department of State Growth)"
+  country: AU
+  admin1: "AU-TAS"
+  family: documents
+  adapter: arcgis_service
+  url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/HistoricIndexesLIST/MapServer
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  note: "Five historic chart indexes. The counts differ slightly from the same-named layers of Map_Indexes (for example 219 and 218 against 216 and 224), so both are kept."
+  budget: {requests: 200, bytes: 500000000, minutes: 15}
+
+au_nt_modat_db:
+  <<: *licence_nt
+  title: "Northern Territory Mineral Occurrence Database (MODAT, DIP003: Access database and Excel)"
+  publisher: "Northern Territory Geological Survey"
+  country: AU
+  admin1: "AU-NT"
+  family: registry
+  adapter: package
+  url: https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/10d92148-cc19-4ca2-86a8-3e6e71391e32/content
+  cadence: weekly
+  ext: "zip"
+  table_id: "DIP003-MODAT"
+  pause: 2.0
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  note: "GEMIS handle 1/81745, DIP003-MODAT.zip, 14,570,304 bytes on 2026-12-13, version March 2023. The item's own rights statement is CC BY 4.0 with the NTGS attribution quoted above."
+  budget: {requests: 20, bytes: 200000000, minutes: 15}
+
+au_nt_strike_minocc:
+  <<: *licence_nt
+  title: "Northern Territory STRIKE download: MINERALOCCURRENCES (CSV)"
+  publisher: "Northern Territory Geological Survey"
+  country: AU
+  admin1: "AU-NT"
+  family: registry
+  adapter: package
+  url: https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip
+  cadence: weekly
+  ext: "zip"
+  table_id: "MINERALOCCURRENCES_csv"
+  pause: 2.0
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  budget: {requests: 20, bytes: 200000000, minutes: 15}
+
+au_nt_strike_minesites:
+  <<: *licence_nt
+  title: "Northern Territory STRIKE download: MINESITES (CSV)"
+  publisher: "Northern Territory Geological Survey"
+  country: AU
+  admin1: "AU-NT"
+  family: registry
+  adapter: package
+  url: https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINESITES_csv.zip
+  cadence: weekly
+  ext: "zip"
+  table_id: "MINESITES_csv"
+  pause: 2.0
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  budget: {requests: 20, bytes: 200000000, minutes: 15}
+
+au_nt_gemis_mex:
+  <<: *licence_nt_gemis
+  title: "Northern Territory GEMIS: Minerals Exploration Reports (MEX) index (DSpace)"
+  publisher: "Northern Territory Geological Survey"
+  country: AU
+  admin1: "AU-NT"
+  family: documents
+  adapter: package
+  url: https://geoscience.nt.gov.au/gemis/server/api
+  cadence: weekly
+  mode: "dspace_search"
+  page_size: 100
+  pause: 1.0
+  snapshot_lag_hours: 2
+  searches: {"mex_reports": {"scope": "26e21407-f0e6-461a-8b00-e671358d9b1d", "name": "Minerals Exploration Reports (MEX), collection 1/3"}}
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  note: "Item metadata only (title, authors, date, report number, tenure, mine or prospect name); no bitstream is fetched. The item search is sorted on the accession date, which is not unique, so a repeated uuid fails the table and the count check must hold."
+  budget: {requests: 800, bytes: 1000000000, minutes: 90}
+
+au_nt_geoserver:
+  <<: *licence_nt
+  title: "Northern Territory geoserver (geology.data.nt.gov.au): mines, mineral occurrences, boreholes, tenements (WFS)"
+  publisher: "Northern Territory Geological Survey"
+  country: AU
+  admin1: "AU-NT"
+  family: registry
+  adapter: wfs_service
+  url: https://geology.data.nt.gov.au/geoserver/ows
+  cadence: weekly
+  page_size: 1000
+  licence_evidence: "inferred"
+  licence_statement: "Read 2026-12-13: this WFS's GetCapabilities gives AccessConstraints NONE and names the Northern Territory Geological Survey as provider; it states no licence. The same publisher's MODAT item (GEMIS handle 1/81745) and STRIKE downloads state CC BY 4.0 with the NTGS attribution, and these layers are the same data served as GeoSciML and EarthResourceML, so CC BY 4.0 is inferred, not confirmed."
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude:
+    "er_MiningFeatureOccurrence": "The server itself fails this type (tested 2026-12-13): GetFeature as GML 3.2 and as GeoJSON with count=2, with srsName, and resultType=hits all end after 60 to 80 seconds in HTTP 400 with the server's own exception 'Error applying mapping with targetAttribute er:specification' (a broken app-schema mapping); propertyName restriction is refused for every other property of the type (not available). DescribeFeatureType and the other layers of this server answer normally. The same layer, Mines of the Northern Territory, is landed from the publisher's STRIKE download au_nt_strike_minesites. Retry when the server is fixed."
+    "gsml_Borehole": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "gsmlp_BoreholeView": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "mt_MineralTenement": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+    "pt_PetroleumTenement": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2)."
+  note: "Reached through the pinned intermediate certificate of D70 (catalog/certs/hosts.yaml) via config.tls_context; verification stays on."
+  budget: {requests: 500, bytes: 500000000, minutes: 30}
+
+au_nat_operating_mines:
+  <<: *licence_ga_mapserver
+  title: "Australian Operating Mines (MapServer: operating, developing, care and maintenance)"
+  publisher: "Geoscience Australia"
+  country: AU
+  admin1: null
+  family: registry
+  adapter: arcgis_service
+  url: https://services.ga.gov.au/gis/rest/services/AustralianOperatingMines/MapServer
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  note: "The eCat records for the operating-mines map list a spreadsheet only for 2019 (a cloudfront link that is not a stable address); the publisher's MapServer is the stable distribution and carries the current data."
+  budget: {requests: 300, bytes: 500000000, minutes: 20}
+
+au_nat_critical_minerals:
+  <<: *licence_ga_mapserver
+  title: "Australian Critical Minerals Operating Mines and Deposits (MapServer)"
+  publisher: "Geoscience Australia"
+  country: AU
+  admin1: null
+  family: registry
+  adapter: arcgis_service
+  url: https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer
+  cadence: weekly
+  page_size: 1000
+  access_step: 1   # the ladder starts here (D83); 1 = plain request
+  tables: all
+  exclude: {}
+  note: "eCat record 654fc8bc-95bf-4066-809c-827da1454d14; the MapServer is the stable distribution (the record's zip download is a 16 KB cloudfront link)."
+  budget: {requests: 300, bytes: 500000000, minutes: 20}

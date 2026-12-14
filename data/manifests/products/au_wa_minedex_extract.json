@@ -1,0 +1,55 @@
+{
+ "adapter": "package",
+ "discovered": {
+  "Minedex_GDA2020_CSV": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "Western Australia MINEDEX relational extract (nine tables, CSV zip)",
+   "rows": null
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_wa_minedex_extract",
+ "status": "complete",
+ "store": "local",
+ "tables": {
+  "Minedex_GDA2020_CSV": {
+   "access": [
+    {
+     "host": "dasc.dmirs.wa.gov.au",
+     "how": "plain",
+     "note": "20543762 bytes",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": null,
+   "fetched": "2026-12-13T22:53:01Z",
+   "fields": [],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 20543762,
+     "hash_of": "bytes",
+     "role": "original",
+     "sha256": "b92eba162a8bbf16ca78305794a4ad96f1b00e71540acd583a5e322a7108b75b",
+     "uri": "ama://evidence/au_wa_minedex_extract/b92eba162a8bbf16ca78305794a4ad96f1b00e71540acd583a5e322a7108b75b.zip"
+    }
+   ],
+   "rows_landed": null,
+   "rows_published": null
+  }
+ },
+ "url": "https://dasc.dmirs.wa.gov.au/download/File/3981"
+}

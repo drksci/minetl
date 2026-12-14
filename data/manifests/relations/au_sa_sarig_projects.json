@@ -1,0 +1,40 @@
+{
+ "candidate_keys": {
+  "south_australia_mining_projects_developing_projects___minerals": [
+   "site_no",
+   "project_name",
+   "resource_summary",
+   "location"
+  ],
+  "south_australia_mining_projects_major_mines___minerals": [
+   "site_no",
+   "project_name",
+   "location"
+  ],
+  "south_australia_mining_projects_major_quarries___extractives": [
+   "site_no",
+   "mineral_deposit_no",
+   "project_name"
+  ]
+ },
+ "declared": [],
+ "inputs": "1fbb9cbcda9792d2c3b28c012e3ffb6af2496722506d916d8872a644a127d54a",
+ "measured": [],
+ "not_staged_here": [
+  "au_qld_abandonedmines",
+  "au_qld_miningresources"
+ ],
+ "pairs": {
+  "cap_reached": false,
+  "screened_out_by_size": 3043,
+  "tested": 7726
+ },
+ "product": "au_sa_sarig_projects",
+ "relate_version": 1,
+ "thresholds": {
+  "accept_rate": 0.8,
+  "min_distinct": 10,
+  "min_matched": 10,
+  "strong_rate": 0.98
+ }
+}

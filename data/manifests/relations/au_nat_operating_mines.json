@@ -1,0 +1,120 @@
+{
+ "candidate_keys": {
+  "0": [
+   "objectid"
+  ],
+  "1": [
+   "objectid",
+   "name"
+  ],
+  "2": [
+   "objectid",
+   "name"
+  ]
+ },
+ "declared": [],
+ "inputs": "1fbb9cbcda9792d2c3b28c012e3ffb6af2496722506d916d8872a644a127d54a",
+ "measured": [
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "commodity_group",
+    "product": "au_nat_operating_mines",
+    "table": "1"
+   },
+   "child_distinct": 15,
+   "child_rows": 55,
+   "child_rows_matched": 49,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.8667,
+   "matched_distinct": 13,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "commodity_group",
+    "product": "au_nat_operating_mines",
+    "table": "0"
+   },
+   "parent_distinct": 18,
+   "row_match_rate": 0.8909,
+   "span_ratio": null,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 6,
+   "unmatched_parent_distinct": 5
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "commodity_group",
+    "product": "au_nat_operating_mines",
+    "table": "1"
+   },
+   "child_distinct": 15,
+   "child_rows": 55,
+   "child_rows_matched": 45,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.8,
+   "matched_distinct": 12,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "commodity_group",
+    "product": "au_nat_operating_mines",
+    "table": "2"
+   },
+   "parent_distinct": 15,
+   "row_match_rate": 0.8182,
+   "span_ratio": null,
+   "unmatched_child_distinct": 3,
+   "unmatched_child_rows": 10,
+   "unmatched_parent_distinct": 3
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "commodity_group",
+    "product": "au_nat_operating_mines",
+    "table": "2"
+   },
+   "child_distinct": 15,
+   "child_rows": 136,
+   "child_rows_matched": 136,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 15,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "commodity_group",
+    "product": "au_nat_operating_mines",
+    "table": "0"
+   },
+   "parent_distinct": 18,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 3
+  }
+ ],
+ "not_staged_here": [
+  "au_qld_abandonedmines",
+  "au_qld_miningresources"
+ ],
+ "pairs": {
+  "cap_reached": false,
+  "screened_out_by_size": 1138,
+  "tested": 1346
+ },
+ "product": "au_nat_operating_mines",
+ "relate_version": 1,
+ "thresholds": {
+  "accept_rate": 0.8,
+  "min_distinct": 10,
+  "min_matched": 10,
+  "strong_rate": 0.98
+ }
+}

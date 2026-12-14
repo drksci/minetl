@@ -1,0 +1,506 @@
+{
+ "excluded": {},
+ "product": "au_wa_wamex_index",
+ "skipped_members": [],
+ "stage_version": 1,
+ "tables": {
+  "22": {
+   "columns": [
+    {
+     "distinct": 119296,
+     "fill": 119296,
+     "max": 119296,
+     "min": 1,
+     "name": "objectid",
+     "type": "int64"
+    },
+    {
+     "distinct": 119296,
+     "fill": 119296,
+     "max": 156582,
+     "min": 1,
+     "name": "anumber",
+     "type": "int64"
+    },
+    {
+     "distinct": 119141,
+     "fill": 119296,
+     "name": "title",
+     "type": "string"
+    },
+    {
+     "distinct": 85,
+     "fill": 118993,
+     "max": 2026,
+     "min": 1753,
+     "name": "report_year",
+     "type": "int64"
+    },
+    {
+     "distinct": 9469,
+     "fill": 97428,
+     "name": "author_name",
+     "type": "string"
+    },
+    {
+     "distinct": 2619,
+     "fill": 14513,
+     "name": "author_company",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 119296,
+     "name": "report_type",
+     "type": "string"
+    },
+    {
+     "distinct": 12401,
+     "fill": 119296,
+     "name": "date_from",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 14205,
+     "fill": 119296,
+     "name": "date_to",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 29382,
+     "fill": 119259,
+     "name": "project",
+     "type": "string"
+    },
+    {
+     "distinct": 8337,
+     "fill": 119238,
+     "name": "operator",
+     "type": "string"
+    },
+    {
+     "distinct": 82951,
+     "fill": 110198,
+     "name": "abstract",
+     "type": "string"
+    },
+    {
+     "distinct": 53421,
+     "fill": 117524,
+     "name": "keywords",
+     "type": "string"
+    },
+    {
+     "distinct": 2857,
+     "fill": 119212,
+     "name": "target_commodity",
+     "type": "string"
+    },
+    {
+     "distinct": 6297,
+     "fill": 119296,
+     "name": "date_released",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 16450,
+     "fill": 112578,
+     "max": 16590,
+     "min": 0,
+     "name": "item_no",
+     "type": "int64"
+    },
+    {
+     "distinct": 119296,
+     "fill": 119296,
+     "name": "dpxe_abs",
+     "type": "string"
+    },
+    {
+     "distinct": 119296,
+     "fill": 119296,
+     "name": "dpxe_rep",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 119296,
+     "name": "extract_date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 2,
+     "fill": 119296,
+     "max": 1,
+     "min": 0,
+     "name": "digital_file",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 119296,
+     "max": 1,
+     "min": 0,
+     "name": "is_shaped",
+     "type": "int64"
+    },
+    {
+     "distinct": 53994,
+     "fill": 108985,
+     "name": "st_area(shape)",
+     "type": "double"
+    },
+    {
+     "distinct": 53966,
+     "fill": 108985,
+     "name": "st_perimeter(shape)",
+     "type": "double"
+    }
+   ],
+   "dir": "22",
+   "files": [
+    {
+     "bytes": 13696080,
+     "name": "part-0000.parquet",
+     "rows": 2294,
+     "sha256": "72ba38508cb63b02bf53882d413b32a1f89664b2b8747ba2bb6259edfd99ccba"
+    },
+    {
+     "bytes": 13437367,
+     "name": "part-0001.parquet",
+     "rows": 2294,
+     "sha256": "667d21e019ca93665ac6d23ca280c68f48ab06497107d8ef9284f3e27db7153a"
+    },
+    {
+     "bytes": 12238610,
+     "name": "part-0002.parquet",
+     "rows": 2294,
+     "sha256": "09979dc8d78962578b8192bb426836e592c7d79a042b304709a7360d1caa15a6"
+    },
+    {
+     "bytes": 14013904,
+     "name": "part-0003.parquet",
+     "rows": 2295,
+     "sha256": "354e16c36aca1acb8003c6cda9c1170cf078c1cdf869f327243c250a350c5146"
+    },
+    {
+     "bytes": 11854745,
+     "name": "part-0004.parquet",
+     "rows": 2294,
+     "sha256": "9ebca45762dbf3883010d1a35b87fba15fc2d2a0d78227e5544634e93258a19c"
+    },
+    {
+     "bytes": 10880045,
+     "name": "part-0005.parquet",
+     "rows": 2294,
+     "sha256": "12ceda09be0ac0feb1a930c7cd0650c7363ae6cf987b92eb9b94fe883f26e002"
+    },
+    {
+     "bytes": 11246814,
+     "name": "part-0006.parquet",
+     "rows": 2294,
+     "sha256": "2bc50fa6537f448cdc89ad4e648bb5446ad7641777d89aaffdda6b376fdfaea9"
+    },
+    {
+     "bytes": 11259217,
+     "name": "part-0007.parquet",
+     "rows": 2294,
+     "sha256": "5ecd441f05527be20473246b6e0cdf9904d2fcf9cbb241b1e78220a5ccec25aa"
+    },
+    {
+     "bytes": 11086689,
+     "name": "part-0008.parquet",
+     "rows": 2294,
+     "sha256": "975b7e9d9a7742585e0da4b67e5ee155b80d1da6250dba67d01612a67925d976"
+    },
+    {
+     "bytes": 7938166,
+     "name": "part-0009.parquet",
+     "rows": 2295,
+     "sha256": "b83d53cf450c8998041b5c9a6d3f18159e57ad0782992fb30722a9a8765eb0fc"
+    },
+    {
+     "bytes": 5576571,
+     "name": "part-0010.parquet",
+     "rows": 2294,
+     "sha256": "f1f7cf9a601d1b6afddbcf344af0413b389b3adc4672b978ab16f9d0cd6e8bbf"
+    },
+    {
+     "bytes": 5412400,
+     "name": "part-0011.parquet",
+     "rows": 2294,
+     "sha256": "abf48fa88268db43f9eb66554b711aa9e88300eef021d681d781adaefda95186"
+    },
+    {
+     "bytes": 6003340,
+     "name": "part-0012.parquet",
+     "rows": 2294,
+     "sha256": "97cbc694b9a26b19262f334612a597a0b04dbdecba1dde5d08e1b687691fea96"
+    },
+    {
+     "bytes": 6700879,
+     "name": "part-0013.parquet",
+     "rows": 2294,
+     "sha256": "0b93c0f53219b90706b8b7fc792419bdc8931ea3c8ab8e5570e59b925ca32760"
+    },
+    {
+     "bytes": 7469533,
+     "name": "part-0014.parquet",
+     "rows": 2294,
+     "sha256": "26c6b5c81dd4677c1aaba4b630c0624d6374753157442b865d1b54521a7b0eeb"
+    },
+    {
+     "bytes": 8257667,
+     "name": "part-0015.parquet",
+     "rows": 2294,
+     "sha256": "f2512d35c1859326c554c5b42f2533366a89004dff683a676afc8131307befeb"
+    },
+    {
+     "bytes": 10175199,
+     "name": "part-0016.parquet",
+     "rows": 2295,
+     "sha256": "9fe6f50e93d2c7c4b0ac54e0e1b036160678cd97f0a60eb524e6dcc4de260573"
+    },
+    {
+     "bytes": 11308279,
+     "name": "part-0017.parquet",
+     "rows": 2294,
+     "sha256": "557d4f5b0f29d30ed3a9c45a4f81a98f42870b78f65166a0d0aef22ddc3ae866"
+    },
+    {
+     "bytes": 11513661,
+     "name": "part-0018.parquet",
+     "rows": 2294,
+     "sha256": "a86f03e7094a1b569465068165adb2af4a520f6983ff5814dbdb0bfd281db573"
+    },
+    {
+     "bytes": 13425720,
+     "name": "part-0019.parquet",
+     "rows": 2294,
+     "sha256": "f7b6c3ae9ac43fda1438c07b0889a603668809ae6ca298ca39270a945abf1c51"
+    },
+    {
+     "bytes": 13245117,
+     "name": "part-0020.parquet",
+     "rows": 2294,
+     "sha256": "d6558e3b321b121a957c56e23fdcf8b1c264ce9c0d1f33ec876dbe560a8456c8"
+    },
+    {
+     "bytes": 13598422,
+     "name": "part-0021.parquet",
+     "rows": 2294,
+     "sha256": "71cd8766076cc6fb765865367e403f3724cba5b75c5651a3902139d8b1f3caaf"
+    },
+    {
+     "bytes": 13822717,
+     "name": "part-0022.parquet",
+     "rows": 2295,
+     "sha256": "db31badbbf9444fdbf3ca7b844e7801799e6370bba1313fea1584fdc1b5b2d9c"
+    },
+    {
+     "bytes": 13266115,
+     "name": "part-0023.parquet",
+     "rows": 2294,
+     "sha256": "7410faa405ef138f7ebdde47be56c115185cfc9788c51b17e1e18730c1079569"
+    },
+    {
+     "bytes": 13942708,
+     "name": "part-0024.parquet",
+     "rows": 2294,
+     "sha256": "90d358f10b219ec56cff8c6fcb9a0efdd0b1c7dcf21e43869e73015235c2dbcc"
+    },
+    {
+     "bytes": 13852237,
+     "name": "part-0025.parquet",
+     "rows": 2294,
+     "sha256": "bacc02bd7a5c0f31f5c970fab6d231757a72dba6239ab68fd91cc0133713b8a2"
+    },
+    {
+     "bytes": 14989411,
+     "name": "part-0026.parquet",
+     "rows": 2294,
+     "sha256": "cfb5013ecde407304e5d643f4c338030dd8d5daf55a6a07b90a65e82ee7a6965"
+    },
+    {
+     "bytes": 14986603,
+     "name": "part-0027.parquet",
+     "rows": 2294,
+     "sha256": "20e0645abba58879315c1a5df8167b236c5040328111bc3d81fa88cf493b4ac8"
+    },
+    {
+     "bytes": 14614604,
+     "name": "part-0028.parquet",
+     "rows": 2294,
+     "sha256": "ba842cfb1f800c423f3fc200fd334ee4c0a887aa80a151d99d003132b3c84b1e"
+    },
+    {
+     "bytes": 15406624,
+     "name": "part-0029.parquet",
+     "rows": 2295,
+     "sha256": "56b5f360519a4fee5f848d7742013743301c86f90fbfc8b4232d516920c744fb"
+    },
+    {
+     "bytes": 15358832,
+     "name": "part-0030.parquet",
+     "rows": 2294,
+     "sha256": "ca74f924226e3d8dba28ed5270013e7e0c715ffdfdda0ad2f6767c0c3cd9392c"
+    },
+    {
+     "bytes": 15377796,
+     "name": "part-0031.parquet",
+     "rows": 2294,
+     "sha256": "293ff950469cc34cc8c251130086b7abb07fb106d2f05bc9a3860abfbece0c24"
+    },
+    {
+     "bytes": 14723369,
+     "name": "part-0032.parquet",
+     "rows": 2294,
+     "sha256": "6ca24d3f71777980abca316ca02cfc72ecf1016841929e72cce7db6f2f6fe5aa"
+    },
+    {
+     "bytes": 14530652,
+     "name": "part-0033.parquet",
+     "rows": 2294,
+     "sha256": "a9ad9113e0fb20345a2efac67fc5b5fb46b8eb6ceb416a204a6820d62dd5099f"
+    },
+    {
+     "bytes": 13213259,
+     "name": "part-0034.parquet",
+     "rows": 2294,
+     "sha256": "b5117e86bdf203a458132fcc10f5789332b4c4aa4fce3660c5ae5c16bb836248"
+    },
+    {
+     "bytes": 13785970,
+     "name": "part-0035.parquet",
+     "rows": 2295,
+     "sha256": "8c3102d1fb00970bf6348ea6cef5754a7a26b258744304e684b07dc6a45f987d"
+    },
+    {
+     "bytes": 13615697,
+     "name": "part-0036.parquet",
+     "rows": 2294,
+     "sha256": "fc6c81d0574a5e4561110d248f50fcce31c87eb44d25ed41c51b76a14172a93c"
+    },
+    {
+     "bytes": 13443372,
+     "name": "part-0037.parquet",
+     "rows": 2294,
+     "sha256": "cf482d826e107e45d1ef35b963af4bde0cef0ebb8c8e1ef86cb2d738cccbc962"
+    },
+    {
+     "bytes": 13532871,
+     "name": "part-0038.parquet",
+     "rows": 2294,
+     "sha256": "a7a5fcc35f17119795475cf7e2f7a32bd80d3c6c8f1743edd01a9ed28cc3bb02"
+    },
+    {
+     "bytes": 13814091,
+     "name": "part-0039.parquet",
+     "rows": 2294,
+     "sha256": "06c4be4bdc353e89c81784d924c4d718d28d68610ee6641ab565ff6d017de77e"
+    },
+    {
+     "bytes": 14187914,
+     "name": "part-0040.parquet",
+     "rows": 2294,
+     "sha256": "fdaabb763f92ec5960d59ce43ab47dd1b49332a1702a2a62c81dd5e0cbd5317e"
+    },
+    {
+     "bytes": 13895728,
+     "name": "part-0041.parquet",
+     "rows": 2294,
+     "sha256": "2abe37277c856c2c18ea62d45f906cb0cb5ab61c05cc37ec123122b88627d38c"
+    },
+    {
+     "bytes": 14908392,
+     "name": "part-0042.parquet",
+     "rows": 2295,
+     "sha256": "386075ada92ef227701fc72286c09a8948d50e4ddb6b93cbff81fee36a14103e"
+    },
+    {
+     "bytes": 13715023,
+     "name": "part-0043.parquet",
+     "rows": 2294,
+     "sha256": "cb2504b985bfa36f3be235e5e1309bf99541b9272b3994f501d01c4a2abe3ef7"
+    },
+    {
+     "bytes": 13905053,
+     "name": "part-0044.parquet",
+     "rows": 2294,
+     "sha256": "37be48651c01a3e6026b8acce897fb1347d079d4630717006e71fefd37fe5663"
+    },
+    {
+     "bytes": 13967086,
+     "name": "part-0045.parquet",
+     "rows": 2294,
+     "sha256": "fb151672bb28d7e638cb74c2ecca66cc605d5e6ff29c87ed33f4342d76b9d5b9"
+    },
+    {
+     "bytes": 14745907,
+     "name": "part-0046.parquet",
+     "rows": 2294,
+     "sha256": "4809742320b80a5c13a37dc62f762b6dd4bbf46ad0cb6ee50d75747aff02631d"
+    },
+    {
+     "bytes": 14888466,
+     "name": "part-0047.parquet",
+     "rows": 2294,
+     "sha256": "05f3ed62e32a124d08604acaf3b71528f6528270607951bccb5305ac66c14bba"
+    },
+    {
+     "bytes": 13965634,
+     "name": "part-0048.parquet",
+     "rows": 2295,
+     "sha256": "26e7942f717efe3c5f5208fc1ded473ae23c908b5f7487dd12545a9fc41d0940"
+    },
+    {
+     "bytes": 14198439,
+     "name": "part-0049.parquet",
+     "rows": 2294,
+     "sha256": "0713aa963e64eaaaf80e0f6dd0560f24b7116630ca68809845dc51920fd967b2"
+    },
+    {
+     "bytes": 14507408,
+     "name": "part-0050.parquet",
+     "rows": 2294,
+     "sha256": "9049e78ee840a2b6167d97842efbc29fb7cfa1382cb556a7c1272d692629e90f"
+    },
+    {
+     "bytes": 13603777,
+     "name": "part-0051.parquet",
+     "rows": 2294,
+     "sha256": "a3ea89993d6bbc03819efd6600707f60b61421383897a94407f007f273097c2c"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:7844",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 108985,
+    "types": [
+     "MultiPolygon",
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "d490f2038d12973da8d92476e9696184cfd6e17b314285836cd6b38fbe3db527",
+   "publisher_rows": 119296,
+   "renamed": {},
+   "row_key": "declared:objectid",
+   "rows": 119296,
+   "unit": "eb98ccd02a3b2a77"
+  }
+ },
+ "units": {
+  "eb98ccd02a3b2a77": {
+   "hash_verified": true,
+   "objects": [
+    "3c95d90246f88492ce23cc3d11f1c45a45dc5980249469f0c32bc503b5bd6c22"
+   ],
+   "tables": [
+    "22"
+   ]
+  }
+ }
+}

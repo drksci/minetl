@@ -43,7 +43,10 @@ def discover(product: dict, http: Http) -> list[Table]:
     if "error" in root:
         raise HttpError(None, f"service: {root['error'].get('message')}")
     tables = []
+    include = {str(i) for i in product.get("include") or ()}  # layer ids: a service of dozens of layers is not described layer by layer
     for item in [*root.get("layers", []), *root.get("tables", [])]:
+        if include and str(item["id"]) not in include:
+            continue
         raw = http.get_bytes(f"{base}/{item['id']}", {"f": "json"})
         meta = json.loads(raw)
         if "error" in meta:

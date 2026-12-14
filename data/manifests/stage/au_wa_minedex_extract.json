@@ -1,0 +1,1248 @@
+{
+ "excluded": {},
+ "product": "au_wa_minedex_extract",
+ "skipped_members": [
+  {
+   "member": "Licence_CCBY4.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "b92eba162a8bbf16"
+  },
+  {
+   "member": "MINEDEX_CSV_DataDictionary_GDA2020.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "b92eba162a8bbf16"
+  },
+  {
+   "member": "Minedex_Database_Metadata_GDA2020.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "b92eba162a8bbf16"
+  },
+  {
+   "member": "Thumbs.db",
+   "reason": "no extractor for .db",
+   "unit": "b92eba162a8bbf16"
+  }
+ ],
+ "stage_version": 1,
+ "tables": {
+  "Projects.csv": {
+   "columns": [
+    {
+     "distinct": 6161,
+     "fill": 6161,
+     "name": "ProjectCode",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 6161,
+     "name": "Status",
+     "type": "string"
+    },
+    {
+     "distinct": 2233,
+     "fill": 6161,
+     "name": "StartDate",
+     "type": "string"
+    },
+    {
+     "distinct": 471,
+     "fill": 845,
+     "name": "EndDate",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 6161,
+     "name": "ProjectMineStage",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 6161,
+     "name": "ProjectExplorationStage",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 6161,
+     "name": "LimoFlag",
+     "type": "string"
+    },
+    {
+     "distinct": 6161,
+     "fill": 6161,
+     "name": "Title",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 6161,
+     "name": "EXTRACT_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "Projects.csv",
+   "files": [
+    {
+     "bytes": 241876,
+     "name": "part-0000.parquet",
+     "rows": 6161,
+     "sha256": "dbeee11d84f52c3cbc95efa8eb40e80aa0f7a8a179f0aa64531decb8a9c2889b"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "0e5e38bade76b942736c0bc97ab0dbc253bc2ad50307db009fad35c386ce2f0e",
+   "publisher_rows": 6161,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 6161,
+   "unit": "b92eba162a8bbf16"
+  },
+  "ProjectsOwners.csv": {
+   "columns": [
+    {
+     "distinct": 4181,
+     "fill": 8541,
+     "name": "ProjectCode",
+     "type": "string"
+    },
+    {
+     "distinct": 4181,
+     "fill": 8541,
+     "name": "ProjectTitle",
+     "type": "string"
+    },
+    {
+     "distinct": 3641,
+     "fill": 8541,
+     "name": "OwnerCode",
+     "type": "string"
+    },
+    {
+     "distinct": 3641,
+     "fill": 8541,
+     "name": "OwnerName",
+     "type": "string"
+    },
+    {
+     "distinct": 3262,
+     "fill": 8541,
+     "name": "StartDate",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "EndDate",
+     "type": "string"
+    },
+    {
+     "distinct": 106,
+     "fill": 8541,
+     "name": "HoldingPct",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 8436,
+     "name": "EntityType",
+     "type": "string"
+    },
+    {
+     "distinct": 3445,
+     "fill": 8193,
+     "max": 69857,
+     "min": 1,
+     "name": "EntityID (DMP)",
+     "type": "int64"
+    },
+    {
+     "distinct": 1,
+     "fill": 8541,
+     "name": "EXTRACT_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "ProjectsOwners.csv",
+   "files": [
+    {
+     "bytes": 374855,
+     "name": "part-0000.parquet",
+     "rows": 8541,
+     "sha256": "38f36c4a8863b31d0395b6d1a2f3da8e0e9ee5bee986f4d4bf3b71ba1d280392"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "9e7618d16b3e6d32bf98ccbae6ab9112b9219371974cb73c7d88feceff7393f7",
+   "publisher_rows": 8541,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 8541,
+   "unit": "b92eba162a8bbf16"
+  },
+  "ResourceEstimates.csv": {
+   "columns": [
+    {
+     "distinct": 41769,
+     "fill": 74644,
+     "max": 55741,
+     "min": 1,
+     "name": "ResourceCode",
+     "type": "int64"
+    },
+    {
+     "distinct": 5034,
+     "fill": 74644,
+     "name": "SiteCode",
+     "type": "string"
+    },
+    {
+     "distinct": 5034,
+     "fill": 74644,
+     "name": "SiteName",
+     "type": "string"
+    },
+    {
+     "distinct": 4677,
+     "fill": 74644,
+     "name": "ShortTitle",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 74644,
+     "name": "SiteType",
+     "type": "string"
+    },
+    {
+     "distinct": 22,
+     "fill": 74644,
+     "name": "SiteSubtype",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 74644,
+     "name": "SiteStage",
+     "type": "string"
+    },
+    {
+     "distinct": 81,
+     "fill": 74644,
+     "name": "SitePrimaryCommodity",
+     "type": "string"
+    },
+    {
+     "distinct": 1188,
+     "fill": 74644,
+     "name": "ProjectShortName",
+     "type": "string"
+    },
+    {
+     "distinct": 1275,
+     "fill": 74644,
+     "name": "ProjectCode",
+     "type": "string"
+    },
+    {
+     "distinct": 4604,
+     "fill": 74641,
+     "name": "Latitude",
+     "type": "double"
+    },
+    {
+     "distinct": 4578,
+     "fill": 74641,
+     "name": "Longitude",
+     "type": "double"
+    },
+    {
+     "distinct": 137,
+     "fill": 74500,
+     "name": "TectonicUnit",
+     "type": "string"
+    },
+    {
+     "distinct": 104,
+     "fill": 74604,
+     "name": "LocalGovernmentAuthority",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 74507,
+     "name": "DevelopmentRegion",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 74609,
+     "name": "MiningDistrictName",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 74609,
+     "max": 80,
+     "min": 1,
+     "name": "MiningDistrictNumber",
+     "type": "int64"
+    },
+    {
+     "distinct": 415,
+     "fill": 74617,
+     "max": 4667,
+     "min": 1544,
+     "name": "MapSheet100K",
+     "type": "int64"
+    },
+    {
+     "distinct": 121,
+     "fill": 74608,
+     "name": "MapSheet250K",
+     "type": "string"
+    },
+    {
+     "distinct": 161,
+     "fill": 74643,
+     "name": "EstimateCommodity",
+     "type": "string"
+    },
+    {
+     "distinct": 160,
+     "fill": 74643,
+     "name": "EstimateComoditityAbbreviation",
+     "type": "string"
+    },
+    {
+     "distinct": 3496,
+     "fill": 74644,
+     "name": "StartDate",
+     "type": "string"
+    },
+    {
+     "distinct": 3018,
+     "fill": 60493,
+     "name": "EndDate",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 74644,
+     "name": "ResourceCategory",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 74644,
+     "name": "ResourceStatus",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 74644,
+     "name": "CalculationMethod",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 74644,
+     "name": "EstimateType",
+     "type": "string"
+    },
+    {
+     "distinct": 14,
+     "fill": 74644,
+     "name": "ReportingCode",
+     "type": "string"
+    },
+    {
+     "distinct": 2155,
+     "fill": 12036,
+     "name": "ReportingCodeComments",
+     "type": "string"
+    },
+    {
+     "distinct": 9810,
+     "fill": 74644,
+     "name": "EstimateQuantity",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 74644,
+     "name": "EstimateQuantityUnit",
+     "type": "string"
+    },
+    {
+     "distinct": 4255,
+     "fill": 74643,
+     "name": "Grade",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 74643,
+     "name": "GradeUnit",
+     "type": "string"
+    },
+    {
+     "distinct": 44231,
+     "fill": 74643,
+     "name": "ContainedCommodity",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 74643,
+     "name": "ContainedCommodityUnit",
+     "type": "string"
+    },
+    {
+     "distinct": 17214,
+     "fill": 27034,
+     "name": "AlternativeContainedCommodity",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 27034,
+     "name": "AlternativeContainedCommodityUnit",
+     "type": "string"
+    },
+    {
+     "distinct": 57,
+     "fill": 59225,
+     "name": "ResourceEstimatePrimaryMineralisationStyle",
+     "type": "string"
+    },
+    {
+     "distinct": 159,
+     "fill": 57787,
+     "name": "ResourceEstimateSecondaryMineralisationStyle",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 74644,
+     "name": "EXTRACT_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "ResourceEstimates.csv",
+   "files": [
+    {
+     "bytes": 4283947,
+     "name": "part-0000.parquet",
+     "rows": 74644,
+     "sha256": "a694c8dc9016f30e0b53869e8faa1c0ab78cb12aa61a788c5ef3eef10fb51776"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "03acecb8d5d0dda09113066e8354f8855f1286c39320fe39290544a4ab4da31e",
+   "publisher_rows": 74644,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 74644,
+   "unit": "b92eba162a8bbf16"
+  },
+  "SiteLithology.csv": {
+   "columns": [
+    {
+     "distinct": 10637,
+     "fill": 13416,
+     "name": "SiteCode",
+     "type": "string"
+    },
+    {
+     "distinct": 10449,
+     "fill": 13416,
+     "name": "ShortTitle",
+     "type": "string"
+    },
+    {
+     "distinct": 218,
+     "fill": 13237,
+     "name": "Lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 41,
+     "fill": 13414,
+     "name": "RockType",
+     "type": "string"
+    },
+    {
+     "distinct": 346,
+     "fill": 4714,
+     "name": "StratName",
+     "type": "string"
+    },
+    {
+     "distinct": 28,
+     "fill": 3232,
+     "name": "Age",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 13416,
+     "name": "EXTRACT_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "SiteLithology.csv",
+   "files": [
+    {
+     "bytes": 443678,
+     "name": "part-0000.parquet",
+     "rows": 13416,
+     "sha256": "4a4b0072e1f6f80aea1deecb2e5f805fef470228f0ed3661f79b7d143af43862"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "dfc22e25b9d8b67eabd0a2bc26f3278314b507777721ed8358d785120d1aebbe",
+   "publisher_rows": 13416,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 13416,
+   "unit": "b92eba162a8bbf16"
+  },
+  "SiteMineralization.csv": {
+   "columns": [
+    {
+     "distinct": 13497,
+     "fill": 13497,
+     "name": "SiteCode",
+     "type": "string"
+    },
+    {
+     "distinct": 12780,
+     "fill": 13494,
+     "name": "ShortTitle",
+     "type": "string"
+    },
+    {
+     "distinct": 30,
+     "fill": 13492,
+     "name": "MineralizationStyle",
+     "type": "string"
+    },
+    {
+     "distinct": 124,
+     "fill": 13473,
+     "name": "SecondaryMineralizationStyle",
+     "type": "string"
+    },
+    {
+     "distinct": 1213,
+     "fill": 10583,
+     "name": "Ore Minerals",
+     "type": "string"
+    },
+    {
+     "distinct": 711,
+     "fill": 2785,
+     "name": "Gangue Minerals",
+     "type": "string"
+    },
+    {
+     "distinct": 226,
+     "fill": 997,
+     "name": "Alteration",
+     "type": "string"
+    },
+    {
+     "distinct": 95,
+     "fill": 9536,
+     "name": "Expression",
+     "type": "string"
+    },
+    {
+     "distinct": 92,
+     "fill": 6407,
+     "name": "Ore Controls",
+     "type": "string"
+    },
+    {
+     "distinct": 307,
+     "fill": 8427,
+     "name": "Mineralization Type",
+     "type": "string"
+    },
+    {
+     "distinct": 56,
+     "fill": 1783,
+     "name": "Mineralization Texture",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Length (m)",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Width (m)",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Strike",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Dip",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Azimuth (degrees)",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Depth (m)",
+     "type": "string"
+    },
+    {
+     "distinct": 42,
+     "fill": 230,
+     "name": "Vein Style",
+     "type": "string"
+    },
+    {
+     "distinct": 14,
+     "fill": 218,
+     "name": "Structural Modifiers",
+     "type": "string"
+    },
+    {
+     "distinct": 32,
+     "fill": 1118,
+     "name": "Shape",
+     "type": "string"
+    },
+    {
+     "distinct": 25,
+     "fill": 1976,
+     "name": "Relation to Host",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 404,
+     "name": "Metamorphic Grade",
+     "type": "string"
+    },
+    {
+     "distinct": 37,
+     "fill": 2138,
+     "name": "Mineralization Age",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 119,
+     "name": "Age Method",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "from Age (Ma)",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "to Age (Ma)",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Area (km)",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 13497,
+     "name": "EXTRACT_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "SiteMineralization.csv",
+   "files": [
+    {
+     "bytes": 544000,
+     "name": "part-0000.parquet",
+     "rows": 13497,
+     "sha256": "a555b5fb57dd0e1344d4fd14ecd7a0e83aff71f7a7364342fe6e3e4566c43ecd"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "34ee2c155fd0f6460fa9326981c3f2c100469b883c19cad393ad6a3e0c54def2",
+   "publisher_rows": 13497,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 13497,
+   "unit": "b92eba162a8bbf16"
+  },
+  "SiteNotes.csv": {
+   "columns": [
+    {
+     "distinct": 31286,
+     "fill": 115335,
+     "name": "SiteCode",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 115335,
+     "name": "NoteType",
+     "type": "string"
+    },
+    {
+     "distinct": 7657,
+     "fill": 115335,
+     "name": "NoteDate",
+     "type": "string"
+    },
+    {
+     "distinct": 97390,
+     "fill": 115335,
+     "name": "Note",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 115335,
+     "name": "EXTRACT_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "SiteNotes.csv",
+   "files": [
+    {
+     "bytes": 19461417,
+     "name": "part-0000.parquet",
+     "rows": 115335,
+     "sha256": "e594890d19d9c316e2b1b90aaf56bc1b55b53b87f6a2241d18bae0d42ebbc5e9"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "e2874bd5c0fa1e500b3a03fcbb6abccc4ec8e135bbf337097a2c69450a62c34c",
+   "publisher_rows": 115335,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 115335,
+   "unit": "b92eba162a8bbf16"
+  },
+  "SiteProduction.csv": {
+   "columns": [
+    {
+     "distinct": 11998,
+     "fill": 27606,
+     "name": "SiteCode",
+     "type": "string"
+    },
+    {
+     "distinct": 9515,
+     "fill": 27606,
+     "name": "ShortTitle",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 27606,
+     "name": "PeriodInterval",
+     "type": "string"
+    },
+    {
+     "distinct": 152,
+     "fill": 27606,
+     "name": "StartDate",
+     "type": "string"
+    },
+    {
+     "distinct": 152,
+     "fill": 27606,
+     "name": "EndDate",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 27606,
+     "name": "ProductionType",
+     "type": "string"
+    },
+    {
+     "distinct": 127,
+     "fill": 27606,
+     "name": "ProductName",
+     "type": "string"
+    },
+    {
+     "distinct": 11967,
+     "fill": 27606,
+     "name": "Quantity",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 27606,
+     "name": "QuantityUnits",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 27606,
+     "name": "Accuracy",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 27606,
+     "name": "InTotal",
+     "type": "string"
+    },
+    {
+     "distinct": 127,
+     "fill": 27603,
+     "name": "Commodity",
+     "type": "string"
+    },
+    {
+     "distinct": 12694,
+     "fill": 27603,
+     "name": "Grade",
+     "type": "double"
+    },
+    {
+     "distinct": 4,
+     "fill": 27603,
+     "name": "GradeUnit",
+     "type": "string"
+    },
+    {
+     "distinct": 17090,
+     "fill": 27603,
+     "name": "ContainedMetal",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 27603,
+     "name": "ContainedMetalUnit",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 27606,
+     "name": "EXTRACT_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "SiteProduction.csv",
+   "files": [
+    {
+     "bytes": 1130936,
+     "name": "part-0000.parquet",
+     "rows": 27606,
+     "sha256": "68ebdd102e02736af99f0e4100704a84042cdc74230939a8396f03e59ab7fc2d"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "42aea622e0325c769353b016c803b158f3b0ba1cb5d90691456b7c652a974b4d",
+   "publisher_rows": 27606,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 27606,
+   "unit": "b92eba162a8bbf16"
+  },
+  "SiteTenements.csv": {
+   "columns": [
+    {
+     "distinct": 39540,
+     "fill": 87574,
+     "name": "SiteCode",
+     "type": "string"
+    },
+    {
+     "distinct": 30868,
+     "fill": 87574,
+     "name": "ShortTitle",
+     "type": "string"
+    },
+    {
+     "distinct": 39863,
+     "fill": 87574,
+     "name": "TenementCode",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 87167,
+     "name": "Status",
+     "type": "string"
+    },
+    {
+     "distinct": 17722,
+     "fill": 87167,
+     "name": "AppliedDate",
+     "type": "string"
+    },
+    {
+     "distinct": 9721,
+     "fill": 87167,
+     "name": "GrantDate",
+     "type": "string"
+    },
+    {
+     "distinct": 8267,
+     "fill": 87167,
+     "name": "ExpiryDate",
+     "type": "string"
+    },
+    {
+     "distinct": 9190,
+     "fill": 87167,
+     "name": "DeadDate",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 87574,
+     "name": "EXTRACT_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "SiteTenements.csv",
+   "files": [
+    {
+     "bytes": 3267546,
+     "name": "part-0000.parquet",
+     "rows": 87574,
+     "sha256": "d93e920e8179e3a7e9b3d6591005c799e79d52b74aba3ad5a9afb2c6ed85fa4d"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "d3477a4c44e41ccc20832a3a8c666e04000348d74a20b13e6796f23754b668b6",
+   "publisher_rows": 87574,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 87574,
+   "unit": "b92eba162a8bbf16"
+  },
+  "Sites.csv": {
+   "columns": [
+    {
+     "distinct": 48942,
+     "fill": 50362,
+     "name": "SiteCode",
+     "type": "string"
+    },
+    {
+     "distinct": 38856,
+     "fill": 50362,
+     "name": "ShortTitle",
+     "type": "string"
+    },
+    {
+     "distinct": 48942,
+     "fill": 50362,
+     "name": "Title",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 50362,
+     "name": "Type",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 50362,
+     "name": "SubType",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 50362,
+     "name": "Stage",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 50362,
+     "name": "Confidentiality",
+     "type": "string"
+    },
+    {
+     "distinct": 4959,
+     "fill": 44571,
+     "name": "ProjectCode",
+     "type": "string"
+    },
+    {
+     "distinct": 4959,
+     "fill": 44571,
+     "name": "ProjectTitle",
+     "type": "string"
+    },
+    {
+     "distinct": 43033,
+     "fill": 50009,
+     "name": "Latitude",
+     "type": "double"
+    },
+    {
+     "distinct": 41133,
+     "fill": 50009,
+     "name": "Longitude",
+     "type": "double"
+    },
+    {
+     "distinct": 5,
+     "fill": 50009,
+     "max": 52,
+     "min": 48,
+     "name": "MgaZone",
+     "type": "int64"
+    },
+    {
+     "distinct": 41230,
+     "fill": 50009,
+     "max": 821254,
+     "min": 178663,
+     "name": "Easting",
+     "type": "int64"
+    },
+    {
+     "distinct": 42930,
+     "fill": 50009,
+     "max": 8847851,
+     "min": 6113983,
+     "name": "Northing",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 50362,
+     "name": "GroupSite",
+     "type": "string"
+    },
+    {
+     "distinct": 1858,
+     "fill": 50357,
+     "name": "Commodities",
+     "type": "string"
+    },
+    {
+     "distinct": 65,
+     "fill": 50359,
+     "name": "CommodityGroups",
+     "type": "string"
+    },
+    {
+     "distinct": 150,
+     "fill": 50355,
+     "name": "TargetCommodityGroups",
+     "type": "string"
+    },
+    {
+     "distinct": 30,
+     "fill": 40625,
+     "name": "MineralizationStyle",
+     "type": "string"
+    },
+    {
+     "distinct": 146,
+     "fill": 40349,
+     "name": "SecondaryMineralizationStyle",
+     "type": "string"
+    },
+    {
+     "distinct": 725,
+     "fill": 40470,
+     "max": 4668,
+     "min": 1544,
+     "name": "MapSheetNo100k",
+     "type": "int64"
+    },
+    {
+     "distinct": 725,
+     "fill": 40470,
+     "name": "MapSheetName100k",
+     "type": "string"
+    },
+    {
+     "distinct": 168,
+     "fill": 40475,
+     "name": "MapSheetNo250k",
+     "type": "string"
+    },
+    {
+     "distinct": 168,
+     "fill": 40475,
+     "name": "MapSheetName250k",
+     "type": "string"
+    },
+    {
+     "distinct": 124,
+     "fill": 49982,
+     "name": "LGAName",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 49939,
+     "name": "DevelopmentRegion",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 49983,
+     "max": 80,
+     "min": 1,
+     "name": "DistrictNo",
+     "type": "int64"
+    },
+    {
+     "distinct": 38,
+     "fill": 49983,
+     "name": "DistrictName",
+     "type": "string"
+    },
+    {
+     "distinct": 219,
+     "fill": 49963,
+     "name": "TectonicUnit",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 50362,
+     "name": "EILFlag",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 50362,
+     "name": "EISFlag",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 50362,
+     "name": "GBRMFlag",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 50362,
+     "name": "EXTRACT_DATE",
+     "type": "string"
+    }
+   ],
+   "dir": "Sites.csv",
+   "files": [
+    {
+     "bytes": 4353152,
+     "name": "part-0000.parquet",
+     "rows": 50362,
+     "sha256": "f309d41d22abf12bce913a06358e95f667c16af845f939173722de3cc202400f"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "f911020f42a8798f9973c5343e75e8528681b9eef4d1d59a22fd25d1d5826049",
+   "publisher_rows": 50362,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 50362,
+   "unit": "b92eba162a8bbf16"
+  }
+ },
+ "units": {
+  "b92eba162a8bbf16": {
+   "hash_verified": true,
+   "objects": [
+    "b92eba162a8bbf16ca78305794a4ad96f1b00e71540acd583a5e322a7108b75b"
+   ],
+   "tables": [
+    "Projects.csv",
+    "ProjectsOwners.csv",
+    "ResourceEstimates.csv",
+    "SiteLithology.csv",
+    "SiteMineralization.csv",
+    "SiteNotes.csv",
+    "SiteProduction.csv",
+    "SiteTenements.csv",
+    "Sites.csv"
+   ]
+  }
+ }
+}

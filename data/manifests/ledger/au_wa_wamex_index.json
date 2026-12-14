@@ -1,0 +1,52 @@
+{
+ "excluded": {},
+ "problems": [],
+ "product": "au_wa_wamex_index",
+ "reasons": [
+  "excluded_table",
+  "duplicate_row",
+  "no_key",
+  "failed_check",
+  "outside_country",
+  "withheld_by_licence",
+  "no_rule_yet",
+  "budget_reached",
+  "publisher_count_mismatch"
+ ],
+ "tables": {
+  "22": {
+   "stages": [
+    {
+     "count": 119296,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 119296,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 119296,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 119296,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  }
+ },
+ "totals": {
+  "excluded_tables": 0,
+  "rows_by_stage": {
+   "discovered": 119296,
+   "fetched": 119296,
+   "persisted": 119296,
+   "staged": 119296
+  },
+  "tables": 1
+ }
+}

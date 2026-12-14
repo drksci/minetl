@@ -1,0 +1,690 @@
+{
+ "adapter": "wfs_service",
+ "discovered": {
+  "south_australia_mining_projects_developing_projects___minerals": {
+   "excluded": null,
+   "fields": [
+    "site_no",
+    "easting",
+    "northing",
+    "zone",
+    "longitude",
+    "latitude",
+    "project_status",
+    "project_type",
+    "development_status",
+    "project_name",
+    "company_website",
+    "pace_cofunded",
+    "mine_expansion",
+    "commodities",
+    "operating_company",
+    "asx_code",
+    "project_description",
+    "resource_summary",
+    "reserve_summary",
+    "resource_contained_commodity",
+    "reserve_contained_commodity_",
+    "production_summary",
+    "mining_start_date",
+    "drilling_highlights",
+    "district_no",
+    "mineral_deposit_number",
+    "icn_flag",
+    "stock_exchange_code_other",
+    "commodity_long",
+    "production_summary_data_orig",
+    "resouce_summary_data_orig",
+    "reserve_summary_data_orig",
+    "resource_c_commodity_data_orig",
+    "reserve_c_commodity_data_orig",
+    "developing_projects___minerals"
+   ],
+   "geometry": "Point",
+   "key": null,
+   "modified": null,
+   "name": "south_australia_mining_projects:developing_projects___minerals",
+   "rows": 35
+  },
+  "south_australia_mining_projects_major_mines___minerals": {
+   "excluded": null,
+   "fields": [
+    "site_no",
+    "easting",
+    "northing",
+    "zone",
+    "longitude",
+    "latitude",
+    "project_status",
+    "project_type",
+    "development_status",
+    "project_name",
+    "company_website",
+    "pace_cofunded",
+    "mine_expansion",
+    "commodities",
+    "operating_company",
+    "asx_code",
+    "project_description",
+    "resource_summary",
+    "reserve_summary",
+    "resource_contained_commodity",
+    "reserve_contained_commodity",
+    "production_summary",
+    "mining_start_date",
+    "drilling_highlights",
+    "district_no",
+    "mineral_deposit_number",
+    "icn_flag",
+    "stock_exchange_code_other",
+    "commodity_long",
+    "production_summary_data_orig",
+    "resource_summary_data_orig",
+    "reserve_summary_data_orig",
+    "resource_c_commodity_data_orig",
+    "reserve_c_commodity_data_orig",
+    "major_mines___minerals"
+   ],
+   "geometry": "Point",
+   "key": null,
+   "modified": null,
+   "name": "south_australia_mining_projects:major_mines___minerals",
+   "rows": 31
+  },
+  "south_australia_mining_projects_major_quarries___extractives": {
+   "excluded": null,
+   "fields": [
+    "site_no",
+    "easting",
+    "northing",
+    "zone",
+    "longitude",
+    "latitude",
+    "project_status",
+    "project_type",
+    "development_status",
+    "project_name",
+    "company_website_hyperlink",
+    "pace_cofunded",
+    "mine_expansion",
+    "commodities",
+    "operating_company",
+    "asx_code",
+    "project_description",
+    "resource_summary",
+    "reserve_summary",
+    "resource_contained_comm",
+    "reserve_contained_comm",
+    "production_summary",
+    "mining_start_date",
+    "drilling_highlights",
+    "mineral_district_no",
+    "mineral_deposit_no",
+    "icn_flag",
+    "stock_exchange_codes_other",
+    "commodity_long",
+    "annual_prod_data_origin",
+    "resource_sum_data_origin",
+    "reserve_sum_data_origin",
+    "resource_com_con_data_orig",
+    "reserve_com_con_data_orig",
+    "major_quarries___extractives"
+   ],
+   "geometry": "Point",
+   "key": null,
+   "modified": null,
+   "name": "south_australia_mining_projects:major_quarries___extractives",
+   "rows": 44
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_sa_sarig_projects",
+ "status": "complete",
+ "store": "local",
+ "tables": {
+  "south_australia_mining_projects_developing_projects___minerals": {
+   "access": [
+    {
+     "host": "services.sarig.sa.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:7844",
+   "fetched": "2026-12-13T22:43:49Z",
+   "fields": [
+    {
+     "name": "site_no",
+     "type": "int"
+    },
+    {
+     "name": "easting",
+     "type": "double"
+    },
+    {
+     "name": "northing",
+     "type": "double"
+    },
+    {
+     "name": "zone",
+     "type": "short"
+    },
+    {
+     "name": "longitude",
+     "type": "double"
+    },
+    {
+     "name": "latitude",
+     "type": "double"
+    },
+    {
+     "name": "project_status",
+     "type": "string"
+    },
+    {
+     "name": "project_type",
+     "type": "string"
+    },
+    {
+     "name": "development_status",
+     "type": "string"
+    },
+    {
+     "name": "project_name",
+     "type": "string"
+    },
+    {
+     "name": "company_website",
+     "type": "string"
+    },
+    {
+     "name": "pace_cofunded",
+     "type": "string"
+    },
+    {
+     "name": "mine_expansion",
+     "type": "string"
+    },
+    {
+     "name": "commodities",
+     "type": "string"
+    },
+    {
+     "name": "operating_company",
+     "type": "string"
+    },
+    {
+     "name": "asx_code",
+     "type": "string"
+    },
+    {
+     "name": "project_description",
+     "type": "string"
+    },
+    {
+     "name": "resource_summary",
+     "type": "string"
+    },
+    {
+     "name": "reserve_summary",
+     "type": "string"
+    },
+    {
+     "name": "resource_contained_commodity",
+     "type": "string"
+    },
+    {
+     "name": "reserve_contained_commodity_",
+     "type": "string"
+    },
+    {
+     "name": "production_summary",
+     "type": "string"
+    },
+    {
+     "name": "mining_start_date",
+     "type": "string"
+    },
+    {
+     "name": "drilling_highlights",
+     "type": "string"
+    },
+    {
+     "name": "district_no",
+     "type": "int"
+    },
+    {
+     "name": "mineral_deposit_number",
+     "type": "int"
+    },
+    {
+     "name": "icn_flag",
+     "type": "string"
+    },
+    {
+     "name": "stock_exchange_code_other",
+     "type": "string"
+    },
+    {
+     "name": "commodity_long",
+     "type": "string"
+    },
+    {
+     "name": "production_summary_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "resouce_summary_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "reserve_summary_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "resource_c_commodity_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "reserve_c_commodity_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "developing_projects___minerals",
+     "type": "developing_projects___mineralsType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 46500,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 35,
+     "sha256": "5e06870b46d28dcf309d34a0f9ad15b2d1d95989d79e2f4ad1786a8389f068b9",
+     "uri": "ama://evidence/au_sa_sarig_projects/south_australia_mining_projects_developing_projects___minerals/5e06870b46d28dcf309d34a0f9ad15b2d1d95989d79e2f4ad1786a8389f068b9.ndjson.zst"
+    },
+    {
+     "bytes": 4870,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "071d1ff2cd81b418180a8de1639457ec520e9302c99244ff2c8f0c4327cdae04",
+     "uri": "ama://evidence/au_sa_sarig_projects/south_australia_mining_projects_developing_projects___minerals/071d1ff2cd81b418180a8de1639457ec520e9302c99244ff2c8f0c4327cdae04.describe.xml"
+    }
+   ],
+   "rows_landed": 35,
+   "rows_published": 35
+  },
+  "south_australia_mining_projects_major_mines___minerals": {
+   "access": [
+    {
+     "host": "services.sarig.sa.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:7844",
+   "fetched": "2026-12-13T22:43:49Z",
+   "fields": [
+    {
+     "name": "site_no",
+     "type": "int"
+    },
+    {
+     "name": "easting",
+     "type": "double"
+    },
+    {
+     "name": "northing",
+     "type": "double"
+    },
+    {
+     "name": "zone",
+     "type": "short"
+    },
+    {
+     "name": "longitude",
+     "type": "double"
+    },
+    {
+     "name": "latitude",
+     "type": "double"
+    },
+    {
+     "name": "project_status",
+     "type": "string"
+    },
+    {
+     "name": "project_type",
+     "type": "string"
+    },
+    {
+     "name": "development_status",
+     "type": "string"
+    },
+    {
+     "name": "project_name",
+     "type": "string"
+    },
+    {
+     "name": "company_website",
+     "type": "string"
+    },
+    {
+     "name": "pace_cofunded",
+     "type": "string"
+    },
+    {
+     "name": "mine_expansion",
+     "type": "string"
+    },
+    {
+     "name": "commodities",
+     "type": "string"
+    },
+    {
+     "name": "operating_company",
+     "type": "string"
+    },
+    {
+     "name": "asx_code",
+     "type": "string"
+    },
+    {
+     "name": "project_description",
+     "type": "string"
+    },
+    {
+     "name": "resource_summary",
+     "type": "string"
+    },
+    {
+     "name": "reserve_summary",
+     "type": "string"
+    },
+    {
+     "name": "resource_contained_commodity",
+     "type": "string"
+    },
+    {
+     "name": "reserve_contained_commodity",
+     "type": "string"
+    },
+    {
+     "name": "production_summary",
+     "type": "string"
+    },
+    {
+     "name": "mining_start_date",
+     "type": "string"
+    },
+    {
+     "name": "drilling_highlights",
+     "type": "string"
+    },
+    {
+     "name": "district_no",
+     "type": "int"
+    },
+    {
+     "name": "mineral_deposit_number",
+     "type": "int"
+    },
+    {
+     "name": "icn_flag",
+     "type": "string"
+    },
+    {
+     "name": "stock_exchange_code_other",
+     "type": "string"
+    },
+    {
+     "name": "commodity_long",
+     "type": "string"
+    },
+    {
+     "name": "production_summary_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "resource_summary_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "reserve_summary_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "resource_c_commodity_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "reserve_c_commodity_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "major_mines___minerals",
+     "type": "major_mines___mineralsType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 43980,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 31,
+     "sha256": "71deff280bdc3ee5f715cf6b1619ce8b1fe1730dc3d690906172dfee08ea9496",
+     "uri": "ama://evidence/au_sa_sarig_projects/south_australia_mining_projects_major_mines___minerals/71deff280bdc3ee5f715cf6b1619ce8b1fe1730dc3d690906172dfee08ea9496.ndjson.zst"
+    },
+    {
+     "bytes": 4846,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "93e87a7c3c39aa4d70789bd32cb0cbbabdc0c064e83e002d4e5d41e0b4dc2dff",
+     "uri": "ama://evidence/au_sa_sarig_projects/south_australia_mining_projects_major_mines___minerals/93e87a7c3c39aa4d70789bd32cb0cbbabdc0c064e83e002d4e5d41e0b4dc2dff.describe.xml"
+    }
+   ],
+   "rows_landed": 31,
+   "rows_published": 31
+  },
+  "south_australia_mining_projects_major_quarries___extractives": {
+   "access": [
+    {
+     "host": "services.sarig.sa.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:7844",
+   "fetched": "2026-12-13T22:43:49Z",
+   "fields": [
+    {
+     "name": "site_no",
+     "type": "int"
+    },
+    {
+     "name": "easting",
+     "type": "double"
+    },
+    {
+     "name": "northing",
+     "type": "double"
+    },
+    {
+     "name": "zone",
+     "type": "short"
+    },
+    {
+     "name": "longitude",
+     "type": "double"
+    },
+    {
+     "name": "latitude",
+     "type": "double"
+    },
+    {
+     "name": "project_status",
+     "type": "string"
+    },
+    {
+     "name": "project_type",
+     "type": "string"
+    },
+    {
+     "name": "development_status",
+     "type": "string"
+    },
+    {
+     "name": "project_name",
+     "type": "string"
+    },
+    {
+     "name": "company_website_hyperlink",
+     "type": "string"
+    },
+    {
+     "name": "pace_cofunded",
+     "type": "string"
+    },
+    {
+     "name": "mine_expansion",
+     "type": "string"
+    },
+    {
+     "name": "commodities",
+     "type": "string"
+    },
+    {
+     "name": "operating_company",
+     "type": "string"
+    },
+    {
+     "name": "asx_code",
+     "type": "string"
+    },
+    {
+     "name": "project_description",
+     "type": "string"
+    },
+    {
+     "name": "resource_summary",
+     "type": "string"
+    },
+    {
+     "name": "reserve_summary",
+     "type": "string"
+    },
+    {
+     "name": "resource_contained_comm",
+     "type": "string"
+    },
+    {
+     "name": "reserve_contained_comm",
+     "type": "string"
+    },
+    {
+     "name": "production_summary",
+     "type": "string"
+    },
+    {
+     "name": "mining_start_date",
+     "type": "string"
+    },
+    {
+     "name": "drilling_highlights",
+     "type": "string"
+    },
+    {
+     "name": "mineral_district_no",
+     "type": "int"
+    },
+    {
+     "name": "mineral_deposit_no",
+     "type": "int"
+    },
+    {
+     "name": "icn_flag",
+     "type": "string"
+    },
+    {
+     "name": "stock_exchange_codes_other",
+     "type": "string"
+    },
+    {
+     "name": "commodity_long",
+     "type": "string"
+    },
+    {
+     "name": "annual_prod_data_origin",
+     "type": "string"
+    },
+    {
+     "name": "resource_sum_data_origin",
+     "type": "string"
+    },
+    {
+     "name": "reserve_sum_data_origin",
+     "type": "string"
+    },
+    {
+     "name": "resource_com_con_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "reserve_com_con_data_orig",
+     "type": "string"
+    },
+    {
+     "name": "major_quarries___extractives",
+     "type": "major_quarries___extractivesType"
+    }
+   ],
+   "geometry": "Point",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 49942,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 44,
+     "sha256": "f9bc023ec3345399adca7e298ff1f0ab38b8fddea276c7acd5cb18151f7fe8f0",
+     "uri": "ama://evidence/au_sa_sarig_projects/south_australia_mining_projects_major_quarries___extractives/f9bc023ec3345399adca7e298ff1f0ab38b8fddea276c7acd5cb18151f7fe8f0.ndjson.zst"
+    },
+    {
+     "bytes": 4852,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "285ecdc40a33f984c8cf9e7a401d7c52ad924e3c679ff7815eb4f8a5a2aa3ba8",
+     "uri": "ama://evidence/au_sa_sarig_projects/south_australia_mining_projects_major_quarries___extractives/285ecdc40a33f984c8cf9e7a401d7c52ad924e3c679ff7815eb4f8a5a2aa3ba8.describe.xml"
+    }
+   ],
+   "rows_landed": 44,
+   "rows_published": 44
+  }
+ },
+ "url": "https://services.sarig.sa.gov.au/vector/south_australia_mining_projects/wfs"
+}

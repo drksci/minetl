@@ -1,0 +1,6153 @@
+{
+ "excluded": {},
+ "product": "au_nt_modat_db",
+ "skipped_members": [
+  {
+   "member": "DIP003-MODAT-2023/HowToStartMODAT.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "386982c1b28dc585"
+  },
+  {
+   "member": "DIP003-MODAT-2023/MODAT/LinkingAuthorityTablesToMODAT.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "386982c1b28dc585"
+  },
+  {
+   "member": "DIP003-MODAT-2023/Metadata/Northern Territory Geological Survey - Mineral Occurrence Database (MODAT).html",
+   "reason": "no extractor for .html",
+   "unit": "386982c1b28dc585"
+  },
+  {
+   "member": "DIP003-MODAT-2023/Thumbs.db",
+   "reason": "no extractor for .db",
+   "unit": "386982c1b28dc585"
+  }
+ ],
+ "stage_version": 1,
+ "tables": {
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Company_reports": {
+   "columns": [
+    {
+     "distinct": 1991,
+     "fill": 4439,
+     "max": 6230,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 1904,
+     "fill": 4439,
+     "name": "Report_Index_No",
+     "type": "string"
+    },
+    {
+     "distinct": 2286,
+     "fill": 4438,
+     "name": "Report_Title",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 4424,
+     "name": "Status",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Company_reports-a1910b95",
+   "files": [
+    {
+     "bytes": 139742,
+     "name": "part-0000.parquet",
+     "rows": 4439,
+     "sha256": "db142ecbd20e8c4f8fb1a0a3a860475e73d1ea04a570ebeea68c26b1143b4943"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "ea6175cde5a44a15f37cf98600f266dac9cbf3f8b783608cdd60002329d50f1a",
+   "publisher_rows": 4439,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 4439,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/DBExport": {
+   "columns": [
+    {
+     "distinct": 321,
+     "fill": 321,
+     "max": 325,
+     "min": 1,
+     "name": "Site_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 321,
+     "fill": 321,
+     "name": "Common_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 60,
+     "fill": 321,
+     "name": "100K_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 25,
+     "fill": 321,
+     "name": "250K_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 299,
+     "fill": 318,
+     "max": 826282,
+     "min": 177359,
+     "name": "AMG_E",
+     "type": "int64"
+    },
+    {
+     "distinct": 295,
+     "fill": 318,
+     "max": 8651869,
+     "min": 7252000,
+     "name": "AMG_N",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 311,
+     "max": 53,
+     "min": 52,
+     "name": "AMG_Zone",
+     "type": "int64"
+    },
+    {
+     "distinct": 39,
+     "fill": 321,
+     "name": "Ugr_Ref",
+     "type": "string"
+    },
+    {
+     "distinct": 255,
+     "fill": 321,
+     "max": 997,
+     "min": 1,
+     "name": "Ugr_E",
+     "type": "int64"
+    },
+    {
+     "distinct": 256,
+     "fill": 321,
+     "max": 998,
+     "min": 4,
+     "name": "Ugr_N",
+     "type": "int64"
+    },
+    {
+     "distinct": 15,
+     "fill": 321,
+     "name": "Accuracy_Method",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 321,
+     "max": 250,
+     "min": 10,
+     "name": "Accuracy",
+     "type": "int64"
+    },
+    {
+     "distinct": 4,
+     "fill": 321,
+     "name": "Datum",
+     "type": "string"
+    },
+    {
+     "distinct": 318,
+     "fill": 321,
+     "name": "Latitude_AGD",
+     "type": "double"
+    },
+    {
+     "distinct": 316,
+     "fill": 319,
+     "name": "Longitude_AGD",
+     "type": "double"
+    },
+    {
+     "distinct": 310,
+     "fill": 321,
+     "max": 826411,
+     "min": 177487,
+     "name": "MGA_E",
+     "type": "int64"
+    },
+    {
+     "distinct": 307,
+     "fill": 321,
+     "max": 8652030,
+     "min": 7255300,
+     "name": "MGA_N",
+     "type": "int64"
+    },
+    {
+     "distinct": 320,
+     "fill": 321,
+     "name": "Latitude_GDA",
+     "type": "double"
+    },
+    {
+     "distinct": 320,
+     "fill": 321,
+     "name": "Longitude_GDA",
+     "type": "double"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Field_Id",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Field_Date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 13,
+     "fill": 13,
+     "name": "Ref_Description",
+     "type": "string"
+    },
+    {
+     "distinct": 20,
+     "fill": 71,
+     "name": "Location_Description",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Aerial_Photo_Code",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Aerial_Photo_Run",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Aerial_Photo_Number",
+     "type": "int64"
+    },
+    {
+     "distinct": 4,
+     "fill": 321,
+     "name": "Status",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 321,
+     "name": "Size",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 321,
+     "name": "Orebody_Shape",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 173,
+     "name": "Grain_Size",
+     "type": "string"
+    },
+    {
+     "distinct": 57,
+     "fill": 321,
+     "name": "Old Deposit_Number",
+     "type": "string"
+    },
+    {
+     "distinct": 25,
+     "fill": 321,
+     "name": "Old 250KMap_Number",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 210,
+     "name": "Mineral_Field",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 321,
+     "name": "GeologicalRegion",
+     "type": "string"
+    },
+    {
+     "distinct": 12,
+     "fill": 51,
+     "name": "Sub_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 19,
+     "fill": 309,
+     "name": "Model",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 268,
+     "name": "Overall_Style1",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 81,
+     "name": "Overall_Style2",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 268,
+     "name": "Ore_Controls1",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 66,
+     "name": "Ore_Controls2",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 101,
+     "name": "Mining_Method",
+     "type": "string"
+    },
+    {
+     "distinct": 17,
+     "fill": 18,
+     "name": "Mine_Workings_Description",
+     "type": "string"
+    },
+    {
+     "distinct": 19,
+     "fill": 71,
+     "name": "Opencut_Length",
+     "type": "double"
+    },
+    {
+     "distinct": 15,
+     "fill": 71,
+     "name": "Opencut_Width",
+     "type": "double"
+    },
+    {
+     "distinct": 11,
+     "fill": 65,
+     "name": "Opencut_Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 46,
+     "fill": 157,
+     "name": "Strike",
+     "type": "string"
+    },
+    {
+     "distinct": 17,
+     "fill": 111,
+     "max": 90,
+     "min": 10,
+     "name": "Dip",
+     "type": "int64"
+    },
+    {
+     "distinct": 43,
+     "fill": 110,
+     "name": "Dip_Direction",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Plunge",
+     "type": "int64"
+    },
+    {
+     "distinct": 1,
+     "fill": 2,
+     "name": "Plunge_Direction",
+     "type": "string"
+    },
+    {
+     "distinct": 35,
+     "fill": 142,
+     "name": "Length",
+     "type": "double"
+    },
+    {
+     "distinct": 34,
+     "fill": 138,
+     "name": "Width",
+     "type": "double"
+    },
+    {
+     "distinct": 23,
+     "fill": 71,
+     "name": "Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 16,
+     "fill": 187,
+     "name": "Cox_Classification",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 278,
+     "name": "Host_Relationship",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 110,
+     "name": "Weather_Effect",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 100,
+     "name": "Weathering_Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 8,
+     "fill": 321,
+     "name": "Name_Of_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 35,
+     "name": "Radiometric_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 30,
+     "fill": 47,
+     "name": "Production_Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 22,
+     "fill": 43,
+     "name": "Resource_Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 200,
+     "fill": 245,
+     "name": "Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 19,
+     "fill": 321,
+     "name": "comm_major",
+     "type": "string"
+    },
+    {
+     "distinct": 25,
+     "fill": 59,
+     "name": "comm_minor",
+     "type": "string"
+    },
+    {
+     "distinct": 24,
+     "fill": 219,
+     "name": "ore_mineral_major_primary",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 1,
+     "name": "ore_mineral_major_secondary",
+     "type": "string"
+    },
+    {
+     "distinct": 37,
+     "fill": 109,
+     "name": "ore_mineral_minor_primary",
+     "type": "string"
+    },
+    {
+     "distinct": 36,
+     "fill": 79,
+     "name": "ore_mineral_minor_secondary",
+     "type": "string"
+    },
+    {
+     "distinct": 20,
+     "fill": 206,
+     "name": "gangue_mineral_major",
+     "type": "string"
+    },
+    {
+     "distinct": 61,
+     "fill": 166,
+     "name": "gangue_mineral_minor",
+     "type": "string"
+    },
+    {
+     "distinct": 52,
+     "fill": 264,
+     "name": "major_hostrock_lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 39,
+     "fill": 122,
+     "name": "minor_hostrock_lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 69,
+     "fill": 321,
+     "name": "lithology_group_formation",
+     "type": "string"
+    },
+    {
+     "distinct": 35,
+     "fill": 287,
+     "name": "exploration_methods",
+     "type": "string"
+    },
+    {
+     "distinct": 23,
+     "fill": 161,
+     "name": "comb_ore_textures",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 210,
+     "name": "metamorphism_type_facies",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 210,
+     "name": "metamorphism_type_age",
+     "type": "string"
+    },
+    {
+     "distinct": 26,
+     "fill": 103,
+     "name": "alteration_type_location",
+     "type": "string"
+    },
+    {
+     "distinct": 29,
+     "fill": 103,
+     "name": "alteration_type_age_rel_to_min",
+     "type": "string"
+    },
+    {
+     "distinct": 97,
+     "fill": 107,
+     "name": "structure",
+     "type": "string"
+    },
+    {
+     "distinct": 125,
+     "fill": 231,
+     "name": "other_report_references",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "company_report_references",
+     "type": "string"
+    },
+    {
+     "distinct": 59,
+     "fill": 321,
+     "name": "resource",
+     "type": "string"
+    },
+    {
+     "distinct": 48,
+     "fill": 321,
+     "name": "reserve",
+     "type": "string"
+    },
+    {
+     "distinct": 78,
+     "fill": 321,
+     "name": "production",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 321,
+     "name": "Mineral_Categories",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_DBExport-974d0cab",
+   "files": [
+    {
+     "bytes": 93048,
+     "name": "part-0000.parquet",
+     "rows": 321,
+     "sha256": "c281628078a3c3b24c7a5455a6ee34a8fdd046db6118c24cb90e5d69d0953973"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "62d4718d6ad8445142affd6b7b3d9d12d6c3456e5096edd52e9a08f381694893",
+   "publisher_rows": 321,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 321,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/DBRepeats": {
+   "columns": [
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "site_id",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "comm_major",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "comm_minor",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "ore_mineral_major_primary",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "ore_mineral_major_secondary",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "ore_mineral_minor_primary",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "ore_mineral_minor_secondary",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "gangue_mineral_major",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "gangue_mineral_minor",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "major_hostrock_lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "minor_hostrock_lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "lithology_group_formation",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "exploration_methods",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "comb_ore_textures",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "metamorphism_type_facies",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "metamorphism_type_age",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "alteration_type_location",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "alteration_type_age_rel_to_min",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "structure",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "other_report_references",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "company_report_references",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "resource",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "reserve",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "production",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_DBRepeats-76d66bcb",
+   "files": [
+    {
+     "bytes": 4942,
+     "name": "part-0000.parquet",
+     "rows": 0,
+     "sha256": "8c5bb7eedbe0c272a0b1f4e1fa46e46be1576d1e3f58a59619cc2f216757dc8b"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "626b3a5a163ef5e49f09c732e772a579134213b28c5f0e9823f161027887100b",
+   "publisher_rows": 0,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 0,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Diamonds": {
+   "columns": [
+    {
+     "distinct": 58049,
+     "fill": 58049,
+     "max": 58049,
+     "min": 1,
+     "name": "ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 548,
+     "fill": 58049,
+     "name": "Prospect_Code",
+     "type": "string"
+    },
+    {
+     "distinct": 44,
+     "fill": 58049,
+     "name": "Company",
+     "type": "string"
+    },
+    {
+     "distinct": 97,
+     "fill": 58048,
+     "name": "Sheet_Number",
+     "type": "string"
+    },
+    {
+     "distinct": 57137,
+     "fill": 58049,
+     "name": "Sample",
+     "type": "string"
+    },
+    {
+     "distinct": 52721,
+     "fill": 58049,
+     "name": "Easting_MGA",
+     "type": "double"
+    },
+    {
+     "distinct": 52766,
+     "fill": 58049,
+     "name": "Northing_MGA",
+     "type": "double"
+    },
+    {
+     "distinct": 8465,
+     "fill": 58049,
+     "name": "Longitude_GDA",
+     "type": "double"
+    },
+    {
+     "distinct": 32440,
+     "fill": 58049,
+     "name": "Latitude_GDA",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 58049,
+     "name": "Datum",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 58049,
+     "name": "Zone",
+     "type": "double"
+    },
+    {
+     "distinct": 620,
+     "fill": 58049,
+     "name": "EL No",
+     "type": "string"
+    },
+    {
+     "distinct": 515,
+     "fill": 58049,
+     "name": "CR No",
+     "type": "string"
+    },
+    {
+     "distinct": 84,
+     "fill": 58049,
+     "name": "Tenement Holder",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 58011,
+     "name": "File type",
+     "type": "string"
+    },
+    {
+     "distinct": 101,
+     "fill": 58023,
+     "name": "Year",
+     "type": "string"
+    },
+    {
+     "distinct": 703,
+     "fill": 55051,
+     "name": "Grid_ID",
+     "type": "double"
+    },
+    {
+     "distinct": 268,
+     "fill": 57477,
+     "name": "100k sheet",
+     "type": "string"
+    },
+    {
+     "distinct": 66,
+     "fill": 58049,
+     "name": "250k sheet",
+     "type": "string"
+    },
+    {
+     "distinct": 46,
+     "fill": 58028,
+     "name": "Geological Region",
+     "type": "string"
+    },
+    {
+     "distinct": 12,
+     "fill": 58018,
+     "name": "Location_Accuracy",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 58049,
+     "name": "Macro",
+     "type": "double"
+    },
+    {
+     "distinct": 26,
+     "fill": 57682,
+     "name": "Micro",
+     "type": "double"
+    },
+    {
+     "distinct": 93,
+     "fill": 57680,
+     "name": "Chromite",
+     "type": "double"
+    },
+    {
+     "distinct": 39,
+     "fill": 58049,
+     "name": "Pyrope",
+     "type": "double"
+    },
+    {
+     "distinct": 12,
+     "fill": 58049,
+     "name": "Picro-ilm",
+     "type": "double"
+    },
+    {
+     "distinct": 6,
+     "fill": 58049,
+     "name": "Chrome-diop",
+     "type": "double"
+    },
+    {
+     "distinct": 2,
+     "fill": 58011,
+     "name": "Other",
+     "type": "double"
+    },
+    {
+     "distinct": 102,
+     "fill": 57680,
+     "name": "Tot_Ind",
+     "type": "double"
+    },
+    {
+     "distinct": 27,
+     "fill": 57681,
+     "name": "Tot_Dia",
+     "type": "double"
+    },
+    {
+     "distinct": 2,
+     "fill": 58049,
+     "name": "Result",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 58049,
+     "name": "Sample type",
+     "type": "string"
+    },
+    {
+     "distinct": 773,
+     "fill": 34988,
+     "name": "Sample_Wt",
+     "type": "double"
+    },
+    {
+     "distinct": 35,
+     "fill": 35630,
+     "name": "Mesh",
+     "type": "string"
+    },
+    {
+     "distinct": 175,
+     "fill": 16257,
+     "name": "NK Chromite",
+     "type": "double"
+    },
+    {
+     "distinct": 167,
+     "fill": 13927,
+     "name": "Comment",
+     "type": "string"
+    },
+    {
+     "distinct": 125,
+     "fill": 468,
+     "name": "Anomaly",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 379,
+     "name": "Anomaly_type",
+     "type": "string"
+    },
+    {
+     "distinct": 344,
+     "fill": 875,
+     "name": "Drill Hole",
+     "type": "string"
+    },
+    {
+     "distinct": 64,
+     "fill": 589,
+     "name": "Depth_from",
+     "type": "string"
+    },
+    {
+     "distinct": 79,
+     "fill": 625,
+     "name": "Depth_ to",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 43,
+     "name": "D_weight",
+     "type": "string"
+    },
+    {
+     "distinct": 37,
+     "fill": 40,
+     "name": "D_size",
+     "type": "string"
+    },
+    {
+     "distinct": 25,
+     "fill": 29,
+     "name": "D_colour",
+     "type": "string"
+    },
+    {
+     "distinct": 17,
+     "fill": 25,
+     "name": "Crystal Form",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 12,
+     "name": "D_surface",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "Inclusion colour",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 6,
+     "name": "D_cleavage",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Diamonds-58a6abc9",
+   "files": [
+    {
+     "bytes": 3593282,
+     "name": "part-0000.parquet",
+     "rows": 58049,
+     "sha256": "7e5aaea7c23896e119a319ecb930b8d5ec1816f29531d54b3f00c1814f734675"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "ceb2ff7d28aa7d222705061a676905d7b66a4069d9615bcb8870438b288dde08",
+   "publisher_rows": 58049,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 58049,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/GDA": {
+   "columns": [
+    {
+     "distinct": 2891,
+     "fill": 2891,
+     "max": 5598,
+     "min": 1,
+     "name": "SiteID",
+     "type": "int64"
+    },
+    {
+     "distinct": 2876,
+     "fill": 2891,
+     "name": "GDALong",
+     "type": "double"
+    },
+    {
+     "distinct": 2876,
+     "fill": 2891,
+     "name": "GDALat",
+     "type": "double"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_GDA-67beda30",
+   "files": [
+    {
+     "bytes": 114644,
+     "name": "part-0000.parquet",
+     "rows": 2891,
+     "sha256": "4fe0ee5e15046a443a27e276aae9440f27ffefedc667d4016b3f3f45998c4462"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "858c958a787a9625572d89465599ba85df4397348f29334c1b4da74110309043",
+   "publisher_rows": 2891,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2891,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/GISExport": {
+   "columns": [
+    {
+     "distinct": 3267,
+     "fill": 3267,
+     "max": 6075,
+     "min": 1,
+     "name": "Site_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 3253,
+     "fill": 3267,
+     "name": "Common_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 3267,
+     "name": "Status",
+     "type": "string"
+    },
+    {
+     "distinct": 248,
+     "fill": 3267,
+     "name": "100K_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 75,
+     "fill": 3267,
+     "name": "250K_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 2152,
+     "fill": 2723,
+     "max": 828537,
+     "min": 175967,
+     "name": "AMG_E",
+     "type": "int64"
+    },
+    {
+     "distinct": 2250,
+     "fill": 2723,
+     "max": 8780000,
+     "min": 7054546,
+     "name": "AMG_N",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 2818,
+     "max": 53,
+     "min": 52,
+     "name": "AMG_Zone",
+     "type": "int64"
+    },
+    {
+     "distinct": 99,
+     "fill": 2595,
+     "name": "Ugr_Ref",
+     "type": "string"
+    },
+    {
+     "distinct": 864,
+     "fill": 2613,
+     "max": 998,
+     "min": 0,
+     "name": "Ugr_E",
+     "type": "int64"
+    },
+    {
+     "distinct": 897,
+     "fill": 2613,
+     "max": 999,
+     "min": 0,
+     "name": "Ugr_N",
+     "type": "int64"
+    },
+    {
+     "distinct": 102,
+     "fill": 3233,
+     "name": "Accuracy_Method",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 3125,
+     "max": 1000,
+     "min": 5,
+     "name": "Accuracy",
+     "type": "int64"
+    },
+    {
+     "distinct": 6,
+     "fill": 2736,
+     "name": "Datum",
+     "type": "string"
+    },
+    {
+     "distinct": 2757,
+     "fill": 3262,
+     "name": "Latitude_AGD",
+     "type": "double"
+    },
+    {
+     "distinct": 2688,
+     "fill": 3260,
+     "name": "Longitude_AGD",
+     "type": "double"
+    },
+    {
+     "distinct": 2975,
+     "fill": 3267,
+     "max": 828666,
+     "min": 175966,
+     "name": "MGA_E",
+     "type": "int64"
+    },
+    {
+     "distinct": 3040,
+     "fill": 3267,
+     "max": 8780162,
+     "min": 7139472,
+     "name": "MGA_N",
+     "type": "int64"
+    },
+    {
+     "distinct": 3221,
+     "fill": 3267,
+     "name": "Latitude_GDA",
+     "type": "double"
+    },
+    {
+     "distinct": 3221,
+     "fill": 3267,
+     "name": "Longitude_GDA",
+     "type": "double"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Field_Id",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "Field_Date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Aerial_Photo_Code",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Aerial_Photo_Run",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Aerial_Photo_Number",
+     "type": "int64"
+    },
+    {
+     "distinct": 5,
+     "fill": 3267,
+     "name": "Size",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 3267,
+     "name": "Orebody_Shape",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 1764,
+     "name": "Grain_Size",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 2200,
+     "name": "Mineral_Field",
+     "type": "string"
+    },
+    {
+     "distinct": 28,
+     "fill": 3267,
+     "name": "GeologicalRegion",
+     "type": "string"
+    },
+    {
+     "distinct": 43,
+     "fill": 1080,
+     "name": "Sub_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 43,
+     "fill": 2899,
+     "name": "Model",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 2607,
+     "name": "Overall_Style1",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 676,
+     "name": "Overall_Style2",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 2472,
+     "name": "Ore_Controls1",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 583,
+     "name": "Ore_Controls2",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 1164,
+     "name": "Mining_Method",
+     "type": "string"
+    },
+    {
+     "distinct": 370,
+     "fill": 533,
+     "name": "Mine_Workings_Description",
+     "type": "string"
+    },
+    {
+     "distinct": 62,
+     "fill": 674,
+     "name": "Opencut_Length",
+     "type": "double"
+    },
+    {
+     "distinct": 44,
+     "fill": 675,
+     "name": "Opencut_Width",
+     "type": "double"
+    },
+    {
+     "distinct": 34,
+     "fill": 665,
+     "name": "Opencut_Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 101,
+     "fill": 1626,
+     "name": "Strike",
+     "type": "string"
+    },
+    {
+     "distinct": 49,
+     "fill": 1308,
+     "max": 235,
+     "min": 0,
+     "name": "Dip",
+     "type": "int64"
+    },
+    {
+     "distinct": 93,
+     "fill": 1227,
+     "name": "Dip_Direction",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 174,
+     "max": 80,
+     "min": 0,
+     "name": "Plunge",
+     "type": "int64"
+    },
+    {
+     "distinct": 8,
+     "fill": 82,
+     "name": "Plunge_Direction",
+     "type": "string"
+    },
+    {
+     "distinct": 131,
+     "fill": 1509,
+     "name": "Length",
+     "type": "double"
+    },
+    {
+     "distinct": 108,
+     "fill": 1443,
+     "name": "Width",
+     "type": "double"
+    },
+    {
+     "distinct": 92,
+     "fill": 755,
+     "name": "Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 42,
+     "fill": 2104,
+     "name": "Cox_Classification",
+     "type": "string"
+    },
+    {
+     "distinct": 17,
+     "fill": 2813,
+     "name": "Host_Relationship",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 1280,
+     "name": "Weather_Effect",
+     "type": "string"
+    },
+    {
+     "distinct": 31,
+     "fill": 1106,
+     "name": "Weathering_Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 25,
+     "fill": 3152,
+     "name": "Name_Of_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 19,
+     "fill": 383,
+     "name": "Radiometric_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 58,
+     "fill": 3267,
+     "name": "comm_major",
+     "type": "string"
+    },
+    {
+     "distinct": 131,
+     "fill": 977,
+     "name": "comm_minor",
+     "type": "string"
+    },
+    {
+     "distinct": 87,
+     "fill": 2175,
+     "name": "ore_mineral_major_primary",
+     "type": "string"
+    },
+    {
+     "distinct": 29,
+     "fill": 98,
+     "name": "ore_mineral_major_secondary",
+     "type": "string"
+    },
+    {
+     "distinct": 238,
+     "fill": 1278,
+     "name": "ore_mineral_minor_primary",
+     "type": "string"
+    },
+    {
+     "distinct": 223,
+     "fill": 1146,
+     "name": "ore_mineral_minor_secondary",
+     "type": "string"
+    },
+    {
+     "distinct": 77,
+     "fill": 2212,
+     "name": "gangue_mineral_major",
+     "type": "string"
+    },
+    {
+     "distinct": 320,
+     "fill": 1570,
+     "name": "gangue_mineral_minor",
+     "type": "string"
+    },
+    {
+     "distinct": 166,
+     "fill": 2670,
+     "name": "major_hostrock_lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 259,
+     "fill": 1754,
+     "name": "minor_hostrock_lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 300,
+     "fill": 3023,
+     "name": "lithology_group_formation",
+     "type": "string"
+    },
+    {
+     "distinct": 130,
+     "fill": 1861,
+     "name": "comb_ore_textures",
+     "type": "string"
+    },
+    {
+     "distinct": 39,
+     "fill": 1814,
+     "name": "metamorphism_type_facies",
+     "type": "string"
+    },
+    {
+     "distinct": 39,
+     "fill": 1814,
+     "name": "metamorphism_type_age",
+     "type": "string"
+    },
+    {
+     "distinct": 138,
+     "fill": 1072,
+     "name": "alteration_type_location",
+     "type": "string"
+    },
+    {
+     "distinct": 131,
+     "fill": 1072,
+     "name": "alteration_type_age_rel_to_min",
+     "type": "string"
+    },
+    {
+     "distinct": 1077,
+     "fill": 1389,
+     "name": "structure",
+     "type": "string"
+    },
+    {
+     "distinct": 656,
+     "fill": 3267,
+     "name": "Resources",
+     "type": "string"
+    },
+    {
+     "distinct": 323,
+     "fill": 3267,
+     "name": "Reserves",
+     "type": "string"
+    },
+    {
+     "distinct": 826,
+     "fill": 3267,
+     "name": "Production",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 3267,
+     "name": "Mineral_Categories",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_GISExport-865b69f8",
+   "files": [
+    {
+     "bytes": 448729,
+     "name": "part-0000.parquet",
+     "rows": 3267,
+     "sha256": "62b5cc87fbcd78601a4d5b6ef83ae88e33982b22afca777f4a45b341c75f1294"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "97bd2ba706d9116a6037941d33bb0596155359224490a276489bf18bfb6286c2",
+   "publisher_rows": 3267,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3267,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/GISRepeats": {
+   "columns": [
+    {
+     "distinct": 3267,
+     "fill": 3267,
+     "max": 6075,
+     "min": 1,
+     "name": "site_id",
+     "type": "int64"
+    },
+    {
+     "distinct": 58,
+     "fill": 3267,
+     "name": "comm_major",
+     "type": "string"
+    },
+    {
+     "distinct": 131,
+     "fill": 977,
+     "name": "comm_minor",
+     "type": "string"
+    },
+    {
+     "distinct": 87,
+     "fill": 2175,
+     "name": "ore_mineral_major_primary",
+     "type": "string"
+    },
+    {
+     "distinct": 29,
+     "fill": 98,
+     "name": "ore_mineral_major_secondary",
+     "type": "string"
+    },
+    {
+     "distinct": 238,
+     "fill": 1278,
+     "name": "ore_mineral_minor_primary",
+     "type": "string"
+    },
+    {
+     "distinct": 223,
+     "fill": 1146,
+     "name": "ore_mineral_minor_secondary",
+     "type": "string"
+    },
+    {
+     "distinct": 77,
+     "fill": 2212,
+     "name": "gangue_mineral_major",
+     "type": "string"
+    },
+    {
+     "distinct": 320,
+     "fill": 1570,
+     "name": "gangue_mineral_minor",
+     "type": "string"
+    },
+    {
+     "distinct": 166,
+     "fill": 2670,
+     "name": "major_hostrock_lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 259,
+     "fill": 1754,
+     "name": "minor_hostrock_lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 300,
+     "fill": 3023,
+     "name": "lithology_group_formation",
+     "type": "string"
+    },
+    {
+     "distinct": 130,
+     "fill": 1861,
+     "name": "comb_ore_textures",
+     "type": "string"
+    },
+    {
+     "distinct": 39,
+     "fill": 1814,
+     "name": "metamorphism_type_facies",
+     "type": "string"
+    },
+    {
+     "distinct": 39,
+     "fill": 1814,
+     "name": "metamorphism_type_age",
+     "type": "string"
+    },
+    {
+     "distinct": 138,
+     "fill": 1072,
+     "name": "alteration_type_location",
+     "type": "string"
+    },
+    {
+     "distinct": 131,
+     "fill": 1072,
+     "name": "alteration_type_age_rel_to_min",
+     "type": "string"
+    },
+    {
+     "distinct": 1077,
+     "fill": 1389,
+     "name": "structure",
+     "type": "string"
+    },
+    {
+     "distinct": 656,
+     "fill": 3267,
+     "name": "resource",
+     "type": "string"
+    },
+    {
+     "distinct": 323,
+     "fill": 3267,
+     "name": "reserve",
+     "type": "string"
+    },
+    {
+     "distinct": 826,
+     "fill": 3267,
+     "name": "production",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_GISRepeats-9025c3ff",
+   "files": [
+    {
+     "bytes": 174732,
+     "name": "part-0000.parquet",
+     "rows": 3267,
+     "sha256": "9a32993f701432cf18f8bde8dde497fd66d985ce8c2230a8f6c826935562a854"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "796422cd10eb6428fa4511697c6a21abce70f606fb770da3a0315a9e7f9d5180",
+   "publisher_rows": 3267,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3267,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Look_up_ICS_Stratigraphy": {
+   "columns": [
+    {
+     "distinct": 3,
+     "fill": 121,
+     "name": "EON",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 121,
+     "name": "ERA",
+     "type": "string"
+    },
+    {
+     "distinct": 22,
+     "fill": 117,
+     "name": "PERIOD",
+     "type": "string"
+    },
+    {
+     "distinct": 29,
+     "fill": 107,
+     "name": "EPOCH",
+     "type": "string"
+    },
+    {
+     "distinct": 105,
+     "fill": 105,
+     "name": "STAGE",
+     "type": "string"
+    },
+    {
+     "distinct": 121,
+     "fill": 121,
+     "name": "AGE_MIN",
+     "type": "double"
+    },
+    {
+     "distinct": 26,
+     "fill": 73,
+     "name": "AGE_MIN_ERROR_BAND",
+     "type": "double"
+    },
+    {
+     "distinct": 119,
+     "fill": 120,
+     "name": "AGE_MAX",
+     "type": "double"
+    },
+    {
+     "distinct": 26,
+     "fill": 73,
+     "name": "AGE_MAX_EROR_BAND",
+     "type": "double"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Look_up_ICS_Stratigraphy-f6d12a66",
+   "files": [
+    {
+     "bytes": 8652,
+     "name": "part-0000.parquet",
+     "rows": 131,
+     "sha256": "b63d3ca4308917e54b11d6417360978489ce50460e61ba647704f3d7301b6787"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "d3bb43afc3c339b830fb468c807f9c17e6890c3817ed1a8c66c41250a8d62aa3",
+   "publisher_rows": 131,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 131,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Cox_Classification": {
+   "columns": [
+    {
+     "distinct": 96,
+     "fill": 96,
+     "name": "Cox_Classification",
+     "type": "string"
+    },
+    {
+     "distinct": 96,
+     "fill": 96,
+     "name": "Code",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Cox_Classification-8533262f",
+   "files": [
+    {
+     "bytes": 4392,
+     "name": "part-0000.parquet",
+     "rows": 96,
+     "sha256": "174c5f215439091fc3b76daa7ab9d2aeec18b2ba270f857c1bddbf3a749c0335"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "c16cf1de6421fe32a0fa7bbfdc2191477f58c52ed22dec520e2d764708399099",
+   "publisher_rows": 96,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 96,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Direction": {
+   "columns": [
+    {
+     "distinct": 8,
+     "fill": 8,
+     "name": "Direction",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Direction-75d1aaf0",
+   "files": [
+    {
+     "bytes": 1016,
+     "name": "part-0000.parquet",
+     "rows": 8,
+     "sha256": "a0da4f2901d80f31e801f2b93493760712c5a24dbc1bf11473db35fca0d9bf90"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "60a36dc4a10e73554734b36c3d789ee6e2df21bdaf2b05383ebc872395501838",
+   "publisher_rows": 8,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 8,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Genesis": {
+   "columns": [
+    {
+     "distinct": 44,
+     "fill": 44,
+     "name": "Model",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 44,
+     "name": "Genesis",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Genesis-878d78d8",
+   "files": [
+    {
+     "bytes": 2533,
+     "name": "part-0000.parquet",
+     "rows": 44,
+     "sha256": "b1f2d37a1c40ff773c93f6e40134d184c75c846af1f5dc29842c34114b667a02"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "47042ec5c7343006454807fb83afba29369e4b4f11dfc7b982794d7d025371b3",
+   "publisher_rows": 44,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 44,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Geological_Age": {
+   "columns": [
+    {
+     "distinct": 69,
+     "fill": 69,
+     "name": "Name_Of_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 68,
+     "fill": 68,
+     "name": "Specific_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 48,
+     "name": "Eon",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 45,
+     "name": "Era",
+     "type": "string"
+    },
+    {
+     "distinct": 32,
+     "fill": 37,
+     "name": "Period",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 4,
+     "name": "Epoch",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Geological_Age-ceaa5018",
+   "files": [
+    {
+     "bytes": 5030,
+     "name": "part-0000.parquet",
+     "rows": 69,
+     "sha256": "62953af73c0de193600aada17fb611dab36edc918a847f42b8311db2ab7d7fcf"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "41106ca091f341205af1b733ad4a39cc1c4ff0d5d3d6b737f852c82ed9fe3242",
+   "publisher_rows": 69,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 69,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Host_Rock": {
+   "columns": [
+    {
+     "distinct": 339,
+     "fill": 339,
+     "name": "Lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 19,
+     "fill": 339,
+     "name": "Host_Rock",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Host_Rock-66a2d693",
+   "files": [
+    {
+     "bytes": 10552,
+     "name": "part-0000.parquet",
+     "rows": 339,
+     "sha256": "6a5210adfec404db01db97f50e1c21e3eba7fbebd9a8fbb640c17df93ed804e0"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "e7326f62a2f2dbd93d03e2bfc99b286b13bf4bd555605341b9e0e27be1f0b3ca",
+   "publisher_rows": 339,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 339,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Major_Minor": {
+   "columns": [
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "Major_Minor",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Major_Minor-79043c60",
+   "files": [
+    {
+     "bytes": 883,
+     "name": "part-0000.parquet",
+     "rows": 2,
+     "sha256": "123fa3b0e5cc4ae1f200f061047c7677af8e4ea75b0bf966fe53159c4c6a1842"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "c3ddde0c41f12d67a2f2667361434aedcb8fae908db1014e066a157c49c0e8fb",
+   "publisher_rows": 2,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Mineral_Assemblages": {
+   "columns": [
+    {
+     "distinct": 59,
+     "fill": 59,
+     "name": "Mineral",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 59,
+     "name": "Allowable_Alteration_Types",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Mineral_Assemblages-06822308",
+   "files": [
+    {
+     "bytes": 3202,
+     "name": "part-0000.parquet",
+     "rows": 59,
+     "sha256": "c856953727ba89cad7994d7c8b890237100937b7e9a42399f8b2a7be76347276"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "db3f3fec3c74fe22653cec6475eba1492777de939d52c5aeb324b319438938b3",
+   "publisher_rows": 59,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 59,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Primary_Secondary": {
+   "columns": [
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "Primary_Secondary",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Primary_Secondary-1159a68e",
+   "files": [
+    {
+     "bytes": 926,
+     "name": "part-0000.parquet",
+     "rows": 2,
+     "sha256": "7d37557067d5f8c32bca5a0cd77e4881e3787dfc007de4b5e5e2f478b108ca0d"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "d2440638d78e3ca357dba7a3d8ced97782b5d24d78e5945353b709b06428e105",
+   "publisher_rows": 2,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Record_Status": {
+   "columns": [
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "Record_statue",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Record_Status-1b0db4d7",
+   "files": [
+    {
+     "bytes": 936,
+     "name": "part-0000.parquet",
+     "rows": 3,
+     "sha256": "bb175bfd8ff73616a5c9880f656bbfea7fc7f72e347ce528fb132ef1ec71c918"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "aea797a9baa46b529745865f4a7f777dcffecd8ccd7e1b630a0ced17431b9d31",
+   "publisher_rows": 3,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Report_Status": {
+   "columns": [
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "Status",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Report_Status-017c7299",
+   "files": [
+    {
+     "bytes": 873,
+     "name": "part-0000.parquet",
+     "rows": 2,
+     "sha256": "36d8565fcfbdce695d6d3f4b729b377775105a374392c009d6ed4e94ec09f284"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "260359cc77d19e143972a58ec4e7c6767ace1cb74b6d4f8130ffd25ee989ae1a",
+   "publisher_rows": 2,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Unit_1": {
+   "columns": [
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "Unit_1",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Unit_1-86e3b101",
+   "files": [
+    {
+     "bytes": 887,
+     "name": "part-0000.parquet",
+     "rows": 3,
+     "sha256": "2c975f0f267b65dee07995d821df66caefe958e821e5c11aa16c4c1020df457d"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "5df15b8e0234dde62a2ee542a29874465498f0c41e6a3422a93c52d2765907e3",
+   "publisher_rows": 3,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Unit_2": {
+   "columns": [
+    {
+     "distinct": 7,
+     "fill": 7,
+     "name": "Unit_2",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 7,
+     "max": 7,
+     "min": 1,
+     "name": "Order",
+     "type": "int64"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Unit_2-3d69e3ca",
+   "files": [
+    {
+     "bytes": 1312,
+     "name": "part-0000.parquet",
+     "rows": 7,
+     "sha256": "94a5fd875c3ab5a8f544f4f7b3edc99464c32cb88d4a42cff731095acbe7c978"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "f157f252f40d2902ffb7e6bb95999d7033d463addc5b0874b7a43753ac340a1e",
+   "publisher_rows": 7,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 7,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Unit_3": {
+   "columns": [
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "Unit_3",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 3,
+     "max": 3,
+     "min": 1,
+     "name": "Order",
+     "type": "int64"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Lookup_Unit_3-cc409579",
+   "files": [
+    {
+     "bytes": 1202,
+     "name": "part-0000.parquet",
+     "rows": 3,
+     "sha256": "2eba067c0d5334ea1ee239db7d7825b83916f6d22975170e28a82a9fc9257bde"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "b84d3f84b791768d894f4e5f97742e44224dda23aca5792f3b0da679ed048bcd",
+   "publisher_rows": 3,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/MAPINFO_MAPCATALOG": {
+   "columns": [
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "SPATIALTYPE",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "TABLENAME",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "OWNERNAME",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "SPATIALCOLUMN",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "DB_X_LL",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "DB_Y_LL",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "DB_X_UR",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "name": "DB_Y_UR",
+     "type": "double"
+    },
+    {
+     "distinct": 2,
+     "fill": 3,
+     "name": "COORDINATESYSTEM",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "SYMBOL",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 3,
+     "name": "XCOLUMNNAME",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 3,
+     "name": "YCOLUMNNAME",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 3,
+     "max": 0,
+     "min": 0,
+     "name": "RENDITIONTYPE",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "RENDITIONCOLUMN",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "RENDITIONTABLE",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_MAPINFO_MAPCATALOG-905344af",
+   "files": [
+    {
+     "bytes": 5200,
+     "name": "part-0000.parquet",
+     "rows": 3,
+     "sha256": "bc104d9ec2bd523ed97c8a91309b324217601c0eff60e8d8b626c93ad609cac4"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "eac44f55cdfbeef414f31a2ee01f776c9654953102f210e81ce692353722fd0e",
+   "publisher_rows": 3,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/MinLocPortal": {
+   "columns": [
+    {
+     "distinct": 2834,
+     "fill": 2881,
+     "max": 5560,
+     "min": 1,
+     "name": "stateuniqueid",
+     "type": "int64"
+    },
+    {
+     "distinct": 2211,
+     "fill": 2880,
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "distinct": 34,
+     "fill": 2144,
+     "name": "project",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 2881,
+     "name": "class",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid1",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid2",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid3",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid4",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid5",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid6",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid7",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid8",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid9",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodid10",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname1",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname2",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname3",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname4",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname5",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname6",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname7",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname8",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname9",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "commodname10",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 2881,
+     "name": "state",
+     "type": "string"
+    },
+    {
+     "distinct": 2806,
+     "fill": 2881,
+     "name": "long",
+     "type": "double"
+    },
+    {
+     "distinct": 2815,
+     "fill": 2881,
+     "name": "lat",
+     "type": "double"
+    },
+    {
+     "distinct": 2430,
+     "fill": 2881,
+     "max": 828666,
+     "min": 176094,
+     "name": "east",
+     "type": "int64"
+    },
+    {
+     "distinct": 2487,
+     "fill": 2881,
+     "max": 8780162,
+     "min": 7139472,
+     "name": "north",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 2881,
+     "max": 53,
+     "min": 52,
+     "name": "zone",
+     "type": "int64"
+    },
+    {
+     "distinct": 1,
+     "fill": 2881,
+     "name": "datum",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 2752,
+     "max": 1000,
+     "min": 5,
+     "name": "accuracy",
+     "type": "int64"
+    },
+    {
+     "distinct": 1808,
+     "fill": 2194,
+     "name": "remark",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 2881,
+     "name": "source",
+     "type": "string"
+    },
+    {
+     "distinct": 52,
+     "fill": 2881,
+     "name": "majorcommodity",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_MinLocPortal-d68a4ecc",
+   "files": [
+    {
+     "bytes": 279386,
+     "name": "part-0000.parquet",
+     "rows": 2881,
+     "sha256": "0611f3524796810d02ea43002605b90adbd65612d69252de4fda3309f65295ef"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "ca36d0f06f129a92b31d0567c1bb7799fa4dd39b007d0c2bb4a016d56c6a9509",
+   "publisher_rows": 2881,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2881,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Object Definition": {
+   "columns": [
+    {
+     "distinct": 1606,
+     "fill": 1606,
+     "max": 1606,
+     "min": 1,
+     "name": "ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 71,
+     "fill": 1606,
+     "max": 1563,
+     "min": 0,
+     "name": "ParentID",
+     "type": "int64"
+    },
+    {
+     "distinct": 6,
+     "fill": 1606,
+     "name": "Object Type",
+     "type": "string"
+    },
+    {
+     "distinct": 241,
+     "fill": 1606,
+     "name": "Name",
+     "type": "string"
+    },
+    {
+     "distinct": 269,
+     "fill": 1427,
+     "name": "Extra1",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 152,
+     "name": "Extra2",
+     "type": "string"
+    },
+    {
+     "distinct": 17,
+     "fill": 152,
+     "name": "Extra3",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Object_Definition-b05131f5",
+   "files": [
+    {
+     "bytes": 46634,
+     "name": "part-0000.parquet",
+     "rows": 1606,
+     "sha256": "0ca2f5b8b4829c1bed46d7dd1ca1ab95702686a506fad73741dbae74d4f63829"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "19afed61f83db45d1745e773f06f00586ff2dbc1511b7dd8b941d2d661858ee8",
+   "publisher_rows": 1606,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 1606,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Paste Errors": {
+   "columns": [
+    {
+     "distinct": 1,
+     "fill": 1,
+     "name": "Field0",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Paste_Errors-de047bcf",
+   "files": [
+    {
+     "bytes": 1686,
+     "name": "part-0000.parquet",
+     "rows": 1,
+     "sha256": "e119cf938723df85ddf672852871f3aab6e53d8edae1a4ea1923d0683f78fb5c"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "945ef6fbd1bd8fca0d74b4970deb7d9b56b742a88d7b9f1cf1240f66399352b3",
+   "publisher_rows": 1,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 1,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Alteration": {
+   "columns": [
+    {
+     "distinct": 1078,
+     "fill": 1614,
+     "max": 6230,
+     "min": 3,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 1614,
+     "fill": 1614,
+     "max": 6109,
+     "min": 2968,
+     "name": "Alteration_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 20,
+     "fill": 1609,
+     "name": "Wallrock_Alteration",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 1481,
+     "name": "Location_Rel_Ore",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 1399,
+     "name": "Age_Rel_To_Min",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Alteration-f2508cd3",
+   "files": [
+    {
+     "bytes": 43078,
+     "name": "part-0000.parquet",
+     "rows": 1614,
+     "sha256": "8f0b13789f765dc4f10bfb669ce497876487990cdedde3ca4b286130ae6378ea"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "dd1c4a310db10ed38e210dd5c337edeaa13b32fb73108b5fbd392bf182683762",
+   "publisher_rows": 1614,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 1614,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Alteration_Mineral": {
+   "columns": [
+    {
+     "distinct": 33,
+     "fill": 61,
+     "max": 6051,
+     "min": 3501,
+     "name": "Alteration_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 6,
+     "fill": 61,
+     "name": "Mineral",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Alteration_Mineral-8e7830a7",
+   "files": [
+    {
+     "bytes": 2557,
+     "name": "part-0000.parquet",
+     "rows": 61,
+     "sha256": "181a0489709fbbf2ea5247fc38458168c1045fec26d33d2abeee6d0038cc9ffb"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "59b162b1c80ad2c92feffb93078f424025efbcf58394a5b9f323880fd88163f4",
+   "publisher_rows": 61,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 61,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Commodity_Summary": {
+   "columns": [
+    {
+     "distinct": 3438,
+     "fill": 5009,
+     "max": 6264,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 5009,
+     "fill": 5009,
+     "max": 19756,
+     "min": 7264,
+     "name": "Commodity_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 76,
+     "fill": 5009,
+     "name": "Commodity",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 5007,
+     "name": "Major_Minor",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Commodity_Summary-ff84a1c1",
+   "files": [
+    {
+     "bytes": 129922,
+     "name": "part-0000.parquet",
+     "rows": 5009,
+     "sha256": "34a681135c951aba902a7db624316a018f2fb38001917e53ba3b3b50b03b3664"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "922069c4da6c31e9a16e3f4d3e038285214a4c072cde0ceb41e4f4b71ae19594",
+   "publisher_rows": 5009,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 5009,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Company_Report_Reference": {
+   "columns": [
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Report_Index_No",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Report_Title",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Status",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Company_Report_Reference-14281122",
+   "files": [
+    {
+     "bytes": 1011,
+     "name": "part-0000.parquet",
+     "rows": 0,
+     "sha256": "3527b5f29b53c4c33cecd317bf88c9f5b1828d67d089bad05d1254fa0f5ce19c"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "e13b4a8dd44f4789ef481bb4496dbb91fe8f530ab4b3209428374adadd0e702b",
+   "publisher_rows": 0,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 0,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Entry": {
+   "columns": [
+    {
+     "distinct": 3384,
+     "fill": 5508,
+     "max": 6264,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 5503,
+     "fill": 5508,
+     "max": 16341,
+     "min": 5453,
+     "name": "Entry_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 16,
+     "fill": 3541,
+     "name": "Compiled_By",
+     "type": "string"
+    },
+    {
+     "distinct": 1321,
+     "fill": 3390,
+     "name": "Date_Entered",
+     "type": "string"
+    },
+    {
+     "distinct": 4934,
+     "fill": 4934,
+     "name": "Date_Of_Last_Update",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 17,
+     "fill": 4892,
+     "name": "Originator",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Data_Entry-b296a782",
+   "files": [
+    {
+     "bytes": 194460,
+     "name": "part-0000.parquet",
+     "rows": 5508,
+     "sha256": "f716ea93b88f5805de59b64cc8224b2c4ba24881bbd9abc08d5c7d2c0380433a"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "c010b7183792dbfe4cc4535b32dbbd6ed923f57ce81d345cedbef861a4580dda",
+   "publisher_rows": 5508,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 5508,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Entry_old": {
+   "columns": [
+    {
+     "distinct": 2843,
+     "fill": 3187,
+     "max": 5531,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 3187,
+     "fill": 3187,
+     "max": 14017,
+     "min": 5453,
+     "name": "Entry_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 21,
+     "fill": 3002,
+     "name": "Compiled_By",
+     "type": "string"
+    },
+    {
+     "distinct": 781,
+     "fill": 2851,
+     "name": "Date_Entered",
+     "type": "string"
+    },
+    {
+     "distinct": 1005,
+     "fill": 1005,
+     "name": "Date_Of_Last_Update",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 11,
+     "fill": 956,
+     "name": "Originator",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Data_Entry_old-ccfb085e",
+   "files": [
+    {
+     "bytes": 99121,
+     "name": "part-0000.parquet",
+     "rows": 3187,
+     "sha256": "6aef661d6743bbecf7728c18a87af362e7a23fd0dc9d599b5c5ececd31f26213"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "ed96cbb9e173fd061541d8bfa1de4891f44197b2feab1e4b35129367010568cb",
+   "publisher_rows": 3187,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3187,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Production": {
+   "columns": [
+    {
+     "distinct": 1160,
+     "fill": 1160,
+     "max": 1284,
+     "min": 13,
+     "name": "Period_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 461,
+     "fill": 1154,
+     "name": "Period",
+     "type": "string"
+    },
+    {
+     "distinct": 436,
+     "fill": 753,
+     "name": "Ore_Amount",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 752,
+     "name": "Ore_Amount_Unit",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Data_Production-c1a656ae",
+   "files": [
+    {
+     "bytes": 32461,
+     "name": "part-0000.parquet",
+     "rows": 1160,
+     "sha256": "ed01b5c2f60e3c79e55f015a475e06baec65f66051ff891e51db9dc3fb9ccb49"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "c7e761d829f55440906b1a6a67f0c1b34fe82a96dec82773651964d886c819e5",
+   "publisher_rows": 1160,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 1160,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Production_Commodity": {
+   "columns": [
+    {
+     "distinct": 809,
+     "fill": 1132,
+     "max": 19643,
+     "min": 7280,
+     "name": "Commodity_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 1132,
+     "fill": 1132,
+     "max": 1284,
+     "min": 13,
+     "name": "Period_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 298,
+     "fill": 746,
+     "name": "Average_Grade",
+     "type": "double"
+    },
+    {
+     "distinct": 4,
+     "fill": 746,
+     "name": "Average_Grade_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 660,
+     "fill": 1095,
+     "name": "Contained_Metal",
+     "type": "double"
+    },
+    {
+     "distinct": 8,
+     "fill": 1095,
+     "name": "Contained_Metal_Unit",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Data_Production_Commodity-4f29449a",
+   "files": [
+    {
+     "bytes": 37095,
+     "name": "part-0000.parquet",
+     "rows": 1132,
+     "sha256": "f0a443a1fad77b5f52596fea8f1e62c056fd732e56a7789651745648cb0b2035"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "e96ebfdc852cffaa07bd152b2d8f81b4a366d806233f89214c4b7dd5fb5df135",
+   "publisher_rows": 1132,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 1132,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Reserve": {
+   "columns": [
+    {
+     "distinct": 215,
+     "fill": 215,
+     "max": 775,
+     "min": 42,
+     "name": "Reserve_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 4,
+     "fill": 215,
+     "name": "Category",
+     "type": "string"
+    },
+    {
+     "distinct": 113,
+     "fill": 214,
+     "name": "Ore_Amount",
+     "type": "double"
+    },
+    {
+     "distinct": 2,
+     "fill": 211,
+     "name": "Ore_Amount_Unit",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Data_Reserve-4e1f8b74",
+   "files": [
+    {
+     "bytes": 7181,
+     "name": "part-0000.parquet",
+     "rows": 215,
+     "sha256": "bed45206be476f1df3c3699ef2674215692c0517cbb514fb2fbeaa76dd982bf6"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "983b50fb46317b9440856448b8dc19c0c3a543a96b6c8aac5c4c1194f8fabaef",
+   "publisher_rows": 215,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 215,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Resource": {
+   "columns": [
+    {
+     "distinct": 972,
+     "fill": 972,
+     "max": 1520,
+     "min": 1,
+     "name": "Resource_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 5,
+     "fill": 970,
+     "name": "Category",
+     "type": "string"
+    },
+    {
+     "distinct": 497,
+     "fill": 941,
+     "name": "Ore_Amount",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 937,
+     "name": "Ore_Amount_Unit",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Data_Resource-c7c9737f",
+   "files": [
+    {
+     "bytes": 26421,
+     "name": "part-0000.parquet",
+     "rows": 972,
+     "sha256": "a1abbcd423bdce896219dc68b5d18aecb3902cdf582313b0ec8d80ecbca2cf30"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "fbc03703f875274373b0df20ba3df51024cac7a34be8cbf38546cd6c3a22b57e",
+   "publisher_rows": 986,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 972,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Exploration_Method": {
+   "columns": [
+    {
+     "distinct": 2908,
+     "fill": 7408,
+     "max": 6264,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 8,
+     "fill": 7408,
+     "name": "Exploration_Method",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Exploration_Method-53059b4f",
+   "files": [
+    {
+     "bytes": 157418,
+     "name": "part-0000.parquet",
+     "rows": 7408,
+     "sha256": "eedd2e4eedc06c3a6abafc6971c2f9f6e057932581e44c081aaeb18a14446022"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "0a3c533b3b69a473c47fe2758c0bb6a7b9864466e3566a8ef5d6304f61dc0ef5",
+   "publisher_rows": 7408,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 7408,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Gangue_Minerals": {
+   "columns": [
+    {
+     "distinct": 2235,
+     "fill": 5748,
+     "max": 6258,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 81,
+     "fill": 5748,
+     "name": "Gangue_Mineral",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 5742,
+     "name": "Major_Minor",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Gangue_Minerals-92c5f1e0",
+   "files": [
+    {
+     "bytes": 125763,
+     "name": "part-0000.parquet",
+     "rows": 5748,
+     "sha256": "d48488cabfd1c47b6f6de1ee71217a1907f1e6a1e12959d3be94a38ce1c899c2"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "cb423423febcf8795e55b92ff26a72349dd426fba0de2e783d20ff17678a5607",
+   "publisher_rows": 5748,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 5748,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_General_Data": {
+   "columns": [
+    {
+     "distinct": 3438,
+     "fill": 3438,
+     "max": 6264,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 361,
+     "fill": 2558,
+     "name": "Old Deposit_Number",
+     "type": "string"
+    },
+    {
+     "distinct": 62,
+     "fill": 2574,
+     "name": "Old 250KMap_Number",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 3438,
+     "name": "Mineral_Categories",
+     "type": "string"
+    },
+    {
+     "distinct": 3386,
+     "fill": 3438,
+     "name": "Common_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 39,
+     "fill": 2274,
+     "name": "Mineral_Field",
+     "type": "string"
+    },
+    {
+     "distinct": 30,
+     "fill": 3438,
+     "name": "Tectonic_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 44,
+     "fill": 1150,
+     "name": "Sub_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 43,
+     "fill": 2916,
+     "name": "Model",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 2625,
+     "name": "Overall_Style1",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 687,
+     "name": "Overall_Style2",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 2488,
+     "name": "Ore_Controls1",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 589,
+     "name": "Ore_Controls2",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 1167,
+     "name": "Mining_Method",
+     "type": "string"
+    },
+    {
+     "distinct": 370,
+     "fill": 534,
+     "name": "Mine_Workings_Description",
+     "type": "string"
+    },
+    {
+     "distinct": 62,
+     "fill": 676,
+     "name": "Opencut_Length",
+     "type": "double"
+    },
+    {
+     "distinct": 44,
+     "fill": 677,
+     "name": "Opencut_Width",
+     "type": "double"
+    },
+    {
+     "distinct": 34,
+     "fill": 667,
+     "name": "Opencut_Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 102,
+     "fill": 1631,
+     "name": "Strike",
+     "type": "string"
+    },
+    {
+     "distinct": 49,
+     "fill": 1311,
+     "max": 235,
+     "min": 0,
+     "name": "Dip",
+     "type": "int64"
+    },
+    {
+     "distinct": 93,
+     "fill": 1231,
+     "name": "Dip_Direction",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 174,
+     "max": 80,
+     "min": 0,
+     "name": "Plunge",
+     "type": "int64"
+    },
+    {
+     "distinct": 8,
+     "fill": 82,
+     "name": "Plunge_Direction",
+     "type": "string"
+    },
+    {
+     "distinct": 132,
+     "fill": 1515,
+     "name": "Length",
+     "type": "double"
+    },
+    {
+     "distinct": 108,
+     "fill": 1448,
+     "name": "Width",
+     "type": "double"
+    },
+    {
+     "distinct": 92,
+     "fill": 762,
+     "name": "Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 41,
+     "fill": 2131,
+     "name": "Cox_Classification",
+     "type": "string"
+    },
+    {
+     "distinct": 17,
+     "fill": 2836,
+     "name": "Host_Relationship",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 1286,
+     "name": "Weather_Effect",
+     "type": "string"
+    },
+    {
+     "distinct": 31,
+     "fill": 1110,
+     "name": "Weathering_Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 27,
+     "fill": 3283,
+     "name": "Name_Of_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 19,
+     "fill": 383,
+     "name": "Radiometric_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 290,
+     "fill": 363,
+     "name": "Production_Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 425,
+     "fill": 576,
+     "name": "Resource_Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 2054,
+     "fill": 2513,
+     "name": "Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Location_Description",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_General_Data-92b4d557",
+   "files": [
+    {
+     "bytes": 336164,
+     "name": "part-0000.parquet",
+     "rows": 3438,
+     "sha256": "769779f021a57104dc14fbe92795e99f59b84a45f56e2c5eafc15becb18d3b86"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "7e2a6134d99939f88edcb7da9e464e4f62478d814c5cb711911578d759e17b7e",
+   "publisher_rows": 3438,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3438,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_General_Description": {
+   "columns": [
+    {
+     "distinct": 3438,
+     "fill": 3438,
+     "max": 6264,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 13,
+     "fill": 3438,
+     "name": "Status",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 3377,
+     "name": "Size",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 3337,
+     "name": "Orebody_Shape",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 1774,
+     "name": "Grain_Size",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_General_Description-d2e1f35c",
+   "files": [
+    {
+     "bytes": 81019,
+     "name": "part-0000.parquet",
+     "rows": 3438,
+     "sha256": "cf94d90df42f6d5cc54ef6d7fd29e0701e6318d84d0872765d1e10fa0c051dce"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "a8919766f378c6c487fb786a1e4e5ed2307919af0930d9fb795a688a73084bb1",
+   "publisher_rows": 3438,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3438,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Geologists_Comments": {
+   "columns": [
+    {
+     "distinct": 2684,
+     "fill": 2684,
+     "max": 5814,
+     "min": 1,
+     "name": "Site_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 40,
+     "fill": 45,
+     "name": "Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 2684,
+     "name": "Acknowledged",
+     "type": "bool"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Geologists_Comments-d5fc5942",
+   "files": [
+    {
+     "bytes": 63254,
+     "name": "part-0000.parquet",
+     "rows": 2684,
+     "sha256": "46ba95966e5fd27ae3b57eb57224e4eac3adcfdb9e260a18eeba30892e4b170d"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "42036a00c8967bd5f53b825a74562142b60f48b8484d2b22b2b72c125a6294e0",
+   "publisher_rows": 2684,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2684,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Host_Rock": {
+   "columns": [
+    {
+     "distinct": 2824,
+     "fill": 5391,
+     "max": 6264,
+     "min": 2,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 5391,
+     "fill": 5391,
+     "max": 29155,
+     "min": 13827,
+     "name": "Host_Rock_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 1,
+     "fill": 997,
+     "max": 0,
+     "min": 0,
+     "name": "Lithology_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 141,
+     "fill": 5391,
+     "name": "Lithology",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 5390,
+     "name": "Major_Minor",
+     "type": "string"
+    },
+    {
+     "distinct": 103,
+     "fill": 1945,
+     "name": "Lithname_Qualifier1",
+     "type": "string"
+    },
+    {
+     "distinct": 78,
+     "fill": 885,
+     "name": "Lithname_Qualifier2",
+     "type": "string"
+    },
+    {
+     "distinct": 44,
+     "fill": 344,
+     "name": "Lithname_Qualifier3",
+     "type": "string"
+    },
+    {
+     "distinct": 94,
+     "fill": 198,
+     "name": "Other_Attributes",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Host_Rock-55e0abab",
+   "files": [
+    {
+     "bytes": 148408,
+     "name": "part-0000.parquet",
+     "rows": 5391,
+     "sha256": "250a0205c86a2a574fe35dbb26198a7999986d04ab0559c70c2fde064a9c1aaf"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "19dd52334e5d212f26a84bce72995c2bf59351c9b5cd45f5b61b353e10e5f722",
+   "publisher_rows": 5395,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 5391,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Lithology": {
+   "columns": [
+    {
+     "distinct": 3054,
+     "fill": 3104,
+     "max": 6264,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 3104,
+     "fill": 3104,
+     "max": 10898,
+     "min": 2571,
+     "name": "Lithology_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 74,
+     "fill": 2523,
+     "name": "Group",
+     "type": "string"
+    },
+    {
+     "distinct": 283,
+     "fill": 2925,
+     "name": "Formation",
+     "type": "string"
+    },
+    {
+     "distinct": 37,
+     "fill": 165,
+     "name": "Member",
+     "type": "string"
+    },
+    {
+     "distinct": 33,
+     "fill": 3076,
+     "name": "Name_Of_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Group_Map_Symbol",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Lithology-f5d802e6",
+   "files": [
+    {
+     "bytes": 91392,
+     "name": "part-0000.parquet",
+     "rows": 3104,
+     "sha256": "5059f57be579dcc085b1ba1692de6ee0d8406302a988ef965e5be0ec6fcd28ac"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "feed53560d0b8efb5710d570c7e067f5a3867cd6ba8623c42dc1c4796bc6cfc0",
+   "publisher_rows": 3104,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3104,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Metamorphism": {
+   "columns": [
+    {
+     "distinct": 1819,
+     "fill": 2302,
+     "max": 6230,
+     "min": 3,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 2302,
+     "fill": 2302,
+     "max": 8310,
+     "min": 3024,
+     "name": "Morph_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 27,
+     "fill": 1852,
+     "name": "Age_Of_Metamorphism",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 2298,
+     "name": "Lam_Type",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 2301,
+     "name": "Facies",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Metamorphism-0f101432",
+   "files": [
+    {
+     "bytes": 60481,
+     "name": "part-0000.parquet",
+     "rows": 2302,
+     "sha256": "a5bd518dbf6eb7be932a1da790af0a55dec9168eee153b0fe6a02abcad106dca"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "912c9369f25df6c7bf9fa6709293080a72e8466d1c4014eec18b75beabbe5d79",
+   "publisher_rows": 2302,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2302,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Ore_Minerals": {
+   "columns": [
+    {
+     "distinct": 2650,
+     "fill": 7197,
+     "max": 6230,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 178,
+     "fill": 7197,
+     "name": "Ore_Mineral",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 7197,
+     "name": "Major_Minor",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 7197,
+     "name": "Primary_Secondary",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Ore_Minerals-8278bb19",
+   "files": [
+    {
+     "bytes": 159072,
+     "name": "part-0000.parquet",
+     "rows": 7197,
+     "sha256": "23b7c9bfde974613c67b07e9cfae7bff7c1bd36678c6551977f6969563418523"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "f5c310d70720c4d720455e680dfeaf8ec59ef264dc106535722fb5d95559bb77",
+   "publisher_rows": 7197,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 7197,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Ore_Textures": {
+   "columns": [
+    {
+     "distinct": 1869,
+     "fill": 2627,
+     "max": 6258,
+     "min": 2,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 47,
+     "fill": 2627,
+     "name": "Macro_Ore_Texture",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Ore_Textures-6bf248d7",
+   "files": [
+    {
+     "bytes": 58134,
+     "name": "part-0000.parquet",
+     "rows": 2627,
+     "sha256": "3289695f8ce37fc99fd3b47aad73cd2c54def6574c754264f711f1296ce6e0cf"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "7f1841ccd974cbfefda0f90c5499b11b48fbf74e485c4c43ec23f7b2eab62df9",
+   "publisher_rows": 2627,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2627,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Originator": {
+   "columns": [
+    {
+     "distinct": 2640,
+     "fill": 2793,
+     "max": 2669,
+     "min": 1,
+     "name": "Site_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 10,
+     "fill": 2793,
+     "name": "Originator",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Originator-df296340",
+   "files": [
+    {
+     "bytes": 62281,
+     "name": "part-0000.parquet",
+     "rows": 2793,
+     "sha256": "ffc8c0657b3d4be6e34609f3ee4c0a79a7507e765960d092d2dfca9e29cfcba1"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "11b23b62628409b2a9e455fa5db159a746f4da34f5ddaf0eaf7d2f80c171b3e5",
+   "publisher_rows": 2793,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2793,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Other_Name": {
+   "columns": [
+    {
+     "distinct": 542,
+     "fill": 718,
+     "max": 6262,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 555,
+     "fill": 718,
+     "name": "Other_Name",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Other_Name-4310cbf7",
+   "files": [
+    {
+     "bytes": 21197,
+     "name": "part-0000.parquet",
+     "rows": 718,
+     "sha256": "0844ae4c63cde431f368fe1b222e0c398a2a4925024d61982a282d3140ae062e"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "671792a7685dc33710848631f451bb251c90312bfea926e0b96743ea9568f8e8",
+   "publisher_rows": 718,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 718,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Other_Report_Reference": {
+   "columns": [
+    {
+     "distinct": 2389,
+     "fill": 6071,
+     "max": 6264,
+     "min": 3,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 6064,
+     "fill": 6071,
+     "max": 27279,
+     "min": 12242,
+     "name": "Reference_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 2212,
+     "fill": 6066,
+     "name": "Report_Title",
+     "type": "string"
+    },
+    {
+     "distinct": 107,
+     "fill": 5847,
+     "name": "Year",
+     "type": "string"
+    },
+    {
+     "distinct": 868,
+     "fill": 5779,
+     "name": "Authors",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Other_Report_Reference-acab3f82",
+   "files": [
+    {
+     "bytes": 204741,
+     "name": "part-0000.parquet",
+     "rows": 6071,
+     "sha256": "aec505d6014f5c6af69b7d57525eb0f09f59af202be6a8af2cd1cd5fc0fce08f"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "405ba4bf3af49203cded2284f382e1f1ec46e5b0c027edd347e8ec4aab77cb35",
+   "publisher_rows": 6070,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 6071,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Reserve_Commodity": {
+   "columns": [
+    {
+     "distinct": 181,
+     "fill": 206,
+     "max": 19704,
+     "min": 7377,
+     "name": "Commodity_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 206,
+     "fill": 206,
+     "max": 775,
+     "min": 42,
+     "name": "Reserve_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 119,
+     "fill": 196,
+     "name": "Average_Grade",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 195,
+     "name": "Average_Grade_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 15,
+     "name": "Cut_Off_Grade",
+     "type": "double"
+    },
+    {
+     "distinct": 2,
+     "fill": 15,
+     "name": "Cut_Off_Grade_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 89,
+     "fill": 136,
+     "name": "Contained_Metal",
+     "type": "double"
+    },
+    {
+     "distinct": 5,
+     "fill": 135,
+     "name": "Contained_Metal_Unit",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Reserve_Commodity-100fa34a",
+   "files": [
+    {
+     "bytes": 9683,
+     "name": "part-0000.parquet",
+     "rows": 206,
+     "sha256": "4c649b83ee2c5266e1aaf6068b300470fc7ae567a27044ef58860af6c95e2cce"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "f740a8d6498538ea0eb52c5e33afaa4b16ee88b7bfc6e032c81811a53f47f627",
+   "publisher_rows": 206,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 206,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Resource_Commodity": {
+   "columns": [
+    {
+     "distinct": 764,
+     "fill": 927,
+     "max": 19721,
+     "min": 7279,
+     "name": "Commodity_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 927,
+     "fill": 927,
+     "max": 1520,
+     "min": 1,
+     "name": "Resource_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 431,
+     "fill": 875,
+     "name": "Average_Grade",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 873,
+     "name": "Average_Grade_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 29,
+     "fill": 157,
+     "name": "Cut_Off_Grade",
+     "type": "double"
+    },
+    {
+     "distinct": 2,
+     "fill": 157,
+     "name": "Cut_Off_Grade_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 427,
+     "fill": 564,
+     "name": "Contained_Metal",
+     "type": "double"
+    },
+    {
+     "distinct": 6,
+     "fill": 564,
+     "name": "Contained_Metal_Unit",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Resource_Commodity-245024bd",
+   "files": [
+    {
+     "bytes": 32040,
+     "name": "part-0000.parquet",
+     "rows": 927,
+     "sha256": "06ad2a2d7513d6ef0b4ed1324aedbe459c61250349f3517bd285fe642c92e87d"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "78cf568d0905b49e25cc78deebe8cc58a889d9c1ad1fd24e454633b0ceea835d",
+   "publisher_rows": 925,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 927,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Site": {
+   "columns": [
+    {
+     "distinct": 3438,
+     "fill": 3438,
+     "max": 6264,
+     "min": 1,
+     "name": "Site_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 255,
+     "fill": 3438,
+     "name": "100K_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 99,
+     "fill": 2599,
+     "name": "Ugr_Ref",
+     "type": "string"
+    },
+    {
+     "distinct": 866,
+     "fill": 2617,
+     "max": 998,
+     "min": 0,
+     "name": "Ugr_E",
+     "type": "int64"
+    },
+    {
+     "distinct": 898,
+     "fill": 2617,
+     "max": 999,
+     "min": 0,
+     "name": "Ugr_N",
+     "type": "int64"
+    },
+    {
+     "distinct": 104,
+     "fill": 3404,
+     "name": "Accuracy_Method",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 3296,
+     "max": 6220,
+     "min": 5,
+     "name": "Accuracy",
+     "type": "int64"
+    },
+    {
+     "distinct": 6,
+     "fill": 2740,
+     "name": "Datum",
+     "type": "string"
+    },
+    {
+     "distinct": 2761,
+     "fill": 3433,
+     "name": "Latitude_AGD",
+     "type": "double"
+    },
+    {
+     "distinct": 2692,
+     "fill": 3431,
+     "name": "Longitude_AGD",
+     "type": "double"
+    },
+    {
+     "distinct": 3127,
+     "fill": 3438,
+     "max": 828666,
+     "min": 175966,
+     "name": "MGA_E",
+     "type": "int64"
+    },
+    {
+     "distinct": 3193,
+     "fill": 3438,
+     "max": 8780162,
+     "min": 7125943,
+     "name": "MGA_N",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 3438,
+     "max": 53,
+     "min": 52,
+     "name": "MGA_Zone",
+     "type": "int64"
+    },
+    {
+     "distinct": 3375,
+     "fill": 3438,
+     "name": "Latitude_GDA",
+     "type": "double"
+    },
+    {
+     "distinct": 3375,
+     "fill": 3438,
+     "name": "Longitude_GDA",
+     "type": "double"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Field_Id",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "Field_Date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 2156,
+     "fill": 2727,
+     "max": 828537,
+     "min": 175967,
+     "name": "AMG_E",
+     "type": "int64"
+    },
+    {
+     "distinct": 2254,
+     "fill": 2727,
+     "max": 8780000,
+     "min": 7054546,
+     "name": "AMG_N",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 2822,
+     "max": 53,
+     "min": 52,
+     "name": "AMG_Zone",
+     "type": "int64"
+    },
+    {
+     "distinct": 367,
+     "fill": 408,
+     "name": "Ref_Description",
+     "type": "string"
+    },
+    {
+     "distinct": 122,
+     "fill": 312,
+     "name": "Location_Description",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Aerial_Photo_Code",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Aerial_Photo_Run",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Aerial_Photo_Number",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Error",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 2644,
+     "name": "Record_statue",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Obis_Conn",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 3438,
+     "name": "Datum94Wgs84",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Site-40e00bf6",
+   "files": [
+    {
+     "bytes": 278178,
+     "name": "part-0000.parquet",
+     "rows": 3438,
+     "sha256": "eb6fb0c4978d5a0a4d8042280b5b75581e0b22e92e2ab62c6573ad8daa3d48af"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "430d53941753d5f853df77cfb36ba078f7f1abac3d8c7f13816790bb132c3641",
+   "publisher_rows": 3438,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3438,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Structure": {
+   "columns": [
+    {
+     "distinct": 1392,
+     "fill": 2088,
+     "max": 6196,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 2088,
+     "fill": 2088,
+     "max": 8567,
+     "min": 3763,
+     "name": "Struct_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 22,
+     "fill": 2083,
+     "name": "Structure_Type",
+     "type": "string"
+    },
+    {
+     "distinct": 66,
+     "fill": 1281,
+     "name": "Inclination",
+     "type": "string"
+    },
+    {
+     "distinct": 96,
+     "fill": 1377,
+     "name": "Azimuth",
+     "type": "string"
+    },
+    {
+     "distinct": 94,
+     "fill": 1811,
+     "name": "Strike",
+     "type": "string"
+    },
+    {
+     "distinct": 32,
+     "fill": 107,
+     "name": "Plunge",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 1741,
+     "name": "Age_Rel_To_Min",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_Structure-1227c8a4",
+   "files": [
+    {
+     "bytes": 60725,
+     "name": "part-0000.parquet",
+     "rows": 2088,
+     "sha256": "1ce6fab61da5f2968170d1460d66c67bb8c84cfafa92ce117fa76f6fdaed628c"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "0daf0148af08045922e27c494b959cd5d2b236b63c7449d48bf7079add93135a",
+   "publisher_rows": 2088,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2088,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_System_Documentation": {
+   "columns": [
+    {
+     "distinct": 4,
+     "fill": 4,
+     "name": "Database_Documentation",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "Link",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Tbl_System_Documentation-99fa844b",
+   "files": [
+    {
+     "bytes": 409544,
+     "name": "part-0000.parquet",
+     "rows": 4,
+     "sha256": "0e731f543de09df8e677289ced1fb9d9bc004cc7a8f5c5ac996969ebaa0e60df"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "9f6ba0cb0dffc794cefe8123f325c813439226cd97398cfcc6b7f65f2ed0a716",
+   "publisher_rows": 4,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 4,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Z_MODAT_Company_reports": {
+   "columns": [
+    {
+     "distinct": 1917,
+     "fill": 4222,
+     "max": 5956,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 1891,
+     "fill": 4222,
+     "name": "Report_Index_No",
+     "type": "string"
+    },
+    {
+     "distinct": 2246,
+     "fill": 4219,
+     "name": "Report_Title",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 4207,
+     "name": "Status",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Z_MODAT_Company_reports-d6bee9c5",
+   "files": [
+    {
+     "bytes": 134262,
+     "name": "part-0000.parquet",
+     "rows": 4222,
+     "sha256": "1c1dd10f07ea5e4a17f0f8fac7571d86549370b45b1d3b19c868c3af6c958a95"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "dd4a364c658240f02019b2ffa78e3d951fb2d994062df900af404d2388f5dfec",
+   "publisher_rows": 4222,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 4222,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Z_MODAT_Tbl_General_Data": {
+   "columns": [
+    {
+     "distinct": 3180,
+     "fill": 3180,
+     "max": 5963,
+     "min": 1,
+     "name": "Deposit_Id",
+     "type": "int64"
+    },
+    {
+     "distinct": 361,
+     "fill": 2561,
+     "name": "Old Deposit_Number",
+     "type": "string"
+    },
+    {
+     "distinct": 62,
+     "fill": 2577,
+     "name": "Old 250KMap_Number",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 3179,
+     "name": "Mineral_Categories",
+     "type": "string"
+    },
+    {
+     "distinct": 3162,
+     "fill": 3180,
+     "name": "Common_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 34,
+     "fill": 2175,
+     "name": "Mineral_Field",
+     "type": "string"
+    },
+    {
+     "distinct": 27,
+     "fill": 3180,
+     "name": "Tectonic_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 41,
+     "fill": 1055,
+     "name": "Sub_Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 40,
+     "fill": 2857,
+     "name": "Model",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 2555,
+     "name": "Overall_Style1",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 674,
+     "name": "Overall_Style2",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 2457,
+     "name": "Ore_Controls1",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 577,
+     "name": "Ore_Controls2",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 1154,
+     "name": "Mining_Method",
+     "type": "string"
+    },
+    {
+     "distinct": 371,
+     "fill": 535,
+     "name": "Mine_Workings_Description",
+     "type": "string"
+    },
+    {
+     "distinct": 62,
+     "fill": 672,
+     "name": "Opencut_Length",
+     "type": "double"
+    },
+    {
+     "distinct": 44,
+     "fill": 673,
+     "name": "Opencut_Width",
+     "type": "double"
+    },
+    {
+     "distinct": 34,
+     "fill": 664,
+     "name": "Opencut_Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 101,
+     "fill": 1621,
+     "name": "Strike",
+     "type": "string"
+    },
+    {
+     "distinct": 49,
+     "fill": 1305,
+     "max": 235,
+     "min": 0,
+     "name": "Dip",
+     "type": "int64"
+    },
+    {
+     "distinct": 93,
+     "fill": 1223,
+     "name": "Dip_Direction",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 172,
+     "max": 80,
+     "min": 0,
+     "name": "Plunge",
+     "type": "int64"
+    },
+    {
+     "distinct": 8,
+     "fill": 79,
+     "name": "Plunge_Direction",
+     "type": "string"
+    },
+    {
+     "distinct": 133,
+     "fill": 1506,
+     "name": "Length",
+     "type": "double"
+    },
+    {
+     "distinct": 109,
+     "fill": 1440,
+     "name": "Width",
+     "type": "double"
+    },
+    {
+     "distinct": 92,
+     "fill": 755,
+     "name": "Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 41,
+     "fill": 2085,
+     "name": "Cox_Classification",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 2782,
+     "name": "Host_Relationship",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 1267,
+     "name": "Weather_Effect",
+     "type": "string"
+    },
+    {
+     "distinct": 31,
+     "fill": 1094,
+     "name": "Weathering_Depth",
+     "type": "double"
+    },
+    {
+     "distinct": 23,
+     "fill": 3086,
+     "name": "Name_Of_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 19,
+     "fill": 383,
+     "name": "Radiometric_Age",
+     "type": "string"
+    },
+    {
+     "distinct": 272,
+     "fill": 340,
+     "name": "Production_Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 376,
+     "fill": 501,
+     "name": "Resource_Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 2024,
+     "fill": 2390,
+     "name": "Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Location_Description",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_Modat.accdb_Z_MODAT_Tbl_General_Data-739b9976",
+   "files": [
+    {
+     "bytes": 320267,
+     "name": "part-0000.parquet",
+     "rows": 3180,
+     "sha256": "30f21eac114f451fad7aff5a619728868e88bd2a91035a74c3e4320b8da3b76c"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "e07e97c6c7c5f297335a89a044ce8546a24a4e82353fa8032093f58d8ab1b15b",
+   "publisher_rows": 3180,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3180,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/GeolRegionsNewForNTGSAuthTable": {
+   "columns": [
+    {
+     "distinct": 53,
+     "fill": 53,
+     "name": "LABEL_CURR",
+     "type": "string"
+    },
+    {
+     "distinct": 28,
+     "fill": 28,
+     "name": "CODE_ID",
+     "type": "double"
+    },
+    {
+     "distinct": 53,
+     "fill": 53,
+     "name": "U_C",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 53,
+     "name": "CODE_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 53,
+     "fill": 53,
+     "name": "LIST_ORDER",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "DESCRIPTIO",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 53,
+     "name": "CREATED_BY",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "CREATION_D",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MODIFIED_B",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MODIFIED_D",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 53,
+     "name": "UTILISED_I",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "LABEL_PREV",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 1,
+     "name": "MAPINFO_RE",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_GeolRegionsNewForNTGSA-e8d85017",
+   "files": [
+    {
+     "bytes": 6228,
+     "name": "part-0000.parquet",
+     "rows": 53,
+     "sha256": "06c7c543d2555d3cc91069fb8f83d711ef6cdf8e3de8819f8ecb78879fcdd7f2"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "56b6ded5e97b7fba04d9e0cc45fbcf8f5762e1f7bfb3d12e7508d1e07d51c235",
+   "publisher_rows": 53,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 53,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_100K_Name": {
+   "columns": [
+    {
+     "distinct": 507,
+     "fill": 507,
+     "name": "100K_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 507,
+     "fill": 507,
+     "max": 6465,
+     "min": 0,
+     "name": "100K_Number",
+     "type": "int64"
+    },
+    {
+     "distinct": 94,
+     "fill": 507,
+     "max": 102,
+     "min": 0,
+     "name": "Link Number",
+     "type": "int64"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_Lookup_100K_Name-90991f61",
+   "files": [
+    {
+     "bytes": 16632,
+     "name": "part-0000.parquet",
+     "rows": 507,
+     "sha256": "ce716d43a4da685902597cfba23d8c1d517193ac7a4899274e9def3e8e9dbcc4"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "63d700b2f2fb76d6a0b173a00777de8fa165817c71c6c93f7aa56c0d300937c4",
+   "publisher_rows": 507,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 507,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_250K_Name": {
+   "columns": [
+    {
+     "distinct": 90,
+     "fill": 90,
+     "name": "250K_Number",
+     "type": "string"
+    },
+    {
+     "distinct": 90,
+     "fill": 90,
+     "name": "250K_Name",
+     "type": "string"
+    },
+    {
+     "distinct": 90,
+     "fill": 90,
+     "max": 90,
+     "min": 1,
+     "name": "Link Number",
+     "type": "int64"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_Lookup_250K_Name-30b594b4",
+   "files": [
+    {
+     "bytes": 4487,
+     "name": "part-0000.parquet",
+     "rows": 90,
+     "sha256": "36529012cf790687d8875f2d310491d2b81f6f00fc2e9d66e8dcd47bb34898c8"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "834b6894eff321c0ac3e4c9d9036a0b3f0bbd13468b293a9229ccc90f14e5109",
+   "publisher_rows": 90,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 90,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_AGSOStratigraphicDatabaseNTspecific": {
+   "columns": [
+    {
+     "distinct": 2651,
+     "fill": 2651,
+     "name": "Strat_Index",
+     "type": "double"
+    },
+    {
+     "distinct": 2535,
+     "fill": 2651,
+     "name": "Published Names",
+     "type": "string"
+    },
+    {
+     "distinct": 567,
+     "fill": 905,
+     "name": "Preferred Name",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 2651,
+     "name": "Currency",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 2651,
+     "name": "Status",
+     "type": "string"
+    },
+    {
+     "distinct": 410,
+     "fill": 430,
+     "name": "Old Name",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 627,
+     "name": "Type State",
+     "type": "string"
+    },
+    {
+     "distinct": 72,
+     "fill": 1003,
+     "name": "Maximum Age",
+     "type": "string"
+    },
+    {
+     "distinct": 70,
+     "fill": 1162,
+     "name": "Minimum Age",
+     "type": "string"
+    },
+    {
+     "distinct": 50,
+     "fill": 770,
+     "name": "Geological Province",
+     "type": "string"
+    },
+    {
+     "distinct": 46,
+     "fill": 82,
+     "name": "Maximum Thickness",
+     "type": "double"
+    },
+    {
+     "distinct": 182,
+     "fill": 626,
+     "name": "Parent Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 82,
+     "fill": 91,
+     "name": "Overlying Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 80,
+     "fill": 85,
+     "name": "Underlying Unit",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 2651,
+     "name": "State",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_Lookup_AGSOStratigraph-ab1296df",
+   "files": [
+    {
+     "bytes": 114919,
+     "name": "part-0000.parquet",
+     "rows": 2651,
+     "sha256": "6a5ff9bf8b7c3bd69bf25d705f7ed563bd48fe07e671eff64a583e8b6e6229a4"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "5de1a2cbcc23c5c67f91069ec1324877158f6572fd7bed26800138e615fa357f",
+   "publisher_rows": 2651,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2651,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Accuracy": {
+   "columns": [
+    {
+     "distinct": 7,
+     "fill": 7,
+     "name": "Accuracy_Method",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 7,
+     "max": 250,
+     "min": 10,
+     "name": "Default_Accuracy",
+     "type": "int64"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_Lookup_Accuracy-8379c30f",
+   "files": [
+    {
+     "bytes": 1683,
+     "name": "part-0000.parquet",
+     "rows": 7,
+     "sha256": "c4fa987499604c897b61f34bff7b081431d8f4c1ceb2aab2dd15324c01a99f65"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "bb50d577e22e9a7e77f54842a700d36defdfe94d4a9c541d88248acfd08fc9f4",
+   "publisher_rows": 7,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 7,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Accuracy_orig": {
+   "columns": [
+    {
+     "distinct": 23,
+     "fill": 23,
+     "name": "Accuracy_Method",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 23,
+     "max": 1000,
+     "min": 1,
+     "name": "Default_Accuracy",
+     "type": "int64"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_Lookup_Accuracy_orig-b7aade0c",
+   "files": [
+    {
+     "bytes": 2131,
+     "name": "part-0000.parquet",
+     "rows": 23,
+     "sha256": "595dacff721e4b78bab4b613869ff5cb7568db783e4e9817ed497a3f62fd6efa"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "774cc35bdce19bd59b66347e58f15761b5ece84dfb6393486c5fa4ec3676d0c0",
+   "publisher_rows": 23,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 23,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Company_Report_Status": {
+   "columns": [
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "Status",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_Lookup_Company_Report_-4696574c",
+   "files": [
+    {
+     "bytes": 873,
+     "name": "part-0000.parquet",
+     "rows": 2,
+     "sha256": "36d8565fcfbdce695d6d3f4b729b377775105a374392c009d6ed4e94ec09f284"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "e6f1c4ee89f64c4c4ead7f80f11cebed847696d2c994d194b2e2af3be719c376",
+   "publisher_rows": 2,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 2,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_NTGS_Personel": {
+   "columns": [
+    {
+     "distinct": 16,
+     "fill": 16,
+     "name": "NTGS_Staff",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_Lookup_NTGS_Personel-3255a9d0",
+   "files": [
+    {
+     "bytes": 1382,
+     "name": "part-0000.parquet",
+     "rows": 16,
+     "sha256": "9b5be466df63965c223d6596f4a0257232df9fbaa995723b76f8eafa92c3be22"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "bc9f8a87db2a6e2a71fc596706a4e93f42cb9d55c520ff5dbfb4e7f40f40e6eb",
+   "publisher_rows": 16,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 16,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Zones": {
+   "columns": [
+    {
+     "distinct": 4,
+     "fill": 4,
+     "max": 54,
+     "min": 51,
+     "name": "Zone",
+     "type": "int64"
+    },
+    {
+     "distinct": 4,
+     "fill": 4,
+     "name": "Extents",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_Lookup_Zones-320cd6fb",
+   "files": [
+    {
+     "bytes": 1286,
+     "name": "part-0000.parquet",
+     "rows": 4,
+     "sha256": "3cfe1824e72a92585d530e4f6c0a4d0a7aba03ff91a9690e7d9f2d0f09e2b54c"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "9a7643f9d60464a1f441ccb4639611f94215a56e9b631a882b1dffb5ddcbfaee",
+   "publisher_rows": 4,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 4,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_GENERIC_CODES": {
+   "columns": [
+    {
+     "distinct": 875,
+     "fill": 963,
+     "name": "Label_Current",
+     "type": "string"
+    },
+    {
+     "distinct": 963,
+     "fill": 963,
+     "max": 1306,
+     "min": 25,
+     "name": "CODE_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 97,
+     "fill": 97,
+     "name": "U_C",
+     "type": "string"
+    },
+    {
+     "distinct": 36,
+     "fill": 963,
+     "name": "CODE_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 48,
+     "fill": 102,
+     "name": "List_order",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Description",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 950,
+     "name": "Created_by",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Creation_date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 6,
+     "fill": 47,
+     "name": "Modified_by",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 49,
+     "name": "Modified_Date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 8,
+     "fill": 963,
+     "name": "Utilised_In",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 5,
+     "name": "Label_Previous",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "MapInfo_reference",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_NTGS_GENERIC_CODES-05a3267d",
+   "files": [
+    {
+     "bytes": 34902,
+     "name": "part-0000.parquet",
+     "rows": 963,
+     "sha256": "d483495b05e2e8528f885e55472a5dbe26b1aa92c5e2b42bf7d8d5464cacc317"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "29ee022084b3dc20146fbe112067467b9d8e29a1bdde12c17a62af3b58d8d62e",
+   "publisher_rows": 963,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 963,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_GENERIC_CODES_BAK": {
+   "columns": [
+    {
+     "distinct": 840,
+     "fill": 923,
+     "name": "Label_Current",
+     "type": "string"
+    },
+    {
+     "distinct": 923,
+     "fill": 923,
+     "max": 1226,
+     "min": 25,
+     "name": "CODE_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 59,
+     "fill": 59,
+     "name": "U_C",
+     "type": "string"
+    },
+    {
+     "distinct": 36,
+     "fill": 923,
+     "name": "CODE_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 33,
+     "fill": 63,
+     "name": "List_order",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Description",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 910,
+     "name": "Created_by",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Creation_date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 3,
+     "fill": 38,
+     "name": "Modified_by",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 40,
+     "name": "Modified_Date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 8,
+     "fill": 923,
+     "name": "Utilised_In",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "Label_Previous",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 2,
+     "name": "MapInfo_reference",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_NTGS_GENERIC_CODES_BAK-93bb03f9",
+   "files": [
+    {
+     "bytes": 33234,
+     "name": "part-0000.parquet",
+     "rows": 923,
+     "sha256": "c9799b31cc84a1567961d054879bd4e0c453ad16d5f8fc07c2fc1101418bb2de"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "c2abfa57a329d11a74f31e6b666a4f5fb46ad4d230738d225ff154636bb57b7f",
+   "publisher_rows": 923,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 923,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_GENERIC_CODES_GEOL_REGION_REMOVED": {
+   "columns": [
+    {
+     "distinct": 32,
+     "fill": 32,
+     "name": "Label_Current",
+     "type": "string"
+    },
+    {
+     "distinct": 32,
+     "fill": 32,
+     "max": 1283,
+     "min": 1233,
+     "name": "CODE_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 32,
+     "fill": 32,
+     "name": "U_C",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 32,
+     "name": "CODE_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 32,
+     "fill": 32,
+     "name": "List_order",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Description",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 32,
+     "name": "Created_by",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Creation_date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Modified_by",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Modified_Date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 1,
+     "fill": 32,
+     "name": "Utilised_In",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Label_Previous",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MapInfo_reference",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_NTGS_GENERIC_CODES_GEO-8788d6f8",
+   "files": [
+    {
+     "bytes": 5456,
+     "name": "part-0000.parquet",
+     "rows": 32,
+     "sha256": "76ca863514a832cf69d9119776874f2699563e10fe7de1d2b2624bb132fcd266"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "e00944e51dd4cae81022ba54783dc86ee51bed5035751a259bc373bfdf994f44",
+   "publisher_rows": 32,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 32,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_STRATIGRAPHY_CODES": {
+   "columns": [
+    {
+     "distinct": 353,
+     "fill": 365,
+     "name": "Label_Current",
+     "type": "string"
+    },
+    {
+     "distinct": 365,
+     "fill": 365,
+     "max": 450,
+     "min": 1,
+     "name": "CODE_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 3,
+     "fill": 365,
+     "name": "CODE_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "List_order",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Description",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 365,
+     "name": "Created_by",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 6,
+     "name": "Creation_date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 1,
+     "fill": 6,
+     "name": "Modified_by",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Modified_Date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 1,
+     "fill": 365,
+     "name": "Utilised_In",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Label_Previous",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "MapInfo_reference",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NTGSAuthorityTables.mdb_NTGS_STRATIGRAPHY_CODE-4350507a",
+   "files": [
+    {
+     "bytes": 15493,
+     "name": "part-0000.parquet",
+     "rows": 365,
+     "sha256": "3af23067e8619647fe8a315136eb12baf07ee5c996bdef522dd8500915664217"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "fb212f3464f54c8286ad112d8dec42b3e9fc44a4317690f4f52dc0298c48389c",
+   "publisher_rows": 365,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 365,
+   "unit": "386982c1b28dc585"
+  },
+  "DIP003-MODAT-2023/MODAT/NT_MineralOccurrences.xlsx/NT_MineralOccurrences": {
+   "columns": [
+    {
+     "distinct": 3370,
+     "fill": 3370,
+     "max": 6250,
+     "min": 1,
+     "name": "ModatID",
+     "type": "int64"
+    },
+    {
+     "distinct": 3348,
+     "fill": 3370,
+     "name": "CommonName",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 3370,
+     "name": "MinCategories",
+     "type": "string"
+    },
+    {
+     "distinct": 56,
+     "fill": 3369,
+     "name": "MajCommodity",
+     "type": "string"
+    },
+    {
+     "distinct": 128,
+     "fill": 978,
+     "name": "MinCommodity",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 3370,
+     "name": "Status",
+     "type": "string"
+    },
+    {
+     "distinct": 39,
+     "fill": 2241,
+     "name": "MinField",
+     "type": "string"
+    },
+    {
+     "distinct": 29,
+     "fill": 3370,
+     "name": "GeolRegion",
+     "type": "string"
+    },
+    {
+     "distinct": 44,
+     "fill": 1144,
+     "name": "GeolProvince",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 3095,
+     "name": "Eon",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 2067,
+     "name": "Era",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 294,
+     "name": "Period",
+     "type": "string"
+    },
+    {
+     "distinct": 254,
+     "fill": 3370,
+     "name": "Map100K",
+     "type": "string"
+    },
+    {
+     "distinct": 3115,
+     "fill": 3370,
+     "max": 828666,
+     "min": 175966,
+     "name": "Easting",
+     "type": "int64"
+    },
+    {
+     "distinct": 3181,
+     "fill": 3370,
+     "max": 8780162,
+     "min": 7125943,
+     "name": "Northing",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 3370,
+     "max": 53,
+     "min": 52,
+     "name": "Zone",
+     "type": "int64"
+    },
+    {
+     "distinct": 1,
+     "fill": 3370,
+     "name": "LocMethod",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 3370,
+     "name": "LocAccuracy",
+     "type": "string"
+    },
+    {
+     "distinct": 122,
+     "fill": 313,
+     "name": "LocDesc",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 3309,
+     "name": "Size",
+     "type": "string"
+    },
+    {
+     "distinct": 132,
+     "fill": 1503,
+     "name": "Length",
+     "type": "double"
+    },
+    {
+     "distinct": 108,
+     "fill": 1436,
+     "name": "Width",
+     "type": "double"
+    },
+    {
+     "distinct": 92,
+     "fill": 752,
+     "name": "VerticalExtent",
+     "type": "double"
+    },
+    {
+     "distinct": 9,
+     "fill": 3269,
+     "name": "OrebodyShape",
+     "type": "string"
+    },
+    {
+     "distinct": 43,
+     "fill": 2872,
+     "name": "Model",
+     "type": "string"
+    },
+    {
+     "distinct": 41,
+     "fill": 2091,
+     "name": "CoxClass",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 2582,
+     "name": "MinStyle1",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 672,
+     "name": "MinStyle2",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 1744,
+     "name": "GrainSize",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 2450,
+     "name": "OreControl1",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 579,
+     "name": "OreControl2",
+     "type": "string"
+    },
+    {
+     "distinct": 17,
+     "fill": 2791,
+     "name": "HostRelationship",
+     "type": "string"
+    },
+    {
+     "distinct": 84,
+     "fill": 1219,
+     "max": 360,
+     "min": 0,
+     "name": "DipDirection",
+     "type": "int64"
+    },
+    {
+     "distinct": 49,
+     "fill": 1301,
+     "max": 235,
+     "min": 0,
+     "name": "Dip",
+     "type": "int64"
+    },
+    {
+     "distinct": 2028,
+     "fill": 2481,
+     "name": "Comments",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 1151,
+     "name": "MiningMethod",
+     "type": "string"
+    },
+    {
+     "distinct": 282,
+     "fill": 346,
+     "name": "ProdComments",
+     "type": "string"
+    }
+   ],
+   "dir": "DIP003-MODAT-2023_MODAT_NT_MineralOccurrences.xlsx_NT_MineralOccurrenc-15c28264",
+   "files": [
+    {
+     "bytes": 342893,
+     "name": "part-0000.parquet",
+     "rows": 3370,
+     "sha256": "3b657e3b5e0ea086b8e45930a35d9ad389975868a71ddf82ee1536b07fab1e70"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "2a6e197e9a78092a693815ac08714a4cbb32d06c10e5232ae0782c05fee70959",
+   "publisher_rows": 3370,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3370,
+   "unit": "386982c1b28dc585"
+  }
+ },
+ "units": {
+  "386982c1b28dc585": {
+   "hash_verified": true,
+   "objects": [
+    "386982c1b28dc585696e9a8dfc70be5ce4a5df11378ec58f9420cc5e8fa6b9ad"
+   ],
+   "tables": [
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Company_reports",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/DBExport",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Diamonds",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/GDA",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/GISExport",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/GISRepeats",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Look_up_ICS_Stratigraphy",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Cox_Classification",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Genesis",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Geological_Age",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Host_Rock",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Mineral_Assemblages",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Primary_Secondary",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Report_Status",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Unit_1",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Unit_2",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Unit_3",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/MAPINFO_MAPCATALOG",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/MinLocPortal",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Object Definition",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Paste Errors",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Alteration",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Commodity_Summary",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Company_Report_Reference",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Entry",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Entry_old",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Production_Commodity",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Reserve",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Resource",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Gangue_Minerals",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_General_Data",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_General_Description",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Geologists_Comments",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Lithology",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Metamorphism",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Ore_Textures",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Originator",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Other_Name",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Reserve_Commodity",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Resource_Commodity",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Site",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Structure",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Z_MODAT_Company_reports",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Z_MODAT_Tbl_General_Data",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/DBRepeats",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Direction",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Major_Minor",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Record_Status",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Alteration_Mineral",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Production",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Exploration_Method",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Host_Rock",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Ore_Minerals",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Other_Report_Reference",
+    "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_System_Documentation",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/GeolRegionsNewForNTGSAuthTable",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_100K_Name",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_250K_Name",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Accuracy",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Accuracy_orig",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_AGSOStratigraphicDatabaseNTspecific",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Company_Report_Status",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_NTGS_Personel",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Zones",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_GENERIC_CODES",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_GENERIC_CODES_BAK",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_STRATIGRAPHY_CODES",
+    "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_GENERIC_CODES_GEOL_REGION_REMOVED",
+    "DIP003-MODAT-2023/MODAT/NT_MineralOccurrences.xlsx/NT_MineralOccurrences"
+   ]
+  }
+ }
+}

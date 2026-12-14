@@ -1,0 +1,277 @@
+{
+ "excluded": {},
+ "product": "au_nat_operating_mines",
+ "skipped_members": [],
+ "stage_version": 1,
+ "tables": {
+  "0": {
+   "columns": [
+    {
+     "distinct": 347,
+     "fill": 347,
+     "max": 1056,
+     "min": 520,
+     "name": "objectid",
+     "type": "int64"
+    },
+    {
+     "distinct": 346,
+     "fill": 347,
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 347,
+     "name": "state",
+     "type": "string"
+    },
+    {
+     "distinct": 347,
+     "fill": 347,
+     "name": "latitude",
+     "type": "double"
+    },
+    {
+     "distinct": 347,
+     "fill": 347,
+     "name": "longitude",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 347,
+     "name": "status",
+     "type": "string"
+    },
+    {
+     "distinct": 18,
+     "fill": 347,
+     "name": "commodity_group",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 347,
+     "name": "source",
+     "type": "string"
+    }
+   ],
+   "dir": "0",
+   "files": [
+    {
+     "bytes": 29464,
+     "name": "part-0000.parquet",
+     "rows": 347,
+     "sha256": "4c98488f7714cb6d55c3ceaaf7967c277d26a56a47393925629e34cda98b4791"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 347,
+    "rows_with_geometry": 347,
+    "types": [
+     "Point"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "a1a5f7574710bd2ca64d157251a697885e5a88444dbbaed6f88666904504b8d1",
+   "publisher_rows": 347,
+   "renamed": {},
+   "row_key": "declared:objectid",
+   "rows": 347,
+   "unit": "8b48311dbeb15395"
+  },
+  "1": {
+   "columns": [
+    {
+     "distinct": 55,
+     "fill": 55,
+     "max": 1048,
+     "min": 525,
+     "name": "objectid",
+     "type": "int64"
+    },
+    {
+     "distinct": 55,
+     "fill": 55,
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 55,
+     "name": "state",
+     "type": "string"
+    },
+    {
+     "distinct": 55,
+     "fill": 55,
+     "name": "latitude",
+     "type": "double"
+    },
+    {
+     "distinct": 55,
+     "fill": 55,
+     "name": "longitude",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 55,
+     "name": "status",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 55,
+     "name": "commodity_group",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 55,
+     "name": "source",
+     "type": "string"
+    }
+   ],
+   "dir": "1",
+   "files": [
+    {
+     "bytes": 11093,
+     "name": "part-0000.parquet",
+     "rows": 55,
+     "sha256": "5305acc22aa29d72fb6b9c3ac40b6513257e8a82e0b9ba8fa0938d11819fac86"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 55,
+    "rows_with_geometry": 55,
+    "types": [
+     "Point"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "c30facedac68e232191dbbb0fa6a4fe7bc33a99ae021be5aa3acccb4ffdc7816",
+   "publisher_rows": 55,
+   "renamed": {},
+   "row_key": "declared:objectid",
+   "rows": 55,
+   "unit": "083ea2e774111fda"
+  },
+  "2": {
+   "columns": [
+    {
+     "distinct": 136,
+     "fill": 136,
+     "max": 1049,
+     "min": 518,
+     "name": "objectid",
+     "type": "int64"
+    },
+    {
+     "distinct": 136,
+     "fill": 136,
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 136,
+     "name": "state",
+     "type": "string"
+    },
+    {
+     "distinct": 136,
+     "fill": 136,
+     "name": "latitude",
+     "type": "double"
+    },
+    {
+     "distinct": 136,
+     "fill": 136,
+     "name": "longitude",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 136,
+     "name": "status",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 136,
+     "name": "commodity_group",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 136,
+     "name": "source",
+     "type": "string"
+    }
+   ],
+   "dir": "2",
+   "files": [
+    {
+     "bytes": 16278,
+     "name": "part-0000.parquet",
+     "rows": 136,
+     "sha256": "0e0cf77037134bd613019eff081c9b2526980381500685bd837021610f92045a"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 136,
+    "rows_with_geometry": 136,
+    "types": [
+     "Point"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "6a99b70b5d27a30371a7cfc2bbe78944bd045105b107a96dc37fbf9b75515bf7",
+   "publisher_rows": 136,
+   "renamed": {},
+   "row_key": "declared:objectid",
+   "rows": 136,
+   "unit": "2d186479e8584d22"
+  }
+ },
+ "units": {
+  "083ea2e774111fda": {
+   "hash_verified": true,
+   "objects": [
+    "9b4328a5311735fbccdb804cbdb4075250b5504e1580f61a8c5de9f35c710c9a"
+   ],
+   "tables": [
+    "1"
+   ]
+  },
+  "2d186479e8584d22": {
+   "hash_verified": true,
+   "objects": [
+    "5e3ed3e08347037a481880ce367055c18aad91c41e53cde0f88d15144f7b6331"
+   ],
+   "tables": [
+    "2"
+   ]
+  },
+  "8b48311dbeb15395": {
+   "hash_verified": true,
+   "objects": [
+    "cf516544fd5c0b1a2c029711f9daf2aff86730450743465b9eb77fc0e3c63897"
+   ],
+   "tables": [
+    "0"
+   ]
+  }
+ }
+}

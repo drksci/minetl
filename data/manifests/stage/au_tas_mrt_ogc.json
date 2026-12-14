@@ -1,0 +1,391 @@
+{
+ "excluded": {
+  "0": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Boreholes (39,766))",
+  "1": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Borehole traces)",
+  "10": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide lines)",
+  "11": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Proclaimed landslip areas)",
+  "12": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide damage polygons)",
+  "13": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide polygons)",
+  "14": "Out of scope: petroleum and geothermal data, not mine, mineral-occurrence, workings or report-index data. (PetXplorIndex)",
+  "15": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (DocumentIndex), not here.",
+  "16": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "17": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "18": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "19": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "2": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Geochronology samples)",
+  "20": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "21": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "22": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "23": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "24": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "25": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "26": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "27": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "28": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "29": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "30": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "31": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "32": "Documents family: the same index layer is landed by au_tas_mrt_map_indexes or au_tas_mrt_historic_indexes (a map index), not here.",
+  "33": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Fossicking areas)",
+  "35": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Strategic prospectivity zones)",
+  "36": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Current licences)",
+  "37": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 1)",
+  "38": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 2)",
+  "39": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 3)",
+  "4": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Sample points (802,081))",
+  "40": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 4)",
+  "41": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 5)",
+  "42": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Licence category 6)",
+  "43": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Historic licences (2,491))",
+  "44": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Current leases (474))",
+  "45": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Historic leases (8,137))",
+  "46": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Unavailable areas)",
+  "48": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Published 3D models)",
+  "5": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Gravity base stations)",
+  "51": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide planning map components (4.7 million))",
+  "52": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide planning map hazard bands (4.5 million))",
+  "6": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Gravity measurements (83,474))",
+  "7": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Airborne surveys)",
+  "8": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide damage points)",
+  "9": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (Landslide points)"
+ },
+ "product": "au_tas_mrt_ogc",
+ "skipped_members": [],
+ "stage_version": 1,
+ "tables": {
+  "3": {
+   "columns": [
+    {
+     "distinct": 8301,
+     "fill": 8301,
+     "max": 8301,
+     "min": 1,
+     "name": "GID",
+     "type": "int64"
+    },
+    {
+     "distinct": 8298,
+     "fill": 8301,
+     "max": 16786,
+     "min": 1,
+     "name": "DEPOSIT_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 8298,
+     "fill": 8301,
+     "name": "DETAILS",
+     "type": "string"
+    },
+    {
+     "distinct": 1199,
+     "fill": 1233,
+     "name": "ALIAS",
+     "type": "string"
+    },
+    {
+     "distinct": 168,
+     "fill": 1924,
+     "max": 16584,
+     "min": 2,
+     "name": "PARENT_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 6,
+     "fill": 8301,
+     "name": "TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 8301,
+     "name": "DEPOSIT_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 8301,
+     "name": "COMMODITY_CATEGORY",
+     "type": "string"
+    },
+    {
+     "distinct": 377,
+     "fill": 8268,
+     "name": "COMMODITIES",
+     "type": "string"
+    },
+    {
+     "distinct": 2959,
+     "fill": 3664,
+     "name": "DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "distinct": 3394,
+     "fill": 6924,
+     "name": "LOCALITY",
+     "type": "string"
+    },
+    {
+     "distinct": 12,
+     "fill": 8217,
+     "name": "LOCATION_ACCURACY",
+     "type": "double"
+    },
+    {
+     "distinct": 8,
+     "fill": 1374,
+     "name": "LOCATION_METHOD",
+     "type": "string"
+    },
+    {
+     "distinct": 155,
+     "fill": 568,
+     "name": "RL",
+     "type": "double"
+    },
+    {
+     "distinct": 7,
+     "fill": 561,
+     "name": "RL_ACC",
+     "type": "double"
+    },
+    {
+     "distinct": 9,
+     "fill": 8209,
+     "name": "OPERATIONAL_STATUS",
+     "type": "string"
+    },
+    {
+     "distinct": 1057,
+     "fill": 2599,
+     "name": "STATUS_DATE",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 6,
+     "fill": 7941,
+     "name": "DEPOSIT_SIZE",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 8301,
+     "name": "RESOURCES",
+     "type": "string"
+    },
+    {
+     "distinct": 66,
+     "fill": 4449,
+     "name": "FORM",
+     "type": "string"
+    },
+    {
+     "distinct": 261,
+     "fill": 950,
+     "name": "STRIKE",
+     "type": "string"
+    },
+    {
+     "distinct": 51,
+     "fill": 197,
+     "name": "DIP",
+     "type": "string"
+    },
+    {
+     "distinct": 334,
+     "fill": 4057,
+     "name": "LITHOSTRATIGRAPHY",
+     "type": "string"
+    },
+    {
+     "distinct": 98,
+     "fill": 4222,
+     "name": "HOST_AGE",
+     "type": "string"
+    },
+    {
+     "distinct": 647,
+     "fill": 5967,
+     "name": "LITHOLOGY",
+     "type": "string"
+    },
+    {
+     "distinct": 30,
+     "fill": 31,
+     "name": "ORE_DESCRIPTION",
+     "type": "string"
+    },
+    {
+     "distinct": 35,
+     "fill": 4363,
+     "name": "MINERALAGE",
+     "type": "string"
+    },
+    {
+     "distinct": 622,
+     "fill": 1877,
+     "name": "GANGUE",
+     "type": "string"
+    },
+    {
+     "distinct": 33,
+     "fill": 4673,
+     "name": "EXPLORATION_TYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 556,
+     "name": "OUTCROPS",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 398,
+     "name": "WEATHERED",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 2670,
+     "name": "EXTRACTABILITY",
+     "type": "string"
+    },
+    {
+     "distinct": 193,
+     "fill": 2785,
+     "name": "USES",
+     "type": "string"
+    },
+    {
+     "distinct": 26,
+     "fill": 1455,
+     "name": "TESTS",
+     "type": "string"
+    },
+    {
+     "distinct": 41,
+     "fill": 3022,
+     "name": "GENETIC",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 512,
+     "name": "DATA_METALLOGENICA",
+     "type": "string"
+    },
+    {
+     "distinct": 2596,
+     "fill": 4321,
+     "name": "REPORT_REFERENCES",
+     "type": "string"
+    },
+    {
+     "distinct": 18,
+     "fill": 21,
+     "name": "ORE_GENESIS",
+     "type": "string"
+    },
+    {
+     "distinct": 4649,
+     "fill": 8301,
+     "name": "DEPOSIT_NAME",
+     "type": "string"
+    }
+   ],
+   "dir": "3",
+   "files": [
+    {
+     "bytes": 703063,
+     "name": "part-0000.parquet",
+     "rows": 8301,
+     "sha256": "9a1bf2ea627bd0d9d433ba7b377bb66275009af5de89b82ae5096faf8b1db703"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 8301,
+    "rows_with_geometry": 8301,
+    "types": [
+     "Point"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "134c087838c7002f69e867b355ea1f47df818ed951aa36418ee9229baf1a4060",
+   "publisher_rows": 8301,
+   "renamed": {},
+   "row_key": "declared:GID",
+   "rows": 8301,
+   "unit": "99ab89a81ea842f4"
+  },
+  "34": {
+   "columns": [
+    {
+     "distinct": 8519,
+     "fill": 8519,
+     "max": 107720790,
+     "min": 107712272,
+     "name": "GID",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 8519,
+     "name": "CATEGORY",
+     "type": "string"
+    }
+   ],
+   "dir": "34",
+   "files": [
+    {
+     "bytes": 12924363,
+     "name": "part-0000.parquet",
+     "rows": 8519,
+     "sha256": "5c7e9ce5b525fde9b6b2a37d08d81cc48479ef026ffe57ed417b3e37d8c55b38"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:28355",
+    "points_with_lonlat": 0,
+    "rows_with_geometry": 8519,
+    "types": [
+     "Polygon"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "dd72ff5b49eac2ce76582839ec138472a1d1c750e7ff2f498ae5c53ceb3a5f32",
+   "publisher_rows": 8519,
+   "renamed": {},
+   "row_key": "declared:GID",
+   "rows": 8519,
+   "unit": "cc6b0d236f35903b"
+  }
+ },
+ "units": {
+  "99ab89a81ea842f4": {
+   "hash_verified": true,
+   "objects": [
+    "fb44864724da3a691d7688a014923e45704593cadeb029902dfe5e34346cdbc8"
+   ],
+   "tables": [
+    "3"
+   ]
+  },
+  "cc6b0d236f35903b": {
+   "hash_verified": true,
+   "objects": [
+    "fc844b4fb445b7de447e3ed862b66d190052fdabbc40f030ca690fe1f87ab470"
+   ],
+   "tables": [
+    "34"
+   ]
+  }
+ }
+}

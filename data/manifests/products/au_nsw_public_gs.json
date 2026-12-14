@@ -1,0 +1,1800 @@
+{
+ "adapter": "wfs_service",
+ "discovered": {
+  "drilling_drilling_drillholes": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "program",
+    "hole_name",
+    "gsnsw_drill_id",
+    "end_depth",
+    "title",
+    "reports",
+    "year_drilled",
+    "gsnsw_drilltype",
+    "licence_holder",
+    "operator",
+    "business_purpose",
+    "core_library",
+    "comments",
+    "alternate_name",
+    "target",
+    "hole_tests",
+    "location_in_library",
+    "interval_stored",
+    "material_in_library",
+    "sample_test",
+    "sample_test_by",
+    "sample_test_date",
+    "sample_test_comments",
+    "hole_purpose",
+    "well_status",
+    "deviated",
+    "start_point",
+    "top_stratigraphy",
+    "base_stratigraphy",
+    "project",
+    "site_id",
+    "mgae",
+    "mgan",
+    "zone",
+    "latgda94",
+    "longda94",
+    "is_corelibrary",
+    "is_cuttings",
+    "is_core",
+    "is_analysed",
+    "is_geochem",
+    "is_geochron",
+    "is_petrography",
+    "is_corephoto",
+    "is_other",
+    "drilling_drillholes"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "drilling:drilling_drillholes",
+   "rows": 531623
+  },
+  "drilling_drilling_drillholes_coal": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "program",
+    "hole_name",
+    "gsnsw_drill_id",
+    "end_depth",
+    "title",
+    "reports",
+    "year_drilled",
+    "gsnsw_drilltype",
+    "licence_holder",
+    "operator",
+    "business_purpose",
+    "core_library",
+    "comments",
+    "alternate_name",
+    "target",
+    "hole_tests",
+    "location_in_library",
+    "interval_stored",
+    "material_in_library",
+    "sample_test",
+    "sample_test_by",
+    "sample_test_date",
+    "sample_test_comments",
+    "hole_purpose",
+    "well_status",
+    "deviated",
+    "start_point",
+    "top_stratigraphy",
+    "base_stratigraphy",
+    "project",
+    "site_id",
+    "mgae",
+    "mgan",
+    "zone",
+    "latgda94",
+    "longda94",
+    "is_corelibrary",
+    "is_cuttings",
+    "is_core",
+    "is_analysed",
+    "is_geochem",
+    "is_geochron",
+    "is_petrography",
+    "is_corephoto",
+    "is_other",
+    "drilling_drillholes_coal"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "drilling:drilling_drillholes_coal",
+   "rows": 18231
+  },
+  "drilling_drilling_drillholes_core_library": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "program",
+    "hole_name",
+    "gsnsw_drill_id",
+    "end_depth",
+    "title",
+    "reports",
+    "year_drilled",
+    "gsnsw_drilltype",
+    "licence_holder",
+    "operator",
+    "business_purpose",
+    "core_library",
+    "comments",
+    "alternate_name",
+    "target",
+    "hole_tests",
+    "location_in_library",
+    "interval_stored",
+    "material_in_library",
+    "sample_test",
+    "sample_test_by",
+    "sample_test_date",
+    "sample_test_comments",
+    "hole_purpose",
+    "well_status",
+    "deviated",
+    "start_point",
+    "top_stratigraphy",
+    "base_stratigraphy",
+    "project",
+    "site_id",
+    "mgae",
+    "mgan",
+    "zone",
+    "latgda94",
+    "longda94",
+    "is_corelibrary",
+    "is_cuttings",
+    "is_core",
+    "is_analysed",
+    "is_geochem",
+    "is_geochron",
+    "is_petrography",
+    "is_corephoto",
+    "is_other",
+    "drilling_drillholes_core_library"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "drilling:drilling_drillholes_core_library",
+   "rows": 11957
+  },
+  "drilling_drilling_drillholes_csg": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "program",
+    "hole_name",
+    "gsnsw_drill_id",
+    "end_depth",
+    "title",
+    "reports",
+    "year_drilled",
+    "gsnsw_drilltype",
+    "licence_holder",
+    "operator",
+    "business_purpose",
+    "core_library",
+    "comments",
+    "alternate_name",
+    "target",
+    "hole_tests",
+    "location_in_library",
+    "interval_stored",
+    "material_in_library",
+    "sample_test",
+    "sample_test_by",
+    "sample_test_date",
+    "sample_test_comments",
+    "hole_purpose",
+    "well_status",
+    "deviated",
+    "start_point",
+    "top_stratigraphy",
+    "base_stratigraphy",
+    "project",
+    "site_id",
+    "mgae",
+    "mgan",
+    "zone",
+    "latgda94",
+    "longda94",
+    "is_corelibrary",
+    "is_cuttings",
+    "is_core",
+    "is_analysed",
+    "is_geochem",
+    "is_geochron",
+    "is_petrography",
+    "is_corephoto",
+    "is_other",
+    "drilling_drillholes_csg"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "drilling:drilling_drillholes_csg",
+   "rows": 905
+  },
+  "drilling_drilling_drillholes_hyperspectral": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "holeidentifier",
+    "drillhole_name",
+    "end_depth",
+    "reports",
+    "year_drilled",
+    "scandate",
+    "core_image",
+    "hyperspectral_a4",
+    "hyperspectral_025m_bins",
+    "assays_1m_bins",
+    "createddate",
+    "drilling_drillholes_hyperspectral"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "drilling:drilling_drillholes_hyperspectral",
+   "rows": 1389
+  },
+  "drilling_drilling_drillholes_minerals": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "program",
+    "hole_name",
+    "gsnsw_drill_id",
+    "end_depth",
+    "title",
+    "reports",
+    "year_drilled",
+    "gsnsw_drilltype",
+    "licence_holder",
+    "operator",
+    "business_purpose",
+    "core_library",
+    "comments",
+    "alternate_name",
+    "target",
+    "hole_tests",
+    "location_in_library",
+    "interval_stored",
+    "material_in_library",
+    "sample_test",
+    "sample_test_by",
+    "sample_test_date",
+    "sample_test_comments",
+    "hole_purpose",
+    "well_status",
+    "deviated",
+    "start_point",
+    "top_stratigraphy",
+    "base_stratigraphy",
+    "project",
+    "site_id",
+    "mgae",
+    "mgan",
+    "zone",
+    "latgda94",
+    "longda94",
+    "is_corelibrary",
+    "is_cuttings",
+    "is_core",
+    "is_analysed",
+    "is_geochem",
+    "is_geochron",
+    "is_petrography",
+    "is_corephoto",
+    "is_other",
+    "drilling_drillholes_minerals"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "drilling:drilling_drillholes_minerals",
+   "rows": 512152
+  },
+  "drilling_drilling_drillholes_petroleum": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "program",
+    "hole_name",
+    "gsnsw_drill_id",
+    "end_depth",
+    "title",
+    "reports",
+    "year_drilled",
+    "gsnsw_drilltype",
+    "licence_holder",
+    "operator",
+    "business_purpose",
+    "core_library",
+    "comments",
+    "alternate_name",
+    "target",
+    "hole_tests",
+    "location_in_library",
+    "interval_stored",
+    "material_in_library",
+    "sample_test",
+    "sample_test_by",
+    "sample_test_date",
+    "sample_test_comments",
+    "hole_purpose",
+    "well_status",
+    "deviated",
+    "start_point",
+    "top_stratigraphy",
+    "base_stratigraphy",
+    "project",
+    "site_id",
+    "mgae",
+    "mgan",
+    "zone",
+    "latgda94",
+    "longda94",
+    "is_corelibrary",
+    "is_cuttings",
+    "is_core",
+    "is_analysed",
+    "is_geochem",
+    "is_geochron",
+    "is_petrography",
+    "is_corephoto",
+    "is_other",
+    "drilling_drillholes_petroleum"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "drilling:drilling_drillholes_petroleum",
+   "rows": 1221
+  },
+  "field-observations_field_observations": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "project",
+    "site_id",
+    "geologist",
+    "lithology",
+    "stratigraphy",
+    "site_context",
+    "sample_info",
+    "locality",
+    "observed_date",
+    "outcrop_descr",
+    "weathering",
+    "economic_interest",
+    "num_samples_geochem",
+    "num_samples_fossils",
+    "num_samples_petrology",
+    "num_samples_geochron",
+    "num_samples_other",
+    "num_photos",
+    "num_petrophys",
+    "mineral_occurrence_id",
+    "gsnsw_drill_id",
+    "sample_comment",
+    "type_of_structure",
+    "orientation",
+    "structure_comments",
+    "magsus_range",
+    "magsus_notes",
+    "radiometrics",
+    "spectra",
+    "radiometric_elements",
+    "radiometric_notes",
+    "density",
+    "density_notes",
+    "density_notes_2",
+    "last_updated",
+    "latgda94",
+    "longda94",
+    "accurlocn",
+    "is_structure",
+    "field_observations"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "field-observations:field_observations",
+   "rows": 206518
+  },
+  "geochemistry_geochemistry_assay_drillhole": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "program",
+    "holeid",
+    "end_depth",
+    "gsnsw_drilltype",
+    "title",
+    "digs_report",
+    "report_date",
+    "licence_holder",
+    "operator",
+    "date_drilled",
+    "dip",
+    "collar_azimuth",
+    "num_samples",
+    "comments",
+    "gsnsw_drill_id",
+    "rpt_id",
+    "latgda94",
+    "longda94",
+    "ag_ppm",
+    "as_ppm",
+    "au_ppm",
+    "b_ppm",
+    "bao_ppm",
+    "be_ppm",
+    "bi_ppm",
+    "br_ppm",
+    "cd_ppm",
+    "ce_ppm",
+    "co_ppm",
+    "cr_ppm",
+    "cs_ppm",
+    "cu_ppm",
+    "dy_ppm",
+    "er_ppm",
+    "ga_ppm",
+    "gd_ppm",
+    "ge_ppm",
+    "hf_ppm",
+    "hg_ppm",
+    "ho_ppm",
+    "in_ppm",
+    "ir_ppm",
+    "la_ppm",
+    "li_ppm",
+    "lu_ppm",
+    "mo_ppm",
+    "nb_ppm",
+    "ni_ppm",
+    "os_ppm",
+    "pb_ppm",
+    "pr_ppm",
+    "pt_ppm",
+    "rb_ppm",
+    "re_ppm",
+    "rh_ppm",
+    "ru_ppm",
+    "sb_ppm",
+    "sc_ppm",
+    "se_ppm",
+    "sn_ppm",
+    "sro_ppm",
+    "ta_ppm",
+    "tb_ppm",
+    "te_ppm",
+    "th_ppm",
+    "tl_ppm",
+    "tm_ppm",
+    "u_ppm",
+    "v_ppm",
+    "v2o5_ppm",
+    "w_ppm",
+    "y_ppm",
+    "yb_ppm",
+    "zn_ppm",
+    "zr_ppm",
+    "zro2_ppm",
+    "c_pct",
+    "cl_pct",
+    "f_pct",
+    "h2o_pct",
+    "hm_pct",
+    "so3_pct",
+    "geochemistry_assay_drillhole"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geochemistry:geochemistry_assay_drillhole",
+   "rows": 461253
+  },
+  "geochemistry_geochemistry_assay_surface": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "sample_type",
+    "program",
+    "sampleid",
+    "title",
+    "digs_report",
+    "report_year",
+    "licence_holder",
+    "operator",
+    "lithology",
+    "comments",
+    "rpt_id",
+    "latgda94",
+    "longda94",
+    "ag_ppm",
+    "as_ppm",
+    "au_ppm",
+    "b_ppm",
+    "ba_ppm",
+    "bao_ppm",
+    "be_ppm",
+    "bi_ppm",
+    "br_ppm",
+    "c_pct",
+    "cd_ppm",
+    "ce_ppm",
+    "cl_pct",
+    "co_ppm",
+    "cr_ppm",
+    "cs_ppm",
+    "cu_ppm",
+    "dy_ppm",
+    "er_ppm",
+    "eu_ppm",
+    "f_pct",
+    "ga_ppm",
+    "gd_ppm",
+    "ge_ppm",
+    "h2o_pct",
+    "hf_ppm",
+    "hg_ppm",
+    "hm_pct",
+    "ho_ppm",
+    "i_ppm",
+    "in_ppm",
+    "ir_ppm",
+    "la_ppm",
+    "li_ppm",
+    "lu_ppm",
+    "mo_ppm",
+    "nb_ppm",
+    "nd_ppm",
+    "ni_ppm",
+    "nio_ppm",
+    "os_ppm",
+    "pb_ppm",
+    "pd_ppm",
+    "pr_ppm",
+    "pt_ppm",
+    "rb_ppm",
+    "re_ppm",
+    "rh_ppm",
+    "ru_ppm",
+    "s_pct",
+    "sb_ppm",
+    "sc_ppm",
+    "se_ppm",
+    "sm_ppm",
+    "sn_ppm",
+    "so3_pct",
+    "sr_ppm",
+    "sro_ppm",
+    "ta_ppm",
+    "tb_ppm",
+    "te_ppm",
+    "th_ppm",
+    "tl_ppm",
+    "tm_ppm",
+    "u_ppm",
+    "v_ppm",
+    "v2o3_ppm",
+    "v2o5_ppm",
+    "w_ppm",
+    "y_ppm",
+    "yb_ppm",
+    "zn_ppm",
+    "zr_ppm",
+    "zro2_ppm",
+    "geochemistry_assay_surface"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geochemistry:geochemistry_assay_surface",
+   "rows": 1932114
+  },
+  "geochemistry_geochemistry_isotope": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "gsnsw_fieldobs_code",
+    "stratigraphic_code",
+    "stratigraphic_unit",
+    "lithology",
+    "technique",
+    "age_my",
+    "age_err_my",
+    "attribution",
+    "material",
+    "mineral",
+    "analysis_sample_comments",
+    "field_sample_from",
+    "field_sample_to",
+    "lithology_from",
+    "lithology_to",
+    "metamorphosed",
+    "lithology_qualifier",
+    "weathering",
+    "field_sample_comments",
+    "latgda94",
+    "longda94",
+    "hole_name",
+    "min_occurrence",
+    "gsnsw_project",
+    "gsnsw_site_id",
+    "gsnsw_sample_id",
+    "gsnsw_result_id",
+    "colour",
+    "confidential_result",
+    "hole_id",
+    "min_occurrence_id",
+    "technique_type",
+    "geochemistry_isotope"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geochemistry:geochemistry_isotope",
+   "rows": 12492
+  },
+  "geochemistry_geochemistry_whole_rock_drillhole": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "project",
+    "site_id",
+    "gsnsw_drill_id",
+    "hole_name",
+    "end_depth",
+    "gsnsw_drilltype",
+    "year_drilled",
+    "lab_despatch",
+    "count_despatch",
+    "samples_analysed",
+    "colour",
+    "geochemistry_whole_rock_drillhole"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geochemistry:geochemistry_whole_rock_drillhole",
+   "rows": 371
+  },
+  "geochemistry_geochemistry_whole_rock_hydro": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "original_sample",
+    "lithology",
+    "despatch_id",
+    "sample_tag",
+    "lab",
+    "send_date",
+    "strat_unit",
+    "geol_age",
+    "comments",
+    "locality",
+    "longda94",
+    "latgda94",
+    "colour",
+    "geochemistry_whole_rock_hydro"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geochemistry:geochemistry_whole_rock_hydro",
+   "rows": 439
+  },
+  "geochemistry_geochemistry_whole_rock_surface": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "original_sample",
+    "lithology",
+    "despatch_id",
+    "sample_tag",
+    "lab",
+    "send_date",
+    "strat_unit",
+    "geol_age",
+    "comments",
+    "locality",
+    "latgda94",
+    "longda94",
+    "colour",
+    "geochemistry_whole_rock_surface"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geochemistry:geochemistry_whole_rock_surface",
+   "rows": 20959
+  },
+  "geology-misc_geology_provinces_basins": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "provincename",
+    "geology_provinces_basins"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geology-misc:geology_provinces_basins",
+   "rows": 24
+  },
+  "geophys-surveys_geophysics_250k_suite": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "id",
+    "map_no",
+    "mapname",
+    "scale",
+    "digs_id",
+    "groupname",
+    "geophysics_250k_suite"
+   ],
+   "geometry": "Geometry",
+   "key": "id",
+   "modified": null,
+   "name": "geophys-surveys:geophysics_250k_suite",
+   "rows": 61
+  },
+  "geophys-surveys_geophysics_seismic_lines": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "svy_code",
+    "line_name",
+    "svy_name",
+    "year",
+    "reports",
+    "licensee",
+    "contractor",
+    "svy_line_km",
+    "line_comments",
+    "geoscience_australia_id",
+    "rgb",
+    "fid",
+    "geophysics_seismic_lines"
+   ],
+   "geometry": "Geometry",
+   "key": "fid",
+   "modified": null,
+   "name": "geophys-surveys:geophysics_seismic_lines",
+   "rows": 2383
+  },
+  "geophys-surveys_geophysics_seismic_lines_limited": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "line_name",
+    "report_nam",
+    "report_dat",
+    "basin",
+    "repro_name",
+    "line_km",
+    "svy_code",
+    "digs_ref",
+    "digs_alt",
+    "fid",
+    "geophysics_seismic_lines_limited"
+   ],
+   "geometry": "Geometry",
+   "key": "fid",
+   "modified": null,
+   "name": "geophys-surveys:geophysics_seismic_lines_limited",
+   "rows": 384
+  },
+  "geophys-surveys_geophysics_seismic_surveys": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "svy_code",
+    "svy_name",
+    "year",
+    "download",
+    "reports",
+    "licensee",
+    "contractor",
+    "processor",
+    "line_km",
+    "field_data_avail",
+    "geoscience_australia_id",
+    "survey_zip_file",
+    "survey_zip_file_size_bytes",
+    "field_zip_file",
+    "field_zip_file_size_bytes",
+    "rgb",
+    "geophysics_seismic_surveys"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geophys-surveys:geophysics_seismic_surveys",
+   "rows": 215
+  },
+  "geophys-surveys_geophysics_surveys_company_air": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "air_svy_id",
+    "survey_name",
+    "acquisition_target",
+    "year",
+    "download",
+    "line_spacing",
+    "sensor_height",
+    "line_direction",
+    "area_km2",
+    "licensee",
+    "title",
+    "contractor",
+    "reports",
+    "input_surveys",
+    "derived_surveys",
+    "zip_file",
+    "thumbnail_file",
+    "file_size_bytes",
+    "reprocessed",
+    "geophysics_surveys_company_air"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geophys-surveys:geophysics_surveys_company_air",
+   "rows": 973
+  },
+  "geophys-surveys_geophysics_surveys_company_air_no_download": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "survey_name",
+    "acquisition_target",
+    "year",
+    "air_svy_id",
+    "data_availability",
+    "line_spacing",
+    "sensor_height",
+    "line_direction",
+    "area_km2",
+    "licensee",
+    "title",
+    "contractor",
+    "reports",
+    "input_surveys",
+    "derived_surveys",
+    "geophysics_surveys_company_air_no_download"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geophys-surveys:geophysics_surveys_company_air_no_download",
+   "rows": 480
+  },
+  "geophys-surveys_geophysics_surveys_company_ground": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "gnd_svy_id",
+    "survey_name",
+    "acquisition_target",
+    "year",
+    "download",
+    "licensee",
+    "title",
+    "contractor",
+    "reports",
+    "zip_file",
+    "thumbnail_file",
+    "file_size_bytes",
+    "geophysics_surveys_company_ground"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geophys-surveys:geophysics_surveys_company_ground",
+   "rows": 459
+  },
+  "geophys-surveys_geophysics_surveys_government_air": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "air_svy_id",
+    "survey_name",
+    "acquisition_target",
+    "year",
+    "download",
+    "line_spacing",
+    "sensor_height",
+    "line_direction",
+    "area_km2",
+    "licensee",
+    "title",
+    "contractor",
+    "reports",
+    "input_surveys",
+    "derived_surveys",
+    "zip_file",
+    "thumbnail_file",
+    "file_size_bytes",
+    "reprocessed",
+    "geophysics_surveys_government_air"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geophys-surveys:geophysics_surveys_government_air",
+   "rows": 104
+  },
+  "geophys-surveys_geophysics_surveys_government_ground": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "gnd_svy_id",
+    "survey_name",
+    "acquisition_target",
+    "year",
+    "download",
+    "min_stn_spc",
+    "max_stn_spc",
+    "area_km",
+    "licensee",
+    "contractor",
+    "zip_file",
+    "thumbnail_file",
+    "file_size_bytes",
+    "geophysics_surveys_government_ground"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "geophys-surveys:geophysics_surveys_government_ground",
+   "rows": 33
+  },
+  "mineral-occurrence_mineral_occurrence": {
+   "excluded": null,
+   "fields": [
+    "occurrence_id",
+    "deposit_name",
+    "comm_type",
+    "field_no",
+    "metal_no",
+    "old_no",
+    "metal_dist",
+    "all_names",
+    "latgda94",
+    "longda94",
+    "ll_coordsys",
+    "loc_method",
+    "accuracy",
+    "grid_loc",
+    "mga_north",
+    "mga_east",
+    "mga_coordsys",
+    "length",
+    "width",
+    "depth",
+    "dep_dip_plunge",
+    "dep_dip_dir",
+    "strike",
+    "work_desc",
+    "dep_shape",
+    "structure",
+    "host_relate",
+    "msn_style",
+    "ore_texture",
+    "alteration",
+    "placer",
+    "spec_model",
+    "gen_model",
+    "cox_class",
+    "other_class",
+    "nsw_class",
+    "nsw_gen",
+    "summary_desc",
+    "size_code",
+    "major_comm",
+    "minor_comm",
+    "ore_min",
+    "gangue_min",
+    "hostrocks",
+    "reference",
+    "compiler",
+    "production",
+    "resources",
+    "gs_number",
+    "colour",
+    "is_metmin_resource",
+    "mineral_occurrence"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "mineral-occurrence:mineral_occurrence",
+   "rows": 30898
+  },
+  "mineral-occurrence_mineral_occurrence_deposit_class": {
+   "excluded": null,
+   "fields": [
+    "deposit_name",
+    "comm_type",
+    "major_commodities",
+    "minor_commodities",
+    "reports",
+    "deposit_size",
+    "depost_class_nsw",
+    "category",
+    "deposit_genesis_nsw",
+    "deposit_class_other",
+    "operation",
+    "operation_state",
+    "operation_status",
+    "production",
+    "resources",
+    "description_workings",
+    "alteration",
+    "ore_mineralology",
+    "gangue",
+    "hostrocks",
+    "mineralisation_style",
+    "ore_texture",
+    "deposit_shape",
+    "relation_to_hostrock",
+    "deposit_structure",
+    "summary_description",
+    "references",
+    "depth",
+    "length",
+    "width",
+    "deposit_dip_plunge",
+    "deposit_dip_direction",
+    "deposit_strike",
+    "district",
+    "occurrence_id",
+    "grid_loc",
+    "mgae",
+    "mgan",
+    "zone",
+    "latgda94",
+    "longda94",
+    "location_accuracy",
+    "mineral_occurrence_deposit_class"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "mineral-occurrence:mineral_occurrence_deposit_class",
+   "rows": 30898
+  },
+  "mineral-occurrence_mineral_occurrence_operating_mines": {
+   "excluded": null,
+   "fields": [
+    "occurrence_id",
+    "comm_type",
+    "operation",
+    "deposit_name",
+    "operation_state",
+    "number_of_mines",
+    "colour",
+    "mineral_occurrence_operating_mines"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "mineral-occurrence:mineral_occurrence_operating_mines",
+   "rows": 52
+  },
+  "mining-and-exploration_admin_mineral_allocation_areas": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "allocation_id",
+    "allocation",
+    "mineral",
+    "gaz_date",
+    "status",
+    "end_date",
+    "admin_mineral_allocation_areas"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "mining-and-exploration:admin_mineral_allocation_areas",
+   "rows": 7
+  },
+  "mining-and-exploration_titles_ancillary_mining_areas": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "ama_no",
+    "parent_title",
+    "deal_no",
+    "status_orig",
+    "plan_no",
+    "activities",
+    "status",
+    "titles_ancillary_mining_areas"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "mining-and-exploration:titles_ancillary_mining_areas",
+   "rows": 22
+  },
+  "mining-and-exploration_titles_title_applications": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "tas_id",
+    "application",
+    "appl_code",
+    "appl_no",
+    "applicant",
+    "appl_date",
+    "groups",
+    "minerals",
+    "act_year",
+    "resource",
+    "title_area",
+    "operation",
+    "location_distance",
+    "titles_title_applications"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "mining-and-exploration:titles_title_applications",
+   "rows": 103
+  },
+  "mining-and-exploration_titles_title_granted": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "tas_id",
+    "title",
+    "holder",
+    "company",
+    "grant_date",
+    "expiry_date",
+    "last_renewed",
+    "groups",
+    "minerals",
+    "act_year",
+    "title_code",
+    "title_no",
+    "resource",
+    "title_area",
+    "operation",
+    "location_distance",
+    "titles_title_granted"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "mining-and-exploration:titles_title_granted",
+   "rows": 2301
+  },
+  "mining-and-exploration_titles_title_historic": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "tas_id",
+    "title",
+    "act_year",
+    "holder",
+    "gs_reports",
+    "start_ymd",
+    "end_ymd",
+    "groups",
+    "minerals",
+    "title_area",
+    "resource",
+    "location_distance",
+    "assoc_ten",
+    "title_code",
+    "title_no",
+    "_uuid",
+    "titles_title_historic"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "mining-and-exploration:titles_title_historic",
+   "rows": 10314
+  },
+  "minview-context_admin_bounds_fossicking_districts": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "district_number",
+    "district_name",
+    "gazette_date",
+    "comments",
+    "admin_bounds_fossicking_districts"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "minview-context:admin_bounds_fossicking_districts",
+   "rows": 71
+  },
+  "minview-context_admin_bounds_lots_commonwealth_land": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "cad_id",
+    "plan_number",
+    "plan_label",
+    "lot_number",
+    "section_number",
+    "plan_lot_area",
+    "plan_lot_area_units",
+    "lot_section_plan",
+    "admin_bounds_lots_commonwealth_land"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "minview-context:admin_bounds_lots_commonwealth_land",
+   "rows": 698
+  },
+  "minview-context_admin_mapblock": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "mapcode",
+    "blockno",
+    "blockkey",
+    "admin_mapblock"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "minview-context:admin_mapblock",
+   "rows": 17497
+  },
+  "minview-context_admin_mapunit": {
+   "excluded": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2).",
+   "fields": [
+    "mapcode",
+    "blocknumber",
+    "unit",
+    "unitkey",
+    "admin_mapunit"
+   ],
+   "geometry": "Geometry",
+   "key": null,
+   "modified": null,
+   "name": "minview-context:admin_mapunit",
+   "rows": 437425
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_nsw_public_gs",
+ "status": "complete",
+ "tables": {
+  "mineral-occurrence_mineral_occurrence": {
+   "access": [
+    {
+     "host": "public-gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4326",
+   "fetched": "2026-12-13T23:18:53Z",
+   "fields": [
+    {
+     "name": "occurrence_id",
+     "type": "int"
+    },
+    {
+     "name": "deposit_name",
+     "type": "string"
+    },
+    {
+     "name": "comm_type",
+     "type": "string"
+    },
+    {
+     "name": "field_no",
+     "type": "string"
+    },
+    {
+     "name": "metal_no",
+     "type": "string"
+    },
+    {
+     "name": "old_no",
+     "type": "string"
+    },
+    {
+     "name": "metal_dist",
+     "type": "string"
+    },
+    {
+     "name": "all_names",
+     "type": "string"
+    },
+    {
+     "name": "latgda94",
+     "type": "double"
+    },
+    {
+     "name": "longda94",
+     "type": "double"
+    },
+    {
+     "name": "ll_coordsys",
+     "type": "string"
+    },
+    {
+     "name": "loc_method",
+     "type": "string"
+    },
+    {
+     "name": "accuracy",
+     "type": "long"
+    },
+    {
+     "name": "grid_loc",
+     "type": "string"
+    },
+    {
+     "name": "mga_north",
+     "type": "double"
+    },
+    {
+     "name": "mga_east",
+     "type": "double"
+    },
+    {
+     "name": "mga_coordsys",
+     "type": "string"
+    },
+    {
+     "name": "length",
+     "type": "double"
+    },
+    {
+     "name": "width",
+     "type": "double"
+    },
+    {
+     "name": "depth",
+     "type": "double"
+    },
+    {
+     "name": "dep_dip_plunge",
+     "type": "short"
+    },
+    {
+     "name": "dep_dip_dir",
+     "type": "short"
+    },
+    {
+     "name": "strike",
+     "type": "short"
+    },
+    {
+     "name": "work_desc",
+     "type": "string"
+    },
+    {
+     "name": "dep_shape",
+     "type": "string"
+    },
+    {
+     "name": "structure",
+     "type": "string"
+    },
+    {
+     "name": "host_relate",
+     "type": "string"
+    },
+    {
+     "name": "msn_style",
+     "type": "string"
+    },
+    {
+     "name": "ore_texture",
+     "type": "string"
+    },
+    {
+     "name": "alteration",
+     "type": "string"
+    },
+    {
+     "name": "placer",
+     "type": "string"
+    },
+    {
+     "name": "spec_model",
+     "type": "string"
+    },
+    {
+     "name": "gen_model",
+     "type": "string"
+    },
+    {
+     "name": "cox_class",
+     "type": "string"
+    },
+    {
+     "name": "other_class",
+     "type": "string"
+    },
+    {
+     "name": "nsw_class",
+     "type": "string"
+    },
+    {
+     "name": "nsw_gen",
+     "type": "string"
+    },
+    {
+     "name": "summary_desc",
+     "type": "string"
+    },
+    {
+     "name": "size_code",
+     "type": "string"
+    },
+    {
+     "name": "major_comm",
+     "type": "string"
+    },
+    {
+     "name": "minor_comm",
+     "type": "string"
+    },
+    {
+     "name": "ore_min",
+     "type": "string"
+    },
+    {
+     "name": "gangue_min",
+     "type": "string"
+    },
+    {
+     "name": "hostrocks",
+     "type": "string"
+    },
+    {
+     "name": "reference",
+     "type": "string"
+    },
+    {
+     "name": "compiler",
+     "type": "string"
+    },
+    {
+     "name": "production",
+     "type": "string"
+    },
+    {
+     "name": "resources",
+     "type": "string"
+    },
+    {
+     "name": "gs_number",
+     "type": "string"
+    },
+    {
+     "name": "colour",
+     "type": "string"
+    },
+    {
+     "name": "is_metmin_resource",
+     "type": "string"
+    },
+    {
+     "name": "mineral_occurrence",
+     "type": "mineral_occurrenceType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 44386825,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 30898,
+     "sha256": "238557896ed463a1c718b2b715c502013f88b12a1ce42ee3f5e9f9d714718ca3",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence/238557896ed463a1c718b2b715c502013f88b12a1ce42ee3f5e9f9d714718ca3.ndjson.zst"
+    },
+    {
+     "bytes": 6319,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "8feb4d5d6af2914381a3d6770c79f7e0ddfb09cdf913c665c40ef3f522dc7a2d",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence/8feb4d5d6af2914381a3d6770c79f7e0ddfb09cdf913c665c40ef3f522dc7a2d.describe.xml"
+    }
+   ],
+   "rows_landed": 30898,
+   "rows_published": 30898
+  },
+  "mineral-occurrence_mineral_occurrence_deposit_class": {
+   "access": [
+    {
+     "host": "public-gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4326",
+   "fetched": "2026-12-13T23:18:53Z",
+   "fields": [
+    {
+     "name": "deposit_name",
+     "type": "string"
+    },
+    {
+     "name": "comm_type",
+     "type": "string"
+    },
+    {
+     "name": "major_commodities",
+     "type": "string"
+    },
+    {
+     "name": "minor_commodities",
+     "type": "string"
+    },
+    {
+     "name": "reports",
+     "type": "string"
+    },
+    {
+     "name": "deposit_size",
+     "type": "string"
+    },
+    {
+     "name": "depost_class_nsw",
+     "type": "string"
+    },
+    {
+     "name": "category",
+     "type": "string"
+    },
+    {
+     "name": "deposit_genesis_nsw",
+     "type": "string"
+    },
+    {
+     "name": "deposit_class_other",
+     "type": "string"
+    },
+    {
+     "name": "operation",
+     "type": "string"
+    },
+    {
+     "name": "operation_state",
+     "type": "string"
+    },
+    {
+     "name": "operation_status",
+     "type": "string"
+    },
+    {
+     "name": "production",
+     "type": "string"
+    },
+    {
+     "name": "resources",
+     "type": "string"
+    },
+    {
+     "name": "description_workings",
+     "type": "string"
+    },
+    {
+     "name": "alteration",
+     "type": "string"
+    },
+    {
+     "name": "ore_mineralology",
+     "type": "string"
+    },
+    {
+     "name": "gangue",
+     "type": "string"
+    },
+    {
+     "name": "hostrocks",
+     "type": "string"
+    },
+    {
+     "name": "mineralisation_style",
+     "type": "string"
+    },
+    {
+     "name": "ore_texture",
+     "type": "string"
+    },
+    {
+     "name": "deposit_shape",
+     "type": "string"
+    },
+    {
+     "name": "relation_to_hostrock",
+     "type": "string"
+    },
+    {
+     "name": "deposit_structure",
+     "type": "string"
+    },
+    {
+     "name": "summary_description",
+     "type": "string"
+    },
+    {
+     "name": "references",
+     "type": "string"
+    },
+    {
+     "name": "depth",
+     "type": "float"
+    },
+    {
+     "name": "length",
+     "type": "float"
+    },
+    {
+     "name": "width",
+     "type": "float"
+    },
+    {
+     "name": "deposit_dip_plunge",
+     "type": "short"
+    },
+    {
+     "name": "deposit_dip_direction",
+     "type": "short"
+    },
+    {
+     "name": "deposit_strike",
+     "type": "short"
+    },
+    {
+     "name": "district",
+     "type": "string"
+    },
+    {
+     "name": "occurrence_id",
+     "type": "int"
+    },
+    {
+     "name": "grid_loc",
+     "type": "string"
+    },
+    {
+     "name": "mgae",
+     "type": "double"
+    },
+    {
+     "name": "mgan",
+     "type": "double"
+    },
+    {
+     "name": "zone",
+     "type": "string"
+    },
+    {
+     "name": "latgda94",
+     "type": "double"
+    },
+    {
+     "name": "longda94",
+     "type": "double"
+    },
+    {
+     "name": "location_accuracy",
+     "type": "int"
+    },
+    {
+     "name": "mineral_occurrence_deposit_class",
+     "type": "mineral_occurrence_deposit_classType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 42652086,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 30898,
+     "sha256": "bac14765264c9b90eee9b8b4d44c8bca277d44fdd1348b82ba996ff848a49bad",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence_deposit_class/bac14765264c9b90eee9b8b4d44c8bca277d44fdd1348b82ba996ff848a49bad.ndjson.zst"
+    },
+    {
+     "bytes": 5542,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "9696af9626c12b00886602335fb1ff0f15e54a00bf9eed6617e7e21f9fb598d3",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence_deposit_class/9696af9626c12b00886602335fb1ff0f15e54a00bf9eed6617e7e21f9fb598d3.describe.xml"
+    }
+   ],
+   "rows_landed": 30898,
+   "rows_published": 30898
+  },
+  "mineral-occurrence_mineral_occurrence_operating_mines": {
+   "access": [
+    {
+     "host": "public-gs.geoscience.nsw.gov.au",
+     "how": "plain",
+     "note": "paged by startIndex",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4326",
+   "fetched": "2026-12-13T23:18:53Z",
+   "fields": [
+    {
+     "name": "occurrence_id",
+     "type": "int"
+    },
+    {
+     "name": "comm_type",
+     "type": "string"
+    },
+    {
+     "name": "operation",
+     "type": "string"
+    },
+    {
+     "name": "deposit_name",
+     "type": "string"
+    },
+    {
+     "name": "operation_state",
+     "type": "string"
+    },
+    {
+     "name": "number_of_mines",
+     "type": "int"
+    },
+    {
+     "name": "colour",
+     "type": "string"
+    },
+    {
+     "name": "mineral_occurrence_operating_mines",
+     "type": "mineral_occurrence_operating_minesType"
+    }
+   ],
+   "geometry": "Geometry",
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 17379,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 52,
+     "sha256": "ee38e9f807ee83932e39543497efbeb5de9825169596960283f7e06c6b3fd8ce",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence_operating_mines/ee38e9f807ee83932e39543497efbeb5de9825169596960283f7e06c6b3fd8ce.ndjson.zst"
+    },
+    {
+     "bytes": 1799,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "8c6609fe10c525bf239fa77327c6f64b2d607e3afe811525d72e212fda1745a6",
+     "uri": "ama://evidence/au_nsw_public_gs/mineral-occurrence_mineral_occurrence_operating_mines/8c6609fe10c525bf239fa77327c6f64b2d607e3afe811525d72e212fda1745a6.describe.xml"
+    }
+   ],
+   "rows_landed": 52,
+   "rows_published": 52
+  }
+ },
+ "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows"
+}

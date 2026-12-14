@@ -3,6 +3,7 @@
     python -m ama.acquire.hub ensure  drksci/ama-evidence
     python -m ama.acquire.hub pull    drksci/ama-evidence <prefix>...   # e.g. au_qld_minocc_db/
     python -m ama.acquire.hub push    drksci/ama-evidence
+    python -m ama.acquire.hub list    drksci/ama-evidence > held.txt    # one object path per line (for AMA_EVIDENCE_HELD)
 
 The token is read from the environment (`HF_TOKEN`) by `huggingface_hub`; it is never printed. Objects are
 immutable and addressed by hash, so a push uploads only the files the bucket does not already hold.
@@ -53,15 +54,23 @@ def pull(bucket: str, prefixes: list[str], root: pathlib.Path = LOCAL) -> int:
     return len(files)
 
 
+def held_paths(bucket: str) -> list[str]:
+    """Every object path the bucket holds (the workflow gives this to `ama.sync` so an unchanged table is not re-fetched)."""
+    from huggingface_hub import list_bucket_tree
+    return sorted(i.path for i in list_bucket_tree(bucket, recursive=True) if i.type == "file")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="ama.acquire.hub")
-    ap.add_argument("action", choices=("ensure", "push", "pull"))
+    ap.add_argument("action", choices=("ensure", "push", "pull", "list"))
     ap.add_argument("bucket")
     ap.add_argument("prefix", nargs="*")
     a = ap.parse_args(argv)
     if a.action == "ensure":
         ensure(a.bucket)
         print(f"bucket {a.bucket} exists (private)")
+    elif a.action == "list":
+        print("\n".join(held_paths(a.bucket)))
     elif a.action == "push":
         up, held = push(a.bucket)
         print(f"uploaded {up} object(s); {held} already in the bucket")

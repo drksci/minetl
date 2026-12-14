@@ -701,6 +701,7 @@
  "missing": {},
  "product": "au_qld_miningresources",
  "status": "complete",
+ "store": "hub",
  "tables": {
   "10": {
    "access": [
@@ -715,7 +716,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -779,7 +780,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -943,7 +944,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -1107,7 +1108,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -1271,7 +1272,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -1435,7 +1436,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -1599,7 +1600,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -1763,7 +1764,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -1904,13 +1905,140 @@
      "uri": "ama://evidence/au_qld_miningresources/14/03bb62dbf2adb09e40659bc5a74e24bbc4590c5cfe15a039f2c02ad7b0ec46ac.ndjson.zst"
     },
     {
-     "bytes": 67382,
+     "bytes": 67384,
      "hash_of": "bytes",
      "role": "meta",
-     "sha256": "3de8e6170cb67ad8d9616a06df7f25c79dfe741cca8df0aaf2faa801871f4b31",
-     "uri": "ama://evidence/au_qld_miningresources/14/3de8e6170cb67ad8d9616a06df7f25c79dfe741cca8df0aaf2faa801871f4b31.layer.json"
+     "sha256": "53762514863d5e71a8544807b68a54fa1e82994b23e3f6783bb4407db8addc47",
+     "uri": "ama://evidence/au_qld_miningresources/14/53762514863d5e71a8544807b68a54fa1e82994b23e3f6783bb4407db8addc47.layer.json"
     }
    ],
+   "previous_fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "site_no",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "occur_name",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "site_locality",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "loc_method",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "loc_accuracy",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "sheet_100_no",
+     "type": "esriFieldTypeSmallInteger"
+    },
+    {
+     "name": "sheet_100_name",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "latitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "longitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "zone",
+     "type": "esriFieldTypeSmallInteger"
+    },
+    {
+     "name": "easting",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "northing",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "date_current",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "name": "date_recorded",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "name": "site_type",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "group_code",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "group_name",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "mine_status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "explore_status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "exposure_type",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "work_extent",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "work_extent_comments",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "deposit_size",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_commodity",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_commodity_code",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_occur_size",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_occur_size_def",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "all_commodities",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "contact",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    }
+   ],
+   "previous_rows": 747,
    "rows_landed": 747,
    "rows_published": 747
   },
@@ -1927,7 +2055,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -2068,13 +2196,140 @@
      "uri": "ama://evidence/au_qld_miningresources/15/3bc06df2b60b3ea4ea7f1eb1bd69d94384bc21223927bbeafe5c0cb38516fcb9.ndjson.zst"
     },
     {
-     "bytes": 30393,
+     "bytes": 30395,
      "hash_of": "bytes",
      "role": "meta",
-     "sha256": "9f71339b41988a0b933914954bdefca4572becb8cc62336431767bfa79815280",
-     "uri": "ama://evidence/au_qld_miningresources/15/9f71339b41988a0b933914954bdefca4572becb8cc62336431767bfa79815280.layer.json"
+     "sha256": "aa65a0218ff9be538ed71dfb5b3da48544ebf7e79d1e88c7d42da0b886a55f6e",
+     "uri": "ama://evidence/au_qld_miningresources/15/aa65a0218ff9be538ed71dfb5b3da48544ebf7e79d1e88c7d42da0b886a55f6e.layer.json"
     }
    ],
+   "previous_fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "site_no",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "occur_name",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "site_locality",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "loc_method",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "loc_accuracy",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "sheet_100_no",
+     "type": "esriFieldTypeSmallInteger"
+    },
+    {
+     "name": "sheet_100_name",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "latitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "longitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "zone",
+     "type": "esriFieldTypeSmallInteger"
+    },
+    {
+     "name": "easting",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "northing",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "date_current",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "name": "date_recorded",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "name": "site_type",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "group_code",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "group_name",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "mine_status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "explore_status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "exposure_type",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "work_extent",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "work_extent_comments",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "deposit_size",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_commodity",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_commodity_code",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_occur_size",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_occur_size_def",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "all_commodities",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "contact",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    }
+   ],
+   "previous_rows": 105,
    "rows_landed": 105,
    "rows_published": 105
   },
@@ -2091,7 +2346,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -2232,13 +2487,140 @@
      "uri": "ama://evidence/au_qld_miningresources/16/4072bed68e5efa0661e6b21d592fa0e1cf3e86c31e452bbd3a9938fec325a952.ndjson.zst"
     },
     {
-     "bytes": 90446,
+     "bytes": 90440,
      "hash_of": "bytes",
      "role": "meta",
-     "sha256": "f1309d8c126eac28428f17ee34af17932fd1381666a9c49b036b6efc3c792658",
-     "uri": "ama://evidence/au_qld_miningresources/16/f1309d8c126eac28428f17ee34af17932fd1381666a9c49b036b6efc3c792658.layer.json"
+     "sha256": "3e72386e8053f2011ba3cfa6bd07984858a11679838cde92f521084f1a9c685b",
+     "uri": "ama://evidence/au_qld_miningresources/16/3e72386e8053f2011ba3cfa6bd07984858a11679838cde92f521084f1a9c685b.layer.json"
     }
    ],
+   "previous_fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "site_no",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "occur_name",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "site_locality",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "loc_method",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "loc_accuracy",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "sheet_100_no",
+     "type": "esriFieldTypeSmallInteger"
+    },
+    {
+     "name": "sheet_100_name",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "latitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "longitude",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "zone",
+     "type": "esriFieldTypeSmallInteger"
+    },
+    {
+     "name": "easting",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "northing",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "date_current",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "name": "date_recorded",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "name": "site_type",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "group_code",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "group_name",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "mine_status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "explore_status",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "exposure_type",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "work_extent",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "work_extent_comments",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "deposit_size",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_commodity",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_commodity_code",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_occur_size",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "main_occur_size_def",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "all_commodities",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "contact",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    }
+   ],
+   "previous_rows": 15317,
    "rows_landed": 15317,
    "rows_published": 15317
   },
@@ -2255,7 +2637,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -2419,7 +2801,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -2555,7 +2937,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -2719,7 +3101,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -2779,7 +3161,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -2843,7 +3225,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -2915,7 +3297,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -2979,7 +3361,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -3039,7 +3421,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -3099,7 +3481,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",
@@ -3163,7 +3545,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:52:39Z",
+   "fetched": "2026-12-14T01:17:06Z",
    "fields": [
     {
      "name": "objectid",

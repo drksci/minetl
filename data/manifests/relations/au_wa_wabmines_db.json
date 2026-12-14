@@ -1,0 +1,28 @@
+{
+ "candidate_keys": {
+  "ABM_AbandonedMines_GDA2020_DB/DATABASES/CSV/wabmines_GDA2020.csv": [
+   "SITE_CODE",
+   "WEB_LINK"
+  ]
+ },
+ "declared": [],
+ "inputs": "1fbb9cbcda9792d2c3b28c012e3ffb6af2496722506d916d8872a644a127d54a",
+ "measured": [],
+ "not_staged_here": [
+  "au_qld_abandonedmines",
+  "au_qld_miningresources"
+ ],
+ "pairs": {
+  "cap_reached": false,
+  "screened_out_by_size": 2038,
+  "tested": 1824
+ },
+ "product": "au_wa_wabmines_db",
+ "relate_version": 1,
+ "thresholds": {
+  "accept_rate": 0.8,
+  "min_distinct": 10,
+  "min_matched": 10,
+  "strong_rate": 0.98
+ }
+}
