@@ -104,4 +104,5 @@ table.site-facts { max-width: 52rem; }
   table.site-facts th, table.site-facts td { border: 0; padding: 0; }
   table.site-facts td.how { font-size: var(--ds-step--1); width: auto; }
   nav.toc ul { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  nav.toc ul { padding-right: var(--ds-space-5); -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
 }

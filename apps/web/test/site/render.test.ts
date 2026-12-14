@@ -181,3 +181,14 @@ describe('sources said once', () => {
     expect(html).toContain('<p class="lede"><b class="kind">Remarks:</b> worked &lt;1900&gt;.</p><p class="lede">no kind: here</p>')
   })
 })
+
+describe('shared source and date', () => {
+  it('one source and one date for every fact row: no column, one note; an empty Source column is dropped', () => {
+    const facts = { t: 'facts', rows: [{ label: 'A', value: '1', source: 'S', date: 'fetched D' }, { label: 'B', value: '2', source: 'S', date: 'fetched D' }] }
+    const empty = { t: 'table', columns: ['Type', 'Source'], rows: [['Shaft', ''], ['Adit', '']] }
+    const html = renderSite({ v: 1, id: 'AMA-AAAAAAAAAA', slug: 'x', title: 'X', sections: [{ id: 'a', title: 'A', blocks: [facts, empty] }] }, OPTS)
+    expect(html).not.toContain('class="how"')
+    expect(html).toContain('<p class="note source">Source: S, fetched D</p>')
+    expect(html).toContain('<tr><td>Shaft</td></tr>')
+  })
+})

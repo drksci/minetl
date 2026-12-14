@@ -89,8 +89,10 @@ function facts(b: Obj): string {
   const rows = arr(b.rows).map(obj)
   if (!rows.length) return ''
   // one source for every row is said once under the table, not on each row
-  const shared = sameValue(rows.map((r) => str(r.source)))
-  const how = (r: Obj) => [shared ? '' : str(r.source), str(r.date)].filter(Boolean).join(', ')
+  const source = sameValue(rows.map((r) => str(r.source)))
+  const date = source ? sameValue(rows.map((r) => str(r.date))) : ''
+  const shared = [source, date].filter(Boolean).join(', ')
+  const how = (r: Obj) => [source ? '' : str(r.source), date ? '' : str(r.date)].filter(Boolean).join(', ')
   const known = rows.some((r) => how(r))
   const body = rows.map((r) => {
     const doubtful = r.doubtful === true
@@ -120,9 +122,10 @@ function table(b: Obj): string {
   if (!columns.length && !rows.length) return ''
   // a last "Source" column with one value in every row is said once under the table
   const last = columns.length - 1
-  const shared = last >= 0 && str(columns[last]).toLowerCase() === 'source' && rows.every((r) => r.length === columns.length)
-    ? sameValue(rows.map((r) => str(r[last]))) : ''
-  if (shared) {
+  const isSource = last >= 0 && str(columns[last]).toLowerCase() === 'source' && rows.every((r) => r.length === columns.length)
+  const shared = isSource ? sameValue(rows.map((r) => str(r[last]))) : ''
+  // ... and an empty one is dropped
+  if (shared || (isSource && rows.every((r) => !str(r[last])))) {
     columns = columns.slice(0, last)
     rows = rows.map((r) => r.slice(0, last))
   }
