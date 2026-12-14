@@ -29,7 +29,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
-    timeout-minutes: 30  # about 17,000 static files: the first upload of the site pages takes longer than the app alone
+    timeout-minutes: 120  # D87: about 4,900 site payload shards (600 MB); page data takes about 7 minutes to write and the first upload is long
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

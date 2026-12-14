@@ -1,0 +1,49 @@
+# Format-1 mapping of the feature source au_qld_am_ugw: AbandonedMines layer 63, underground workings (8,345 points),
+# read from staged evidence (kind: staged). No site reference on the layer (format-2 link_rule nearest); no remediation field.
+source_id: au_qld_am_ugw
+mapping_version: 1
+fields:
+  feature_type_raw:   {from: ftr_sub, confidence: 1.0, pinned: false}
+  feature_type:       {from: ftr_sub, op: map, map: feature_type, confidence: 0.9, pinned: false}
+  lon:                {from: _lon, confidence: 1.0, pinned: false}
+  lat:                {from: _lat, confidence: 1.0, pinned: false}
+constants:
+  coord_crs_src: EPSG:7844   # the staged geometry is GDA2020 geographic (staged _crs)
+  remediation_status: UNKNOWN   # the layer has no remediation field
+maps:
+  feature_type:
+    Open Cut - benched: OPEN_CUT
+    Open Cut - un-benched: OPEN_CUT
+    Strip mining: OPEN_CUT
+    mullock piles: DUMP
+    waste rock dumps: DUMP
+    ore dumps: DUMP              # STOCKPILE
+    soil stockpile: DUMP         # STOCKPILE
+    slags: DUMP
+    leach heaps: OTHER           # LEACH_PAD
+    core and sampling materials: OTHER
+    shallow pit: PIT
+    trench: COSTEAN
+    costean: COSTEAN
+    alluvial: OTHER
+    shaft: SHAFT
+    underlie: SHAFT              # INCLINE
+    decline: DECLINE
+    adit: ADIT
+    tunnel: ADIT
+    Tunnel: ADIT
+    subsidence area: SUBSIDENCE
+    Contained: TAILINGS
+    Uncontained: TAILINGS
+    Slimes (Contained): TAILINGS
+    Slimes (Uncontained): TAILINGS
+  remediation_status:
+    Remediated: REMEDIATED
+    Not Remediated: NOT_REMEDIATED
+    Unknown: UNKNOWN
+    None: NOT_REMEDIATED
+    Partial: REMEDIATED          # PARTLY_REMEDIATED
+    Full: REMEDIATED
+    In Progress: NOT_REMEDIATED  # IN_PROGRESS
+    N/A: UNKNOWN                 # NOT_APPLICABLE
+    "0": UNKNOWN

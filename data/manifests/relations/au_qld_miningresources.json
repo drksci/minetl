@@ -89,7 +89,7 @@
   ]
  },
  "declared": [],
- "inputs": "897a88c9a3af7000b40f6f4f4ba3ab8c249acc283d327edefcec1a6278eb1b1b",
+ "inputs": "26da5f11341c8a831cffa3be53c56a768c17b10ec05afe139d40aef7645fc09d",
  "measured": [
   {
    "cardinality": "n:m",
@@ -1072,6 +1072,62 @@
    "unmatched_parent_distinct": 47
   },
   {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "12"
+   },
+   "child_distinct": 21380,
+   "child_rows": 21380,
+   "child_rows_matched": 21281,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9954,
+   "matched_distinct": 21281,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Host_Rock"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9954,
+   "span_ratio": 1.0036,
+   "unmatched_child_distinct": 99,
+   "unmatched_child_rows": 99,
+   "unmatched_parent_distinct": 9
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "12"
+   },
+   "child_distinct": 21380,
+   "child_rows": 21380,
+   "child_rows_matched": 21281,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9954,
+   "matched_distinct": 21281,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9954,
+   "span_ratio": 1.0036,
+   "unmatched_child_distinct": 99,
+   "unmatched_child_rows": 99,
+   "unmatched_parent_distinct": 9
+  },
+  {
    "cardinality": "n:m",
    "child": {
     "column": "all_commodities",
@@ -1714,6 +1770,62 @@
    "unmatched_child_distinct": 0,
    "unmatched_child_rows": 0,
    "unmatched_parent_distinct": 20633
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "14"
+   },
+   "child_distinct": 747,
+   "child_rows": 747,
+   "child_rows_matched": 719,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9625,
+   "matched_distinct": 719,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Host_Rock"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9625,
+   "span_ratio": 0.9425,
+   "unmatched_child_distinct": 28,
+   "unmatched_child_rows": 28,
+   "unmatched_parent_distinct": 20571
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "14"
+   },
+   "child_distinct": 747,
+   "child_rows": 747,
+   "child_rows_matched": 719,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9625,
+   "matched_distinct": 719,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9625,
+   "span_ratio": 0.9425,
+   "unmatched_child_distinct": 28,
+   "unmatched_child_rows": 28,
+   "unmatched_parent_distinct": 20571
   },
   {
    "cardinality": "n:1",
@@ -2528,6 +2640,62 @@
    "unmatched_parent_distinct": 21275
   },
   {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "15"
+   },
+   "child_distinct": 105,
+   "child_rows": 105,
+   "child_rows_matched": 100,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9524,
+   "matched_distinct": 100,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Host_Rock"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9524,
+   "span_ratio": 0.9884,
+   "unmatched_child_distinct": 5,
+   "unmatched_child_rows": 5,
+   "unmatched_parent_distinct": 21190
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "15"
+   },
+   "child_distinct": 105,
+   "child_rows": 105,
+   "child_rows_matched": 100,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9524,
+   "matched_distinct": 100,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9524,
+   "span_ratio": 0.9884,
+   "unmatched_child_distinct": 5,
+   "unmatched_child_rows": 5,
+   "unmatched_parent_distinct": 21190
+  },
+  {
    "cardinality": "n:1",
    "child": {
     "column": "work_extent",
@@ -3144,6 +3312,62 @@
    "unmatched_parent_distinct": 6063
   },
   {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "16"
+   },
+   "child_distinct": 15317,
+   "child_rows": 15317,
+   "child_rows_matched": 15312,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9997,
+   "matched_distinct": 15312,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Host_Rock"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9997,
+   "span_ratio": 1.0007,
+   "unmatched_child_distinct": 5,
+   "unmatched_child_rows": 5,
+   "unmatched_parent_distinct": 5978
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "16"
+   },
+   "child_distinct": 15317,
+   "child_rows": 15317,
+   "child_rows_matched": 15312,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9997,
+   "matched_distinct": 15312,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9997,
+   "span_ratio": 1.0007,
+   "unmatched_child_distinct": 5,
+   "unmatched_child_rows": 5,
+   "unmatched_parent_distinct": 5978
+  },
+  {
    "cardinality": "n:m",
    "child": {
     "column": "work_extent",
@@ -3674,6 +3898,62 @@
    "unmatched_child_distinct": 0,
    "unmatched_child_rows": 0,
    "unmatched_parent_distinct": 16171
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "17"
+   },
+   "child_distinct": 5209,
+   "child_rows": 5209,
+   "child_rows_matched": 5149,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9885,
+   "matched_distinct": 5149,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Host_Rock"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9885,
+   "span_ratio": 0.9556,
+   "unmatched_child_distinct": 60,
+   "unmatched_child_rows": 60,
+   "unmatched_parent_distinct": 16141
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "site_no",
+    "product": "au_qld_miningresources",
+    "table": "17"
+   },
+   "child_distinct": 5209,
+   "child_rows": 5209,
+   "child_rows_matched": 5149,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9885,
+   "matched_distinct": 5149,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SITE_NO",
+    "product": "au_qld_minocc_db",
+    "table": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location"
+   },
+   "parent_distinct": 21290,
+   "row_match_rate": 0.9885,
+   "span_ratio": 0.9556,
+   "unmatched_child_distinct": 60,
+   "unmatched_child_rows": 60,
+   "unmatched_parent_distinct": 16141
   },
   {
    "cardinality": "n:m",
@@ -4658,8 +4938,8 @@
  ],
  "pairs": {
   "cap_reached": false,
-  "screened_out_by_size": 4431,
-  "tested": 4266
+  "screened_out_by_size": 5911,
+  "tested": 7154
  },
  "product": "au_qld_miningresources",
  "relate_version": 1,

@@ -1,0 +1,139 @@
+{
+ "case": "resource category INFERRED MINERAL RESOURCE",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36001"
+  ],
+  "own_sites": [
+   "36001"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "ama://measure/au-qld/au_qld_minocc_db/resources/ce6b296d00d8e493b00485783db8f761",
+    "relation": "measure_document",
+    "role": null,
+    "to_id": "ama://doc/au-qld/minocc-br/br2818"
+   },
+   {
+    "from_id": "au_qld_minocc:36001",
+    "relation": "site_measure",
+    "role": null,
+    "to_id": "ama://measure/au-qld/au_qld_minocc_db/resources/ce6b296d00d8e493b00485783db8f761"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "as_at_year",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/ce6b296d00d8e493b00485783db8f761",
+    "value": "{\"t_from\":\"1973-01-01\",\"t_precision\":\"year\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "category",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/ce6b296d00d8e493b00485783db8f761",
+    "value": "{\"term_code\":\"INFERRED_RESOURCE\",\"term_match\":\"exact\",\"term_source_code\":\"INFERRED MINERAL RESOURCE\",\"term_vocab\":\"measure_category\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:LIME",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/ce6b296d00d8e493b00485783db8f761",
+    "value": "{\"q_unit\":\"t/m\",\"q_value\":250000.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "reporting_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "ama://measure/au-qld/au_qld_minocc_db/resources/ce6b296d00d8e493b00485783db8f761",
+    "value": "{\"term_code\":\"PRE_CODE\",\"term_match\":\"exact\",\"term_source_code\":\"1973\",\"term_vocab\":\"reporting_code\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "Commodity Grade": "LST",
+   "Commodity Tonnage": "250000 T/VM LIMESTONE                     ",
+   "EASTING94": 336105,
+   "LAT94": -29.013172222222224,
+   "MGA_ZONE": 56,
+   "Mine Name": "MIAMBA",
+   "NORTHING94": 6789376,
+   "OCCUR_SIZE_CODE": "S",
+   "REFERENCE": "BR 2818",
+   "Reference Year": 1973,
+   "Resource Name": null,
+   "Resource Ore": "INFERRED MINERAL RESOURCE  ",
+   "SITE_NO": 36001,
+   "_ord": 108,
+   "_row": "ce6b296d00d8e493b00485783db8f761",
+   "long94": 151.31721944444445
+  }
+ ],
+ "key": "36001",
+ "mapping_version": 1,
+ "n": 70,
+ "product": "au_qld_minocc_db",
+ "rule": "resource_ore_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Resources",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Resources"
+}

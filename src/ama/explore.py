@@ -64,7 +64,7 @@ def body(sites: pa.Table, names: dict[str, str], status_terms: dict, terms: dict
     """The facet file's content for a gold sites table (any row order)."""
     cols = {c: sites[c].to_pylist() for c in ("ama_id", "name", "lon", "lat", "status", "country", "admin1", "is_legacy",
                                               "discovery_year", "has_production", "working_type", "commodity_codes", "depth_m")}
-    rows = sorted((r for r in zip(*cols.values()) if r[5] is not None), key=lambda r: r[0])
+    rows = sorted((r + (i,) for i, r in enumerate(zip(*cols.values())) if r[5] is not None), key=lambda r: r[0])
     admins = sorted({r[6] for r in rows if r[6] is not None}) + ([None] if any(r[6] is None for r in rows) else [])
     countries = sorted({r[5] for r in rows})
     wtypes = list(schema.WORKING_TYPE) + [None]
@@ -94,7 +94,58 @@ def body(sites: pa.Table, names: dict[str, str], status_terms: dict, terms: dict
         "working_type": {"values": wtypes, "i": [wtypes.index(r[10]) for r in rows]},
         "commodity": {"values": cvalues, "n": per_row, "v": flat},
         "depth": {**depth, "i": [len(depth["edges"]) + 1 if r[12] is None else bisect.bisect_right(depth["edges"], r[12]) for r in rows]},
+        "facets": registry_facets(sites, [r[-1] for r in rows]),
     }
+
+
+HAND_FACETS = {"status", "working_type", "commodity_codes", "commodity_symbols", "depth_m", "country", "admin1", "has_production", "is_legacy", "discovery_year"}
+
+
+def _label(vocab: dict, code) -> str:
+    t = vocab.get(code) if vocab else None
+    if t is None and vocab and str(code).isdigit():
+        t = vocab.get(int(code))
+    if t:
+        return str(t.get("label") or t.get("name") or code)
+    return str(code).replace("_", " ").capitalize()
+
+
+def registry_facets(sites: pa.Table, keep: list[int]) -> dict:
+    """Facets of every other gold attribute the registry gives a `facet` (the model's columns and has_resource), in
+    registry order, for the rows `keep` (body's row order). checklist: `values`, `labels` and per row `i` (one term,
+    null last) or `n`/`v` (a list of terms, like commodity); range: per row `v` (null when unknown); flag: `values`
+    [true, false, null] and `i`. `label` is the registry's word. Built only when the column exists."""
+    out = {}
+    for a in attributes.attributes("site", "gold"):
+        f = a.get("facet")
+        if not f or a["id"] in HAND_FACETS or a["id"] not in sites.column_names:
+            continue
+        col = sites[a["id"]].to_pylist()
+        unk = a.get("unknown_value")
+        vals = [None if unk is not None and col[i] == unk else col[i] for i in keep]  # the stated unknown is the Unknown value
+        e = {"label": a["label"], "control": f["control"]}
+        if f["control"] == "flag":
+            e["values"] = [True, False, None]
+            e["i"] = [e["values"].index(v) for v in vals]
+        elif f["control"] in ("range", "bands"):
+            e["v"] = vals
+        else:
+            vocab = config.ontology(a["vocabulary"])["terms"] if a.get("vocabulary") else {}
+            many = a["type"] in ("terms", "texts")
+            counts: dict = {}
+            for v in vals:
+                for x in (v or []) if many else ([v] if v is not None else []):
+                    counts[x] = counts.get(x, 0) + 1
+            order = sorted(counts, key=(lambda k: (-counts[k], str(k))) if f.get("order") == "by_count" else (lambda k: _label(vocab, k)))
+            pos = {k: i for i, k in enumerate(order)}
+            e["values"], e["labels"] = order, [_label(vocab, k) for k in order]
+            if many:
+                e["n"], e["v"] = [len(v or []) for v in vals], [pos[x] for v in vals for x in sorted(v or [], key=pos.get)]
+            else:
+                e["i"] = [len(order) if v is None else pos[v] for v in vals]
+                e["values"], e["labels"] = order + [None], e["labels"] + ["Unknown"]
+        out[a["id"]] = e
+    return out
 
 
 def region_names(gold: pathlib.Path, index: dict) -> dict[str, str]:

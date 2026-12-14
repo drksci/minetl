@@ -1,0 +1,108 @@
+{
+ "case": "deposit model with an ERMS reference",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36004"
+  ],
+  "own_sites": [
+   "36004"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:36004",
+    "relation": "site_document",
+    "role": "reference_for_model",
+    "to_id": "ama://doc/au-qld/erms/erms17856"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "deposit_model",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36004",
+    "value": "{\"term_code\":\"VEIN\",\"term_match\":\"close\",\"term_source_code\":\"HYDROTHERMAL VEINS/PIPE/STOCKWORK\",\"term_vocab\":\"deposit_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36004",
+    "value": "{\"x_kind\":\"COMMENT\",\"x_lang\":\"en\",\"x_text\":\"Zone of low temperature hydrothermal alteration (CR 17856).\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "COMMENTS": "Zone of low temperature hydrothermal alteration (CR 17856).",
+   "Deposit Size": "VERY SMALL",
+   "EASTING94": 335405,
+   "General Deposit Model": "HYDROTHERMAL VEINS/PIPE/STOCKWORK",
+   "LAT94": -29.00406111111111,
+   "MGA_ZONE": 56,
+   "NAME": "UNNAMED 353902",
+   "NORTHING94": 6790376,
+   "REFERENCE": "ERMS 17856",
+   "SITE_NO": 36004,
+   "_ord": 12,
+   "_row": "e23b83b6a41828b2f0bb377bc0917877",
+   "long94": 151.31018055555555
+  }
+ ],
+ "key": "36004",
+ "mapping_version": 1,
+ "n": 133,
+ "product": "au_qld_minocc_db",
+ "rule": "doc_ref_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Gen_Model",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Gen_Model"
+}

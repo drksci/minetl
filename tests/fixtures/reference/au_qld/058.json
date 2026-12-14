@@ -1,0 +1,101 @@
+{
+ "case": "unparsed memo (2 such)",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "486668"
+  ],
+  "own_sites": [
+   "486668"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:486668",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/production/bdd8d931daafb445e7c659e239a5ce78"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "ore_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/bdd8d931daafb445e7c659e239a5ce78",
+    "value": "{\"term_code\":\"SULPHIDE\",\"term_match\":\"exact\",\"term_source_code\":\"SULPHIDE ORE\",\"term_vocab\":\"ore_type\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "COMMENTS": null,
+   "EASTING94": 267928,
+   "End Year": null,
+   "End Year__raw": null,
+   "LAT94": -23.986722222222223,
+   "MGA_ZONE": 56,
+   "Mine Name": "RIVERHEAD",
+   "NORTHING94": 7345356,
+   "Ore Amount": " T",
+   "Ore Type": "SULPHIDE ORE",
+   "PRODUCTION": "  COPPER MATTE 0.21 %   MOLYBDENITE CONCENTRATE 35 PPM                        ",
+   "SITE_NO": 486668,
+   "Start Year": null,
+   "Start Year__raw": null,
+   "_ord": 4215,
+   "_row": "bdd8d931daafb445e7c659e239a5ce78",
+   "long94": 150.71896666666666
+  }
+ ],
+ "key": "486668",
+ "mapping_version": 1,
+ "n": 58,
+ "product": "au_qld_minocc_db",
+ "rule": "production_items_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Production",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Production"
+}

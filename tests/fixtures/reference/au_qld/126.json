@@ -1,0 +1,86 @@
+{
+ "case": "tenure holder organisation",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36002"
+  ],
+  "own_sites": [
+   "36002"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "ama://tenement/au-qld/minocc/ml-50141",
+    "relation": "tenure_party",
+    "role": "TENURE_HOLDER",
+    "to_id": "ama://party/au-qld/sibelco-lime-nsw-pty-ltd"
+   },
+   {
+    "from_id": "au_qld_minocc:36002",
+    "relation": "site_tenure",
+    "role": null,
+    "to_id": "ama://tenement/au-qld/minocc/ml-50141"
+   }
+  ],
+  "statements": []
+ },
+ "input": [
+  {
+   "MIne Name": "PINNACLE",
+   "Principal Holder Name": "SIBELCO LIME (NSW) PTY LTD",
+   "SITE_LOCALITY": "8.7 KM NNE OF BONSHAW, 225KM WEST OF BRISBANE.",
+   "SITE_NO": 36002,
+   "Tenure Number": 50141,
+   "Tenure Type": "MINING LEASE",
+   "_ord": 0,
+   "_row": "fe33b7b07e8904c06314e73a28b01dd5"
+  }
+ ],
+ "key": "36002",
+ "mapping_version": 1,
+ "n": 126,
+ "product": "au_qld_minocc_db",
+ "rule": "party_kind_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Tenure",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Tenure"
+}

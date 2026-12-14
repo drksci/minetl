@@ -250,7 +250,51 @@ def reported_count(src: dict) -> int | None:
     return None
 
 
-FETCHERS = {"wfs": fetch_wfs, "arcgis": fetch_arcgis, "arcgis_gappy": fetch_arcgis_gappy, "csv_zip": fetch_csv_zip}
+def _int_text(v) -> str | None:
+    """The format-2 `int_text` normalisation of a key: "036271" and 36271 are one key."""
+    if v is None:
+        return None
+    t = str(v).strip()
+    try:
+        return str(int(float(t)))
+    except ValueError:
+        return t or None
+
+
+def fetch_staged(src: dict) -> list[dict]:
+    """Re-read evidence already landed by `ama.sync` and staged by `ama.stage` (the local, git-ignored stage layer):
+    the rows of `src["tables"]` of `src["product"]`, in bronze's record shape. Never touches the network. With several
+    tables each record gains `_layer` (the table id); `exclude_keys_in: {product, table, column}` drops rows whose
+    native id (int_text) is a key of that staged table."""
+    import shapely
+
+    from .model import engine
+    man = engine.stage_manifest(src["product"])
+    tables = [str(t) for t in src["tables"]]
+    skip: set[str] = set()
+    if x := src.get("exclude_keys_in"):
+        other = engine.read_staged(x["product"], str(x["table"]))
+        skip = {k for k in map(_int_text, other.column(x["column"]).to_pylist()) if k is not None}
+    out: list[dict] = []
+    for tid in tables:
+        t = engine.read_staged(src["product"], tid, man)
+        if "_ord" in t.column_names:
+            t = t.sort_by("_ord")
+        for row in t.to_pylist():
+            if skip and _int_text(row.get(src["native_id"])) in skip:
+                continue
+            rec = engine.staged_record(row, src["native_id"])
+            if rec["geometry"] is None and row.get("_geometry"):  # an outline: its centroid (SPEC-MODEL 9.1), in the staged CRS
+                c = shapely.from_wkb(row["_geometry"]).centroid
+                rec["geometry"] = [c.x, c.y]
+            if len(tables) > 1:
+                rec["properties"]["_layer"] = tid
+            out.append({"geometry": rec["geometry"], "properties": rec["properties"]})
+    return out
+
+
+FETCHERS = {"wfs": fetch_wfs, "arcgis": fetch_arcgis, "arcgis_gappy": fetch_arcgis_gappy, "csv_zip": fetch_csv_zip,
+            "staged": fetch_staged}
 
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
@@ -329,6 +373,8 @@ def mirror(source_id: str) -> bool:
         nid = str(nid)
         if src.get("native_id_last_segment"):  # ids that are URIs: keep the final path segment
             nid = nid.rstrip("/").rsplit("/", 1)[-1]
+        if src.get("native_id_normalise") == "int_text":  # "036271" and 36271 are one site (format-2 int_text)
+            nid = _int_text(nid)
         keyed.append((nid, json.dumps({"id": nid, **r}, sort_keys=True, ensure_ascii=False)))
     keyed = sorted(set(keyed))  # deterministic order; exact duplicate rows dropped
     ids = {k for k, _ in keyed}

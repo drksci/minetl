@@ -95,8 +95,10 @@ def known(row, attr, conf, basis=1):
 
 
 def gold_site(**kw):
-    t = pa.Table.from_pylist([{**dict.fromkeys(schema.GOLD_SITES_BASE.names), "alt_names": [], "commodity_codes": [], "anchor_site_uid": "xx_a:1", "ama_id": "AMA-X",
-                               "status": "UNKNOWN", "is_legacy": False, **kw}], schema=schema.GOLD_SITES_BASE)
+    lists = {f.name: [] for f in schema.GOLD_SITES_VALUES if pa.types.is_list(f.type)}
+    unknown = {a["id"]: a["unknown_value"] for a in attributes.attributes("site", "gold") if a.get("unknown_value")}
+    t = pa.Table.from_pylist([{**dict.fromkeys(schema.GOLD_SITES_VALUES.names), **lists, **unknown, "anchor_site_uid": "xx_a:1", "ama_id": "AMA-X",
+                               "is_legacy": False, **kw}], schema=schema.GOLD_SITES_VALUES)
     return t
 
 

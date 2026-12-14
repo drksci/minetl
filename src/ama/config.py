@@ -64,8 +64,15 @@ def ontology(name: str | None = None) -> dict:
     return {p.stem: yaml.safe_load(p.read_text()) for p in sorted((CATALOG / "ontology").glob("*.yaml")) if p.stem not in NOT_VOCABULARIES}
 
 
+def mapping_path(source_id: str) -> pathlib.Path:
+    """A source's format-1 mapping: catalog/mappings/<id>.yaml, or the file its catalogue entry names in `mapping:`
+    (when that path is a product's format-2 mapping, e.g. au_qld_minocc_db)."""
+    name = (all_sources().get(source_id) or {}).get("mapping")
+    return CATALOG / "mappings" / (name or f"{source_id}.yaml")
+
+
 def mapping(source_id: str) -> dict:
-    return yaml.safe_load((CATALOG / "mappings" / f"{source_id}.yaml").read_text())
+    return yaml.safe_load(mapping_path(source_id).read_text())
 
 
 def manifest(source_id: str) -> dict | None:

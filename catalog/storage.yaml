@@ -24,3 +24,7 @@ layers:
   # that must not be committed. Their summaries are in data/manifests/{stage,relations,ledger}/.
   stage: {base: "file://${REPO}/stage"}
   profile: {base: "file://${REPO}/profile"}
+  # Written by `python -m ama.model` (SPEC-MODEL 2.3, 9.3): the canonical model and its related views. Local and
+  # git-ignored: they hold staged values (persons' names, withheld texts) that public views filter.
+  canonical: {base: "file://${REPO}/canonical"}
+  views: {base: "file://${REPO}/views"}

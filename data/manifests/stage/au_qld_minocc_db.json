@@ -1,0 +1,2117 @@
+{
+ "excluded": {},
+ "product": "au_qld_minocc_db",
+ "skipped_members": [
+  {
+   "member": "Queensland Mineral Occurrence Data/User_information/History of Minocc mapping.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  {
+   "member": "Queensland Mineral Occurrence Data/User_information/MINOCC reports list.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  {
+   "member": "Queensland Mineral Occurrence Data/User_information/MINOCC_digital_data_Version_April_2017_reduced.pdf",
+   "reason": "no extractor for .pdf",
+   "unit": "6ad8fef2b4e8d0b4"
+  }
+ ],
+ "stage_version": 5,
+ "tables": {
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Biblio": {
+   "columns": [
+    {
+     "distinct": 16212,
+     "fill": 62045,
+     "max": 610282,
+     "min": 13912,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 7013,
+     "fill": 62045,
+     "name": "REFERENCE",
+     "type": "string"
+    },
+    {
+     "distinct": 1931,
+     "fill": 61982,
+     "name": "AUTHOR",
+     "type": "string"
+    },
+    {
+     "distinct": 147,
+     "fill": 61264,
+     "max": 2017,
+     "min": 1839,
+     "name": "YEAR",
+     "type": "int64"
+    },
+    {
+     "distinct": 6022,
+     "fill": 61945,
+     "name": "TITLE",
+     "type": "string"
+    },
+    {
+     "distinct": 5430,
+     "fill": 61650,
+     "name": "SOURCE",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Biblio-aa64cc83",
+   "files": [
+    {
+     "bytes": 2111948,
+     "name": "part-0000.parquet",
+     "rows": 62045,
+     "sha256": "c998c2b8b4b12506a0a2a0b65851e973816a92e086fa41cb8c879bf0e9f4b781"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "665e1ad2428ed83b0aac3959f1588ef441ebe41972b6e537c239e040909b0ef1",
+   "publisher_rows": 62045,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 62045,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Company reports": {
+   "columns": [
+    {
+     "distinct": 10931,
+     "fill": 29956,
+     "max": 610200,
+     "min": 29292,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 8366,
+     "fill": 29956,
+     "name": "REFERENCE",
+     "type": "string"
+    },
+    {
+     "distinct": 8366,
+     "fill": 29956,
+     "name": "CR number",
+     "type": "double"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Company_reports-56137279",
+   "files": [
+    {
+     "bytes": 894753,
+     "name": "part-0000.parquet",
+     "rows": 29956,
+     "sha256": "81ec88f25db1d3a83c1fddeb1179f060e9b85a734aa3eb7ebd6b9d29ea8ca0c7"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "2b73466cca5c19c4fd089e2498e435011a3693be96e1d62973d5ecf9683c4399",
+   "publisher_rows": 29956,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 29956,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Det_Model": {
+   "columns": [
+    {
+     "distinct": 15370,
+     "fill": 15718,
+     "max": 588838,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 13601,
+     "fill": 15718,
+     "name": "NAME",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 15717,
+     "name": "Deposit Size",
+     "type": "string"
+    },
+    {
+     "distinct": 15194,
+     "fill": 15718,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 15225,
+     "fill": 15718,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 15718,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 12695,
+     "fill": 15718,
+     "max": 818520,
+     "min": 180416,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 12943,
+     "fill": 15718,
+     "max": 8885466,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 100,
+     "fill": 15718,
+     "name": "Detailed Deposit Model",
+     "type": "string"
+    },
+    {
+     "distinct": 274,
+     "fill": 430,
+     "name": "COMMENTS",
+     "type": "string"
+    },
+    {
+     "distinct": 123,
+     "fill": 15718,
+     "name": "REFERENCE",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Det_Model-cb96a4c8",
+   "files": [
+    {
+     "bytes": 976363,
+     "name": "part-0000.parquet",
+     "rows": 15718,
+     "sha256": "cab7f6fb479ba0d26258da0321e69787c9707b4ba0a968448228f0e83f9e1380"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "ed0362689ab922b35d9e37dbacb88e00ee78c52780006f700adc04da91bca44a",
+   "publisher_rows": 15718,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 15718,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Explorer": {
+   "columns": [
+    {
+     "distinct": 10180,
+     "fill": 21371,
+     "max": 610201,
+     "min": 29292,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 9083,
+     "fill": 21371,
+     "name": "NAME",
+     "type": "string"
+    },
+    {
+     "distinct": 10143,
+     "fill": 21371,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 10142,
+     "fill": 21371,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 21371,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 9052,
+     "fill": 21371,
+     "max": 818520,
+     "min": 180416,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 9172,
+     "fill": 21371,
+     "max": 8879266,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 4347,
+     "fill": 21371,
+     "name": "TENURE",
+     "type": "string"
+    },
+    {
+     "distinct": 107,
+     "fill": 18074,
+     "max": 2014,
+     "min": 168,
+     "name": "Start_Year",
+     "type": "int64"
+    },
+    {
+     "distinct": 94,
+     "fill": 16029,
+     "max": 2025,
+     "min": 192,
+     "name": "End_Year",
+     "type": "int64"
+    },
+    {
+     "distinct": 881,
+     "fill": 7027,
+     "name": "Company Name",
+     "type": "string"
+    },
+    {
+     "distinct": 3508,
+     "fill": 7953,
+     "name": "COMMENTS",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Explorer-9fac5d72",
+   "files": [
+    {
+     "bytes": 1251464,
+     "name": "part-0000.parquet",
+     "rows": 21371,
+     "sha256": "06b64b55b01cbdf01656797adc9b60ad49c1acf2362ab6efe722e344acb5245e"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "be03690593914584b20c2f84b7c214792a18c4d1719f117253bd2888791dbb4d",
+   "publisher_rows": 21371,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 21371,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Gen_Model": {
+   "columns": [
+    {
+     "distinct": 17500,
+     "fill": 17811,
+     "max": 588838,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 15418,
+     "fill": 17811,
+     "name": "NAME",
+     "type": "string"
+    },
+    {
+     "distinct": 17286,
+     "fill": 17811,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 17326,
+     "fill": 17811,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 17811,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 14394,
+     "fill": 17811,
+     "max": 818520,
+     "min": 180416,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 14703,
+     "fill": 17811,
+     "max": 8885466,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 5,
+     "fill": 17807,
+     "name": "Deposit Size",
+     "type": "string"
+    },
+    {
+     "distinct": 18,
+     "fill": 17811,
+     "name": "General Deposit Model",
+     "type": "string"
+    },
+    {
+     "distinct": 1754,
+     "fill": 5828,
+     "name": "COMMENTS",
+     "type": "string"
+    },
+    {
+     "distinct": 203,
+     "fill": 17811,
+     "name": "REFERENCE",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Gen_Model-a918b2da",
+   "files": [
+    {
+     "bytes": 1143538,
+     "name": "part-0000.parquet",
+     "rows": 17811,
+     "sha256": "b8067248a3a1289ea4afc933720ef29790d318f282e5adb90260fd33c21abe5f"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "c49048664b308cdf109bfce0677a2ad2d025979764dcd41c01883717d162ef1f",
+   "publisher_rows": 17811,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 17811,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Host_Rock": {
+   "columns": [
+    {
+     "distinct": 21290,
+     "fill": 21290,
+     "max": 610282,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 18457,
+     "fill": 21290,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 21028,
+     "fill": 21290,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 21056,
+     "fill": 21290,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 21290,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 17177,
+     "fill": 21290,
+     "max": 818520,
+     "min": 180416,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 17599,
+     "fill": 21290,
+     "max": 8885466,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 3121,
+     "fill": 21290,
+     "name": "Host Rock 1",
+     "type": "string"
+    },
+    {
+     "distinct": 543,
+     "fill": 21290,
+     "name": "Host Rock 2",
+     "type": "string"
+    },
+    {
+     "distinct": 50,
+     "fill": 21290,
+     "name": "Host Rock 3",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Host_Rock-4ccfe386",
+   "files": [
+    {
+     "bytes": 1370981,
+     "name": "part-0000.parquet",
+     "rows": 21290,
+     "sha256": "acd959bfbeec930067a165c75b1065b3094e60280a7d6362314e5b0269006ee5"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "6725e1f5352e6be1baa95987eb2944bcc95d17243f5126e7d62b59d9d6d11dff",
+   "publisher_rows": 21290,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 21290,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location": {
+   "columns": [
+    {
+     "distinct": 21290,
+     "fill": 21290,
+     "max": 610282,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 715,
+     "fill": 8017,
+     "name": "FIELD_ID",
+     "type": "string"
+    },
+    {
+     "distinct": 18457,
+     "fill": 21290,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 21028,
+     "fill": 21290,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 21056,
+     "fill": 21290,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 21290,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 17177,
+     "fill": 21290,
+     "max": 818520,
+     "min": 180416,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 17599,
+     "fill": 21290,
+     "max": 8885466,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 16010,
+     "fill": 21228,
+     "name": "LOCALITY",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 21288,
+     "name": "Mine Status",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 4435,
+     "name": "Exploration Status",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 21036,
+     "name": "Deposit Size",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 21036,
+     "max": 5,
+     "min": 1,
+     "name": "Size Order",
+     "type": "int64"
+    },
+    {
+     "distinct": 3467,
+     "fill": 21288,
+     "name": "Data Date",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 28,
+     "fill": 21272,
+     "max": 10000,
+     "min": 5,
+     "name": "Location Accuracy (m)",
+     "type": "int64"
+    },
+    {
+     "distinct": 108,
+     "fill": 21288,
+     "name": "Main Commodity",
+     "type": "string"
+    },
+    {
+     "distinct": 134,
+     "fill": 21290,
+     "name": "Main Commodity Size",
+     "type": "string"
+    },
+    {
+     "distinct": 1144,
+     "fill": 21290,
+     "name": "All Commodities",
+     "type": "string"
+    },
+    {
+     "distinct": 348,
+     "fill": 21290,
+     "name": "Map Name (100,000)",
+     "type": "string"
+    },
+    {
+     "distinct": 9360,
+     "fill": 11713,
+     "name": "WORK_EXTENT",
+     "type": "string"
+    },
+    {
+     "distinct": 1113,
+     "fill": 1203,
+     "name": "WORK_EXTENT_COMMENTS",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Location-cf408fd7",
+   "files": [
+    {
+     "bytes": 1785826,
+     "name": "part-0000.parquet",
+     "rows": 21290,
+     "sha256": "174dae8d8bfc20f3ad215bd20e870235ad421bf316dce9e1eb4cafab771ff2e2"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "053be7ef979743323469f4f59a8f7ea6d9183a3f201172aa10130155acbb9b13",
+   "publisher_rows": 21290,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 21290,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/MineHist": {
+   "columns": [
+    {
+     "distinct": 4199,
+     "fill": 8916,
+     "max": 588056,
+     "min": 13912,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 16,
+     "fill": 8916,
+     "max": 16,
+     "min": 1,
+     "name": "Sequence Number",
+     "type": "int64"
+    },
+    {
+     "distinct": 3466,
+     "fill": 8916,
+     "name": "Deposit Name",
+     "type": "string"
+    },
+    {
+     "distinct": 4186,
+     "fill": 8916,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 4181,
+     "fill": 8916,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 8916,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 3853,
+     "fill": 8916,
+     "max": 817420,
+     "min": 184114,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 3817,
+     "fill": 8916,
+     "max": 8881366,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 187,
+     "fill": 8916,
+     "name": "Sheet name (100,000)",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 121,
+     "name": "MINE_LIFE",
+     "type": "string"
+    },
+    {
+     "distinct": 155,
+     "fill": 8538,
+     "max": 2012,
+     "min": 132,
+     "name": "Start Year",
+     "type": "int64"
+    },
+    {
+     "distinct": 159,
+     "fill": 8008,
+     "max": 2104,
+     "min": 1862,
+     "name": "End Year",
+     "type": "int64"
+    },
+    {
+     "distinct": 3367,
+     "fill": 3502,
+     "name": "COMMENTS",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_MineHist-c46af88e",
+   "files": [
+    {
+     "bytes": 572172,
+     "name": "part-0000.parquet",
+     "rows": 8916,
+     "sha256": "1059b43da23b22653b570544f72800fbfd278ca89599ad777044d447810ee2e4"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "0463e8f30a40a0a26823a3ff9ab4ee7d5d05f99a8ac0440811a72f1b308c76b8",
+   "publisher_rows": 8916,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 8916,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/OreObs": {
+   "columns": [
+    {
+     "distinct": 16695,
+     "fill": 76293,
+     "max": 610200,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 16485,
+     "fill": 76293,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 16527,
+     "fill": 76293,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 76293,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 13637,
+     "fill": 76293,
+     "max": 818520,
+     "min": 180416,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 13790,
+     "fill": 76293,
+     "max": 8885466,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 4,
+     "fill": 76293,
+     "name": "Ore Rock Name",
+     "type": "string"
+    },
+    {
+     "distinct": 26,
+     "fill": 76293,
+     "name": "Observation Type",
+     "type": "string"
+    },
+    {
+     "distinct": 612,
+     "fill": 76264,
+     "name": "VALUE",
+     "type": "string"
+    },
+    {
+     "distinct": 93,
+     "fill": 48328,
+     "name": "QUALIFIER",
+     "type": "string"
+    },
+    {
+     "distinct": 3918,
+     "fill": 5427,
+     "name": "COMMENTS",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_OreObs-97447293",
+   "files": [
+    {
+     "bytes": 2918776,
+     "name": "part-0000.parquet",
+     "rows": 76293,
+     "sha256": "d8036140a81102ca3fc0f556fea4106fcf5d7a1bf367bbb88bde22d483e55814"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "ba256cac4ebaae90505512d38fae73ffaf4850ba044b113cb9c84b5399763ffc",
+   "publisher_rows": 76293,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 76293,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/OrebodyObs": {
+   "columns": [
+    {
+     "distinct": 17493,
+     "fill": 39064,
+     "max": 588516,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 15305,
+     "fill": 39064,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 17297,
+     "fill": 39064,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 17333,
+     "fill": 39064,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 39064,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 14543,
+     "fill": 39064,
+     "max": 818520,
+     "min": 181116,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 14826,
+     "fill": 39064,
+     "max": 8885466,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 30,
+     "fill": 39064,
+     "name": "Observation type",
+     "type": "string"
+    },
+    {
+     "distinct": 234,
+     "fill": 39064,
+     "name": "VALUE",
+     "type": "string"
+    },
+    {
+     "distinct": 75,
+     "fill": 1113,
+     "name": "QUALIFIER",
+     "type": "string"
+    },
+    {
+     "distinct": 6031,
+     "fill": 9392,
+     "name": "COMMENTS",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_OrebodyObs-0b23ab67",
+   "files": [
+    {
+     "bytes": 1934291,
+     "name": "part-0000.parquet",
+     "rows": 39064,
+     "sha256": "3cafc446ba8cc8e3a167f02254d40784f4957e08b1dd2ee319a0878ef18d1494"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "0fa984d68d2c66777d44495fd470e602baf5424d813ff1bfec230da4cd2391e7",
+   "publisher_rows": 39064,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 39064,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/OrebodyOrient": {
+   "columns": [
+    {
+     "distinct": 10269,
+     "fill": 11557,
+     "max": 586467,
+     "min": 36002,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 8874,
+     "fill": 11557,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 10219,
+     "fill": 11557,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 10224,
+     "fill": 11557,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 11557,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 8899,
+     "fill": 11557,
+     "max": 816400,
+     "min": 182015,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 8996,
+     "fill": 11557,
+     "max": 8877865,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 19,
+     "fill": 11557,
+     "name": "Structural Type",
+     "type": "string"
+    },
+    {
+     "distinct": 83,
+     "fill": 6698,
+     "max": 95,
+     "min": 0,
+     "name": "DIP",
+     "type": "int64"
+    },
+    {
+     "distinct": 198,
+     "fill": 5821,
+     "max": 360,
+     "min": 0,
+     "name": "Dip Azimuth",
+     "type": "int64"
+    },
+    {
+     "distinct": 253,
+     "fill": 11529,
+     "max": 959,
+     "min": 0,
+     "name": "STRIKE",
+     "type": "int64"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_OrebodyOrient-5bd5467b",
+   "files": [
+    {
+     "bytes": 694399,
+     "name": "part-0000.parquet",
+     "rows": 11557,
+     "sha256": "a289df9716c3269a31a04ccb0a2900aabbc1967b6101fa3cc9d90a942405078a"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "023f9b89e9b689647024b36847a1bad390289a8bd6dafe87a1bbafbc4e8a8ae4",
+   "publisher_rows": 11557,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 11557,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Oremin_Age": {
+   "columns": [
+    {
+     "distinct": 20589,
+     "fill": 20725,
+     "max": 610282,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 17987,
+     "fill": 20725,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 20716,
+     "name": "OCCUR_SIZE_CODE",
+     "type": "string"
+    },
+    {
+     "distinct": 20347,
+     "fill": 20725,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 20383,
+     "fill": 20725,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 20725,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 16586,
+     "fill": 20725,
+     "max": 818520,
+     "min": 180416,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 16969,
+     "fill": 20725,
+     "max": 8885466,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 9,
+     "fill": 17958,
+     "name": "ORE",
+     "type": "string"
+    },
+    {
+     "distinct": 7252,
+     "fill": 16667,
+     "name": "Ore Mineralogy",
+     "type": "string"
+    },
+    {
+     "distinct": 47,
+     "fill": 11746,
+     "name": "From Age",
+     "type": "string"
+    },
+    {
+     "distinct": 34,
+     "fill": 11746,
+     "name": "From MA",
+     "type": "double"
+    },
+    {
+     "distinct": 34,
+     "fill": 2789,
+     "name": "To Age",
+     "type": "string"
+    },
+    {
+     "distinct": 26,
+     "fill": 2789,
+     "name": "To MA",
+     "type": "double"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Oremin_Age-72e459a1",
+   "files": [
+    {
+     "bytes": 1414431,
+     "name": "part-0000.parquet",
+     "rows": 20725,
+     "sha256": "127ea0a553f8a9a2bea06df3d9cf10ebe09a23b2e94b33b92cfba095ea3439f2"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "6febb2bd065a0f52cee3d63e66d4ad0a8a995fe1167472a3bc7d83138df8275b",
+   "publisher_rows": 20725,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 20725,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Production": {
+   "columns": [
+    {
+     "distinct": 5239,
+     "fill": 7408,
+     "max": 610280,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 4218,
+     "fill": 7408,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 5173,
+     "fill": 7408,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 5144,
+     "fill": 7408,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 7408,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 4815,
+     "fill": 7408,
+     "max": 817507,
+     "min": 184114,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 4832,
+     "fill": 7408,
+     "max": 8881366,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 231,
+     "fill": 3981,
+     "name": "Start Year",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 255,
+     "fill": 4578,
+     "name": "End Year",
+     "type": "timestamp[ms, tz=UTC]"
+    },
+    {
+     "distinct": 12,
+     "fill": 7408,
+     "name": "Ore Type",
+     "type": "string"
+    },
+    {
+     "distinct": 2593,
+     "fill": 7408,
+     "name": "Ore Amount",
+     "type": "string"
+    },
+    {
+     "distinct": 5703,
+     "fill": 7408,
+     "name": "PRODUCTION",
+     "type": "string"
+    },
+    {
+     "distinct": 1884,
+     "fill": 2331,
+     "name": "COMMENTS",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 1006,
+     "name": "Start Year__raw",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 528,
+     "name": "End Year__raw",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Production-81510b2f",
+   "files": [
+    {
+     "bytes": 545708,
+     "name": "part-0000.parquet",
+     "rows": 7408,
+     "sha256": "88a08cc61a3e7bc02c963fd4c0877f6fead49e19064239aa59a1615fecc5d595"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {
+    "End Year": 528,
+    "Start Year": 1006
+   },
+   "notes": {},
+   "profile_sha256": "9db2c40f7dbf496b819b0a13962290ecc092af7489f4370b91b7429f1a81c8d9",
+   "publisher_rows": 7408,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 7408,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Resources": {
+   "columns": [
+    {
+     "distinct": 818,
+     "fill": 1467,
+     "max": 610282,
+     "min": 36001,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 814,
+     "fill": 1467,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 1467,
+     "name": "OCCUR_SIZE_CODE",
+     "type": "string"
+    },
+    {
+     "distinct": 816,
+     "fill": 1467,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 817,
+     "fill": 1467,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 1467,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 803,
+     "fill": 1467,
+     "max": 818520,
+     "min": 183816,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 811,
+     "fill": 1467,
+     "max": 8827066,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 738,
+     "fill": 1156,
+     "name": "Resource Name",
+     "type": "string"
+    },
+    {
+     "distinct": 1075,
+     "fill": 1467,
+     "name": "Resource Ore",
+     "type": "string"
+    },
+    {
+     "distinct": 1365,
+     "fill": 1467,
+     "name": "Commodity Tonnage",
+     "type": "string"
+    },
+    {
+     "distinct": 1010,
+     "fill": 1422,
+     "name": "Commodity Grade",
+     "type": "string"
+    },
+    {
+     "distinct": 474,
+     "fill": 1467,
+     "name": "REFERENCE",
+     "type": "string"
+    },
+    {
+     "distinct": 65,
+     "fill": 1132,
+     "max": 2017,
+     "min": 1904,
+     "name": "Reference Year",
+     "type": "int64"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Resources-3dc1b773",
+   "files": [
+    {
+     "bytes": 120544,
+     "name": "part-0000.parquet",
+     "rows": 1467,
+     "sha256": "d000dadde585761d1ba8a302648ed4409c3119b6e9a09c8392bbdc954775af1b"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "5bfb2585dd3ce97d1ed33aa5214fc4be08bf1e8791c90f5c84404038cf67c1ef",
+   "publisher_rows": 1467,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 1467,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Tenure": {
+   "columns": [
+    {
+     "distinct": 2624,
+     "fill": 3926,
+     "max": 610282,
+     "min": 36002,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 2507,
+     "fill": 3926,
+     "name": "MIne Name",
+     "type": "string"
+    },
+    {
+     "distinct": 2109,
+     "fill": 3917,
+     "name": "SITE_LOCALITY",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 3926,
+     "name": "Tenure Type",
+     "type": "string"
+    },
+    {
+     "distinct": 2081,
+     "fill": 3926,
+     "max": 100009,
+     "min": 13,
+     "name": "Tenure Number",
+     "type": "int64"
+    },
+    {
+     "distinct": 854,
+     "fill": 3926,
+     "name": "Principal Holder Name",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Tenure-3e21e570",
+   "files": [
+    {
+     "bytes": 180191,
+     "name": "part-0000.parquet",
+     "rows": 3926,
+     "sha256": "c8347053216344effd6ec027ad1d285f337b9aa6c20b0770b87bac0d2f3f67df"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "56e72491b8f554c3c86003fa701ce50365d1a81ddb31d14f5bb68b63ccb30948",
+   "publisher_rows": 3926,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3926,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text": {
+   "columns": [
+    {
+     "distinct": 18809,
+     "fill": 51978,
+     "max": 610282,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 16269,
+     "fill": 51978,
+     "name": "MAIN_OCCUR_NAME",
+     "type": "string"
+    },
+    {
+     "distinct": 34,
+     "fill": 51978,
+     "name": "Type of Text",
+     "type": "string"
+    },
+    {
+     "distinct": 43773,
+     "fill": 51958,
+     "name": "TEXT",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Text-5117eb45",
+   "files": [
+    {
+     "bytes": 4473572,
+     "name": "part-0000.parquet",
+     "rows": 51978,
+     "sha256": "b501924efe87a0349df8041a6e1e0b789e4639ca57c2cc57b9900fa000358957"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "6bf3c373116316b0ea444b67719f04f4425008d2362f3aee5ae8c5cc3a0a9015",
+   "publisher_rows": 51978,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 51978,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Total_Alluvial_Prod": {
+   "columns": [
+    {
+     "distinct": 218,
+     "fill": 219,
+     "max": 610280,
+     "min": 36165,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 212,
+     "fill": 219,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 218,
+     "fill": 219,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 218,
+     "fill": 219,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 219,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 212,
+     "fill": 219,
+     "max": 817507,
+     "min": 184114,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 212,
+     "fill": 219,
+     "max": 8516566,
+     "min": 6817026,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 52,
+     "fill": 219,
+     "name": "Ore Amount",
+     "type": "string"
+    },
+    {
+     "distinct": 212,
+     "fill": 219,
+     "name": "Commodity Total",
+     "type": "string"
+    },
+    {
+     "distinct": 51,
+     "fill": 52,
+     "name": "ORE",
+     "type": "double"
+    },
+    {
+     "distinct": 174,
+     "fill": 180,
+     "name": "AU",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 180,
+     "name": "Au units",
+     "type": "string"
+    },
+    {
+     "distinct": 21,
+     "fill": 23,
+     "name": "AG",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 23,
+     "name": "Ag units",
+     "type": "string"
+    },
+    {
+     "distinct": 38,
+     "fill": 38,
+     "name": "CST",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 38,
+     "name": "Cst units",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Total_Alluvial_Prod-35597648",
+   "files": [
+    {
+     "bytes": 22589,
+     "name": "part-0000.parquet",
+     "rows": 219,
+     "sha256": "4168acf34939afd101877433844e5a263f3d2e7e1ceea8956be580c42d473e83"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "b73b97b5c7f4a92037a8daf0c5f94941ed4b3245daba196cb257ee6a40ff5910",
+   "publisher_rows": 219,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 219,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Total_Ores_Prod": {
+   "columns": [
+    {
+     "distinct": 3742,
+     "fill": 3753,
+     "max": 589302,
+     "min": 36005,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 2929,
+     "fill": 3753,
+     "name": "MINE_NAME",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 3753,
+     "name": "OCCUR_SIZE_CODE",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 3753,
+     "max": 5,
+     "min": 1,
+     "name": "SIZE_ORDER",
+     "type": "int64"
+    },
+    {
+     "distinct": 3729,
+     "fill": 3753,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 3726,
+     "fill": 3753,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 3753,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 3449,
+     "fill": 3753,
+     "max": 817220,
+     "min": 185115,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 3459,
+     "fill": 3753,
+     "max": 8834066,
+     "min": 6805876,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 2046,
+     "fill": 3753,
+     "name": "Ore Amount",
+     "type": "string"
+    },
+    {
+     "distinct": 3101,
+     "fill": 3753,
+     "name": "Commodity total",
+     "type": "string"
+    },
+    {
+     "distinct": 2045,
+     "fill": 3380,
+     "name": "ORE",
+     "type": "double"
+    },
+    {
+     "distinct": 1884,
+     "fill": 2430,
+     "name": "AU",
+     "type": "double"
+    },
+    {
+     "distinct": 2,
+     "fill": 2430,
+     "name": "Au units",
+     "type": "string"
+    },
+    {
+     "distinct": 498,
+     "fill": 532,
+     "name": "AG",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 532,
+     "name": "Ag units",
+     "type": "string"
+    },
+    {
+     "distinct": 579,
+     "fill": 740,
+     "name": "CU",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 740,
+     "name": "Cu units",
+     "type": "string"
+    },
+    {
+     "distinct": 156,
+     "fill": 183,
+     "name": "PB",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 183,
+     "name": "Pb units",
+     "type": "string"
+    },
+    {
+     "distinct": 20,
+     "fill": 20,
+     "name": "ZN",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 20,
+     "name": "Zn units",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 9,
+     "name": "CO",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 9,
+     "name": "Co units",
+     "type": "string"
+    },
+    {
+     "distinct": 594,
+     "fill": 782,
+     "name": "CST",
+     "type": "double"
+    },
+    {
+     "distinct": 1,
+     "fill": 782,
+     "name": "Cst units",
+     "type": "string"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Total_Ores_Prod-d91744bb",
+   "files": [
+    {
+     "bytes": 309284,
+     "name": "part-0000.parquet",
+     "rows": 3753,
+     "sha256": "0a54aca4787f1d8bb1f72d41ced7173ed123c0f8c788502fc1497674b24b857e"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "2365e3faf5c8c6206a56ae32044a18e50d4b7159a97921df78d1557f6937377d",
+   "publisher_rows": 3753,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 3753,
+   "unit": "6ad8fef2b4e8d0b4"
+  },
+  "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Workings": {
+   "columns": [
+    {
+     "distinct": 21229,
+     "fill": 21251,
+     "max": 588267,
+     "min": 0,
+     "name": "SITE_NO",
+     "type": "int64"
+    },
+    {
+     "distinct": 18419,
+     "fill": 21251,
+     "name": "Mine Name",
+     "type": "string"
+    },
+    {
+     "distinct": 20967,
+     "fill": 21251,
+     "name": "LAT94",
+     "type": "double"
+    },
+    {
+     "distinct": 20996,
+     "fill": 21251,
+     "name": "long94",
+     "type": "double"
+    },
+    {
+     "distinct": 3,
+     "fill": 21251,
+     "max": 56,
+     "min": 54,
+     "name": "MGA_ZONE",
+     "type": "int64"
+    },
+    {
+     "distinct": 17112,
+     "fill": 21251,
+     "max": 818520,
+     "min": 180416,
+     "name": "EASTING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 17534,
+     "fill": 21251,
+     "max": 8885466,
+     "min": 6788576,
+     "name": "NORTHING94",
+     "type": "int64"
+    },
+    {
+     "distinct": 5,
+     "fill": 20995,
+     "name": "OCCUR_SIZE_CODE",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 20995,
+     "max": 5,
+     "min": 1,
+     "name": "SIZE_ORDER",
+     "type": "int64"
+    },
+    {
+     "distinct": 9,
+     "fill": 3226,
+     "name": "OPEN_CUT",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 4287,
+     "name": "UNDERGROUND_WORKINGS",
+     "type": "string"
+    },
+    {
+     "distinct": 35,
+     "fill": 9572,
+     "name": "SHAFTS",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 1971,
+     "name": "ADIT",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 412,
+     "name": "STOPES",
+     "type": "string"
+    },
+    {
+     "distinct": 10,
+     "fill": 168,
+     "name": "INCLINED",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 223,
+     "name": "DECLINE",
+     "type": "string"
+    },
+    {
+     "distinct": 46,
+     "fill": 9450,
+     "name": "PITS",
+     "type": "string"
+    },
+    {
+     "distinct": 28,
+     "fill": 4648,
+     "name": "TRENCHES",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 2,
+     "name": "INSITU",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 1779,
+     "name": "SURFACE_WORKINGS",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 1580,
+     "name": "DREDGING",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 149,
+     "name": "GULLY_RAKING",
+     "type": "string"
+    },
+    {
+     "distinct": 15955,
+     "fill": 21188,
+     "name": "SITE_LOCALITY",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 21247,
+     "name": "MINE_STATUS_CODE",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 4320,
+     "name": "EXPLORE_STATUS_CODE",
+     "type": "string"
+    },
+    {
+     "distinct": 9360,
+     "fill": 11733,
+     "name": "WORK_EXTENT",
+     "type": "string"
+    },
+    {
+     "distinct": 1114,
+     "fill": 1209,
+     "name": "WORK_EXTENT_COMMENTS",
+     "type": "string"
+    },
+    {
+     "distinct": 28,
+     "fill": 21233,
+     "max": 10000,
+     "min": 5,
+     "name": "LOC_ACCURACY",
+     "type": "int64"
+    }
+   ],
+   "dir": "Queensland_Mineral_Occurrence_Data_MINOCC_2017.mdb_Workings-1454070d",
+   "files": [
+    {
+     "bytes": 1685727,
+     "name": "part-0000.parquet",
+     "rows": 21251,
+     "sha256": "2200f52c10d0eed0829ff9e7864e12790fece067839c49f959cdca8c4af3a191"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "5f36dae8eaa872fad6281b3d76688f884960ce8a53175014951864d53670cd3c",
+   "publisher_rows": 21251,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 21251,
+   "unit": "6ad8fef2b4e8d0b4"
+  }
+ },
+ "units": {
+  "6ad8fef2b4e8d0b4": {
+   "hash_verified": true,
+   "objects": [
+    "6ad8fef2b4e8d0b41b2d6ade205c6a1b26f4e3531e43a3ee6e23aa78a780fe43"
+   ],
+   "tables": [
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Biblio",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Company reports",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Det_Model",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Explorer",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Gen_Model",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Host_Rock",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/MineHist",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/OrebodyObs",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/OrebodyOrient",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Oremin_Age",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/OreObs",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Production",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Resources",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Tenure",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Total_Alluvial_Prod",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Total_Ores_Prod",
+    "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Workings"
+   ]
+  }
+ }
+}

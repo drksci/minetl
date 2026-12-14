@@ -145,6 +145,8 @@ def fixture(tmp_path, monkeypatch):
         {"source_id": "xx_nat_fed", "fields": {}, "xref": [{"from": "state_ref", "source": "xx_a_state"}]}))
     (tmp_path / "catalog" / "countries.yaml").write_text(yaml.safe_dump(
         {"XX": {"name": "Xland", "admin1": {"XX-A": "Region A", "XX-B": "Region B"}}}))
+    for d in ("ontology", "model"):  # the registry and vocabularies are the real ones; only sources and data are made up
+        (tmp_path / "catalog" / d).symlink_to(config.CATALOG / d)
     monkeypatch.setattr(config, "CATALOG", tmp_path / "catalog")
     monkeypatch.setattr(config, "DATA", tmp_path / "data")
     con = gold.connect(silver_glob=str(silver / "*.parquet"), sources=SOURCES, pins=PINS)
@@ -401,7 +403,7 @@ def test_attach_only_sources_change_nothing_else(tmp_path):
     the layer retired no id and moved no member."""
     sources = config.sources()
     attach = sorted(sid for sid, s in sources.items() if s.get("attach_only"))
-    assert attach == ["au_vic_mineralp"]  # only the Victorian sibling layer, by decision D73
+    assert attach == ["au_qld_coal", "au_qld_minocc_db", "au_vic_mineralp"]  # the Victorian sibling layer (D73); the QLD coal and 2017-only sites (SPEC-MODEL M4)
     for sid in sources:
         if sid not in attach:
             (tmp_path / sid).symlink_to(config.DATA / "silver" / sid, target_is_directory=True)

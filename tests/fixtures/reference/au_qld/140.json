@@ -1,0 +1,297 @@
+{
+ "case": "coal site number in two coal layers (one site record)",
+ "context": {
+  "joins": {},
+  "live_sites": [],
+  "own_sites": []
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_coal:534579",
+    "relation": "site_place",
+    "role": null,
+    "to_id": "ama://place/au-qld/map_sheet/sheet100k-9543"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "commodity",
+    "emit_key": "COAL",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"COAL\",\"term_match\":\"exact\",\"term_source_code\":\"COAL\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "COAL",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"COAL\",\"term_match\":\"source\",\"term_source_code\":\"COAL\",\"term_vocab\":\"au_qld_miningresources.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_size_class",
+    "emit_key": "COAL",
+    "note": null,
+    "of_term": "commodity:COAL",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"1\",\"term_match\":\"exact\",\"term_source_code\":\"vs\",\"term_vocab\":\"size_class\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_size_class",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"1\",\"term_match\":\"exact\",\"term_source_code\":\"VERY SMALL\",\"term_vocab\":\"size_class\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "exploration_status",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"INACTIVE\",\"term_match\":\"exact\",\"term_source_code\":\"INACTIVE PROSPECT\",\"term_vocab\":\"exploration_status\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "exposure_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_match\":\"none\",\"term_source_code\":\"OUTCROP\",\"term_vocab\":\"source-coded, crosswalked to working_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "locality",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"x_kind\":\"LOCALITY\",\"x_lang\":\"en\",\"x_text\":\"NEAR KEDRON BROOK , KEDRON, BRISBANE.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "location_method",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"GEOLOGICAL_MAP\",\"term_match\":\"exact\",\"term_source_code\":\"GEOLOGICAL MAP (1:250 000 SCALE) (250M ACCURACY)\",\"term_vocab\":\"location_method\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "main_commodity_size",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"q_max\":10000000.0,\"q_qualifier\":\"lt\",\"q_si_max\":10000000.0,\"q_unit\":\"t\"}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"n_folded\":\"kedron brook coal mine\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"KEDRON BROOK COAL MINE\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "position",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"g_accuracy_m\":500.0,\"g_crs\":\"EPSG:4283\",\"g_represents\":\"SITE_CENTRE\",\"g_wkb\":\"010100000008017892a4216340c0469d4933673bc0\",\"g_wkb_wgs84\":\"010100000008017892a4216340c0469d4933673bc0\"}",
+    "value_type": "geometry"
+   },
+   {
+    "attribute": "primary_commodity_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"COAL\",\"term_match\":\"exact\",\"term_source_code\":\"COAL\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "record_created",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"t_from\":\"2003-06-16\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "record_updated",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"t_from\":\"2003-06-16\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "site_kind",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"OCCURRENCE\",\"term_match\":\"exact\",\"term_source_code\":\"COAL OCCURRENCE\",\"term_vocab\":\"site_kind\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "size_class",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"1\",\"term_match\":\"exact\",\"term_source_code\":\"VERY SMALL\",\"term_vocab\":\"size_class\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "status",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_coal:534579",
+    "value": "{\"term_code\":\"ABANDONED\",\"term_match\":\"exact\",\"term_source_code\":\"ABANDONED MINE\",\"term_vocab\":\"site_status\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "_crs": "EPSG:7844",
+   "_geometry": {
+    "__bytes__": "AQEAAAAIAXiSpCFjQMBGnUkzZzvA"
+   },
+   "_lat": -27.403126336000014,
+   "_lon": 153.05133937300002,
+   "_ord": null,
+   "_row": "406",
+   "all_commodities": "Coal(vs)",
+   "contact": "geological_info@dnrm.qld.gov.au",
+   "date_current": {
+    "__datetime__": "2003-06-16T00:00:00+00:00"
+   },
+   "date_recorded": {
+    "__datetime__": "2003-06-16T00:00:00+00:00"
+   },
+   "deposit_size": "VERY SMALL",
+   "easting": 505075,
+   "explore_status": "INACTIVE PROSPECT",
+   "exposure_type": "OUTCROP",
+   "group_code": null,
+   "group_name": null,
+   "latitude": -27.403126,
+   "loc_accuracy": 500,
+   "loc_method": "GEOLOGICAL MAP (1:250 000 SCALE) (250M ACCURACY)",
+   "longitude": 153.051339,
+   "main_commodity": "COAL",
+   "main_commodity_code": "Coal",
+   "main_occur_size": "VERY SMALL",
+   "main_occur_size_def": "<10 MILLION TONNES",
+   "mine_status": "ABANDONED MINE",
+   "northing": 6968912,
+   "objectid": 406,
+   "occur_name": "KEDRON BROOK COAL MINE",
+   "sheet_100_name": "BRISBANE",
+   "sheet_100_no": 9543,
+   "site_locality": "NEAR KEDRON BROOK , KEDRON, BRISBANE.",
+   "site_no": 534579,
+   "site_type": "COAL OCCURRENCE",
+   "work_extent": null,
+   "work_extent_comments": null,
+   "zone": 56
+  }
+ ],
+ "key": "534579",
+ "mapping_version": 1,
+ "n": 140,
+ "product": "au_qld_miningresources",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "coal",
+ "table_id": "102"
+}

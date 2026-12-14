@@ -1,0 +1,184 @@
+{
+ "case": "text kind TOPOGRAPHY AT SITE",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "37975"
+  ],
+  "own_sites": [
+   "37975"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:37975",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/mdl-278"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:37975",
+    "value": "{\"x_kind\":\"FIELD_RECORD\",\"x_lang\":\"en\",\"x_text\":\"Location given is for the Crusher Plant workings and mine site.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:37975",
+    "value": "{\"x_kind\":\"SITE_CONDITIONS\",\"x_lang\":\"en\",\"x_text\":\"Black soil plain.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:37975",
+    "value": "{\"x_kind\":\"SUMMARY\",\"x_lang\":\"en\",\"x_text\":\"MLs 2721, 2722, 2723 and 2724 (Greenwood Nos 1 to 4, respectively) are held by Mount Isa Mines Ltd. Limestone is quarried for use as a flux in the Mount Isa smelters.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:37975",
+    "value": "{\"x_kind\":\"SUMMARY\",\"x_lang\":\"en\",\"x_text\":\"Shell-rich and pellet-rich limestone and calcareous siltstone\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:37975",
+    "value": "{\"x_kind\":\"TENURE_HISTORY\",\"x_lang\":\"en\",\"x_text\":\"MDL 278\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:37975",
+    "value": "{\"x_kind\":\"WORKINGS\",\"x_lang\":\"en\",\"x_text\":\"Mine workings are spread over the four Mining Lease areas.\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "MAIN_OCCUR_NAME": "GREENWOOD",
+   "SITE_NO": 37975,
+   "TEXT": "Location given is for the Crusher Plant workings and mine site.",
+   "Type of Text": "GPS PARAMETERS",
+   "_ord": 4201,
+   "_row": "1f9964d413c2fb924c9bb82dc1a2a59c"
+  },
+  {
+   "MAIN_OCCUR_NAME": "GREENWOOD",
+   "SITE_NO": 37975,
+   "TEXT": "Black soil plain.",
+   "Type of Text": "TOPOGRAPHY AT SITE",
+   "_ord": 4202,
+   "_row": "344a8274ea227dc883e6ab9de817b84c"
+  },
+  {
+   "MAIN_OCCUR_NAME": "GREENWOOD",
+   "SITE_NO": 37975,
+   "TEXT": "MLs 2721, 2722, 2723 and 2724 (Greenwood Nos 1 to 4, respectively) are held by Mount Isa Mines Ltd. Limestone is quarried for use as a flux in the Mount Isa smelters.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 4199,
+   "_row": "7150ea646cba76067f782b0b789a1442"
+  },
+  {
+   "MAIN_OCCUR_NAME": "GREENWOOD",
+   "SITE_NO": 37975,
+   "TEXT": "Mine workings are spread over the four Mining Lease areas.",
+   "Type of Text": "MINE WORKINGS COMMENTS",
+   "_ord": 4200,
+   "_row": "88999c982f491dcf300f0ab76710f305"
+  },
+  {
+   "MAIN_OCCUR_NAME": "GREENWOOD",
+   "SITE_NO": 37975,
+   "TEXT": "MDL 278",
+   "Type of Text": "OLD MINING TENURE INFORMATION",
+   "_ord": 4203,
+   "_row": "b304fbc0cf2322ea487c4ff51609b92e"
+  },
+  {
+   "MAIN_OCCUR_NAME": "GREENWOOD",
+   "SITE_NO": 37975,
+   "TEXT": "Shell-rich and pellet-rich limestone and calcareous siltstone",
+   "Type of Text": "ABSTRACT/SUMMARY OF SITE",
+   "_ord": 4204,
+   "_row": "c38c4f23439766f177b25f8bce9b1bb9"
+  }
+ ],
+ "key": "37975",
+ "mapping_version": 1,
+ "n": 112,
+ "product": "au_qld_minocc_db",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Text",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text"
+}

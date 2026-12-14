@@ -1,0 +1,173 @@
+{
+ "case": "working column ADIT = Y (present, no count)",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36030"
+  ],
+  "own_sites": [
+   "36030"
+  ]
+ },
+ "expected": {
+  "relations": [],
+  "statements": [
+   {
+    "attribute": "working_count",
+    "emit_key": "SHAFTS",
+    "note": null,
+    "of_term": "working_type:SHAFT",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36030",
+    "value": "{\"q_unit\":\"1\",\"q_value\":4.0}",
+    "value_type": "count"
+   },
+   {
+    "attribute": "working_presence",
+    "emit_key": "ADIT",
+    "note": null,
+    "of_term": "working_type:ADIT",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36030",
+    "value": "{\"term_code\":\"PRESENT\",\"term_match\":\"exact\",\"term_source_code\":\"Y\",\"term_vocab\":\"working_presence\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "working_presence",
+    "emit_key": "OPEN_CUT",
+    "note": null,
+    "of_term": "working_type:OPEN_CUT",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36030",
+    "value": "{\"term_code\":\"PRESENT\",\"term_match\":\"exact\",\"term_source_code\":\"Y\",\"term_vocab\":\"working_presence\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "working_presence",
+    "emit_key": "PITS",
+    "note": null,
+    "of_term": "working_type:PIT",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36030",
+    "value": "{\"term_code\":\"PRESENT\",\"term_match\":\"exact\",\"term_source_code\":\"Y\",\"term_vocab\":\"working_presence\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "working_presence",
+    "emit_key": "SHAFTS",
+    "note": null,
+    "of_term": "working_type:SHAFT",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36030",
+    "value": "{\"term_code\":\"PRESENT\",\"term_match\":\"exact\",\"term_source_code\":\"4\",\"term_vocab\":\"working_presence\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "working_presence",
+    "emit_key": "TRENCHES",
+    "note": null,
+    "of_term": "working_type:TRENCH",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36030",
+    "value": "{\"term_code\":\"PRESENT\",\"term_match\":\"exact\",\"term_source_code\":\"Y\",\"term_vocab\":\"working_presence\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "working_presence",
+    "emit_key": "UNDERGROUND_WORKINGS",
+    "note": null,
+    "of_term": "working_type:UNDERGROUND_UNSPECIFIED",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36030",
+    "value": "{\"term_code\":\"PRESENT\",\"term_match\":\"exact\",\"term_source_code\":\"Y\",\"term_vocab\":\"working_presence\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "ADIT": "Y",
+   "DECLINE": null,
+   "DREDGING": null,
+   "EASTING94": 294364,
+   "EXPLORE_STATUS_CODE": "ACP",
+   "GULLY_RAKING": null,
+   "INCLINED": null,
+   "INSITU": null,
+   "LAT94": -17.4106527777778,
+   "LOC_ACCURACY": 200,
+   "MGA_ZONE": 55,
+   "MINE_STATUS_CODE": "AB",
+   "Mine Name": "ANTIMONY REWARD",
+   "NORTHING94": 8073969,
+   "OCCUR_SIZE_CODE": "M",
+   "OPEN_CUT": "Y",
+   "PITS": "Y",
+   "SHAFTS": "4",
+   "SITE_LOCALITY": "6.5 KM NE OF EMUFORD.",
+   "SITE_NO": 36030,
+   "SIZE_ORDER": 3,
+   "STOPES": null,
+   "SURFACE_WORKINGS": null,
+   "TRENCHES": "Y",
+   "UNDERGROUND_WORKINGS": "Y",
+   "WORK_EXTENT": "217 LONG AND 18 DEEP",
+   "WORK_EXTENT_COMMENTS": null,
+   "_ord": 40,
+   "_row": "ec2193990f21eb186c964bad0fb03597",
+   "long94": 145.064158333333
+  }
+ ],
+ "key": "36030",
+ "mapping_version": 1,
+ "n": 41,
+ "product": "au_qld_minocc_db",
+ "rule": "working_flag_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Workings",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Workings"
+}

@@ -62,7 +62,8 @@ class Inputs:
         return _load_json(self.m / f"{sid}.json")
 
     def mapping(self, sid: str) -> dict | None:
-        p = self.root / "catalog" / "mappings" / f"{sid}.yaml"
+        name = (self.sources.get(sid) or {}).get("mapping")
+        p = self.root / "catalog" / "mappings" / (name or f"{sid}.yaml")  # a `mapping:` key names the format-1 file (config.mapping_path)
         return yaml.safe_load(p.read_text()) if p.exists() else None
 
     def publisher(self, product: str) -> str:

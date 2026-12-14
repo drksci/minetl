@@ -1,0 +1,40 @@
+{
+  "buckets": {
+    "bucket-00.ndjson": "45603dfabd56656fac9405ae21f3b197b50fa010d6478c6ba2b787ddc599de90",
+    "bucket-01.ndjson": "94230b7a40d07070ceee57b9d8679f08892610889e200ddae6c07227f90434b5"
+  },
+  "content_sha256": "5f7d3ad9c64c78aad0150102b40e7430743888e4f7837a7fae082a92c72d3bfc",
+  "extra_rows_sharing_native_id": 0,
+  "fetched_at": "2026-12-14T00:19:41Z",
+  "fetched_rows": 3090,
+  "positions": 3090,
+  "previous_rows": 3090,
+  "previous_schema": {
+    "_layer": "string",
+    "ams_id": "string",
+    "ftr_rehab": "string",
+    "ftr_sub": "string",
+    "minocc_id": "int",
+    "objectid": "int",
+    "pr_method": "string",
+    "program_site_id": "string",
+    "rehab_yr": "int"
+  },
+  "reported_rows": 3090,
+  "rows": 3090,
+  "schema": {
+    "_layer": "string",
+    "ams_id": "string",
+    "ftr_rehab": "string",
+    "ftr_sub": "string",
+    "minocc_id": "int",
+    "objectid": "int",
+    "pr_method": "string",
+    "program_site_id": "string",
+    "rehab_yr": "int"
+  },
+  "sites": 3090,
+  "source_id": "au_qld_am",
+  "type_name": null,
+  "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/65"
+}

@@ -180,3 +180,10 @@ def test_command_line_entry_point_on_synthetic_evidence(tmp_path):
     assert "staged=0 unchanged=1" in again.stdout and "stage_manifest_changed=False" in again.stdout
     bad = subprocess.run(args + ["--product", "nope"], env=env, capture_output=True, text=True, timeout=300)
     assert bad.returncode != 0
+
+
+def test_empty_tables_sharing_one_empty_object_are_separate_units():
+    empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    manifest = {"product": "p", "tables": {t: {"objects": [empty], "rows": 0, "publisher_rows": 0} for t in ("202", "203", "204")}}
+    units = manifest_reader.units(manifest)
+    assert sorted(u.table for u in units) == ["202", "203", "204"] and len({u.key for u in units}) == 3

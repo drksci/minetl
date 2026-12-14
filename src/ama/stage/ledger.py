@@ -20,6 +20,7 @@ from . import Context, pretty, write_if_changed
 REASONS = (
     "excluded_table", "duplicate_row", "no_key", "failed_check", "outside_country", "withheld_by_licence",
     "no_rule_yet", "budget_reached", "publisher_count_mismatch",
+    "no_subject",  # L3b: a mapped row whose subject is in neither release (SPEC-MODEL 2.2, 7.2)
 )
 L2_STAGES = ("discovered", "fetched", "persisted", "staged")
 

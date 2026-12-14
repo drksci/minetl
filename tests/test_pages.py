@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from ama import config, pagehtml, pages, sitepages
+from ama import config, pagehtml, pages, sitepages, sitepayload
 
 GOLD = config.DATA / "gold"
 
@@ -139,7 +139,7 @@ def _files(public: pathlib.Path) -> list[pathlib.Path]:
 def test_a_second_run_on_unchanged_data_adds_changes_and_removes_nothing(two_runs):
     public = two_runs[0]
     again = pages.write(public, manifest=public / "manifest.json", dry_run=True)
-    assert again["added"] == again["changed"] == again["removed"] == 0 and again["unchanged"] == again["pages"] > 16_000
+    assert again["added"] == again["changed"] == again["removed"] == 0 and again["unchanged"] == again["pages"] > 4_000  # index first pages and the site payload shards (D87)
 
 
 def test_a_dry_run_writes_nothing(tmp_path):
@@ -155,23 +155,28 @@ def test_the_committed_manifest_is_what_the_generator_produces(two_runs):
 def test_one_changed_page_is_the_only_one_reported(two_runs, tmp_path):
     manifest = tmp_path / "m.json"
     data = json.loads((two_runs[0] / "manifest.json").read_text())
-    victim = next(k for k in data["pages"] if k.startswith("s/"))
+    victim = next(k for k in data["pages"] if k.startswith("d/"))  # a site payload shard (D87)
     data["pages"][victim] = "stale"
-    data["pages"]["s/zzzzzzzzzz"] = "x"
+    data["pages"]["d/999999"] = "x"
     manifest.write_text(json.dumps(data))
     r = pages.write(two_runs[0], manifest=manifest, dry_run=True)
     assert (r["changed"], r["removed"], r["added"]) == (1, 1, 0) and r["report"]["changed"] == [victim]
 
 
 def test_every_site_a_first_page_lists_has_a_page_and_the_app_stays_under_the_file_limit(two_runs, atlas):
+    """D87: site pages are rendered by the Worker from payload shards, so no site HTML file is written."""
+    d = pages.dossier()
     files = _files(two_runs[0])
-    assert len(files) == len(atlas.published) + 301 <= sitepages.STATIC_SITE_BUDGET + 301
+    shards = list((two_runs[0] / d["assets"] / "data" / "sites").glob("*.json"))
+    index = json.loads((two_runs[0] / d["assets"] / "data" / "sites" / "index.json").read_text())
+    assert index["sites"] == len(atlas.published) and len(shards) == len({sitepayload.bucket(f"AMA-{i.upper()}", index["n"]) for i in atlas.published}) + 1
+    assert not [p for p in files if re.search(r"-[a-z2-7]{10}\.html$", p.name) and p.name[-15:-5] in atlas.published], "a site page was written as a file"
     listed = {s["id10"] for lst in atlas._lists.values() for s in atlas.first_page_sites(lst)}
     assert listed <= atlas.published, "a site an index page lists would link into the explorer"
-    assert len(atlas.published) + 700 < 18_000  # the rest of the app is about 700 files; the plan allows 20,000
+    assert len(files) + len(shards) + 700 < 18_000  # the rest of the app is about 700 files; the plan allows 20,000
 
 
-def test_no_internal_link_is_dead(two_runs):
+def test_no_internal_link_is_dead(two_runs, atlas):
     public = two_runs[0]
     have = {p.name for p in public.glob("*.html")} | {"dossier-ama-explore"}
     bad = []
@@ -179,6 +184,8 @@ def test_no_internal_link_is_dead(two_runs):
         for href in re.findall(r'href="(/dossier-ama[^"#?]*)', p.read_text()):
             name = href.lstrip("/")
             if name in ("dossier-ama", ) or name.startswith("dossier-ama-assets/") or name in have or f"{name}.html" in have:
+                continue
+            if name[-10:] in atlas.published:  # a site page: the Worker renders it from its payload (D87)
                 continue
             bad.append((p.name, href))
     assert not bad[:5]
@@ -196,21 +203,19 @@ def test_titles_and_descriptions_are_unique_across_every_generated_page(two_runs
             seen[(kind, val)] = p.name
 
 
-def test_site_pages_carry_what_the_spec_lists(two_runs, atlas):
+def test_site_payloads_carry_what_the_spec_lists(atlas):
+    """The page itself is rendered by the Worker (apps/web/src/site, its own tests); this checks what it is given."""
     step = len(atlas.published) // 150
     for i in sorted(atlas.published)[::step]:
         s = atlas._by_id[i]
-        doc = (two_runs[0] / f"dossier-ama-{s['slug']}.html").read_text()
-        assert doc.count("<h1>") == 1 and "Open in the explorer" in doc and f"?sel={s['ama_id']}" in doc
-        assert f'rel="canonical" href="https://drksci.com/dossier-ama-{s["slug"]}"' in doc and 'property="og:title"' in doc and 'name="twitter:card"' in doc
-        ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', doc).group(1))
-        place = next(g for g in ld["@graph"] if g["@type"] == "Place")
-        assert place["geo"] == {"@type": "GeoCoordinates", "latitude": round(s["lat"], 6), "longitude": round(s["lon"], 6)} and place["isBasedOn"]
-        assert next(g for g in ld["@graph"] if g["@type"] == "BreadcrumbList")["itemListElement"][-1]["position"] >= 2
-        assert 'id="sources"' in doc and "How it is known" in doc and "<h2 id=\"near-h\">" in doc or not atlas._nearby(s)
-        assert ('name="robots" content="noindex"' in doc) == atlas.is_thin(s)
-        prose = re.search(r'<p class="lede">(.*?)</p>', doc).group(1)
-        assert 2 <= prose.count(". ") + 1 <= 4
+        p = sitepayload.payload(atlas, s)
+        assert p["id"] == s["ama_id"] and (f"{p['slug']}-{i}" if p["slug"] else i) == s["slug"]
+        assert p["title"] and s["ama_id"] in p["explorer_href"] and len(p["breadcrumbs"]) >= 2
+        assert (p["place"]["lat"], p["place"]["lon"]) == (round(s["lat"], 6), round(s["lon"], 6))
+        assert p["sources"] and all(x["name"] and x["licence"] for x in p["sources"])
+        assert p.get("noindex", False) == atlas.is_thin(s)
+        lede = next(b for sec in p["sections"] if sec["id"] == "summary" for b in sec["blocks"] if b["t"] == "text")["paras"][0]
+        assert lede.endswith(".") and len(lede) < 700  # two to four sentences; a name may carry full stops of its own
 
 
 def test_pages_name_a_source_only_in_the_attribution_block_and_never_use_the_retired_word(two_runs, atlas):
@@ -223,18 +228,21 @@ def test_pages_name_a_source_only_in_the_attribution_block_and_never_use_the_ret
         assert "Legacy" not in chrome, p.name
 
 
-def test_the_workings_are_counts_never_positions(atlas, two_runs):
+def test_the_workings_are_counts_never_positions(atlas):
     with_work = [i for i in sorted(atlas.published) if atlas._by_id[i]["ama_id"] in atlas.workings][:50]
     assert with_work
     for i in with_work:
-        doc = (two_runs[0] / f"dossier-ama-{atlas._by_id[i]['slug']}.html").read_text()
-        assert "Recorded workings" in doc and "individual openings are not listed" in doc
+        sec = next(x for x in sitepayload.payload(atlas, atlas._by_id[i])["sections"] if x["id"] == "workings")
+        text = json.dumps(sec)
+        assert sec["title"] == "Recorded workings" and sitepayload.WORKINGS_NOTE in text and '"lat"' not in text and '"lon"' not in text
 
 
 def test_thin_pages_are_noindex_and_out_of_the_sitemaps(two_runs, atlas):
     public = two_runs[0]
     thin = [i for i in atlas.published if atlas.is_thin(atlas._by_id[i])]
-    assert thin and len(thin) < len(atlas.published) / 10
+    # Every site has a page since D87 (the 17,000 budget kept thin sites to under a tenth): 13% are thin on 2026-12-14.
+    assert thin and len(thin) < len(atlas.published) / 5
+    assert all(sitepayload.payload(atlas, atlas._by_id[i]).get("noindex") is True for i in thin[:: max(1, len(thin) // 100)])
     listed = {u for f in public.glob("dossier-ama-sitemap-sites-*.xml") for u in re.findall(r"<loc>(.*?)</loc>", f.read_text())}
     assert len(listed) == len(atlas.published) - len(thin)
     assert not [i for i in thin if f"https://drksci.com/dossier-ama-{atlas._by_id[i]['slug']}" in listed]
@@ -278,3 +286,17 @@ def test_the_landing_links_to_region_pages_and_reads_the_status_group(two_runs):
     for g in summ["groups"]:
         assert all((two_runs[0] / f"dossier-ama-{c['slug']}.html").exists() for c in g["commodities"])
     assert summ["disused"]["label"] == config.ontology("site_status")["group"]["label"] and summ["host"] == d["host"]
+
+
+def test_title_and_prose_name_the_same_commodity_first(atlas):
+    """Fault 1 (SPEC-MODEL 7.5): the title's commodity is the one the prose, facts and lists name first (was 2,902 pages)."""
+    v = atlas.vocab
+    differ = 0
+    for s in atlas.sites:
+        if not s["prim"]:
+            continue
+        prose = [v.commodity[c]["name"] for c in s["cods"]]
+        differ += prose[0] != v.commodity[s["prim"]]["name"] or v.commodity[s["prim"]]["name"].lower() not in s["title"].lower()
+    assert differ == 0
+    albion = next(s for s in atlas.sites if s["ama_id"] == "AMA-A64E6TW247")
+    assert albion["cods"][0] == albion["prim"]

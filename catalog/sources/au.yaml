@@ -47,6 +47,57 @@ au_qld_minocc:
   licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series
   licence_checked: 2026-12-13
   licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
+au_qld_coal:
+  title: Queensland coal mines, projects and occurrences (MiningResources layers 2, 101 to 105)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 21
+  attach_only: true    # SPEC-MODEL M4: a new site namespace attaches to existing sites; no existing anchor or ama_id changes
+  kind: staged         # re-read from the staged evidence of product au_qld_miningresources (landed by ama.sync); no network
+  product: au_qld_miningresources
+  tables: ["2", "101", "102", "103", "104", "105"]
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/2
+  native_id: site_no   # 407 rows, 406 sites (one site_no is in two layers; silver collapses them, ordered by layer then objectid)
+  buckets: 1
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
+au_qld_minocc_db:
+  title: Queensland mineral occurrence database, April 2017 release (sites absent from the live layer)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 22
+  attach_only: true    # SPEC-MODEL M4: the 9 sites only in the 2017 release; their own source id, attach-only
+  kind: staged
+  product: au_qld_minocc_db
+  tables: ["Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location"]
+  exclude_keys_in: {product: au_qld_miningresources, table: "12", column: site_no}   # the 21,281 sites the live layer holds are au_qld_minocc
+  url: https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip
+  native_id: SITE_NO
+  native_id_normalise: int_text   # "036271" and 36271 are one site (the format-2 namespace rule)
+  mapping: au_qld_minocc_db.format1.yaml   # catalog/mappings/au_qld_minocc_db.yaml is the product's format-2 mapping
+  buckets: 1
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
 au_nt_modat:
   title: Northern Territory Mineral Occurrences (MODAT)
   publisher: Northern Territory Geological Survey
@@ -378,3 +429,52 @@ au_qld_mineopenings:
   min_in_bbox: 0.19
   min_in_bbox_reason: "The service returns geometry for only 2,094 of 10,439 openings (objectid 1210 to 9554 fail with HTTP 400, found 2026-12-13). Queensland mineral occurrences (au_qld_minocc) is the primary record and holds the positions; this layer is a secondary source that enriches it, so an opening without its own position is located by its linked site through minocc_id (a derived position is a later value-model step, not stored here)."
   site_ref_source: au_qld_minocc    # `site_native_ref` is a native id of this site source (SPEC section 9)
+au_qld_am:
+  title: Queensland Abandoned Mines, features (layers 65 to 110)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 181
+  kind: staged
+  product: au_qld_abandonedmines
+  tables: ["65", "70", "75", "85", "90", "95", "105", "110"]
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/65
+  native_id: ams_id    # unique across all eight layers (3,090 ids, 0 repeated)
+  buckets: 2
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)"
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
+  site_ref_source: au_qld_minocc    # minocc_id
+au_qld_am_ugw:
+  title: Queensland Abandoned Mines, underground workings (layer 63)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 182
+  kind: staged
+  product: au_qld_abandonedmines
+  tables: ["63"]
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/63
+  native_id: objectid  # the only key of the layer (no ams_id); 8,345 points, no site reference (linked by nearest)
+  buckets: 4
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)"
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]

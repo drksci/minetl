@@ -27,6 +27,7 @@ tie has an explicit ORDER BY on a unique key, and nothing reads the clock.
 from __future__ import annotations
 
 import base64
+import functools
 import hashlib
 import json
 import math
@@ -513,6 +514,7 @@ def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = No
     # country and admin1 come from the anchor; a site anchored on a national source takes the
     # region its own state column reports (admin1_reported), else stays unplaced. The resolver
     # never sees admin1_reported, so matching, merges and ids do not depend on it.
+    model_agg, model_sel = _model_sql(order)
     sites = con.sql(
         f"""
         WITH agg AS (
@@ -529,7 +531,7 @@ def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = No
                  {first('description')} AS description,
                  CAST(count(*) AS INTEGER) AS member_count,
                  list_sort(list_distinct(list(s.source_id))) AS sources,
-                 list_sort(list_distinct(list(s.licence) FILTER (WHERE s.licence IS NOT NULL))) AS licences
+                 list_sort(list_distinct(list(s.licence) FILTER (WHERE s.licence IS NOT NULL))) AS licences{model_agg}
           FROM members m
           JOIN silver s ON s.site_uid = m.site_uid
           JOIN src p ON p.source_id = s.source_id
@@ -539,7 +541,7 @@ def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = No
                g.commodity_codes, g.primary_commodity_code, a.lon, a.lat, a.coord_accuracy_m,
                g.discovery_year, g.has_production, g.depth_m, g.length_m, g.width_m, g.description,
                a.country, coalesce(a.admin1, a.admin1_reported) AS admin1,
-               g.anchor_site_uid, g.member_count, g.sources, g.licences
+               g.anchor_site_uid, g.member_count, g.sources, g.licences{model_sel}
         FROM agg g
         JOIN silver a ON a.site_uid = g.anchor_site_uid
         ORDER BY ama_id
@@ -566,8 +568,60 @@ def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = No
         "JOIN silver s ON s.site_uid = m.site_uid JOIN src p ON p.source_id = s.source_id"
     ).to_arrow_table().to_pylist()
     derived_from = {sid: list(src["derived_from"]) for sid, src in sources.items() if src.get("derived_from")}
-    out = attributes.site_companions(sites.cast(schema.GOLD_SITES_BASE), rows, derived_from, attributes.reported_bases(sources))
+    sites = _derive_model(sites.cast(schema.GOLD_SITES_VALUES))
+    out = attributes.site_companions(sites, rows, derived_from, attributes.reported_bases(sources))
     return out.cast(schema.GOLD_SITES), members.cast(schema.GOLD_MEMBERS)
+
+
+@functools.lru_cache(maxsize=1)
+def _eras() -> list[tuple[str, int | None, int | None]]:
+    terms = config.ontology("mining_era")["terms"]
+    return [(k, t.get("from_year"), t.get("to_year")) for k, t in terms.items() if "from_year" in t or "to_year" in t]
+
+
+def era_of(year: int | None) -> str | None:
+    """era_from_discovery_year_v1: the mining_era term whose [from_year, to_year) holds the year."""
+    if year is None:
+        return None
+    return next((k for k, lo, hi in _eras() if (lo is None or year >= lo) and (hi is None or year < hi)), None)
+
+
+def _derive_model(sites: pa.Table) -> pa.Table:
+    """Gold columns derived at gold from other gold columns (survivorship derived_at_gold): era."""
+    if "era" not in sites.column_names:
+        return sites
+    i = sites.column_names.index("era")
+    return sites.set_column(i, sites.schema.field(i), pa.array([era_of(y) for y in sites["discovery_year"].to_pylist()], pa.string()))
+
+
+def _model_sql(order: str) -> tuple[str, str]:
+    """Aggregates and select items for the gold columns after GOLD_SITES_BASE (has_resource and the model's columns,
+    schema.model_fields), by each attribute's survivorship in the registry (SPEC-UOD 5.3)."""
+    agg, sel = [], []
+    for f in schema.model_fields():
+        a = next(x for x in attributes.entries("site", "gold") if f.name in attributes.columns(x))
+        c, s_, unk = f.name, a["survivorship"], a.get("unknown_value")
+        if s_ == "derived_at_gold":
+            sel.append(f"NULL AS {c}")  # filled by site_companions' derivation pass (derive_model)
+            continue
+        if s_ == "union":
+            e = f"list_sort(list_distinct(flatten(list(coalesce(s.{c}, [])))))"
+        elif s_ in ("first_known", "anchor"):
+            cond = f"s.{c} IS NOT NULL" + (f" AND s.{c} <> '{unk}'" if unk else "")
+            e = f"first(s.{c} {order}) FILTER (WHERE {cond})"
+            if s_ == "anchor":
+                e = f"first(s.{c}) FILTER (WHERE s.site_uid = m.anchor_site_uid)"
+            if unk:
+                e = f"coalesce({e}, '{unk}')"
+        elif s_ == "min":
+            e = f"min(s.{c})"
+        elif s_ == "max":
+            e = f"bool_or(s.{c})" if a["type"] == "flag" else f"max(s.{c})"
+        else:
+            raise ValueError(f"{c}: survivorship {s_} has no gold aggregate")
+        agg.append(f",\n                 {e} AS {c}")
+        sel.append(f"g.{c}")
+    return "".join(agg), "".join(f", {x}" for x in sel)
 
 
 def connect(
@@ -575,8 +629,11 @@ def connect(
     sources: dict[str, dict] | None = None,
     pins: dict | None = None,
     bronze_root: pathlib.Path | None = None,
+    full_silver: dict[str, pa.Table] | None = None,
 ) -> duckdb.DuckDBPyConnection:
-    """Load inputs and resolve; the connection holds every working table."""
+    """Load inputs and resolve; the connection holds every working table. `resolve` reads the matching silver (the
+    committed silver: stage A of SPEC-MODEL 9.1); when `full_silver` is given ({source_id: table}, the full
+    compatibility silver of a re-expressed source), `survive` reads it in place of that source's rows (SPEC-MODEL 10)."""
     sources = sources if sources is not None else config.sources()
     con = duckdb.connect()
     con.create_function("ama_id", ama_id, ["VARCHAR"], "VARCHAR")
@@ -584,7 +641,64 @@ def connect(
     load_sources(con, sources)
     load_xrefs(con, xref_specs(sources), bronze_root)
     resolve(con, pins if pins is not None else load_pins())
+    if full_silver is None and silver_glob is None:
+        full_silver = committed_full_silver()
+    have = {r[0] for r in con.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'silver'").fetchall()}
+    for f in schema.SILVER_FULL:
+        if f.name not in have:  # the model's columns: null for a source that is not re-expressed (unknown)
+            con.execute(f'ALTER TABLE silver ADD COLUMN "{f.name}" {_duck_type(f.type)}')
+    for sid, t in sorted((full_silver or {}).items()):
+        con.register("_full", t)
+        before = con.execute("SELECT count(*) FROM silver WHERE source_id = ?", [sid]).fetchall()[0][0]
+        con.execute("DELETE FROM silver WHERE source_id = ?", [sid]).fetchall()
+        con.execute("INSERT INTO silver BY NAME SELECT * FROM _full WHERE lon IS NOT NULL AND lat IS NOT NULL").fetchall()
+        con.unregister("_full")
+        after = con.execute("SELECT count(*) FROM silver WHERE source_id = ?", [sid]).fetchall()[0][0]
+        if after != before:
+            raise ValueError(f"full silver of {sid}: {after} rows with coordinates, the matching silver has {before}")
     return con
+
+
+def _duck_type(t: pa.DataType) -> str:
+    return {pa.string(): "VARCHAR", pa.list_(pa.string()): "VARCHAR[]", pa.int32(): "INTEGER", pa.float64(): "DOUBLE",
+            pa.float32(): "FLOAT", pa.bool_(): "BOOLEAN"}[t]
+
+
+REEXPRESSED_SITE_SOURCES = ("au_qld_minocc", "au_qld_coal", "au_qld_minocc_db")  # site namespaces of the canonical model
+FULL_SILVER = "silver_full"  # data/silver_full/<source>/: the full compatibility silver, committed so gold rebuilds from git
+
+
+def committed_full_silver() -> dict[str, pa.Table]:
+    root = config.DATA / FULL_SILVER
+    out = {}
+    for d in sorted(p for p in root.iterdir() if p.is_dir()) if root.exists() else []:
+        files = sorted(d.glob("*.parquet"))
+        if files:
+            out[d.name] = pa.concat_tables([pq.read_table(f) for f in files])
+    return out
+
+
+def full_silver_from_model() -> tuple[dict[str, pa.Table], dict]:
+    """The full compatibility silver of each re-expressed site source, from the local canonical layer (`python -m
+    ama.model`); empty when the canonical layer is not built here (gold then equals the stage-A build)."""
+    if not (config.ROOT / "canonical" / "statements").exists():
+        return {}, {}
+    from .model import compat
+    out, counts = {}, {}
+    for sid in REEXPRESSED_SITE_SOURCES:
+        files = sorted(config.silver_dir(sid).glob("*.parquet"))
+        if not files:
+            continue
+        match = pa.concat_tables([pq.read_table(f) for f in files])
+        out[sid], counts[sid] = compat.compat_full(match)
+        d = config.DATA / FULL_SILVER / sid
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "part-0.parquet").write_bytes(transform.to_parquet(out[sid]))
+    from .model import goldcols
+    bases = goldcols.used_bases()
+    (config.DATA / FULL_SILVER / attributes.MODEL_BASES).write_text(
+        json.dumps({str(k): bases[k] for k in sorted(bases)}, indent=1, sort_keys=True) + "\n")
+    return out, counts
 
 
 def build(con: duckdb.DuckDBPyConnection | None = None) -> tuple[pa.Table, pa.Table]:
@@ -1051,7 +1165,10 @@ def main(argv: list[str] | None = None) -> int:
     elif argv:
         print("usage: python -m ama.gold [--report PATH]", file=sys.stderr)
         return 2
-    con = connect()
+    full, counts = full_silver_from_model()
+    con = connect(full_silver=full or None)
+    for sid, c in counts.items():
+        print(f"gold: full silver {sid}: " + " ".join(f"{k}={v}" for k, v in c.items()))
     sites, members = survive(con)
     ids = sites["ama_id"].to_pylist()
     if sites["ama_id"].null_count or len(set(ids)) != len(ids):

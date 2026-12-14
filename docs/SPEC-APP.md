@@ -111,7 +111,42 @@ Rules:
   URLs each, canonical URLs only.
 - Deterministic: the same edition gives byte-identical pages, cards and sitemaps (a test).
 
-**Rendering and cost (D79, D80).** Pages are static. No page content is rendered per request.
+**Rendering and cost (D79, D80, D87).** Index pages are static. **Site pages are rendered per request by the
+Worker from static data shards (D87, 2026-12-14), which replaces the static site HTML and the R2 route below for
+site pages.**
+
+- **Site payload** (`ama.pages`, Python): one JSON object per site of every region (none for a source with
+  `redistribute: false`), presentation-generic, so the renderer knows no attribute: `{"v": 1, "id", "slug",
+  "title", "subtitle"?, "breadcrumbs": [{label, href}], "place": {lat, lon, region}?, "status": {label, tone}?,
+  "notices": [text], "sections": [{"id", "title", "blocks": [...]}], "sources": [{name, licence, attribution, url,
+  retrieved}], "nearby": [{title, href, distance_km}], "explorer_href", "edition"}`. Blocks are only
+  `{"t": "facts", "rows": [{"label", "value", "note"?, "doubtful"?: true, "source"?, "date"?}]}`,
+  `{"t": "table", "caption"?, "columns": [...], "rows": [[...]], "more"?: n}` (at most 50 rows; `more` counts the
+  rest), `{"t": "text", "paras": [...], "attribution"?}`, `{"t": "list", "items": [{"text", "href"?}]}` and
+  `{"t": "note", "text"}`. Values are display strings, already formatted. A value a check flagged carries
+  `doubtful: true` and its wording in `note`; it is never shown as fact. Persons' names and withheld texts
+  (SPEC-MODEL M13, M14) never enter a payload. Sections, their order, labels and wording come from the attribute
+  registry (`catalog/ontology/attributes.yaml` plus the `gold:` columns of `catalog/model/attributes.yaml`), the
+  vocabularies and the related views (`data/gold/views/`).
+- **Shards**: `<assets>/data/sites/<bucket>.json`, each `{ama_id: payload}`, sorted keys, deterministic bytes;
+  `<assets>/data/sites/index.json` gives `{"v": 1, "n": <buckets>, "edition", "sites": <count>}`. The bucket of an
+  id is `int(id[4:7] in base32) mod n`: the three characters after `AMA-` read as a big-endian number in the
+  RFC 4648 alphabet (`A`-`Z` = 0-25, `2`-`7` = 26-31), so Python and TypeScript compute it identically; `n` is
+  chosen by the generator so no shard exceeds about 250 KB, and is printed with the shard count, the largest
+  shard and the total. The pages manifest records each shard's hash; a run rewrites only changed shards.
+  Shard files are named by the bucket in decimal without padding (`<assets>/data/sites/17.json`); a shard's keys
+  are the full upper-case id (`AMA-XXXXXXXXXX`), sorted. A site's URL is `/<base>-<slug>-<id10>`, where `id10` is
+  the ten characters after `AMA-` in lower case (`/<base>-<id10>` for a site with no description); the payload's
+  `slug` is the description part alone. Measured 2026-12-14: n = 4,831 shards, largest 249,848 bytes, total
+  597,972,675 bytes for 136,376 payloads, about 7 minutes to generate. A payload may carry `"key_facts": [{label,
+  value, doubtful?}]` (at most 6, in the order primary commodity, status, kind of site, depth, years worked,
+  production or resource, document count, as the site has them).
+- **Worker** (TypeScript, `apps/web`): resolves the trailing id of `/<base>-<slug>-<id>` (redirecting to the
+  payload's `slug` when the description differs), reads the shard, renders the fixed template, and caches at the
+  edge; an unknown id is a `no-store` 404. Fixtures for the renderer are in `apps/web/test/fixtures/site/`.
+- Index pages and sitemaps stay static files; index pages link every site, and the sitemaps list every site with
+  a page (50,000 URLs per file). The static site HTML files and the 17,000-page budget are retired once the
+  renderer lands. What follows about R2 applies to nothing at present and is kept for list pages.
 
 - **Generator** (`ama.pages`): deterministic templates over gold. For every page it records a
   content hash (the page's inputs, the template version and the edition's schema version) in a
@@ -421,3 +456,36 @@ file `ama.pages` writes is git-ignored (a committed copy would go stale when `si
 another pull request); `@tanstack/react-table` and `react-virtual` are left out of
 `package.json` until the slice that uses them. Production still needs the owner's Cloudflare steps
 listed in the slice 1 handoff.
+
+**D87, the Worker side (2026-12-14).** For a GET or HEAD on `/<base>-<description>-<id>` the Worker
+(`apps/web/src/site/handler.ts`) reads `<assets>/data/sites/index.json` (once per isolate) for `n`, computes the bucket
+of `AMA-<ID>` (`apps/web/src/site/bucket.ts`, the twin of `ama.sitepayload.bucket`, with shared vectors), reads that
+shard through the ASSETS binding, renders the payload with a plain string renderer (`render.ts`, no React; block types
+`facts`, `table`, `text`, `list`, `note`; with four or more sections a section nav; a section of more than twelve table
+and fact rows collapsed under its heading in `<details>`; another payload version renders a plain noindex fallback)
+and answers (the shard files are named `<bucket>.json` with the bucket in decimal):
+
+- **200** with `Cache-Control: public, max-age=300, s-maxage=86400` and `ETag: "<edition>-<id>"` (`-n` added off the
+  canonical host, where the page also carries `noindex` and `X-Robots-Tag: noindex`). Why: the URL carries no edition,
+  so nothing may be cached forever; the edge keeps a page a day, so a new edition reaches every page within a day of its
+  deploy without a purge, and crawlers are served from the edge after the first render; browsers revalidate after five
+  minutes and get a 304 from the ETag, which costs no render. A matching `If-None-Match` gets 304.
+- **301** to the canonical URL (query kept, `public, max-age=86400`) when the description differs or the id is upper case.
+- **404** with `no-store` when the shard or the id is missing.
+- A missing or unreadable `index.json` makes every site URL a 404 (`no-store`) and is read again on the next request.
+
+**The page (owner, 2026-12-14: "engaging, polished, visual, not walls of text and tables").** A hero with the name,
+status, region and lede beside an inline SVG locator (a coarse outline of Australia, schematic, about seventy points, in
+`src/site/locator.ts`; no request); the first facts block as key-fact tiles; a sticky section nav; sections as cards, long ones
+collapsed; facts as label and value cards, a doubtful one hatched and flagged with its note; lists as chips; long
+paragraphs open in place; nearby sites with distance bars. **Live map** (owner, 2026-12-14, amends D79's "never a Mapbox request per page view"): a Mapbox GL band at the head of the
+page, centred on the site, satellite with labels and places in 3D terrain, a relief (hillshade) view and a terrain map,
+switched by buttons. A small fixed inline script starts it only when the explorer's `config.json` names Mapbox with its
+public token (the explorer's own switch); without it, or without JavaScript, the band stays hidden. One map load per page
+view by a browser that runs JavaScript (crawlers mostly do not). Australian LiDAR (Geoscience Australia) as an overlay is
+not built: its services refused requests from the build machine (CloudFront 403), so no endpoint was verified.
+
+No site id is bundled into the Worker (the `canonical.json` lookup is gone). Parsed shards are kept in the isolate (eight
+at most, keyed by edition and path). The `<assets>` folder is `<base>-assets`, as in the registry. A static file matching
+a site URL is served before the Worker runs, so the data step must write no site HTML files. Slugs beginning `vip` are
+never site pages.

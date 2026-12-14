@@ -1,0 +1,301 @@
+{
+ "case": "mine_status null (status UNKNOWN)",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "588363"
+  ],
+  "own_sites": [
+   "588363"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:588363",
+    "relation": "site_place",
+    "role": null,
+    "to_id": "ama://place/au-qld/map_sheet/sheet100k-7763"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "commodity",
+    "emit_key": "AG",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"AG\",\"term_match\":\"exact\",\"term_source_code\":\"AG\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity",
+    "emit_key": "AU",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"AU\",\"term_match\":\"exact\",\"term_source_code\":\"AU\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity",
+    "emit_key": "PB",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"PB\",\"term_match\":\"exact\",\"term_source_code\":\"PB\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity",
+    "emit_key": "ZN",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"ZN\",\"term_match\":\"exact\",\"term_source_code\":\"ZN\",\"term_vocab\":\"commodity\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "AG",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"AG\",\"term_match\":\"source\",\"term_source_code\":\"AG\",\"term_vocab\":\"au_qld_miningresources.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "AU",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"AU\",\"term_match\":\"source\",\"term_source_code\":\"AU\",\"term_vocab\":\"au_qld_miningresources.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "PB",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"PB\",\"term_match\":\"source\",\"term_source_code\":\"PB\",\"term_vocab\":\"au_qld_miningresources.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "commodity_codes",
+    "emit_key": "ZN",
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"ZN\",\"term_match\":\"source\",\"term_source_code\":\"ZN\",\"term_vocab\":\"au_qld_miningresources.commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "exploration_status",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"ABANDONED\",\"term_match\":\"exact\",\"term_source_code\":\"ABANDONED PROSPECT\",\"term_vocab\":\"exploration_status\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "exposure_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_match\":\"none\",\"term_source_code\":\"OUTCROP\",\"term_vocab\":\"source-coded, crosswalked to working_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "locality",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"x_kind\":\"LOCALITY\",\"x_lang\":\"en\",\"x_text\":\"5KM SE OF CARDROSS\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "location_method",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"PUBLISHED_REPORT\",\"term_match\":\"exact\",\"term_source_code\":\"REPORT (PUBLISHED)\",\"term_vocab\":\"location_method\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "name",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"n_folded\":\"paradox prospect\",\"n_kind\":\"preferred\",\"n_lang\":\"en\",\"n_script\":\"Latn\",\"n_text\":\"PARADOX PROSPECT\"}",
+    "value_type": "name"
+   },
+   {
+    "attribute": "position",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"g_accuracy_m\":100.0,\"g_crs\":\"EPSG:4283\",\"g_represents\":\"SITE_CENTRE\",\"g_wkb\":\"01010000006c82a28b03056240a06a91ade10e31c0\",\"g_wkb_wgs84\":\"01010000006c82a28b03056240a06a91ade10e31c0\"}",
+    "value_type": "geometry"
+   },
+   {
+    "attribute": "primary_commodity_code",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"term_code\":\"ZN\",\"term_match\":\"source\",\"term_source_code\":\"Zn\",\"term_vocab\":\"au_qld_miningresources.primary_commodity_code\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "record_created",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"t_from\":\"2014-10-16\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "record_updated",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:588363",
+    "value": "{\"t_from\":\"2014-10-16\",\"t_precision\":\"day\"}",
+    "value_type": "time"
+   }
+  ]
+ },
+ "input": [
+  {
+   "_crs": "EPSG:7844",
+   "_geometry": {
+    "__bytes__": "AQEAAABsgqKLAwViQKBqka3hDjHA"
+   },
+   "_lat": -17.058131073000027,
+   "_lon": 144.15668279399995,
+   "_ord": null,
+   "_row": "21094",
+   "all_commodities": "Zn(unk);Pb(unk);Au(unk);Ag(unk)",
+   "contact": "geological_info@dnrm.qld.gov.au",
+   "date_current": {
+    "__datetime__": "2014-10-16T00:00:00+00:00"
+   },
+   "date_recorded": {
+    "__datetime__": "2014-10-16T00:00:00+00:00"
+   },
+   "deposit_size": null,
+   "easting": 197338,
+   "explore_status": "ABANDONED PROSPECT",
+   "exposure_type": "OUTCROP",
+   "group_code": null,
+   "group_name": null,
+   "latitude": -17.058131,
+   "loc_accuracy": 100,
+   "loc_method": "REPORT (PUBLISHED)",
+   "longitude": 144.156683,
+   "main_commodity": "ZINC",
+   "main_commodity_code": "Zn",
+   "main_occur_size": null,
+   "main_occur_size_def": null,
+   "mine_status": null,
+   "northing": 8111809,
+   "objectid": 21094,
+   "occur_name": "PARADOX PROSPECT",
+   "sheet_100_name": "MUNGANA",
+   "sheet_100_no": 7763,
+   "site_locality": "5KM SE OF CARDROSS",
+   "site_no": 588363,
+   "site_type": "MINERAL OCCURRENCE - GEOLOGICAL DATA ADDITIONAL",
+   "work_extent": null,
+   "work_extent_comments": null,
+   "zone": 55
+  }
+ ],
+ "key": "588363",
+ "mapping_version": 1,
+ "n": 8,
+ "product": "au_qld_miningresources",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "12",
+ "table_id": "12"
+}

@@ -19,7 +19,8 @@
   "withheld_by_licence",
   "no_rule_yet",
   "budget_reached",
-  "publisher_count_mismatch"
+  "publisher_count_mismatch",
+  "no_subject"
  ],
  "tables": {
   "10": {
@@ -42,6 +43,18 @@
     {
      "count": 171,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 171
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -67,6 +80,16 @@
      "count": 24,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 24,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 24,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -90,6 +113,16 @@
     {
      "count": 33,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 33,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 33,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -115,6 +148,16 @@
      "count": 16,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 16,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 16,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -138,6 +181,16 @@
     {
      "count": 221,
      "stage": "staged",
+     "stopped": {}
+    },
+    {
+     "count": 221,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 221,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -163,6 +216,16 @@
      "count": 52,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 52,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 52,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -187,6 +250,16 @@
      "count": 21380,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 21380,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 21380,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -210,6 +283,18 @@
     {
      "count": 747,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 747
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -234,6 +319,18 @@
     {
      "count": 105,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 105
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -258,6 +355,18 @@
     {
      "count": 15317,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 15317
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -282,6 +391,18 @@
     {
      "count": 5209,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 5209
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -306,6 +427,18 @@
     {
      "count": 456,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 456
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -331,6 +464,16 @@
      "count": 61,
      "stage": "staged",
      "stopped": {}
+    },
+    {
+     "count": 61,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 61,
+     "stage": "resolved",
+     "stopped": {}
     }
    ]
   },
@@ -354,6 +497,18 @@
     {
      "count": 0,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 0
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -378,6 +533,18 @@
     {
      "count": 0,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 0
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -402,6 +569,18 @@
     {
      "count": 0,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 0
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -426,6 +605,18 @@
     {
      "count": 0,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 0
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -450,6 +641,18 @@
     {
      "count": 166,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 166
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -474,6 +677,18 @@
     {
      "count": 2,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 2
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -498,6 +713,18 @@
     {
      "count": 166,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 166
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -522,6 +749,18 @@
     {
      "count": 173,
      "stage": "staged",
+     "stopped": {
+      "excluded_table": 173
+     }
+    },
+    {
+     "count": 0,
+     "stage": "mapped",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "resolved",
      "stopped": {}
     }
    ]
@@ -532,7 +771,9 @@
   "rows_by_stage": {
    "discovered": 44299,
    "fetched": 44299,
+   "mapped": 21787,
    "persisted": 44299,
+   "resolved": 21787,
    "staged": 44299
   },
   "tables": 21

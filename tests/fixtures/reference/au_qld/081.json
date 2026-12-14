@@ -1,0 +1,267 @@
+{
+ "case": "text kind ABORIGINAL SIGNIFICANT SITE",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "490997"
+  ],
+  "own_sites": [
+   "490997"
+  ]
+ },
+ "expected": {
+  "relations": [],
+  "statements": [
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": "publish:false",
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:490997",
+    "value": "{\"x_kind\":\"SIGNIFICANCE\",\"x_lang\":\"en\",\"x_text\":\"[withheld]\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:490997",
+    "value": "{\"x_kind\":\"REMARKS\",\"x_lang\":\"en\",\"x_text\":\"The Vera-Nancy discovery has significantly enhanced the prospectivity of the Pajingo veinfield. Gold resources and past production exceed two million ounces, and exploration of the area is only in the very early stages. The Vera-Nancy deposit was discovered in 1995 after 12 years of exploration. The discovery cost was calculated as A$12.50/oz while the discovery cost for the Vera South deposit was A$6.50.oz. Gold grades are restricted to dilational zones in the structure where epithermal fluids have boiled. Vera South vein has mineralised vertical extent of >600m.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:490997",
+    "value": "{\"x_kind\":\"SITE_CONDITIONS\",\"x_lang\":\"en\",\"x_text\":\"The climate is subtropical with an average annual rainfall of 660mm and an average evaporation rate of 2200mm. Vegetation is largely eucalypt-acacia open woodland.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:490997",
+    "value": "{\"x_kind\":\"SUMMARY\",\"x_lang\":\"en\",\"x_text\":\"The regional geology of the Pajingo area is poorly understood due to limited work and extensive cover. Vera-Nancy is hosted by a major structure striking south-east and dipping steeply to the south-west. Fine gold and electrum occur in quartz and chalcedony veins enclosed by a halo of silicification and brecciation that is commonly strongly pyritic. The Vera-Nancy structure hosts a number of orebodies. Mining has been carried out on the Nancy North, Nancy, Vera North, Venue, Vera, Vera South and Jandam orebodies. Exploration has defined extensions to the mineralisation at Anne, Zed, Sonia, Bunty and Moonstar. North Queensland Metals Limited (60%) and Heemskirk Consolidated (40%) executed a Sale Purchase Agreement for the Pajingo Gold Mine and took control of the mine from 30 December 2007. Underground mining recommenced on 7 January 2008. The first gold pour of 119kg of dore (~50% Au/50% Ag) was completed under the new operators at the end of January 2008. Upgraded resource figures were announced in March 2008, based on the Zed, Sonia and Bunty orebodies and the Bell Vein. The mine switched from contractor mining to owner mining in the December 2008 quarter. In the second quarter of July 2009, gold production was constrained by increased dilution on the current sequence of underground stopes. This is being addressed by the introduction of more appropriate equipment and revised mining methods. Oxide ore from NQM's Dotswood mine was introduced in the second quarter of 2009 to test the ability of the processing plant to handle higher throughput. Up to 200,000tpa could be brought in from new sources while maintaining annual throuhput of >500,000t. Drilling in 2010 confirmed the eastern extension of the current mining area at Jandam along strike. Potential also exists for the development of a new orebody below and to the west of the mined out Anne orebody. Sept 2010 Conquest Mining Ltd announced acquiring 40% interest in the Pajingo JV from Heemskirk Cons Ltd. (NQM, a subsidary of Conquest holds 60% and manages the Pajingo operations) Sept 2010 exploration on underground drilling on \\\"Faith\\\" and \\\"Zed\\\" orebodies continues to deliver impressive results: Average width and grade of Faith development channel samples to date is 2.3m @ 16.8g/t Au (BR9609). Sept 2010: Start of open pit work delayed by environmental licence approval but is now ready to commence in mid-October. The pit is designed to extract a Probable Reserve of 118000t @ 2.75g/t for 10400oz Au (BR9609). Evolution sold Pajingo in August 2016 to Minjar Gold Pty Limited, including the surrounding tenements.\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "The climate is subtropical with an average annual rainfall of 660mm and an average\nevaporation rate of 2200mm. Vegetation is largely eucalypt-acacia open woodland.",
+   "Type of Text": "VEGETATION AT SITE",
+   "_ord": 38086,
+   "_row": "21429fda24acb1adc7323d5d179ec539"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "Gold grades are restricted to dilational zones in the structure where epithermal fluids have boiled. Vera South vein has mineralised vertical extent of >600m.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 38079,
+   "_row": "491f81f383806541a6303ce7e6a683da"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "Sept 2010: Start of open pit work delayed by environmental licence approval but is now ready to commence in mid-October. The pit is designed to extract a Probable Reserve of 118000t @ 2.75g/t for 10400oz Au (BR9609).",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38095,
+   "_row": "4b49ad5c86272ee6a5d5fb759a92fb67"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "Evolution sold Pajingo in August 2016 to Minjar Gold Pty Limited, including the surrounding tenements.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38096,
+   "_row": "4ecad6126fa27c8dd08bae42affd104f"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "Sept 2010 exploration on underground drilling on \"Faith\" and \"Zed\" orebodies continues to deliver impressive results: Average width and grade of Faith development channel samples to date is 2.3m @ 16.8g/t Au (BR9609).",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38094,
+   "_row": "504d4e744da9ffde78d9fbba852cfaa9"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "In the second quarter of July 2009, gold production was constrained by increased dilution on the current sequence of underground stopes. This is being addressed by the introduction of more appropriate equipment and revised mining methods.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38090,
+   "_row": "506886d43529fa32a32904afedf31d14"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "The Vera-Nancy structure hosts a number of orebodies. Mining has been carried out on the Nancy North, Nancy, Vera North, Venue, Vera, Vera South and Jandam orebodies.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38082,
+   "_row": "5acc72947627a54b02dcb4123ed4d853"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "Exploration has defined extensions to the mineralisation at Anne, Zed, Sonia, Bunty and Moonstar.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38083,
+   "_row": "62e57750f0aad5128e2a79024cf6ff81"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "The mine switched from contractor mining to owner mining in the December 2008 quarter.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38089,
+   "_row": "656eb99d9a6858a5a5ca842e5e0d49e1"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "Fine gold and electrum occur in quartz and chalcedony veins enclosed by a halo of silicification and brecciation that is commonly strongly pyritic.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38081,
+   "_row": "81b7b7c30ede8481c4395bfa76561a17"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "www.nqm.com.au (old); www.evolutionmining.com.au (old) http://www.minjargold.com.au/",
+   "Type of Text": "WEB PAGE ADDRESS",
+   "_ord": 38084,
+   "_row": "8c7e42b89ceae49e1f0a51c39803eabf"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "North Queensland Metals Limited (60%) and Heemskirk Consolidated (40%) executed a Sale Purchase Agreement for the Pajingo Gold Mine and took control of the mine from 30 December 2007. Underground mining recommenced on 7 January 2008.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38087,
+   "_row": "8d261c00c3ee69126a84650c7c8d5933"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "[withheld]",
+   "Type of Text": "ABORIGINAL SIGNIFICANT SITE",
+   "_ord": 38085,
+   "_row": "8d6ffb15cfa58e9d18daf0fb3992ad81"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "The Vera-Nancy discovery has significantly enhanced the prospectivity of the Pajingo veinfield. Gold resources and past production exceed two million ounces, and exploration of the area is only in the very early stages.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 38077,
+   "_row": "97b12434c75672b0cee29f3c34570c10"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "The Vera-Nancy deposit was discovered in 1995 after 12 years of exploration. The discovery cost was calculated as A$12.50/oz while the discovery cost for the Vera South deposit was A$6.50.oz.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 38078,
+   "_row": "99cd1bab36ad7654eaf84ed9ae879dbc"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "Oxide ore from NQM's Dotswood mine was introduced in the second quarter of 2009 to test the ability of the processing plant to handle higher throughput. Up to 200,000tpa could be brought in from new sources while maintaining annual throuhput of >500,000t.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38091,
+   "_row": "9bde1f5dc05a0856d730c416b7864534"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "Drilling in 2010 confirmed the eastern extension of the current mining area at Jandam along strike. Potential also exists for the development of a new orebody below and to the west of the mined out Anne orebody.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38092,
+   "_row": "9ca6ef5f247b26f9e17635f0396c8e55"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "The first gold pour of 119kg of dore (~50% Au/50% Ag) was completed under the new operators at the end of January 2008. Upgraded resource figures were announced in March 2008, based on the Zed, Sonia and Bunty orebodies and the Bell Vein.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38088,
+   "_row": "b165fe883f8779bd10d772e3ab058bb3"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "Sept 2010 Conquest Mining Ltd announced acquiring 40% interest in the Pajingo JV from Heemskirk Cons Ltd. (NQM, a subsidary of Conquest holds 60% and manages the Pajingo operations)",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38093,
+   "_row": "c11ec948649463e524ca0a6a0d882839"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PAJINGO - VERA-NANCY",
+   "SITE_NO": 490997,
+   "TEXT": "The regional geology of the Pajingo area is poorly understood due to limited work and extensive cover. Vera-Nancy is hosted by a major structure striking south-east and dipping steeply to the south-west.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38080,
+   "_row": "e66045b955097f271675124f54a13f08"
+  }
+ ],
+ "key": "490997",
+ "mapping_version": 1,
+ "n": 81,
+ "product": "au_qld_minocc_db",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Text",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text"
+}

@@ -8,7 +8,7 @@ import pyarrow as pa
 
 from . import attributes as _attrs
 
-SCHEMA_VERSION = 8  # 8: sites gain depth_m, length_m, width_m (additive; docs/SPEC-ATTRIBUTES.md A1.8b, c). 7: features gain DECLINE, depth_min_m, depth_max_m (additive). 6: value-model companion columns on every attribute (docs/SPEC-UOD.md), appended after the base columns; base columns unchanged. 5: feature entity added (SILVER_FEATURES, GOLD_FEATURES); site columns unchanged. 4: silver gains admin1_reported
+SCHEMA_VERSION = 9  # 9: gold sites gain the canonical model's site columns (docs/SPEC-MODEL.md 9.2), declared by `gold:` in catalog/model/attributes.yaml and appended after `licences` with their companions; has_resource joins gold (additive). 8: 8: sites gain depth_m, length_m, width_m (additive; docs/SPEC-ATTRIBUTES.md A1.8b, c). 7: features gain DECLINE, depth_min_m, depth_max_m (additive). 6: value-model companion columns on every attribute (docs/SPEC-UOD.md), appended after the base columns; base columns unchanged. 5: feature entity added (SILVER_FEATURES, GOLD_FEATURES); site columns unchanged. 4: silver gains admin1_reported
 
 STATUS = [
     "OPERATING",  # producing now
@@ -166,7 +166,25 @@ def _with_companions(base: pa.Schema, entity: str, table: str) -> pa.Schema:
     return pa.schema(list(base) + _attrs.companion_fields(entity, table))
 
 
+_TYPES = {"text": _S, "term": _S, "texts": pa.list_(_S), "terms": pa.list_(_S), "year": pa.int32(), "number": pa.float64(),
+          "flag": pa.bool_(), "count": pa.int32()}
+
+
+def model_fields() -> list[pa.Field]:
+    """Gold value columns of the registry's site attributes that are not in GOLD_SITES_BASE: has_resource and the
+    model's columns (SPEC-MODEL 9.2), in registry order."""
+    base = set(GOLD_SITES_BASE.names)
+    return [pa.field(c, _TYPES[a["type"]]) for a in _attrs.entries("site", "gold") for c in _attrs.columns(a) if c not in base]
+
+
 SILVER = _with_companions(SILVER_BASE, "site", "silver")
-GOLD_SITES = _with_companions(GOLD_SITES_BASE, "site", "gold")
+GOLD_SITES_VALUES = pa.schema(list(GOLD_SITES_BASE) + model_fields())  # gold sites before their companions
+GOLD_SITES = pa.schema(list(GOLD_SITES_BASE) + model_fields() + _attrs.companion_fields("site", "gold"))
+# The full compatibility silver of a re-expressed source (data/silver_full/, SPEC-MODEL 9.1): silver plus the value
+# columns gold reads for the model's attributes and their companions (no __member: that is gold's).
+_MODEL_SILVER = [a for a in _attrs.attributes("site", "gold") if a.get("model_attribute") and a["survivorship"] != "derived_at_gold"]
+SILVER_FULL = pa.schema(list(SILVER) + [pa.field(a["id"], _TYPES[a["type"]]) for a in _MODEL_SILVER]
+                        + [pa.field(n, pa.float32() if n.endswith(_attrs.CONF) else pa.int32() if n.endswith(_attrs.BASIS) else _S)
+                           for a in _MODEL_SILVER for n in _attrs.companion_names(a, "site", "silver")])
 SILVER_FEATURES = _with_companions(SILVER_FEATURES_BASE, "feature", "silver")
 GOLD_FEATURES = _with_companions(GOLD_FEATURES_BASE, "feature", "gold")

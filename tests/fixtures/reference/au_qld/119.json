@@ -1,0 +1,233 @@
+{
+ "case": "old tenure list (GML n,n)",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "38080"
+  ],
+  "own_sites": [
+   "38080"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:38080",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/gml-10"
+   },
+   {
+    "from_id": "au_qld_minocc:38080",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/gml-24"
+   },
+   {
+    "from_id": "au_qld_minocc:38080",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-2874"
+   },
+   {
+    "from_id": "au_qld_minocc:38080",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-812"
+   },
+   {
+    "from_id": "au_qld_minocc:38080",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/mla-784"
+   },
+   {
+    "from_id": "au_qld_minocc:38080",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/mla-792"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "location_method",
+    "emit_key": null,
+    "note": "accuracy_m=50",
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:38080",
+    "value": "{\"term_code\":\"FIELD_INSPECTION\",\"term_match\":\"exact\",\"term_source_code\":\"Field inspection/50m\",\"term_vocab\":\"location_method\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:38080",
+    "value": "{\"x_kind\":\"LOCATION_NOTE\",\"x_lang\":\"en\",\"x_text\":\"Field inspection/50m\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:38080",
+    "value": "{\"x_kind\":\"REMARKS\",\"x_lang\":\"en\",\"x_text\":\"Three distinct lines of workings were worked on the Boomerang PC Claim. The mine was worked by the Starcke United Gold Mining Co. from 1907 to 1913. Operations were suspended in 1909, but some rich ore was taken from the shafts in 1911. M.Hoy currently h olds ML 2874 which was granted in 1980. Hoy set up a small battery with a 5 t/day capacity & obtained ore from the Boomerang, Last Hit and Rio Tinto mines. Hoy sank the 'George Alcorn' shaft to 15.2m depth on the Boomerang line and obtained some stone wi th visible gold. He excavated a drive towards the old Boomerang main shaft. The old workings on the main reef comprised shafts to 27.4m depth and drives at the 9.1m & 23.8m levels. Ore was stoped from above the 9.1 m level; some rich ore was taken from the 16.7 m level. Veins in the area crosscut a prominent quartz-feldspar dacite porphyry dyke. The trend of the veins changes from east-southeast to southeast on the western side of the dyke to northeast to east-northeast on the eastern side of the dyke. Some offsetting of the dyke occurs along veins. The main reef is on the eastern side of the dyke, trends east-southeast for 20 m, then bends to the east-northeast and frays out with in 20 m. The reef dips 80 degrees north. The No.2 reef is 12 m north of the main reef at the main shaft. It is 0.15 to 0.30 m wide, strikes 100 degrees, and dips 80 degrees north. The quartz is euhedral and contains inclusions of country rock. Breccia textures are common in the mullock. The footwall comprises dark micaceous lithic (?tuffaceous) sandstone striking south-southeast. Porphyry forms the hanging wall. The No.3 reef is an east-trending leader in porphyry. A small bunch of payable qua rtz was worked. The No.2 reef had good prospects at the surface, but little gold was obtained at depth. Most of the production has come from the main reef. The quartz is most highly auriferous where it is milky and especially where black laminae are numerous. A selected grab sample of mullock (GS125/90) assayed 3.7 ppm Au and <0.7 ppm Ag.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:38080",
+    "value": "{\"x_kind\":\"TENURE_HISTORY\",\"x_lang\":\"en\",\"x_text\":\"ML 2874 (GML 10,24; ML 812; MLA 784,792).\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "Breccia textures are common in the mullock. The footwall comprises dark micaceous lithic (?tuffaceous) sandstone striking south-southeast. Porphyry forms the hanging wall. The No.3 reef is an east-trending leader in porphyry. A small bunch of payable qua",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 4478,
+   "_row": "295325cceecc073b43026a77ab1f4453"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "Field inspection/50m",
+   "Type of Text": "LOCATION ACCURACY (MINOCC)",
+   "_ord": 4481,
+   "_row": "483faeab370d8286a225ae9c9be23490"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "th visible gold. He excavated a drive towards the old Boomerang main shaft. The old workings on the main reef comprised shafts to 27.4m depth and drives at the 9.1m & 23.8m levels.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 4474,
+   "_row": "53dc5934118d0c092b96a5a66b58e507"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "  numerous. A selected grab sample of mullock (GS125/90) assayed 3.7 ppm Au and <0.7 ppm Ag.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 4480,
+   "_row": "5ba4c0a326cb17eb5a49f56e0b3b55b0"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "Ore was stoped from above the 9.1 m level; some rich ore was taken from the 16.7 m level. Veins in the area crosscut a prominent quartz-feldspar dacite porphyry dyke. The trend of the veins changes from east-southeast to southeast on the western side of",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 4475,
+   "_row": "627120a5c3f1845cb24a60a1272f928e"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "rtz was worked. The No.2 reef had good prospects at the surface, but little gold was obtained at depth. Most of the production has come from the main reef. The quartz is most highly auriferous where it is milky and especially where black laminae are",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 4479,
+   "_row": "6678fe320382e5127f67856a74d12789"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "in 20 m. The reef dips 80 degrees north. The No.2 reef is 12 m north of the main reef at the main shaft. It is 0.15 to 0.30 m wide, strikes 100 degrees, and dips 80 degrees north. The quartz is euhedral and contains inclusions of country rock.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 4477,
+   "_row": "82ab7df5b5bde89eab41b385b7ac4c77"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "Three distinct lines of workings were worked on the Boomerang PC Claim. The mine was worked by the Starcke United Gold Mining Co. from 1907 to 1913. Operations were suspended in 1909, but some rich ore was taken from the shafts in 1911. M.Hoy currently h",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 4472,
+   "_row": "bd16a2f185f74058a6a4e7bf21d75647"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "ML 2874 (GML 10,24; ML 812; MLA 784,792).",
+   "Type of Text": "OLD MINING TENURE INFORMATION",
+   "_ord": 4482,
+   "_row": "bd6412f14a8b7532122062bfc8bf3027"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "olds ML 2874 which was granted in 1980. Hoy set up a small battery with a 5 t/day capacity & obtained ore from the Boomerang, Last Hit and Rio Tinto mines. Hoy sank the 'George Alcorn' shaft to 15.2m depth on the Boomerang line and obtained some stone wi",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 4473,
+   "_row": "d13e328324dc7057e81a78523d2a9d8b"
+  },
+  {
+   "MAIN_OCCUR_NAME": "BOOMERANG",
+   "SITE_NO": 38080,
+   "TEXT": "the dyke to northeast to east-northeast on the eastern side of the dyke. Some offsetting of the dyke occurs along veins. The main reef is on the eastern side of the dyke, trends east-southeast for 20 m, then bends to the east-northeast and frays out with",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 4476,
+   "_row": "e95868d94e78d8534973eebad52cf6e2"
+  }
+ ],
+ "key": "38080",
+ "mapping_version": 1,
+ "n": 119,
+ "product": "au_qld_minocc_db",
+ "rule": "old_tenure_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Text",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text"
+}

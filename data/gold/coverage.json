@@ -4,92 +4,92 @@
    "all": {
     "admin1": {
      "grade": {
-      "high": 232208
+      "high": 243643
      },
-     "n": 232208,
+     "n": 243643,
      "provenance": {
-      "source": 232208
+      "source": 243643
      }
     },
     "country": {
      "grade": {
-      "high": 232208
+      "high": 243643
      },
-     "n": 232208,
+     "n": 243643,
      "provenance": {
-      "source": 232208
+      "source": 243643
      }
     },
     "depth_m": {
      "grade": {
       "high": 6139
      },
-     "n": 232208,
+     "n": 243643,
      "provenance": {
       "source": 6139,
-      "unknown": 226069
+      "unknown": 237504
      }
     },
     "depth_max_m": {
      "grade": {
       "high": 121908
      },
-     "n": 232208,
+     "n": 243643,
      "provenance": {
       "source": 121908,
-      "unknown": 110300
+      "unknown": 121735
      }
     },
     "depth_min_m": {
      "grade": {
       "high": 125337
      },
-     "n": 232208,
+     "n": 243643,
      "provenance": {
       "source": 125337,
-      "unknown": 106871
+      "unknown": 118306
      }
     },
     "feature_type": {
      "grade": {
-      "high": 232208
+      "high": 243643
      },
-     "n": 232208,
+     "n": 243643,
      "provenance": {
-      "source": 232208
+      "source": 243643
      }
     },
     "position": {
      "grade": {
-      "high": 223863
+      "high": 235298
      },
-     "n": 232208,
+     "n": 243643,
      "provenance": {
-      "source": 223863,
+      "source": 235298,
       "unknown": 8345
      }
     },
     "remediation_status": {
      "grade": {
-      "high": 30964
+      "high": 33937
      },
-     "n": 232208,
+     "n": 243643,
      "provenance": {
-      "source": 30964,
-      "unknown": 201244
+      "source": 33937,
+      "unknown": 209706
      }
     },
     "site_link": {
      "grade": {
-      "high": 7003,
-      "low": 38983,
-      "medium": 108202
+      "high": 8303,
+      "low": 40309,
+      "medium": 114168
      },
-     "n": 232208,
+     "n": 243643,
      "provenance": {
-      "derived": 147185,
-      "source": 7003,
-      "unknown": 78020
+      "derived": 154477,
+      "source": 8303,
+      "unknown": 80863
      }
     }
    },
@@ -97,83 +97,83 @@
     "AU-QLD": {
      "admin1": {
       "grade": {
-       "high": 10439
+       "high": 21874
       },
-      "n": 10439,
+      "n": 21874,
       "provenance": {
-       "source": 10439
+       "source": 21874
       }
      },
      "country": {
       "grade": {
-       "high": 10439
+       "high": 21874
       },
-      "n": 10439,
+      "n": 21874,
       "provenance": {
-       "source": 10439
+       "source": 21874
       }
      },
      "depth_m": {
       "grade": {},
-      "n": 10439,
+      "n": 21874,
       "provenance": {
-       "unknown": 10439
+       "unknown": 21874
       }
      },
      "depth_max_m": {
       "grade": {},
-      "n": 10439,
+      "n": 21874,
       "provenance": {
-       "unknown": 10439
+       "unknown": 21874
       }
      },
      "depth_min_m": {
       "grade": {},
-      "n": 10439,
+      "n": 21874,
       "provenance": {
-       "unknown": 10439
+       "unknown": 21874
       }
      },
      "feature_type": {
       "grade": {
-       "high": 10439
+       "high": 21874
       },
-      "n": 10439,
+      "n": 21874,
       "provenance": {
-       "source": 10439
+       "source": 21874
       }
      },
      "position": {
       "grade": {
-       "high": 2094
+       "high": 13529
       },
-      "n": 10439,
+      "n": 21874,
       "provenance": {
-       "source": 2094,
+       "source": 13529,
        "unknown": 8345
       }
      },
      "remediation_status": {
       "grade": {
-       "high": 10398
+       "high": 13371
       },
-      "n": 10439,
+      "n": 21874,
       "provenance": {
-       "source": 10398,
-       "unknown": 41
+       "source": 13371,
+       "unknown": 8503
       }
      },
      "site_link": {
       "grade": {
-       "high": 5102,
-       "low": 195,
-       "medium": 925
+       "high": 6402,
+       "low": 1521,
+       "medium": 6891
       },
-      "n": 10439,
+      "n": 21874,
       "provenance": {
-       "derived": 1120,
-       "source": 5102,
-       "unknown": 4217
+       "derived": 8412,
+       "source": 6402,
+       "unknown": 7060
       }
      }
     },
@@ -360,158 +360,510 @@
    "all": {
     "admin1": {
      "grade": {
-      "high": 124552
+      "high": 124965
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "source": 124552,
+      "source": 124965,
       "unknown": 12011
      }
     },
     "alt_names": {
      "grade": {
-      "high": 8812
+      "high": 8905
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
+      "derived": 93,
       "source": 8812,
-      "unknown": 127751
+      "unknown": 128071
+     }
+    },
+    "alteration": {
+     "grade": {
+      "high": 4395
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 4395,
+      "unknown": 132581
      }
     },
     "commodity_codes": {
      "grade": {
-      "high": 82047,
+      "high": 82456,
       "medium": 19540
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "source": 101587,
-      "unknown": 34976
+      "source": 101996,
+      "unknown": 34980
+     }
+    },
+    "commodity_groups": {
+     "grade": {
+      "high": 21786
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 21786,
+      "unknown": 115190
+     }
+    },
+    "commodity_size_classes": {
+     "grade": {
+      "high": 21376
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 21376,
+      "unknown": 115600
+     }
+    },
+    "commodity_symbols": {
+     "grade": {
+      "high": 21786
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 21786,
+      "unknown": 115190
      }
     },
     "country": {
      "grade": {
-      "high": 135963
+      "high": 136376
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "source": 135963,
+      "source": 136376,
       "unknown": 600
+     }
+    },
+    "deposit_expression": {
+     "grade": {
+      "high": 4638
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 4638,
+      "unknown": 132338
+     }
+    },
+    "deposit_form": {
+     "grade": {
+      "high": 17513
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 17513,
+      "unknown": 119463
+     }
+    },
+    "deposit_model": {
+     "grade": {
+      "high": 15943,
+      "medium": 1557
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 17500,
+      "unknown": 119476
+     }
+    },
+    "deposit_model_detail": {
+     "grade": {
+      "high": 15370
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 15370,
+      "unknown": 121606
      }
     },
     "depth_m": {
      "grade": {
-      "high": 9091,
-      "medium": 4034
+      "high": 9090,
+      "medium": 4291
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "derived": 10340,
+      "derived": 10596,
       "source": 2785,
-      "unknown": 123438
+      "unknown": 123595
      }
     },
     "description": {
      "grade": {
-      "high": 14235,
+      "high": 14241,
       "medium": 76
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "source": 14311,
-      "unknown": 122252
+      "source": 14317,
+      "unknown": 122659
      }
     },
     "discovery_year": {
      "grade": {
       "high": 5963
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
       "source": 5963,
-      "unknown": 130600
+      "unknown": 131013
+     }
+    },
+    "document_count": {
+     "grade": {
+      "high": 18582
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 18582,
+      "unknown": 118394
+     }
+    },
+    "era": {
+     "grade": {
+      "high": 5963
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 5963,
+      "unknown": 131013
+     }
+    },
+    "exploration_status": {
+     "grade": {
+      "high": 5182
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 5182,
+      "unknown": 131794
+     }
+    },
+    "exposure_type": {
+     "grade": {
+      "high": 21782
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 21782,
+      "unknown": 115194
+     }
+    },
+    "field_checked": {
+     "grade": {
+      "high": 461
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 461,
+      "unknown": 136515
+     }
+    },
+    "first_worked_year": {
+     "grade": {
+      "high": 5279
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 5279,
+      "unknown": 131697
      }
     },
     "has_production": {
      "grade": {
-      "high": 8801
+      "high": 13938
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
+      "derived": 5137,
       "source": 8801,
-      "unknown": 127762
+      "unknown": 123038
+     }
+    },
+    "has_resource": {
+     "grade": {
+      "high": 9619
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 818,
+      "source": 8801,
+      "unknown": 127357
+     }
+    },
+    "host_ages": {
+     "grade": {
+      "high": 17863
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 17863,
+      "unknown": 119113
+     }
+    },
+    "host_lithology": {
+     "grade": {
+      "high": 16486
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 16486,
+      "unknown": 120490
+     }
+    },
+    "host_units": {
+     "grade": {
+      "high": 17873
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 17873,
+      "unknown": 119103
+     }
+    },
+    "in_current_release": {
+     "grade": {
+      "high": 9
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 9,
+      "unknown": 136967
      }
     },
     "is_legacy": {
      "grade": {
-      "high": 103161,
+      "high": 103574,
       "low": 33402
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "derived": 136563
+      "derived": 136976
+     }
+    },
+    "last_worked_year": {
+     "grade": {
+      "high": 5279
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 5279,
+      "unknown": 131697
      }
     },
     "length_m": {
      "grade": {
-      "high": 10414,
+      "high": 10415,
       "medium": 525
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "derived": 10115,
+      "derived": 10116,
       "source": 824,
-      "unknown": 125624
+      "unknown": 126036
+     }
+    },
+    "locality": {
+     "grade": {
+      "high": 21729
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 21729,
+      "unknown": 115247
+     }
+    },
+    "location_method": {
+     "grade": {
+      "high": 21700
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 1,
+      "source": 21699,
+      "unknown": 115276
+     }
+    },
+    "main_commodity_size": {
+     "grade": {
+      "high": 21346
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 21346,
+      "unknown": 115630
+     }
+    },
+    "mineralisation_age": {
+     "grade": {
+      "high": 11651
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 11651,
+      "unknown": 125325
      }
     },
     "name": {
      "grade": {
-      "high": 131050
+      "high": 131463
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "source": 131050,
+      "source": 131463,
       "unknown": 5513
+     }
+    },
+    "ore_minerals": {
+     "grade": {
+      "high": 16627
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 16627,
+      "unknown": 120349
+     }
+    },
+    "ore_observations": {
+     "grade": {
+      "high": 8197
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 8197,
+      "unknown": 128779
      }
     },
     "position": {
      "grade": {
-      "high": 136563
+      "high": 136976
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "source": 136563
+      "source": 136976
+     }
+    },
+    "primary_commodity": {
+     "grade": {
+      "high": 21786
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 21786,
+      "unknown": 115190
      }
     },
     "primary_commodity_code": {
      "grade": {
-      "high": 30149
+      "high": 30549
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "source": 30149,
-      "unknown": 106414
+      "source": 30549,
+      "unknown": 106427
+     }
+    },
+    "record_created": {
+     "grade": {
+      "high": 21700
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 21700,
+      "unknown": 115276
+     }
+    },
+    "record_updated": {
+     "grade": {
+      "high": 21772
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 21772,
+      "unknown": 115204
+     }
+    },
+    "site_groups": {
+     "grade": {
+      "high": 1016
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 1016,
+      "unknown": 135960
+     }
+    },
+    "site_kind": {
+     "grade": {
+      "high": 406
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 406,
+      "unknown": 136570
+     }
+    },
+    "size_basis": {
+     "grade": {},
+     "n": 136976,
+     "provenance": {
+      "unknown": 136976
+     }
+    },
+    "size_class": {
+     "grade": {
+      "high": 21524
+     },
+     "n": 136976,
+     "provenance": {
+      "source": 21524,
+      "unknown": 115452
      }
     },
     "status": {
      "grade": {
-      "high": 103161
+      "high": 103574
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "source": 103161,
+      "source": 103574,
       "unknown": 33402
+     }
+    },
+    "web_links": {
+     "grade": {
+      "high": 1078
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 1078,
+      "unknown": 135898
      }
     },
     "width_m": {
      "grade": {
-      "high": 8960,
+      "high": 8961,
       "medium": 417
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
-      "derived": 9377,
-      "unknown": 127186
+      "derived": 9378,
+      "unknown": 127598
+     }
+    },
+    "working_realms": {
+     "grade": {
+      "high": 15602
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 15602,
+      "unknown": 121374
      }
     },
     "working_type": {
@@ -519,10 +871,20 @@
       "high": 5558,
       "medium": 1187
      },
-     "n": 136563,
+     "n": 136976,
      "provenance": {
       "source": 6745,
-      "unknown": 129818
+      "unknown": 130231
+     }
+    },
+    "working_types": {
+     "grade": {
+      "high": 15602
+     },
+     "n": 136976,
+     "provenance": {
+      "derived": 15602,
+      "unknown": 121374
      }
     }
    },
@@ -544,6 +906,13 @@
        "unknown": 76
       }
      },
+     "alteration": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
      "commodity_codes": {
       "grade": {
        "high": 76
@@ -553,6 +922,27 @@
        "source": 76
       }
      },
+     "commodity_groups": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "commodity_symbols": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
      "country": {
       "grade": {
        "high": 76
@@ -560,6 +950,34 @@
       "n": 76,
       "provenance": {
        "source": 76
+      }
+     },
+     "deposit_expression": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "deposit_form": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "deposit_model": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "deposit_model_detail": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
       }
      },
      "depth_m": {
@@ -585,7 +1003,84 @@
        "unknown": 76
       }
      },
+     "document_count": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "era": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "exploration_status": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "exposure_type": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "field_checked": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "first_worked_year": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
      "has_production": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "has_resource": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "host_ages": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "host_lithology": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "host_units": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "in_current_release": {
       "grade": {},
       "n": 76,
       "provenance": {
@@ -602,7 +1097,42 @@
        "derived": 76
       }
      },
+     "last_worked_year": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
      "length_m": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "locality": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "location_method": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "main_commodity_size": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "mineralisation_age": {
       "grade": {},
       "n": 76,
       "provenance": {
@@ -618,6 +1148,20 @@
        "source": 76
       }
      },
+     "ore_minerals": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "ore_observations": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
      "position": {
       "grade": {
        "high": 76
@@ -627,7 +1171,56 @@
        "source": 76
       }
      },
+     "primary_commodity": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
      "primary_commodity_code": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "record_created": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "record_updated": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "site_groups": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "site_kind": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "size_class": {
       "grade": {},
       "n": 76,
       "provenance": {
@@ -644,6 +1237,13 @@
        "unknown": 75
       }
      },
+     "web_links": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
      "width_m": {
       "grade": {},
       "n": 76,
@@ -651,7 +1251,21 @@
        "unknown": 76
       }
      },
+     "working_realms": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
      "working_type": {
+      "grade": {},
+      "n": 76,
+      "provenance": {
+       "unknown": 76
+      }
+     },
+     "working_types": {
       "grade": {},
       "n": 76,
       "provenance": {
@@ -679,6 +1293,13 @@
        "unknown": 13709
       }
      },
+     "alteration": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
      "commodity_codes": {
       "grade": {
        "high": 273,
@@ -690,6 +1311,27 @@
        "unknown": 13420
       }
      },
+     "commodity_groups": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "commodity_symbols": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
      "country": {
       "grade": {
        "high": 13797
@@ -697,6 +1339,34 @@
       "n": 13797,
       "provenance": {
        "source": 13797
+      }
+     },
+     "deposit_expression": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "deposit_form": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "deposit_model": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "deposit_model_detail": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
       }
      },
      "depth_m": {
@@ -720,7 +1390,84 @@
        "unknown": 13797
       }
      },
+     "document_count": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "era": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "exploration_status": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "exposure_type": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "field_checked": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "first_worked_year": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
      "has_production": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "has_resource": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "host_ages": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "host_lithology": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "host_units": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "in_current_release": {
       "grade": {},
       "n": 13797,
       "provenance": {
@@ -737,7 +1484,42 @@
        "derived": 13797
       }
      },
+     "last_worked_year": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
      "length_m": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "locality": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "location_method": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "main_commodity_size": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "mineralisation_age": {
       "grade": {},
       "n": 13797,
       "provenance": {
@@ -754,6 +1536,20 @@
        "unknown": 2074
       }
      },
+     "ore_minerals": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "ore_observations": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
      "position": {
       "grade": {
        "high": 13797
@@ -763,7 +1559,56 @@
        "source": 13797
       }
      },
+     "primary_commodity": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
      "primary_commodity_code": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "record_created": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "record_updated": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "site_groups": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "site_kind": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "size_class": {
       "grade": {},
       "n": 13797,
       "provenance": {
@@ -780,6 +1625,13 @@
        "unknown": 3097
       }
      },
+     "web_links": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
      "width_m": {
       "grade": {},
       "n": 13797,
@@ -787,7 +1639,21 @@
        "unknown": 13797
       }
      },
+     "working_realms": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
      "working_type": {
+      "grade": {},
+      "n": 13797,
+      "provenance": {
+       "unknown": 13797
+      }
+     },
+     "working_types": {
       "grade": {},
       "n": 13797,
       "provenance": {
@@ -815,6 +1681,13 @@
        "unknown": 3432
       }
      },
+     "alteration": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
      "commodity_codes": {
       "grade": {
        "high": 170,
@@ -825,6 +1698,27 @@
        "source": 3503
       }
      },
+     "commodity_groups": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "commodity_symbols": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
      "country": {
       "grade": {
        "high": 3503
@@ -832,6 +1726,34 @@
       "n": 3503,
       "provenance": {
        "source": 3503
+      }
+     },
+     "deposit_expression": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "deposit_form": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "deposit_model": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "deposit_model_detail": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
       }
      },
      "depth_m": {
@@ -858,7 +1780,84 @@
        "unknown": 3503
       }
      },
+     "document_count": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "era": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "exploration_status": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "exposure_type": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "field_checked": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "first_worked_year": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
      "has_production": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "has_resource": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "host_ages": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "host_lithology": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "host_units": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "in_current_release": {
       "grade": {},
       "n": 3503,
       "provenance": {
@@ -874,7 +1873,42 @@
        "derived": 3503
       }
      },
+     "last_worked_year": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
      "length_m": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "locality": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "location_method": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "main_commodity_size": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "mineralisation_age": {
       "grade": {},
       "n": 3503,
       "provenance": {
@@ -890,6 +1924,20 @@
        "source": 3503
       }
      },
+     "ore_minerals": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "ore_observations": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
      "position": {
       "grade": {
        "high": 3503
@@ -899,7 +1947,56 @@
        "source": 3503
       }
      },
+     "primary_commodity": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
      "primary_commodity_code": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "record_created": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "record_updated": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "site_groups": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "site_kind": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "size_class": {
       "grade": {},
       "n": 3503,
       "provenance": {
@@ -915,7 +2012,21 @@
        "source": 3503
       }
      },
+     "web_links": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
      "width_m": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
+     },
+     "working_realms": {
       "grade": {},
       "n": 3503,
       "provenance": {
@@ -931,158 +2042,525 @@
        "source": 1187,
        "unknown": 2316
       }
+     },
+     "working_types": {
+      "grade": {},
+      "n": 3503,
+      "provenance": {
+       "unknown": 3503
+      }
      }
     },
     "AU-QLD": {
      "admin1": {
       "grade": {
-       "high": 21677
+       "high": 22090
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "source": 21677
+       "source": 22090
       }
      },
      "alt_names": {
       "grade": {
-       "high": 261
+       "high": 354
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
+       "derived": 93,
        "source": 261,
-       "unknown": 21416
+       "unknown": 21736
+      }
+     },
+     "alteration": {
+      "grade": {
+       "high": 4395
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 4395,
+       "unknown": 17695
       }
      },
      "commodity_codes": {
       "grade": {
-       "high": 21673,
+       "high": 22082,
        "medium": 1
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "source": 21674,
-       "unknown": 3
+       "source": 22083,
+       "unknown": 7
+      }
+     },
+     "commodity_groups": {
+      "grade": {
+       "high": 21786
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 21786,
+       "unknown": 304
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {
+       "high": 21376
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 21376,
+       "unknown": 714
+      }
+     },
+     "commodity_symbols": {
+      "grade": {
+       "high": 21786
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 21786,
+       "unknown": 304
       }
      },
      "country": {
       "grade": {
-       "high": 21677
+       "high": 22090
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "source": 21677
+       "source": 22090
+      }
+     },
+     "deposit_expression": {
+      "grade": {
+       "high": 4638
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 4638,
+       "unknown": 17452
+      }
+     },
+     "deposit_form": {
+      "grade": {
+       "high": 17513
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 17513,
+       "unknown": 4577
+      }
+     },
+     "deposit_model": {
+      "grade": {
+       "high": 15943,
+       "medium": 1557
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 17500,
+       "unknown": 4590
+      }
+     },
+     "deposit_model_detail": {
+      "grade": {
+       "high": 15370
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 15370,
+       "unknown": 6720
       }
      },
      "depth_m": {
       "grade": {
-       "high": 6306,
-       "medium": 4034
+       "high": 6305,
+       "medium": 4291
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "derived": 10340,
-       "unknown": 11337
+       "derived": 10596,
+       "unknown": 11494
       }
      },
      "description": {
       "grade": {
-       "high": 1205
+       "high": 1211
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "source": 1205,
-       "unknown": 20472
+       "source": 1211,
+       "unknown": 20879
       }
      },
      "discovery_year": {
       "grade": {},
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "unknown": 21677
+       "unknown": 22090
+      }
+     },
+     "document_count": {
+      "grade": {
+       "high": 18582
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 18582,
+       "unknown": 3508
+      }
+     },
+     "era": {
+      "grade": {},
+      "n": 22090,
+      "provenance": {
+       "unknown": 22090
+      }
+     },
+     "exploration_status": {
+      "grade": {
+       "high": 5182
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 5182,
+       "unknown": 16908
+      }
+     },
+     "exposure_type": {
+      "grade": {
+       "high": 21782
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 21782,
+       "unknown": 308
+      }
+     },
+     "field_checked": {
+      "grade": {
+       "high": 461
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 461,
+       "unknown": 21629
+      }
+     },
+     "first_worked_year": {
+      "grade": {
+       "high": 5279
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 5279,
+       "unknown": 16811
       }
      },
      "has_production": {
-      "grade": {},
-      "n": 21677,
+      "grade": {
+       "high": 5137
+      },
+      "n": 22090,
       "provenance": {
-       "unknown": 21677
+       "derived": 5137,
+       "unknown": 16953
+      }
+     },
+     "has_resource": {
+      "grade": {
+       "high": 818
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 818,
+       "unknown": 21272
+      }
+     },
+     "host_ages": {
+      "grade": {
+       "high": 17863
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 17863,
+       "unknown": 4227
+      }
+     },
+     "host_lithology": {
+      "grade": {
+       "high": 16486
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 16486,
+       "unknown": 5604
+      }
+     },
+     "host_units": {
+      "grade": {
+       "high": 17873
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 17873,
+       "unknown": 4217
+      }
+     },
+     "in_current_release": {
+      "grade": {
+       "high": 9
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 9,
+       "unknown": 22081
       }
      },
      "is_legacy": {
       "grade": {
-       "high": 21675,
+       "high": 22088,
        "low": 2
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "derived": 21677
+       "derived": 22090
+      }
+     },
+     "last_worked_year": {
+      "grade": {
+       "high": 5279
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 5279,
+       "unknown": 16811
       }
      },
      "length_m": {
       "grade": {
-       "high": 9590,
+       "high": 9591,
        "medium": 525
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "derived": 10115,
-       "unknown": 11562
+       "derived": 10116,
+       "unknown": 11974
+      }
+     },
+     "locality": {
+      "grade": {
+       "high": 21729
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 21729,
+       "unknown": 361
+      }
+     },
+     "location_method": {
+      "grade": {
+       "high": 21700
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 1,
+       "source": 21699,
+       "unknown": 390
+      }
+     },
+     "main_commodity_size": {
+      "grade": {
+       "high": 21346
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 21346,
+       "unknown": 744
+      }
+     },
+     "mineralisation_age": {
+      "grade": {
+       "high": 11651
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 11651,
+       "unknown": 10439
       }
      },
      "name": {
       "grade": {
-       "high": 21677
+       "high": 22090
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "source": 21677
+       "source": 22090
+      }
+     },
+     "ore_minerals": {
+      "grade": {
+       "high": 16627
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 16627,
+       "unknown": 5463
+      }
+     },
+     "ore_observations": {
+      "grade": {
+       "high": 8197
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 8197,
+       "unknown": 13893
       }
      },
      "position": {
       "grade": {
-       "high": 21677
+       "high": 22090
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "source": 21677
+       "source": 22090
+      }
+     },
+     "primary_commodity": {
+      "grade": {
+       "high": 21786
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 21786,
+       "unknown": 304
       }
      },
      "primary_commodity_code": {
       "grade": {
-       "high": 21377
+       "high": 21777
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "source": 21377,
-       "unknown": 300
+       "source": 21777,
+       "unknown": 313
+      }
+     },
+     "record_created": {
+      "grade": {
+       "high": 21700
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 21700,
+       "unknown": 390
+      }
+     },
+     "record_updated": {
+      "grade": {
+       "high": 21772
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 21772,
+       "unknown": 318
+      }
+     },
+     "site_groups": {
+      "grade": {
+       "high": 1016
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 1016,
+       "unknown": 21074
+      }
+     },
+     "site_kind": {
+      "grade": {
+       "high": 406
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 406,
+       "unknown": 21684
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 22090,
+      "provenance": {
+       "unknown": 22090
+      }
+     },
+     "size_class": {
+      "grade": {
+       "high": 21524
+      },
+      "n": 22090,
+      "provenance": {
+       "source": 21524,
+       "unknown": 566
       }
      },
      "status": {
       "grade": {
-       "high": 21675
+       "high": 22088
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "source": 21675,
+       "source": 22088,
        "unknown": 2
+      }
+     },
+     "web_links": {
+      "grade": {
+       "high": 1078
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 1078,
+       "unknown": 21012
       }
      },
      "width_m": {
       "grade": {
-       "high": 8960,
+       "high": 8961,
        "medium": 417
       },
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "derived": 9377,
-       "unknown": 12300
+       "derived": 9378,
+       "unknown": 12712
+      }
+     },
+     "working_realms": {
+      "grade": {
+       "high": 15602
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 15602,
+       "unknown": 6488
       }
      },
      "working_type": {
       "grade": {},
-      "n": 21677,
+      "n": 22090,
       "provenance": {
-       "unknown": 21677
+       "unknown": 22090
+      }
+     },
+     "working_types": {
+      "grade": {
+       "high": 15602
+      },
+      "n": 22090,
+      "provenance": {
+       "derived": 15602,
+       "unknown": 6488
       }
      }
     },
@@ -1106,6 +2584,13 @@
        "unknown": 3157
       }
      },
+     "alteration": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
      "commodity_codes": {
       "grade": {
        "high": 8839
@@ -1116,6 +2601,27 @@
        "unknown": 15
       }
      },
+     "commodity_groups": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "commodity_symbols": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
      "country": {
       "grade": {
        "high": 8854
@@ -1123,6 +2629,34 @@
       "n": 8854,
       "provenance": {
        "source": 8854
+      }
+     },
+     "deposit_expression": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "deposit_form": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "deposit_model": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "deposit_model_detail": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
       }
      },
      "depth_m": {
@@ -1152,6 +2686,51 @@
        "unknown": 2891
       }
      },
+     "document_count": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "era": {
+      "grade": {
+       "high": 5963
+      },
+      "n": 8854,
+      "provenance": {
+       "derived": 5963,
+       "unknown": 2891
+      }
+     },
+     "exploration_status": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "exposure_type": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "field_checked": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "first_worked_year": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
      "has_production": {
       "grade": {
        "high": 8801
@@ -1160,6 +2739,44 @@
       "provenance": {
        "source": 8801,
        "unknown": 53
+      }
+     },
+     "has_resource": {
+      "grade": {
+       "high": 8801
+      },
+      "n": 8854,
+      "provenance": {
+       "source": 8801,
+       "unknown": 53
+      }
+     },
+     "host_ages": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "host_lithology": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "host_units": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "in_current_release": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
       }
      },
      "is_legacy": {
@@ -1172,7 +2789,42 @@
        "derived": 8854
       }
      },
+     "last_worked_year": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
      "length_m": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "locality": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "location_method": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "main_commodity_size": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "mineralisation_age": {
       "grade": {},
       "n": 8854,
       "provenance": {
@@ -1188,6 +2840,20 @@
        "source": 8854
       }
      },
+     "ore_minerals": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "ore_observations": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
      "position": {
       "grade": {
        "high": 8854
@@ -1195,6 +2861,13 @@
       "n": 8854,
       "provenance": {
        "source": 8854
+      }
+     },
+     "primary_commodity": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
       }
      },
      "primary_commodity_code": {
@@ -1207,6 +2880,48 @@
        "unknown": 82
       }
      },
+     "record_created": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "record_updated": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "site_groups": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "site_kind": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "size_class": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
      "status": {
       "grade": {
        "high": 8765
@@ -1217,7 +2932,21 @@
        "unknown": 89
       }
      },
+     "web_links": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
      "width_m": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
+      }
+     },
+     "working_realms": {
       "grade": {},
       "n": 8854,
       "provenance": {
@@ -1232,6 +2961,13 @@
       "provenance": {
        "source": 5558,
        "unknown": 3296
+      }
+     },
+     "working_types": {
+      "grade": {},
+      "n": 8854,
+      "provenance": {
+       "unknown": 8854
       }
      }
     },
@@ -1255,6 +2991,13 @@
        "unknown": 7052
       }
      },
+     "alteration": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
      "commodity_codes": {
       "grade": {
        "high": 53,
@@ -1266,6 +3009,27 @@
        "unknown": 33
       }
      },
+     "commodity_groups": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "commodity_symbols": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
      "country": {
       "grade": {
        "high": 8274
@@ -1273,6 +3037,34 @@
       "n": 8274,
       "provenance": {
        "source": 8274
+      }
+     },
+     "deposit_expression": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "deposit_form": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "deposit_model": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "deposit_model_detail": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
       }
      },
      "depth_m": {
@@ -1299,7 +3091,84 @@
        "unknown": 8274
       }
      },
+     "document_count": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "era": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "exploration_status": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "exposure_type": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "field_checked": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "first_worked_year": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
      "has_production": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "has_resource": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "host_ages": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "host_lithology": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "host_units": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "in_current_release": {
       "grade": {},
       "n": 8274,
       "provenance": {
@@ -1316,7 +3185,42 @@
        "derived": 8274
       }
      },
+     "last_worked_year": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
      "length_m": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "locality": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "location_method": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "main_commodity_size": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "mineralisation_age": {
       "grade": {},
       "n": 8274,
       "provenance": {
@@ -1333,6 +3237,20 @@
        "unknown": 3439
       }
      },
+     "ore_minerals": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "ore_observations": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
      "position": {
       "grade": {
        "high": 8274
@@ -1342,7 +3260,56 @@
        "source": 8274
       }
      },
+     "primary_commodity": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
      "primary_commodity_code": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "record_created": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "record_updated": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "site_groups": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "site_kind": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "size_class": {
       "grade": {},
       "n": 8274,
       "provenance": {
@@ -1359,6 +3326,13 @@
        "unknown": 478
       }
      },
+     "web_links": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
      "width_m": {
       "grade": {},
       "n": 8274,
@@ -1366,7 +3340,21 @@
        "unknown": 8274
       }
      },
+     "working_realms": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
      "working_type": {
+      "grade": {},
+      "n": 8274,
+      "provenance": {
+       "unknown": 8274
+      }
+     },
+     "working_types": {
       "grade": {},
       "n": 8274,
       "provenance": {
@@ -1394,6 +3382,13 @@
        "unknown": 19194
       }
      },
+     "alteration": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
      "commodity_codes": {
       "grade": {
        "high": 753,
@@ -1405,6 +3400,27 @@
        "unknown": 18454
       }
      },
+     "commodity_groups": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "commodity_symbols": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
      "country": {
       "grade": {
        "high": 19240
@@ -1412,6 +3428,34 @@
       "n": 19240,
       "provenance": {
        "source": 19240
+      }
+     },
+     "deposit_expression": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "deposit_form": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "deposit_model": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "deposit_model_detail": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
       }
      },
      "depth_m": {
@@ -1438,7 +3482,84 @@
        "unknown": 19240
       }
      },
+     "document_count": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "era": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "exploration_status": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "exposure_type": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "field_checked": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "first_worked_year": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
      "has_production": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "has_resource": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "host_ages": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "host_lithology": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "host_units": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "in_current_release": {
       "grade": {},
       "n": 19240,
       "provenance": {
@@ -1455,6 +3576,13 @@
        "derived": 19240
       }
      },
+     "last_worked_year": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
      "length_m": {
       "grade": {
        "high": 824
@@ -1463,6 +3591,34 @@
       "provenance": {
        "source": 824,
        "unknown": 18416
+      }
+     },
+     "locality": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "location_method": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "main_commodity_size": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "mineralisation_age": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
       }
      },
      "name": {
@@ -1474,6 +3630,20 @@
        "source": 19240
       }
      },
+     "ore_minerals": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "ore_observations": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
      "position": {
       "grade": {
        "high": 19240
@@ -1483,7 +3653,56 @@
        "source": 19240
       }
      },
+     "primary_commodity": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
      "primary_commodity_code": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "record_created": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "record_updated": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "site_groups": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "site_kind": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "size_class": {
       "grade": {},
       "n": 19240,
       "provenance": {
@@ -1500,6 +3719,13 @@
        "unknown": 19087
       }
      },
+     "web_links": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
      "width_m": {
       "grade": {},
       "n": 19240,
@@ -1507,7 +3733,21 @@
        "unknown": 19240
       }
      },
+     "working_realms": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
      "working_type": {
+      "grade": {},
+      "n": 19240,
+      "provenance": {
+       "unknown": 19240
+      }
+     },
+     "working_types": {
       "grade": {},
       "n": 19240,
       "provenance": {
@@ -1535,6 +3775,13 @@
        "unknown": 48302
       }
      },
+     "alteration": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
      "commodity_codes": {
       "grade": {
        "high": 49124
@@ -1545,6 +3792,27 @@
        "unknown": 7
       }
      },
+     "commodity_groups": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "commodity_symbols": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
      "country": {
       "grade": {
        "high": 49131
@@ -1552,6 +3820,34 @@
       "n": 49131,
       "provenance": {
        "source": 49131
+      }
+     },
+     "deposit_expression": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "deposit_form": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "deposit_model": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "deposit_model_detail": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
       }
      },
      "depth_m": {
@@ -1575,7 +3871,84 @@
        "unknown": 49131
       }
      },
+     "document_count": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "era": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "exploration_status": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "exposure_type": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "field_checked": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "first_worked_year": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
      "has_production": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "has_resource": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "host_ages": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "host_lithology": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "host_units": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "in_current_release": {
       "grade": {},
       "n": 49131,
       "provenance": {
@@ -1591,7 +3964,42 @@
        "derived": 49131
       }
      },
+     "last_worked_year": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
      "length_m": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "locality": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "location_method": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "main_commodity_size": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "mineralisation_age": {
       "grade": {},
       "n": 49131,
       "provenance": {
@@ -1607,6 +4015,20 @@
        "source": 49131
       }
      },
+     "ore_minerals": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "ore_observations": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
      "position": {
       "grade": {
        "high": 49131
@@ -1616,7 +4038,56 @@
        "source": 49131
       }
      },
+     "primary_commodity": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
      "primary_commodity_code": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "record_created": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "record_updated": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "site_groups": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "site_kind": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "size_class": {
       "grade": {},
       "n": 49131,
       "provenance": {
@@ -1632,6 +4103,13 @@
        "source": 49131
       }
      },
+     "web_links": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
      "width_m": {
       "grade": {},
       "n": 49131,
@@ -1639,7 +4117,21 @@
        "unknown": 49131
       }
      },
+     "working_realms": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
      "working_type": {
+      "grade": {},
+      "n": 49131,
+      "provenance": {
+       "unknown": 49131
+      }
+     },
+     "working_types": {
       "grade": {},
       "n": 49131,
       "provenance": {
@@ -1665,6 +4157,13 @@
        "unknown": 10813
       }
      },
+     "alteration": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
      "commodity_codes": {
       "grade": {
        "high": 1086,
@@ -1676,6 +4175,27 @@
        "unknown": 2821
       }
      },
+     "commodity_groups": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "commodity_symbols": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
      "country": {
       "grade": {
        "high": 11411
@@ -1683,6 +4203,34 @@
       "n": 11411,
       "provenance": {
        "source": 11411
+      }
+     },
+     "deposit_expression": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "deposit_form": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "deposit_model": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "deposit_model_detail": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
       }
      },
      "depth_m": {
@@ -1709,7 +4257,84 @@
        "unknown": 11411
       }
      },
+     "document_count": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "era": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "exploration_status": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "exposure_type": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "field_checked": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "first_worked_year": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
      "has_production": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "has_resource": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "host_ages": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "host_lithology": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "host_units": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "in_current_release": {
       "grade": {},
       "n": 11411,
       "provenance": {
@@ -1726,7 +4351,42 @@
        "derived": 11411
       }
      },
+     "last_worked_year": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
      "length_m": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "locality": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "location_method": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "main_commodity_size": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "mineralisation_age": {
       "grade": {},
       "n": 11411,
       "provenance": {
@@ -1742,6 +4402,20 @@
        "source": 11411
       }
      },
+     "ore_minerals": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "ore_observations": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
      "position": {
       "grade": {
        "high": 11411
@@ -1751,7 +4425,56 @@
        "source": 11411
       }
      },
+     "primary_commodity": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
      "primary_commodity_code": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "record_created": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "record_updated": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "site_groups": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "site_kind": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "size_class": {
       "grade": {},
       "n": 11411,
       "provenance": {
@@ -1768,6 +4491,13 @@
        "unknown": 10065
       }
      },
+     "web_links": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
      "width_m": {
       "grade": {},
       "n": 11411,
@@ -1775,7 +4505,21 @@
        "unknown": 11411
       }
      },
+     "working_realms": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
      "working_type": {
+      "grade": {},
+      "n": 11411,
+      "provenance": {
+       "unknown": 11411
+      }
+     },
+     "working_types": {
       "grade": {},
       "n": 11411,
       "provenance": {
@@ -1798,6 +4542,13 @@
        "unknown": 600
       }
      },
+     "alteration": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
      "commodity_codes": {
       "grade": {
        "medium": 377
@@ -1808,7 +4559,56 @@
        "unknown": 223
       }
      },
+     "commodity_groups": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "commodity_size_classes": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "commodity_symbols": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
      "country": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "deposit_expression": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "deposit_form": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "deposit_model": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "deposit_model_detail": {
       "grade": {},
       "n": 600,
       "provenance": {
@@ -1836,7 +4636,84 @@
        "unknown": 600
       }
      },
+     "document_count": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "era": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "exploration_status": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "exposure_type": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "field_checked": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "first_worked_year": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
      "has_production": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "has_resource": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "host_ages": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "host_lithology": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "host_units": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "in_current_release": {
       "grade": {},
       "n": 600,
       "provenance": {
@@ -1853,7 +4730,42 @@
        "derived": 600
       }
      },
+     "last_worked_year": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
      "length_m": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "locality": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "location_method": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "main_commodity_size": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "mineralisation_age": {
       "grade": {},
       "n": 600,
       "provenance": {
@@ -1869,6 +4781,20 @@
        "source": 600
       }
      },
+     "ore_minerals": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "ore_observations": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
      "position": {
       "grade": {
        "high": 600
@@ -1878,7 +4804,56 @@
        "source": 600
       }
      },
+     "primary_commodity": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
      "primary_commodity_code": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "record_created": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "record_updated": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "site_groups": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "site_kind": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "size_basis": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "size_class": {
       "grade": {},
       "n": 600,
       "provenance": {
@@ -1895,6 +4870,13 @@
        "unknown": 509
       }
      },
+     "web_links": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
      "width_m": {
       "grade": {},
       "n": 600,
@@ -1902,7 +4884,21 @@
        "unknown": 600
       }
      },
+     "working_realms": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
      "working_type": {
+      "grade": {},
+      "n": 600,
+      "provenance": {
+       "unknown": 600
+      }
+     },
+     "working_types": {
       "grade": {},
       "n": 600,
       "provenance": {
@@ -1916,6 +4912,141 @@
  "grade_of": "values with provenance source, derived or inferred",
  "silver": {
   "feature": {
+   "au_qld_am": {
+    "admin1": {
+     "grade": {
+      "high": 3090
+     },
+     "n": 3090,
+     "provenance": {
+      "source": 3090
+     }
+    },
+    "country": {
+     "grade": {
+      "high": 3090
+     },
+     "n": 3090,
+     "provenance": {
+      "source": 3090
+     }
+    },
+    "depth_m": {
+     "grade": {},
+     "n": 3090,
+     "provenance": {
+      "unknown": 3090
+     }
+    },
+    "depth_max_m": {
+     "grade": {},
+     "n": 3090,
+     "provenance": {
+      "unknown": 3090
+     }
+    },
+    "depth_min_m": {
+     "grade": {},
+     "n": 3090,
+     "provenance": {
+      "unknown": 3090
+     }
+    },
+    "feature_type": {
+     "grade": {
+      "high": 3090
+     },
+     "n": 3090,
+     "provenance": {
+      "source": 3090
+     }
+    },
+    "position": {
+     "grade": {
+      "high": 3090
+     },
+     "n": 3090,
+     "provenance": {
+      "source": 3090
+     }
+    },
+    "remediation_status": {
+     "grade": {
+      "high": 2973
+     },
+     "n": 3090,
+     "provenance": {
+      "source": 2973,
+      "unknown": 117
+     }
+    }
+   },
+   "au_qld_am_ugw": {
+    "admin1": {
+     "grade": {
+      "high": 8345
+     },
+     "n": 8345,
+     "provenance": {
+      "source": 8345
+     }
+    },
+    "country": {
+     "grade": {
+      "high": 8345
+     },
+     "n": 8345,
+     "provenance": {
+      "source": 8345
+     }
+    },
+    "depth_m": {
+     "grade": {},
+     "n": 8345,
+     "provenance": {
+      "unknown": 8345
+     }
+    },
+    "depth_max_m": {
+     "grade": {},
+     "n": 8345,
+     "provenance": {
+      "unknown": 8345
+     }
+    },
+    "depth_min_m": {
+     "grade": {},
+     "n": 8345,
+     "provenance": {
+      "unknown": 8345
+     }
+    },
+    "feature_type": {
+     "grade": {
+      "high": 8345
+     },
+     "n": 8345,
+     "provenance": {
+      "source": 8345
+     }
+    },
+    "position": {
+     "grade": {
+      "high": 8345
+     },
+     "n": 8345,
+     "provenance": {
+      "source": 8345
+     }
+    },
+    "remediation_status": {
+     "grade": {},
+     "n": 8345,
+     "provenance": {
+      "unknown": 8345
+     }
+    }
+   },
    "au_qld_mineopenings": {
     "admin1": {
      "grade": {
@@ -2901,6 +6032,145 @@
      }
     }
    },
+   "au_qld_coal": {
+    "admin1": {
+     "grade": {
+      "high": 406
+     },
+     "n": 406,
+     "provenance": {
+      "source": 406
+     }
+    },
+    "alt_names": {
+     "grade": {},
+     "n": 406,
+     "provenance": {
+      "unknown": 406
+     }
+    },
+    "commodity_codes": {
+     "grade": {
+      "high": 402
+     },
+     "n": 406,
+     "provenance": {
+      "source": 402,
+      "unknown": 4
+     }
+    },
+    "country": {
+     "grade": {
+      "high": 406
+     },
+     "n": 406,
+     "provenance": {
+      "source": 406
+     }
+    },
+    "depth_m": {
+     "grade": {},
+     "n": 406,
+     "provenance": {
+      "unknown": 406
+     }
+    },
+    "description": {
+     "grade": {
+      "high": 6
+     },
+     "n": 406,
+     "provenance": {
+      "source": 6,
+      "unknown": 400
+     }
+    },
+    "discovery_year": {
+     "grade": {},
+     "n": 406,
+     "provenance": {
+      "unknown": 406
+     }
+    },
+    "has_production": {
+     "grade": {},
+     "n": 406,
+     "provenance": {
+      "unknown": 406
+     }
+    },
+    "has_resource": {
+     "grade": {},
+     "n": 406,
+     "provenance": {
+      "unknown": 406
+     }
+    },
+    "length_m": {
+     "grade": {
+      "high": 1
+     },
+     "n": 406,
+     "provenance": {
+      "derived": 1,
+      "unknown": 405
+     }
+    },
+    "name": {
+     "grade": {
+      "high": 406
+     },
+     "n": 406,
+     "provenance": {
+      "source": 406
+     }
+    },
+    "position": {
+     "grade": {
+      "high": 406
+     },
+     "n": 406,
+     "provenance": {
+      "source": 406
+     }
+    },
+    "primary_commodity_code": {
+     "grade": {
+      "high": 402
+     },
+     "n": 406,
+     "provenance": {
+      "source": 402,
+      "unknown": 4
+     }
+    },
+    "status": {
+     "grade": {
+      "high": 406
+     },
+     "n": 406,
+     "provenance": {
+      "source": 406
+     }
+    },
+    "width_m": {
+     "grade": {
+      "high": 1
+     },
+     "n": 406,
+     "provenance": {
+      "derived": 1,
+      "unknown": 405
+     }
+    },
+    "working_type": {
+     "grade": {},
+     "n": 406,
+     "provenance": {
+      "unknown": 406
+     }
+    }
+   },
    "au_qld_minocc": {
     "admin1": {
      "grade": {
@@ -3044,6 +6314,132 @@
      "n": 21380,
      "provenance": {
       "unknown": 21380
+     }
+    }
+   },
+   "au_qld_minocc_db": {
+    "admin1": {
+     "grade": {
+      "high": 9
+     },
+     "n": 9,
+     "provenance": {
+      "source": 9
+     }
+    },
+    "alt_names": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
+     }
+    },
+    "commodity_codes": {
+     "grade": {
+      "high": 9
+     },
+     "n": 9,
+     "provenance": {
+      "source": 9
+     }
+    },
+    "country": {
+     "grade": {
+      "high": 9
+     },
+     "n": 9,
+     "provenance": {
+      "source": 9
+     }
+    },
+    "depth_m": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
+     }
+    },
+    "description": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
+     }
+    },
+    "discovery_year": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
+     }
+    },
+    "has_production": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
+     }
+    },
+    "has_resource": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
+     }
+    },
+    "length_m": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
+     }
+    },
+    "name": {
+     "grade": {
+      "high": 9
+     },
+     "n": 9,
+     "provenance": {
+      "source": 9
+     }
+    },
+    "position": {
+     "grade": {
+      "high": 9
+     },
+     "n": 9,
+     "provenance": {
+      "source": 9
+     }
+    },
+    "primary_commodity_code": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
+     }
+    },
+    "status": {
+     "grade": {
+      "high": 9
+     },
+     "n": 9,
+     "provenance": {
+      "source": 9
+     }
+    },
+    "width_m": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
+     }
+    },
+    "working_type": {
+     "grade": {},
+     "n": 9,
+     "provenance": {
+      "unknown": 9
      }
     }
    },

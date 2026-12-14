@@ -1,0 +1,430 @@
+{
+ "case": "one item, no grade",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "0"
+  ],
+  "own_sites": [
+   "0"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:0",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/production/0e8e79e974bbc3100bfc1f22dd4be76b"
+   },
+   {
+    "from_id": "au_qld_minocc:0",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/production/6283828760dd8e512cbdb3cfccc12ab8"
+   },
+   {
+    "from_id": "au_qld_minocc:0",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/production/79807818ef575bce0fca9f56f1d2116f"
+   },
+   {
+    "from_id": "au_qld_minocc:0",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/production/b7d0402b364e0a9ec308aa55fe81e71d"
+   },
+   {
+    "from_id": "au_qld_minocc:0",
+    "relation": "site_activity",
+    "role": null,
+    "to_id": "ama://activity/au-qld/au_qld_minocc_db/production/cff829cd1b0d74b86af40bbfe8066e9f"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": "BRICK CLAY",
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/0e8e79e974bbc3100bfc1f22dd4be76b",
+    "value": "{\"q_unit\":\"t\",\"q_value\":384.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": "BRICK CLAY",
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/6283828760dd8e512cbdb3cfccc12ab8",
+    "value": "{\"q_unit\":\"t\",\"q_value\":1119.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": "BRICK CLAY",
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/79807818ef575bce0fca9f56f1d2116f",
+    "value": "{\"q_unit\":\"t\",\"q_value\":2912.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": "BRICK CLAY",
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/b7d0402b364e0a9ec308aa55fe81e71d",
+    "value": "{\"q_unit\":\"t\",\"q_value\":323.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "commodity_amount",
+    "emit_key": "1",
+    "note": "BRICK CLAY",
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/cff829cd1b0d74b86af40bbfe8066e9f",
+    "value": "{\"q_unit\":\"t\",\"q_value\":450.0}",
+    "value_type": "quantity"
+   },
+   {
+    "attribute": "ore_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/0e8e79e974bbc3100bfc1f22dd4be76b",
+    "value": "{\"term_code\":\"SOIL_REGOLITH\",\"term_match\":\"exact\",\"term_source_code\":\"SOIL/REGOLITH\",\"term_vocab\":\"ore_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "ore_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/6283828760dd8e512cbdb3cfccc12ab8",
+    "value": "{\"term_code\":\"SOIL_REGOLITH\",\"term_match\":\"exact\",\"term_source_code\":\"SOIL/REGOLITH\",\"term_vocab\":\"ore_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "ore_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/79807818ef575bce0fca9f56f1d2116f",
+    "value": "{\"term_code\":\"SOIL_REGOLITH\",\"term_match\":\"exact\",\"term_source_code\":\"SOIL/REGOLITH\",\"term_vocab\":\"ore_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "ore_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/b7d0402b364e0a9ec308aa55fe81e71d",
+    "value": "{\"term_code\":\"SOIL_REGOLITH\",\"term_match\":\"exact\",\"term_source_code\":\"SOIL/REGOLITH\",\"term_vocab\":\"ore_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "ore_type",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/cff829cd1b0d74b86af40bbfe8066e9f",
+    "value": "{\"term_code\":\"SOIL_REGOLITH\",\"term_match\":\"exact\",\"term_source_code\":\"SOIL/REGOLITH\",\"term_vocab\":\"ore_type\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": "FINANCIAL_YEAR",
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/0e8e79e974bbc3100bfc1f22dd4be76b",
+    "value": "{\"t_from\":\"2003-07-01\",\"t_precision\":\"day\",\"t_to\":\"2004-06-30\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": "FINANCIAL_YEAR",
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/6283828760dd8e512cbdb3cfccc12ab8",
+    "value": "{\"t_from\":\"1997-07-01\",\"t_precision\":\"day\",\"t_to\":\"1998-06-30\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": "FINANCIAL_YEAR",
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/79807818ef575bce0fca9f56f1d2116f",
+    "value": "{\"t_from\":\"1998-07-01\",\"t_precision\":\"day\",\"t_to\":\"1999-06-30\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": "FINANCIAL_YEAR",
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/b7d0402b364e0a9ec308aa55fe81e71d",
+    "value": "{\"t_from\":\"2001-07-01\",\"t_precision\":\"day\",\"t_to\":\"2002-06-30\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "period",
+    "emit_key": null,
+    "note": "FINANCIAL_YEAR",
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/cff829cd1b0d74b86af40bbfe8066e9f",
+    "value": "{\"t_from\":\"2000-07-01\",\"t_precision\":\"day\",\"t_to\":\"2001-06-30\"}",
+    "value_type": "time"
+   },
+   {
+    "attribute": "product_form",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/0e8e79e974bbc3100bfc1f22dd4be76b",
+    "value": "{\"term_code\":\"OTHER\",\"term_match\":\"exact\",\"term_source_code\":\"OTHER\",\"term_vocab\":\"product_form\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "product_form",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/6283828760dd8e512cbdb3cfccc12ab8",
+    "value": "{\"term_code\":\"OTHER\",\"term_match\":\"exact\",\"term_source_code\":\"OTHER\",\"term_vocab\":\"product_form\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "product_form",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/79807818ef575bce0fca9f56f1d2116f",
+    "value": "{\"term_code\":\"OTHER\",\"term_match\":\"exact\",\"term_source_code\":\"OTHER\",\"term_vocab\":\"product_form\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "product_form",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/b7d0402b364e0a9ec308aa55fe81e71d",
+    "value": "{\"term_code\":\"OTHER\",\"term_match\":\"exact\",\"term_source_code\":\"OTHER\",\"term_vocab\":\"product_form\"}",
+    "value_type": "term"
+   },
+   {
+    "attribute": "product_form",
+    "emit_key": "1",
+    "note": null,
+    "of_term": "commodity:CLAY",
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "ama://activity/au-qld/au_qld_minocc_db/production/cff829cd1b0d74b86af40bbfe8066e9f",
+    "value": "{\"term_code\":\"OTHER\",\"term_match\":\"exact\",\"term_source_code\":\"OTHER\",\"term_vocab\":\"product_form\"}",
+    "value_type": "term"
+   }
+  ]
+ },
+ "input": [
+  {
+   "COMMENTS": null,
+   "EASTING94": 419355,
+   "End Year": {
+    "__datetime__": "2004-06-30T00:00:00+00:00"
+   },
+   "End Year__raw": null,
+   "LAT94": -24.958283333333334,
+   "MGA_ZONE": 56,
+   "Mine Name": "WALKERS",
+   "NORTHING94": 7239425,
+   "Ore Amount": " M*3",
+   "Ore Type": "SOIL/REGOLITH",
+   "PRODUCTION": "384 T BRICK CLAY OTHER                                ",
+   "SITE_NO": 0,
+   "Start Year": {
+    "__datetime__": "2003-07-01T00:00:00+00:00"
+   },
+   "Start Year__raw": null,
+   "_ord": 128,
+   "_row": "0e8e79e974bbc3100bfc1f22dd4be76b",
+   "long94": 152.20111111111112
+  },
+  {
+   "COMMENTS": null,
+   "EASTING94": 419355,
+   "End Year": {
+    "__datetime__": "1998-06-30T00:00:00+00:00"
+   },
+   "End Year__raw": null,
+   "LAT94": -24.958283333333334,
+   "MGA_ZONE": 56,
+   "Mine Name": "WALKERS",
+   "NORTHING94": 7239425,
+   "Ore Amount": " M*3",
+   "Ore Type": "SOIL/REGOLITH",
+   "PRODUCTION": "1119 T BRICK CLAY OTHER                                ",
+   "SITE_NO": 0,
+   "Start Year": {
+    "__datetime__": "1997-07-01T00:00:00+00:00"
+   },
+   "Start Year__raw": null,
+   "_ord": 124,
+   "_row": "6283828760dd8e512cbdb3cfccc12ab8",
+   "long94": 152.20111111111112
+  },
+  {
+   "COMMENTS": null,
+   "EASTING94": 419355,
+   "End Year": {
+    "__datetime__": "1999-06-30T00:00:00+00:00"
+   },
+   "End Year__raw": null,
+   "LAT94": -24.958283333333334,
+   "MGA_ZONE": 56,
+   "Mine Name": "WALKERS",
+   "NORTHING94": 7239425,
+   "Ore Amount": " M*3",
+   "Ore Type": "SOIL/REGOLITH",
+   "PRODUCTION": "2912 T BRICK CLAY OTHER                                ",
+   "SITE_NO": 0,
+   "Start Year": {
+    "__datetime__": "1998-07-01T00:00:00+00:00"
+   },
+   "Start Year__raw": null,
+   "_ord": 125,
+   "_row": "79807818ef575bce0fca9f56f1d2116f",
+   "long94": 152.20111111111112
+  },
+  {
+   "COMMENTS": null,
+   "EASTING94": 419355,
+   "End Year": {
+    "__datetime__": "2002-06-30T00:00:00+00:00"
+   },
+   "End Year__raw": null,
+   "LAT94": -24.958283333333334,
+   "MGA_ZONE": 56,
+   "Mine Name": "WALKERS",
+   "NORTHING94": 7239425,
+   "Ore Amount": " M*3",
+   "Ore Type": "SOIL/REGOLITH",
+   "PRODUCTION": "323 T BRICK CLAY OTHER                                ",
+   "SITE_NO": 0,
+   "Start Year": {
+    "__datetime__": "2001-07-01T00:00:00+00:00"
+   },
+   "Start Year__raw": null,
+   "_ord": 127,
+   "_row": "b7d0402b364e0a9ec308aa55fe81e71d",
+   "long94": 152.20111111111112
+  },
+  {
+   "COMMENTS": null,
+   "EASTING94": 419355,
+   "End Year": {
+    "__datetime__": "2001-06-30T00:00:00+00:00"
+   },
+   "End Year__raw": null,
+   "LAT94": -24.958283333333334,
+   "MGA_ZONE": 56,
+   "Mine Name": "WALKERS",
+   "NORTHING94": 7239425,
+   "Ore Amount": " M*3",
+   "Ore Type": "SOIL/REGOLITH",
+   "PRODUCTION": "450 T BRICK CLAY OTHER                                ",
+   "SITE_NO": 0,
+   "Start Year": {
+    "__datetime__": "2000-07-01T00:00:00+00:00"
+   },
+   "Start Year__raw": null,
+   "_ord": 126,
+   "_row": "cff829cd1b0d74b86af40bbfe8066e9f",
+   "long94": 152.20111111111112
+  }
+ ],
+ "key": "0",
+ "mapping_version": 1,
+ "n": 54,
+ "product": "au_qld_minocc_db",
+ "rule": "production_items_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Production",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Production"
+}

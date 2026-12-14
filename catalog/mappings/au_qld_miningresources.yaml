@@ -61,7 +61,7 @@ templates:
       main_commodity: {part_of: main_commodity_code, as: label}
       main_commodity_code: {map: primary_commodity_code, op: upper, confidence: 0.9}
       main_occur_size: {map: commodity_size_class, crosswalk: deposit_size, of_term: {from: main_commodity_code, crosswalk: commodity_code}}
-      main_occur_size_def: {map: main_commodity_size, rule: size_band_v1}
+      main_occur_size_def: {map: main_commodity_size, rule: size_band_v2}
       all_commodities: {map: [commodity_codes, commodity, commodity_size_class], rule: commodity_list_v1, sep: ";", crosswalk: commodity_code, size_crosswalk: commodity_size, confidence: 0.9}
       contact: {exclude: {reason: constant, note: "the publisher's enquiry address, one value on every row; recorded once in the product catalogue"}}
       shape: {map: position, geometry: true, accuracy_m: loc_accuracy, represents: SITE_CENTRE, check: "geometry equals (longitude, latitude) within 1e-7 degrees"}

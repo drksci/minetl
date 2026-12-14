@@ -140,3 +140,21 @@ def test_access_extractor_row_counts_equal_mdb_count():
     assert tables
     for t in tables:
         assert len(t.rows) == t.expected_rows
+
+
+def test_mdb_header_with_a_comma_in_a_column_name_is_the_declared_name():
+    text = "ID,Map Name (100,000),NOTE\n1,CHARTERS TOWERS,a\n2,CAIRNS,b\n"
+    cols, rows = extract.parse_mdb_csv(text, ["ID", "Map Name (100,000)", "NOTE"])
+    assert cols == ["ID", "Map Name (100,000)", "NOTE"] and rows[0] == {"ID": "1", "Map Name (100,000)": "CHARTERS TOWERS", "NOTE": "a"}
+    bad_cols, _ = extract.parse_mdb_csv(text)  # without the declared names the header splits (the fault this guards)
+    assert len(bad_cols) == 4
+
+
+def test_schema_column_names_include_numeric_types_with_a_comma():
+    text = "CREATE TABLE [Location]\n (\n\t[SITE_NO]\t\t\tNumeric (6, 0) NOT NULL, \n\t[Map Name (100,000)]\t\t\tText (60), \n\t[LAT94]\t\t\tNumeric (18, 16)\n);\n"
+    assert extract.schema_column_names(text) == {"Location": ["SITE_NO", "Map Name (100,000)", "LAT94"]}
+
+
+def test_parse_schema_reads_a_numeric_type_with_a_comma():
+    text = "CREATE TABLE [T]\n (\n\t[SITE_NO]\t\t\tNumeric (6, 0) NOT NULL, \n\t[N]\t\t\tText (60)\n);\n"
+    assert extract.parse_schema(text)[0]["T"] == [("SITE_NO", "Numeric (6, 0)"), ("N", "Text (60)")]

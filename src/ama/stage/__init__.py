@@ -19,7 +19,7 @@ from .. import config, store as store_mod
 
 # Part of every memo key (with the object's hash). Bump it when any helper in this package changes what
 # it writes: CocoIndex does not fingerprint plain helper functions, only the memoised component.
-STAGE_VERSION = 1
+STAGE_VERSION = 5  # 5: service units keyed on table id and objects; Access schema types with a comma. 4: Access header with a comma kept whole. 3: `_ord`
 MAX_PART_BYTES = 25 * 1024 * 1024  # a staged Parquet file stays under this
 
 

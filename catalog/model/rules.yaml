@@ -126,7 +126,7 @@ rules:
       commodity name, crosswalked by au_qld_minocc_db.production_commodity. Commas are thousands separators. One
       activity per item: emit key = item index (1-based). Units: KG -> kg, T -> t, KL -> kL, CM -> cm (carat-like
       gemstone count; kept, no q_si), A$ -> [AUD] (a value, not a mass), M*3 -> m3.
-    measured: {data: "MINOCC 2017.mdb Production", rows: 7408, blank: 484, parsed_rows: 6922, unparsed_rows: 2, items: 8396, items_without_amount: 79, items_without_product_form: 6, distinct_commodity_names: 98, units: {kg: 3932, t: 2834, AUD: 940, kL: 6, cm: 2, m3: 1}}
+    measured: {data: "MINOCC 2017.mdb Production", rows: 7408, blank: 484, parsed_rows: 6922, unparsed_rows: 2, items: 8396, items_without_amount: 79, items_without_product_form: 6, distinct_commodity_names: 98, units: {kg: 4291, t: 3077, AUD: 940, kL: 6, cm: 2, m3: 1, none: 79}}
   - id: ore_amount_v1
     version: 1
     kind: extraction
@@ -182,6 +182,12 @@ rules:
       ^(?P<op><|>)?\s*(?P<a>\d[\d ]*(?:\.\d+)?)\s*(?:-\s*(?P<b>\d[\d ]*(?:\.\d+)?))?\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONNES)$
       (spaces inside numbers are thousands separators). < gives q_max with qualifier lt; > q_min with gt; a-b a range.
     measured: {data: layer 12 bronze, values: 20976, distinct: 100, shapes_matched: 13, shapes_total: 13}
+  - id: size_band_v2
+    version: 2
+    kind: extraction
+    output: main_commodity_size
+    rule: as size_band_v1, and the unit MILLION TONES (the publisher's spelling) reads as MILLION TONNES; the original text is kept in the statement (lead's decision 2026-12-14)
+    measured: {data: "MiningResources layers 12, 2, 101 to 105 and the 2017 Location", added_over_v1: 3, layer_104_million_tones: 3}
   - id: location_note_v1
     version: 1
     kind: extraction
@@ -190,10 +196,10 @@ rules:
     rule: >-
       ^\s*(?P<method>[^/]+?)\s*/\s*(?P<acc>\d+(?:\.\d+)?)\s*(?P<u>M|KM)\b\.?\s*$ gives a method text and an accuracy;
       method: GPS if it contains GPS; FIELD_INSPECTION if FIELD; AIR_PHOTO if AIR and PHOTO; LEASE_PLAN if LEASE or
-      PLAN; TOPOGRAPHIC_MAP if MAP; PUBLISHED_REPORT if a citation (\(\d{4}[a-z]?\) or CR \d+); else OTHER.
+      PLAN; TOPOGRAPHIC_MAP if MAP; PUBLISHED_REPORT if a citation (\(\d{4}[a-z]?\) or CR\s*\d+; 'CR1234' with no space counts, 186 rows); else OTHER.
       "NOT BEEN FIELD[- ]CHECKED" gives field_checked = false. The accuracy here never replaces the layer's
       loc_accuracy (it is a note on the record, provenance derived).
-    measured: {data: "Text, 5,150 rows", method_and_accuracy: 3789, not_field_checked: 461, neither: 900, methods: {FIELD_INSPECTION: 1425, PUBLISHED_REPORT: 1249, GPS: 461, OTHER: 208, LEASE_PLAN: 194, AIR_PHOTO: 130, TOPOGRAPHIC_MAP: 122}}
+    measured: {data: "Text, 5,150 rows", method_and_accuracy: 3789, not_field_checked: 461, neither: 900, methods: {FIELD_INSPECTION: 1425, PUBLISHED_REPORT: 1377, GPS: 461, OTHER: 80, LEASE_PLAN: 194, AIR_PHOTO: 130, TOPOGRAPHIC_MAP: 122}}
   - id: old_tenure_v1
     version: 1
     kind: extraction
@@ -226,7 +232,7 @@ rules:
       depth phrase; a value above 2500 m is a slip and dropped (as dimensions_v1). Applied only to texts of kind
       WORKINGS, HISTORY and REMARKS. Reliability 0.6 (narrative depths include drillhole and orebody depths).
     reliability: 0.6
-    measured: {data: Text, rows_with_phrase: {"MINERAL OCCURRENCE REMARKS": 758, "MINE WORKINGS COMMENTS": 170, "HISTORICAL INFORMATION ABOUT SITE": 29, "OTHER REMARKS": 40, "SUMMARY COMMENTS": 25, "GENERAL SITE COMMENTS": 4}, sites_gaining_a_depth: 156}
+    measured: {data: Text, rows_with_phrase: {"MINERAL OCCURRENCE REMARKS": 757, "MINE WORKINGS COMMENTS": 170, "HISTORICAL INFORMATION ABOUT SITE": 29, "OTHER REMARKS": 40, "SUMMARY COMMENTS": 25, "GENERAL SITE COMMENTS": 4}, sites_gaining_a_depth: 156}
   - id: text_join_v1
     version: 1
     kind: extraction
@@ -258,6 +264,21 @@ rules:
     inputs: [as_at_year]
     rule: "A QLD measure whose reference year is before 1989 (the first JORC Code) is PRE_CODE and its category is kept as the source states it with the qualifier historical; 1989 or later and no code stated is NOT_STATED; no year is UNKNOWN."
     measured: {data: Resources, before_1989: 75, from_1989: 1057, no_year: 335}
+  - id: former_name_v1
+    version: 1
+    kind: derivation
+    output: alt_names (n_kind former)
+    inputs: [name statements of two releases of one publisher (overlap newer_release_wins, overlap_as former)]
+    reliability: 1.0
+    rule: a preferred name of an older release that differs (name_fold_v1) from the newer release's preferred name of the same site is kept as a former name; the newer name stays the name
+    measured: {data: "MINOCC 2017 Location against layer 12", former_names: 102}
+  - id: has_resource_from_measures_v1
+    version: 1
+    kind: derivation
+    output: has_resource
+    inputs: [site_measure relations]
+    reliability: 0.95
+    rule: true when the site has a linked measure (a resource, reserve or historical estimate) with a category; otherwise no statement (unknown; never false)
   # ------------------------------------------------------------------ checks (map time; demote, never delete)
 checks:
   - id: depth_consistency_v1

@@ -13,8 +13,8 @@
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "none"
   },
-  // Read-through cache in front of the Worker for the few responses the Worker makes (redirects, 404s); the landing page,
-  // the index pages, the site pages and the explorer are static files and never reach the Worker.
+  // Read-through cache in front of the Worker: site pages (rendered from data shards, D87), their redirects and 404s;
+  // the landing page, the index pages and the explorer are static files and never reach the Worker.
   "cache": { "enabled": true },
   // Version URLs (pull request previews from `wrangler versions upload`). Also settable in
   // the dashboard; stated here so the setting is not left to a default.

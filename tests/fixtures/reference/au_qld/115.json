@@ -1,0 +1,216 @@
+{
+ "case": "remarks split across four or more rows",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "36002"
+  ],
+  "own_sites": [
+   "36002"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:36002",
+    "relation": "site_document",
+    "role": null,
+    "to_id": "ama://doc/au-qld/web/fab59f10bca9e13b"
+   },
+   {
+    "from_id": "au_qld_minocc:36002",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-50141"
+   },
+   {
+    "from_id": "au_qld_minocc:36002",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-5921"
+   },
+   {
+    "from_id": "au_qld_minocc:36002",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/mla-444"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36002",
+    "value": "{\"x_kind\":\"LOCATION_NOTE\",\"x_lang\":\"en\",\"x_text\":\"Inferred Resource >1 000 000 t/vertical metre (Siemon,1973). Probable Reserves 2 000 000 t (CR 7066).\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36002",
+    "value": "{\"x_kind\":\"REMARKS\",\"x_lang\":\"en\",\"x_text\":\"The Pinnacle deposit comprises two main outcrops north and south of the Glenlyon Dam road. The southern section is moderately iron-contaminated. The northern section comprises 85% of the deposit. Good quality limestone is exposed for 1000m along strike. The limestone is tightly crystalline and massive, with little evidence of cavity formation. Outcrops have a topographic relief of 15 to 25 m and overburden is minimal. The average assay result for drill core was 55.9%CaO,0.015%Fe2O3,0.014%Al2O3,0.06%SiO 2,0.25%MgO, and 43.84% loss on ignition. The limestone is suitable for Portland cement and white glass manufacture. The relief and extent of the deposit are suitable for large scale quarrying. The current lease, ML 50141, is held by Unimin Lime (NSW) Pty Ltd, which has been renamed Sibelco\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36002",
+    "value": "{\"x_kind\":\"SUMMARY\",\"x_lang\":\"en\",\"x_text\":\"The Pinnacle deposit comprises two main outcrops north and south of the Glenlyon Dam road. The limestone is tightly crystalline and massive with little evidence of cavity formation. The average assay result from dill core was 55.9% CaO, 0.015% Fe2O3, 0.014% Al2O3, 0.06% SiO2, 0.25% MgO and 43.84% loss on ignition.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36002",
+    "value": "{\"x_kind\":\"TENURE_HISTORY\",\"x_lang\":\"en\",\"x_text\":\"ML 5921/445,5922/454,5924/457 (MLA 444). ML 50141.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "web_link",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "derived",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:36002",
+    "value": "{\"x_kind\":\"WEB_LINK\",\"x_text\":\"https://www.unimin.com.au\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "MAIN_OCCUR_NAME": "PINNACLE",
+   "SITE_NO": 36002,
+   "TEXT": "ML 5921/445,5922/454,5924/457 (MLA 444). ML 50141.",
+   "Type of Text": "OLD MINING TENURE INFORMATION",
+   "_ord": 36,
+   "_row": "0039ba6f8d5d50074d5f3125d9403c45"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PINNACLE",
+   "SITE_NO": 36002,
+   "TEXT": "www.unimin.com.au",
+   "Type of Text": "WEB PAGE ADDRESS",
+   "_ord": 40,
+   "_row": "3d260f8da232b615a8120ac48093b837"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PINNACLE",
+   "SITE_NO": 36002,
+   "TEXT": "Inferred Resource >1 000 000 t/vertical metre (Siemon,1973). Probable Reserves 2 000 000 t (CR 7066).",
+   "Type of Text": "LOCATION ACCURACY (MINOCC)",
+   "_ord": 35,
+   "_row": "409b348a08c0ffc139a8208335018423"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PINNACLE",
+   "SITE_NO": 36002,
+   "TEXT": "The average assay result from dill core was 55.9% CaO, 0.015% Fe2O3, 0.014% Al2O3, 0.06% SiO2, 0.25% MgO and 43.84% loss on ignition.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 39,
+   "_row": "4ea7a6ed09585f27a1b099791ff54ea8"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PINNACLE",
+   "SITE_NO": 36002,
+   "TEXT": " The limestone is tightly crystalline and massive, with little evidence of cavity formation. Outcrops have a topographic relief of 15 to 25 m and overburden is minimal. The average assay result for drill core was 55.9%CaO,0.015%Fe2O3,0.014%Al2O3,0.06%SiO",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 33,
+   "_row": "68829a020ae1be5dc4e487567e91784c"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PINNACLE",
+   "SITE_NO": 36002,
+   "TEXT": "The current lease, ML 50141, is held by Unimin Lime (NSW) Pty Ltd, which has been renamed Sibelco",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 37,
+   "_row": "6a2915aafa1e8b7c02c79372b44cc5b0"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PINNACLE",
+   "SITE_NO": 36002,
+   "TEXT": "2,0.25%MgO, and 43.84% loss on ignition. The limestone is suitable for Portland cement and white glass manufacture. The relief and extent of the deposit are suitable for large scale quarrying.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 34,
+   "_row": "72cb7d03f576b71fffcb48722c87f17d"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PINNACLE",
+   "SITE_NO": 36002,
+   "TEXT": "The Pinnacle deposit comprises two main outcrops north and south of the Glenlyon Dam road. The limestone is tightly crystalline and massive with little evidence of cavity formation.",
+   "Type of Text": "SUMMARY COMMENTS",
+   "_ord": 38,
+   "_row": "76adcb7538521073f0e2684b5414a195"
+  },
+  {
+   "MAIN_OCCUR_NAME": "PINNACLE",
+   "SITE_NO": 36002,
+   "TEXT": "The Pinnacle deposit comprises two main outcrops north and south of the  Glenlyon Dam road. The southern section is moderately iron-contaminated. The northern section comprises 85% of the deposit. Good quality limestone is exposed for 1000m along strike.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 32,
+   "_row": "f0ff301c2b26c7a60095e5dc5237a6a2"
+  }
+ ],
+ "key": "36002",
+ "mapping_version": 1,
+ "n": 115,
+ "product": "au_qld_minocc_db",
+ "rule": "text_join_v1",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Text",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text"
+}

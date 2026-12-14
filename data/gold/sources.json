@@ -204,6 +204,91 @@
     "title": "Northern Territory Mineral Occurrences (MODAT)",
     "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip"
   },
+  "au_qld_am": {
+    "admin1": "AU-QLD",
+    "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+    "cadence": "weekly",
+    "content_sha256": "5f7d3ad9c64c78aad0150102b40e7430743888e4f7837a7fae082a92c72d3bfc",
+    "country": "AU",
+    "entity": "feature",
+    "fetched_at": "2026-12-14T00:19:41Z",
+    "kind": "staged",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-14",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)",
+    "licence_statement_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 181,
+    "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
+    "redistribute": true,
+    "rows": 3090,
+    "sites": 3090,
+    "status_map": {},
+    "title": "Queensland Abandoned Mines, features (layers 65 to 110)",
+    "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/65"
+  },
+  "au_qld_am_ugw": {
+    "admin1": "AU-QLD",
+    "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+    "cadence": "weekly",
+    "content_sha256": "e1190c03b5b6fa10ffc787c6394ce99a27a55433797ed2d7a18697ef18d5a1df",
+    "country": "AU",
+    "entity": "feature",
+    "fetched_at": "2026-12-14T00:19:16Z",
+    "kind": "staged",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-14",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)",
+    "licence_statement_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 182,
+    "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
+    "redistribute": true,
+    "rows": 8345,
+    "sites": 8345,
+    "status_map": {},
+    "title": "Queensland Abandoned Mines, underground workings (layer 63)",
+    "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/63"
+  },
+  "au_qld_coal": {
+    "admin1": "AU-QLD",
+    "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+    "cadence": "weekly",
+    "content_sha256": "0172ff42cb9a417093c56516127c3c9b9d664f3649489e9c408135e19bf2c6bc",
+    "country": "AU",
+    "fetched_at": "2026-12-14T00:19:16Z",
+    "kind": "staged",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-14",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0.",
+    "licence_statement_url": "https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 21,
+    "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
+    "redistribute": true,
+    "rows": 407,
+    "sites": 406,
+    "status_map": {
+      "ABANDONED MINE": "ABANDONED",
+      "CARE AND MAINTENANCE": "CARE_MAINTENANCE",
+      "MINERAL OCCURRENCE": "UNDEVELOPED",
+      "OPERATING MINE": "OPERATING"
+    },
+    "title": "Queensland coal mines, projects and occurrences (MiningResources layers 2, 101 to 105)",
+    "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/2"
+  },
   "au_qld_mineopenings": {
     "admin1": "AU-QLD",
     "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
@@ -261,6 +346,37 @@
     },
     "title": "Queensland Mines and Mineral Occurrences (MINOCC)",
     "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12"
+  },
+  "au_qld_minocc_db": {
+    "admin1": "AU-QLD",
+    "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+    "cadence": "weekly",
+    "content_sha256": "6aa10ef7a6be8fbf060df0267e142b2d88994b11b55a912bc655abc0478280ba",
+    "country": "AU",
+    "fetched_at": "2026-12-14T00:19:16Z",
+    "kind": "staged",
+    "licence": "CC-BY-4.0",
+    "licence_checked": "2026-12-14",
+    "licence_conditions": [
+      "attribution"
+    ],
+    "licence_evidence": "confirmed",
+    "licence_statement": "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0.",
+    "licence_statement_url": "https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "priority": 22,
+    "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
+    "redistribute": true,
+    "rows": 9,
+    "sites": 9,
+    "status_map": {
+      "ABANDONED MINE": "ABANDONED",
+      "CARE AND MAINTENANCE": "CARE_MAINTENANCE",
+      "MINERAL OCCURRENCE": "UNDEVELOPED",
+      "OPERATING MINE": "OPERATING"
+    },
+    "title": "Queensland mineral occurrence database, April 2017 release (sites absent from the live layer)",
+    "url": "https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip"
   },
   "au_sa_mindep": {
     "admin1": "AU-SA",

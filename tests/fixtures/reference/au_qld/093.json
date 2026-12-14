@@ -1,0 +1,135 @@
+{
+ "case": "text kind HISTORIC MINING FIELD",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "40925"
+  ],
+  "own_sites": [
+   "40925"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:40925",
+    "relation": "site_place",
+    "role": null,
+    "to_id": "ama://place/au-qld/mining_field/boolboonda-gold-and-mineral-field"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:40925",
+    "value": "{\"x_kind\":\"LOCATION_NOTE\",\"x_lang\":\"en\",\"x_text\":\"The Ace of Hearts Mine may be the same as the Beatrice Mine. Coxhead located the mine 400m W of the Beatrice main shaft (Coxhead field notes). Mine was not located in 2005 fieldwork.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:40925",
+    "value": "{\"x_kind\":\"REMARKS\",\"x_lang\":\"en\",\"x_text\":\"Several parcels of ore were sent to Chillagoe, with some encouraging results (ARDM 1937). Best result was 7.4t ore returning 12.47 fine oz gold. (ARDM 1937)\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:40925",
+    "value": "{\"x_kind\":\"SUMMARY\",\"x_lang\":\"en\",\"x_text\":\"Mica schist hosting a shear zone lode containing arsenopyrite gold and quartz\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "MAIN_OCCUR_NAME": "ACE OF HEARTS",
+   "SITE_NO": 40925,
+   "TEXT": "Mica schist hosting a shear zone lode containing arsenopyrite gold and quartz",
+   "Type of Text": "ABSTRACT/SUMMARY OF SITE",
+   "_ord": 12183,
+   "_row": "27c7d7123e934a13a83a47279362879a"
+  },
+  {
+   "MAIN_OCCUR_NAME": "ACE OF HEARTS",
+   "SITE_NO": 40925,
+   "TEXT": "The Ace of Hearts Mine may be the same as the Beatrice Mine. Coxhead located the mine 400m W of the Beatrice main shaft (Coxhead field notes). Mine was not located in 2005 fieldwork.\n",
+   "Type of Text": "LOCATION ACCURACY (MINOCC)",
+   "_ord": 12181,
+   "_row": "89d4b78999033fac78e3dde8d67ba0ac"
+  },
+  {
+   "MAIN_OCCUR_NAME": "ACE OF HEARTS",
+   "SITE_NO": 40925,
+   "TEXT": "Several parcels of ore were sent to Chillagoe, with some encouraging results (ARDM 1937). Best result was 7.4t ore returning 12.47 fine oz gold. (ARDM 1937)",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 12180,
+   "_row": "9f33a462941d6df786ea5c33e04f2c2a"
+  },
+  {
+   "MAIN_OCCUR_NAME": "ACE OF HEARTS",
+   "SITE_NO": 40925,
+   "TEXT": "Boolboonda Gold and Mineral Field.",
+   "Type of Text": "HISTORIC MINING FIELD",
+   "_ord": 12182,
+   "_row": "e3f3ea0b304b416208dc48aaae00ce93"
+  }
+ ],
+ "key": "40925",
+ "mapping_version": 1,
+ "n": 93,
+ "product": "au_qld_minocc_db",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Text",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text"
+}

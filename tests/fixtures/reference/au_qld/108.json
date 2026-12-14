@@ -1,0 +1,247 @@
+{
+ "case": "text kind SKETCH MADE AT SITE",
+ "context": {
+  "joins": {},
+  "live_sites": [
+   "41608"
+  ],
+  "own_sites": [
+   "41608"
+  ]
+ },
+ "expected": {
+  "relations": [
+   {
+    "from_id": "au_qld_minocc:41608",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/mc-351"
+   },
+   {
+    "from_id": "au_qld_minocc:41608",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/mc-357"
+   },
+   {
+    "from_id": "au_qld_minocc:41608",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-137"
+   },
+   {
+    "from_id": "au_qld_minocc:41608",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-248"
+   },
+   {
+    "from_id": "au_qld_minocc:41608",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-249"
+   },
+   {
+    "from_id": "au_qld_minocc:41608",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/ml-485"
+   },
+   {
+    "from_id": "au_qld_minocc:41608",
+    "relation": "site_tenure",
+    "role": "historic",
+    "to_id": "ama://tenement/au-qld/minocc-old/pa-126"
+   }
+  ],
+  "statements": [
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:41608",
+    "value": "{\"x_kind\":\"FIELD_RECORD\",\"x_lang\":\"en\",\"x_text\":\"Photos of battery site.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:41608",
+    "value": "{\"x_kind\":\"FIELD_RECORD\",\"x_lang\":\"en\",\"x_text\":\"Sketch of main line of workings completed by Phil Burrows during 2003 field season.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:41608",
+    "value": "{\"x_kind\":\"HISTORY\",\"x_lang\":\"en\",\"x_text\":\"Originally discovered by following float in a creek. Known historical mining carried out between 1937 and 1945. Wyarra Hills battery site located on Black Creek beside access track at 544241E, 7658082N.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:41608",
+    "value": "{\"x_kind\":\"LOCATION_NOTE\",\"x_lang\":\"en\",\"x_text\":\"GPS location taken at deepest shaft. Workings are at head of Taranaki Creek off Black Creek.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:41608",
+    "value": "{\"x_kind\":\"REMARKS\",\"x_lang\":\"en\",\"x_text\":\"Low-grade porphyry molybdenum-wolframite deposit associated with quartz veins at the contact of an unamed Carboniferous to Permian granite intruding the Bulgonunna Volcanics. An area of quartz-magnetite-pyrite stockworks was also located, with drilling intersecting up to 2m at 1400 ppm W.\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:41608",
+    "value": "{\"x_kind\":\"TENURE_HISTORY\",\"x_lang\":\"en\",\"x_text\":\"R17 Mining Reserve; MLs 485-489 \\\"Wyarra Hills\\\" No. 1-5; ML137 \\\"Wyarra Hills Uranium\\\"; ML 248; ML 249; Mineral Reef Claim No. 303 \\\"Gladiola\\\"; MC 351 \\\"We Hope\\\"; MC 357 \\\"Wy Care\\\"; PA 126 \\\"The Wyarra\\\".\"}",
+    "value_type": "text"
+   },
+   {
+    "attribute": "narrative",
+    "emit_key": null,
+    "note": null,
+    "of_term": null,
+    "provenance": "source",
+    "rank": "normal",
+    "subject_id": "au_qld_minocc:41608",
+    "value": "{\"x_kind\":\"WORKINGS\",\"x_lang\":\"en\",\"x_text\":\"Other workings noted were a 30m long series of trenches and a possible collapsed shaft (large mullock dump) trending 030 degrees at Grid Ref 547038E, 7655610N and a 20m long series of shallow trenches in the head of a gully at Grid Ref 546948E, 7655529N.\"}",
+    "value_type": "text"
+   }
+  ]
+ },
+ "input": [
+  {
+   "MAIN_OCCUR_NAME": "WYARRA HILLS",
+   "SITE_NO": 41608,
+   "TEXT": "Sketch of main line of workings completed by Phil Burrows during 2003 field season.",
+   "Type of Text": "SKETCH MADE AT SITE",
+   "_ord": 14246,
+   "_row": "18e3a093137549a41c93eb2152794aad"
+  },
+  {
+   "MAIN_OCCUR_NAME": "WYARRA HILLS",
+   "SITE_NO": 41608,
+   "TEXT": "Photos of battery site.",
+   "Type of Text": "SITE PHOTOGRAPH DETAILS",
+   "_ord": 14248,
+   "_row": "222d1112dd3dc3be9053fd6759d4c387"
+  },
+  {
+   "MAIN_OCCUR_NAME": "WYARRA HILLS",
+   "SITE_NO": 41608,
+   "TEXT": "Low-grade porphyry molybdenum-wolframite deposit associated with quartz veins at the contact of an unamed Carboniferous to Permian granite intruding the Bulgonunna Volcanics.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 14241,
+   "_row": "304a15f263f0cfeab378dd6167236711"
+  },
+  {
+   "MAIN_OCCUR_NAME": "WYARRA HILLS",
+   "SITE_NO": 41608,
+   "TEXT": "R17 Mining Reserve; MLs 485-489 \"Wyarra Hills\" No. 1-5; ML137 \"Wyarra Hills Uranium\"; ML 248; ML 249; Mineral Reef Claim No. 303 \"Gladiola\"; MC 351 \"We Hope\"; MC 357 \"Wy Care\"; PA 126 \"The Wyarra\".",
+   "Type of Text": "OLD MINING TENURE INFORMATION",
+   "_ord": 14243,
+   "_row": "43c9f05596383f2e45636beb2b604199"
+  },
+  {
+   "MAIN_OCCUR_NAME": "WYARRA HILLS",
+   "SITE_NO": 41608,
+   "TEXT": "GPS location taken at deepest shaft.  Workings are at head of Taranaki Creek off Black Creek.",
+   "Type of Text": "LOCATION ACCURACY (MINOCC)",
+   "_ord": 14245,
+   "_row": "5e54be6a7203d9a70f3772cab416cbb7"
+  },
+  {
+   "MAIN_OCCUR_NAME": "WYARRA HILLS",
+   "SITE_NO": 41608,
+   "TEXT": "Other workings noted were a 30m long series of trenches and a possible collapsed shaft (large mullock dump) trending 030 degrees at Grid Ref 547038E, 7655610N and a 20m long series of shallow trenches in the head of a gully at Grid Ref 546948E, 7655529N.",
+   "Type of Text": "MINE WORKINGS COMMENTS",
+   "_ord": 14244,
+   "_row": "a6396ba05b9591284f27714fd2c26f6d"
+  },
+  {
+   "MAIN_OCCUR_NAME": "WYARRA HILLS",
+   "SITE_NO": 41608,
+   "TEXT": "An area of quartz-magnetite-pyrite stockworks was also located, with drilling intersecting up to 2m at 1400 ppm W.",
+   "Type of Text": "MINERAL OCCURRENCE REMARKS",
+   "_ord": 14242,
+   "_row": "ab73d6104ce6007b0e63b414cc58a2fc"
+  },
+  {
+   "MAIN_OCCUR_NAME": "WYARRA HILLS",
+   "SITE_NO": 41608,
+   "TEXT": "Originally discovered by following float in a creek.  Known historical mining carried out between 1937 and 1945.  Wyarra Hills battery site located on Black Creek beside access track at 544241E, 7658082N.",
+   "Type of Text": "HISTORICAL INFORMATION ABOUT SITE",
+   "_ord": 14247,
+   "_row": "e93c53c94dde7ba736b027196813038e"
+  }
+ ],
+ "key": "41608",
+ "mapping_version": 1,
+ "n": 108,
+ "product": "au_qld_minocc_db",
+ "rule_versions": {
+  "biblio_type_v1": 1,
+  "commodity_in_vocabulary_v1": 1,
+  "commodity_list_v1": 1,
+  "depth_consistency_v1": 1,
+  "depth_phrase_v1": 1,
+  "dimensions_v1": 1,
+  "doc_ref_v1": 1,
+  "former_name_v1": 1,
+  "has_production_from_activities_v1": 1,
+  "has_resource_from_measures_v1": 1,
+  "host_rock_split_v1": 1,
+  "location_note_v1": 1,
+  "mining_field_v1": 1,
+  "name_fold_v1": 1,
+  "name_key_v1": 1,
+  "old_tenure_v1": 1,
+  "ore_amount_v1": 1,
+  "party_kind_v1": 1,
+  "period_order_v1": 1,
+  "primary_commodity_v1": 1,
+  "production_date_v1": 1,
+  "production_items_v1": 1,
+  "production_total_v1": 1,
+  "repeated_column_v1": 1,
+  "reporting_code_from_year_v1": 1,
+  "resource_items_v1": 1,
+  "resource_ore_v1": 1,
+  "size_band_v1": 1,
+  "subset_union_v1": 1,
+  "tenure_ref_v1": 1,
+  "text_join_v1": 1,
+  "totals_reconcile_v1": 1,
+  "url_v1": 1,
+  "worked_years_v1": 1,
+  "working_flag_v1": 1,
+  "working_types_v1": 1
+ },
+ "table": "Text",
+ "table_id": "Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Text"
+}
