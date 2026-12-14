@@ -1,0 +1,84 @@
+{
+ "candidate_keys": {
+  "MINERALOCCURRENCES.csv": [
+   "MODAT_ID"
+  ]
+ },
+ "declared": [],
+ "inputs": "1fbb9cbcda9792d2c3b28c012e3ffb6af2496722506d916d8872a644a127d54a",
+ "measured": [
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "COX_CLASS",
+    "product": "au_nt_strike_minocc",
+    "table": "MINERALOCCURRENCES.csv"
+   },
+   "child_distinct": 41,
+   "child_rows": 2104,
+   "child_rows_matched": 2103,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9756,
+   "matched_distinct": 40,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "Cox_Classification",
+    "product": "au_nt_modat_db",
+    "table": "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Cox_Classification"
+   },
+   "parent_distinct": 96,
+   "row_match_rate": 0.9995,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 1,
+   "unmatched_parent_distinct": 56
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "MODAT_ID",
+    "product": "au_nt_strike_minocc",
+    "table": "MINERALOCCURRENCES.csv"
+   },
+   "child_distinct": 3461,
+   "child_rows": 3461,
+   "child_rows_matched": 3368,
+   "child_type": "int64",
+   "cross_product": true,
+   "match_rate": 0.9731,
+   "matched_distinct": 3368,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ModatID",
+    "product": "au_nt_modat_db",
+    "table": "DIP003-MODAT-2023/MODAT/NT_MineralOccurrences.xlsx/NT_MineralOccurrences"
+   },
+   "parent_distinct": 3370,
+   "row_match_rate": 0.9731,
+   "span_ratio": 1.017,
+   "unmatched_child_distinct": 93,
+   "unmatched_child_rows": 93,
+   "unmatched_parent_distinct": 2
+  }
+ ],
+ "not_staged_here": [
+  "au_qld_abandonedmines",
+  "au_qld_miningresources"
+ ],
+ "pairs": {
+  "cap_reached": false,
+  "screened_out_by_size": 2810,
+  "tested": 2709
+ },
+ "product": "au_nt_strike_minocc",
+ "relate_version": 1,
+ "thresholds": {
+  "accept_rate": 0.8,
+  "min_distinct": 10,
+  "min_matched": 10,
+  "strong_rate": 0.98
+ }
+}
