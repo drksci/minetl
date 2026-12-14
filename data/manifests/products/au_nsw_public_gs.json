@@ -1262,6 +1262,7 @@
  "missing": {},
  "product": "au_nsw_public_gs",
  "status": "complete",
+ "store": "hub",
  "tables": {
   "mineral-occurrence_mineral_occurrence": {
    "access": [

@@ -1222,7 +1222,7 @@
  "missing": {},
  "product": "au_tas_mrt_ogc",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "3": {
    "access": [
@@ -1237,7 +1237,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:50:48Z",
+   "fetched": "2026-12-14T03:37:33Z",
    "fields": [
     {
      "name": "GID",
@@ -1437,7 +1437,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:28355",
-   "fetched": "2026-12-13T22:50:48Z",
+   "fetched": "2026-12-14T03:37:33Z",
    "fields": [
     {
      "name": "GID",

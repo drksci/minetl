@@ -62,7 +62,7 @@
  "missing": {},
  "product": "au_nt_geoserver",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "erl_MineralOccurrenceView": {
    "access": [
@@ -77,7 +77,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:47:27Z",
+   "fetched": "2026-12-14T01:47:24Z",
    "fields": [],
    "fields_observed": [
     {

@@ -8,18 +8,50 @@
    "key": "uuid",
    "modified": null,
    "name": "Minerals Exploration Reports (MEX), collection 1/3",
-   "rows": 30955
+   "rows": 30945
   }
  },
- "failed": {
-  "mex_reports": "CountMismatch: landed 30,992 rows, the publisher counts 30,955"
- },
+ "failed": {},
  "family": "documents",
  "gone": [],
  "missing": {},
  "product": "au_nt_gemis_mex",
- "status": "failed",
- "store": "local",
- "tables": {},
+ "status": "complete",
+ "store": "hub",
+ "tables": {
+  "mex_reports": {
+   "access": [
+    {
+     "host": "geoscience.nt.gov.au",
+     "how": "plain",
+     "note": "dspace_search, paged",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": null,
+   "fetched": "2026-12-14T01:26:12Z",
+   "fields": [],
+   "fields_observed": [],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": "uuid",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 191786938,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 30945,
+     "sha256": "c3533f70df97c59f17ef2a8837fdc30f8b3d1e1e8be44f0af6e1d9046525f48c",
+     "uri": "ama://evidence/au_nt_gemis_mex/mex_reports/c3533f70df97c59f17ef2a8837fdc30f8b3d1e1e8be44f0af6e1d9046525f48c.ndjson.zst"
+    }
+   ],
+   "rows_landed": 30945,
+   "rows_published": 30945
+  }
+ },
  "url": "https://geoscience.nt.gov.au/gemis/server/api"
 }

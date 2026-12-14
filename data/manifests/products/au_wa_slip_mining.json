@@ -1171,7 +1171,7 @@
  "missing": {},
  "product": "au_wa_slip_mining",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "0": {
    "access": [
@@ -1186,7 +1186,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T23:00:25Z",
+   "fetched": "2026-12-14T03:48:28Z",
    "fields": [
     {
      "name": "oid",

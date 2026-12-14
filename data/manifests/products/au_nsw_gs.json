@@ -89,6 +89,7 @@
  "missing": {},
  "product": "au_nsw_gs",
  "status": "complete",
+ "store": "hub",
  "tables": {
   "erl_CommodityResourceView": {
    "access": [

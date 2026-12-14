@@ -58,7 +58,7 @@
  "missing": {},
  "product": "au_tas_mrt_occurrences",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "0": {
    "access": [
@@ -73,7 +73,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:4283",
-   "fetched": "2026-12-13T22:43:49Z",
+   "fetched": "2026-12-14T03:37:26Z",
    "fields": [
     {
      "name": "GID",
