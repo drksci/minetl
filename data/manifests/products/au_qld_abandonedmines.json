@@ -273,7 +273,7 @@
  "missing": {},
  "product": "au_qld_abandonedmines",
  "status": "complete",
- "store": "local",
+ "store": "hub",
  "tables": {
   "105": {
    "access": [
@@ -288,7 +288,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -364,7 +364,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -440,7 +440,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "class",
@@ -508,7 +508,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -564,7 +564,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -600,10 +600,29 @@
      "bytes": 12594,
      "hash_of": "bytes",
      "role": "meta",
-     "sha256": "0b88df7a6ca82ff7db1db4770979f8cc64f00252e4d72df2683dec953420793f",
-     "uri": "ama://evidence/au_qld_abandonedmines/44/0b88df7a6ca82ff7db1db4770979f8cc64f00252e4d72df2683dec953420793f.layer.json"
+     "sha256": "46cadf3be92afbd556871c92f0b475c38283988b0ae0dff5741a8a395a73c18e",
+     "uri": "ama://evidence/au_qld_abandonedmines/44/46cadf3be92afbd556871c92f0b475c38283988b0ae0dff5741a8a395a73c18e.layer.json"
     }
    ],
+   "previous_fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "shaft_id",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "vent_const",
+     "type": "esriFieldTypeString"
+    }
+   ],
+   "previous_rows": 1028,
    "rows_landed": 1028,
    "rows_published": 1028
   },
@@ -620,7 +639,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -696,7 +715,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -752,7 +771,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "ftr_rehab",
@@ -828,7 +847,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "ftr_name",
@@ -892,7 +911,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -968,7 +987,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -1044,7 +1063,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -1120,7 +1139,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -1176,10 +1195,49 @@
      "bytes": 7499,
      "hash_of": "bytes",
      "role": "meta",
-     "sha256": "a4c59f025920f80907467bb255e3c464994bb7a59dedc8bc56dd80326e8f3b8b",
-     "uri": "ama://evidence/au_qld_abandonedmines/85/a4c59f025920f80907467bb255e3c464994bb7a59dedc8bc56dd80326e8f3b8b.layer.json"
+     "sha256": "fe0c3b76246fbb618d9b2c0aa31962e7d63eef4349eadf395edd0315590699c3",
+     "uri": "ama://evidence/au_qld_abandonedmines/85/fe0c3b76246fbb618d9b2c0aa31962e7d63eef4349eadf395edd0315590699c3.layer.json"
     }
    ],
+   "previous_fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "ftr_sub",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "program_site_id",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "ams_id",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "pr_method",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "ftr_rehab",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "rehab_yr",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "minocc_id",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    }
+   ],
+   "previous_rows": 118,
    "rows_landed": 118,
    "rows_published": 118
   },
@@ -1196,7 +1254,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
@@ -1252,10 +1310,49 @@
      "bytes": 41366,
      "hash_of": "bytes",
      "role": "meta",
-     "sha256": "04f0efa33b9f59adc44dd863facc395cbaaef28a03fe201c53e72c53f8fdf41a",
-     "uri": "ama://evidence/au_qld_abandonedmines/90/04f0efa33b9f59adc44dd863facc395cbaaef28a03fe201c53e72c53f8fdf41a.layer.json"
+     "sha256": "70d8161b19460c8216d3d1a5ce609935ba21f8dc743b20b301984afb4db0beb8",
+     "uri": "ama://evidence/au_qld_abandonedmines/90/70d8161b19460c8216d3d1a5ce609935ba21f8dc743b20b301984afb4db0beb8.layer.json"
     }
    ],
+   "previous_fields": [
+    {
+     "name": "objectid",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "ftr_sub",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "program_site_id",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "ams_id",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "pr_method",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "ftr_rehab",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "rehab_yr",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "minocc_id",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "shape",
+     "type": "esriFieldTypeGeometry"
+    }
+   ],
+   "previous_rows": 110,
    "rows_landed": 110,
    "rows_published": 110
   },
@@ -1272,7 +1369,7 @@
    ],
    "access_step": 1,
    "crs": "EPSG:7844",
-   "fetched": "2026-12-13T21:55:17Z",
+   "fetched": "2026-12-14T01:18:09Z",
    "fields": [
     {
      "name": "objectid",
