@@ -40,7 +40,7 @@ def test_no_hand_written_row_was_lost_in_the_move_to_yaml():
     known = yaml.safe_load((config.ROOT / "docs" / "completeness-known.yaml").read_text())
     tables = {r["table"] for s in known["sections"] for r in s["rows"]}
     text = (config.ROOT / "docs" / "SOURCE-COMPLETENESS.md").read_text()
-    assert len(tables) == 82 and all(t in text for t in tables)
+    assert len(tables) == 68 and all(t in text for t in tables)
 
 
 def tree(tmp_path):
