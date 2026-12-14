@@ -72,3 +72,29 @@ def test_committed_gold_has_the_superset_for_queensland():
     t = pq.read_table(path, columns=["host_lithology", "deposit_model", "commodity_symbols", "first_worked_year", "document_count"])
     filled = {c: sum(1 for v in t[c].to_pylist() if v) for c in t.column_names}
     assert all(n > 1000 for n in filled.values()), filled
+
+
+def test_explorer_registry_facets_claim_nothing_outside_the_model_sources():
+    """The explorer's registry facets (explore.registry_facets) for sites outside Queensland hold only values their own
+    silver gives (has_resource) or gold derives from their own columns (era); every model column is unknown there."""
+    from ama import explore
+
+    d = json.loads((config.DATA / "gold" / "explore" / "all.json").read_text())
+    facets = d["facets"]
+    assert facets, "the explorer facet file carries the registry facets"
+    own = {"has_resource", "era"}
+    qld = d["admin1"]["values"].index("AU-QLD")
+    for name, f in facets.items():
+        if name in own:
+            continue
+        for row, a in enumerate(d["admin1"]["i"]):
+            if a == qld:
+                continue
+            if "i" in f:
+                assert f["values"][f["i"][row]] is None, (name, row)
+            elif "n" in f:
+                assert f["n"][row] == 0, (name, row)
+            else:
+                assert f["v"][row] is None, (name, row)
+    assert set(facets) == {a["id"] for a in attributes.attributes("site", "gold")
+                           if a.get("facet") and a["id"] not in explore.HAND_FACETS}
