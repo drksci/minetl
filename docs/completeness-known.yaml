@@ -727,15 +727,15 @@ sections:
     table: 'AbandonedMines/62: Underground workings outline'
     upstream_rows: '275'
     columns: '9'
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
+    raw: done
+    staged: done
+    mapped: done
+    harmonised: done
+    gold: 'partial (not in gold features: feature contract bucket size; 275 rows cannot fill one bucket of 1,000 to 2,500)'
+    explorer: 'partial (canonical layer and views only; mine_no is not a MINOCC site number, so no site links by reference)'
     text: not started
-    tests: not started
-    notes: ''
+    tests: 'partial (ingest and stage contracts, the record ledger and the reference records cover it)'
+    notes: 'namespace au_qld_am_ugo in the canonical model (lead''s decision, 2026-12-14)'
     match:
       product: au_qld_abandonedmines
       table: '62'

@@ -69,7 +69,7 @@ Gold sites gain 275 columns in all (36 value columns after `licences`, each with
 `catalog/model/attributes.yaml` declares `gold:`: 34 are gold columns, 8 name why not and where they are shown
 (`working_presence`, `working_count`, `production_total`: views; `orientation`, `narrative`: site page; `historic_tenure_ref`:
 relation; `coal_layer`: record). New catalogue sources: `au_qld_coal` (406 sites, attach-only), `au_qld_minocc_db` (9 sites,
-attach-only; 2 attach to an existing site, 7 are new sites), `au_qld_am` (3,090 features), `au_qld_am_ugw` (8,345 features).
+attach-only; 2 attach to an existing site, AMA-3YYJ5A53MN and AMA-A6I4KLSWU6, kept attach-only by the lead's decision of 2026-12-14; 7 are new sites), `au_qld_am` (3,090 features), `au_qld_am_ugw` (8,345 features).
 Layer 62 (275 outlines) stays in the views: one bucket of 275 rows cannot meet the feature contract (1,000 to 2,500 rows per bucket).
 
 Existing columns of every existing site are unchanged (all regions compared with the committed files); 413 new QLD sites; 0
