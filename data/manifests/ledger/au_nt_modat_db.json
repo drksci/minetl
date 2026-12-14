@@ -1,0 +1,1689 @@
+{
+ "excluded": {},
+ "problems": [
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Resource: fetched 986 != persisted 972 + stopped 0 (+14 rows unaccounted for)",
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Host_Rock: fetched 5395 != persisted 5391 + stopped 0 (+4 rows unaccounted for)",
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Other_Report_Reference: fetched 6070 != persisted 6071 + stopped 0 (-1 rows unaccounted for)",
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Resource_Commodity: fetched 925 != persisted 927 + stopped 0 (-2 rows unaccounted for)"
+ ],
+ "product": "au_nt_modat_db",
+ "reasons": [
+  "excluded_table",
+  "duplicate_row",
+  "no_key",
+  "failed_check",
+  "outside_country",
+  "withheld_by_licence",
+  "no_rule_yet",
+  "budget_reached",
+  "publisher_count_mismatch"
+ ],
+ "tables": {
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Company_reports": {
+   "stages": [
+    {
+     "count": 4439,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 4439,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 4439,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 4439,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/DBExport": {
+   "stages": [
+    {
+     "count": 321,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 321,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 321,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 321,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/DBRepeats": {
+   "stages": [
+    {
+     "count": 0,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Diamonds": {
+   "stages": [
+    {
+     "count": 58049,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 58049,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 58049,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 58049,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/GDA": {
+   "stages": [
+    {
+     "count": 2891,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2891,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2891,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2891,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/GISExport": {
+   "stages": [
+    {
+     "count": 3267,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3267,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3267,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3267,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/GISRepeats": {
+   "stages": [
+    {
+     "count": 3267,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3267,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3267,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3267,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Look_up_ICS_Stratigraphy": {
+   "stages": [
+    {
+     "count": 131,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 131,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 131,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 131,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Cox_Classification": {
+   "stages": [
+    {
+     "count": 96,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 96,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 96,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 96,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Direction": {
+   "stages": [
+    {
+     "count": 8,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 8,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 8,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 8,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Genesis": {
+   "stages": [
+    {
+     "count": 44,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 44,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 44,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 44,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Geological_Age": {
+   "stages": [
+    {
+     "count": 69,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 69,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 69,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 69,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Host_Rock": {
+   "stages": [
+    {
+     "count": 339,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 339,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 339,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 339,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Major_Minor": {
+   "stages": [
+    {
+     "count": 2,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Mineral_Assemblages": {
+   "stages": [
+    {
+     "count": 59,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 59,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 59,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 59,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Primary_Secondary": {
+   "stages": [
+    {
+     "count": 2,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Record_Status": {
+   "stages": [
+    {
+     "count": 3,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Report_Status": {
+   "stages": [
+    {
+     "count": 2,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Unit_1": {
+   "stages": [
+    {
+     "count": 3,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Unit_2": {
+   "stages": [
+    {
+     "count": 7,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 7,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 7,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 7,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Lookup_Unit_3": {
+   "stages": [
+    {
+     "count": 3,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/MAPINFO_MAPCATALOG": {
+   "stages": [
+    {
+     "count": 3,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/MinLocPortal": {
+   "stages": [
+    {
+     "count": 2881,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2881,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2881,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2881,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Object Definition": {
+   "stages": [
+    {
+     "count": 1606,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 1606,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 1606,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 1606,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Paste Errors": {
+   "stages": [
+    {
+     "count": 1,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 1,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 1,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 1,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Alteration": {
+   "stages": [
+    {
+     "count": 1614,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 1614,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 1614,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 1614,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Alteration_Mineral": {
+   "stages": [
+    {
+     "count": 61,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 61,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 61,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 61,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Commodity_Summary": {
+   "stages": [
+    {
+     "count": 5009,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 5009,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 5009,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 5009,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Company_Report_Reference": {
+   "stages": [
+    {
+     "count": 0,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 0,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Entry": {
+   "stages": [
+    {
+     "count": 5508,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 5508,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 5508,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 5508,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Entry_old": {
+   "stages": [
+    {
+     "count": 3187,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3187,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3187,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3187,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Production": {
+   "stages": [
+    {
+     "count": 1160,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 1160,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 1160,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 1160,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Production_Commodity": {
+   "stages": [
+    {
+     "count": 1132,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 1132,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 1132,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 1132,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Reserve": {
+   "stages": [
+    {
+     "count": 215,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 215,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 215,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 215,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Data_Resource": {
+   "stages": [
+    {
+     "count": 986,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 986,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 972,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 972,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Exploration_Method": {
+   "stages": [
+    {
+     "count": 7408,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 7408,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 7408,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 7408,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Gangue_Minerals": {
+   "stages": [
+    {
+     "count": 5748,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 5748,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 5748,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 5748,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_General_Data": {
+   "stages": [
+    {
+     "count": 3438,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3438,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3438,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3438,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_General_Description": {
+   "stages": [
+    {
+     "count": 3438,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3438,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3438,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3438,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Geologists_Comments": {
+   "stages": [
+    {
+     "count": 2684,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2684,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2684,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2684,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Host_Rock": {
+   "stages": [
+    {
+     "count": 5395,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 5395,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 5391,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 5391,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Lithology": {
+   "stages": [
+    {
+     "count": 3104,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3104,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3104,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3104,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Metamorphism": {
+   "stages": [
+    {
+     "count": 2302,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2302,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2302,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2302,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Ore_Minerals": {
+   "stages": [
+    {
+     "count": 7197,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 7197,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 7197,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 7197,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Ore_Textures": {
+   "stages": [
+    {
+     "count": 2627,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2627,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2627,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2627,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Originator": {
+   "stages": [
+    {
+     "count": 2793,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2793,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2793,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2793,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Other_Name": {
+   "stages": [
+    {
+     "count": 718,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 718,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 718,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 718,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Other_Report_Reference": {
+   "stages": [
+    {
+     "count": 6070,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 6070,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 6071,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 6071,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Reserve_Commodity": {
+   "stages": [
+    {
+     "count": 206,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 206,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 206,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 206,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Resource_Commodity": {
+   "stages": [
+    {
+     "count": 925,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 925,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 927,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 927,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Site": {
+   "stages": [
+    {
+     "count": 3438,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3438,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3438,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3438,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_Structure": {
+   "stages": [
+    {
+     "count": 2088,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2088,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2088,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2088,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Tbl_System_Documentation": {
+   "stages": [
+    {
+     "count": 4,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 4,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 4,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 4,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Z_MODAT_Company_reports": {
+   "stages": [
+    {
+     "count": 4222,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 4222,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 4222,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 4222,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/Modat.accdb/Z_MODAT_Tbl_General_Data": {
+   "stages": [
+    {
+     "count": 3180,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3180,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3180,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3180,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/GeolRegionsNewForNTGSAuthTable": {
+   "stages": [
+    {
+     "count": 53,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 53,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 53,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 53,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_100K_Name": {
+   "stages": [
+    {
+     "count": 507,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 507,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 507,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 507,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_250K_Name": {
+   "stages": [
+    {
+     "count": 90,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 90,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 90,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 90,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_AGSOStratigraphicDatabaseNTspecific": {
+   "stages": [
+    {
+     "count": 2651,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2651,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2651,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2651,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Accuracy": {
+   "stages": [
+    {
+     "count": 7,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 7,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 7,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 7,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Accuracy_orig": {
+   "stages": [
+    {
+     "count": 23,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 23,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 23,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 23,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Company_Report_Status": {
+   "stages": [
+    {
+     "count": 2,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 2,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_NTGS_Personel": {
+   "stages": [
+    {
+     "count": 16,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 16,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 16,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 16,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/Lookup_Zones": {
+   "stages": [
+    {
+     "count": 4,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 4,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 4,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 4,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_GENERIC_CODES": {
+   "stages": [
+    {
+     "count": 963,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 963,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 963,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 963,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_GENERIC_CODES_BAK": {
+   "stages": [
+    {
+     "count": 923,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 923,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 923,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 923,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_GENERIC_CODES_GEOL_REGION_REMOVED": {
+   "stages": [
+    {
+     "count": 32,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 32,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 32,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 32,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NTGSAuthorityTables.mdb/NTGS_STRATIGRAPHY_CODES": {
+   "stages": [
+    {
+     "count": 365,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 365,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 365,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 365,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "DIP003-MODAT-2023/MODAT/NT_MineralOccurrences.xlsx/NT_MineralOccurrences": {
+   "stages": [
+    {
+     "count": 3370,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 3370,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 3370,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 3370,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  }
+ },
+ "totals": {
+  "excluded_tables": 0,
+  "rows_by_stage": {
+   "discovered": 172356,
+   "fetched": 172356,
+   "persisted": 172341,
+   "staged": 172341
+  },
+  "tables": 69
+ }
+}

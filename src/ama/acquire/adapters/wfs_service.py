@@ -66,9 +66,12 @@ def discover(product: dict, http: Http) -> list[Table]:
     caps = http.get_bytes(url, {**BASE, "request": "GetCapabilities"})
     wfs = WebFeatureService(url, version="2.0.0", xml=caps)
     wanted = product.get("namespaces")
+    include = set(product.get("include") or ())  # feature types by full or local name: a large server is not described type by type
     tables = []
     for name in sorted(wfs.contents):
         if wanted and name.split(":")[0] not in wanted:
+            continue
+        if include and name not in include and name.split(":")[-1] not in include:
             continue
         content = wfs.contents[name]
         try:

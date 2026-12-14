@@ -20,6 +20,7 @@ import sys
 import yaml
 
 from . import config
+from .stage import manifest_reader
 
 HEADER = ("| Publisher | Table | Upstream rows | Columns | Raw landed | Staged | Mapped | Harmonised | In gold | "
           "Explorer and site pages | Text fields tagged | Tests | Notes |\n|---|---|---:|---:|---|---|---|---|---|---|---|---|---|")
@@ -42,7 +43,10 @@ class Inputs:
         self.root = root
         m = root / "data" / "manifests"
         self.known = yaml.safe_load((root / "docs" / "completeness-known.yaml").read_text())
-        self.products = {p.stem: json.loads(p.read_text()) for p in sorted((m / "products").glob("*.json"))}
+        raw = {p.stem: json.loads(p.read_text()) for p in sorted((m / "products").glob("*.json"))}
+        self.discovered = {k: v.get("discovered") or {} for k, v in raw.items()}  # what the publisher lists, landed or not
+        self.stores = {k: v.get("store") for k, v in raw.items()}  # "local": landed in a session, objects not on the Hub
+        self.products = {k: manifest_reader.adapt(v) for k, v in raw.items()}
         self.stage = {p.stem: json.loads(p.read_text()) for p in sorted((m / "stage").glob("*.json"))}
         self.ledger = {p.stem: json.loads(p.read_text()) for p in sorted((m / "ledger").glob("*.json"))}
         self.relations = {p.stem: json.loads(p.read_text()) for p in sorted((m / "relations").glob("*.json"))}
@@ -78,8 +82,12 @@ def table_facts(inp: Inputs, product: str, tid: str) -> dict | None:
     landed = (pm.get("tables") or {}).get(tid)
     staged = (sm.get("tables") or {}).get(tid)
     excluded = (pm.get("excluded") or sm.get("excluded") or {}).get(tid)
+    seen = inp.discovered.get(product, {}).get(tid)
     if landed is None and staged is None and excluded is None:
-        return None
+        if seen is None:
+            return None
+        return {"raw": DEFAULT, "staged": DEFAULT, "tests": DEFAULT, "upstream_rows": seen.get("rows"),
+                "notes": ["discovered at the publisher; not yet landed"]}
     f: dict = {}
     notes: list[str] = []
     if excluded is not None and landed is None and staged is None:
@@ -110,7 +118,10 @@ def table_facts(inp: Inputs, product: str, tid: str) -> dict | None:
     else:
         f["staged"] = DEFAULT
     balanced = bool(lg) and not lg.get("problems") and tid in (lg.get("tables") or {})
-    if f["raw"] == "done" and f["staged"] == "done" and balanced:
+    raw_done = f["raw"] == "done"
+    if raw_done and inp.stores.get(product) == "local":
+        f["raw"] = "partial (landed in a session; not yet in the evidence store)"
+    if raw_done and f["staged"] == "done" and balanced:
         f["tests"] = "partial (ingest and stage contracts and the record ledger cover it; mapping tests not started)"
     elif f["raw"] == DEFAULT:
         f["tests"] = DEFAULT
@@ -126,7 +137,7 @@ def table_facts(inp: Inputs, product: str, tid: str) -> dict | None:
 def find_table(inp: Inputs, product: str, name: str) -> str | None:
     """A table id of a product that is `name`, or ends with `/name` (a table inside an extracted file)."""
     ids = set((inp.products.get(product) or {}).get("tables") or {}) | set((inp.stage.get(product) or {}).get("tables") or {})
-    ids |= set((inp.products.get(product) or {}).get("excluded") or {})
+    ids |= set((inp.products.get(product) or {}).get("excluded") or {}) | set(inp.discovered.get(product) or {})
     if name in ids:
         return name
     hits = sorted(t for t in ids if t.endswith("/" + name))
@@ -192,7 +203,7 @@ def generate(root: pathlib.Path | None = None) -> str:
     extra: list[dict] = []
     for product in sorted(set(inp.products) | set(inp.stage)):
         ids = set((inp.products.get(product) or {}).get("tables") or {}) | set((inp.stage.get(product) or {}).get("tables") or {})
-        ids |= set((inp.products.get(product) or {}).get("excluded") or {})
+        ids |= set((inp.products.get(product) or {}).get("excluded") or {}) | set(inp.discovered.get(product) or {})
         for tid in sorted(ids):
             if (product, tid) in used:
                 continue

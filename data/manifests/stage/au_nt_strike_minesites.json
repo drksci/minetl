@@ -1,0 +1,295 @@
+{
+ "excluded": {},
+ "product": "au_nt_strike_minesites",
+ "skipped_members": [],
+ "stage_version": 1,
+ "tables": {
+  "MINESITES.csv": {
+   "columns": [
+    {
+     "distinct": 61,
+     "fill": 61,
+     "max": 6345,
+     "min": 137,
+     "name": "MODAT_ID",
+     "type": "int64"
+    },
+    {
+     "distinct": 61,
+     "fill": 61,
+     "name": "NAME",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 61,
+     "name": "MIN_CATGRY",
+     "type": "string"
+    },
+    {
+     "distinct": 20,
+     "fill": 61,
+     "name": "COM_MAJOR",
+     "type": "string"
+    },
+    {
+     "distinct": 20,
+     "fill": 22,
+     "name": "COM_MINOR",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 61,
+     "name": "STATUS",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 34,
+     "name": "MIN_FIELD",
+     "type": "string"
+    },
+    {
+     "distinct": 14,
+     "fill": 61,
+     "name": "GEOLREGION",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 5,
+     "name": "GEOLPRVNCE",
+     "type": "string"
+    },
+    {
+     "distinct": 2,
+     "fill": 13,
+     "name": "EON",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 13,
+     "name": "ERA",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 8,
+     "name": "PERIOD",
+     "type": "string"
+    },
+    {
+     "distinct": 42,
+     "fill": 61,
+     "name": "MAP100",
+     "type": "string"
+    },
+    {
+     "distinct": 60,
+     "fill": 61,
+     "max": 813125,
+     "min": 187045,
+     "name": "EASTING",
+     "type": "int64"
+    },
+    {
+     "distinct": 60,
+     "fill": 61,
+     "max": 8701578,
+     "min": 7197545,
+     "name": "NORTHING",
+     "type": "int64"
+    },
+    {
+     "distinct": 2,
+     "fill": 61,
+     "max": 53,
+     "min": 52,
+     "name": "ZONE_MGA",
+     "type": "int64"
+    },
+    {
+     "distinct": 1,
+     "fill": 61,
+     "name": "LOC_METHOD",
+     "type": "string"
+    },
+    {
+     "distinct": 1,
+     "fill": 61,
+     "name": "LOC_ACCURY",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 3,
+     "name": "LOC_DESC",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 61,
+     "name": "OCCUR_SIZE",
+     "type": "string"
+    },
+    {
+     "distinct": 11,
+     "fill": 14,
+     "max": 2000,
+     "min": -9999,
+     "name": "LENGTH",
+     "type": "int64"
+    },
+    {
+     "distinct": 11,
+     "fill": 14,
+     "max": 14732,
+     "min": -9999,
+     "name": "WIDTH",
+     "type": "int64"
+    },
+    {
+     "distinct": 9,
+     "fill": 12,
+     "name": "DEPTH",
+     "type": "double"
+    },
+    {
+     "distinct": 6,
+     "fill": 61,
+     "name": "OREBODYSHP",
+     "type": "string"
+    },
+    {
+     "distinct": 16,
+     "fill": 43,
+     "name": "MODEL",
+     "type": "string"
+    },
+    {
+     "distinct": 15,
+     "fill": 39,
+     "name": "COX_CLASS",
+     "type": "string"
+    },
+    {
+     "distinct": 8,
+     "fill": 42,
+     "name": "MINSTYLE1",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 16,
+     "name": "MINSTYLE2",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 31,
+     "name": "GRAINSIZE",
+     "type": "string"
+    },
+    {
+     "distinct": 7,
+     "fill": 37,
+     "name": "ORECONTRL1",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 9,
+     "name": "ORECONTRL2",
+     "type": "string"
+    },
+    {
+     "distinct": 9,
+     "fill": 44,
+     "name": "HOSTRELATN",
+     "type": "string"
+    },
+    {
+     "distinct": 12,
+     "fill": 12,
+     "max": 360,
+     "min": 0,
+     "name": "DIPDIRECTN",
+     "type": "int64"
+    },
+    {
+     "distinct": 7,
+     "fill": 10,
+     "max": 90,
+     "min": 20,
+     "name": "DIP",
+     "type": "int64"
+    },
+    {
+     "distinct": 4,
+     "fill": 4,
+     "name": "COMMENTS1",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "COMMENTS2",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "COMMENTS3",
+     "type": "string"
+    },
+    {
+     "distinct": 19,
+     "fill": 19,
+     "name": "PROD_COMME",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 19,
+     "name": "MIN_METHOD",
+     "type": "string"
+    }
+   ],
+   "dir": "MINESITES.csv",
+   "files": [
+    {
+     "bytes": 19360,
+     "name": "part-0000.parquet",
+     "rows": 61,
+     "sha256": "ffea142abda4a47e1bbed227301f07ed09b9e0ec24861227d8922a1064416ec3"
+    }
+   ],
+   "geometry": null,
+   "kind": "original",
+   "misfits": {},
+   "notes": {
+    "delimiter": ",",
+    "encoding": "utf-8-sig"
+   },
+   "profile_sha256": "47e1f6f667bca9211962ca73ef439420516a5a8bff76d96775e434b4dbe7769b",
+   "publisher_rows": 61,
+   "renamed": {},
+   "row_key": "hash",
+   "rows": 61,
+   "unit": "75497b1bf06dea3b"
+  }
+ },
+ "units": {
+  "75497b1bf06dea3b": {
+   "hash_verified": true,
+   "objects": [
+    "75497b1bf06dea3b95592cb4b5338e0d91c3d52aa4c93e9dc0825bcc15d9e1d5"
+   ],
+   "tables": [
+    "MINESITES.csv"
+   ]
+  }
+ }
+}

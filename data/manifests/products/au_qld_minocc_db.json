@@ -17,6 +17,7 @@
  "missing": {},
  "product": "au_qld_minocc_db",
  "status": "complete",
+ "store": "local",
  "tables": {
   "queensland-mineral-occurrence-data": {
    "access": [

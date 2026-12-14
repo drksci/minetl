@@ -1,0 +1,496 @@
+{
+ "excluded": {
+  "0": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (boreholes, 39,766)",
+  "4": "Context family (SPEC-INGEST 4.1): registered and counted here, landed when a view needs it and the owner agrees (owner decision 2). (mineral tenements)"
+ },
+ "product": "au_tas_mrt_agson",
+ "skipped_members": [],
+ "stage_version": 1,
+ "tables": {
+  "1": {
+   "columns": [
+    {
+     "distinct": 9961,
+     "fill": 9997,
+     "name": "GML_ID",
+     "type": "string"
+    },
+    {
+     "distinct": 9961,
+     "fill": 9997,
+     "name": "IDENTIFIER",
+     "type": "string"
+    },
+    {
+     "distinct": 108,
+     "fill": 9991,
+     "name": "COMMODITY",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 9628,
+     "name": "COMMODITYRANK",
+     "type": "double"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "COMMODITYIMPORTANCE",
+     "type": "string"
+    },
+    {
+     "distinct": 4109,
+     "fill": 9997,
+     "name": "MINENAME",
+     "type": "string"
+    },
+    {
+     "distinct": 4109,
+     "fill": 9997,
+     "name": "MINERALOCCURRENCENAME",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "TOTALENDOWMENT",
+     "type": "string"
+    },
+    {
+     "distinct": 154,
+     "fill": 164,
+     "name": "TOTALRESERVES",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 164,
+     "name": "RESERVESCATEGORY",
+     "type": "string"
+    },
+    {
+     "distinct": 722,
+     "fill": 790,
+     "name": "TOTALRESOURCES",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 790,
+     "name": "RESOURCESCATEGORY",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 957,
+     "name": "CLASSIFICATIONMETHODUSED",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 9997,
+     "name": "OBSERVATIONMETHOD",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 9997,
+     "name": "POSITIONALACCURACY",
+     "type": "string"
+    },
+    {
+     "distinct": 853,
+     "fill": 4182,
+     "name": "SOURCE",
+     "type": "string"
+    },
+    {
+     "distinct": 80,
+     "fill": 9997,
+     "name": "COMMODITYCLASSIFIER_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 7513,
+     "fill": 9997,
+     "name": "MINERALOCCURRENCE_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 7513,
+     "fill": 9997,
+     "name": "MINE_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 164,
+     "name": "RESERVESCATEGORY_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 6,
+     "fill": 790,
+     "name": "RESOURCESCATEGORY_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 957,
+     "name": "CLASSIFICATIONMETHODUSED_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 9066,
+     "fill": 9997,
+     "name": "SPECIFICATION_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 1092,
+     "fill": 2264,
+     "name": "OTHERNAMES",
+     "type": "string"
+    },
+    {
+     "distinct": 9997,
+     "fill": 9997,
+     "max": 9997,
+     "min": 1,
+     "name": "GID",
+     "type": "int64"
+    }
+   ],
+   "dir": "1",
+   "files": [
+    {
+     "bytes": 744123,
+     "name": "part-0000.parquet",
+     "rows": 9997,
+     "sha256": "bdcd5c977b61df5486a962d0fa3e17ba3567b0e4afe7039c80739f12ba6c9add"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 9997,
+    "rows_with_geometry": 9997,
+    "types": [
+     "Point"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "41a2f11c6e1b29b63219ef57c15d49f501dbcaa79791148aa1951ce4f56cc664",
+   "publisher_rows": 9997,
+   "renamed": {},
+   "row_key": "declared:GID",
+   "rows": 9997,
+   "unit": "7a0ce1e01954ccfd"
+  },
+  "2": {
+   "columns": [
+    {
+     "distinct": 7541,
+     "fill": 7541,
+     "name": "GML_ID",
+     "type": "string"
+    },
+    {
+     "distinct": 7541,
+     "fill": 7541,
+     "name": "IDENTIFIER",
+     "type": "string"
+    },
+    {
+     "distinct": 4126,
+     "fill": 7541,
+     "name": "NAME",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 7541,
+     "name": "STATUS",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "OWNER",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "STARTDATE",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "ENDDATE",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 7541,
+     "name": "OBSERVATIONMETHOD",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 7541,
+     "name": "POSITIONALACCURACY",
+     "type": "string"
+    },
+    {
+     "distinct": 857,
+     "fill": 3068,
+     "name": "SOURCE",
+     "type": "string"
+    },
+    {
+     "distinct": 5,
+     "fill": 7541,
+     "name": "STATUS_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 7541,
+     "fill": 7541,
+     "name": "SPECIFICATION_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 1093,
+     "fill": 1119,
+     "name": "OTHERNAMES",
+     "type": "string"
+    },
+    {
+     "distinct": 7541,
+     "fill": 7541,
+     "max": 16786,
+     "min": 1,
+     "name": "DEPOSIT_ID",
+     "type": "int64"
+    }
+   ],
+   "dir": "2",
+   "files": [
+    {
+     "bytes": 452448,
+     "name": "part-0000.parquet",
+     "rows": 7541,
+     "sha256": "155e10637c0b458766421cf19ca3b8eb97ba1d29520b4f460aaa6f62adc1d089"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 7541,
+    "rows_with_geometry": 7541,
+    "types": [
+     "Point"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "ecf55a82b55c96280369a64e0375e43ec4af56506e209f88a399c1542e671aaf",
+   "publisher_rows": 7541,
+   "renamed": {},
+   "row_key": "declared:DEPOSIT_ID",
+   "rows": 7541,
+   "unit": "150df3bc3df6d026"
+  },
+  "3": {
+   "columns": [
+    {
+     "distinct": 7498,
+     "fill": 7498,
+     "name": "GML_ID",
+     "type": "string"
+    },
+    {
+     "distinct": 7498,
+     "fill": 7498,
+     "name": "IDENTIFIER",
+     "type": "string"
+    },
+    {
+     "distinct": 4097,
+     "fill": 7498,
+     "name": "NAME",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 7498,
+     "name": "MINERALOCCURRENCETYPE",
+     "type": "string"
+    },
+    {
+     "distinct": 58,
+     "fill": 7496,
+     "name": "COMMODITY",
+     "type": "string"
+    },
+    {
+     "distinct": 4097,
+     "fill": 7498,
+     "name": "MINENAME",
+     "type": "string"
+    },
+    {
+     "distinct": 24,
+     "fill": 3634,
+     "name": "GEOLOGICHISTORY",
+     "type": "string"
+    },
+    {
+     "distinct": 330,
+     "fill": 3354,
+     "name": "HOSTGEOLOGICUNIT",
+     "type": "string"
+    },
+    {
+     "distinct": 4,
+     "fill": 7498,
+     "name": "OBSERVATIONMETHOD",
+     "type": "string"
+    },
+    {
+     "distinct": 13,
+     "fill": 7498,
+     "name": "POSITIONALACCURACY",
+     "type": "string"
+    },
+    {
+     "distinct": 849,
+     "fill": 3043,
+     "name": "SOURCE",
+     "type": "string"
+    },
+    {
+     "distinct": 3,
+     "fill": 7498,
+     "name": "MINERALOCCURRENCETYPE_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 59,
+     "fill": 7498,
+     "name": "REPRESENTATIVECOMMODITY_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 7498,
+     "fill": 7498,
+     "name": "MINE_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 241,
+     "fill": 7498,
+     "name": "HOSTGEOLOGICUNIT_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 25,
+     "fill": 7498,
+     "name": "REPRESENTATIVEAGE_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "REPRESENTATIVEAGEOLD_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 0,
+     "fill": 0,
+     "name": "REPRESENTATIVEAGEYOUNG_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 7498,
+     "fill": 7498,
+     "name": "SPECIFICATION_URI",
+     "type": "string"
+    },
+    {
+     "distinct": 1086,
+     "fill": 1112,
+     "name": "OTHERNAMES",
+     "type": "string"
+    },
+    {
+     "distinct": 7498,
+     "fill": 7498,
+     "max": 16786,
+     "min": 1,
+     "name": "DEPOSIT_ID",
+     "type": "int64"
+    }
+   ],
+   "dir": "3",
+   "files": [
+    {
+     "bytes": 541844,
+     "name": "part-0000.parquet",
+     "rows": 7498,
+     "sha256": "a81c1f44b0ee7af5a46195e1e996d42ce4376a8c41aba7c6cea68f7c93537027"
+    }
+   ],
+   "geometry": {
+    "crs": "EPSG:4283",
+    "points_with_lonlat": 7498,
+    "rows_with_geometry": 7498,
+    "types": [
+     "Point"
+    ]
+   },
+   "kind": "service",
+   "misfits": {},
+   "notes": {},
+   "profile_sha256": "c141f8282f7cb62171116ebb3d249e82802a9a6e3cd4eea8489d37f34f776554",
+   "publisher_rows": 7498,
+   "renamed": {},
+   "row_key": "declared:DEPOSIT_ID",
+   "rows": 7498,
+   "unit": "a7eef7cfa1757bd9"
+  }
+ },
+ "units": {
+  "150df3bc3df6d026": {
+   "hash_verified": true,
+   "objects": [
+    "43dcd917e851c61ed203df6363b9089ae5f42f4940d4606150849d410ece73f2"
+   ],
+   "tables": [
+    "2"
+   ]
+  },
+  "7a0ce1e01954ccfd": {
+   "hash_verified": true,
+   "objects": [
+    "faddfe3e6f4644fc5dab8519109a870bfa1d86fc0fc6421d3004b6a3c9f69d20"
+   ],
+   "tables": [
+    "1"
+   ]
+  },
+  "a7eef7cfa1757bd9": {
+   "hash_verified": true,
+   "objects": [
+    "055ab042e2b218c7f039e09461611171dc3281c3f1acab6031255b6625128310"
+   ],
+   "tables": [
+    "3"
+   ]
+  }
+ }
+}

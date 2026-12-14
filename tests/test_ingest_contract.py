@@ -20,6 +20,8 @@ def test_every_discovered_table_is_landed_or_excluded_with_a_reason(pid):
     for tid, d in m["discovered"].items():
         if d["excluded"]:
             assert str(d["excluded"]).strip(), f"{pid} {tid}: empty exclusion reason"
+        elif m["status"] == "discovered":
+            assert not m["tables"], f"{pid}: a discovery-only manifest holds no landed tables"
         elif m["status"] == "complete":
             assert tid in m["tables"], f"{pid} {tid}: discovered, not excluded and not landed"
         else:

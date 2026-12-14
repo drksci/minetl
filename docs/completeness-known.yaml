@@ -1063,126 +1063,9 @@ sections:
   title: 'Other publishers: tables known and not ingested'
   text: From the survey of 2026-12-13; row counts as surveyed then, columns not counted.
   rows:
-  - publisher: Geological Survey of NSW
-    table: Mineral occurrence deposit class (MetIndEx derivative)
-    upstream_rows: 30,898
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Geological Survey of NSW
-    table: erl:CommodityResourceView
-    upstream_rows: 33,846
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
   - publisher: Queensland (DNRMMRRD)
     table: Abandoned mine remediation projects (CSV)
     upstream_rows: '25'
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: DEMIRS (WA)
-    table: MINEDEX relational extract (CSV zip, nine tables)
-    upstream_rows: 74,644
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Geoscience Australia
-    table: ama:ReservesAndResources
-    upstream_rows: 19,849
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Geoscience Australia
-    table: ama:MineralDepositsSizes
-    upstream_rows: 3,994
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Geoscience Australia
-    table: er:MiningActivity
-    upstream_rows: '520'
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Geoscience Australia
-    table: ama:MineralDepositTemporalControls
-    upstream_rows: '989'
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Geological Survey of South Australia
-    table: Contained resource (10 layers) and contained reserve (7 non-empty layers)
-    upstream_rows: '355'
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Department for Energy and Mining (SA)
-    table: South Australia mining projects (major mines, major quarries, developing projects)
-    upstream_rows: '110'
     columns: not counted
     raw: not started
     staged: not started
@@ -1207,19 +1090,6 @@ sections:
     tests: not started
     notes: in progress
   - publisher: DEECA / Geological Survey of Victoria
-    table: Former mining features on Crown land (FMQF)
-    upstream_rows: 258,524
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: reachable; polygons (A1.3 open item 2)
-  - publisher: DEECA / Geological Survey of Victoria
     table: GSV reference titles for MINSITE ref_ids
     upstream_rows: not known
     columns: not counted
@@ -1232,58 +1102,6 @@ sections:
     text: not started
     tests: not started
     notes: in progress
-  - publisher: Mineral Resources Tasmania
-    table: ERL_COMMODITYRESOURCEVIEW (MRT_AGSON layer 1)
-    upstream_rows: 9,997
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Mineral Resources Tasmania
-    table: DocumentIndex (Map_Indexes layer 22)
-    upstream_rows: 12,959
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Mineral Resources Tasmania
-    table: Historic Mining Leases (Tenements_Land_Management layer 6)
-    upstream_rows: 8,137
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: ''
-  - publisher: Northern Territory Geological Survey
-    table: MODAT full database (DIP003-MODAT.zip, Modat.accdb)
-    upstream_rows: 6,071
-    columns: not counted
-    raw: not started
-    staged: not started
-    mapped: not started
-    harmonised: not started
-    gold: not started
-    explorer: not started
-    text: not started
-    tests: not started
-    notes: reachable; needs an Access reader (mdbtools or a pure-Python reader), a dependency decision for the lead
 - id: not_yet_listed
   title: Not yet listed
   text: |-

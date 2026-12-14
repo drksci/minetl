@@ -1,0 +1,52 @@
+{
+ "excluded": {},
+ "problems": [],
+ "product": "au_tas_mrt_occurrences",
+ "reasons": [
+  "excluded_table",
+  "duplicate_row",
+  "no_key",
+  "failed_check",
+  "outside_country",
+  "withheld_by_licence",
+  "no_rule_yet",
+  "budget_reached",
+  "publisher_count_mismatch"
+ ],
+ "tables": {
+  "0": {
+   "stages": [
+    {
+     "count": 8301,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 8301,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 8301,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 8301,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  }
+ },
+ "totals": {
+  "excluded_tables": 0,
+  "rows_by_stage": {
+   "discovered": 8301,
+   "fetched": 8301,
+   "persisted": 8301,
+   "staged": 8301
+  },
+  "tables": 1
+ }
+}

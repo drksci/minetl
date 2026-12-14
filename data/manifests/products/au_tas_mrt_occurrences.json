@@ -1,0 +1,265 @@
+{
+ "adapter": "arcgis_service",
+ "discovered": {
+  "0": {
+   "excluded": null,
+   "fields": [
+    "GID",
+    "DEPOSIT_ID",
+    "DETAILS",
+    "ALIAS",
+    "PARENT_ID",
+    "TYPE",
+    "DEPOSIT_TYPE",
+    "COMMODITY_CATEGORY",
+    "COMMODITIES",
+    "DESCRIPTION",
+    "LOCALITY",
+    "LOCATION_ACCURACY",
+    "LOCATION_METHOD",
+    "RL",
+    "RL_ACC",
+    "OPERATIONAL_STATUS",
+    "STATUS_DATE",
+    "DEPOSIT_SIZE",
+    "RESOURCES",
+    "FORM",
+    "STRIKE",
+    "DIP",
+    "LITHOSTRATIGRAPHY",
+    "HOST_AGE",
+    "LITHOLOGY",
+    "ORE_DESCRIPTION",
+    "MINERALAGE",
+    "GANGUE",
+    "EXPLORATION_TYPE",
+    "OUTCROPS",
+    "WEATHERED",
+    "EXTRACTABILITY",
+    "USES",
+    "TESTS",
+    "GENETIC",
+    "DATA_METALLOGENICA",
+    "REPORT_REFERENCES",
+    "SHAPE",
+    "ORE_GENESIS",
+    "DEPOSIT_NAME"
+   ],
+   "geometry": "esriGeometryPoint",
+   "key": "GID",
+   "modified": null,
+   "name": "All Mineral Occurrences",
+   "rows": 8301
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_tas_mrt_occurrences",
+ "status": "complete",
+ "store": "local",
+ "tables": {
+  "0": {
+   "access": [
+    {
+     "host": "data.stategrowth.tas.gov.au",
+     "how": "plain",
+     "note": "paged by object id",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": "EPSG:4283",
+   "fetched": "2026-12-13T22:43:49Z",
+   "fields": [
+    {
+     "name": "GID",
+     "type": "esriFieldTypeOID"
+    },
+    {
+     "name": "DEPOSIT_ID",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "DETAILS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "ALIAS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "PARENT_ID",
+     "type": "esriFieldTypeInteger"
+    },
+    {
+     "name": "TYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DEPOSIT_TYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "COMMODITY_CATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "COMMODITIES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DESCRIPTION",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "LOCALITY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "LOCATION_ACCURACY",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "LOCATION_METHOD",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "RL",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "RL_ACC",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "name": "OPERATIONAL_STATUS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "STATUS_DATE",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "name": "DEPOSIT_SIZE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "RESOURCES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "FORM",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "STRIKE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DIP",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "LITHOSTRATIGRAPHY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "HOST_AGE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "LITHOLOGY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "ORE_DESCRIPTION",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "MINERALAGE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "GANGUE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "EXPLORATION_TYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "OUTCROPS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "WEATHERED",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "EXTRACTABILITY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "USES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "TESTS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "GENETIC",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DATA_METALLOGENICA",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "REPORT_REFERENCES",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "SHAPE",
+     "type": "esriFieldTypeGeometry"
+    },
+    {
+     "name": "ORE_GENESIS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "name": "DEPOSIT_NAME",
+     "type": "esriFieldTypeString"
+    }
+   ],
+   "geometry": "esriGeometryPoint",
+   "geometry_gaps": 0,
+   "key": "GID",
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 8796194,
+     "hash_of": "ndjson",
+     "role": "data",
+     "rows": 8301,
+     "sha256": "632b5ffa5340f9471655041ba57b30c57ca02da39d27cc28f83c3ef5f9d532c9",
+     "uri": "ama://evidence/au_tas_mrt_occurrences/0/632b5ffa5340f9471655041ba57b30c57ca02da39d27cc28f83c3ef5f9d532c9.ndjson.zst"
+    },
+    {
+     "bytes": 25841,
+     "hash_of": "bytes",
+     "role": "meta",
+     "sha256": "5f9df63c491173edb8eb18cbf9518e3f736e2d7ae587855f99101419d62f230e",
+     "uri": "ama://evidence/au_tas_mrt_occurrences/0/5f9df63c491173edb8eb18cbf9518e3f736e2d7ae587855f99101419d62f230e.layer.json"
+    }
+   ],
+   "rows_landed": 8301,
+   "rows_published": 8301
+  }
+ },
+ "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer"
+}

@@ -1,0 +1,148 @@
+{
+ "excluded": {},
+ "problems": [],
+ "product": "au_tas_mrt_historic_indexes",
+ "reasons": [
+  "excluded_table",
+  "duplicate_row",
+  "no_key",
+  "failed_check",
+  "outside_country",
+  "withheld_by_licence",
+  "no_rule_yet",
+  "budget_reached",
+  "publisher_count_mismatch"
+ ],
+ "tables": {
+  "28": {
+   "stages": [
+    {
+     "count": 32,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 32,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 32,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 32,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "29": {
+   "stages": [
+    {
+     "count": 38,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 38,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 38,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 38,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "30": {
+   "stages": [
+    {
+     "count": 219,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 219,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 219,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 219,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "31": {
+   "stages": [
+    {
+     "count": 218,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 218,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 218,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 218,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "32": {
+   "stages": [
+    {
+     "count": 139,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 139,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 139,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 139,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  }
+ },
+ "totals": {
+  "excluded_tables": 0,
+  "rows_by_stage": {
+   "discovered": 646,
+   "fetched": 646,
+   "persisted": 646,
+   "staged": 646
+  },
+  "tables": 5
+ }
+}

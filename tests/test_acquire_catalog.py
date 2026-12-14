@@ -16,12 +16,13 @@ def one(**over) -> dict:
     return p
 
 
-def test_the_catalogue_holds_the_six_products_with_their_licence_fields():
+def test_the_catalogue_holds_the_first_six_products_and_every_product_has_its_licence_fields():
     products = catalog.load()
     assert SIX <= set(products)
     for pid, p in products.items():
         assert all(k in p for k in catalog.LICENCE_FIELDS), pid
-        assert p["family"] == "registry" and p["tables"] == "all", pid
+        assert p["family"] in catalog.FAMILIES and (p["tables"] == "all" or isinstance(p["tables"], list)), pid
+        assert p.get("access_step", 1) in (1, 2, 3, 4), pid
 
 
 def test_the_queensland_zip_is_pinned_and_starts_at_the_browser_step():

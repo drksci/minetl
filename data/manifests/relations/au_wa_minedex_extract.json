@@ -1,0 +1,1124 @@
+{
+ "candidate_keys": {
+  "Projects.csv": [
+   "ProjectCode",
+   "Title"
+  ],
+  "SiteMineralization.csv": [
+   "SiteCode"
+  ]
+ },
+ "declared": [],
+ "inputs": "1fbb9cbcda9792d2c3b28c012e3ffb6af2496722506d916d8872a644a127d54a",
+ "measured": [
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "ProjectsOwners.csv"
+   },
+   "child_distinct": 4181,
+   "child_rows": 8541,
+   "child_rows_matched": 8541,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 4181,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Projects.csv"
+   },
+   "parent_distinct": 6161,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 1980
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "ProjectsOwners.csv"
+   },
+   "child_distinct": 4181,
+   "child_rows": 8541,
+   "child_rows_matched": 8290,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9581,
+   "matched_distinct": 4006,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 4959,
+   "row_match_rate": 0.9706,
+   "span_ratio": null,
+   "unmatched_child_distinct": 175,
+   "unmatched_child_rows": 251,
+   "unmatched_parent_distinct": 953
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "ProjectTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "ProjectsOwners.csv"
+   },
+   "child_distinct": 4181,
+   "child_rows": 8541,
+   "child_rows_matched": 8541,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 4181,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "Title",
+    "product": "au_wa_minedex_extract",
+    "table": "Projects.csv"
+   },
+   "parent_distinct": 6161,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 1980
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ProjectTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "ProjectsOwners.csv"
+   },
+   "child_distinct": 4181,
+   "child_rows": 8541,
+   "child_rows_matched": 8290,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9581,
+   "matched_distinct": 4006,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ProjectTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 4959,
+   "row_match_rate": 0.9706,
+   "span_ratio": null,
+   "unmatched_child_distinct": 175,
+   "unmatched_child_rows": 251,
+   "unmatched_parent_distinct": 953
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "DevelopmentRegion",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 10,
+   "child_rows": 74507,
+   "child_rows_matched": 74507,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 10,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "DevelopmentRegion",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 10,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 1275,
+   "child_rows": 74644,
+   "child_rows_matched": 74224,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9992,
+   "matched_distinct": 1274,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Projects.csv"
+   },
+   "parent_distinct": 6161,
+   "row_match_rate": 0.9944,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 420,
+   "unmatched_parent_distinct": 4887
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 1275,
+   "child_rows": 74644,
+   "child_rows_matched": 74224,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9992,
+   "matched_distinct": 1274,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 4959,
+   "row_match_rate": 0.9944,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 420,
+   "unmatched_parent_distinct": 3685
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 1275,
+   "child_rows": 74644,
+   "child_rows_matched": 73793,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9106,
+   "matched_distinct": 1161,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "ProjectsOwners.csv"
+   },
+   "parent_distinct": 4181,
+   "row_match_rate": 0.9886,
+   "span_ratio": null,
+   "unmatched_child_distinct": 114,
+   "unmatched_child_rows": 851,
+   "unmatched_parent_distinct": 3020
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 4677,
+   "child_rows": 74644,
+   "child_rows_matched": 74644,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 4677,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 38856,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 34179
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 4677,
+   "child_rows": 74644,
+   "child_rows_matched": 57897,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9183,
+   "matched_distinct": 4295,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteTenements.csv"
+   },
+   "parent_distinct": 30868,
+   "row_match_rate": 0.7756,
+   "span_ratio": null,
+   "unmatched_child_distinct": 382,
+   "unmatched_child_rows": 16747,
+   "unmatched_parent_distinct": 26573
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 5034,
+   "child_rows": 74644,
+   "child_rows_matched": 74644,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 5034,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 48942,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 43908
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 5034,
+   "child_rows": 74644,
+   "child_rows_matched": 74641,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9996,
+   "matched_distinct": 5032,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "site_code",
+    "product": "au_wa_slip_mining",
+    "table": "0"
+   },
+   "parent_distinct": 48591,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 2,
+   "unmatched_child_rows": 3,
+   "unmatched_parent_distinct": 43559
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 5034,
+   "child_rows": 74644,
+   "child_rows_matched": 54791,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.8842,
+   "matched_distinct": 4451,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteTenements.csv"
+   },
+   "parent_distinct": 39540,
+   "row_match_rate": 0.734,
+   "span_ratio": null,
+   "unmatched_child_distinct": 583,
+   "unmatched_child_rows": 19853,
+   "unmatched_parent_distinct": 35089
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "TectonicUnit",
+    "product": "au_wa_minedex_extract",
+    "table": "ResourceEstimates.csv"
+   },
+   "child_distinct": 137,
+   "child_rows": 74500,
+   "child_rows_matched": 74500,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 137,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "TectonicUnit",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 219,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 82
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteLithology.csv"
+   },
+   "child_distinct": 10449,
+   "child_rows": 13416,
+   "child_rows_matched": 13405,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9991,
+   "matched_distinct": 10440,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 38856,
+   "row_match_rate": 0.9992,
+   "span_ratio": null,
+   "unmatched_child_distinct": 9,
+   "unmatched_child_rows": 11,
+   "unmatched_parent_distinct": 28416
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteLithology.csv"
+   },
+   "child_distinct": 10449,
+   "child_rows": 13416,
+   "child_rows_matched": 10924,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.8052,
+   "matched_distinct": 8414,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteMineralization.csv"
+   },
+   "parent_distinct": 12780,
+   "row_match_rate": 0.8143,
+   "span_ratio": null,
+   "unmatched_child_distinct": 2035,
+   "unmatched_child_rows": 2492,
+   "unmatched_parent_distinct": 4366
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteLithology.csv"
+   },
+   "child_distinct": 10637,
+   "child_rows": 13416,
+   "child_rows_matched": 13405,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9992,
+   "matched_distinct": 10628,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 48942,
+   "row_match_rate": 0.9992,
+   "span_ratio": null,
+   "unmatched_child_distinct": 9,
+   "unmatched_child_rows": 11,
+   "unmatched_parent_distinct": 38314
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteLithology.csv"
+   },
+   "child_distinct": 10637,
+   "child_rows": 13416,
+   "child_rows_matched": 13400,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9987,
+   "matched_distinct": 10623,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "site_code",
+    "product": "au_wa_slip_mining",
+    "table": "0"
+   },
+   "parent_distinct": 48591,
+   "row_match_rate": 0.9988,
+   "span_ratio": null,
+   "unmatched_child_distinct": 14,
+   "unmatched_child_rows": 16,
+   "unmatched_parent_distinct": 37968
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteLithology.csv"
+   },
+   "child_distinct": 10637,
+   "child_rows": 13416,
+   "child_rows_matched": 12988,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9629,
+   "matched_distinct": 10242,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteNotes.csv"
+   },
+   "parent_distinct": 31286,
+   "row_match_rate": 0.9681,
+   "span_ratio": null,
+   "unmatched_child_distinct": 395,
+   "unmatched_child_rows": 428,
+   "unmatched_parent_distinct": 21044
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "MineralizationStyle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteMineralization.csv"
+   },
+   "child_distinct": 30,
+   "child_rows": 13492,
+   "child_rows_matched": 13492,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 30,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "MineralizationStyle",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 30,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "SecondaryMineralizationStyle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteMineralization.csv"
+   },
+   "child_distinct": 124,
+   "child_rows": 13473,
+   "child_rows_matched": 13473,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 1.0,
+   "matched_distinct": 124,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SecondaryMineralizationStyle",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 146,
+   "row_match_rate": 1.0,
+   "span_ratio": null,
+   "unmatched_child_distinct": 0,
+   "unmatched_child_rows": 0,
+   "unmatched_parent_distinct": 22
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteMineralization.csv"
+   },
+   "child_distinct": 12780,
+   "child_rows": 13494,
+   "child_rows_matched": 13489,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9996,
+   "matched_distinct": 12775,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 38856,
+   "row_match_rate": 0.9996,
+   "span_ratio": null,
+   "unmatched_child_distinct": 5,
+   "unmatched_child_rows": 5,
+   "unmatched_parent_distinct": 26081
+  },
+  {
+   "cardinality": "n:1",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteMineralization.csv"
+   },
+   "child_distinct": 13497,
+   "child_rows": 13497,
+   "child_rows_matched": 13489,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9994,
+   "matched_distinct": 13489,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 48942,
+   "row_match_rate": 0.9994,
+   "span_ratio": null,
+   "unmatched_child_distinct": 8,
+   "unmatched_child_rows": 8,
+   "unmatched_parent_distinct": 35453
+  },
+  {
+   "cardinality": "1:1",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteMineralization.csv"
+   },
+   "child_distinct": 13497,
+   "child_rows": 13497,
+   "child_rows_matched": 13483,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.999,
+   "matched_distinct": 13483,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "site_code",
+    "product": "au_wa_slip_mining",
+    "table": "0"
+   },
+   "parent_distinct": 48591,
+   "row_match_rate": 0.999,
+   "span_ratio": null,
+   "unmatched_child_distinct": 14,
+   "unmatched_child_rows": 14,
+   "unmatched_parent_distinct": 35108
+  },
+  {
+   "cardinality": "n:1",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteMineralization.csv"
+   },
+   "child_distinct": 13497,
+   "child_rows": 13497,
+   "child_rows_matched": 13089,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9698,
+   "matched_distinct": 13089,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteNotes.csv"
+   },
+   "parent_distinct": 31286,
+   "row_match_rate": 0.9698,
+   "span_ratio": null,
+   "unmatched_child_distinct": 408,
+   "unmatched_child_rows": 408,
+   "unmatched_parent_distinct": 18197
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteNotes.csv"
+   },
+   "child_distinct": 31286,
+   "child_rows": 115335,
+   "child_rows_matched": 115239,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9983,
+   "matched_distinct": 31233,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 48942,
+   "row_match_rate": 0.9992,
+   "span_ratio": null,
+   "unmatched_child_distinct": 53,
+   "unmatched_child_rows": 96,
+   "unmatched_parent_distinct": 17709
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteNotes.csv"
+   },
+   "child_distinct": 31286,
+   "child_rows": 115335,
+   "child_rows_matched": 114968,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9954,
+   "matched_distinct": 31142,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "site_code",
+    "product": "au_wa_slip_mining",
+    "table": "0"
+   },
+   "parent_distinct": 48591,
+   "row_match_rate": 0.9968,
+   "span_ratio": null,
+   "unmatched_child_distinct": 144,
+   "unmatched_child_rows": 367,
+   "unmatched_parent_distinct": 17449
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteProduction.csv"
+   },
+   "child_distinct": 9515,
+   "child_rows": 27606,
+   "child_rows_matched": 27541,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9999,
+   "matched_distinct": 9514,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 38856,
+   "row_match_rate": 0.9976,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 65,
+   "unmatched_parent_distinct": 29342
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteProduction.csv"
+   },
+   "child_distinct": 9515,
+   "child_rows": 27606,
+   "child_rows_matched": 22635,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9645,
+   "matched_distinct": 9177,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteTenements.csv"
+   },
+   "parent_distinct": 30868,
+   "row_match_rate": 0.8199,
+   "span_ratio": null,
+   "unmatched_child_distinct": 338,
+   "unmatched_child_rows": 4971,
+   "unmatched_parent_distinct": 21691
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteProduction.csv"
+   },
+   "child_distinct": 11998,
+   "child_rows": 27606,
+   "child_rows_matched": 27541,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9999,
+   "matched_distinct": 11997,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 48942,
+   "row_match_rate": 0.9976,
+   "span_ratio": null,
+   "unmatched_child_distinct": 1,
+   "unmatched_child_rows": 65,
+   "unmatched_parent_distinct": 36945
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteProduction.csv"
+   },
+   "child_distinct": 11998,
+   "child_rows": 27606,
+   "child_rows_matched": 26492,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9955,
+   "matched_distinct": 11944,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "site_code",
+    "product": "au_wa_slip_mining",
+    "table": "0"
+   },
+   "parent_distinct": 48591,
+   "row_match_rate": 0.9596,
+   "span_ratio": null,
+   "unmatched_child_distinct": 54,
+   "unmatched_child_rows": 1114,
+   "unmatched_parent_distinct": 36647
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteProduction.csv"
+   },
+   "child_distinct": 11998,
+   "child_rows": 27606,
+   "child_rows_matched": 20559,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.952,
+   "matched_distinct": 11422,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteTenements.csv"
+   },
+   "parent_distinct": 39540,
+   "row_match_rate": 0.7447,
+   "span_ratio": null,
+   "unmatched_child_distinct": 576,
+   "unmatched_child_rows": 7047,
+   "unmatched_parent_distinct": 28118
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteTenements.csv"
+   },
+   "child_distinct": 30868,
+   "child_rows": 87574,
+   "child_rows_matched": 87485,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9985,
+   "matched_distinct": 30821,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ShortTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 38856,
+   "row_match_rate": 0.999,
+   "span_ratio": null,
+   "unmatched_child_distinct": 47,
+   "unmatched_child_rows": 89,
+   "unmatched_parent_distinct": 8035
+  },
+  {
+   "cardinality": "n:m",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteTenements.csv"
+   },
+   "child_distinct": 39540,
+   "child_rows": 87574,
+   "child_rows_matched": 87385,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9981,
+   "matched_distinct": 39464,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "parent_distinct": 48942,
+   "row_match_rate": 0.9978,
+   "span_ratio": null,
+   "unmatched_child_distinct": 76,
+   "unmatched_child_rows": 189,
+   "unmatched_parent_distinct": 9478
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "SiteTenements.csv"
+   },
+   "child_distinct": 39540,
+   "child_rows": 87574,
+   "child_rows_matched": 87093,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9958,
+   "matched_distinct": 39372,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "site_code",
+    "product": "au_wa_slip_mining",
+    "table": "0"
+   },
+   "parent_distinct": 48591,
+   "row_match_rate": 0.9945,
+   "span_ratio": null,
+   "unmatched_child_distinct": 168,
+   "unmatched_child_rows": 481,
+   "unmatched_parent_distinct": 9219
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "child_distinct": 4959,
+   "child_rows": 44571,
+   "child_rows_matched": 44474,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9901,
+   "matched_distinct": 4910,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "ProjectCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Projects.csv"
+   },
+   "parent_distinct": 6161,
+   "row_match_rate": 0.9978,
+   "span_ratio": null,
+   "unmatched_child_distinct": 49,
+   "unmatched_child_rows": 97,
+   "unmatched_parent_distinct": 1251
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "ProjectTitle",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "child_distinct": 4959,
+   "child_rows": 44571,
+   "child_rows_matched": 44474,
+   "child_type": "string",
+   "cross_product": false,
+   "match_rate": 0.9901,
+   "matched_distinct": 4910,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "Title",
+    "product": "au_wa_minedex_extract",
+    "table": "Projects.csv"
+   },
+   "parent_distinct": 6161,
+   "row_match_rate": 0.9978,
+   "span_ratio": null,
+   "unmatched_child_distinct": 49,
+   "unmatched_child_rows": 97,
+   "unmatched_parent_distinct": 1251
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "SiteCode",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "child_distinct": 48942,
+   "child_rows": 50362,
+   "child_rows_matched": 50009,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9928,
+   "matched_distinct": 48591,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "site_code",
+    "product": "au_wa_slip_mining",
+    "table": "0"
+   },
+   "parent_distinct": 48591,
+   "row_match_rate": 0.993,
+   "span_ratio": null,
+   "unmatched_child_distinct": 351,
+   "unmatched_child_rows": 353,
+   "unmatched_parent_distinct": 0
+  },
+  {
+   "cardinality": "1:n",
+   "child": {
+    "column": "Title",
+    "product": "au_wa_minedex_extract",
+    "table": "Sites.csv"
+   },
+   "child_distinct": 48942,
+   "child_rows": 50362,
+   "child_rows_matched": 49998,
+   "child_type": "string",
+   "cross_product": true,
+   "match_rate": 0.9926,
+   "matched_distinct": 48581,
+   "name_similar": true,
+   "normalisation": "exact",
+   "parent": {
+    "column": "site_title",
+    "product": "au_wa_slip_mining",
+    "table": "0"
+   },
+   "parent_distinct": 48591,
+   "row_match_rate": 0.9928,
+   "span_ratio": null,
+   "unmatched_child_distinct": 361,
+   "unmatched_child_rows": 364,
+   "unmatched_parent_distinct": 10
+  }
+ ],
+ "not_staged_here": [
+  "au_qld_abandonedmines",
+  "au_qld_miningresources"
+ ],
+ "pairs": {
+  "cap_reached": false,
+  "screened_out_by_size": 18661,
+  "tested": 8993
+ },
+ "product": "au_wa_minedex_extract",
+ "relate_version": 1,
+ "thresholds": {
+  "accept_rate": 0.8,
+  "min_distinct": 10,
+  "min_matched": 10,
+  "strong_rate": 0.98
+ }
+}

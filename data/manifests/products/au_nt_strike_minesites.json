@@ -1,0 +1,55 @@
+{
+ "adapter": "package",
+ "discovered": {
+  "MINESITES_csv": {
+   "excluded": null,
+   "fields": [],
+   "geometry": null,
+   "key": null,
+   "modified": null,
+   "name": "Northern Territory STRIKE download: MINESITES (CSV)",
+   "rows": null
+  }
+ },
+ "failed": {},
+ "family": "registry",
+ "gone": [],
+ "missing": {},
+ "product": "au_nt_strike_minesites",
+ "status": "complete",
+ "store": "local",
+ "tables": {
+  "MINESITES_csv": {
+   "access": [
+    {
+     "host": "geoscience.nt.gov.au",
+     "how": "plain",
+     "note": "4965 bytes",
+     "ok": true,
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "access_step": 1,
+   "crs": null,
+   "fetched": "2026-12-13T22:49:12Z",
+   "fields": [],
+   "geometry": null,
+   "geometry_gaps": 0,
+   "key": null,
+   "modified": null,
+   "objects": [
+    {
+     "bytes": 4965,
+     "hash_of": "bytes",
+     "role": "original",
+     "sha256": "75497b1bf06dea3b95592cb4b5338e0d91c3d52aa4c93e9dc0825bcc15d9e1d5",
+     "uri": "ama://evidence/au_nt_strike_minesites/75497b1bf06dea3b95592cb4b5338e0d91c3d52aa4c93e9dc0825bcc15d9e1d5.zip"
+    }
+   ],
+   "rows_landed": null,
+   "rows_published": null
+  }
+ },
+ "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINESITES_csv.zip"
+}

@@ -1,0 +1,100 @@
+{
+ "excluded": {},
+ "problems": [],
+ "product": "au_sa_sarig_projects",
+ "reasons": [
+  "excluded_table",
+  "duplicate_row",
+  "no_key",
+  "failed_check",
+  "outside_country",
+  "withheld_by_licence",
+  "no_rule_yet",
+  "budget_reached",
+  "publisher_count_mismatch"
+ ],
+ "tables": {
+  "south_australia_mining_projects_developing_projects___minerals": {
+   "stages": [
+    {
+     "count": 35,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 35,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 35,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 35,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "south_australia_mining_projects_major_mines___minerals": {
+   "stages": [
+    {
+     "count": 31,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 31,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 31,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 31,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  },
+  "south_australia_mining_projects_major_quarries___extractives": {
+   "stages": [
+    {
+     "count": 44,
+     "stage": "discovered",
+     "stopped": {}
+    },
+    {
+     "count": 44,
+     "stage": "fetched",
+     "stopped": {}
+    },
+    {
+     "count": 44,
+     "stage": "persisted",
+     "stopped": {}
+    },
+    {
+     "count": 44,
+     "stage": "staged",
+     "stopped": {}
+    }
+   ]
+  }
+ },
+ "totals": {
+  "excluded_tables": 0,
+  "rows_by_stage": {
+   "discovered": 110,
+   "fetched": 110,
+   "persisted": 110,
+   "staged": 110
+  },
+  "tables": 3
+ }
+}

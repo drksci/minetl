@@ -1,0 +1,30 @@
+{
+ "candidate_keys": {
+  "22": [
+   "objectid",
+   "anumber",
+   "dpxe_abs",
+   "dpxe_rep"
+  ]
+ },
+ "declared": [],
+ "inputs": "1fbb9cbcda9792d2c3b28c012e3ffb6af2496722506d916d8872a644a127d54a",
+ "measured": [],
+ "not_staged_here": [
+  "au_qld_abandonedmines",
+  "au_qld_miningresources"
+ ],
+ "pairs": {
+  "cap_reached": false,
+  "screened_out_by_size": 3541,
+  "tested": 319
+ },
+ "product": "au_wa_wamex_index",
+ "relate_version": 1,
+ "thresholds": {
+  "accept_rate": 0.8,
+  "min_distinct": 10,
+  "min_matched": 10,
+  "strong_rate": 0.98
+ }
+}
