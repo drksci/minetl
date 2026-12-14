@@ -121,7 +121,8 @@ export async function handleSite(request: Request, assets: Assets, cfg: SiteConf
     return new Response(null, { status: 301, headers: { Location: `${canonical}${url.search}`, 'Cache-Control': REDIRECT_CACHE } })
   }
 
-  const noindex = url.hostname !== cfg.host
+  // Not for search indexes: any host but the canonical one, and a thin page (payload `noindex`, SPEC-APP 3a).
+  const noindex = url.hostname !== cfg.host || (p as { noindex?: unknown }).noindex === true
   const etag = `"${etagPart(p.edition)}-${hit.id}${noindex ? '-n' : ''}"`
   const headers: Record<string, string> = {
     'Content-Type': 'text/html; charset=utf-8',

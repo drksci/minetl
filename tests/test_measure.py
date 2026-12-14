@@ -73,7 +73,8 @@ def test_vic_depth_is_source_and_minus_999_and_zero_are_unknown():
 
 def test_every_other_source_states_no_depth():
     for sid, src in config.sources().items():
-        if sid not in ("au_qld_minocc", "au_vic_minsite"):
+        # the three Queensland sources are one publisher's occurrence records (the live layer, its coal rows, the 2017 database)
+        if sid not in ("au_qld_minocc", "au_qld_coal", "au_qld_minocc_db", "au_vic_minsite"):
             assert not {"depth_m", "length_m", "width_m"} & set(config.mapping(sid)["fields"]), sid
 
 
@@ -89,11 +90,18 @@ def test_gold_depth_is_the_greatest_with_its_own_provenance_and_bound():
         row.update({"depth_m": depth, "depth_m" + PROV: prov, "depth_m" + CONF: conf, "depth_m" + BASIS: 7, "depth_m" + NOTE: note, "lon": 1.0, "lat": 2.0, "status": "UNKNOWN"})
         return row
 
-    base = {**dict.fromkeys(schema.GOLD_SITES_BASE.names), "alt_names": [], "commodity_codes": [], "anchor_site_uid": "xx_a:1", "ama_id": "AMA-X", "status": "UNKNOWN", "is_legacy": False, "lon": 1.0, "lat": 2.0}
+    pre = pa.schema(list(schema.GOLD_SITES_BASE) + schema.model_fields())  # what gold hands to the companion step (SCHEMA_VERSION 9)
+    base = {**dict.fromkeys(pre.names), "alt_names": [], "commodity_codes": [], "anchor_site_uid": "xx_a:1", "ama_id": "AMA-X", "status": "UNKNOWN", "is_legacy": False, "lon": 1.0, "lat": 2.0}
+    for a in attributes.attributes("site", "gold"):  # a site whose members know nothing: an empty list for a union, the stated unknown word
+        if a["id"] in pre.names and a["id"] not in ("alt_names", "commodity_codes", "status"):
+            if a.get("survivorship") == "union":
+                base[a["id"]] = []
+            elif a.get("unknown_value"):
+                base[a["id"]] = a["unknown_value"]
     ms = [member("xx_a:1", "xx_a", 10, 12.0, "derived", 0.8, None), member("xx_b:1", "xx_b", 20, 40.0, "derived", 0.72, "at_least"), member("xx_c:1", "xx_c", 30, None, "unknown", 0.0, None)]
-    x = attributes.site_companions(pa.Table.from_pylist([{**base, "depth_m": 40.0}], schema=schema.GOLD_SITES_BASE), ms, {}).to_pylist()[0]
+    x = attributes.site_companions(pa.Table.from_pylist([{**base, "depth_m": 40.0}], schema=pre), ms, {}).to_pylist()[0]
     assert (x["depth_m" + PROV], x["depth_m" + CONF], x["depth_m" + MEMBER], x["depth_m" + NOTE]) == ("derived", pytest.approx(0.72), "xx_b:1", "at_least")
-    y = attributes.site_companions(pa.Table.from_pylist([{**base, "depth_m": None}], schema=schema.GOLD_SITES_BASE), [member("xx_a:1", "xx_a", 10, None, "unknown", 0.0, None)], {}).to_pylist()[0]
+    y = attributes.site_companions(pa.Table.from_pylist([{**base, "depth_m": None}], schema=pre), [member("xx_a:1", "xx_a", 10, None, "unknown", 0.0, None)], {}).to_pylist()[0]
     assert (y["depth_m" + PROV], y["depth_m" + CONF], y["depth_m" + MEMBER], y["depth_m" + NOTE]) == ("unknown", 0.0, None, None)
 
 

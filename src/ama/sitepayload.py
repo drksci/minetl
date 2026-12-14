@@ -172,6 +172,8 @@ def payload(atlas: sitepages.Atlas, s: dict) -> dict:
         "nearby": _nearby(atlas, s, path),
         "explorer_href": c["e"], "edition": atlas.edition,
     }
+    if c["thin"]:
+        out["noindex"] = True  # a thin page is kept out of search indexes (SPEC-APP 3a); the Worker sends the robots tag
     if kf := key_facts(atlas, s, c):
         out["key_facts"] = kf
     if ": " in title:

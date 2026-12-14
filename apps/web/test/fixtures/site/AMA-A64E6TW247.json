@@ -163,7 +163,7 @@
               "value": "Queensland"
             },
             {
-              "date": "fetched 2026-12-13; edition 2020-07-12",
+              "date": "fetched 2026-12-14; edition 2020-07-12",
               "doubtful": true,
               "label": "Depth",
               "note": "recorded as 2,015 m, doubtful: it fails the depth consistency check",
@@ -551,7 +551,7 @@
           "t": "text"
         },
         {
-          "attribution": "Queensland Mining Resources (MapServer, 21 feature layers), fetched 2026-12-13",
+          "attribution": "Queensland Mining Resources (MapServer, 21 feature layers), fetched 2026-12-14",
           "paras": [
             "Extent of workings: 115M LONG X 15M WIDE X 2015M DEEP"
           ],
@@ -889,7 +889,7 @@
       "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
       "licence": "CC-BY-4.0",
       "name": "Queensland Mining Resources (MapServer, 21 feature layers)",
-      "retrieved": "2026-12-13",
+      "retrieved": "2026-12-14",
       "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer"
     }
   ],
