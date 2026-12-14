@@ -81,22 +81,16 @@ jobs:
         # Fork pull requests get no secrets, so the token test also skips them.
         if: env.CLOUDFLARE_API_TOKEN != ''
         working-directory: apps/web
-        env:
-          # The site pages' hero picture (src/site/hero.ts): the same public pk. token, given to the Worker as a plain
-          # variable; with none, SITE_HERO stays inert and no picture is linked or fetched.
-          MAPBOX_PUBLIC_TOKEN: ${{ vars.MAPBOX_PUBLIC_TOKEN }}
         run: |
           set -o pipefail
-          vars=()
-          if [ -n "$MAPBOX_PUBLIC_TOKEN" ]; then vars=(--var "MAPBOX_PUBLIC_TOKEN:$MAPBOX_PUBLIC_TOKEN"); fi
           if [ "$PRODUCTION" = true ]; then
             mode="production deploy"
-            npx wrangler deploy "${vars[@]}" 2>&1 | tee wrangler.log
+            npx wrangler deploy 2>&1 | tee wrangler.log
           elif [ "${{ github.event_name }}" = "pull_request" ]; then
             mode="preview version"
             # The Worker must exist before a version can be uploaded; its first deploy comes
             # from main. That one case ends in a notice; any other error still fails the step.
-            if ! npx wrangler versions upload "${vars[@]}" \
+            if ! npx wrangler versions upload \
               --preview-alias preview \
               --message "PR #${{ github.event.pull_request.number }} ${{ github.sha }}" 2>&1 | tee wrangler.log; then
               if grep -q "does not yet exist" wrangler.log; then
@@ -108,7 +102,7 @@ jobs:
             fi
           else
             mode="deploy (workers.dev)"
-            npx wrangler deploy "${vars[@]}" 2>&1 | tee wrangler.log
+            npx wrangler deploy 2>&1 | tee wrangler.log
           fi
           {
             echo "### Cloudflare: $mode"

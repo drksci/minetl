@@ -7,7 +7,7 @@ import { canonicalPath, renderSite, type RenderOptions } from './render'
 
 export interface Assets { fetch(input: Request | string | URL, init?: RequestInit): Promise<Response> }
 
-export interface SiteConfig { base: string; assets: string; host: string; hero?: boolean }
+export interface SiteConfig { base: string; assets: string; host: string }
 
 // Browsers revalidate after five minutes (a 304 from the ETag costs no render); the edge keeps a page a day, so a new
 // edition reaches every page within a day of its deploy without a purge. docs/SPEC-APP.md section 3a.
@@ -122,7 +122,7 @@ export async function handleSite(request: Request, assets: Assets, cfg: SiteConf
   }
 
   const noindex = url.hostname !== cfg.host
-  const etag = `"${etagPart(p.edition)}-${hit.id}${noindex ? '-n' : ''}${cfg.hero ? '-h' : ''}"`
+  const etag = `"${etagPart(p.edition)}-${hit.id}${noindex ? '-n' : ''}"`
   const headers: Record<string, string> = {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': PAGE_CACHE,
@@ -133,7 +133,7 @@ export async function handleSite(request: Request, assets: Assets, cfg: SiteConf
   if (match && match.split(',').some((t) => t.trim().replace(/^W\//, '') === etag)) {
     return new Response(null, { status: 304, headers })
   }
-  const opts: RenderOptions = { base: cfg.base, assets: cfg.assets, host: cfg.host, noindex, hero: cfg.hero === true }
+  const opts: RenderOptions = { base: cfg.base, assets: cfg.assets, host: cfg.host, noindex }
   const html = renderSite(payload, opts)
   const bytes = new TextEncoder().encode(html)
   headers['Content-Length'] = String(bytes.byteLength)

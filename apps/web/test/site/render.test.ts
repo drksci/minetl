@@ -20,12 +20,13 @@ describe('renderSite', () => {
     expect(renderSite(structuredClone(payload), OPTS)).toBe(renderSite(payload, OPTS))
   })
 
-  it.each(ALL)('%s has one h1, the safety notice, a canonical link on drksci.com and no script but JSON-LD', (_, payload) => {
+  it.each(ALL)('%s has one h1, the safety notice, a canonical link on drksci.com; scripts only JSON-LD and the map', (_, payload) => {
     const html = renderSite(payload, OPTS)
     expect(html.match(/<h1[ >]/g)).toHaveLength(1)
     expect(html).toContain('<div class="notice" role="note"><b>Safety</b>')
     expect(html).toMatch(/<link rel="canonical" href="https:\/\/drksci\.com\/dossier-ama-[^"]+">/)
-    expect(html.match(/<script/g)?.length ?? 0).toBe(html.includes('application/ld+json') ? 1 : 0)
+    const scripts = html.match(/<script[^>]*>/g) ?? []
+    expect(scripts.length).toBe((html.includes('application/ld+json') ? 1 : 0) + (html.includes('id="livemap"') ? 1 : 0))
   })
 
   it('rich page: canonical, title, h1, crumbs, JSON-LD Place and BreadcrumbList, sources, nearby, explorer', () => {
@@ -37,7 +38,7 @@ describe('renderSite', () => {
     expect(html).toContain('<span class="status tone-abandoned">Abandoned</span><span>Queensland</span>')
     expect(html).toContain('<p class="sub">Abandoned gold mine, Queensland (Bismuth)</p>')
     expect(html).toContain('<svg class="locator-map"')
-    expect(html).toContain('href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=-23.637039,150.369186&amp;zoom=17&amp;basemap=satellite"')
+    expect(html).toContain('<div class="livemap" id="livemap" hidden data-lat="-23.637039" data-lon="150.369186" data-assets="dossier-ama-assets"')
     expect(html).toContain('<section class="keyfacts" aria-label="Key facts"><dl class="tiles">')
     expect(html).not.toContain('noindex')
     const ld = ldOf(html)
@@ -102,7 +103,7 @@ describe('renderSite', () => {
 
 describe('escaping', () => {
   const html = renderSite(byId('AMA-XSSAAAAAA2'), OPTS)
-  const outsideLd = html.replace(/<script type="application\/ld\+json">.*?<\/script>/s, '')
+  const outsideLd = html.replace(/<script type="application\/ld\+json">.*?<\/script>/s, '').replace(/<script>\(function\(\)\{var el=document\.getElementById\("livemap"\).*?<\/script>/s, '')
 
   it('escapes every text and attribute', () => {
     expect(esc(`<a href="x">'&'</a>`)).toBe('&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;')
@@ -118,7 +119,7 @@ describe('escaping', () => {
 
   it('JSON-LD cannot close its script element and still parses', () => {
     const scripts = html.match(/<script[^>]*>.*?<\/script>/gs)!
-    expect(scripts).toHaveLength(1)
+    expect(scripts).toHaveLength(2) // JSON-LD and the map's fixed script
     const ld = ldOf(html)
     expect(ld['@graph'][0].name).toBe(byId('AMA-XSSAAAAAA2').title)
     expect(ld['@graph'][0].geo.longitude).toBe(121.4)

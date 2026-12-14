@@ -5,7 +5,7 @@
 // and an unknown block renders a short note in its place. The frame, colour and type are those of the index pages
 // (src/ama/pagehtml.py): the drksci tokens and the app's stylesheet, which the data step copies to `<assets>/pages.css`.
 import { urlIdOf } from './bucket'
-import { deepLinks, locatorSvg } from './locator'
+import { locatorSvg } from './locator'
 
 export const PAYLOAD_VERSION = 1
 export const SAFETY = 'Old mine workings are dangerous and recorded positions can be wrong. Not for navigation or safety decisions.'
@@ -15,14 +15,39 @@ export interface RenderOptions {
   assets: string // `dossier-ama-assets`
   host: string // the canonical host, `drksci.com`
   noindex: boolean // true on every host but the canonical one
-  hero?: boolean // link the satellite hero picture (src/site/hero.ts); false or absent: no picture
 }
 
-/** The hero picture's path and size; the Worker serves it from src/site/hero.ts. */
-export const HERO_WIDTH = 1280
-export const HERO_HEIGHT = 520
-export function heroPath(base: string, urlId: string): string {
-  return `/${base}-hero/${urlId}`
+/** The live map at the head of the page: Mapbox GL, centred on the site, satellite with labels and places, 3D terrain,
+ * a relief (hillshade) view and a terrain map. It starts only when the explorer's `config.json` names Mapbox and carries
+ * its public token (the explorer's own switch and token: AMA_MAP and MAPBOX_PUBLIC_TOKEN at build time); otherwise, and
+ * without JavaScript, the band stays hidden and the inline locator shows where the site is. One map load per page view. */
+export const MAPBOX_GL = 'v3.36.0' // as site/map.js
+
+const MAP_SCRIPT = `(function(){var el=document.getElementById("livemap");if(!el||!window.fetch)return;
+var lat=+el.getAttribute("data-lat"),lon=+el.getAttribute("data-lon"),assets=el.getAttribute("data-assets"),base="https://api.mapbox.com/mapbox-gl-js/${MAPBOX_GL}/";
+fetch("/"+assets+"/explore/config.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(c){
+if(c.map!=="mapbox"||!c.mapboxToken)return;var l=document.createElement("link");l.rel="stylesheet";l.href=base+"mapbox-gl.css";document.head.appendChild(l);
+var s=document.createElement("script");s.src=base+"mapbox-gl.js";s.onload=function(){start(c.mapboxToken)};document.head.appendChild(s)}).catch(function(){});
+var STYLES={satellite:"mapbox://styles/mapbox/satellite-streets-v12",relief:"mapbox://styles/mapbox/satellite-streets-v12",terrain:"mapbox://styles/mapbox/outdoors-v12"};
+function start(token){var gl=window.mapboxgl;if(!gl)return;gl.accessToken=token;el.hidden=false;var view="satellite";
+var m=new gl.Map({container:el.querySelector(".livemap-canvas"),style:STYLES[view],center:[lon,lat],zoom:14.5,pitch:50,bearing:-15,cooperativeGestures:true});
+m.addControl(new gl.NavigationControl({visualizePitch:true}),"top-right");m.addControl(new gl.FullscreenControl(),"top-right");m.addControl(new gl.ScaleControl(),"bottom-left");
+new gl.Marker({color:"#ff2e7e"}).setLngLat([lon,lat]).addTo(m);
+function dress(){if(!m.getSource("dem"))m.addSource("dem",{type:"raster-dem",url:"mapbox://mapbox.mapbox-terrain-dem-v1",tileSize:512,maxzoom:14});
+m.setTerrain({source:"dem",exaggeration:view==="relief"?2:1.3});
+if(view==="relief"&&!m.getLayer("relief"))m.addLayer({id:"relief",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":0.9,"hillshade-shadow-color":"#1b1b1b"}});
+if(view!=="relief"&&m.getLayer("relief"))m.removeLayer("relief")}
+m.on("style.load",dress);
+el.querySelectorAll("button[data-view]").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-view");if(v===view)return;
+var same=STYLES[v]===STYLES[view];view=v;el.querySelectorAll("button[data-view]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
+if(same)dress();else m.setStyle(STYLES[v])})})}})();`
+
+function liveMap(assets: string, lat: number, lon: number, name: string): string {
+  const views = [['satellite', 'Satellite'], ['relief', 'Relief'], ['terrain', 'Terrain map']]
+  return `<div class="livemap" id="livemap" hidden data-lat="${lat}" data-lon="${lon}" data-assets="${esc(assets)}" role="region" aria-label="${esc(`Map of ${name}`)}">`
+    + '<div class="livemap-canvas"></div>'
+    + `<div class="livemap-views" role="group" aria-label="Map view">${views.map(([k, l], i) => `<button type="button" data-view="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>`
+    + `</div><script>${MAP_SCRIPT}</script>`
 }
 
 type Obj = Record<string, unknown>
@@ -104,16 +129,19 @@ function factsHtml(b: Obj, variant: 'kv' | 'tiles'): string {
   const date = source ? sameValue(rows.map((r) => str(r.date))) : ''
   const shared = [source, date].filter(Boolean).join(', ')
   const how = (r: Obj) => [source ? '' : str(r.source), date ? '' : str(r.date)].filter(Boolean).join(', ')
+  // a note every row has (how the values are known) is said once too
+  const common = rows.length > 1 ? sameValue(rows.map((r) => str(r.note))) : ''
   const items = rows.map((r) => {
     const doubtful = r.doubtful === true
     return `<div class="fact${doubtful ? ' doubtful' : ''}"><dt>${esc(r.label)}</dt><dd>`
       + (doubtful ? '<span class="flag">Doubtful</span>' : '')
-      + `<span class="v">${esc(r.value)}</span>`
-      + (str(r.note) ? `<span class="why">${esc(r.note)}</span>` : '')
+      + `<span class="v${str(r.value).length > 18 ? ' long' : ''}">${esc(r.value)}</span>`
+      + (str(r.note) && !common ? `<span class="why">${esc(r.note)}</span>` : '')
       + (how(r) ? `<span class="how">${esc(how(r))}</span>` : '')
       + '</dd></div>'
   }).join('')
-  return `<dl class="${variant}">${items}</dl>${sourceNote(shared)}`
+  const foot = [common, shared ? `Source: ${shared}` : ''].filter(Boolean).join('. ')
+  return `<dl class="${variant}">${items}</dl>${foot ? `<p class="note source">${esc(foot)}</p>` : ''}`
 }
 
 function facts(b: Obj): string {
@@ -216,7 +244,7 @@ interface Doc { title: string; description: string; here: string; noindex: boole
 function documentHtml(o: RenderOptions, d: Doc): string {
   const home = `/${o.base}`
   const explore = `/${o.base}-explore`
-  return '<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">'
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8">'
     + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
     + `<title>${esc(d.title)}</title>${d.description ? `<meta name="description" content="${esc(d.description)}">` : ''}`
     + `<link rel="canonical" href="${esc(d.here)}">${social(d.title, d.description, d.here)}`
@@ -343,7 +371,9 @@ function renderV1(p: Obj, o: RenderOptions): string {
       // long: collapsed under its heading, open with one click and without JavaScript
       return `<section class="card long" aria-labelledby="${h}"><details><summary><h2 id="${h}">${heading}</h2><span class="count">${esc(thousands(rows))} rows</span></summary>${inner}</details></section>`
     }
-    return `<section class="card" aria-labelledby="${h}"><h2 id="${h}">${heading}</h2>${inner}</section>`
+    // a section with a table, prose or many facts takes the full width; short ones pair up
+    const wide = arr(s.blocks).some((b) => obj(b).t === 'table' || obj(b).t === 'text') || rows > 6
+    return `<section class="card${wide ? ' wide' : ''}" aria-labelledby="${h}"><h2 id="${h}">${heading}</h2>${inner}</section>`
   }).join('')
 
   const coords = lat !== null && lon !== null ? `${Math.abs(lat).toFixed(4)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(4)}° ${lon < 0 ? 'W' : 'E'}` : ''
@@ -351,13 +381,7 @@ function renderV1(p: Obj, o: RenderOptions): string {
   const locator = map
     ? `<figure class="locator">${map}<figcaption><span class="coords">${esc(coords)}</span>${region ? `<span>${esc(region)}</span>` : ''}<span class="note">Schematic outline; position as recorded.</span></figcaption></figure>`
     : ''
-  const links = lat !== null && lon !== null
-    ? `<nav class="deeplinks" aria-label="See this place"><span class="label">See this place</span><ul>${deepLinks(lat, lon).map((l) => `<li><a href="${esc(l.href)}" rel="noopener nofollow">${esc(l.label)}</a></li>`).join('')}</ul></nav>`
-    : ''
-  const picture = o.hero && lat !== null && lon !== null
-    ? `<figure class="hero-img"><img src="${esc(heroPath(o.base, id))}" width="${HERO_WIDTH}" height="${HERO_HEIGHT}" alt="${esc(`Satellite view around ${name}`)}" decoding="async" fetchpriority="high">`
-      + '<figcaption>Satellite imagery © Mapbox © Maxar © OpenStreetMap. The pin is the recorded position; it can be wrong.</figcaption></figure>'
-    : ''
+  const picture = lat !== null && lon !== null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? liveMap(o.assets, lat, lon, name) : ''
   const hero = picture + '<header class="hero"><div class="hero-text">' + crumbsHtml(crumbs)
     + (str(status.label) || region ? `<p class="eyebrow">${str(status.label) ? `<span class="status${tone(status.tone)}">${esc(status.label)}</span>` : ''}${region ? `<span>${esc(region)}</span>` : ''}</p>` : '')
     + `<h1>${esc(name)}</h1>`
@@ -369,7 +393,6 @@ function renderV1(p: Obj, o: RenderOptions): string {
   const body = hero
     + (notices.length ? `<ul class="notices" role="note">${notices.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
     + (keyFacts ? `<section class="keyfacts" aria-label="Key facts">${keyFacts}</section>` : '')
-    + links
     + nav + `<div class="sections">${sections}</div>` + nearbyHtml(p) + sourcesHtml(p)
     + (nav ? '<p class="totop"><a href="#top">Back to the top</a></p>' : '')
 

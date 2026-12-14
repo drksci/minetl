@@ -16,9 +16,6 @@
   // Read-through cache in front of the Worker: site pages (rendered from data shards, D87), their redirects and 404s;
   // the landing page, the index pages and the explorer are static files and never reach the Worker.
   "cache": { "enabled": true },
-  // The site pages' hero picture (src/site/hero.ts, docs/COSTS.md): "mapbox" on, "off" is the kill switch. It also needs
-  // MAPBOX_PUBLIC_TOKEN, given by deploy.yml with --var; without it the picture is off whatever this says.
-  "vars": { "SITE_HERO": "mapbox" },
   // Version URLs (pull request previews from `wrangler versions upload`). Also settable in
   // the dashboard; stated here so the setting is not left to a default.
   "preview_urls": true,
@@ -30,8 +27,6 @@
     // See docs/SPEC-DEPLOY.md section 3 and docs/SPEC-APP.md sections 2 and 4.
     "production": {
       "preview_urls": false,
-      // vars are not inherited by an environment: the same switch for production
-      "vars": { "SITE_HERO": "mapbox" },
       "routes": [
         { "pattern": "drksci.com/dossier-ama", "zone_name": "drksci.com" },
         { "pattern": "drksci.com/dossier-ama-*", "zone_name": "drksci.com" },

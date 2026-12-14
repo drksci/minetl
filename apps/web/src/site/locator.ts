@@ -42,17 +42,3 @@ export function locatorSvg(lat: number, lon: number, label: string): string {
     + `<circle class="halo" cx="${cx}" cy="${cy}" r="22"/><circle class="ring" cx="${cx}" cy="${cy}" r="11"/><circle class="dot" cx="${cx}" cy="${cy}" r="5"/></svg>`
 }
 
-/** Links that open the site's position in public map viewers: satellite and aerial imagery, topography with hillshade,
- * and 3D. Each is a plain link; the page makes no request to any of them. */
-export function deepLinks(lat: number, lon: number): { label: string; href: string }[] {
-  const la = lat.toFixed(6)
-  const lo = lon.toFixed(6)
-  return [
-    { label: 'Satellite (Google Maps)', href: `https://www.google.com/maps/@?api=1&map_action=map&center=${la},${lo}&zoom=17&basemap=satellite` },
-    { label: '3D (Google Earth)', href: `https://earth.google.com/web/@${la},${lo},0a,1500d,35y,0h,0t,0r` },
-    { label: 'Aerial (Bing Maps)', href: `https://www.bing.com/maps?cp=${la}~${lo}&lvl=17&style=a` },
-    { label: 'Satellite (Apple Maps)', href: `https://maps.apple.com/?ll=${la},${lo}&t=k&z=17` },
-    { label: 'Topography and hillshade (OpenTopoMap)', href: `https://opentopomap.org/#map=15/${la}/${lo}` },
-    { label: 'OpenStreetMap', href: `https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=16/${la}/${lo}` },
-  ]
-}

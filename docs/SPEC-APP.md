@@ -469,14 +469,14 @@ and answers (the shard files are named `<bucket>.json` with the bucket in decima
 
 **The page (owner, 2026-12-14: "engaging, polished, visual, not walls of text and tables").** A hero with the name,
 status, region and lede beside an inline SVG locator (a coarse outline of Australia, schematic, about seventy points, in
-`src/site/locator.ts`; no request); the first facts block as key-fact tiles; links that open the position in public
-viewers (satellite, aerial, 3D, topography; plain links, no request); a sticky section nav; sections as cards, long ones
+`src/site/locator.ts`; no request); the first facts block as key-fact tiles; a sticky section nav; sections as cards, long ones
 collapsed; facts as label and value cards, a doubtful one hatched and flagged with its note; lists as chips; long
-paragraphs open in place; nearby sites with distance bars. **Hero picture** (owner's choice, amends D79's "never a Mapbox
-request per page view"): a Mapbox Static Images satellite view at `/<base>-hero/<id>`, fetched by the Worker for ids
-that have a payload and served from the edge cache for 30 days, so Mapbox is asked at most once per site per edge
-location per month; on when `SITE_HERO` is `mapbox` and the deploy passes `MAPBOX_PUBLIC_TOKEN`; `docs/COSTS.md` has the
-bound and the kill switch.
+paragraphs open in place; nearby sites with distance bars. **Live map** (owner, 2026-12-14, amends D79's "never a Mapbox request per page view"): a Mapbox GL band at the head of the
+page, centred on the site, satellite with labels and places in 3D terrain, a relief (hillshade) view and a terrain map,
+switched by buttons. A small fixed inline script starts it only when the explorer's `config.json` names Mapbox with its
+public token (the explorer's own switch); without it, or without JavaScript, the band stays hidden. One map load per page
+view by a browser that runs JavaScript (crawlers mostly do not). Australian LiDAR (Geoscience Australia) as an overlay is
+not built: its services refused requests from the build machine (CloudFront 403), so no endpoint was verified.
 
 No site id is bundled into the Worker (the `canonical.json` lookup is gone). Parsed shards are kept in the isolate (eight
 at most, keyed by edition and path). The `<assets>` folder is `<base>-assets`, as in the registry. A static file matching
