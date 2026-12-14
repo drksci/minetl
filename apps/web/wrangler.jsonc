@@ -28,9 +28,9 @@
     "production": {
       "preview_urls": false,
       "routes": [
-        { "pattern": "drksci.com/dossier-ama", "zone_name": "drksci.com" },
-        { "pattern": "drksci.com/dossier-ama-*", "zone_name": "drksci.com" },
-        { "pattern": "drksci.com/dossier-ama/*", "zone_name": "drksci.com" }
+        // One trailing wildcard, not an exact route plus "-*" and "/*": an exact route does not match a URL
+        // that carries a query string, so drksci.com/dossier-ama?utm_source=x fell through to the main site (404).
+        { "pattern": "drksci.com/dossier-ama*", "zone_name": "drksci.com" }
       ]
     }
   }
