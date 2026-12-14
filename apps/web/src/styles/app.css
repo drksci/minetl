@@ -60,10 +60,19 @@ table.facts tbody th { font-weight: 400; color: var(--ds-color-mute); }
 main.site h2 { scroll-margin-top: var(--ds-space-4); }
 .sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ds-space-2) var(--ds-space-3); margin: calc(var(--ds-space-3) * -1) 0 var(--ds-space-3); color: var(--ds-color-mute); max-width: var(--ds-measure-body); }
 .status { font: 500 var(--ds-step--1)/1.3 var(--ds-font-mono); letter-spacing: var(--ds-tracking-label); text-transform: uppercase; color: var(--ds-color-ink); border: var(--ds-line-hair) solid var(--ds-color-hair); border-left: var(--ds-line-bold) solid var(--ds-color-mute); padding: 0 var(--ds-space-2); }
-.status.tone-danger, .status.tone-bad, .status.tone-hazard { border-left-color: var(--ds-pen-pink); }
-.status.tone-warn, .status.tone-caution, .status.tone-disused { border-left-color: var(--ds-pen-amber); }
-.status.tone-ok, .status.tone-good, .status.tone-active, .status.tone-rehabilitated { border-left-color: var(--ds-pen-teal); }
-.status.tone-info { border-left-color: var(--ds-pen-blue); }
+/* tone = the status code in lower case (catalog/ontology/site_status.yaml): disused amber, rehabilitated teal, working blue */
+.status.tone-abandoned, .status.tone-closed { border-left-color: var(--ds-pen-amber); }
+.status.tone-rehabilitated { border-left-color: var(--ds-pen-teal); }
+.status.tone-operating, .status.tone-intermittent, .status.tone-care_maintenance { border-left-color: var(--ds-pen-blue); }
+nav.toc { margin: var(--ds-space-5) 0 0; max-width: var(--ds-measure-frame); }
+nav.toc ul { display: flex; flex-wrap: wrap; gap: var(--ds-space-1) var(--ds-space-4); margin: 0; padding: var(--ds-space-2) 0; list-style: none; border-top: var(--ds-line-hair) solid var(--ds-color-hair); border-bottom: var(--ds-line-hair) solid var(--ds-color-hair); font-size: var(--ds-step--1); }
+section.long details > summary { display: flex; align-items: baseline; gap: var(--ds-space-3); cursor: pointer; list-style: none; }
+section.long details > summary::-webkit-details-marker { display: none; }
+section.long details > summary::before { content: "+"; font: 600 var(--ds-step-1)/1 var(--ds-font-mono); width: 1ch; color: var(--ds-color-mute); }
+section.long details[open] > summary::before { content: "\2212"; }
+section.long details > summary h2 { display: inline; }
+section.long details > summary .count { color: var(--ds-color-mute); font: var(--ds-step--1) var(--ds-font-mono); }
+section.long details > summary:focus-visible { outline: var(--ds-line-bold) solid var(--ds-pen-blue); outline-offset: var(--ds-space-1); }
 ul.notices { margin: var(--ds-space-3) 0 0; padding: var(--ds-space-2) var(--ds-space-3); list-style: none; max-width: var(--ds-measure-body); border-left: var(--ds-line-bold) solid var(--ds-pen-amber); background: var(--ds-color-sunken); font-size: var(--ds-step--1); }
 ul.notices li + li { margin-top: var(--ds-space-1); }
 ul.items { max-width: var(--ds-measure-body); padding-left: var(--ds-space-4); }

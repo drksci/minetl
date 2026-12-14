@@ -2,7 +2,7 @@
 // assets, renders the page and returns it for the edge to cache. Unknown id or missing shard: 404, `no-store`, so a miss is
 // never cached (the R4 incident). A description that is not the canonical one: 301 to the canonical URL, query kept.
 // Everything else returns null and is the app's to answer.
-import { bucketOf, shardPath } from './bucket'
+import { amaIdOf, bucketOf, indexPath, shardPath } from './bucket'
 import { canonicalPath, renderSite, type RenderOptions } from './render'
 
 export interface Assets { fetch(input: Request | string | URL, init?: RequestInit): Promise<Response> }
@@ -33,32 +33,48 @@ export function siteIdOf(pathname: string, base: string): { slug: string; id: st
   return m ? { slug, id: m[1].toLowerCase() } : null
 }
 
-// Parsed shards kept for the life of the isolate: neighbouring pages and crawls reuse them instead of parsing again.
-// Small and bounded: a shard is about 135 sites. A new deploy is a new isolate, so an edition never mixes with another.
-const SHARDS = new Map<string, Record<string, unknown> | null>()
+// Parsed JSON kept for the life of the isolate: the shard index, and the last few shards keyed by edition and path, so
+// neighbouring pages and crawls reuse them instead of parsing again, and a shard of one edition never serves another.
+type Json = Record<string, unknown>
+const SHARDS = new Map<string, Json | null>()
 const SHARDS_KEPT = 8
+let INDEX: { n: number; edition: string } | null = null
 
-async function shard(assets: Assets, origin: string, path: string): Promise<Record<string, unknown> | null> {
-  if (SHARDS.has(path)) {
-    const hit = SHARDS.get(path)!
-    SHARDS.delete(path)
-    SHARDS.set(path, hit)
+async function readJson(assets: Assets, origin: string, path: string): Promise<{ ok: boolean; data: Json | null }> {
+  const res = await assets.fetch(new Request(origin + path))
+  if (!res.ok) {
+    await res.body?.cancel()
+    return { ok: res.status === 404, data: null }
+  }
+  try {
+    const parsed: unknown = await res.json()
+    return { ok: true, data: parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Json) : null }
+  } catch {
+    return { ok: true, data: null }
+  }
+}
+
+/** The shard index {v, n, edition, sites}; null while it is missing or unreadable (then every site URL is a 404). */
+async function shardIndex(assets: Assets, origin: string, cfg: SiteConfig): Promise<{ n: number; edition: string } | null> {
+  if (INDEX) return INDEX
+  const { data } = await readJson(assets, origin, indexPath(cfg.assets))
+  const n = data?.n
+  if (data?.v !== 1 || typeof n !== 'number' || !Number.isInteger(n) || n < 1) return null
+  INDEX = { n, edition: typeof data.edition === 'string' ? data.edition : '' }
+  return INDEX
+}
+
+async function shard(assets: Assets, origin: string, path: string, edition: string): Promise<Json | null> {
+  const key = `${edition}:${path}`
+  if (SHARDS.has(key)) {
+    const hit = SHARDS.get(key)!
+    SHARDS.delete(key)
+    SHARDS.set(key, hit)
     return hit
   }
-  let data: Record<string, unknown> | null = null
-  const res = await assets.fetch(new Request(origin + path))
-  if (res.ok) {
-    try {
-      const parsed: unknown = await res.json()
-      data = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null
-    } catch {
-      data = null
-    }
-  } else {
-    await res.body?.cancel()
-  }
-  if (res.ok || res.status === 404) {
-    SHARDS.set(path, data)
+  const { ok, data } = await readJson(assets, origin, path)
+  if (ok) {
+    SHARDS.set(key, data)
     if (SHARDS.size > SHARDS_KEPT) SHARDS.delete(SHARDS.keys().next().value!)
   }
   return data
@@ -67,6 +83,7 @@ async function shard(assets: Assets, origin: string, path: string): Promise<Reco
 /** For tests: forget the parsed shards. */
 export function clearShards(): void {
   SHARDS.clear()
+  INDEX = null
 }
 
 function etagPart(value: unknown): string {
@@ -84,10 +101,12 @@ export async function handleSite(request: Request, assets: Assets, cfg: SiteConf
   const hit = siteIdOf(url.pathname, cfg.base)
   if (!hit) return null
   const head = request.method === 'HEAD'
-  const bucket = bucketOf(hit.id)
-  if (!bucket) return notFound(head)
-  const data = await shard(assets, url.origin, shardPath(cfg.assets, bucket))
-  const payload = data && Object.hasOwn(data, hit.id) ? data[hit.id] : undefined
+  const amaId = amaIdOf(hit.id)
+  const index = amaId ? await shardIndex(assets, url.origin, cfg) : null
+  const bucket = amaId && index ? bucketOf(amaId, index.n) : null
+  if (amaId === null || index === null || bucket === null) return notFound(head)
+  const data = await shard(assets, url.origin, shardPath(cfg.assets, bucket), index.edition)
+  const payload = data && Object.hasOwn(data, amaId) ? data[amaId] : undefined
   if (payload === undefined || payload === null || typeof payload !== 'object') return notFound(head)
 
   const p = payload as Record<string, unknown>

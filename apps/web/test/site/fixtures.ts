@@ -1,12 +1,16 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const FIXTURES = join(import.meta.dirname, '..', 'fixtures', 'site')
+const ROOT = join(import.meta.dirname, '..', 'fixtures')
+// site/: real payloads written by the data step (ama.sitepayload); site-synthetic/: edge cases written for these tests
+export const DIRS = [join(ROOT, 'site'), join(ROOT, 'site-synthetic')]
 
-/** Every fixture payload by file name (without .json), in name order. */
-export function fixtures(): [string, Record<string, unknown>][] {
-  return readdirSync(FIXTURES).filter((f) => f.endsWith('.json')).sort()
-    .map((f) => [f.slice(0, -5), JSON.parse(readFileSync(join(FIXTURES, f), 'utf8'))])
+/** Every fixture payload by its atlas id, real ones first, each group in id order. */
+export function fixtures(dirs = DIRS): [string, Record<string, unknown>][] {
+  return dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.json')).sort()
+    .map((f): [string, Record<string, unknown>] => [f.slice(0, -5), JSON.parse(readFileSync(join(d, f), 'utf8'))]))
 }
+
+export const REAL = fixtures([DIRS[0]])
 
 export const OPTS = { base: 'dossier-ama', assets: 'dossier-ama-assets', host: 'drksci.com', noindex: false }

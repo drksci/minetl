@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { esc, renderSite, UNKNOWN_BLOCK } from '../../src/site/render'
+import { esc, LONG_SECTION_ROWS, renderSite, UNKNOWN_BLOCK } from '../../src/site/render'
 import { fixtures, OPTS } from './fixtures'
 
 const ALL = fixtures()
@@ -28,37 +28,61 @@ describe('renderSite', () => {
     expect(html.match(/<script/g)?.length ?? 0).toBe(html.includes('application/ld+json') ? 1 : 0)
   })
 
-  it('full page: canonical, crumbs, JSON-LD Place and BreadcrumbList, sources, nearby, explorer', () => {
-    const html = renderSite(byId('2t645rto4x'), OPTS)
-    expect(html).toContain('<link rel="canonical" href="https://drksci.com/dossier-ama-queensland-burra-west-gold-shaft-2t645rto4x">')
-    expect(html).toContain('<title>Burra West: abandoned gold shaft, Queensland</title>')
+  it('rich page: canonical, title, h1, crumbs, JSON-LD Place and BreadcrumbList, sources, nearby, explorer', () => {
+    const html = renderSite(byId('AMA-H4RX4557EW'), OPTS)
+    const here = 'https://drksci.com/dossier-ama-queensland-mount-morgan-gold-h4rx4557ew'
+    expect(html).toContain(`<link rel="canonical" href="${here}">`)
+    expect(html).toContain('<title>MOUNT MORGAN: abandoned gold mine, Queensland (Bismuth)</title>')
+    expect(html).toContain('<h1>MOUNT MORGAN</h1>')
+    expect(html).toContain('<span class="status tone-abandoned">Abandoned</span><span>Abandoned gold mine, Queensland (Bismuth)</span>')
     expect(html).not.toContain('noindex')
     const ld = ldOf(html)
     const place = ld['@graph'].find((g: any) => g['@type'] === 'Place')
-    expect(place.geo).toEqual({ '@type': 'GeoCoordinates', latitude: -20.07412, longitude: 146.26431 })
-    expect(place.isBasedOn).toHaveLength(2)
+    expect(place.geo).toEqual({ '@type': 'GeoCoordinates', latitude: -23.637039, longitude: 150.369186 })
+    expect(place.containedInPlace.name).toBe('Queensland')
     const crumbs = ld['@graph'].find((g: any) => g['@type'] === 'BreadcrumbList').itemListElement
     expect(crumbs.map((c: any) => c.item)).toEqual([
-      'https://drksci.com/dossier-ama', 'https://drksci.com/dossier-ama-queensland', 'https://drksci.com/dossier-ama-gold-in-queensland',
-      'https://drksci.com/dossier-ama-queensland-burra-west-gold-shaft-2t645rto4x'])
-    expect(html).toContain('<li aria-current="page">Burra West</li>')
-    expect(html).toContain('<a class="cta" href="/dossier-ama-explore?sel=AMA-2T645RTO4X">Open in the explorer</a>')
+      'https://drksci.com/dossier-ama', 'https://drksci.com/dossier-ama-queensland', 'https://drksci.com/dossier-ama-gold-in-queensland', here])
+    expect(html).toContain('<li aria-current="page">MOUNT MORGAN</li>')
+    expect(html).toContain('<a class="cta" href="/dossier-ama-explore?sel=AMA-H4RX4557EW">Open in the explorer</a>')
     expect(html).toContain('id="sources"')
     expect(html.match(/<ol class="sites">.*?<\/ol>/s)![0].match(/<li>/g)).toHaveLength(8)
-    expect(html).toContain('<p class="note">And 12 more not shown.</p>')
-    expect(html).toContain('<div class="scroll" role="region" tabindex="0" aria-label="Production by year">')
+  })
+
+  it('rich page: a section nav, and long sections collapsed under their headings', () => {
+    const p = byId('AMA-H4RX4557EW')
+    const html = renderSite(p, OPTS)
+    const sections = p.sections as { id: string; blocks: { rows?: unknown[] }[] }[]
+    const nav = html.match(/<nav class="toc".*?<\/nav>/s)![0]
+    expect(nav.match(/<li>/g)).toHaveLength(sections.length)
+    for (const s of sections) {
+      expect(nav).toContain(`href="#s-${s.id}"`)
+      const rows = s.blocks.reduce((n, b) => n + (b.rows?.length ?? 0), 0)
+      const collapsed = html.includes(`<details><summary><h2 id="s-${s.id}">`)
+      expect(collapsed).toBe(rows > LONG_SECTION_ROWS)
+    }
+    expect(html).toContain('<details><summary><h2 id="s-documents">Documents and reports</h2>')
+    expect(html).not.toContain('<details><summary><h2 id="s-summary">')
   })
 
   it('doubtful values are marked with their note, never plain', () => {
-    const html = renderSite(byId('2t645rto4x'), OPTS)
+    const html = renderSite(byId('AMA-A64E6TW247'), OPTS)
     const row = html.match(/<tr class="doubtful">.*?<\/tr>/s)![0]
-    expect(row).toContain('<span class="flag">Doubtful</span> <span class="v">182 m</span>')
-    expect(row).toContain('<span class="why">A 1902 report gives 240 m; the register&#39;s figure is shown.</span>')
+    expect(row).toContain('<span class="flag">Doubtful</span> <span class="v">2,015 m</span>')
+    expect(row).toContain('<span class="why">recorded as 2,015 m, doubtful: it fails the depth consistency check</span>')
     expect(html.match(/class="doubtful"/g)).toHaveLength(1)
+    expect(html).toContain('<ul class="notices" role="note"><li>A recorded value failed a consistency check')
   })
 
-  it('minimal page: empty slug gives /<base>-<id>, the site crumb is added, no empty sections', () => {
-    const html = renderSite(byId('g4o3k42r22'), OPTS)
+  it('sparse page: the thin notice, no section nav', () => {
+    const html = renderSite(byId('AMA-223M7NBL5J'), OPTS)
+    expect(html).toContain('Only a name and a position are recorded for this site.')
+    expect(html).not.toContain('class="toc"')
+    expect(html).toContain('<h1>Unnamed</h1>')
+  })
+
+  it('synthetic minimal page: empty slug gives /<base>-<id>, the site crumb is added, no empty sections', () => {
+    const html = renderSite(byId('AMA-G4O3K42R22'), OPTS)
     expect(html).toContain('href="https://drksci.com/dossier-ama-g4o3k42r22"')
     expect(html).toContain('<li aria-current="page">1080</li>')
     expect(html).not.toContain('Nearby sites')
@@ -67,13 +91,13 @@ describe('renderSite', () => {
   })
 
   it('noindex on any other host', () => {
-    const html = renderSite(byId('2t645rto4x'), { ...OPTS, noindex: true })
+    const html = renderSite(byId('AMA-H4RX4557EW'), { ...OPTS, noindex: true })
     expect(html).toContain('<meta name="robots" content="noindex">')
   })
 })
 
 describe('escaping', () => {
-  const html = renderSite(byId('xssaaaaaa2'), OPTS)
+  const html = renderSite(byId('AMA-XSSAAAAAA2'), OPTS)
   const outsideLd = html.replace(/<script type="application\/ld\+json">.*?<\/script>/s, '')
 
   it('escapes every text and attribute', () => {
@@ -92,20 +116,20 @@ describe('escaping', () => {
     const scripts = html.match(/<script[^>]*>.*?<\/script>/gs)!
     expect(scripts).toHaveLength(1)
     const ld = ldOf(html)
-    expect(ld['@graph'][0].name).toBe(byId('xssaaaaaa2').title)
+    expect(ld['@graph'][0].name).toBe(byId('AMA-XSSAAAAAA2').title)
     expect(ld['@graph'][0].geo.longitude).toBe(121.4)
   })
 })
 
 describe('unknown input', () => {
   it('an unknown block type renders a note in its place', () => {
-    const html = renderSite(byId('wideaaaa77'), OPTS)
+    const html = renderSite(byId('AMA-WIDEAAAA77'), OPTS)
     expect(html.split(UNKNOWN_BLOCK)).toHaveLength(2) // {"t":"chart"} and {"nope":true} noted once; {"t":"facts"} with no rows renders nothing
     expect(html).toContain('<th scope="col">Commodities</th>')
   })
 
   it('a payload of another version renders the fallback page, noindex', () => {
-    const html = renderSite(byId('vtwoaaaaa3'), OPTS)
+    const html = renderSite(byId('AMA-VTWOAAAAA3'), OPTS)
     expect(html).toContain('cannot be shown in full')
     expect(html).toContain('<meta name="robots" content="noindex">')
     expect(html).toContain('href="/dossier-ama-explore?sel=AMA-VTWOAAAAA3"')
@@ -130,12 +154,13 @@ describe('measure', () => {
       const ms = (performance.now() - t0) / n
       rows.push(`${name}: ${ms.toFixed(3)} ms/render, ${new TextEncoder().encode(html).byteLength} bytes`)
     }
-    // a shard of 135 sites (the mean at two id characters) as large as the largest fixture: the parse a cold request pays
+    // a shard at the generator's ceiling (about 250 KB) made of the largest fixture: the parse a cold request pays
     const big = ALL.map(([, p]) => JSON.stringify(p)).sort((x, y) => y.length - x.length)[0]
-    const shard = `{${Array.from({ length: 135 }, (_, i) => `"s${i}":${big}`).join(',')}}`
+    const copies = Math.max(1, Math.round(250_000 / big.length))
+    const shard = `{${Array.from({ length: copies }, (_, i) => `"s${i}":${big}`).join(',')}}`
     const t0 = performance.now()
     for (let i = 0; i < 20; i++) JSON.parse(shard)
-    rows.push(`shard of 135 x largest payload: ${shard.length} bytes, ${((performance.now() - t0) / 20).toFixed(2)} ms/parse`)
+    rows.push(`shard of ${copies} x largest payload: ${shard.length} bytes, ${((performance.now() - t0) / 20).toFixed(2)} ms/parse`)
     console.log(`site renderer (Node, mean of 500):\n  ${rows.join('\n  ')}`)
   })
 })

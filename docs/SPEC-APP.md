@@ -450,13 +450,13 @@ another pull request); `@tanstack/react-table` and `react-virtual` are left out 
 `package.json` until the slice that uses them. Production still needs the owner's Cloudflare steps
 listed in the slice 1 handoff.
 
-**D87, site pages rendered by the Worker (2026-12-14).** Section 3a's "pages are static" and the R2 passthrough no longer
-apply to site pages; index pages stay static files. The data step writes every site's payload into static shards,
-`<assets>/data/sites/<bucket>.json` (an object `{id: payload}`; the bucket is the first two characters of the id,
-`apps/web/src/site/bucket.ts` and its Python twin, with shared test vectors). For a GET or HEAD on
-`/<base>-<description>-<id>` the Worker (`apps/web/src/site/handler.ts`) reads the shard through the ASSETS binding,
-renders the payload with a plain string renderer (`render.ts`, no React; block types `facts`, `table`, `text`, `list`,
-`note`; another payload version renders a plain noindex fallback) and answers:
+**D87, the Worker side (2026-12-14).** For a GET or HEAD on `/<base>-<description>-<id>` the Worker
+(`apps/web/src/site/handler.ts`) reads `<assets>/data/sites/index.json` (once per isolate) for `n`, computes the bucket
+of `AMA-<ID>` (`apps/web/src/site/bucket.ts`, the twin of `ama.sitepayload.bucket`, with shared vectors), reads that
+shard through the ASSETS binding, renders the payload with a plain string renderer (`render.ts`, no React; block types
+`facts`, `table`, `text`, `list`, `note`; with four or more sections a section nav; a section of more than twelve table
+and fact rows collapsed under its heading in `<details>`; another payload version renders a plain noindex fallback)
+and answers (the shard files are named `<bucket>.json` with the bucket in decimal):
 
 - **200** with `Cache-Control: public, max-age=300, s-maxage=86400` and `ETag: "<edition>-<id>"` (`-n` added off the
   canonical host, where the page also carries `noindex` and `X-Robots-Tag: noindex`). Why: the URL carries no edition,
@@ -465,7 +465,9 @@ renders the payload with a plain string renderer (`render.ts`, no React; block t
   minutes and get a 304 from the ETag, which costs no render. A matching `If-None-Match` gets 304.
 - **301** to the canonical URL (query kept, `public, max-age=86400`) when the description differs or the id is upper case.
 - **404** with `no-store` when the shard or the id is missing.
+- A missing or unreadable `index.json` makes every site URL a 404 (`no-store`) and is read again on the next request.
 
 No site id is bundled into the Worker (the `canonical.json` lookup is gone). Parsed shards are kept in the isolate (eight
-at most). The `<assets>` folder is `<base>-assets`, as in the registry. A static file matching a site URL would be served
-before the Worker runs, so the data step writes no site HTML files. Slugs beginning `vip` are never site pages.
+at most, keyed by edition and path). The `<assets>` folder is `<base>-assets`, as in the registry. A static file matching
+a site URL is served before the Worker runs, so the data step must write no site HTML files. Slugs beginning `vip` are
+never site pages.

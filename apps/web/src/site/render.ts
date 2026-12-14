@@ -4,6 +4,7 @@
 // from the data step. It never throws: a payload of another version, or one it cannot read, renders a plain fallback page,
 // and an unknown block renders a short note in its place. The frame, colour and type are those of the index pages
 // (src/ama/pagehtml.py): the drksci tokens and the app's stylesheet, which the data step copies to `<assets>/pages.css`.
+import { urlIdOf } from './bucket'
 
 export const PAYLOAD_VERSION = 1
 export const SAFETY = 'Old mine workings are dangerous and recorded positions can be wrong. Not for navigation or safety decisions.'
@@ -212,10 +213,23 @@ function nearbyHtml(p: Obj): string {
   return `<section aria-labelledby="near-h"><h2 id="near-h">Nearby sites</h2><ol class="sites">${li}</ol></section>`
 }
 
-/** A tone the stylesheet knows, as a class; any other tone is shown neutral. */
+/** The status tone (the status code in lower case) as a class; the stylesheet colours the ones it knows, others are neutral. */
 function tone(value: unknown): string {
   const t = str(value).toLowerCase()
-  return /^[a-z]{1,16}$/.test(t) ? ` tone-${t}` : ''
+  return /^[a-z_]{1,24}$/.test(t) ? ` tone-${t}` : ''
+}
+
+/** Table and fact rows in a section: a section with more than this many is collapsed under its heading. */
+export const LONG_SECTION_ROWS = 12
+
+function rowsIn(s: Obj): number {
+  return arr(s.blocks).reduce<number>((n, b) => n + arr(obj(b).rows).length, 0)
+}
+
+/** The page's name for its h1: the title without its `: <subtitle>` tail, when it has that tail. */
+function nameOf(title: string, subtitle: string): string {
+  const tail = `: ${subtitle}`
+  return subtitle && title.length > tail.length && title.toLowerCase().endsWith(tail.toLowerCase()) ? title.slice(0, -tail.length) : title
 }
 
 function description(p: Obj, title: string): string {
@@ -229,9 +243,10 @@ function description(p: Obj, title: string): string {
 }
 
 function renderV1(p: Obj, o: RenderOptions): string {
-  const id = str(p.id)
-  const name = str(p.title) || 'Unnamed site'
+  const id = urlIdOf(str(p.id))
+  const title = str(p.title) || 'Unnamed site'
   const subtitle = str(p.subtitle)
+  const name = nameOf(title, subtitle)
   const path = canonicalPath(o.base, str(p.slug), id)
   const here = `https://${o.host}${path}`
   const crumbs = crumbsOf(p)
@@ -239,11 +254,21 @@ function renderV1(p: Obj, o: RenderOptions): string {
   const notices = arr(p.notices).map(str).filter(Boolean)
   const explorer = safeHref(p.explorer_href) || `/${o.base}-explore`
 
-  const sections = arr(p.sections).map(obj).map((s, i) => {
+  const all = arr(p.sections).map(obj)
+  const nav = all.length >= 4
+    ? `<nav class="toc" aria-label="On this page"><ul>${all.map((s, i) => `<li><a href="#${anchor(s.id, i)}">${esc(str(s.title) || 'Details')}</a></li>`).join('')}</ul></nav>`
+    : ''
+  const sections = all.map((s, i) => {
     const h = anchor(s.id, i)
     // an unknown block is noted once per section, however many there are
     const inner = arr(s.blocks).map(block).filter((h, j, all) => h !== UNKNOWN_BLOCK || all.indexOf(h) === j).join('')
-    return `<section aria-labelledby="${h}"><h2 id="${h}">${esc(str(s.title) || 'Details')}</h2>${inner}</section>`
+    const heading = esc(str(s.title) || 'Details')
+    const rows = rowsIn(s)
+    if (rows > LONG_SECTION_ROWS) {
+      // long: collapsed under its heading, open with one click and without JavaScript
+      return `<section class="long" aria-labelledby="${h}"><details><summary><h2 id="${h}">${heading}</h2><span class="count">${esc(thousands(rows))} rows</span></summary>${inner}</details></section>`
+    }
+    return `<section aria-labelledby="${h}"><h2 id="${h}">${heading}</h2>${inner}</section>`
   }).join('')
 
   const body = crumbsHtml(crumbs)
@@ -253,7 +278,7 @@ function renderV1(p: Obj, o: RenderOptions): string {
       : '')
     + (notices.length ? `<ul class="notices" role="note">${notices.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
     + `<a class="cta" href="${esc(explorer)}">Open in the explorer</a>`
-    + sections + nearbyHtml(p) + sourcesHtml(p)
+    + nav + sections + nearbyHtml(p) + sourcesHtml(p)
 
   const place = obj(p.place)
   const lat = num(place.lat)
@@ -269,14 +294,13 @@ function renderV1(p: Obj, o: RenderOptions): string {
     itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: c.href ? absolute(o, c.href) : here })),
   })
 
-  const title = subtitle ? `${name}: ${subtitle}` : name
   return documentHtml(o, { title, description: description(p, title), here, noindex: o.noindex, ld: { '@context': 'https://schema.org', '@graph': graph }, body, edition: str(p.edition) })
 }
 
 /** The page for a payload this renderer cannot read: still a page, with the safety notice and a way into the explorer. */
 export function renderFallback(payload: unknown, o: RenderOptions): string {
   const p = obj(payload)
-  const id = str(p.id)
+  const id = urlIdOf(str(p.id))
   const name = str(p.title) || 'Site'
   const here = `https://${o.host}${id ? canonicalPath(o.base, str(p.slug), id) : `/${o.base}`}`
   const explorer = safeHref(p.explorer_href) || `/${o.base}-explore`

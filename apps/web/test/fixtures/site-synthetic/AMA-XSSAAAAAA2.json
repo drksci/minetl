@@ -1,6 +1,6 @@
 {
  "v": 1,
- "id": "xssaaaaaa2",
+ "id": "AMA-XSSAAAAAA2",
  "slug": "western-australia-tom-s-mine",
  "title": "Tom's <script>alert(1)</script> & \"Sons\" Mine",
  "subtitle": "gold mine </script><b>bold</b>",
