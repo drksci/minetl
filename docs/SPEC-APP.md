@@ -421,3 +421,23 @@ file `ama.pages` writes is git-ignored (a committed copy would go stale when `si
 another pull request); `@tanstack/react-table` and `react-virtual` are left out of
 `package.json` until the slice that uses them. Production still needs the owner's Cloudflare steps
 listed in the slice 1 handoff.
+
+**D87, site pages rendered by the Worker (2026-12-14).** Section 3a's "pages are static" and the R2 passthrough no longer
+apply to site pages; index pages stay static files. The data step writes every site's payload into static shards,
+`<assets>/data/sites/<bucket>.json` (an object `{id: payload}`; the bucket is the first two characters of the id,
+`apps/web/src/site/bucket.ts` and its Python twin, with shared test vectors). For a GET or HEAD on
+`/<base>-<description>-<id>` the Worker (`apps/web/src/site/handler.ts`) reads the shard through the ASSETS binding,
+renders the payload with a plain string renderer (`render.ts`, no React; block types `facts`, `table`, `text`, `list`,
+`note`; another payload version renders a plain noindex fallback) and answers:
+
+- **200** with `Cache-Control: public, max-age=300, s-maxage=86400` and `ETag: "<edition>-<id>"` (`-n` added off the
+  canonical host, where the page also carries `noindex` and `X-Robots-Tag: noindex`). Why: the URL carries no edition,
+  so nothing may be cached forever; the edge keeps a page a day, so a new edition reaches every page within a day of its
+  deploy without a purge, and crawlers are served from the edge after the first render; browsers revalidate after five
+  minutes and get a 304 from the ETag, which costs no render. A matching `If-None-Match` gets 304.
+- **301** to the canonical URL (query kept, `public, max-age=86400`) when the description differs or the id is upper case.
+- **404** with `no-store` when the shard or the id is missing.
+
+No site id is bundled into the Worker (the `canonical.json` lookup is gone). Parsed shards are kept in the isolate (eight
+at most). The `<assets>` folder is `<base>-assets`, as in the registry. A static file matching a site URL would be served
+before the Worker runs, so the data step writes no site HTML files. Slugs beginning `vip` are never site pages.
