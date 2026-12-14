@@ -54,7 +54,7 @@ def pull(bucket: str, prefixes: list[str], root: pathlib.Path = LOCAL) -> int:
     return len(files)
 
 
-def held(bucket: str) -> list[str]:
+def held_paths(bucket: str) -> list[str]:
     """Every object path the bucket holds (the workflow gives this to `ama.sync` so an unchanged table is not re-fetched)."""
     from huggingface_hub import list_bucket_tree
     return sorted(i.path for i in list_bucket_tree(bucket, recursive=True) if i.type == "file")
@@ -70,7 +70,7 @@ def main(argv=None) -> int:
         ensure(a.bucket)
         print(f"bucket {a.bucket} exists (private)")
     elif a.action == "list":
-        print("\n".join(held(a.bucket)))
+        print("\n".join(held_paths(a.bucket)))
     elif a.action == "push":
         up, held = push(a.bucket)
         print(f"uploaded {up} object(s); {held} already in the bucket")
