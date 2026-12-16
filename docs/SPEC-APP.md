@@ -508,3 +508,20 @@ navigation, and leaving the explorer (back to the landing page) reloads the page
 never releases its map, worker and listeners. Not changed in this slice: old `#/site/<id>` links still forward to
 the explorer (`?sel=`), not to the site page (slice 2's remainder, with the drawer's Share, both in `site/` and the
 smoke test). `scripts/build_site.sh` is deleted, as section 4 planned.
+
+**Drill-down on index pages (owner, 2026-12-16: "by working type ... and by depth or length in graduated bands";
+"ideate first, then do").** Every region, commodity and region-by-commodity index page shows a row of working-type chips
+with counts, each a link to a static page of that list's sites with that kind of working; a measured type's page adds a
+row of band chips. The facets, their slugs and the bands are the vocabulary `catalog/ontology/working_facet.yaml`
+(near-synonym working types merged: shafts with winzes and raises, declines with inclines, adits with portals, tunnels,
+drives and crosscuts, trenches with costeans, alluvial workings with diggings, dumps with tailings). A site is in a facet
+when gold's `workings_summary` view has a member stated present or a positioned opening linked to it, or its own
+`working_type` is a member. Bands: shafts and declines by depth (under 10, 10 to 30, 30 to 100, 100 to 300, 300 m and
+more), reading the deepest recorded working of the type, else the site's `depth_m`; adits and tunnels by length (under
+30, 30 to 100, 100 to 300, 300 to 1,000, 1,000 m and more), reading the site's `length_m`; a site with neither is under
+"Not recorded", which is a chip and a page like the others. A facet or band with fewer than ten sites has no chip (a
+band is shown unlinked with its count) and no page, as MIN_LIST says for every list. URLs follow `<commodity>-in-<region>`:
+`/dossier-ama-shafts-in-queensland`, `/dossier-ama-gold-shafts-in-queensland`, `/dossier-ama-gold-shafts`,
+`/dossier-ama-shafts-100-to-300-m-deep-in-queensland`, `/dossier-ama-adits-and-tunnels-length-not-recorded-in-queensland`. 689 pages on 2026-12-16 (1,022 index pages in all), all in the pages sitemap.
+"Open in the explorer" on these pages carries the parent list's selection: the explorer has no facet for these types yet.
+On a phone each chip row scrolls sideways in one line and a one-line script brings the current chip into view.

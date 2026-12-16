@@ -86,6 +86,37 @@ def _href(ctx: Ctx, target: str) -> str:
     return target if target.startswith("/") else ctx.path(target)
 
 
+# On a narrow screen each chip row scrolls sideways: bring the current chip into view (the page works without it).
+DRILL_SCRIPT = ("for(const a of document.querySelectorAll('.drill a[aria-current]')){const u=a.closest('ul');"
+                "u.scrollLeft+=a.getBoundingClientRect().left-u.getBoundingClientRect().left-16}")
+
+
+def _chip(ctx: Ctx, label: str, count: int, slug: str | None, current: bool) -> str:
+    inner = f'{esc(label)} <span class="n">{count:,}</span>'
+    if slug is None:  # too few sites for a page of their own: counted, not linked
+        return f'<li><span class="off">{inner}</span></li>'
+    return f'<li><a href="{esc(ctx.path(slug))}"{" aria-current=\"page\"" if current else ""}>{inner}</a></li>'
+
+
+def _drill_html(ctx: Ctx, d: dict) -> str:
+    """The drill-down (owner, 2026-12-16): a row of working-type chips with counts, and under a measured facet a row of
+    its bands. Every chip is a link to a static page; the current one is marked."""
+    if not d.get("types"):
+        return ""
+    rows = ['<div><p class="label" id="drill-type">Working type</p><ul aria-labelledby="drill-type">'
+            + _chip(ctx, "All", d["base"]["n"], d["base"]["slug"], d["facet"] is None)
+            + "".join(_chip(ctx, t["label"], t["n"], t["slug"], t["code"] == d["facet"]) for t in d["types"]) + "</ul></div>"]
+    m = d.get("measure")
+    notes = ["A site with several kinds of working is counted under each."]
+    if m:
+        rows.append(f'<div><p class="label" id="drill-band">{esc(m["label"])}</p><ul aria-labelledby="drill-band">'
+                    + _chip(ctx, "All", m["all"]["n"], m["all"]["slug"], d["band"] is None)
+                    + "".join(_chip(ctx, b["label"], b["n"], b["slug"], i == d["band"]) for i, b in enumerate(m["bands"])) + "</ul></div>")
+        notes.insert(0, f"{m['label']} is {m['reads']}.")
+    return ('<nav class="drill" aria-label="Drill down">' + "".join(rows) + f'<p class="note">{esc(" ".join(notes))}</p></nav>'
+            f"<script>{DRILL_SCRIPT}</script>")
+
+
 def render_index(ctx: Ctx, p: dict) -> str:
     here = ctx.url(p["slug"])
     n = lambda v: f"{v:,}"  # noqa: E731
@@ -95,16 +126,19 @@ def render_index(ctx: Ctx, p: dict) -> str:
     parts = [_crumbs_html(p["crumbs"]), f"<h1>{esc(p['h1'])}</h1>",
              "<p class=\"lede\">" + esc(" ".join(p["intro"])) + deepest + "</p>",
              f'<a class="cta" href="{esc(p["explore"])}">Open in the explorer</a>']
+    drill = p.get("drill") or {}
+    parts.append(_drill_html(ctx, drill))
     rows = [(esc(s["label"]), n(s["n"])) for s in p["status"]]
     rows.append((esc(f"{p['disused']['label']} (closed, abandoned and rehabilitated together)"), n(p["disused"]["n"])))
     parts.append('<section aria-labelledby="by-status"><h2 id="by-status">By status</h2>' + _table(rows) + "</section>")
-    parts.append('<section aria-labelledby="by-depth"><h2 id="by-depth">By depth</h2>'
-                 + _table([(esc(d["label"]), n(d["n"])) for d in p["depth"]]) + "</section>")
+    if not (drill.get("measure") and drill["measure"]["label"] == "Depth"):  # a depth facet's own bands stand in for it
+        parts.append('<section aria-labelledby="by-depth"><h2 id="by-depth">By depth</h2>'
+                     + _table([(esc(d["label"]), n(d["n"])) for d in p["depth"]]) + "</section>")
     if p.get("children"):
         parts.append(f'<section aria-labelledby="children"><h2 id="children">{esc(p["children_title"])}</h2>'
                      + _table([(f'<a href="{esc(ctx.path(c["slug"]))}">{esc(c["label"])}</a>', n(c["n"])) for c in p["children"]]) + "</section>")
     items = "".join(f'<li><a href="{esc(_href(ctx, r[0]))}">{esc(r[1] or "Unnamed site")}</a>'
-                    f'<span class="meta">{esc(r[2])}{esc(", " + r[3]) if r[3] else ""}</span></li>' for r in p["rows"])
+                    f'<span class="meta">{esc(r[2])}{esc(", " + r[3]) if r[3] else ""}{esc(", " + r[4]) if len(r) > 4 else ""}</span></li>' for r in p["rows"])
     more = ""
     if p["total"] > p["shown"]:
         more = (f'<p class="note">The first {n(p["shown"])} of {n(p["total"])} sites, in name order. '

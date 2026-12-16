@@ -69,6 +69,19 @@ def _range(lo: float | None, hi: float | None) -> str:
     return f"depth {_num(lo)} m" if lo == hi or hi is None else f"depth {_num(lo)} to {_num(hi)} m" if lo is not None else f"depth to {_num(hi)} m"
 
 
+def _bands(m: dict) -> list[dict]:
+    """A measure's graduated bands (``working_facet.yaml``), then "not recorded": the chip's label, the page title's
+    phrase, the breadcrumb and the slug of each. A value ``v`` falls in band ``bisect_right(edges, v)``."""
+    e, adj, noun = m["edges"], m["adjective"], m["noun"]
+    out = [{"label": f"Under {_num(e[0])} m", "phrase": f"under {_num(e[0])} m {adj}", "slug": f"under-{e[0]:g}-m-{adj}"}]
+    out += [{"label": f"{_num(lo)} to {_num(hi)} m", "phrase": f"{_num(lo)} to {_num(hi)} m {adj}", "slug": f"{lo:g}-to-{hi:g}-m-{adj}"} for lo, hi in zip(e, e[1:])]
+    out.append({"label": f"{_num(e[-1])} m and more", "phrase": f"{_num(e[-1])} m {adj} or more", "slug": f"{e[-1]:g}-m-{adj}-or-more"})
+    out.append({"label": "Not recorded", "phrase": f"of unrecorded {noun}", "slug": f"{noun}-not-recorded", "crumb": f"{noun.capitalize()} not recorded"})
+    for b in out:
+        b.setdefault("crumb", b["phrase"][0].upper() + b["phrase"][1:])
+    return out
+
+
 def _reserved(slug: str) -> bool:
     return slug in RESERVED or slug.startswith(RESERVED_PREFIXES) or bool(re.search(r"-page-\d+$", slug))
 
@@ -93,6 +106,10 @@ class Vocab:
         self.how = reg["provenance_labels"]
         self.depth = explore.depth_bands()
         self._vocabs: dict[str, dict] = {}
+        fv = config.ontology("working_facet")
+        self.measures = {k: {**m, "bands": _bands(m)} for k, m in fv["measures"].items()}
+        self.facets = {k: {"code": k, **t} for k, t in fv["terms"].items()}  # in vocabulary order: the order of the chips
+        self.facet_of_type = {m: k for k, t in fv["terms"].items() for m in t["members"]}
 
     def term(self, vocabulary: str | None, code: object) -> str:
         """A vocabulary's label for a code, or the publisher's own word in sentence case when there is no such term."""
@@ -116,6 +133,11 @@ class Vocab:
 
     def depth_band(self, d: float | None) -> int:
         return len(self.depth["edges"]) + 1 if d is None else bisect.bisect_right(self.depth["edges"], d)
+
+    def facet_band(self, measure: str, v: float | None) -> int:
+        """The band of a facet's measured value; the last band is "not recorded"."""
+        edges = self.measures[measure]["edges"]
+        return len(edges) + 1 if v is None else bisect.bisect_right(edges, v)
 
 
 def _measure(v: float | None, note: str | None, how: str | None, vocab: Vocab, unit: str = "m") -> str | None:
@@ -266,6 +288,23 @@ def load_workings(gold: pathlib.Path) -> dict[str, list[tuple]]:
     return out
 
 
+def load_working_kinds(gold: pathlib.Path) -> dict[str, dict[str, float | None]]:
+    """The kinds of working each site has, from gold's workings_summary view (the table a site page shows as "Workings by
+    type"): a row stated present, or with a positioned opening linked to the site. A row stated absent with nothing
+    positioned is left out. ``ama_id -> {working_type: deepest recorded (m) or None}``."""
+    files = view_files(gold).get("workings_summary", [])
+    if not files:
+        return {}
+    rel = duckdb.connect().sql(
+        "SELECT ama_id, working_type, max(max_depth_m) FROM read_parquet(" + repr([str(gold / f) for f in files]) + ", union_by_name=true) "
+        "WHERE stated_presence = 'PRESENT' OR coalesce(positioned_count, 0) > 0 OR coalesce(positioned_count_nearest, 0) > 0 "
+        "GROUP BY 1, 2 ORDER BY 1, 2")
+    out: dict[str, dict[str, float | None]] = defaultdict(dict)
+    for ama_id, wt, deepest in rel.fetchall():
+        out[ama_id][wt] = deepest
+    return out
+
+
 def _products() -> dict[str, dict]:
     """Every product of the catalogue (catalog/products/<cc>.yaml) with its title and the dates of its tables (the
     publisher's modified date where the product manifest records one, else the fetch date)."""
@@ -325,6 +364,7 @@ class Atlas:
         self._index_slugs()
         self._site_slugs()
         self.workings = load_workings(gold)
+        self._facet_values(load_working_kinds(gold))
         self.imagery: dict[str, dict] = {}   # ama_id -> chips and their AI reading (ama.imagery.display); set by write()
         self.kind_label = {k: v_["label"].lower() for k, v_ in config.ontology("site_kind")["terms"].items()}
         self._by_id = {s["id10"]: s for s in self.sites}
@@ -370,6 +410,26 @@ class Atlas:
                 raise ValueError(f"region slug {r['slug']!r} is reserved")
         if len(used) != len(self.regions) + len(self.commodities):
             raise ValueError("a region slug equals a commodity slug")
+
+    def _facet_values(self, kinds: dict[str, dict[str, float | None]]) -> None:
+        """Each site's working-type facets (``working_facet.yaml``) with the value its bands read: ``s["fac"]`` is
+        ``{facet: value}``, the value None for a facet with no measure or when nothing is recorded."""
+        v = self.vocab
+        for s in self.sites:
+            linked = {f: hi for f, _n, _lo, hi in self.workings.get(s["ama_id"], [])}
+            stated = kinds.get(s["ama_id"], {})
+            have: dict[str, list[float]] = {}
+            for wt in (*stated, *linked, *([s["working_type"]] if s["working_type"] else [])):
+                f = v.facet_of_type.get(wt)
+                if f is not None:
+                    have.setdefault(f, []).extend(x for x in (stated.get(wt), linked.get(wt)) if x is not None)
+            fac: dict[str, float | None] = {}
+            for f in v.facets:  # vocabulary order
+                if f not in have:
+                    continue
+                m = v.facets[f].get("measure")
+                fac[f] = (max(have[f]) if have[f] else s["depth_m"]) if m == "depth" else s["length_m"] if m == "length" else None
+            s["fac"] = fac
 
     def _site_slugs(self) -> None:
         v = self.vocab
@@ -457,11 +517,18 @@ class Atlas:
 
     def first_page_sites(self, lst: dict) -> list[dict]:
         top = self.ordered(lst["sites"])[:PAGE_SIZE]
-        return top + [s for s in self.deepest(lst["sites"]) if s not in top]
+        return top + [s for s in self.deepest(lst["sites"], key=self.depth_key(lst)) if s not in top]
+
+    def depth_key(self, lst: dict):
+        """The depth a list's "deepest recorded" reads: a depth facet's own value on its pages, else the site's depth."""
+        f = lst.get("facet")
+        if f and self.vocab.facets[f].get("measure") == "depth":
+            return lambda s: s["fac"][f]
+        return lambda s: s["depth_m"]
 
     @staticmethod
-    def deepest(sites: list[dict], n: int = 3) -> list[dict]:
-        return sorted((s for s in sites if s["depth_m"]), key=lambda s: (-s["depth_m"], s["id10"]))[:n]
+    def deepest(sites: list[dict], n: int = 3, key=lambda s: s["depth_m"]) -> list[dict]:
+        return sorted((s for s in sites if key(s)), key=lambda s: (-key(s), s["id10"]))[:n]
 
     def card(self, s: dict, dedupe: bool = True) -> dict:
         v = self.vocab
@@ -778,9 +845,14 @@ class Atlas:
         return {sid: {k: src[k] for k in keep} for sid, src in sorted(self.sources.items())}
 
     # ---- index pages -------------------------------------------------------------------------
-    def row(self, s: dict) -> list:
+    def row(self, s: dict, facet: str | None = None) -> list:
+        """A site in a list: link, name, status, commodities; on a measured facet's page also the value its bands read."""
         v = self.vocab
-        return [self.link(s), s["name"] or "", v.status_label.get(s["status"], s["status"]), ", ".join(v.commodity[c]["name"] for c in s["cods"][:3])]
+        out = [self.link(s), s["name"] or "", v.status_label.get(s["status"], s["status"]), ", ".join(v.commodity[c]["name"] for c in s["cods"][:3])]
+        m = v.facets[facet].get("measure") if facet else None
+        if m and s["fac"][facet] is not None:
+            out.append(f"{v.measures[m]['noun']} {_num(s['fac'][facet])} m")
+        return out
 
     def counts(self, sites: list[dict]) -> dict:
         v = self.vocab
@@ -817,7 +889,7 @@ class Atlas:
                 for c in s["cods"]:
                     comm_n[c] += 1
             out[r["slug"]] = {
-                "kind": "region", "title_of": f"Mine sites in {r['name']}", "sites": sites, "crumbs": [(r["name"], None)],
+                "kind": "region", "title_of": f"Mine sites in {r['name']}", "sites": sites, "crumbs": [(r["name"], None)], "parts": (code, None),
                 "explore": self.explore_link(a1=code, leg="0"),
                 "children": [{"label": self.commodities[c]["name"], "n": n, "slug": f"{self.commodities[c]['slug']}-in-{r['slug']}"}
                              for c, n in sorted(comm_n.items(), key=lambda kv: (-kv[1], self.commodities.get(kv[0], {}).get("name", kv[0])))
@@ -832,7 +904,7 @@ class Atlas:
                 if s["admin1"] in self.regions:
                     rn[s["admin1"]] += 1
             out[cm["slug"]] = {
-                "kind": "commodity", "title_of": f"{cm['name']} mine sites in Australia", "sites": sites, "crumbs": [(cm["name"], None)],
+                "kind": "commodity", "title_of": f"{cm['name']} mine sites in Australia", "sites": sites, "crumbs": [(cm["name"], None)], "parts": (None, c),
                 "explore": self.explore_link(c=c, leg="0"),
                 "children": [{"label": self.regions[r]["name"], "n": n, "slug": f"{cm['slug']}-in-{self.regions[r]['slug']}"}
                              for r, n in sorted(rn.items(), key=lambda kv: (-kv[1], kv[0])) if (r, c) in self.region_commodity],
@@ -842,10 +914,84 @@ class Atlas:
             reg, cm = self.regions[r], self.commodities[c]
             out[f"{cm['slug']}-in-{reg['slug']}"] = {
                 "kind": "region-commodity", "title_of": f"{cm['name']} mine sites in {reg['name']}", "sites": sites,
-                "crumbs": [(reg["name"], reg["slug"]), (cm["name"], None)],
+                "crumbs": [(reg["name"], reg["slug"]), (cm["name"], None)], "parts": (r, c),
                 "explore": self.explore_link(a1=r, c=c, leg="0"), "children": [], "children_title": "",
             }
+        self._drill_lists(out)
         return out
+
+    def _drill_slug(self, region: str | None, commodity: str | None, tail: str) -> str:
+        """``[<commodity>-]<facet>[-<band>][-in-<region>]``, in the pattern of ``<commodity>-in-<region>``."""
+        parts = ([self.commodities[commodity]["slug"]] if commodity else []) + [tail]
+        return "-".join(parts + ([f"in-{self.regions[region]['slug']}"] if region else []))
+
+    def _drill_lists(self, out: dict[str, dict]) -> None:
+        """The drill-down by kind of working (owner, 2026-12-16): under every region, commodity and region-by-commodity
+        list, one list per working-type facet with at least MIN_LIST sites, and under a facet with a measure one list per
+        band with at least MIN_LIST sites. Every list (the base ones too) gets ``drill``: the chips its page shows."""
+        v = self.vocab
+        made: dict[str, dict] = {}
+        for slug, lst in list(out.items()):
+            r, c = lst["parts"]
+            by_f: dict[str, list[dict]] = defaultdict(list)
+            for s in lst["sites"]:
+                for f in s["fac"]:
+                    by_f[f].append(s)
+            types = []
+            facet_lists = []
+            for f, fd in v.facets.items():
+                fs = by_f.get(f, [])
+                if len(fs) < MIN_LIST:
+                    continue
+                fslug = self._drill_slug(r, c, fd["slug"])
+                types.append({"code": f, "label": fd["label"], "n": len(fs), "slug": fslug})
+                bands = None
+                if fd.get("measure"):
+                    m = v.measures[fd["measure"]]
+                    by_b: dict[int, list[dict]] = defaultdict(list)
+                    for s in fs:
+                        by_b[v.facet_band(fd["measure"], s["fac"][f])].append(s)
+                    bands = [{"label": b["label"], "n": len(by_b[i]), "slug": self._drill_slug(r, c, f"{fd['slug']}-{b['slug']}") if len(by_b[i]) >= MIN_LIST else None}
+                             for i, b in enumerate(m["bands"])]
+                facet_lists.append((fslug, f, None, fs))
+                if bands:
+                    facet_lists += [(bands[i]["slug"], f, i, by_b[i]) for i in range(len(bands)) if bands[i]["slug"]]
+                lst.setdefault("_bands", {})[f] = bands
+            lst["drill"] = {"base": {"slug": slug, "n": len(lst["sites"])}, "types": types, "facet": None, "band": None}
+            for dslug, f, band, sites in facet_lists:
+                fd = v.facets[f]
+                bands = lst["_bands"][f]
+                m = v.measures[fd["measure"]] if fd.get("measure") else None
+                what = fd["label"].lower() + (f" {m['bands'][band]['phrase']}" if band is not None else "")
+                fslug = self._drill_slug(r, c, fd["slug"])
+                crumbs = [*lst["crumbs"][:-1], (lst["crumbs"][-1][0], slug)]
+                crumbs += [(fd["label"], None)] if band is None else [(fd["label"], fslug), (m["bands"][band]["crumb"], None)]
+                made[dslug] = {
+                    "kind": f"{lst['kind']}/working" + ("/band" if band is not None else ""),
+                    "title_of": f"{self.commodities[c]['name'] + ' mine' if c else 'Mine'} sites with {what} in {self.regions[r]['name'] if r else 'Australia'}",
+                    "sites": sites, "crumbs": crumbs, "parts": (r, c), "facet": f, "band": band,
+                    "explore": lst["explore"], "children": [], "children_title": "",
+                    "drill": {"base": {"slug": slug, "n": len(lst["sites"])}, "types": types, "facet": f, "band": band,
+                              "measure": None if m is None else {"label": m["label"], "reads": m["reads"].format(facet=fd["one"]),
+                                                                 "all": {"slug": fslug, "n": len(by_f[f])}, "bands": bands}},
+                }
+            lst.pop("_bands", None)
+        for dslug in made:
+            if dslug in out or _reserved(dslug):
+                raise ValueError(f"drill-down slug {dslug!r} clashes with another page or a reserved word")
+        # links down from a facet page of a region (to its commodities) and of a commodity (to its regions)
+        for dslug, d in made.items():
+            r, c = d["parts"]
+            if d["band"] is not None or (r and c):
+                continue
+            kids = []
+            for o in (self.commodities if r else self.regions):
+                kslug = self._drill_slug(r or o, c or o, self.vocab.facets[d["facet"]]["slug"])
+                if kslug in made:
+                    kids.append({"label": (self.commodities[o] if r else self.regions[o])["name"], "n": len(made[kslug]["sites"]), "slug": kslug})
+            d["children"] = sorted(kids, key=lambda k: (-k["n"], k["label"]))
+            d["children_title"] = "Commodities" if r else "Regions"
+        out.update(made)
 
     def list_pages(self, slug: str, lst: dict):
         """The first page of a list: ``(key, page)`` with key ``i/<slug>`` (a static asset). It carries the counts, an intro
@@ -860,16 +1006,23 @@ class Atlas:
                  f"{counts['disused']['label'].lower()}. The commonest status is {top_status['label'].lower()} ({top_status['n']:,})."]
         if lst["children"]:
             intro.append(f"{lst['children_title']} with the most sites: " + _join([f"{c['label']} ({c['n']:,})" for c in lst["children"][:3]]) + ".")
-        deep = self.deepest(sites)
+        key = self.depth_key(lst)
+        deep = self.deepest(sites, key=key)
+        drill = lst["drill"]
+        if drill.get("measure"):
+            m = drill["measure"]
+            known = sum(b["n"] for b in m["bands"][:-1]) if drill["band"] is None else None
+            if known is not None:
+                intro.append(f"{known:,} of them have a recorded {m['label'].lower()}.")
         page = {
             "kind": lst["kind"], "slug": slug, "total": n, "shown": min(n, PAGE_SIZE),
             "h1": lst["title_of"], "title": f"{lst['title_of']}: {n:,} sites",
             "description": f"{lst['title_of']}: {n:,} recorded sites, {counts['disused']['n']:,} {counts['disused']['label'].lower()}. "
                            f"From open government data; not for navigation or safety decisions.",
             "crumbs": self.crumbs(*lst["crumbs"][:-1], (lst["crumbs"][-1][0], None)), "explore": lst["explore"],
-            "intro": intro, "deepest": [[s["name"] or "Unnamed site", self.link(s), f"{_num(s['depth_m'])} m"] for s in deep],
-            "rows": [self.row(s) for s in sites[:PAGE_SIZE]],
-            "children": lst["children"], "children_title": lst["children_title"], **counts,
+            "intro": intro, "deepest": [[s["name"] or "Unnamed site", self.link(s), f"{_num(key(s))} m"] for s in deep],
+            "rows": [self.row(s, lst.get("facet")) for s in sites[:PAGE_SIZE]],
+            "children": lst["children"], "children_title": lst["children_title"], "drill": drill, **counts,
         }
         yield f"i/{slug}", page
 
@@ -920,7 +1073,7 @@ class Atlas:
 
 
 MANIFEST_VERSION = 3
-TEMPLATE_VERSION = "r5b2-2"  # bump when a template's wording or the page data's shape changes: every page's hash then changes
+TEMPLATE_VERSION = "r5b2-3"  # bump when a template's wording or the page data's shape changes: every page's hash then changes
 CSS_NAME = "pages.css"
 
 
