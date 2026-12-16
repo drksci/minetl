@@ -333,3 +333,85 @@ def test_title_and_prose_name_the_same_commodity_first(atlas):
     assert differ == 0
     albion = next(s for s in atlas.sites if s["ama_id"] == "AMA-A64E6TW247")
     assert albion["cods"][0] == albion["prim"]
+
+
+# ---- drill-down by kind of working and by depth or length (owner, 2026-12-16) ---------------------------------------
+
+def test_working_facets_group_working_types_and_their_bands_ascend():
+    fv = config.ontology("working_facet")
+    types = config.ontology("working_type")["terms"]
+    members = [m for t in fv["terms"].values() for m in t["members"]]
+    assert set(members) <= set(types) and len(members) == len(set(members)), "a member is no working type, or is in two facets"
+    assert len({t["slug"] for t in fv["terms"].values()}) == len(fv["terms"])
+    for key, m in fv["measures"].items():
+        assert m["edges"] == sorted(set(m["edges"])) and m["edges"][0] > 0, key
+    assert {t.get("measure") for t in fv["terms"].values()} == {None, "depth", "length"}
+    assert all(t.get("one") for t in fv["terms"].values() if t.get("measure"))
+
+
+def test_bands_read_their_edges():
+    v = sitepages.Vocab()
+    bands = v.measures["depth"]["bands"]
+    assert [b["label"] for b in bands] == ["Under 10 m", "10 to 30 m", "30 to 100 m", "100 to 300 m", "300 m and more", "Not recorded"]
+    assert [b["slug"] for b in bands][-2:] == ["300-m-deep-or-more", "depth-not-recorded"]
+    assert [v.facet_band("depth", x) for x in (0, 9.9, 10, 99, 300, None)] == [0, 0, 1, 2, 4, 5]
+    assert v.measures["length"]["bands"][-2]["phrase"] == "1,000 m long or more"
+
+
+def test_drill_down_lists_are_subsets_counted_and_bounded(atlas):
+    v = atlas.vocab
+    lists = atlas._lists
+    drill = {k: lst for k, lst in lists.items() if "/working" in lst["kind"]}
+    assert 300 < len(drill) < 1_500, len(drill)  # bounded: index pages stay a small part of the 20,000 static files
+    for slug, lst in drill.items():
+        base = lists[lst["drill"]["base"]["slug"]]
+        f = lst["facet"]
+        assert len(lst["sites"]) >= sitepages.MIN_LIST and "/working" not in base["kind"]
+        assert all(f in s["fac"] for s in lst["sites"]) and {id(s) for s in lst["sites"]} <= {id(s) for s in base["sites"]}
+        chip = next(t for t in base["drill"]["types"] if t["code"] == f)
+        m = lst["drill"]["measure"]
+        if lst["band"] is None:
+            assert chip["slug"] == slug and chip["n"] == len(lst["sites"])
+            if m:
+                assert sum(b["n"] for b in m["bands"]) == len(lst["sites"])
+        else:
+            measure = v.facets[f]["measure"]
+            assert all(v.facet_band(measure, s["fac"][f]) == lst["band"] for s in lst["sites"])
+            assert m["bands"][lst["band"]]["slug"] == slug and m["all"]["slug"] == chip["slug"]
+        for t in lst["drill"]["types"]:
+            assert t["n"] >= sitepages.MIN_LIST and t["slug"] in lists
+        for b in (m or {}).get("bands", []):
+            assert (b["slug"] in lists) == (b["n"] >= sitepages.MIN_LIST)
+    qld = {t["label"]: t["n"] for t in lists["queensland"]["drill"]["types"]}
+    assert {"Shafts", "Adits and tunnels", "Declines and inclines"} <= set(qld) and qld["Shafts"] > 5_000
+    assert lists["shafts-100-to-300-m-deep-in-queensland"]["title_of"] == "Mine sites with shafts 100 to 300 m deep in Queensland"
+    assert lists["shafts-in-queensland"]["children"][0]["slug"] == "gold-shafts-in-queensland"
+
+
+def test_a_site_is_in_a_facet_by_its_workings_or_its_own_type(atlas):
+    v = atlas.vocab
+    quarries = [s for s in atlas.sites if s["working_type"] == "QUARRY"]
+    assert quarries and all("QUARRY" in s["fac"] for s in quarries)
+    linked = [s for s in atlas.sites if any(f == "ADIT" for f, *_ in atlas.workings.get(s["ama_id"], []))]
+    assert linked and all("ADIT" in s["fac"] for s in linked)
+    shafts = [s for s in atlas.sites if "SHAFT" in s["fac"]]
+    measured = [s for s in shafts if s["fac"]["SHAFT"] is not None]
+    assert len(measured) > len(shafts) / 2
+    assert all(s["fac"]["ADIT"] == s["length_m"] for s in atlas.sites if "ADIT" in s["fac"])
+    assert all(s["fac"][f] is None for s in atlas.sites for f in s["fac"] if not v.facets[f].get("measure"))
+
+
+def test_index_pages_render_the_drill_down_as_links(atlas, ctx):
+    pages_ = {p["slug"]: p for _, p in atlas.all_pages() if p["slug"] in ("queensland", "shafts-in-queensland", "shafts-100-to-300-m-deep-in-queensland", "adits-and-tunnels-in-queensland")}
+    html = {k: pagehtml.render_index(ctx, p) for k, p in pages_.items()}
+    nav = lambda h: re.search(r'<nav class="drill".*?</nav>', h, re.S).group(0)  # noqa: E731
+    q = nav(html["queensland"])
+    assert re.findall(r'aria-current="page">(\w+)', q) == ["All"] and 'href="/dossier-ama-shafts-in-queensland"' in q and "Depth" not in q
+    band = nav(html["shafts-100-to-300-m-deep-in-queensland"])
+    assert re.findall(r'aria-current="page">([^<]+?) <', band) == ["Shafts", "100 to 300 m"]
+    assert "deepest recorded shaft" in band and 'id="by-depth"' not in html["shafts-in-queensland"]
+    assert 'id="by-depth"' in html["adits-and-tunnels-in-queensland"] and "Length is the site&#x27;s recorded length" in nav(html["adits-and-tunnels-in-queensland"])
+    rows = pages_["shafts-100-to-300-m-deep-in-queensland"]["rows"]
+    assert rows and all(re.fullmatch(r"depth [\d,.]+ m", r[4]) for r in rows)
+    crumbs = [c["name"] for c in pages_["shafts-100-to-300-m-deep-in-queensland"]["crumbs"]]
+    assert crumbs == ["Atlas", "Queensland", "Shafts", "100 to 300 m deep"]

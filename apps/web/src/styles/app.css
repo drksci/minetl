@@ -41,6 +41,17 @@ footer p { margin: 0 auto; max-width: var(--ds-measure-frame); }
 .crumbs ol { display: flex; flex-wrap: wrap; gap: var(--ds-space-1) 0; margin: 0 0 var(--ds-space-3); padding: 0; list-style: none; font-size: var(--ds-step--1); }
 .crumbs li + li::before { content: "/"; margin: 0 var(--ds-space-2); color: var(--ds-color-mute); }
 .crumbs [aria-current] { color: var(--ds-color-mute); }
+/* drill-down on index pages: working-type chips, then a measured type's bands; each chip a link to a static page */
+.drill { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-4); margin: var(--ds-space-5) 0 0; padding: var(--ds-space-4) 0; border-top: var(--ds-line-bold) solid var(--ds-color-ink); border-bottom: var(--ds-line-hair) solid var(--ds-color-hair); }
+.drill .label { margin: 0 0 var(--ds-space-2); }
+.drill ul { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); margin: 0; padding: 0; list-style: none; }
+.drill li > a, .drill li > span { display: inline-flex; align-items: baseline; gap: var(--ds-space-2); min-height: 2.5rem; box-sizing: border-box; padding: .55rem var(--ds-space-3); border: var(--ds-line-hair) solid var(--ds-color-hair); border-radius: 999px; font-size: var(--ds-step--1); line-height: 1.2; text-decoration: none; background: var(--ds-color-paper); }
+.drill li > a:hover { border-color: var(--ds-color-ink); }
+.drill li > a[aria-current] { background: var(--ds-color-ink); border-color: var(--ds-color-ink); color: var(--ds-color-paper); font-weight: 600; }
+.drill .n { font-family: var(--ds-font-mono); font-size: .75rem; font-variant-numeric: tabular-nums; color: var(--ds-color-mute); }
+.drill li > a[aria-current] .n { color: inherit; }
+.drill li > span.off { color: var(--ds-color-mute); border-style: dashed; }
+.drill > .note { margin: 0; }
 ol.sites { margin: 0; padding: 0; list-style-position: inside; max-width: var(--ds-measure-body); }
 ol.sites li { padding: var(--ds-space-1) 0; border-bottom: var(--ds-line-hair) solid var(--ds-color-hair); }
 ol.sites .meta { display: block; margin-left: var(--ds-space-5); color: var(--ds-color-mute); font-size: var(--ds-step--1); }
@@ -207,6 +218,8 @@ p.totop { margin: var(--ds-space-5) 0 0; font-size: var(--ds-step--1); }
   .locator figcaption { margin: 0; }
   dl.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .livemap { height: 15rem; }
+  .drill ul { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--ds-space-3) * -1); padding: 0 var(--ds-space-5) 0 var(--ds-space-3); scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .drill li > a, .drill li > span { white-space: nowrap; }
   nav.toc ul { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; padding-right: var(--ds-space-5); -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
   dl.tiles .v { font-size: var(--ds-step-0); }
   section.card { padding: var(--ds-space-3); }

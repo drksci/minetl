@@ -1,0 +1,84 @@
+# Working-type facets of the index pages: the drill-down by kind of working (owner, 2026-12-16; docs/SPEC-APP.md
+# section 9, "Drill-down"). Not a harmonisation target: each facet groups near-synonym working_type terms for
+# browsing, and the index pages read their labels, slugs and bands from here.
+#
+# A site is in a facet when gold's workings_summary view has a row for one of its members that is stated present or
+# has a positioned opening linked to the site, or when the site's own working_type is a member. A site with several
+# kinds of working is in each of their facets. A facet with fewer than ten sites in a list gets no chip and no page.
+#
+# Bands: a facet with a `measure` is cut into graduated bands. Edges were chosen from gold's distribution on
+# 2026-12-16 (shafts: median 10 m, 90th percentile 60 m, 99th 350 m; adits by length: median 80 m, 90th 300 m, 99th
+# 900 m), a factor of about three apart. `depth` reads the deepest recorded working of the facet's members at the site
+# (linked openings and workings_summary), else the site's recorded depth_m; `length` reads the site's length_m (no
+# working carries a length of its own). A site with neither is counted under "not recorded".
+name: working_facet
+label: Working type facet
+description: Kinds of working the index pages drill down by, each a group of near-synonym working types
+version: 1
+measures:
+  depth:
+    attribute: depth_m
+    label: Depth
+    noun: depth
+    adjective: deep
+    edges: [10, 30, 100, 300]
+    reads: the deepest recorded {facet} at the site, or the site's recorded depth when none is recorded
+  length:
+    attribute: length_m
+    label: Length
+    noun: length
+    adjective: long
+    edges: [30, 100, 300, 1000]
+    reads: the site's recorded length of workings
+# `one` names a single working of a measured facet, for the sentence that says what its bands read.
+terms:
+  SHAFT:
+    label: Shafts
+    slug: shafts
+    one: shaft
+    measure: depth
+    members: [SHAFT, PRODUCTION_SHAFT, SERVICE_SHAFT, VENTILATION_SHAFT, EMERGENCY_SHAFT, WINZE, RAISE]
+  DECLINE:
+    label: Declines and inclines
+    slug: declines-and-inclines
+    one: decline or incline
+    measure: depth
+    members: [DECLINE, INCLINE]
+  ADIT:
+    label: Adits and tunnels
+    slug: adits-and-tunnels
+    one: adit or tunnel
+    measure: length
+    members: [ADIT, PORTAL, TUNNEL, DRIVE, CROSSCUT]
+  STOPE:
+    label: Stopes
+    slug: stopes
+    members: [STOPE, OPEN_STOPE, CUT_AND_FILL_STOPE, SHRINKAGE_STOPE, LONGHOLE_STOPE, SUBLEVEL_STOPE]
+  OPEN_CUT:
+    label: Open cuts
+    slug: open-cuts
+    members: [OPEN_CUT, OPEN_PIT]
+  PIT:
+    label: Pits
+    slug: pits
+    members: [PIT, BORROW_PIT]
+  TRENCH:
+    label: Trenches and costeans
+    slug: trenches-and-costeans
+    members: [TRENCH, COSTEAN]
+  ALLUVIAL:
+    label: Alluvial workings
+    slug: alluvial-workings
+    members: [ALLUVIAL, DIGGINGS]
+  QUARRY:
+    label: Quarries
+    slug: quarries
+    members: [QUARRY]
+  DUMP:
+    label: Dumps and tailings
+    slug: dumps-and-tailings
+    members: [DUMP, MULLOCK, STOCKPILE, TAILINGS, LEACH_PAD]
+  SUBSIDENCE:
+    label: Subsidence
+    slug: subsidence
+    members: [SUBSIDENCE]
