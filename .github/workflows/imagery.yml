@@ -30,6 +30,10 @@ on:
         description: "Most sites to image (the selection is ranked: deepest, longest, largest first)"
         required: false
         default: "100"
+      include:
+        description: "Comma-separated ama_ids of qualifying sites to image as well as the first `limit` (blank = none)"
+        required: false
+        default: ""
       analyse:
         description: "Also send each site's chips to Claude for an inferred reading (see dry_run)"
         type: boolean
@@ -64,7 +68,11 @@ jobs:
         env:
           WINDOW: ${{ inputs.window }}
           LIMIT: ${{ inputs.limit }}
+          INCLUDE: ${{ inputs.include }}
         run: |
+          if [ -n "$INCLUDE" ] && ! [[ "$INCLUDE" =~ ^AMA-[A-Z0-9]{10}(,AMA-[A-Z0-9]{10}){0,99}$ ]]; then
+            echo "include must be up to 100 comma-separated ama_ids" >&2; exit 1
+          fi
           if ! [[ "$AMA_LLM_MAX_USD" =~ ^[0-9]+(\.[0-9]{1,2})?$ ]] || ! awk -v v="$AMA_LLM_MAX_USD" 'BEGIN{exit !(v >= 0.01 && v <= 25)}'; then
             echo "max_usd must be a dollar amount from 0.01 to 25" >&2; exit 1
           fi
@@ -79,7 +87,8 @@ jobs:
         env:
           WINDOW: ${{ inputs.window }}
           LIMIT: ${{ inputs.limit }}
-        run: uv run python -m ama.imagery.select --selection "$SELECTION" --window "$WINDOW" --limit "$LIMIT" --print | tee "$RUNNER_TEMP/select.txt"
+          INCLUDE: ${{ inputs.include }}
+        run: uv run python -m ama.imagery.select --selection "$SELECTION" --window "$WINDOW" --limit "$LIMIT" --include "$INCLUDE" --print | tee "$RUNNER_TEMP/select.txt"
       - name: Capture the chips
         id: capture
         run: |
