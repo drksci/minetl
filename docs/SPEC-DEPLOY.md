@@ -10,9 +10,9 @@ like drksci.com, and does not couple its release cadence or data size to the mai
 >
 > - Build: `uv run python -m ama.pages` writes `apps/web/public/` (data files, the explorer copied from
 >   `site/`, `_redirects`, `_headers`), then `npm ci && npm run build` in `apps/web` writes
->   `apps/web/dist/`. `scripts/build_site.sh` is unused until slice 3.
+>   `apps/web/dist/`. `scripts/build_site.sh` was removed in slice 3 (2026-12-16).
 > - URLs are flat (D69): `/dossier-ama` (prerendered landing), `/dossier-ama-explore` (the explorer,
->   unchanged, still on `#/` state), files under `/dossier-ama-assets/`; old `/dossier-ama/...` paths
+>   a route of the app since slice 3, still on `#/` state), files under `/dossier-ama-assets/`; old `/dossier-ama/...` paths
 >   redirect (`_redirects`). Hashed app files are immutable; data is cached five minutes; pages revalidate.
 > - Config is `apps/web/wrangler.jsonc`. Production routes are `drksci.com/dossier-ama`,
 >   `drksci.com/dossier-ama-*` and `drksci.com/dossier-ama/*` (still owner-applied, manual run only).

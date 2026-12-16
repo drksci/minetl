@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as DossierAmaRouteImport } from './routes/dossier-ama'
+import { Route as DossierAmaExploreRouteImport } from './routes/dossier-ama-explore'
 
 const DossierAmaRoute = DossierAmaRouteImport.update({
   id: '/dossier-ama',
   path: '/dossier-ama',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DossierAmaExploreRoute = DossierAmaExploreRouteImport.update({
+  id: '/dossier-ama-explore',
+  path: '/dossier-ama-explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/dossier-ama': typeof DossierAmaRoute
+  '/dossier-ama-explore': typeof DossierAmaExploreRoute
 }
 export interface FileRoutesByTo {
   '/dossier-ama': typeof DossierAmaRoute
+  '/dossier-ama-explore': typeof DossierAmaExploreRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/dossier-ama': typeof DossierAmaRoute
+  '/dossier-ama-explore': typeof DossierAmaExploreRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/dossier-ama'
+  fullPaths: '/dossier-ama' | '/dossier-ama-explore'
   fileRoutesByTo: FileRoutesByTo
-  to: '/dossier-ama'
-  id: '__root__' | '/dossier-ama'
+  to: '/dossier-ama' | '/dossier-ama-explore'
+  id: '__root__' | '/dossier-ama' | '/dossier-ama-explore'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   DossierAmaRoute: typeof DossierAmaRoute
+  DossierAmaExploreRoute: typeof DossierAmaExploreRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DossierAmaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dossier-ama-explore': {
+      id: '/dossier-ama-explore'
+      path: '/dossier-ama-explore'
+      fullPath: '/dossier-ama-explore'
+      preLoaderRoute: typeof DossierAmaExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   DossierAmaRoute: DossierAmaRoute,
+  DossierAmaExploreRoute: DossierAmaExploreRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
