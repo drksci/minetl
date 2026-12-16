@@ -17,8 +17,13 @@
 //   "dots"     every matching site as a small dot, for the zoomed-out entry view (state cards on top)
 //   "sites"    the same points, clustered; clusters are HTML markers with a status ring, single
 //              sites are circles coloured by status (pens), from mid zoom
+//   "labels"   from site zoom (LABEL_ZOOM, above the zoom where clusters end), the matching sites in and
+//              around the view, each labelled with its name and a second line of fine-stroke symbols for
+//              its workings (planSiteLabels below; ROADMAP R2.4)
 //   overlays   the selected site with its recorded accuracy, the hovered site, and a radius circle
 import { tok } from "./ui.js";
+import { SYMBOLS, symbolImage } from "./symbols.js";
+import { MAX_SYMBOLS } from "./labels.js";
 
 const LIBS = {
   maplibre: { js: "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js", css: "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css", global: "maplibregl" },
@@ -38,6 +43,7 @@ let basemap = "map";
 let overlay = { sel: EMPTY, hover: EMPTY, radius: EMPTY };
 let clusterMarkers = new Map(), onScreen = new Map(), entryMarkers = [], entryShown = false;
 let picking = null;
+let glyphs = null, labelFont = null;   // MapLibre only: a glyph server and font stack from config.json, if any
 // Light by default, whatever the OS prefers (owner, R2.1): dark only when the page itself says so
 // (<html data-theme="dark">); there is no toggle yet, so the theme does not change while open.
 const dark = { get matches() { return document.documentElement.dataset.theme === "dark"; } };
@@ -178,6 +184,115 @@ export function planBasemap(style, { ink, paper, entryZoom: ez = 4.6, contours =
   }
   return { edits, add, sources };
 }
+// ---- site labels at site zoom (ROADMAP R2.4)
+// Clusters end at zoom 12 (clusterMaxZoom), so from 13 every site is its own point and can carry a label.
+export const LABEL_ZOOM = 13;
+const CLUSTER_MAX_ZOOM = LABEL_ZOOM - 1;
+export const SYMBOL_PX = 13;   // a symbol's size on the label's second line, CSS px
+const symbolId = (kind) => `ama-sym-${kind}`;
+const NO_SYMBOL = "ama-sym-none";   // an empty slot on the second line (a format section must name an image)
+const ROOM = "ama-sym-room";        // a clear square the size of a site's ring: rings keep labels off them
+const ROOM_PX = 14;
+// The label layer, pure (style facts in, layer out) so the smoke test can check it without tiles.
+// With glyphs: the name, then a line of up to MAX_SYMBOLS symbols each with its short text, placed left or
+// right of the point, the most significant site (lowest `k`, `symbol-sort-key`) placed first, so where two
+// labels would collide the more significant one stays and the other is not drawn.
+// A name-only label ends with an empty image too: MapLibre 4.7.1 decides whether a tile's labels hold
+// images from the last label it lays out (symbol_bucket: `bucket.iconsInText` is overwritten per feature;
+// fixed in 5.x), so one name-only label last in a tile made every symbol in that tile draw from the glyph
+// atlas (stray letters in place of symbols over Herberton). With every label holding an image, it cannot.
+// Without glyphs (MapLibre with no glyph server configured) the label is the site's first symbol alone,
+// with the same collision rule.
+// Every matching site in view also puts a clear box the size of its ring into the collision index
+// ("site-label-room", placed before the labels because it sits above them), so a label is never drawn
+// across another site's ring.
+export const roomLayer = () => ({ id: "site-label-room", type: "symbol", source: "labels", minzoom: LABEL_ZOOM,
+  layout: { "icon-image": ROOM, "icon-allow-overlap": true, "icon-ignore-placement": false, "icon-padding": 0 } });
+export function planSiteLabels({ glyphs: hasGlyphs, font, ink, paper } = {}) {
+  const sort = { "symbol-sort-key": ["get", "k"] };
+  const base = { id: "site-labels", type: "symbol", source: "labels", minzoom: LABEL_ZOOM };
+  if (!hasGlyphs) {
+    return { ...base, filter: [">", ["get", "w"], 0],
+      layout: { ...sort, "icon-image": ["get", "i0"], "icon-anchor": "left", "icon-offset": [10, 0], "icon-padding": 1 },
+      paint: { "icon-opacity": 1 } };
+  }
+  const slots = [];
+  for (let j = 0; j < MAX_SYMBOLS; j++) {
+    slots.push(["image", ["coalesce", ["get", `i${j}`], NO_SYMBOL]], {},
+      ["case", ["has", `i${j}`], ["concat", "\u2009", ["coalesce", ["get", `t${j}`], ""], j < MAX_SYMBOLS - 1 ? "\u2002" : ""], ""], { "font-scale": 0.9 });
+  }
+  return { ...base, filter: ["any", [">", ["get", "w"], 0], ["!=", ["get", "n"], ""]], layout: {
+    ...sort,
+    "text-field": ["case", [">", ["get", "w"], 0], ["format", ["get", "n"], {}, "\n", {}, ...slots], ["format", ["get", "n"], {}, ["image", NO_SYMBOL], {}]],
+    "text-font": font || ["DIN Pro Medium", "Arial Unicode MS Regular"],
+    "text-size": 11, "text-line-height": 1.35, "text-max-width": 16, "text-padding": 1.5,
+    "text-variable-anchor": ["left", "right"], "text-radial-offset": 0.9, "text-justify": "auto",
+  }, paint: { "text-color": ink, "text-halo-color": paper, "text-halo-width": 1.6, "text-halo-blur": 0.4 } };
+}
+let labelsFn = null, labelProvider = null, labelsAsked = false, labelsShown = false;
+// The style's own label font: the font of its place names (Mapbox), or the configured one (MapLibre).
+function styleFont() {
+  if (provider !== "mapbox") return labelFont;
+  const l = (map.getStyle().layers || []).find((x) => x.type === "symbol" && /settlement/.test(x.id) && x.layout && Array.isArray(x.layout["text-font"]));
+  return l ? l.layout["text-font"] : null;
+}
+function addSymbols() {
+  const ratio = Math.min(3, Math.max(1, Math.ceil(window.devicePixelRatio || 1)));
+  const ink = tok("--ds-color-ink");
+  for (const kind of Object.keys(SYMBOLS)) {
+    const img = symbolImage(kind, { colour: ink, size: SYMBOL_PX, ratio });
+    if (!img) continue;
+    if (map.hasImage(symbolId(kind))) map.updateImage(symbolId(kind), img); else map.addImage(symbolId(kind), img, { pixelRatio: ratio });
+  }
+  if (!map.hasImage(NO_SYMBOL)) map.addImage(NO_SYMBOL, { width: 1, height: 1, data: new Uint8Array(4) }, { pixelRatio: ratio });
+  if (!map.hasImage(ROOM)) map.addImage(ROOM, { width: ROOM_PX, height: ROOM_PX, data: new Uint8Array(ROOM_PX * ROOM_PX * 4) });
+}
+function addLabelLayer() {
+  addSymbols();
+  map.addSource("labels", { type: "geojson", data: EMPTY });
+  const hasGlyphs = !!map.getStyle().glyphs;
+  map.addLayer(planSiteLabels({ glyphs: hasGlyphs, font: styleFont(), ink: tok("--ds-color-ink"), paper: tok("--ds-color-paper") }));
+  map.addLayer(roomLayer());
+  document.body.dataset.siteLabels = hasGlyphs ? "text" : "symbols";
+  labelsShown = false;
+}
+// The labelled sites: the matching points in the view and half a view around it, so a short pan
+// does not empty the edges. Rebuilt after each move at site zoom and after each new set of points.
+function refreshLabels() {
+  if (!map || !map.getSource("labels")) return;
+  if (map.getZoom() < LABEL_ZOOM - 0.5) {
+    if (labelsShown) { map.getSource("labels").setData(EMPTY); labelsShown = false; }
+    return;
+  }
+  if (!labelProvider) {
+    if (labelsFn && !labelsAsked) {
+      labelsAsked = true;
+      labelsFn().then((fn) => { labelProvider = fn; refreshLabels(); }, (err) => console.warn("site labels:", err && err.message));
+    }
+    return;
+  }
+  const b = map.getBounds(), w = b.getEast() - b.getWest(), h = b.getNorth() - b.getSouth();
+  const x0 = b.getWest() - w / 2, x1 = b.getEast() + w / 2, y0 = b.getSouth() - h / 2, y1 = b.getNorth() + h / 2;
+  const fs = [];
+  for (const f of data.features) {
+    const [x, y] = f.geometry.coordinates;
+    if (x < x0 || x > x1 || y < y0 || y > y1 || f.properties.i < 0) continue;
+    const p = labelProvider(f.properties.i, symbolId) || { n: "", w: 0 };   // unlabelled: its ring still keeps labels off
+    fs.push({ type: "Feature", geometry: f.geometry, properties: { ...p, ama_id: f.properties.ama_id, i: f.properties.i } });
+  }
+  const order = (f) => (f.properties.n || f.properties.w ? f.properties.k : Number.MAX_SAFE_INTEGER);
+  fs.sort((a, b) => order(a) - order(b));   // most significant first: the placement order where labels collide
+  map.getSource("labels").setData({ type: "FeatureCollection", features: fs });
+  labelsShown = true;
+  document.body.dataset.labelSites = fs.length;
+}
+// The app hands over how to label a site: `fn` resolves (once, when the reader first zooms to sites)
+// to (row, imageId) => label properties or null (labels.js labelProps).
+export function setSiteLabels(fn) {
+  labelsFn = fn; labelProvider = null; labelsAsked = false;
+  if (map) refreshLabels();
+}
+
 let contoursOn = true;
 const CONTOUR_LAYERS = ["plot-contour", "plot-contour-fine", "plot-contour-label"];
 function flattenBasemap() {
@@ -206,6 +321,11 @@ export function applyTheme() {   // for a future theme toggle: restyle the map t
   if (provider === "mapbox" && basemap === "map") { map.setStyle(MAPBOX_STYLES[dark.matches ? "dark" : "light"]); return; }
   if (map.getLayer("osm")) for (const [k, v] of Object.entries(osmPaint())) map.setPaintProperty("osm", k, v);
   for (const [layer, p] of Object.entries(paints())) if (map.getLayer(layer)) for (const [k, v] of Object.entries(p)) map.setPaintProperty(layer, k, v);
+  if (map.getLayer("site-labels")) {
+    addSymbols();
+    const l = planSiteLabels({ glyphs: !!map.getStyle().glyphs, font: styleFont(), ink: tok("--ds-color-ink"), paper: tok("--ds-color-paper") });
+    for (const [k, v] of Object.entries(l.paint)) map.setPaintProperty("site-labels", k, v);
+  }
 }
 
 // Our layers, added again after every style change (a style change drops them).
@@ -213,7 +333,7 @@ function addLayers() {
   if (map.getSource("sites")) return;
   const p = paints();
   map.addSource("dots", { type: "geojson", data: isEntry() ? data : EMPTY });
-  map.addSource("sites", { type: "geojson", data: isEntry() ? EMPTY : data, cluster: true, clusterRadius: 46, clusterMaxZoom: 12,
+  map.addSource("sites", { type: "geojson", data: isEntry() ? EMPTY : data, cluster: true, clusterRadius: 46, clusterMaxZoom: CLUSTER_MAX_ZOOM,
     clusterProperties: Object.fromEntries(Object.entries(LEGACY).map(([s, k]) => [k, ["+", ["case", ["==", ["get", "s"], s], 1, 0]]])) });
   dirty = { dots: !isEntry(), sites: isEntry() };
   for (const k of ["sel", "hover", "radius"]) map.addSource(k, { type: "geojson", data: overlay[k] });
@@ -222,6 +342,7 @@ function addLayers() {
   map.addLayer({ id: "radius-line", type: "line", source: "radius", filter: ["==", ["geometry-type"], "Polygon"], paint: p["radius-line"] });
   map.addLayer({ id: "dots", type: "circle", source: "dots", layout: vis(isEntry()), paint: p.dots });
   map.addLayer({ id: "sites", type: "circle", source: "sites", filter: ["!", ["has", "point_count"]], layout: vis(!isEntry()), paint: p.sites });
+  try { addLabelLayer(); } catch (err) { console.warn("site labels:", err && err.message); }   // labels are extra: the map works without them
   map.addLayer({ id: "sel-acc-fill", type: "fill", source: "sel", filter: ["==", ["geometry-type"], "Polygon"], paint: p["sel-acc-fill"] });
   map.addLayer({ id: "sel-acc-line", type: "line", source: "sel", filter: ["==", ["geometry-type"], "Polygon"], paint: p["sel-acc-line"] });
   map.addLayer({ id: "hover-ring", type: "circle", source: "hover", paint: p["hover-ring"] });
@@ -294,6 +415,9 @@ function wireInteraction() {
   const quiet = () => picking || performance.now() - pickedAt < 400;   // a radius was just drawn or set here
   map.on("click", "sites", (e) => { if (!quiet()) clickFn(e.features[0].properties.ama_id, e.features[0].properties.i); });
   map.on("click", "dots", (e) => { if (!quiet()) clickFn(e.features[0].properties.ama_id, e.features[0].properties.i); });
+  map.on("click", "site-labels", (e) => { if (!quiet() && !map.queryRenderedFeatures(e.point, { layers: ["sites"] }).length) clickFn(e.features[0].properties.ama_id, e.features[0].properties.i); });
+  map.on("mouseenter", "site-labels", () => { if (!picking) map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave", "site-labels", () => { if (!picking) map.getCanvas().style.cursor = ""; });
   for (const l of ["sites", "dots"]) {
     map.on("mousemove", l, (e) => { if (picking) return; map.getCanvas().style.cursor = "pointer"; const f = e.features[0]; hoverFn({ i: f.properties.i, id: f.properties.ama_id, point: e.point }); });
     map.on("mouseleave", l, () => { if (!picking) map.getCanvas().style.cursor = ""; hoverFn(null); });
@@ -301,7 +425,7 @@ function wireInteraction() {
   wireDraw();
   map.on("render", updateClusters);
   map.on("zoom", updateEntry);
-  map.on("moveend", () => { updateEntry(); viewFn(view()); });
+  map.on("moveend", () => { updateEntry(); refreshLabels(); viewFn(view()); });
 }
 
 async function start(kind, container, bounds, token) {
@@ -312,7 +436,7 @@ async function start(kind, container, bounds, token) {
   } else {
     Object.assign(opts, { style: { version: 8,
       sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap contributors" } },
-      layers: [{ id: "osm", type: "raster", source: "osm", paint: osmPaint() }] } });
+      layers: [{ id: "osm", type: "raster", source: "osm", paint: osmPaint() }], ...(glyphs ? { glyphs } : {}) } });
   }
   if (!bounds) Object.assign(opts, { center: [0, 0], zoom: 0 });
   const m = new lib.Map(opts);
@@ -324,7 +448,7 @@ async function start(kind, container, bounds, token) {
     m.once("style.load", () => { clearTimeout(timer); resolve(); });
   }).catch((err) => { try { m.remove(); } catch { /* already gone */ } throw err; });
   map = m; provider = kind;
-  m.on("style.load", () => { flattenBasemap(); addLayers(); entryShown = !isEntry(); updateEntry(); });   // later style changes
+  m.on("style.load", () => { flattenBasemap(); addLayers(); entryShown = !isEntry(); updateEntry(); refreshLabels(); });   // later style changes
   flattenBasemap();
   addLayers();
   entryShown = !isEntry(); updateEntry();
@@ -349,6 +473,11 @@ export function createMap(container, { extent, entryZoom: ez } = {}) {
   ready = (async () => {
     if (!webglSupported()) throw Object.assign(new Error("WebGL is not available in this browser"), { code: "no-webgl" });
     const cfg = await readConfig();
+    // MapLibre's fallback style has no glyphs of its own: a glyph server and font in config.json give its
+    // labels text ({ "glyphs": "https://…/{fontstack}/{range}.pbf", "labelFont": ["…"] }); without them
+    // site labels are drawn as symbols alone. Mapbox uses its style's own glyphs and font.
+    if (typeof cfg.glyphs === "string" && /^https:\/\/.*\{fontstack\}.*\{range\}/.test(cfg.glyphs)) glyphs = cfg.glyphs;
+    if (Array.isArray(cfg.labelFont) && cfg.labelFont.every((x) => typeof x === "string")) labelFont = cfg.labelFont;
     if (cfg.map === "mapbox" && typeof cfg.mapboxToken === "string" && cfg.mapboxToken.startsWith("pk.")) {
       try { return await start("mapbox", container, bounds, cfg.mapboxToken); }
       catch (err) { console.warn("Mapbox could not start; using MapLibre.", err && err.message ? String(err.message).split(cfg.mapboxToken).join("***") : ""); }
@@ -365,6 +494,7 @@ export const setPoints = (geojson) => {
   if (!map) return;
   if (isEntry()) { map.getSource("dots").setData(data); dirty = { dots: false, sites: true }; }
   else { clearClusters(); map.getSource("sites").setData(data); dirty = { dots: true, sites: false }; }
+  refreshLabels();
 };
 const ease = () => (still.matches ? { animate: false } : { duration: 500 });
 export const fit = (bounds, { animate = false, padding = 30, maxZoom = 13 } = {}) => map && map.fitBounds(bounds, { padding, maxZoom, ...(animate ? ease() : { animate: false }) });

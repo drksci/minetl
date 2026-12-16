@@ -8,6 +8,10 @@ for countries and first-level regions), and writes:
 - `explore/all.json`: one compact columnar JSON of every catalogued-country site, read by the
   browser and counted in a Web Worker over typed arrays, so facets never wait for the query
   engine (docs/SPEC-UX.md section 9). Same rows and order as `points/all.json`.
+- `explore/labels.json`: what the map's site labels show at site zoom (ROADMAP R2.4): for each site that
+  records workings, depth, length or size, its workings by kind (count and deepest recorded depth) and its
+  rank of significance, so the most significant label wins where two would collide. Loaded by the map only
+  when the reader first zooms to sites, so the first view does not wait for it.
 - `explore/index.json`: what this step wrote, so the site finds it without touching gold's index.
 
 Columns that gold may gain later (Track A: `site_kind`, `commodity_groups`, `size_class`, ...)
@@ -24,7 +28,7 @@ import sys
 import duckdb
 import pyarrow as pa
 
-from . import attributes, config, schema
+from . import attributes, config, scales, schema
 
 VERSION = 1
 
@@ -148,6 +152,88 @@ def registry_facets(sites: pa.Table, keep: list[int]) -> dict:
     return out
 
 
+# The kinds of working a site label draws, in the order they are drawn, each with the gold working types it
+# counts (workings_summary). Shafts, adits and declines are the workings scale's own opening kinds
+# (catalog/models/scales.yaml), so a label and the tier that ranks it count the same openings; the surface kinds
+# are the common ones on gold fields. A battery has no working type: the map takes it from the site's name, as the
+# explorer's Type facet does (site/kinds.js).
+LABEL_KINDS = [("shaft", None), ("decline", None), ("adit", None), ("opencut", ["OPEN_CUT", "PIT"]),
+               ("trench", ["TRENCH", "COSTEAN"]), ("alluvial", ["ALLUVIAL"]), ("tailings", ["TAILINGS"]), ("dump", ["DUMP"])]
+LABEL_DEPTH_KINDS = ("shaft", "decline")  # the site's recorded depth is shown with the first of these it has
+
+
+def _label_types() -> list[tuple[str, list[str]]]:
+    opening = scales.load()["workings"]["opening_types"]
+    scale_kind = {"shaft": "shafts", "adit": "adits", "decline": "declines"}
+    return [(k, t if t is not None else opening[scale_kind[k]]) for k, t in LABEL_KINDS]
+
+
+def _num(v: float | None) -> float | int | None:
+    if v is None:
+        return None
+    return int(v) if float(v).is_integer() else round(float(v), 1)
+
+
+def labels(sites: pa.Table, summary: dict[str, list[dict]]) -> dict:
+    """The map's site labels (ROADMAP R2.4), in all.json's row order.
+
+    Rows: sites (with a country) that record a working, a depth, a length or a size class. Per row:
+    `i` the row in all.json; `r` the rank of significance over those rows, 0 the most significant, which the map
+    uses to decide which label stays where two collide; `w` the workings as "kind:count:depth" joined with ",",
+    kind an index into `kinds`, count 0 when only presence is stated, depth empty when none is recorded.
+
+    The rank is the imagery selection's order of "large" (catalog/imagery/selections/qld-tsv-cooktown.yaml: deepest,
+    then longest, then size class, then openings), with the workings scale's tier first, so a deep shaft outranks a
+    deep deposit with nothing recorded to see; then surface workings, name and id."""
+    cols = {c: sites[c].to_pylist() for c in ("ama_id", "name", "country", "depth_m", "length_m", "size_class")}
+    rows = sorted((r for r in zip(*cols.values()) if r[2] is not None), key=lambda r: r[0])
+    kinds = _label_types()
+    keep = []
+    for i, (ama_id, name, _, depth, length, size) in enumerate(rows):
+        sm = [r for r in summary.get(ama_id, []) if r["stated_presence"] != "ABSENT" or (r["positioned_count"] or 0) > 0]
+        if not sm and depth is None and length is None and size is None:
+            continue
+        by_type = {r["working_type"]: r for r in sm}
+        w, depth_given = [], False
+        for k, (kind, types) in enumerate(kinds):
+            got = [by_type[t] for t in types if t in by_type]
+            if not got:
+                continue
+            n = sum(max(r["stated_count"] or 0, r["positioned_count"] or 0) for r in got)
+            d = max((r["max_depth_m"] for r in got if r["max_depth_m"] is not None), default=None)
+            if kind in LABEL_DEPTH_KINDS and not depth_given:
+                d = max(d, depth) if d is not None and depth is not None else (d if d is not None else depth)
+                depth_given = True
+            w.append(f"{k}:{n}:{'' if d is None else _num(d)}")
+        env = scales.workings_inputs(summary.get(ama_id, []), depth)
+        tier = scales.tier("workings", env)
+        deep = max((x for x in (env["workings.max_depth_m"], depth) if x is not None), default=None)
+        sz = int(size) if size is not None and str(size).isdigit() else None
+        key = (tier or 9, deep is None, -(deep or 0), length is None, -(length or 0), sz is None, -(sz or 0),
+               -env["workings.underground_openings"], -env["workings.surface_workings"], (name or "~").lower(), ama_id)
+        keep.append((key, i, ",".join(w)))
+    order = sorted(range(len(keep)), key=lambda j: keep[j][0])
+    rank = [0] * len(keep)
+    for r, j in enumerate(order):
+        rank[j] = r
+    return {"version": VERSION, "n": len(keep), "kinds": [k for k, _ in kinds],
+            "i": [k[1] for k in keep], "r": rank, "w": [k[2] for k in keep]}
+
+
+def workings_summary(gold: pathlib.Path) -> dict[str, list[dict]]:
+    """The gold workings_summary view, grouped by site."""
+    views = gold / "views" / "workings_summary"
+    out: dict[str, list[dict]] = {}
+    if not views.exists():
+        return out
+    cur = duckdb.connect().execute(f"select * from read_parquet('{views.as_posix()}/**/*.parquet') order by ama_id, working_type")
+    names = [d[0] for d in cur.description]
+    for rec in cur.fetchall():
+        d = dict(zip(names, rec))
+        out.setdefault(d["ama_id"], []).append(d)
+    return out
+
+
 def region_names(gold: pathlib.Path, index: dict) -> dict[str, str]:
     """Display names for country and region codes: gold's regions file, else the catalogue."""
     names: dict[str, str] = {}
@@ -179,8 +265,11 @@ def write(gold: pathlib.Path | None = None) -> dict:
     _write(gold / "explore" / "all.json", json.dumps(b, separators=(",", ":"), sort_keys=True) + "\n")
     # the status vocabulary (one display word per code, from catalog/ontology/site_status.yaml),
     # small and loaded first, so every page shows labels without waiting for the facet file
+    lb = labels(sites, workings_summary(gold))
+    _write(gold / "explore" / "labels.json", json.dumps(lb, separators=(",", ":"), sort_keys=True) + "\n")
     words = {k: b["status"][k] for k in ("values", "labels", "descriptions", "legacy", "group")}
-    out = {"version": VERSION, "all": {"path": "explore/all.json", "n": b["n"]}, "status": words}
+    out = {"version": VERSION, "all": {"path": "explore/all.json", "n": b["n"]}, "labels": {"path": "explore/labels.json", "n": lb["n"]},
+           "status": words}
     _write(gold / "explore" / "index.json", json.dumps(out, indent=2, sort_keys=True) + "\n")
     return out
 

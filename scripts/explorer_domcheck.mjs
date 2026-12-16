@@ -54,6 +54,8 @@ async function one(url, steps) {
   w.localStorage.setItem("ama.induction.v1", "1");   // the first-visit induction dialog stays shut
   const $ = (s) => w.document.querySelector(s);
   const until = async (f, ms = 60000) => { const e = Date.now() + ms; while (Date.now() < e) { if (f()) return true; await sleep(50); } return false; };
+  const fetched = [], realFetch = globalThis.fetch;
+  globalThis.fetch = (u, o) => { fetched.push(String(u)); return realFetch(u, o); };
   const t0 = Date.now();
   await import(path.join(SITE, "app.js"));
   const ok = await until(() => w.document.body.dataset.ready === "1");
@@ -65,6 +67,7 @@ async function one(url, steps) {
   check(ok && !/Could not load/.test(st.count), `${u}: ready in ${Date.now() - t0} ms, "${st.count}", ${st.inview}`);
   check(st.mapState === "off" && st.note, `${u}: map off, note shown`);
   check(st.facets > 0, `${u}: facet rail built (${st.facets} values)`);
+  check(!fetched.some((x) => /explore\/labels\.json/.test(x)), `${u}: no map, so the site labels file is not fetched`);
   if (/^#\/\?|^$/.test(st.hash) || /#\/$/.test(st.hash)) check(st.rows > 0, `${u}: results listed (${st.rows} rows painted)`);
   if (steps === "sel") check(st.drawer && /sel=AMA-FTJOFWZTZC/.test(st.hash), `${u}: drawer open on the site`);
   if (steps === "region") check(/a1=AU-QLD/.test(st.hash) && st.countN > 0 && st.countN < 136376, `${u}: region filter applied (${st.count})`);
