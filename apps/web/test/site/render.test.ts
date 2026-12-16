@@ -214,3 +214,19 @@ describe('key facts', () => {
     expect(derived).not.toContain('id="s-facts"')
   })
 })
+
+describe('the live map band', () => {
+  it('keeps its canvas box filling the band when the map library styles the box `position: relative`', async () => {
+    const { readFileSync } = await import('node:fs')
+    const css = readFileSync(new URL('../../src/styles/app.css', import.meta.url), 'utf8')
+    // mapbox-gl.css sets `.mapboxgl-map { position: relative }` on the container, loaded after the page's stylesheet: a rule
+    // of the same weight loses and the canvas box collapses to no height (a blank band). This rule must outrank it.
+    expect(css).toMatch(/\.livemap > \.livemap-canvas \{ position: absolute; inset: 0; \}/)
+  })
+
+  it('a failure to start the map (no WebGL) is caught, and the band stays hidden', () => {
+    const html = renderSite(byId('AMA-FTJOFWZTZC'), OPTS)
+    expect(html).toContain('<div class="livemap" id="livemap" hidden')
+    expect(html).toContain('s.onload=function(){try{start(c.mapboxToken)}catch(e){}}')
+  })
+})

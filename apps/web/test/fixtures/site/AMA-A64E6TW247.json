@@ -274,26 +274,22 @@
           "caption": "Orientation",
           "columns": [
             "Structure",
-            "Measure",
             "Degrees",
             "Source"
           ],
           "rows": [
             [
               "Orebody Orientation",
-              "",
               "39°",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Orebody Orientation",
-              "",
               "55°",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Orebody Orientation",
-              "",
               "129°",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ]
@@ -370,7 +366,6 @@
           "caption": "The publisher's totals",
           "columns": [
             "Commodity",
-            "Form",
             "Amount",
             "Ore",
             "Source"
@@ -378,7 +373,6 @@
           "rows": [
             [
               "Gold",
-              "",
               "12.2 kg",
               "453.9 t",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
@@ -468,6 +462,10 @@
     {
       "blocks": [
         {
+          "t": "note",
+          "text": "No opening with a recorded position is linked to this site; the workings are known from the records only."
+        },
+        {
           "rows": [
             {
               "date": "fetched 2026-12-13",
@@ -493,8 +491,6 @@
             "Realm",
             "Stated",
             "Stated count",
-            "Positioned",
-            "Depth",
             "Source"
           ],
           "rows": [
@@ -503,8 +499,6 @@
               "Underground",
               "Present",
               "2",
-              "0",
-              "",
               ""
             ],
             [
@@ -512,8 +506,6 @@
               "Underground",
               "Present",
               "3",
-              "0",
-              "",
               ""
             ],
             [
@@ -521,16 +513,12 @@
               "Underground",
               "Present",
               "",
-              "0",
-              "",
               ""
             ],
             [
               "Underground workings",
               "Underground",
               "Present",
-              "",
-              "0",
               "",
               ""
             ]
@@ -759,8 +747,6 @@
             "Type",
             "Number",
             "Held",
-            "From",
-            "To",
             "Source"
           ],
           "rows": [
@@ -768,16 +754,12 @@
               "Historic lease",
               "40",
               "historic",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Prospecting title",
               "1088",
               "historic",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ]
           ],
@@ -882,7 +864,7 @@
       "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
       "licence": "CC-BY-4.0",
       "name": "Queensland Mineral Occurrence Data (database extract, ds000004)",
-      "retrieved": "2026-12-13",
+      "retrieved": "2026-12-14",
       "url": "https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip"
     },
     {

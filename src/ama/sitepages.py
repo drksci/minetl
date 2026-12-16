@@ -29,6 +29,7 @@ import pyarrow as pa
 import yaml
 
 from . import attributes, config, explore, ids, pagehtml, schema
+from .gold import FEATURE_LINK_M
 
 PAGE_SIZE = 200
 MIN_LIST = 10          # a list of fewer sites than this has no page of its own
@@ -168,7 +169,8 @@ VIEW_TABLES = {
         ("grade", "Grade", None), ("grade_unit", "Grade unit", None)]),
     "workings_summary": ("workings-stated", "Workings by type", [
         ("working_type", "Working", "working_type"), ("realm", "Realm", "working_realm"), ("stated_presence", "Stated", "working_presence"),
-        ("stated_count", "Stated count", None), ("positioned_count", "Positioned", None), ("min_depth_m", "Shallowest (m)", None), ("max_depth_m", "Deepest (m)", None)]),
+        ("stated_count", "Stated count", None), ("positioned_count", "Positioned, by reference", None), ("positioned_count_nearest", "Positioned, nearest site", None),
+        ("min_depth_m", "Shallowest (m)", None), ("max_depth_m", "Deepest (m)", None)]),
     "texts": ("history", "Texts", [("text_kind", "Kind", "text_kind"), ("text", "Text", None)]),
     "documents": ("documents", "Documents", [
         ("native_ref", "Reference", None), ("document_type", "Type", "document_type"), ("title", "Title", None), ("year", "Year", None),
@@ -565,6 +567,15 @@ class Atlas:
             return self.source_of_member(source_id)
         return ["", ""]
 
+    def sources_of_row(self, source_ids: list[str] | None) -> list[str]:
+        """``[display names, date]`` of a view row that several products fed (workings_summary ``source_ids``): the names
+        joined by "; " in name order; the date only when there is one product."""
+        found = [self.source_of_row(x) for x in sorted(set(source_ids or []))]
+        found = sorted({tuple(f) for f in found if f[0]})
+        if len(found) == 1:
+            return list(found[0])
+        return ["; ".join(dict.fromkeys(f[0] for f in found)), ""]
+
     def _value(self, a: dict, d: dict) -> str | None:
         """A registry attribute's value as words: a vocabulary label, else the publisher's word in sentence case."""
         val = d.get(a["id"])
@@ -685,12 +696,27 @@ class Atlas:
                                          str(r["as_at_year"] or ""), amount(r["ore_tonnage_t"], "t"), comm(r["commodity"]), amount(r["amount"], r["unit"]),
                                          amount(r["grade"], r["grade_unit"]), *src(r["source_id"], r["record_id"])] for r in ms]})
         # workings the sources state (working_presence, working_count) and those positioned by linked features
+        # Positioned: openings with a recorded position that gold links to the site, by the source's own reference or as the
+        # nearest site within gold.FEATURE_LINK_M; both count. A column empty in every row is dropped by the payload.
         if views["workings_summary"]:
+            ws = views["workings_summary"]
+            positioned = lambda r: (r["positioned_count"] or 0) + (r.get("positioned_count_nearest") or 0)  # noqa: E731
+            stated = lambda r: v.term("working_presence", r["stated_presence"]) if r["stated_presence"] and r["stated_presence"] != "UNKNOWN" else ""  # noqa: E731
+            any_pos = any(positioned(r) for r in ws)
             g["workings-stated"]["t"].append({"id": "workings_summary", "h": "Workings by type", "c": ["Working", "Realm", "Stated", "Stated count", "Positioned", "Depth"],
                                  "r": [[v.term("working_type", r["working_type"]), v.term("working_realm", r["realm"]) if r["realm"] else "",
-                                        v.term("working_presence", r["stated_presence"]) if r["stated_presence"] else "", "" if r["stated_count"] is None else str(r["stated_count"]),
-                                        "" if r["positioned_count"] is None else str(r["positioned_count"]), _range(r["min_depth_m"], r["max_depth_m"]), "", ""]
-                                       for r in views["workings_summary"]]})
+                                        stated(r), "" if r["stated_count"] is None else str(r["stated_count"]),
+                                        f"{positioned(r):,}" if any_pos else "", _range(r["min_depth_m"], r["max_depth_m"]), *self.sources_of_row(r.get("source_ids"))]
+                                       for r in ws]})
+            nearest = sum(r.get("positioned_count_nearest") or 0 for r in ws)
+            if any_pos:
+                g["workings-stated"]["n"].append(f"Positioned counts the recorded openings with a position linked to this site: by the source's own reference, or as "
+                                                 f"the nearest site within {FEATURE_LINK_M:,.0f} m" + (f" ({nearest:,} of them)." if nearest else "."))
+            else:
+                g["workings-stated"]["n"].append("No opening with a recorded position is linked to this site; the workings are known from the records only.")
+            depth = next((f for f in facts if f[0] == v.label("depth_m") and len(f) <= 6), None)
+            if depth and not any(r["min_depth_m"] is not None for r in ws):
+                g["workings-stated"]["n"].append(f"The depth of each kind of working is not recorded; the site's recorded depth is {depth[1]} (see Facts).")
         # doubtful values: in the facts, in the doubtful words, never as a fact
         doubt: dict[tuple, list] = {}
         for r in views["doubtful"]:
@@ -716,7 +742,7 @@ class Atlas:
             docs = sorted(docs, key=lambda r: (r["year"] is None, -(r["year"] or 0), r["system"] or "", r["native_ref"] or "", r["document_id"]))
             g["documents"]["t"].append({"id": "documents", "h": "Documents", "c": ["Reference", "Type", "Title", "Year", "Authors", "Published in"],
                                    "r": [[r["native_ref"] or "", v.term("document_type", r["document_type"]) if r["document_type"] else "", r["title"] or "", str(r["year"] or ""),
-                                          r["authors"] or "", r["citation_source"] or "", "", ""] for r in docs]})
+                                          r["authors"] or "", r["citation_source"] or "", *src(r.get("source_id"), r.get("record_id"))] for r in docs]})
         # tenure (historic_tenure_ref and current titles)
         if views["tenures"]:
             g["tenure"]["t"].append({"id": "tenures", "h": "Titles", "c": ["Type", "Number", "Held", "From", "To"],
@@ -726,7 +752,8 @@ class Atlas:
         named = [r for r in views["parties"] if r["name"]]
         if named:
             g["companies"]["t"].append({"id": "parties", "h": "Companies", "c": ["Company", "Role", "From", "To"],
-                                 "r": [[r["name"], v.term("party_role", r["role"]) if r["role"] else "", _iso(r["valid_from"]), _iso(r["valid_to"]), "", ""] for r in named]})
+                                 "r": [[r["name"], v.term("party_role", r["role"]) if r["role"] else "", _iso(r["valid_from"]), _iso(r["valid_to"]),
+                                        *src(r.get("source_id"), r.get("record_id"))] for r in named]})
         unnamed = sum(1 for r in views["parties"] if not r["name"] and r["party_kind"] == "ORGANISATION")
         if unnamed:
             g["companies"]["n"].append(f"{unnamed:,} company record{'' if unnamed == 1 else 's'} linked to this site carr{'ies' if unnamed == 1 else 'y'} no company name in this release.")
