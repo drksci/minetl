@@ -76,8 +76,11 @@ def _sort_key(rank: list[dict]):
     return key
 
 
-def select(sel: dict, window: dict | None = None, limit: int | None = None, gold: pathlib.Path = GOLD) -> tuple[list[dict], dict]:
-    """The ranked, capped list and the funnel of counts. Pure function of committed files and the config."""
+def select(sel: dict, window: dict | None = None, limit: int | None = None, gold: pathlib.Path = GOLD,
+           include: list[str] | None = None) -> tuple[list[dict], dict]:
+    """The ranked, capped list and the funnel of counts. Pure function of committed files and the config. ``include``
+    names qualifying sites to add after the capped list, in the selection's own order (a site that does not qualify is
+    not added; the funnel counts both)."""
     w = window or sel["window"]
     limit = sel["limit"] if limit is None else limit
     con = duckdb.connect()
@@ -119,6 +122,12 @@ def select(sel: dict, window: dict | None = None, limit: int | None = None, gold
     funnel["qualifying"] = len(keep)
     keep.sort(key=_sort_key(sel["rank"]))
     chosen = keep[:limit]
+    if include:
+        want, have = set(include), {s["ama_id"] for s in chosen}
+        extra = [s for s in keep if s["ama_id"] in want and s["ama_id"] not in have]
+        funnel["included"] = len(extra)
+        funnel["include_not_qualifying"] = len(want - have - {s["ama_id"] for s in extra})
+        chosen = chosen + extra
     for i, s in enumerate(chosen, 1):
         s["rank"] = i
         s["why"] = _why(s, s["workings_tier"])
@@ -136,13 +145,14 @@ def to_csv(chosen: list[dict]) -> str:
     return buf.getvalue()
 
 
-def write(sel: dict, chosen: list[dict], funnel: dict, window: dict, limit: int, out: pathlib.Path = OUT) -> pathlib.Path:
+def write(sel: dict, chosen: list[dict], funnel: dict, window: dict, limit: int, out: pathlib.Path = OUT,
+          include: list[str] | None = None) -> pathlib.Path:
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{sel['id']}.csv"
     path.write_text(to_csv(chosen))
     meta = {"selection": sel["id"], "label": sel["label"], "window": window, "limit": limit, "status_in": sel["status_in"],
             "scale": sel["scale"], "tiers": sel["tiers"], "rank": [f"{r['key']} {r['order']}" for r in sel["rank"]], "funnel": funnel,
-            "scale_version": scales.load()[sel["scale"]]["version"]}
+            "scale_version": scales.load()[sel["scale"]]["version"]} | ({"include": sorted(set(include))} if include else {})
     (out / f"{sel['id']}.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
     return path
 
@@ -157,19 +167,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--selection", default="qld-tsv-cooktown")
     ap.add_argument("--window", default="", help="lat_min,lat_max,lon_min,lon_max (blank: the config's)")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--include", default="", help="comma-separated ama_ids of qualifying sites to add after the limit")
     ap.add_argument("--print", action="store_true", help="print the list as well as the counts")
     a = ap.parse_args(argv)
+    include = [x.strip() for x in a.include.split(",") if x.strip()]
     sel = load_selection(a.selection)
     window = parse_window(a.window) if a.window.strip() else sel["window"]
     limit = sel["limit"] if a.limit is None else a.limit
-    chosen, funnel = select(sel, window, limit)
-    path = write(sel, chosen, funnel, window, limit)
+    chosen, funnel = select(sel, window, limit, include=include)
+    path = write(sel, chosen, funnel, window, limit, include=include)
     f = funnel
     print(f"imagery selection {sel['id']}: window {window}")
     print(f"  {f['in_window']} sites in the window; {f['status_kept']} with status in {sel['status_in']}; {f['redistributable']} redistributable")
     print(f"  workings tiers among those: {f['workings_tiers']}")
     print(f"  {f['qualifying']} qualify (tiers {sel['tiers']}, >= {sel.get('min_openings', 1)} opening, not all remediated): "
           f"by tier {f['qualifying_by_tier']}")
+    if include:
+        print(f"  {f['included']} of {len(set(include))} named sites added after the limit; {f['include_not_qualifying']} do not qualify")
     print(f"  {f['selected']} selected (limit {limit}) -> {path.relative_to(config.ROOT)}")
     if a.print:
         for s in chosen:

@@ -1,6 +1,8 @@
 """Imagery selection: the workings scale's rules (catalog/models/scales.yaml) and the site list, from committed gold."""
 from __future__ import annotations
 
+import json
+
 
 import pytest
 import yaml
@@ -68,9 +70,24 @@ def test_selection_is_in_the_window_abandoned_explorable_and_ranked(selected):
 
 
 def test_committed_list_is_current(selected):
-    """data/imagery/selections/<id>.csv is regenerated, never edited: it equals a fresh run."""
+    """data/imagery/selections/<id>.csv is regenerated, never edited: it equals a fresh run with the window, limit and
+    named sites its .json records."""
     s, chosen, _ = selected
+    meta = json.loads((sel.OUT / f"{s['id']}.json").read_text())
+    if meta.get("include") or meta["limit"] != s["limit"] or meta["window"] != s["window"]:
+        chosen, _ = sel.select(s, meta["window"], meta["limit"], include=meta.get("include"))
     assert (sel.OUT / f"{s['id']}.csv").read_text() == sel.to_csv(chosen)
+
+
+def test_include_adds_named_qualifying_sites_after_the_limit(selected):
+    s, chosen, _ = selected
+    beyond, _ = sel.select(s, None, len(chosen) + 3)
+    extra = [c["ama_id"] for c in beyond[len(chosen):]] + ["AMA-NOTASITE00"]
+    out, funnel = sel.select(s, None, len(chosen), include=extra)
+    assert [c["ama_id"] for c in out[:len(chosen)]] == [c["ama_id"] for c in chosen]
+    assert [c["ama_id"] for c in out[len(chosen):]] == extra[:3]
+    assert funnel["included"] == 3 and funnel["include_not_qualifying"] == 1
+    assert [c["rank"] for c in out] == list(range(1, len(out) + 1))
 
 
 def test_window_override_narrows(selected):
