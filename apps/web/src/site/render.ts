@@ -216,7 +216,8 @@ export function assetPath(value: unknown): string {
   return /^imagery\/[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+\.(jpg|png)$/.test(p) && !p.includes('..') ? p : ''
 }
 
-/** Images with their captions and credits (the imagery chips): served from `/<assets>/<src>`, lazily loaded. */
+/** Images with their captions and credits (the imagery chips and terrain views): served from `/<assets>/<src>`, lazily
+ * loaded. */
 function figures(b: Obj, o: RenderOptions): string {
   const items = arr(b.items).map(obj).map((i): Obj => ({ ...i, src: assetPath(i.src) })).filter((i) => str(i.src) && str(i.alt))
   if (!items.length) return ''
@@ -243,7 +244,8 @@ function inferred(b: Obj): string {
     : ''
   const meta = [str(b.confidence) ? `Confidence: ${str(b.confidence)}` : '', str(b.basis)].filter(Boolean)
   return `<details class="inferred"><summary><span class="flag ai">${esc(label)}</span><span class="what">What a model reads in these images</span><span class="more">Show</span></summary>`
-    + `<p>${esc(text)}</p>` + (str(b.change) ? `<p><span class="kind">Then and now</span> ${esc(b.change)}</p>` : '') + table
+    + `<p>${esc(text)}</p>` + (str(b.change) ? `<p><span class="kind">Then and now</span> ${esc(b.change)}</p>` : '')
+    + (str(b.terrain) ? `<p><span class="kind">Ground surface</span> ${esc(b.terrain)}</p>` : '') + table
     + meta.map((m) => `<p class="note how">${esc(m)}</p>`).join('')
     + (str(b.note) ? `<p class="note">${esc(b.note)}</p>` : '') + '</details>'
 }

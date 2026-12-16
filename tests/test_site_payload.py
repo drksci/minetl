@@ -14,7 +14,7 @@ FIXTURES = config.ROOT / "apps" / "web" / "test" / "fixtures" / "site"
 RAW_ID = re.compile(r"\bau_[a-z]+_[a-z]+")
 BLOCKS = {"facts": {"t", "rows"}, "table": {"t", "caption", "columns", "rows", "more"}, "text": {"t", "paras", "attribution"},
           "list": {"t", "items"}, "note": {"t", "text"}, "figures": {"t", "items", "note"},
-          "inferred": {"t", "label", "text", "confidence", "change", "rows", "basis", "note"}}
+          "inferred": {"t", "label", "text", "confidence", "change", "terrain", "rows", "basis", "note"}}
 KEYS = {"v", "id", "slug", "title", "subtitle", "breadcrumbs", "place", "status", "notices", "sections", "sources", "nearby", "explorer_href", "edition", "key_facts", "noindex"}
 OPTIONAL = {"subtitle", "key_facts", "noindex"}
 

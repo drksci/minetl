@@ -2,15 +2,21 @@ name: imagery
 # Satellite chips for the imagery selection (docs/SPEC-IMAGERY.md): choose the sites offline from committed gold
 # (ama.imagery.select), then for each site capture the newest clear Sentinel-2 chip and the oldest clear Landsat chip
 # from Digital Earth Australia (CC BY 4.0), and open a pull request with the list, the provenance records and the
-# small JPEG previews. The COGs are uploaded as a run artifact (their later home is the Hub dataset ama-rasters).
+# small JPEG previews. Each site also gets terrain views (ama.imagery.terrain, SPEC-IMAGERY 3a): a hillshade of the
+# LiDAR-derived 5 m elevation model of Geoscience Australia (CC BY 4.0) and, where there is LiDAR, a detail of the
+# central 640 m; where there is none, a hillshade of the national 30 m model marked as such. The COGs and DEM windows
+# are uploaded as a run artifact (their later home is the Hub dataset ama-rasters).
 #   - Manual dispatch only; never on a schedule, a push or a pull request (AGENTS rule 3, D15).
-#   - Reads public buckets with range requests, four sites at a time, one STAC search per 1-degree cell.
+#   - Reads public buckets with range requests, four sites at a time, one STAC search per 1-degree cell; the elevation
+#     services one request at a time (D83).
 #   - Mapbox imagery is never read or stored (D39).
-#   - With `analyse`, each imaged site's two previews and its record facts go to Claude (scripts/imagery_analyse.py,
-#     catalog/imagery/analysis.yaml) for an inferred reading kept in data/imagery/<selection>/analysis.jsonl. With
-#     `dry_run` (the default) that step builds every request and prints the estimated cost but makes no call and does
-#     not see the key. A paid run is capped by `limit` sites and AMA_LLM_MAX_USD (1.00 dollars), and answers are cached
-#     by (images, prompt version, model), so a rerun pays only for sites whose chips changed.
+#   - With `analyse`, each imaged site's two previews, its terrain views and its record facts go to Claude Opus 5.5
+#     (D88; scripts/imagery_analyse.py, catalog/imagery/analysis.yaml) for an inferred reading kept in
+#     data/imagery/<selection>/analysis.jsonl. With `dry_run` (the default) that step builds every request and prints
+#     the estimated cost but makes no call and does not see the key. A paid run is capped by `limit` sites and by
+#     `max_usd` (AMA_LLM_MAX_USD; default 1.00 dollars, at most 25; about ten sites on Opus at 1.00, all 100 at 10;
+#     docs/COSTS.md), and answers are cached by (images, prompt version, model), so a rerun pays only for sites whose
+#     images changed.
 # Opening the pull request needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull
 # requests" (as evidence.yml).
 on:
@@ -29,9 +35,13 @@ on:
         type: boolean
         default: false
       dry_run:
-        description: "With analyse: estimate the cost and make no API call (untick to spend, capped at AMA_LLM_MAX_USD)"
+        description: "With analyse: estimate the cost and make no API call (untick to spend, capped at max_usd)"
         type: boolean
         default: true
+      max_usd:
+        description: "With analyse: the most dollars the run may spend on the API (0.01 to 25; 10 covers 100 sites on Opus)"
+        required: false
+        default: "1.00"
 permissions:
   contents: write
   pull-requests: write
@@ -40,7 +50,7 @@ concurrency:
   cancel-in-progress: false
 env:
   SELECTION: qld-tsv-cooktown
-  AMA_LLM_MAX_USD: "1.00"
+  AMA_LLM_MAX_USD: ${{ inputs.max_usd || '1.00' }}
 jobs:
   imagery:
     runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
@@ -55,6 +65,9 @@ jobs:
           WINDOW: ${{ inputs.window }}
           LIMIT: ${{ inputs.limit }}
         run: |
+          if ! [[ "$AMA_LLM_MAX_USD" =~ ^[0-9]+(\.[0-9]{1,2})?$ ]] || ! awk -v v="$AMA_LLM_MAX_USD" 'BEGIN{exit !(v >= 0.01 && v <= 25)}'; then
+            echo "max_usd must be a dollar amount from 0.01 to 25" >&2; exit 1
+          fi
           if ! [[ "$LIMIT" =~ ^[0-9]+$ ]] || [ "$LIMIT" -lt 1 ] || [ "$LIMIT" -gt 500 ]; then echo "limit must be 1 to 500" >&2; exit 1; fi
           if [ -n "$WINDOW" ] && ! [[ "$WINDOW" =~ ^-?[0-9.]+,-?[0-9.]+,-?[0-9.]+,-?[0-9.]+$ ]]; then
             echo "window must be lat_min,lat_max,lon_min,lon_max" >&2; exit 1
@@ -72,7 +85,12 @@ jobs:
         run: |
           env -u PROJ_DATA -u PROJ_LIB uv run python -m ama.imagery.capture --selection "$SELECTION" \
             --as-of "$(date -u +%F)" --cogs "$RUNNER_TEMP/imagery-cogs" | tee "$RUNNER_TEMP/capture.txt"
-      - name: Read the chips with Claude
+      - name: Capture the terrain views (LiDAR-derived elevation, else the national 30 m model)
+        id: terrain
+        run: |
+          env -u PROJ_DATA -u PROJ_LIB uv run python -m ama.imagery.terrain --selection "$SELECTION" \
+            --cogs "$RUNNER_TEMP/imagery-cogs" | tee "$RUNNER_TEMP/terrain.txt"
+      - name: Read the chips and terrain views with Claude
         id: analyse
         if: inputs.analyse
         env:
@@ -82,7 +100,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ !inputs.dry_run && secrets.ANTHROPIC_API_KEY || '' }}
         run: |
           uv run python scripts/imagery_analyse.py --selection "$SELECTION" --as-of "$(date -u +%F)" \
-            --max-sites "$LIMIT" $DRY | tee "$RUNNER_TEMP/analyse.txt"
+            --max-sites "$LIMIT" --max-usd "$AMA_LLM_MAX_USD" $DRY | tee "$RUNNER_TEMP/analyse.txt"
       - name: Update the page manifest (a reading adds an Imagery section to its site page)
         if: inputs.analyse && !inputs.dry_run && steps.analyse.outcome == 'success'
         run: uv run python -m ama.pages --manifest
@@ -102,6 +120,7 @@ jobs:
             echo '```'
             cat "$RUNNER_TEMP/select.txt" 2>/dev/null | head -8
             cat "$RUNNER_TEMP/capture.txt" 2>/dev/null | tail -4
+            cat "$RUNNER_TEMP/terrain.txt" 2>/dev/null | tail -3
             cat "$RUNNER_TEMP/analyse.txt" 2>/dev/null
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
@@ -119,4 +138,4 @@ jobs:
           git commit -m "Imagery: ${SELECTION} from run ${GITHUB_RUN_ID}"
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "Imagery: ${SELECTION} from run ${GITHUB_RUN_ID}" \
-            --body "Site list, chip provenance records and previews under data/imagery/ from Digital Earth Australia (CC BY 4.0), and any AI readings (analysis.jsonl: inferred, uncalibrated). COGs: run artifact imagery-cogs-${GITHUB_RUN_ID}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            --body "Site list, chip and terrain provenance records and previews under data/imagery/ from Digital Earth Australia and Geoscience Australia (CC BY 4.0), and any AI readings (analysis.jsonl: inferred, uncalibrated). COGs: run artifact imagery-cogs-${GITHUB_RUN_ID}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

@@ -1,7 +1,8 @@
-"""The AI reading of a site's chips, everything but the call (SPEC-UOD section 7; SPEC-IMAGERY rule 4).
+"""The AI reading of a site's chips and terrain views, everything but the call (SPEC-UOD section 7; SPEC-IMAGERY rule 4).
 
-Pure and offline: the request a site would send (system prompt, the two previews, the record facts, the output
-schema), its cache key, a token and cost estimate, the validation of an answer and the inferred record kept for it.
+Pure and offline: the request a site would send (system prompt, the satellite previews, the terrain hillshades, the
+record facts, the output schema), its cache key, a token and cost estimate, the validation of an answer and the
+inferred record kept for it.
 Nothing here imports an LLM client or touches the network (SPEC section 13); `scripts/imagery_analyse.py` makes the
 call, under the caps of `catalog/imagery/analysis.yaml`, from a hand-dispatched workflow only (D15).
 
@@ -14,6 +15,7 @@ import base64
 import copy
 import hashlib
 import json
+import math
 import pathlib
 
 import duckdb
@@ -23,8 +25,9 @@ from .. import config
 
 ANALYSIS_YAML = config.CATALOG / "imagery" / "analysis.yaml"
 GOLD = config.DATA / "gold"
-ROLES = (("current", "Recent Sentinel-2 chip"), ("earliest", "Early Landsat chip"))
-FEATURES = ("pits", "dumps", "tailings", "roads_tracks", "clearing", "water", "structures")
+ROLES = (("current", "Recent Sentinel-2 chip"), ("earliest", "Early Landsat chip"), ("hillshade", "Terrain hillshade"),
+         ("hillshade_detail", "Terrain detail"))
+FEATURES = ("shafts", "adits", "trenches", "pits", "dumps", "tailings", "roads_tracks", "clearing", "water", "structures")
 
 
 def load_config() -> dict:
@@ -98,7 +101,17 @@ def facts_text(f: dict) -> str:
     return json.dumps(keep, sort_keys=True, ensure_ascii=False)
 
 
+def years(rec: dict) -> str:
+    """A terrain source's capture period as written: '2019', '2001 to 2015'."""
+    a, b = rec.get("captured_start", "")[:4], rec.get("captured_end", "")[:4]
+    return a if a == b or not b else (b if not a else f"{a} to {b}")
+
+
 def chip_caption(rec: dict) -> str:
+    if rec.get("kind") == "terrain":
+        what = "LiDAR-derived" if rec["lidar"] else "not LiDAR: the national 30 m model, landform only"
+        light = "lit from four directions, relief exaggerated twice" if rec["render"]["method"] != "hillshade" else "lit from the north-west"
+        return f"{rec['dataset']}, {what}, {rec['gsd_m']:g} m grid, surveyed {years(rec)}, {rec['size_m']:g} m square, {light}"
     return (f"{rec['acquired_at'][:10]}, {rec['platform']}, {rec['gsd_m']:g} m pixels, cloud over the chip {rec['cloud_cover_chip']:g} %")
 
 
@@ -109,42 +122,85 @@ def cache_key(model: str, prompt_version: str, chips: list[dict]) -> str:
 
 
 def request(cfg: dict, site: dict, chips: dict[str, dict], previews: dict[str, bytes], facts: str) -> dict:
-    """The Messages API parameters for one site (images as base64 JPEG; structured output by JSON schema)."""
-    content: list[dict] = [{"type": "text", "text": f"Site {site['ama_id']}. Chips follow, each preceded by its caption."}]
+    """The Messages API parameters for one site (images as base64 JPEG; structured output by JSON schema). `chips` maps
+    a role (current, earliest, hillshade, hillshade_detail) to its record; terrain records carry `kind: terrain`."""
+    content: list[dict] = [{"type": "text", "text": f"Site {site['ama_id']}. Images follow, each preceded by its caption."}]
     for role, label in ROLES:
         if role in chips:
             content.append({"type": "text", "text": f"{label}: {chip_caption(chips[role])}."})
             content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                                                          "data": base64.standard_b64encode(previews[role]).decode()}})
-        else:
+        elif role == "hillshade":
+            content.append({"type": "text", "text": f"{label}: none (no elevation model was read for this site)."})
+        elif role != "hillshade_detail" or chips.get("hillshade", {}).get("lidar"):
             content.append({"type": "text", "text": f"{label}: none available (no clear scene)."})
     content.append({"type": "text", "text": f"<record>{facts}</record>"})
-    return {"model": cfg["model"], "max_tokens": cfg["max_tokens"], "system": cfg["system"],
+    system = [{"type": "text", "text": cfg["system"]} | ({"cache_control": {"type": "ephemeral"}} if cfg.get("cache_system") else {})]
+    return {"model": cfg["model"], "max_tokens": cfg["max_tokens"], "system": system,
             "output_config": {"effort": cfg["effort"], "format": {"type": "json_schema", "schema": inline_schema(cfg["schema"])}},
             "messages": [{"role": "user", "content": content}]}
 
 
+def extras(cfg: dict) -> dict:
+    """What the beta endpoint adds: the server-side fallback on a policy decline, when configured."""
+    if not cfg.get("fallbacks"):
+        return {}
+    return {"betas": [cfg["fallback_beta"]], "fallbacks": cfg["fallbacks"]}
+
+
 def image_tokens(width: int, height: int) -> int:
-    """Claude's documented approximation for an image: width x height / 750."""
-    return -(-width * height // 750)
+    """Visual tokens of an image within the model's limits: one per 28 x 28 patch (the Claude API skill's vision rule)."""
+    return math.ceil(width / 28) * math.ceil(height / 28)
+
+
+def price(cfg: dict, model: str) -> dict:
+    """A model's prices; a model not listed (a fallback the server chose) at the dearest listed, an upper bound."""
+    table = cfg["prices_usd_per_mtok"]
+    if model in table:
+        p = dict(table[model])
+    else:
+        p = {"input": max(v["input"] for v in table.values()), "output": max(v["output"] for v in table.values())}
+    p.setdefault("cache_read", p["input"])
+    return p
+
+
+def _text_tokens(text: str) -> int:
+    return -(-len(text) * 2 // 7)      # about 3.5 characters a token
 
 
 def estimate(cfg: dict, params: dict, preview_px: int) -> dict:
-    """Tokens and dollars for one request: text at about 3.5 characters a token, images by area; output expected and capped."""
-    text = params["system"] + json.dumps(params["output_config"]) + "".join(
-        b.get("text", "") for b in params["messages"][0]["content"] if b["type"] == "text")
+    """Tokens and dollars for one request: text at about 3.5 characters a token, images by area; output expected and
+    capped. The worst case writes the cached system prompt (1.25x) on every call. `fallback_reserve_usd` is the worst
+    case of one fallback attempt at the dearest listed prices: the run keeps that much of the cap in hand."""
+    system = "".join(b["text"] for b in params["system"]) if isinstance(params["system"], list) else params["system"]
+    rest = json.dumps(params["output_config"]) + "".join(b.get("text", "") for b in params["messages"][0]["content"] if b["type"] == "text")
     images = sum(1 for b in params["messages"][0]["content"] if b["type"] == "image")
-    tin = -(-len(text) * 2 // 7) + images * image_tokens(preview_px, preview_px)
-    price = cfg["prices_usd_per_mtok"][cfg["model"]]
+    t_sys, t_rest = _text_tokens(system), _text_tokens(rest) + images * image_tokens(preview_px, preview_px)
+    tin = t_sys + t_rest
+    p = price(cfg, cfg["model"])
+    write = cfg.get("cache_write_multiplier", 1.25) if cfg.get("cache_system") else 1.0
     exp_out, max_out = cfg["expected_output_tokens"], cfg["max_tokens"]
-    return {"input_tokens": tin, "expected_output_tokens": exp_out, "max_output_tokens": max_out,
-            "expected_usd": (tin * price["input"] + exp_out * price["output"]) / 1e6,
-            "max_usd": (tin * price["input"] + max_out * price["output"]) / 1e6}
+    worst_in = (t_sys * write + t_rest) * p["input"]
+    dear = {"input": max(v["input"] for v in cfg["prices_usd_per_mtok"].values()),
+            "output": max(v["output"] for v in cfg["prices_usd_per_mtok"].values())}
+    return {"input_tokens": tin, "image_tokens": images * image_tokens(preview_px, preview_px), "images": images,
+            "expected_output_tokens": exp_out, "max_output_tokens": max_out,
+            "expected_usd": (tin * p["input"] + exp_out * p["output"]) / 1e6,
+            "max_usd": (worst_in + max_out * p["output"]) / 1e6,
+            "fallback_reserve_usd": (tin * write * dear["input"] + max_out * dear["output"]) / 1e6 if cfg.get("fallbacks") else 0.0}
 
 
 def cost(cfg: dict, model: str, usage: dict) -> float:
-    price = cfg["prices_usd_per_mtok"][model]
-    return (usage.get("input_tokens", 0) * price["input"] + usage.get("output_tokens", 0) * price["output"]) / 1e6
+    """Dollars for one call from the API's usage: per attempt when `iterations` is given (a fallback is billed at its own
+    model's rates), else the top-level counts; cache writes at 1.25x input, cache reads at the cache price."""
+    rows = usage.get("iterations") or [usage]
+    total = 0.0
+    for u in rows:
+        p = price(cfg, u.get("model") or model)
+        total += (u.get("input_tokens", 0) * p["input"] + u.get("output_tokens", 0) * p["output"]
+                  + u.get("cache_creation_input_tokens", 0) * p["input"] * cfg.get("cache_write_multiplier", 1.25)
+                  + u.get("cache_read_input_tokens", 0) * p["cache_read"])
+    return total / 1e6
 
 
 def record(cfg: dict, site: dict, chips: dict[str, dict], facts: str, finding: dict, key: str, as_of: str, usage: dict,
@@ -155,6 +211,8 @@ def record(cfg: dict, site: dict, chips: dict[str, dict], facts: str, finding: d
             "basis": {"kind": "inferred", "model": model, "prompt_version": cfg["prompt_version"], "pipeline": cfg["pipeline"],
                       "effort": cfg["effort"]},
             "inputs": {"images": [{"role": r, "chip_id": chips[r]["chip_id"], "preview_sha256": chips[r]["preview_sha256"],
-                                   "item_id": chips[r]["item_id"], "acquired_at": chips[r]["acquired_at"]} for r, _ in ROLES if r in chips],
+                                   "item_id": chips[r]["item_id"], "acquired_at": chips[r]["acquired_at"]}
+                                  | ({"source_id": chips[r]["source_id"], "lidar": chips[r]["lidar"]} if chips[r].get("kind") == "terrain" else {})
+                                  for r, _ in ROLES if r in chips],
                        "facts_sha256": hashlib.sha256(facts.encode()).hexdigest()},
             "analysed_on": as_of, "cache_key": key, "usage": usage, "stop_reason": stop_reason}
