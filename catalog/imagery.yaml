@@ -75,3 +75,82 @@ chip:
   stretch: {low: 0, high: 2500, gamma: 1.3}   # fixed reflectance stretch so dates and sensors compare
   search_cell_deg: 1.0         # one STAC search per 1-degree cell per capture, joined to sites locally
   concurrency: 4
+
+# Terrain views per selected site (docs/SPEC-IMAGERY.md section 3a, DECISIONS D89): a small window of a bare-earth
+# elevation model, centred on the site and the size of the satellite chips, drawn as a hillshade, plus a detail of the
+# centre when the model is LiDAR-derived. Sources are tried in `order`; the first that covers the centre is used.
+# The licence gate is the one above: a source is read only with `analysis: true` and `redistribute: true`.
+#
+# Unverified from the build session (government hosts are blocked there): the WCS coverage name (discovered from
+# GetCapabilities when `coverage` is null), the ImageServer's catalogue field values (`category`, `res_value`,
+# capture dates as epoch milliseconds), and how each server marks "no data here". The first run on the owner's runner
+# confirms or corrects them; terrain_sites.jsonl says per site which source was used and why the others were not.
+terrain:
+  order: [qld_dem_lidar, ga_lidar_5m, ga_dem_h]
+  sources:
+    qld_dem_lidar:
+      kind: arcgis_image
+      label: Queensland Elevation DEM Public Time Series (LiDAR-derived 1 m and 0.5 m DTMs)
+      short: Queensland LiDAR DEM
+      publisher: State of Queensland
+      url: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/DEM_TimeSeries_AllUsers/ImageServer
+      lidar: true
+      lidar_max_res_m: 2         # catalogue items coarser than this (the SRTM layer of the same service) are not LiDAR
+      nodata: -9999
+      licence: CC-BY-NC-4.0
+      licence_conditions: [attribution, non-commercial]
+      licence_evidence: confirmed
+      licence_statement: >-
+        data.qld.gov.au "Queensland Elevation DEM Public Time Series Service" (resource b4bf8b52), licence Creative
+        Commons Attribution-NonCommercial 4.0, read 2026-12-16; the service's copyrightText names the State of Queensland
+      attribution: "Includes material © State of Queensland (CC BY-NC 4.0)"
+      # D85: a non-commercial input stays restricted unless the owner decides otherwise. Off until he does (D89).
+      redistribute: false
+      analysis: false
+    ga_lidar_5m:
+      kind: ogc_wcs
+      label: Digital Elevation Model of Australia derived from LiDAR, 5 metre grid (Geoscience Australia)
+      short: LiDAR DEM 5 m (Geoscience Australia)
+      publisher: Geoscience Australia
+      url: https://services.ga.gov.au/gis/services/DEM_LiDAR_5m_2025/MapServer/WCSServer
+      coverage: null             # WCS 1.0.0 coverage name; null: the only one GetCapabilities lists
+      crs: EPSG:4283
+      res_m: 5
+      lidar: true
+      zero_is_nodata: true       # outside the surveys the service returns 0, not nodata (docs/research/terrain-imagery.md)
+      captured: {start: "2001", end: "2015"}   # eCat 22be4b55-2466: source LiDAR surveys 2001 to 2015
+      licence: CC-BY-4.0
+      licence_conditions: [attribution]
+      licence_evidence: confirmed
+      licence_statement: GA eCat record 22be4b55-2466-4320-e053-10a3070a5236, Creative Commons Attribution 4.0 International, read 2026-12-16
+      attribution: "© Commonwealth of Australia (Geoscience Australia), CC BY 4.0"
+      redistribute: true
+      analysis: true
+    ga_dem_h:
+      kind: cog
+      label: SRTM-derived 1 second Digital Elevation Model, hydrologically enforced (DEM-H, Geoscience Australia)
+      short: national 30 m DEM (SRTM, DEM-H)
+      publisher: Geoscience Australia
+      url: https://data.dea.ga.gov.au/projects/elevation/ga_srtm_dem1sv1_0/demh1sv1_0.tif
+      res_m: 30
+      lidar: false
+      fallback: true             # landform only: at 30 m no working shows; used only when no LiDAR covers the site
+      captured: {start: "2000-02-11", end: "2000-02-22"}   # the Shuttle Radar Topography Mission
+      licence: CC-BY-4.0
+      licence_conditions: [attribution]
+      licence_evidence: confirmed
+      licence_statement: DEA STAC collection ga_srtm_dem1sv1_0 `license` CC-BY-4.0 (docs/research/terrain-imagery.md, 2026-12-13)
+      attribution: "© Commonwealth of Australia (Geoscience Australia), CC BY 4.0"
+      redistribute: true
+      analysis: true
+  use_fallback: true           # false: a site with no LiDAR gets no terrain view at all (still listed in terrain_sites)
+  size_m: 2560                 # the full view: the satellite chips' footprint
+  detail_m: 640                # the detail view: the centre, made only from LiDAR
+  read_res_m: 5                # the full view is read at the coarser of this and the source's own grid
+  detail_res_m: 1              # the detail view likewise (a 1 m source is read at 1 m, a 5 m one at 5 m)
+  preview_px: 256              # as the satellite previews
+  preview_quality: 88
+  min_cover: 0.9               # share of the detail square with valid elevation for a source to be used
+  hillshade: {azimuth: 315, altitude: 45, z_factor: 1}           # the full view: lit from the north-west
+  detail: {azimuths: [225, 270, 315, 360], altitude: 45, z_factor: 2}   # the detail: mean of four lights, 2x relief
+  concurrency: 1               # one request at a time per host (D83)

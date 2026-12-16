@@ -293,20 +293,17 @@
           "caption": "Orientation",
           "columns": [
             "Structure",
-            "Measure",
             "Degrees",
             "Source"
           ],
           "rows": [
             [
               "Orebody Orientation",
-              "",
               "80°",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Orebody Orientation",
-              "",
               "90°",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ]
@@ -376,7 +373,6 @@
           "caption": "The publisher's totals",
           "columns": [
             "Commodity",
-            "Form",
             "Amount",
             "Ore",
             "Source"
@@ -384,7 +380,6 @@
           "rows": [
             [
               "Tin",
-              "",
               "13,961 t",
               "184,000 t",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
@@ -400,7 +395,6 @@
             "Form",
             "Amount",
             "Ore",
-            "Grade",
             "Source"
           ],
           "rows": [
@@ -410,7 +404,6 @@
               "Concentrate",
               "13,961 t",
               "184,000 t",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ]
           ],
@@ -459,6 +452,14 @@
     {
       "blocks": [
         {
+          "t": "note",
+          "text": "Positioned counts the recorded openings with a position linked to this site: by the source's own reference, or as the nearest site within 250 m (19 of them)."
+        },
+        {
+          "t": "note",
+          "text": "The depth of each kind of working is not recorded; the site's recorded depth is about 453 m (see Facts)."
+        },
+        {
           "rows": [
             {
               "date": "fetched 2026-12-13",
@@ -485,7 +486,6 @@
             "Stated",
             "Stated count",
             "Positioned",
-            "Depth",
             "Source"
           ],
           "rows": [
@@ -494,17 +494,15 @@
               "Underground",
               "Present",
               "1",
-              "2",
-              "",
+              "4",
               ""
             ],
             [
               "Waste Dump",
               "Surface workings",
-              "Unknown",
               "",
-              "1",
               "",
+              "4",
               ""
             ],
             [
@@ -513,7 +511,6 @@
               "Present",
               "1",
               "0",
-              "",
               ""
             ],
             [
@@ -522,7 +519,6 @@
               "Present",
               "2",
               "3",
-              "",
               ""
             ],
             [
@@ -530,8 +526,7 @@
               "Underground",
               "Present",
               "3",
-              "12",
-              "",
+              "26",
               ""
             ],
             [
@@ -540,7 +535,6 @@
               "Present",
               "",
               "0",
-              "",
               ""
             ]
           ],
@@ -793,8 +787,6 @@
             "Type",
             "Number",
             "Held",
-            "From",
-            "To",
             "Source"
           ],
           "rows": [
@@ -802,16 +794,12 @@
               "Mining lease",
               "5909",
               "historic",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "4253",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ]
           ],
@@ -945,27 +933,58 @@
               "height": 256,
               "src": "imagery/AMA-AV7MT7WMSC/earliest-f45962c3dde1.jpg",
               "width": 256
+            },
+            {
+              "alt": "Terrain view: a hillshade of the ground surface centred on the recorded position of VULCAN TIN",
+              "caption": "Terrain: hillshade of the LiDAR-derived 5 m elevation model (synthetic, not survey data), surveyed 2019",
+              "credit": "Synthetic test surface drawn for this fixture; not survey data",
+              "height": 256,
+              "src": "imagery/AMA-AV7MT7WMSC/hillshade-c2833d1cd0f0.jpg",
+              "width": 256
+            },
+            {
+              "alt": "Terrain detail view: a hillshade of the ground surface centred on the recorded position of VULCAN TIN",
+              "caption": "Terrain detail: hillshade of the LiDAR-derived 5 m elevation model (synthetic, not survey data), surveyed 2019",
+              "credit": "Synthetic test surface drawn for this fixture; not survey data",
+              "height": 256,
+              "src": "imagery/AMA-AV7MT7WMSC/hillshade_detail-4cc5a532ea1f.jpg",
+              "width": 256
             }
           ],
-          "note": "Each image is 2.56 km square, north up, centred on the recorded position.",
+          "note": "Each image is 2.56 km square, north up, centred on the recorded position. The terrain detail is the central 640 m, lit from four directions with the relief exaggerated twice.",
           "t": "figures"
         },
         {
-          "basis": "Model claude-haiku-5-5, prompt imagery-disturbance-1, read 16 Dec 2026",
+          "basis": "Model claude-opus-5-5, prompt imagery-terrain-2, read 16 Dec 2026",
           "change": "Less disturbance now (revegetated or rehabilitated). The pale flat to the south-west has grassed over since 1988.",
           "confidence": "Medium (the model's own grade, not yet checked against sites visited)",
           "label": "AI reading",
           "note": "An automated description of these images, not a field observation. It says nothing about safety, access or who owns the land. Recorded positions can be wrong.",
           "rows": [
             [
-              "Open pits or cuts",
+              "Shafts",
               "Visible",
-              "A small dark hollow just south-east of the centre."
+              "Five round hollows ringed by spoil in the terrain detail, in a line to the south-west."
+            ],
+            [
+              "Adits",
+              "Not seen",
+              "No bench or portal cut into the slope in the terrain views."
+            ],
+            [
+              "Trenches or costeans",
+              "Not seen",
+              ""
+            ],
+            [
+              "Open pits or cuts",
+              "Not seen",
+              "The hollows are shafts, too small and round for an open cut."
             ],
             [
               "Waste dumps (mullock)",
               "Visible",
-              "A pale mound at the centre."
+              "A mound about 50 m across at the centre, pale in the recent image."
             ],
             [
               "Tailings or slimes dams",
@@ -975,7 +994,7 @@
             [
               "Roads and tracks",
               "Visible",
-              "A track crosses the chip through the centre."
+              "A track crosses through the centre, a shallow cut in the terrain."
             ],
             [
               "Cleared ground",
@@ -990,11 +1009,12 @@
             [
               "Structures",
               "Not visible at this resolution",
-              "Too small at 10 m."
+              "Too small at 10 m; buildings are not in a ground model."
             ]
           ],
           "t": "inferred",
-          "text": "A pale mound with a small dark hollow beside it at the centre, on a track; bare ground around the mound. In 1988 a second pale flat lay to the south-west; it is grassed over now."
+          "terrain": "A mound at the centre with a shaft beside it and four more shafts in a line along a reef to the south-west; a creek winds down the western edge (read from the LiDAR ground model).",
+          "text": "A waste dump at the centre with a shaft hollow just south-east of it, on a track; a line of four smaller shafts runs south-west along the slope. In 1988 a pale flat lay to the south-west; it is grassed over now."
         }
       ],
       "id": "imagery",

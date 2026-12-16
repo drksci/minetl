@@ -232,18 +232,28 @@ describe('the live map band', () => {
 })
 
 describe('imagery', () => {
-  // AMA-AV7MT7WMSC: a real site with synthetic chips and a hand-written reading (tests/fixtures/imagery/display)
+  // AMA-AV7MT7WMSC: a real site with synthetic chips, terrain views drawn from a made-up ground surface and a
+  // hand-written reading (tests/fixtures/imagery/display)
   const p = byId('AMA-AV7MT7WMSC')
   const html = renderSite(p, OPTS)
 
   it('shows the two chips from the assets directory, with dates and credits, as a full-width section', () => {
     expect(html).toContain('<section class="card wide" aria-labelledby="s-imagery"><h2 id="s-imagery">Imagery</h2>')
     const imgs = html.match(/<img [^>]+>/g) ?? []
-    expect(imgs).toHaveLength(2)
+    expect(imgs).toHaveLength(4)
     expect(imgs[0]).toContain('src="/dossier-ama-assets/imagery/AMA-AV7MT7WMSC/current-')
     expect(imgs[0]).toContain('loading="lazy"')
     expect(imgs[1]).toContain('alt="Early satellite image centred on the recorded position of VULCAN TIN, 2 Jul 1988"')
     expect(html).toContain('<figcaption>Recent: 14 Aug 2026, Sentinel-2C, 10 m pixels<span class="credit">')
+  })
+
+  it('shows the terrain hillshade and its detail beside the chips, saying what model they come from', () => {
+    const imgs = html.match(/<img [^>]+>/g) ?? []
+    expect(imgs[2]).toContain('src="/dossier-ama-assets/imagery/AMA-AV7MT7WMSC/hillshade-')
+    expect(imgs[2]).toContain('alt="Terrain view: a hillshade of the ground surface centred on the recorded position of VULCAN TIN"')
+    expect(imgs[3]).toContain('src="/dossier-ama-assets/imagery/AMA-AV7MT7WMSC/hillshade_detail-')
+    expect(html).toContain('<figcaption>Terrain: hillshade of the LiDAR-derived 5 m elevation model (synthetic, not survey data), surveyed 2019<span class="credit">')
+    expect(html).toContain('The terrain detail is the central 640 m, lit from four directions with the relief exaggerated twice.')
   })
 
   it('folds the AI reading under a marked summary, with its confidence, basis and the note on safety', () => {
@@ -251,7 +261,9 @@ describe('imagery', () => {
     expect(m).not.toBeNull()
     expect(m![1]).toMatch(/^<summary><span class="flag ai">AI reading<\/span>/)
     expect(m![1]).toContain('Confidence: Medium')
-    expect(m![1]).toContain('Model claude-haiku-5-5, prompt imagery-disturbance-1, read 16 Dec 2026')
+    expect(m![1]).toContain('Model claude-opus-5-5, prompt imagery-terrain-2, read 16 Dec 2026')
+    expect(m![1]).toMatch(/<p><span class="kind">Ground surface<\/span> A mound at the centre with a shaft beside it[^<]*\(read from the LiDAR ground model\)\.<\/p>/)
+    expect(m![1]).toContain('<td>Shafts</td><td>Visible</td>')
     expect(m![1]).toContain('It says nothing about safety, access or who owns the land.')
     expect(html).not.toContain('<details class="inferred" open')
   })
@@ -266,6 +278,6 @@ describe('imagery', () => {
     const out = renderSite(evil, OPTS)
     expect(out).not.toContain('evil.example')
     expect(out).not.toContain('<script>alert(1)')
-    expect((out.match(/<img [^>]+>/g) ?? [])).toHaveLength(1)
+    expect((out.match(/<img [^>]+>/g) ?? [])).toHaveLength(3)   // the other chip and the two terrain views
   })
 })

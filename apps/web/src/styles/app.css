@@ -159,8 +159,9 @@ details.para[open] .preview, details.para[open] .more { display: none; }
 p.attribution { margin: 0 0 var(--ds-space-3); font-size: .78rem; }
 
 /* imagery: satellite chips side by side, and the AI reading of them folded under a marked summary */
-.chips-row { display: flex; flex-wrap: wrap; gap: var(--ds-space-3); }
-figure.chip { margin: 0; flex: 0 1 16rem; }
+/* up to four images a row (two chips, the terrain view and its detail), fewer on narrow screens; never much wider than the 256 px previews */
+.chips-row { display: grid; gap: var(--ds-space-3); grid-template-columns: repeat(auto-fill, minmax(max(10rem, calc((100% - 3 * var(--ds-space-3)) / 4)), 1fr)); max-width: calc(4 * 16rem + 3 * var(--ds-space-3)); }
+figure.chip { margin: 0; min-width: 0; }
 figure.chip img { display: block; width: 100%; height: auto; aspect-ratio: 1; border: var(--ds-line-hair) solid var(--ds-color-hair); background: var(--ds-color-sunken); image-rendering: auto; }
 figure.chip figcaption { margin-top: var(--ds-space-1); font-size: var(--ds-step--1); line-height: 1.35; }
 figure.chip .credit { display: block; font-size: .72rem; color: var(--ds-color-mute); }

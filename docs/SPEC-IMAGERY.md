@@ -10,7 +10,9 @@ takes a centre and a size (the chip's definition) and the bounds are recorded fr
 is 85 pixels. Second part (same day): an AI reading of each site's two previews and record facts
 (`scripts/imagery_analyse.py`, `catalog/imagery/analysis.yaml`; an inferred value kept in `analysis.jsonl`) and an
 Imagery section on the site page (`ama.imagery.display`; chips served from `<assets>/imagery/`). See
-`docs/handoffs/2026-12-16-imagery.md`. Until now the
+`docs/handoffs/2026-12-16-imagery.md`. Third part (same day, owner: "Use opus for the imagery lidar analysis for
+those"): terrain views from LiDAR-derived elevation (section 3a, `ama.imagery.terrain`, D89), sent with the chips to
+Claude Opus 5.5 (D88) and shown in the Imagery section; see `docs/handoffs/2026-12-16-imagery-lidar-opus.md`. Until now the
 analysis spec kept only an *index* of what imagery exists for a site. This adds the
 pixels: for each site, a dated series of image chips from the earliest open satellite
 record to the present, plus historical aerial photographs where they can be had, saved
@@ -27,6 +29,9 @@ every one. Source facts are from [research/terrain-imagery.md](research/terrain-
 | Element84 Earth Search Sentinel-2 | 2015 to now, global | 10 m | STAC; COGs anonymous | Copernicus terms (linked, not yet read) | other countries |
 | State aerial imagery (SA, VIC tiles licensed; QLD, NSW, TAS terms unread; WA, NT nothing verified) | | | | closed or unknown | **index rows only**, until a licence is read and allows it; then through the restricted route |
 | Mapbox satellite | | | | storage and derivation forbidden (D39) | **never** |
+| Geoscience Australia DEM of Australia derived from LiDAR, 5 m | surveys 2001 to 2015, mostly coasts, river basins and towns | 5 m | OGC WCS 1.0.0 GetCoverage (`services.ga.gov.au`); not yet tested from a runner | CC BY 4.0 | terrain views (3a) |
+| Geoscience Australia DEM-H, 1 arc-second | SRTM, February 2000, national | about 30 m | one cloud-optimised GeoTIFF on `data.dea.ga.gov.au` | CC BY 4.0 | terrain fallback, landform only |
+| Queensland Elevation DEM time series (LiDAR DTMs) | surveys by year, much of Queensland | 1 m and 0.5 m | ArcGIS ImageServer `exportImage` (`spatial-img.information.qld.gov.au`) | CC BY-NC 4.0 | built, **off** under D85 until the owner decides |
 
 Element84's Landsat assets are not anonymously readable; Australian Landsat comes from
 Digital Earth Australia.
@@ -95,6 +100,33 @@ All 116,000 sites would be about 600 GB; the 2,760 sites in interest tiers 1 and
 15 GB. So: fixtures first, then tiers 1 and 2 in full, then `current` and `earliest` only
 for every legacy site, and the full series for any site on request. The first task
 measures real sizes and times and corrects these numbers.
+
+## 3a. Terrain views
+
+Shafts, adits, trenches, dumps and pits are often hidden under trees in a satellite image but plain in the ground
+surface. So each selected site also gets **terrain views** drawn from an elevation model (`ama.imagery.terrain`,
+`ama.imagery.elevation`, `catalog/imagery.yaml` `terrain`, D89):
+
+| View | Square | Drawn as | When |
+|---|---|---|---|
+| `hillshade` | 2,560 m, the chip's footprint, on a north-up UTM grid at 5 m | one light from the north-west (azimuth 315, altitude 45) | every site with any elevation source |
+| `hillshade_detail` | the central 640 m, at 1 m where the source has it, else cut from the 5 m window | four lights (225, 270, 315, 360) averaged, relief exaggerated twice | only from a LiDAR source |
+
+Both are 256-pixel greyscale JPEGs, like the chips; the elevation window itself is a float32 COG in the run artifact.
+Sources are tried in the catalogue's order; a source is used for a site when at least 90 % of the central 640 m has
+values (a LiDAR model has gaps where no survey was flown, and GA's service answers zeros there). A site that only the
+30 m model covers gets a `hillshade` marked `lidar: false, fallback: true`, and its caption and the reading both say
+that shafts, adits and trenches cannot be seen at that resolution. Every source tried, and with what outcome, is kept
+per site in `terrain_sites.jsonl` and `terrain_checks.jsonl`, so the LiDAR coverage of a selection can be counted.
+
+A terrain record (`terrain.jsonl`) carries the chip provenance of section 4 where it applies (`chip_id`, `source_id`,
+`item_id`, `asset_hrefs`, `crs`, `bounds`, `width`, `height`, `licence`, `attribution`, `licence_evidence`,
+`properties_hash`, `sha256`, `bytes`, `analysis_id`, `inputs_id`) and in place of the scene fields: `dataset`,
+`publisher`, `captured_start` and `captured_end` (the survey period; for GA's 5 m model the product's range), `lidar`,
+`fallback`, `gsd_m` (the source's grid), `view_res_m`, `cover_share`, `elev_min_m`, `elev_max_m`, `relief_m` and
+`render` (method, light directions, exaggeration). The reading (`scripts/imagery_analyse.py`) sends the views after the
+two chips, each with a caption saying what it is, and answers `terrain` (quality `lidar`, `coarse` or `absent`, and a
+summary) and the features `shafts`, `adits` and `trenches`.
 
 ## 4. Tables and provenance
 
