@@ -204,6 +204,12 @@ body[data-density="table"] { --side-w: calc(var(--ds-measure-tile) * 2); }
 .seg button[aria-pressed="true"] { background:var(--ds-color-ink); color:var(--ds-color-paper); }
 .pick-hint { position:absolute; top:var(--ds-space-3); left:50%; transform:translateX(-50%); z-index:7; background:var(--ds-color-ink); color:var(--ds-color-paper); padding:var(--ds-space-2) var(--ds-space-3); font:500 var(--ds-step--1) var(--ds-font-mono); white-space:nowrap; animation:fade-in var(--t) var(--ease); }
 .pick-hint .mute { color:var(--faint); }
+/* no map (no WebGL, or the library could not start): a note where it would be; tools that need it go */
+.map-note { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:var(--ds-space-2); padding:var(--ds-space-5); max-width:var(--ds-measure-body); margin:auto; color:var(--ds-color-mute); font-size:var(--ds-step--1); line-height:var(--ds-leading-body); }
+.map-note b { font:600 var(--ds-step--1) var(--ds-font-mono); letter-spacing:var(--ds-tracking-label); text-transform:uppercase; color:var(--ds-color-ink); }
+.map-note p { margin:0; }
+body[data-map-state="off"] .mapwrap { background:var(--ds-color-sunken); }
+body[data-map-state="off"] .maptools, body[data-map-state="off"] .legend, body[data-map-state="off"] #pick-hint { display:none; }
 .legend { position:absolute; left:var(--ds-space-3); bottom:calc(var(--ds-space-5) + var(--ds-space-2)); z-index:4; display:flex; flex-wrap:wrap; gap:var(--ds-space-1) var(--ds-space-3); max-width:calc(100% - var(--ds-space-6) * 2.5); background:var(--ds-color-raised); border:var(--ds-line-hair) solid var(--ds-color-hair); padding:var(--ds-space-1) var(--ds-space-2); }
 .legend .mark { font-size:var(--ds-step--1); }
 .hovercard { position:absolute; left:0; top:0; z-index:8; pointer-events:none; max-width:calc(var(--ds-measure-tile) * 1.05); background:var(--ds-color-raised); border:var(--ds-line-hair) solid var(--ds-color-ink); padding:var(--ds-space-2) var(--ds-space-3); font-size:var(--ds-step--1); line-height:1.4; animation:fade-in var(--t-fast) var(--ease); }

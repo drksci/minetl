@@ -4,7 +4,9 @@
 // A missing file, a missing or non-public token, or "maplibre" gives MapLibre with the
 // OpenStreetMap raster style (desaturated, and inverted in dark mode, so the basemap stays
 // achromatic). If Mapbox fails to start (bad or restricted token, CDN down), the map falls
-// back to MapLibre instead of leaving the page blank.
+// back to MapLibre instead of leaving the page blank. If no map can start at all (no WebGL, the
+// library cannot load), createMap rejects and every other export here is a no-op: the explorer
+// keeps its facets, results, search and drawer without a map (getView then reports the whole world).
 //
 // Mapbox terms (docs/research/mapbox-terms.md, PT 1.5, 1.6, 1.9, 1.10): Mapbox content is
 // DISPLAY ONLY. Nothing here may read pixels or elevation from Mapbox tiles (no
@@ -332,12 +334,20 @@ async function start(kind, container, bounds, token) {
   return m;
 }
 
+// WebGL is what both libraries draw with; without it neither can start (no point loading them).
+export function webglSupported() {
+  try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl") || c.getContext("experimental-webgl"))); }
+  catch { return false; }
+}
+
 // Create the map fitted to extent [x0, y0, x1, y1]; resolves once the points layers exist.
 // `entryZoom`: below this zoom the entry view (dots and state cards) shows instead of clusters.
+// Rejects when no map can start (the caller carries on without one).
 export function createMap(container, { extent, entryZoom: ez } = {}) {
   if (ez) entryZoom = ez;
   const bounds = extent ? [[extent[0], extent[1]], [extent[2], extent[3]]] : undefined;
   ready = (async () => {
+    if (!webglSupported()) throw Object.assign(new Error("WebGL is not available in this browser"), { code: "no-webgl" });
     const cfg = await readConfig();
     if (cfg.map === "mapbox" && typeof cfg.mapboxToken === "string" && cfg.mapboxToken.startsWith("pk.")) {
       try { return await start("mapbox", container, bounds, cfg.mapboxToken); }
@@ -352,25 +362,29 @@ export function createMap(container, { extent, entryZoom: ez } = {}) {
 // explorer's columns, s = status).
 export const setPoints = (geojson) => {
   data = geojson;
+  if (!map) return;
   if (isEntry()) { map.getSource("dots").setData(data); dirty = { dots: false, sites: true }; }
   else { clearClusters(); map.getSource("sites").setData(data); dirty = { dots: true, sites: false }; }
 };
 const ease = () => (still.matches ? { animate: false } : { duration: 500 });
-export const fit = (bounds, { animate = false, padding = 30, maxZoom = 13 } = {}) => map.fitBounds(bounds, { padding, maxZoom, ...(animate ? ease() : { animate: false }) });
-export const setView = ({ center, zoom }, animate = false) => (animate ? map.easeTo({ center, zoom, ...ease() }) : map.jumpTo({ center, zoom }));
-export const getView = () => view();
+export const fit = (bounds, { animate = false, padding = 30, maxZoom = 13 } = {}) => map && map.fitBounds(bounds, { padding, maxZoom, ...(animate ? ease() : { animate: false }) });
+export const setView = ({ center, zoom }, animate = false) => (!map ? undefined : animate ? map.easeTo({ center, zoom, ...ease() }) : map.jumpTo({ center, zoom }));
+// with no map, the "view" is the whole world, so every matching site is listed
+export const getView = () => (map ? view() : { bbox: [-180, -90, 180, 90], center: [0, 0], zoom: 0 });
 export const resize = () => map && map.resize();
 export const onSiteClick = (fn) => { clickFn = fn; };
 export const onSiteHover = (fn) => { hoverFn = fn; };
 export const onClusterHover = (fn) => { clusterHoverFn = fn; };
 export const onView = (fn) => { viewFn = fn; };
 export const mapProvider = () => provider;
-export const project = ([lon, lat]) => map.project([lon, lat]);
-export const container = () => map.getContainer();
+export const project = ([lon, lat]) => (map ? map.project([lon, lat]) : { x: 0, y: 0 });
+export const container = () => (map ? map.getContainer() : null);
+export const hasMap = () => !!map;
 
 // Region cards for the entry view: [{ lon, lat, el }]. The app builds the elements.
 export function setEntryCards(cards) {
   for (const m of entryMarkers) m.remove();
+  if (!map) { entryMarkers = []; return; }
   entryMarkers = cards.map((c) => new lib.Marker({ element: c.el, anchor: "center" }).setLngLat([c.lon, c.lat]));
   if (isEntry()) for (const m of entryMarkers) m.addTo(map);
   entryShown = isEntry();
@@ -514,6 +528,7 @@ function placeHandles(r) {
 
 // Tool on: resolves with { lon, lat } for a click, or { lon, lat, km } for a drawn radius.
 export function pickPoint() {
+  if (!map) return Promise.reject(new Error("no map"));
   cancelPick();
   map.getCanvas().style.cursor = "crosshair";
   return new Promise((resolve, reject) => { picking = { resolve, reject }; });
