@@ -73,7 +73,7 @@ by directory so they do not collide; the limit on work in progress counts per tr
 
 | | Track A: data | Track B: site |
 |---|---|---|
-| Owns | `src/ama/` (except `explore.py`), `catalog/`, `data/`, `tests/` for data, `sync.yml` and data workflows | `site/`, `apps/web/`, `src/ama/explore.py`, `src/ama/pages.py`, `scripts/build_site.sh`, `tests/ui_smoke.mjs`, `deploy.yml` |
+| Owns | `src/ama/` (except `explore.py`), `catalog/`, `data/`, `tests/` for data, `sync.yml` and data workflows | `site/`, `apps/web/`, `src/ama/explore.py`, `src/ama/pages.py`, `tests/ui_smoke.mjs`, `deploy.yml` |
 | Session | Sonnet, medium; lead reviews harmonisation and the licence gate | Opus, high |
 
 **Contract between them.** The site reads gold only through `data/gold/index.json` and
@@ -199,6 +199,9 @@ slices:** a chat over the map that builds saved portfolios ("explorable mines wi
 Cairns") with per-site facts, the tier clause and whatever analysis exists, requesting the rest.
 Depends on A2 (workings scale), A1.3 (features), H5 (embeddings), IM1 to IM4 and T9 (parked).
 Design: Opus, high (done in SPEC-APP); build: Sonnet, medium to high per slice.
+State (2026-12-16): slice 1 shipped as R4; slices 2 and 7's index pages as R5a, R5b-1 and D87 (open: the drawer's
+Share and old `#/site/` links to the site page; the data section); **slice 3 built** (branch `claude/app-slice-3`,
+`docs/handoffs/2026-12-16-app-slice-3.md`), not released; slice 4 next; slices 5 and 6 wait on the owner's Access setup.
 
 ## Backlog: specified, parked, not started
 

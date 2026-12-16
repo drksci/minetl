@@ -1,9 +1,11 @@
 // The landing page: prerendered at build time to dossier-ama.html and complete without JavaScript.
 // Its numbers are a JSON file written by `python -m ama.pages` (docs/SPEC-APP.md section 4); this
-// file only renders them. The explorer, sources, data and about pages are the unchanged explorer
-// (static files), so they are plain links, not router links.
-import { createFileRoute } from '@tanstack/react-router'
+// file only renders them. The explorer is a route of the app (slice 3), reached by client navigation;
+// its sources, data and about pages are the explorer's own (#/sources, #/data, #/about). Region and
+// commodity pages are static files, so those stay plain links.
+import { Link, createFileRoute } from '@tanstack/react-router'
 import summary from '../../public/dossier-ama-assets/data/pages/summary.json'
+import appCss from '../styles/app.css?url'
 
 const nf = new Intl.NumberFormat('en-AU')
 const CANONICAL = 'https://drksci.com/dossier-ama'
@@ -20,7 +22,7 @@ export const Route = createFileRoute('/dossier-ama')({
       { title: 'Abandoned Mines Atlas' },
       { name: 'description', content: `${nf.format(summary.sites)} abandoned, closed and historic mine sites from open government data, on one map.` },
     ],
-    links: [{ rel: 'canonical', href: CANONICAL }],
+    links: [{ rel: 'stylesheet', href: appCss }, { rel: 'canonical', href: CANONICAL }],
     scripts: [{ children: FORWARD_OLD_HASH }],
   }),
   component: Landing,
@@ -39,10 +41,10 @@ function Landing() {
           <span className="brand-name">Abandoned Mines Atlas</span>
         </a>
         <nav aria-label="Main">
-          <a href="/dossier-ama-explore">Explorer</a>
-          <a href="/dossier-ama-explore#/sources">Sources</a>
-          <a href="/dossier-ama-explore#/data">Data</a>
-          <a href="/dossier-ama-explore#/about">About</a>
+          <Link to="/dossier-ama-explore">Explorer</Link>
+          <Link to="/dossier-ama-explore" hash="/sources">Sources</Link>
+          <Link to="/dossier-ama-explore" hash="/data">Data</Link>
+          <Link to="/dossier-ama-explore" hash="/about">About</Link>
         </nav>
       </header>
       <main>
@@ -51,7 +53,7 @@ function Landing() {
           A map of abandoned, closed and historic mine sites, harmonised from open government datasets into one open dataset.
           Each site keeps its source records, licence and attribution, so you can see where every fact came from.
         </p>
-        <a className="cta" href="/dossier-ama-explore">Open the explorer</a>
+        <Link className="cta" to="/dossier-ama-explore">Open the explorer</Link>
 
         <ul className="stats" aria-label="The atlas in numbers">
           <li><span className="n">{nf.format(summary.sites)}</span><span className="label">Sites on the map</span></li>
@@ -92,15 +94,15 @@ function Landing() {
 
         <h2>The data</h2>
         <ul className="more">
-          <li><a href="/dossier-ama-explore#/sources">Licences and sources</a></li>
-          <li><a href="/dossier-ama-explore#/data">Download the data</a></li>
-          <li><a href="/dossier-ama-explore#/about">About this atlas</a></li>
+          <li><Link to="/dossier-ama-explore" hash="/sources">Licences and sources</Link></li>
+          <li><Link to="/dossier-ama-explore" hash="/data">Download the data</Link></li>
+          <li><Link to="/dossier-ama-explore" hash="/about">About this atlas</Link></li>
         </ul>
       </main>
       <footer>
         <p>
           Mine sites and mineral occurrences harmonised from open government datasets, each CC BY 4.0; attribution for every source is on the{' '}
-          <a href="/dossier-ama-explore#/sources">licences and sources</a> page. Not for navigation or safety decisions: old workings are dangerous and positions can be wrong.{' '}
+          <Link to="/dossier-ama-explore" hash="/sources">licences and sources</Link> page. Not for navigation or safety decisions: old workings are dangerous and positions can be wrong.{' '}
           <a href="https://drksci.com">drksci.com</a>
         </p>
       </footer>

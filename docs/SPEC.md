@@ -99,8 +99,7 @@ data/gold/index.json, sources.json, site_members.parquet, points/{legacy,all}.js
 data/gold/sites/<country>/<admin1>.parquet
 data/gold/features/<country>/<admin1>.parquet     workings and hazards, linked to sites (section 9)
 catalog/pending/                  (when present) sources not ready to build; inert, read by no loader
-site/index.html                   static explorer; site/data -> ../data (symlink)
-scripts/build_site.sh             unused since SPEC-APP slice 1 (kept until slice 3); apps/web builds the deployable
+site/index.html                   the explorer's markup (rendered by the app's /dossier-ama-explore route); site/data -> ../data (symlink)
 apps/web/                         the app (SPEC-APP): TanStack Start on one Worker with static assets
 apps/web/wrangler.jsonc           the Worker's configuration, routes in env.production
 src/ama/pages.py                  writes apps/web/public/ from gold, site/ and catalog/dossiers.yaml

@@ -23,7 +23,8 @@ export default defineConfig({
         // the Worker only ever receives /dossier-ama* (production routes); / belongs to drksci.com
         filter: ({ path }) => path.startsWith('/dossier-ama'),
       },
-      pages: [{ path: '/dossier-ama' }],
+      // the landing page and the explorer's shell (the explorer itself starts in the browser)
+      pages: [{ path: '/dossier-ama' }, { path: '/dossier-ama-explore' }],
     }),
     viteReact(),
   ],

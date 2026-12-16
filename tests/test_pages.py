@@ -93,16 +93,49 @@ def test_headers_cover_every_file_once_and_never_overlap(two_runs):
     assert not [1 for pat, _ in rules if match(pat, f"/{assets}/_app/x") and not pat.endswith("_app/*")]
 
 
-def test_explorer_page_points_at_the_assets_and_moves_a_query_into_its_hash(two_runs):
+def test_explorer_shell_is_site_index_html_element_for_element(two_runs):
+    """The app's explorer route renders data/pages/explorer.json (SPEC-APP slice 3): the body of
+    site/index.html, top-level element by element, with nothing dropped but the module script."""
     d = pages.dossier()
-    html = (two_runs[0] / f"dossier-{d['name']}-explore.html").read_text()
+    shell = json.loads((two_runs[0] / d["assets"] / "data" / "pages" / "explorer.json").read_text())
     src = (config.ROOT / "site" / "index.html").read_text()
-    for ref in ("tokens.css", "app.css", "app.js"):
-        assert f'"{d["assets"]}/explore/{ref}"' in html and f'"{ref}"' not in html
-    assert html.replace(pages.QUERY_SHIM, "").replace(f'{d["assets"]}/explore/', "") == src
+    assert shell["v"] == 1 and shell["title"] and shell["description"] and shell["body"].get("data-route") == "atlas"
+    body = src[src.index(">", src.index("<body")) + 1:src.index("</body>")]
+    rebuilt = "".join(
+        "<" + e["tag"] + "".join(f' {k}="{v}"' if v else f" {k}" for k, v in e["attrs"].items()) + ">" + e["html"] + f"</{e['tag']}>"
+        for e in shell["elements"])
+    squash = lambda t: re.sub(r">\s+<", "><", t).strip()
+    assert squash(rebuilt) + '<script type="module" src="app.js"></script>' == squash(body)
+    # the page itself is the app's prerendered route now; no copy of it is written
+    assert not (two_runs[0] / f"dossier-{d['name']}-explore.html").exists()
+    assert not (two_runs[0] / d["assets"] / "explore" / "index.html").exists()
     # copies of the explorer's files, unchanged
-    for name in ("app.js", "db.js", "map.js", "index.html"):
+    for name in ("app.js", "db.js", "map.js", "app.css", "tokens.css"):
         assert (two_runs[0] / d["assets"] / "explore" / name).read_bytes() == (config.ROOT / "site" / name).read_bytes()
+
+
+@pytest.mark.parametrize("html, why", [
+    ('<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"></head>'
+     '<body><div>x</div><script>alert(1)</script><script type="module" src="app.js"></script></body></html>', "script"),
+    ('<html><head><title>t</title><script src="x.js"></script></head><body><div>x</div></body></html>', "head"),
+    ('<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="more.css"></head>'
+     '<body><div>x</div><script type="module" src="app.js"></script></body></html>', "stylesheets"),
+    ('<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"></head>'
+     '<body>loose text<div>x</div><script type="module" src="app.js"></script></body></html>', "text"),
+])
+def test_explorer_shell_refuses_what_the_route_would_drop(html, why):
+    with pytest.raises(ValueError):
+        pages.explorer_shell(html)
+
+
+def test_explorer_shell_keeps_nesting_void_elements_and_entities():
+    html = ('<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"></head>'
+            '<body data-x="1"><div class="a" hidden><div><input id="q"><br></div>&amp; <b>x</b></div>\n<p>y</p>'
+            '<script type="module" src="app.js"></script></body></html>')
+    s = pages.explorer_shell(html)
+    assert s["body"] == {"data-x": "1"}
+    assert [(e["tag"], e["attrs"], e["html"]) for e in s["elements"]] == [
+        ("div", {"class": "a", "hidden": ""}, '<div><input id="q"><br></div>&amp; <b>x</b>'), ("p", {}, "y")]
 
 
 def test_map_config_is_maplibre_unless_a_public_token_is_supplied(monkeypatch):

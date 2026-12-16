@@ -489,3 +489,22 @@ No site id is bundled into the Worker (the `canonical.json` lookup is gone). Par
 at most, keyed by edition and path). The `<assets>` folder is `<base>-assets`, as in the registry. A static file matching
 a site URL is served before the Worker runs, so the data step must write no site HTML files. Slugs beginning `vip` are
 never site pages.
+
+**Slice 3, as built (2026-12-16).** The explorer is the route `src/routes/dossier-ama-explore.tsx`, prerendered to
+`dossier-ama-explore.html` beside the landing page. Its markup stays in `site/index.html`, the one source:
+`ama.pages` reads it with the standard library's HTML parser into `<assets>/data/pages/explorer.json` (title,
+description, the body's attributes, each top-level body element with its inner HTML byte for byte), and the route
+renders those elements as direct children of `<body>` (the explorer's CSS keys on `body[data-route]` and
+`body > …`), with `data-route` set from the route's `staticData`. `ama.pages` refuses a `site/index.html` that holds
+anything the route would drop (another script, another stylesheet, other head content, loose text). After React has
+hydrated, the route adds the unchanged `site/app.js` (copied to `<assets>/explore/`) as a module script in `<head>`,
+once per document; it is `modulepreload`ed, so it downloads while React loads. Measured locally (headless Chromium,
+static server, six alternating loads each): navigation to first points, median 842 ms before and 914 ms after;
+to facets ready, 2,129 and 2,327 ms. The `?query` to `#/?query` move is an inline head script (and the same function
+on a client navigation). Stylesheets: each route links its own (`src/styles/app.css` for the landing page,
+`site/app.css` for the explorer, both content-hashed now), because the two style the same elements; React 19 never
+removes a stylesheet it inserted, so the explorer takes the landing page's out when it is reached by client
+navigation, and leaving the explorer (back to the landing page) reloads the page (`onLeave`), since the explorer
+never releases its map, worker and listeners. Not changed in this slice: old `#/site/<id>` links still forward to
+the explorer (`?sel=`), not to the site page (slice 2's remainder, with the drawer's Share, both in `site/` and the
+smoke test). `scripts/build_site.sh` is deleted, as section 4 planned.
