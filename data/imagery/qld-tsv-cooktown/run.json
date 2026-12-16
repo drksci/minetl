@@ -1,0 +1,32 @@
+{
+ "as_of": "2026-12-16",
+ "roles": {
+  "current": {
+   "bytes": 60754995,
+   "captured": 80,
+   "none_clear": 20,
+   "reads": 222,
+   "reused": 0,
+   "scenes": 3383,
+   "searches": 6,
+   "window": [
+    "2024-12-16",
+    "2026-12-16"
+   ]
+  },
+  "earliest": {
+   "bytes": 4270219,
+   "captured": 100,
+   "none_clear": 0,
+   "reads": 106,
+   "reused": 0,
+   "scenes": 2263,
+   "searches": 6,
+   "window": [
+    "1986-01-01",
+    "1995-12-31"
+   ]
+  }
+ },
+ "sites": 100
+}
