@@ -112,16 +112,24 @@ jobs:
           path: ${{ runner.temp }}/imagery-cogs
           retention-days: 30
           if-no-files-found: ignore
+      - name: Keep data/imagery as a run artifact (a failed push never loses a paid reading)
+        if: always() && steps.capture.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagery-data-${{ github.run_id }}
+          path: data/imagery
+          retention-days: 30
+          if-no-files-found: ignore
       - name: Summary
         if: always()
         run: |
           {
             echo "### Imagery ${SELECTION}"
             echo '```'
-            cat "$RUNNER_TEMP/select.txt" 2>/dev/null | head -8
-            cat "$RUNNER_TEMP/capture.txt" 2>/dev/null | tail -4
-            cat "$RUNNER_TEMP/terrain.txt" 2>/dev/null | tail -3
-            cat "$RUNNER_TEMP/analyse.txt" 2>/dev/null
+            cat "$RUNNER_TEMP/select.txt" 2>/dev/null | head -8 || true
+            cat "$RUNNER_TEMP/capture.txt" 2>/dev/null | tail -4 || true
+            cat "$RUNNER_TEMP/terrain.txt" 2>/dev/null | tail -3 || true
+            cat "$RUNNER_TEMP/analyse.txt" 2>/dev/null || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Open a pull request with the list, the records and the previews
@@ -136,6 +144,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git commit -m "Imagery: ${SELECTION} from run ${GITHUB_RUN_ID}"
-          git push origin "$branch"
+          # 200+ previews and the scene records in one pack: the default HTTP post buffer gave HTTP 400 (run 49794739435)
+          git -c http.postBuffer=524288000 push origin "$branch"
           gh pr create --base main --head "$branch" --title "Imagery: ${SELECTION} from run ${GITHUB_RUN_ID}" \
             --body "Site list, chip and terrain provenance records and previews under data/imagery/ from Digital Earth Australia and Geoscience Australia (CC BY 4.0), and any AI readings (analysis.jsonl: inferred, uncalibrated). COGs: run artifact imagery-cogs-${GITHUB_RUN_ID}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
