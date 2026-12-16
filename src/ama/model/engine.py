@@ -1088,15 +1088,17 @@ def _core(run: Run, row, subj, kind, ns):
 
 
 def _result(run: Run, staged: pa.Table, rows) -> MappedTable:
+    # a party's name is the most frequent spelling (ties: the first in sort order); set before the entity tables are
+    # built from run.ent, or every party is written with a null name
+    for p in (run.ent.get("party") or {}).values():
+        names_ = p.pop("_names", {})
+        if names_:
+            p["name"] = sorted(names_.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
     ents = {}
     for k, d in run.ent.items():
         schema = S.entity_schema(k, run.reg)
         key = schema.names[0]
         ents[k] = S.table([{n: r.get(n) for n in schema.names} for r in d.values()], schema, [key])
-    for p in (run.ent.get("party") or {}).values():  # the most frequent spelling (ties: the first in sort order)
-        names_ = p.pop("_names", {})
-        if names_:
-            p["name"] = sorted(names_.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
     rec_schema = S.RECORD.append(pa.field("row_hash", pa.string()))
     return MappedTable(
         run.product, run.key, S.table(run.stm, S.STATEMENT, S.STATEMENT_KEY), ents, S.table(run.rel, S.RELATION, S.RELATION_KEY),
