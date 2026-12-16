@@ -16,6 +16,7 @@ import { renderCrumbs, wireJump, renderRadius, stateCards, updateStateCards, clo
 import { Loader, induction } from "./stope.js";
 import { initPanels, setCounts as setBandCounts, peek } from "./panels.js";
 import { matchOf, hl, hit } from "./match.js";
+import { loadLabels, labelProps } from "./labels.js";
 
 const ENTRY_ZOOM = 4.6;   // below this the map shows the entry view: every site as a dot, a card per state
 let index, sources, conn = null, dbPromise = null;
@@ -425,6 +426,8 @@ async function init() {
     const L = await ready.engine;
     X = { ...L.cols, name: L.name, ids: L.ids }; meta = L.meta;
     features = X.ids.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [X.lon[i], X.lat[i]] }, properties: { ama_id: "AMA-" + id, i, s: meta.status.values[X.status[i]] } }));
+    // site labels at site zoom: their file is fetched only when the reader first zooms that far (map.js)
+    if (ex && ex.labels) M.setSiteLabels(() => loadLabels(`${DATA}gold/${ex.labels.path}`).then((L) => (row, imageId) => labelProps(L, row, X.name[row], X.kind[row], imageId)));
     const all = await runQuery({ legacy: false }, null, "name", { latest: false });
     // how many sites have each optional field: "known for N of M", counted from the data only
     // (owner: nothing source- or region-specific in facets; where a value comes from is shown

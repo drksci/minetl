@@ -23,6 +23,19 @@ const TOKEN = process.env.MAPBOX_PUBLIC_TOKEN || "";
 const redact = (t) => (TOKEN ? String(t).split(TOKEN).join("***") : String(t));
 const check = (ok, msg) => { console.log(`${ok ? "ok  " : "FAIL"} ${redact(msg)}`); if (!ok) failures++; };
 const MAPBOX_HOST = /(^|\.)mapbox\.com$/i;
+// Without network access to the CDNs (a sandbox), AMA_CDN_DIR answers them from local npm copies and turns on
+// software WebGL, as scripts/explorer_harness.mjs does; CHROMIUM_PATH picks the browser binary.
+const CDN = process.env.AMA_CDN_DIR;
+async function launch() {
+  const h = CDN ? await import(path.join(root, "scripts/explorer_harness.mjs")) : null;
+  const b = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), ...(h ? { args: h.WEBGL } : {}) });
+  if (h) {
+    const newContext = b.newContext.bind(b);
+    b.newContext = async (o) => { const c = await newContext(o); await h.routeCdn(c, { dir: CDN }); return c; };
+    b.newPage = async (o) => (await b.newContext(o)).newPage();
+  }
+  return b;
+}
 
 // `aliases` maps a URL prefix to another directory (the development tree has no dossier-ama-assets/
 // folder: its data is served from data/ at the path the built layout uses). A path with no extension
@@ -235,6 +248,53 @@ async function checkPanels(browser, baseUrl, errors) {
   const stored = await phoneLayout({ "ama.rail": "closed", "ama.side": "closed", "ama.railW": "420", "ama.sideW": "700" });
   check(JSON.stringify(plain) === JSON.stringify(stored) && [...plain.gutters, ...plain.bands].every((x) => x === "hidden") && plain.wide1 <= 0 && plain.wide2 <= 0,
     `phone 390x844: sheets unchanged by stored desktop panel state, no edge handles or bands (filters sheet ${plain.rail}, results sheet ${plain.side})`);
+}
+
+// Site labels at site zoom (ROADMAP R2.4): the label file is fetched only when the reader first zooms to sites;
+// then the sites in view are labelled (name and fine-stroke symbols where the basemap has glyphs, symbols alone
+// where it has none, as MapLibre's fallback here), and where labels collide the most significant site stays.
+async function checkSiteLabels(browser, baseUrl, errors) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ama.induction.v1", "1"); } catch { /* storage blocked */ } });
+  const pg = await ctx.newPage();
+  pg.on("pageerror", (e) => errors.push(`labels: ${e}`));
+  const asked = [];
+  pg.on("request", (r) => { if (/explore\/labels\.json/.test(r.url())) asked.push(r.url()); });
+  const u = new URL(baseUrl); u.hash = "#/?v=146.2570,-20.0790,9.00";   // Charters Towers, below site zoom
+  await pg.goto(u.href);
+  await pg.waitForSelector("body[data-ready='1']", { timeout: 120000 });
+  if (!(await pg.evaluate(() => !!window.amaMap))) { await ctx.close(); return; }   // no map, no labels (the DOM check covers that path)
+  await pg.waitForTimeout(500);
+  check(asked.length === 0, "site labels: the label file is not fetched below site zoom");
+  const plan = await pg.evaluate(async () => {
+    const M = await import(new URL("map.js", document.querySelector('script[type="module"]').src).href);
+    const t = M.planSiteLabels({ glyphs: true, font: ["DIN Pro Medium"], ink: "#0c0c0b", paper: "#ffffff" }), s = M.planSiteLabels({ glyphs: false });
+    return { zoom: M.LABEL_ZOOM, min: t.minzoom, field: JSON.stringify(t.layout["text-field"]), sort: JSON.stringify(t.layout["symbol-sort-key"]), font: JSON.stringify(t.layout["text-font"]),
+      halo: t.paint["text-halo-color"], anchors: JSON.stringify(t.layout["text-variable-anchor"]), icon: JSON.stringify(s.layout["icon-image"]), iconText: "text-field" in s.layout, room: M.roomLayer().layout["icon-allow-overlap"] };
+  });
+  check(plan.min === plan.zoom && plan.zoom >= 13 && plan.field.includes('"format"') && plan.field.includes('"image"') && plan.sort === '["get","k"]' && plan.font === '["DIN Pro Medium"]' && plan.halo === "#ffffff",
+    `site labels plan: from zoom ${plan.zoom} (after clusters end), name and symbols with text in the style's font with paper halos, most significant placed first`);
+  check(plan.anchors === '["left","right"]' && plan.icon === '["get","i0"]' && !plan.iconText && plan.room === true,
+    "site labels plan: left or right of the point; without glyphs the first symbol alone; every ring keeps labels off it");
+  await pg.evaluate(() => window.amaMap.jumpTo({ center: [146.257, -20.079], zoom: 14.4 }));
+  await pg.waitForFunction(() => Number(document.body.dataset.labelSites || 0) > 0, null, { timeout: 30000 }).catch(() => {});
+  await pg.evaluate(() => new Promise((r) => { window.amaMap.once("idle", r); window.amaMap.triggerRepaint(); setTimeout(r, 10000); }));
+  const v = await pg.evaluate(() => {
+    const m = window.amaMap, mode = document.body.dataset.siteLabels, n = Number(document.body.dataset.labelSites || 0);
+    const drawn = m.queryRenderedFeatures({ layers: ["site-labels"] }).map((f) => f.properties);
+    const all = m.querySourceFeatures("labels").map((f) => f.properties);
+    const box = m.getContainer().getBoundingClientRect();
+    // the most significant labelled site well inside the view
+    const inner = m.querySourceFeatures("labels").filter((f) => { const p = m.project(f.geometry.coordinates); return f.properties.w > 0 && p.x > box.width * 0.2 && p.x < box.width * 0.8 && p.y > box.height * 0.2 && p.y < box.height * 0.8; })
+      .sort((a, b) => a.properties.k - b.properties.k);
+    return { mode, n, drawn: drawn.length, ids: drawn.map((p) => p.ama_id), top: inner[0] && inner[0].properties.ama_id, labelled: all.filter((p) => p.w > 0).length };
+  });
+  check(v.n > 0 && v.drawn > 0 && v.labelled > 0 && asked.length === 1, `site labels at zoom 14.4 over Charters Towers: ${v.drawn} drawn of ${v.n} sites in and around the view (${v.mode}); the label file fetched once`);
+  check(v.top && v.ids.includes(v.top), `site labels: the most significant site in view keeps its label (${v.top})`);
+  await pg.evaluate(() => window.amaMap.jumpTo({ zoom: 10 }));
+  await pg.evaluate(() => new Promise((r) => { window.amaMap.once("idle", r); setTimeout(r, 5000); }));
+  check(await pg.evaluate(() => window.amaMap.queryRenderedFeatures({ layers: ["site-labels"] }).length === 0), "site labels: none below site zoom");
+  await ctx.close();
 }
 
 // Light by default (owner, R2.1): the first render is light even when the OS prefers dark.
@@ -468,7 +528,7 @@ async function checkStatusWords(browser, baseUrl, errors) {
 
 async function run(label, baseUrl, opts = {}) {
   console.log(`\n== ${label}: ${baseUrl}`);
-  const browser = await chromium.launch();
+  const browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [], failed = [];
   // config.json is optional (site/ has none and means MapLibre), so its 404 is expected, in the
@@ -730,6 +790,7 @@ async function run(label, baseUrl, opts = {}) {
   await checkPanels(browser, baseUrl, errors);
   await checkMatchAndRadius(browser, baseUrl, errors);
   await checkStatusWords(browser, baseUrl, errors);
+  await checkSiteLabels(browser, baseUrl, errors);
 
   // Phone: the map fills the screen, filters and results are sheets, the drawer a full sheet;
   // nothing may scroll sideways in any of those states.
@@ -839,7 +900,7 @@ dev.close();
 
 const built = await serve(dist);
 {
-  const browser = await chromium.launch();
+  const browser = await launch();
   await checkLanding(browser, `http://127.0.0.1:${built.address().port}`);
   await browser.close();
 }

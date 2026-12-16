@@ -72,13 +72,15 @@ export async function routeCdn(ctx, { dir = CDN_DIR } = {}) {
     if (pkg === "@duckdb/duckdb-wasm" && rest === "+esm") return file(route, path.join(dir, "duckdb-esm.mjs"));
     return file(route, path.join(dir, "node_modules", pkg, rest));
   });
+  // Playwright runs the route registered last first, so the catch-all for Mapbox hosts goes before the one
+  // that serves Mapbox GL JS itself (in the other order every api.mapbox.com request, the library included, got 401)
+  await ctx.route(/^https:\/\/[a-z0-9.-]*\.?(tiles\.)?mapbox\.com\//, (route) => route.fulfill({ status: 401, body: "" }));
   await ctx.route(/^https:\/\/api\.mapbox\.com\//, (route) => {
     const u = new URL(route.request().url());
     const m = /^\/mapbox-gl-js\/v[^/]+\/(mapbox-gl\.(?:js|css))$/.exec(u.pathname);
     if (m) return file(route, path.join(dir, "node_modules/mapbox-gl/dist", m[1]));
     return route.fulfill({ status: 401, contentType: "application/json", body: "{\"message\":\"Not Authorized - Invalid Token\"}" });
   });
-  await ctx.route(/^https:\/\/[a-z0-9.-]*\.?(tiles\.)?mapbox\.com\//, (route) => route.fulfill({ status: 401, body: "" }));
   await ctx.route(/^https:\/\/tile\.openstreetmap\.org\//, (route) => route.fulfill({ status: 200, contentType: "image/png", body: BLANK_PNG }));
 }
 

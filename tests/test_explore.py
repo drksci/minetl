@@ -120,3 +120,56 @@ def test_explore_deterministic_and_order_independent():
     assert a["admin1"]["values"] == ["AU-QLD", None] and a["admin1"]["names"] == ["Queensland", None]
     assert [v["code"] for v in a["commodity"]["values"]] == ["AU", "XYZ"]   # CU is only on the overseas site
     assert a["commodity"]["n"] == [0, 2] and a["commodity"]["v"] == [0, 1]
+
+
+def test_committed_labels_file_is_current():
+    """The map's site labels (ROADMAP R2.4) are what `python -m ama.explore` writes from the committed gold."""
+    index, ex_index, _ = _load()
+    files = [str(GOLD / e["path"]) for e in index["sites"]]
+    sites = duckdb.connect().sql(f"SELECT * FROM read_parquet({files!r})").to_arrow_table()
+    fresh = explore.labels(sites, explore.workings_summary(GOLD))
+    assert ex_index["labels"] == {"path": "explore/labels.json", "n": fresh["n"]}
+    assert fresh == json.loads((GOLD / ex_index["labels"]["path"]).read_text()), "data/gold/explore/labels.json is stale: run `python -m ama.explore`"
+
+
+def test_labels_rows_and_ranks():
+    """Rows point into all.json in its order, ranks are a permutation, and every working names a kind."""
+    _, ex_index, ex = _load()
+    lb = json.loads((GOLD / ex_index["labels"]["path"]).read_text())
+    n = lb["n"]
+    assert len(lb["i"]) == len(lb["r"]) == len(lb["w"]) == n > 0
+    assert lb["i"] == sorted(set(lb["i"])) and lb["i"][-1] < ex["n"]
+    assert sorted(lb["r"]) == list(range(n))
+    for w in lb["w"]:
+        for e in filter(None, w.split(",")):
+            k, c, d = e.split(":")
+            assert 0 <= int(k) < len(lb["kinds"]) and int(c) >= 0 and (d == "" or float(d) >= 0)
+    assert lb["kinds"][:3] == ["shaft", "decline", "adit"]
+
+
+def _tiny(rows: list[tuple]) -> pa.Table:
+    cols = ("ama_id", "name", "country", "depth_m", "length_m", "size_class")
+    return pa.table({c: [r[k] for r in rows] for k, c in enumerate(cols)})
+
+
+def _ws(ama_id, wt, stated=None, positioned=0, depth=None, presence="PRESENT", realm="UNDERGROUND"):
+    return {"ama_id": ama_id, "working_type": wt, "realm": realm, "stated_presence": presence, "stated_count": stated,
+            "positioned_count": positioned, "positioned_count_nearest": 0, "min_depth_m": depth, "max_depth_m": depth, "remediated_count": 0}
+
+
+def test_labels_rank_and_text_rules():
+    """Deep underground workings outrank a deep deposit with nothing to see; a shaft carries the site's depth when none
+    of its own is recorded; an absent working is not drawn; a site with nothing to say has no row."""
+    sites = _tiny([("AMA-A", "Deep shaft", "AU", 300.0, None, None), ("AMA-B", "Deep deposit", "AU", 900.0, None, None),
+                   ("AMA-C", "Shallow pits", "AU", None, None, None), ("AMA-D", "Nothing", "AU", None, None, None),
+                   ("AMA-E", "Outside", None, 50.0, None, None)])
+    summary = {"AMA-A": [_ws("AMA-A", "SHAFT", stated=3), _ws("AMA-A", "ADIT", positioned=2), _ws("AMA-A", "DECLINE", presence="ABSENT")],
+               "AMA-C": [_ws("AMA-C", "PIT", stated=4, realm="SURFACE")]}
+    lb = explore.labels(sites, summary)
+    kinds = lb["kinds"]
+    rows = {lb["i"][k]: (lb["r"][k], lb["w"][k]) for k in range(lb["n"])}
+    assert set(rows) == {0, 1, 2}  # D says nothing; E has no country and is not in all.json
+    assert rows[0][1] == f"{kinds.index('shaft')}:3:300,{kinds.index('adit')}:2:"
+    assert rows[2][1] == f"{kinds.index('opencut')}:4:"
+    assert rows[1][1] == ""
+    assert rows[0][0] < rows[2][0] < rows[1][0]  # tier 1, then surface workings (tier 4), then unranked
