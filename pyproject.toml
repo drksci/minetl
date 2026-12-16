@@ -31,6 +31,10 @@ imagery = [
     "numpy>=2",
     "pillow>=11",
 ]
+# The AI reading of the chips (scripts/imagery_analyse.py, run only from imagery.yml with `analyse` ticked).
+analyse = [
+    "anthropic>=2.21",
+]
 
 [build-system]
 requires = ["hatchling"]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { esc, LONG_SECTION_ROWS, renderSite, UNKNOWN_BLOCK } from '../../src/site/render'
+import { assetPath, esc, LONG_SECTION_ROWS, renderSite, UNKNOWN_BLOCK } from '../../src/site/render'
 import { fixtures, OPTS } from './fixtures'
 
 const ALL = fixtures()
@@ -228,5 +228,44 @@ describe('the live map band', () => {
     const html = renderSite(byId('AMA-FTJOFWZTZC'), OPTS)
     expect(html).toContain('<div class="livemap" id="livemap" hidden')
     expect(html).toContain('s.onload=function(){try{start(c.mapboxToken)}catch(e){}}')
+  })
+})
+
+describe('imagery', () => {
+  // AMA-AV7MT7WMSC: a real site with synthetic chips and a hand-written reading (tests/fixtures/imagery/display)
+  const p = byId('AMA-AV7MT7WMSC')
+  const html = renderSite(p, OPTS)
+
+  it('shows the two chips from the assets directory, with dates and credits, as a full-width section', () => {
+    expect(html).toContain('<section class="card wide" aria-labelledby="s-imagery"><h2 id="s-imagery">Imagery</h2>')
+    const imgs = html.match(/<img [^>]+>/g) ?? []
+    expect(imgs).toHaveLength(2)
+    expect(imgs[0]).toContain('src="/dossier-ama-assets/imagery/AMA-AV7MT7WMSC/current-')
+    expect(imgs[0]).toContain('loading="lazy"')
+    expect(imgs[1]).toContain('alt="Early satellite image centred on the recorded position of VULCAN TIN, 2 Jul 1988"')
+    expect(html).toContain('<figcaption>Recent: 14 Aug 2026, Sentinel-2C, 10 m pixels<span class="credit">')
+  })
+
+  it('folds the AI reading under a marked summary, with its confidence, basis and the note on safety', () => {
+    const m = /<details class="inferred">(.*?)<\/details>/s.exec(html)
+    expect(m).not.toBeNull()
+    expect(m![1]).toMatch(/^<summary><span class="flag ai">AI reading<\/span>/)
+    expect(m![1]).toContain('Confidence: Medium')
+    expect(m![1]).toContain('Model claude-haiku-5-5, prompt imagery-disturbance-1, read 16 Dec 2026')
+    expect(m![1]).toContain('It says nothing about safety, access or who owns the land.')
+    expect(html).not.toContain('<details class="inferred" open')
+  })
+
+  it('keeps an image inside the assets directory, whatever the payload says', () => {
+    for (const bad of ['/etc/x.jpg', '../x.jpg', 'imagery/../../x.jpg', 'https://evil.example/x.jpg', 'imagery/a/b.svg', 'imagery/a/b.jpg?x=1', 'javascript:x'])
+      expect(assetPath(bad)).toBe('')
+    expect(assetPath('imagery/AMA-1/current-abc.jpg')).toBe('imagery/AMA-1/current-abc.jpg')
+    const evil = structuredClone(p) as any
+    evil.sections.at(-1).blocks[0].items[0].src = 'https://evil.example/x.jpg'
+    evil.sections.at(-1).blocks[0].items[1].alt = '"><script>alert(1)</script>'
+    const out = renderSite(evil, OPTS)
+    expect(out).not.toContain('evil.example')
+    expect(out).not.toContain('<script>alert(1)')
+    expect((out.match(/<img [^>]+>/g) ?? [])).toHaveLength(1)
   })
 })

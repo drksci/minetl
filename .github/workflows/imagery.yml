@@ -6,6 +6,11 @@ name: imagery
 #   - Manual dispatch only; never on a schedule, a push or a pull request (AGENTS rule 3, D15).
 #   - Reads public buckets with range requests, four sites at a time, one STAC search per 1-degree cell.
 #   - Mapbox imagery is never read or stored (D39).
+#   - With `analyse`, each imaged site's two previews and its record facts go to Claude (scripts/imagery_analyse.py,
+#     catalog/imagery/analysis.yaml) for an inferred reading kept in data/imagery/<selection>/analysis.jsonl. With
+#     `dry_run` (the default) that step builds every request and prints the estimated cost but makes no call and does
+#     not see the key. A paid run is capped by `limit` sites and AMA_LLM_MAX_USD (1.00 dollars), and answers are cached
+#     by (images, prompt version, model), so a rerun pays only for sites whose chips changed.
 # Opening the pull request needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull
 # requests" (as evidence.yml).
 on:
@@ -19,6 +24,14 @@ on:
         description: "Most sites to image (the selection is ranked: deepest, longest, largest first)"
         required: false
         default: "100"
+      analyse:
+        description: "Also send each site's chips to Claude for an inferred reading (see dry_run)"
+        type: boolean
+        default: false
+      dry_run:
+        description: "With analyse: estimate the cost and make no API call (untick to spend, capped at AMA_LLM_MAX_USD)"
+        type: boolean
+        default: true
 permissions:
   contents: write
   pull-requests: write
@@ -27,6 +40,7 @@ concurrency:
   cancel-in-progress: false
 env:
   SELECTION: qld-tsv-cooktown
+  AMA_LLM_MAX_USD: "1.00"
 jobs:
   imagery:
     runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
@@ -47,7 +61,7 @@ jobs:
           fi
       # rasterio 1.4.3 brings its own GDAL and PROJ; the runner's MacPorts PROJ (PROJ_DIR in its .env) is for pyproj
       # builds. PROJ_DATA and PROJ_LIB are cleared for the imagery steps so rasterio uses the PROJ data it was built with.
-      - run: uv sync --frozen --group imagery
+      - run: uv sync --frozen --group imagery ${{ inputs.analyse && '--group analyse' || '' }}
       - name: Select the sites (offline, from committed gold)
         env:
           WINDOW: ${{ inputs.window }}
@@ -58,6 +72,20 @@ jobs:
         run: |
           env -u PROJ_DATA -u PROJ_LIB uv run python -m ama.imagery.capture --selection "$SELECTION" \
             --as-of "$(date -u +%F)" --cogs "$RUNNER_TEMP/imagery-cogs" | tee "$RUNNER_TEMP/capture.txt"
+      - name: Read the chips with Claude
+        id: analyse
+        if: inputs.analyse
+        env:
+          LIMIT: ${{ inputs.limit }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+          # the key reaches this step only on a paid run
+          ANTHROPIC_API_KEY: ${{ !inputs.dry_run && secrets.ANTHROPIC_API_KEY || '' }}
+        run: |
+          uv run python scripts/imagery_analyse.py --selection "$SELECTION" --as-of "$(date -u +%F)" \
+            --max-sites "$LIMIT" $DRY | tee "$RUNNER_TEMP/analyse.txt"
+      - name: Update the page manifest (a reading adds an Imagery section to its site page)
+        if: inputs.analyse && !inputs.dry_run && steps.analyse.outcome == 'success'
+        run: uv run python -m ama.pages --manifest
       - name: Keep the COGs as a run artifact
         if: always() && steps.capture.outcome != 'skipped'
         uses: actions/upload-artifact@v4
@@ -74,6 +102,7 @@ jobs:
             echo '```'
             cat "$RUNNER_TEMP/select.txt" 2>/dev/null | head -8
             cat "$RUNNER_TEMP/capture.txt" 2>/dev/null | tail -4
+            cat "$RUNNER_TEMP/analyse.txt" 2>/dev/null
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Open a pull request with the list, the records and the previews
@@ -81,7 +110,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add data/imagery
+          git add data/imagery data/pages/manifest.json
           if git diff --cached --quiet; then echo "No imagery changes."; exit 0; fi
           branch="imagery/${GITHUB_RUN_ID}"
           git config user.name "ama-imagery[bot]"
@@ -90,4 +119,4 @@ jobs:
           git commit -m "Imagery: ${SELECTION} from run ${GITHUB_RUN_ID}"
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "Imagery: ${SELECTION} from run ${GITHUB_RUN_ID}" \
-            --body "Site list, chip provenance records and previews under data/imagery/ from Digital Earth Australia (CC BY 4.0). COGs: run artifact imagery-cogs-${GITHUB_RUN_ID}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            --body "Site list, chip provenance records and previews under data/imagery/ from Digital Earth Australia (CC BY 4.0), and any AI readings (analysis.jsonl: inferred, uncalibrated). COGs: run artifact imagery-cogs-${GITHUB_RUN_ID}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

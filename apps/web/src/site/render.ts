@@ -209,14 +209,53 @@ function note(b: Obj): string {
   return str(b.text) ? `<p class="note">${esc(b.text)}</p>` : ''
 }
 
-const BLOCKS: Record<string, (b: Obj) => string> = { facts, table, text, list, note }
+/** A static asset of this atlas: a relative path of plain segments (`imagery/<id>/<file>.jpg`), never `..`, a scheme or a
+ * query. Anything else is dropped, so a payload cannot point an image at another site. */
+export function assetPath(value: unknown): string {
+  const p = str(value)
+  return /^imagery\/[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+\.(jpg|png)$/.test(p) && !p.includes('..') ? p : ''
+}
+
+/** Images with their captions and credits (the imagery chips): served from `/<assets>/<src>`, lazily loaded. */
+function figures(b: Obj, o: RenderOptions): string {
+  const items = arr(b.items).map(obj).map((i): Obj => ({ ...i, src: assetPath(i.src) })).filter((i) => str(i.src) && str(i.alt))
+  if (!items.length) return ''
+  const dims = (i: Obj) => {
+    const w = num(i.width)
+    const h = num(i.height)
+    return w && h ? ` width="${w}" height="${h}"` : ''
+  }
+  const figs = items.map((i) => `<figure class="chip"><img src="/${esc(o.assets)}/${esc(i.src)}" alt="${esc(i.alt)}"${dims(i)} loading="lazy" decoding="async">`
+    + `<figcaption>${esc(i.caption)}${str(i.credit) ? `<span class="credit">${esc(i.credit)}</span>` : ''}</figcaption></figure>`).join('')
+  return `<div class="chips-row">${figs}</div>` + (str(b.note) ? `<p class="note">${esc(b.note)}</p>` : '')
+}
+
+/** A value a model inferred (SPEC-UOD section 7): marked as such, with its basis and confidence, and folded until the
+ * reader opens it, since inferred values are opt-in. */
+function inferred(b: Obj): string {
+  const text = str(b.text)
+  if (!text) return ''
+  const label = str(b.label) || 'AI reading'
+  const rows = arr(b.rows).map(arr).filter((r) => str(r[0]) && str(r[1]))
+  const table = rows.length
+    ? `<div class="scroll" role="region" tabindex="0" aria-label="${esc(label)}: features"><table class="data"><thead><tr><th scope="col">Feature</th><th scope="col">In the images</th><th scope="col">Note</th></tr></thead><tbody>`
+      + rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('') + '</tbody></table></div>'
+    : ''
+  const meta = [str(b.confidence) ? `Confidence: ${str(b.confidence)}` : '', str(b.basis)].filter(Boolean)
+  return `<details class="inferred"><summary><span class="flag ai">${esc(label)}</span><span class="what">What a model reads in these images</span><span class="more">Show</span></summary>`
+    + `<p>${esc(text)}</p>` + (str(b.change) ? `<p><span class="kind">Then and now</span> ${esc(b.change)}</p>` : '') + table
+    + meta.map((m) => `<p class="note how">${esc(m)}</p>`).join('')
+    + (str(b.note) ? `<p class="note">${esc(b.note)}</p>` : '') + '</details>'
+}
+
+const BLOCKS: Record<string, (b: Obj, o: RenderOptions) => string> = { facts, table, text, list, note, figures, inferred }
 
 export const UNKNOWN_BLOCK = '<p class="note">Part of this section cannot be shown on this page; it is in the explorer.</p>'
 
-function block(value: unknown): string {
+function block(value: unknown, o: RenderOptions): string {
   const b = obj(value)
   const t = typeof b.t === 'string' && Object.hasOwn(BLOCKS, b.t) ? BLOCKS[b.t] : null
-  return t ? t(b) : UNKNOWN_BLOCK
+  return t ? t(b, o) : UNKNOWN_BLOCK
 }
 
 // ---- page --------------------------------------------------------------------------------------------------------
@@ -366,7 +405,7 @@ function renderV1(p: Obj, o: RenderOptions): string {
   const sections = all.map((s, i) => {
     const h = anchor(s.id, i)
     // an unknown block is noted once per section, however many there are
-    const inner = arr(s.blocks).map(block).filter((h, j, all) => h !== UNKNOWN_BLOCK || all.indexOf(h) === j).join('')
+    const inner = arr(s.blocks).map((b) => block(b, o)).filter((h, j, all) => h !== UNKNOWN_BLOCK || all.indexOf(h) === j).join('')
     if (!inner) return ''
     const heading = esc(str(s.title) || 'Details')
     const rows = rowsIn(s)
@@ -375,7 +414,7 @@ function renderV1(p: Obj, o: RenderOptions): string {
       return `<section class="card long" aria-labelledby="${h}"><details><summary><h2 id="${h}">${heading}</h2><span class="count">${esc(thousands(rows))} rows</span></summary>${inner}</details></section>`
     }
     // a section with a table, prose or many facts takes the full width; short ones pair up
-    const wide = arr(s.blocks).some((b) => obj(b).t === 'table' || obj(b).t === 'text') || rows > 6
+    const wide = arr(s.blocks).some((b) => ['table', 'text', 'figures'].includes(str(obj(b).t))) || rows > 6
     return `<section class="card${wide ? ' wide' : ''}" aria-labelledby="${h}"><h2 id="${h}">${heading}</h2>${inner}</section>`
   }).join('')
 

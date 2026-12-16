@@ -325,6 +325,7 @@ class Atlas:
         self._index_slugs()
         self._site_slugs()
         self.workings = load_workings(gold)
+        self.imagery: dict[str, dict] = {}   # ama_id -> chips and their AI reading (ama.imagery.display); set by write()
         self.kind_label = {k: v_["label"].lower() for k, v_ in config.ontology("site_kind")["terms"].items()}
         self._by_id = {s["id10"]: s for s in self.sites}
         self._grid: dict[tuple[int, int], list[dict]] = defaultdict(list)
@@ -939,7 +940,7 @@ def diff(new: dict[str, str], old: dict[str, str]) -> dict[str, list[str]]:
 
 
 def write(public: pathlib.Path, gold: pathlib.Path, base: str, assets: str, host: str, manifest: pathlib.Path,
-          css: pathlib.Path, dry_run: bool = False, only_manifest: bool = False) -> dict:
+          css: pathlib.Path, dry_run: bool = False, only_manifest: bool = False, imagery: dict[str, dict] | None = None) -> dict:
     """Generate the index first pages as static files (``<base>-<slug>.html``), the stylesheet, every site's payload in
     shards (``<assets>/data/sites/<bucket>.json`` and its ``index.json``; the Worker renders site pages from them, D87),
     the canonical-slug lookup and the sitemaps. Every index page's and every shard's content hash is recorded in
@@ -947,6 +948,7 @@ def write(public: pathlib.Path, gold: pathlib.Path, base: str, assets: str, host
     writes nothing; ``only_manifest`` writes just the manifest."""
     from . import sitepayload  # imports this module
     atlas = Atlas(gold, base, host)
+    atlas.imagery = imagery or {}
     stylesheet = css.read_text()
     blocks = atlas.source_blocks()
     salt = (f"{TEMPLATE_VERSION}\x1f{schema.SCHEMA_VERSION}\x1f{hashlib.sha256(stylesheet.encode()).hexdigest()[:12]}\x1f"

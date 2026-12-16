@@ -14,6 +14,7 @@ import pathlib
 from collections import defaultdict
 
 from . import sitepages
+from .imagery import display as imagery_display
 
 PAYLOAD_VERSION = 1
 B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"  # RFC 4648
@@ -154,6 +155,8 @@ def payload(atlas: sitepages.Atlas, s: dict) -> dict:
         sections.append({"id": "description", "title": "Description", "blocks": [{"t": "text", "paras": [c["x"]]}]})
     for g in c["g"]:
         sections.append({"id": g["id"], "title": g["h"], "blocks": _detail_blocks(g)})
+    if s["ama_id"] in atlas.imagery:   # satellite chips and the AI reading of them (an inferred value, kept apart)
+        sections.append(imagery_display.section(atlas.imagery[s["ama_id"]], c["n"]))
     # sources: the site's catalogue sources, then each product a view row came from (the attribution is a licence condition)
     srcs = [{"name": atlas.sources[i]["title"], "licence": atlas.sources[i]["licence"], "attribution": atlas.sources[i]["attribution"],
              "url": atlas.sources[i]["url"], "retrieved": str(atlas.sources[i]["fetched_at"])[:10]} for i in c["s"]]
