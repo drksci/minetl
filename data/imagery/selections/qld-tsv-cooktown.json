@@ -1,6 +1,8 @@
 {
  "funnel": {
   "in_window": 6881,
+  "include_not_qualifying": 0,
+  "included": 29,
   "qualifying": 3292,
   "qualifying_by_tier": {
    "1": 1447,
@@ -8,7 +10,7 @@
    "3": 784
   },
   "redistributable": 5306,
-  "selected": 100,
+  "selected": 129,
   "status_kept": 5306,
   "workings_tiers": {
    "1": 1447,
@@ -19,6 +21,37 @@
    "unranked": 567
   }
  },
+ "include": [
+  "AMA-3NVALMND6F",
+  "AMA-4QXLXQYOY5",
+  "AMA-5UCUTNYMQ3",
+  "AMA-A7SQJGUZ5I",
+  "AMA-CFQKW3IZ5M",
+  "AMA-DFKCYRG5MS",
+  "AMA-GEPMW3MVKN",
+  "AMA-GSRUMZNGE7",
+  "AMA-HXUCVV6HPC",
+  "AMA-HZ4UZBMN3Z",
+  "AMA-JXEV4P3WEO",
+  "AMA-K3REMB35ZY",
+  "AMA-L24W32Z5ST",
+  "AMA-LR4L7ZVJXN",
+  "AMA-MCX3UYZSX5",
+  "AMA-MEIPELGAVC",
+  "AMA-MNCBU6ZFHR",
+  "AMA-O7PV7VNVOC",
+  "AMA-OG7IYSQVJ5",
+  "AMA-OYM7EBRN4Q",
+  "AMA-UORC2WPSU6",
+  "AMA-UXVY6WARYI",
+  "AMA-VAY54Z4AQW",
+  "AMA-VIN22JKNZH",
+  "AMA-WI2GI5QRZ4",
+  "AMA-YDSBLGZU52",
+  "AMA-YOITZK47PV",
+  "AMA-YTPFE2JMPY",
+  "AMA-ZIB7SSIZ6R"
+ ],
  "label": "Townsville to Cooktown and the hinterland goldfields",
  "limit": 100,
  "rank": [
