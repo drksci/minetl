@@ -32,11 +32,12 @@ SCHEMAS = {
                            ("commodity", _s), ("amount", _f), ("unit", _s), ("amount_si", _f), ("grade", _f), ("grade_unit", _s), ("document_id", _s),
                            ("provenance", _s), ("confidence", pa.float32()), ("source_id", _s), ("record_id", _s)]),
     "documents": pa.schema([("ama_id", _s), ("document_id", _s), ("system", _s), ("native_ref", _s), ("document_type", _s), ("title", _s), ("year", _i),
-                            ("authors", _s), ("citation_source", _s), ("url", _s), ("role", _s), ("licence", _s)]),
+                            ("authors", _s), ("citation_source", _s), ("url", _s), ("role", _s), ("licence", _s), ("source_id", _s), ("record_id", _s)]),
     "parties": pa.schema([("ama_id", _s), ("party_id", _s), ("name", _s), ("party_kind", _s), ("role", _s), ("valid_from", _d), ("valid_to", _d), ("via", _s),
-                          ("tenure_id", _s)]),
+                          ("tenure_id", _s), ("source_id", _s), ("record_id", _s)]),
     "workings_summary": pa.schema([("ama_id", _s), ("working_type", _s), ("realm", _s), ("stated_presence", _s), ("stated_count", _i), ("positioned_count", _i),
-                                   ("positioned_count_nearest", _i), ("min_depth_m", _f), ("max_depth_m", _f), ("remediated_count", _i)]),
+                                   ("positioned_count_nearest", _i), ("min_depth_m", _f), ("max_depth_m", _f), ("remediated_count", _i),
+                                   ("source_ids", pa.list_(_s))]),
     "texts": pa.schema([("ama_id", _s), ("text_kind", _s), ("text", _s), ("source_id", _s), ("record_id", _s), ("provenance", _s), ("confidence", pa.float32())]),
     "orientations": pa.schema([("ama_id", _s), ("structure", _s), ("measure", _s), ("degrees", _f), ("source_id", _s), ("provenance", _s), ("confidence", pa.float32())]),
     "tenures": pa.schema([("ama_id", _s), ("tenure_id", _s), ("tenure_type", _s), ("number", _s), ("historic", pa.bool_()), ("valid_from", _d), ("valid_to", _d),
@@ -65,7 +66,7 @@ def _gold(gold_dir=None):
     gold_dir = gold_dir or config.DATA / "gold"
     sites = duckdb.sql(f"SELECT ama_id, country, admin1 FROM read_parquet('{gold_dir}/sites/*/*.parquet')").fetchall()
     members = dict(duckdb.sql(f"SELECT site_uid, ama_id FROM read_parquet('{gold_dir}/site_members.parquet')").fetchall())
-    feats = duckdb.sql(f"SELECT ama_id, feature_uid, feature_type, link_rule, depth_m, remediation_status FROM read_parquet('{gold_dir}/features/*/*.parquet') "
+    feats = duckdb.sql(f"SELECT ama_id, feature_uid, feature_type, link_rule, depth_m, remediation_status, source_id FROM read_parquet('{gold_dir}/features/*/*.parquet') "
                        "WHERE ama_id IS NOT NULL").fetchall()
     return {a: (c, r) for a, c, r in sites}, members, feats
 
@@ -98,9 +99,12 @@ def compile_views(st=None, gold_dir=None) -> dict[str, pa.Table]:
     def ama(site_uid):
         return member_of.get(site_uid)
 
-    def src_of(record_id):
-        p = record_id.split("/")[3] if record_id and record_id.startswith("ama://record/") else None
-        return p
+    def src_of(record_id):  # ama://record/<jurisdiction>/<product>/<table>/<row>: the product
+        parts = record_id.split("/") if record_id and record_id.startswith("ama://record/") else []
+        return parts[4] if len(parts) > 4 else None
+
+    def ev_src(evidence):  # a statement's or relation's evidence is "<product>/<table>/..."
+        return (evidence or "").split("/", 1)[0] or None
 
     out = {k: [] for k in SCHEMAS}
     from_site: dict[str, list[dict]] = collections.defaultdict(list)
@@ -171,7 +175,8 @@ def compile_views(st=None, gold_dir=None) -> dict[str, pa.Table]:
                                  "document_type": d["document_type"] or (ds.get("document_type") or {}).get("term_code"),
                                  "title": d["title"] or (ds.get("title") or {}).get("x_text"), "year": d["year"],
                                  "authors": (ds.get("authors") or {}).get("x_text"), "citation_source": (ds.get("citation_source") or {}).get("x_text"),
-                                 "url": d.get("url"), "role": r["role"], "licence": (sources.get(r["evidence"].split("/")[0]) or {}).get("licence")})
+                                 "url": d.get("url"), "role": r["role"], "licence": (sources.get(r["evidence"].split("/")[0]) or {}).get("licence"),
+                                 "source_id": ev_src(r["evidence"]), "record_id": r["record_id"]})
     # parties: via tenure (site -> tenure -> party) and via activity (site -> activity -> party)
     seen = set()
     for r in rels:
@@ -194,14 +199,19 @@ def compile_views(st=None, gold_dir=None) -> dict[str, pa.Table]:
             a = acts.get(r["to_id"]) if via == "activity" else None
             out["parties"].append({"ama_id": g, "party_id": p["party_id"], "name": None if p["party_kind"] in WITHHELD_PARTY_KINDS else p["name"],
                                    "party_kind": p["party_kind"], "role": pr["role"], "valid_from": a["t_from"] if a else None, "valid_to": a["t_to"] if a else None,
-                                   "via": via, "tenure_id": r["to_id"] if via == "tenure" else None})
+                                   "via": via, "tenure_id": r["to_id"] if via == "tenure" else None, "source_id": ev_src(pr["evidence"]), "record_id": pr["record_id"]})
     # workings summary: stated presence and counts (site statements) beside positioned workings (gold features)
     vocab = config.ontology().get("working_type", {}).get("terms", {})
     ws: dict[tuple, dict] = {}
 
     def cell(g, wt):
         return ws.setdefault((g, wt), {"ama_id": g, "working_type": wt, "realm": (vocab.get(wt) or {}).get("realm"), "stated_presence": "UNKNOWN", "stated_count": None,
-                                       "positioned_count": 0, "positioned_count_nearest": 0, "min_depth_m": None, "max_depth_m": None, "remediated_count": 0})
+                                       "positioned_count": 0, "positioned_count_nearest": 0, "min_depth_m": None, "max_depth_m": None, "remediated_count": 0,
+                                       "source_ids": []})
+
+    def cite(c, source_id):  # the products a row's values came from, sorted and distinct
+        if source_id and source_id not in c["source_ids"]:
+            c["source_ids"] = sorted(c["source_ids"] + [source_id])
     for sid, rows in site_stm.items():
         g = ama(sid)
         if g is None:
@@ -210,13 +220,15 @@ def compile_views(st=None, gold_dir=None) -> dict[str, pa.Table]:
             if s["attribute"] not in ("working_presence", "working_count") or s["rank"] == "deprecated" or not s["of_term"]:
                 continue
             c = cell(g, s["of_term"].split(":", 1)[1])
+            cite(c, ev_src(s["evidence"]))
             if s["attribute"] == "working_presence":
                 if s["term_code"] == "PRESENT" or c["stated_presence"] == "UNKNOWN":
                     c["stated_presence"] = s["term_code"]  # presence unions (the 22 repeated Workings rows)
             elif s["q_value"] is not None:
                 c["stated_count"] = max(c["stated_count"] or 0, int(s["q_value"]))  # counts take the maximum
-    for g, fid, ftype, rule, depth, rem in feats:
+    for g, fid, ftype, rule, depth, rem, fsrc in feats:
         c = cell(g, ftype or "OTHER")
+        cite(c, fsrc)
         if rule == "ref":
             c["positioned_count"] += 1
         else:
