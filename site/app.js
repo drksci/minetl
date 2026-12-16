@@ -96,8 +96,9 @@ function render() {
   $("count").textContent = `${n(R.total)} ${R.total === 1 ? "site matches" : "sites match"}`;
   $("count").title = "Sites matching the filters, wherever they are";
   $("count").dataset.count = R.total;
-  $("inview").innerHTML = !R.total ? "No results" : `<b>${n(R.inView)}</b><span class="iv-l"> in map view</span>`;
-  $("inview").title = `${n(R.inView)} of ${n(R.total)} matching sites are inside the map view`;
+  const listed = !M.hasMap();
+  $("inview").innerHTML = !R.total ? "No results" : `<b>${n(R.inView)}</b><span class="iv-l"> ${listed ? "listed" : "in map view"}</span>`;
+  $("inview").title = listed ? `${n(R.total)} matching sites; there is no map, so every one is listed` : `${n(R.inView)} of ${n(R.total)} matching sites are inside the map view`;
   tableColumns();
   paintThead();
   $("sb-results").textContent = n(R.inView);
@@ -401,19 +402,26 @@ async function init() {
     ready.engine = ex ? startEngine(`${DATA}gold/${ex.all.path}`) : Promise.reject(new Error("no explore/index.json: run python -m ama.explore"));
     ready.engine.catch(() => {});
     if (!atlasFirst) route();
-    await ready.map;
-    wireMap();
-    if (S.view) M.setView(S.view);
-    // First paint: the compact points file, so the map is drawn before anything heavy.
-    if (index.points && isDefaultFilter(S) && !X) {
-      const p = await getJson(index.points.legacy.path);
-      if (!X) {
-        M.setPoints({ type: "FeatureCollection", features: p.id.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon[i], p.lat[i]] }, properties: { ama_id: "AMA-" + id, i: -1, s: p.status[p.s[i]] } })) });
-        $("count").textContent = `${n(p.n)} sites`; $("count").dataset.count = p.n;
-      }
-      document.body.dataset.firstPointsMs = Math.round(performance.now() - t0);
-      loader.done("points", `${n(p.n)} ${groupLabel().toLowerCase()} sites drawn`);
-    } else loader.done("points", "skipped: the URL asks for a filtered view");
+    // The map is optional and nothing waits for it: facets, results, search and the drawer start
+    // from the facet engine alone. If the map cannot start (no WebGL, library or style refused), a
+    // note stands where it would be; if it starts after the facets, it is brought up to date then.
+    ready.mapStep = ready.map.then(async () => {
+      wireMap();
+      if (X) return syncMap();
+      if (S.view) M.setView(S.view);
+      // First paint: the compact points file, so the map is drawn before anything heavy.
+      if (index.points && isDefaultFilter(S)) {
+        try {
+          const p = await getJson(index.points.legacy.path);
+          if (!X) {
+            M.setPoints({ type: "FeatureCollection", features: p.id.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon[i], p.lat[i]] }, properties: { ama_id: "AMA-" + id, i: -1, s: p.status[p.s[i]] } })) });
+            $("count").textContent = `${n(p.n)} sites`; $("count").dataset.count = p.n;
+          }
+          document.body.dataset.firstPointsMs = Math.round(performance.now() - t0);
+          loader.done("points", `${n(p.n)} ${groupLabel().toLowerCase()} sites drawn`);
+        } catch (err) { console.warn("points:", err && err.message); loader.done("points", "could not load; drawn with the facets", true); }
+      } else loader.done("points", "skipped: the URL asks for a filtered view");
+    }, (err) => { mapOff(err); loader.done("points", "skipped: no map"); });
     const L = await ready.engine;
     X = { ...L.cols, name: L.name, ids: L.ids }; meta = L.meta;
     features = X.ids.map((id, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [X.lon[i], X.lat[i]] }, properties: { ama_id: "AMA-" + id, i, s: meta.status.values[X.status[i]] } }));
@@ -427,7 +435,7 @@ async function init() {
       depthKnown: all.total - all.counts.depth[meta.depth.values.indexOf(null)] };
     updateRail = buildRail($("facets"), meta, totals, act);
     cards = stateCards(meta, X, pickState);
-    M.setEntryCards(cards);
+    if (M.hasMap()) M.setEntryCards(cards);
     loader.done("facets", `${n(meta.n)} sites · ${n(meta.commodity.values.length)} commodity values · ${L.ms.total} ms`);
     $("loader").classList.add("done");
     setTimeout(() => { $("loader").hidden = true; }, reducedMotion() ? 0 : 500);
@@ -455,6 +463,33 @@ async function init() {
     $("loader").hidden = false;
     loader.done("facets", String(err.message || err), true);
   }
+}
+
+// The map started after the facets: give it what is already on screen (points, cards, radius,
+// selection) and the view the URL asks for, or fit it to the matches.
+function syncMap() {
+  M.setEntryCards(cards);
+  M.setRadius(S.radius);
+  const i = S.sel ? findId(S.sel) : -1;
+  if (i >= 0) M.setSelection({ lon: X.lon[i], lat: X.lat[i] });
+  loader.done("points", "drawn with the facets");
+  if (S.view) M.setView(S.view);
+  else if (S.radius) M.fit(M.radiusBounds(S.radius), { padding: padding() });
+  else if (i >= 0) M.setView({ center: [X.lon[i], X.lat[i]], zoom: 11 });
+  else if (!isDefaultFilter(S)) { const t = setInterval(() => { if (R) { clearInterval(t); fitTo(matchedRows()); } }, 20); }
+  lastMaskKey = "";
+  refresh();   // results now follow the map's view; the points are redrawn after the counts
+}
+
+// No map: say so where it would be, take away the tools that need it, and list every match
+// (M.getView reports the whole world, so "in view" is every matching site).
+function mapOff(err) {
+  console.warn("map:", err && err.message ? err.message : err);
+  document.body.dataset.mapState = "off";
+  const el = $("map");
+  el.replaceChildren(); el.className = "";   // whatever a library left behind before it failed
+  const why = err && err.code === "no-webgl" ? "This browser has WebGL switched off or unavailable, so the map cannot be drawn." : "The map could not start in this browser.";
+  el.insertAdjacentHTML("afterend", `<div class="map-note" role="note"><b>No map</b><p>${esc(why)} Filters, results, search and the site details still work; every matching site is listed.</p></div>`);
 }
 
 function wireMap() {
