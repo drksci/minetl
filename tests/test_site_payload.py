@@ -13,7 +13,8 @@ GOLD = config.DATA / "gold"
 FIXTURES = config.ROOT / "apps" / "web" / "test" / "fixtures" / "site"
 RAW_ID = re.compile(r"\bau_[a-z]+_[a-z]+")
 BLOCKS = {"facts": {"t", "rows"}, "table": {"t", "caption", "columns", "rows", "more"}, "text": {"t", "paras", "attribution"},
-          "list": {"t", "items"}, "note": {"t", "text"}}
+          "list": {"t", "items"}, "note": {"t", "text"}, "figures": {"t", "items", "note"},
+          "inferred": {"t", "label", "text", "confidence", "change", "rows", "basis", "note"}}
 KEYS = {"v", "id", "slug", "title", "subtitle", "breadcrumbs", "place", "status", "notices", "sections", "sources", "nearby", "explorer_href", "edition", "key_facts", "noindex"}
 OPTIONAL = {"subtitle", "key_facts", "noindex"}
 
@@ -94,6 +95,20 @@ def test_the_fixtures_are_what_the_generator_writes(atlas):
 
 
 # ---- completeness ------------------------------------------------------------------------------------------------
+
+def test_the_imagery_fixture_is_what_the_generator_writes(atlas):
+    """The renderer's imagery fixture: a real site with the synthetic chips and reading of tests/fixtures/imagery."""
+    from ama.imagery import display
+    f = FIXTURES.parent / "site-synthetic" / "AMA-AV7MT7WMSC.json"
+    before = atlas.imagery
+    atlas.imagery = display.load(config.ROOT / "tests" / "fixtures" / "imagery" / "display")
+    try:
+        got = dict(sitepayload.payloads(atlas, [f.stem]))[f.stem]
+    finally:
+        atlas.imagery = before
+    assert json.loads(f.read_text()) == got
+    assert got["sections"][-1]["id"] == "imagery"
+
 
 def test_every_registry_attribute_with_a_value_is_on_the_card(atlas, sample):
     v = atlas.vocab

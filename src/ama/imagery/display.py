@@ -1,0 +1,125 @@
+"""The Imagery section of a site page: the two chips and, opt-in, the AI reading of them (docs/SPEC-IMAGERY.md).
+
+Read from the committed records under ``data/imagery/<selection>/`` (``chips.jsonl`` and ``analysis.jsonl``); only a
+site with a reading of the chips it has now gets the section, so a picture and the words about it always match. The
+chips are served as static assets, ``<assets>/imagery/<ama_id>/<role>-<sha12>.jpg``: content-addressed, so they can be
+cached for good. Deterministic: no clock; every list in a fixed order.
+
+The reading is an inferred value (SPEC-UOD section 7): labelled as an AI reading wherever it shows, with its model,
+prompt version, date and the model's own, uncalibrated, confidence grade; the renderer keeps it folded until the
+reader opens it. It says nothing about safety or access, and the page says so.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import shutil
+
+import yaml
+
+from .. import config
+
+ROOT = config.DATA / "imagery"
+ROLES = (("current", "Recent"), ("earliest", "Early"))
+FEATURE_LABELS = {"pits": "Open pits or cuts", "dumps": "Waste dumps (mullock)", "tailings": "Tailings or slimes dams",
+                  "roads_tracks": "Roads and tracks", "clearing": "Cleared ground", "water": "Water", "structures": "Structures"}
+STATUS_LABELS = {"visible": "Visible", "not_visible": "Not seen", "not_resolvable": "Not visible at this resolution"}
+CHANGE_LABELS = {"more_disturbance": "More disturbance now", "less_disturbance": "Less disturbance now (revegetated or rehabilitated)",
+                 "little_change": "Little change", "not_assessable": "Cannot be compared"}
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+NOTE = ("An automated description of these images, not a field observation. It says nothing about safety, access or "
+        "who owns the land. Recorded positions can be wrong.")
+CHIPS_NOTE = "Each image is {km:g} km square, north up, centred on the recorded position."
+
+
+def _jsonl(path: pathlib.Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+
+
+def day(iso: str) -> str:
+    """``2026-08-01...`` as ``1 Aug 2026``."""
+    y, m, d = iso[:10].split("-")
+    return f"{int(d)} {MONTHS[int(m) - 1]} {y}"
+
+
+def platform(p: str) -> str:
+    """STAC platform ids as written: ``sentinel-2c`` as Sentinel-2C, ``landsat-5`` as Landsat 5."""
+    head, _, tail = p.partition("-")
+    if head.lower() == "sentinel":
+        return f"Sentinel-{tail.upper()}"
+    return f"{head.capitalize()} {tail}".strip() if tail else head.capitalize()
+
+
+def asset_path(chip: dict) -> str:
+    """The chip's preview under the assets directory: content-addressed, so it never changes at that address."""
+    return f"imagery/{chip['ama_id']}/{chip['selection']}-{chip['preview_sha256'][:12]}.jpg"
+
+
+def load(root: pathlib.Path = ROOT) -> dict[str, dict]:
+    """``{ama_id: {"dir", "chips": {role: record}, "reading": record}}`` for every site whose newest reading was made
+    from the chips it has now (same preview bytes); other sites, and readings of replaced chips, are left out."""
+    out: dict[str, dict] = {}
+    for d in sorted(p for p in root.glob("*") if (p / "analysis.jsonl").exists() and (p / "chips.jsonl").exists()):
+        chips: dict[str, dict] = {}
+        for c in _jsonl(d / "chips.jsonl"):
+            chips.setdefault(c["ama_id"], {})[c["selection"]] = c
+        for r in sorted(_jsonl(d / "analysis.jsonl"), key=lambda r: (r["ama_id"], r["analysed_on"], r["cache_key"])):
+            mine = chips.get(r["ama_id"], {})
+            now = {c["selection"]: c["preview_sha256"] for c in mine.values()}
+            read = {i["role"]: i["preview_sha256"] for i in r["inputs"]["images"]}
+            if read and read == now and "current" in read:
+                out[r["ama_id"]] = {"dir": d, "chips": {k: mine[k] for k in read}, "reading": r}   # the newest wins
+    return out
+
+
+def chip_config() -> dict:
+    """The chip size and preview size (catalog/imagery.yaml), read without the capture code's raster libraries."""
+    return yaml.safe_load((config.CATALOG / "imagery.yaml").read_text())["chip"]
+
+
+def section(entry: dict, name: str, chip: dict | None = None) -> dict:
+    """The page section (payload blocks ``figures`` and ``inferred``) for one site."""
+    chip = chip or chip_config()
+    chips, r = entry["chips"], entry["reading"]
+    f = r["finding"]
+    items = []
+    for role, label in ROLES:
+        c = chips.get(role)
+        if not c:
+            continue
+        items.append({"src": asset_path(c), "width": chip["preview_px"], "height": chip["preview_px"],
+                      "alt": f"{label} satellite image centred on the recorded position of {name}, {day(c['acquired_at'])}",
+                      "caption": f"{label}: {day(c['acquired_at'])}, {platform(c['platform'])}, {c['gsd_m']:g} m pixels",
+                      "credit": c["attribution"]})
+    km = chip["size_m"] / 1000
+    rows = [[label, STATUS_LABELS[f["features"][k]["status"]], f["features"][k].get("note", "")]
+            for k, label in FEATURE_LABELS.items() if k in f["features"]]
+    b = r["basis"]
+    inferred = {"t": "inferred", "label": "AI reading", "text": f["description"],
+                "confidence": f"{f['confidence'].capitalize()} (the model's own grade, not yet checked against sites visited)",
+                "change": f"{CHANGE_LABELS[f['change']['direction']]}. {f['change']['summary']}".strip() if len(chips) > 1 else "",
+                "rows": rows,
+                "basis": f"Model {b['model']}, prompt {b['prompt_version']}, read {day(r['analysed_on'])}",
+                "note": NOTE}
+    return {"id": "imagery", "title": "Imagery", "blocks": [
+        {"t": "figures", "items": items, "note": CHIPS_NOTE.format(km=km)}, inferred]}
+
+
+def copy_assets(entries: dict[str, dict], out: pathlib.Path) -> list[pathlib.Path]:
+    """Copy each shown chip's preview to ``out/<asset_path>``; remove any other file under ``out/imagery``."""
+    want: dict[pathlib.Path, pathlib.Path] = {}
+    for e in entries.values():
+        for c in e["chips"].values():
+            want[out / asset_path(c)] = e["dir"] / c["preview"]
+    for dst, src in sorted(want.items()):
+        if not dst.exists() or dst.read_bytes() != src.read_bytes():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+    base = out / "imagery"
+    if base.exists():
+        for p in sorted(base.rglob("*"), reverse=True):
+            if p.is_file() and p not in want:
+                p.unlink()
+            elif p.is_dir() and not any(p.iterdir()):
+                p.rmdir()
+    return sorted(want)

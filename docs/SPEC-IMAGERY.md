@@ -7,7 +7,10 @@ the port and the `stac_cog` adapter, and capture of the `current` and `earliest`
 are JSON lines in `data/imagery/<selection>/chips.jsonl` and the candidate scenes in `scenes.jsonl` (not Parquet in
 `ama-rasters`); the COGs are a run artifact; previews are 256-pixel JPEGs committed beside the rows; the port's `read`
 takes a centre and a size (the chip's definition) and the bounds are recorded from the result; a 2,560 m Landsat chip
-is 85 pixels. See `docs/handoffs/2026-12-16-imagery.md`. Until now the
+is 85 pixels. Second part (same day): an AI reading of each site's two previews and record facts
+(`scripts/imagery_analyse.py`, `catalog/imagery/analysis.yaml`; an inferred value kept in `analysis.jsonl`) and an
+Imagery section on the site page (`ama.imagery.display`; chips served from `<assets>/imagery/`). See
+`docs/handoffs/2026-12-16-imagery.md`. Until now the
 analysis spec kept only an *index* of what imagery exists for a site. This adds the
 pixels: for each site, a dated series of image chips from the earliest open satellite
 record to the present, plus historical aerial photographs where they can be had, saved
