@@ -1,0 +1,50 @@
+{
+ "funnel": {
+  "in_window": 6881,
+  "qualifying": 3292,
+  "qualifying_by_tier": {
+   "1": 1447,
+   "2": 1061,
+   "3": 784
+  },
+  "redistributable": 5306,
+  "selected": 100,
+  "status_kept": 5306,
+  "workings_tiers": {
+   "1": 1447,
+   "2": 1061,
+   "3": 1006,
+   "4": 1220,
+   "5": 5,
+   "unranked": 567
+  }
+ },
+ "label": "Townsville to Cooktown and the hinterland goldfields",
+ "limit": 100,
+ "rank": [
+  "depth_m desc",
+  "length_m desc",
+  "size_class desc",
+  "openings desc",
+  "name asc",
+  "ama_id asc"
+ ],
+ "scale": "workings",
+ "scale_version": 0,
+ "selection": "qld-tsv-cooktown",
+ "status_in": [
+  "ABANDONED",
+  "DISUSED"
+ ],
+ "tiers": [
+  1,
+  2,
+  3
+ ],
+ "window": {
+  "lat_max": -15.3,
+  "lat_min": -19.4,
+  "lon_max": 147.0,
+  "lon_min": 144.0
+ }
+}

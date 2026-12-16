@@ -1,0 +1,71 @@
+# Scales of interest (docs/SPEC-INTEREST.md section 0, DECISIONS D74). Each tier of a scale is an expression over
+# named inputs, first match wins top down; a site whose `requires` inputs are all unknown is `unranked`.
+#
+# Seeded 2026-12-16 with the `workings` scale alone, for the imagery selection (catalog/imagery/selections/).
+# The thresholds are the spec's bracketed hypotheses, uncalibrated (A2 calibrates them, Queensland first).
+#
+# Expression language: the subset of CEL the spec's example uses: && || ! ( ), comparisons (>= > <= < == !=), + -,
+# numbers, true, false and dotted input names. An unknown (null) input makes a comparison it takes part in false,
+# and `!unknown` is false too, so an unknown never promotes a site. Evaluated by ama.scales until A2 picks the
+# production evaluator; the tests evaluate these exact strings.
+scales:
+  workings:
+    label: Workings
+    question: >-
+      Is there something substantial to see: underground workings such as shafts, adits and declines, of reasonable
+      depth and extent?
+    model: workings_v0
+    version: 0
+    # Inputs, derived from the gold workings_summary view (stated presence and counts beside positioned features)
+    # and the site record. A count per opening kind is the larger of the stated count (1 when only presence is
+    # stated) and the positioned features linked by reference; features linked only as the nearest site are not
+    # counted (they may belong to a neighbour).
+    opening_types:
+      shafts: [SHAFT]
+      adits: [ADIT, PORTAL]
+      declines: [DECLINE, INCLINE]
+    inputs:
+      workings.recorded: the sources say something about workings here (present or absent)
+      workings.underground_recorded: an underground working of any kind is stated or positioned
+      workings.shafts: shafts recorded
+      workings.adits: adits and portals recorded
+      workings.declines: declines and inclines recorded
+      workings.underground_openings: shafts + adits + declines
+      workings.surface_workings: surface working kinds stated present or positioned
+      workings.max_depth_m: >-
+        deepest positioned opening, or the site's recorded depth when at least one opening is recorded (the site
+        depth is not attributed to an opening by the sources; it is not used where no opening is recorded)
+      workings.all_remediated: every recorded opening is positioned and recorded as remediated
+    requires: [workings.recorded]
+    tiers:
+      - tier: 1
+        name: Extensive underground
+        description: >-
+          Several recorded underground openings (shafts, adits or declines) with real depth or extent [3 or more
+          openings, or any opening of 30 m or more], not recorded as filled or capped
+        when: (workings.underground_openings >= 3 || workings.max_depth_m >= 30.0) && !workings.all_remediated
+      - tier: 2
+        name: Substantial underground
+        description: >-
+          At least one adit or decline, or a shaft of moderate depth [10 m or more], or several openings of
+          unrecorded depth
+        when: >-
+          (workings.adits + workings.declines >= 1 || workings.max_depth_m >= 10.0
+          || workings.underground_openings >= 2) && !workings.all_remediated
+      - tier: 3
+        name: Minor underground
+        description: >-
+          A single shaft or adit, shallow or of unrecorded depth; or underground workings recorded only in words
+        when: (workings.underground_openings >= 1 || workings.underground_recorded) && !workings.all_remediated
+      - tier: 4
+        name: Surface workings
+        description: Open cuts, pits, dumps, tailings, costeans and alluvial workings; nothing underground recorded
+        when: workings.surface_workings >= 1
+      - tier: 5
+        name: Nothing recorded to see
+        description: >-
+          A prospect or occurrence point with no workings recorded, or workings recorded as fully remediated
+        when: workings.recorded
+    unranked:
+      name: Not enough information
+      description: The sources say nothing about workings here

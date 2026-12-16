@@ -1,0 +1,77 @@
+# Imagery sources (docs/SPEC-IMAGERY.md section 2). Licence fields as in catalog/sources/*.yaml, so the licence gate
+# applies unchanged. `analysis: true` marks a source whose pixels may be stored, derived from and sent to a model.
+# Mapbox imagery is never listed here and never used for analysis (D39): its terms forbid storage and derivation.
+#
+# Unverified from the build session (DEA hosts are blocked there): collection ids, asset names, the s3 -> https
+# rewrite and the fmask codes below are from DEA's collection 3 documentation as remembered and from
+# docs/research/terrain-imagery.md (STAC and COG range reads answered 200/206 anonymously in an earlier session).
+# The first run on the owner's runner confirms or corrects them; the adapter fails loudly on a missing asset.
+sources:
+  dea_s2_ard:
+    kind: stac_cog
+    label: Digital Earth Australia Sentinel-2 analysis-ready data (NBART)
+    publisher: Geoscience Australia (Digital Earth Australia)
+    stac_url: https://explorer.dea.ga.gov.au/stac
+    collections: [ga_s2am_ard_3, ga_s2bm_ard_3, ga_s2cm_ard_3]
+    gsd_m: 10
+    processing_level: ARD (NBART surface reflectance, collection 3)
+    bands: {red: nbart_red, green: nbart_green, blue: nbart_blue, mask: oa_fmask}
+    reflectance_scale: 10000
+    mask_codes: {nodata: [0], clear: [1, 4, 5], cloud: [2, 3]}   # fmask: 0 nodata, 1 clear, 2 cloud, 3 shadow, 4 snow, 5 water
+    href_rewrite: {"s3://dea-public-data/": "https://data.dea.ga.gov.au/"}
+    max_items_per_search: 2000
+    licence: CC-BY-4.0
+    licence_conditions: [attribution]
+    licence_evidence: confirmed
+    licence_statement: DEA STAC collection `license` field CC-BY-4.0 (docs/research/terrain-imagery.md, 2026-12-13)
+    attribution: "Contains modified Copernicus Sentinel data, processed by Geoscience Australia (Digital Earth Australia), CC BY 4.0"
+    redistribute: true
+    analysis: true
+  dea_landsat_ard:
+    kind: stac_cog
+    label: Digital Earth Australia Landsat analysis-ready data (NBART)
+    publisher: Geoscience Australia (Digital Earth Australia)
+    stac_url: https://explorer.dea.ga.gov.au/stac
+    collections: [ga_ls5t_ard_3, ga_ls7e_ard_3, ga_ls8c_ard_3, ga_ls9c_ard_3]
+    gsd_m: 30
+    processing_level: ARD (NBART surface reflectance, collection 3)
+    bands: {red: nbart_red, green: nbart_green, blue: nbart_blue, mask: oa_fmask}
+    reflectance_scale: 10000
+    mask_codes: {nodata: [0], clear: [1, 4, 5], cloud: [2, 3]}
+    href_rewrite: {"s3://dea-public-data/": "https://data.dea.ga.gov.au/"}
+    max_items_per_search: 2000
+    licence: CC-BY-4.0
+    licence_conditions: [attribution]
+    licence_evidence: confirmed
+    licence_statement: DEA STAC collection `license` field CC-BY-4.0 (docs/research/terrain-imagery.md, 2026-12-13)
+    attribution: "Landsat imagery courtesy of the U.S. Geological Survey, processed by Geoscience Australia (Digital Earth Australia), CC BY 4.0"
+    redistribute: true
+    analysis: true
+
+# What is captured per selected site (SPEC-IMAGERY section 3: `current` and `earliest`).
+captures:
+  current:
+    source: dea_s2_ard
+    years_back: 2              # search window ending at --as-of
+    order: newest
+    max_scene_cloud: 50        # provider's scene-wide figure, a cheap first filter
+    max_chip_cloud: 10         # percent of valid chip pixels that are cloud or shadow (from the mask)
+    max_chip_nodata: 1
+    max_candidates: 6          # scenes read per site before giving up
+  earliest:
+    source: dea_landsat_ard
+    start: "1986-01-01"
+    end: "1995-12-31"
+    order: oldest
+    max_scene_cloud: 60
+    max_chip_cloud: 10
+    max_chip_nodata: 1
+    max_candidates: 8
+
+chip:
+  size_m: 2560                 # square, centred on the site, in the scene's own projection
+  preview_px: 256              # true-colour JPEG for people and the model (Sentinel-2 native; Landsat upscaled, nearest)
+  preview_quality: 85
+  stretch: {low: 0, high: 2500, gamma: 1.3}   # fixed reflectance stretch so dates and sensors compare
+  search_cell_deg: 1.0         # one STAC search per 1-degree cell per capture, joined to sites locally
+  concurrency: 4

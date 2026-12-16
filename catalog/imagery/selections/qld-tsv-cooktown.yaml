@@ -1,0 +1,28 @@
+# Imagery selection: large, abandoned, explorable underground workings between Townsville and Cooktown
+# (owner, 2026-12-16: "Large / abandoned ie explorable depth or adits or shafts, only Townsville to Cooktown Qld
+# window initially"). Read by ama.imagery.select; the workflow's `window` input overrides `window` for one run.
+#
+# The window covers the coast from Townsville (-19.26) to Cooktown (-15.47) and the hinterland goldfields:
+# Palmer, Hodgkinson, Chillagoe, Herberton and Mount Garnet. Charters Towers (-20.08) and Ravenswood (-20.10)
+# lie south of it and are not included unless the window is widened.
+id: qld-tsv-cooktown
+label: Townsville to Cooktown and the hinterland goldfields
+country: AU
+admin1: AU-QLD
+window: {lat_min: -19.4, lat_max: -15.3, lon_min: 144.0, lon_max: 147.0}
+# status as gold records it; DISUSED is kept for sources that use it (none in this window today)
+status_in: [ABANDONED, DISUSED]
+# explorable: at least one shaft, adit or decline recorded, in these tiers of the workings scale, not all remediated
+scale: workings
+tiers: [1, 2, 3]
+min_openings: 1
+# "large": deepest recorded first, then extent, deposit size class, number of openings; name and id break ties
+rank:
+  - {key: depth_m, order: desc}
+  - {key: length_m, order: desc}
+  - {key: size_class, order: desc}
+  - {key: openings, order: desc}
+  - {key: name, order: asc}
+  - {key: ama_id, order: asc}
+# the first batch
+limit: 100
