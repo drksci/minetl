@@ -184,6 +184,28 @@ def test_a_failed_discovery_fails_the_product_and_others_continue(env):
     assert r["status"] == "failed" and "discovery failed" in lines[0]
 
 
+def test_a_discovery_that_fails_in_transport_is_tried_again_after_the_waits(env):
+    # run 49191178838: SARIG's discovery failed on a TLS handshake timeout and a reset, both products lost
+    up, store, root = env
+    up.arc_down = 2
+    p = up.product("arcgis_service", discovery_waits=[60, 120])
+    lines, slept = [], []
+    r = sync.sync_product(p["id"], p, store, http=Http(pause=0, backoff=0, retries=0, sleep=lambda s: None), root=root,
+                          out=lines.append, sleep=slept.append)
+    assert r["status"] == "complete" and slept == [60.0, 120.0]
+    assert sum("trying again" in x for x in lines) == 2
+
+
+def test_a_discovery_still_failing_after_the_waits_fails_the_product(env):
+    up, store, root = env
+    up.arc_down = 3
+    p = up.product("arcgis_service", discovery_waits=[1, 2])
+    lines, slept = [], []
+    r = sync.sync_product(p["id"], p, store, http=Http(pause=0, backoff=0, retries=0, sleep=lambda s: None), root=root,
+                          out=lines.append, sleep=slept.append)
+    assert r["status"] == "failed" and slept == [1.0, 2.0] and "discovery failed, HttpError" in lines[-1]
+
+
 def test_the_manifest_is_deterministic_and_has_no_run_time_but_the_fetch_time(env):
     _, _, m, _ = run(env, "wfs_service")
     assert m["tables"]["ns_Alpha"]["fetched"] == "2026-12-13T01:02:03Z"

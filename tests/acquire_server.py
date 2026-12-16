@@ -59,13 +59,19 @@ class Upstream:
 
     def __init__(self):
         self.hits: dict[str, int] = {}
+        self.arc_down = 0             # the MapServer root answers its next n requests with HTTP 503 (a host that is down)
         self.arc_short = False        # layer 1 returns one row fewer than it counts
+        self.arc_flaky = 0            # layer 1 answers its next n queries with an error body and HTTP 200 (a passing overload)
+        self.arc_big = None           # (oid, n): layer 1 refuses a query of more than n rows holding an id above oid
+        self.arc_bad = frozenset()    # layer 1 refuses any attribute query holding one of these ids
         self.wfs_short = False        # ns:Beta returns one row fewer than it counts
         self.pkg_challenge = True     # /pkg/file.zip answers 202 + x-amzn-waf-action
         self.wfs_nofields = False     # DescribeFeatureType only includes an external schema (GeoSciML app-schema)
         self.wfs_dupes = False        # the feature ids repeat across pages
         self.dspace_grow = 0          # items the DSpace collection gained since the snapshot cut-off
-        self.ckan_repeat = False      # the CKAN repeats a record on its second page
+        self.ckan_repeat = False      # the CKAN repeats a record on its second page (it ignores the keyset bound)
+        self.ckan_pages = 0           # pages (rows > 0) the CKAN has served
+        self.ckan_insert = 0          # reports created with low ids once the first page was served (after any cut-off)
         self.requests: list[str] = []
 
     # -- server ----------------------------------------------------------------
@@ -104,6 +110,9 @@ class Upstream:
     # -- routes ----------------------------------------------------------------
     def route(self, path: str, q: dict):
         j = {"Content-Type": "application/json"}
+        if path == "/arc/MapServer" and self.arc_down:
+            self.arc_down -= 1
+            return 503, {}, b"down"
         if path == "/arc/MapServer":
             return 200, j, json.dumps({"layers": [{"id": 0, "name": "Group", "subLayerIds": [1, 2]}, {"id": 1, "name": "Points"}, {"id": 2, "name": "Gappy points"}],
                                        "tables": [{"id": 3, "name": "A table"}]}).encode()
@@ -130,12 +139,27 @@ class Upstream:
         raise KeyError(path)
 
     def ckan(self, q: dict):
-        """A CKAN with 7 reports and 2 map collections; `ckan_repeat` makes page two repeat a record."""
-        pool = {"type:report": [f"r{i:02d}" for i in range(7)], "type:map-collection": ["m0", "m1"]}[q["fq"]]
+        """A CKAN with 7 reports and 2 map collections, sorted on id. It honours the filters the adapter sends: the
+        search's own (`type:...`), a snapshot (`metadata_created:[* TO cut]`) and a keyset bound (`id:{"x" TO *]`), and
+        offset paging with `start`. `ckan_insert` adds reports with ids that sort first and last (`a0`, `z0`...), created after the first page
+        was served (as a portal that gains records during a long read); `ckan_repeat` makes later pages repeat a record."""
+        fq = q["fq"]
+        kind = re.search(r"type:[a-z-]+", fq).group(0)
+        pool = {"type:report": [(f"r{i:02d}", "2024-01-01T00:00:00") for i in range(7)],
+                "type:map-collection": [("m0", "2024-01-01T00:00:00"), ("m1", "2024-01-01T00:00:00")]}[kind]
+        served = self.ckan_pages
+        if kind == "type:report" and self.ckan_insert and served:
+            pool = sorted(pool + [(f"{c}{i}", "2099-01-01T00:00:00") for i in range(self.ckan_insert) for c in "az"])
+        if m := re.search(r"metadata_created:\[\* TO ([^\]]+)\]", fq):
+            pool = [x for x in pool if x[1] <= m.group(1)]
+        if m := re.search(r'id:\{"([^"]+)" TO \*\]', fq):
+            pool = [x for x in pool if x[0] > m.group(1)]
         start, rows = int(q.get("start", 0)), int(q.get("rows", 10))
-        page = pool[start: start + rows]
-        if self.ckan_repeat and start:
-            page = pool[:1] + page[1:]
+        page = [i for i, _ in pool[start: start + rows]]
+        if rows:
+            self.ckan_pages += 1
+        if self.ckan_repeat and (start or "id:{" in fq):
+            page = ["r00"] + page[1:]
         body = {"success": True, "result": {"count": len(pool), "results": [{"id": i, "title": f"T {i}", "resources": [{"name": "file"}]} for i in page]}}
         return 200, {"Content-Type": "application/json"}, json.dumps(body).encode()
 
@@ -155,6 +179,9 @@ class Upstream:
         n = ROWS[layer]
         if q.get("returnCountOnly") == "true":
             return {"count": n}
+        if layer == 1 and self.arc_flaky:
+            self.arc_flaky -= 1
+            return {"error": {"code": 500, "message": "Error performing query operation", "details": []}}
         where, geo = q.get("where", "1=1"), q.get("returnGeometry") == "true"
         lo, hi = 1, n
         if m := re.fullmatch(r"oid>(\d+)", where):
@@ -164,7 +191,13 @@ class Upstream:
         ids = [i for i in range(lo, hi + 1) if i <= n]
         if layer == 1 and self.arc_short:
             ids = [i for i in ids if i != n]
+        if q.get("returnIdsOnly") == "true":
+            return {"objectIdFieldName": "oid", "objectIds": ids}
         ids = ids[: int(q.get("resultRecordCount", 1000))]
+        if layer == 1 and self.arc_big and len(ids) > self.arc_big[1] and max(ids) > self.arc_big[0]:
+            return None
+        if layer == 1 and q.get("outFields") != "oid" and self.arc_bad & set(ids):
+            return None
         if geo and layer == 2 and any(i in GAP_IDS for i in ids):
             return None  # the real server answers HTTP 400 for a window holding a bad object id
         feats = []

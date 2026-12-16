@@ -14,11 +14,17 @@ import functools
 import os
 import pathlib
 import sys
+import time
 
 from .acquire import catalog, evidence, manifest
 from .acquire import adapters as adapter_registry
 from .acquire.adapters import pinned
-from .acquire.ladder import Budget, BudgetReached, Http, Ladder, PinNeeded
+from .acquire.ladder import Budget, BudgetReached, Http, HttpError, Ladder, PinNeeded
+
+# Waits (seconds) before discovery is tried again after a transport failure or a 5xx: the client's own retries cover
+# a few minutes; a host that drops connections for longer (SARIG, run 49191178838: a TLS handshake timeout and a reset
+# for about 20 minutes) gets these. A product may set `discovery_waits: [...]`.
+DISCOVERY_WAITS = (300, 900)
 
 
 class CountMismatch(Exception):
@@ -142,19 +148,37 @@ def _land(store, pid: str, p: dict, t, fetched, previous: dict | None, now: dt.d
     return entry
 
 
+def _transient(e: HttpError) -> bool:
+    return e.status is None or e.status in (429, 500, 502, 503, 504)
+
+
+def _discover(pid: str, p: dict, adapter, http: Http, out, sleep) -> list:
+    """The adapter's discovery, tried again after each of the product's discovery waits while it fails transiently."""
+    waits = [float(w) for w in p.get("discovery_waits", DISCOVERY_WAITS)]
+    for i in range(len(waits) + 1):
+        try:
+            return adapter.discover(p, http)
+        except HttpError as e:
+            if i == len(waits) or not _transient(e):
+                raise
+            out(f"{pid}: discovery failed ({e}), trying again in {waits[i]:g}s"[:300])
+            sleep(waits[i])
+    raise AssertionError
+
+
 def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_only: bool = False, force: bool = False,
                  now: dt.datetime | None = None, http: Http | None = None, ladder: Ladder | None = None,
-                 root=None, out=print) -> dict:
+                 root=None, out=print, sleep=time.sleep) -> dict:
     """Run one product. Returns {"status", "landed", "skipped", "failed", "missing", "repin"}."""
     now = now or dt.datetime.now(dt.timezone.utc)
     budget = Budget(**p["budget"])
-    http = http or Http(budget=budget, pause=float(p.get("pause", 0.5)))
+    http = http or Http(budget=budget, pause=float(p.get("pause", 0.5)), timeout=int(p.get("timeout", 300)))
     http.budget = http.budget or budget
     adapter = adapter_registry.get(p["adapter"])
     result = {"status": "complete", "landed": 0, "skipped": 0, "failed": 0, "missing": 0, "repin": None, "pin_needed": False, "tables": []}
     doc = manifest.load(pid, root) or manifest.new(pid, p)
     try:
-        tables = adapter.discover(p, http)
+        tables = _discover(pid, p, adapter, http, out, sleep)
     except BudgetReached as e:
         out(f"{pid}: discovery stopped, {e}")
         return {**result, "status": "partial", "missing": 1}

@@ -6,6 +6,7 @@ import pytest
 
 from acquire_server import Upstream
 from ama.acquire import adapters, catalog, evidence
+from ama.acquire.adapters import package
 from ama.acquire.ladder import Http
 from ama import sync
 from ama.store import local_layer
@@ -52,6 +53,35 @@ def test_a_portal_that_repeats_a_record_fails_the_table(up):
     t = {t.id: t for t in a.discover(p, http())}["reports"]
     with pytest.raises(ValueError, match="repeated"):
         list(a.fetch(p, t, http()).rows)
+
+
+def test_ckan_pages_by_key_so_a_record_added_before_the_cursor_neither_repeats_nor_shifts_a_page(up):
+    # run 49191178838 failed here: offset paging (`start`) repeated a record when the portal gained one mid-read
+    up.ckan_insert = 1
+    p = up.product("package", mode="ckan_search", searches=CKAN, page_size=3, snapshot_lag_hours=2)
+    a = adapters.get("package")
+    t = {t.id: t for t in a.discover(p, http())}["reports"]
+    rows = [r["id"] for r in a.fetch(p, t, http()).rows]
+    assert rows == [f"r{i:02d}" for i in range(7)] and len(rows) == t.rows
+
+
+def test_ckan_snapshot_keeps_records_created_during_the_read_out_of_the_count_and_the_rows(up):
+    up.ckan_insert = 1
+    a = adapters.get("package")
+    live = up.product("package", mode="ckan_search", searches=CKAN, page_size=3)
+    t = {t.id: t for t in a.discover(live, http())}["reports"]
+    assert "z0" in [r["id"] for r in a.fetch(live, t, http()).rows]  # without a snapshot the read outgrows its count
+    up.ckan_pages = 0
+    snap = up.product("package", mode="ckan_search", searches=CKAN, page_size=3, snapshot_lag_hours=2)
+    t = {t.id: t for t in a.discover(snap, http())}["reports"]
+    assert t.extra["cut"] and t.rows == 7
+    assert len(list(a.fetch(snap, t, http()).rows)) == 7
+
+
+def test_ckan_filter_requires_every_clause():
+    assert package.ckan_fq("type:report") == "type:report"
+    assert (package.ckan_fq("type:report", "2026-12-16T00:00:00Z", "6a4d")
+            == '+(type:report) +metadata_created:[* TO 2026-12-16T00:00:00Z] +id:{"6a4d" TO *]')
 
 
 def test_dspace_search_pages_a_collection(up):
