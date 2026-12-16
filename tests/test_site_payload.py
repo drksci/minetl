@@ -87,7 +87,7 @@ def test_payloads_have_the_declared_shape_and_display_strings_only(sample):
 
 def test_the_fixtures_are_what_the_generator_writes(atlas):
     files = sorted(FIXTURES.glob("AMA-*.json"))
-    assert len(files) == 5
+    assert len(files) == 6
     got = dict(sitepayload.payloads(atlas, [f.stem for f in files]))
     for f in files:
         assert json.loads(f.read_text()) == got[f.stem], f.name
@@ -193,7 +193,7 @@ def test_each_attribute_the_registry_omits_from_gold_has_its_place_filled(sample
         found = []
         for *_, p in sample.values():
             for b in _blocks(p, "table"):
-                if b.get("caption") == caption:
+                if b.get("caption") == caption and col in b["columns"]:  # a column empty in every row is left out
                     i = b["columns"].index(col)
                     found += [r[i] for r in b["rows"] if r[i]]
         return found
@@ -310,3 +310,61 @@ def test_every_site_an_index_page_links_has_a_payload(atlas):
         for d in page["deepest"]:
             assert d[1].rsplit("-", 1)[-1] in have
     assert not [s for s in atlas.sites if not all(atlas.sources[x]["redistribute"] for x in s["sources"] or [])]
+
+
+# ---- workings, sources and companies (D87 page gaps) -------------------------------------------------------------
+
+def _section(p, sid):
+    return next((s for s in p["sections"] if s["id"] == sid), None)
+
+
+def _payload_with_views(atlas, ama_id, edit):
+    """One payload from the committed views after `edit(views)` changes them in place (a view row as a rebuilt view gives it)."""
+    atlas._detail = sitepages.load_detail(GOLD, [ama_id], atlas._detail_attrs)
+    atlas._views = sitepages.load_views(GOLD, [ama_id])
+    edit({k: rows.get(ama_id, []) for k, rows in atlas._views.items()})
+    try:
+        return sitepayload.payload(atlas, _by_ama(atlas, ama_id))
+    finally:
+        atlas._detail, atlas._views = {}, {}
+
+
+def test_workings_count_nearest_links_and_drop_empty_columns(atlas):
+    """A Victorian shaft site: its positioned workings are all linked as the nearest site (gold's spatial pass), and the
+    page counts them (it showed 0); Absolon's Shaft has none positioned, so it says so instead of a column of zeros, and
+    its depth, known for the site only, is pointed to rather than left as an empty column."""
+    (vic,) = [p for _, p in sitepayload.payloads(atlas, ["AMA-7M73I3HMY7"])]
+    t = next(b for b in _section(vic, "workings-stated")["blocks"] if b["t"] == "table")
+    shaft = next(r for r in t["rows"] if r[0] == "Shaft")
+    assert shaft[t["columns"].index("Positioned")] == "22" and shaft[t["columns"].index("Depth")] == sitepages._range(12.0, 3353.0)
+    assert "Stated" not in t["columns"] and "Stated count" not in t["columns"]  # Victoria states no workings: no empty columns
+    assert any("nearest site within 250 m (" in b["text"] for b in _section(vic, "workings-stated")["blocks"] if b["t"] == "note")
+    (absolon,) = [p for _, p in sitepayload.payloads(atlas, ["AMA-FTJOFWZTZC"])]
+    blocks = _section(absolon, "workings-stated")["blocks"]
+    t = next(b for b in blocks if b["t"] == "table")
+    assert t["columns"][:4] == ["Working", "Realm", "Stated", "Stated count"] and "Positioned" not in t["columns"] and "Depth" not in t["columns"]
+    assert sorted((r[0], r[3]) for r in t["rows"]) == [("Adit", "1"), ("Shaft", "2")]
+    notes = [b["text"] for b in blocks if b["t"] == "note"]
+    assert any(n.startswith("No opening with a recorded position") for n in notes) and any("recorded depth is 18 m" in n for n in notes)
+
+
+def test_view_rows_that_name_their_product_fill_the_source_cell(atlas):
+    """Once the views carry source_id/record_id (documents, parties) and source_ids (workings_summary), every row's
+    Source cell names the product and the product is in the sources block; a named company is listed by name."""
+    def edit(v):
+        for r in v["documents"]:
+            r.update(source_id="au_qld_minocc_db", record_id="ama://record/au-qld/au_qld_minocc_db/biblio/x")
+        for r in v["parties"]:
+            r.update(name="Acme Exploration N.L.", source_id="au_qld_minocc_db", record_id="ama://record/au-qld/au_qld_minocc_db/explorer/x")
+        for r in v["workings_summary"]:
+            r.update(source_ids=["au_qld_miningresources", "au_qld_minocc_db"])
+    p = _payload_with_views(atlas, "AMA-FTJOFWZTZC", edit)
+    db = atlas.products["au_qld_minocc_db"]["title"]
+    for sid, caption in (("documents", "Documents"), ("companies", "Companies"), ("workings-stated", "Workings by type")):
+        t = next(b for b in _section(p, sid)["blocks"] if b["t"] == "table" and b.get("caption") == caption)
+        assert t["columns"][-1] == "Source" and all(r[-1] for r in t["rows"]), sid
+        assert all(r[-1].startswith(db) or db in r[-1] for r in t["rows"]), (sid, t["rows"][0][-1])
+    companies = next(b for b in _section(p, "companies")["blocks"] if b["t"] == "table")
+    assert companies["rows"][0][0] == "Acme Exploration N.L." and not any(b["t"] == "note" for b in _section(p, "companies")["blocks"])
+    named = {s["name"] for s in p["sources"]}
+    assert {db, atlas.products["au_qld_miningresources"]["title"]} <= named

@@ -183,24 +183,26 @@
     {
       "blocks": [
         {
+          "t": "note",
+          "text": "Positioned counts the recorded openings with a position linked to this site: by the source's own reference, or as the nearest site within 250 m (1 of them)."
+        },
+        {
+          "t": "note",
+          "text": "The depth of each kind of working is not recorded; the site's recorded depth is 80 m (see Facts)."
+        },
+        {
           "caption": "Workings by type",
           "columns": [
             "Working",
             "Realm",
-            "Stated",
-            "Stated count",
             "Positioned",
-            "Depth",
             "Source"
           ],
           "rows": [
             [
               "Shaft",
               "Underground",
-              "Unknown",
-              "",
-              "0",
-              "",
+              "1",
               ""
             ]
           ],

@@ -114,7 +114,8 @@ p.note.source { margin: var(--ds-space-2) 0 0; font-size: .78rem; }
 /* live map band at the head of the page (Mapbox GL; hidden until it starts) */
 .livemap { position: relative; margin: 0 0 var(--ds-space-4); height: clamp(15rem, 44vh, 34rem); background: var(--ds-color-sunken); border: var(--ds-line-hair) solid var(--ds-color-hair); }
 .livemap[hidden] { display: none; }
-.livemap-canvas { position: absolute; inset: 0; }
+/* the map library styles its container `position: relative`, which would collapse this box to no height: the child selector outranks it */
+.livemap > .livemap-canvas { position: absolute; inset: 0; }
 .livemap-views { position: absolute; top: var(--ds-space-2); left: var(--ds-space-2); display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: rgb(0 0 0 / .55); backdrop-filter: blur(6px); }
 .livemap-views button { border: 0; border-radius: 999px; padding: .3rem var(--ds-space-3); font: 500 var(--ds-step--1) var(--ds-font-sans); color: #fff; background: transparent; cursor: pointer; }
 .livemap-views button[aria-pressed="true"] { background: #fff; color: #0c0c0b; }

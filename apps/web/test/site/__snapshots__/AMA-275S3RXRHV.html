@@ -2,7 +2,7 @@
 var lat=+el.getAttribute("data-lat"),lon=+el.getAttribute("data-lon"),assets=el.getAttribute("data-assets"),base="https://api.mapbox.com/mapbox-gl-js/v3.36.0/";
 fetch("/"+assets+"/explore/config.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(c){
 if(c.map!=="mapbox"||!c.mapboxToken)return;var l=document.createElement("link");l.rel="stylesheet";l.href=base+"mapbox-gl.css";document.head.appendChild(l);
-var s=document.createElement("script");s.src=base+"mapbox-gl.js";s.onload=function(){start(c.mapboxToken)};document.head.appendChild(s)}).catch(function(){});
+var s=document.createElement("script");s.src=base+"mapbox-gl.js";s.onload=function(){try{start(c.mapboxToken)}catch(e){}};document.head.appendChild(s)}).catch(function(){});
 var STYLES={satellite:"mapbox://styles/mapbox/satellite-streets-v12",relief:"mapbox://styles/mapbox/satellite-streets-v12",terrain:"mapbox://styles/mapbox/outdoors-v12"};
 function start(token){var gl=window.mapboxgl;if(!gl)return;gl.accessToken=token;var view="satellite";
 var m=new gl.Map({container:el.querySelector(".livemap-canvas"),style:STYLES[view],center:[lon,lat],zoom:14.5,pitch:50,bearing:-15,cooperativeGestures:true});

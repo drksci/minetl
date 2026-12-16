@@ -408,7 +408,6 @@
           "caption": "The publisher's totals",
           "columns": [
             "Commodity",
-            "Form",
             "Amount",
             "Ore",
             "Source"
@@ -416,21 +415,18 @@
           "rows": [
             [
               "Silver",
-              "",
               "36,842 kg",
               "102,000,000 t",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Gold",
-              "",
               "294,056 kg",
               "102,000,000 t",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Copper",
-              "",
               "360,616 t",
               "102,000,000 t",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
@@ -737,6 +733,10 @@
     {
       "blocks": [
         {
+          "t": "note",
+          "text": "Positioned counts the recorded openings with a position linked to this site: by the source's own reference, or as the nearest site within 250 m."
+        },
+        {
           "rows": [
             {
               "date": "fetched 2026-12-13",
@@ -761,9 +761,7 @@
             "Working",
             "Realm",
             "Stated",
-            "Stated count",
             "Positioned",
-            "Depth",
             "Source"
           ],
           "rows": [
@@ -771,63 +769,49 @@
               "Adit",
               "Underground",
               "Present",
-              "",
               "0",
-              "",
               ""
             ],
             [
               "Decline",
               "Underground",
               "Present",
-              "",
               "0",
-              "",
               ""
             ],
             [
               "Waste Dump",
               "Surface workings",
-              "Unknown",
               "",
               "16",
-              "",
               ""
             ],
             [
               "Open Cut",
               "Surface workings",
               "Present",
-              "",
               "1",
-              "",
               ""
             ],
             [
               "Shaft",
               "Underground",
               "Present",
-              "",
               "0",
-              "",
               ""
             ],
             [
               "Tailings",
               "Surface workings",
-              "Unknown",
               "",
               "6",
-              "",
               ""
             ],
             [
               "Underground workings",
               "Underground",
               "Present",
-              "",
               "0",
-              "",
               ""
             ]
           ],
@@ -1333,8 +1317,6 @@
             "Type",
             "Number",
             "Held",
-            "From",
-            "To",
             "Source"
           ],
           "rows": [
@@ -1342,136 +1324,102 @@
               "Mining lease",
               "5589",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5602",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5608",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5609",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5612",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5613",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5616",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5618",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5620",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5623",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5624",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5625",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5633",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5634",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5659",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "5660",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ],
             [
               "Mining lease",
               "6692",
               "current",
-              "",
-              "",
               "Queensland Mineral Occurrence Data (database extract, ds000004), edition 2020-07-12"
             ]
           ],
@@ -1621,7 +1569,7 @@
       "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
       "licence": "CC-BY-4.0",
       "name": "Queensland Mineral Occurrence Data (database extract, ds000004)",
-      "retrieved": "2026-12-13",
+      "retrieved": "2026-12-14",
       "url": "https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip"
     }
   ],

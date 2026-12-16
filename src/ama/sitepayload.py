@@ -105,7 +105,10 @@ def _detail_blocks(g: dict) -> list[dict]:
     if g["f"]:
         blocks.append(_facts(g["f"]))
     for tb in g["t"]:
-        blocks.append(_table(tb["c"] + ["Source"], [r[:-2] + [_cite(r[-2], r[-1])] for r in tb["r"]], tb["h"]))
+        cells = [r[:-2] for r in tb["r"]]
+        # a column empty in every row says nothing: it is left out (the renderer leaves out an empty Source column)
+        keep = [i for i in range(len(tb["c"])) if i == 0 or any(c[i] for c in cells)]
+        blocks.append(_table([tb["c"][i] for i in keep] + ["Source"], [[c[i] for i in keep] + [_cite(r[-2], r[-1])] for c, r in zip(cells, tb["r"])], tb["h"]))
     for x in g["x"]:  # one text block per text: "<kind>: <text>", attributed; a doubtful note follows it
         cite = _cite(x[2], x[3])
         prev = blocks[-1] if blocks else None
