@@ -1,6 +1,13 @@
 # Imagery capture: historical and current, with provenance
 
-Status: specified, not built (owner request 2026-12-13; DECISIONS D44). Until now the
+Status: first slice built 2026-12-16 (owner request 2026-12-13, DECISIONS D44; slice asked for 2026-12-16): the
+selection of section 3's "scale-out by interest" for one window (`catalog/imagery/selections/`, `ama.imagery.select`),
+the port and the `stac_cog` adapter, and capture of the `current` and `earliest` chips (`ama.imagery.capture`,
+`.github/workflows/imagery.yml`). Differences from the text below, until the Hub store is built: the provenance rows
+are JSON lines in `data/imagery/<selection>/chips.jsonl` and the candidate scenes in `scenes.jsonl` (not Parquet in
+`ama-rasters`); the COGs are a run artifact; previews are 256-pixel JPEGs committed beside the rows; the port's `read`
+takes a centre and a size (the chip's definition) and the bounds are recorded from the result; a 2,560 m Landsat chip
+is 85 pixels. See `docs/handoffs/2026-12-16-imagery.md`. Until now the
 analysis spec kept only an *index* of what imagery exists for a site. This adds the
 pixels: for each site, a dated series of image chips from the earliest open satellite
 record to the present, plus historical aerial photographs where they can be had, saved

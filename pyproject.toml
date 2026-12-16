@@ -23,6 +23,14 @@ dev = ["pytest>=8"]
 hub = [
     "huggingface-hub>=2.7.0",
 ]
+# Imagery capture (docs/SPEC-IMAGERY.md), used only by .github/workflows/imagery.yml. rasterio is held at 1.4.3:
+# the last release with macOS x86_64 wheels for macOS older than 15 (the owner's runner is macOS 13, Intel).
+imagery = [
+    "pystac-client>=0.8",
+    "rasterio==1.4.3",
+    "numpy>=2",
+    "pillow>=11",
+]
 
 [build-system]
 requires = ["hatchling"]

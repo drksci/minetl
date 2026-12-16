@@ -1,0 +1,93 @@
+name: imagery
+# Satellite chips for the imagery selection (docs/SPEC-IMAGERY.md): choose the sites offline from committed gold
+# (ama.imagery.select), then for each site capture the newest clear Sentinel-2 chip and the oldest clear Landsat chip
+# from Digital Earth Australia (CC BY 4.0), and open a pull request with the list, the provenance records and the
+# small JPEG previews. The COGs are uploaded as a run artifact (their later home is the Hub dataset ama-rasters).
+#   - Manual dispatch only; never on a schedule, a push or a pull request (AGENTS rule 3, D15).
+#   - Reads public buckets with range requests, four sites at a time, one STAC search per 1-degree cell.
+#   - Mapbox imagery is never read or stored (D39).
+# Opening the pull request needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull
+# requests" (as evidence.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      window:
+        description: "lat_min,lat_max,lon_min,lon_max (blank = the selection's own: -19.4,-15.3,144.0,147.0)"
+        required: false
+        default: ""
+      limit:
+        description: "Most sites to image (the selection is ranked: deepest, longest, largest first)"
+        required: false
+        default: "100"
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: imagery
+  cancel-in-progress: false
+env:
+  SELECTION: qld-tsv-cooktown
+jobs:
+  imagery:
+    runs-on: [self-hosted, ama]   # the owner's runner (home-imac-01): no metered minutes
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Check the inputs
+        env:
+          WINDOW: ${{ inputs.window }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          if ! [[ "$LIMIT" =~ ^[0-9]+$ ]] || [ "$LIMIT" -lt 1 ] || [ "$LIMIT" -gt 500 ]; then echo "limit must be 1 to 500" >&2; exit 1; fi
+          if [ -n "$WINDOW" ] && ! [[ "$WINDOW" =~ ^-?[0-9.]+,-?[0-9.]+,-?[0-9.]+,-?[0-9.]+$ ]]; then
+            echo "window must be lat_min,lat_max,lon_min,lon_max" >&2; exit 1
+          fi
+      # rasterio 1.4.3 brings its own GDAL and PROJ; the runner's MacPorts PROJ (PROJ_DIR in its .env) is for pyproj
+      # builds. PROJ_DATA and PROJ_LIB are cleared for the imagery steps so rasterio uses the PROJ data it was built with.
+      - run: uv sync --frozen --group imagery
+      - name: Select the sites (offline, from committed gold)
+        env:
+          WINDOW: ${{ inputs.window }}
+          LIMIT: ${{ inputs.limit }}
+        run: uv run python -m ama.imagery.select --selection "$SELECTION" --window "$WINDOW" --limit "$LIMIT" --print | tee "$RUNNER_TEMP/select.txt"
+      - name: Capture the chips
+        id: capture
+        run: |
+          env -u PROJ_DATA -u PROJ_LIB uv run python -m ama.imagery.capture --selection "$SELECTION" \
+            --as-of "$(date -u +%F)" --cogs "$RUNNER_TEMP/imagery-cogs" | tee "$RUNNER_TEMP/capture.txt"
+      - name: Keep the COGs as a run artifact
+        if: always() && steps.capture.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagery-cogs-${{ github.run_id }}
+          path: ${{ runner.temp }}/imagery-cogs
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Imagery ${SELECTION}"
+            echo '```'
+            cat "$RUNNER_TEMP/select.txt" 2>/dev/null | head -8
+            cat "$RUNNER_TEMP/capture.txt" 2>/dev/null | tail -4
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Open a pull request with the list, the records and the previews
+        if: always() && steps.capture.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/imagery
+          if git diff --cached --quiet; then echo "No imagery changes."; exit 0; fi
+          branch="imagery/${GITHUB_RUN_ID}"
+          git config user.name "ama-imagery[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "Imagery: ${SELECTION} from run ${GITHUB_RUN_ID}"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Imagery: ${SELECTION} from run ${GITHUB_RUN_ID}" \
+            --body "Site list, chip provenance records and previews under data/imagery/ from Digital Earth Australia (CC BY 4.0). COGs: run artifact imagery-cogs-${GITHUB_RUN_ID}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
