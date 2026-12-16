@@ -475,12 +475,13 @@ au_wa_wamex_index:
   cadence: weekly
   page_size: 1000
   include: ["22"]
+  timeout: 60   # run 49770831192: pages take 1 to 2 s, but 17 requests hung for the client's full 300 s and spent the budget
   geometry_window: 250   # a refused page is read by windows of 250 object ids, halved on refusal (run 49191178838: past objectid 98,000)
   access_step: 1   # the ladder starts here (D83); 1 = plain request
   tables: ["22"]
   exclude: {}
   note: "The report index: 119,296 report footprints with their A-numbers. Index only; the report files sit behind short-lived signed links and are not taken."
-  budget: {requests: 800, bytes: 3000000000, minutes: 90}
+  budget: {requests: 800, bytes: 3000000000, minutes: 150}
 
 au_wa_minedex_extract:
   <<: *licence_wa_minedex
