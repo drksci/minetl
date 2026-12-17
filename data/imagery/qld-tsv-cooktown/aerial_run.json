@@ -1,0 +1,11 @@
+{
+ "declined": 0,
+ "error_samples": [],
+ "errors": 0,
+ "none": 12,
+ "read": 38,
+ "requests": 88,
+ "reused": 0,
+ "sites": 50,
+ "with_aerial": 38
+}
