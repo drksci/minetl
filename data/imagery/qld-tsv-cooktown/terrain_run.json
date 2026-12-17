@@ -1,14 +1,14 @@
 {
  "errors": 0,
- "fallback": 43,
- "lidar": 7,
+ "fallback": 66,
+ "lidar": 14,
  "none": 0,
- "reads": 100,
+ "reads": 160,
  "requests": {
-  "ga_dem_h": 43,
+  "ga_dem_h": 66,
   "ga_lidar_5m": 0,
-  "qld_dem_lidar": 64
+  "qld_dem_lidar": 109
  },
- "reused": 0,
- "sites": 50
+ "reused": 1,
+ "sites": 81
 }
