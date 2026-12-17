@@ -1,32 +1,32 @@
 {
- "as_of": "2026-12-16",
+ "as_of": "2026-12-17",
  "roles": {
   "current": {
-   "bytes": 18045234,
-   "captured": 24,
-   "none_clear": 25,
-   "reads": 62,
-   "reused": 80,
-   "scenes": 4908,
-   "searches": 8,
+   "bytes": 0,
+   "captured": 0,
+   "none_clear": 8,
+   "reads": 0,
+   "reused": 42,
+   "scenes": 3427,
+   "searches": 6,
    "window": [
-    "2024-12-16",
-    "2026-12-16"
+    "2024-12-17",
+    "2026-12-17"
    ]
   },
   "earliest": {
-   "bytes": 1260545,
-   "captured": 29,
+   "bytes": 0,
+   "captured": 0,
    "none_clear": 0,
-   "reads": 31,
-   "reused": 100,
-   "scenes": 3014,
-   "searches": 8,
+   "reads": 0,
+   "reused": 50,
+   "scenes": 2419,
+   "searches": 6,
    "window": [
     "1986-01-01",
     "1995-12-31"
    ]
   }
  },
- "sites": 129
+ "sites": 50
 }
