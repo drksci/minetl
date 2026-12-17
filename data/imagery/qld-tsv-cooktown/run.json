@@ -4,11 +4,11 @@
   "current": {
    "bytes": 0,
    "captured": 0,
-   "none_clear": 8,
+   "none_clear": 11,
    "reads": 0,
-   "reused": 42,
-   "scenes": 3427,
-   "searches": 6,
+   "reused": 70,
+   "scenes": 4507,
+   "searches": 7,
    "window": [
     "2024-12-17",
     "2026-12-17"
@@ -19,14 +19,14 @@
    "captured": 0,
    "none_clear": 0,
    "reads": 0,
-   "reused": 50,
-   "scenes": 2419,
-   "searches": 6,
+   "reused": 81,
+   "scenes": 2689,
+   "searches": 7,
    "window": [
     "1986-01-01",
     "1995-12-31"
    ]
   }
  },
- "sites": 50
+ "sites": 81
 }
