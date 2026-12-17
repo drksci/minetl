@@ -17,17 +17,15 @@
    "key": "id",
    "modified": null,
    "name": "Reports (type:report)",
-   "rows": 107682
+   "rows": 107713
   }
  },
- "failed": {
-  "reports": "ValueError: reports: the portal repeated id 6a4d329d-a2f7-4a66-b820-f1e071f5bd4b while paging; the count check cannot be trusted"
- },
+ "failed": {},
  "family": "documents",
  "gone": [],
  "missing": {},
  "product": "au_qld_gsq_reports",
- "status": "failed",
+ "status": "complete",
  "store": "hub",
  "tables": {
   "map_collections": {
@@ -76,7 +74,7 @@
    ],
    "access_step": 1,
    "crs": null,
-   "fetched": "2026-12-13T22:50:02Z",
+   "fetched": "2026-12-16T11:46:44Z",
    "fields": [],
    "fields_observed": [],
    "geometry": null,
@@ -85,16 +83,18 @@
    "modified": null,
    "objects": [
     {
-     "bytes": 1822861116,
+     "bytes": 1823260922,
      "hash_of": "ndjson",
      "role": "data",
-     "rows": 107679,
-     "sha256": "e62af201a091be7ee26fdd385c456e458faef4870e1baf6270e014036d801dfb",
-     "uri": "ama://evidence/au_qld_gsq_reports/reports/e62af201a091be7ee26fdd385c456e458faef4870e1baf6270e014036d801dfb.ndjson.zst"
+     "rows": 107713,
+     "sha256": "aae16026693d1cfd227c4d6296c86a4b24fcb0f390efe26bff0726cfeb49b734",
+     "uri": "ama://evidence/au_qld_gsq_reports/reports/aae16026693d1cfd227c4d6296c86a4b24fcb0f390efe26bff0726cfeb49b734.ndjson.zst"
     }
    ],
-   "rows_landed": 107679,
-   "rows_published": 107679
+   "previous_fields": [],
+   "previous_rows": 107679,
+   "rows_landed": 107713,
+   "rows_published": 107713
   }
  },
  "url": "https://geoscience.data.qld.gov.au/api/3/action/"

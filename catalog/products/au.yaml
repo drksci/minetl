@@ -328,6 +328,8 @@ au_qld_gsq_reports:
   mode: "ckan_search"
   page_size: 1000
   pause: 1.0
+  snapshot_lag_hours: 2   # count and pages take records created before now - 2 h (run 49191178838 failed on a record added mid-read)
+  timeout: 60             # a page takes about 6 s; the portal sometimes stalls, and a stalled request is retried sooner
   searches: {"reports": {"fq": "type:report", "name": "Reports (type:report)"}, "map_collections": {"fq": "type:map-collection", "name": "Map collections (type:map-collection)"}}
   access_step: 1   # the ladder starts here (D83); 1 = plain request
   tables: all
@@ -380,6 +382,7 @@ au_sa_sarig_mindep:
   url: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs
   cadence: weekly
   page_size: 1000
+  timeout: 120   # run 49191178838: the TLS handshake hung for the client's full 300 s; discovery is tried again after waits (sync.DISCOVERY_WAITS)
   access_step: 1   # the ladder starts here (D83); 1 = plain request
   tables: all
   exclude: {}
@@ -397,6 +400,7 @@ au_sa_sarig_projects:
   url: https://services.sarig.sa.gov.au/vector/south_australia_mining_projects/wfs
   cadence: weekly
   page_size: 1000
+  timeout: 120   # run 49191178838: the TLS handshake hung for the client's full 300 s; discovery is tried again after waits (sync.DISCOVERY_WAITS)
   access_step: 1   # the ladder starts here (D83); 1 = plain request
   tables: all
   exclude: {}
@@ -471,11 +475,13 @@ au_wa_wamex_index:
   cadence: weekly
   page_size: 1000
   include: ["22"]
+  timeout: 60   # run 49770831192: pages take 1 to 2 s, but 17 requests hung for the client's full 300 s and spent the budget
+  geometry_window: 250   # a refused page is read by windows of 250 object ids, halved on refusal (run 49191178838: past objectid 98,000)
   access_step: 1   # the ladder starts here (D83); 1 = plain request
   tables: ["22"]
   exclude: {}
   note: "The report index: 119,296 report footprints with their A-numbers. Index only; the report files sit behind short-lived signed links and are not taken."
-  budget: {requests: 800, bytes: 3000000000, minutes: 90}
+  budget: {requests: 800, bytes: 3000000000, minutes: 150}
 
 au_wa_minedex_extract:
   <<: *licence_wa_minedex

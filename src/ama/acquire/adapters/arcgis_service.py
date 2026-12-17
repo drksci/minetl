@@ -77,7 +77,9 @@ def _rows(http: Http, base: str, t: Table, page_size: int, window: int, f: Fetch
     while True:
         where = "1=1" if last is None else f"{oid}>{last}"
         page = _try(http, base, where=where, returnGeometry="true" if geo else "false", **common)
-        if page is None:  # the server fails this window with geometry: take the page degraded
+        if page is None and not geo:  # a table: the attributes by smaller windows
+            feats = [{"attributes": a, "geometry": None} for a in _attributes(http, base, t, where, common, window)]
+        elif page is None:  # the server fails this window with geometry: take the page degraded
             feats = _degraded(http, base, t, where, common, window, f)
         else:
             feats = [{"attributes": x["attributes"], "geometry": x.get("geometry")} for x in page["features"]]
@@ -92,32 +94,69 @@ def _rows(http: Http, base: str, t: Table, page_size: int, window: int, f: Fetch
             return
 
 
-def _try(http: Http, base: str, **params) -> dict | None:
-    """The page, or None when the server refuses it (an ArcGIS error body or HTTP 4xx other than 429).
-    A transport failure after the retries is not a refusal: it raises."""
-    try:
-        page = _query(http, base, **params)
-    except HttpError as e:
-        if e.status is not None and 400 <= e.status < 500 and e.status != 429:
-            return None
-        raise
-    return None if "error" in page else page
+def _try(http: Http, base: str, again: int = 2, **params) -> dict | None:
+    """The page, or None when the server refuses it (an ArcGIS error body or HTTP 4xx other than 429) `again` more
+    times after the first, with the client's backoff between: ArcGIS answers a passing overload with an error body and
+    HTTP 200, which the client cannot tell from a real refusal. A transport failure after the retries is not a refusal:
+    it raises."""
+    for attempt in range(again + 1):
+        try:
+            page = _query(http, base, **params)
+        except HttpError as e:
+            if e.status is not None and 400 <= e.status < 500 and e.status != 429:
+                page = {"error": {"code": e.status, "message": str(e)}}
+            else:
+                raise
+        if "error" not in page:
+            return page
+        if attempt < again:
+            http._backoff(attempt, f"ArcGIS error {page['error'].get('code')}")
+    return None
+
+
+def _attributes(http: Http, base: str, t: Table, where: str, common: dict, window: int) -> list[dict]:
+    """The page's attributes without geometry. When the server refuses the page, its object ids are read first
+    (`returnIdsOnly`, which carries no attributes), then their attributes by windows of `window` ids, a refused
+    window halved down to a single row. A single row whose attributes the server refuses fails the table: it is never
+    left out quietly."""
+    oid = t.key
+    page = _try(http, base, where=where, returnGeometry="false", **common)
+    if page is not None:
+        return [x["attributes"] for x in page["features"]]
+    got = _try(http, base, where=where, returnIdsOnly="true")
+    if got is None:
+        raise HttpError(None, f"layer {t.id}: attributes and object ids refused where {where}")
+    ids = sorted(got.get("objectIds") or [])[: common["resultRecordCount"]]
+    out: list[dict] = []
+
+    def cover(chunk: list[int]) -> None:
+        p = _try(http, base, where=f"{oid}>={chunk[0]} AND {oid}<={chunk[-1]}", returnGeometry="false",
+                 **{**common, "resultRecordCount": len(chunk)})
+        if p is not None:
+            out.extend(x["attributes"] for x in p["features"])
+            return
+        if len(chunk) == 1:
+            raise HttpError(None, f"layer {t.id}: attributes refused for {oid} {chunk[0]} alone")
+        cover(chunk[: len(chunk) // 2])
+        cover(chunk[len(chunk) // 2:])
+
+    for i in range(0, len(ids), window):
+        cover(ids[i: i + window])
+    print(f"  {t.id}: page where {where} read in windows of {window} ids ({len(out):,} rows)", file=sys.stderr)
+    return out
 
 
 def _degraded(http, base, t, where, common, window, f: Fetched) -> list[dict]:
-    """Attributes for the page without geometry (so the table stays complete), then geometry for what the server
+    """Attributes for the page without geometry (so the table stays complete; see `_attributes`), then geometry for what the server
     will give, by windows of object ids. A failing window is probed at five single rows; if all fail the window is
     taken as failing as a whole, else it is bisected. A row with no geometry keeps `null`: it is never given one.
     Each row left without geometry here is counted in `f.gaps`."""
     oid = t.key
-    page = _try(http, base, where=where, returnGeometry="false", **common)
-    if page is None:
-        raise HttpError(None, f"layer {t.id}: attributes refused where {where}")
-    attrs = [x["attributes"] for x in page["features"]]
+    attrs = _attributes(http, base, t, where, common, window)
     geom: dict[int, dict] = {}
 
     def get(lo: int, hi: int):
-        p = _try(http, base, where=f"{oid}>={lo} AND {oid}<={hi}", outFields=oid, returnGeometry="true",
+        p = _try(http, base, again=0, where=f"{oid}>={lo} AND {oid}<={hi}", outFields=oid, returnGeometry="true",
                  **({"outSR": common["outSR"]} if "outSR" in common else {}))
         return None if p is None else {x["attributes"][oid]: x["geometry"] for x in p["features"] if x.get("geometry")}
 

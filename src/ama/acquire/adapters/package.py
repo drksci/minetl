@@ -2,10 +2,14 @@
 extracted here. Steps 1 to 4 of the access ladder, then step 5, the pin (adapters/pinned.py).
 
 Two search modes land a catalogue's records as rows (the index of a report system: metadata only, never the files):
-  mode: ckan_search     url = the CKAN action API base; `searches: {table: {fq: "type:report"}}`; paged with
-                        `rows`/`start`, sorted on `id`; a row is the package record as the portal gives it
+  mode: ckan_search     url = the CKAN action API base; `searches: {table: {fq: "type:report"}}`; paged by key
+                        (keyset: sorted on `id`, each page asks for ids after the last one seen, so a record added or
+                        re-indexed while paging can neither repeat nor shift a page); a row is the package record as
+                        the portal gives it
   mode: dspace_search   url = the DSpace 7+ REST base; `searches: {table: {scope: <collection uuid>}}`; paged with
                         `page`/`size`; a row is the item object (its metadata map included)
+Both take `snapshot_lag_hours`: a cut-off date `lag` hours before now, applied to the count and to every page
+(CKAN `metadata_created`, DSpace `dc.date.accessioned_dt`), so a portal that grows during a long fetch still adds up.
 The table's publisher count is the portal's own total; landed rows must equal it, and a repeated id fails the table."""
 from __future__ import annotations
 
@@ -50,9 +54,20 @@ def _qs(base: str, path: str) -> str:
     return base.rstrip("/") + "/" + path
 
 
-def _ckan(product: dict, http: Http, name: str, start: int, rows: int) -> dict:
-    fq = product["searches"][name]["fq"]
-    res = http.get_json(_qs(product["url"], "package_search"), {"fq": fq, "rows": rows, "start": start, "sort": "id asc"})
+def ckan_fq(fq: str, cut: str | None = None, after: str | None = None) -> str:
+    """The Solr filter of one CKAN page: the search's own filter, the snapshot cut-off, and the keyset bound. Every
+    clause is required (`+`), so the result does not depend on the portal's default operator."""
+    parts = [f"+({fq})"]
+    if cut:
+        parts.append(f"+metadata_created:[* TO {cut}]")
+    if after is not None:
+        parts.append(f'+id:{{"{after}" TO *]')
+    return " ".join(parts) if len(parts) > 1 else fq
+
+
+def _ckan(product: dict, http: Http, name: str, rows: int, cut: str | None = None, after: str | None = None) -> dict:
+    fq = ckan_fq(product["searches"][name]["fq"], cut, after)
+    res = http.get_json(_qs(product["url"], "package_search"), {"fq": fq, "rows": rows, "start": 0, "sort": "id asc"})
     if not res.get("success"):
         raise HttpError(None, f"CKAN refused the search for {name}: {str(res.get('error'))[:100]}")
     return res["result"]
@@ -80,21 +95,27 @@ def _search_tables(product: dict, http: Http) -> list[Table]:
     ckan = product["mode"] == "ckan_search"
     out = []
     for name, spec in product["searches"].items():
+        cut = _cut(product)
         if ckan:
-            n, key = int(_ckan(product, http, name, 0, 0)["count"]), "id"
+            n, key = int(_ckan(product, http, name, 0, cut)["count"]), "id"
         else:
-            cut = _cut(product)
             n, key = int(_dspace(product, http, name, 0, 1, cut)["page"]["totalElements"]), "uuid"
-        out.append(Table(id=safe_id(name), name=spec.get("name", name), rows=n, key=key, extra={"search": name, "cut": cut if not ckan else None}))
+        out.append(Table(id=safe_id(name), name=spec.get("name", name), rows=n, key=key, extra={"search": name, "cut": cut}))
     return out
 
 
 def _search_rows(product: dict, t: Table, http: Http) -> Iterator[dict]:
     ckan, size = product["mode"] == "ckan_search", int(product.get("page_size", 1000 if product["mode"] == "ckan_search" else 100))
-    name, seen, got = t.extra["search"], set(), 0
+    name, seen, got, last = t.extra["search"], set(), 0, None
     while True:
         if ckan:
-            items = _ckan(product, http, name, got, size)["results"]
+            items = _ckan(product, http, name, size, t.extra.get("cut"), last)["results"]
+            back = [x[t.key] for x in items if last is not None and x[t.key] <= last]
+            if back:  # the portal ignored the keyset bound: it would page forever or repeat
+                raise ValueError(f"{t.id}: the portal repeated {t.key} {back[0]} while paging (at or before the last seen, {last}); "
+                                 "the count check cannot be trusted")
+            if items:
+                last = max(x[t.key] for x in items)
         else:
             items = [o["_embedded"]["indexableObject"] for o in _dspace(product, http, name, got // size, size, t.extra.get("cut")).get("_embedded", {}).get("objects", [])]
         for x in items:

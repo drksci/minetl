@@ -63,6 +63,37 @@ def test_arcgis_geometry_gap_keeps_every_attribute_and_counts_the_gap(up):
     assert all(r["geometry"] for r in rows if r["attributes"]["oid"] not in GAP_IDS)
 
 
+def test_arcgis_retries_a_page_answered_with_an_error_body(up):
+    # ArcGIS reports a passing overload as an error body with HTTP 200; two such answers are not a refusal
+    up.arc_flaky = 2
+    a, p = adapters.get("arcgis_service"), up.product("arcgis_service", page_size=3)
+    t = {t.id: t for t in a.discover(p, http())}["1"]
+    f = a.fetch(p, t, http())
+    rows = rows_of(f)
+    assert [r["attributes"]["oid"] for r in rows] == list(range(1, POINTS + 1))
+    assert f.gaps == 0 and all(r["geometry"] for r in rows)
+
+
+def test_arcgis_reads_a_refused_page_by_smaller_windows_of_object_ids(up):
+    # run 49191178838: WAMEX layer 22 refused a page of 1,000 past object id 98,000, with and without geometry
+    up.arc_big = (2, 1)  # past object id 2 the server serves one row at a time
+    a, p = adapters.get("arcgis_service"), up.product("arcgis_service", page_size=3, geometry_window=2)
+    t = {t.id: t for t in a.discover(p, http())}["1"]
+    f = a.fetch(p, t, http())
+    rows = rows_of(f)
+    assert [r["attributes"]["oid"] for r in rows] == list(range(1, POINTS + 1))
+    assert all(r["attributes"]["label"] for r in rows)
+    assert f.gaps == 0 and all(r["geometry"] for r in rows)
+
+
+def test_arcgis_a_row_refused_alone_fails_the_table_rather_than_leaving_it_out(up):
+    up.arc_bad = frozenset({4})
+    a, p = adapters.get("arcgis_service"), up.product("arcgis_service", page_size=3, geometry_window=2)
+    t = {t.id: t for t in a.discover(p, http())}["1"]
+    with pytest.raises(HttpError, match="oid 4 alone"):
+        rows_of(a.fetch(p, t, http()))
+
+
 def test_arcgis_table_has_no_geometry(up):
     a, p = adapters.get("arcgis_service"), up.product("arcgis_service")
     t = {t.id: t for t in a.discover(p, http())}["3"]
