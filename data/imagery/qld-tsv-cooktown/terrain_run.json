@@ -1,13 +1,13 @@
 {
  "errors": 0,
- "fallback": 29,
- "lidar": 0,
+ "fallback": 56,
+ "lidar": 1,
  "none": 0,
- "reads": 58,
+ "reads": 113,
  "requests": {
-  "ga_dem_h": 29,
-  "ga_lidar_5m": 30
+  "ga_dem_h": 56,
+  "ga_lidar_5m": 58
  },
- "reused": 100,
- "sites": 129
+ "reused": 16,
+ "sites": 73
 }
