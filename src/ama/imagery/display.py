@@ -32,6 +32,7 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 NOTE = ("An automated description of these images, not a field observation. It says nothing about safety, access or "
         "who owns the land. Recorded positions can be wrong.")
 CHIPS_NOTE = "Each image is {km:g} km square, north up, centred on the recorded position."
+AERIAL_NOTE = " The aerial photo is the central {m:g} m."
 DETAIL_NOTE = " The terrain detail is the central {m:g} m, lit from four directions with the relief exaggerated twice."
 TERRAIN_BASIS = {"lidar": "read from the LiDAR ground model", "coarse": "read from the 30 m national model: landform only"}
 
@@ -72,13 +73,15 @@ def load(root: pathlib.Path = ROOT) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for d in sorted(p for p in root.glob("*") if (p / "analysis.jsonl").exists() and (p / "chips.jsonl").exists()):
         chips: dict[str, dict] = {}
-        for c in _jsonl(d / "chips.jsonl") + _jsonl(d / "terrain.jsonl"):
+        for c in _jsonl(d / "chips.jsonl") + _jsonl(d / "terrain.jsonl") + _jsonl(d / "aerial.jsonl"):
             chips.setdefault(c["ama_id"], {})[c["selection"]] = c
         for r in sorted(_jsonl(d / "analysis.jsonl"), key=lambda r: (r["ama_id"], r["analysed_on"], r["cache_key"])):
             mine = chips.get(r["ama_id"], {})
             now = {c["selection"]: c["preview_sha256"] for c in mine.values()}
             read = {i["role"]: i["preview_sha256"] for i in r["inputs"]["images"]}
-            if read and read == now and "current" in read:
+            # every image the reading saw is still the one the site has (an image added since, such as an aerial
+            # photo, is not shown until it is read); a replaced image drops the reading until it is read again
+            if read and all(now.get(k) == v for k, v in read.items()) and ({"current", "aerial"} & read.keys()):
                 out[r["ama_id"]] = {"dir": d, "chips": {k: mine[k] for k in read}, "reading": r}   # the newest wins
     return out
 
@@ -102,6 +105,13 @@ def section(entry: dict, name: str, chip: dict | None = None) -> dict:
                       "alt": f"{label} satellite image centred on the recorded position of {name}, {day(c['acquired_at'])}",
                       "caption": f"{label}: {day(c['acquired_at'])}, {platform(c['platform'])}, {c['gsd_m']:g} m pixels",
                       "credit": c["attribution"]})
+    a = chips.get("aerial")
+    if a:
+        items.append({"src": asset_path(a), "width": a["width"], "height": a["height"],
+                      "alt": f"Aerial photograph centred on the recorded position of {name}, captured {years(a) or a['acquired_at'][:4]}",
+                      "caption": f"Aerial photo: {a['size_m']:g} m square, {a['publisher']} ({a['item_title']}), captured "
+                                 f"{years(a) or a['acquired_at'][:4]}, {a['gsd_m']:g} m pixels",
+                      "credit": a["attribution"]})
     detail = None
     for role, label in TERRAIN:
         t = chips.get(role)
@@ -131,7 +141,8 @@ def section(entry: dict, name: str, chip: dict | None = None) -> dict:
                 "basis": f"Model {b['model']}, prompt {b['prompt_version']}, read {day(r['analysed_on'])}",
                 "note": NOTE}
     return {"id": "imagery", "title": "Imagery", "blocks": [
-        {"t": "figures", "items": items, "note": CHIPS_NOTE.format(km=km) + (DETAIL_NOTE.format(m=detail) if detail else "")},
+        {"t": "figures", "items": items, "note": CHIPS_NOTE.format(km=km) + (AERIAL_NOTE.format(m=a["size_m"]) if a else "")
+                                                   + (DETAIL_NOTE.format(m=detail) if detail else "")},
         inferred]}
 
 

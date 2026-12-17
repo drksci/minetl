@@ -208,12 +208,26 @@ def detail_window(w: DemWindow, src, tcfg: dict, stats_: dict) -> DemWindow | No
     return src.window(w.grid.lon, w.grid.lat, tcfg["detail_m"], tcfg["detail_res_m"], **({"item": w.item} if w.item else {}))
 
 
+def untried_ahead(ama_id: str, used: str, tcfg: dict, sources: dict, store: Store) -> list[str]:
+    """Sources ranked above the one a site's views came from that have no declined check for their current inputs: a
+    source turned on later (the 1 m LiDAR, owner 2026-12-17) is tried before old views are reused."""
+    ahead = []
+    for sid in sources:
+        if sid == used:
+            break
+        chk = store.checks.get((ama_id, sid, inputs_id(tcfg, sid)))
+        if not chk or chk["accepted"]:
+            ahead.append(sid)
+    return ahead
+
+
 def terrain_site(site: dict, tcfg: dict, sources: dict, store: Store, refresh: bool, stats_: dict) -> tuple[list[dict], dict]:
     """The views and the coverage row for one site; reads nothing when its views are current."""
     lon, lat = site["lon"], site["lat"]
     old = [store.records.get((site["ama_id"], v)) for v in VIEWS]
     if not refresh and old[0] and old[0]["source_id"] in sources and old[0]["inputs_id"] == inputs_id(tcfg, old[0]["source_id"]) \
-            and (store.root / old[0]["preview"]).exists() and (old[1] is not None or not old[0]["lidar"]):
+            and (store.root / old[0]["preview"]).exists() and (old[1] is not None or not old[0]["lidar"]) \
+            and not untried_ahead(site["ama_id"], old[0]["source_id"], tcfg, sources, store):
         stats_["reused"] += 1
         return [r for r in old if r], store.sites.get(site["ama_id"]) or {"ama_id": site["ama_id"], "lidar": old[0]["lidar"],
                                                                            "source_id": old[0]["source_id"], "tried": []}

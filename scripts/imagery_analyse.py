@@ -32,9 +32,10 @@ from ama.imagery import select as sel
 
 
 def load(selection: str, root: pathlib.Path):
-    """Per site, every image by role: the satellite chips and the terrain views (`kind: terrain`)."""
+    """Per site, every image by role: the satellite chips, the terrain views (`kind: terrain`) and the aerial photo
+    (`kind: aerial`)."""
     chips: dict[str, dict] = {}
-    for r in cap._jsonl(root / "chips.jsonl") + cap._jsonl(root / "terrain.jsonl"):
+    for r in cap._jsonl(root / "chips.jsonl") + cap._jsonl(root / "terrain.jsonl") + cap._jsonl(root / "aerial.jsonl"):
         chips.setdefault(r["ama_id"], {})[r["selection"]] = r
     done = {r["cache_key"]: r for r in cap._jsonl(root / "analysis.jsonl")}
     return chips, done
@@ -63,7 +64,7 @@ def run(selection: str, as_of: str, dry_run: bool, max_sites: int | None, max_us
     max_sites = cfg["caps"]["max_sites"] if max_sites is None else max_sites
     max_usd = float(os.environ.get("AMA_LLM_MAX_USD", cfg["caps"]["max_usd"])) if max_usd is None else max_usd
     facts = an.site_facts([x["ama_id"] for x in sites if x["ama_id"] in chips], s["admin1"], s["country"])
-    stats = {"sites": len(sites), "with_chips": 0, "with_lidar": 0, "cached": 0, "to_send": 0, "sent": 0, "refused": 0, "invalid": 0,
+    stats = {"sites": len(sites), "with_chips": 0, "with_lidar": 0, "with_aerial": 0, "cached": 0, "to_send": 0, "sent": 0, "refused": 0, "invalid": 0,
              "truncated": 0, "fallbacks": 0, "skipped_cap": 0, "errors": 0, "estimate_usd": 0.0, "estimate_max_usd": 0.0,
              "reserve_usd": 0.0, "spent_usd": 0.0, "input_tokens": 0, "output_tokens": 0}
     records = dict(done)
@@ -71,10 +72,11 @@ def run(selection: str, as_of: str, dry_run: bool, max_sites: int | None, max_us
     extra = an.extras(cfg)
     for site in sites:
         mine = chips.get(site["ama_id"])
-        if not mine or "current" not in mine:
-            continue   # nothing recent to read: no call
+        if not mine or not ({"current", "aerial"} & mine.keys()):
+            continue   # nothing recent to read (no clear recent chip and no aerial photo): no call
         stats["with_chips"] += 1
         stats["with_lidar"] += bool(mine.get("hillshade", {}).get("lidar"))
+        stats["with_aerial"] += "aerial" in mine
         key = an.cache_key(cfg["model"], cfg["prompt_version"], list(mine.values()))
         if key in done:
             stats["cached"] += 1

@@ -31,7 +31,7 @@ every one. Source facts are from [research/terrain-imagery.md](research/terrain-
 | Mapbox satellite | | | | storage and derivation forbidden (D39) | **never** |
 | Geoscience Australia DEM of Australia derived from LiDAR, 5 m | surveys 2001 to 2015, mostly coasts, river basins and towns | 5 m | OGC WCS 1.0.0 GetCoverage (`services.ga.gov.au`); not yet tested from a runner | CC BY 4.0 | terrain views (3a) |
 | Geoscience Australia DEM-H, 1 arc-second | SRTM, February 2000, national | about 30 m | one cloud-optimised GeoTIFF on `data.dea.ga.gov.au` | CC BY 4.0 | terrain fallback, landform only |
-| Queensland Elevation DEM time series (LiDAR DTMs) | surveys by year, much of Queensland | 1 m and 0.5 m | ArcGIS ImageServer `exportImage` (`spatial-img.information.qld.gov.au`) | CC BY-NC 4.0 | built, **off** under D85 until the owner decides |
+| Queensland Elevation DEM time series (LiDAR DTMs) | surveys by year, much of Queensland | 1 m and 0.5 m | ArcGIS ImageServer `exportImage` (`spatial-img.information.qld.gov.au`) | CC BY-NC 4.0 | **on** (owner, 2026-12-17, D89); attribution and non-commercial use only |
 
 Element84's Landsat assets are not anonymously readable; Australian Landsat comes from
 Digital Earth Australia.
@@ -127,6 +127,27 @@ A terrain record (`terrain.jsonl`) carries the chip provenance of section 4 wher
 `render` (method, light directions, exaggeration). The reading (`scripts/imagery_analyse.py`) sends the views after the
 two chips, each with a caption saying what it is, and answers `terrain` (quality `lidar`, `coarse` or `absent`, and a
 summary) and the features `shafts`, `adits` and `trenches`.
+
+## 3b. Aerial photograph view
+
+A headframe, a winder house, a chimney, a battery or a shaft collar of a few metres cannot be seen at 10 m. So each
+selected site that Queensland's own aerial program covers also gets an **aerial photograph** (`ama.imagery.aerial`,
+`catalog/imagery.yaml` `aerial`, D90): one true-colour orthophoto, 400 m square, north up on the site's UTM grid,
+1,024 pixels (about 0.4 m a pixel), centred on the recorded position, read from the State of Queensland's Latest State
+Program image service (CC BY-NC, attribution) and locked to one catalogue item.
+
+The item is chosen from the service's catalogue at the point: primary items only, ortho aerial photographs only
+(`product_type` 3 or 16), never a satellite platform or product (the service fills gaps with Planet scenes that are all
+rights reserved, so those are never read), pixels no coarser than 1 m; the finest item first, then the newest capture.
+A window less than 90 % covered (black, no data) is declined. Every answer is kept in `aerial_checks.jsonl` and not
+asked again while the config is unchanged. An aerial record (`aerial.jsonl`) carries the provenance of section 3a
+(`chip_id`, `source_id`, `item_id`, `item_title`, `asset_hrefs`, `captured_start`, `captured_end`, `gsd_m`, the photo's
+own pixel, `view_res_m`, `size_m`, `crs`, `bounds`, `cover_share`, `licence`, `attribution`, `licence_evidence`,
+`properties_hash`, `sha256`, `preview_sha256`, `analysis_id`, `inputs_id`). The JPEG is the artifact: there is no COG.
+
+The reading sends the photo after the chips with a caption giving its capture year and pixel size; it may be read even
+where no clear recent chip exists. The site page shows it, with Queensland's credit line, only beside a reading that
+saw it.
 
 ## 4. Tables and provenance
 

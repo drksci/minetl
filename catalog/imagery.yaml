@@ -104,9 +104,10 @@ terrain:
         data.qld.gov.au "Queensland Elevation DEM Public Time Series Service" (resource b4bf8b52), licence Creative
         Commons Attribution-NonCommercial 4.0, read 2026-12-16; the service's copyrightText names the State of Queensland
       attribution: "Includes material © State of Queensland (CC BY-NC 4.0)"
-      # D85: a non-commercial input stays restricted unless the owner decides otherwise. Off until he does (D89).
-      redistribute: false
-      analysis: false
+      # D85: a non-commercial input stays restricted unless the owner decides otherwise. The owner turned it on for
+      # terrain analysis and the atlas's terrain views (2026-12-17: "1m lidar"; D89). The project sells nothing.
+      redistribute: true
+      analysis: true
     ga_lidar_5m:
       kind: ogc_wcs
       label: Digital Elevation Model of Australia derived from LiDAR, 5 metre grid (Geoscience Australia)
@@ -153,4 +154,34 @@ terrain:
   min_cover: 0.9               # share of the detail square with valid elevation for a source to be used
   hillshade: {azimuth: 315, altitude: 45, z_factor: 1}           # the full view: lit from the north-west
   detail: {azimuths: [225, 270, 315, 360], altitude: 45, z_factor: 2}   # the detail: mean of four lights, 2x relief
+  concurrency: 1               # one request at a time per host (D83)
+
+# Aerial photograph view (SPEC-IMAGERY section 3b, D90): one true-colour orthophoto per site from Queensland's own
+# aerial program, at the finest aerial capture over the site. The service fills gaps with Planet satellite scenes that
+# are all rights reserved: those items (satellite platform or product) are never read.
+aerial:
+  label: Queensland Latest State Program imagery (aerial orthophotos)
+  short: Queensland aerial photo
+  publisher: State of Queensland
+  url: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer
+  licence: CC-BY-NC
+  licence_conditions: [attribution, non-commercial]
+  licence_evidence: confirmed
+  licence_statement: >-
+    Queensland Spatial Catalogue and data.qld.gov.au list the Latest State Program imagery as publicly available under
+    Creative Commons Attribution-NonCommercial, read 2026-12-17; the service's copyrightText names the State of
+    Queensland and, separately, Planet Labs Netherlands B.V. (all rights reserved) for the satellite fill
+  attribution: "Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) (CC BY-NC)"
+  # D85: a non-commercial input stays restricted unless the owner decides otherwise. The owner asked for government
+  # imagery for the reading and the site pages (2026-12-17: "Okay is there government satellite imagery?", after
+  # turning on the CC BY-NC LiDAR the same day; D90). The project sells nothing.
+  redistribute: true
+  analysis: true
+  product_types: [3, 16]       # ortho aerial photo RGB, true ortho (never 1, 2, 15: satellite; never historical scans)
+  exclude_platforms: [2]       # satellite
+  max_res_m: 1.0               # coarser items are not read
+  size_m: 400                  # the site's square, north up, centred on the recorded position
+  preview_px: 1024             # about 0.4 m a pixel over 400 m
+  preview_quality: 85
+  min_cover: 0.9               # share of the square with pixels for the view to be kept
   concurrency: 1               # one request at a time per host (D83)

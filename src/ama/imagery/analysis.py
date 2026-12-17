@@ -25,8 +25,8 @@ from .. import config
 
 ANALYSIS_YAML = config.CATALOG / "imagery" / "analysis.yaml"
 GOLD = config.DATA / "gold"
-ROLES = (("current", "Recent Sentinel-2 chip"), ("earliest", "Early Landsat chip"), ("hillshade", "Terrain hillshade"),
-         ("hillshade_detail", "Terrain detail"))
+ROLES = (("current", "Recent Sentinel-2 chip"), ("earliest", "Early Landsat chip"), ("aerial", "Aerial photograph"),
+         ("hillshade", "Terrain hillshade"), ("hillshade_detail", "Terrain detail"))
 FEATURES = ("shafts", "adits", "trenches", "pits", "dumps", "tailings", "roads_tracks", "clearing", "water", "structures")
 
 
@@ -108,6 +108,10 @@ def years(rec: dict) -> str:
 
 
 def chip_caption(rec: dict) -> str:
+    if rec.get("kind") == "aerial":
+        when = years(rec) or rec.get("acquired_at", "")[:4]
+        return (f"{rec['dataset']}, {rec['item_title']}, captured {when}, {rec['gsd_m']:g} m pixels shown at "
+                f"{rec['view_res_m']:.2g} m, {rec['size_m']:g} m square")
     if rec.get("kind") == "terrain":
         what = "LiDAR-derived" if rec["lidar"] else "not LiDAR: the national 30 m model, landform only"
         light = "lit from four directions, relief exaggerated twice" if rec["render"]["method"] != "hillshade" else "lit from the north-west"
@@ -132,6 +136,8 @@ def request(cfg: dict, site: dict, chips: dict[str, dict], previews: dict[str, b
                                                          "data": base64.standard_b64encode(previews[role]).decode()}})
         elif role == "hillshade":
             content.append({"type": "text", "text": f"{label}: none (no elevation model was read for this site)."})
+        elif role == "aerial":
+            content.append({"type": "text", "text": f"{label}: none (no aerial photograph covers this site)."})
         elif role != "hillshade_detail" or chips.get("hillshade", {}).get("lidar"):
             content.append({"type": "text", "text": f"{label}: none available (no clear scene)."})
     content.append({"type": "text", "text": f"<record>{facts}</record>"})
@@ -146,6 +152,26 @@ def extras(cfg: dict) -> dict:
     if not cfg.get("fallbacks"):
         return {}
     return {"betas": [cfg["fallback_beta"]], "fallbacks": cfg["fallbacks"]}
+
+
+def jpeg_size(data: bytes) -> tuple[int, int] | None:
+    """A JPEG's (width, height) from its frame header, or None when it is not one (no image library needed)."""
+    if data[:2] != b"\xff\xd8":
+        return None
+    i = 2
+    while i + 9 < len(data):
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        m = data[i + 1]
+        if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7:
+            i += 2
+            continue
+        seg = int.from_bytes(data[i + 2:i + 4], "big")
+        if m in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        i += 2 + seg
+    return None
 
 
 def image_tokens(width: int, height: int) -> int:
@@ -174,8 +200,11 @@ def estimate(cfg: dict, params: dict, preview_px: int) -> dict:
     case of one fallback attempt at the dearest listed prices: the run keeps that much of the cap in hand."""
     system = "".join(b["text"] for b in params["system"]) if isinstance(params["system"], list) else params["system"]
     rest = json.dumps(params["output_config"]) + "".join(b.get("text", "") for b in params["messages"][0]["content"] if b["type"] == "text")
-    images = sum(1 for b in params["messages"][0]["content"] if b["type"] == "image")
-    t_sys, t_rest = _text_tokens(system), _text_tokens(rest) + images * image_tokens(preview_px, preview_px)
+    blocks = [b for b in params["messages"][0]["content"] if b["type"] == "image"]
+    images = len(blocks)
+    img_tokens = sum(image_tokens(*(jpeg_size(base64.standard_b64decode(b["source"]["data"])) or (preview_px, preview_px)))
+                     for b in blocks)
+    t_sys, t_rest = _text_tokens(system), _text_tokens(rest) + img_tokens
     tin = t_sys + t_rest
     p = price(cfg, cfg["model"])
     write = cfg.get("cache_write_multiplier", 1.25) if cfg.get("cache_system") else 1.0
@@ -183,7 +212,7 @@ def estimate(cfg: dict, params: dict, preview_px: int) -> dict:
     worst_in = (t_sys * write + t_rest) * p["input"]
     dear = {"input": max(v["input"] for v in cfg["prices_usd_per_mtok"].values()),
             "output": max(v["output"] for v in cfg["prices_usd_per_mtok"].values())}
-    return {"input_tokens": tin, "image_tokens": images * image_tokens(preview_px, preview_px), "images": images,
+    return {"input_tokens": tin, "image_tokens": img_tokens, "images": images,
             "expected_output_tokens": exp_out, "max_output_tokens": max_out,
             "expected_usd": (tin * p["input"] + exp_out * p["output"]) / 1e6,
             "max_usd": (worst_in + max_out * p["output"]) / 1e6,
@@ -213,6 +242,7 @@ def record(cfg: dict, site: dict, chips: dict[str, dict], facts: str, finding: d
             "inputs": {"images": [{"role": r, "chip_id": chips[r]["chip_id"], "preview_sha256": chips[r]["preview_sha256"],
                                    "item_id": chips[r]["item_id"], "acquired_at": chips[r]["acquired_at"]}
                                   | ({"source_id": chips[r]["source_id"], "lidar": chips[r]["lidar"]} if chips[r].get("kind") == "terrain" else {})
+                                  | ({"source_id": chips[r]["source_id"]} if chips[r].get("kind") == "aerial" else {})
                                   for r, _ in ROLES if r in chips],
                        "facts_sha256": hashlib.sha256(facts.encode()).hexdigest()},
             "analysed_on": as_of, "cache_key": key, "usage": usage, "stop_reason": stop_reason}
