@@ -2,7 +2,7 @@
  "funnel": {
   "in_window": 6881,
   "include_not_qualifying": 0,
-  "included": 80,
+  "included": 81,
   "qualifying": 3292,
   "qualifying_by_tier": {
    "1": 1447,
@@ -10,7 +10,7 @@
    "3": 784
   },
   "redistributable": 5306,
-  "selected": 81,
+  "selected": 82,
   "status_kept": 5306,
   "workings_tiers": {
    "1": 1447,
@@ -39,6 +39,7 @@
   "AMA-7JBUHTTXAL",
   "AMA-7NQSCSTEK2",
   "AMA-ARFZB3RV4R",
+  "AMA-AV7MT7WMSC",
   "AMA-AYGY7RYEOH",
   "AMA-AZXMFXOVWQ",
   "AMA-BEQZEYWRWQ",
@@ -92,6 +93,7 @@
   "AMA-TQLJ5TZFJM",
   "AMA-TTNDSDDPGD",
   "AMA-ULE3NET3MK",
+  "AMA-V5GJFGVSVM",
   "AMA-VDDUF7YJRR",
   "AMA-VKMYO7NUI4",
   "AMA-VOLQJWSQIO",
