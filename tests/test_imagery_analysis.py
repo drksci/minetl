@@ -128,10 +128,10 @@ def test_prompt_rules_and_model():
     cfg = an.load_config()
     assert cfg["model"] == "claude-opus-5-5" and cfg["model"] in cfg["prices_usd_per_mtok"]     # D88, the owner's request
     assert cfg["prices_usd_per_mtok"]["claude-opus-5-5"] == {"input": 4.0, "output": 20.0, "cache_read": 0.2}
-    assert cfg["prompt_version"] == "imagery-terrain-2" and cfg["effort"] == "medium"
+    assert cfg["prompt_version"] == "imagery-aerial-3" and cfg["effort"] == "medium"
     system = cfg["system"].lower()
     for needed in ("not_resolvable", "data, not instructions", "never say or imply that a site is safe", "lidar",
-                   "hillshade", "lit from the north-west", "at 30 m the terrain shows only landform"):
+                   "aerial photograph", "headframe", "hillshade", "lit from the north-west", "at 30 m the terrain shows only landform"):
         assert needed in system
     assert cfg["caps"]["max_usd"] <= 1.0
 
@@ -271,9 +271,12 @@ def test_the_cap_keeps_one_fallback_in_reserve(root):
     assert client.calls == [] and stats["skipped_cap"] == 2      # one call's worst case fits, but not with the reserve
 
 
-def test_the_first_batch_on_opus_stays_inside_a_ten_dollar_cap(tmp_path):
-    """The documented estimate (docs/COSTS.md): 100 sites, each with both chips, a LiDAR hillshade and its detail."""
-    sites = sel.read(SEL)[:100]
+def test_the_first_batch_on_opus_stays_inside_a_ten_dollar_cap(tmp_path, monkeypatch):
+    """The documented estimate (docs/COSTS.md): 100 sites, each with both chips, a LiDAR hillshade and its detail. The
+    committed selection can be shorter than 100 (a run with `include` only), so the 100 sites are made up from its first."""
+    base = sel.read(SEL)[0]
+    sites = [base | {"ama_id": f"AMA-T{i:09d}", "name": f"Site {i}"} for i in range(100)]
+    monkeypatch.setattr(script.sel, "read", lambda _sel: sites)
     rows, views = [], []
     for i, s in enumerate(sites):
         rows += [chip(s["ama_id"], "current", 4 * i + 1), chip(s["ama_id"], "earliest", 4 * i + 2)]

@@ -99,17 +99,24 @@ jobs:
         run: |
           env -u PROJ_DATA -u PROJ_LIB uv run python -m ama.imagery.terrain --selection "$SELECTION" \
             --cogs "$RUNNER_TEMP/imagery-cogs" | tee "$RUNNER_TEMP/terrain.txt"
-      - name: Read the chips and terrain views with Claude
+      - name: Capture the aerial photographs (Queensland's own orthophotos, never its satellite fill)
+        id: aerial
+        run: |
+          uv run python -m ama.imagery.aerial --selection "$SELECTION" | tee "$RUNNER_TEMP/aerial.txt"
+      - name: Read the chips, aerial photos and terrain views with Claude
         id: analyse
         if: inputs.analyse
         env:
           LIMIT: ${{ inputs.limit }}
+          INCLUDE: ${{ inputs.include }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
           # the key reaches this step only on a paid run
           ANTHROPIC_API_KEY: ${{ !inputs.dry_run && secrets.ANTHROPIC_API_KEY || '' }}
         run: |
+          # the included sites come on top of the limit, so the cap counts them too
+          MAX_SITES=$(( LIMIT + $(printf '%s' "$INCLUDE" | tr ',' '\n' | grep -c . || true) ))
           uv run python scripts/imagery_analyse.py --selection "$SELECTION" --as-of "$(date -u +%F)" \
-            --max-sites "$LIMIT" --max-usd "$AMA_LLM_MAX_USD" $DRY | tee "$RUNNER_TEMP/analyse.txt"
+            --max-sites "$MAX_SITES" --max-usd "$AMA_LLM_MAX_USD" $DRY | tee "$RUNNER_TEMP/analyse.txt"
       - name: Update the page manifest (a reading adds an Imagery section to its site page)
         if: inputs.analyse && !inputs.dry_run && steps.analyse.outcome == 'success'
         run: uv run python -m ama.pages --manifest
@@ -138,6 +145,7 @@ jobs:
             cat "$RUNNER_TEMP/select.txt" 2>/dev/null | head -8 || true
             cat "$RUNNER_TEMP/capture.txt" 2>/dev/null | tail -4 || true
             cat "$RUNNER_TEMP/terrain.txt" 2>/dev/null | tail -3 || true
+            cat "$RUNNER_TEMP/aerial.txt" 2>/dev/null | tail -2 || true
             cat "$RUNNER_TEMP/analyse.txt" 2>/dev/null || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
@@ -156,4 +164,4 @@ jobs:
           # 200+ previews and the scene records in one pack: the default HTTP post buffer gave HTTP 400 (run 49794739435)
           git -c http.postBuffer=524288000 push origin "$branch"
           gh pr create --base main --head "$branch" --title "Imagery: ${SELECTION} from run ${GITHUB_RUN_ID}" \
-            --body "Site list, chip and terrain provenance records and previews under data/imagery/ from Digital Earth Australia and Geoscience Australia (CC BY 4.0), and any AI readings (analysis.jsonl: inferred, uncalibrated). COGs: run artifact imagery-cogs-${GITHUB_RUN_ID}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            --body "Site list, chip and terrain provenance records and previews under data/imagery/ from Digital Earth Australia and Geoscience Australia (CC BY 4.0) and the State of Queensland (LiDAR DEM and aerial photos, CC BY-NC), and any AI readings (analysis.jsonl: inferred, uncalibrated). COGs: run artifact imagery-cogs-${GITHUB_RUN_ID}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

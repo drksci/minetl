@@ -192,12 +192,15 @@ def test_cog_reads_a_window_through_a_warped_vrt(tmp_path):
 
 # ---- the licence gate and capture ------------------------------------------------------------------------------------
 
-def test_the_gate_leaves_out_the_non_commercial_queensland_dem_until_the_owner_decides():
+def test_the_gate_takes_the_non_commercial_queensland_dem_only_while_the_owner_has_it_on():
     tcfg = ter.config()
     assert tcfg["sources"]["qld_dem_lidar"]["licence"] == "CC-BY-NC-4.0"
-    assert list(ter.sources_from(tcfg)) == ["ga_lidar_5m", "ga_dem_h"]
+    # owner, 2026-12-17: "1m lidar" (D89): on for analysis and the terrain views
+    assert list(ter.sources_from(tcfg)) == ["qld_dem_lidar", "ga_lidar_5m", "ga_dem_h"]
+    off = copy.deepcopy(tcfg)
+    off["sources"]["qld_dem_lidar"] |= {"analysis": False}
+    assert list(ter.sources_from(off)) == ["ga_lidar_5m", "ga_dem_h"]
     on = copy.deepcopy(tcfg)
-    on["sources"]["qld_dem_lidar"] |= {"analysis": True, "redistribute": True}
     assert list(ter.sources_from(on)) == ["qld_dem_lidar", "ga_lidar_5m", "ga_dem_h"]
     on["use_fallback"] = False
     assert list(ter.sources_from(on)) == ["qld_dem_lidar", "ga_lidar_5m"]
