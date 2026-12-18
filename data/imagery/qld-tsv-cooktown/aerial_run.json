@@ -1,11 +1,11 @@
 {
- "declined": 0,
+ "declined": 13,
  "error_samples": [],
  "errors": 0,
- "none": 13,
- "read": 67,
- "requests": 147,
- "reused": 1,
- "sites": 81,
+ "none": 0,
+ "read": 0,
+ "requests": 0,
+ "reused": 69,
+ "sites": 82,
  "with_aerial": 105
 }
