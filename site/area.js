@@ -4,6 +4,7 @@
 import { esc, n, h } from "./ui.js";
 import { fmtLL } from "./facets.js";
 import { hl } from "./match.js";
+import { parseQuery, applyParsed, sentence, examples } from "./smart.js";
 
 // ---- coordinates in common forms: "-16.1, 144.8", "16.1S 144.8E", "16°06'S 144°48'E", "144.8 -16.1"
 const C = String.raw`([NSEW])?\s*([-+−]?\d+(?:\.\d+)?)(?:\s*°\s*(?:(\d+(?:\.\d+)?)\s*['′]\s*)?(?:(\d+(?:\.\d+)?)\s*["″]\s*)?)?\s*([NSEW])?`;
@@ -68,18 +69,27 @@ document.addEventListener("click", (e) => { if (!e.target.closest(".crumb")) clo
 
 // ---- jump box
 export function wireJump(input, list, ctx) {
-  let items = [], k = -1;
-  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); k = -1; input.removeAttribute("aria-activedescendant"); };
+  let items = [], k = -1, token = 0;
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); k = -1; input.removeAttribute("aria-activedescendant"); token++; };
   const show = () => {
-    const q = input.value.trim();
-    items = q ? suggest(q, ctx) : [];
+    const q = input.value.trim(), mine = ++token;
+    items = q ? suggest(q, ctx) : starters(ctx);
     if (!items.length) return close();
     let html = "", group = "";
     items.forEach((it, j) => {
       if (it.group !== group) { group = it.group; html += `<div class="jl-g" role="presentation">${esc(group)}</div>`; }
-      html += `<div class="jl-i" role="option" id="jl-${j}" data-j="${j}" aria-selected="false"><span class="jl-l">${it.html}</span>${it.aside ? `<span class="jl-a">${it.aside}</span>` : ""}</div>`;
+      html += `<div class="jl-i${it.cls ? " " + it.cls : ""}" role="option" id="jl-${j}" data-j="${j}" aria-selected="false"><span class="jl-l">${it.html}</span>${it.aside ? `<span class="jl-a">${it.aside}</span>` : ""}</div>`;
     });
+    html += `<div class="jl-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> choose</span><span><kbd>Esc</kbd> close</span><span class="jl-foot-end"><kbd>?</kbd> shortcuts</span></div>`;
     list.innerHTML = html; list.hidden = false; input.setAttribute("aria-expanded", "true"); k = -1;
+    // live counts for the filters read from the words arrive from the facet engine
+    items.forEach((it, j) => it.count && it.count.then((c) => {
+      if (mine !== token || c == null) return;
+      const el = list.querySelector(`#jl-${j}`);
+      if (!el) return;
+      el.querySelector(".jl-a").textContent = `${n(c)} ${c === 1 ? "site" : "sites"}`;
+      el.classList.toggle("zero", c === 0);
+    }, () => {}));
   };
   const move = (d) => {
     if (list.hidden) return show();
@@ -88,18 +98,40 @@ export function wireJump(input, list, ctx) {
     const el = list.querySelector(`#jl-${k}`); el?.scrollIntoView({ block: "nearest" });
     input.setAttribute("aria-activedescendant", `jl-${k}`);
   };
-  const choose = (j) => { const it = items[j]; if (!it) return; close(); input.value = ""; input.blur(); it.run(); };
+  const choose = (j) => {
+    const it = items[j];
+    if (!it) return;
+    if (it.fill != null) { input.value = it.fill; input.focus(); return show(); }   // an example: shown, not run
+    close(); input.value = ""; input.blur(); it.run();
+  };
   let t;
   input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(show, 60); });
-  input.addEventListener("focus", () => { if (input.value.trim()) show(); });
+  input.addEventListener("focus", show);
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
-    else if (e.key === "Enter") { e.preventDefault(); if (!items.length) show(); choose(k >= 0 ? k : 0); }
-    else if (e.key === "Escape") { e.stopPropagation(); if (!list.hidden) close(); else { input.value = ""; input.blur(); } }
+    else if (e.key === "Enter") { e.preventDefault(); if (list.hidden) show(); choose(k >= 0 ? k : input.value.trim() ? 0 : -1); }
+    else if (e.key === "Escape") { e.stopPropagation(); if (!list.hidden && input.value) close(); else { close(); input.value = ""; input.blur(); } }
   });
-  list.addEventListener("mousedown", (e) => { const el = e.target.closest(".jl-i"); if (el) { e.preventDefault(); choose(+el.dataset.j); } });
+  list.addEventListener("mousedown", (e) => { const el = e.target.closest(".jl-i"); e.preventDefault(); if (el) choose(+el.dataset.j); });
   input.addEventListener("blur", () => setTimeout(close, 120));
+}
+
+const siteItem = (i, group, ctx) => {
+  const { X, meta } = ctx, st = ctx.statusOf(i);
+  return { group, html: `${esc(X.name[i] || "(unnamed)")} <span class="mark ${st.code}">${esc(st.label)}</span>`,
+    aside: `${esc((meta.admin1.values[X.admin1[i]] || "").split("-")[1] || "")}${ctx.inFilter(i) ? "" : " · outside filters"}`, run: () => ctx.site(i) };
+};
+
+// The empty box, on focus: example filters in words (written from the data), near me, and the
+// sites opened lately on this device.
+function starters(ctx) {
+  const F = ctx.F, out = [];
+  if (!F || !ctx.X) return out;
+  for (const ex of examples(F, ctx.allCounts, ctx.meta.year)) out.push({ group: "Try a filter in words", html: `<span class="jl-ex">${esc(ex)}</span>`, aside: "example", fill: ex });
+  out.push({ group: "Go", html: "Sites within 20 km of me", aside: "uses your location", run: async () => { const ll = await ctx.locate(); if (ll) ctx.radiusAt(ll, 20); } });
+  for (const i of ctx.recent()) out.push(siteItem(i, "Opened lately", ctx));
+  return out;
 }
 
 function suggest(q, ctx) {
@@ -110,6 +142,16 @@ function suggest(q, ctx) {
     out.push({ group: "Coordinates", html: `Sites within 20 km of <span class="mono">${fmtLL(ll.lat, ll.lon, 3)}</span>`, aside: "radius", run: () => ctx.radiusAt(ll, 20) });
   }
   const lq = q.toLowerCase();
+  // the words read as filters: one line that says the query back, with its live count
+  const lex = ctx.lex(), P = lex && !ll ? parseQuery(q, lex, meta.year) : null, smart = [];
+  if (P && P.n && !(P.n === 1 && P.admin1.length === 1 && !P.rest.length)) {
+    const centre = () => (P.nearMe ? ctx.locate() : P.km ? ctx.mapCentre() : null);
+    const run = (fresh) => async () => { const c = await centre(); if (P.nearMe && !c) return; ctx.applyFilter((s) => applyParsed(s, P, { fresh, centre: c }), { radius: !!c }); };
+    const count = (fresh) => (P.nearMe ? null : ctx.preview((s) => applyParsed(s, P, { fresh, centre: P.km ? ctx.mapCentre() : null })));
+    smart.push({ group: "Show", cls: "smart", html: `<b>${esc(sentence(P, ctx.groupWord()))}</b>`, aside: P.nearMe ? "uses your location" : "…", count: count(true), run: run(true) });
+    if (!ctx.isDefault()) smart.push({ group: "Show", cls: "smart add", html: "The same, within the current filters", aside: P.nearMe ? "" : "…", count: count(false), run: run(false) });
+  }
+  if (smart.length && !P.rest.length) out.push(...smart);
   meta.admin1.values.forEach((code, i) => {
     const name = meta.admin1.names[i];
     if (code && name && (name.toLowerCase().includes(lq) || code.toLowerCase() === lq || code.split("-")[1]?.toLowerCase() === lq))
@@ -134,7 +176,8 @@ function suggest(q, ctx) {
       out.push({ group: "Sites", html: `${X.name[i] ? hl(X.name[i], at >= 0 ? [[at, at + lq.length]] : []) : "(unnamed)"} <span class="mark ${st.code}">${esc(st.label)}</span>`,
         aside: `${esc((meta.admin1.values[X.admin1[i]] || "").split("-")[1] || "")}${inFilter(i) ? "" : " · outside filters"}`, run: () => ctx.site(i, q) });
     }
-    out.push({ group: "Filter", html: `Name contains “${esc(q)}”`, aside: "filter", run: () => ctx.nameFilter(q) });
+    if (smart.length && P.rest.length) out.push(...smart);
+    if (!smart.length || P.rest.length) out.push({ group: "Filter", html: `Name contains “${esc(q)}”`, aside: "filter", run: () => ctx.nameFilter(q) });
   }
   return out;
 }
