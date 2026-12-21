@@ -40,6 +40,15 @@ def t_len(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     return pa.Table.from_pydict({"site_id": up["site_id"], "n": [len(str(s)) for s in up["shout"].to_pylist()]})
 
 
+@executor("rule", "t_once", uses=["sites"])
+def t_once(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
+    assert ctx.prior is not None
+    done = set(ctx.prior["name"].to_pylist())
+    names = [str(n) for n in inputs["sites"]["name"].to_pylist() if n not in done]
+    CALLS.extend(names)
+    return pa.Table.from_pydict({"name": names, "shout": [n.upper() for n in names]})
+
+
 @executor("api", "t_late", uses=["sites"])
 def t_late(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     sites = inputs["sites"]
@@ -174,6 +183,23 @@ def test_a_run_without_upstream_reads_its_dependencies_as_written(world: World) 
     world.sites(["Vulcan"])  # the dependency is stale now, and is not run again
     assert states(world.run({"toy/len"}, upstream=False)) == {"toy/len": "ok"}
     assert CALLS == ["len"]
+
+
+def test_an_accumulating_facet_computes_each_key_once_across_scopes(world: World) -> None:
+    world.facet(
+        "toy",
+        "once",
+        executors=[{"kind": "rule", "name": "t_once"}],
+        outputs={"table": "out", "key": ["name"], "columns": {"name": "string", "shout": "string"}, "accumulate": True},
+    )
+    CALLS.clear()
+    assert states(world.run(scope=Scope(frozenset({"S0"})))) == {"toy/once": "ok"}
+    assert states(world.run(scope=Scope(frozenset({"S0", "S1"})))) == {"toy/once": "ok"}
+    assert states(world.run(scope=Scope(frozenset({"S0"})))) == {"toy/once": "unchanged"}
+    assert CALLS == ["Vulcan", "Norman"], "each key computed once, whatever the scope"
+    out = pq.read_table(world.root / "derived" / "toy" / "once" / "out.parquet")  # pyright: ignore[reportUnknownMemberType]
+    assert sorted(out["name"].to_pylist()) == ["Norman", "Vulcan"], "one table for every scope"
+    assert not (world.root / "derived" / "scopes").exists()
 
 
 def test_the_dag_is_ordered_and_a_cycle_or_unknown_dependency_fails(world: World) -> None:

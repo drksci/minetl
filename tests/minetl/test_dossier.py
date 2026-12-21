@@ -483,6 +483,51 @@ def test_figure_kind_rules_read_the_name_then_the_text() -> None:
     assert all(r["then"] in kinds for r in spec["executors"][0]["params"]["figure_kind"]["rules"])
 
 
+def test_pages_are_read_once_per_file_and_the_figure_rules_read_that_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    import dataclasses
+
+    import yaml
+
+    from minetl.facets.dossier import page_text
+
+    load_builtin()
+    read_pages: list[int] = []
+
+    def fake(png: bytes, w: int, h: int) -> tuple[list[str], list[float]]:
+        read_pages.append(w)
+        return ["PLAN OF 576 FT LEVEL"], [0.1, 0.1, 0.5, 0.2]
+
+    monkeypatch.setitem(page_text.ENGINES, "fake", lambda: (fake, "fake 1"))
+    monkeypatch.setattr(page_text, "_loaded", {})
+    fetched = pa.Table.from_pydict(
+        {
+            "site_id": ["AMA-A", "AMA-B"],
+            "document_urn": ["doc", "doc"],
+            "file_urn": ["doc/1", "doc/1"],
+            "name": ["PLAN OF 576 FT LEVEL", "PLAN OF 576 FT LEVEL"],
+            "sha256": ["abc", "abc"],
+            "pages": [2, 2],
+        }
+    )
+    store = Objects({"originals/sha256/abc": tiff(2)})
+    read = lookup("rule", "page_text").fn(
+        ctx(None, store, files="files", max_px=200, ocr=["absent", "fake"]), {"files": fetched}
+    )
+    assert read["engine"].to_pylist() == ["fake 1", "fake 1"] and len(read_pages) == 2, "the first engine there"
+    assert read["boxes"][0].as_py() == [0.1, 0.1, 0.5, 0.2]
+    assert read["sha256"].to_pylist() == ["abc", "abc"], "a file named twice is read once"
+    assert read["page"].to_pylist() == [1, 2] and len(read["crop"][0].as_py()) == 4
+    again = lookup("rule", "page_text").fn(
+        dataclasses.replace(ctx(None, store, files="files", ocr=["fake"]), prior=read), {"files": fetched}
+    )
+    assert again.num_rows == 0, "a file already read by this engine is never read again"
+    spec = yaml.safe_load(Path("catalog/minetl/facets/dossier/document_figures.yaml").read_text())
+    params = spec["executors"][0]["params"]
+    figures = lookup("rule", "document_figures").fn(ctx(None, **params), {"sites": fetched, "pages": read})
+    assert figures.num_rows == 4 and set(figures["kind"].to_pylist()) == {"LEVEL_PLAN"}
+    assert set(figures["engine"].to_pylist()) == set(read["engine"].to_pylist())
+
+
 def test_the_dossier_runs_only_on_request_and_only_for_listed_sites() -> None:
     import yaml
 

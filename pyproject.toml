@@ -46,12 +46,14 @@ dev = [
     "pyright>=1.1.390",
     "pyarrow-stubs>=26.0.1.20261221",
 ]
-# OCR for the document figures facet (RapidOCR on ONNX Runtime, open models): optional, used where pages are tagged.
-# Bounded to the releases with wheels for x86_64 macOS (the owner's iMac) as well as Linux.
+# OCR for the page text facet (dossier/page_text): Apple Vision through ocrmac where the runtime is macOS, RapidOCR on
+# ONNX Runtime (open models) on any platform. Optional. Bounded to the releases with wheels for x86_64 macOS (the
+# owner's iMac) as well as Linux.
 ocr = [
     "onnxruntime>=1.20,<1.24",
     "opencv-python>=4.10,<4.12",
     "rapidocr-onnxruntime>=1.4",
+    "ocrmac>=1.0; sys_platform == 'darwin'",
 ]
 
 [build-system]

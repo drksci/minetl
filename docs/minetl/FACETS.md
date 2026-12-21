@@ -15,6 +15,11 @@ A facet is the one unit of computation (D151, PLATFORM 3.4). Declare it; do not 
 4. **Outputs.** `table`, `key`, `columns` (types `string int float bool list_string binary`), or `columns_from: <name>` to take a
    shared shape from `catalog/minetl/facets/_schemas/<name>.yaml` (every discovery facet uses `links`). The runner adds
    `facet`, `facet_version`, `inputs_id`, `origin`, `executor`, `model`, `adapter`; an executor never writes them.
+   `accumulate: true` makes the table a cache of a pure function of its key (D79), such as OCR of a file by its
+   SHA-256: one file for every scope (no `derived/scopes/...` copy); the executor gets the rows so far at this facet
+   version as `ctx.prior` and returns rows only for keys not yet there; the runner keeps the old rows and puts the new
+   ones after them (a new row wins for its key). Rows of an earlier version are dropped, so a change to what a row
+   means is a version bump.
 5. **Validation** (load time): executors registered and in order; every binding used by an executor, every `uses` bound;
    dependencies known and acyclic; key columns declared.
 6. **Running.** `minetl facets --facet geo/site_geography [--sites-file ids.txt]` or, from code,
@@ -97,7 +102,8 @@ the validated answer with `basis: model:<id>`, the prompt version and `review_st
 | Plan files (files of a site's open documents whose published names show a plan or section of the workings; no fetch) | `dossier/plan_files` | rule | any site, procedural |
 | Triage (score, keep or skip, reason, files to fetch, for every candidate) | `dossier/document_triage` | infer | on request |
 | Fetch of kept files, the fetch index | stage `fetch` of `dossier.build` (`document.fetch` sub-requests) | request | on request |
-| Figures in the fetched documents (figure kind, scale, grid, north point, OCR text per page) | `dossier/document_figures` | rule, OCR | on request, procedural (no model) |
+| Page text (every page of every fetched file rendered once and read by OCR: text lines with boxes, image measures; keyed by the file's SHA-256 and accumulated, so a file is read once whatever request names it) | `dossier/page_text` | rule, OCR | on request, procedural (no model) |
+| Figures in the fetched documents (figure kind, scale, grid, north point, OCR text per page), by rule over the page text | `dossier/document_figures` | rule | on request, procedural (no model) |
 | Survey (first pages and contents: which pages to read, which are plans) | `dossier/document_survey` | infer | on request |
 | Digest (summary, key facts with page and quotation, plans listed) | `dossier/document_digest` | infer | on request |
 | Plans and sections digitised into workings geometry | `dossier/plan_digitise` | infer, pictures | on request |

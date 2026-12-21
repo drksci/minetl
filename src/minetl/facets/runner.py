@@ -86,7 +86,9 @@ def _sha(path: Path) -> str:
 
 def output_file(spec: FacetSpec, scope: Scope) -> str:
     base = spec.output_path
-    return base if scope.site_ids is None else f"{spec.outputs.layer}/scopes/{scope.scope_id}/" + base.split("/", 1)[1]
+    if scope.site_ids is None or spec.outputs.accumulate:
+        return base
+    return f"{spec.outputs.layer}/scopes/{scope.scope_id}/" + base.split("/", 1)[1]
 
 
 def _with_missing(specs: Mapping[str, FacetSpec], wanted: set[str], root: Path, scope: Scope) -> set[str]:
@@ -240,6 +242,28 @@ def _merge(spec: FacetSpec, parts: list[tuple[str, pa.Table]], iid: str) -> tupl
     ), by_executor
 
 
+def _prior(spec: FacetSpec, path: Path) -> pa.Table | None:
+    """An accumulating facet's rows so far at its version (none for any other facet)."""
+    if not spec.outputs.accumulate:
+        return None
+    schema = spec.outputs.arrow_schema()
+    if not path.exists():
+        return schema.empty_table()
+    table = pq.read_table(path)  # pyright: ignore[reportUnknownMemberType]
+    if set(schema.names) - set(table.column_names):
+        return schema.empty_table()  # an older shape: computed again
+    table = table.select(schema.names).cast(schema)
+    return table.filter(pc.equal(table["facet_version"], pa.scalar(spec.version)))  # pyright: ignore[reportUnknownMemberType, reportArgumentType]
+
+
+def _accumulated(spec: FacetSpec, new: pa.Table, prior: pa.Table) -> pa.Table:
+    """The rows so far, then this run's; this run's row wins for a key it also gives."""
+    keys = list(spec.outputs.key)
+    fresh = {tuple(r[k] for k in keys) for r in new.select(keys).to_pylist()}
+    kept = [i for i, r in enumerate(prior.select(keys).to_pylist()) if tuple(r[k] for k in keys) not in fresh]
+    return pa.concat_tables([prior.take(pa.array(kept, pa.int64())), new])
+
+
 def execute(
     spec: FacetSpec, services: RunServices, resolver: InputResolver, scope: Scope, iid: str
 ) -> tuple[pa.Table, dict[str, int], bytes]:
@@ -247,6 +271,7 @@ def execute(
     parts: list[tuple[str, pa.Table]] = []
     subject = next((b.name for b in spec.inputs if b.name == SUBJECT_BINDING), None)
     tables = {b.name: resolver.table(b, subject=b.name == subject) for b in spec.inputs}
+    prior = _prior(spec, services.root / output_file(spec, scope))
     for ref in spec.executors:
         ex = lookup(ref.kind, ref.name)
         if ref.kind in ("api", "infer") and services.budget is not None:
@@ -260,9 +285,12 @@ def execute(
             search=services.search,
             objects=services.objects,
             params=ref.params,
+            prior=prior,
         )
         parts.append((f"{ref.kind}:{ref.name}", ex.fn(ctx, {n: tables[n] for n in ex.uses(ref.params)})))
     table, by_executor = _merge(spec, parts, iid)
+    if prior is not None:
+        table = _accumulated(spec, table, prior)
     meta = {"minetl.facet": spec.facet_id, "minetl.facet_version": spec.version, "minetl.scope": scope.scope_id}
     return table, by_executor, parquet_bytes(table, meta)
 

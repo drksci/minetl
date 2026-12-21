@@ -87,6 +87,10 @@ class Outputs(BaseModel):
     key: tuple[str, ...]  # an earlier executor's row wins over a later one's for the same key
     columns: dict[str, str]  # name -> string | int | float | bool | list_string | list_float | binary
     layer: str = "derived"
+    # an accumulating table (D79 caching of a pure function of its key, such as OCR of a file by its SHA-256): one file
+    # for every scope, rows kept from run to run at this facet version, and the executor given the rows so far
+    # (`RunContext.prior`) so it computes only the keys not yet there
+    accumulate: bool = False
 
     @model_validator(mode="after")
     def _columns(self) -> Outputs:

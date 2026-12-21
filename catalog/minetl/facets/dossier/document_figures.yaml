@@ -1,19 +1,21 @@
 # Every page of every fetched document tagged as a figure or not, procedurally (facets/documents_figures.py): rules on
-# the publisher's file name, then on OCR text, then on image measures. Terms are catalog/ontology/figure_kind.yaml and
+# the publisher's file name, then on the page's OCR text, then on its image measures, both read once per file by
+# dossier/page_text. Terms are catalog/ontology/figure_kind.yaml and
 # plan_feature.yaml. No model: rows no rule was sure of carry needs_model, for an on-demand model pass.
 id: document_figures
 group: dossier
-version: "2"
+version: "3"
 title: Figures in the fetched documents, by rule and OCR
 inputs:
-  - {name: files, table: blobs/derived/dossier/fetched_files}
+  - {name: sites, table: blobs/derived/dossier/fetched_files}  # the subject: the fetched files of the request's sites
+  - {name: pages, facet: dossier/page_text}
+depends_on: [dossier/page_text]
 executors:
   - kind: rule
     name: document_figures
     params:
-      files: files
-      max_px: 1400
-      max_pages: 160
+      files: sites
+      pages: pages
       figure_kind:
         default: OTHER
         rules:

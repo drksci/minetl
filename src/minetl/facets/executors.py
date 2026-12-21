@@ -34,6 +34,7 @@ BUILTIN_MODULES = (  # generic executors, never named after one source: a source
     "minetl.facets.dossier.assemble",
     "minetl.facets.dossier.placement",
     "minetl.facets.dossier.plan_files",
+    "minetl.facets.dossier.page_text",
     "minetl.facets.documents_figures",
 )
 
