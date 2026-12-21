@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D148 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D149 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -534,6 +534,39 @@ is ever unpublished for being stale; the dataset card and the site show each sou
 named in the alert as needing a person, whatever its age.
 
 ## 6. The Hugging Face estate and its standard
+
+### 6.0 Two kinds of thing: raw and materialised (D149)
+
+Everything on Hugging Face is one of two kinds.
+
+1. **Raw.** What upstream published, byte for byte and immutable: the originals in the public
+   bucket, addressed by SHA-256, and the per-source `source` layer in `ama-sources` and
+   `ama-environment`. It is the evidence, and everything else can always be re-derived from it.
+2. **Materialised.** Everything expressed through our ontology: the harmonised tables, the
+   registry, the enrichment streams, derived and modelling products, and inferred values. Each
+   carries ontology terms, provenance and confidence, and each is reproducible from the raw kind
+   plus a pinned version of the catalogue and ontology, recorded in its edition.
+
+**Materialised data is never edited by hand, only rebuilt.** A correction is a change to the
+catalogue, a mapping, a rule or an override file, followed by a rebuild; raw data is never changed
+at all, only added to.
+
+| Where | Kind | Holds |
+|---|---|---|
+| bucket `drksci/ama`, `originals/<product>/<sha256>.<ext>` | raw | files as fetched: documents, plans, zips, pages |
+| `drksci/ama-sources`, `source/<source_id>/` | raw | each mine source as its publisher served it |
+| `drksci/ama-environment`, `source/<dataset>/` | raw | rainfall, gauges, stream networks, grids as served |
+| `drksci/ama-sources`, `harmonised/<source_id>/` | materialised | each source in our schema and vocabularies |
+| `drksci/ama-environment`, `harmonised/<dataset>/` | materialised | COG or Zarr with index tables; time series as Parquet |
+| `drksci/ama` (dataset) | materialised | the registry, ids and aliases, status, fill rates, views |
+| `drksci/ama-documents`, `ama-plans` | materialised | text, parts, classifications and stream tables read from the originals |
+| `drksci/ama-imagery` | materialised | windows cut and stored as COGs, with their index; the service that served them is the raw side, recorded by request and hash |
+| `drksci/ama-derived` | materialised | enrichment levels, scores, inferred values, conditions by weather, modelling products |
+| `drksci/ama-publications` | materialised | dossiers and reports assembled from the above |
+| bucket `drksci/ama-ops` (private) | neither | state, leases, caches, run records: operational, rebuildable, not data |
+
+A reader who wants the evidence goes to the first three rows; a reader who wants answers goes to
+the rest, and every materialised row says which raw objects and which catalogue version it came from.
 
 ### 6.1 Repositories
 

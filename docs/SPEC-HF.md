@@ -14,6 +14,14 @@ slice of section 9.
 
 ## 1. Repositories
 
+> **Proposed framing (2026-12-21, D149, not built):** the estate holds two kinds of thing. **Raw**:
+> what upstream published, byte for byte and immutable (originals in the public bucket by SHA-256; the
+> per-source `source` layer). **Materialised**: everything expressed through our ontology (harmonised
+> tables, the registry, enrichment streams, derived and modelling products, inferred values), carrying
+> terms, provenance and confidence, reproducible from the raw kind plus a pinned catalogue and ontology
+> version, and never edited by hand, only rebuilt. The table mapping every repository and bucket prefix
+> to one kind is [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 6.0.
+
 > **Proposed successor (2026-12-21, not built):** the names below are replaced by one naming rule
 > ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 6.1, D113): `ama-rasters` becomes `ama-imagery`,
 > `ama-work` becomes `ama-ops`, the evidence bucket becomes the public bucket `drksci/ama` (prefix

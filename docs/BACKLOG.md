@@ -1,7 +1,7 @@
 # Backlog: the pipeline, the estate, enrichment and modelling
 
 One prioritised list for everything designed in [SPEC-PIPELINE.md](SPEC-PIPELINE.md) (decisions D91
-to D148). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
+to D149). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
 section 15.1 and the enrichment order in 15.3. [ROADMAP.md](../ROADMAP.md) stays the board for the
 whole project and points here for this work.
 
@@ -162,5 +162,6 @@ progress.** Nothing else has started.
 | Frameworks and DI by a value test | D146 | 22, 22.6 | each item | none |
 | Professional engineering, fast tests | D147 | 23 | 2 (durations and markers), then every item | the list of slow tests waits for item 2's run |
 | No legacy flag; status from the ontology | D148 | 15.1 | 2a | SPEC.md still names `is_legacy` until LG1 edits it |
+| Estate framed as raw and materialised | D149 | 6.0 | 4 (cards state the kind), 8 | the edition must record the catalogue version: checked in item 4 |
 | Efficient and pragmatic | D141 | 21 | deferrals: 21, 32, 37, 54 | changed-shard upload on deploy not designed |
 | Specified and backlogged | D144 | 15, this file | all | OS1's OpenSpec tree is not generated from this file |
