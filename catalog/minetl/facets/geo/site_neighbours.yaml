@@ -1,0 +1,27 @@
+# `site_neighbours`: the nearest sites within 10 km of each site (at most 25), with distance and bearing. Both sides are
+# the whole registry, so a scoped run lists the same neighbours as a full one.
+id: site_neighbours
+group: geo
+version: "1"
+title: Neighbouring sites of each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: all_sites, table: registry/sites}
+executors:
+  - kind: gis
+    name: near
+    params:
+      subject: sites
+      target: all_sites
+      subject_id: site_id
+      target_id: site_id
+      target_name: name
+      class_column: none
+      k: 25
+      max_km: 10
+      exclude_self: true
+      columns: {subject_id: site_id, target_id: neighbour_id, target_name: neighbour_name, distance_km: distance_km}
+outputs:
+  table: site_neighbours
+  key: [site_id, neighbour_id]
+  columns: {site_id: string, rank: int, neighbour_id: string, neighbour_name: string, target_class: string, distance_km: float, bearing_deg: float, bearing: string, edition: string}

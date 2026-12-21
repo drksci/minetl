@@ -1,0 +1,41 @@
+# `places`: the gazetteer with population where a Wikidata settlement of the same name lies within 15 km. The population
+# is Wikidata's (CC0) and comes with the item it was taken from; a place with no such item keeps a null.
+id: places
+group: geo
+version: "1"
+title: Places with population where known
+subject: place
+inputs:
+  - {name: gazetteer, facet: geo/gazetteer}
+  - {name: wikidata, source: au_qld_wikidata_places}
+depends_on: [geo/gazetteer]
+executors:
+  - kind: rule
+    name: match_near
+    params:
+      subject: gazetteer
+      records: wikidata
+      subject_id: place_id
+      record_name: itemLabel
+      record_wkt: coord
+      record_id: item
+      max_km: 15
+      take: {population: pop}
+      types: {population: float}
+      carry: [place_id, name, feature_class, lga, lon, lat, gazetted_date, state, source_id]
+outputs:
+  table: places
+  key: [place_id]
+  columns:
+    place_id: string
+    name: string
+    feature_class: string
+    lga: string
+    lon: float
+    lat: float
+    gazetted_date: string
+    state: string
+    source_id: string
+    record_id: string
+    match_distance_km: float
+    population: float

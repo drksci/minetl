@@ -1,0 +1,22 @@
+# The places gazetteer, harmonised (one row a place). The publisher's type codes become feature classes; a place that
+# the gazetteer no longer lists is left out. Population is joined in `geo/places`.
+id: gazetteer
+group: geo
+version: "1"
+title: Gazetteer of populated places, suburbs and localities
+subject: place
+inputs:
+  - {name: records, source: au_qld_place_names}
+executors:
+  - kind: rule
+    name: project
+    params:
+      records: records
+      columns: {place_id: ref_no, name: place_name, feature_class: type, lga: lga_name, lon: geometry_x, lat: geometry_y, gazetted_date: gazetted_date}
+      value_maps: {feature_class: {POPL: town, SUB: suburb, LOCB: locality, LOCU: locality, NBHD: neighbourhood}}
+      constants: {state: Queensland, source_id: au_qld_place_names}
+      types: {lon: float, lat: float}
+outputs:
+  table: gazetteer
+  key: [place_id]
+  columns: {place_id: string, name: string, feature_class: string, lga: string, lon: float, lat: float, gazetted_date: string, state: string, source_id: string}

@@ -1,0 +1,25 @@
+# DS1 step 1: Queensland Heritage Register places that name a site. The register has no coordinates, so a link needs a
+# rare site name or area evidence (the place's suburb or local government area is the site's).
+id: heritage_links
+group: discovery
+version: "1"
+title: Heritage register places linked to sites
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: all_sites, table: registry/sites}
+  - {name: areas, facet: geo/site_geography}
+  - {name: records, source: au_qld_heritage_register}
+depends_on: [geo/site_geography]
+executors:
+  - kind: rule
+    name: link_by_name
+    params:
+      records: records
+      source_id: au_qld_heritage_register
+      record_kind: heritage_place
+      record_id: place_ref
+      name_columns: [name, alternate_name]
+      area_columns: [suburb, lga, street_address]
+      title: "{name}"
+      url: "https://apps.des.qld.gov.au/heritage-register/detail/?id={place_ref}"
+outputs: {table: links, key: [site_id, record_id], columns_from: links}

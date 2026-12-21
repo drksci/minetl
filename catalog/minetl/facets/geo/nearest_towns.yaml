@@ -1,0 +1,26 @@
+# The three nearest towns of each site (feature class `town`), with distance and bearing, derived.
+id: nearest_towns
+group: geo
+version: "1"
+title: Nearest three towns of each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: places, facet: geo/places}
+depends_on: [geo/places]
+executors:
+  - kind: gis
+    name: near
+    params:
+      subject: sites
+      target: places
+      subject_id: site_id
+      target_id: place_id
+      target_name: name
+      k: 3
+      classes: [town]
+      edition: "au_qld_place_names 2024"
+      columns: {subject_id: site_id, target_id: place_id, target_name: place_name, target_class: place_class, edition: gazetteer_edition}
+outputs:
+  table: nearest_towns
+  key: [site_id, place_id]
+  columns: {site_id: string, rank: int, place_id: string, place_name: string, place_class: string, distance_km: float, bearing_deg: float, bearing: string, gazetteer_edition: string}

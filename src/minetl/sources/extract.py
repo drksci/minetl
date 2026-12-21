@@ -390,10 +390,9 @@ async def extract_source(probe: SourceProbe, target: localfs.DirTarget) -> None:
 
 
 @coco.fn
-async def extract_main(probes: list[SourceProbe]) -> None:
+async def extract_main(probe: SourceProbe) -> None:
     target = await localfs.mount_dir_target(SOURCE_DIR)
-    for probe in probes:
-        await coco.mount(coco.component_subpath("extract", probe.entry.source_id), extract_source, probe, target)
+    await coco.mount(coco.component_subpath("extract", probe.entry.source_id), extract_source, probe, target)
 
 
 def outcome_of(statuses: list[SourceStatus]) -> Outcome:
@@ -430,19 +429,22 @@ def run_extract(
     builder = coco.EnvironmentBuilder()
     builder.provide(SERVICES, services)
     builder.provide(SOURCE_DIR, out_dir / SOURCE_LAYER)
-    state_db = out_dir / "state" / "ingest"
-    state_db.mkdir(parents=True, exist_ok=True)
-    # The context provider is private API, used the same way by the tests of PP0.
-    env = coco.Environment(
-        coco.Settings(db_path=state_db),
-        name=str(state_db),
-        context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
-    )
-    try:
-        app = coco.App(coco.AppConfig(name="minetl_extract", environment=env), extract_main, probes)
-        app.update_blocking(full_reprocess=full_reprocess)
-    finally:
-        env.close()
+    # One app and one state database per source: CocoIndex deletes what a component declared when a later run does not
+    # mount it, so a run of a subset of the sources must not share state with the others or it would delete their files.
+    for probe in probes:
+        state_db = out_dir / "state" / "ingest" / probe.entry.source_id
+        state_db.mkdir(parents=True, exist_ok=True)
+        # The context provider is private API, used the same way by the tests of PP0.
+        env = coco.Environment(
+            coco.Settings(db_path=state_db),
+            name=str(state_db),
+            context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
+        )
+        try:
+            app = coco.App(coco.AppConfig(name="minetl_extract", environment=env), extract_main, probe)
+            app.update_blocking(full_reprocess=full_reprocess)
+        finally:
+            env.close()
 
     seen = {s.source_id for s in services.statuses}
     for source_id in source_ids:

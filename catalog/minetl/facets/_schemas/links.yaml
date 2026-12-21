@@ -1,0 +1,14 @@
+# The one shape of a discovery link: a site, a record about or near it, how it was found and how far it can be
+# trusted (D160). Every discovery facet declares `outputs.columns_from: links`.
+columns:
+  site_id: string
+  source_id: string        # the catalogue source the record comes from
+  record_kind: string      # heritage_place, accident, lease, report, tenement, wikidata_item, ...
+  record_id: string        # the publisher's own id of the record
+  title: string
+  url: string
+  link_method: string      # key | title_phrase | permit | name_area | name_position | position | footprint
+  link_level: string       # site | group | field | region
+  confidence: float
+  evidence: string         # one line: what matched
+  distance_km: float

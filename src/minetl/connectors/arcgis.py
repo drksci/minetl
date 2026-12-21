@@ -61,6 +61,7 @@ class ArcgisOptions(BaseModel):
     gappy: bool = False
     geometry_window: int = 2000
     layers: tuple[str, ...] = ()
+    where: str = "1=1"  # a filter, for a layer that mixes kinds of feature (a gazetteer of every place name)
     staged: StagedOptions | None = None
 
 
@@ -126,7 +127,9 @@ class LiveLayer:
 
     def count(self) -> int | None:
         if self._count is None:
-            reply = self._http.get(f"{self._url}/query", {"where": "1=1", "returnCountOnly": "true", "f": "json"})
+            reply = self._http.get(
+                f"{self._url}/query", {"where": self._options.where, "returnCountOnly": "true", "f": "json"}
+            )
             value = arcgis_json(reply.body).get("count")
             if not isinstance(value, int):
                 raise ChangedShapeError("returnCountOnly gave no integer `count`")
@@ -142,7 +145,7 @@ class LiveLayer:
     def _offset_pages(self) -> Iterator[bytes]:
         offset = 0
         while True:
-            params = self._query("1=1", order=self._options.order_by, offset=offset)
+            params = self._query(self._options.where, order=self._options.order_by, offset=offset)
             body = self._cached(f"offset-{offset:09d}", params)
             features = self._features(body)
             yield body
@@ -184,7 +187,9 @@ class LiveLayer:
     def object_ids(self) -> list[int]:
         """Every object id of the layer, sorted, in one request."""
         if self._ids is None:
-            reply = self._http.get(f"{self._url}/query", {"where": "1=1", "returnIdsOnly": "true", "f": "json"})
+            reply = self._http.get(
+                f"{self._url}/query", {"where": self._options.where, "returnIdsOnly": "true", "f": "json"}
+            )
             ids = arcgis_json(reply.body).get("objectIds")
             if not isinstance(ids, list) or not all(isinstance(i, int) for i in cast("list[object]", ids)):
                 raise ChangedShapeError("returnIdsOnly gave no list of integer `objectIds`")

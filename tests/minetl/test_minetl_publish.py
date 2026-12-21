@@ -81,7 +81,7 @@ def parquet(n: int, extra: bool = False) -> bytes:
     if extra:
         cols["extra"] = [1.0] * n
     buf = io.BytesIO()
-    pq.write_table(pa.table(cols), buf)  # pyright: ignore[reportUnknownMemberType]
+    pq.write_table(pa.Table.from_pydict(cols), buf)  # pyright: ignore[reportUnknownMemberType]
     return buf.getvalue()
 
 

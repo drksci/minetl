@@ -1,0 +1,22 @@
+# VF1: how much of each column is filled, for the registry and for what the derived facets add.
+id: fill_rates
+group: derive
+version: "1"
+title: Fill rates
+inputs:
+  - {name: registry, table: registry/sites}
+  - {name: dimensions, facet: derive/work_extent}
+  - {name: geography, facet: geo/site_geography}
+depends_on: [derive/work_extent, geo/site_geography]
+executors:
+  - kind: rule
+    name: fill_rates
+    params:
+      tables:
+        - {binding: registry}
+        - {binding: dimensions}
+        - {binding: geography}
+outputs:
+  table: fill
+  key: [table, column, group]
+  columns: {table: string, column: string, group: string, rows: int, filled: int, rate: float}

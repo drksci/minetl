@@ -1,0 +1,20 @@
+# DS1 step 6: the current mineral tenements that cover each site. Tenure is a fact about the ground at the site, so the
+# link is by position at level site; it says what tenure holds the ground, not that a document is about the site.
+id: tenement_links
+group: discovery
+version: "1"
+title: Current tenements covering sites
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: polygons, source: au_qld_tenements}
+executors:
+  - kind: gis
+    name: overlaps
+    params:
+      polygons: polygons
+      source_id: au_qld_tenements
+      record_kind: tenement
+      record_id: fileid
+      title: "{tentype} {tenname} ({tenstatus}), {tenowner}"
+      confidence: 0.95
+outputs: {table: links, key: [site_id, record_id], columns_from: links}

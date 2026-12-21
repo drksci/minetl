@@ -1,0 +1,26 @@
+# DS1 step 4: Geological Survey of Queensland reports whose title carries the site's name (the slim index: name, title,
+# permit, owner, date). Title phrase is 3 of 3 on Irvinebank; a footprint is never a site link (D160), and the slim index
+# carries none.
+id: report_links
+group: discovery
+version: "1"
+title: Geological survey reports linked to sites
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: all_sites, table: registry/sites}
+  - {name: areas, facet: geo/site_geography}
+  - {name: records, source: au_qld_gsq_reports}
+depends_on: [geo/site_geography]
+executors:
+  - kind: rule
+    name: link_by_name
+    params:
+      records: records
+      source_id: au_qld_gsq_reports
+      record_kind: report
+      record_id: name
+      name_columns: [title]
+      area_columns: [title]
+      title: "{title}"
+      url: "https://geoscience.data.qld.gov.au/report/{name}"
+outputs: {table: links, key: [site_id, record_id], columns_from: links}

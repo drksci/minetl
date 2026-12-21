@@ -1,0 +1,16 @@
+# `vocabulary`: the controlled vocabularies of catalog/ontology as one table (vocabulary, term, label, description, parent).
+id: vocabulary
+group: geo
+version: "1"
+title: Vocabularies of the ontology
+subject: vocabulary
+inputs:
+  - {name: files, catalogue: "ontology/*.yaml"}
+executors:
+  - kind: rule
+    name: vocabulary
+    params: {files: files}
+outputs:
+  table: vocabulary
+  key: [vocabulary_id, term_id]
+  columns: {vocabulary_id: string, term_id: string, label: string, description: string, parent: string, version: string}

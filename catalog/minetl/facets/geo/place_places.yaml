@@ -1,0 +1,28 @@
+# `place_places`: for each place, its neighbouring places within 30 km (the nearest 15), for "nearby towns".
+id: place_places
+group: geo
+version: "1"
+title: Neighbouring places of each place
+subject: place
+inputs:
+  - {name: places, facet: geo/places}
+  - {name: neighbours, facet: geo/places}
+depends_on: [geo/places]
+executors:
+  - kind: gis
+    name: near
+    params:
+      subject: places
+      target: neighbours
+      subject_id: place_id
+      target_id: place_id
+      target_name: name
+      k: 15
+      max_km: 30
+      exclude_self: true
+      edition: "au_qld_place_names 2024"
+      columns: {subject_id: place_id, target_id: neighbour_id, target_name: neighbour_name, target_class: neighbour_class, edition: gazetteer_edition}
+outputs:
+  table: place_places
+  key: [place_id, neighbour_id]
+  columns: {place_id: string, rank: int, neighbour_id: string, neighbour_name: string, neighbour_class: string, distance_km: float, bearing_deg: float, bearing: string, gazetteer_edition: string}

@@ -277,7 +277,7 @@ def build_registry(
         rows["n_documents"].append(doc_per_site[key])
         rows["n_narratives"].append(counts["narratives"][key])
 
-    sites = pa.table(rows, schema=SITE_SCHEMA)
+    sites = pa.Table.from_pydict(rows, schema=SITE_SCHEMA)
     conflicts = pa.Table.from_pylist(conflict_rows, schema=CONFLICT_SCHEMA)
     aliases, retired_unaliased = _aliases(ids, anchor, listed, register, previous_sites, previous_aliases)
     summary: dict[str, Any] = {

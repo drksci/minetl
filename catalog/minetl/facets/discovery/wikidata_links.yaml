@@ -1,0 +1,25 @@
+# DS1 step 7: Wikidata items for Queensland mines (one SPARQL query) whose label names a site and whose coordinate lies
+# within 2 km of it.
+id: wikidata_links
+group: discovery
+version: "1"
+title: Wikidata items linked to sites
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: all_sites, table: registry/sites}
+  - {name: areas, facet: geo/site_geography}
+  - {name: records, source: au_qld_wikidata_mines}
+depends_on: [geo/site_geography]
+executors:
+  - kind: rule
+    name: link_by_name
+    params:
+      records: records
+      source_id: au_qld_wikidata_mines
+      record_kind: wikidata_item
+      record_id: item
+      name_columns: [itemLabel]
+      position: {wkt: coord, max_km: 2.0}
+      title: "{itemLabel}"
+      url: "{item}"
+outputs: {table: links, key: [site_id, record_id], columns_from: links}

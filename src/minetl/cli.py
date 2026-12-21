@@ -286,3 +286,41 @@ def identity(
     for source_id in sources:
         for key, value in run_identity(out, catalog, source_id).items():
             typer.echo(f"{key}: {value}")
+
+
+@app.command()
+def facets(
+    root: Annotated[Path, typer.Option(help="Local root: registry/, source/, derived/, state/, ai/ and runs/.")] = Path(
+        ".minetl"
+    ),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+    facet: Annotated[
+        list[str] | None, typer.Option(help="`group/name` of a facet to run (and its dependencies).")
+    ] = None,
+    site: Annotated[list[str] | None, typer.Option(help="Site id to scope the run to; repeat for several.")] = None,
+    sites_file: Annotated[
+        Path | None, typer.Option(help="A file of site ids, one a line, to scope the run to.")
+    ] = None,
+    ai: Annotated[str, typer.Option(help="`session` answers `infer` executors from ai/responses.jsonl.")] = "session",
+    refresh: Annotated[bool, typer.Option(help="Run even when nothing changed.")] = False,
+) -> None:
+    """Run facets over the local layers and write their outputs under `derived/`. Publishes nothing."""
+    from minetl.facets.runner import Scope, run_facets
+    from minetl.services.claude import SessionAdapter
+
+    ids = set(site or [])
+    if sites_file is not None:
+        ids |= {line.strip() for line in sites_file.read_text().splitlines() if line.strip()}
+    record = run_facets(
+        root=root,
+        catalog_dir=catalog,
+        facet_ids=set(facet) if facet else None,
+        scope=Scope(frozenset(ids) if ids else None),
+        ai=SessionAdapter(root) if ai == "session" else None,
+        full_reprocess=refresh,
+    )
+    for s in record.statuses:
+        typer.echo(f"{s.facet}: {s.state.value} rows={s.rows} seconds={s.seconds} {s.reason}".rstrip())
+    typer.echo(f"run {record.outcome.value}")
+    if record.outcome.value == "failed":
+        raise typer.Exit(1)

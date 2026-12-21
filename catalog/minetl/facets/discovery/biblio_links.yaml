@@ -1,0 +1,20 @@
+# DS1 step 5a: the MINOCC database's own bibliography (`Biblio`): the publisher says which references are about which
+# site, so the link is by key at level site, confidence 1. This precedes any title or footprint method (D160).
+id: biblio_links
+group: discovery
+version: "1"
+title: MINOCC database bibliography references linked to sites
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: records, source: au_qld_minocc_db, part: biblio}
+executors:
+  - kind: rule
+    name: link_by_key
+    params:
+      records: records
+      source_id: au_qld_minocc_db
+      record_kind: reference
+      record_id: REFERENCE
+      key_column: SITE_NO
+      title: "{TITLE} ({AUTHOR} {YEAR})"
+outputs: {table: links, key: [site_id, record_id], columns_from: links}

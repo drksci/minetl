@@ -1,0 +1,25 @@
+# DS1 step 3a: State Library of Queensland mining accidents 1882-1945 at a named mine near the site (geocoded rows),
+# or at a named mine in the site's district. The title leaves out the person.
+id: accident_links
+group: discovery
+version: "1"
+title: Mining accident records linked to sites
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: all_sites, table: registry/sites}
+  - {name: areas, facet: geo/site_geography}
+  - {name: records, source: au_qld_slq_accidents}
+depends_on: [geo/site_geography]
+executors:
+  - kind: rule
+    name: link_by_name
+    params:
+      records: records
+      source_id: au_qld_slq_accidents
+      record_kind: accident
+      record_id: "'ID"
+      name_columns: ["Name Of Mine"]
+      area_columns: [District, Geo-subject]
+      position: {lon: Longitude, lat: Latitude, max_km: 1.5}
+      title: "Mining accident, {Year}, {District}"
+outputs: {table: links, key: [site_id, record_id], columns_from: links}

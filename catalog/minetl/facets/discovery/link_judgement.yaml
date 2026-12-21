@@ -1,0 +1,20 @@
+# An eval and a gate for link precision: a model says whether each rule-made link is about the site (D160). Inferred, by
+# the `session` adapter until the API key is set (D161); published only where the eval passes per adapter and model.
+id: link_judgement
+group: discovery
+version: "1"
+title: Model judgement of whether each link is about its site
+inputs:
+  - {name: links, facet: discovery/site_links}
+  - {name: sites, table: registry/sites}
+  - {name: areas, facet: geo/site_geography}
+depends_on: [discovery/site_links, geo/site_geography]
+executors:
+  - kind: infer
+    name: judge_links
+    params: {methods: [title_phrase, name_area, name_position], per_group: 10}
+outputs:
+  table: judgements
+  key: [site_id, source_id, record_id]
+  columns: {site_id: string, source_id: string, record_kind: string, record_id: string, verdict: string, reason: string}
+budget: {level: model}
