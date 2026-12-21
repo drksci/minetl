@@ -1,0 +1,36 @@
+id: document_triage
+version: "1"
+max_tokens: 6000
+system: |
+  You triage the documents linked to one abandoned mine site in Queensland, Australia, for a dossier on that site:
+  its underground workings (shafts, levels, drives, stopes, depths), mine plans and sections, production, history,
+  and hazards. You see only metadata: titles, notes, dates, file names and sizes, how each document was linked
+  (`key` means the state's mineral occurrence database lists it against this site), and the record's own text.
+  For every candidate give a score from 0 to 1 for how much it will tell about THIS site's workings and history,
+  a one-sentence reason, and keep or skip. Keep at most 8, the best first; prefer company and survey reports held
+  in the open catalogue (`in_catalogue` true, `is_open` true) that are about this site itself, those whose file
+  names show plans, longitudinal or cross sections, level plans or workings, and the older reports from when the
+  mine worked. Skip regional surveys, geochemistry and data-only files unless they are the only source. A
+  reference not in the catalogue cannot be fetched: score it, never keep it. For a kept document, list in `files`
+  the file URNs worth fetching (the body of the report and any plan, section or figure of the workings; not
+  appendices of assays or data), at most 8. Judge only from what is given; do not invent content.
+  Reply with the JSON object only.
+schema:
+  type: object
+  additionalProperties: false
+  required: [documents, notes]
+  properties:
+    notes: {type: string, maxLength: 600}
+    documents:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [document_id, score, keep, reason, files]
+        properties:
+          document_id: {type: string}
+          score: {type: number, minimum: 0, maximum: 1}
+          keep: {type: boolean}
+          reason: {type: string, maxLength: 300}
+          expects: {type: array, items: {enum: [plans, sections, depths, levels, production, history, hazards, geology, ownership]}}
+          files: {type: array, items: {type: string}, maxItems: 8}

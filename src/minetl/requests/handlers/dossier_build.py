@@ -1,0 +1,439 @@
+"""`dossier.build`: the on-demand site dossier for any site, in stages over the one facet runner (PLATFORM 3.4, 3.6).
+
+One template, no per-site code. The stages and their facets are configuration (`catalog/minetl/dossier.yaml`):
+
+1. **triage**: the document candidates (procedural) and the model's triage of them, kept and skipped with reasons;
+2. **fetch**: the files the triage kept, through `document.fetch` sub-requests (the one client, the access ladder,
+   the gate), then the fetch index `dossier/fetched_files` (file, document, SHA-256, media type, page count) in the
+   derived bucket, which the reading facets bind;
+3. the reading stages (survey, digest, plans, surface, synthesis, history), each a list of facets;
+4. **figures**: the plans, sections, photographs and maps the reading found, cut from their pages, and the open
+   imagery chips with the ground marks drawn on, stored as public originals (content-addressed, with licence and
+   attribution from their source) and indexed in `dossier/figures` for the dossier to cite by URN; nothing from a
+   source the gate withholds is stored where the public can read it;
+5. **assemble**: the dossier document.
+
+A stage whose model work is not answered yet holds the request (`awaiting_model`, with where the work items are);
+answering them (`ai/responses.jsonl` for the session adapter) and releasing the request runs it on from where it
+stopped, because every facet is memoised on its inputs and every fetch is stored by hash: nothing is done twice.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import math
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any, cast
+
+import pyarrow as pa
+import yaml
+
+from minetl.core.arrow import parquet_bytes, read_parquet_bytes
+from minetl.core.errors import HeldError, MinetlError
+from minetl.core.ids import Kind, Urn, from_urn, source_of_document, to_urn
+from minetl.core.paths import DERIVED, OPS, SOURCES, fetched_path, source_table
+from minetl.core.results import Result
+from minetl.core.status import Destination
+from minetl.policy.ports import GateItem
+from minetl.requests.handlers.facet_run import FacetRunner
+from minetl.requests.model import RequestSpec
+from minetl.requests.ports import Context, Estimate, HandlerResult
+
+KIND = "dossier.build"
+FETCH_INDEX = "dossier/fetched_files.parquet"
+FIGURE_INDEX = "dossier/figures.parquet"
+FIGURE_PRODUCT = "dossier-figures"
+FIGURE_SCHEMA = pa.schema(
+    [
+        ("site_id", pa.string()),
+        ("figure_urn", pa.string()),
+        ("sha256", pa.string()),
+        ("store", pa.string()),
+        ("kind", pa.string()),
+        ("caption", pa.string()),
+        ("document_urn", pa.string()),
+        ("file_urn", pa.string()),
+        ("page", pa.int64()),
+        ("plan_ids", pa.list_(pa.string())),
+        ("scale", pa.string()),
+        ("source_id", pa.string()),
+        ("licence", pa.string()),
+        ("attribution", pa.string()),
+        ("width", pa.int64()),
+        ("height", pa.int64()),
+        ("destination", pa.string()),
+    ]
+)
+FETCH_SCHEMA = pa.schema(
+    [
+        ("site_id", pa.string()),
+        ("document_urn", pa.string()),
+        ("file_urn", pa.string()),
+        ("name", pa.string()),
+        ("sha256", pa.string()),
+        ("media_type", pa.string()),
+        ("bytes", pa.int64()),
+        ("pages", pa.int64()),
+        ("source_url", pa.string()),
+        ("retrieved_at", pa.string()),
+    ]
+)
+
+
+def facet_urn(facet_id: str) -> Urn:
+    group, name = facet_id.split("/", 1)
+    return Urn.parse(f"urn:minetl:facet:{group}/{name.replace('_', '-')}")
+
+
+class DossierBuildHandler:
+    kind = KIND
+
+    def __init__(
+        self,
+        runner: FacetRunner | None,
+        template: Mapping[str, Any],
+        *,
+        read_derived: Callable[[str, Sequence[Urn]], pa.Table | None],
+        page_count: Callable[[bytes], int],
+        read_root: Callable[[str], pa.Table | None] | None = None,
+        read_file: Callable[[str], bytes | None] | None = None,
+        licence_of: Callable[[str], tuple[str | None, str | None]] | None = None,
+        version: str = "1",
+    ) -> None:
+        self._runner = runner
+        self._template = template
+        self._read = read_derived
+        self._page_count = page_count
+
+        def no_root(_: str) -> pa.Table | None:
+            return None
+
+        def no_file(_: str) -> bytes | None:
+            return None
+
+        def no_licence(_: str) -> tuple[str | None, str | None]:
+            return None, None
+
+        self._read_root: Callable[[str], pa.Table | None] = read_root or no_root
+        self._read_file: Callable[[str], bytes | None] = read_file or no_file
+        self._licence_of: Callable[[str], tuple[str | None, str | None]] = licence_of or no_licence
+        self._names: dict[str, dict[str, str]] = {}
+        self.version = version
+
+    def _stages(self, spec: RequestSpec) -> list[Mapping[str, Any]]:
+        stages = cast("list[Mapping[str, Any]]", self._template["stages"])
+        wanted = cast("list[str] | None", spec.params.get("stages"))
+        return [s for s in stages if wanted is None or s["id"] in wanted]
+
+    def validate(self, spec: RequestSpec) -> None:
+        if not spec.targets or any(t.kind is not Kind.SITE for t in spec.targets):
+            raise MinetlError("dossier.build takes `site` URNs as targets")
+        allowed = self._template.get("sites")
+        if allowed is not None:  # the template's list of sites the model may read (owner's rule, D170)
+            listed = {str(a) for a in cast("list[Any]", allowed)}
+            outside = sorted({from_urn(t).machine_id for t in spec.targets} - listed)
+            if outside:
+                raise MinetlError(
+                    f"dossier.build runs only for the sites listed in dossier.yaml: not {', '.join(outside)}"
+                )
+        self._stages(spec)
+
+    def estimate(self, spec: RequestSpec, ctx: Context) -> Estimate:
+        facets = [f for s in self._stages(spec) for f in cast("list[str]", s.get("facets") or [])]
+        note = f"{len(spec.targets)} site(s), {len(facets)} facet(s) in {len(self._stages(spec))} stages"
+        per_site = float(cast("float", self._template.get("estimate_usd_per_site") or 0.0))
+        return Estimate(usd=per_site * len(spec.targets), latency="long", note=note)
+
+    def run(self, spec: RequestSpec, ctx: Context) -> HandlerResult:
+        if self._runner is None:
+            raise HeldError("the facet runner is not wired", reason="not_wired")
+        results: list[Result] = []
+        stages = self._stages(spec)
+        for i, stage in enumerate(stages):
+            ctx.check_budget()
+            ctx.progress(i / len(stages), f"stage {stage['id']}")
+            if stage.get("fetch"):
+                results += self._fetch(spec, ctx, cast("Mapping[str, Any]", stage["fetch"]))
+                continue
+            if stage.get("figures"):
+                results += self._figures(spec, ctx, cast("Mapping[str, Any]", stage["figures"]))
+                continue
+            facets = [facet_urn(f) for f in cast("list[str]", stage["facets"])]
+            results += self._runner.run_facets(facets, spec.targets, None, ctx, spec.params)  # holds when pending
+        return HandlerResult(
+            results=tuple(results),
+            inputs=tuple((t, None) for t in spec.targets),
+            message=f"{len(stages)} stage(s) done",
+        )
+
+    def _fetch(self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any]) -> list[Result]:
+        """Fetch what the triage kept and write the fetch index the reading facets bind."""
+        table = self._read(str(how["from"]), spec.targets)
+        if table is None:
+            raise MinetlError(f"dossier.build: no {how['from']} to fetch from; run the triage stage first")
+        sites = {from_urn(t).machine_id for t in spec.targets}
+        wanted: dict[str, tuple[str, str]] = {}  # file urn -> (site, document urn)
+        for row in table.to_pylist():
+            if str(row["site_id"]) not in sites or not row.get("kept"):
+                continue
+            for f in cast("list[str]", row.get("wanted_files") or [])[: int(how.get("max_files") or 8)]:
+                if f.startswith("urn:minetl:document:"):
+                    wanted.setdefault(f, (str(row["site_id"]), str(row["item_id"])))
+        limit = int(how.get("max_bytes_per_file") or 0)
+        results: list[Result] = []
+        rows: list[dict[str, Any]] = []
+        for file_urn, (site_id, document_urn) in sorted(wanted.items()):
+            sub = ctx.submit(RequestSpec(kind="document.fetch", targets=(Urn.parse(file_urn),)))
+            if sub.state.value != "succeeded":
+                continue  # a file that could not be fetched is not read; the request record says why
+            raw = ctx.objects[OPS].get(fetched_path(Urn.parse(file_urn)))
+            if raw is None:
+                continue
+            record = cast("dict[str, Any]", yaml.safe_load(raw))
+            pointer = ctx.artifacts.pointer(str(record["sha256"]))
+            data = ctx.artifacts.bucket(pointer.bucket).get(pointer.path) if pointer else None
+            if data is None or (limit and len(data) > limit):
+                continue
+            try:
+                pages = self._page_count(data)
+            except Exception:  # a file the page reader cannot open is listed with no pages
+                pages = 0
+            rows.append(
+                {
+                    "site_id": site_id,
+                    "document_urn": document_urn,
+                    "file_urn": file_urn,
+                    "name": self._file_name(ctx, file_urn),
+                    "sha256": str(record["sha256"]),
+                    "media_type": str(record["media_type"]),
+                    "bytes": int(record["bytes"]),
+                    "pages": pages,
+                    "source_url": str(record.get("source_url") or ""),
+                    "retrieved_at": str(record.get("retrieved_at") or ""),
+                }
+            )
+            results.append(Result(urn=Urn.parse(file_urn), sha256=str(record["sha256"]), role="artifact"))
+        index = self._merge_index(ctx, rows)
+        ctx.objects[DERIVED].put(FETCH_INDEX, parquet_bytes(index, {}), overwrite=True)
+        return results
+
+    def _file_name(self, ctx: Context, file_urn: str) -> str:
+        """The publisher's name for a file (`FIGURE 5: LONGITUDINAL PROJECTION ...`), from its catalogue."""
+        source_id = source_of_document(Urn.parse(file_urn))
+        if source_id not in self._names:
+            data = ctx.objects[SOURCES].get(source_table(source_id, "document_files"))
+            rows = [] if data is None else read_parquet_bytes(data).select(["urn", "name"]).to_pylist()
+            self._names[source_id] = {str(r["urn"]): str(r["name"]) for r in rows}
+        return self._names[source_id].get(file_urn) or file_urn.rsplit("/", 1)[-1]
+
+    @staticmethod
+    def _merge_index(ctx: Context, rows: Sequence[dict[str, Any]]) -> pa.Table:
+        old = ctx.objects[DERIVED].get(FETCH_INDEX)
+        keep = {} if old is None else {(r["site_id"], r["file_urn"]): r for r in read_parquet_bytes(old).to_pylist()}
+        keep.update({(r["site_id"], r["file_urn"]): r for r in rows})
+        ordered = [keep[k] for k in sorted(keep)]
+        return pa.Table.from_pylist(ordered, schema=FETCH_SCHEMA)
+
+    # -- figures -------------------------------------------------------------------------------------------------------
+
+    def _store_figure(self, ctx: Context, png: bytes, source_id: str) -> tuple[Result, str]:
+        item = GateItem(urn=to_urn(Kind.SOURCE, source_id))
+        destination = ctx.gate.destination(item)
+        if destination is Destination.LINK_ONLY:
+            destination = Destination.WITHHELD
+        result = ctx.artifacts.put(
+            png, product=FIGURE_PRODUCT, media_type="image/png", ext="png", destination=destination
+        )
+        return result, destination.value
+
+    def _figures(self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any]) -> list[Result]:
+        from minetl.facets.dossier.chips import Point, render_chips
+        from minetl.facets.dossier.pages import PLAN_PX, render_pages
+
+        sites = {from_urn(t).machine_id for t in spec.targets}
+        old = ctx.objects[DERIVED].get(FETCH_INDEX)
+        fetched = {} if old is None else {r["file_urn"]: r for r in read_parquet_bytes(old).to_pylist()}
+        wanted: dict[tuple[str, str, int, str], dict[str, Any]] = {}
+        for facet in cast("list[str]", how.get("documents") or []):
+            table = self._read(facet, spec.targets)
+            for row in [] if table is None else table.to_pylist():
+                if row["site_id"] not in sites:
+                    continue
+                payload = cast("dict[str, Any]", json.loads(str(row["payload"])))
+                found = cast("list[dict[str, Any]]", payload.get("plans") or [])
+                if "elements" in payload:  # a digitised plan: one figure, the plan it came from
+                    found = [{**payload, "file_urn": str(row["item_id"]).rsplit("/", 1)[0], "plan_id": payload["id"]}]
+                for fig in found:
+                    key = (
+                        row["site_id"],
+                        str(fig.get("file_urn")),
+                        int(fig.get("page") or 1),
+                        json.dumps(fig.get("crop")),
+                    )
+                    entry = wanted.setdefault(key, {**fig, "plan_ids": []})
+                    if fig.get("plan_id"):
+                        entry["plan_ids"].append(str(fig["plan_id"]))
+        rows: list[dict[str, Any]] = []
+        results: list[Result] = []
+        for (site_id, file_urn, page, _), fig in sorted(wanted.items()):
+            f = fetched.get(file_urn)
+            if f is None:
+                continue
+            pointer = ctx.artifacts.pointer(str(f["sha256"]))
+            data = ctx.artifacts.bucket(pointer.bucket).get(pointer.path) if pointer else None
+            pages = render_pages(data, [page], max_px=PLAN_PX) if data else []
+            if not pages:
+                continue
+            png = _crop(pages[0].png, cast("list[float] | None", fig.get("crop")))
+            source_id = source_of_document(Urn.parse(file_urn))
+            licence, attribution = self._licence_of(source_id)
+            result, dest = self._store_figure(ctx, png, source_id)
+            results.append(result)
+            w, h = _size(png)
+            rows.append({"site_id": site_id, "figure_urn": str(result.urn), "sha256": result.sha256,
+                         "store": result.store, "kind": str(fig.get("kind") or "figure"),
+                         "caption": str(fig.get("title") or ""),
+                         "document_urn": str(f["document_urn"]), "file_urn": file_urn, "page": page,
+                         "plan_ids": fig["plan_ids"], "scale": fig.get("scale"), "source_id": source_id,
+                         "licence": licence, "attribution": attribution, "width": w, "height": h,
+                         "destination": dest})  # fmt: skip
+        rows += self._imagery_figures(spec, ctx, how, sites, results, Point, render_chips)
+        if how.get("sheets"):
+            rows += self._sheets(spec, ctx, cast("Mapping[str, Any]", how["sheets"]), sites, results)
+        old_fig = ctx.objects[DERIVED].get(FIGURE_INDEX)
+        keep = (
+            {}
+            if old_fig is None
+            else {(r["site_id"], r["figure_urn"]): r for r in read_parquet_bytes(old_fig).to_pylist()}
+        )
+        keep = {k: v for k, v in keep.items() if k[0] not in sites}  # a site's figures are rebuilt whole
+        keep.update({(r["site_id"], r["figure_urn"]): r for r in rows})
+        table = pa.Table.from_pylist([keep[k] for k in sorted(keep)], schema=FIGURE_SCHEMA)
+        ctx.objects[DERIVED].put(FIGURE_INDEX, parquet_bytes(table, {}), overwrite=True)
+        return results
+
+    def _sheets(
+        self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any], sites: set[str], results: list[Result]
+    ) -> list[dict[str, Any]]:
+        """The workings as print sheets (plan, long and cross sections; SVG and PDF) through the `plan_sheet`
+        rendition converter, from the synthesis named in `how.from`, with the triage's kept documents as sources."""
+        from minetl.requests.converters.plan_sheet import SHEET_JSON, SVG, PlanSheetConverter
+
+        registry = self._read_root("registry/sites")
+        by_site = {} if registry is None else {str(r["site_id"]): r for r in registry.to_pylist()}
+        triage = self._read(str(how.get("sources") or "dossier/document_triage"), spec.targets)
+        kept: dict[str, list[dict[str, Any]]] = {}
+        for row in [] if triage is None else triage.to_pylist():
+            doc = cast("dict[str, Any]", json.loads(str(row["payload"])))
+            if doc.get("keep"):
+                kept.setdefault(str(row["site_id"]), []).append(doc)
+        table = self._read(str(how["from"]), spec.targets)
+        rows: list[dict[str, Any]] = []
+        for row in [] if table is None else table.to_pylist():
+            site = by_site.get(str(row["site_id"]))
+            if row["site_id"] not in sites or site is None:
+                continue
+            answer = cast("dict[str, Any]", json.loads(str(row["payload"])))
+            docs = sorted(kept.get(str(row["site_id"]), []), key=lambda d: -float(d.get("score") or 0))
+            sheet: dict[str, Any] = {
+                "site": {"id": site["site_id"], "name": str(site.get("name") or "").title(),
+                         "lon": site.get("lon"), "lat": site.get("lat")},
+                "workings": {k: answer.get(k) for k in ("elements", "lode", "unplaced")},
+                "sources": [{"record_id": str(d["document_id"]).rsplit("/", 1)[-1].upper(), "title": d.get("reason")}
+                            for d in docs],
+                "review_state": row.get("review_state"), "basis": row.get("basis"),
+                "notice": str(how.get("notice") or ""),
+            }  # fmt: skip
+            data = json.dumps(sheet, sort_keys=True).encode()
+            try:
+                body = PlanSheetConverter().convert(data, SHEET_JSON)
+            except MinetlError:
+                continue  # nothing placed to draw
+            result = ctx.artifacts.put(
+                body, product=FIGURE_PRODUCT, media_type=SVG, ext="svg", destination=Destination.PUBLIC
+            )
+            results.append(result)
+            rows.append({"site_id": row["site_id"], "figure_urn": str(result.urn), "sha256": result.sha256,
+                         "store": result.store, "kind": "plan_sheets",
+                         "caption": f"{sheet['site']['name']}: workings, plans and sections (A1 sheets)",
+                         "document_urn": None, "file_urn": None, "page": None, "plan_ids": [], "scale": None,
+                         "source_id": None, "licence": "CC-BY-4.0",
+                         "attribution": "minetl, drawn from the cited company reports (GSQ, CC BY 4.0)",
+                         "width": None, "height": None, "destination": Destination.PUBLIC.value})  # fmt: skip
+        return rows
+
+    def _imagery_figures(
+        self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any], sites: set[str], results: list[Result],
+        point: Any, render: Any,
+    ) -> list[dict[str, Any]]:  # fmt: skip
+        """Open imagery chips with the ground marks drawn on: one per site and product named in `how.imagery`."""
+        from minetl.facets.dossier.work_item import expand_paths
+
+        spec_i = cast("Mapping[str, Any] | None", how.get("imagery"))
+        if not spec_i:
+            return []
+        surface = self._read(str(spec_i["from"]), spec.targets)
+        products = self._read_root(str(spec_i["products"]))
+        registry = self._read_root("registry/sites")
+        if surface is None or products is None or registry is None:
+            return []
+        reg = {r["site_id"]: r for r in registry.to_pylist() if r["site_id"] in sites}
+        rows: list[dict[str, Any]] = []
+        for row in surface.to_pylist():
+            site = reg.get(row["site_id"])
+            if site is None or site.get("lon") is None:
+                continue
+            payload = cast("dict[str, Any]", json.loads(str(row["payload"])))
+            lon, lat = float(site["lon"]), float(site["lat"])
+            marks = [point(lon, lat, "recorded position", subject=True)]
+            for a in cast("list[dict[str, Any]]", payload.get("annotations") or []):
+                dlon = float(a["x_m"]) / (111_320 * math.cos(math.radians(lat)))
+                marks.append(point(lon + dlon, lat + float(a["y_m"]) / 110_540, f"{a['id']} {a['class']}"))
+            match_col = str(spec_i.get("match") or "point")
+            rows_p = expand_paths(products.to_pylist(), spec_i.get("paths"))
+            chosen = [p for p in rows_p if str(p.get(match_col)) == str(site["site_key"]) and not p.get("fallback")
+                      and p.get("product") in cast("list[str]", spec_i["kinds"])]  # fmt: skip
+            for prod in sorted(chosen, key=lambda p: (str(p["product"]), str(p.get("item_name")))):
+                data = self._read_file(str(prod["path"]))
+                if data is None:
+                    continue
+                for chip in render(data, lon, lat, [float(spec_i.get("window_m") or 250)], marks):
+                    licence, attribution = self._licence_of(str(prod["source_id"]))
+                    result, dest = self._store_figure(ctx, chip.png, str(prod["source_id"]))
+                    results.append(result)
+                    w, h = _size(chip.png)
+                    caption = (f"{prod.get('product')} from {prod['source_id']} ({prod.get('item_name') or ''} "
+                               f"{prod.get('epoch_year') or ''}), {int(chip.window_m)} m square, north up, centred on "
+                               "the "
+                               "recorded position; marks from the ground reading")  # fmt: skip
+                    rows.append({"site_id": row["site_id"], "figure_urn": str(result.urn), "sha256": result.sha256,
+                                 "store": result.store, "kind": "imagery", "caption": caption, "document_urn": None,
+                                 "file_urn": None, "page": None, "plan_ids": [],
+                                 "scale": f"{chip.metres_per_px:.2f} m a pixel",
+                                 "source_id": prod["source_id"], "licence": licence, "attribution": attribution,
+                                 "width": w, "height": h, "destination": dest})  # fmt: skip
+        return rows
+
+
+def _size(png: bytes) -> tuple[int, int]:
+    from PIL import Image
+
+    with Image.open(io.BytesIO(png)) as im:
+        return im.width, im.height
+
+
+def _crop(png: bytes, box: list[float] | None) -> bytes:
+    """The figure cut from its page by fractions (left, top, right, bottom); the whole page when none is given."""
+    if not box or len(box) != 4:
+        return png
+    from PIL import Image
+
+    with Image.open(io.BytesIO(png)) as im:
+        left, top, right, bottom = (max(0.0, min(1.0, float(v))) for v in box)
+        if right - left < 0.05 or bottom - top < 0.05:
+            return png
+        cut = im.crop((int(left * im.width), int(top * im.height), int(right * im.width), int(bottom * im.height)))
+        out = io.BytesIO()
+        cut.save(out, format="PNG", optimize=True)
+        return out.getvalue()

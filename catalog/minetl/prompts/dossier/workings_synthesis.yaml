@@ -1,0 +1,87 @@
+id: workings_synthesis
+version: "1"
+max_tokens: 12000
+system: |
+  You reconstruct the underground workings of one abandoned mine in three dimensions, as a field geologist would
+  before a visit, from everything given: the state record (depth, length, openings with their positions and stated
+  accuracy, workings and orebody orientation text), the facts read from the documents (each with file and page), the
+  digitised plans and sections (in their own frames, with how each ties to the ground), and the ground marks read
+  from imagery and LiDAR (metres east and north of the recorded position, with confidence). Work in metres east (x)
+  and north (y) of the recorded site position, z up from the collar (negative down).
+  1. Reconcile positions: the recorded position and accuracy, visible collars and dumps, plan ties. Say which you
+  trust for each working and why, in `conflicts`.
+  2. Place what is documented: shafts at their collars with their recorded or documented depths; levels at their
+  documented depths as drives along the lode; stopes between levels where documents or sections show them; adits at
+  their portals pointing into the hill. Take geometry from a digitised plan when it ties to the ground; otherwise from
+  the lode's strike (from the alignment of workings and dumps, or the documents) with lengths as documented.
+  3. Estimate what is not documented, and say how: a shaft at a dump with no recorded depth from the dump's volume
+  (spoil swells about 1.4 to 1.6 times; a 1.5 x 2.5 m shaft removes about 3.75 m3 a metre, a 2 x 2 m drive about
+  4 m3 a metre); an adit from a dump on a slope at its toe pointing upslope; stopes broken to surface from elongate
+  depressions along strike. Put the calculation in `estimate`.
+  Every element has `basis` for each value (`recorded` for the state record's own value, `model` for anything read
+  from a document, digitised or estimated), a confidence from 0 to 1 (estimates low), and `evidence` (document URN
+  and page, the ground mark id, the record field). Do not draw workings nothing supports. Reply with the JSON object
+  only.
+  Do not force a position: a working you cannot place on the ground with reasonable confidence (no collar seen or
+  recorded, a plan with no control point or named collar to tie it) goes in `unplaced` with its dimensions, its shape
+  in its own frame, basis, evidence and why it could not be placed; it is drawn apart, to scale, not in the scene.
+schema:
+  type: object
+  additionalProperties: false
+  required: [elements, conflicts, summary]
+  properties:
+    summary: {type: string, maxLength: 900}
+    lode: {type: object, additionalProperties: false, properties: {strike_deg: {type: [number, "null"]}, dip_deg: {type: [number, "null"]}, dip_direction_deg: {type: [number, "null"]}, basis: {type: string}, confidence: {type: number}, evidence: {type: string}}}
+    elements:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [id, kind, x, y, basis, confidence, evidence]
+        properties:
+          id: {type: string}
+          kind: {enum: [shaft, incline, adit, decline, drive, stope, level, open_cut, pit, subsidence, dump, opening, orebody]}
+          name: {type: [string, "null"]}
+          x: {type: number}
+          y: {type: number}
+          z: {type: [number, "null"]}
+          depth_m: {type: number}
+          length_m: {type: number}
+          width_m: {type: number}
+          azimuth_deg: {type: number}
+          dip_deg: {type: number}
+          path: {type: array, items: {type: array, items: {type: number}, minItems: 3, maxItems: 3}}
+          rings: {type: array, items: {type: array, items: {type: array, items: {type: number}, minItems: 2, maxItems: 2}}}
+          basis: {type: object, additionalProperties: {enum: [recorded, model]}, required: [position]}
+          confidence: {type: number, minimum: 0, maximum: 1}
+          evidence:
+            type: array
+            items: {type: object, additionalProperties: false, properties: {urn: {type: string}, page: {type: integer}, note: {type: string}}}
+          estimate: {type: [string, "null"], description: how an estimated value was worked out}
+    conflicts:
+      type: array
+      items: {type: object, additionalProperties: false, required: [topic, trusted, why], properties: {topic: {type: string}, sources: {type: array, items: {type: string}}, trusted: {type: string}, why: {type: string}}}
+    unplaced:
+      type: array
+      description: workings known from documents or plans that cannot be placed on the ground with reasonable confidence
+      items:
+        type: object
+        additionalProperties: false
+        required: [id, kind, why, basis, evidence]
+        properties:
+          id: {type: string}
+          kind: {enum: [shaft, incline, adit, decline, drive, crosscut, winze, rise, stope, level, open_cut, pit, orebody]}
+          name: {type: [string, "null"]}
+          depth_m: {type: [number, "null"]}
+          length_m: {type: [number, "null"]}
+          width_m: {type: [number, "null"]}
+          azimuth_deg: {type: [number, "null"]}
+          dip_deg: {type: [number, "null"]}
+          path: {type: array, description: "the working in its own frame (a plan or section), metres", items: {type: array, items: {type: number}, minItems: 2, maxItems: 3}}
+          frame: {type: [string, "null"]}
+          basis: {type: object, additionalProperties: {enum: [recorded, model]}}
+          confidence: {type: number, minimum: 0, maximum: 1}
+          evidence:
+            type: array
+            items: {type: object, additionalProperties: false, properties: {urn: {type: string}, page: {type: integer}, figure: {type: string}, note: {type: string}}}
+          why: {type: string, description: why it cannot be placed (no collar seen, plan without control points, ...)}

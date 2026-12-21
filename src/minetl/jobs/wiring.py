@@ -19,18 +19,23 @@ from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
 from minetl.core.objects import ObjectStore
 from minetl.core.paths import DERIVED, OPS, ORIGINALS, SOURCES
+from minetl.facets.dossier.pages import page_count
 from minetl.jobs.document_facets import DocumentFacetRunner
+from minetl.jobs.facet_runner import LocalFacetRunner
 from minetl.policy.gate import RedistributeGate
+from minetl.publish.artifacts import ArtifactStore
 from minetl.publish.stores import LocalObjectStore
 from minetl.requests.converters import default_registry
 from minetl.requests.engine import HandlerRegistry, RequestEngine
 from minetl.requests.handlers.document_fetch import DocumentFetchHandler
+from minetl.requests.handlers.dossier_build import DossierBuildHandler
 from minetl.requests.handlers.facet_run import FacetRunHandler, FacetRunner
 from minetl.requests.handlers.rendition_build import RenditionHandler
 from minetl.requests.handlers.url_fetch import UrlFetchHandler
 from minetl.requests.notify import WebhookNotifier
 from minetl.requests.store import ObjectRequestStore
 from minetl.services.browser import ScriptBrowser
+from minetl.services.claude import SessionAdapter
 from minetl.services.http import BrowserFetcher, Client
 from minetl.sources.catalogue import load_source_infos
 from minetl.usage import tracing
@@ -105,6 +110,22 @@ def wire(
     handlers.register(UrlFetchHandler(config))
     handlers.register(RenditionHandler(default_registry()))
     handlers.register(FacetRunHandler(facet_runner or DocumentFacetRunner(catalog)))
+    template = catalog / "minetl" / "dossier.yaml"
+    if template.exists():
+        runner = LocalFacetRunner(root, catalog, SessionAdapter(root), ArtifactStore(buckets))
+        infos = load_source_infos(catalog)
+        files = LocalObjectStore(root)
+        handlers.register(
+            DossierBuildHandler(
+                runner,
+                yaml.safe_load(template.read_text()),
+                read_derived=runner.read_output,
+                page_count=page_count,
+                read_root=runner.read_root,
+                read_file=files.get,
+                licence_of=lambda s: (infos[s].licence, infos[s].attribution) if s in infos else (None, None),
+            )
+        )
     budgets_path = catalog / "minetl" / "budgets.yaml"
     budget = LedgerBudget(Budgets.load(budgets_path), ledger, buckets[OPS]) if budgets_path.exists() else None
     engine = RequestEngine(

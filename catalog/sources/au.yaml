@@ -1228,6 +1228,37 @@ au_qld_dem_timeseries:
   licence_checked: "2026-12-22"
   licence_conditions: [attribution, non-commercial]
 
+au_qld_aerial_latest:
+  title: Queensland Latest State Program imagery (aerial orthophotos only, 1 m or finer, one item a window; image service)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: terrain
+  priority: 413
+  kind: arcgis_image
+  url: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer
+  options:
+    study_area: qld-exemplars
+    window_m: 800  # at a 0.1 m cell this is more exports than the service's 2,048-pixel limit allows: read as a grid
+    derive: none  # the RGB export is the product
+    # D90: only primary ortho aerial items (category 1, product_type 3 or 16), never a satellite platform (2), at 1 m or
+    # finer, locked to one item (the finest, then newest). Anything else under a point is recorded and nothing is read.
+    item_where: "category = 1 AND product_type IN (3, 16) AND (acq_platform IS NULL OR acq_platform <> 2)"
+    item_max_res_m: 1.0
+    item_pick: finest
+  crs: EPSG:3857
+  cadence: monthly
+  licence: "CC-BY-NC-4.0"
+  licence_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+  attribution: "Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) (CC BY-NC)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The service's own metadata (.../Basemaps/LatestStateProgram_AllUsers/ImageServer/info/metadata, useLimit) states: 'The use of this image service, and Imagery data contained within it, are publicly available under CC BY-NC (Creative Commons Attribution-NonCommercial)', read 2026-12-22. Its copyrightText also names Planet Labs Netherlands B.V. (all rights reserved) for the satellite fill, which is never read (D90): only aerial orthophoto items are. Public under D107: rows are labelled non-commercial."
+  licence_statement_url: "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/info/metadata"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution, non-commercial]
+
 au_qld_lidar_project_extents:
   title: Queensland LiDAR project extents (which survey covers where, with year and resolution)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development

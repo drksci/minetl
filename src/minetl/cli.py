@@ -270,6 +270,22 @@ def request_wait(
     _echo_request(_wired(root, catalog, ops_bucket).engine.wait(Urn.parse(urn)))
 
 
+@request_app.command("release")
+def request_release(
+    urn: str,
+    budget: Annotated[float | None, typer.Option(help="A new budget in USD.")] = None,
+    root: RootOpt = Path(".minetl"),
+    catalog: CatalogOpt = Path("catalog"),
+) -> None:
+    """Let a held request go (a person answered its model work, or raised its budget); it runs again from where it
+    stopped, since its finished steps are stored."""
+    from minetl.core.ids import Urn
+
+    engine = _wired(root, catalog).engine
+    engine.release(Urn.parse(urn), budget_usd=budget)
+    _echo_request(engine.wait(Urn.parse(urn)))
+
+
 @request_app.command("run")
 def request_run(root: RootOpt = Path(".minetl"), catalog: CatalogOpt = Path("catalog")) -> None:
     """Run every queued request once (what the scheduled Job does), then write the `requests` index."""
@@ -409,6 +425,9 @@ def capture(
     out: Annotated[Path, typer.Option(help="Local root for originals/, imagery/ and source/.")] = Path(".minetl"),
     catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
     area: Annotated[str | None, typer.Option(help="A study area to capture instead of the entry's own.")] = None,
+    window_m: Annotated[
+        float | None, typer.Option(help="Ground a side, instead of the entry's `options.window_m`.")
+    ] = None,
 ) -> None:
     """Capture each raster source's windows at native resolution, with derivatives. Publishes nothing."""
     from minetl.jobs.capture import capture_windows
@@ -424,6 +443,7 @@ def capture(
             http=http,
             staging=LocalObjectStore(out),
             area_name=area,
+            window_m=window_m,
         )
         typer.echo(
             f"{r.source_id}: points={r.points} surfaces={r.surfaces} no_coverage_or_data={r.no_coverage} "

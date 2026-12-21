@@ -1,0 +1,29 @@
+# A plan, level plan, longitudinal or cross section found by the survey, read at full size into workings geometry in
+# the plan's own frame (scale, north, datum and the tie to the site where the plan shows them).
+id: plan_digitise
+group: dossier
+version: "1"
+title: Mine plans and sections digitised into workings geometry
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: prompt, catalogue: minetl/prompts/dossier/plan_digitise.yaml}
+  - {name: survey, facet: dossier/document_survey}
+  - {name: fetched, table: blobs/derived/dossier/fetched_files}
+depends_on: [dossier/document_survey]
+executors:
+  - kind: infer
+    name: work_item
+    params:
+      prompt: prompt
+      per: survey
+      where: {purpose: plan}
+      item_id: "{file_urn}"
+      site_columns: [site_id, name, depth_m, length_m, lon, lat]
+      attachments: {binding: fetched, match: {file_urn: file_urn}, pages: pages, max: 3, max_px: 2400, label: "{name}: page {page} (file {file_urn})"}
+      explode: plans
+      item_field: id
+outputs:
+  table: dossier_plans
+  key: [site_id, item_id]
+  columns_from: dossier_section
+budget: {level: model}

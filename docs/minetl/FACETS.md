@@ -74,3 +74,70 @@ above `terrain.min_m` in red and green, north-up), and counts.
 - **No model by default.** The statewide run and the edition chain use recorded values and rules only: the executor
   withholds the AI port unless the run is an on-demand request (`params.on_demand`, the deep dossier of the top list).
   Model elements reach a scene only through the enhancements table.
+
+## The on-demand site dossier
+
+One template for every site (`catalog/minetl/dossier.yaml`), run by the request `dossier.build` over the facets of
+group `dossier`. Procedural sections run for any site at no cost; model-read sections run only on request, through
+the AI port, as **work items**: the generic executor `infer:work_item` (`facets/dossier/work_item.py`) prepares one
+question per site or per row (the versioned prompt file under `catalog/minetl/prompts/`, bound as a `catalogue:`
+input; the context rows matched to the item; pictures: pages of fetched originals, chips of captured rasters), the
+adapter answers (`session`: a Claude Code session reads `ai/requests.jsonl` and the pictures under
+`ai/attachments/`, and writes `ai/responses.jsonl`; `batch`: the same items through the API), and the runner stores
+the validated answer with `basis: model:<id>`, the prompt version and `review_state: proposed`.
+
+| Section | Facet | Kind | Runs |
+|---|---|---|---|
+| Document candidates (every linked document with its catalogue metadata and files) | `dossier/document_candidates` | rule | any site, procedural |
+| Triage (score, keep or skip, reason, files to fetch, for every candidate) | `dossier/document_triage` | infer | on request |
+| Fetch of kept files, the fetch index | stage `fetch` of `dossier.build` (`document.fetch` sub-requests) | request | on request |
+| Figures in the fetched documents (figure kind, scale, grid, north point, OCR text per page) | `dossier/document_figures` | rule, OCR | on request, procedural (no model) |
+| Survey (first pages and contents: which pages to read, which are plans) | `dossier/document_survey` | infer | on request |
+| Digest (summary, key facts with page and quotation, plans listed) | `dossier/document_digest` | infer | on request |
+| Plans and sections digitised into workings geometry | `dossier/plan_digitise` | infer, pictures | on request |
+| Ground features from open imagery and LiDAR (MK6-shaped marks) | `dossier/surface_reading` | infer, chips | on request |
+| Workings in 3D (site-scene elements, conflicts reconciled, estimates with their working) | `dossier/workings_synthesis` | infer | on request |
+| History with sentence-level citations | `dossier/history` | infer | on request |
+| Tenure and access (record status, accuracy, tenure rows) | `dossier/site_dossier` | rule | any site, procedural |
+| Hazards and condition (cited facts from the digests, fixed notice) | `dossier/site_dossier` | rule over infer | with the digests |
+| Plan sheets: one unstyled semantic SVG (plan, each level, long and cross section, A1) | stage `figures` (`requests/converters/plan_sheet.py`) | rule | with the workings |
+| The dossier document (`minetl.site_dossier/1`) | `dossier/site_dossier` | rule | any site that has a section |
+
+**Who may run it.** Facets of group `dossier` are request-only (`facets/spec.py` `REQUEST_GROUPS`): a run of all
+facets, as the scheduled edition chain makes, leaves them out, so nothing scheduled calls the model. `dossier.build`
+validates its targets against the template's `sites` list (owner, 2026-12-22: "no inference for 3D sites by default,
+only our top list for now"); a site outside it is refused.
+
+**Document figures** (`facets/documents_figures.py`). Every page of every fetched file is rendered and tagged, in this
+order: rules on the publisher's file name, rules on the page's OCR text (RapidOCR over ONNX Runtime when installed;
+`engine: none` otherwise), then image measures (ink and mid-tone shares, colourfulness). Terms come from
+`catalog/ontology/figure_kind.yaml`, and `plan_feature.yaml` gives the furniture that lets a plan be scaled and
+placed. Each row keeps the deciding rule (`kind_basis`), a confidence from that rule's standing, the content box, and
+`needs_model` when no rule was sure. The model reads only those rows, on request.
+
+**Plan sheets.** The converter `workings-sheet+json → image/svg+xml` draws the placed workings as one root `<svg
+class="mp-sheets">` of A1 sheets in millimetres. These are a plan of all workings, one plan per level, a long section
+along the lode strike and a cross section, each with an MGA grid, scale bar, north arrow, legend, notes and a title
+block. Elements carry classes and data attributes (`mp-el kind-<k> basis-<b> [est] [level-band-N]`, `data-id`,
+`data-depth-m`, `data-confidence`), and estimates are dashed. No colour is baked in: `plan_sheet.css` sets only the
+`--mp-*` custom properties, with black fallbacks, and a consumer themes the sheet by setting them. The sheet is a
+public figure (CC BY 4.0, drawn from the cited reports) in the dossier's `sheets` section.
+
+A stage whose work items are not answered holds the request (`awaiting_model`); `minetl request release <urn>` runs it
+on after the answers are in, and every finished step is a cache hit. Proposed next sections, not built: geology and
+host unit (GD3), water and rainfall (GD8), reported finds (GD9), historic photographs (GD16), then-and-now scene pairs
+(MK5), the nearest towns and roads (geo facets).
+
+**Running a batch** (learnt on Vulcan Tin, the first site). The run order is:
+1. Capture the imagery windows for the study area, once (`minetl capture --study-area dossier-deep-20 --window-m 500`,
+   about 15 minutes a site).
+2. Submit `dossier.build` for every site in one request. Each stage holds until its work items are answered.
+3. Answer each held stage across all sites at once: triage, then survey, then digest, then plans. Sonnet reads the
+   bulk (survey, digests, history); plans, ground and the synthesis need the stronger reader.
+4. Release, and repeat for ground and the synthesis.
+5. Publish the public figures and sheets (content-addressed, so a rerun uploads only what is new), then pin the
+   dossiers in the consumer.
+
+Answering by stage across sites, not site by site, keeps one prompt in the reader's head and lets the cache of
+pictures work. Validate every answer against the full schema before it is collected. The API schema drops length
+bounds, so an answer can pass the adapter and fail the facet.

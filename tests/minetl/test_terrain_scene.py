@@ -43,9 +43,16 @@ def test_effective_cell_is_the_run_of_equal_values():
 
 
 def test_the_principal_working_is_the_deepest_shaft_else_the_adit():
-    items = [{"kind": "adit", "length_m": 120.0}, {"kind": "shaft", "depth_m": 20.0}, {"kind": "shaft", "depth_m": 80.0}]
+    items = [
+        {"kind": "adit", "length_m": 120.0},
+        {"kind": "shaft", "depth_m": 20.0},
+        {"kind": "shaft", "depth_m": 80.0},
+    ]
     assert _principal(items) == {"kind": "shaft", "depth_m": 80.0}
-    assert _principal([{"kind": "adit", "length_m": 5.0}, {"kind": "adit", "length_m": 9.0}]) == {"kind": "adit", "length_m": 9.0}
+    assert _principal([{"kind": "adit", "length_m": 5.0}, {"kind": "adit", "length_m": 9.0}]) == {
+        "kind": "adit",
+        "length_m": 9.0,
+    }
     assert _principal([{"kind": "workings"}]) is None
 
 
@@ -59,9 +66,21 @@ def _tiles() -> pa.Table:
         cols = (tx * span + (np.arange(VIEW.tile_px) + 0.5) * VIEW.cell)[None, :]
         band = np.repeat(400 + 0.1 * (cols - x), VIEW.tile_px, axis=0)
         rows.append(
-            {"source_id": "dem", "wkid": 3857, "cell": VIEW.cell, "tile_px": VIEW.tile_px, "tx": tx, "ty": ty,
-             "status": "ok", "nodata_share": 0.0, "elev_min_m": float(band.min()), "elev_max_m": float(band.max()),
-             "elev_dm": encode_dm(band), "licence": "CC-BY-4.0", "commercial_use": True}  # fmt: skip
+            {
+                "source_id": "dem",
+                "wkid": 3857,
+                "cell": VIEW.cell,
+                "tile_px": VIEW.tile_px,
+                "tx": tx,
+                "ty": ty,
+                "status": "ok",
+                "nodata_share": 0.0,
+                "elev_min_m": float(band.min()),
+                "elev_max_m": float(band.max()),
+                "elev_dm": encode_dm(band),
+                "licence": "CC-BY-4.0",
+                "commercial_use": True,
+            }  # fmt: skip
         )
     return pa.Table.from_pylist(rows)
 
@@ -76,9 +95,18 @@ def _sites(**extra: object) -> pa.Table:
 def _features(points: list[tuple[str, float, float]]) -> pa.Table:
     return pa.Table.from_pylist(
         [
-            {"feature_uid": f"f{i}", "source_id": "src", "source_table": "63", "native_id": str(i), "working_type": kind,
-             "working_type_raw": kind.title(), "working_name": None, "working_direction": None, "working_ref": None,
-             "geometry_wkb": wkb.dumps(Point(lon, lat))}  # fmt: skip
+            {
+                "feature_uid": f"f{i}",
+                "source_id": "src",
+                "source_table": "63",
+                "native_id": str(i),
+                "working_type": kind,
+                "working_type_raw": kind.title(),
+                "working_name": None,
+                "working_direction": None,
+                "working_ref": None,
+                "geometry_wkb": wkb.dumps(Point(lon, lat)),
+            }  # fmt: skip
             for i, (kind, lon, lat) in enumerate(points)
         ]
     )
@@ -96,7 +124,9 @@ def _run(sites: pa.Table, features: pa.Table, flags: pa.Table) -> list[dict]:
         "window_px": 64, "coarse_px": 16, "main_radius_m": 150,
         "defaults": {"shaft_depth_m": 10, "adit_length_m": 20, "decline_dip_deg": 8, "incline_dip_deg": 60},
     }  # fmt: skip
-    ctx = RunContext(facet="terrain/site_scene", catalog_dir=Path("."), now=datetime(2026, 12, 22, tzinfo=UTC), params=params)
+    ctx = RunContext(
+        facet="terrain/site_scene", catalog_dir=Path("."), now=datetime(2026, 12, 22, tzinfo=UTC), params=params
+    )
     out = site_scene(ctx, {"sites": sites, "tiles": _tiles(), "features": features, "flags": flags})
     return [json.loads(s) for s in out["scene"].to_pylist()]
 

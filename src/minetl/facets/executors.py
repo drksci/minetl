@@ -29,6 +29,10 @@ BUILTIN_MODULES = (  # generic executors, never named after one source: a source
     "minetl.facets.derive.union",
     "minetl.facets.discovery.link",
     "minetl.facets.discovery.judge",
+    "minetl.facets.dossier.work_item",
+    "minetl.facets.dossier.candidates",
+    "minetl.facets.dossier.assemble",
+    "minetl.facets.documents_figures",
 )
 
 

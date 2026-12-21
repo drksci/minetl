@@ -1,0 +1,38 @@
+# Ground features around a site read from open imagery and LiDAR terrain (MK2's method, on demand): chips of every
+# captured surface (aerial photograph, multi-directional hillshade, local relief model, slope; LiDAR only, the 30 m fallback is left out) at three window sizes,
+# the recorded position and openings drawn on, read into MK6-shaped marks with confidence and evidence.
+id: surface_reading
+group: dossier
+version: "1"
+title: Ground features from open imagery and LiDAR
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: prompt, catalogue: minetl/prompts/dossier/surface_reading.yaml}
+  - {name: imagery, table: imagery/terrain_products}
+  - {name: openings, source: au_qld_mineopenings}
+executors:
+  - kind: infer
+    name: work_item
+    params:
+      prompt: prompt
+      site_columns: [site_id, name, depth_m, length_m, coord_accuracy_m, lon, lat, primary_commodity_code]
+      context:
+        record_openings: {binding: openings, match: {minocc_id: site_key}, columns: [feature_type, feature_id, mine_name, rem_status, direction, geometry]}
+      attachments:
+        kind: raster
+        binding: imagery
+        match: {point: site_key}
+        paths: products
+        where: {status: ok, fallback: false, product: [rgb, lrm, hillshade_multi, slope]}
+        order: [rgb, lrm, hillshade_multi, slope]
+        best_per_product: true   # the finest and newest source of each product (0.5 m LiDAR before the 2011 1 m survey)
+        path: "{path}"
+        windows_m: [600, 250, 100]
+        points: {binding: openings, match: {minocc_id: site_key}, label: "{feature_type} {feature_id}"}
+        label: "{source_id} {product}, {item_name} ({epoch_year}, {native_res_m} m), {window} m window"
+        max: 12
+outputs:
+  table: dossier_surface
+  key: [site_id, item_id]
+  columns_from: dossier_section
+budget: {level: model}

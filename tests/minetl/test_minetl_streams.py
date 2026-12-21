@@ -294,7 +294,14 @@ def test_terrain_derivatives_of_a_ramp_have_the_ramp_slope() -> None:
 
     ramp = np.tile(np.arange(40, dtype="float32") * 1.0, (40, 1))  # rises 1 m a metre eastwards: 45 degrees at lat 0
     derived = derive_terrain(_tiff(ramp), latitude=0.0, nodata=-9999)
-    assert [p.name for p in derived.products] == ["native", "hillshade", "slope"]
+    assert [p.name for p in derived.products] == [
+        "native",
+        "hillshade",
+        "hillshade_multi",
+        "slope",
+        "lrm",
+        "lrm_view",
+    ]
     assert derived.measurements.slope_mean_deg == pytest.approx(45.0, abs=1.0)
     assert derived.measurements.nodata_share == 0.0 and derived.measurements.relief_m == 39.0
     from rasterio.io import MemoryFile
@@ -316,3 +323,88 @@ def test_resampled_coarse_surface_is_detected_and_slope_uses_effective_resolutio
     assert m.slope_max_deg is not None and m.slope_max_deg < 20  # at 0.5 m the steps read as near-vertical walls
     fine = derive_terrain(_tiff(np.tile(np.arange(40, dtype="float32") * 0.1, (40, 1))), latitude=0.0, nodata=-9999)
     assert fine.measurements.basis == "native" and fine.measurements.effective_resolution_m == 1.0
+
+
+def _read(data: bytes) -> np.ndarray:
+    from rasterio.io import MemoryFile
+
+    with MemoryFile(data) as m, m.open() as src:
+        return src.read(1)
+
+
+def test_a_plane_has_no_local_relief_and_a_bump_stands_out_of_it() -> None:
+    pytest.importorskip("xrspatial")
+    from minetl.facets.terrain.derive import derive_terrain
+
+    plane = np.tile(np.arange(60, dtype="float32") * 0.5, (60, 1))
+    flat = {p.name: p for p in derive_terrain(_tiff(plane), latitude=0.0, nodata=-9999).products}
+    assert np.abs(_read(flat["lrm"].data)[10:-10, 10:-10]).max() < 0.05  # a tilted plane smooths to itself
+    bumped = plane.copy()
+    bumped[30, 30] += 3.0  # a 1 m cell mound 3 m high
+    out = {p.name: p for p in derive_terrain(_tiff(bumped), latitude=0.0, nodata=-9999).products}
+    lrm = _read(out["lrm"].data)
+    assert lrm[30, 30] > 2.5 and lrm[30, 30] == lrm.max()
+    assert _read(out["lrm_view"].data)[30, 30] > 200 and _read(out["hillshade_multi"].data).dtype == "uint8"
+    again = derive_terrain(_tiff(bumped), latitude=0.0, nodata=-9999)  # the same window gives the same bytes
+    assert [p.data for p in again.products] == [
+        p.data for p in derive_terrain(_tiff(bumped), latitude=0.0, nodata=-9999).products
+    ]
+
+
+def test_an_rgb_window_is_kept_whole_and_black_is_no_data() -> None:
+    pytest.importorskip("rasterio")
+    from rasterio.io import MemoryFile
+    from rasterio.transform import from_origin
+
+    from minetl.facets.terrain.derive import derive_rgb
+
+    rgb = np.full((3, 20, 20), 120, dtype="uint8")
+    rgb[:, :, :5] = 0  # a quarter outside the service's coverage
+    with MemoryFile() as mem:
+        with mem.open(
+            driver="GTiff",
+            height=20,
+            width=20,
+            count=3,
+            dtype="uint8",
+            crs="EPSG:3857",
+            transform=from_origin(0, 20, 0.1, 0.1),
+        ) as dst:
+            dst.write(rgb)
+        derived = derive_rgb(mem.read(), latitude=0.0)
+    assert [p.name for p in derived.products] == ["rgb"] and derived.measurements.nodata_share == 0.25
+    with MemoryFile(derived.products[0].data) as m, m.open() as src:
+        assert np.array_equal(src.read(), rgb)
+
+
+def test_item_selection_keeps_the_finest_aerial_item_and_drops_coarse_or_unknown() -> None:
+    from minetl.connectors.arcgis_image import ImageItem
+
+    def item(i: int, res: float | None, end: int) -> ImageItem:
+        return ImageItem(object_id=i, name=f"n{i}", res_m=res, capture_end_ms=end)
+
+    spec = ConnectorSpec(
+        source_id="xx_yy_aerial",
+        kind="arcgis_image",
+        url="https://x.test/Basemaps/ImageServer",
+        options={"item_max_res_m": 1.0, "item_pick": "finest", "item_where": "category = 1"},
+    )
+    connector = cast(
+        "ArcgisImageConnector",
+        registry.build(spec, ConnectorContext(http=FakeImageServer(b""), staging=cast("Any", None))),
+    )
+    kept = connector.select([item(1, 2.4, 9), item(2, 0.2, 5), item(3, 0.2, 7), item(4, None, 9), item(5, 0.5, 9)])
+    assert [i.object_id for i in kept] == [3]  # finest, then newest
+    assert connector.select([item(1, 2.4, 9)]) == []
+    entry = load_entry(CATALOG, "au_qld_aerial_latest")
+    assert entry.options["derive"] == "none" and entry.options["item_pick"] == "finest"
+
+
+def test_the_dossier_study_area_has_twenty_sites_and_the_capture_takes_an_override() -> None:
+    area = load_study_area(CATALOG, "dossier-deep-20")
+    assert len(area.points) == 20 and all(-19 < lat < -16 and 144 < lon < 146 for lon, lat in area.points.values())
+    import inspect
+
+    from minetl.jobs.capture import capture_windows
+
+    assert {"area_name", "window_m"} <= set(inspect.signature(capture_windows).parameters)

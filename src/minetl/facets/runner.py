@@ -33,12 +33,13 @@ from cocoindex.connectors import localfs
 
 from minetl.core.arrow import parquet_bytes
 from minetl.core.errors import FacetFailedError
+from minetl.core.objects import ObjectStore
 from minetl.core.status import FacetRunRecord, FacetState, FacetStatus, Outcome
 from minetl.core.telemetry import Budget
 from minetl.facets.executors import load_builtin, lookup
 from minetl.facets.ports import RunContext
 from minetl.facets.runner_errors import FacetPendingError
-from minetl.facets.spec import Binding, FacetSpec, FacetSpecError, load_facets, order
+from minetl.facets.spec import REQUEST_GROUPS, Binding, FacetSpec, FacetSpecError, load_facets, order
 from minetl.services.claude import AiPort
 from minetl.services.search import SearchPort
 
@@ -68,6 +69,7 @@ class RunServices:
     budget: Budget | None
     ai: AiPort | None = None
     search: SearchPort | None = None
+    objects: ObjectStore | None = None
     now: Callable[[], datetime] = lambda: datetime.now(UTC)
     statuses: dict[str, FacetStatus] = field(default_factory=lambda: {})
     tables: dict[str, tuple[pa.Table, str]] = field(default_factory=lambda: {})  # facet id -> (table, sha256)
@@ -220,6 +222,7 @@ def execute(
             budget=services.budget,
             ai=services.ai,
             search=services.search,
+            objects=services.objects,
             params=ref.params,
         )
         parts.append((f"{ref.kind}:{ref.name}", ex.fn(ctx, {n: tables[n] for n in ex.uses(ref.params)})))
@@ -345,11 +348,13 @@ def run_facets(
     scope: Scope = Scope(),
     ai: AiPort | None = None,
     search: SearchPort | None = None,
+    objects: ObjectStore | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     budget: Budget | None = None,
     full_reprocess: bool = False,
 ) -> FacetRunRecord:
-    """Run `facet_ids` (and what they depend on; all facets when None) over `scope` into `root`; write a run record.
+    """Run `facet_ids` and what they depend on (None: every facet outside `REQUEST_GROUPS`) over `scope` into `root`;
+    write a run record.
 
     The seam for the request core's `facet.run` handler: it passes the facets and the site ids of a request.
     """
@@ -358,10 +363,13 @@ def run_facets(
     specs = load_facets(catalog_dir / "minetl" / "facets")
     for spec in specs.values():
         check_spec(spec)
-    chosen = with_dependencies(specs, facet_ids if facet_ids is not None else set(specs))
+    scheduled = {k for k, s in specs.items() if s.group not in REQUEST_GROUPS}
+    chosen = with_dependencies(specs, facet_ids if facet_ids is not None else scheduled)
     ordered = [s for s in order({k: v for k, v in specs.items() if k in chosen})]
     stamp = started.strftime("%Y-%m-%dt%H%M%Sz")
-    services = RunServices(root=root, catalog_dir=catalog_dir, budget=budget, ai=ai, search=search, now=now)
+    services = RunServices(
+        root=root, catalog_dir=catalog_dir, budget=budget, ai=ai, search=search, objects=objects, now=now
+    )
     tasks = [FacetTask(spec, specs, services, scope) for spec in ordered]
 
     builder = coco.EnvironmentBuilder()

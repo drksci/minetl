@@ -1,0 +1,43 @@
+id: history
+version: "1"
+max_tokens: 4000
+system: |
+  You write the history and context of one abandoned mine site for a reference page. Use only the facts given: the
+  document digests (each fact with its file and page), the bibliography, and the state record's text, history and
+  production. Plain, factual, past tense; no adjectives of praise, no speculation, no "notably", no closing summary;
+  numbers as the sources give them. Three to six short paragraphs: discovery and early working; companies and
+  production; the workings and how deep they went; later exploration; the site today as the sources describe it.
+  Every sentence carries the ids of the facts or records it rests on in `cites` (a document URN with page, or
+  `record:<field>`). Where sources disagree, say so in one sentence and cite both. Never say a site is safe, open
+  or accessible. Reply with the JSON object only.
+schema:
+  type: object
+  additionalProperties: false
+  required: [paragraphs]
+  properties:
+    paragraphs:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [sentences]
+        properties:
+          heading: {type: [string, "null"]}
+          sentences:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [text, cites]
+              properties:
+                text: {type: string, maxLength: 400}
+                cites:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [ref]
+                    properties:
+                      ref: {type: string}
+                      page: {type: [integer, "null"]}
+    conflicts: {type: array, items: {type: string}}

@@ -1,0 +1,32 @@
+# A short history and context of the site, every sentence resting on a cited fact (a document page or a record
+# field), in plain factual wording.
+id: history
+group: dossier
+version: "1"
+title: History and context of a site, with citations
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: prompt, catalogue: minetl/prompts/dossier/history.yaml}
+  - {name: digest, facet: dossier/document_digest}
+  - {name: candidates, facet: dossier/document_candidates}
+  - {name: text, source: au_qld_minocc_db, part: text}
+  - {name: minehist, source: au_qld_minocc_db, part: minehist}
+  - {name: production, source: au_qld_minocc_db, part: production}
+depends_on: [dossier/document_digest, dossier/document_candidates]
+executors:
+  - kind: infer
+    name: work_item
+    params:
+      prompt: prompt
+      site_columns: [site_id, name, status, depth_m, length_m, primary_commodity_code, size_class, lon, lat]
+      context:
+        digests: {binding: digest, columns: [item_id, payload]}
+        bibliography: {binding: candidates, columns: [document_id, record_id, title, date, url, in_catalogue]}
+        record_text: {binding: text, match: {SITE_NO: site_key}, columns: ["Type of Text", TEXT]}
+        record_history: {binding: minehist, match: {SITE_NO: site_key}}
+        record_production: {binding: production, match: {SITE_NO: site_key}}
+outputs:
+  table: dossier_history
+  key: [site_id, item_id]
+  columns_from: dossier_section
+budget: {level: model}

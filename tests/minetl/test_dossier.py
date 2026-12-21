@@ -1,0 +1,489 @@
+# ruff: noqa: E501  (fixture rows are one line each)
+"""The on-demand dossier tier: the generic work-item executor, pages, attachments on the AI port, and assembly. No
+network, no model: a fake adapter answers what it is asked."""
+
+from __future__ import annotations
+
+import io
+import json
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+import pyarrow as pa
+import pytest
+
+from minetl.facets.dossier.pages import page_count, render_pages
+from minetl.facets.executors import load_builtin, lookup
+from minetl.facets.ports import RunContext
+from minetl.facets.runner import check_spec
+from minetl.facets.runner_errors import FacetPendingError
+from minetl.facets.spec import load_facets
+from minetl.services.claude import (
+    AiRequest,
+    Answer,
+    Answered,
+    Attachment,
+    Pending,
+    SessionAdapter,
+    api_schema,
+    request_line,
+)
+
+CATALOG = Path(__file__).resolve().parents[2] / "catalog"
+SITES = pa.Table.from_pydict(
+    {
+        "site_id": ["AMA-A"],
+        "site_key": ["37000"],
+        "name": ["VULCAN TIN"],
+        "lon": [145.196],
+        "lat": [-17.427],
+        "depth_m": [453.0],
+    }
+)
+
+
+def prompt_table(name: str) -> pa.Table:
+    path = CATALOG / "minetl" / "prompts" / "dossier" / f"{name}.yaml"
+    return pa.Table.from_pydict({"file": [path.name], "text": [path.read_text()]})
+
+
+class FakeAi:
+    """Answers every request with `reply(request)`; records what it was asked."""
+
+    adapter, model = "fake", "claude-test"
+
+    def __init__(self, reply: Any) -> None:
+        self.reply, self.asked = reply, []
+
+    def submit(self, requests: Sequence[AiRequest]) -> Answered:
+        self.asked.extend(requests)
+        answers = {
+            r.custom_id: Answer(custom_id=r.custom_id, adapter="fake", model="claude-test", output=self.reply(r))
+            for r in requests
+        }
+        return Answered(answers=answers, pending=Pending(custom_ids=()))
+
+
+class Objects:
+    def __init__(self, files: dict[str, bytes]) -> None:
+        self.files = files
+
+    def get(self, path: str) -> bytes | None:
+        return self.files.get(path)
+
+
+def ctx(ai: Any, objects: Any = None, **params: Any) -> RunContext:
+    return RunContext(
+        facet="dossier/t",
+        catalog_dir=CATALOG,
+        now=datetime(2026, 12, 22, tzinfo=UTC),
+        ai=ai,
+        objects=objects,
+        params=params,
+    )
+
+
+def tiff(pages: int) -> bytes:
+    from PIL import Image
+
+    frames = [Image.new("L", (300, 400), color=40 * i) for i in range(pages)]
+    buf = io.BytesIO()
+    frames[0].save(buf, format="TIFF", save_all=True, append_images=frames[1:])
+    return buf.getvalue()
+
+
+def test_every_dossier_facet_and_prompt_loads() -> None:
+    load_builtin()
+    specs = {k: v for k, v in load_facets(CATALOG / "minetl" / "facets").items() if k.startswith("dossier/")}
+    assert {"dossier/document_candidates", "dossier/document_triage", "dossier/site_dossier"} <= set(specs)
+    for spec in specs.values():
+        check_spec(spec)
+    for path in (CATALOG / "minetl" / "prompts" / "dossier").glob("*.yaml"):
+        jsonschema.Draft202012Validator.check_schema(
+            json.loads(json.dumps(__import__("yaml").safe_load(path.read_text())["schema"]))
+        )
+
+
+def test_candidates_join_company_reports_to_the_catalogue_and_keep_uncatalogued_references() -> None:
+    load_builtin()
+    links = pa.Table.from_pydict(
+        {
+            "site_id": ["AMA-A", "AMA-A"],
+            "source_id": ["m", "m"],
+            "record_kind": ["company_report", "reference"],
+            "record_id": ["CR 15690", "BR 1654"],
+            "title": ["Company report CR 15690", "THE HERBERTON DISTRICT. (JENSEN 1939)"],
+            "url": [None, None],
+            "link_method": ["key", "key"],
+            "link_level": ["site", "site"],
+            "confidence": [1.0, 1.0],
+        }
+    )
+    docs = pa.Table.from_pydict(
+        {
+            "urn": ["urn:minetl:document:gsq/cr015690"],
+            "native_id": ["cr015690"],
+            "title": ["REPORT ON THE VULCAN TIN PROSPECT"],
+            "notes": ["n"],
+            "end_date": [None],
+            "start_date": [None],
+            "open_file_date": [None],
+            "is_open": [True],
+            "landing_url": ["https://x/cr015690"],
+        }
+    )
+    files = pa.Table.from_pydict(
+        {
+            "urn": ["urn:minetl:document:gsq/cr015690/2", "urn:minetl:document:gsq/cr015690/1"],
+            "document_urn": ["urn:minetl:document:gsq/cr015690"] * 2,
+            "file_id": ["2", "1"],
+            "name": ["FIGURE 5: LONGITUDINAL PROJECTION", "BODY OF REPORT"],
+            "format": ["JPEG", "tif"],
+            "size_bytes": [770000, 1470000],
+        }
+    )
+    rows = (
+        lookup("rule", "document_candidates")
+        .fn(
+            ctx(
+                None,
+                links=["links"],
+                documents="documents",
+                files="files",
+                key_formats={"company_report": {"pattern": r"^CR\s*0*(\d+)$", "native_id": "cr{0:0>6}"}},
+            ),
+            {"sites": SITES, "links": links, "documents": docs, "files": files},
+        )
+        .to_pylist()
+    )
+    got = {r["record_id"]: r for r in rows}
+    assert got["CR 15690"]["in_catalogue"] and got["CR 15690"]["n_files"] == 2
+    assert got["CR 15690"]["files"][0].startswith("urn:minetl:document:gsq/cr015690/1 | BODY")
+    assert not got["BR 1654"]["in_catalogue"] and got["BR 1654"]["document_id"] == "ref:m:BR 1654"
+
+
+def test_a_work_item_is_one_question_per_site_with_its_context_and_explodes_into_rows() -> None:
+    load_builtin()
+    candidates = pa.Table.from_pydict(
+        {
+            "site_id": ["AMA-A", "AMA-A"],
+            "document_id": ["d1", "d2"],
+            "title": ["Report on Vulcan", "Regional geochemistry"],
+        }
+    )
+    text = pa.Table.from_pydict({"SITE_NO": [37000.0, 1.0], "TEXT": ["Main shaft 453 m", "elsewhere"]})
+    ai = FakeAi(
+        lambda r: {
+            "notes": "n",
+            "documents": [
+                {"document_id": "d1", "score": 0.9, "keep": True, "reason": "about the site", "files": ["f1"]},
+                {"document_id": "d2", "score": 0.1, "keep": False, "reason": "regional", "files": []},
+            ],
+        }
+    )
+    out = (
+        lookup("infer", "work_item")
+        .fn(
+            ctx(
+                ai,
+                prompt="prompt",
+                context={
+                    "candidates": {"binding": "candidates"},
+                    "record_text": {"binding": "text", "match": {"SITE_NO": "site_key"}, "columns": ["TEXT"]},
+                },
+                explode="documents",
+                item_field="document_id",
+                project={"kept": "keep", "score": "score", "wanted_files": "files"},
+            ),
+            {"sites": SITES, "prompt": prompt_table("document_triage"), "candidates": candidates, "text": text},
+        )
+        .to_pylist()
+    )
+    assert len(ai.asked) == 1
+    given = json.loads(ai.asked[0].input)
+    assert [c["document_id"] for c in given["candidates"]] == ["d1", "d2"]
+    assert given["record_text"] == [{"TEXT": "Main shaft 453 m"}], (
+        "context matched by SITE_NO = site_key, float key normalised"
+    )
+    assert ai.asked[0].prompt_version == "document_triage-1"
+    assert {(r["item_id"], r["kept"]) for r in out} == {("d1", True), ("d2", False)}
+    assert all(r["basis"] == "model:claude-test" and r["review_state"] == "proposed" for r in out)
+    assert out[0]["wanted_files"] == ["f1"]
+
+
+def test_pages_of_a_stored_original_become_attachments_and_a_survey_chooses_them() -> None:
+    load_builtin()
+    data = tiff(5)
+    assert page_count(data) == 5 and [p.page for p in render_pages(data, [2, 4])] == [2, 4]
+    triage = pa.Table.from_pydict({"site_id": ["AMA-A"], "item_id": ["doc"], "kept": [True]})
+    fetched = pa.Table.from_pydict(
+        {
+            "site_id": ["AMA-A"],
+            "document_urn": ["doc"],
+            "file_urn": ["doc/1"],
+            "name": ["body"],
+            "sha256": ["abc"],
+            "pages": [5],
+        }
+    )
+    survey = pa.Table.from_pydict(
+        {"site_id": ["AMA-A"], "file_urn": ["doc/1"], "purpose": ["text"], "pages": [["2", "3"]]}
+    )
+    ai = FakeAi(lambda r: {"summary": "s", "facts": [], "plans": [], "document": {}})
+    lookup("infer", "work_item").fn(
+        ctx(
+            ai,
+            Objects({"originals/sha256/abc": data}),
+            prompt="prompt",
+            per="triage",
+            where={"kept": True},
+            item_id="{item_id}",
+            attachments={
+                "binding": "fetched",
+                "match": {"document_urn": "item_id"},
+                "pages_from": {
+                    "binding": "survey",
+                    "match": {"file_urn": "file_urn"},
+                    "column": "pages",
+                    "where": {"purpose": ["text"]},
+                },
+                "label": "{name} p{page} of {pages}",
+            },
+        ),
+        {
+            "sites": SITES,
+            "prompt": prompt_table("document_digest"),
+            "triage": triage,
+            "fetched": fetched,
+            "survey": survey,
+        },
+    )
+    (asked,) = ai.asked
+    assert [a.label for a in asked.attachments] == ["body p2 of 5", "body p3 of 5"]
+    other = AiRequest(**{**asked.model_dump(), "attachments": asked.attachments[:1]})
+    assert other.custom_id != asked.custom_id, "the pictures are part of the question"
+
+
+def test_the_session_adapter_writes_pictures_once_and_the_batch_line_embeds_them(tmp_path: Path) -> None:
+    att = Attachment(sha256="ab" * 32, media_type="image/png", label="page 1", data=b"\x89PNGxx")
+    req = AiRequest(subject="urn:minetl:site:a", input_hash="h", prompt_version="p-1", system="s", input="i",
+                    output_schema={"type": "object", "properties": {"n": {"type": "integer", "minimum": 0}}}, attachments=(att,))  # fmt: skip
+    got = SessionAdapter(tmp_path).submit([req])
+    assert got.pending.custom_ids == (req.custom_id,)
+    line = json.loads((tmp_path / "ai" / "requests.jsonl").read_text())
+    assert Path(line["meta"]["attachments"][0]["path"]).read_bytes() == b"\x89PNGxx"
+    assert line["params"]["messages"][0]["content"] == "i", "the session line carries no base64"
+    embedded = request_line(req, "m", embed=True)["params"]
+    assert embedded["messages"][0]["content"][1]["source"]["data"] == "iVBOR3h4"
+    assert "minimum" not in json.dumps(embedded["output_config"]), "constraints the API refuses are stripped"
+    assert api_schema({"maxLength": 3, "type": "string"}) == {"type": "string"}
+
+
+def test_with_no_answer_the_facet_is_pending_and_the_work_item_is_written(tmp_path: Path) -> None:
+    load_builtin()
+    with pytest.raises(FacetPendingError):
+        lookup("infer", "work_item").fn(
+            ctx(SessionAdapter(tmp_path), prompt="prompt"), {"sites": SITES, "prompt": prompt_table("history")}
+        )
+    line = json.loads((tmp_path / "ai" / "requests.jsonl").read_text())
+    assert line["meta"]["prompt_version"] == "history-1"
+
+
+def test_the_dossier_document_validates_and_leaves_out_experimental_readings() -> None:
+    load_builtin()
+
+    def section(payload: dict[str, Any], item: str = "site") -> pa.Table:
+        return pa.Table.from_pydict(
+            {
+                "site_id": ["AMA-A"],
+                "item_id": [item],
+                "payload": [json.dumps(payload)],
+                "basis": ["model:claude-test"],
+                "review_state": ["proposed"],
+            }
+        )
+
+    empty = pa.Table.from_pydict(
+        {
+            "site_id": pa.array([], pa.string()),
+            "item_id": pa.array([], pa.string()),
+            "payload": pa.array([], pa.string()),
+            "basis": pa.array([], pa.string()),
+            "review_state": pa.array([], pa.string()),
+        }
+    )
+    workings = section(
+        {
+            "summary": "s",
+            "conflicts": [],
+            "elements": [
+                {
+                    "id": "shaft-main",
+                    "kind": "shaft",
+                    "x": 0,
+                    "y": 0,
+                    "depth_m": 453,
+                    "basis": {"position": "recorded", "depth": "model"},
+                    "confidence": 0.8,
+                    "evidence": [{"urn": "urn:minetl:document:gsq/cr015690/1", "page": 3}],
+                    "estimate": None,
+                }
+            ],
+        }
+    )
+    out = (
+        lookup("rule", "site_dossier")
+        .fn(
+            ctx(
+                None,
+                sections={
+                    "candidates": "candidates",
+                    "fetched": "fetched",
+                    "figures": "figures",
+                    "triage": "triage",
+                    "digest": "digest",
+                    "plans": "plans",
+                    "surface": "surface",
+                    "workings": "workings",
+                    "history": "history",
+                },
+                record=["tenure"],
+                notice="n",
+            ),
+            {
+                "sites": SITES,
+                "triage": section({"keep": True, "score": 0.9, "reason": "r"}, "doc"),
+                "candidates": pa.Table.from_pydict(
+                    {
+                        "site_id": ["AMA-A"],
+                        "document_id": ["doc"],
+                        "title": ["Report"],
+                        "date": ["1986-01-01"],
+                        "record_id": ["CR 1"],
+                    }
+                ),
+                "fetched": pa.Table.from_pydict({"site_id": ["AMA-A"], "document_urn": ["doc"], "pages": [12]}),
+                "figures": pa.Table.from_pydict(
+                    {
+                        "site_id": ["AMA-A"],
+                        "figure_urn": ["urn:minetl:original:sha256/ff"],
+                        "kind": ["longitudinal_section"],
+                        "plan_ids": [["long-1"]],
+                        "destination": ["public"],
+                    }
+                ),
+                "digest": empty,
+                "plans": empty,
+                "surface": section({"experimental": True, "annotations": []}),
+                "workings": workings,
+                "history": empty,
+                "tenure": pa.Table.from_pydict({"SITE_NO": [37000], "TENURE": ["ML 3845"]}),
+            },
+        )
+        .to_pylist()
+    )
+    doc = json.loads(out[0]["document"])
+    schema = json.loads((CATALOG / "minetl" / "schemas" / "site_dossier.schema.json").read_text())
+    jsonschema.validate(doc, schema)
+    types = [s["type"] for s in doc["sections"]]
+    assert "surface" not in types, "an experimental reading never reaches the dossier"
+    w = next(s for s in doc["sections"] if s["type"] == "workings")
+    assert w["elements"][0]["basis"] == {"position": "recorded", "depth": "model:claude-test"}
+    assert next(s for s in doc["sections"] if s["type"] == "access")["facts"][-1]["value"] == "TENURE: ML 3845"
+    docs = next(s for s in doc["sections"] if s["type"] == "documents")
+    assert docs["items"][0] | {"year": 1986, "pages_fetched": 12, "kept": True} == docs["items"][0]
+    assert docs["reasoning"] is not None and doc["method"]["steps"], "every model-read section and the whole say how"
+    assert "figures" in types
+
+
+def test_plan_sheet_is_semantic_unstyled_and_deterministic() -> None:
+    import xml.etree.ElementTree as ET
+
+    from minetl.requests.converters import default_registry
+    from minetl.requests.converters.plan_sheet import SHEET_JSON, SVG
+
+    doc = {
+        "site": {"id": "AMA-X", "name": "Test Mine", "lon": 145.2, "lat": -17.4},
+        "workings": {
+            "lode": {"strike_deg": 130},
+            "elements": [
+                {"id": "shaft", "kind": "shaft", "name": "Main shaft", "x": 0, "y": 0, "z": 0, "depth_m": 120,
+                 "basis": {"position": "recorded"}, "confidence": 0.9, "evidence": []},
+                {"id": "l100", "kind": "level", "name": "100' level", "path": [[0, 0, -30], [-20, 15, -30]],
+                 "x": 0, "y": 0, "basis": {"position": "model"}, "confidence": 0.7, "evidence": []},
+                {"id": "dump", "kind": "dump", "x": 20, "y": -20, "rings": [[[10, -10], [30, -12], [28, -30]]],
+                 "basis": {"position": "model"}, "confidence": 0.4, "evidence": [{"note": "estimate: from LiDAR"}]},
+            ],
+            "unplaced": [{"id": "u", "kind": "adit", "why": "no tie"}],
+        },
+        "sources": [{"record_id": "CR1", "title": "A report"}],
+        "review_state": "proposed",
+        "basis": "model:test",
+    }  # fmt: skip
+    conv = default_registry().find(SHEET_JSON, SVG)
+    assert conv is not None
+    data = json.dumps(doc).encode()
+    svg = conv.convert(data, SHEET_JSON)
+    assert svg == conv.convert(data, SHEET_JSON)  # deterministic
+    root = ET.fromstring(svg)
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    sheets = [e.get("data-sheet") for e in root.findall("s:svg", ns)]
+    assert sheets == ["plan", "level-l100", "long-section", "cross-section"]
+    shaft = root.find(".//s:polyline[@data-id='shaft']", ns)
+    assert shaft is not None and "kind-shaft" in str(shaft.get("class")) and "basis-recorded" in str(shaft.get("class"))
+    dump = root.find(".//s:polygon[@data-id='dump']", ns)
+    assert dump is not None and " est" in str(dump.get("class"))
+    level = root.find(".//s:polyline[@data-id='l100']", ns)
+    assert level is not None and "level-band-0" in str(level.get("class"))
+    # no colour is baked into an element: colours live only in the stylesheet, as custom properties
+    assert not any(e.get("fill") or e.get("stroke") for e in root.iter())
+    style = root.find("s:style", ns)
+    assert style is not None and "var(--mp-shaft" in str(style.text)
+
+
+def test_figure_kind_rules_read_the_name_then_the_text() -> None:
+    import yaml
+
+    from minetl.facets.rules import RuleSet
+
+    spec = yaml.safe_load(Path("catalog/minetl/facets/dossier/document_figures.yaml").read_text())
+    rules = RuleSet.model_validate(spec["executors"][0]["params"]["figure_kind"])
+    base = {"single_page": "yes", "ocr": "", "wordy": "no", "photo": "no", "drawing": "no", "colour": "no"}
+    assert rules.decide({**base, "name": "FIGURE 4: COMPOSITE CROSS SECTION"})[0] == "CROSS_SECTION"
+    assert rules.decide({**base, "name": "PLAN OF 576 FT LEVEL"}) == ("LEVEL_PLAN", "name_rule")
+    assert rules.decide({**base, "name": "LONGITUDINAL SECTION"})[0] == "LONGITUDINAL_SECTION"
+    wordy = {**base, "name": "BODY OF REPORT", "wordy": "yes", "ocr": "The lode was worked " * 80}
+    assert rules.decide(wordy) == ("TEXT_PAGE", "ocr_rule")
+    assert rules.decide({**base, "name": "x", "ocr": "Section A - B\nScale 1:500"})[0] == "CROSS_SECTION"
+    assert rules.decide({**base, "name": "x", "photo": "yes"}) == ("PHOTO", "image_rule")
+    for term in spec["executors"][0]["params"]["plan_feature"]:
+        assert term in yaml.safe_load(Path("catalog/ontology/plan_feature.yaml").read_text())["terms"]
+    kinds = yaml.safe_load(Path("catalog/ontology/figure_kind.yaml").read_text())["terms"]
+    assert all(r["then"] in kinds for r in spec["executors"][0]["params"]["figure_kind"]["rules"])
+
+
+def test_the_dossier_runs_only_on_request_and_only_for_listed_sites() -> None:
+    import yaml
+
+    from minetl.core.errors import MinetlError
+    from minetl.core.ids import Urn
+    from minetl.facets.runner import with_dependencies
+    from minetl.facets.spec import REQUEST_GROUPS, load_facets
+    from minetl.requests.handlers.dossier_build import DossierBuildHandler
+    from minetl.requests.model import RequestSpec
+
+    specs = load_facets(Path("catalog/minetl/facets"))
+    scheduled = with_dependencies(specs, {k for k, s in specs.items() if s.group not in REQUEST_GROUPS})
+    assert not any(k.startswith("dossier/") for k in scheduled)  # no dossier facet, model or not, runs on a schedule
+    from minetl.jobs.facet_stage import plan_facets
+
+    assert not any(k.startswith("dossier/") for k in plan_facets(Path("catalog"), ("arcgis", "ckan")).facet_ids)
+    template = yaml.safe_load(Path("catalog/minetl/dossier.yaml").read_text())
+    handler = DossierBuildHandler(None, template, read_derived=lambda *_: None, page_count=lambda _: 1)
+    listed = Urn.parse("urn:minetl:site:av7mt7wmsc")
+    handler.validate(RequestSpec(kind="dossier.build", targets=(listed,)))
+    with pytest.raises(MinetlError, match="only for the sites listed"):
+        handler.validate(RequestSpec(kind="dossier.build", targets=(Urn.parse("urn:minetl:site:aaaaaaaaaa"),)))

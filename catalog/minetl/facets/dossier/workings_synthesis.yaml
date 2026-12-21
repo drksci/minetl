@@ -1,0 +1,38 @@
+# The 3D workings of a site, reconstructed from the record, the documents' facts, the digitised plans and the ground
+# marks, with every value's basis and the reconciliation of conflicting positions. Its elements are site-scene
+# elements (catalog/minetl/schemas/site_scene.schema.json) in metres from the recorded position; the dossier carries
+# them to the scene, where a model element replaces a procedural one by id.
+id: workings_synthesis
+group: dossier
+version: "1"
+title: Workings in 3D from documents, plans and ground evidence
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: prompt, catalogue: minetl/prompts/dossier/workings_synthesis.yaml}
+  - {name: digest, facet: dossier/document_digest}
+  - {name: plans, facet: dossier/plan_digitise}
+  - {name: surface, facet: dossier/surface_reading}
+  - {name: workings, source: au_qld_minocc_db, part: workings}
+  - {name: orient, source: au_qld_minocc_db, part: orebodyorient}
+  - {name: text, source: au_qld_minocc_db, part: text}
+  - {name: openings, source: au_qld_mineopenings}
+depends_on: [dossier/document_digest, dossier/plan_digitise, dossier/surface_reading]
+executors:
+  - kind: infer
+    name: work_item
+    params:
+      prompt: prompt
+      site_columns: [site_id, name, status, depth_m, length_m, width_m, primary_commodity_code, lon, lat, coord_accuracy_m, work_extent, description]
+      context:
+        facts: {binding: digest, columns: [item_id, payload]}
+        plans: {binding: plans, columns: [item_id, payload]}
+        ground: {binding: surface, columns: [payload]}
+        record_workings: {binding: workings, match: {SITE_NO: site_key}}
+        record_orientation: {binding: orient, match: {SITE_NO: site_key}}
+        record_text: {binding: text, match: {SITE_NO: site_key}, columns: ["Type of Text", TEXT]}
+        record_openings: {binding: openings, match: {minocc_id: site_key}, columns: [feature_type, feature_id, mine_name, rem_status, direction, geometry]}
+outputs:
+  table: dossier_workings
+  key: [site_id, item_id]
+  columns_from: dossier_section
+budget: {level: model}

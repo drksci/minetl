@@ -1,0 +1,33 @@
+# A first look at each kept document: its first pages (title page, contents, list of figures) and every file name,
+# to choose the pages worth reading and the plans and sections worth digitising, before the whole thing is read.
+id: document_survey
+group: dossier
+version: "1"
+title: First-pages survey of a kept document
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: prompt, catalogue: minetl/prompts/dossier/document_survey.yaml}
+  - {name: triage, facet: dossier/document_triage}
+  - {name: fetched, table: blobs/derived/dossier/fetched_files}
+depends_on: [dossier/document_triage]
+executors:
+  - kind: infer
+    name: work_item
+    params:
+      prompt: prompt
+      per: triage
+      where: {kept: true}
+      item_id: "{item_id}"
+      site_columns: [site_id, name, depth_m, primary_commodity_code]
+      context:
+        files: {binding: fetched, match: {document_urn: item_id}, columns: [file_urn, name, media_type, pages, bytes]}
+      attachments: {binding: fetched, match: {document_urn: item_id}, first: 2, max: 14, label: "{name}: page {page} of {pages} (file {file_urn})"}
+      explode: reads
+      item_field: file_urn
+      project: {file_urn: file_urn, purpose: purpose, pages: pages}
+outputs:
+  table: dossier_survey
+  key: [site_id, item_id]
+  columns_from: dossier_section
+  columns: {file_urn: string, purpose: string, pages: list_string}
+budget: {level: model}

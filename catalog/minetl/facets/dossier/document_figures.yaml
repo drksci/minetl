@@ -1,0 +1,57 @@
+# Every page of every fetched document tagged as a figure or not, procedurally (facets/documents_figures.py): rules on
+# the publisher's file name, then on OCR text, then on image measures. Terms are catalog/ontology/figure_kind.yaml and
+# plan_feature.yaml. No model: rows no rule was sure of carry needs_model, for an on-demand model pass.
+id: document_figures
+group: dossier
+version: "1"
+title: Figures in the fetched documents, by rule and OCR
+inputs:
+  - {name: files, table: blobs/derived/dossier/fetched_files}
+executors:
+  - kind: rule
+    name: document_figures
+    params:
+      files: files
+      max_px: 1400
+      max_pages: 160
+      figure_kind:
+        default: OTHER
+        rules:
+        # 1. the publisher's file name, when it names the figure (GSQ names each plan file after its title)
+        - {when: {name: {regex: '\blevel plan\b|\bplan of .{0,20}level\b|\b\d+\s*(ft|foot|'')?\s*level\b'}}, then: LEVEL_PLAN, basis: name_rule}
+        - {when: {name: {regex: '\blong(itudinal)?\.?\s*(section|projection)\b|\blongsection\b'}}, then: LONGITUDINAL_SECTION, basis: name_rule}
+        - {when: {name: {regex: '\bcross[- ]?sections?\b|\bsection [a-z]\W?[a-z]\b|\bsection (through|across|looking)\b'}}, then: CROSS_SECTION, basis: name_rule}
+        - {when: {name: {regex: '\bcomposite\b'}}, then: COMPOSITE, basis: name_rule}
+        - {when: {name: {regex: '\b(mine|underground|workings?) plans?\b|\bplan of (the )?workings\b|\bsketch plan\b|\bstructure at \d+\s*(ft|feet)\b'}}, then: MINE_PLAN, basis: name_rule}
+        - {when: {name: {regex: '\b(surface|lease|tenement) plan\b|\bsurface workings\b'}}, then: SURFACE_PLAN, basis: name_rule}
+        - {when: {name: {regex: '\b(drill|dd|rc|diamond)\s*(hole)?\s*(log|section)\b'}}, then: DRILL_SECTION, basis: name_rule}
+        - {when: {name: {regex: '\b(locality|location) (map|plan)\b'}}, then: LOCALITY_MAP, basis: name_rule}
+        - {when: {name: {regex: '\bgeolog(y|ical)\b.{0,20}\b(map|plan)\b'}}, then: GEOLOGICAL_MAP, basis: name_rule}
+        - {when: {name: {regex: '\bphoto(graph)?s?\b|\bplates?\b'}}, then: PHOTO, basis: name_rule}
+        # 2. the page's own text (a long run of words is a text page, unless it names a figure)
+        - {when: {wordy: {equals: 'yes'}, ocr: {not_regex: '\b(fig(ure)?\.?\s*\d|plate\s*\d|scale\s*1\s*:)'}}, then: TEXT_PAGE, basis: ocr_rule}
+        - {when: {ocr: {regex: '\blevel plan\b|\b\d{2,4}\s*(ft|'')\s*level\b|\bno\.?\s*\d+\s*level\b'}}, then: LEVEL_PLAN, basis: ocr_rule}
+        - {when: {ocr: {regex: '\blong(itudinal)?\.?\s*(projection|section)\b'}}, then: LONGITUDINAL_SECTION, basis: ocr_rule}
+        - {when: {ocr: {regex: '\bcross[- ]?section\b|\bsection\s+[a-z]\s*[-–]\s*[a-z]\b'}}, then: CROSS_SECTION, basis: ocr_rule}
+        - {when: {ocr: {regex: '\b(mine|underground) plan\b|\bplan of (the )?workings\b|\bshaft\b.{0,80}\b(drive|crosscut|stope|winze)\b'}}, then: MINE_PLAN, basis: ocr_rule}
+        - {when: {ocr: {regex: '\b(locality|location) (map|plan)\b'}}, then: LOCALITY_MAP, basis: ocr_rule}
+        - {when: {ocr: {regex: '\bgeolog(y|ical) (map|plan)\b|\b(granite|sediments?|volcanics)\b.{0,60}\blegend\b'}}, then: GEOLOGICAL_MAP, basis: ocr_rule}
+        - {when: {ocr: {regex: '\b(hole|from|to|depth)\b.{0,40}\b(ppm|g/t|%\s*sn|assay)\b'}}, then: TABLE, basis: ocr_rule}
+        # 3. image measures, when there is little or no text
+        - {when: {photo: {equals: 'yes'}, wordy: {equals: 'no'}}, then: PHOTO, basis: image_rule}
+        - {when: {text_lines: {equals: 'yes'}}, then: TEXT_PAGE, basis: image_rule}
+        - {when: {drawing: {equals: 'yes'}, wordy: {equals: 'no'}}, then: OTHER, basis: image_rule}
+      plan_feature:
+        SCALE_STATED: '\b1\s*:\s*[\d,]{3,}\b|\b\d+\s*(ft|feet|'')\s*(=|to)\s*1\s*(in|inch|")|\bscale\b'
+        NORTH_ARROW: '(^|\n)\s*(n|north|mag\.?\s*n|true\s*n)\s*($|\n)'
+        GRID_COORDINATES: '\b\d{3}\s?\d{3}\s*(m\s*)?[en]\b|\b(amg|mga|gda|agd)\b|\b[en]\s*\d{4,7}\b'
+        REDUCED_LEVELS: '\br\.?\s?l\.?\s*\d|\breduced level\b|\belev(ation)?\.?\s*\d'
+        LEVEL_LABELS: '\b\d{2,4}\s*(ft|'')\s*level\b|\bno\.?\s*\d+\s*level\b|\blevel\s*\d'
+        SHAFT_LABEL: '\b[a-z]+[''’]?s?\s+(shaft|adit|tunnel|winze)\b'
+        LEGEND: '\b(legend|reference)\b'
+        TITLE_BLOCK: '\b(drawn|traced|checked|dwg|drawing no|plan no)\b'
+outputs:
+  table: dossier_figures
+  key: [site_id, file_urn, page]
+  columns: {site_id: string, document_urn: string, file_urn: string, name: string, page: int, pages: int, kind: string, kind_basis: string, confidence: float, features: list_string, scale_text: string, ocr_chars: int, ocr_text: string, ink: float, midtone: float, colour: float, crop: list_float, needs_model: bool, engine: string}
+budget: {level: null}
