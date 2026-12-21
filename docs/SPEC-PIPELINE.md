@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D125 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D129 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -1494,6 +1494,127 @@ the rules, to show the shape; none is pipeline output.
    explicitly `unknown`, with provenance, rule or model, and confidence; the 13 shafts and 2 adits
    of the underground-workings layer contribute where they carry a depth or a length.
 
+### 13.5 The Irvinebank test set (D129)
+
+Vulcan alone was too kind a test. The owner named two more, both near Irvinebank: Governor Norman
+and the group around it, "which actually had adits, portals, declines, lots of stuff that was
+missed", and Great Southern; and asked for "a test case for detail retrieved as well as enrichment
+and show me". So the acceptance fixture is now a set, and it tests two things: what is retrieved
+from sources, and what enrichment adds.
+
+The set: **Vulcan** (`AMA-AV7MT7WMSC`), **Governor Norman** (`AMA-CXS2XQ2XDJ`) and **Great Southern
+Tin** (`AMA-KDCNUEQVIU`), each with its group and neighbours (Lady Norman, Lady Norman South, Vulcan
+West, Little Vulcan, Vulcan Hope and Vulcan Hope Extended, the last two uncertain).
+
+What the lead found, from the committed data and light requests to Queensland's AbandonedMines
+MapServer (the lead's baseline, not re-checked in this design pass):
+
+| Fault | Evidence | Fixed by |
+|---|---|---|
+| Workings linked to the wrong site | Governor Norman has depth 80 and length 120 from its source and **no** linked feature. Within 1.3 km the workings are linked by `nearest` to 16 small registry sites (Rebound 15, Divine 9, Rosey Rose Line 6, and others), none to Governor Norman. Statewide the feature link rules are `nearest` 8,412, `ref` 6,402, `none` 7,060 | 13.6 points 3 and 4; 13.7 |
+| No level above the site | "The Governor Norman group" does not exist as an entity, so nothing can roll up to it | 13.7 |
+| Layers not ingested | 62 "Underground workings outline" (275 polygons), 44 "Mine openings vent (survey)", 60 "Mine openings remediation (survey)", 14 "Program sites", 25 "Urban remediation areas" | 13.6 point 1 |
+| The same opening counted twice | Great Southern's 9 openings appear in both `au_qld_am_ugw` and `au_qld_mineopenings` | 13.6 point 5 |
+| A layer that cannot be queried by place | layer 45 returns 0 to spatial queries because the server fails geometry for most rows; by `minocc_id` it returns Great Southern 9 (Portal 3, Vertical shaft 6), Vulcan 14 (Portal 2, Vertical shaft 12), Governor Norman 0 | 13.6 point 3 |
+| Fields dropped | layer 45's `direction` and `commodity` | 13.6 point 2 |
+| Terms collapsed | the source's "Portal" is mapped to `ADIT`, though `PORTAL` is already a term of `working_type` | 13.6 point 6 |
+| Workings in no GIS layer at all | the adits, portals and declines the owner knows at Governor Norman | 13.8 |
+| Values not filled | the three sites and their neighbours have `site_kind` UNKNOWN and `working_type` null | 12.5 |
+
+### 13.6 Retrieval of source detail (D126)
+
+1. **Every layer of a service is catalogued.** For a map service the catalogue lists every layer with
+   one of three states: ingested, not relevant with the reason, or not yet ingested with the task.
+   A layer the service gains is reported by the weekly run. For AbandonedMines that adds 62, 44, 60,
+   14 and 25. This is the completeness matrix of SPEC-INGEST applied to layers.
+2. **Geometry and fields are kept.** A feature keeps its source geometry type: point, line or
+   polygon (layer 62's outlines are polygons, and a decline or drive may be a line). The point used
+   on maps is derived from it and marked `derived`. Every source field is kept in the `source` and
+   `harmonised_full` tables; fields with a home in the model are mapped (`direction`, `commodity`,
+   `rem_status`), and the rest are carried and counted as unmapped, never dropped (SPEC-MODEL's
+   dispositions).
+3. **Link by key first.** A feature that carries the site's own key (`minocc_id`) is linked by it,
+   `link_rule: key`, before any spatial rule is tried. A layer whose geometry fails on the server is
+   read by attribute and object id, never by a spatial query.
+4. **Then by place, with the hierarchy in mind.** `within` an outline or a lease polygon beats
+   `nearest`. `nearest` chooses among sites weighted by what they are: a mine with recorded depth,
+   production or a group outranks an unnamed occurrence at the same distance. The distance, the
+   runner-up and its distance are kept, so a doubtful link is visible and has a lower confidence.
+   A feature linked to a small site still rolls up to that site's group (13.7).
+5. **One opening, one feature.** The same physical opening in two layers (45 and 63) is one feature
+   with two source records: a working-working `same_as` relation, which SPEC-MODEL 4 already
+   provides, decided by key where both carry one and otherwise by distance within the layers' stated
+   accuracy and agreeing type. Counts are of physical openings. Both records stay in `source`.
+6. **The source's terms are kept apart.** Portal, adit, decline, vent, winze and stope are distinct
+   terms of `working_type` and are mapped one to one from the source's own values; a portal is the
+   entrance of an adit or decline and is related to it (`part_of`), not renamed as it. Where a
+   crosswalk merged terms that the vocabulary keeps apart, that is an error the checks report.
+
+### 13.7 Sites, groups and fields (D127)
+
+The levels: lease or working, then mine (the site), then **mine group**, then field or district.
+
+What the model already provides, so that nothing is invented twice: SPEC-MODEL 4 has site-site
+relations `same_as`, `part_of`, `parent_of` and `duplicate_of`, and working-working `same_as`,
+`part_of` and `survey_of`; `place_kind` has `MINING_FIELD`, `MINING_DISTRICT` and `PROGRAM_SITE`; the
+attribute `site_group` and the rule `mining_field_v1` (163 field names from Queensland's texts)
+exist. Fields and districts are therefore places already, and a site's field is a relation to a
+place. What is missing is the group as an entity, and anything that builds or uses these relations
+beyond `same_as`.
+
+The design: **a group is a site**, with `site_kind: MINE_GROUP` (a proposed term) and its own
+`ama_id`, related to its members by `parent_of` and `part_of`. It has no source record of its own
+unless a source names it; its values are derived from its members. Being a site, it has a permalink,
+a page, a site dossier and a card with no new machinery, and `site_items` for a group is the union of
+its members' items, each counted once.
+
+Groups are proposed from, in order: a source's own relations (OZMIN deposit groupings, Queensland
+MINOCC parent and related fields, `site_group`); shared name stems ("Lady Norman", "Lady Norman
+South"; "Vulcan", "Vulcan West", "Little Vulcan"); a shared outline, lease or program site; spatial
+clustering within a field; and, in enrichment, documents that describe mines together. Each
+membership is a relation with a method, a confidence and a basis, shown by the bands of D111. A group
+from names and distance alone is `derived` with a modest confidence and is listed as such. Group ids
+are stable under SPEC-IDS and aliased like any site's (D118).
+
+### 13.8 Workings from documents and plans (D128)
+
+Some workings are in no GIS layer. For the test set, enrichment extracts them from report text and
+from plans and sections: adits, portals, declines, shafts with depths, levels and stopes. Each
+becomes a feature with `working_type`, whatever dimensions the document gives (with units, through
+the same parsing as 12.5), provenance `derived` where a table or a title block states it outright
+and `inferred` where a model read it, a confidence, and the ids of the pages or figures it came
+from. A feature from a document has a position only if the document gives one or the plan is
+georeferenced (SPEC-MAPS-DATASET; a person is needed for that today); otherwise it is linked to its
+site with no geometry and says so. It is matched against GIS features first, so a shaft known to
+both is one feature with two kinds of evidence. Model steps run under the cap of D120.
+
+### 13.9 The fixture, the test and the report
+
+**The fixture** is `tests/fixtures/irvinebank/expected.yaml`, committed with this design: per site,
+every layer and record expected to hold something, the counts above, the openings by `minocc_id`,
+the duplicates to collapse, the fields to keep, the values to be filled, the group members and
+candidates, the documents. Each expectation says from which slice it applies, so an early edition is
+not failed for what it cannot yet hold. Its numbers are the lead's baseline and are marked so; a
+number is marked verified when the test first reproduces it, or corrected with the reason.
+
+**The test** (`tests/test_irvinebank.py`, task TS1) runs against every edition, as an edition check:
+an expectation that applies and is not met makes the edition `held` (7.5).
+
+**The report** is how the owner is shown. Each run renders one page for the set, published to the
+preview site and linked from the status table and the Discussion comment. For each test site and
+group it shows four things: what was retrieved from sources, layer by layer and record by record,
+against the checklist; what enrichment added, with provenance and confidence; what is still missing,
+each with the slice or task that will supply it; and the site dossier itself. It carries the edition
+id and is kept per edition, so two runs can be compared. The same data is published as
+`status/testsets/irvinebank.json`.
+
+Slice 1 produces the first report: the three sites from `au_qld_minocc` live, with nearly everything
+else under "still missing". Slice 4 fills in the openings by `minocc_id`. Slices 5 to 8 bring the
+AbandonedMines layers, the new layers, cross-layer identity and the groups. Enrichment brings the
+documents, the workings read from them, the terrain and the inferred values. The acceptance of 13.4
+now reads on the whole set: its points hold for each of the three sites, and for each group's
+dossier.
+
 ## 14. Consumers, and what stays in git
 
 | Consumer | Reads | How it is pinned |
@@ -1593,10 +1714,11 @@ the anchor source of the Vulcan exemplar.
 | S1.4c | Derived values on the registry build: the registered rules, the parsing of depth and length from remarks, and the fill-rate report (D125; the first part of VF1) | VF1 | S1.4 | every rule has tests and a version; `status/fill_rates.parquet` published; no `source` value overwritten |
 | S1.5 | The Job: entry point, lease, state archive by lineage, `ops`, the bootstrap workflow, the bundle uploaded on push to `main`; first public edition; the weekly schedule; badge and Discussion | PP6, PP7, PP8 | S1.3, S1.4 | reach test from a Job; a local double run with the fake Hub does nothing the second time; the viewer API reports every config valid; round trip of every table |
 | S1.6 | The deploy Job to Cloudflare, with the token's scope checked and narrowed first; the site build reads the edition | PP8, PP9 (the site build's part), D115, D117 | S1.5 | the Hub edition built and deployed by the Job to the preview environment, compared with the site built from git, then to production; measured minutes in the handoff; no secret in a log |
+| S1.6b | The Irvinebank test set: the edition test over `tests/fixtures/irvinebank/expected.yaml` and the first report page on the preview site (D129; the first part of TS1) | TS1 | S1.5 | the report shows the three sites from this source, with everything not yet expected listed as missing and why; linked from the status table |
 | S1.7 | Slice acceptance (the lead) | n/a | S1.6 | two consecutive scheduled runs, the second publishing nothing if the source is unchanged; a forced source failure publishes status only and keeps the last edition; a forced registry fall ends `held`; cost in COSTS.md |
 
 Run order under the limit of three: S1.1 with S1.0 finishing; then S1.2 and S1.3 together; then S1.4
-and S1.4b; then S1.4c with S1.5; then S1.6; then S1.7.
+and S1.4b; then S1.4c with S1.5; then S1.6 with S1.6b; then S1.7.
 
 **Slice 1 goes to production with a full registry (D123, the lead's decision).** A one-source
 registry on drksci.com would take eighteen sources off the public site. So slice 1 imports, once,
@@ -1629,14 +1751,14 @@ connector kind early and then follows catalogue priority.
 |---|---|---|---|
 | 2 | `au_sa_mindep` | wfs | the WFS connector and a weak probe; public by the owner's override on an inferred licence; cross-source resolution with two sources |
 | 3 | `au_nt_modat` | csv_zip | the archive connector |
-| 4 | `au_qld_mineopenings` | arcgis_gappy | the first feature source: `features`, `harmonised_features`; the derivation rules that read linked features start to fill (VF1) |
-| 5 | `au_qld_am` | staged | `hub_staged` and the staged tables in `drksci/ama-ops` (PP4); the originals bucket under its new name (NM1's second part) |
-| 6 to 8 | `au_qld_am_ugw`, `au_qld_coal`, `au_qld_minocc_db` | staged | stage, model and views in the Job; `views/` published (D121). Queensland is complete, which is what Vulcan needs |
+| 4 | `au_qld_mineopenings` | arcgis_gappy | the first feature source: `features`, `harmonised_features`; the derivation rules that read linked features start to fill (VF1); read by `minocc_id` and object id, `direction` and `commodity` kept, Portal kept distinct (RD1); the test report gains the openings |
+| 5 | `au_qld_am` | staged | `hub_staged` and the staged tables in `drksci/ama-ops` (PP4); the originals bucket under its new name (NM1's second part); every AbandonedMines layer catalogued, with 62, 44, 60, 14 and 25 ingested and geometry types kept (RD1) |
+| 6 to 8 | `au_qld_am_ugw`, `au_qld_coal`, `au_qld_minocc_db` | staged | stage, model and views in the Job; `views/` published (D121); cross-layer identity of openings (RD1). Queensland is complete, which is what the Irvinebank set needs. Groups (GR1) follow slice 8 as their own task before slice 9 |
 | 9 to 19 | `au_nsw_mineview`, `au_wa_minedex`, `au_vic_minsite`, `au_nat_mineview`, `au_tas_minocc`, `au_nat_deposits`, `au_nat_occurrences`, `au_act_minocc`, `au_vic_mineralp`, `au_wa_wabmines`, `au_vic_shafts` | wfs, arcgis, csv_zip | nothing new in kind; `au_vic_shafts` is rebuilt without redaction (D113) |
 | 20 | git retired as a data store | n/a | the rest of PP9: `data/` leaves git, `sync.yml`, `model.yml` and `fetch.py` retired; ON1 switched on after its replay. Production has read the Hub since slice 1 |
 
-Enrichment follows the last ingestion slice and is cut the same way, by site: Vulcan first (the
-acceptance of 13.4), then the tier-1 queue. ES2, IM1, ES3, EN1 to EN9, ON2 and PP10 are not started
+Enrichment follows the last ingestion slice and is cut the same way, by site: the Irvinebank test set first (the
+acceptance of 13.4), then the tier-1 queue. ES2, IM1, ES3, EN1 to EN10, ON2 and PP10 are not started
 before then. IM1 follows ES2 and takes Vulcan's selection first.
 
 ### 15.2 The task inventory
@@ -1658,6 +1780,10 @@ before then. IM1 follows ES2 and takes Vulcan's selection first.
 | ES1 | Estate standard: card template, collection, Croissant and link checks | PP5 | the cards of two repositories differ only in data | revert |
 | ES2 | Imagery to `ama-imagery`, public and labelled | ES1 | the site's imagery section built from the repository equals today's | revert; `data/imagery` stays until verified |
 | IM1 | Terrain from both LiDAR services at native resolution; COGs, derived views, large previews, epoch list | ES2 | Vulcan's shafts visible in the detail view, both services tried and recorded; bytes per site reported | revert; today's views stay until verified |
+| RD1 | Retrieval of source detail: every layer, geometry and fields kept, key before place, one opening one feature, terms kept apart | slices 4 to 8 | the retrieval expectations of the Irvinebank fixture | per layer: remove it from the catalogue |
+| GR1 | Mine groups as sites; features roll up; group dossiers | slice 8, RD1 | the three groups of the fixture exist with members, methods and confidences | remove the `MINE_GROUP` rows; site ids are unaffected |
+| TS1 | The Irvinebank test, the report page, `status/testsets/` | S1.5; extended each slice | the report published for every edition | drop the check |
+| EN10 | Workings from documents and plans, as features with evidence | EN3, EN4, GR1 | Governor Norman's adits, portals and declines present with evidence ids, or the report says what was read and not found | switch it off |
 | VF1 | Derived values: the new rules, `pint` parsing, fill-rate report | S1.4, then extended each slice | every rule tested and versioned; fill rates published; no `source` value overwritten | switch a rule off in `derivations.yaml` |
 | EN9 | Inferred values for `inferable` attributes, under the monthly cap | EN3, EN6, VF1 | calibrated on a labelled sample; `__inferred` columns only; Vulcan's four attributes filled or `unknown` | switch it off |
 | ES3 | Vocabularies accepted by the automated checks and published | ON1 | `ontology` config lists them | move the files back |

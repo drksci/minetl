@@ -481,6 +481,10 @@ after ON1; ON2 after ON1 and EN6.
 | PP10 | Registry resolution as one memoised component | PP9 | Sonnet medium |
 | ES1 | Estate standard: one card template, collection, Croissant and link checks | PP5 | Sonnet medium |
 | ES2 | Imagery out of git into `ama-imagery`, public and labelled | ES1 | Sonnet medium |
+| RD1 | Retrieval of source detail (D126), in slices 4 to 8 | the slice's source | Sonnet medium; Opus reviews linking |
+| GR1 | Mine groups as sites (D127) | slice 8, RD1 | Opus high designs; Sonnet medium builds |
+| TS1 | Irvinebank test set, report page (D129); first part is S1.6b | S1.5 | Sonnet medium; Opus high designs the page |
+| EN10 | Workings from documents and plans (D128) | EN3, EN4, GR1 | Opus high designs; Sonnet medium builds |
 | IM1 | Terrain from both LiDAR services at native resolution (D124) | ES2 | Opus high designs; Sonnet medium |
 | VF1 | Derived values and fill rates (D125); first part is S1.4c | S1.4 | Sonnet medium; Opus reviews |
 | EN9 | Inferred values under the monthly cap (D125) | EN3, EN6, VF1 | Opus high designs; Sonnet medium |
@@ -505,7 +509,7 @@ written only for the next slice; the PP, NM, ES, EN and ON briefs below are the 
 draws on, and a slice task builds only the part of them its source needs. CocoIndex is the default
 framework for every stage (D116).
 
-**Slice 1: `au_qld_minocc`.** Order: S1.1 while S1.0 finishes; S1.2 and S1.3 together; S1.4 and S1.4b; S1.4c with S1.5;
+**Slice 1: `au_qld_minocc`.** Order: S1.1 while S1.0 finishes; S1.2 and S1.3 together; S1.4 and S1.4b; S1.4c with S1.5; S1.6 with S1.6b;
 S1.6; S1.7.
 
 | # | Task | Draws on | Depends on | Tier |
@@ -519,7 +523,8 @@ S1.6; S1.7.
 | S1.4c | Derived values on the registry build; fill-rate report (D125) | VF1 first part | S1.4 | Sonnet medium; Opus reviews the rules |
 | S1.5 | The Job, lease, state by lineage, `ops`, bootstrap, bundle on push; first public edition; weekly schedule; badge, Discussion | PP6, PP7, PP8 | S1.3, S1.4 | Sonnet medium; lead runs the first edition |
 | S1.6 | Deploy Job to Cloudflare, preview then production; the site build reads the edition; token scope checked and narrowed | PP8, PP9 (site build) | S1.5 | Sonnet medium |
-| S1.7 | Slice acceptance | n/a | S1.6 | lead |
+| S1.6b | Irvinebank test and first report page (D129) | TS1 first part | S1.5 | Sonnet medium; Opus high designs the page |
+| S1.7 | Slice acceptance | n/a | S1.6, S1.6b | lead |
 
 Rules for every slice task. Build for the general case and switch on one source: the connector,
 component, publisher and Job take the list of published sources from `catalog/publish.yaml`, which
@@ -736,6 +741,54 @@ gate. Done when: the site's imagery section built from the repository equals tod
 sites; every non-commercial row and file carries `licence_class: OPEN_NON_COMMERCIAL` and the card has the
 call-out; `data/imagery` is removed in a
 separate commit after that.
+
+### TS1. The Irvinebank test set and its report (Sonnet medium; Opus high designs the page)
+
+Read SPEC-PIPELINE sections 13.5 and 13.9, D129, and `tests/fixtures/irvinebank/expected.yaml`. First part is
+slice task S1.6b; every later slice and enrichment task extends it and updates the fixture's `basis`
+marks. Files: `tests/test_irvinebank.py` (reads the fixture against an edition; honours `from`),
+`src/ama/quality/testsets.py` (the same comparison as an edition check, writing
+`status/testsets/irvinebank.json`), `src/ama/report/testset.py` and its template (the page), the deploy
+build (publishes the page to the preview site), the status table and Discussion comment (the link). The
+fixture is corrected only with a stated reason and never to make a failing edition pass. Done when: for
+each site and group the page shows what was retrieved by layer and record against the checklist, what
+enrichment added with provenance and confidence, what is still missing with the slice or task that
+supplies it, and the site dossier; an expectation that applies and is not met holds the edition; an
+expectation not yet due is shown as such and fails nothing; the page carries the edition id and
+earlier editions' pages stay reachable.
+
+### RD1. Retrieval of source detail (Sonnet medium; Opus reviews the linking rule)
+
+Read SPEC-PIPELINE section 13.6, D126, SPEC-MODEL sections 4 and 6. Built inside slices 4 to 8, not as a
+separate pass. Files: `catalog/sources/au.yaml` and `catalog/services/` (new: every layer of each map
+service with its state), the connectors (read by attribute and object id where a server fails geometry),
+`catalog/mappings/` and crosswalks (Portal, vent, decline, winze, stope one to one; `direction`,
+`commodity`, `rem_status` mapped), `src/ama/features.py` (geometry type kept; key before place; the
+weighted `nearest` with runner-up; cross-layer `same_as`), tests. One small request per new layer first.
+Done when: the retrieval expectations of the Irvinebank fixture hold (openings by `minocc_id` 9 and 14,
+Portal kept, Great Southern's 9 openings counted once, layers 62, 44, 60, 14 and 25 ingested with their
+geometry); the statewide counts of link rules before and after are in the pull request with a sample of
+100 changed links a person has checked; no crosswalk maps two vocabulary terms to one; a layer added by
+the publisher is reported by the weekly run.
+
+### GR1. Mine groups (Opus high designs; Sonnet medium builds; lead reviews)
+
+After slice 8 and RD1. Read SPEC-PIPELINE section 13.7, D127, SPEC-MODEL section 4, SPEC-IDS, D118. Files:
+`catalog/ontology/site_kind.yaml` through the proposal route (`MINE_GROUP`), `src/ama/groups.py`,
+`src/ama/registry.py`, `src/ama/pages.py` (a group's page), tests. Done when: the three groups of the
+fixture exist as sites with stable ids; each membership has a relation, a method, a confidence and a
+basis; each of the 16 small sites near Governor Norman is a member or is listed as not one with the
+reason; a group's `site_items` lists its members' workings once; group values are derived from members
+and marked so; the share of sites in a group, by method, is reported statewide as aggregates.
+
+### EN10. Workings from documents and plans (Opus high designs; Sonnet medium builds)
+
+Depends on EN3, EN4 and GR1. Read SPEC-PIPELINE sections 12.5 and 13.8, D128, D120, SPEC-MAPS-DATASET. Files:
+`src/ama/enrich/workings.py`, `catalog/enrich.yaml`, prompts with a labelled sample, tests. The test set
+only, until its report is accepted. Done when: every extracted working is a feature with type,
+dimensions where stated, provenance, confidence and evidence ids; a working known to a GIS layer and a
+document is one feature; a feature with no position says so; for Governor Norman the report shows the
+adits, portals and declines found, or names the documents read and says they were not found there.
 
 ### IM1. Terrain from both LiDAR services, at native resolution (Opus high designs the views; Sonnet medium builds)
 
