@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_usfs_edw",
+  "path": "us/usfs/edw",
+  "urn": "urn:minetl:source:us/usfs/edw",
+  "name": "USFS Enterprise Data Warehouse (abandoned mine and tenure layers)",
+  "publisher": "USDA Forest Service",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://data.fs.usda.gov/geodata/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/usfs/edw/source",
+  "sources/us/usfs/edw/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-usfs-edw",
+ "table_slugs": [
+  "table-united-states-usfs-edw-source",
+  "table-united-states-usfs-edw-harmonised"
+ ]
+}

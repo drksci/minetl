@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_earth_search_stac",
+  "path": "xx/earth/search-stac",
+  "urn": "urn:minetl:source:xx/earth/search-stac",
+  "name": "Earth Search STAC API",
+  "publisher": "Element 84",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://earth-search.aws.element84.com/v1",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Per collection",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/earth/search-stac/source",
+  "sources/xx/earth/search-stac/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-earth-search-stac",
+ "table_slugs": [
+  "table-global-earth-search-stac-source",
+  "table-global-earth-search-stac-harmonised"
+ ]
+}

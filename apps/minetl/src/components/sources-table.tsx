@@ -22,7 +22,6 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { STATUS_LABEL, STATUS_ORDER, StatusDot, StatusLabel } from '@/components/status'
-import { sourceSplat } from '@/lib/links'
 import type { Status } from '@/lib/manifest'
 import type { SourceRow } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -45,7 +44,7 @@ const columns: ColumnDef<Row>[] = [
     accessorFn: (r) => `${r.name} ${r.id} ${r.publisher}`,
     cell: ({ row }) => (
       <div className="flex min-w-0 flex-col gap-0.5">
-        <Link to="/dossier/minetl/sources/$" params={{ _splat: sourceSplat(row.original.id) }} className="font-medium underline-offset-4 hover:underline">
+        <Link to="/dossier/minetl/$slug" params={{ slug: row.original.slug }} className="font-medium underline-offset-4 hover:underline">
           {row.original.name}
         </Link>
         <span className="font-mono text-xs text-muted-foreground">{row.original.id}</span>

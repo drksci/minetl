@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_nla_trove",
+  "path": "au/nla/trove",
+  "urn": "urn:minetl:source:au/nla/trove",
+  "name": "Trove (newspapers and digitised collections)",
+  "publisher": "National Library of Australia",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://trove.nla.gov.au/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Per item; newspaper text mostly public domain",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/nla/trove/source",
+  "sources/au/nla/trove/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-nla-trove",
+ "table_slugs": [
+  "table-australia-nla-trove-source",
+  "table-australia-nla-trove-harmonised"
+ ]
+}

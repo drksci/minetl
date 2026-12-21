@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "pe_igp_dem",
+  "path": "pe/igp/dem",
+  "urn": "urn:minetl:source:pe/igp/dem",
+  "name": "Peru IGN open data portal",
+  "publisher": "Instituto Geografico Nacional",
+  "country": "PE",
+  "country_name": "Peru",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "ogc_api",
+  "url": "https://www.idep.gob.pe/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pe/igp/dem/source",
+  "sources/pe/igp/dem/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "peru-igp-dem",
+ "table_slugs": [
+  "table-peru-igp-dem-source",
+  "table-peru-igp-dem-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "mz_inami_cadastre",
+  "path": "mz/inami/cadastre",
+  "urn": "urn:minetl:source:mz/inami/cadastre",
+  "name": "Mozambique mining cadastre (INAMI)",
+  "publisher": "Instituto Nacional de Minas",
+  "country": "MZ",
+  "country_name": "Mozambique",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://portalmcmc.inami.gov.mz/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/mz/inami/cadastre/source",
+  "sources/mz/inami/cadastre/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "mozambique-inami-cadastre",
+ "table_slugs": [
+  "table-mozambique-inami-cadastre-source",
+  "table-mozambique-inami-cadastre-harmonised"
+ ]
+}

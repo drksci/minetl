@@ -1,0 +1,16 @@
+{
+ "id": "sources/nz/gns/geology/source",
+ "urn": "urn:minetl:table:sources/nz/gns/geology/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "nz_gns_geology",
+ "title": "GNS QMap / geology data: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-new-zealand-gns-geology-source",
+ "source_slug": "new-zealand-gns-geology"
+}

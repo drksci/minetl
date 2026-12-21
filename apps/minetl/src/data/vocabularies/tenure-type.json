@@ -72,5 +72,6 @@
  ],
  "used_by": [
   "tenure.tenure_type"
- ]
+ ],
+ "slug": "ontology-tenure-type"
 }

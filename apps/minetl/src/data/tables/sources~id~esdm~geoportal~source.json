@@ -1,0 +1,16 @@
+{
+ "id": "sources/id/esdm/geoportal/source",
+ "urn": "urn:minetl:table:sources/id/esdm/geoportal/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "id_esdm_geoportal",
+ "title": "ESDM One Map / Geoportal (mining business areas): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-indonesia-esdm-geoportal-source",
+ "source_slug": "indonesia-esdm-geoportal"
+}

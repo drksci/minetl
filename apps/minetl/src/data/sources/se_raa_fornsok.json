@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "se_raa_fornsok",
+  "path": "se/raa/fornsok",
+  "urn": "urn:minetl:source:se/raa/fornsok",
+  "name": "Fornsok (Swedish heritage sites)",
+  "publisher": "Riksantikvarieambetet",
+  "country": "SE",
+  "country_name": "Sweden",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://fornsok.se/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/se/raa/fornsok/source",
+  "sources/se/raa/fornsok/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "sweden-raa-fornsok",
+ "table_slugs": [
+  "table-sweden-raa-fornsok-source",
+  "table-sweden-raa-fornsok-harmonised"
+ ]
+}

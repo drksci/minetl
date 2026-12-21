@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "cl_sernageomin_pub",
+  "path": "cl/sernageomin/pub",
+  "urn": "urn:minetl:source:cl/sernageomin/pub",
+  "name": "SERNAGEOMIN publications library",
+  "publisher": "SERNAGEOMIN",
+  "country": "CL",
+  "country_name": "Chile",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.sernageomin.cl/publicaciones/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cl/sernageomin/pub/source",
+  "sources/cl/sernageomin/pub/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "chile-sernageomin-pub",
+ "table_slugs": [
+  "table-chile-sernageomin-pub-source",
+  "table-chile-sernageomin-pub-harmonised"
+ ]
+}

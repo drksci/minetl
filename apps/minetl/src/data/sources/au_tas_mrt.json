@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_tas_mrt",
+  "path": "au/tas/mrt",
+  "urn": "urn:minetl:source:au/tas/mrt",
+  "name": "Mineral Resources Tasmania digital data and reports",
+  "publisher": "Mineral Resources Tasmania",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-TAS",
+  "admin1_name": "Tasmania",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.mrt.tas.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/tas/mrt/source",
+  "sources/au/tas/mrt/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-tas-mrt",
+ "table_slugs": [
+  "table-australia-tas-mrt-source",
+  "table-australia-tas-mrt-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "tz_gst_geoscience",
+  "path": "tz/gst/geoscience",
+  "urn": "urn:minetl:source:tz/gst/geoscience",
+  "name": "Geological Survey of Tanzania data",
+  "publisher": "Geological Survey of Tanzania",
+  "country": "TZ",
+  "country_name": "Tanzania",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.gst.go.tz/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/tz/gst/geoscience/source",
+  "sources/tz/gst/geoscience/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "tanzania-gst-geoscience",
+ "table_slugs": [
+  "table-tanzania-gst-geoscience-source",
+  "table-tanzania-gst-geoscience-harmonised"
+ ]
+}

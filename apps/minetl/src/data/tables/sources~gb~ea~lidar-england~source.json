@@ -1,0 +1,16 @@
+{
+ "id": "sources/gb/ea/lidar-england/source",
+ "urn": "urn:minetl:table:sources/gb/ea/lidar-england/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "gb_ea_lidar_england",
+ "title": "National LIDAR Programme DTM/DSM (England): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-kingdom-ea-lidar-england-source",
+ "source_slug": "united-kingdom-ea-lidar-england"
+}

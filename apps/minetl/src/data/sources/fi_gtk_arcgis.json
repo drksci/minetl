@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "fi_gtk_arcgis",
+  "path": "fi/gtk/arcgis",
+  "urn": "urn:minetl:source:fi/gtk/arcgis",
+  "name": "GTK ArcGIS REST services",
+  "publisher": "GTK",
+  "country": "FI",
+  "country_name": "Finland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://gtkdata.gtk.fi/arcgis/rest/services",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fi/gtk/arcgis/source",
+  "sources/fi/gtk/arcgis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "finland-gtk-arcgis",
+ "table_slugs": [
+  "table-finland-gtk-arcgis-source",
+  "table-finland-gtk-arcgis-harmonised"
+ ]
+}

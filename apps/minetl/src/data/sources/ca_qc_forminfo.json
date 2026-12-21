@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_qc_forminfo",
+  "path": "ca/qc/forminfo",
+  "urn": "urn:minetl:source:ca/qc/forminfo",
+  "name": "Quebec LiDAR and orthophotos (Forets)",
+  "publisher": "Gouvernement du Quebec",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-QC",
+  "admin1_name": "CA-QC",
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://www.donneesquebec.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/qc/forminfo/source",
+  "sources/ca/qc/forminfo/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-qc-forminfo",
+ "table_slugs": [
+  "table-canada-qc-forminfo-source",
+  "table-canada-qc-forminfo-harmonised"
+ ]
+}

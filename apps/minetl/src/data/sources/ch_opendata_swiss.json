@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ch_opendata_swiss",
+  "path": "ch/opendata/swiss",
+  "urn": "urn:minetl:source:ch/opendata/swiss",
+  "name": "opendata.swiss",
+  "publisher": "Federal Statistical Office",
+  "country": "CH",
+  "country_name": "Switzerland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://opendata.swiss/en/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ch/opendata/swiss/source",
+  "sources/ch/opendata/swiss/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "switzerland-opendata-swiss",
+ "table_slugs": [
+  "table-switzerland-opendata-swiss-source",
+  "table-switzerland-opendata-swiss-harmonised"
+ ]
+}

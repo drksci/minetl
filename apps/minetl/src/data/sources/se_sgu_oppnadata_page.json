@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "se_sgu_oppnadata_page",
+  "path": "se/sgu/oppnadata-page",
+  "urn": "urn:minetl:source:se/sgu/oppnadata-page",
+  "name": "SGU open data page",
+  "publisher": "SGU",
+  "country": "SE",
+  "country_name": "Sweden",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.sgu.se/produkter-och-tjanster/geologiska-data/oppna-data/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/se/sgu/oppnadata-page/source",
+  "sources/se/sgu/oppnadata-page/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "sweden-sgu-oppnadata-page",
+ "table_slugs": [
+  "table-sweden-sgu-oppnadata-page-source",
+  "table-sweden-sgu-oppnadata-page-harmonised"
+ ]
+}

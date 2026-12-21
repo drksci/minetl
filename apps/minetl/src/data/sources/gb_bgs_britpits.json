@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_bgs_britpits",
+  "path": "gb/bgs/britpits",
+  "urn": "urn:minetl:source:gb/bgs/britpits",
+  "name": "BRITPITS - British pits and mineral workings database",
+  "publisher": "British Geological Survey",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.bgs.ac.uk/mineralsuk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/bgs/britpits/source",
+  "sources/gb/bgs/britpits/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-bgs-britpits",
+ "table_slugs": [
+  "table-united-kingdom-bgs-britpits-source",
+  "table-united-kingdom-bgs-britpits-harmonised"
+ ]
+}

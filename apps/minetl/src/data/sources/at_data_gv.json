@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "at_data_gv",
+  "path": "at/data/gv",
+  "urn": "urn:minetl:source:at/data/gv",
+  "name": "data.gv.at open data",
+  "publisher": "Austrian government",
+  "country": "AT",
+  "country_name": "Austria",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.data.gv.at/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/at/data/gv/source",
+  "sources/at/data/gv/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "austria-data-gv",
+ "table_slugs": [
+  "table-austria-data-gv-source",
+  "table-austria-data-gv-harmonised"
+ ]
+}

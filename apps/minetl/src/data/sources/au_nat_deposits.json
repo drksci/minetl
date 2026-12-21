@@ -178,18 +178,7 @@
   }
  ],
  "crosswalks": [],
- "rules": [
-  {
-   "id": "is_legacy_from_status",
-   "kind": "derivation",
-   "output": "is_legacy",
-   "inputs": [
-    "status"
-   ],
-   "reliability": 1,
-   "rule": "true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown"
-  }
- ],
+ "rules": [],
  "cel": [],
  "tables": [
   "sources/au/nat/deposits/source",
@@ -441,5 +430,10 @@
     ]
    }
   ]
- }
+ },
+ "slug": "australia-nat-deposits",
+ "table_slugs": [
+  "table-australia-nat-deposits-source",
+  "table-australia-nat-deposits-harmonised"
+ ]
 }

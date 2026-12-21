@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_osm_planet",
+  "path": "xx/osm/planet",
+  "urn": "urn:minetl:source:xx/osm/planet",
+  "name": "OpenStreetMap planet extract (mine, quarry, adit, shaft tags)",
+  "publisher": "OpenStreetMap contributors",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://planet.openstreetmap.org/",
+  "cadence": "weekly",
+  "crs": null,
+  "native_id": null,
+  "licence": "ODbL-1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/osm/planet/source",
+  "sources/xx/osm/planet/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-osm-planet",
+ "table_slugs": [
+  "table-global-osm-planet-source",
+  "table-global-osm-planet-harmonised"
+ ]
+}

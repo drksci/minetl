@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_mi_egle",
+  "path": "us/mi/egle",
+  "urn": "urn:minetl:source:us/mi/egle",
+  "name": "Michigan EGLE mine data",
+  "publisher": "Michigan Department of Environment, Great Lakes and Energy",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-MI",
+  "admin1_name": "US-MI",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.michigan.gov/egle",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/mi/egle/source",
+  "sources/us/mi/egle/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-mi-egle",
+ "table_slugs": [
+  "table-united-states-mi-egle-source",
+  "table-united-states-mi-egle-harmonised"
+ ]
+}

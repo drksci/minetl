@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_nt_reports",
+  "path": "ca/nt/reports",
+  "urn": "urn:minetl:source:ca/nt/reports",
+  "name": "NWT Geological Survey document library",
+  "publisher": "NWT Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NT",
+  "admin1_name": "CA-NT",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.nwtgeoscience.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nt/reports/source",
+  "sources/ca/nt/reports/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-nt-reports",
+ "table_slugs": [
+  "table-canada-nt-reports-source",
+  "table-canada-nt-reports-harmonised"
+ ]
+}

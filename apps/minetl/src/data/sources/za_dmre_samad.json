@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "za_dmre_samad",
+  "path": "za/dmre/samad",
+  "urn": "urn:minetl:source:za/dmre/samad",
+  "name": "DMRE SAMAD abandoned mines",
+  "publisher": "Department of Mineral Resources and Energy",
+  "country": "ZA",
+  "country_name": "South Africa",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.dmre.gov.za/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/za/dmre/samad/source",
+  "sources/za/dmre/samad/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "south-africa-dmre-samad",
+ "table_slugs": [
+  "table-south-africa-dmre-samad-source",
+  "table-south-africa-dmre-samad-harmonised"
+ ]
+}

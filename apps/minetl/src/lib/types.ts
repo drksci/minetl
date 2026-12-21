@@ -10,6 +10,8 @@ export interface SourceRow {
   id: string
   path: string
   urn: string
+  /** The page: /dossier/minetl/<slug>. */
+  slug: string
   name: string
   publisher: string
   country: string
@@ -37,6 +39,7 @@ export interface SourceRow {
 export interface TableRow {
   id: string
   urn: string
+  slug: string
   dataset: 'registry' | 'sources'
   layer: 'source' | 'harmonised' | 'registry'
   kind: 'raw' | 'materialised'
@@ -50,6 +53,7 @@ export interface TableRow {
 export interface DatasetRow {
   repo: string
   urn: string
+  slug: string
   kind: 'raw' | 'materialised'
   status: Status
   title: string
@@ -104,6 +108,7 @@ export interface Relation {
 export interface VocabularySummary {
   id: string
   urn_id: string
+  slug: string
   label: string
   description: string | null
   version: string | number | null
@@ -176,6 +181,8 @@ export interface Column {
 }
 
 export interface TableDoc extends TableRow {
+  source_slug: string | null
+  dataset_slug: string
   about: string
   column_list: Column[]
 }
@@ -216,9 +223,24 @@ export interface SourceDoc {
   rules: Rule[]
   cel: Json[]
   tables: string[]
+  /** The pages of `tables`, in the same order. */
+  table_slugs: string[]
+  slug: string
   rows: { raw: number | null; harmonised: number | null }
   sample: {
     fields: { from: string; target: string }[]
     records: { native_id: string; values: { raw: Json; harmonised: Json }[] }[]
   } | null
 }
+
+/** A dataset's page: the dataset and the tables it holds. */
+export interface DatasetDoc extends DatasetRow {
+  tables: TableRow[]
+}
+
+/** What /dossier/minetl/<slug> shows. */
+export type Page =
+  | { kind: 'source'; doc: SourceDoc }
+  | { kind: 'table'; doc: TableDoc }
+  | { kind: 'vocabulary'; doc: Vocabulary }
+  | { kind: 'dataset'; doc: DatasetDoc }

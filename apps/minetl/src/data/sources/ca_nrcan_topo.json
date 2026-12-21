@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_nrcan_topo",
+  "path": "ca/nrcan/topo",
+  "urn": "urn:minetl:source:ca/nrcan/topo",
+  "name": "Historical topographic maps (NTS)",
+  "publisher": "Natural Resources Canada",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://natural-resources.canada.ca/maps-tools-and-publications/maps/topographic-maps",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Canada",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nrcan/topo/source",
+  "sources/ca/nrcan/topo/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-nrcan-topo",
+ "table_slugs": [
+  "table-canada-nrcan-topo-source",
+  "table-canada-nrcan-topo-harmonised"
+ ]
+}

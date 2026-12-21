@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_ga_elvis",
+  "path": "au/ga/elvis",
+  "urn": "urn:minetl:source:au/ga/elvis",
+  "name": "ELVIS (Elevation and Depth Foundation Spatial Data)",
+  "publisher": "Geoscience Australia / ICSM",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://elevation.fsdf.org.au/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 (per dataset)",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/ga/elvis/source",
+  "sources/au/ga/elvis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-ga-elvis",
+ "table_slugs": [
+  "table-australia-ga-elvis-source",
+  "table-australia-ga-elvis-harmonised"
+ ]
+}

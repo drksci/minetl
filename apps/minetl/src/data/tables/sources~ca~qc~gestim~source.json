@@ -1,0 +1,16 @@
+{
+ "id": "sources/ca/qc/gestim/source",
+ "urn": "urn:minetl:table:sources/ca/qc/gestim/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "ca_qc_gestim",
+ "title": "Quebec GESTIM titles management: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-canada-qc-gestim-source",
+ "source_slug": "canada-qc-gestim"
+}

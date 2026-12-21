@@ -1,0 +1,16 @@
+{
+ "id": "sources/au/wa/geoview/source",
+ "urn": "urn:minetl:table:sources/au/wa/geoview/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_wa_geoview",
+ "title": "GeoVIEW.WA: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-australia-wa-geoview-source",
+ "source_slug": "australia-wa-geoview"
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "de_by_ldbv",
+  "path": "de/by/ldbv",
+  "urn": "urn:minetl:source:de/by/ldbv",
+  "name": "Bayern Open Data geobasis (DGM1, ortho)",
+  "publisher": "Landesamt fuer Digitalisierung, Breitband und Vermessung",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.ldbv.bayern.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/by/ldbv/source",
+  "sources/de/by/ldbv/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "germany-by-ldbv",
+ "table_slugs": [
+  "table-germany-by-ldbv-source",
+  "table-germany-by-ldbv-harmonised"
+ ]
+}

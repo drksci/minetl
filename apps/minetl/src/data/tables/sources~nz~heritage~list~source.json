@@ -1,0 +1,16 @@
+{
+ "id": "sources/nz/heritage/list/source",
+ "urn": "urn:minetl:table:sources/nz/heritage/list/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "nz_heritage_list",
+ "title": "Heritage New Zealand List: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-new-zealand-heritage-list-source",
+ "source_slug": "new-zealand-heritage-list"
+}

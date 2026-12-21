@@ -165,5 +165,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-wa-minedex-source",
+ "source_slug": "australia-wa-minedex"
 }

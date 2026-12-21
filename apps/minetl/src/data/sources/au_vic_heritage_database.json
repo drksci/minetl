@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_vic_heritage_database",
+  "path": "au/vic/heritage-database",
+  "urn": "urn:minetl:source:au/vic/heritage-database",
+  "name": "Victorian Heritage Database",
+  "publisher": "Heritage Council of Victoria",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-VIC",
+  "admin1_name": "Victoria",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://vhd.heritagecouncil.vic.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/vic/heritage-database/source",
+  "sources/au/vic/heritage-database/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-vic-heritage-database",
+ "table_slugs": [
+  "table-australia-vic-heritage-database-source",
+  "table-australia-vic-heritage-database-harmonised"
+ ]
+}

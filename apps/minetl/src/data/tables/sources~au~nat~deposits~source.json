@@ -170,5 +170,7 @@
     "alt_names"
    ]
   }
- ]
+ ],
+ "slug": "table-australia-nat-deposits-source",
+ "source_slug": "australia-nat-deposits"
 }

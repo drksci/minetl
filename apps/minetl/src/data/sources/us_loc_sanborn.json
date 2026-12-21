@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_loc_sanborn",
+  "path": "us/loc/sanborn",
+  "urn": "urn:minetl:source:us/loc/sanborn",
+  "name": "Sanborn Fire Insurance Maps",
+  "publisher": "Library of Congress",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.loc.gov/collections/sanborn-maps/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Varies by item",
+  "licence_url": "https://www.loc.gov/legal/",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/loc/sanborn/source",
+  "sources/us/loc/sanborn/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-loc-sanborn",
+ "table_slugs": [
+  "table-united-states-loc-sanborn-source",
+  "table-united-states-loc-sanborn-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_wa_geodocs_wamex",
+  "path": "au/wa/geodocs-wamex",
+  "urn": "urn:minetl:source:au/wa/geodocs-wamex",
+  "name": "WAMEX mineral exploration reports (GeoDocs)",
+  "publisher": "Department of Energy, Mines, Industry Regulation and Safety",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-WA",
+  "admin1_name": "Western Australia",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://geodocs.dmirs.wa.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/wa/geodocs-wamex/source",
+  "sources/au/wa/geodocs-wamex/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-wa-geodocs-wamex",
+ "table_slugs": [
+  "table-australia-wa-geodocs-wamex-source",
+  "table-australia-wa-geodocs-wamex-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_usgs_earthexplorer",
+  "path": "xx/usgs/earthexplorer",
+  "urn": "urn:minetl:source:xx/usgs/earthexplorer",
+  "name": "USGS EarthExplorer (aerial photo single frames, HRO)",
+  "publisher": "USGS EROS",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://earthexplorer.usgs.gov/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (USGS)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/usgs/earthexplorer/source",
+  "sources/xx/usgs/earthexplorer/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-usgs-earthexplorer",
+ "table_slugs": [
+  "table-global-usgs-earthexplorer-source",
+  "table-global-usgs-earthexplorer-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_jrc_gsw",
+  "path": "xx/jrc/gsw",
+  "urn": "urn:minetl:source:xx/jrc/gsw",
+  "name": "JRC Global Surface Water",
+  "publisher": "EC Joint Research Centre",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://global-surface-water.appspot.com/download",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Copernicus open licence",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/jrc/gsw/source",
+  "sources/xx/jrc/gsw/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-jrc-gsw",
+ "table_slugs": [
+  "table-global-jrc-gsw-source",
+  "table-global-jrc-gsw-harmonised"
+ ]
+}

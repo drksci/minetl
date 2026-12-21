@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "kz_geology_portal",
+  "path": "kz/geology/portal",
+  "urn": "urn:minetl:source:kz/geology/portal",
+  "name": "Kazakhstan Committee of Geology",
+  "publisher": "Committee of Geology",
+  "country": "KZ",
+  "country_name": "Kazakhstan",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://geology.gov.kz/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/kz/geology/portal/source",
+  "sources/kz/geology/portal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "kazakhstan-geology-portal",
+ "table_slugs": [
+  "table-kazakhstan-geology-portal-source",
+  "table-kazakhstan-geology-portal-harmonised"
+ ]
+}

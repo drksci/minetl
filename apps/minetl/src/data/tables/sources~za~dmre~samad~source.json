@@ -1,0 +1,16 @@
+{
+ "id": "sources/za/dmre/samad/source",
+ "urn": "urn:minetl:table:sources/za/dmre/samad/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "za_dmre_samad",
+ "title": "DMRE SAMAD abandoned mines: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-south-africa-dmre-samad-source",
+ "source_slug": "south-africa-dmre-samad"
+}

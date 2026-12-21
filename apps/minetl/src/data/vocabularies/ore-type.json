@@ -93,5 +93,6 @@
  ],
  "used_by": [
   "activity.ore_type"
- ]
+ ],
+ "slug": "ontology-ore-type"
 }

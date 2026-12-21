@@ -310,16 +310,6 @@
  ],
  "rules": [
   {
-   "id": "is_legacy_from_status",
-   "kind": "derivation",
-   "output": "is_legacy",
-   "inputs": [
-    "status"
-   ],
-   "reliability": 1,
-   "rule": "true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown"
-  },
-  {
    "id": "dimensions_v1",
    "kind": "extraction",
    "output": [
@@ -587,5 +577,10 @@
     ]
    }
   ]
- }
+ },
+ "slug": "australia-qld-minocc",
+ "table_slugs": [
+  "table-australia-qld-minocc-source",
+  "table-australia-qld-minocc-harmonised"
+ ]
 }

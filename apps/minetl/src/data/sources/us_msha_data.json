@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_msha_data",
+  "path": "us/msha/data",
+  "urn": "urn:minetl:source:us/msha/data",
+  "name": "MSHA data and reports",
+  "publisher": "Mine Safety and Health Administration",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "csv",
+  "url": "https://www.msha.gov/data-and-reports",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/msha/data/source",
+  "sources/us/msha/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-msha-data",
+ "table_slugs": [
+  "table-united-states-msha-data-source",
+  "table-united-states-msha-data-harmonised"
+ ]
+}

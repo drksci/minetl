@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_usgs_mineral_facilities_global",
+  "path": "xx/usgs/mineral-facilities-global",
+  "urn": "urn:minetl:source:xx/usgs/mineral-facilities-global",
+  "name": "USGS global mineral facilities / mines data releases (ScienceBase catalogue record)",
+  "publisher": "US Geological Survey",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://data.usgs.gov/datacatalog/data/USGS:594d3c8ee4b062508e39b332",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/usgs/mineral-facilities-global/source",
+  "sources/xx/usgs/mineral-facilities-global/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-usgs-mineral-facilities-global",
+ "table_slugs": [
+  "table-global-usgs-mineral-facilities-global-source",
+  "table-global-usgs-mineral-facilities-global-harmonised"
+ ]
+}

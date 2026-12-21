@@ -1,0 +1,16 @@
+{
+ "id": "sources/gb/nlw/welsh-newspapers/source",
+ "urn": "urn:minetl:table:sources/gb/nlw/welsh-newspapers/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "gb_nlw_welsh_newspapers",
+ "title": "Welsh Newspapers Online: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-kingdom-nlw-welsh-newspapers-source",
+ "source_slug": "united-kingdom-nlw-welsh-newspapers"
+}

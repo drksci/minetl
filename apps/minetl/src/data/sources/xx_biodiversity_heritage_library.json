@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_biodiversity_heritage_library",
+  "path": "xx/biodiversity/heritage-library",
+  "urn": "urn:minetl:source:xx/biodiversity/heritage-library",
+  "name": "Biodiversity Heritage Library API",
+  "publisher": "Smithsonian / BHL",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://www.biodiversitylibrary.org/api3",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Per item",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/biodiversity/heritage-library/source",
+  "sources/xx/biodiversity/heritage-library/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-biodiversity-heritage-library",
+ "table_slugs": [
+  "table-global-biodiversity-heritage-library-source",
+  "table-global-biodiversity-heritage-library-harmonised"
+ ]
+}

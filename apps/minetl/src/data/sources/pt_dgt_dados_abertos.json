@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "pt_dgt_dados_abertos",
+  "path": "pt/dgt/dados-abertos",
+  "urn": "urn:minetl:source:pt/dgt/dados-abertos",
+  "name": "DGT open data (LiDAR, CAOP)",
+  "publisher": "Direcao-Geral do Territorio",
+  "country": "PT",
+  "country_name": "Portugal",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.dgterritorio.gov.pt/dados-abertos",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pt/dgt/dados-abertos/source",
+  "sources/pt/dgt/dados-abertos/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "portugal-dgt-dados-abertos",
+ "table_slugs": [
+  "table-portugal-dgt-dados-abertos-source",
+  "table-portugal-dgt-dados-abertos-harmonised"
+ ]
+}

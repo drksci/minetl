@@ -46,7 +46,7 @@
      "provenance": [],
      "standard": null,
      "relation": null,
-     "note": "the namespace column; equal to the legacy source id"
+     "note": "the namespace column; equal to the former source id"
     },
     {
      "id": "native_id",
@@ -171,29 +171,6 @@
      "standard": null,
      "relation": null,
      "note": "the status statement's `original`"
-    },
-    {
-     "id": "is_legacy",
-     "type": "flag",
-     "storage": "view",
-     "role": null,
-     "required": false,
-     "cardinality": null,
-     "vocabulary": null,
-     "vocabulary_note": null,
-     "per_term": null,
-     "unit": null,
-     "facet_edges": null,
-     "checks": [],
-     "rules": [
-      "is_legacy_from_status"
-     ],
-     "provenance": [
-      "derived"
-     ],
-     "standard": null,
-     "relation": null,
-     "note": null
     },
     {
      "id": "site_class_raw",
@@ -3294,7 +3271,8 @@
      "code": "UNKNOWN",
      "label": "Unknown"
     }
-   ]
+   ],
+   "slug": "ontology-activity-type"
   },
   {
    "id": "commodity",
@@ -3336,7 +3314,8 @@
      "code": "OS",
      "label": "Osmium"
     }
-   ]
+   ],
+   "slug": "ontology-commodity"
   },
   {
    "id": "commodity_group",
@@ -3378,7 +3357,8 @@
      "code": "INDUSTRIAL",
      "label": "Industrial minerals"
     }
-   ]
+   ],
+   "slug": "ontology-commodity-group"
   },
   {
    "id": "deposit_type",
@@ -3420,7 +3400,8 @@
      "code": "STRATIFORM",
      "label": "Stratiform"
     }
-   ]
+   ],
+   "slug": "ontology-deposit-type"
   },
   {
    "id": "document_type",
@@ -3462,7 +3443,8 @@
      "code": "PLAN",
      "label": "Mine plan or section"
     }
-   ]
+   ],
+   "slug": "ontology-document-type"
   },
   {
    "id": "exploration_status",
@@ -3488,7 +3470,8 @@
      "code": "UNKNOWN",
      "label": "Unknown"
     }
-   ]
+   ],
+   "slug": "ontology-exploration-status"
   },
   {
    "id": "geometry_represents",
@@ -3530,7 +3513,8 @@
      "code": "UNSPECIFIED",
      "label": "Not specified"
     }
-   ]
+   ],
+   "slug": "ontology-geometry-represents"
   },
   {
    "id": "location_method",
@@ -3572,7 +3556,8 @@
      "code": "TENURE_SYSTEM",
      "label": "Tenure location system"
     }
-   ]
+   ],
+   "slug": "ontology-location-method"
   },
   {
    "id": "measure_category",
@@ -3614,7 +3599,8 @@
      "code": "PROBABLE_RESERVE",
      "label": "Probable ore reserve"
     }
-   ]
+   ],
+   "slug": "ontology-measure-category"
   },
   {
    "id": "mining_era",
@@ -3656,7 +3642,8 @@
      "code": "POST_WAR",
      "label": "Post-War"
     }
-   ]
+   ],
+   "slug": "ontology-mining-era"
   },
   {
    "id": "mining_method",
@@ -3698,7 +3685,8 @@
      "code": "UNDERGROUND",
      "label": "Underground"
     }
-   ]
+   ],
+   "slug": "ontology-mining-method"
   },
   {
    "id": "occurrence_status",
@@ -3740,7 +3728,8 @@
      "code": "DEVELOPMENT",
      "label": "Development"
     }
-   ]
+   ],
+   "slug": "ontology-occurrence-status"
   },
   {
    "id": "ore_type",
@@ -3782,7 +3771,8 @@
      "code": "DUMP",
      "label": "Dump"
     }
-   ]
+   ],
+   "slug": "ontology-ore-type"
   },
   {
    "id": "party_kind",
@@ -3808,7 +3798,8 @@
      "code": "UNKNOWN",
      "label": "Unknown"
     }
-   ]
+   ],
+   "slug": "ontology-party-kind"
   },
   {
    "id": "party_role",
@@ -3850,7 +3841,8 @@
      "code": "UNKNOWN",
      "label": "Unknown"
     }
-   ]
+   ],
+   "slug": "ontology-party-role"
   },
   {
    "id": "period_type",
@@ -3892,7 +3884,8 @@
      "code": "UNKNOWN",
      "label": "Unknown"
     }
-   ]
+   ],
+   "slug": "ontology-period-type"
   },
   {
    "id": "place_kind",
@@ -3934,7 +3927,8 @@
      "code": "PROGRAM_SITE",
      "label": "Program site"
     }
-   ]
+   ],
+   "slug": "ontology-place-kind"
   },
   {
    "id": "product_form",
@@ -3976,7 +3970,8 @@
      "code": "ORE",
      "label": "Ore"
     }
-   ]
+   ],
+   "slug": "ontology-product-form"
   },
   {
    "id": "remediation_status",
@@ -4010,7 +4005,8 @@
      "code": "UNKNOWN",
      "label": "Unknown"
     }
-   ]
+   ],
+   "slug": "ontology-remediation-status"
   },
   {
    "id": "reporting_code",
@@ -4052,7 +4048,8 @@
      "code": "SAMREC",
      "label": "SAMREC"
     }
-   ]
+   ],
+   "slug": "ontology-reporting-code"
   },
   {
    "id": "site_kind",
@@ -4094,14 +4091,15 @@
      "code": "AREA",
      "label": "Area"
     }
-   ]
+   ],
+   "slug": "ontology-site-kind"
   },
   {
    "id": "site_status",
    "urn_id": "site-status",
    "label": "Site status",
    "description": "Lifecycle status of a mine site or occurrence, harmonised across sources",
-   "version": 2,
+   "version": 3,
    "terms": 9,
    "codes": [
     {
@@ -4136,7 +4134,8 @@
      "code": "OTHER",
      "label": "Other"
     }
-   ]
+   ],
+   "slug": "ontology-site-status"
   },
   {
    "id": "size_class",
@@ -4166,7 +4165,8 @@
      "code": "1",
      "label": "Trivial"
     }
-   ]
+   ],
+   "slug": "ontology-size-class"
   },
   {
    "id": "tenure_type",
@@ -4208,7 +4208,8 @@
      "code": "OTHER",
      "label": "Other"
     }
-   ]
+   ],
+   "slug": "ontology-tenure-type"
   },
   {
    "id": "text_kind",
@@ -4250,7 +4251,8 @@
      "code": "TENURE_HISTORY",
      "label": "Tenure history"
     }
-   ]
+   ],
+   "slug": "ontology-text-kind"
   },
   {
    "id": "working_category",
@@ -4292,7 +4294,8 @@
      "code": "OTHER",
      "label": "Other"
     }
-   ]
+   ],
+   "slug": "ontology-working-category"
   },
   {
    "id": "working_facet",
@@ -4334,7 +4337,8 @@
      "code": "ALLUVIAL",
      "label": "Alluvial workings"
     }
-   ]
+   ],
+   "slug": "ontology-working-facet"
   },
   {
    "id": "working_presence",
@@ -4356,7 +4360,8 @@
      "code": "UNKNOWN",
      "label": "Unknown"
     }
-   ]
+   ],
+   "slug": "ontology-working-presence"
   },
   {
    "id": "working_realm",
@@ -4386,7 +4391,8 @@
      "code": "OTHER",
      "label": "Other or unknown"
     }
-   ]
+   ],
+   "slug": "ontology-working-realm"
   },
   {
    "id": "working_status",
@@ -4428,7 +4434,8 @@
      "code": "CAPPED",
      "label": "Capped"
     }
-   ]
+   ],
+   "slug": "ontology-working-status"
   },
   {
    "id": "working_type",
@@ -4470,7 +4477,8 @@
      "code": "DECLINE",
      "label": "Decline"
     }
-   ]
+   ],
+   "slug": "ontology-working-type"
   }
  ],
  "checks": [
@@ -4522,16 +4530,6 @@
  ],
  "rules": [
   {
-   "id": "is_legacy_from_status",
-   "kind": "derivation",
-   "output": "is_legacy",
-   "inputs": [
-    "status"
-   ],
-   "reliability": 1.0,
-   "rule": "true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown"
-  },
-  {
    "id": "site_from_nearest_position",
    "kind": "derivation",
    "output": "site_link",
@@ -4570,7 +4568,7 @@
    "kind": "extraction",
    "output": "commodity_codes",
    "inputs": [],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "Split on ';' (live layer) or whitespace (2017 database \"All Commodities\"). Each part: ^([A-Za-z0-9]+)(?:\\(([a-z]+)\\))?$. The code is today's `codes` op (leading letters, upper-cased) so commodity_codes stays byte-identical; the term comes from the crosswalk au_qld_minocc.commodity_code; the suffix through au_qld_minocc.commodity_size (vs 1, s 2, m 3, l 4, g 5, vl 5, unk unknown) is commodity_size_class with of_term = the commodity."
   },
   {
@@ -4589,7 +4587,7 @@
     "name statements of two releases of one publisher (overlap newer_release_wins",
     "overlap_as former)"
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "a preferred name of an older release that differs (name_fold_v1) from the newer release's preferred name of the same site is kept as a former name; the newer name stays the name"
   },
   {
@@ -4610,7 +4608,7 @@
     "primary_commodity_code",
     "commodity"
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "the surviving primary_commodity_code folded to a commodity term (the term itself, else the term whose name equals the code); if it is among the site's commodity terms it is the primary commodity, otherwise the first of the site's commodity terms by (term name, term code); no commodity terms gives unknown (catalog/model/rules.yaml)"
   },
   {
@@ -4624,7 +4622,7 @@
     "working_presence",
     "linked working entities"
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "the sorted union of the of_term of every working_presence statement whose value is PRESENT and the working_type of every working linked by rule ref (not nearest); realms are the realm of each term in catalog/ontology/working_type.yaml"
   },
   {
@@ -4647,7 +4645,7 @@
    "inputs": [
     "commodity"
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "the sorted, distinct `group` of each of the site's commodity terms (catalog/ontology/commodity.yaml)"
   },
   {
@@ -4657,7 +4655,7 @@
    "inputs": [
     "discovery_year"
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "the mining_era term whose [from_year, to_year) holds the surviving discovery_year (catalog/ontology/mining_era.yaml); unknown when the year is unknown"
   },
   {
@@ -4667,7 +4665,7 @@
    "inputs": [
     "site_document relations"
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "the number of distinct documents related to the site (site_document relations of the canonical layer); unknown when none"
   },
   {
@@ -4675,7 +4673,7 @@
    "kind": "extraction",
    "output": "main_commodity_size",
    "inputs": [],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "On main_occur_size_def (live) or the band part of \"Main Commodity Size\" (2017; the leading size word removed): ^(?P<op><|>)?\\s*(?P<a>\\d[\\d ]*(?:\\.\\d+)?)\\s*(?:-\\s*(?P<b>\\d[\\d ]*(?:\\.\\d+)?))?\\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONNES)$ (spaces inside numbers are thousands separators). < gives q_max with qualifier lt; > q_min with gt; a-b a range."
   },
   {
@@ -4683,7 +4681,7 @@
    "kind": "extraction",
    "output": "main_commodity_size",
    "inputs": [],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "as size_band_v1, and the unit MILLION TONES (the publisher's spelling) reads as MILLION TONNES; the original text is kept in the statement (lead's decision 2026-12-14)"
   },
   {
@@ -4696,7 +4694,7 @@
    "inputs": [
     "QLD Text kind LOCATION ACCURACY (MINOCC)"
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "^\\s*(?P<method>[^/]+?)\\s*/\\s*(?P<acc>\\d+(?:\\.\\d+)?)\\s*(?P<u>M|KM)\\b\\.?\\s*$ gives a method text and an accuracy; method: GPS if it contains GPS; FIELD_INSPECTION if FIELD; AIR_PHOTO if AIR and PHOTO; LEASE_PLAN if LEASE or PLAN; TOPOGRAPHIC_MAP if MAP; PUBLISHED_REPORT if a citation (\\(\\d{4}[a-z]?\\) or CR\\s*\\d+; 'CR1234' with no space counts, 186 rows); else OTHER. \"NOT BEEN FIELD[- ]CHECKED\" gives field_checked = false. The accuracy here never replaces the layer's loc_accuracy (it is a note on the record, provenance derived)."
   },
   {
@@ -4704,7 +4702,7 @@
    "kind": "extraction",
    "output": "web_links",
    "inputs": [],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "^(?:https?://)?(?:www\\.)?[A-Za-z0-9\\-]+(?:\\.[A-Za-z0-9\\-]+)+(?:/\\S*)?$ on the trimmed text without a trailing '.'; normalised to lower-case host with https:// when no scheme. Links are recorded, never fetched by the pipeline."
   },
   {
@@ -4718,7 +4716,7 @@
    "inputs": [
     "QLD Host_Rock \"Host Rock 1..3\""
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "Split on ';' into exactly three parts (stratigraphic unit; geological age; lithology), trim each; an empty part gives no statement; a value without exactly three parts is unhandled. Each part is a source-coded term (term_vocab au_qld_minocc_db.host_unit / host_age / host_lithology, term_code = the part upper-cased)."
   },
   {
@@ -4728,7 +4726,7 @@
    "inputs": [
     "the site sets of two releases of one publisher"
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "false for a site present in an older release of the publisher (the 2017 database) and absent from the newest (layer 12); no statement otherwise"
   },
   {
@@ -4738,7 +4736,7 @@
    "inputs": [
     "commodity_amount of PRODUCTION activities"
    ],
-   "reliability": 1.0,
+   "reliability": 1,
    "rule": "Per (site, commodity term, unit dimension): the sum of q_si over activities whose period_type is summable (period_type vocabulary). SUMMARY_TOTAL and CUMULATIVE activities are never added. Different product forms of one commodity (BULLION and FINE gold) are summed separately and the view shows each with its form: they are different measurements of the same metal and adding them double counts."
   },
   {

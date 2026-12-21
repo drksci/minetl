@@ -72,5 +72,6 @@
  ],
  "used_by": [
   "place.place_kind"
- ]
+ ],
+ "slug": "ontology-place-kind"
 }

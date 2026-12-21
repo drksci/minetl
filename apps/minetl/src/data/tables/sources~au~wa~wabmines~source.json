@@ -367,5 +367,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-wa-wabmines-source",
+ "source_slug": "australia-wa-wabmines"
 }

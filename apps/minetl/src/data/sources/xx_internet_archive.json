@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_internet_archive",
+  "path": "xx/internet/archive",
+  "urn": "urn:minetl:source:xx/internet/archive",
+  "name": "Internet Archive search and download API",
+  "publisher": "Internet Archive",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://archive.org/developers/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Per item",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/internet/archive/source",
+  "sources/xx/internet/archive/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-internet-archive",
+ "table_slugs": [
+  "table-global-internet-archive-source",
+  "table-global-internet-archive-harmonised"
+ ]
+}

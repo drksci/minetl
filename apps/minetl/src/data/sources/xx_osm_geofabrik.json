@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_osm_geofabrik",
+  "path": "xx/osm/geofabrik",
+  "urn": "urn:minetl:source:xx/osm/geofabrik",
+  "name": "Geofabrik regional OpenStreetMap extracts",
+  "publisher": "Geofabrik GmbH (OpenStreetMap data)",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "zip",
+  "url": "https://download.geofabrik.de/",
+  "cadence": "daily",
+  "crs": null,
+  "native_id": null,
+  "licence": "ODbL-1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/osm/geofabrik/source",
+  "sources/xx/osm/geofabrik/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-osm-geofabrik",
+ "table_slugs": [
+  "table-global-osm-geofabrik-source",
+  "table-global-osm-geofabrik-harmonised"
+ ]
+}

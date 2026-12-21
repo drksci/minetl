@@ -7,7 +7,7 @@
  "status": "planned",
  "source": null,
  "title": "Sites",
- "columns": 24,
+ "columns": 23,
  "local_rows": null,
  "about": "One row per resolved mine site across every source: identity, aliases and the surviving value of each attribute.",
  "column_list": [
@@ -124,28 +124,6 @@
      "label": "Unknown"
     }
    ],
-   "checks": [],
-   "range": null,
-   "provenance": [
-    "source",
-    "derived",
-    "inferred"
-   ]
-  },
-  {
-   "name": "is_legacy",
-   "attribute": "is_legacy",
-   "entity": "site",
-   "label": "Legacy",
-   "type": "flag",
-   "role": "attribute",
-   "vocabulary": null,
-   "unit": null,
-   "unknown_value": null,
-   "companions": true,
-   "survivorship": "derived_at_gold",
-   "facet_edges": null,
-   "enum": null,
    "checks": [],
    "range": null,
    "provenance": [
@@ -553,5 +531,7 @@
    "range": null,
    "provenance": []
   }
- ]
+ ],
+ "slug": "table-registry-sites",
+ "source_slug": null
 }

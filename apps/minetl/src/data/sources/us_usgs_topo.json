@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_usgs_topo",
+  "path": "us/usgs/topo",
+  "urn": "urn:minetl:source:us/usgs/topo",
+  "name": "USGS Historical Topographic Map Collection",
+  "publisher": "U.S. Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/usgs/topo/source",
+  "sources/us/usgs/topo/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-usgs-topo",
+ "table_slugs": [
+  "table-united-states-usgs-topo-source",
+  "table-united-states-usgs-topo-harmonised"
+ ]
+}

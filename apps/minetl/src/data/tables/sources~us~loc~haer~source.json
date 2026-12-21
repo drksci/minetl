@@ -1,0 +1,16 @@
+{
+ "id": "sources/us/loc/haer/source",
+ "urn": "urn:minetl:table:sources/us/loc/haer/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_loc_haer",
+ "title": "HABS/HAER/HALS documentation (mining sites): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-states-loc-haer-source",
+ "source_slug": "united-states-loc-haer"
+}

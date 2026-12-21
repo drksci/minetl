@@ -1,0 +1,16 @@
+{
+ "id": "sources/pt/lneg/main/source",
+ "urn": "urn:minetl:table:sources/pt/lneg/main/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "pt_lneg_main",
+ "title": "LNEG (geological survey of Portugal): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-portugal-lneg-main-source",
+ "source_slug": "portugal-lneg-main"
+}

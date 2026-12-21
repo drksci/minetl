@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "pe_ingemmet_repo",
+  "path": "pe/ingemmet/repo",
+  "urn": "urn:minetl:source:pe/ingemmet/repo",
+  "name": "INGEMMET repositorio institucional",
+  "publisher": "INGEMMET",
+  "country": "PE",
+  "country_name": "Peru",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://repositorio.ingemmet.gob.pe/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pe/ingemmet/repo/source",
+  "sources/pe/ingemmet/repo/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "peru-ingemmet-repo",
+ "table_slugs": [
+  "table-peru-ingemmet-repo-source",
+  "table-peru-ingemmet-repo-harmonised"
+ ]
+}

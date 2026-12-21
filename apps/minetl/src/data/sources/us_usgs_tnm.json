@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_usgs_tnm",
+  "path": "us/usgs/tnm",
+  "urn": "urn:minetl:source:us/usgs/tnm",
+  "name": "The National Map download service",
+  "publisher": "U.S. Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://apps.nationalmap.gov/downloader/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/usgs/tnm/source",
+  "sources/us/usgs/tnm/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-usgs-tnm",
+ "table_slugs": [
+  "table-united-states-usgs-tnm-source",
+  "table-united-states-usgs-tnm-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_tx_portal",
+  "path": "us/tx/portal",
+  "urn": "urn:minetl:source:us/tx/portal",
+  "name": "Portal to Texas History",
+  "publisher": "University of North Texas",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-TX",
+  "admin1_name": "US-TX",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://texashistory.unt.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/tx/portal/source",
+  "sources/us/tx/portal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-tx-portal",
+ "table_slugs": [
+  "table-united-states-tx-portal-source",
+  "table-united-states-tx-portal-harmonised"
+ ]
+}

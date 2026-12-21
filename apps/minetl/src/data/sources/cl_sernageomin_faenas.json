@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "cl_sernageomin_faenas",
+  "path": "cl/sernageomin/faenas",
+  "urn": "urn:minetl:source:cl/sernageomin/faenas",
+  "name": "Catastro de depositos de relaves y faenas mineras abandonadas y paralizadas",
+  "publisher": "SERNAGEOMIN",
+  "country": "CL",
+  "country_name": "Chile",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.sernageomin.cl/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cl/sernageomin/faenas/source",
+  "sources/cl/sernageomin/faenas/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "chile-sernageomin-faenas",
+ "table_slugs": [
+  "table-chile-sernageomin-faenas-source",
+  "table-chile-sernageomin-faenas-harmonised"
+ ]
+}

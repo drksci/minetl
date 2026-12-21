@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "es_igme_main",
+  "path": "es/igme/main",
+  "urn": "urn:minetl:source:es/igme/main",
+  "name": "IGME data portal",
+  "publisher": "IGME-CSIC",
+  "country": "ES",
+  "country_name": "Spain",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://info.igme.es/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/es/igme/main/source",
+  "sources/es/igme/main/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "spain-igme-main",
+ "table_slugs": [
+  "table-spain-igme-main-source",
+  "table-spain-igme-main-harmonised"
+ ]
+}

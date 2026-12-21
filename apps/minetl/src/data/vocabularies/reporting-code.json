@@ -100,5 +100,6 @@
  ],
  "used_by": [
   "measure.reporting_code"
- ]
+ ],
+ "slug": "ontology-reporting-code"
 }

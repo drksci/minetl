@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "de_bw_lgl",
+  "path": "de/bw/lgl",
+  "urn": "urn:minetl:source:de/bw/lgl",
+  "name": "Baden-Wuerttemberg LGL geobasis data",
+  "publisher": "Landesamt fuer Geoinformation und Landentwicklung",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://lgl-bw.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/bw/lgl/source",
+  "sources/de/bw/lgl/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "germany-bw-lgl",
+ "table_slugs": [
+  "table-germany-bw-lgl-source",
+  "table-germany-bw-lgl-harmonised"
+ ]
+}

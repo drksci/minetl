@@ -30,5 +30,6 @@
  ],
  "used_by": [
   "site.working_presence"
- ]
+ ],
+ "slug": "ontology-working-presence"
 }

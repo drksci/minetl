@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_qld_state_archives",
+  "path": "au/qld/state-archives",
+  "urn": "urn:minetl:source:au/qld/state-archives",
+  "name": "Queensland State Archives",
+  "publisher": "Queensland State Archives",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-QLD",
+  "admin1_name": "Queensland",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.archives.qld.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/qld/state-archives/source",
+  "sources/au/qld/state-archives/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-qld-state-archives",
+ "table_slugs": [
+  "table-australia-qld-state-archives-source",
+  "table-australia-qld-state-archives-harmonised"
+ ]
+}

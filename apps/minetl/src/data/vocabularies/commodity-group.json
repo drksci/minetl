@@ -99,5 +99,6 @@
  ],
  "used_by": [
   "site.commodity_groups"
- ]
+ ],
+ "slug": "ontology-commodity-group"
 }

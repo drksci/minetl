@@ -1,0 +1,16 @@
+{
+ "id": "sources/tz/gst/geoscience/source",
+ "urn": "urn:minetl:table:sources/tz/gst/geoscience/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "tz_gst_geoscience",
+ "title": "Geological Survey of Tanzania data: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-tanzania-gst-geoscience-source",
+ "source_slug": "tanzania-gst-geoscience"
+}

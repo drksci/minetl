@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_wy_deq_aml",
+  "path": "us/wy/deq-aml",
+  "urn": "urn:minetl:source:us/wy/deq-aml",
+  "name": "Wyoming Abandoned Mine Land Division",
+  "publisher": "Wyoming Department of Environmental Quality",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-WY",
+  "admin1_name": "US-WY",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://deq.wyoming.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/wy/deq-aml/source",
+  "sources/us/wy/deq-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-wy-deq-aml",
+ "table_slugs": [
+  "table-united-states-wy-deq-aml-source",
+  "table-united-states-wy-deq-aml-harmonised"
+ ]
+}

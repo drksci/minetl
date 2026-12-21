@@ -337,5 +337,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-sa-mindep-source",
+ "source_slug": "australia-sa-mindep"
 }

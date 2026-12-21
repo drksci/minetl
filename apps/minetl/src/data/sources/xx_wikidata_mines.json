@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_wikidata_mines",
+  "path": "xx/wikidata/mines",
+  "urn": "urn:minetl:source:xx/wikidata/mines",
+  "name": "Wikidata mines (instances of mine and subclasses) via SPARQL",
+  "publisher": "Wikimedia Foundation",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "api",
+  "url": "https://query.wikidata.org/sparql",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/wikidata/mines/source",
+  "sources/xx/wikidata/mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-wikidata-mines",
+ "table_slugs": [
+  "table-global-wikidata-mines-source",
+  "table-global-wikidata-mines-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_wb_data_catalog",
+  "path": "xx/wb/data-catalog",
+  "urn": "urn:minetl:source:xx/wb/data-catalog",
+  "name": "World Bank Data Catalog (mining and resources search)",
+  "publisher": "World Bank",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://datacatalog.worldbank.org/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 default",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/wb/data-catalog/source",
+  "sources/xx/wb/data-catalog/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-wb-data-catalog",
+ "table_slugs": [
+  "table-global-wb-data-catalog-source",
+  "table-global-wb-data-catalog-harmonised"
+ ]
+}

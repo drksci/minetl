@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "be_vlaanderen_dhm",
+  "path": "be/vlaanderen/dhm",
+  "urn": "urn:minetl:source:be/vlaanderen/dhm",
+  "name": "Digitaal Hoogtemodel Vlaanderen",
+  "publisher": "Digitaal Vlaanderen",
+  "country": "BE",
+  "country_name": "Belgium",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.vlaanderen.be/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/be/vlaanderen/dhm/source",
+  "sources/be/vlaanderen/dhm/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "belgium-vlaanderen-dhm",
+ "table_slugs": [
+  "table-belgium-vlaanderen-dhm-source",
+  "table-belgium-vlaanderen-dhm-harmonised"
+ ]
+}

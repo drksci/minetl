@@ -1,0 +1,16 @@
+{
+ "id": "sources/ca/qc/examine/source",
+ "urn": "urn:minetl:table:sources/ca/qc/examine/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "ca_qc_examine",
+ "title": "Quebec EXaminE assessment reports: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-canada-qc-examine-source",
+ "source_slug": "canada-qc-examine"
+}

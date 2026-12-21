@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_wls_datamapwales",
+  "path": "gb/wls/datamapwales",
+  "urn": "urn:minetl:source:gb/wls/datamapwales",
+  "name": "DataMapWales (LiDAR and Welsh geospatial data)",
+  "publisher": "Welsh Government",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://datamap.gov.wales/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "OGL-UK-3.0",
+  "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/wls/datamapwales/source",
+  "sources/gb/wls/datamapwales/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-wls-datamapwales",
+ "table_slugs": [
+  "table-united-kingdom-wls-datamapwales-source",
+  "table-united-kingdom-wls-datamapwales-harmonised"
+ ]
+}

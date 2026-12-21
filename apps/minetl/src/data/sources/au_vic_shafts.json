@@ -167,5 +167,11 @@
   "raw": 29246,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "slug": "australia-vic-shafts",
+ "table_slugs": [
+  "table-australia-vic-shafts-source",
+  "table-australia-vic-shafts-harmonised",
+  "table-australia-vic-shafts-harmonised-features"
+ ]
 }

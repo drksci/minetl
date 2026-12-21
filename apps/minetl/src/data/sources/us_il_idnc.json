@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_il_idnc",
+  "path": "us/il/idnc",
+  "urn": "urn:minetl:source:us/il/idnc",
+  "name": "Illinois Digital Newspaper Collections",
+  "publisher": "University of Illinois",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-IL",
+  "admin1_name": "US-IL",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://idnc.library.illinois.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/il/idnc/source",
+  "sources/us/il/idnc/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-il-idnc",
+ "table_slugs": [
+  "table-united-states-il-idnc-source",
+  "table-united-states-il-idnc-harmonised"
+ ]
+}

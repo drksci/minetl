@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_nlw_welsh_newspapers",
+  "path": "gb/nlw/welsh-newspapers",
+  "urn": "urn:minetl:source:gb/nlw/welsh-newspapers",
+  "name": "Welsh Newspapers Online",
+  "publisher": "National Library of Wales",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://newspapers.library.wales/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/nlw/welsh-newspapers/source",
+  "sources/gb/nlw/welsh-newspapers/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-nlw-welsh-newspapers",
+ "table_slugs": [
+  "table-united-kingdom-nlw-welsh-newspapers-source",
+  "table-united-kingdom-nlw-welsh-newspapers-harmonised"
+ ]
+}

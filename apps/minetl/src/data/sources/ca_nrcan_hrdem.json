@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_nrcan_hrdem",
+  "path": "ca/nrcan/hrdem",
+  "urn": "urn:minetl:source:ca/nrcan/hrdem",
+  "name": "HRDEM / CanElevation lidar-derived DEM",
+  "publisher": "Natural Resources Canada",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://open.canada.ca/data/en/dataset/957782bf-847c-4644-a757-e383c0057995",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Canada",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nrcan/hrdem/source",
+  "sources/ca/nrcan/hrdem/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-nrcan-hrdem",
+ "table_slugs": [
+  "table-canada-nrcan-hrdem-source",
+  "table-canada-nrcan-hrdem-harmonised"
+ ]
+}

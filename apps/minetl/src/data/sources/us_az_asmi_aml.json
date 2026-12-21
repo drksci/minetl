@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_az_asmi_aml",
+  "path": "us/az/asmi-aml",
+  "urn": "urn:minetl:source:us/az/asmi-aml",
+  "name": "Arizona abandoned mine inventory",
+  "publisher": "Arizona State Mine Inspector",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-AZ",
+  "admin1_name": "US-AZ",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://asmi.az.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/az/asmi-aml/source",
+  "sources/us/az/asmi-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-az-asmi-aml",
+ "table_slugs": [
+  "table-united-states-az-asmi-aml-source",
+  "table-united-states-az-asmi-aml-harmonised"
+ ]
+}

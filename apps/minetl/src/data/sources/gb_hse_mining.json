@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_hse_mining",
+  "path": "gb/hse/mining",
+  "urn": "urn:minetl:source:gb/hse/mining",
+  "name": "HSE mines safety (statistics and history)",
+  "publisher": "Health and Safety Executive",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.hse.gov.uk/mining/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "OGL-UK-3.0",
+  "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/hse/mining/source",
+  "sources/gb/hse/mining/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-hse-mining",
+ "table_slugs": [
+  "table-united-kingdom-hse-mining-source",
+  "table-united-kingdom-hse-mining-harmonised"
+ ]
+}

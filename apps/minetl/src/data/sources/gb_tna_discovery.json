@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_tna_discovery",
+  "path": "gb/tna/discovery",
+  "urn": "urn:minetl:source:gb/tna/discovery",
+  "name": "The National Archives Discovery catalogue",
+  "publisher": "The National Archives",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://discovery.nationalarchives.gov.uk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/tna/discovery/source",
+  "sources/gb/tna/discovery/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-tna-discovery",
+ "table_slugs": [
+  "table-united-kingdom-tna-discovery-source",
+  "table-united-kingdom-tna-discovery-harmonised"
+ ]
+}

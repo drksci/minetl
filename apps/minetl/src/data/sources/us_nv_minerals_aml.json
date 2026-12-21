@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_nv_minerals_aml",
+  "path": "us/nv/minerals-aml",
+  "urn": "urn:minetl:source:us/nv/minerals-aml",
+  "name": "Nevada Division of Minerals abandoned mine lands",
+  "publisher": "Nevada Division of Minerals",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-NV",
+  "admin1_name": "US-NV",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://minerals.nv.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/nv/minerals-aml/source",
+  "sources/us/nv/minerals-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-nv-minerals-aml",
+ "table_slugs": [
+  "table-united-states-nv-minerals-aml-source",
+  "table-united-states-nv-minerals-aml-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_aws_terrain_tiles",
+  "path": "xx/aws/terrain-tiles",
+  "urn": "urn:minetl:source:xx/aws/terrain-tiles",
+  "name": "Terrain Tiles (Mapzen) on AWS Open Data",
+  "publisher": "AWS Open Data",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://registry.opendata.aws/terrain-tiles/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Mixed source licences (see registry page)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/aws/terrain-tiles/source",
+  "sources/xx/aws/terrain-tiles/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-aws-terrain-tiles",
+ "table_slugs": [
+  "table-global-aws-terrain-tiles-source",
+  "table-global-aws-terrain-tiles-harmonised"
+ ]
+}

@@ -245,5 +245,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-qld-coal-source",
+ "source_slug": "australia-qld-coal"
 }

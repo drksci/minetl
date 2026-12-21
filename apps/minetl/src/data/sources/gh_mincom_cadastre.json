@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gh_mincom_cadastre",
+  "path": "gh/mincom/cadastre",
+  "urn": "urn:minetl:source:gh/mincom/cadastre",
+  "name": "Ghana Minerals Commission mining cadastre",
+  "publisher": "Minerals Commission",
+  "country": "GH",
+  "country_name": "Ghana",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mincom.gov.gh/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gh/mincom/cadastre/source",
+  "sources/gh/mincom/cadastre/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "ghana-mincom-cadastre",
+ "table_slugs": [
+  "table-ghana-mincom-cadastre-source",
+  "table-ghana-mincom-cadastre-harmonised"
+ ]
+}

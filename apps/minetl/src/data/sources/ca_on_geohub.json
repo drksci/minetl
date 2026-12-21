@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_on_geohub",
+  "path": "ca/on/geohub",
+  "urn": "urn:minetl:source:ca/on/geohub",
+  "name": "Ontario GeoHub (mining layers)",
+  "publisher": "Land Information Ontario",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-ON",
+  "admin1_name": "CA-ON",
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://geohub.lio.gov.on.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Ontario",
+  "licence_url": "https://www.ontario.ca/page/open-government-licence-ontario",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/on/geohub/source",
+  "sources/ca/on/geohub/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-on-geohub",
+ "table_slugs": [
+  "table-canada-on-geohub-source",
+  "table-canada-on-geohub-harmonised"
+ ]
+}

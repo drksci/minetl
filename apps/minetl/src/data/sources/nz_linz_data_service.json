@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "nz_linz_data_service",
+  "path": "nz/linz/data-service",
+  "urn": "urn:minetl:source:nz/linz/data-service",
+  "name": "LINZ Data Service (elevation, aerial imagery, historic survey index)",
+  "publisher": "Land Information New Zealand",
+  "country": "NZ",
+  "country_name": "New Zealand",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://data.linz.govt.nz/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/nz/linz/data-service/source",
+  "sources/nz/linz/data-service/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "new-zealand-linz-data-service",
+ "table_slugs": [
+  "table-new-zealand-linz-data-service-source",
+  "table-new-zealand-linz-data-service-harmonised"
+ ]
+}

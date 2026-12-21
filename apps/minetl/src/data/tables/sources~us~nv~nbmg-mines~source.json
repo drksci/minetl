@@ -1,0 +1,16 @@
+{
+ "id": "sources/us/nv/nbmg-mines/source",
+ "urn": "urn:minetl:table:sources/us/nv/nbmg-mines/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_nv_nbmg_mines",
+ "title": "Nevada Bureau of Mines and Geology mines and mineral data: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-states-nv-nbmg-mines-source",
+ "source_slug": "united-states-nv-nbmg-mines"
+}

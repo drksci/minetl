@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "de_th_tlubn",
+  "path": "de/th/tlubn",
+  "urn": "urn:minetl:source:de/th/tlubn",
+  "name": "TLUBN Thueringen (geology and mining)",
+  "publisher": "Thueringer Landesamt fuer Umwelt, Bergbau und Naturschutz",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-TH",
+  "admin1_name": "DE-TH",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.tlubn.thueringen.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/th/tlubn/source",
+  "sources/de/th/tlubn/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "germany-th-tlubn",
+ "table_slugs": [
+  "table-germany-th-tlubn-source",
+  "table-germany-th-tlubn-harmonised"
+ ]
+}

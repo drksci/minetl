@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "pk_gsp_data",
+  "path": "pk/gsp/data",
+  "urn": "urn:minetl:source:pk/gsp/data",
+  "name": "Geological Survey of Pakistan",
+  "publisher": "Geological Survey of Pakistan",
+  "country": "PK",
+  "country_name": "Pakistan",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.gsp.gov.pk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pk/gsp/data/source",
+  "sources/pk/gsp/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "pakistan-gsp-data",
+ "table_slugs": [
+  "table-pakistan-gsp-data-source",
+  "table-pakistan-gsp-data-harmonised"
+ ]
+}

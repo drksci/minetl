@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_ca_cgs_minerals",
+  "path": "us/ca/cgs-minerals",
+  "urn": "urn:minetl:source:us/ca/cgs-minerals",
+  "name": "California Geological Survey mineral resources",
+  "publisher": "California Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-CA",
+  "admin1_name": "US-CA",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.conservation.ca.gov/cgs",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ca/cgs-minerals/source",
+  "sources/us/ca/cgs-minerals/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-ca-cgs-minerals",
+ "table_slugs": [
+  "table-united-states-ca-cgs-minerals-source",
+  "table-united-states-ca-cgs-minerals-harmonised"
+ ]
+}

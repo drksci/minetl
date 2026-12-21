@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "my_jmg_data",
+  "path": "my/jmg/data",
+  "urn": "urn:minetl:source:my/jmg/data",
+  "name": "Malaysia Minerals and Geoscience Department",
+  "publisher": "JMG",
+  "country": "MY",
+  "country_name": "Malaysia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.jmg.gov.my/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/my/jmg/data/source",
+  "sources/my/jmg/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "malaysia-jmg-data",
+ "table_slugs": [
+  "table-malaysia-jmg-data-source",
+  "table-malaysia-jmg-data-harmonised"
+ ]
+}

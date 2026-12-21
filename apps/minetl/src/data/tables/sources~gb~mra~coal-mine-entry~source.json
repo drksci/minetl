@@ -1,0 +1,16 @@
+{
+ "id": "sources/gb/mra/coal-mine-entry/source",
+ "urn": "urn:minetl:table:sources/gb/mra/coal-mine-entry/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "gb_mra_coal_mine_entry",
+ "title": "Coal mine entries (entrance points): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-kingdom-mra-coal-mine-entry-source",
+ "source_slug": "united-kingdom-mra-coal-mine-entry"
+}

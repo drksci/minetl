@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "br_anm_sigmine_t",
+  "path": "br/anm/sigmine-t",
+  "urn": "urn:minetl:source:br/anm/sigmine-t",
+  "name": "SIGMINE tenure polygons",
+  "publisher": "Agencia Nacional de Mineracao",
+  "country": "BR",
+  "country_name": "Brazil",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://dados.gov.br/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/br/anm/sigmine-t/source",
+  "sources/br/anm/sigmine-t/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "brazil-anm-sigmine-t",
+ "table_slugs": [
+  "table-brazil-anm-sigmine-t-source",
+  "table-brazil-anm-sigmine-t-harmonised"
+ ]
+}

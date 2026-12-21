@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ie_gsi_mines_inspire",
+  "path": "ie/gsi/mines-inspire",
+  "urn": "urn:minetl:source:ie/gsi/mines-inspire",
+  "name": "Mines in Ireland (INSPIRE Mineral Resources)",
+  "publisher": "Geological Survey Ireland",
+  "country": "IE",
+  "country_name": "Ireland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://inspire-geoportal.ec.europa.eu/srv/api/records/INSPIRE_MR_Mines_Ireland",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ie/gsi/mines-inspire/source",
+  "sources/ie/gsi/mines-inspire/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "ireland-gsi-mines-inspire",
+ "table_slugs": [
+  "table-ireland-gsi-mines-inspire-source",
+  "table-ireland-gsi-mines-inspire-harmonised"
+ ]
+}

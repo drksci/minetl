@@ -126,5 +126,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-act-minocc-source",
+ "source_slug": "australia-act-minocc"
 }

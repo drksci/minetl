@@ -10,20 +10,28 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as DossierMinetlIndexRouteImport } from './routes/dossier/minetl/index'
+import { Route as DossierMinetlSlugRouteImport } from './routes/dossier/minetl/$slug'
+import { Route as DossierMinetlSitemapDotxmlRouteImport } from './routes/dossier/minetl/sitemap[.]xml'
 import { Route as DossierMinetlHooksHubRouteImport } from './routes/dossier/minetl/hooks/hub'
 import { Route as DossierMinetlOntologyIndexRouteImport } from './routes/dossier/minetl/ontology/index'
-import { Route as DossierMinetlOntologyVocabularyRouteImport } from './routes/dossier/minetl/ontology/$vocabulary'
-import { Route as DossierMinetlSourcesSplatRouteImport } from './routes/dossier/minetl/sources/$'
-import { Route as DossierMinetlTablesSplatRouteImport } from './routes/dossier/minetl/tables/$'
-import { Route as DossierMinetlTermsSplatRouteImport } from './routes/dossier/minetl/terms/$'
 import { Route as DossierMinetlUrnSplatRouteImport } from './routes/dossier/minetl/urn/$'
-import { Route as DossierMinetlVocabulariesVocabularyRouteImport } from './routes/dossier/minetl/vocabularies/$vocabulary'
 
 const DossierMinetlIndexRoute = DossierMinetlIndexRouteImport.update({
   id: '/dossier/minetl/',
   path: '/dossier/minetl/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DossierMinetlSlugRoute = DossierMinetlSlugRouteImport.update({
+  id: '/dossier/minetl/$slug',
+  path: '/dossier/minetl/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DossierMinetlSitemapDotxmlRoute =
+  DossierMinetlSitemapDotxmlRouteImport.update({
+    id: '/dossier/minetl/sitemap.xml',
+    path: '/dossier/minetl/sitemap.xml',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DossierMinetlHooksHubRoute = DossierMinetlHooksHubRouteImport.update({
   id: '/dossier/minetl/hooks/hub',
   path: '/dossier/minetl/hooks/hub',
@@ -35,120 +43,70 @@ const DossierMinetlOntologyIndexRoute =
     path: '/dossier/minetl/ontology/',
     getParentRoute: () => rootRouteImport,
   } as any)
-const DossierMinetlOntologyVocabularyRoute =
-  DossierMinetlOntologyVocabularyRouteImport.update({
-    id: '/dossier/minetl/ontology/$vocabulary',
-    path: '/dossier/minetl/ontology/$vocabulary',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DossierMinetlSourcesSplatRoute =
-  DossierMinetlSourcesSplatRouteImport.update({
-    id: '/dossier/minetl/sources/$',
-    path: '/dossier/minetl/sources/$',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DossierMinetlTablesSplatRoute =
-  DossierMinetlTablesSplatRouteImport.update({
-    id: '/dossier/minetl/tables/$',
-    path: '/dossier/minetl/tables/$',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DossierMinetlTermsSplatRoute = DossierMinetlTermsSplatRouteImport.update({
-  id: '/dossier/minetl/terms/$',
-  path: '/dossier/minetl/terms/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DossierMinetlUrnSplatRoute = DossierMinetlUrnSplatRouteImport.update({
   id: '/dossier/minetl/urn/$',
   path: '/dossier/minetl/urn/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DossierMinetlVocabulariesVocabularyRoute =
-  DossierMinetlVocabulariesVocabularyRouteImport.update({
-    id: '/dossier/minetl/vocabularies/$vocabulary',
-    path: '/dossier/minetl/vocabularies/$vocabulary',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
+  '/dossier/minetl/$slug': typeof DossierMinetlSlugRoute
+  '/dossier/minetl/sitemap.xml': typeof DossierMinetlSitemapDotxmlRoute
   '/dossier/minetl/': typeof DossierMinetlIndexRoute
   '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
-  '/dossier/minetl/ontology/$vocabulary': typeof DossierMinetlOntologyVocabularyRoute
-  '/dossier/minetl/sources/$': typeof DossierMinetlSourcesSplatRoute
-  '/dossier/minetl/tables/$': typeof DossierMinetlTablesSplatRoute
-  '/dossier/minetl/terms/$': typeof DossierMinetlTermsSplatRoute
   '/dossier/minetl/urn/$': typeof DossierMinetlUrnSplatRoute
-  '/dossier/minetl/vocabularies/$vocabulary': typeof DossierMinetlVocabulariesVocabularyRoute
   '/dossier/minetl/ontology/': typeof DossierMinetlOntologyIndexRoute
 }
 export interface FileRoutesByTo {
+  '/dossier/minetl/$slug': typeof DossierMinetlSlugRoute
+  '/dossier/minetl/sitemap.xml': typeof DossierMinetlSitemapDotxmlRoute
   '/dossier/minetl': typeof DossierMinetlIndexRoute
   '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
-  '/dossier/minetl/ontology/$vocabulary': typeof DossierMinetlOntologyVocabularyRoute
-  '/dossier/minetl/sources/$': typeof DossierMinetlSourcesSplatRoute
-  '/dossier/minetl/tables/$': typeof DossierMinetlTablesSplatRoute
-  '/dossier/minetl/terms/$': typeof DossierMinetlTermsSplatRoute
   '/dossier/minetl/urn/$': typeof DossierMinetlUrnSplatRoute
-  '/dossier/minetl/vocabularies/$vocabulary': typeof DossierMinetlVocabulariesVocabularyRoute
   '/dossier/minetl/ontology': typeof DossierMinetlOntologyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/dossier/minetl/$slug': typeof DossierMinetlSlugRoute
+  '/dossier/minetl/sitemap.xml': typeof DossierMinetlSitemapDotxmlRoute
   '/dossier/minetl/': typeof DossierMinetlIndexRoute
   '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
-  '/dossier/minetl/ontology/$vocabulary': typeof DossierMinetlOntologyVocabularyRoute
-  '/dossier/minetl/sources/$': typeof DossierMinetlSourcesSplatRoute
-  '/dossier/minetl/tables/$': typeof DossierMinetlTablesSplatRoute
-  '/dossier/minetl/terms/$': typeof DossierMinetlTermsSplatRoute
   '/dossier/minetl/urn/$': typeof DossierMinetlUrnSplatRoute
-  '/dossier/minetl/vocabularies/$vocabulary': typeof DossierMinetlVocabulariesVocabularyRoute
   '/dossier/minetl/ontology/': typeof DossierMinetlOntologyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/dossier/minetl/$slug'
+    | '/dossier/minetl/sitemap.xml'
     | '/dossier/minetl/'
     | '/dossier/minetl/hooks/hub'
-    | '/dossier/minetl/ontology/$vocabulary'
-    | '/dossier/minetl/sources/$'
-    | '/dossier/minetl/tables/$'
-    | '/dossier/minetl/terms/$'
     | '/dossier/minetl/urn/$'
-    | '/dossier/minetl/vocabularies/$vocabulary'
     | '/dossier/minetl/ontology/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/dossier/minetl/$slug'
+    | '/dossier/minetl/sitemap.xml'
     | '/dossier/minetl'
     | '/dossier/minetl/hooks/hub'
-    | '/dossier/minetl/ontology/$vocabulary'
-    | '/dossier/minetl/sources/$'
-    | '/dossier/minetl/tables/$'
-    | '/dossier/minetl/terms/$'
     | '/dossier/minetl/urn/$'
-    | '/dossier/minetl/vocabularies/$vocabulary'
     | '/dossier/minetl/ontology'
   id:
     | '__root__'
+    | '/dossier/minetl/$slug'
+    | '/dossier/minetl/sitemap.xml'
     | '/dossier/minetl/'
     | '/dossier/minetl/hooks/hub'
-    | '/dossier/minetl/ontology/$vocabulary'
-    | '/dossier/minetl/sources/$'
-    | '/dossier/minetl/tables/$'
-    | '/dossier/minetl/terms/$'
     | '/dossier/minetl/urn/$'
-    | '/dossier/minetl/vocabularies/$vocabulary'
     | '/dossier/minetl/ontology/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  DossierMinetlSlugRoute: typeof DossierMinetlSlugRoute
+  DossierMinetlSitemapDotxmlRoute: typeof DossierMinetlSitemapDotxmlRoute
   DossierMinetlIndexRoute: typeof DossierMinetlIndexRoute
   DossierMinetlHooksHubRoute: typeof DossierMinetlHooksHubRoute
-  DossierMinetlOntologyVocabularyRoute: typeof DossierMinetlOntologyVocabularyRoute
-  DossierMinetlSourcesSplatRoute: typeof DossierMinetlSourcesSplatRoute
-  DossierMinetlTablesSplatRoute: typeof DossierMinetlTablesSplatRoute
-  DossierMinetlTermsSplatRoute: typeof DossierMinetlTermsSplatRoute
   DossierMinetlUrnSplatRoute: typeof DossierMinetlUrnSplatRoute
-  DossierMinetlVocabulariesVocabularyRoute: typeof DossierMinetlVocabulariesVocabularyRoute
   DossierMinetlOntologyIndexRoute: typeof DossierMinetlOntologyIndexRoute
 }
 
@@ -159,6 +117,20 @@ declare module '@tanstack/react-router' {
       path: '/dossier/minetl'
       fullPath: '/dossier/minetl/'
       preLoaderRoute: typeof DossierMinetlIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dossier/minetl/$slug': {
+      id: '/dossier/minetl/$slug'
+      path: '/dossier/minetl/$slug'
+      fullPath: '/dossier/minetl/$slug'
+      preLoaderRoute: typeof DossierMinetlSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dossier/minetl/sitemap.xml': {
+      id: '/dossier/minetl/sitemap.xml'
+      path: '/dossier/minetl/sitemap.xml'
+      fullPath: '/dossier/minetl/sitemap.xml'
+      preLoaderRoute: typeof DossierMinetlSitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dossier/minetl/hooks/hub': {
@@ -175,34 +147,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DossierMinetlOntologyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dossier/minetl/ontology/$vocabulary': {
-      id: '/dossier/minetl/ontology/$vocabulary'
-      path: '/dossier/minetl/ontology/$vocabulary'
-      fullPath: '/dossier/minetl/ontology/$vocabulary'
-      preLoaderRoute: typeof DossierMinetlOntologyVocabularyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dossier/minetl/sources/$': {
-      id: '/dossier/minetl/sources/$'
-      path: '/dossier/minetl/sources/$'
-      fullPath: '/dossier/minetl/sources/$'
-      preLoaderRoute: typeof DossierMinetlSourcesSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dossier/minetl/tables/$': {
-      id: '/dossier/minetl/tables/$'
-      path: '/dossier/minetl/tables/$'
-      fullPath: '/dossier/minetl/tables/$'
-      preLoaderRoute: typeof DossierMinetlTablesSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dossier/minetl/terms/$': {
-      id: '/dossier/minetl/terms/$'
-      path: '/dossier/minetl/terms/$'
-      fullPath: '/dossier/minetl/terms/$'
-      preLoaderRoute: typeof DossierMinetlTermsSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/dossier/minetl/urn/$': {
       id: '/dossier/minetl/urn/$'
       path: '/dossier/minetl/urn/$'
@@ -210,26 +154,15 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DossierMinetlUrnSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dossier/minetl/vocabularies/$vocabulary': {
-      id: '/dossier/minetl/vocabularies/$vocabulary'
-      path: '/dossier/minetl/vocabularies/$vocabulary'
-      fullPath: '/dossier/minetl/vocabularies/$vocabulary'
-      preLoaderRoute: typeof DossierMinetlVocabulariesVocabularyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  DossierMinetlSlugRoute: DossierMinetlSlugRoute,
+  DossierMinetlSitemapDotxmlRoute: DossierMinetlSitemapDotxmlRoute,
   DossierMinetlIndexRoute: DossierMinetlIndexRoute,
   DossierMinetlHooksHubRoute: DossierMinetlHooksHubRoute,
-  DossierMinetlOntologyVocabularyRoute: DossierMinetlOntologyVocabularyRoute,
-  DossierMinetlSourcesSplatRoute: DossierMinetlSourcesSplatRoute,
-  DossierMinetlTablesSplatRoute: DossierMinetlTablesSplatRoute,
-  DossierMinetlTermsSplatRoute: DossierMinetlTermsSplatRoute,
   DossierMinetlUrnSplatRoute: DossierMinetlUrnSplatRoute,
-  DossierMinetlVocabulariesVocabularyRoute:
-    DossierMinetlVocabulariesVocabularyRoute,
   DossierMinetlOntologyIndexRoute: DossierMinetlOntologyIndexRoute,
 }
 export const routeTree = rootRouteImport

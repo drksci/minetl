@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "kr_data_go_kr",
+  "path": "kr/data/go-kr",
+  "urn": "urn:minetl:source:kr/data/go-kr",
+  "name": "data.go.kr public data portal (mine datasets)",
+  "publisher": "Government of Korea",
+  "country": "KR",
+  "country_name": "South Korea",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "api",
+  "url": "https://www.data.go.kr/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "KOGL / per dataset",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/kr/data/go-kr/source",
+  "sources/kr/data/go-kr/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "south-korea-data-go-kr",
+ "table_slugs": [
+  "table-south-korea-data-go-kr-source",
+  "table-south-korea-data-go-kr-harmonised"
+ ]
+}

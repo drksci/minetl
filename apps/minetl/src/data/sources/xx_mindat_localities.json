@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_mindat_localities",
+  "path": "xx/mindat/localities",
+  "urn": "urn:minetl:source:xx/mindat/localities",
+  "name": "Mindat.org mine and mineral localities",
+  "publisher": "Hudson Institute of Mineralogy (Mindat)",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mindat.org/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Mindat terms of use (not an open licence)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/mindat/localities/source",
+  "sources/xx/mindat/localities/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-mindat-localities",
+ "table_slugs": [
+  "table-global-mindat-localities-source",
+  "table-global-mindat-localities-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ng_mmsd_cadastre",
+  "path": "ng/mmsd/cadastre",
+  "urn": "urn:minetl:source:ng/mmsd/cadastre",
+  "name": "Nigeria Mining Cadastre Office portal",
+  "publisher": "Ministry of Mines and Steel Development",
+  "country": "NG",
+  "country_name": "Nigeria",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://portal.mmsd.gov.ng/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ng/mmsd/cadastre/source",
+  "sources/ng/mmsd/cadastre/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "nigeria-mmsd-cadastre",
+ "table_slugs": [
+  "table-nigeria-mmsd-cadastre-source",
+  "table-nigeria-mmsd-cadastre-harmonised"
+ ]
+}

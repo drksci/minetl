@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "br_inpe_topodata",
+  "path": "br/inpe/topodata",
+  "urn": "urn:minetl:source:br/inpe/topodata",
+  "name": "TOPODATA DEM",
+  "publisher": "INPE",
+  "country": "BR",
+  "country_name": "Brazil",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "http://www.dsr.inpe.br/topodata/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/br/inpe/topodata/source",
+  "sources/br/inpe/topodata/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "brazil-inpe-topodata",
+ "table_slugs": [
+  "table-brazil-inpe-topodata-source",
+  "table-brazil-inpe-topodata-harmonised"
+ ]
+}

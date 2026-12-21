@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_mra_mine_plans",
+  "path": "gb/mra/mine-plans",
+  "urn": "urn:minetl:source:gb/mra/mine-plans",
+  "name": "Coal mine abandonment plans (120,000+ scans)",
+  "publisher": "Mining Remediation Authority (Coal Authority)",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.data.gov.uk/dataset/mine-plans",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/mra/mine-plans/source",
+  "sources/gb/mra/mine-plans/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-mra-mine-plans",
+ "table_slugs": [
+  "table-united-kingdom-mra-mine-plans-source",
+  "table-united-kingdom-mra-mine-plans-harmonised"
+ ]
+}

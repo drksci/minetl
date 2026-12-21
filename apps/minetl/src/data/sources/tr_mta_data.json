@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "tr_mta_data",
+  "path": "tr/mta/data",
+  "urn": "urn:minetl:source:tr/mta/data",
+  "name": "MTA General Directorate of Mineral Research and Exploration",
+  "publisher": "MTA",
+  "country": "TR",
+  "country_name": "Türkiye",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mta.gov.tr/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/tr/mta/data/source",
+  "sources/tr/mta/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "turkiye-mta-data",
+ "table_slugs": [
+  "table-turkiye-mta-data-source",
+  "table-turkiye-mta-data-harmonised"
+ ]
+}

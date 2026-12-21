@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "tz_madini_cadastre",
+  "path": "tz/madini/cadastre",
+  "urn": "urn:minetl:source:tz/madini/cadastre",
+  "name": "Tanzania Mining Cadastre portal",
+  "publisher": "Mining Commission",
+  "country": "TZ",
+  "country_name": "Tanzania",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://portal.madini.go.tz/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/tz/madini/cadastre/source",
+  "sources/tz/madini/cadastre/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "tanzania-madini-cadastre",
+ "table_slugs": [
+  "table-tanzania-madini-cadastre-source",
+  "table-tanzania-madini-cadastre-harmonised"
+ ]
+}

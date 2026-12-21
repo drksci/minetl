@@ -1,0 +1,16 @@
+{
+ "id": "sources/be/vlaanderen/dhm/source",
+ "urn": "urn:minetl:table:sources/be/vlaanderen/dhm/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "be_vlaanderen_dhm",
+ "title": "Digitaal Hoogtemodel Vlaanderen: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-belgium-vlaanderen-dhm-source",
+ "source_slug": "belgium-vlaanderen-dhm"
+}

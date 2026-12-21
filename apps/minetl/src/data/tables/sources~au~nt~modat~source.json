@@ -286,5 +286,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-nt-modat-source",
+ "source_slug": "australia-nt-modat"
 }

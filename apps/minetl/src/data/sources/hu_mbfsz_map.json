@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "hu_mbfsz_map",
+  "path": "hu/mbfsz/map",
+  "urn": "urn:minetl:source:hu/mbfsz/map",
+  "name": "MBFSZ map viewer",
+  "publisher": "MBFSZ",
+  "country": "HU",
+  "country_name": "Hungary",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://map.mbfsz.gov.hu/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/hu/mbfsz/map/source",
+  "sources/hu/mbfsz/map/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "hungary-mbfsz-map",
+ "table_slugs": [
+  "table-hungary-mbfsz-map-source",
+  "table-hungary-mbfsz-map-harmonised"
+ ]
+}

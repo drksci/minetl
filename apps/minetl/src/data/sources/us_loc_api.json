@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_loc_api",
+  "path": "us/loc/api",
+  "urn": "urn:minetl:source:us/loc/api",
+  "name": "Library of Congress loc.gov API",
+  "publisher": "Library of Congress",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://www.loc.gov/apis/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Varies by item",
+  "licence_url": "https://www.loc.gov/legal/",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/loc/api/source",
+  "sources/us/loc/api/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-loc-api",
+ "table_slugs": [
+  "table-united-states-loc-api-source",
+  "table-united-states-loc-api-harmonised"
+ ]
+}

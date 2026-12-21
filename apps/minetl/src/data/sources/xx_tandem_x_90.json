@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_tandem_x_90",
+  "path": "xx/tandem/x-90",
+  "urn": "urn:minetl:source:xx/tandem/x-90",
+  "name": "TanDEM-X 90 m DEM",
+  "publisher": "DLR",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://geoservice.dlr.de/web/dataguide/tdm90/",
+  "cadence": "one-off",
+  "crs": null,
+  "native_id": null,
+  "licence": "DLR terms (registration)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/tandem/x-90/source",
+  "sources/xx/tandem/x-90/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-tandem-x-90",
+ "table_slugs": [
+  "table-global-tandem-x-90-source",
+  "table-global-tandem-x-90-harmonised"
+ ]
+}

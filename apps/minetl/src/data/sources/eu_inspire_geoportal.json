@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "eu_inspire_geoportal",
+  "path": "eu/inspire/geoportal",
+  "urn": "urn:minetl:source:eu/inspire/geoportal",
+  "name": "INSPIRE Geoportal (Mineral Resources theme)",
+  "publisher": "European Commission JRC",
+  "country": "EU",
+  "country_name": "European Union",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://inspire-geoportal.ec.europa.eu/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/eu/inspire/geoportal/source",
+  "sources/eu/inspire/geoportal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "european-union-inspire-geoportal",
+ "table_slugs": [
+  "table-european-union-inspire-geoportal-source",
+  "table-european-union-inspire-geoportal-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_nrcan_geoscan",
+  "path": "ca/nrcan/geoscan",
+  "urn": "urn:minetl:source:ca/nrcan/geoscan",
+  "name": "GEOSCAN publications",
+  "publisher": "Natural Resources Canada",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://geoscan.nrcan.gc.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Canada",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nrcan/geoscan/source",
+  "sources/ca/nrcan/geoscan/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-nrcan-geoscan",
+ "table_slugs": [
+  "table-canada-nrcan-geoscan-source",
+  "table-canada-nrcan-geoscan-harmonised"
+ ]
+}

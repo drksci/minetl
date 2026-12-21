@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_nps_nrhp",
+  "path": "us/nps/nrhp",
+  "urn": "urn:minetl:source:us/nps/nrhp",
+  "name": "National Register of Historic Places database",
+  "publisher": "National Park Service",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.nps.gov/subjects/nationalregister/database-research.htm",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/nps/nrhp/source",
+  "sources/us/nps/nrhp/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-nps-nrhp",
+ "table_slugs": [
+  "table-united-states-nps-nrhp-source",
+  "table-united-states-nps-nrhp-harmonised"
+ ]
+}

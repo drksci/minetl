@@ -3,11 +3,8 @@
  "urn_id": "site-status",
  "label": "Site status",
  "description": "Lifecycle status of a mine site or occurrence, harmonised across sources",
- "version": 2,
- "group": {
-  "label": "Disused",
-  "description": "Closed, abandoned or rehabilitated; not operating and not expected to restart"
- },
+ "version": 3,
+ "group": null,
  "terms": [
   {
    "code": "OPERATING",
@@ -42,8 +39,7 @@
    "description": "Ceased, shut or historic; no remediation information",
    "group": null,
    "extra": {
-    "quinten": "HISTORIC",
-    "legacy": true
+    "quinten": "HISTORIC"
    }
   },
   {
@@ -52,8 +48,7 @@
    "description": "The source explicitly says abandoned",
    "group": null,
    "extra": {
-    "quinten": "ABANDONED",
-    "legacy": true
+    "quinten": "ABANDONED"
    }
   },
   {
@@ -62,8 +57,7 @@
    "description": "Closed and remediated",
    "group": null,
    "extra": {
-    "quinten": "REHABILITATED",
-    "legacy": true
+    "quinten": "REHABILITATED"
    }
   },
   {
@@ -96,5 +90,6 @@
  ],
  "used_by": [
   "site.status"
- ]
+ ],
+ "slug": "ontology-site-status"
 }

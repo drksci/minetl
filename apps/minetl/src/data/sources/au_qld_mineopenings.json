@@ -138,5 +138,11 @@
   "raw": 10439,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "slug": "australia-qld-mineopenings",
+ "table_slugs": [
+  "table-australia-qld-mineopenings-source",
+  "table-australia-qld-mineopenings-harmonised",
+  "table-australia-qld-mineopenings-harmonised-features"
+ ]
 }

@@ -130,5 +130,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-nat-mineview-source",
+ "source_slug": "australia-nat-mineview"
 }

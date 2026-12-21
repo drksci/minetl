@@ -1,0 +1,16 @@
+{
+ "id": "sources/cz/cuzk/ags/source",
+ "urn": "urn:minetl:table:sources/cz/cuzk/ags/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "cz_cuzk_ags",
+ "title": "CUZK ArcGIS services: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-czechia-cuzk-ags-source",
+ "source_slug": "czechia-cuzk-ags"
+}

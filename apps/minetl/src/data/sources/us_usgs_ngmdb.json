@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_usgs_ngmdb",
+  "path": "us/usgs/ngmdb",
+  "urn": "urn:minetl:source:us/usgs/ngmdb",
+  "name": "National Geologic Map Database",
+  "publisher": "U.S. Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://ngmdb.usgs.gov/ngmdb/ngmdb_home.html",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/usgs/ngmdb/source",
+  "sources/us/usgs/ngmdb/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-usgs-ngmdb",
+ "table_slugs": [
+  "table-united-states-usgs-ngmdb-source",
+  "table-united-states-usgs-ngmdb-harmonised"
+ ]
+}

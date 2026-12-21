@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "fj_mrd_data",
+  "path": "fj/mrd/data",
+  "urn": "urn:minetl:source:fj/mrd/data",
+  "name": "Fiji Mineral Resources Department",
+  "publisher": "Mineral Resources Department",
+  "country": "FJ",
+  "country_name": "Fiji",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mrd.gov.fj/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fj/mrd/data/source",
+  "sources/fj/mrd/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "fiji-mrd-data",
+ "table_slugs": [
+  "table-fiji-mrd-data-source",
+  "table-fiji-mrd-data-harmonised"
+ ]
+}

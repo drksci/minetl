@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_eiti_data",
+  "path": "xx/eiti/data",
+  "urn": "urn:minetl:source:xx/eiti/data",
+  "name": "EITI summary data and open data (revenues, licences, contracts)",
+  "publisher": "Extractive Industries Transparency Initiative",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "api",
+  "url": "https://eiti.org/",
+  "cadence": "annual",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/eiti/data/source",
+  "sources/xx/eiti/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-eiti-data",
+ "table_slugs": [
+  "table-global-eiti-data-source",
+  "table-global-eiti-data-harmonised"
+ ]
+}

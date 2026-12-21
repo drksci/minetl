@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_nsw_heritage",
+  "path": "au/nsw/heritage",
+  "urn": "urn:minetl:source:au/nsw/heritage",
+  "name": "NSW State Heritage Inventory",
+  "publisher": "NSW Heritage",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-NSW",
+  "admin1_name": "New South Wales",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.heritage.nsw.gov.au/search-for-heritage/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/nsw/heritage/source",
+  "sources/au/nsw/heritage/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-nsw-heritage",
+ "table_slugs": [
+  "table-australia-nsw-heritage-source",
+  "table-australia-nsw-heritage-harmonised"
+ ]
+}

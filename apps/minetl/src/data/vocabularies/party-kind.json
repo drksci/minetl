@@ -41,5 +41,6 @@
  ],
  "used_by": [
   "party.party_kind"
- ]
+ ],
+ "slug": "ontology-party-kind"
 }

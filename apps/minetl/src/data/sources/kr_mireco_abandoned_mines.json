@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "kr_mireco_abandoned_mines",
+  "path": "kr/mireco/abandoned-mines",
+  "urn": "urn:minetl:source:kr/mireco/abandoned-mines",
+  "name": "MIRECO abandoned mine data",
+  "publisher": "Korea Mine Rehabilitation and Mineral Resources Corporation",
+  "country": "KR",
+  "country_name": "South Korea",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mireco.or.kr/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/kr/mireco/abandoned-mines/source",
+  "sources/kr/mireco/abandoned-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "south-korea-mireco-abandoned-mines",
+ "table_slugs": [
+  "table-south-korea-mireco-abandoned-mines-source",
+  "table-south-korea-mireco-abandoned-mines-harmonised"
+ ]
+}

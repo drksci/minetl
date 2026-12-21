@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_blm_geo",
+  "path": "us/blm/geo",
+  "urn": "urn:minetl:source:us/blm/geo",
+  "name": "BLM National Data (MLRS claims geospatial)",
+  "publisher": "Bureau of Land Management",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://gbp-blm-egis.hub.arcgis.com/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/blm/geo/source",
+  "sources/us/blm/geo/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-blm-geo",
+ "table_slugs": [
+  "table-united-states-blm-geo-source",
+  "table-united-states-blm-geo-harmonised"
+ ]
+}

@@ -1,28 +1,13 @@
-// Where each kind of thing lives on the site. Permalinks follow docs/minetl/IDENTIFIERS.md (src/lib/ids.ts).
-import { BASE, IdError, parseUrn, permalink, sourcePath } from './ids'
+// Where things live on the site. Page slugs are minted at build by slugIndex (src/lib/ids.ts, scripts/postprocess.ts)
+// and carried in the JSON; vocabularies are linked from many places, so their slugs come as one small map.
+import vocabularySlugs from '@/data/vocabulary-slugs.json'
 
 export const HF_ORG = 'https://huggingface.co/drksci'
 export const GITHUB = 'https://github.com/drksci/minetl'
 
-export const sourceSplat = (machineId: string) => sourcePath(machineId)
-export const vocabularyUrnId = (id: string) => id.replaceAll('_', '-')
-export const vocabularyMachineId = (urnId: string) => urnId.replaceAll('-', '_')
+/** The page slug of a vocabulary, by its machine id (`site_status`) or URN id (`site-status`). */
+export const vocabularySlug = (id: string): string => (vocabularySlugs as Record<string, string>)[id.replaceAll('_', '-')] as string
 /** The anchor of an attribute in the ontology reference: `site.depth_m`. */
 export const attributeAnchor = (entity: string, attribute: string) => `${entity}.${attribute}`
 /** A term's code as it appears in its URN and as the anchor on its vocabulary page (IDENTIFIERS.md section 2). */
 export const termAnchor = (code: string) => code.toLowerCase().replaceAll('_', '-')
-
-/** The page a URN resolves to, or null when it is not a minetl URN. A term lands on its vocabulary's page, at the term. */
-export function resolveUrn(raw: string): string | null {
-  try {
-    const ref = parseUrn(decodeURIComponent(raw))
-    if (ref.kind === 'term') {
-      const [vocabulary, ...code] = ref.path.split('/')
-      return `${BASE}/vocabularies/${vocabulary}${ref.edition ? `@${ref.edition}` : ''}#${code.join('/')}`
-    }
-    return permalink(ref)
-  } catch (e) {
-    if (e instanceof IdError || e instanceof URIError) return null
-    throw e
-  }
-}

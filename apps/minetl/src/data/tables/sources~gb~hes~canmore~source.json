@@ -1,0 +1,16 @@
+{
+ "id": "sources/gb/hes/canmore/source",
+ "urn": "urn:minetl:table:sources/gb/hes/canmore/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "gb_hes_canmore",
+ "title": "Canmore (Scottish national heritage records): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-kingdom-hes-canmore-source",
+ "source_slug": "united-kingdom-hes-canmore"
+}

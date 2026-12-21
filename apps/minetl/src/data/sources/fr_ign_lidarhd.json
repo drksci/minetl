@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "fr_ign_lidarhd",
+  "path": "fr/ign/lidarhd",
+  "urn": "urn:minetl:source:fr/ign/lidarhd",
+  "name": "LiDAR HD (national LiDAR)",
+  "publisher": "IGN",
+  "country": "FR",
+  "country_name": "France",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://geoservices.ign.fr/lidarhd",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Licence Ouverte 2.0 (Etalab)",
+  "licence_url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fr/ign/lidarhd/source",
+  "sources/fr/ign/lidarhd/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "france-ign-lidarhd",
+ "table_slugs": [
+  "table-france-ign-lidarhd-source",
+  "table-france-ign-lidarhd-harmonised"
+ ]
+}

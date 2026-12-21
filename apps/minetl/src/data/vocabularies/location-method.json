@@ -100,5 +100,6 @@
  ],
  "used_by": [
   "site.location_method"
- ]
+ ],
+ "slug": "ontology-location-method"
 }

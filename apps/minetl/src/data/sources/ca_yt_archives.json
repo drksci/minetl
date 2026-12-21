@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_yt_archives",
+  "path": "ca/yt/archives",
+  "urn": "urn:minetl:source:ca/yt/archives",
+  "name": "Yukon Archives",
+  "publisher": "Government of Yukon",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-YT",
+  "admin1_name": "CA-YT",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://yukon.ca/en/archives",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/yt/archives/source",
+  "sources/ca/yt/archives/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-yt-archives",
+ "table_slugs": [
+  "table-canada-yt-archives-source",
+  "table-canada-yt-archives-harmonised"
+ ]
+}

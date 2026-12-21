@@ -1,0 +1,16 @@
+{
+ "id": "sources/xx/esa/worldcover/source",
+ "urn": "urn:minetl:table:sources/xx/esa/worldcover/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "xx_esa_worldcover",
+ "title": "ESA WorldCover land cover 10 m: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-global-esa-worldcover-source",
+ "source_slug": "global-esa-worldcover"
+}

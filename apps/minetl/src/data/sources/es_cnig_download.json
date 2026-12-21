@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "es_cnig_download",
+  "path": "es/cnig/download",
+  "urn": "urn:minetl:source:es/cnig/download",
+  "name": "CNIG download centre (DTM, ortho, historic imagery)",
+  "publisher": "CNIG",
+  "country": "ES",
+  "country_name": "Spain",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://centrodedescargas.cnig.es/CentroDescargas/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/es/cnig/download/source",
+  "sources/es/cnig/download/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "spain-cnig-download",
+ "table_slugs": [
+  "table-spain-cnig-download-source",
+  "table-spain-cnig-download-harmonised"
+ ]
+}

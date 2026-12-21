@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "na_gsn_geoscience_data",
+  "path": "na/gsn/geoscience-data",
+  "urn": "urn:minetl:source:na/gsn/geoscience-data",
+  "name": "Geological Survey of Namibia geoscience data",
+  "publisher": "Ministry of Mines and Energy",
+  "country": "NA",
+  "country_name": "Namibia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mme.gov.na/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/na/gsn/geoscience-data/source",
+  "sources/na/gsn/geoscience-data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "namibia-gsn-geoscience-data",
+ "table_slugs": [
+  "table-namibia-gsn-geoscience-data-source",
+  "table-namibia-gsn-geoscience-data-harmonised"
+ ]
+}

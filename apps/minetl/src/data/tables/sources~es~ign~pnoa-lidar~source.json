@@ -1,0 +1,16 @@
+{
+ "id": "sources/es/ign/pnoa-lidar/source",
+ "urn": "urn:minetl:table:sources/es/ign/pnoa-lidar/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "es_ign_pnoa_lidar",
+ "title": "PNOA LiDAR: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-spain-ign-pnoa-lidar-source",
+ "source_slug": "spain-ign-pnoa-lidar"
+}

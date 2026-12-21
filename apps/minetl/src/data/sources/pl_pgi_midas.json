@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "pl_pgi_midas",
+  "path": "pl/pgi/midas",
+  "urn": "urn:minetl:source:pl/pgi/midas",
+  "name": "MIDAS (mineral resources information system)",
+  "publisher": "Polish Geological Institute",
+  "country": "PL",
+  "country_name": "Poland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://geoportal.pgi.gov.pl/midas",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pl/pgi/midas/source",
+  "sources/pl/pgi/midas/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "poland-pgi-midas",
+ "table_slugs": [
+  "table-poland-pgi-midas-source",
+  "table-poland-pgi-midas-harmonised"
+ ]
+}

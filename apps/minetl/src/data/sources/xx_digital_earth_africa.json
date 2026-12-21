@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_digital_earth_africa",
+  "path": "xx/digital/earth-africa",
+  "urn": "urn:minetl:source:xx/digital/earth-africa",
+  "name": "Digital Earth Africa (Landsat/Sentinel analysis-ready data)",
+  "publisher": "Digital Earth Africa",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://www.digitalearthafrica.org/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 (to confirm)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/digital/earth-africa/source",
+  "sources/xx/digital/earth-africa/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-digital-earth-africa",
+ "table_slugs": [
+  "table-global-digital-earth-africa-source",
+  "table-global-digital-earth-africa-harmonised"
+ ]
+}

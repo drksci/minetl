@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "br_sgb_rigeo",
+  "path": "br/sgb/rigeo",
+  "urn": "urn:minetl:source:br/sgb/rigeo",
+  "name": "RIGeo geoscience repository",
+  "publisher": "Servico Geologico do Brasil",
+  "country": "BR",
+  "country_name": "Brazil",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://rigeo.sgb.gov.br/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/br/sgb/rigeo/source",
+  "sources/br/sgb/rigeo/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "brazil-sgb-rigeo",
+ "table_slugs": [
+  "table-brazil-sgb-rigeo-source",
+  "table-brazil-sgb-rigeo-harmonised"
+ ]
+}

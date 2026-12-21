@@ -1,0 +1,16 @@
+{
+ "id": "sources/ca/naml/nami/source",
+ "urn": "urn:minetl:table:sources/ca/naml/nami/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "ca_naml_nami",
+ "title": "National Orphaned/Abandoned Mines Initiative inventory: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-canada-naml-nami-source",
+ "source_slug": "canada-naml-nami"
+}

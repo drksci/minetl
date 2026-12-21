@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_bc_minfile",
+  "path": "ca/bc/minfile",
+  "urn": "urn:minetl:source:ca/bc/minfile",
+  "name": "BC MINFILE mineral occurrence database",
+  "publisher": "BC Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-BC",
+  "admin1_name": "CA-BC",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://minfile.gov.bc.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - British Columbia",
+  "licence_url": "https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/bc/minfile/source",
+  "sources/ca/bc/minfile/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-bc-minfile",
+ "table_slugs": [
+  "table-canada-bc-minfile-source",
+  "table-canada-bc-minfile-harmonised"
+ ]
+}

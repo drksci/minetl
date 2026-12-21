@@ -63,5 +63,6 @@
  ],
  "used_by": [
   "working.remediation_status"
- ]
+ ],
+ "slug": "ontology-remediation-status"
 }

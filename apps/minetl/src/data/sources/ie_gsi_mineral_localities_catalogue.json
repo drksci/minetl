@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ie_gsi_mineral_localities_catalogue",
+  "path": "ie/gsi/mineral-localities-catalogue",
+  "urn": "urn:minetl:source:ie/gsi/mineral-localities-catalogue",
+  "name": "Mineral Localities Ireland (data.gov.ie record)",
+  "publisher": "Geological Survey Ireland",
+  "country": "IE",
+  "country_name": "Ireland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://data.gov.ie/dataset/mineral-localities-ireland-roi-itm",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ie/gsi/mineral-localities-catalogue/source",
+  "sources/ie/gsi/mineral-localities-catalogue/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "ireland-gsi-mineral-localities-catalogue",
+ "table_slugs": [
+  "table-ireland-gsi-mineral-localities-catalogue-source",
+  "table-ireland-gsi-mineral-localities-catalogue-harmonised"
+ ]
+}

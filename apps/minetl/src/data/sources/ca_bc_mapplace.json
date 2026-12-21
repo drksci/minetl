@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_bc_mapplace",
+  "path": "ca/bc/mapplace",
+  "urn": "urn:minetl:source:ca/bc/mapplace",
+  "name": "BC MapPlace GIS services",
+  "publisher": "BC Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-BC",
+  "admin1_name": "CA-BC",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mtonline.gov.bc.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/bc/mapplace/source",
+  "sources/ca/bc/mapplace/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-bc-mapplace",
+ "table_slugs": [
+  "table-canada-bc-mapplace-source",
+  "table-canada-bc-mapplace-harmonised"
+ ]
+}

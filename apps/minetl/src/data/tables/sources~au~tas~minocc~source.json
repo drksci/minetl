@@ -291,5 +291,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-tas-minocc-source",
+ "source_slug": "australia-tas-minocc"
 }

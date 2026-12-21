@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_usgs_critical_minerals_global",
+  "path": "xx/usgs/critical-minerals-global",
+  "urn": "urn:minetl:source:xx/usgs/critical-minerals-global",
+  "name": "Global distribution of selected mines, deposits and districts of critical minerals",
+  "publisher": "US Geological Survey",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.usgs.gov/data/global-distribution-selected-mines-deposits-and-districts-critical-minerals",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/usgs/critical-minerals-global/source",
+  "sources/xx/usgs/critical-minerals-global/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-usgs-critical-minerals-global",
+ "table_slugs": [
+  "table-global-usgs-critical-minerals-global-source",
+  "table-global-usgs-critical-minerals-global-harmonised"
+ ]
+}

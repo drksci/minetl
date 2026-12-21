@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "za_ngi_aerial",
+  "path": "za/ngi/aerial",
+  "urn": "urn:minetl:source:za/ngi/aerial",
+  "name": "Chief Directorate: National Geo-spatial Information",
+  "publisher": "CD:NGI",
+  "country": "ZA",
+  "country_name": "South Africa",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.ngi.gov.za/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/za/ngi/aerial/source",
+  "sources/za/ngi/aerial/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "south-africa-ngi-aerial",
+ "table_slugs": [
+  "table-south-africa-ngi-aerial-source",
+  "table-south-africa-ngi-aerial-harmonised"
+ ]
+}

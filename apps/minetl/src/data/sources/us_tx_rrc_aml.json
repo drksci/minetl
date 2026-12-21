@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_tx_rrc_aml",
+  "path": "us/tx/rrc-aml",
+  "urn": "urn:minetl:source:us/tx/rrc-aml",
+  "name": "Texas Railroad Commission abandoned mine land program",
+  "publisher": "Railroad Commission of Texas",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-TX",
+  "admin1_name": "US-TX",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.rrc.texas.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/tx/rrc-aml/source",
+  "sources/us/tx/rrc-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-tx-rrc-aml",
+ "table_slugs": [
+  "table-united-states-tx-rrc-aml-source",
+  "table-united-states-tx-rrc-aml-harmonised"
+ ]
+}

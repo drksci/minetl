@@ -408,5 +408,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-vic-minsite-source",
+ "source_slug": "australia-vic-minsite"
 }

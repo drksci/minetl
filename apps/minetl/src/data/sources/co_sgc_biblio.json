@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "co_sgc_biblio",
+  "path": "co/sgc/biblio",
+  "urn": "urn:minetl:source:co/sgc/biblio",
+  "name": "SGC Biblioteca digital (Catalogo)",
+  "publisher": "Servicio Geologico Colombiano",
+  "country": "CO",
+  "country_name": "Colombia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www2.sgc.gov.co/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/co/sgc/biblio/source",
+  "sources/co/sgc/biblio/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "colombia-sgc-biblio",
+ "table_slugs": [
+  "table-colombia-sgc-biblio-source",
+  "table-colombia-sgc-biblio-harmonised"
+ ]
+}

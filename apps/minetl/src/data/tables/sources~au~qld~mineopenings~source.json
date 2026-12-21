@@ -95,5 +95,7 @@
     "remediation_status"
    ]
   }
- ]
+ ],
+ "slug": "table-australia-qld-mineopenings-source",
+ "source_slug": "australia-qld-mineopenings"
 }

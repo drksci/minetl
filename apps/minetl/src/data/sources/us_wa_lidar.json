@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_wa_lidar",
+  "path": "us/wa/lidar",
+  "urn": "urn:minetl:source:us/wa/lidar",
+  "name": "Washington DNR Lidar Portal",
+  "publisher": "Washington DNR",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-WA",
+  "admin1_name": "US-WA",
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://lidarportal.dnr.wa.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/wa/lidar/source",
+  "sources/us/wa/lidar/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-wa-lidar",
+ "table_slugs": [
+  "table-united-states-wa-lidar-source",
+  "table-united-states-wa-lidar-harmonised"
+ ]
+}

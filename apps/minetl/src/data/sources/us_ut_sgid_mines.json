@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_ut_sgid_mines",
+  "path": "us/ut/sgid-mines",
+  "urn": "urn:minetl:source:us/ut/sgid-mines",
+  "name": "Utah SGID geoscience and mining layers",
+  "publisher": "Utah Geospatial Resource Center (AGRC)",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-UT",
+  "admin1_name": "US-UT",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://gis.utah.gov/products/sgid/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ut/sgid-mines/source",
+  "sources/us/ut/sgid-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-ut-sgid-mines",
+ "table_slugs": [
+  "table-united-states-ut-sgid-mines-source",
+  "table-united-states-ut-sgid-mines-harmonised"
+ ]
+}

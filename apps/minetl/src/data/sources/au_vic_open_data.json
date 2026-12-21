@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_vic_open_data",
+  "path": "au/vic/open-data",
+  "urn": "urn:minetl:source:au/vic/open-data",
+  "name": "Victorian open data (DataVic)",
+  "publisher": "Victorian Government",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-VIC",
+  "admin1_name": "Victoria",
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://discover.data.vic.gov.au/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 (typical; per dataset)",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/vic/open-data/source",
+  "sources/au/vic/open-data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-vic-open-data",
+ "table_slugs": [
+  "table-australia-vic-open-data-source",
+  "table-australia-vic-open-data-harmonised"
+ ]
+}

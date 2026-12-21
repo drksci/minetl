@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_bgs_geoindex",
+  "path": "gb/bgs/geoindex",
+  "urn": "urn:minetl:source:gb/bgs/geoindex",
+  "name": "BGS GeoIndex onshore (boreholes, mining records, mineral sites)",
+  "publisher": "British Geological Survey",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://mapapps2.bgs.ac.uk/geoindex/home.html",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/bgs/geoindex/source",
+  "sources/gb/bgs/geoindex/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-bgs-geoindex",
+ "table_slugs": [
+  "table-united-kingdom-bgs-geoindex-source",
+  "table-united-kingdom-bgs-geoindex-harmonised"
+ ]
+}

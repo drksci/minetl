@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_ea_lidar_england",
+  "path": "gb/ea/lidar-england",
+  "urn": "urn:minetl:source:gb/ea/lidar-england",
+  "name": "National LIDAR Programme DTM/DSM (England)",
+  "publisher": "Environment Agency",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://environment.data.gov.uk/survey",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "OGL-UK-3.0",
+  "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/ea/lidar-england/source",
+  "sources/gb/ea/lidar-england/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-ea-lidar-england",
+ "table_slugs": [
+  "table-united-kingdom-ea-lidar-england-source",
+  "table-united-kingdom-ea-lidar-england-harmonised"
+ ]
+}

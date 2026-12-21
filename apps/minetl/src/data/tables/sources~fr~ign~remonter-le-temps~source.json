@@ -1,0 +1,16 @@
+{
+ "id": "sources/fr/ign/remonter-le-temps/source",
+ "urn": "urn:minetl:table:sources/fr/ign/remonter-le-temps/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "fr_ign_remonter_le_temps",
+ "title": "Remonter le temps (historic aerial photos and maps): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-france-ign-remonter-le-temps-source",
+ "source_slug": "france-ign-remonter-le-temps"
+}

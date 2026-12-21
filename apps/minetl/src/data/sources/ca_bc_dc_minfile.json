@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_bc_dc_minfile",
+  "path": "ca/bc/dc-minfile",
+  "urn": "urn:minetl:source:ca/bc/dc-minfile",
+  "name": "BC Data Catalogue: MINFILE Mineral Occurrences",
+  "publisher": "Government of British Columbia",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-BC",
+  "admin1_name": "CA-BC",
+  "role": "primary",
+  "protocol": "api",
+  "url": "https://catalogue.data.gov.bc.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - British Columbia",
+  "licence_url": "https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/bc/dc-minfile/source",
+  "sources/ca/bc/dc-minfile/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-bc-dc-minfile",
+ "table_slugs": [
+  "table-canada-bc-dc-minfile-source",
+  "table-canada-bc-dc-minfile-harmonised"
+ ]
+}

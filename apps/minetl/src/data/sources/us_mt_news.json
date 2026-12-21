@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_mt_news",
+  "path": "us/mt/news",
+  "urn": "urn:minetl:source:us/mt/news",
+  "name": "Montana Newspapers",
+  "publisher": "Montana Historical Society",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-MT",
+  "admin1_name": "US-MT",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://montananewspapers.org/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/mt/news/source",
+  "sources/us/mt/news/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-mt-news",
+ "table_slugs": [
+  "table-united-states-mt-news-source",
+  "table-united-states-mt-news-harmonised"
+ ]
+}

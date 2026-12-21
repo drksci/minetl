@@ -1,0 +1,16 @@
+{
+ "id": "sources/us/wv/minemaps/source",
+ "urn": "urn:minetl:table:sources/us/wv/minemaps/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_wv_minemaps",
+ "title": "West Virginia mine map repository: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-states-wv-minemaps-source",
+ "source_slug": "united-states-wv-minemaps"
+}

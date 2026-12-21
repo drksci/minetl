@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "cz_cgs_geology",
+  "path": "cz/cgs/geology",
+  "urn": "urn:minetl:source:cz/cgs/geology",
+  "name": "CGS Geofond (reports and registry)",
+  "publisher": "Czech Geological Survey",
+  "country": "CZ",
+  "country_name": "Czechia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.geology.cz/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cz/cgs/geology/source",
+  "sources/cz/cgs/geology/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "czechia-cgs-geology",
+ "table_slugs": [
+  "table-czechia-cgs-geology-source",
+  "table-czechia-cgs-geology-harmonised"
+ ]
+}

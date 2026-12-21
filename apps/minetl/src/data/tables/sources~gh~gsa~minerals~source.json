@@ -1,0 +1,16 @@
+{
+ "id": "sources/gh/gsa/minerals/source",
+ "urn": "urn:minetl:table:sources/gh/gsa/minerals/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "gh_gsa_minerals",
+ "title": "Ghana Geological Survey Authority minerals data: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-ghana-gsa-minerals-source",
+ "source_slug": "ghana-gsa-minerals"
+}

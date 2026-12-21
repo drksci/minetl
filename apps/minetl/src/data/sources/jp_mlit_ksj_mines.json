@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "jp_mlit_ksj_mines",
+  "path": "jp/mlit/ksj-mines",
+  "urn": "urn:minetl:source:jp/mlit/ksj-mines",
+  "name": "National Land Numerical Information (mine and quarry related layers)",
+  "publisher": "MLIT Japan",
+  "country": "JP",
+  "country_name": "Japan",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "zip",
+  "url": "https://nlftp.mlit.go.jp/ksj/index.html",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "MLIT terms (CC BY 4.0-compatible, to confirm per dataset)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/jp/mlit/ksj-mines/source",
+  "sources/jp/mlit/ksj-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "japan-mlit-ksj-mines",
+ "table_slugs": [
+  "table-japan-mlit-ksj-mines-source",
+  "table-japan-mlit-ksj-mines-harmonised"
+ ]
+}

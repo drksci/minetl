@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_gem_iron_ore_mine_tracker",
+  "path": "xx/gem/iron-ore-mine-tracker",
+  "urn": "urn:minetl:source:xx/gem/iron-ore-mine-tracker",
+  "name": "Global Iron Ore Mine Tracker",
+  "publisher": "Global Energy Monitor",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "csv",
+  "url": "https://globalenergymonitor.org/projects/global-iron-ore-mine-tracker/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/gem/iron-ore-mine-tracker/source",
+  "sources/xx/gem/iron-ore-mine-tracker/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-gem-iron-ore-mine-tracker",
+ "table_slugs": [
+  "table-global-gem-iron-ore-mine-tracker-source",
+  "table-global-gem-iron-ore-mine-tracker-harmonised"
+ ]
+}

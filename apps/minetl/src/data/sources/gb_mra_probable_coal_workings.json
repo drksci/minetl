@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_mra_probable_coal_workings",
+  "path": "gb/mra/probable-coal-workings",
+  "urn": "urn:minetl:source:gb/mra/probable-coal-workings",
+  "name": "Probable coal mine workings",
+  "publisher": "Mining Remediation Authority (Coal Authority)",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.gov.uk/government/publications/coal-mining-data-probable-coal-mine-workings/probable-coal-mine-workings-data-set-user-guide",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "OGL-UK-3.0",
+  "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/mra/probable-coal-workings/source",
+  "sources/gb/mra/probable-coal-workings/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-mra-probable-coal-workings",
+ "table_slugs": [
+  "table-united-kingdom-mra-probable-coal-workings-source",
+  "table-united-kingdom-mra-probable-coal-workings-harmonised"
+ ]
+}

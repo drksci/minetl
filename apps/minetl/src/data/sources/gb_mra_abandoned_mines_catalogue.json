@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_mra_abandoned_mines_catalogue",
+  "path": "gb/mra/abandoned-mines-catalogue",
+  "urn": "urn:minetl:source:gb/mra/abandoned-mines-catalogue",
+  "name": "Abandoned Mines Catalogue (index of abandonment plans)",
+  "publisher": "Mining Remediation Authority (Coal Authority)",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.gov.uk/government/publications/coal-mining-data-abandoned-mines-catalogue/abandoned-mines-catalogue-metadata",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "OGL-UK-3.0",
+  "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/mra/abandoned-mines-catalogue/source",
+  "sources/gb/mra/abandoned-mines-catalogue/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-mra-abandoned-mines-catalogue",
+ "table_slugs": [
+  "table-united-kingdom-mra-abandoned-mines-catalogue-source",
+  "table-united-kingdom-mra-abandoned-mines-catalogue-harmonised"
+ ]
+}

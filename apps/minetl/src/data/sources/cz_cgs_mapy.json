@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "cz_cgs_mapy",
+  "path": "cz/cgs/mapy",
+  "urn": "urn:minetl:source:cz/cgs/mapy",
+  "name": "CGS map portal",
+  "publisher": "CGS",
+  "country": "CZ",
+  "country_name": "Czechia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://mapy.geology.cz/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cz/cgs/mapy/source",
+  "sources/cz/cgs/mapy/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "czechia-cgs-mapy",
+ "table_slugs": [
+  "table-czechia-cgs-mapy-source",
+  "table-czechia-cgs-mapy-harmonised"
+ ]
+}

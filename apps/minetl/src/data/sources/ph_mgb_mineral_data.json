@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ph_mgb_mineral_data",
+  "path": "ph/mgb/mineral-data",
+  "urn": "urn:minetl:source:ph/mgb/mineral-data",
+  "name": "Mines and Geosciences Bureau (mining tenements and mineral resources)",
+  "publisher": "Mines and Geosciences Bureau",
+  "country": "PH",
+  "country_name": "Philippines",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mgb.gov.ph/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ph/mgb/mineral-data/source",
+  "sources/ph/mgb/mineral-data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "philippines-mgb-mineral-data",
+ "table_slugs": [
+  "table-philippines-mgb-mineral-data-source",
+  "table-philippines-mgb-mineral-data-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "de_by_lfu_rohstoffe",
+  "path": "de/by/lfu-rohstoffe",
+  "urn": "urn:minetl:source:de/by/lfu-rohstoffe",
+  "name": "Bayern LfU geology and raw materials",
+  "publisher": "Bayerisches Landesamt fuer Umwelt",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-BY",
+  "admin1_name": "DE-BY",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.lfu.bayern.de/geologie/rohstoffe/index.htm",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/by/lfu-rohstoffe/source",
+  "sources/de/by/lfu-rohstoffe/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "germany-by-lfu-rohstoffe",
+ "table_slugs": [
+  "table-germany-by-lfu-rohstoffe-source",
+  "table-germany-by-lfu-rohstoffe-harmonised"
+ ]
+}

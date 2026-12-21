@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_naml_nami",
+  "path": "ca/naml/nami",
+  "urn": "urn:minetl:source:ca/naml/nami",
+  "name": "National Orphaned/Abandoned Mines Initiative inventory",
+  "publisher": "NOAMI / Natural Resources Canada",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.abandoned-mines.org/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/naml/nami/source",
+  "sources/ca/naml/nami/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-naml-nami",
+ "table_slugs": [
+  "table-canada-naml-nami-source",
+  "table-canada-naml-nami-harmonised"
+ ]
+}

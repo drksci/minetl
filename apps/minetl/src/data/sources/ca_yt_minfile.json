@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_yt_minfile",
+  "path": "ca/yt/minfile",
+  "urn": "urn:minetl:source:ca/yt/minfile",
+  "name": "Yukon MINFILE",
+  "publisher": "Yukon Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-YT",
+  "admin1_name": "CA-YT",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://data.geology.gov.yk.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/yt/minfile/source",
+  "sources/ca/yt/minfile/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-yt-minfile",
+ "table_slugs": [
+  "table-canada-yt-minfile-source",
+  "table-canada-yt-minfile-harmonised"
+ ]
+}

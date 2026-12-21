@@ -1,0 +1,16 @@
+{
+ "id": "sources/xx/landsat/aws/source",
+ "urn": "urn:minetl:table:sources/xx/landsat/aws/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "xx_landsat_aws",
+ "title": "Landsat Collection 2 on AWS (requester pays) / USGS: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-global-landsat-aws-source",
+ "source_slug": "global-landsat-aws"
+}

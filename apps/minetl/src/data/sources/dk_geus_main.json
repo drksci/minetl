@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "dk_geus_main",
+  "path": "dk/geus/main",
+  "urn": "urn:minetl:source:dk/geus/main",
+  "name": "GEUS",
+  "publisher": "GEUS",
+  "country": "DK",
+  "country_name": "Denmark",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.geus.dk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/dk/geus/main/source",
+  "sources/dk/geus/main/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "denmark-geus-main",
+ "table_slugs": [
+  "table-denmark-geus-main-source",
+  "table-denmark-geus-main-harmonised"
+ ]
+}

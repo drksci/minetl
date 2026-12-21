@@ -1,3 +1,4 @@
+import catalog from '../src/data/catalog.json'
 import { describe, expect, it } from 'vitest'
 import { ManifestError, parseManifest, SNAPSHOT } from '../src/lib/manifest'
 import { sourceUrn } from '../src/lib/ids'
@@ -20,7 +21,7 @@ describe('manifest', () => {
     expect(() => parseManifest({ ...MANIFEST, product: 'ama' })).toThrow(/product/)
   })
   it('bundled snapshot covers the catalogue, urns agree with ids.ts, only minocc in progress', () => {
-    expect(SNAPSHOT.sources).toHaveLength(19)
+    expect(SNAPSHOT.sources).toHaveLength(catalog.sources.length)
     for (const s of SNAPSHOT.sources) expect(s.urn).toBe(sourceUrn(s.id))
     expect(SNAPSHOT.sources.filter((s) => s.status === 'in_progress').map((s) => s.id)).toEqual(['au_qld_minocc', 'au_qld_minocc_db'])
   })

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_usgs_corona",
+  "path": "xx/usgs/corona",
+  "urn": "urn:minetl:source:xx/usgs/corona",
+  "name": "USGS declassified satellite imagery (CORONA, ARGON, KH-7, KH-9)",
+  "publisher": "USGS EROS",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-1",
+  "cadence": "frozen",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (USGS)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/usgs/corona/source",
+  "sources/xx/usgs/corona/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-usgs-corona",
+ "table_slugs": [
+  "table-global-usgs-corona-source",
+  "table-global-usgs-corona-harmonised"
+ ]
+}

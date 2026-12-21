@@ -138,5 +138,11 @@
   "raw": 3090,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "slug": "australia-qld-am",
+ "table_slugs": [
+  "table-australia-qld-am-source",
+  "table-australia-qld-am-harmonised",
+  "table-australia-qld-am-harmonised-features"
+ ]
 }

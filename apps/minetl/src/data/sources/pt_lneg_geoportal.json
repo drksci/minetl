@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "pt_lneg_geoportal",
+  "path": "pt/lneg/geoportal",
+  "urn": "urn:minetl:source:pt/lneg/geoportal",
+  "name": "LNEG geoportal",
+  "publisher": "LNEG",
+  "country": "PT",
+  "country_name": "Portugal",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://geoportal.lneg.pt/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pt/lneg/geoportal/source",
+  "sources/pt/lneg/geoportal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "portugal-lneg-geoportal",
+ "table_slugs": [
+  "table-portugal-lneg-geoportal-source",
+  "table-portugal-lneg-geoportal-harmonised"
+ ]
+}

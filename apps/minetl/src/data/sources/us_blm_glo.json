@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_blm_glo",
+  "path": "us/blm/glo",
+  "urn": "urn:minetl:source:us/blm/glo",
+  "name": "BLM General Land Office Records",
+  "publisher": "Bureau of Land Management",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://glorecords.blm.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/blm/glo/source",
+  "sources/us/blm/glo/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-blm-glo",
+ "table_slugs": [
+  "table-united-states-blm-glo-source",
+  "table-united-states-blm-glo-harmonised"
+ ]
+}

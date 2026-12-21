@@ -1,0 +1,16 @@
+{
+ "id": "sources/us/oh/odnr-aml/source",
+ "urn": "urn:minetl:table:sources/us/oh/odnr-aml/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_oh_odnr_aml",
+ "title": "Ohio abandoned mine land inventory: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-states-oh-odnr-aml-source",
+ "source_slug": "united-states-oh-odnr-aml"
+}

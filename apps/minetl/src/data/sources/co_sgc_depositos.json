@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "co_sgc_depositos",
+  "path": "co/sgc/depositos",
+  "urn": "urn:minetl:source:co/sgc/depositos",
+  "name": "Colombian Geological Survey mineral data (SIMCO / SGC)",
+  "publisher": "Servicio Geologico Colombiano",
+  "country": "CO",
+  "country_name": "Colombia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.sgc.gov.co/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/co/sgc/depositos/source",
+  "sources/co/sgc/depositos/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "colombia-sgc-depositos",
+ "table_slugs": [
+  "table-colombia-sgc-depositos-source",
+  "table-colombia-sgc-depositos-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "pl_dane_gov",
+  "path": "pl/dane/gov",
+  "urn": "urn:minetl:source:pl/dane/gov",
+  "name": "dane.gov.pl open data portal",
+  "publisher": "Chancellery of the Prime Minister",
+  "country": "PL",
+  "country_name": "Poland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://dane.gov.pl/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pl/dane/gov/source",
+  "sources/pl/dane/gov/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "poland-dane-gov",
+ "table_slugs": [
+  "table-poland-dane-gov-source",
+  "table-poland-dane-gov-harmonised"
+ ]
+}

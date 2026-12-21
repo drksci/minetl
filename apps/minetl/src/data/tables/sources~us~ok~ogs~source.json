@@ -1,0 +1,16 @@
+{
+ "id": "sources/us/ok/ogs/source",
+ "urn": "urn:minetl:table:sources/us/ok/ogs/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_ok_ogs",
+ "title": "Oklahoma Geological Survey mineral and mine data: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-states-ok-ogs-source",
+ "source_slug": "united-states-ok-ogs"
+}

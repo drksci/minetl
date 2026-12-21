@@ -1,0 +1,16 @@
+{
+ "id": "sources/gb/mra/mine-plans/source",
+ "urn": "urn:minetl:table:sources/gb/mra/mine-plans/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "gb_mra_mine_plans",
+ "title": "Coal mine abandonment plans (120,000+ scans): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-kingdom-mra-mine-plans-source",
+ "source_slug": "united-kingdom-mra-mine-plans"
+}

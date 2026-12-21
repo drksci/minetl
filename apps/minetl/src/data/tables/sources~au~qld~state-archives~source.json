@@ -1,0 +1,16 @@
+{
+ "id": "sources/au/qld/state-archives/source",
+ "urn": "urn:minetl:table:sources/au/qld/state-archives/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_qld_state_archives",
+ "title": "Queensland State Archives: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-australia-qld-state-archives-source",
+ "source_slug": "australia-qld-state-archives"
+}

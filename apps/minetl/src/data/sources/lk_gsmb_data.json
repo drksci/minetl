@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "lk_gsmb_data",
+  "path": "lk/gsmb/data",
+  "urn": "urn:minetl:source:lk/gsmb/data",
+  "name": "Geological Survey and Mines Bureau Sri Lanka",
+  "publisher": "GSMB",
+  "country": "LK",
+  "country_name": "Sri Lanka",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.gsmb.gov.lk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/lk/gsmb/data/source",
+  "sources/lk/gsmb/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "sri-lanka-gsmb-data",
+ "table_slugs": [
+  "table-sri-lanka-gsmb-data-source",
+  "table-sri-lanka-gsmb-data-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_on_afri",
+  "path": "ca/on/afri",
+  "urn": "urn:minetl:source:ca/on/afri",
+  "name": "Ontario Assessment File Research Image (AFRI)",
+  "publisher": "Ontario Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-ON",
+  "admin1_name": "CA-ON",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.geologyontario.mndm.gov.on.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/on/afri/source",
+  "sources/ca/on/afri/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-on-afri",
+ "table_slugs": [
+  "table-canada-on-afri-source",
+  "table-canada-on-afri-harmonised"
+ ]
+}

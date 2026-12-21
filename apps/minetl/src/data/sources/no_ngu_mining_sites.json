@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "no_ngu_mining_sites",
+  "path": "no/ngu/mining-sites",
+  "urn": "urn:minetl:source:no/ngu/mining-sites",
+  "name": "Former mining activity sites (Geonorge record)",
+  "publisher": "NGU via Geonorge",
+  "country": "NO",
+  "country_name": "Norway",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "wms",
+  "url": "https://geonorge.no/geonetworktest/srv/api/records/424ae763-1a82-4c2a-aaa7-e90ed5dc30ec",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "NLOD-2.0",
+  "licence_url": "https://data.norge.no/nlod/en/2.0",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/no/ngu/mining-sites/source",
+  "sources/no/ngu/mining-sites/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "norway-ngu-mining-sites",
+ "table_slugs": [
+  "table-norway-ngu-mining-sites-source",
+  "table-norway-ngu-mining-sites-harmonised"
+ ]
+}

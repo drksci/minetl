@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "es_igme_arcgis",
+  "path": "es/igme/arcgis",
+  "urn": "urn:minetl:source:es/igme/arcgis",
+  "name": "IGME ArcGIS REST services",
+  "publisher": "Instituto Geologico y Minero de Espana",
+  "country": "ES",
+  "country_name": "Spain",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://mapas.igme.es/gis/rest/services",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/es/igme/arcgis/source",
+  "sources/es/igme/arcgis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "spain-igme-arcgis",
+ "table_slugs": [
+  "table-spain-igme-arcgis-source",
+  "table-spain-igme-arcgis-harmonised"
+ ]
+}

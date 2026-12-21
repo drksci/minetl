@@ -169,5 +169,11 @@
   "raw": 192523,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "slug": "australia-wa-wabmines",
+ "table_slugs": [
+  "table-australia-wa-wabmines-source",
+  "table-australia-wa-wabmines-harmonised",
+  "table-australia-wa-wabmines-harmonised-features"
+ ]
 }

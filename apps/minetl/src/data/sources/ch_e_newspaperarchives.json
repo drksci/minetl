@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ch_e_newspaperarchives",
+  "path": "ch/e/newspaperarchives",
+  "urn": "urn:minetl:source:ch/e/newspaperarchives",
+  "name": "e-newspaperarchives.ch",
+  "publisher": "Swiss National Library",
+  "country": "CH",
+  "country_name": "Switzerland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.e-newspaperarchives.ch/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ch/e/newspaperarchives/source",
+  "sources/ch/e/newspaperarchives/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "switzerland-e-newspaperarchives",
+ "table_slugs": [
+  "table-switzerland-e-newspaperarchives-source",
+  "table-switzerland-e-newspaperarchives-harmonised"
+ ]
+}

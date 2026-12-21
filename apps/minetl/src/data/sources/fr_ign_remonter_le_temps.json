@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "fr_ign_remonter_le_temps",
+  "path": "fr/ign/remonter-le-temps",
+  "urn": "urn:minetl:source:fr/ign/remonter-le-temps",
+  "name": "Remonter le temps (historic aerial photos and maps)",
+  "publisher": "IGN",
+  "country": "FR",
+  "country_name": "France",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://remonterletemps.ign.fr/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Licence Ouverte 2.0 (Etalab)",
+  "licence_url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fr/ign/remonter-le-temps/source",
+  "sources/fr/ign/remonter-le-temps/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "france-ign-remonter-le-temps",
+ "table_slugs": [
+  "table-france-ign-remonter-le-temps-source",
+  "table-france-ign-remonter-le-temps-harmonised"
+ ]
+}

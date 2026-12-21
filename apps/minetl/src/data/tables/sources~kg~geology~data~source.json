@@ -1,0 +1,16 @@
+{
+ "id": "sources/kg/geology/data/source",
+ "urn": "urn:minetl:table:sources/kg/geology/data/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "kg_geology_data",
+ "title": "Kyrgyz geology agency: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-kyrgyzstan-geology-data-source",
+ "source_slug": "kyrgyzstan-geology-data"
+}

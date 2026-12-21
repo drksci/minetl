@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_hansen_gfc",
+  "path": "xx/hansen/gfc",
+  "urn": "urn:minetl:source:xx/hansen/gfc",
+  "name": "Global Forest Change (Hansen et al.)",
+  "publisher": "University of Maryland / Google",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2023-v1.11/download.html",
+  "cadence": "annual",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/hansen/gfc/source",
+  "sources/xx/hansen/gfc/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-hansen-gfc",
+ "table_slugs": [
+  "table-global-hansen-gfc-source",
+  "table-global-hansen-gfc-harmonised"
+ ]
+}

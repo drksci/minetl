@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_nls_os_maps",
+  "path": "gb/nls/os-maps",
+  "urn": "urn:minetl:source:gb/nls/os-maps",
+  "name": "NLS Ordnance Survey and historic maps, georeferenced",
+  "publisher": "National Library of Scotland",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://maps.nls.uk/geo/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/nls/os-maps/source",
+  "sources/gb/nls/os-maps/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-nls-os-maps",
+ "table_slugs": [
+  "table-united-kingdom-nls-os-maps-source",
+  "table-united-kingdom-nls-os-maps-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_onegeology_portal",
+  "path": "xx/onegeology/portal",
+  "urn": "urn:minetl:source:xx/onegeology/portal",
+  "name": "OneGeology global geological map services",
+  "publisher": "OneGeology / national geological surveys",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.onegeology.org/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/onegeology/portal/source",
+  "sources/xx/onegeology/portal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-onegeology-portal",
+ "table_slugs": [
+  "table-global-onegeology-portal-source",
+  "table-global-onegeology-portal-harmonised"
+ ]
+}

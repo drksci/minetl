@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_wa_dnr_aml",
+  "path": "us/wa/dnr-aml",
+  "urn": "urn:minetl:source:us/wa/dnr-aml",
+  "name": "Washington DNR abandoned mine lands",
+  "publisher": "Washington Department of Natural Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-WA",
+  "admin1_name": "US-WA",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.dnr.wa.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/wa/dnr-aml/source",
+  "sources/us/wa/dnr-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-wa-dnr-aml",
+ "table_slugs": [
+  "table-united-states-wa-dnr-aml-source",
+  "table-united-states-wa-dnr-aml-harmonised"
+ ]
+}

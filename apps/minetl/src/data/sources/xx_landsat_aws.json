@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_landsat_aws",
+  "path": "xx/landsat/aws",
+  "urn": "urn:minetl:source:xx/landsat/aws",
+  "name": "Landsat Collection 2 on AWS (requester pays) / USGS",
+  "publisher": "USGS",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://registry.opendata.aws/usgs-landsat/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (USGS)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/landsat/aws/source",
+  "sources/xx/landsat/aws/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-landsat-aws",
+ "table_slugs": [
+  "table-global-landsat-aws-source",
+  "table-global-landsat-aws-harmonised"
+ ]
+}

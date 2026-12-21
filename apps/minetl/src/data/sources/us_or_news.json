@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_or_news",
+  "path": "us/or/news",
+  "urn": "urn:minetl:source:us/or/news",
+  "name": "Historic Oregon Newspapers",
+  "publisher": "University of Oregon",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-OR",
+  "admin1_name": "US-OR",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://oregonnews.uoregon.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/or/news/source",
+  "sources/us/or/news/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-or-news",
+ "table_slugs": [
+  "table-united-states-or-news-source",
+  "table-united-states-or-news-harmonised"
+ ]
+}

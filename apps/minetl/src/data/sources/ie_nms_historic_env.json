@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ie_nms_historic_env",
+  "path": "ie/nms/historic-env",
+  "urn": "urn:minetl:source:ie/nms/historic-env",
+  "name": "Historic Environment Viewer / SMR",
+  "publisher": "National Monuments Service",
+  "country": "IE",
+  "country_name": "Ireland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://webapps.archaeology.ie/historicenvironment/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ie/nms/historic-env/source",
+  "sources/ie/nms/historic-env/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "ireland-nms-historic-env",
+ "table_slugs": [
+  "table-ireland-nms-historic-env-source",
+  "table-ireland-nms-historic-env-harmonised"
+ ]
+}

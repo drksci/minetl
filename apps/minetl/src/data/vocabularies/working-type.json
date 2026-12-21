@@ -811,5 +811,6 @@
  "used_by": [
   "site.working_types",
   "working.working_type"
- ]
+ ],
+ "slug": "ontology-working-type"
 }

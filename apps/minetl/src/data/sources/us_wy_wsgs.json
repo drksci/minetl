@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_wy_wsgs",
+  "path": "us/wy/wsgs",
+  "urn": "urn:minetl:source:us/wy/wsgs",
+  "name": "Wyoming State Geological Survey mineral data",
+  "publisher": "Wyoming State Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-WY",
+  "admin1_name": "US-WY",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.wsgs.wyo.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/wy/wsgs/source",
+  "sources/us/wy/wsgs/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-wy-wsgs",
+ "table_slugs": [
+  "table-united-states-wy-wsgs-source",
+  "table-united-states-wy-wsgs-harmonised"
+ ]
+}

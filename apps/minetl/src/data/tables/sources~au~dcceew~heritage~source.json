@@ -1,0 +1,16 @@
+{
+ "id": "sources/au/dcceew/heritage/source",
+ "urn": "urn:minetl:table:sources/au/dcceew/heritage/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_dcceew_heritage",
+ "title": "Australian Heritage Database: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-australia-dcceew-heritage-source",
+ "source_slug": "australia-dcceew-heritage"
+}

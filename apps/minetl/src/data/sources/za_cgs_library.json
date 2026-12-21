@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "za_cgs_library",
+  "path": "za/cgs/library",
+  "urn": "urn:minetl:source:za/cgs/library",
+  "name": "CGS data catalogue and library",
+  "publisher": "Council for Geoscience",
+  "country": "ZA",
+  "country_name": "South Africa",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.geoscience.org.za/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/za/cgs/library/source",
+  "sources/za/cgs/library/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "south-africa-cgs-library",
+ "table_slugs": [
+  "table-south-africa-cgs-library-source",
+  "table-south-africa-cgs-library-harmonised"
+ ]
+}

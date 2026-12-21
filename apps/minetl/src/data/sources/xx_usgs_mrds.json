@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_usgs_mrds",
+  "path": "xx/usgs/mrds",
+  "urn": "urn:minetl:source:xx/usgs/mrds",
+  "name": "USGS Mineral Resources Data System (MRDS), world records",
+  "publisher": "US Geological Survey",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://mrdata.usgs.gov/mrds/",
+  "cadence": "frozen (no longer updated)",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/usgs/mrds/source",
+  "sources/xx/usgs/mrds/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-usgs-mrds",
+ "table_slugs": [
+  "table-global-usgs-mrds-source",
+  "table-global-usgs-mrds-harmonised"
+ ]
+}

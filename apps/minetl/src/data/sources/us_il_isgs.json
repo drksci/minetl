@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_il_isgs",
+  "path": "us/il/isgs",
+  "urn": "urn:minetl:source:us/il/isgs",
+  "name": "Illinois State Geological Survey mine data",
+  "publisher": "Illinois State Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-IL",
+  "admin1_name": "US-IL",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://isgs.illinois.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/il/isgs/source",
+  "sources/us/il/isgs/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-il-isgs",
+ "table_slugs": [
+  "table-united-states-il-isgs-source",
+  "table-united-states-il-isgs-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_mra_shallow_coal_workings",
+  "path": "gb/mra/shallow-coal-workings",
+  "urn": "urn:minetl:source:gb/mra/shallow-coal-workings",
+  "name": "Shallow coal workings",
+  "publisher": "Mining Remediation Authority (Coal Authority)",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.gov.uk/government/publications/coal-mining-data-past-shallow-coal-mine-workings/shallow-coal-workings-dataset-user-guide",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "OGL-UK-3.0",
+  "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/mra/shallow-coal-workings/source",
+  "sources/gb/mra/shallow-coal-workings/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-mra-shallow-coal-workings",
+ "table_slugs": [
+  "table-united-kingdom-mra-shallow-coal-workings-source",
+  "table-united-kingdom-mra-shallow-coal-workings-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_ia_archive",
+  "path": "us/ia/archive",
+  "urn": "urn:minetl:source:us/ia/archive",
+  "name": "Internet Archive texts (mining reports)",
+  "publisher": "Internet Archive",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://archive.org/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Varies by item",
+  "licence_url": "https://archive.org/about/terms.php",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ia/archive/source",
+  "sources/us/ia/archive/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-ia-archive",
+ "table_slugs": [
+  "table-united-states-ia-archive-source",
+  "table-united-states-ia-archive-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_az_azgs",
+  "path": "us/az/azgs",
+  "urn": "urn:minetl:source:us/az/azgs",
+  "name": "Arizona Geological Survey mineral and mine data",
+  "publisher": "Arizona Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-AZ",
+  "admin1_name": "US-AZ",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://azgs.arizona.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/az/azgs/source",
+  "sources/us/az/azgs/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-az-azgs",
+ "table_slugs": [
+  "table-united-states-az-azgs-source",
+  "table-united-states-az-azgs-harmonised"
+ ]
+}

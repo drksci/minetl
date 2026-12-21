@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_bc_lidar",
+  "path": "ca/bc/lidar",
+  "urn": "urn:minetl:source:ca/bc/lidar",
+  "name": "LidarBC",
+  "publisher": "Government of British Columbia",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-BC",
+  "admin1_name": "CA-BC",
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://www2.gov.bc.ca/gov/content/data/geographic-data-services/lidarbc",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - British Columbia",
+  "licence_url": "https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/bc/lidar/source",
+  "sources/ca/bc/lidar/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-bc-lidar",
+ "table_slugs": [
+  "table-canada-bc-lidar-source",
+  "table-canada-bc-lidar-harmonised"
+ ]
+}

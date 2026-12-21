@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "de_ni_lbeg",
+  "path": "de/ni/lbeg",
+  "urn": "urn:minetl:source:de/ni/lbeg",
+  "name": "LBEG mining and raw-materials data",
+  "publisher": "Landesamt fuer Bergbau, Energie und Geologie",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-NI",
+  "admin1_name": "DE-NI",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.lbeg.niedersachsen.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/ni/lbeg/source",
+  "sources/de/ni/lbeg/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "germany-ni-lbeg",
+ "table_slugs": [
+  "table-germany-ni-lbeg-source",
+  "table-germany-ni-lbeg-harmonised"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "id": "sources/za/cgs/mineral-resources/source",
+ "urn": "urn:minetl:table:sources/za/cgs/mineral-resources/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "za_cgs_mineral_resources",
+ "title": "RSA mineral resources (metallogenic commodity points and mineral lines): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-south-africa-cgs-mineral-resources-source",
+ "source_slug": "south-africa-cgs-mineral-resources"
+}

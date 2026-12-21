@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_tas_list_open_data",
+  "path": "au/tas/list-open-data",
+  "urn": "urn:minetl:source:au/tas/list-open-data",
+  "name": "LIST open data (Tasmania)",
+  "publisher": "Tasmanian Government",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-TAS",
+  "admin1_name": "Tasmania",
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://listdata.thelist.tas.gov.au/open-data",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 (typical)",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/tas/list-open-data/source",
+  "sources/au/tas/list-open-data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-tas-list-open-data",
+ "table_slugs": [
+  "table-australia-tas-list-open-data-source",
+  "table-australia-tas-list-open-data-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_or_lidar",
+  "path": "us/or/lidar",
+  "urn": "urn:minetl:source:us/or/lidar",
+  "name": "Oregon Lidar (DOGAMI)",
+  "publisher": "Oregon DOGAMI",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-OR",
+  "admin1_name": "US-OR",
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://www.oregongeology.org/lidar/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/or/lidar/source",
+  "sources/us/or/lidar/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-or-lidar",
+ "table_slugs": [
+  "table-united-states-or-lidar-source",
+  "table-united-states-or-lidar-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "id_esdm_geoportal",
+  "path": "id/esdm/geoportal",
+  "urn": "urn:minetl:source:id/esdm/geoportal",
+  "name": "ESDM One Map / Geoportal (mining business areas)",
+  "publisher": "Ministry of Energy and Mineral Resources",
+  "country": "ID",
+  "country_name": "Indonesia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://geoportal.esdm.go.id/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/id/esdm/geoportal/source",
+  "sources/id/esdm/geoportal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "indonesia-esdm-geoportal",
+ "table_slugs": [
+  "table-indonesia-esdm-geoportal-source",
+  "table-indonesia-esdm-geoportal-harmonised"
+ ]
+}

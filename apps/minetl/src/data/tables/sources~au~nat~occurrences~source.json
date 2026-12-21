@@ -174,5 +174,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-nat-occurrences-source",
+ "source_slug": "australia-nat-occurrences"
 }

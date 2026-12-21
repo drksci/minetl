@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "fr_bnf_gallica",
+  "path": "fr/bnf/gallica",
+  "urn": "urn:minetl:source:fr/bnf/gallica",
+  "name": "Gallica digital library (newspapers, maps)",
+  "publisher": "Bibliotheque nationale de France",
+  "country": "FR",
+  "country_name": "France",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://gallica.bnf.fr/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fr/bnf/gallica/source",
+  "sources/fr/bnf/gallica/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "france-bnf-gallica",
+ "table_slugs": [
+  "table-france-bnf-gallica-source",
+  "table-france-bnf-gallica-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_nv_nbmg_mines",
+  "path": "us/nv/nbmg-mines",
+  "urn": "urn:minetl:source:us/nv/nbmg-mines",
+  "name": "Nevada Bureau of Mines and Geology mines and mineral data",
+  "publisher": "Nevada Bureau of Mines and Geology",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-NV",
+  "admin1_name": "US-NV",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://nbmg.unr.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/nv/nbmg-mines/source",
+  "sources/us/nv/nbmg-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-nv-nbmg-mines",
+ "table_slugs": [
+  "table-united-states-nv-nbmg-mines-source",
+  "table-united-states-nv-nbmg-mines-harmonised"
+ ]
+}

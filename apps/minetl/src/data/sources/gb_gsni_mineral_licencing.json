@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_gsni_mineral_licencing",
+  "path": "gb/gsni/mineral-licencing",
+  "urn": "urn:minetl:source:gb/gsni/mineral-licencing",
+  "name": "GSNI GeoIndex mineral licensing (NI)",
+  "publisher": "Geological Survey of Northern Ireland",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": "GB-NIR",
+  "admin1_name": "GB-NIR",
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.data.gov.uk/dataset/f158e84d-d2cc-4f11-87e1-1a34d3b172bb/gsni-geoindex-mineral-licencing",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "OGL-UK-3.0",
+  "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/gsni/mineral-licencing/source",
+  "sources/gb/gsni/mineral-licencing/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-gsni-mineral-licencing",
+ "table_slugs": [
+  "table-united-kingdom-gsni-mineral-licencing-source",
+  "table-united-kingdom-gsni-mineral-licencing-harmonised"
+ ]
+}

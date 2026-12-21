@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "nz_gns_germ",
+  "path": "nz/gns/germ",
+  "urn": "urn:minetl:source:nz/gns/germ",
+  "name": "Geological Resource Map of New Zealand (GERM)",
+  "publisher": "GNS Science",
+  "country": "NZ",
+  "country_name": "New Zealand",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://catalogue.data.govt.nz/dataset/new-zealand-geological-resource-map-germ",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "GNS Science terms (personal, non-exclusive licence)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/nz/gns/germ/source",
+  "sources/nz/gns/germ/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "new-zealand-gns-germ",
+ "table_slugs": [
+  "table-new-zealand-gns-germ-source",
+  "table-new-zealand-gns-germ-harmonised"
+ ]
+}

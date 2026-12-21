@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "se_sgu_oppnadata",
+  "path": "se/sgu/oppnadata",
+  "urn": "urn:minetl:source:se/sgu/oppnadata",
+  "name": "SGU open data APIs (mineral data)",
+  "publisher": "Geological Survey of Sweden",
+  "country": "SE",
+  "country_name": "Sweden",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "ogc_api",
+  "url": "https://api.sgu.se/oppnadata/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/se/sgu/oppnadata/source",
+  "sources/se/sgu/oppnadata/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "sweden-sgu-oppnadata",
+ "table_slugs": [
+  "table-sweden-sgu-oppnadata-source",
+  "table-sweden-sgu-oppnadata-harmonised"
+ ]
+}

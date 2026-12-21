@@ -1,0 +1,16 @@
+{
+ "id": "sources/cz/cgs/mapy/source",
+ "urn": "urn:minetl:table:sources/cz/cgs/mapy/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "cz_cgs_mapy",
+ "title": "CGS map portal: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-czechia-cgs-mapy-source",
+ "source_slug": "czechia-cgs-mapy"
+}

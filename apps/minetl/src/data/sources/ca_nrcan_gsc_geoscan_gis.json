@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_nrcan_gsc_geoscan_gis",
+  "path": "ca/nrcan/gsc-geoscan-gis",
+  "urn": "urn:minetl:source:ca/nrcan/gsc-geoscan-gis",
+  "name": "GSC geoscience data repository",
+  "publisher": "Geological Survey of Canada",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://gdr.agg.nrcan.gc.ca/gdrdap/dap/search-eng.php",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Canada",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nrcan/gsc-geoscan-gis/source",
+  "sources/ca/nrcan/gsc-geoscan-gis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-nrcan-gsc-geoscan-gis",
+ "table_slugs": [
+  "table-canada-nrcan-gsc-geoscan-gis-source",
+  "table-canada-nrcan-gsc-geoscan-gis-harmonised"
+ ]
+}

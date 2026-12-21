@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_bc_archives",
+  "path": "ca/bc/archives",
+  "urn": "urn:minetl:source:ca/bc/archives",
+  "name": "Royal BC Museum BC Archives",
+  "publisher": "Royal BC Museum",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-BC",
+  "admin1_name": "CA-BC",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://search-bcarchives.royalbcmuseum.bc.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/bc/archives/source",
+  "sources/ca/bc/archives/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-bc-archives",
+ "table_slugs": [
+  "table-canada-bc-archives-source",
+  "table-canada-bc-archives-harmonised"
+ ]
+}

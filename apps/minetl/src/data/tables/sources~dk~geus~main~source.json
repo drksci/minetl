@@ -1,0 +1,16 @@
+{
+ "id": "sources/dk/geus/main/source",
+ "urn": "urn:minetl:table:sources/dk/geus/main/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "dk_geus_main",
+ "title": "GEUS: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-denmark-geus-main-source",
+ "source_slug": "denmark-geus-main"
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "de_nw_opengeodata",
+  "path": "de/nw/opengeodata",
+  "urn": "urn:minetl:source:de/nw/opengeodata",
+  "name": "OpenGeodata.NRW (DGM1, historic maps, ortho)",
+  "publisher": "Bezirksregierung Koeln, Geobasis NRW",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.opengeodata.nrw.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "DL-DE-Zero-2.0",
+  "licence_url": "https://www.govdata.de/dl-de/zero-2-0",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/nw/opengeodata/source",
+  "sources/de/nw/opengeodata/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "germany-nw-opengeodata",
+ "table_slugs": [
+  "table-germany-nw-opengeodata-source",
+  "table-germany-nw-opengeodata-harmonised"
+ ]
+}

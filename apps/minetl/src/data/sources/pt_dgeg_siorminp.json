@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "pt_dgeg_siorminp",
+  "path": "pt/dgeg/siorminp",
+  "urn": "urn:minetl:source:pt/dgeg/siorminp",
+  "name": "SIORMINP (mineral resources information system)",
+  "publisher": "Direcao-Geral de Energia e Geologia",
+  "country": "PT",
+  "country_name": "Portugal",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://siorminp.dgeg.gov.pt/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pt/dgeg/siorminp/source",
+  "sources/pt/dgeg/siorminp/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "portugal-dgeg-siorminp",
+ "table_slugs": [
+  "table-portugal-dgeg-siorminp-source",
+  "table-portugal-dgeg-siorminp-harmonised"
+ ]
+}

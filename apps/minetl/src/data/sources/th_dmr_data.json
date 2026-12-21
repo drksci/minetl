@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "th_dmr_data",
+  "path": "th/dmr/data",
+  "urn": "urn:minetl:source:th/dmr/data",
+  "name": "Thailand Department of Mineral Resources",
+  "publisher": "Department of Mineral Resources",
+  "country": "TH",
+  "country_name": "Thailand",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.dmr.go.th/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/th/dmr/data/source",
+  "sources/th/dmr/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "thailand-dmr-data",
+ "table_slugs": [
+  "table-thailand-dmr-data-source",
+  "table-thailand-dmr-data-harmonised"
+ ]
+}

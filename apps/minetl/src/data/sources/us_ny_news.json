@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "us_ny_news",
+  "path": "us/ny/news",
+  "urn": "urn:minetl:source:us/ny/news",
+  "name": "NYS Historic Newspapers",
+  "publisher": "NYS Historic Newspapers",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-NY",
+  "admin1_name": "US-NY",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://nyshistoricnewspapers.org/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ny/news/source",
+  "sources/us/ny/news/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-states-ny-news",
+ "table_slugs": [
+  "table-united-states-ny-news-source",
+  "table-united-states-ny-news-harmonised"
+ ]
+}

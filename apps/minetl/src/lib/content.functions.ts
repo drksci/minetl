@@ -3,44 +3,55 @@
 import { createServerFn } from '@tanstack/react-start'
 import catalogJson from '@/data/catalog.json'
 import ontologyJson from '@/data/ontology.json'
-import type { Catalog, Ontology, SourceDoc, TableDoc, Vocabulary } from './types'
+import { PAGES as pages } from './pages.server'
+import type { Catalog, Ontology, Page, SourceDoc, TableDoc, Vocabulary } from './types'
+
+const catalog = catalogJson as unknown as Catalog
+const ontology = ontologyJson as unknown as Ontology
 
 const vocabularies = import.meta.glob<Vocabulary>('../data/vocabularies/*.json', { import: 'default' })
 const tables = import.meta.glob<TableDoc>('../data/tables/*.json', { import: 'default' })
 const sources = import.meta.glob<SourceDoc>('../data/sources/*.json', { import: 'default' })
 
-const SAFE = /^[a-z0-9~_-]+$/
 async function pick<T>(files: Record<string, () => Promise<T>>, dir: string, key: string): Promise<T | null> {
-  if (!SAFE.test(key)) return null
   const f = files[`../data/${dir}/${key}.json`]
   return f ? await f() : null
 }
 
-export const getCatalog = createServerFn({ method: 'GET' }).handler(async () => catalogJson as unknown as Catalog)
+export const getCatalog = createServerFn({ method: 'GET' }).handler(async () => catalog)
 
-export const getOntology = createServerFn({ method: 'GET' }).handler(async () => ontologyJson as unknown as Ontology)
+export const getOntology = createServerFn({ method: 'GET' }).handler(async () => ontology)
 
-export const getVocabulary = createServerFn({ method: 'GET' })
-  .validator((id: string) => id)
-  .handler(({ data }) => pick(vocabularies, 'vocabularies', data))
-
-/** A table by its URN id (`sources/au/qld/minocc/harmonised`). */
-export const getTable = createServerFn({ method: 'GET' })
-  .validator((id: string) => id)
-  .handler(({ data }) => pick(tables, 'tables', data.replaceAll('/', '~')))
-
-/** A source by its machine id (`au_qld_minocc`). */
-export const getSource = createServerFn({ method: 'GET' })
-  .validator((id: string) => id)
-  .handler(({ data }) => pick(sources, 'sources', data))
+/** The page at /dossier/minetl/<slug>, or null when no page has that slug. */
+export const getPage = createServerFn({ method: 'GET' })
+  .validator((slug: string) => slug)
+  .handler(async ({ data }): Promise<Page | null> => {
+    const ref = Object.hasOwn(pages, data) ? pages[data] : undefined
+    if (!ref) return null
+    switch (ref.kind) {
+      case 'source': {
+        const doc = await pick(sources, 'sources', ref.key)
+        return doc && { kind: 'source', doc }
+      }
+      case 'table': {
+        const doc = await pick(tables, 'tables', ref.key.replaceAll('/', '~'))
+        return doc && { kind: 'table', doc }
+      }
+      case 'vocabulary': {
+        const doc = await pick(vocabularies, 'vocabularies', ref.key)
+        return doc && { kind: 'vocabulary', doc }
+      }
+      case 'dataset': {
+        const d = catalog.datasets.find((x) => x.repo === ref.key)
+        return d ? { kind: 'dataset', doc: { ...d, tables: catalog.tables.filter((t) => `urn:minetl:dataset:${t.dataset}` === d.urn) } } : null
+      }
+    }
+  })
 
 /** What the index needs of the ontology, without the attribute detail. */
-export const getOntologySummary = createServerFn({ method: 'GET' }).handler(async () => {
-  const o = ontologyJson as unknown as Ontology
-  return {
-    entities: o.entities.map((e) => ({ id: e.id, label: e.label, attributes: e.attributes.length })),
-    relations: o.relations.length,
-    vocabularies: o.vocabularies.map((v) => ({ id: v.id, urn_id: v.urn_id, label: v.label, terms: v.terms })),
-    provenance: o.provenance,
-  }
-})
+export const getOntologySummary = createServerFn({ method: 'GET' }).handler(async () => ({
+  entities: ontology.entities.map((e) => ({ id: e.id, label: e.label, attributes: e.attributes.length })),
+  relations: ontology.relations.length,
+  vocabularies: ontology.vocabularies.map((v) => ({ id: v.id, urn_id: v.urn_id, slug: v.slug, label: v.label, terms: v.terms })),
+  provenance: ontology.provenance,
+}))

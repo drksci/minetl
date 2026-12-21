@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ma_onhym_mining",
+  "path": "ma/onhym/mining",
+  "urn": "urn:minetl:source:ma/onhym/mining",
+  "name": "ONHYM Morocco mining data",
+  "publisher": "ONHYM",
+  "country": "MA",
+  "country_name": "Morocco",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.onhym.com/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ma/onhym/mining/source",
+  "sources/ma/onhym/mining/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "morocco-onhym-mining",
+ "table_slugs": [
+  "table-morocco-onhym-mining-source",
+  "table-morocco-onhym-mining-harmonised"
+ ]
+}

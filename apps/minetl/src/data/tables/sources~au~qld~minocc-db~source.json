@@ -181,5 +181,7 @@
     "lon"
    ]
   }
- ]
+ ],
+ "slug": "table-australia-qld-minocc-db-source",
+ "source_slug": "australia-qld-minocc-db"
 }

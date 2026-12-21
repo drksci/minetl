@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "fr_pop_merimee",
+  "path": "fr/pop/merimee",
+  "urn": "urn:minetl:source:fr/pop/merimee",
+  "name": "POP: Merimee heritage database (industrial heritage)",
+  "publisher": "Ministere de la Culture",
+  "country": "FR",
+  "country_name": "France",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.pop.culture.gouv.fr/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Licence Ouverte 2.0 (Etalab)",
+  "licence_url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fr/pop/merimee/source",
+  "sources/fr/pop/merimee/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "france-pop-merimee",
+ "table_slugs": [
+  "table-france-pop-merimee-source",
+  "table-france-pop-merimee-harmonised"
+ ]
+}

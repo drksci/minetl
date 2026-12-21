@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_nl_geofiles",
+  "path": "ca/nl/geofiles",
+  "urn": "urn:minetl:source:ca/nl/geofiles",
+  "name": "NL Geofiles assessment reports",
+  "publisher": "Geological Survey of Newfoundland and Labrador",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NL",
+  "admin1_name": "CA-NL",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://gis.geosurv.gov.nl.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nl/geofiles/source",
+  "sources/ca/nl/geofiles/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-nl-geofiles",
+ "table_slugs": [
+  "table-canada-nl-geofiles-source",
+  "table-canada-nl-geofiles-harmonised"
+ ]
+}

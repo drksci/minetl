@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_rcahmw_coflein",
+  "path": "gb/rcahmw/coflein",
+  "urn": "urn:minetl:source:gb/rcahmw/coflein",
+  "name": "Coflein (Welsh national monuments record)",
+  "publisher": "Royal Commission on the Ancient and Historical Monuments of Wales",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://coflein.gov.uk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/rcahmw/coflein/source",
+  "sources/gb/rcahmw/coflein/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-rcahmw-coflein",
+ "table_slugs": [
+  "table-united-kingdom-rcahmw-coflein-source",
+  "table-united-kingdom-rcahmw-coflein-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_wa_data_catalogue",
+  "path": "au/wa/data-catalogue",
+  "urn": "urn:minetl:source:au/wa/data-catalogue",
+  "name": "WA data catalogue",
+  "publisher": "Government of Western Australia",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-WA",
+  "admin1_name": "Western Australia",
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://catalogue.data.wa.gov.au/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Per dataset (CC-BY typical)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/wa/data-catalogue/source",
+  "sources/au/wa/data-catalogue/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-wa-data-catalogue",
+ "table_slugs": [
+  "table-australia-wa-data-catalogue-source",
+  "table-australia-wa-data-catalogue-harmonised"
+ ]
+}

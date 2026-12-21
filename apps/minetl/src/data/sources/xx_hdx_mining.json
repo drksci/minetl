@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "xx_hdx_mining",
+  "path": "xx/hdx/mining",
+  "urn": "urn:minetl:source:xx/hdx/mining",
+  "name": "Humanitarian Data Exchange mining search",
+  "publisher": "OCHA HDX",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://data.humdata.org/dataset?q=mining",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Per dataset",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/hdx/mining/source",
+  "sources/xx/hdx/mining/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "global-hdx-mining",
+ "table_slugs": [
+  "table-global-hdx-mining-source",
+  "table-global-hdx-mining-harmonised"
+ ]
+}

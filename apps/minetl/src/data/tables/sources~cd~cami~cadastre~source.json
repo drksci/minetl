@@ -1,0 +1,16 @@
+{
+ "id": "sources/cd/cami/cadastre/source",
+ "urn": "urn:minetl:table:sources/cd/cami/cadastre/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "cd_cami_cadastre",
+ "title": "DRC mining cadastre (CAMI): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-congo-kinshasa-cami-cadastre-source",
+ "source_slug": "congo-kinshasa-cami-cadastre"
+}

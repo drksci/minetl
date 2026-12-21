@@ -240,16 +240,6 @@
  "crosswalks": [],
  "rules": [
   {
-   "id": "is_legacy_from_status",
-   "kind": "derivation",
-   "output": "is_legacy",
-   "inputs": [
-    "status"
-   ],
-   "reliability": 1,
-   "rule": "true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown"
-  },
-  {
    "id": "primary_commodity_v1",
    "kind": "derivation",
    "output": "primary_commodity",
@@ -526,5 +516,10 @@
     ]
    }
   ]
- }
+ },
+ "slug": "australia-sa-mindep",
+ "table_slugs": [
+  "table-australia-sa-mindep-source",
+  "table-australia-sa-mindep-harmonised"
+ ]
 }

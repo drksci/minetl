@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_qc_banq",
+  "path": "ca/qc/banq",
+  "urn": "urn:minetl:source:ca/qc/banq",
+  "name": "BAnQ numerique",
+  "publisher": "Bibliotheque et Archives nationales du Quebec",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-QC",
+  "admin1_name": "CA-QC",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://numerique.banq.qc.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/qc/banq/source",
+  "sources/ca/qc/banq/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-qc-banq",
+ "table_slugs": [
+  "table-canada-qc-banq-source",
+  "table-canada-qc-banq-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "pt_lneg_main",
+  "path": "pt/lneg/main",
+  "urn": "urn:minetl:source:pt/lneg/main",
+  "name": "LNEG (geological survey of Portugal)",
+  "publisher": "Laboratorio Nacional de Energia e Geologia",
+  "country": "PT",
+  "country_name": "Portugal",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.lneg.pt/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pt/lneg/main/source",
+  "sources/pt/lneg/main/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "portugal-lneg-main",
+ "table_slugs": [
+  "table-portugal-lneg-main-source",
+  "table-portugal-lneg-main-harmonised"
+ ]
+}

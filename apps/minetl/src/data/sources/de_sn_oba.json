@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "de_sn_oba",
+  "path": "de/sn/oba",
+  "urn": "urn:minetl:source:de/sn/oba",
+  "name": "Saechsisches Oberbergamt (mining authority Saxony)",
+  "publisher": "Saechsisches Oberbergamt",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.oba.sachsen.de/download/JB2013.pdf",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/sn/oba/source",
+  "sources/de/sn/oba/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "germany-sn-oba",
+ "table_slugs": [
+  "table-germany-sn-oba-source",
+  "table-germany-sn-oba-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "nz_doc_arcgis",
+  "path": "nz/doc/arcgis",
+  "urn": "urn:minetl:source:nz/doc/arcgis",
+  "name": "DOC open data hub",
+  "publisher": "Department of Conservation",
+  "country": "NZ",
+  "country_name": "New Zealand",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://doc-deptconservation.opendata.arcgis.com/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 (to confirm)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/nz/doc/arcgis/source",
+  "sources/nz/doc/arcgis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "new-zealand-doc-arcgis",
+ "table_slugs": [
+  "table-new-zealand-doc-arcgis-source",
+  "table-new-zealand-doc-arcgis-harmonised"
+ ]
+}

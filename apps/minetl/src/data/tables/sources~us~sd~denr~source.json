@@ -1,0 +1,16 @@
+{
+ "id": "sources/us/sd/denr/source",
+ "urn": "urn:minetl:table:sources/us/sd/denr/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_sd_denr",
+ "title": "South Dakota abandoned mine data: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-united-states-sd-denr-source",
+ "source_slug": "united-states-sd-denr"
+}

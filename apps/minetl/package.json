@@ -4,7 +4,7 @@
   "type": "module",
   "description": "drksci.com/dossier/minetl: TanStack Start on one Cloudflare Worker, shadcn/ui on Tailwind v4 (D164).",
   "scripts": {
-    "data": "cd ../.. && uv run python apps/minetl/scripts/build_snapshot.py && node apps/minetl/scripts/highlight.mjs",
+    "data": "cd ../.. && uv run python apps/minetl/scripts/build_snapshot.py && node apps/minetl/scripts/postprocess.ts",
     "dev": "vite dev",
     "build": "vite build",
     "build:production": "CLOUDFLARE_ENV=production vite build",

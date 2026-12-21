@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "mx_sgm_catalog",
+  "path": "mx/sgm/catalog",
+  "urn": "urn:minetl:source:mx/sgm/catalog",
+  "name": "Mexico Servicio Geologico Mexicano publication catalogue",
+  "publisher": "Servicio Geologico Mexicano",
+  "country": "MX",
+  "country_name": "Mexico",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.sgm.gob.mx/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/mx/sgm/catalog/source",
+  "sources/mx/sgm/catalog/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "mexico-sgm-catalog",
+ "table_slugs": [
+  "table-mexico-sgm-catalog-source",
+  "table-mexico-sgm-catalog-harmonised"
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "gb_he_nhle",
+  "path": "gb/he/nhle",
+  "urn": "urn:minetl:source:gb/he/nhle",
+  "name": "National Heritage List for England",
+  "publisher": "Historic England",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://historicengland.org.uk/listing/the-list/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/he/nhle/source",
+  "sources/gb/he/nhle/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "united-kingdom-he-nhle",
+ "table_slugs": [
+  "table-united-kingdom-he-nhle-source",
+  "table-united-kingdom-he-nhle-harmonised"
+ ]
+}

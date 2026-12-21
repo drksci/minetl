@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_yt_aml",
+  "path": "ca/yt/aml",
+  "urn": "urn:minetl:source:ca/yt/aml",
+  "name": "Yukon abandoned mine sites",
+  "publisher": "Government of Yukon",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-YT",
+  "admin1_name": "CA-YT",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://yukon.ca/en/abandoned-mines",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/yt/aml/source",
+  "sources/ca/yt/aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-yt-aml",
+ "table_slugs": [
+  "table-canada-yt-aml-source",
+  "table-canada-yt-aml-harmonised"
+ ]
+}

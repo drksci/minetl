@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_nt_aml",
+  "path": "ca/nt/aml",
+  "urn": "urn:minetl:source:ca/nt/aml",
+  "name": "NWT contaminated sites and abandoned mines",
+  "publisher": "Government of the Northwest Territories",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NT",
+  "admin1_name": "CA-NT",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.gov.nt.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nt/aml/source",
+  "sources/ca/nt/aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-nt-aml",
+ "table_slugs": [
+  "table-canada-nt-aml-source",
+  "table-canada-nt-aml-harmonised"
+ ]
+}

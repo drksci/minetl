@@ -1,0 +1,16 @@
+{
+ "id": "sources/cl/sernageomin/ide/source",
+ "urn": "urn:minetl:table:sources/cl/sernageomin/ide/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "cl_sernageomin_ide",
+ "title": "Sernageomin geoportal / IDE Chile: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-chile-sernageomin-ide-source",
+ "source_slug": "chile-sernageomin-ide"
+}

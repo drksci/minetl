@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "ca_nu_cngo",
+  "path": "ca/nu/cngo",
+  "urn": "urn:minetl:source:ca/nu/cngo",
+  "name": "Nunavut mineral showings and geoscience data",
+  "publisher": "Canada-Nunavut Geoscience Office",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NU",
+  "admin1_name": "CA-NU",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://cngo.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nu/cngo/source",
+  "sources/ca/nu/cngo/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "canada-nu-cngo",
+ "table_slugs": [
+  "table-canada-nu-cngo-source",
+  "table-canada-nu-cngo-harmonised"
+ ]
+}

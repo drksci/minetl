@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "au_qld_spatial_catalogue",
+  "path": "au/qld/spatial-catalogue",
+  "urn": "urn:minetl:source:au/qld/spatial-catalogue",
+  "name": "Queensland Spatial Catalogue (QSpatial)",
+  "publisher": "Queensland Government",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-QLD",
+  "admin1_name": "Queensland",
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://qldspatial.information.qld.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/qld/spatial-catalogue/source",
+  "sources/au/qld/spatial-catalogue/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "australia-qld-spatial-catalogue",
+ "table_slugs": [
+  "table-australia-qld-spatial-catalogue-source",
+  "table-australia-qld-spatial-catalogue-harmonised"
+ ]
+}

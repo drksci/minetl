@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "fr_brgm_datagouv",
+  "path": "fr/brgm/datagouv",
+  "urn": "urn:minetl:source:fr/brgm/datagouv",
+  "name": "BRGM datasets on data.gouv.fr",
+  "publisher": "BRGM",
+  "country": "FR",
+  "country_name": "France",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.data.gouv.fr/fr/organizations/bureau-de-recherches-geologiques-et-minieres/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Licence Ouverte 2.0 (Etalab)",
+  "licence_url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fr/brgm/datagouv/source",
+  "sources/fr/brgm/datagouv/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "france-brgm-datagouv",
+ "table_slugs": [
+  "table-france-brgm-datagouv-source",
+  "table-france-brgm-datagouv-harmonised"
+ ]
+}

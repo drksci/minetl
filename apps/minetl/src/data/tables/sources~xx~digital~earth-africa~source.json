@@ -1,0 +1,16 @@
+{
+ "id": "sources/xx/digital/earth-africa/source",
+ "urn": "urn:minetl:table:sources/xx/digital/earth-africa/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "xx_digital_earth_africa",
+ "title": "Digital Earth Africa (Landsat/Sentinel analysis-ready data): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [],
+ "slug": "table-global-digital-earth-africa-source",
+ "source_slug": "global-digital-earth-africa"
+}

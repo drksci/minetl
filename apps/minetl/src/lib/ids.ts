@@ -1,16 +1,12 @@
-// Identifiers and permalinks, per docs/minetl/IDENTIFIERS.md (D158) on claude/pipeline-design. The whole scheme lives here.
-//   URN        urn:minetl:<kind>:<id>[@<edition>]        e.g. urn:minetl:source:au/qld/minocc
-//   permalink  /dossier/minetl/<kinds>/<id>[@<edition>]  e.g. /dossier/minetl/sources/au/qld/minocc
+// Identifiers and page slugs. URNs follow docs/minetl/IDENTIFIERS.md (D158) and stay the canonical names of things;
+// pages live at one flat slug each (owner, 2026-12-22), derived here and nowhere else.
+//   URN   urn:minetl:<kind>:<id>[@<edition>]   e.g. urn:minetl:source:au/qld/minocc
+//   page  /dossier/minetl/<slug>                e.g. /dossier/minetl/australia-qld-minocc
 // <id> is lower-case segments of [a-z0-9-] joined by "/". Hyphens, never underscores. Editions are <date>.<n>.
 export const BASE = '/dossier/minetl'
 
-/** Singular kind -> the plural path segment of its permalink. */
-const PLURAL = {
-  dataset: 'datasets', source: 'sources', table: 'tables', edition: 'editions', facet: 'facets', vocabulary: 'vocabularies',
-  term: 'terms', run: 'runs', job: 'jobs', site: 'sites', original: 'originals', report: 'reports',
-} as const
-export type Kind = keyof typeof PLURAL
-export const KINDS = Object.keys(PLURAL) as Kind[]
+export const KINDS = ['dataset', 'source', 'table', 'edition', 'facet', 'vocabulary', 'term', 'run', 'job', 'site', 'original', 'report'] as const
+export type Kind = (typeof KINDS)[number]
 
 const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const EDITION = /^\d{4}-\d{2}-\d{2}\.[1-9]\d*$/
@@ -21,7 +17,7 @@ export class IdError extends Error {}
 /** A parsed name: `path` is the <id>; `edition` is the optional @<edition> pin. */
 export interface Ref { kind: Kind; path: string; edition?: string }
 
-const isKind = (s: string): s is Kind => (KINDS as string[]).includes(s)
+const isKind = (s: string): s is Kind => (KINDS as readonly string[]).includes(s)
 
 export function isEdition(s: string): boolean { return EDITION.test(s) }
 
@@ -44,11 +40,6 @@ export function sourcePath(machineId: string): string {
   return assertPath('source', `${m[1]}/${m[2]}/${(m[3] as string).replaceAll('_', '-')}`)
 }
 
-/** Reverse of sourcePath for the catalogue's machine ids (which never contain "-"): au/qld/minocc-db -> au_qld_minocc_db. */
-export function sourceMachineId(path: string): string {
-  return assertPath('source', path).replaceAll('/', '_').replaceAll('-', '_')
-}
-
 export function makeUrn(ref: Ref): string {
   const pin = assertEdition(ref.edition)
   return `urn:minetl:${ref.kind}:${assertPath(ref.kind, ref.path)}${pin ? `@${pin}` : ''}`
@@ -62,32 +53,13 @@ export function parseUrn(urn: string): Ref {
   return { kind: m[1], path: assertPath(m[1], m[2]), ...(edition ? { edition } : {}) }
 }
 
-export const permalink = (ref: Ref): string => `${BASE}/${PLURAL[ref.kind]}/${ref.path}${ref.edition ? `@${ref.edition}` : ''}`
-export const permalinkOfUrn = (urn: string): string => permalink(parseUrn(urn))
-
-/** The inverse of permalink(), for a path below BASE (`/sources/au/qld/minocc`); null when it is not an entity path. */
-export function refFromPath(rest: string): Ref | null {
-  const [, plural, ...tail] = rest.split('/')
-  const kind = KINDS.find((k) => PLURAL[k] === plural)
-  if (!kind || tail.length === 0) return null
-  const [path, edition, ...extra] = tail.join('/').split('@')
-  if (extra.length || path === undefined) return null
-  try {
-    return { kind, path: assertPath(kind, path), ...(assertEdition(edition) ? { edition } : {}) }
-  } catch {
-    return null
-  }
-}
-
 /** Where the Job writes the precomputed JSON card of a thing, in the dataset repo (D157). Unversioned: read at the current commit. */
 export function cardPath(urn: string): string {
   const { kind, path } = parseUrn(urn)
   return `cards/${makeUrn({ kind, path })}.json`
 }
 
-// ---- Page slugs (owner, 2026-12-22: "URLs after the dossier should be flat, SEO'd slugs"). D158's hierarchical
-// permalinks stay the URN-shaped names; the pages themselves live at one flat, lowercase, hyphenated slug each,
-// derived here and nowhere else: /dossier/minetl/<slug>. The URN stays the canonical identifier of the thing.
+// ---- Page slugs
 
 /** Lower case, ASCII, words joined by single hyphens. */
 export function slugify(s: string): string {
@@ -100,7 +72,7 @@ export interface SlugNames {
 }
 
 /**
- * The page slug of a URN, before collisions are resolved (src/lib/slugs.ts appends the kind on a collision):
+ * The page slug of a URN, before collisions are resolved (slugIndex appends the kind on a collision):
  *   source      urn:minetl:source:au/qld/minocc-db                  -> australia-qld-minocc-db
  *   vocabulary  urn:minetl:vocabulary:site-status                   -> ontology-site-status
  *   table       urn:minetl:table:sources/au/qld/minocc/harmonised   -> table-australia-qld-minocc-harmonised
@@ -131,4 +103,30 @@ export function slugOf(urn: string, names: SlugNames = {}): string {
     default:
       return `${ref.kind}-${slugify(ref.path)}`
   }
+}
+
+export type PageKind = 'source' | 'table' | 'vocabulary' | 'dataset'
+export interface PageRef {
+  kind: PageKind
+  urn: string
+  /** The key the page's data is stored under: source machine id, table URN id, vocabulary URN id, dataset repo. */
+  key: string
+}
+
+/** Slugs taken by fixed routes. */
+const RESERVED = new Set(['ontology', 'urn', 'hooks'])
+
+/**
+ * Every page's slug, unique across kinds: a slug already taken (or reserved) gets "-<kind>" appended.
+ * Refs are taken in a fixed order (sources, datasets, vocabularies, tables), so a slug once minted stays.
+ */
+export function slugIndex(refs: PageRef[], names: SlugNames = {}): Map<string, PageRef> {
+  const bySlug = new Map<string, PageRef>()
+  for (const ref of refs) {
+    let slug = slugOf(ref.urn, names)
+    if (bySlug.has(slug) || RESERVED.has(slug)) slug = `${slug}-${ref.kind}`
+    if (bySlug.has(slug)) throw new IdError(`slug collision the kind does not resolve: ${slug}`)
+    bySlug.set(slug, ref)
+  }
+  return bySlug
 }

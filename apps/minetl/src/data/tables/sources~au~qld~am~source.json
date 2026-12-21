@@ -101,5 +101,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-qld-am-source",
+ "source_slug": "australia-qld-am"
 }

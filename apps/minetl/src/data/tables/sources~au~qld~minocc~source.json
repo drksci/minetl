@@ -239,5 +239,7 @@
    "role": "raw",
    "maps_to": []
   }
- ]
+ ],
+ "slug": "table-australia-qld-minocc-source",
+ "source_slug": "australia-qld-minocc"
 }

@@ -1,0 +1,52 @@
+{
+ "overview": {
+  "id": "no_kartverket_hoydedata",
+  "path": "no/kartverket/hoydedata",
+  "urn": "urn:minetl:source:no/kartverket/hoydedata",
+  "name": "Hoydedata (national LiDAR DTM)",
+  "publisher": "Kartverket",
+  "country": "NO",
+  "country_name": "Norway",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://hoydedata.no/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/no/kartverket/hoydedata/source",
+  "sources/no/kartverket/hoydedata/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "slug": "norway-kartverket-hoydedata",
+ "table_slugs": [
+  "table-norway-kartverket-hoydedata-source",
+  "table-norway-kartverket-hoydedata-harmonised"
+ ]
+}
