@@ -185,21 +185,27 @@ and stamps. Output is `inferred`, with confidence, and is never promoted. Ingest
 
 ### 8.1 Secrets, and where each lives
 
-| Secret | Needed by | Lives |
+| Secret | Needed by | Reaches it by |
 |---|---|---|
-| Hugging Face write token | the Jobs, to publish | a Hugging Face Job secret |
-| `ANTHROPIC_API_KEY` | `minetl-enrich`, for `infer` executors | a Hugging Face Job secret |
-| Webhook secret | the Worker, to check the Hub's webhook | a Worker secret, set with local `wrangler`; the same value in the Hub's webhook settings |
-| Cloudflare account and API token | deploying the Worker | the owner's machine only (D150); never on Hugging Face |
+| Hugging Face write token | the Jobs, to publish | `--secrets NAME` when the bootstrap creates the scheduled Job |
+| `ANTHROPIC_API_KEY` | `minetl-enrich`, for `infer` executors | the same |
+| `TROVE_API_KEY` (optional) | one discovery facet | the same, if the owner supplies it |
+| Webhook secret | the Worker, to check the Hub's webhook | `wrangler secret put`; the same value in the Hub's webhook settings |
+| Cloudflare account and API token | deploying the Worker | the local `wrangler` login (D150); never on Hugging Face |
 | Mapbox tokens | nothing in minetl (D159) | not used |
-| `TROVE_API_KEY` (optional) | one discovery facet | a Hugging Face Job secret, if the owner supplies it |
 
-The GitHub repository already holds `ANTHROPIC_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`,
+**Where the values are kept (owner, 2026-12-21):** in the owner's macOS Keychain, under the service
+`minetl`, one item per name. The bootstrap command, run on that machine, reads each value from the
+Keychain into the environment for the one command that needs it and passes it to the Job by name
+with `--secrets NAME`, so no value is written to a file, an argument list, a log or the repository.
+[U: the `--secrets` flag is as the lead gave it; the bootstrap task checks it against the CLI's
+current help before use.] Rotating a secret is: change the Keychain item, re-run the bootstrap.
+
+The GitHub repository also holds `ANTHROPIC_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`,
 `CLOUDFLARE_API_TOKEN`, `HUGGINGFACE_TOKEN` and `MAPBOX_SECRET_TOKEN` as secrets and
-`MAPBOX_PUBLIC_TOKEN` as a variable (names only were seen; no value was read). **A GitHub secret
-cannot be read back**, so nothing can copy one to Hugging Face: the owner enters the Hugging Face
-token and the Claude API key again as Job secrets, once. A workflow could pass them through at run
-time, but Actions minutes are metered and this is a one-time step, so it is done by hand.
+`MAPBOX_PUBLIC_TOKEN` as a variable (names only were seen; no value was read). A GitHub secret
+cannot be read back, so none is copied from there: the Keychain is the store minetl uses, and the
+owner puts the Hugging Face token and the Claude API key into it once.
 
 ## 9. Efficiency (D79, D141)
 
@@ -266,14 +272,18 @@ The owner asked whether to wrap the data layer in a lightweight WFS or similar. 
 | The Hub's dataset viewer and its SQL console | used as they are | linked from every card |
 | **Mapbox Interlaken** (a managed, versioned geospatial database with a spatial query API and tiling; read from Mapbox's documentation on 2026-12-21 [R]) | **not adopted for minetl's interface; kept as a possible downstream sink** for a Mapbox map, to be looked at again with the AMA integration and once it leaves beta | see below |
 
-**On Mapbox Interlaken.** What its documentation says: it is in public beta and "the APIs may change
+**On Mapbox Interlaken.** Evaluated from the page the owner supplied,
+`docs.mapbox.com/api/maps/interlaken`, read on 2026-12-21, with its guide and pricing pages. What
+they say: it is in public beta and "the APIs may change
 before general availability"; storage, uploads and queries are free during the beta and the price
 afterwards is not stated; tiling is billed at Mapbox Tiling Service rates. It takes GeoJSON,
-newline-delimited GeoJSON, FlatGeobuf, TopoJSON, KML and GPX, in files up to 300 MB, vector only,
-with immutable versions and branches. Its query endpoint takes a bounding box, intersection,
+line-delimited GeoJSON, GeoJSON text sequences, TopoJSON, FlatGeobuf, uncompressed KML and GPX, one
+file an upload, up to 300 MB, in WGS84 only; **GeoParquet, Shapefile, GeoPackage and CSV are not
+accepted** and must be converted first. Vector only, with immutable versions and branches. Its query endpoint takes a bounding box, intersection,
 containment or distance, with property filters, returning GeoJSON at up to 1,000 features a request
-with paging, at 100 queries a minute per token, and its responses are marked `no-store`. Every
-request needs a token of the owning account. No export of a whole datasource is documented, and
+with paging, at 100 queries a minute per token (more through sales), a request body of at most 1 MiB, and its
+responses are marked `no-store`. Every request needs a token of the account that owns the
+datasource; public access is not described, and the page states no terms for the data held. No export of a whole datasource is documented, and
 Mapbox itself advises keeping the original copy elsewhere during the preview.
 
 Why not as minetl's interface: it is a proprietary API that QGIS and ArcGIS do not read, where
@@ -282,8 +292,10 @@ minetl is open without one; its answers cannot be cached, where everything else 
 commit; its price after the beta is unknown; and a public dataset served through one vendor's
 account is a dependency the product does not need. Lock-in itself is low, since the Hub stays the
 source of truth and an upload is one command. What it would be good for is feeding a Mapbox GL map
-with tiles that update incrementally, which is a need of AMA's explorer, not of minetl. Mapbox's
-terms on re-serving hosted open data were not read [U].
+with tiles that update incrementally, which is a need of AMA's explorer, not of minetl. The FlatGeobuf
+files of API1 are a format it accepts as they are, so sending a table there later is one upload
+with no conversion. Mapbox's terms on re-serving hosted open data are not on these pages and were
+not read [U].
 
 One Worker, not two. Collections are `table` URNs and items are `site` (or feature) URNs, so
 `/dossier/minetl/api/collections/sites/items/av7mt7wmsc` and `urn:minetl:site:av7mt7wmsc` name the
