@@ -1,0 +1,23 @@
+# Plan files of a site by rule, no fetch and no model: the files of its open catalogue documents whose published names
+# show a plan or section of the workings. Read by the site selection's plan multiplier (FACETS.md, "Selecting dossier
+# sites"): score x (1 + min(n_plan_files, 5) / 5).
+id: plan_files
+group: dossier
+version: "1"
+title: Plan and section files among a site's open documents, from their published file names
+inputs:
+  - {name: candidates, facet: dossier/document_candidates}
+depends_on: [dossier/document_candidates]
+executors:
+  - kind: rule
+    name: plan_files
+    params:
+      candidates: candidates
+      include: '\b(plans?|sections?|longitudinal|projections?|underground\s+(survey|workings))\b'   # a plan or a section
+      subject: '\b(levels?|workings|underground|stop(e|es|ing)|adits?|shafts?|drives?|winzes?|tunnels?|lodes?|reefs?|mine|longitudinal|long\.?\s+section)\b'   # of the workings
+      exclude: '\b(assays?|geochem\w*|soils?|stream\s+sediments?|drill\w*|bore\w*|d\.?d\.?h|rc\s+holes?|logs?|magnetic|gravity|radiometric|i\.?p\.?|e\.?m\.?|grid|samples?|sampling|anomal\w*|profiles?|tenements?|cadastral|tenure|location|locality|regional|ocr\s+extract)\b'
+outputs:
+  table: dossier_plan_files
+  key: [site_id]
+  columns: {site_id: string, n_plan_files: int, n_plan_documents: int, files: list_string}
+budget: {level: null}

@@ -563,3 +563,29 @@ def test_plans_are_placed_by_a_least_squares_fit_of_their_ties_and_chain_to_sect
     level = rows[("s1", "l2")]  # placed through the plan's shaft, after the plan: x along 90 degrees, z kept
     assert level["placed"] and json.loads(level["path"])[1] == pytest.approx([55.0, -3.0, -90.0], abs=0.01)
     assert not rows[("x", "e")]["placed"] and "0 usable tie" in rows[("x", "e")]["reason"]
+
+
+def test_plan_files_count_plans_of_the_workings_from_published_file_names() -> None:
+    import re
+
+    import yaml
+
+    from minetl.facets.dossier.plan_files import plan_names
+
+    spec = yaml.safe_load((CATALOG / "minetl" / "facets" / "dossier" / "plan_files.yaml").read_text())
+    p = spec["executors"][0]["params"]
+    inc, sub, exc = (re.compile(p[k], re.IGNORECASE) for k in ("include", "subject", "exclude"))
+    files = [
+        "urn:minetl:document:x/cr1/a | PLAN 2: GEOLOGY - 120 LEVEL | pdf | ",
+        "urn:minetl:document:x/cr1/b | MIDAS SHEAR LODE: LONGITUDINAL SECTION: 1:480 | tif | ",
+        "urn:minetl:document:x/cr1/c | FIGURE 8: DIAMOND DRILLHOLE LOCATION PLAN | pdf | ",
+        "urn:minetl:document:x/cr1/d | PLATE 10: UNDERGROUND WORKINGS, GOVERNOR NORMAN MINE | pdf | ",
+        "urn:minetl:document:x/cr1/e | PLAN SHOWING I.P. GRID | pdf | ",
+    ]
+    rows = [
+        {"site_id": "AMA-A", "in_catalogue": True, "is_open": True, "files": files},
+        {"site_id": "AMA-B", "in_catalogue": True, "is_open": False, "files": files},
+    ]
+    got = plan_names(rows, inc, sub, exc)
+    assert [f.rsplit("/", 1)[1][0] for f in got["AMA-A"]] == ["a", "b", "d"]
+    assert "AMA-B" not in got, "a closed document's files are not counted"

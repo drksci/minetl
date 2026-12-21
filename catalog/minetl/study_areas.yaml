@@ -128,7 +128,7 @@ dossier-spelunkable:  # the parked second batch is captured from here too
     "38722": [146.267492, -20.079572]    # BRILLIANT LODE
 
 dossier-top25:
-  title: The top 25 walk-in sites within 250 km of Cairns not already in dossier-deep-20, at the finest open imagery and LiDAR
+  title: The top 25 walk-in sites within 250 km of Cairns (and those once in it) not already in dossier-deep-20, at the finest open imagery and LiDAR
   buffer_km: 0.5
   # Published MINOCC coordinates from registry/sites; site_no: name.
   points:
@@ -146,3 +146,9 @@ dossier-top25:
     "43685": [145.009933, -16.937761]    # FLYING PIG
     "41125": [144.330959, -16.396072]    # ANGLO SAXON
     "36956": [145.196265, -17.423621]    # TORNADO
+    "42119": [144.397835, -17.113684]    # LADY JANE
+    "38513": [144.552086, -17.176488]    # TITREE
+    "45185": [145.752252, -17.278969]    # WALTER HODGSON & OCCIDENT
+    "36188": [145.079398, -17.438794]    # ELIZABETH
+    "41831": [144.901022, -16.855631]    # DAGWORTH
+    "44741": [145.317143, -15.763753]    # MOUNT HARTLEY WOLFRAM MINE
