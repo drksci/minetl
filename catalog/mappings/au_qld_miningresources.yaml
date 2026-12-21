@@ -12,7 +12,7 @@ mapping_version: 1
 jurisdiction: au-qld
 release: {as_at: fetch, precedence: 1}   # the live release: wins on overlap with au_qld_minocc_db
 namespaces:
-  au_qld_minocc: {kind: site, legacy_source_id: au_qld_minocc, native_id: site_no, legacy_mapping: catalog/mappings/au_qld_minocc.yaml}
+  au_qld_minocc: {kind: site, former_source_id: au_qld_minocc, native_id: site_no, former_mapping: catalog/mappings/au_qld_minocc.yaml}
   au_qld_coal: {kind: site, new_source_id: au_qld_coal, native_id: site_no, priority: 21, attach_only: true,
                 note: "407 rows, 406 sites in the six coal layers (one site_no is in two layers: the rows collapse to one site record, ordered by layer id then objectid, as source_rows does today); site numbers disjoint from layer 12 and from the 2017 database (0 shared); attach-only so no existing anchor or ama_id changes"}
 crosswalks:

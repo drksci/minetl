@@ -127,7 +127,7 @@ class Run:
         n = self.mapping.namespaces.get(ns)
         if n is None:
             return ns  # a namespace of another product's mapping (e.g. au_qld_minocc from the abandoned-mines mapping): its source id
-        return n.get("legacy_source_id") or n["new_source_id"]
+        return n.get("former_source_id") or n["new_source_id"]
 
     def record_id(self, row) -> str:
         return (

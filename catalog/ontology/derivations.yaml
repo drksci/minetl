@@ -5,12 +5,6 @@
 # multiplied by the lowest confidence among its inputs.
 version: 1
 rules:
-  - id: is_legacy_from_status
-    version: 1
-    output: is_legacy
-    inputs: [status]
-    reliability: 1.0
-    rule: true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown
   - id: site_from_nearest_position
     version: 1
     output: site_link

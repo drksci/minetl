@@ -5,7 +5,7 @@
 
 `canonical` is what the engine produced for the namespace: `{"statements", "entities", "records"}`. The columns come from
 the statements (and the site's core row); the companions are added by `attributes.add_companions` from the format-1
-mapping named by the namespace's `legacy_mapping`, exactly as today's silver gets them. `stage="match"` reads only the
+mapping named by the namespace's `former_mapping`, exactly as today's silver gets them. `stage="match"` reads only the
 statements of the tables that today's format-1 mapping read (resolution's frozen input); `stage="full"` reads every
 competing statement (enrichment; survivorship's input).
 """
