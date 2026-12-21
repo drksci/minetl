@@ -91,6 +91,7 @@ the validated answer with `basis: model:<id>`, the prompt version and `review_st
 | Section | Facet | Kind | Runs |
 |---|---|---|---|
 | Document candidates (every linked document with its catalogue metadata and files) | `dossier/document_candidates` | rule | any site, procedural |
+| Plan files (files of a site's open documents whose published names show a plan or section of the workings; no fetch) | `dossier/plan_files` | rule | any site, procedural |
 | Triage (score, keep or skip, reason, files to fetch, for every candidate) | `dossier/document_triage` | infer | on request |
 | Fetch of kept files, the fetch index | stage `fetch` of `dossier.build` (`document.fetch` sub-requests) | request | on request |
 | Figures in the fetched documents (figure kind, scale, grid, north point, OCR text per page) | `dossier/document_figures` | rule, OCR | on request, procedural (no model) |
@@ -113,6 +114,15 @@ the validated answer with `basis: model:<id>`, the prompt version and `review_st
 facets, as the scheduled edition chain makes, leaves them out, so nothing scheduled calls the model. `dossier.build`
 validates its targets against the template's `sites` list (owner, 2026-12-22: "no inference for 3D sites by default,
 only our top list for now"); a site outside it is refused.
+
+**Selecting dossier sites.** The owner's selection ranks candidate sites by a base score (walk-in access, recorded
+depth and extent, size, documentation), then multiplies it by the site's plans (owner, 2026-12-22: "the more the
+better, a 2x score multiplier"): `score = s × (1 + min(n_plan_files, 5) / 5)`, `n_plan_files` from `dossier/plan_files`,
+so five or more plan files double a site's score. A plan file is a file of an open catalogue document linked to the
+site whose published name is a plan or section (`include`) of the workings (`subject`: levels, stopes, adits,
+shafts, drives, lodes) and not of exploration data (`exclude`: drilling, geochemistry, geophysics, grids, tenure).
+The rule reads names only, so it runs for any site before anything is fetched; the rule scan of fetched pages
+(`dossier/document_figures`) is the finer count once a site is fetched.
 
 **Document figures** (`facets/documents_figures.py`). Every page of every fetched file is rendered and tagged, in this
 order: rules on the publisher's file name, rules on the page's OCR text (RapidOCR over ONNX Runtime when installed;

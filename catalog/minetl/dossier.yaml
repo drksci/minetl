@@ -3,22 +3,22 @@
 # the model sections run only on request, through the AI port (session or batch adapter, the same work items).
 # The sites a dossier may be built for (owner, 2026-12-22: "no inference for 3D sites by default, only our top list for
 # now"). A request for any other site is refused at validation. Remove the list to open the dossier to every site.
-sites: [  # owner, 2026-12-22: Vulcan, and the top 25 good walk-in sites within 250 km of Cairns in rank order, with
-  # the folded neighbours Great Northern East and Old Bradlaugh
+sites: [  # owner, 2026-12-22: Vulcan, and the top 25 good walk-in sites within 250 km of Cairns ranked by score x the
+  # plan multiplier (FACETS.md, "Selecting dossier sites"), with Great Northern East folded into Great Northern Gully
   AMA-AV7MT7WMSC,
-  AMA-V5GJFGVSVM, AMA-7PG6J4XSRC, AMA-DDSQGZF7TE, AMA-DUQHOBUS3Q, AMA-ALYKCK5LQU, AMA-OOASCNYN3M, AMA-IYX7WQ5GYR,
-  AMA-Y22WUQNSR3, AMA-UJRRINHSHF, AMA-KDCNUEQVIU, AMA-QEEJ2NGHVO, AMA-S7L6GRDB6F, AMA-JPVM2MYNUO, AMA-MZTCIWFKOQ,
-  AMA-WTHNMVXLMJ, AMA-YBDVN3Y5KX, AMA-YDSBLGZU52, AMA-MSGON57ZCB, AMA-QSJJGOWFVR, AMA-7JBUHTTXAL, AMA-CAKDE5E42W,
-  AMA-Y24YXK7I27, AMA-SPGWHRV76C, AMA-YBHNAMZ2GI, AMA-WK4JR4EB2O, AMA-FX2LF53N7M, AMA-5MJQIGUGFW,
+  AMA-ALYKCK5LQU, AMA-OOASCNYN3M, AMA-V5GJFGVSVM, AMA-IYX7WQ5GYR, AMA-KDCNUEQVIU, AMA-JPVM2MYNUO, AMA-MZTCIWFKOQ,
+  AMA-QEEJ2NGHVO, AMA-WK4JR4EB2O, AMA-YBDVN3Y5KX, AMA-FCULP2CWDL, AMA-3ER5BWHQAW, AMA-UJRRINHSHF, AMA-KJJR3NAMZW,
+  AMA-D5ELFT2TNA, AMA-CAKDE5E42W, AMA-7PG6J4XSRC, AMA-DDSQGZF7TE, AMA-DUQHOBUS3Q, AMA-WTHNMVXLMJ, AMA-YDSBLGZU52,
+  AMA-Y22WUQNSR3, AMA-5MJQIGUGFW, AMA-S7L6GRDB6F, AMA-HUA5KHDJT2, AMA-LTMOMOOOAM,
 ]
 # Parked second batch (owner, 2026-12-22: "then we'll do the remainder if that goes well"): the other walk-in sites
-# within 250 km in rank order, then seven beyond (Ravenswood, Charters Towers). Their triage and captures are kept;
-# to run them, move these ids into `sites`.
-#   AMA-EEIMFBHLMU, AMA-6O22RCRYJS, AMA-AZXMFXOVWQ, AMA-FCULP2CWDL, AMA-237YMRB3XB, AMA-D5ELFT2TNA, AMA-MXOU7EQJ2H,
-#   AMA-ARFZB3RV4R, AMA-WJV4IZNEEY, AMA-KUOCRA4DZE, AMA-TCJKJFWKP4, AMA-L24W32Z5ST, AMA-OPTDMZFFAY, AMA-OEBX36DSYT,
-#   AMA-D6VKLWYY3V, AMA-RM4C6GRPPG, AMA-3ER5BWHQAW, AMA-ACOQKDDVSS, AMA-KJJR3NAMZW, AMA-HUA5KHDJT2, AMA-JNXMEFSE2I,
-#   AMA-LTMOMOOOAM, AMA-CIS2YTXGKI, AMA-QTFSPLPHAJ, AMA-FXI4M6CDBI, AMA-NRHCQDEVPQ, AMA-4LUEOJT6BN, AMA-IJDKL7TBUC,
-#   AMA-D2O7XZ7CU4, AMA-ZTTNPJVJ3B, AMA-SGMILAYXQO, AMA-3W2YNHUW7Y, AMA-UGPV2KT7Y3, AMA-P7FRJ67JVC,
+# within 250 km in rank order (Old Bradlaugh folds into New Bradlaugh), then seven beyond (Ravenswood, Charters
+# Towers). Their triage and captures are kept; to run them, move these ids into `sites`.
+#   AMA-MSGON57ZCB, AMA-QSJJGOWFVR, AMA-7JBUHTTXAL, AMA-Y24YXK7I27, AMA-SPGWHRV76C, AMA-YBHNAMZ2GI, AMA-FX2LF53N7M,
+#   AMA-EEIMFBHLMU, AMA-6O22RCRYJS, AMA-AZXMFXOVWQ, AMA-237YMRB3XB, AMA-MXOU7EQJ2H, AMA-ARFZB3RV4R, AMA-WJV4IZNEEY,
+#   AMA-KUOCRA4DZE, AMA-TCJKJFWKP4, AMA-L24W32Z5ST, AMA-OPTDMZFFAY, AMA-OEBX36DSYT, AMA-D6VKLWYY3V, AMA-RM4C6GRPPG,
+#   AMA-ACOQKDDVSS, AMA-JNXMEFSE2I, AMA-CIS2YTXGKI, AMA-QTFSPLPHAJ, AMA-FXI4M6CDBI, AMA-NRHCQDEVPQ, AMA-4LUEOJT6BN,
+#   AMA-IJDKL7TBUC, AMA-D2O7XZ7CU4, AMA-ZTTNPJVJ3B, AMA-SGMILAYXQO, AMA-3W2YNHUW7Y, AMA-UGPV2KT7Y3, AMA-P7FRJ67JVC,
 estimate_usd_per_site: 1.50     # about 250k input and 25k output tokens a site at Sonnet prices; recorded in COSTS.md
 stages:
   - id: triage
