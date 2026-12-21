@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-maus-mining-polygons-v2",
- "table_slugs": [
-  "table-global-maus-mining-polygons-v2-source",
-  "table-global-maus-mining-polygons-v2-harmonised"
- ]
+ "sample": null
 }

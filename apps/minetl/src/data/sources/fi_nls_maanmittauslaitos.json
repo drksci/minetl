@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "finland-nls-maanmittauslaitos",
- "table_slugs": [
-  "table-finland-nls-maanmittauslaitos-source",
-  "table-finland-nls-maanmittauslaitos-harmonised"
- ]
+ "sample": null
 }

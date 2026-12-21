@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "zimbabwe-gsz-geoscience",
- "table_slugs": [
-  "table-zimbabwe-gsz-geoscience-source",
-  "table-zimbabwe-gsz-geoscience-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "poland-pgi-main",
- "table_slugs": [
-  "table-poland-pgi-main-source",
-  "table-poland-pgi-main-harmonised"
- ]
+ "sample": null
 }

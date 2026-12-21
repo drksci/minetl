@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-ak-gmc",
- "table_slugs": [
-  "table-united-states-ak-gmc-source",
-  "table-united-states-ak-gmc-harmonised"
- ]
+ "sample": null
 }

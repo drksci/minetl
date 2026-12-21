@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "tanzania-gst-geoscience",
- "table_slugs": [
-  "table-tanzania-gst-geoscience-source",
-  "table-tanzania-gst-geoscience-harmonised"
- ]
+ "sample": null
 }

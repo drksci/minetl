@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-tas-mrt",
- "table_slugs": [
-  "table-australia-tas-mrt-source",
-  "table-australia-tas-mrt-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-bc-archives",
- "table_slugs": [
-  "table-canada-bc-archives-source",
-  "table-canada-bc-archives-harmonised"
- ]
+ "sample": null
 }

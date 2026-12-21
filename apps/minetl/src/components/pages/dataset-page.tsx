@@ -7,6 +7,7 @@ import { DataTable } from '@/components/data-table'
 import { Facts, PageHeader } from '@/components/page-header'
 import { PageShell, Section } from '@/components/section'
 import { StatusLabel, STATUS_ORDER } from '@/components/status'
+import { page } from '@/lib/links'
 import type { DatasetDoc, TableRow } from '@/lib/types'
 
 const columns: ColumnDef<TableRow>[] = [
@@ -16,7 +17,7 @@ const columns: ColumnDef<TableRow>[] = [
     accessorFn: (t) => `${t.id} ${t.title}`,
     cell: ({ row: { original: t } }) => (
       <div className="flex flex-col gap-0.5 whitespace-normal">
-        <Link to="/dossier/minetl/$slug" params={{ slug: t.slug }} className="font-mono text-sm break-all underline-offset-4 hover:underline">{t.id}</Link>
+        <Link to="/dossier/minetl/$slug" params={{ slug: page(t.urn) }} className="font-mono text-sm break-all underline-offset-4 hover:underline">{t.id}</Link>
         <span className="text-xs text-muted-foreground">{t.title}</span>
       </div>
     ),
@@ -57,7 +58,7 @@ export function DatasetPage({ d }: { d: DatasetDoc }) {
         />
       </PageHeader>
       <Section title="Tables" lead="Every table the dataset holds or will hold; those being built come first.">
-        <DataTable noun="tables" columns={columns} data={tables} search="Search tables" rowId={(t) => t.slug} />
+        <DataTable noun="tables" columns={columns} data={tables} search="Search tables" rowId={(t) => page(t.urn)} />
       </Section>
     </PageShell>
   )

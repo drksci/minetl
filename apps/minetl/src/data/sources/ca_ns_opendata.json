@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-ns-opendata",
- "table_slugs": [
-  "table-canada-ns-opendata-source",
-  "table-canada-ns-opendata-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "ghana-gsa-minerals",
- "table_slugs": [
-  "table-ghana-gsa-minerals-source",
-  "table-ghana-gsa-minerals-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-usgs-earthexplorer",
- "table_slugs": [
-  "table-united-states-usgs-earthexplorer-source",
-  "table-united-states-usgs-earthexplorer-harmonised"
- ]
+ "sample": null
 }

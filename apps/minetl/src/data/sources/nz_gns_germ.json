@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "new-zealand-gns-germ",
- "table_slugs": [
-  "table-new-zealand-gns-germ-source",
-  "table-new-zealand-gns-germ-harmonised"
- ]
+ "sample": null
 }

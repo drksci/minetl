@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-ak-dnr-mining",
- "table_slugs": [
-  "table-united-states-ak-dnr-mining-source",
-  "table-united-states-ak-dnr-mining-harmonised"
- ]
+ "sample": null
 }

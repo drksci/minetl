@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-qc-donnees",
- "table_slugs": [
-  "table-canada-qc-donnees-source",
-  "table-canada-qc-donnees-harmonised"
- ]
+ "sample": null
 }

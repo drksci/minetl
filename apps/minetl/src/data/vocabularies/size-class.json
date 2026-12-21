@@ -46,6 +46,5 @@
   "site.size_class",
   "site.commodity_size_class",
   "measure.size_class"
- ],
- "slug": "ontology-size-class"
+ ]
 }

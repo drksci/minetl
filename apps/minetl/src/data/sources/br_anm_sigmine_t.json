@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "brazil-anm-sigmine-t",
- "table_slugs": [
-  "table-brazil-anm-sigmine-t-source",
-  "table-brazil-anm-sigmine-t-harmonised"
- ]
+ "sample": null
 }

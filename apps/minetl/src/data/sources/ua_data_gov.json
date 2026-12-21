@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "ukraine-data-gov",
- "table_slugs": [
-  "table-ukraine-data-gov-source",
-  "table-ukraine-data-gov-harmonised"
- ]
+ "sample": null
 }

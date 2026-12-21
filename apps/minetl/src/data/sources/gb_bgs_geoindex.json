@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-bgs-geoindex",
- "table_slugs": [
-  "table-united-kingdom-bgs-geoindex-source",
-  "table-united-kingdom-bgs-geoindex-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "india-ibm-data",
- "table_slugs": [
-  "table-india-ibm-data-source",
-  "table-india-ibm-data-harmonised"
- ]
+ "sample": null
 }

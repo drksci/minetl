@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "european-union-copernicus-dem",
- "table_slugs": [
-  "table-european-union-copernicus-dem-source",
-  "table-european-union-copernicus-dem-harmonised"
- ]
+ "sample": null
 }

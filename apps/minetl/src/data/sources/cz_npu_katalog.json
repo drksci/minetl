@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "czechia-npu-katalog",
- "table_slugs": [
-  "table-czechia-npu-katalog-source",
-  "table-czechia-npu-katalog-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "european-union-mining-waste",
- "table_slugs": [
-  "table-european-union-mining-waste-source",
-  "table-european-union-mining-waste-harmonised"
- ]
+ "sample": null
 }

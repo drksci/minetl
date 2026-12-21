@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-bc-mapplace",
- "table_slugs": [
-  "table-canada-bc-mapplace-source",
-  "table-canada-bc-mapplace-harmonised"
- ]
+ "sample": null
 }

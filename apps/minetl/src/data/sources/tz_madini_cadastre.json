@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "tanzania-madini-cadastre",
- "table_slugs": [
-  "table-tanzania-madini-cadastre-source",
-  "table-tanzania-madini-cadastre-harmonised"
- ]
+ "sample": null
 }

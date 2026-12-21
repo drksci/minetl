@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-sa-state-records",
- "table_slugs": [
-  "table-australia-sa-state-records-source",
-  "table-australia-sa-state-records-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-wikimedia-commons",
- "table_slugs": [
-  "table-global-wikimedia-commons-source",
-  "table-global-wikimedia-commons-harmonised"
- ]
+ "sample": null
 }

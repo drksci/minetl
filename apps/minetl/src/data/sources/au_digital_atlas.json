@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-digital-atlas",
- "table_slugs": [
-  "table-australia-digital-atlas-source",
-  "table-australia-digital-atlas-harmonised"
- ]
+ "sample": null
 }

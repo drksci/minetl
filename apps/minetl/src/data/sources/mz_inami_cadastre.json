@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "mozambique-inami-cadastre",
- "table_slugs": [
-  "table-mozambique-inami-cadastre-source",
-  "table-mozambique-inami-cadastre-harmonised"
- ]
+ "sample": null
 }

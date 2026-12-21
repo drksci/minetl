@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-ab-ags",
- "table_slugs": [
-  "table-canada-ab-ags-source",
-  "table-canada-ab-ags-harmonised"
- ]
+ "sample": null
 }

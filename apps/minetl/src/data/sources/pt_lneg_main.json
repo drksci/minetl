@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "portugal-lneg-main",
- "table_slugs": [
-  "table-portugal-lneg-main-source",
-  "table-portugal-lneg-main-harmonised"
- ]
+ "sample": null
 }

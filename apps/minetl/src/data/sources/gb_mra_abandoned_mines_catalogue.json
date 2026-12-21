@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-mra-abandoned-mines-catalogue",
- "table_slugs": [
-  "table-united-kingdom-mra-abandoned-mines-catalogue-source",
-  "table-united-kingdom-mra-abandoned-mines-catalogue-harmonised"
- ]
+ "sample": null
 }

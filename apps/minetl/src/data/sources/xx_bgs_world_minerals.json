@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-bgs-world-minerals",
- "table_slugs": [
-  "table-global-bgs-world-minerals-source",
-  "table-global-bgs-world-minerals-harmonised"
- ]
+ "sample": null
 }

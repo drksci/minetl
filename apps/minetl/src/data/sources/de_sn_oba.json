@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-sn-oba",
- "table_slugs": [
-  "table-germany-sn-oba-source",
-  "table-germany-sn-oba-harmonised"
- ]
+ "sample": null
 }

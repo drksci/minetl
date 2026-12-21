@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-mra-data-guidance",
- "table_slugs": [
-  "table-united-kingdom-mra-data-guidance-source",
-  "table-united-kingdom-mra-data-guidance-harmonised"
- ]
+ "sample": null
 }

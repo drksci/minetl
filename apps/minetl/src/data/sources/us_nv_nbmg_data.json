@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-nv-nbmg-data",
- "table_slugs": [
-  "table-united-states-nv-nbmg-data-source",
-  "table-united-states-nv-nbmg-data-harmonised"
- ]
+ "sample": null
 }

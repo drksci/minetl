@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-loc-api",
- "table_slugs": [
-  "table-united-states-loc-api-source",
-  "table-united-states-loc-api-harmonised"
- ]
+ "sample": null
 }

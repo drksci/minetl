@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "south-korea-kigam-data",
- "table_slugs": [
-  "table-south-korea-kigam-data-source",
-  "table-south-korea-kigam-data-harmonised"
- ]
+ "sample": null
 }

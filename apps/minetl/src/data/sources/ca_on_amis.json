@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-on-amis",
- "table_slugs": [
-  "table-canada-on-amis-source",
-  "table-canada-on-amis-harmonised"
- ]
+ "sample": null
 }

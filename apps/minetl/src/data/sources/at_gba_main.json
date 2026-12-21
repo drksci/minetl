@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "austria-gba-main",
- "table_slugs": [
-  "table-austria-gba-main-source",
-  "table-austria-gba-main-harmonised"
- ]
+ "sample": null
 }

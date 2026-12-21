@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-bnf-gallica",
- "table_slugs": [
-  "table-france-bnf-gallica-source",
-  "table-france-bnf-gallica-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-usgs-3dep-lidar-aws",
- "table_slugs": [
-  "table-united-states-usgs-3dep-lidar-aws-source",
-  "table-united-states-usgs-3dep-lidar-aws-harmonised"
- ]
+ "sample": null
 }

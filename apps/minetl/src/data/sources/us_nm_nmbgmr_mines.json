@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-nm-nmbgmr-mines",
- "table_slugs": [
-  "table-united-states-nm-nmbgmr-mines-source",
-  "table-united-states-nm-nmbgmr-mines-harmonised"
- ]
+ "sample": null
 }

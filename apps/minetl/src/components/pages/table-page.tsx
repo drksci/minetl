@@ -7,7 +7,7 @@ import { DataTable } from '@/components/data-table'
 import { Facts, PageHeader } from '@/components/page-header'
 import { PageShell, Section } from '@/components/section'
 import { StatusLabel } from '@/components/status'
-import { attributeAnchor } from '@/lib/links'
+import { attributeAnchor, datasetPage, sourcePage } from '@/lib/links'
 import type { Column, TableDoc } from '@/lib/types'
 
 const fmt = (n: number) => n.toLocaleString('en')
@@ -94,12 +94,12 @@ export function TablePage({ t }: { t: TableDoc }) {
         <p className="max-w-2xl text-lg text-muted-foreground">{t.about}</p>
         <Facts
           items={[
-            ['Dataset', <Link key="d" to="/dossier/minetl/$slug" params={{ slug: t.dataset_slug }} className="font-mono text-xs underline underline-offset-4">{t.dataset === 'registry' ? 'drksci/minetl' : 'drksci/minetl-sources'}</Link>],
+            ['Dataset', <Link key="d" to="/dossier/minetl/$slug" params={{ slug: datasetPage(t.dataset) }} className="font-mono text-xs underline underline-offset-4">{t.dataset === 'registry' ? 'drksci/minetl' : 'drksci/minetl-sources'}</Link>],
             ['Kind', <Badge key="k" variant={isRaw ? 'outline' : 'secondary'}>{t.kind}</Badge>],
             ['Status', <StatusLabel key="s" status={t.status} />],
             ['Columns', t.columns],
             ['Rows', t.local_rows === null ? 'none yet' : `${fmt(t.local_rows)} in AMA's last import, not yet published`],
-            ...(t.source && t.source_slug ? [['Source', <Link key="src" to="/dossier/minetl/$slug" params={{ slug: t.source_slug }} className="font-mono text-xs underline underline-offset-4">{t.source}</Link>] as [string, ReactNode]] : []),
+            ...(t.source ? [['Source', <Link key="src" to="/dossier/minetl/$slug" params={{ slug: sourcePage(t.source) }} className="font-mono text-xs underline underline-offset-4">{t.source}</Link>] as [string, ReactNode]] : []),
           ]}
         />
       </PageHeader>

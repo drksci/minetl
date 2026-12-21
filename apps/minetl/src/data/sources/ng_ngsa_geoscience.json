@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "nigeria-ngsa-geoscience",
- "table_slugs": [
-  "table-nigeria-ngsa-geoscience-source",
-  "table-nigeria-ngsa-geoscience-harmonised"
- ]
+ "sample": null
 }

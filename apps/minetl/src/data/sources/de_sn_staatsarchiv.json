@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-sn-staatsarchiv",
- "table_slugs": [
-  "table-germany-sn-staatsarchiv-source",
-  "table-germany-sn-staatsarchiv-harmonised"
- ]
+ "sample": null
 }

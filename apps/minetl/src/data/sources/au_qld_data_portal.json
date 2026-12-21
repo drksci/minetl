@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-qld-data-portal",
- "table_slugs": [
-  "table-australia-qld-data-portal-source",
-  "table-australia-qld-data-portal-harmonised"
- ]
+ "sample": null
 }

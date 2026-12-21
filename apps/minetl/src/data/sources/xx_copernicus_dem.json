@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-copernicus-dem",
- "table_slugs": [
-  "table-global-copernicus-dem-source",
-  "table-global-copernicus-dem-harmonised"
- ]
+ "sample": null
 }

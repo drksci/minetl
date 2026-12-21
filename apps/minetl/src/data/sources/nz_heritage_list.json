@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "new-zealand-heritage-list",
- "table_slugs": [
-  "table-new-zealand-heritage-list-source",
-  "table-new-zealand-heritage-list-harmonised"
- ]
+ "sample": null
 }

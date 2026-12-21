@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { EnumChips, ProvenanceChips } from '@/components/chips'
 import { familyOf } from '@/lib/families'
-import { attributeAnchor, vocabularySlug } from '@/lib/links'
+import { attributeAnchor, vocabularyPage } from '@/lib/links'
 import type { Attribute, Entity, Ontology } from '@/lib/types'
 
 export function AttributeValues({ a, ontology, max = 5 }: { a: Attribute; ontology: Ontology; max?: number }) {
@@ -14,7 +14,7 @@ export function AttributeValues({ a, ontology, max = 5 }: { a: Attribute; ontolo
     <div className="flex flex-col gap-1.5">
       {vocab ? (
         <>
-          <Link to="/dossier/minetl/$slug" params={{ slug: vocabularySlug(vocab.id) }} className="text-xs underline underline-offset-4">
+          <Link to="/dossier/minetl/$slug" params={{ slug: vocabularyPage(vocab.id) }} className="text-xs underline underline-offset-4">
             {vocab.label} · {vocab.terms} terms
           </Link>
           <EnumChips vocabulary={vocab.id} values={vocab.codes} total={vocab.terms} max={max} />

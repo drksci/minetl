@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "kyrgyzstan-geology-data",
- "table_slugs": [
-  "table-kyrgyzstan-geology-data-source",
-  "table-kyrgyzstan-geology-data-harmonised"
- ]
+ "sample": null
 }

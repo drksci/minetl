@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-nara-catalog",
- "table_slugs": [
-  "table-united-states-nara-catalog-source",
-  "table-united-states-nara-catalog-harmonised"
- ]
+ "sample": null
 }

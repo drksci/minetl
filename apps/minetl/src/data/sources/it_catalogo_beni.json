@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "italy-catalogo-beni",
- "table_slugs": [
-  "table-italy-catalogo-beni-source",
-  "table-italy-catalogo-beni-harmonised"
- ]
+ "sample": null
 }

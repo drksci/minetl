@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-wa-dnr-aml",
- "table_slugs": [
-  "table-united-states-wa-dnr-aml-source",
-  "table-united-states-wa-dnr-aml-harmonised"
- ]
+ "sample": null
 }

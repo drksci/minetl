@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-vic-gsv",
- "table_slugs": [
-  "table-australia-vic-gsv-source",
-  "table-australia-vic-gsv-harmonised"
- ]
+ "sample": null
 }

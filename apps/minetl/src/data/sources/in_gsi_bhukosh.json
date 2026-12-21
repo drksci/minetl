@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "india-gsi-bhukosh",
- "table_slugs": [
-  "table-india-gsi-bhukosh-source",
-  "table-india-gsi-bhukosh-harmonised"
- ]
+ "sample": null
 }

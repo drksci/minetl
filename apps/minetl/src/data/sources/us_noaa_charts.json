@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-noaa-charts",
- "table_slugs": [
-  "table-united-states-noaa-charts-source",
-  "table-united-states-noaa-charts-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-mra-probable-coal-workings",
- "table_slugs": [
-  "table-united-kingdom-mra-probable-coal-workings-source",
-  "table-united-kingdom-mra-probable-coal-workings-harmonised"
- ]
+ "sample": null
 }

@@ -10,8 +10,8 @@ import { SiteHeader } from '@/components/site-header'
 import { getStatus } from '@/lib/status.functions'
 import css from '../styles.css?url'
 
-// Every host but drksci.com is a preview: keep it out of search engines.
-const PREVIEW_NOINDEX = `if(location.hostname!=='drksci.com'){var m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m)}`
+const TITLE = 'minetl · open mine-site data from governments worldwide'
+const DESCRIPTION = 'Open government mine-site data from around the world, harmonised into one model and free on Hugging Face.'
 
 export const Route = createRootRoute({
   loader: () => getStatus(),
@@ -20,11 +20,15 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'minetl · open mine-site data, one ontology' },
-      { name: 'description', content: 'Open government mine-site data, kept as published and expressed through one ontology, on Hugging Face.' },
+      { title: TITLE },
+      { name: 'description', content: DESCRIPTION },
+      { property: 'og:site_name', content: 'minetl · drksci' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:title', content: TITLE },
+      { property: 'og:description', content: DESCRIPTION },
+      { name: 'twitter:card', content: 'summary' },
     ],
-    links: [{ rel: 'stylesheet', href: css }, { rel: 'icon', href: 'data:,' }],
-    scripts: [{ children: PREVIEW_NOINDEX }],
+    links: [{ rel: 'stylesheet', href: css }, { rel: 'icon', href: 'data:,' }, { rel: 'sitemap', type: 'application/xml', href: '/dossier/minetl/sitemap.xml' }],
   }),
   component: RootComponent,
   notFoundComponent: NotFound,

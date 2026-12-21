@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "denmark-geus-data",
- "table_slugs": [
-  "table-denmark-geus-data-source",
-  "table-denmark-geus-data-harmonised"
- ]
+ "sample": null
 }

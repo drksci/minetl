@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-onegeology-portal",
- "table_slugs": [
-  "table-global-onegeology-portal-source",
-  "table-global-onegeology-portal-harmonised"
- ]
+ "sample": null
 }

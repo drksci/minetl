@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nrcan-napl",
- "table_slugs": [
-  "table-canada-nrcan-napl-source",
-  "table-canada-nrcan-napl-harmonised"
- ]
+ "sample": null
 }

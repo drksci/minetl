@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-on-geohub",
- "table_slugs": [
-  "table-canada-on-geohub-source",
-  "table-canada-on-geohub-harmonised"
- ]
+ "sample": null
 }

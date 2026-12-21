@@ -8,7 +8,7 @@
  "source": "au_qld_minocc_db",
  "title": "Queensland mineral occurrence database, April 2017 release (sites absent from the live layer): harmonised",
  "columns": 30,
- "local_rows": 9,
+ "local_rows": null,
  "about": "The same records expressed through the ontology: one row per site record, each value with its provenance, confidence and basis.",
  "column_list": [
   {
@@ -696,7 +696,5 @@
    "provenance": [],
    "mapped": true
   }
- ],
- "slug": "table-australia-qld-minocc-db-harmonised",
- "source_slug": "australia-qld-minocc-db"
+ ]
 }

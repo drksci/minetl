@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-gem-coal-mine-tracker",
- "table_slugs": [
-  "table-global-gem-coal-mine-tracker-source",
-  "table-global-gem-coal-mine-tracker-harmonised"
- ]
+ "sample": null
 }

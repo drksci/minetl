@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "japan-gsi-tiles",
- "table_slugs": [
-  "table-japan-gsi-tiles-source",
-  "table-japan-gsi-tiles-harmonised"
- ]
+ "sample": null
 }

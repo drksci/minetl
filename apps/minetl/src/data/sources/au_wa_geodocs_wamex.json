@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-wa-geodocs-wamex",
- "table_slugs": [
-  "table-australia-wa-geodocs-wamex-source",
-  "table-australia-wa-geodocs-wamex-harmonised"
- ]
+ "sample": null
 }

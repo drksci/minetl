@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-rp-lgb",
- "table_slugs": [
-  "table-germany-rp-lgb-source",
-  "table-germany-rp-lgb-harmonised"
- ]
+ "sample": null
 }

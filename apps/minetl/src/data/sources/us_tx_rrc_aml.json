@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-tx-rrc-aml",
- "table_slugs": [
-  "table-united-states-tx-rrc-aml-source",
-  "table-united-states-tx-rrc-aml-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-by-lfu-rohstoffe",
- "table_slugs": [
-  "table-germany-by-lfu-rohstoffe-source",
-  "table-germany-by-lfu-rohstoffe-harmonised"
- ]
+ "sample": null
 }

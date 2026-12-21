@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "pakistan-gsp-data",
- "table_slugs": [
-  "table-pakistan-gsp-data-source",
-  "table-pakistan-gsp-data-harmonised"
- ]
+ "sample": null
 }

@@ -10,8 +10,6 @@ export interface SourceRow {
   id: string
   path: string
   urn: string
-  /** The page: /dossier/minetl/<slug>. */
-  slug: string
   name: string
   publisher: string
   country: string
@@ -39,7 +37,6 @@ export interface SourceRow {
 export interface TableRow {
   id: string
   urn: string
-  slug: string
   dataset: 'registry' | 'sources'
   layer: 'source' | 'harmonised' | 'registry'
   kind: 'raw' | 'materialised'
@@ -53,7 +50,6 @@ export interface TableRow {
 export interface DatasetRow {
   repo: string
   urn: string
-  slug: string
   kind: 'raw' | 'materialised'
   status: Status
   title: string
@@ -108,7 +104,6 @@ export interface Relation {
 export interface VocabularySummary {
   id: string
   urn_id: string
-  slug: string
   label: string
   description: string | null
   version: string | number | null
@@ -181,8 +176,6 @@ export interface Column {
 }
 
 export interface TableDoc extends TableRow {
-  source_slug: string | null
-  dataset_slug: string
   about: string
   column_list: Column[]
 }
@@ -223,9 +216,6 @@ export interface SourceDoc {
   rules: Rule[]
   cel: Json[]
   tables: string[]
-  /** The pages of `tables`, in the same order. */
-  table_slugs: string[]
-  slug: string
   rows: { raw: number | null; harmonised: number | null }
   sample: {
     fields: { from: string; target: string }[]
@@ -243,4 +233,11 @@ export type Page =
   | { kind: 'source'; doc: SourceDoc }
   | { kind: 'table'; doc: TableDoc }
   | { kind: 'vocabulary'; doc: Vocabulary }
+  | { kind: 'term'; doc: TermDoc }
   | { kind: 'dataset'; doc: DatasetDoc }
+
+/** A term's page: the term, and enough of its vocabulary to place it. */
+export interface TermDoc {
+  term: Term
+  vocabulary: Pick<Vocabulary, 'urn_id' | 'label' | 'description' | 'used_by'> & { terms: number }
+}

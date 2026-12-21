@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-nla-trove",
- "table_slugs": [
-  "table-australia-nla-trove-source",
-  "table-australia-nla-trove-harmonised"
- ]
+ "sample": null
 }

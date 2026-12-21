@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as DossierMinetlIndexRouteImport } from './routes/dossier/minetl/index'
 import { Route as DossierMinetlSlugRouteImport } from './routes/dossier/minetl/$slug'
+import { Route as DossierMinetlLlmsDottxtRouteImport } from './routes/dossier/minetl/llms[.]txt'
 import { Route as DossierMinetlSitemapDotxmlRouteImport } from './routes/dossier/minetl/sitemap[.]xml'
 import { Route as DossierMinetlHooksHubRouteImport } from './routes/dossier/minetl/hooks/hub'
 import { Route as DossierMinetlOntologyIndexRouteImport } from './routes/dossier/minetl/ontology/index'
@@ -24,6 +25,11 @@ const DossierMinetlIndexRoute = DossierMinetlIndexRouteImport.update({
 const DossierMinetlSlugRoute = DossierMinetlSlugRouteImport.update({
   id: '/dossier/minetl/$slug',
   path: '/dossier/minetl/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DossierMinetlLlmsDottxtRoute = DossierMinetlLlmsDottxtRouteImport.update({
+  id: '/dossier/minetl/llms.txt',
+  path: '/dossier/minetl/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DossierMinetlSitemapDotxmlRoute =
@@ -51,6 +57,7 @@ const DossierMinetlUrnSplatRoute = DossierMinetlUrnSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/dossier/minetl/$slug': typeof DossierMinetlSlugRoute
+  '/dossier/minetl/llms.txt': typeof DossierMinetlLlmsDottxtRoute
   '/dossier/minetl/sitemap.xml': typeof DossierMinetlSitemapDotxmlRoute
   '/dossier/minetl/': typeof DossierMinetlIndexRoute
   '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/dossier/minetl/$slug': typeof DossierMinetlSlugRoute
+  '/dossier/minetl/llms.txt': typeof DossierMinetlLlmsDottxtRoute
   '/dossier/minetl/sitemap.xml': typeof DossierMinetlSitemapDotxmlRoute
   '/dossier/minetl': typeof DossierMinetlIndexRoute
   '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
@@ -68,6 +76,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/dossier/minetl/$slug': typeof DossierMinetlSlugRoute
+  '/dossier/minetl/llms.txt': typeof DossierMinetlLlmsDottxtRoute
   '/dossier/minetl/sitemap.xml': typeof DossierMinetlSitemapDotxmlRoute
   '/dossier/minetl/': typeof DossierMinetlIndexRoute
   '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/dossier/minetl/$slug'
+    | '/dossier/minetl/llms.txt'
     | '/dossier/minetl/sitemap.xml'
     | '/dossier/minetl/'
     | '/dossier/minetl/hooks/hub'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/dossier/minetl/$slug'
+    | '/dossier/minetl/llms.txt'
     | '/dossier/minetl/sitemap.xml'
     | '/dossier/minetl'
     | '/dossier/minetl/hooks/hub'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/dossier/minetl/$slug'
+    | '/dossier/minetl/llms.txt'
     | '/dossier/minetl/sitemap.xml'
     | '/dossier/minetl/'
     | '/dossier/minetl/hooks/hub'
@@ -103,6 +115,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   DossierMinetlSlugRoute: typeof DossierMinetlSlugRoute
+  DossierMinetlLlmsDottxtRoute: typeof DossierMinetlLlmsDottxtRoute
   DossierMinetlSitemapDotxmlRoute: typeof DossierMinetlSitemapDotxmlRoute
   DossierMinetlIndexRoute: typeof DossierMinetlIndexRoute
   DossierMinetlHooksHubRoute: typeof DossierMinetlHooksHubRoute
@@ -124,6 +137,13 @@ declare module '@tanstack/react-router' {
       path: '/dossier/minetl/$slug'
       fullPath: '/dossier/minetl/$slug'
       preLoaderRoute: typeof DossierMinetlSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dossier/minetl/llms.txt': {
+      id: '/dossier/minetl/llms.txt'
+      path: '/dossier/minetl/llms.txt'
+      fullPath: '/dossier/minetl/llms.txt'
+      preLoaderRoute: typeof DossierMinetlLlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dossier/minetl/sitemap.xml': {
@@ -159,6 +179,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   DossierMinetlSlugRoute: DossierMinetlSlugRoute,
+  DossierMinetlLlmsDottxtRoute: DossierMinetlLlmsDottxtRoute,
   DossierMinetlSitemapDotxmlRoute: DossierMinetlSitemapDotxmlRoute,
   DossierMinetlIndexRoute: DossierMinetlIndexRoute,
   DossierMinetlHooksHubRoute: DossierMinetlHooksHubRoute,

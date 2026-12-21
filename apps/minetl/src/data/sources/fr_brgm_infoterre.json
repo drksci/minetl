@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-brgm-infoterre",
- "table_slugs": [
-  "table-france-brgm-infoterre-source",
-  "table-france-brgm-infoterre-harmonised"
- ]
+ "sample": null
 }

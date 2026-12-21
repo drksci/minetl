@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-bc-aris",
- "table_slugs": [
-  "table-canada-bc-aris-source",
-  "table-canada-bc-aris-harmonised"
- ]
+ "sample": null
 }

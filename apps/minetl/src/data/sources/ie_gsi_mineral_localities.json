@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "ireland-gsi-mineral-localities",
- "table_slugs": [
-  "table-ireland-gsi-mineral-localities-source",
-  "table-ireland-gsi-mineral-localities-harmonised"
- ]
+ "sample": null
 }

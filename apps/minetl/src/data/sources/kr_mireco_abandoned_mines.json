@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "south-korea-mireco-abandoned-mines",
- "table_slugs": [
-  "table-south-korea-mireco-abandoned-mines-source",
-  "table-south-korea-mireco-abandoned-mines-harmonised"
- ]
+ "sample": null
 }

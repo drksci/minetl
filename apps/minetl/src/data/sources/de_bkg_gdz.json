@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-bkg-gdz",
- "table_slugs": [
-  "table-germany-bkg-gdz-source",
-  "table-germany-bkg-gdz-harmonised"
- ]
+ "sample": null
 }

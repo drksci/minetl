@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "czechia-cgs-geology",
- "table_slugs": [
-  "table-czechia-cgs-geology-source",
-  "table-czechia-cgs-geology-harmonised"
- ]
+ "sample": null
 }

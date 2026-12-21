@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "mexico-economia-cmin",
- "table_slugs": [
-  "table-mexico-economia-cmin-source",
-  "table-mexico-economia-cmin-harmonised"
- ]
+ "sample": null
 }

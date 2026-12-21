@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-hdx-mining",
- "table_slugs": [
-  "table-global-hdx-mining-source",
-  "table-global-hdx-mining-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-nsw-heritage",
- "table_slugs": [
-  "table-australia-nsw-heritage-source",
-  "table-australia-nsw-heritage-harmonised"
- ]
+ "sample": null
 }

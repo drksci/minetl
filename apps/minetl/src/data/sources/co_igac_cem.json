@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "colombia-igac-cem",
- "table_slugs": [
-  "table-colombia-igac-cem-source",
-  "table-colombia-igac-cem-harmonised"
- ]
+ "sample": null
 }

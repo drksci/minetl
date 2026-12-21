@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-co-hn",
- "table_slugs": [
-  "table-united-states-co-hn-source",
-  "table-united-states-co-hn-harmonised"
- ]
+ "sample": null
 }

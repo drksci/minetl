@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-vic-heritage-database",
- "table_slugs": [
-  "table-australia-vic-heritage-database-source",
-  "table-australia-vic-heritage-database-harmonised"
- ]
+ "sample": null
 }

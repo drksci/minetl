@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-on-mdi",
- "table_slugs": [
-  "table-canada-on-mdi-source",
-  "table-canada-on-mdi-harmonised"
- ]
+ "sample": null
 }

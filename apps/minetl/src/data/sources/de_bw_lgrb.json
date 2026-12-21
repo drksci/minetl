@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-bw-lgrb",
- "table_slugs": [
-  "table-germany-bw-lgrb-source",
-  "table-germany-bw-lgrb-harmonised"
- ]
+ "sample": null
 }

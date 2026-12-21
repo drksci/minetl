@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "vietnam-dgmv-geoscience",
- "table_slugs": [
-  "table-vietnam-dgmv-geoscience-source",
-  "table-vietnam-dgmv-geoscience-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "poland-pgi-midas",
- "table_slugs": [
-  "table-poland-pgi-midas-source",
-  "table-poland-pgi-midas-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "peru-minem-pam",
- "table_slugs": [
-  "table-peru-minem-pam-source",
-  "table-peru-minem-pam-harmonised"
- ]
+ "sample": null
 }

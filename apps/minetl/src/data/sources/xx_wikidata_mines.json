@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-wikidata-mines",
- "table_slugs": [
-  "table-global-wikidata-mines-source",
-  "table-global-wikidata-mines-harmonised"
- ]
+ "sample": null
 }

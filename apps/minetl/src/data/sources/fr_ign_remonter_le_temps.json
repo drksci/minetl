@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-ign-remonter-le-temps",
- "table_slugs": [
-  "table-france-ign-remonter-le-temps-source",
-  "table-france-ign-remonter-le-temps-harmonised"
- ]
+ "sample": null
 }

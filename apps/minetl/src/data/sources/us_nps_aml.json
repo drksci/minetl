@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-nps-aml",
- "table_slugs": [
-  "table-united-states-nps-aml-source",
-  "table-united-states-nps-aml-harmonised"
- ]
+ "sample": null
 }

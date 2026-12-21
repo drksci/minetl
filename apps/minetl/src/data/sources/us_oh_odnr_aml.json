@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-oh-odnr-aml",
- "table_slugs": [
-  "table-united-states-oh-odnr-aml-source",
-  "table-united-states-oh-odnr-aml-harmonised"
- ]
+ "sample": null
 }

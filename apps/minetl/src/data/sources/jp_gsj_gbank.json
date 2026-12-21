@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "japan-gsj-gbank",
- "table_slugs": [
-  "table-japan-gsj-gbank-source",
-  "table-japan-gsj-gbank-harmonised"
- ]
+ "sample": null
 }

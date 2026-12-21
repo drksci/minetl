@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "poland-dane-gov",
- "table_slugs": [
-  "table-poland-dane-gov-source",
-  "table-poland-dane-gov-harmonised"
- ]
+ "sample": null
 }

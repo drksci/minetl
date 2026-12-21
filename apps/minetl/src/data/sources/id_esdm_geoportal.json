@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "indonesia-esdm-geoportal",
- "table_slugs": [
-  "table-indonesia-esdm-geoportal-source",
-  "table-indonesia-esdm-geoportal-harmonised"
- ]
+ "sample": null
 }

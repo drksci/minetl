@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-bw-landesarchiv",
- "table_slugs": [
-  "table-germany-bw-landesarchiv-source",
-  "table-germany-bw-landesarchiv-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "portugal-lneg-geoportal",
- "table_slugs": [
-  "table-portugal-lneg-geoportal-source",
-  "table-portugal-lneg-geoportal-harmonised"
- ]
+ "sample": null
 }

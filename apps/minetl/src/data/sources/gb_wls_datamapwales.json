@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-wls-datamapwales",
- "table_slugs": [
-  "table-united-kingdom-wls-datamapwales-source",
-  "table-united-kingdom-wls-datamapwales-harmonised"
- ]
+ "sample": null
 }

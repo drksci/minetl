@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-osm-planet",
- "table_slugs": [
-  "table-global-osm-planet-source",
-  "table-global-osm-planet-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-mra-mine-plans",
- "table_slugs": [
-  "table-united-kingdom-mra-mine-plans-source",
-  "table-united-kingdom-mra-mine-plans-harmonised"
- ]
+ "sample": null
 }

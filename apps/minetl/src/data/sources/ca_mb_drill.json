@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-mb-drill",
- "table_slugs": [
-  "table-canada-mb-drill-source",
-  "table-canada-mb-drill-harmonised"
- ]
+ "sample": null
 }

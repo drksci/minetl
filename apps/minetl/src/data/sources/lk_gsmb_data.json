@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "sri-lanka-gsmb-data",
- "table_slugs": [
-  "table-sri-lanka-gsmb-data-source",
-  "table-sri-lanka-gsmb-data-harmonised"
- ]
+ "sample": null
 }

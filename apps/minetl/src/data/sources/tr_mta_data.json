@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "turkiye-mta-data",
- "table_slugs": [
-  "table-turkiye-mta-data-source",
-  "table-turkiye-mta-data-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "czechia-cgs-mapy",
- "table_slugs": [
-  "table-czechia-cgs-mapy-source",
-  "table-czechia-cgs-mapy-harmonised"
- ]
+ "sample": null
 }

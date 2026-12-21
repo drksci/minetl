@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "portugal-dgeg-siorminp",
- "table_slugs": [
-  "table-portugal-dgeg-siorminp-source",
-  "table-portugal-dgeg-siorminp-harmonised"
- ]
+ "sample": null
 }

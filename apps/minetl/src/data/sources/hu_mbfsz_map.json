@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "hungary-mbfsz-map",
- "table_slugs": [
-  "table-hungary-mbfsz-map-source",
-  "table-hungary-mbfsz-map-harmonised"
- ]
+ "sample": null
 }

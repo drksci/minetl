@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-ccgm-world-geology",
- "table_slugs": [
-  "table-global-ccgm-world-geology-source",
-  "table-global-ccgm-world-geology-harmonised"
- ]
+ "sample": null
 }

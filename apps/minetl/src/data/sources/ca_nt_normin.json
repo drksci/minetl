@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nt-normin",
- "table_slugs": [
-  "table-canada-nt-normin-source",
-  "table-canada-nt-normin-harmonised"
- ]
+ "sample": null
 }

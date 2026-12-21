@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "colombia-anm-anna",
- "table_slugs": [
-  "table-colombia-anm-anna-source",
-  "table-colombia-anm-anna-harmonised"
- ]
+ "sample": null
 }

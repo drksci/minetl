@@ -12,6 +12,7 @@ import { DataTable } from '@/components/data-table'
 import { Facts, PageHeader } from '@/components/page-header'
 import { PageShell, Section } from '@/components/section'
 import { StatusLabel } from '@/components/status'
+import { tablePage } from '@/lib/links'
 import type { Json, MappingRow, SourceDoc, YamlFile } from '@/lib/types'
 
 const fmt = (n: number) => n.toLocaleString('en')
@@ -67,7 +68,7 @@ function show(v: Json): string {
 
 export function SourcePage({ s }: { s: SourceDoc }) {
   const o = s.overview
-  const [rawTable, harmonisedTable, featuresTable] = s.table_slugs as [string, string, string | undefined]
+  const [rawTable, harmonisedTable, featuresTable] = s.tables.map(tablePage) as [string, string, string | undefined]
   return (
     <PageShell>
       <PageHeader

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-overture-places",
- "table_slugs": [
-  "table-global-overture-places-source",
-  "table-global-overture-places-harmonised"
- ]
+ "sample": null
 }

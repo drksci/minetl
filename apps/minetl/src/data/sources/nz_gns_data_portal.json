@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "new-zealand-gns-data-portal",
- "table_slugs": [
-  "table-new-zealand-gns-data-portal-source",
-  "table-new-zealand-gns-data-portal-harmonised"
- ]
+ "sample": null
 }

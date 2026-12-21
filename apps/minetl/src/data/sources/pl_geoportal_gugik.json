@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "poland-geoportal-gugik",
- "table_slugs": [
-  "table-poland-geoportal-gugik-source",
-  "table-poland-geoportal-gugik-harmonised"
- ]
+ "sample": null
 }

@@ -1,8 +1,9 @@
 """Generate the data the minetl site bundles until Hugging Face editions exist.
 
 Reads the catalogue (catalog/sources, catalog/mappings, catalog/crosswalks, catalog/ontology, catalog/model,
-catalog/models, catalog/countries.yaml), the proposed mappings under docs/ontology-proposed, and this
-repository's Parquet under data/ (bronze = raw as served, silver = harmonised) for row counts and samples.
+catalog/models, catalog/countries.yaml), the proposed mappings under docs/ontology-proposed, and minetl's own
+extraction output, `.minetl/source/<id>/data.parquet` (`uv run minetl extract <id>`), for raw row counts and
+samples. minetl writes no harmonised table yet, so harmonised counts and values are absent until it does.
 Writes apps/minetl/src/data/:
 
   snapshot.json            the status manifest, same shape as manifest/status.json on the Hub (src/lib/manifest.ts)
@@ -13,7 +14,7 @@ Writes apps/minetl/src/data/:
   sources/<id>.json        one source: overview, mapping, crosswalk provenance, rules, sample records
 
 Run from the repository root: `uv run python apps/minetl/scripts/build_snapshot.py`; then
-`node apps/minetl/scripts/highlight.mjs` adds the highlighted YAML. Prints aggregates only.
+`node apps/minetl/scripts/postprocess.ts` names countries and adds the highlighted YAML. Prints aggregates only.
 """
 from __future__ import annotations
 
@@ -30,6 +31,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "apps" / "minetl" / "src" / "data"
 CAT = ROOT / "catalog"
+# minetl's local run root (src/minetl/cli.py `extract --out`): the source layer, one Parquet file per source.
+RAW = ROOT / ".minetl" / "source"
 
 # Source ids with a pipeline slice under way (docs/minetl/BACKLOG.md; D163: both Queensland MINOCC distributions).
 IN_PROGRESS = {"au_qld_minocc", "au_qld_minocc_db"}
@@ -343,31 +346,25 @@ def crosswalks(sid: str) -> list[dict]:
     return out
 
 
-def samples(sid: str, mapping: list[dict], silver_cols: set[str]) -> dict | None:
-    """Up to five records: the publisher's value beside the harmonised one, for each single-column mapped field."""
-    bronze, silver = ROOT / "data" / "bronze" / sid, ROOT / "data" / "silver" / sid
-    if not (bronze.is_dir() and silver.is_dir()):
-        return None
-    # Skip the verbatim *_raw copies: they repeat the publisher's value and show no transformation.
-    pairs = [(r["from"], r["target"]) for r in mapping if isinstance(r["from"], str) and r["target"] in silver_cols and not r["target"].endswith("_raw")]
-    if not pairs:
+def samples(sid: str, mapping: list[dict]) -> dict | None:
+    """Up to five records of minetl's extraction: the publisher's value of each single-column mapped field, with the
+    attribute it maps to. The harmonised value is null until minetl writes a harmonised table."""
+    raw = RAW / sid / "data.parquet"
+    if not raw.is_file():
         return None
     con = duckdb.connect()
-    bcols = set(con.sql(f"select * from read_parquet('{bronze}/*.parquet', union_by_name=true)").columns)
-    pairs = [(f, t) for f, t in pairs if f in bcols][:8]
+    cols = set(con.sql(f"select * from read_parquet('{raw}')").columns)
+    # Skip the verbatim *_raw copies: they repeat the publisher's value.
+    pairs = [(r["from"], r["target"]) for r in mapping if isinstance(r["from"], str) and r["from"] in cols and not r["target"].endswith("_raw")][:8]
     if not pairs:
         return None
-    sel = ", ".join([f'b."{f}" as "raw__{i}"' for i, (f, _) in enumerate(pairs)] + [f's."{t}" as "har__{i}"' for i, (_, t) in enumerate(pairs)])
-    filled = " + ".join(f'(case when s."{t}" is null then 0 else 1 end)' for _, t in pairs)
-    q = (f"select s.native_id, {sel} from read_parquet('{silver}/*.parquet', union_by_name=true) s "
-         f"join read_parquet('{bronze}/*.parquet', union_by_name=true) b on cast(b._native_id as varchar) = cast(s.native_id as varchar) "
-         f"order by {filled} desc, hash(cast(s.native_id as varchar)) limit {SAMPLE_ROWS}")
-    rows = con.execute(q).fetchall()
-    records = []
-    for row in rows:
-        vals = row[1:]
-        n = len(pairs)
-        records.append({"native_id": str(row[0]), "values": [{"raw": plain(vals[i]), "harmonised": plain(vals[n + i])} for i in range(n)]})
+    key = next((c for c in ("_native_id", "native_id") if c in cols), None)
+    sel = ", ".join(f'"{f}"' for f, _ in pairs)
+    filled = " + ".join(f'(case when "{f}" is null then 0 else 1 end)' for f, _ in pairs)
+    order = f'{filled} desc' + (f', hash(cast("{key}" as varchar))' if key else '')
+    q = f"select {(f'cast(\"{key}\" as varchar)' if key else 'null')}, {sel} from read_parquet('{raw}') order by {order} limit {SAMPLE_ROWS}"
+    records = [{"native_id": None if row[0] is None else str(row[0]), "values": [{"raw": plain(v), "harmonised": None} for v in row[1:]]}
+               for row in con.execute(q).fetchall()]
     return {"fields": [{"from": f, "target": t} for f, t in pairs], "records": records}
 
 
@@ -395,7 +392,6 @@ def main() -> None:
 
     sources_yaml = catalogue_sources()
 
-    silver_cols = {c["name"] for c in phys_columns("silver", "site")}
     tables, src_rows, manifest_sources = [], [], []
     checks_by_attr = checks_by_attribute()
 
@@ -429,11 +425,10 @@ def main() -> None:
         mapped_targets = {r["target"] for r in mrows}
         applying = [r for r in onto["rules"] if any(str(i) in mapped_targets for i in (r["inputs"] if isinstance(r["inputs"], list) else [r["inputs"]]))
                     or any(str(f.get("rule")) == r["id"] for m in mdocs for f in (m.get("fields") or {}).values() if isinstance(f, dict))]
-        bronze = ROOT / "data" / "bronze" / sid
-        silver = ROOT / "data" / "silver" / sid
-        raw_cols, raw_rows = parquet_schema(f"{bronze}/*.parquet") if bronze.is_dir() else ([], None)
-        _, har_rows = parquet_schema(f"{silver}/*.parquet") if silver.is_dir() else ([], None)
-        sample = samples(sid, mrows, silver_cols)
+        raw_file = RAW / sid / "data.parquet"
+        raw_cols, raw_rows = parquet_schema(str(raw_file)) if raw_file.is_file() else ([], None)
+        har_rows = None
+        sample = samples(sid, mrows)
 
         overview = {
             "id": sid, "path": path, "urn": f"urn:minetl:source:{path}", "name": e.get("title") or sid, "publisher": e.get("publisher") or "",
@@ -472,14 +467,6 @@ def main() -> None:
                                     "provenance": ["source", "derived", "inferred"] if c["companions"] else [], "mapped": mapped})
         table_entry(f"sources/{path}/harmonised", "sources", "harmonised", "materialised", status, sid, har_columns, har_rows, f"{overview['name']}: harmonised",
                     "The same records expressed through the ontology: one row per site record, each value with its provenance, confidence and basis.")
-        feat_dir = ROOT / "data" / "silver_features" / sid
-        if feat_dir.is_dir():
-            _, feat_rows = parquet_schema(f"{feat_dir}/*.parquet")
-            feat_columns = [c | {"enum": enum_of(c["vocabulary"]), "checks": checks_by_attr.get(c["attribute"], []), "range": ranges.get(c["name"]),
-                                 "provenance": ["source", "derived", "inferred"] if c["companions"] else [], "mapped": True} for c in phys_columns("silver", "feature")]
-            table_entry(f"sources/{path}/harmonised-features", "sources", "harmonised", "materialised", status, sid, feat_columns, feat_rows, f"{overview['name']}: harmonised features",
-                        "Workings and other mapped features of this source through the ontology, one row per feature record, linked to their site.")
-
         write(f"sources/{sid}.json", {
             "overview": overview,
             "mapping": {"files": [f"catalog/mappings/{p.name}" for p in mfiles], "version": [m.get("mapping_version") for m in mdocs], "rows": mrows,
@@ -489,7 +476,7 @@ def main() -> None:
             "crosswalks": crosswalks(sid),
             "rules": list({r["id"]: r for r in applying}.values()),
             "cel": [],  # no mapping uses CEL today; only catalog/models/scales.yaml does, and it is AMA's
-            "tables": [f"sources/{path}/source", f"sources/{path}/harmonised"] + ([f"sources/{path}/harmonised-features"] if (ROOT / "data" / "silver_features" / sid).is_dir() else []),
+            "tables": [f"sources/{path}/source", f"sources/{path}/harmonised"],
             "rows": {"raw": raw_rows, "harmonised": har_rows},
             "sample": sample,
         })

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-tna-discovery",
- "table_slugs": [
-  "table-united-kingdom-tna-discovery-source",
-  "table-united-kingdom-tna-discovery-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nrcan-geoscan",
- "table_slugs": [
-  "table-canada-nrcan-geoscan-source",
-  "table-canada-nrcan-geoscan-harmonised"
- ]
+ "sample": null
 }

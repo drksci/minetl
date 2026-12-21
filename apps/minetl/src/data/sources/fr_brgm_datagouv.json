@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-brgm-datagouv",
- "table_slugs": [
-  "table-france-brgm-datagouv-source",
-  "table-france-brgm-datagouv-harmonised"
- ]
+ "sample": null
 }

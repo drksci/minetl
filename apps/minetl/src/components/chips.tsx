@@ -1,18 +1,18 @@
 import { Link } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
-import { termAnchor, vocabularySlug } from '@/lib/links'
+import { termPage, vocabularyPage } from '@/lib/links'
 import type { EnumValue } from '@/lib/types'
 
 /** A vocabulary's terms as chips, the first few shown and the rest counted, each linking to its term. */
 export function EnumChips({ vocabulary, values, max = 6, total }: { vocabulary: string; values: EnumValue[]; max?: number; total?: number }) {
   const shown = values.slice(0, max)
   const more = (total ?? values.length) - shown.length
-  const slug = vocabularySlug(vocabulary)
+  const slug = vocabularyPage(vocabulary)
   return (
     <div className="flex flex-wrap gap-1">
       {shown.map((v) => (
         <Badge key={v.code} variant="outline" asChild className="font-mono font-normal">
-          <Link to="/dossier/minetl/$slug" params={{ slug }} hash={termAnchor(v.code)} title={v.label}>{v.code}</Link>
+          <Link to="/dossier/minetl/$slug" params={{ slug: termPage(vocabulary, v.code) }} title={v.label}>{v.code}</Link>
         </Badge>
       ))}
       {more > 0 ? (

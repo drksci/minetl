@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-tas-list-open-data",
- "table_slugs": [
-  "table-australia-tas-list-open-data-source",
-  "table-australia-tas-list-open-data-harmonised"
- ]
+ "sample": null
 }

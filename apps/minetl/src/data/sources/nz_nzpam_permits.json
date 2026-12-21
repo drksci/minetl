@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "new-zealand-nzpam-permits",
- "table_slugs": [
-  "table-new-zealand-nzpam-permits-source",
-  "table-new-zealand-nzpam-permits-harmonised"
- ]
+ "sample": null
 }

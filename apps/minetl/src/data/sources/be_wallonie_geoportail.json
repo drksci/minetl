@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "belgium-wallonie-geoportail",
- "table_slugs": [
-  "table-belgium-wallonie-geoportail-source",
-  "table-belgium-wallonie-geoportail-harmonised"
- ]
+ "sample": null
 }

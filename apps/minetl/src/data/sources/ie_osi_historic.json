@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "ireland-osi-historic",
- "table_slugs": [
-  "table-ireland-osi-historic-source",
-  "table-ireland-osi-historic-harmonised"
- ]
+ "sample": null
 }

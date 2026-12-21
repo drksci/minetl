@@ -8,7 +8,7 @@
  "source": "au_sa_mindep",
  "title": "SA Mines and Mineral Deposits (SARIG MINDEP): harmonised",
  "columns": 30,
- "local_rows": 8801,
+ "local_rows": null,
  "about": "The same records expressed through the ontology: one row per site record, each value with its provenance, confidence and basis.",
  "column_list": [
   {
@@ -687,7 +687,5 @@
    "provenance": [],
    "mapped": true
   }
- ],
- "slug": "table-australia-sa-mindep-harmonised",
- "source_slug": "australia-sa-mindep"
+ ]
 }

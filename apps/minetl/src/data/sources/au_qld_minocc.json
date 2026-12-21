@@ -342,7 +342,7 @@
  ],
  "rows": {
   "raw": 21380,
-  "harmonised": 21380
+  "harmonised": null
  },
  "sample": {
   "fields": [
@@ -381,206 +381,190 @@
   ],
   "records": [
    {
-    "native_id": "585734",
+    "native_id": null,
     "values": [
      {
-      "raw": "CONNOLLY SOUTH",
-      "harmonised": "CONNOLLY SOUTH"
+      "raw": "GREENWOOD",
+      "harmonised": null
      },
      {
-      "raw": "ABANDONED MINE",
-      "harmonised": "ABANDONED"
-     },
-     {
-      "raw": "Au(vs)",
-      "harmonised": [
-       "AU"
-      ]
-     },
-     {
-      "raw": "Au",
-      "harmonised": "AU"
-     },
-     {
-      "raw": 146.832828,
-      "harmonised": 146.832828
-     },
-     {
-      "raw": -20.223155,
-      "harmonised": -20.223155
-     },
-     {
-      "raw": 10,
-      "harmonised": 10
-     },
-     {
-      "raw": "Zone of workings trends north-east",
-      "harmonised": "Zone of workings trends north-east"
-     }
-    ]
-   },
-   {
-    "native_id": "489337",
-    "values": [
-     {
-      "raw": "UNNAMED 621294",
-      "harmonised": "UNNAMED 621294"
-     },
-     {
-      "raw": "ABANDONED MINE",
-      "harmonised": "ABANDONED"
-     },
-     {
-      "raw": "Au(vs)",
-      "harmonised": [
-       "AU"
-      ]
-     },
-     {
-      "raw": "Au",
-      "harmonised": "AU"
-     },
-     {
-      "raw": 150.676305,
-      "harmonised": 150.676305
-     },
-     {
-      "raw": -23.22615,
-      "harmonised": -23.22615
-     },
-     {
-      "raw": 50,
-      "harmonised": 50
-     },
-     {
-      "raw": "2 SHAFTS AND PIT AT EASTERN END, OPEN CUT AT WESTERN END APPROXIMATELY 35M FROM SHAFTS.",
-      "harmonised": "2 SHAFTS AND PIT AT EASTERN END, OPEN CUT AT WESTERN END APPROXIMATELY 35M FROM SHAFTS."
-     }
-    ]
-   },
-   {
-    "native_id": "586364",
-    "values": [
-     {
-      "raw": "UNNAMED 772510",
-      "harmonised": "UNNAMED 772510"
-     },
-     {
-      "raw": "MINERAL OCCURRENCE",
-      "harmonised": "UNDEVELOPED"
-     },
-     {
-      "raw": "Au(vs);Cu(vs)",
-      "harmonised": [
-       "AU",
-       "CU"
-      ]
-     },
-     {
-      "raw": "Au",
-      "harmonised": "AU"
-     },
-     {
-      "raw": 146.780959,
-      "harmonised": 146.780959
-     },
-     {
-      "raw": -20.339222,
-      "harmonised": -20.339222
-     },
-     {
-      "raw": 100,
-      "harmonised": 100
-     },
-     {
-      "raw": "3 pits on a steep slope cut into hill possibly a collapsed adit.",
-      "harmonised": "3 pits on a steep slope cut into hill possibly a collapsed adit."
-     }
-    ]
-   },
-   {
-    "native_id": "39282",
-    "values": [
-     {
-      "raw": "UNNAMED 301762",
-      "harmonised": "UNNAMED 301762"
-     },
-     {
-      "raw": "ABANDONED MINE",
-      "harmonised": "ABANDONED"
-     },
-     {
-      "raw": "Au(vs)",
-      "harmonised": [
-       "AU"
-      ]
-     },
-     {
-      "raw": "Au",
-      "harmonised": "AU"
-     },
-     {
-      "raw": 146.331864,
-      "harmonised": 146.331864
-     },
-     {
-      "raw": -20.109465,
-      "harmonised": -20.109465
-     },
-     {
-      "raw": 10,
-      "harmonised": 10
-     },
-     {
-      "raw": "Several pits and mounds, area has been disturbed.",
-      "harmonised": "Several pits and mounds, area has been disturbed."
-     }
-    ]
-   },
-   {
-    "native_id": "486737",
-    "values": [
-     {
-      "raw": "MUD ISLAND CORALLINE LIMESTONE",
-      "harmonised": "MUD ISLAND CORALLINE LIMESTONE"
-     },
-     {
-      "raw": "ABANDONED MINE",
-      "harmonised": "ABANDONED"
+      "raw": "OPERATING MINE",
+      "harmonised": null
      },
      {
       "raw": "Lst(m)",
-      "harmonised": [
-       "LST"
-      ]
+      "harmonised": null
      },
      {
       "raw": "Lst",
-      "harmonised": "LST"
+      "harmonised": null
      },
      {
-      "raw": 153.252242,
-      "harmonised": 153.252242
+      "raw": 140.996747,
+      "harmonised": null
      },
      {
-      "raw": -27.322981,
-      "harmonised": -27.322981
+      "raw": -20.667257,
+      "harmonised": null
      },
      {
-      "raw": 50,
-      "harmonised": 50
+      "raw": 30,
+      "harmonised": null
      },
      {
-      "raw": "DREDGING OF CORALLINE LIMESTON, OF OUTER PERIMETER OF FRINGING REEF",
-      "harmonised": "DREDGING OF CORALLINE LIMESTON, OF OUTER PERIMETER OF FRINGING REEF"
+      "raw": "A series of pits and open cuts occur throughout the lease areas.",
+      "harmonised": null
+     }
+    ]
+   },
+   {
+    "native_id": null,
+    "values": [
+     {
+      "raw": "DUCIE-WENLOCK",
+      "harmonised": null
+     },
+     {
+      "raw": "OPERATING MINE",
+      "harmonised": null
+     },
+     {
+      "raw": "Bx(l)",
+      "harmonised": null
+     },
+     {
+      "raw": "Bx",
+      "harmonised": null
+     },
+     {
+      "raw": 142.091124,
+      "harmonised": null
+     },
+     {
+      "raw": -12.224591,
+      "harmonised": null
+     },
+     {
+      "raw": 200,
+      "harmonised": null
+     },
+     {
+      "raw": "Resource included in Weipa resource",
+      "harmonised": null
+     }
+    ]
+   },
+   {
+    "native_id": null,
+    "values": [
+     {
+      "raw": "SKARDON RIVER",
+      "harmonised": null
+     },
+     {
+      "raw": "CARE AND MAINTENANCE",
+      "harmonised": null
+     },
+     {
+      "raw": "Kao(m);Bx(s)",
+      "harmonised": null
+     },
+     {
+      "raw": "Kao",
+      "harmonised": null
+     },
+     {
+      "raw": 141.986313,
+      "harmonised": null
+     },
+     {
+      "raw": -11.878688,
+      "harmonised": null
+     },
+     {
+      "raw": 300,
+      "harmonised": null
+     },
+     {
+      "raw": "Operations cancelled to produce 150 000t per annum of high quality kaolin.",
+      "harmonised": null
+     }
+    ]
+   },
+   {
+    "native_id": null,
+    "values": [
+     {
+      "raw": "LINEDALE",
+      "harmonised": null
+     },
+     {
+      "raw": "ABANDONED MINE",
+      "harmonised": null
+     },
+     {
+      "raw": "Lst(vs);Lime(vs)",
+      "harmonised": null
+     },
+     {
+      "raw": "Lst",
+      "harmonised": null
+     },
+     {
+      "raw": 144.513952,
+      "harmonised": null
+     },
+     {
+      "raw": -17.147119,
+      "harmonised": null
+     },
+     {
+      "raw": 100,
+      "harmonised": null
+     },
+     {
+      "raw": "Operations moved to this deposit from the Birthday lease. Limited production for agricultural applications.",
+      "harmonised": null
+     }
+    ]
+   },
+   {
+    "native_id": null,
+    "values": [
+     {
+      "raw": "OOTANN",
+      "harmonised": null
+     },
+     {
+      "raw": "OPERATING MINE",
+      "harmonised": null
+     },
+     {
+      "raw": "Lst(l);Lime(s);Aggreg(unk);Rm(unk)",
+      "harmonised": null
+     },
+     {
+      "raw": "Lst",
+      "harmonised": null
+     },
+     {
+      "raw": 144.641843,
+      "harmonised": null
+     },
+     {
+      "raw": -17.43503,
+      "harmonised": null
+     },
+     {
+      "raw": 10,
+      "harmonised": null
+     },
+     {
+      "raw": "Both burnt lime and pulverised lime produced.",
+      "harmonised": null
      }
     ]
    }
   ]
- },
- "slug": "australia-qld-minocc",
- "table_slugs": [
-  "table-australia-qld-minocc-source",
-  "table-australia-qld-minocc-harmonised"
- ]
+ }
 }

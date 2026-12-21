@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "ireland-gsi-minerals-page",
- "table_slugs": [
-  "table-ireland-gsi-minerals-page-source",
-  "table-ireland-gsi-minerals-page-harmonised"
- ]
+ "sample": null
 }

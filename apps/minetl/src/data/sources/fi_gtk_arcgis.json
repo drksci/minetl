@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "finland-gtk-arcgis",
- "table_slugs": [
-  "table-finland-gtk-arcgis-source",
-  "table-finland-gtk-arcgis-harmonised"
- ]
+ "sample": null
 }

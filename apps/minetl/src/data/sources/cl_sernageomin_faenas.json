@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "chile-sernageomin-faenas",
- "table_slugs": [
-  "table-chile-sernageomin-faenas-source",
-  "table-chile-sernageomin-faenas-harmonised"
- ]
+ "sample": null
 }

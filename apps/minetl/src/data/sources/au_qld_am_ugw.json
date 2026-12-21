@@ -111,18 +111,11 @@
  "cel": [],
  "tables": [
   "sources/au/qld/am-ugw/source",
-  "sources/au/qld/am-ugw/harmonised",
-  "sources/au/qld/am-ugw/harmonised-features"
+  "sources/au/qld/am-ugw/harmonised"
  ],
  "rows": {
-  "raw": 8345,
+  "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-qld-am-ugw",
- "table_slugs": [
-  "table-australia-qld-am-ugw-source",
-  "table-australia-qld-am-ugw-harmonised",
-  "table-australia-qld-am-ugw-harmonised-features"
- ]
+ "sample": null
 }

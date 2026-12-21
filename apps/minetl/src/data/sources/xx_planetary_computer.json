@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-planetary-computer",
- "table_slugs": [
-  "table-global-planetary-computer-source",
-  "table-global-planetary-computer-harmonised"
- ]
+ "sample": null
 }

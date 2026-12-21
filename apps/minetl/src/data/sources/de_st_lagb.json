@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-st-lagb",
- "table_slugs": [
-  "table-germany-st-lagb-source",
-  "table-germany-st-lagb-harmonised"
- ]
+ "sample": null
 }

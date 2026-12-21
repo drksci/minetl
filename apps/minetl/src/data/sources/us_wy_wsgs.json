@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-wy-wsgs",
- "table_slugs": [
-  "table-united-states-wy-wsgs-source",
-  "table-united-states-wy-wsgs-harmonised"
- ]
+ "sample": null
 }

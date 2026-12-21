@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-ipis-open-data",
- "table_slugs": [
-  "table-global-ipis-open-data-source",
-  "table-global-ipis-open-data-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-gem-iron-ore-mine-tracker",
- "table_slugs": [
-  "table-global-gem-iron-ore-mine-tracker-source",
-  "table-global-gem-iron-ore-mine-tracker-harmonised"
- ]
+ "sample": null
 }

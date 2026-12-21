@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "peru-igp-dem",
- "table_slugs": [
-  "table-peru-igp-dem-source",
-  "table-peru-igp-dem-harmonised"
- ]
+ "sample": null
 }

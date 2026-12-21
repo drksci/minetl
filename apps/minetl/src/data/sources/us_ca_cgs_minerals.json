@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-ca-cgs-minerals",
- "table_slugs": [
-  "table-united-states-ca-cgs-minerals-source",
-  "table-united-states-ca-cgs-minerals-harmonised"
- ]
+ "sample": null
 }

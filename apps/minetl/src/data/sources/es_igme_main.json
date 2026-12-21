@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "spain-igme-main",
- "table_slugs": [
-  "table-spain-igme-main-source",
-  "table-spain-igme-main-harmonised"
- ]
+ "sample": null
 }

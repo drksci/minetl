@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "mexico-sgm-geoinfomex",
- "table_slugs": [
-  "table-mexico-sgm-geoinfomex-source",
-  "table-mexico-sgm-geoinfomex-harmonised"
- ]
+ "sample": null
 }

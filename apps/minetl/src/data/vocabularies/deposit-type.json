@@ -226,6 +226,5 @@
  ],
  "used_by": [
   "site.deposit_model"
- ],
- "slug": "ontology-deposit-type"
+ ]
 }

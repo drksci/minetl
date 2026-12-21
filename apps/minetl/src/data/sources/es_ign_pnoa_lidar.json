@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "spain-ign-pnoa-lidar",
- "table_slugs": [
-  "table-spain-ign-pnoa-lidar-source",
-  "table-spain-ign-pnoa-lidar-harmonised"
- ]
+ "sample": null
 }

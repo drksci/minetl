@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-epa-superfund",
- "table_slugs": [
-  "table-united-states-epa-superfund-source",
-  "table-united-states-epa-superfund-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "new-zealand-linz-data-service",
- "table_slugs": [
-  "table-new-zealand-linz-data-service-source",
-  "table-new-zealand-linz-data-service-harmonised"
- ]
+ "sample": null
 }

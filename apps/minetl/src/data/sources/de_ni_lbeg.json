@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-ni-lbeg",
- "table_slugs": [
-  "table-germany-ni-lbeg-source",
-  "table-germany-ni-lbeg-harmonised"
- ]
+ "sample": null
 }

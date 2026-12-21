@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "south-africa-cgs-mineral-resources",
- "table_slugs": [
-  "table-south-africa-cgs-mineral-resources-source",
-  "table-south-africa-cgs-mineral-resources-harmonised"
- ]
+ "sample": null
 }

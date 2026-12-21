@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "colombia-sgc-depositos",
- "table_slugs": [
-  "table-colombia-sgc-depositos-source",
-  "table-colombia-sgc-depositos-harmonised"
- ]
+ "sample": null
 }

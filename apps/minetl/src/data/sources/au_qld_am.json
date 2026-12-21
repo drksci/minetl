@@ -131,18 +131,11 @@
  "cel": [],
  "tables": [
   "sources/au/qld/am/source",
-  "sources/au/qld/am/harmonised",
-  "sources/au/qld/am/harmonised-features"
+  "sources/au/qld/am/harmonised"
  ],
  "rows": {
-  "raw": 3090,
+  "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-qld-am",
- "table_slugs": [
-  "table-australia-qld-am-source",
-  "table-australia-qld-am-harmonised",
-  "table-australia-qld-am-harmonised-features"
- ]
+ "sample": null
 }

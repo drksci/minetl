@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "china-cgs-geocloud",
- "table_slugs": [
-  "table-china-cgs-geocloud-source",
-  "table-china-cgs-geocloud-harmonised"
- ]
+ "sample": null
 }

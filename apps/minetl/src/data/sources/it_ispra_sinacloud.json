@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "italy-ispra-sinacloud",
- "table_slugs": [
-  "table-italy-ispra-sinacloud-source",
-  "table-italy-ispra-sinacloud-harmonised"
- ]
+ "sample": null
 }

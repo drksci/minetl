@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "mexico-sgm-catalog",
- "table_slugs": [
-  "table-mexico-sgm-catalog-source",
-  "table-mexico-sgm-catalog-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "japan-gsj-geonavi",
- "table_slugs": [
-  "table-japan-gsj-geonavi-source",
-  "table-japan-gsj-geonavi-harmonised"
- ]
+ "sample": null
 }

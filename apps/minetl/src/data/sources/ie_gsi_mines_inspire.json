@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "ireland-gsi-mines-inspire",
- "table_slugs": [
-  "table-ireland-gsi-mines-inspire-source",
-  "table-ireland-gsi-mines-inspire-harmonised"
- ]
+ "sample": null
 }

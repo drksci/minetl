@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "brazil-sgb-geosgb",
- "table_slugs": [
-  "table-brazil-sgb-geosgb-source",
-  "table-brazil-sgb-geosgb-harmonised"
- ]
+ "sample": null
 }

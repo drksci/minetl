@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "norway-ngu-m4eu-wfs",
- "table_slugs": [
-  "table-norway-ngu-m4eu-wfs-source",
-  "table-norway-ngu-m4eu-wfs-harmonised"
- ]
+ "sample": null
 }

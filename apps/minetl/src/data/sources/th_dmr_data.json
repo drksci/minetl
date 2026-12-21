@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "thailand-dmr-data",
- "table_slugs": [
-  "table-thailand-dmr-data-source",
-  "table-thailand-dmr-data-harmonised"
- ]
+ "sample": null
 }

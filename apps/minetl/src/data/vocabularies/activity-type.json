@@ -58,6 +58,5 @@
  ],
  "used_by": [
   "activity.activity_type"
- ],
- "slug": "ontology-activity-type"
+ ]
 }

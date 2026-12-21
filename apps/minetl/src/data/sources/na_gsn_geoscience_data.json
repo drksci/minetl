@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "namibia-gsn-geoscience-data",
- "table_slugs": [
-  "table-namibia-gsn-geoscience-data-source",
-  "table-namibia-gsn-geoscience-data-harmonised"
- ]
+ "sample": null
 }

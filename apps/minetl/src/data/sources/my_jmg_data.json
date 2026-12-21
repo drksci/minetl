@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "malaysia-jmg-data",
- "table_slugs": [
-  "table-malaysia-jmg-data-source",
-  "table-malaysia-jmg-data-harmonised"
- ]
+ "sample": null
 }

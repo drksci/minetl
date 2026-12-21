@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "greece-data-gov",
- "table_slugs": [
-  "table-greece-data-gov-source",
-  "table-greece-data-gov-harmonised"
- ]
+ "sample": null
 }

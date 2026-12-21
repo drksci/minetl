@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "south-africa-ngi-aerial",
- "table_slugs": [
-  "table-south-africa-ngi-aerial-source",
-  "table-south-africa-ngi-aerial-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-mt-mbmg",
- "table_slugs": [
-  "table-united-states-mt-mbmg-source",
-  "table-united-states-mt-mbmg-harmonised"
- ]
+ "sample": null
 }

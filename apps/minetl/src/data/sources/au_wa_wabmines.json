@@ -162,18 +162,11 @@
  "cel": [],
  "tables": [
   "sources/au/wa/wabmines/source",
-  "sources/au/wa/wabmines/harmonised",
-  "sources/au/wa/wabmines/harmonised-features"
+  "sources/au/wa/wabmines/harmonised"
  ],
  "rows": {
-  "raw": 192523,
+  "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-wa-wabmines",
- "table_slugs": [
-  "table-australia-wa-wabmines-source",
-  "table-australia-wa-wabmines-harmonised",
-  "table-australia-wa-wabmines-harmonised-features"
- ]
+ "sample": null
 }

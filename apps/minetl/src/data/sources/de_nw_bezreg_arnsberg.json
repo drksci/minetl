@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-nw-bezreg-arnsberg",
- "table_slugs": [
-  "table-germany-nw-bezreg-arnsberg-source",
-  "table-germany-nw-bezreg-arnsberg-harmonised"
- ]
+ "sample": null
 }

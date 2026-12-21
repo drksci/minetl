@@ -687,7 +687,5 @@
    "provenance": [],
    "mapped": true
   }
- ],
- "slug": "table-global-landsat-aws-harmonised",
- "source_slug": "global-landsat-aws"
+ ]
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "congo-kinshasa-cami-cadastre",
- "table_slugs": [
-  "table-congo-kinshasa-cami-cadastre-source",
-  "table-congo-kinshasa-cami-cadastre-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nl-atlas",
- "table_slugs": [
-  "table-canada-nl-atlas-source",
-  "table-canada-nl-atlas-harmonised"
- ]
+ "sample": null
 }

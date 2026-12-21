@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nrcan-hrdem",
- "table_slugs": [
-  "table-canada-nrcan-hrdem-source",
-  "table-canada-nrcan-hrdem-harmonised"
- ]
+ "sample": null
 }

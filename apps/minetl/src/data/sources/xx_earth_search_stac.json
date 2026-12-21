@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-earth-search-stac",
- "table_slugs": [
-  "table-global-earth-search-stac-source",
-  "table-global-earth-search-stac-harmonised"
- ]
+ "sample": null
 }

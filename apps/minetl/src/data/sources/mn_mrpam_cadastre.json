@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "mongolia-mrpam-cadastre",
- "table_slugs": [
-  "table-mongolia-mrpam-cadastre-source",
-  "table-mongolia-mrpam-cadastre-harmonised"
- ]
+ "sample": null
 }

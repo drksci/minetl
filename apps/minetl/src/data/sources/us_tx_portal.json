@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-tx-portal",
- "table_slugs": [
-  "table-united-states-tx-portal-source",
-  "table-united-states-tx-portal-harmonised"
- ]
+ "sample": null
 }

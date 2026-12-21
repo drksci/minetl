@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-va-dmme",
- "table_slugs": [
-  "table-united-states-va-dmme-source",
-  "table-united-states-va-dmme-harmonised"
- ]
+ "sample": null
 }

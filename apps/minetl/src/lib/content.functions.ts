@@ -3,7 +3,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import catalogJson from '@/data/catalog.json'
 import ontologyJson from '@/data/ontology.json'
-import { PAGES as pages } from './pages.server'
+import { PAGES } from './pages.server'
 import type { Catalog, Ontology, Page, SourceDoc, TableDoc, Vocabulary } from './types'
 
 const catalog = catalogJson as unknown as Catalog
@@ -26,7 +26,7 @@ export const getOntology = createServerFn({ method: 'GET' }).handler(async () =>
 export const getPage = createServerFn({ method: 'GET' })
   .validator((slug: string) => slug)
   .handler(async ({ data }): Promise<Page | null> => {
-    const ref = Object.hasOwn(pages, data) ? pages[data] : undefined
+    const ref = PAGES.get(data)
     if (!ref) return null
     switch (ref.kind) {
       case 'source': {
@@ -41,6 +41,11 @@ export const getPage = createServerFn({ method: 'GET' })
         const doc = await pick(vocabularies, 'vocabularies', ref.key)
         return doc && { kind: 'vocabulary', doc }
       }
+      case 'term': {
+        const v = await pick(vocabularies, 'vocabularies', ref.key)
+        const term = v?.terms.find((t) => t.code === ref.code)
+        return v && term ? { kind: 'term', doc: { term, vocabulary: { urn_id: v.urn_id, label: v.label, description: v.description, used_by: v.used_by, terms: v.terms.length } } } : null
+      }
       case 'dataset': {
         const d = catalog.datasets.find((x) => x.repo === ref.key)
         return d ? { kind: 'dataset', doc: { ...d, tables: catalog.tables.filter((t) => `urn:minetl:dataset:${t.dataset}` === d.urn) } } : null
@@ -52,6 +57,6 @@ export const getPage = createServerFn({ method: 'GET' })
 export const getOntologySummary = createServerFn({ method: 'GET' }).handler(async () => ({
   entities: ontology.entities.map((e) => ({ id: e.id, label: e.label, attributes: e.attributes.length })),
   relations: ontology.relations.length,
-  vocabularies: ontology.vocabularies.map((v) => ({ id: v.id, urn_id: v.urn_id, slug: v.slug, label: v.label, terms: v.terms })),
+  vocabularies: ontology.vocabularies.map((v) => ({ id: v.id, urn_id: v.urn_id, label: v.label, terms: v.terms })),
   provenance: ontology.provenance,
 }))

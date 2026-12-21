@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-ea-lidar-england",
- "table_slugs": [
-  "table-united-kingdom-ea-lidar-england-source",
-  "table-united-kingdom-ea-lidar-england-harmonised"
- ]
+ "sample": null
 }

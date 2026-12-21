@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-vic-historical-imagery",
- "table_slugs": [
-  "table-australia-vic-historical-imagery-source",
-  "table-australia-vic-historical-imagery-harmonised"
- ]
+ "sample": null
 }

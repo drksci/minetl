@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "spain-cnig-download",
- "table_slugs": [
-  "table-spain-cnig-download-source",
-  "table-spain-cnig-download-harmonised"
- ]
+ "sample": null
 }

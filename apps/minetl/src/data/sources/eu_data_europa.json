@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "european-union-data-europa",
- "table_slugs": [
-  "table-european-union-data-europa-source",
-  "table-european-union-data-europa-harmonised"
- ]
+ "sample": null
 }

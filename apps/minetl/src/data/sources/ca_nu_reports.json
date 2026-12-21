@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nu-reports",
- "table_slugs": [
-  "table-canada-nu-reports-source",
-  "table-canada-nu-reports-harmonised"
- ]
+ "sample": null
 }

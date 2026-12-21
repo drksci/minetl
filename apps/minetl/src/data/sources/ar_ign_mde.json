@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "argentina-ign-mde",
- "table_slugs": [
-  "table-argentina-ign-mde-source",
-  "table-argentina-ign-mde-harmonised"
- ]
+ "sample": null
 }

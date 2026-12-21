@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nu-cngo",
- "table_slugs": [
-  "table-canada-nu-cngo-source",
-  "table-canada-nu-cngo-harmonised"
- ]
+ "sample": null
 }

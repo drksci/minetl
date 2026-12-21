@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "nigeria-mmsd-cadastre",
- "table_slugs": [
-  "table-nigeria-mmsd-cadastre-source",
-  "table-nigeria-mmsd-cadastre-harmonised"
- ]
+ "sample": null
 }

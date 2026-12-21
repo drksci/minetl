@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "zambia-mmmd-cadastre",
- "table_slugs": [
-  "table-zambia-mmmd-cadastre-source",
-  "table-zambia-mmmd-cadastre-harmonised"
- ]
+ "sample": null
 }

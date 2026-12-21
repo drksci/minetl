@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-georisques-api",
- "table_slugs": [
-  "table-france-georisques-api-source",
-  "table-france-georisques-api-harmonised"
- ]
+ "sample": null
 }

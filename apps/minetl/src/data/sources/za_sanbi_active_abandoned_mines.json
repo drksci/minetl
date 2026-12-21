@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "south-africa-sanbi-active-abandoned-mines",
- "table_slugs": [
-  "table-south-africa-sanbi-active-abandoned-mines-source",
-  "table-south-africa-sanbi-active-abandoned-mines-harmonised"
- ]
+ "sample": null
 }

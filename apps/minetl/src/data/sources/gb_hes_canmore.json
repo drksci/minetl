@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-hes-canmore",
- "table_slugs": [
-  "table-united-kingdom-hes-canmore-source",
-  "table-united-kingdom-hes-canmore-harmonised"
- ]
+ "sample": null
 }

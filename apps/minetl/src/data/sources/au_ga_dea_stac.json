@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-ga-dea-stac",
- "table_slugs": [
-  "table-australia-ga-dea-stac-source",
-  "table-australia-ga-dea-stac-harmonised"
- ]
+ "sample": null
 }

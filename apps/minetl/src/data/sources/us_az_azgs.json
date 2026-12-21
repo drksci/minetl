@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-az-azgs",
- "table_slugs": [
-  "table-united-states-az-azgs-source",
-  "table-united-states-az-azgs-harmonised"
- ]
+ "sample": null
 }

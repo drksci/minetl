@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-yt-reports",
- "table_slugs": [
-  "table-canada-yt-reports-source",
-  "table-canada-yt-reports-harmonised"
- ]
+ "sample": null
 }

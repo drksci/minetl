@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-naml-nami",
- "table_slugs": [
-  "table-canada-naml-nami-source",
-  "table-canada-naml-nami-harmonised"
- ]
+ "sample": null
 }

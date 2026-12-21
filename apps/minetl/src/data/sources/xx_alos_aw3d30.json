@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-alos-aw3d30",
- "table_slugs": [
-  "table-global-alos-aw3d30-source",
-  "table-global-alos-aw3d30-harmonised"
- ]
+ "sample": null
 }

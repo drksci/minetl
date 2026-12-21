@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-hse-mining",
- "table_slugs": [
-  "table-united-kingdom-hse-mining-source",
-  "table-united-kingdom-hse-mining-harmonised"
- ]
+ "sample": null
 }

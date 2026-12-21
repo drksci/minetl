@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-ign-lidarhd",
- "table_slugs": [
-  "table-france-ign-lidarhd-source",
-  "table-france-ign-lidarhd-harmonised"
- ]
+ "sample": null
 }

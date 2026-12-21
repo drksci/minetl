@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-ky-kgs",
- "table_slugs": [
-  "table-united-states-ky-kgs-source",
-  "table-united-states-ky-kgs-harmonised"
- ]
+ "sample": null
 }

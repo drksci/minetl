@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-usgs-mineral-facilities-global",
- "table_slugs": [
-  "table-global-usgs-mineral-facilities-global-source",
-  "table-global-usgs-mineral-facilities-global-harmonised"
- ]
+ "sample": null
 }

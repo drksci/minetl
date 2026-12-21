@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-ga-portal",
- "table_slugs": [
-  "table-australia-ga-portal-source",
-  "table-australia-ga-portal-harmonised"
- ]
+ "sample": null
 }

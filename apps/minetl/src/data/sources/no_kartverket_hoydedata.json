@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "norway-kartverket-hoydedata",
- "table_slugs": [
-  "table-norway-kartverket-hoydedata-source",
-  "table-norway-kartverket-hoydedata-harmonised"
- ]
+ "sample": null
 }

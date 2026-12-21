@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "new-zealand-gns-geology",
- "table_slugs": [
-  "table-new-zealand-gns-geology-source",
-  "table-new-zealand-gns-geology-harmonised"
- ]
+ "sample": null
 }

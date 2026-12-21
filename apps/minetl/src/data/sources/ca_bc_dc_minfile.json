@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-bc-dc-minfile",
- "table_slugs": [
-  "table-canada-bc-dc-minfile-source",
-  "table-canada-bc-dc-minfile-harmonised"
- ]
+ "sample": null
 }

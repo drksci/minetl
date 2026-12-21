@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-ns-elevation",
- "table_slugs": [
-  "table-canada-ns-elevation-source",
-  "table-canada-ns-elevation-harmonised"
- ]
+ "sample": null
 }

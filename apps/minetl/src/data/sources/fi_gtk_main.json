@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "finland-gtk-main",
- "table_slugs": [
-  "table-finland-gtk-main-source",
-  "table-finland-gtk-main-harmonised"
- ]
+ "sample": null
 }

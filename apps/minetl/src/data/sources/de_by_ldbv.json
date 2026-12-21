@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-by-ldbv",
- "table_slugs": [
-  "table-germany-by-ldbv-source",
-  "table-germany-by-ldbv-harmonised"
- ]
+ "sample": null
 }

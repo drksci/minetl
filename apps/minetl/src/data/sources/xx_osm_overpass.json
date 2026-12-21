@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-osm-overpass",
- "table_slugs": [
-  "table-global-osm-overpass-source",
-  "table-global-osm-overpass-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "philippines-mgb-mineral-data",
- "table_slugs": [
-  "table-philippines-mgb-mineral-data-source",
-  "table-philippines-mgb-mineral-data-harmonised"
- ]
+ "sample": null
 }

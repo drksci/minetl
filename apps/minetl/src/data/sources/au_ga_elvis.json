@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-ga-elvis",
- "table_slugs": [
-  "table-australia-ga-elvis-source",
-  "table-australia-ga-elvis-harmonised"
- ]
+ "sample": null
 }

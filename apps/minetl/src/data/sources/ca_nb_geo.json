@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nb-geo",
- "table_slugs": [
-  "table-canada-nb-geo-source",
-  "table-canada-nb-geo-harmonised"
- ]
+ "sample": null
 }

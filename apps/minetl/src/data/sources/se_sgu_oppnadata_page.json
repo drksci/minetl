@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "sweden-sgu-oppnadata-page",
- "table_slugs": [
-  "table-sweden-sgu-oppnadata-page-source",
-  "table-sweden-sgu-oppnadata-page-harmonised"
- ]
+ "sample": null
 }

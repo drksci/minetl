@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-sk-smdi",
- "table_slugs": [
-  "table-canada-sk-smdi-source",
-  "table-canada-sk-smdi-harmonised"
- ]
+ "sample": null
 }

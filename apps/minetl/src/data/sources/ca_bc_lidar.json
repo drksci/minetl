@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-bc-lidar",
- "table_slugs": [
-  "table-canada-bc-lidar-source",
-  "table-canada-bc-lidar-harmonised"
- ]
+ "sample": null
 }

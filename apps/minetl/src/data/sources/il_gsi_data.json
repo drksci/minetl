@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "israel-gsi-data",
- "table_slugs": [
-  "table-israel-gsi-data-source",
-  "table-israel-gsi-data-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-qc-gestim",
- "table_slugs": [
-  "table-canada-qc-gestim-source",
-  "table-canada-qc-gestim-harmonised"
- ]
+ "sample": null
 }

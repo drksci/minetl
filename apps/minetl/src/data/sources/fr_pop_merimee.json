@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-pop-merimee",
- "table_slugs": [
-  "table-france-pop-merimee-source",
-  "table-france-pop-merimee-harmonised"
- ]
+ "sample": null
 }

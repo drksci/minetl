@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "india-gsi-nggp",
- "table_slugs": [
-  "table-india-gsi-nggp-source",
-  "table-india-gsi-nggp-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-co-dnr-gis",
- "table_slugs": [
-  "table-united-states-co-dnr-gis-source",
-  "table-united-states-co-dnr-gis-harmonised"
- ]
+ "sample": null
 }

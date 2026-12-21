@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-nv-nbmg-mines",
- "table_slugs": [
-  "table-united-states-nv-nbmg-mines-source",
-  "table-united-states-nv-nbmg-mines-harmonised"
- ]
+ "sample": null
 }

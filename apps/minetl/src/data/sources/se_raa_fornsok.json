@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "sweden-raa-fornsok",
- "table_slugs": [
-  "table-sweden-raa-fornsok-source",
-  "table-sweden-raa-fornsok-harmonised"
- ]
+ "sample": null
 }

@@ -10,7 +10,5 @@
  "columns": 0,
  "local_rows": null,
  "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
- "column_list": [],
- "slug": "table-canada-qc-sites-miniers-source",
- "source_slug": "canada-qc-sites-miniers"
+ "column_list": []
 }

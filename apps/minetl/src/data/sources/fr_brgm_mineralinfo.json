@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-brgm-mineralinfo",
- "table_slugs": [
-  "table-france-brgm-mineralinfo-source",
-  "table-france-brgm-mineralinfo-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "czechia-cuzk-archivni-mapy",
- "table_slugs": [
-  "table-czechia-cuzk-archivni-mapy-source",
-  "table-czechia-cuzk-archivni-mapy-harmonised"
- ]
+ "sample": null
 }

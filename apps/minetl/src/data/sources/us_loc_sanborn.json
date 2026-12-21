@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-loc-sanborn",
- "table_slugs": [
-  "table-united-states-loc-sanborn-source",
-  "table-united-states-loc-sanborn-harmonised"
- ]
+ "sample": null
 }

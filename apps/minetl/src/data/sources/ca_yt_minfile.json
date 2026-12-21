@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-yt-minfile",
- "table_slugs": [
-  "table-canada-yt-minfile-source",
-  "table-canada-yt-minfile-harmonised"
- ]
+ "sample": null
 }

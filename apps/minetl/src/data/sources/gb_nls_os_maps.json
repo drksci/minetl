@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-nls-os-maps",
- "table_slugs": [
-  "table-united-kingdom-nls-os-maps-source",
-  "table-united-kingdom-nls-os-maps-harmonised"
- ]
+ "sample": null
 }

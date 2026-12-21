@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "european-union-egdi-metadata",
- "table_slugs": [
-  "table-european-union-egdi-metadata-source",
-  "table-european-union-egdi-metadata-harmonised"
- ]
+ "sample": null
 }

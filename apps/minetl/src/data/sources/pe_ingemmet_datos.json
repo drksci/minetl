@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "peru-ingemmet-datos",
- "table_slugs": [
-  "table-peru-ingemmet-datos-source",
-  "table-peru-ingemmet-datos-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-gsni-mineral-licencing",
- "table_slugs": [
-  "table-united-kingdom-gsni-mineral-licencing-source",
-  "table-united-kingdom-gsni-mineral-licencing-harmonised"
- ]
+ "sample": null
 }

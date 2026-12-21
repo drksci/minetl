@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "brazil-inpe-topodata",
- "table_slugs": [
-  "table-brazil-inpe-topodata-source",
-  "table-brazil-inpe-topodata-harmonised"
- ]
+ "sample": null
 }

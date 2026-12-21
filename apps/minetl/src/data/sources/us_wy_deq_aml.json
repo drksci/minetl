@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-wy-deq-aml",
- "table_slugs": [
-  "table-united-states-wy-deq-aml-source",
-  "table-united-states-wy-deq-aml-harmonised"
- ]
+ "sample": null
 }

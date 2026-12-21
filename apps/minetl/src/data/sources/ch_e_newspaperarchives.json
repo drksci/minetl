@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "switzerland-e-newspaperarchives",
- "table_slugs": [
-  "table-switzerland-e-newspaperarchives-source",
-  "table-switzerland-e-newspaperarchives-harmonised"
- ]
+ "sample": null
 }

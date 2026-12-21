@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-nw-opengeodata",
- "table_slugs": [
-  "table-germany-nw-opengeodata-source",
-  "table-germany-nw-opengeodata-harmonised"
- ]
+ "sample": null
 }

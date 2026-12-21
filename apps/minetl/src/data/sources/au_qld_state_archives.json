@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-qld-state-archives",
- "table_slugs": [
-  "table-australia-qld-state-archives-source",
-  "table-australia-qld-state-archives-harmonised"
- ]
+ "sample": null
 }

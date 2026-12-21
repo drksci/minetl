@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-hist-places",
- "table_slugs": [
-  "table-canada-hist-places-source",
-  "table-canada-hist-places-harmonised"
- ]
+ "sample": null
 }

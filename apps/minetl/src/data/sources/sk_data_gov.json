@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "slovakia-data-gov",
- "table_slugs": [
-  "table-slovakia-data-gov-source",
-  "table-slovakia-data-gov-harmonised"
- ]
+ "sample": null
 }

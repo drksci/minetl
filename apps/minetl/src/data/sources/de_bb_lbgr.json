@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-bb-lbgr",
- "table_slugs": [
-  "table-germany-bb-lbgr-source",
-  "table-germany-bb-lbgr-harmonised"
- ]
+ "sample": null
 }

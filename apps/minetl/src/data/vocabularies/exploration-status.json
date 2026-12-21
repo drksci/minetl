@@ -37,6 +37,5 @@
  ],
  "used_by": [
   "site.exploration_status"
- ],
- "slug": "ontology-exploration-status"
+ ]
 }

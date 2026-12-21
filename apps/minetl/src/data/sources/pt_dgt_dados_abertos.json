@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "portugal-dgt-dados-abertos",
- "table_slugs": [
-  "table-portugal-dgt-dados-abertos-source",
-  "table-portugal-dgt-dados-abertos-harmonised"
- ]
+ "sample": null
 }

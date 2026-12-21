@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "argentina-segemar-geoservices",
- "table_slugs": [
-  "table-argentina-segemar-geoservices-source",
-  "table-argentina-segemar-geoservices-harmonised"
- ]
+ "sample": null
 }

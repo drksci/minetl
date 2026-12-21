@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "norway-ngu-mining-sites",
- "table_slugs": [
-  "table-norway-ngu-mining-sites-source",
-  "table-norway-ngu-mining-sites-harmonised"
- ]
+ "sample": null
 }

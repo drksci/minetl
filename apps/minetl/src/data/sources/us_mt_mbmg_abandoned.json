@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-mt-mbmg-abandoned",
- "table_slugs": [
-  "table-united-states-mt-mbmg-abandoned-source",
-  "table-united-states-mt-mbmg-abandoned-harmonised"
- ]
+ "sample": null
 }

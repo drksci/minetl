@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "mali-cadastre-minier",
- "table_slugs": [
-  "table-mali-cadastre-minier-source",
-  "table-mali-cadastre-minier-harmonised"
- ]
+ "sample": null
 }

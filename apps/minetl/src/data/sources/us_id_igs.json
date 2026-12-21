@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-id-igs",
- "table_slugs": [
-  "table-united-states-id-igs-source",
-  "table-united-states-id-igs-harmonised"
- ]
+ "sample": null
 }

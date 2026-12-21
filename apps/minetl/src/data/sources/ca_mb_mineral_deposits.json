@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-mb-mineral-deposits",
- "table_slugs": [
-  "table-canada-mb-mineral-deposits-source",
-  "table-canada-mb-mineral-deposits-harmonised"
- ]
+ "sample": null
 }

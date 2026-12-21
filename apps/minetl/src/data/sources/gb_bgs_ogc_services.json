@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-bgs-ogc-services",
- "table_slugs": [
-  "table-united-kingdom-bgs-ogc-services-source",
-  "table-united-kingdom-bgs-ogc-services-harmonised"
- ]
+ "sample": null
 }

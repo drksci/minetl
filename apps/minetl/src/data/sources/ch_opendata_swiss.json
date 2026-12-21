@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "switzerland-opendata-swiss",
- "table_slugs": [
-  "table-switzerland-opendata-swiss-source",
-  "table-switzerland-opendata-swiss-harmonised"
- ]
+ "sample": null
 }

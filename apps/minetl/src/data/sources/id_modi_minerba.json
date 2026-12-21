@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "indonesia-modi-minerba",
- "table_slugs": [
-  "table-indonesia-modi-minerba-source",
-  "table-indonesia-modi-minerba-harmonised"
- ]
+ "sample": null
 }

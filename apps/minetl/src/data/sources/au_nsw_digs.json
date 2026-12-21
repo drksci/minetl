@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-nsw-digs",
- "table_slugs": [
-  "table-australia-nsw-digs-source",
-  "table-australia-nsw-digs-harmonised"
- ]
+ "sample": null
 }

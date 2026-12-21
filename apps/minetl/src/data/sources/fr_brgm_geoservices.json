@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-brgm-geoservices",
- "table_slugs": [
-  "table-france-brgm-geoservices-source",
-  "table-france-brgm-geoservices-harmonised"
- ]
+ "sample": null
 }

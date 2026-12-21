@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-wv-dep-aml",
- "table_slugs": [
-  "table-united-states-wv-dep-aml-source",
-  "table-united-states-wv-dep-aml-harmonised"
- ]
+ "sample": null
 }

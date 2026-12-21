@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "czechia-cuzk-ags",
- "table_slugs": [
-  "table-czechia-cuzk-ags-source",
-  "table-czechia-cuzk-ags-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-nw-geoportal",
- "table_slugs": [
-  "table-germany-nw-geoportal-source",
-  "table-germany-nw-geoportal-harmonised"
- ]
+ "sample": null
 }

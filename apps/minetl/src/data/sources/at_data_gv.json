@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "austria-data-gv",
- "table_slugs": [
-  "table-austria-data-gv-source",
-  "table-austria-data-gv-harmonised"
- ]
+ "sample": null
 }

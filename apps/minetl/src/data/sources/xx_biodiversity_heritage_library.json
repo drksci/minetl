@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-biodiversity-heritage-library",
- "table_slugs": [
-  "table-global-biodiversity-heritage-library-source",
-  "table-global-biodiversity-heritage-library-harmonised"
- ]
+ "sample": null
 }

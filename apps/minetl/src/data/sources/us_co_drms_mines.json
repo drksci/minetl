@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-co-drms-mines",
- "table_slugs": [
-  "table-united-states-co-drms-mines-source",
-  "table-united-states-co-drms-mines-harmonised"
- ]
+ "sample": null
 }

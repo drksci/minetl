@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-ns-mines",
- "table_slugs": [
-  "table-canada-ns-mines-source",
-  "table-canada-ns-mines-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-mt-news",
- "table_slugs": [
-  "table-united-states-mt-news-source",
-  "table-united-states-mt-news-harmonised"
- ]
+ "sample": null
 }

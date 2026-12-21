@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "denmark-geus-main",
- "table_slugs": [
-  "table-denmark-geus-main-source",
-  "table-denmark-geus-main-harmonised"
- ]
+ "sample": null
 }

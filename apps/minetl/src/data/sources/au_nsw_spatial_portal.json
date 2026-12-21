@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-nsw-spatial-portal",
- "table_slugs": [
-  "table-australia-nsw-spatial-portal-source",
-  "table-australia-nsw-spatial-portal-harmonised"
- ]
+ "sample": null
 }

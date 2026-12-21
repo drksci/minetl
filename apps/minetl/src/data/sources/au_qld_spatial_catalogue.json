@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-qld-spatial-catalogue",
- "table_slugs": [
-  "table-australia-qld-spatial-catalogue-source",
-  "table-australia-qld-spatial-catalogue-harmonised"
- ]
+ "sample": null
 }

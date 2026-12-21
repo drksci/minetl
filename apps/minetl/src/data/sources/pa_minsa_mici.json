@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "panama-minsa-mici",
- "table_slugs": [
-  "table-panama-minsa-mici-source",
-  "table-panama-minsa-mici-harmonised"
- ]
+ "sample": null
 }

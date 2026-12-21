@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-usgs-3dep",
- "table_slugs": [
-  "table-united-states-usgs-3dep-source",
-  "table-united-states-usgs-3dep-harmonised"
- ]
+ "sample": null
 }

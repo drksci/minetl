@@ -8,7 +8,7 @@
  "source": "au_qld_minocc",
  "title": "Queensland Mines and Mineral Occurrences (MINOCC): harmonised",
  "columns": 30,
- "local_rows": 21380,
+ "local_rows": null,
  "about": "The same records expressed through the ontology: one row per site record, each value with its provenance, confidence and basis.",
  "column_list": [
   {
@@ -696,7 +696,5 @@
    "provenance": [],
    "mapped": true
   }
- ],
- "slug": "table-australia-qld-minocc-harmonised",
- "source_slug": "australia-qld-minocc"
+ ]
 }

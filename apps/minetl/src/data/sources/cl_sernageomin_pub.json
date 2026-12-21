@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "chile-sernageomin-pub",
- "table_slugs": [
-  "table-chile-sernageomin-pub-source",
-  "table-chile-sernageomin-pub-harmonised"
- ]
+ "sample": null
 }

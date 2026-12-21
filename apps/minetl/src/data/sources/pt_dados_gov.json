@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "portugal-dados-gov",
- "table_slugs": [
-  "table-portugal-dados-gov-source",
-  "table-portugal-dados-gov-harmonised"
- ]
+ "sample": null
 }

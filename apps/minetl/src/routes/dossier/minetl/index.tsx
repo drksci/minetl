@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { page, vocabularyPage } from '@/lib/links'
 import { ArrowRightIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -102,7 +103,7 @@ function Index() {
           <ul className="columns-2 gap-x-8 text-sm sm:columns-3 lg:columns-4">
             {ontology.vocabularies.map((v) => (
               <li key={v.id} className="flex justify-between gap-2 py-0.5 break-inside-avoid">
-                <Link to="/dossier/minetl/$slug" params={{ slug: v.slug }} className="truncate underline-offset-4 hover:underline">{v.label}</Link>
+                <Link to="/dossier/minetl/$slug" params={{ slug: vocabularyPage(v.urn_id) }} className="truncate underline-offset-4 hover:underline">{v.label}</Link>
                 <span className="tabular-nums text-muted-foreground">{v.terms}</span>
               </li>
             ))}
@@ -125,7 +126,7 @@ function Index() {
               {catalog.datasets.map((d) => (
                 <TableRow key={d.repo}>
                   <TableCell className="whitespace-normal">
-                    <Link to="/dossier/minetl/$slug" params={{ slug: d.slug }} className="font-mono text-sm underline-offset-4 hover:underline">{d.repo}</Link>
+                    <Link to="/dossier/minetl/$slug" params={{ slug: page(d.urn) }} className="font-mono text-sm underline-offset-4 hover:underline">{d.repo}</Link>
                   </TableCell>
                   <TableCell><Badge variant={d.kind === 'raw' ? 'outline' : 'secondary'}>{d.kind}</Badge></TableCell>
                   <TableCell className="max-w-md whitespace-normal text-muted-foreground max-md:hidden">{d.holds}</TableCell>
@@ -149,7 +150,7 @@ function Index() {
               {shownTables.map((t) => (
                 <TableRow key={t.id}>
                   <TableCell className="whitespace-normal">
-                    <Link to="/dossier/minetl/$slug" params={{ slug: t.slug }} className="font-mono text-sm break-all underline-offset-4 hover:underline">{t.id}</Link>
+                    <Link to="/dossier/minetl/$slug" params={{ slug: page(t.urn) }} className="font-mono text-sm break-all underline-offset-4 hover:underline">{t.id}</Link>
                   </TableCell>
                   <TableCell><Badge variant={t.kind === 'raw' ? 'outline' : 'secondary'}>{t.kind}</Badge></TableCell>
                   <TableCell className="text-right tabular-nums max-sm:hidden">{t.columns}</TableCell>

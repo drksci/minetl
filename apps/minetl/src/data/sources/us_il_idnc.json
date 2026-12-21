@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-il-idnc",
- "table_slugs": [
-  "table-united-states-il-idnc-source",
-  "table-united-states-il-idnc-harmonised"
- ]
+ "sample": null
 }

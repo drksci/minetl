@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-ut-sgid-mines",
- "table_slugs": [
-  "table-united-states-ut-sgid-mines-source",
-  "table-united-states-ut-sgid-mines-harmonised"
- ]
+ "sample": null
 }

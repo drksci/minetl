@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "fiji-mrd-data",
- "table_slugs": [
-  "table-fiji-mrd-data-source",
-  "table-fiji-mrd-data-harmonised"
- ]
+ "sample": null
 }

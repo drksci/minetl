@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "czechia-mapy-arcanum",
- "table_slugs": [
-  "table-czechia-mapy-arcanum-source",
-  "table-czechia-mapy-arcanum-harmonised"
- ]
+ "sample": null
 }

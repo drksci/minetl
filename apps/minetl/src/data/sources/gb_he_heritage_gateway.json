@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-he-heritage-gateway",
- "table_slugs": [
-  "table-united-kingdom-he-heritage-gateway-source",
-  "table-united-kingdom-he-heritage-gateway-harmonised"
- ]
+ "sample": null
 }

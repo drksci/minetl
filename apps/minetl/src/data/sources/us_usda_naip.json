@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-usda-naip",
- "table_slugs": [
-  "table-united-states-usda-naip-source",
-  "table-united-states-usda-naip-harmonised"
- ]
+ "sample": null
 }

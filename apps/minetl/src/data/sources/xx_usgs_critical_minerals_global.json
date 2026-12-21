@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-usgs-critical-minerals-global",
- "table_slugs": [
-  "table-global-usgs-critical-minerals-global-source",
-  "table-global-usgs-critical-minerals-global-harmonised"
- ]
+ "sample": null
 }

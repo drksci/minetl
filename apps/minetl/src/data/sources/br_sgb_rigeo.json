@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "brazil-sgb-rigeo",
- "table_slugs": [
-  "table-brazil-sgb-rigeo-source",
-  "table-brazil-sgb-rigeo-harmonised"
- ]
+ "sample": null
 }

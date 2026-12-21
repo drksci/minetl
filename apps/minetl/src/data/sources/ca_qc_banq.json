@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-qc-banq",
- "table_slugs": [
-  "table-canada-qc-banq-source",
-  "table-canada-qc-banq-harmonised"
- ]
+ "sample": null
 }

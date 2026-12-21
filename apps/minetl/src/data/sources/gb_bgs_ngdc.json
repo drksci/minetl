@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-bgs-ngdc",
- "table_slugs": [
-  "table-united-kingdom-bgs-ngdc-source",
-  "table-united-kingdom-bgs-ngdc-harmonised"
- ]
+ "sample": null
 }

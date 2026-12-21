@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nl-geofiles",
- "table_slugs": [
-  "table-canada-nl-geofiles-source",
-  "table-canada-nl-geofiles-harmonised"
- ]
+ "sample": null
 }

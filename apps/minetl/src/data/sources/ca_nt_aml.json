@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nt-aml",
- "table_slugs": [
-  "table-canada-nt-aml-source",
-  "table-canada-nt-aml-harmonised"
- ]
+ "sample": null
 }

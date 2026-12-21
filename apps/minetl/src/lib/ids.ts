@@ -59,74 +59,92 @@ export function cardPath(urn: string): string {
   return `cards/${makeUrn({ kind, path })}.json`
 }
 
-// ---- Page slugs
+// ---- Page slugs (IDENTIFIERS.md section 3, D164). One function mints every slug from a URN; nothing stores one.
 
-/** Lower case, ASCII, words joined by single hyphens. */
+/** Lower case, [a-z0-9-]: "/", "_", "." and anything else become single hyphens. */
 export function slugify(s: string): string {
   return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
-/** Names the slug may use instead of codes: a country's English name for its ISO code. */
-export interface SlugNames {
-  countryName?: (code: string) => string | undefined
+/** The catalogue's code for sources that cover the world (catalog/sources/xx.yaml: "xx = global"). */
+const GLOBAL = 'XX'
+const REGIONS = new Intl.DisplayNames(['en'], { type: 'region' })
+
+/** A country's English short name, from its ISO 3166 code (CLDR, through Intl): AU -> Australia, CZ -> Czechia. */
+export function countryName(code: string): string {
+  const c = code.toUpperCase()
+  if (c === GLOBAL) return 'Global'
+  try {
+    return REGIONS.of(c) ?? c
+  } catch {
+    return c
+  }
 }
 
+/** The word every non-source slug leads with. A source slug never begins with one of these. */
+export const SLUG_KIND_WORDS = ['dataset', 'table', 'ontology', 'edition', 'site', 'facet', 'check'] as const
+/** Path segments of the product's own pages and services; no slug may equal one. */
+export const RESERVED_SLUGS = ['ontology', 'urn', 'data', 'hooks'] as const
+
 /**
- * The page slug of a URN, before collisions are resolved (slugIndex appends the kind on a collision):
- *   source      urn:minetl:source:au/qld/minocc-db                  -> australia-qld-minocc-db
- *   vocabulary  urn:minetl:vocabulary:site-status                   -> ontology-site-status
- *   table       urn:minetl:table:sources/au/qld/minocc/harmonised   -> table-australia-qld-minocc-harmonised
- *               urn:minetl:table:registry/sites                     -> table-registry-sites
- *   dataset     urn:minetl:dataset:registry | sources               -> dataset-minetl | dataset-minetl-sources
- *   other kinds                                                     -> <kind>-<id with "/" as "-">
- * An edition pin is not part of the slug.
+ * The page slug of a URN; an edition pin is not part of it.
+ *   urn:minetl:source:au/qld/minocc                   -> australia-qld-minocc
+ *   urn:minetl:dataset:registry | sources             -> dataset-minetl | dataset-minetl-sources
+ *   urn:minetl:table:registry/sites                   -> table-registry-sites
+ *   urn:minetl:table:sources/au/qld/minocc/harmonised -> table-australia-qld-minocc-harmonised
+ *   urn:minetl:vocabulary:site-status                 -> ontology-site-status
+ *   urn:minetl:term:site-status/abandoned             -> ontology-site-status-abandoned
+ *   urn:minetl:edition:2026-12-21.1                   -> edition-2026-12-21-1
+ *   urn:minetl:site:av7mt7wmsc                        -> site-av7mt7wmsc
+ * Originals have no page: null.
  */
-export function slugOf(urn: string, names: SlugNames = {}): string {
-  const ref = parseUrn(urn)
-  const parts = ref.path.split('/')
-  const country = (code: string) => slugify(names.countryName?.(code.toUpperCase()) ?? code)
-  switch (ref.kind) {
+export function slug(urn: string): string | null {
+  const { kind, path } = parseUrn(urn)
+  const source = (p: string) => {
+    const [country = '', ...rest] = p.split('/')
+    return slugify([countryName(country), ...rest].join('-'))
+  }
+  switch (kind) {
     case 'source':
-      return slugify([country(parts[0] ?? ''), ...parts.slice(1)].join('-'))
-    case 'vocabulary':
-      return `ontology-${slugify(ref.path)}`
-    case 'table': {
-      const [dataset, ...rest] = parts
-      if (dataset === 'sources' && rest.length >= 4) {
-        const source = slugOf(makeUrn({ kind: 'source', path: rest.slice(0, 3).join('/') }), names)
-        return `table-${source}-${slugify(rest.slice(3).join('-'))}`
-      }
-      return `table-${slugify(ref.path)}`
-    }
+      return source(path)
     case 'dataset':
-      return `dataset-${ref.path === 'registry' ? 'minetl' : `minetl-${slugify(ref.path)}`}`
-    default:
-      return `${ref.kind}-${slugify(ref.path)}`
+      return path === 'registry' ? 'dataset-minetl' : `dataset-minetl-${slugify(path)}`
+    case 'table': {
+      const [dataset, ...rest] = path.split('/')
+      return dataset === 'sources' && rest.length >= 4
+        ? `table-${source(rest.slice(0, 3).join('/'))}-${slugify(rest.slice(3).join('-'))}`
+        : `table-${slugify(path)}`
+    }
+    case 'vocabulary':
+    case 'term':
+      return `ontology-${slugify(path)}`
+    case 'original':
+      return null
+    case 'run':
+    case 'job':
+    case 'report':
+    case 'edition':
+    case 'site':
+    case 'facet':
+      return `${kind}-${slugify(path)}`
   }
 }
-
-export type PageKind = 'source' | 'table' | 'vocabulary' | 'dataset'
-export interface PageRef {
-  kind: PageKind
-  urn: string
-  /** The key the page's data is stored under: source machine id, table URN id, vocabulary URN id, dataset repo. */
-  key: string
-}
-
-/** Slugs taken by fixed routes. */
-const RESERVED = new Set(['ontology', 'urn', 'hooks'])
 
 /**
- * Every page's slug, unique across kinds: a slug already taken (or reserved) gets "-<kind>" appended.
- * Refs are taken in a fixed order (sources, datasets, vocabularies, tables), so a slug once minted stays.
+ * The slug of every URN that has a page, checked: a collision, a source slug that begins with a kind word, or a
+ * reserved word throws. Used by the Worker to route a slug to its thing, and by the catalogue test.
  */
-export function slugIndex(refs: PageRef[], names: SlugNames = {}): Map<string, PageRef> {
-  const bySlug = new Map<string, PageRef>()
-  for (const ref of refs) {
-    let slug = slugOf(ref.urn, names)
-    if (bySlug.has(slug) || RESERVED.has(slug)) slug = `${slug}-${ref.kind}`
-    if (bySlug.has(slug)) throw new IdError(`slug collision the kind does not resolve: ${slug}`)
-    bySlug.set(slug, ref)
+export function slugIndex<T extends { urn: string }>(things: T[]): Map<string, T> {
+  const index = new Map<string, T>()
+  for (const t of things) {
+    const s = slug(t.urn)
+    if (s === null) continue
+    const kind = parseUrn(t.urn).kind
+    if ((RESERVED_SLUGS as readonly string[]).includes(s)) throw new IdError(`slug is a reserved word: ${s}`)
+    if (kind === 'source' && SLUG_KIND_WORDS.some((w) => s === w || s.startsWith(`${w}-`))) throw new IdError(`source slug begins with a kind word: ${s}`)
+    const other = index.get(s)
+    if (other) throw new IdError(`slug collision: ${s} (${other.urn} and ${t.urn})`)
+    index.set(s, t)
   }
-  return bySlug
+  return index
 }

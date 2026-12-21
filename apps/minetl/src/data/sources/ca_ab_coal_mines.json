@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-ab-coal-mines",
- "table_slugs": [
-  "table-canada-ab-coal-mines-source",
-  "table-canada-ab-coal-mines-harmonised"
- ]
+ "sample": null
 }

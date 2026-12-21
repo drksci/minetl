@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-nrcan-mineral-deposits",
- "table_slugs": [
-  "table-canada-nrcan-mineral-deposits-source",
-  "table-canada-nrcan-mineral-deposits-harmonised"
- ]
+ "sample": null
 }

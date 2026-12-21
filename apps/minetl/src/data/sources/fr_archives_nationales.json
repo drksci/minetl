@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-archives-nationales",
- "table_slugs": [
-  "table-france-archives-nationales-source",
-  "table-france-archives-nationales-harmonised"
- ]
+ "sample": null
 }

@@ -131,18 +131,11 @@
  "cel": [],
  "tables": [
   "sources/au/qld/mineopenings/source",
-  "sources/au/qld/mineopenings/harmonised",
-  "sources/au/qld/mineopenings/harmonised-features"
+  "sources/au/qld/mineopenings/harmonised"
  ],
  "rows": {
-  "raw": 10439,
+  "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-qld-mineopenings",
- "table_slugs": [
-  "table-australia-qld-mineopenings-source",
-  "table-australia-qld-mineopenings-harmonised",
-  "table-australia-qld-mineopenings-harmonised-features"
- ]
+ "sample": null
 }

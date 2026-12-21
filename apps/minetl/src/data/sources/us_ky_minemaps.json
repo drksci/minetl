@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-ky-minemaps",
- "table_slugs": [
-  "table-united-states-ky-minemaps-source",
-  "table-united-states-ky-minemaps-harmonised"
- ]
+ "sample": null
 }

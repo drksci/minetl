@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-eiti-data",
- "table_slugs": [
-  "table-global-eiti-data-source",
-  "table-global-eiti-data-harmonised"
- ]
+ "sample": null
 }

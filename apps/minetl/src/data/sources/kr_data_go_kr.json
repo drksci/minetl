@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "south-korea-data-go-kr",
- "table_slugs": [
-  "table-south-korea-data-go-kr-source",
-  "table-south-korea-data-go-kr-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-qc-sites-miniers",
- "table_slugs": [
-  "table-canada-qc-sites-miniers-source",
-  "table-canada-qc-sites-miniers-harmonised"
- ]
+ "sample": null
 }

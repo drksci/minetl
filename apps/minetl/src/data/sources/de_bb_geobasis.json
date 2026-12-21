@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-bb-geobasis",
- "table_slugs": [
-  "table-germany-bb-geobasis-source",
-  "table-germany-bb-geobasis-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "serbia-data-gov",
- "table_slugs": [
-  "table-serbia-data-gov-source",
-  "table-serbia-data-gov-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "botswana-dgs-mineral-occurrences",
- "table_slugs": [
-  "table-botswana-dgs-mineral-occurrences-source",
-  "table-botswana-dgs-mineral-occurrences-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "bulgaria-data-gov",
- "table_slugs": [
-  "table-bulgaria-data-gov-source",
-  "table-bulgaria-data-gov-harmonised"
- ]
+ "sample": null
 }

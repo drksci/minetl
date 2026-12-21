@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "chile-sernageomin-pasivos",
- "table_slugs": [
-  "table-chile-sernageomin-pasivos-source",
-  "table-chile-sernageomin-pasivos-harmonised"
- ]
+ "sample": null
 }

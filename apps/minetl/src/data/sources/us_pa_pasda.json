@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-pa-pasda",
- "table_slugs": [
-  "table-united-states-pa-pasda-source",
-  "table-united-states-pa-pasda-harmonised"
- ]
+ "sample": null
 }

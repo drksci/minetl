@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "ireland-nms-historic-env",
- "table_slugs": [
-  "table-ireland-nms-historic-env-source",
-  "table-ireland-nms-historic-env-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-sd-denr",
- "table_slugs": [
-  "table-united-states-sd-denr-source",
-  "table-united-states-sd-denr-harmonised"
- ]
+ "sample": null
 }

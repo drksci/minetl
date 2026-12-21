@@ -90,6 +90,5 @@
  ],
  "used_by": [
   "site.status"
- ],
- "slug": "ontology-site-status"
+ ]
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "belgium-vlaanderen-dhm",
- "table_slugs": [
-  "table-belgium-vlaanderen-dhm-source",
-  "table-belgium-vlaanderen-dhm-harmonised"
- ]
+ "sample": null
 }

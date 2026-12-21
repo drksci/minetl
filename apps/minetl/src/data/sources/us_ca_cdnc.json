@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-ca-cdnc",
- "table_slugs": [
-  "table-united-states-ca-cdnc-source",
-  "table-united-states-ca-cdnc-harmonised"
- ]
+ "sample": null
 }

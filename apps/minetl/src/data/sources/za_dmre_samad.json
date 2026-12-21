@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "south-africa-dmre-samad",
- "table_slugs": [
-  "table-south-africa-dmre-samad-source",
-  "table-south-africa-dmre-samad-harmonised"
- ]
+ "sample": null
 }

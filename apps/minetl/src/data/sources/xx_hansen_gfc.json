@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "global-hansen-gfc",
- "table_slugs": [
-  "table-global-hansen-gfc-source",
-  "table-global-hansen-gfc-harmonised"
- ]
+ "sample": null
 }

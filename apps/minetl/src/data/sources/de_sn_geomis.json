@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "germany-sn-geomis",
- "table_slugs": [
-  "table-germany-sn-geomis-source",
-  "table-germany-sn-geomis-harmonised"
- ]
+ "sample": null
 }

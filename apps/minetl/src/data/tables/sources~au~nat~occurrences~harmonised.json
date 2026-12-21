@@ -8,7 +8,7 @@
  "source": "au_nat_occurrences",
  "title": "Geoscience Australia Mineral Occurrences (EarthResourceML-Lite): harmonised",
  "columns": 30,
- "local_rows": 17399,
+ "local_rows": null,
  "about": "The same records expressed through the ontology: one row per site record, each value with its provenance, confidence and basis.",
  "column_list": [
   {
@@ -687,7 +687,5 @@
    "provenance": [],
    "mapped": true
   }
- ],
- "slug": "table-australia-nat-occurrences-harmonised",
- "source_slug": "australia-nat-occurrences"
+ ]
 }

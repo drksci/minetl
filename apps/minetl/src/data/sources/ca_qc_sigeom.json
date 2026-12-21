@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-qc-sigeom",
- "table_slugs": [
-  "table-canada-qc-sigeom-source",
-  "table-canada-qc-sigeom-harmonised"
- ]
+ "sample": null
 }

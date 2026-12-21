@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-states-wa-news",
- "table_slugs": [
-  "table-united-states-wa-news-source",
-  "table-united-states-wa-news-harmonised"
- ]
+ "sample": null
 }

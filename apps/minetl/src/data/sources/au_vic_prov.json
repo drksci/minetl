@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-vic-prov",
- "table_slugs": [
-  "table-australia-vic-prov-source",
-  "table-australia-vic-prov-harmonised"
- ]
+ "sample": null
 }

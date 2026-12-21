@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-sg-scotland-lidar",
- "table_slugs": [
-  "table-united-kingdom-sg-scotland-lidar-source",
-  "table-united-kingdom-sg-scotland-lidar-harmonised"
- ]
+ "sample": null
 }

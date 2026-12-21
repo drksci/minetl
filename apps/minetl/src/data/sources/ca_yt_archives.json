@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "canada-yt-archives",
- "table_slugs": [
-  "table-canada-yt-archives-source",
-  "table-canada-yt-archives-harmonised"
- ]
+ "sample": null
 }

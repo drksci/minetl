@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "mexico-sgm-dataset",
- "table_slugs": [
-  "table-mexico-sgm-dataset-source",
-  "table-mexico-sgm-dataset-harmonised"
- ]
+ "sample": null
 }

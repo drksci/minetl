@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "latvia-data-gov",
- "table_slugs": [
-  "table-latvia-data-gov-source",
-  "table-latvia-data-gov-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "france-brgm-bss",
- "table_slugs": [
-  "table-france-brgm-bss-source",
-  "table-france-brgm-bss-harmonised"
- ]
+ "sample": null
 }

@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-qld-qdex-reports",
- "table_slugs": [
-  "table-australia-qld-qdex-reports-source",
-  "table-australia-qld-qdex-reports-harmonised"
- ]
+ "sample": null
 }

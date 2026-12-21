@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "united-kingdom-nlw-welsh-newspapers",
- "table_slugs": [
-  "table-united-kingdom-nlw-welsh-newspapers-source",
-  "table-united-kingdom-nlw-welsh-newspapers-harmonised"
- ]
+ "sample": null
 }

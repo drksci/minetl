@@ -43,10 +43,5 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null,
- "slug": "australia-nt-gemis",
- "table_slugs": [
-  "table-australia-nt-gemis-source",
-  "table-australia-nt-gemis-harmonised"
- ]
+ "sample": null
 }
