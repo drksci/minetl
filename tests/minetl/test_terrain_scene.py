@@ -247,3 +247,12 @@ def test_a_dossier_scene_is_moved_into_the_scene_frame_and_replaces_its_stand_in
     assert math.isclose(by["dump"]["x"], ox + 40.0, abs_tol=0.1)
     assert math.isclose(by["dump"]["z"], collar + 4.0, abs_tol=1.0)  # on its own ground, 40 m up the eastward rise
     assert by["level-100"]["site_id"] == "AMA-TEST000001"
+
+
+def test_a_grid_is_found_for_any_position():
+    from minetl.facets.terrain.scene import _grid_crs
+
+    assert _grid_crs(145.2, -17.4) == "EPSG:7855"  # MGA zone 55
+    assert _grid_crs(-75.0, -17.4) == "EPSG:32718"  # outside MGA: UTM south, never the missing EPSG:7818
+    assert _grid_crs(145.2, 17.4) == "EPSG:32655"
+    assert _grid_crs(180.0, -10.0) == "EPSG:32760"
