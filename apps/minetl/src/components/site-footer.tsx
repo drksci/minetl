@@ -10,7 +10,7 @@ export function SiteFooter({ status }: { status: SiteStatus }) {
         </p>
         {status.origin === 'hf' && status.sha ? (
           <p>
-            Data <code className="font-mono text-foreground">{status.sha.slice(0, 12)}</code> from{' '}
+            Edition <code className="font-mono text-foreground">{status.edition}</code> · data <code className="font-mono text-foreground">{status.sha.slice(0, 12)}</code> from{' '}
             <a className="underline underline-offset-4 hover:text-foreground" href={`${HF_ORG}/minetl`}>drksci/minetl</a>
           </p>
         ) : (

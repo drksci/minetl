@@ -13,7 +13,6 @@ import { Route as DossierMinetlIndexRouteImport } from './routes/dossier/minetl/
 import { Route as DossierMinetlSlugRouteImport } from './routes/dossier/minetl/$slug'
 import { Route as DossierMinetlLlmsDottxtRouteImport } from './routes/dossier/minetl/llms[.]txt'
 import { Route as DossierMinetlSitemapDotxmlRouteImport } from './routes/dossier/minetl/sitemap[.]xml'
-import { Route as DossierMinetlHooksHubRouteImport } from './routes/dossier/minetl/hooks/hub'
 import { Route as DossierMinetlOntologyIndexRouteImport } from './routes/dossier/minetl/ontology/index'
 import { Route as DossierMinetlUrnSplatRouteImport } from './routes/dossier/minetl/urn/$'
 
@@ -38,11 +37,6 @@ const DossierMinetlSitemapDotxmlRoute =
     path: '/dossier/minetl/sitemap.xml',
     getParentRoute: () => rootRouteImport,
   } as any)
-const DossierMinetlHooksHubRoute = DossierMinetlHooksHubRouteImport.update({
-  id: '/dossier/minetl/hooks/hub',
-  path: '/dossier/minetl/hooks/hub',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DossierMinetlOntologyIndexRoute =
   DossierMinetlOntologyIndexRouteImport.update({
     id: '/dossier/minetl/ontology/',
@@ -60,7 +54,6 @@ export interface FileRoutesByFullPath {
   '/dossier/minetl/llms.txt': typeof DossierMinetlLlmsDottxtRoute
   '/dossier/minetl/sitemap.xml': typeof DossierMinetlSitemapDotxmlRoute
   '/dossier/minetl/': typeof DossierMinetlIndexRoute
-  '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
   '/dossier/minetl/urn/$': typeof DossierMinetlUrnSplatRoute
   '/dossier/minetl/ontology/': typeof DossierMinetlOntologyIndexRoute
 }
@@ -69,7 +62,6 @@ export interface FileRoutesByTo {
   '/dossier/minetl/llms.txt': typeof DossierMinetlLlmsDottxtRoute
   '/dossier/minetl/sitemap.xml': typeof DossierMinetlSitemapDotxmlRoute
   '/dossier/minetl': typeof DossierMinetlIndexRoute
-  '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
   '/dossier/minetl/urn/$': typeof DossierMinetlUrnSplatRoute
   '/dossier/minetl/ontology': typeof DossierMinetlOntologyIndexRoute
 }
@@ -79,7 +71,6 @@ export interface FileRoutesById {
   '/dossier/minetl/llms.txt': typeof DossierMinetlLlmsDottxtRoute
   '/dossier/minetl/sitemap.xml': typeof DossierMinetlSitemapDotxmlRoute
   '/dossier/minetl/': typeof DossierMinetlIndexRoute
-  '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
   '/dossier/minetl/urn/$': typeof DossierMinetlUrnSplatRoute
   '/dossier/minetl/ontology/': typeof DossierMinetlOntologyIndexRoute
 }
@@ -90,7 +81,6 @@ export interface FileRouteTypes {
     | '/dossier/minetl/llms.txt'
     | '/dossier/minetl/sitemap.xml'
     | '/dossier/minetl/'
-    | '/dossier/minetl/hooks/hub'
     | '/dossier/minetl/urn/$'
     | '/dossier/minetl/ontology/'
   fileRoutesByTo: FileRoutesByTo
@@ -99,7 +89,6 @@ export interface FileRouteTypes {
     | '/dossier/minetl/llms.txt'
     | '/dossier/minetl/sitemap.xml'
     | '/dossier/minetl'
-    | '/dossier/minetl/hooks/hub'
     | '/dossier/minetl/urn/$'
     | '/dossier/minetl/ontology'
   id:
@@ -108,7 +97,6 @@ export interface FileRouteTypes {
     | '/dossier/minetl/llms.txt'
     | '/dossier/minetl/sitemap.xml'
     | '/dossier/minetl/'
-    | '/dossier/minetl/hooks/hub'
     | '/dossier/minetl/urn/$'
     | '/dossier/minetl/ontology/'
   fileRoutesById: FileRoutesById
@@ -118,7 +106,6 @@ export interface RootRouteChildren {
   DossierMinetlLlmsDottxtRoute: typeof DossierMinetlLlmsDottxtRoute
   DossierMinetlSitemapDotxmlRoute: typeof DossierMinetlSitemapDotxmlRoute
   DossierMinetlIndexRoute: typeof DossierMinetlIndexRoute
-  DossierMinetlHooksHubRoute: typeof DossierMinetlHooksHubRoute
   DossierMinetlUrnSplatRoute: typeof DossierMinetlUrnSplatRoute
   DossierMinetlOntologyIndexRoute: typeof DossierMinetlOntologyIndexRoute
 }
@@ -153,13 +140,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DossierMinetlSitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dossier/minetl/hooks/hub': {
-      id: '/dossier/minetl/hooks/hub'
-      path: '/dossier/minetl/hooks/hub'
-      fullPath: '/dossier/minetl/hooks/hub'
-      preLoaderRoute: typeof DossierMinetlHooksHubRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/dossier/minetl/ontology/': {
       id: '/dossier/minetl/ontology/'
       path: '/dossier/minetl/ontology'
@@ -182,7 +162,6 @@ const rootRouteChildren: RootRouteChildren = {
   DossierMinetlLlmsDottxtRoute: DossierMinetlLlmsDottxtRoute,
   DossierMinetlSitemapDotxmlRoute: DossierMinetlSitemapDotxmlRoute,
   DossierMinetlIndexRoute: DossierMinetlIndexRoute,
-  DossierMinetlHooksHubRoute: DossierMinetlHooksHubRoute,
   DossierMinetlUrnSplatRoute: DossierMinetlUrnSplatRoute,
   DossierMinetlOntologyIndexRoute: DossierMinetlOntologyIndexRoute,
 }

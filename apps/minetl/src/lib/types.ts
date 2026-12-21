@@ -1,4 +1,5 @@
 // Shapes of the JSON that scripts/build_snapshot.py writes to src/data/. Precomputed at build; the Worker only reads them.
+import type { Card } from './card'
 import type { Status } from './manifest'
 
 /** Any JSON value: what the build writes and a server function may return. */
@@ -240,6 +241,8 @@ export type Page =
   | { kind: 'vocabulary'; doc: Vocabulary }
   | { kind: 'term'; doc: TermDoc }
   | { kind: 'dataset'; doc: DatasetDoc }
+  /** A thing the live edition publishes a card for and the bundled catalogue has no page for (src/lib/edition.ts). */
+  | { kind: 'card'; doc: Card }
 
 /** A term's page: the term, and enough of its vocabulary to place it. */
 export interface TermDoc {
