@@ -17,7 +17,9 @@ can read from Hugging Face. It is run by scheduled Jobs, and it has one site,
 
 **What it is not.** It is not the AMA site, the explorer, or the Parquet in this repository's
 `data/`. **AMA is deprecated** (owner, 2026-12-21: "leave AMA, it is deprecated"): it gets no
-further development, its site keeps serving as it is, and minetl is the product. (D153, D162)
+further development, its site keeps serving as it is, and minetl is the product. The repository is
+`drksci/minetl` (renamed from `drksci/ama` on 2026-12-21; GitHub redirects the old URLs), and AMA's
+last state is the annotated tag `ama-final`. (D153, D162)
 
 **The boundary with AMA.** The only interface is the published edition: `editions/current.json` in
 `drksci/minetl` names an immutable set of files with their schemas and hashes. Site identifiers keep
@@ -142,13 +144,18 @@ schemas, transforms) is copied into `minetl/core` or `minetl/sources` by the sli
 it, with its tests, and owned there from then on. `catalog/sources`, `catalog/ontology` and
 `catalog/mappings` are minetl's to maintain; AMA's code goes on reading its own committed data.
 
-**Why here and not a new repository.** The ingestion logic that works is in `src/ama`, and the
+**Why this repository.** The ingestion logic that works is in `src/ama`, and the
 sources, ontology and mappings are this repository's catalogue; a new repository would copy all
 three and then drift. This repository is private and cloud sessions were refused access through the
 GitHub App, so a second private repository doubles that problem. With AMA deprecated the package
 still belongs here: the catalogue and the history are here, and a zero-import rule gives the
 independence that matters. **The path out**, if minetl is ever given its own repository: move
 `src/minetl`, `catalog/` and `apps/minetl`; with no import from `ama` that is a mechanical step.
+
+**Removing AMA's code.** `src/ama`, `site/`, `apps/web` and AMA's documents are removed step by
+step, each piece when minetl has replaced what it needs from it; never in one sweep, and never
+before the data that S1.4b imports has been migrated source by source. Whatever is removed stays
+recoverable from `ama-final`. (D162)
 
 ## 6. Jobs and schedules (D92, D121, D140, D142, D150)
 

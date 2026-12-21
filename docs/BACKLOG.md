@@ -6,7 +6,8 @@ One prioritised list for the data product described in [minetl/ARCHITECTURE.md](
 
 **Scope (D153).** minetl only. No item changes the AMA site, the explorer or `data/` in this repository.
 
-**AMA is deprecated (D162).** No further development; its site keeps serving as it is. Possible reuse of
+**AMA is deprecated (D162).** No further development; its site keeps serving as it is. The repository is
+now `drksci/minetl`; AMA's last state is the tag `ama-final`; its code is removed after M-B (RM1). Possible reuse of
 AMA's site or explorer as a consumer of minetl: undecided, no design, no items.
 
 **Reading the tables.** Work is taken from the top; at most three items in progress (D59). Size: S a
@@ -61,6 +62,12 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 | API1 a FlatGeobuf beside each spatial GeoParquet, with a tested QGIS recipe on the card (D159) | **the sites open in QGIS from a URL**, by bounding box | M-A | S | Sonnet 5.5 | designed | a bbox read fetches a fraction of the file; bytes deterministic |
 | API2 OGC API Features Core on the Worker, after a CPU spike, only if a consumer needs it (D159) | `/dossier/minetl/api` | slices 9 to 19 | M | Sonnet 5.5; Opus judges the spike | designed | within the free plan's CPU, or not built |
 | ES1b Croissant validation and link checks | valid Croissant on each card | S1.5 | S | Haiku 5.5 | designed | when a repository has outside readers |
+
+## After M-B: AMA code removal
+
+| Item | Delivers, visibly | Depends on | Size | Who | Status | Acceptance |
+|---|---|---|---|---|---|---|
+| RM1 remove AMA's code and documents, piece by piece (`src/ama`, `site/`, `apps/web`, AMA specifications), each when minetl has replaced what it needs (D162) | a smaller repository; AMA's site keeps serving from its last deploy | M-B (every source migrated, so nothing imports from `data/`) | M in all, in several small pull requests | Haiku 5.5 for the removals; Opus decides each piece and checks nothing in minetl reads it | designed | each removal names what replaced it; the suite passes; the piece is present at tag `ama-final` |
 
 ## M-C. Queensland exemplars enriched
 

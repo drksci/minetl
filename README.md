@@ -1,4 +1,19 @@
-# AMA: Abandoned Mines Atlas
+# minetl
+
+Open government data about mine sites, kept as published and expressed through one ontology, on
+Hugging Face. **minetl is the product of this repository** (`drksci/minetl`, renamed from `drksci/ama`
+on 2026-12-21; old URLs redirect). It is designed and not yet built:
+
+- [docs/minetl/ARCHITECTURE.md](docs/minetl/ARCHITECTURE.md): what it is and how it is put together. Start here.
+- [docs/minetl/IDENTIFIERS.md](docs/minetl/IDENTIFIERS.md): names and permalinks.
+- [docs/BACKLOG.md](docs/BACKLOG.md): the order of work.
+
+## AMA (Abandoned Mines Atlas), the deprecated predecessor
+
+Everything below this heading describes AMA, which this repository held until 2026-12-21. AMA gets no
+further development; its site keeps serving as it is. Its last state is the tag `ama-final`. Its code
+(`src/ama`, `site/`, `apps/web`) and documents are removed step by step as minetl replaces what it
+needs, and anything removed can be recovered from that tag.
 
 A harmonised open dataset of legacy mine sites in Australia (closed, abandoned or
 rehabilitated), built from state and federal open data. The data lives in this
