@@ -27,3 +27,12 @@ def test_a_missing_entry_is_an_error() -> None:
 def test_the_country_box_is_read() -> None:
     assert country_bbox(CATALOG, "AU") == (96.0, -55.0, 168.0, -8.0)
     assert country_bbox(CATALOG, "ZZ") is None
+
+
+def test_the_coal_and_miningresources_entries_split_one_service_without_overlap() -> None:
+    coal, rest = load_entry(CATALOG, "au_qld_coal"), load_entry(CATALOG, "au_qld_miningresources")
+    assert (coal.kind, rest.kind) == ("arcgis", "arcgis") and coal.url == rest.url
+    held = [set(e.options["layers"]) for e in (coal, rest)]
+    assert held[0] == {"2", "101", "102", "103", "104", "105"} and not held[0] & held[1]
+    assert "12" not in held[0] | held[1], "layer 12 is au_qld_minocc"
+    assert coal.identity is not None and coal.identity.key == "site_no"

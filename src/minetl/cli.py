@@ -272,3 +272,17 @@ def ledger_rollup(
             f"{row['group']}\t{row['meter']}\tqty={row['quantity']:.0f} {row['unit']}\t"
             f"events={row['events']}\tcost={row['cost']}\tunpriced={row['unpriced']}"
         )
+
+
+@app.command()
+def identity(
+    sources: Annotated[list[str], typer.Argument(help="Sources whose entry declares `identity:`.")],
+    out: Annotated[Path, typer.Option(help="Local root holding source/; identity/ goes under it.")] = Path(".minetl"),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+) -> None:
+    """Collapse each source's layers to sites and list the keys it shares with others. Publishes nothing."""
+    from minetl.jobs.identity import run_identity
+
+    for source_id in sources:
+        for key, value in run_identity(out, catalog, source_id).items():
+            typer.echo(f"{key}: {value}")
