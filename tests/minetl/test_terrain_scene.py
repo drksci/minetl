@@ -201,3 +201,23 @@ def test_a_procedural_run_withholds_the_ai_port():
         assert "procedural" in str(e)
     else:
         raise AssertionError("the stand-in let a call through")
+
+
+def test_a_flat_or_vertical_lode_is_drawn_not_divided_by_zero():
+    from minetl.facets.terrain.scene import SceneBuilder
+
+    b = object.__new__(SceneBuilder)
+    b.lode_extent = 50.0
+
+    class F:
+        def z(self, e, n):
+            return 100.0
+
+    me = {"lon": 145.0, "lat": -17.0, "site_id": "s", "depth_m": 30.0, "length_m": 40.0}
+    for dip, drop in ((0.0, 0.0), (90.0, 30.0), (45.0, 30.0)):
+        lode = b._lode({"strike": 10.0, "dip": dip, "dip_azimuth": 100.0}, me, lambda lon, lat: (0.0, 0.0), F())
+        assert lode is not None
+        zs = [p[2] for p in lode["path"]]
+        assert max(zs) - min(zs) == drop
+    flat = b._lode({"strike": 10.0, "dip": 0.0}, me, lambda lon, lat: (0.0, 0.0), F())
+    assert flat is not None and flat["basis"]["depth"] == "rule:flat_lode"
