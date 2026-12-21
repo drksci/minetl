@@ -1,0 +1,165 @@
+"""URNs (`urn:minetl:<kind>:<id>[@<edition>]`) and the machine-id rules that map onto them.
+
+Machine ids (`au_qld_minocc`) stay the values in data columns and catalogue file names; the URN
+form is derived by a total, reversible rule. See docs/minetl/IDENTIFIERS.md.
+"""
+
+from __future__ import annotations
+
+import re
+from enum import StrEnum
+from typing import Any, NamedTuple
+
+from pydantic import BaseModel, ConfigDict, model_serializer, model_validator
+
+from minetl.core.errors import IdError
+
+PREFIX = "urn:minetl:"
+EDITION_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\.[1-9]\d*$")
+_SEGMENT_RE = re.compile(r"^[a-z0-9-]+$")
+# Edition and run ids carry a `.` (`2026-12-21.1`), which the general segment grammar forbids.
+_DOTTED_SEGMENT_RE = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
+_SOURCE_MACHINE_RE = re.compile(r"^[a-z0-9]+_[a-z0-9]+_[a-z0-9]+(_[a-z0-9]+)*$")
+_NAME_MACHINE_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
+
+
+class Kind(StrEnum):
+    DATASET = "dataset"
+    SOURCE = "source"
+    TABLE = "table"
+    EDITION = "edition"
+    FACET = "facet"
+    VOCABULARY = "vocabulary"
+    TERM = "term"
+    RUN = "run"
+    JOB = "job"
+    SITE = "site"
+    ORIGINAL = "original"
+    REPORT = "report"
+
+
+_DOTTED_KINDS = frozenset({Kind.EDITION, Kind.RUN})
+
+
+def _check_id(kind: Kind, ident: str) -> None:
+    if kind is Kind.EDITION:
+        if not EDITION_RE.match(ident):
+            raise IdError(f"edition id must be <yyyy-mm-dd>.<n>, got {ident!r}")
+        return
+    pattern = _DOTTED_SEGMENT_RE if kind in _DOTTED_KINDS else _SEGMENT_RE
+    segments = ident.split("/")
+    if not all(pattern.match(s) for s in segments):
+        raise IdError(f"{kind.value} id must be '/'-joined segments of [a-z0-9-], got {ident!r}")
+
+
+def _split(text: str) -> tuple[Kind, str, str | None]:
+    if not text.startswith(PREFIX):
+        raise IdError(f"a URN starts with {PREFIX!r}, got {text!r}")
+    kind_text, sep, rest = text[len(PREFIX) :].partition(":")
+    if not sep:
+        raise IdError(f"URN has no id: {text!r}")
+    try:
+        kind = Kind(kind_text)
+    except ValueError:
+        raise IdError(f"unknown URN kind {kind_text!r}") from None
+    ident, at, edition = rest.partition("@")
+    return kind, ident, (edition if at else None)
+
+
+class Urn(BaseModel):
+    """A validated name. Without `edition` it means "the current one"; with it, an immutable thing."""
+
+    model_config = ConfigDict(frozen=True)
+
+    kind: Kind
+    id: str
+    edition: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _from_text(cls, data: Any) -> Any:
+        if isinstance(data, str):
+            kind, ident, edition = _split(data)
+            return {"kind": kind, "id": ident, "edition": edition}
+        return data
+
+    @model_validator(mode="after")
+    def _check(self) -> Urn:
+        _check_id(self.kind, self.id)
+        if self.edition is not None:
+            if self.kind is Kind.EDITION:
+                raise IdError("an edition URN is already pinned; it takes no @edition")
+            if not EDITION_RE.match(self.edition):
+                raise IdError(f"@edition must be <yyyy-mm-dd>.<n>, got {self.edition!r}")
+        return self
+
+    @classmethod
+    def parse(cls, text: str) -> Urn:
+        kind, ident, edition = _split(text)
+        return cls(kind=kind, id=ident, edition=edition)
+
+    def pinned(self, edition: str) -> Urn:
+        return Urn(kind=self.kind, id=self.id, edition=edition)
+
+    def __str__(self) -> str:
+        suffix = f"@{self.edition}" if self.edition else ""
+        return f"{PREFIX}{self.kind.value}:{self.id}{suffix}"
+
+    @model_serializer
+    def _as_text(self) -> str:
+        return str(self)
+
+
+class MachineRef(NamedTuple):
+    """What a URN stands for in data: the machine id, plus the group for a facet."""
+
+    kind: Kind
+    machine_id: str
+    group: str | None = None
+
+
+def source_id_to_path(source_id: str) -> str:
+    """`au_qld_minocc_db` -> `au/qld/minocc-db`: the first two `_` become `/`, later ones `-`."""
+    if not _SOURCE_MACHINE_RE.match(source_id):
+        raise IdError(f"source id must be country_region_dataset in [a-z0-9_], got {source_id!r}")
+    country, region, dataset = source_id.split("_", 2)
+    return f"{country}/{region}/{dataset.replace('_', '-')}"
+
+
+def path_to_source_id(path: str) -> str:
+    """Inverse of `source_id_to_path`. Total because machine ids never contain `-`."""
+    parts = path.split("/")
+    if len(parts) != 3 or not all(_SEGMENT_RE.match(p) for p in parts):
+        raise IdError(f"source path must be country/region/dataset, got {path!r}")
+    country, region, dataset = parts
+    return f"{country}_{region}_{dataset.replace('-', '_')}"
+
+
+def to_urn(kind: Kind, machine_id: str, *, group: str | None = None, edition: str | None = None) -> Urn:
+    """Mint the URN of a machine id. `group` is required for a facet and forbidden otherwise."""
+    if (kind is Kind.FACET) != (group is not None):
+        raise IdError("a facet needs its group, and only a facet takes one")
+    if kind is Kind.SOURCE:
+        ident = source_id_to_path(machine_id)
+    elif kind in (Kind.VOCABULARY, Kind.FACET):
+        if not _NAME_MACHINE_RE.match(machine_id) or (group is not None and not _NAME_MACHINE_RE.match(group)):
+            raise IdError(f"machine id must be [a-z0-9_], got {machine_id!r}")
+        name = machine_id.replace("_", "-")
+        ident = f"{group.replace('_', '-')}/{name}" if group is not None else name
+    else:
+        raise IdError(f"no machine-id rule for kind {kind.value!r} yet; add it with its first user")
+    return Urn(kind=kind, id=ident, edition=edition)
+
+
+def from_urn(urn: Urn) -> MachineRef:
+    """Inverse of `to_urn`, ignoring any pinned edition."""
+    if urn.kind is Kind.SOURCE:
+        return MachineRef(urn.kind, path_to_source_id(urn.id))
+    if urn.kind is Kind.VOCABULARY:
+        return MachineRef(urn.kind, urn.id.replace("-", "_"))
+    if urn.kind is Kind.FACET:
+        group, _, name = urn.id.partition("/")
+        if not name or "/" in name:
+            raise IdError(f"facet id must be <group>/<facet>, got {urn.id!r}")
+        return MachineRef(urn.kind, name.replace("-", "_"), group.replace("-", "_"))
+    raise IdError(f"no machine-id rule for kind {urn.kind.value!r} yet")
