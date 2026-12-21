@@ -9,6 +9,7 @@ Pure functions, no I/O. A parse returns the value and how the text qualified it,
     range       "a-b" or "a TO b": value is the larger end, `value_min` the smaller
     None        a plain number
 """
+
 from __future__ import annotations
 
 import re
@@ -16,15 +17,38 @@ import re
 DIMENSIONS_V1 = 1  # version of the rule; bump it when its behaviour changes (catalog/ontology/derivations.yaml)
 
 LENGTH_TO_M = {None: 1.0, "M": 1.0, "METRE": 1.0, "METRES": 1.0, "KM": 1000.0, "FT": 0.3048, "FEET": 0.3048}
-MASS_TO_T = {"t": 1.0, "kt": 1e3, "mt": 1e6, "kg": 1e-3, "g": 1e-6, "oz": 31.1034768e-6, "ozt": 31.1034768e-6, "lb": 0.45359237e-3}
+MASS_TO_T = {
+    "t": 1.0,
+    "kt": 1e3,
+    "mt": 1e6,
+    "kg": 1e-3,
+    "g": 1e-6,
+    "oz": 31.1034768e-6,
+    "ozt": 31.1034768e-6,
+    "lb": 0.45359237e-3,
+}
 
 _NUM = r"(\d+(?:\.\d+)?)"
 _DIM = re.compile(
-    r"(?P<q>[<>~]|ABOUT |APPROX\.? |UP TO |OVER )?" + _NUM + r"(?:\s*(?:-|TO)\s*" + _NUM + r")?\s*(?P<u>METRES|METRE|KM|M|FT|FEET)?\.?\s*"
+    r"(?P<q>[<>~]|ABOUT |APPROX\.? |UP TO |OVER )?"
+    + _NUM
+    + r"(?:\s*(?:-|TO)\s*"
+    + _NUM
+    + r")?\s*(?P<u>METRES|METRE|KM|M|FT|FEET)?\.?\s*"
     r"(?P<axis>LONG|LENGTH|WIDE|WIDTH|DEEP|DEPTH|HIGH|L|W|D)\b"
 )
-_AXIS = {"LONG": "length", "LENGTH": "length", "L": "length", "WIDE": "width", "WIDTH": "width", "W": "width",
-         "DEEP": "depth", "DEPTH": "depth", "D": "depth", "HIGH": "height"}
+_AXIS = {
+    "LONG": "length",
+    "LENGTH": "length",
+    "L": "length",
+    "WIDE": "width",
+    "WIDTH": "width",
+    "W": "width",
+    "DEEP": "depth",
+    "DEPTH": "depth",
+    "D": "depth",
+    "HIGH": "height",
+}
 _LOWER, _UPPER = {">", "OVER"}, {"<", "UP TO"}
 
 

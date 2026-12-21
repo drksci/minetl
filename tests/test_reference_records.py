@@ -9,6 +9,7 @@ as a person, and Text of the kinds PERSONAL NOTES and ABORIGINAL SIGNIFICANT SIT
 stored input (the expected output is computed from the stored input, so the test is exact).
 A record whose case no longer occurs in the staged data is listed in the fixture index as `missing`, not replaced.
 """
+
 from __future__ import annotations
 
 import base64
@@ -37,7 +38,9 @@ def key_column(product: str, table: str) -> str:
         return "site_no"
     if product == "au_qld_minocc_db":
         return "REFERENCE" if table in ("Biblio", "Company reports") else "SITE_NO"
-    return {"14": "program_site_id", "62": "mine_no"}.get(table, "ams_id" if table in ("65", "70", "75", "85", "90", "95", "105", "110") else "objectid")
+    return {"14": "program_site_id", "62": "mine_no"}.get(
+        table, "ams_id" if table in ("65", "70", "75", "85", "90", "95", "105", "110") else "objectid"
+    )
 
 
 def _enc(v):
@@ -79,11 +82,30 @@ def _norm_key(v) -> str:
 
 
 def summarise(mt: engine.MappedTable) -> dict:
-    stm = sorted(({"subject_id": r["subject_id"], "attribute": r["attribute"], "of_term": r["of_term"], "emit_key": r["emit_key"],
-                   "value_type": r["value_type"], "value": S.canonical_value(r["value_type"], r), "rank": r["rank"], "provenance": r["provenance"],
-                   "note": r["note"]} for r in mt.statements.to_pylist()), key=lambda d: json.dumps(d, sort_keys=True))
-    rel = sorted(({"relation": r["relation"], "from_id": r["from_id"], "to_id": r["to_id"], "role": r["role"]} for r in mt.relations.to_pylist()),
-                 key=lambda d: json.dumps(d, sort_keys=True))
+    stm = sorted(
+        (
+            {
+                "subject_id": r["subject_id"],
+                "attribute": r["attribute"],
+                "of_term": r["of_term"],
+                "emit_key": r["emit_key"],
+                "value_type": r["value_type"],
+                "value": S.canonical_value(r["value_type"], r),
+                "rank": r["rank"],
+                "provenance": r["provenance"],
+                "note": r["note"],
+            }
+            for r in mt.statements.to_pylist()
+        ),
+        key=lambda d: json.dumps(d, sort_keys=True),
+    )
+    rel = sorted(
+        (
+            {"relation": r["relation"], "from_id": r["from_id"], "to_id": r["to_id"], "role": r["role"]}
+            for r in mt.relations.to_pylist()
+        ),
+        key=lambda d: json.dumps(d, sort_keys=True),
+    )
     return {"statements": stm, "relations": rel}
 
 
@@ -91,11 +113,18 @@ def run_record(fx: dict, reg=None) -> dict:
     reg = reg or registry.load()
     rows = [{k: _dec(v) for k, v in r.items()} for r in fx["input"]]
     m = mapping2.load(fx["product"])
-    ctx = {"live_sites": set(fx["context"]["live_sites"]), "own_sites": set(fx["context"]["own_sites"]), "joins": fx["context"].get("joins") or {}}
+    ctx = {
+        "live_sites": set(fx["context"]["live_sites"]),
+        "own_sites": set(fx["context"]["own_sites"]),
+        "joins": fx["context"].get("joins") or {},
+    }
     mt = engine.map_table(fx["product"], fx["table_id"], pa.Table.from_pylist(rows), m, reg, ctx)
     out = summarise(mt)
     rule = fx.get("rule")
-    if rule in ("depth_consistency_v1", "period_order_v1"):  # checks run over the mapped statements, as the product step does
+    if rule in (
+        "depth_consistency_v1",
+        "period_order_v1",
+    ):  # checks run over the mapped statements, as the product step does
         st = mt.statements.to_pylist()
         if rule == "depth_consistency_v1":
             checks.depth_consistency_v1(st, reg.rule(rule).get("on_fail", {}))
@@ -128,19 +157,37 @@ def write_fixtures() -> dict:
             col = key_column(p, t)
             if col == "REFERENCE" and str(rec["key"]).isdigit():
                 col = "SITE_NO"  # a link table's record named by its site (a site in neither release)
-            rows = [r for r in tables[(p, tid)] if r.get(col) is not None and _norm_key(r[col]) == _norm_key(rec["key"])]
+            rows = [
+                r for r in tables[(p, tid)] if r.get(col) is not None and _norm_key(r[col]) == _norm_key(rec["key"])
+            ]
             if rows:
                 break
         if not rows:
             index.append({"n": n, **rec, "missing": True})
             continue
         rows = sorted((_redact(r) for r in rows), key=lambda r: str(r["_row"]))
-        fx = {"n": n, **rec, "table_id": tid, "rule_versions": versions, "mapping_version": mapping2.load(p).version,
-              "context": {"live_sites": sorted({k for k in [_norm_key(rec["key"])] if k in ctx.get("live_sites", set())}),
-                          "own_sites": sorted({k for k in [_norm_key(rec["key"])] if k in ctx.get("own_sites", set())}),
-                          "joins": {j: {k: v for k, v in m.items() if any(_norm_key(r.get("shaft_id") or r.get("shaftno") or "") == k for r in rows)}
-                                    for j, m in (ctx.get("joins") or {}).items()} if table in ("44", "60") else {}},
-              "input": [{k: _enc(v) for k, v in r.items()} for r in rows]}
+        fx = {
+            "n": n,
+            **rec,
+            "table_id": tid,
+            "rule_versions": versions,
+            "mapping_version": mapping2.load(p).version,
+            "context": {
+                "live_sites": sorted({k for k in [_norm_key(rec["key"])] if k in ctx.get("live_sites", set())}),
+                "own_sites": sorted({k for k in [_norm_key(rec["key"])] if k in ctx.get("own_sites", set())}),
+                "joins": {
+                    j: {
+                        k: v
+                        for k, v in m.items()
+                        if any(_norm_key(r.get("shaft_id") or r.get("shaftno") or "") == k for r in rows)
+                    }
+                    for j, m in (ctx.get("joins") or {}).items()
+                }
+                if table in ("44", "60")
+                else {},
+            },
+            "input": [{k: _enc(v) for k, v in r.items()} for r in rows],
+        }
         fx["expected"] = run_record(fx, reg)
         (FIX / f"{n:03d}.json").write_text(json.dumps(fx, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
         index.append({"n": n, **rec, "rows": len(rows)})
@@ -171,10 +218,17 @@ def test_reference_record(path):
 
 
 def test_albion_depth_is_deprecated_in_both_releases():
-    alb = [json.loads(p.read_text()) for p in FIXTURES if json.loads(p.read_text())["key"] == "578045" and json.loads(p.read_text()).get("rule") == "depth_consistency_v1"]
+    alb = [
+        json.loads(p.read_text())
+        for p in FIXTURES
+        if json.loads(p.read_text())["key"] == "578045"
+        and json.loads(p.read_text()).get("rule") == "depth_consistency_v1"
+    ]
     if not alb:
         pytest.skip("fixtures not written")
-    assert len(alb) == 2 and all(["depth_m", "deprecated", "check:depth_consistency_v1"] in fx["expected"]["checked"] for fx in alb)
+    assert len(alb) == 2 and all(
+        ["depth_m", "deprecated", "check:depth_consistency_v1"] in fx["expected"]["checked"] for fx in alb
+    )
 
 
 def test_no_withheld_text_or_person_is_stored():

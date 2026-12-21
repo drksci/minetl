@@ -1,5 +1,6 @@
 """Extractors, offline. The access extractor's tool calls run only where mdbtools is installed and an
 .mdb is supplied (AMA_TEST_MDB); its parsers are tested on text in mdbtools' output formats."""
+
 from __future__ import annotations
 
 import io
@@ -77,17 +78,34 @@ def test_ogr_geopackage_and_shapefile(tmp_path):
 
     data = [np.array([1, 2], dtype="int64"), np.array(["x", None], dtype=object)]
     gpkg = tmp_path / "t.gpkg"
-    pyogrio.raw.write(str(gpkg), geometry=np.array(geoms, dtype=object), field_data=data, fields=["num", "txt"], geometry_type="Point", crs="EPSG:4283", layer="pts")
+    pyogrio.raw.write(
+        str(gpkg),
+        geometry=np.array(geoms, dtype=object),
+        field_data=data,
+        fields=["num", "txt"],
+        geometry_type="Point",
+        crs="EPSG:4283",
+        layer="pts",
+    )
     tables, skipped = extract.extract_original(gpkg.read_bytes(), "t.gpkg", "gpkg")
     (t,) = tables
     assert t.name == "t.gpkg/pts" and t.expected_rows == 2 and t.crs == "EPSG:4283" and t.geometry_type == "Point"
     assert t.rows == [{"num": 1, "txt": "x"}, {"num": 2, "txt": None}] and len(t.geoms) == 2
     shp = tmp_path / "s.shp"
-    pyogrio.raw.write(str(shp), geometry=np.array(geoms, dtype=object), field_data=data, fields=["num", "txt"], geometry_type="Point", crs="EPSG:4326")
+    pyogrio.raw.write(
+        str(shp),
+        geometry=np.array(geoms, dtype=object),
+        field_data=data,
+        fields=["num", "txt"],
+        geometry_type="Point",
+        crs="EPSG:4326",
+    )
     members = {p.name: p.read_bytes() for p in tmp_path.glob("s.*")}
     assert {".shp", ".shx", ".dbf"} <= {os.path.splitext(n)[1] for n in members}
     tables, skipped = extract.extract_original(make_zip(members), "s.zip", "zip")
-    assert [t.name for t in tables] == ["s.shp"] and tables[0].expected_rows == 2 and skipped == []  # sidecars are not skipped files
+    assert (
+        [t.name for t in tables] == ["s.shp"] and tables[0].expected_rows == 2 and skipped == []
+    )  # sidecars are not skipped files
 
 
 # ---- access: parsers on mdbtools-format text
@@ -104,8 +122,16 @@ def test_mdb_csv_distinguishes_null_empty_memo_and_dates():
 
 def test_access_kinds():
     k = extract.access_kind
-    assert [k("Long Integer"), k("Integer"), k("Double"), k("DateTime"), k("Text (50)"), k("Memo/Hyperlink (SQL_LONGVARCHAR)"), k("Boolean"), k("Currency")] == [
-        "int", "int", "float", "date", "string", "string", "bool", "float"]
+    assert [
+        k("Long Integer"),
+        k("Integer"),
+        k("Double"),
+        k("DateTime"),
+        k("Text (50)"),
+        k("Memo/Hyperlink (SQL_LONGVARCHAR)"),
+        k("Boolean"),
+        k("Currency"),
+    ] == ["int", "int", "float", "date", "string", "string", "bool", "float"]
 
 
 def test_mdb_schema_parse_with_spaces_and_foreign_keys():
@@ -126,13 +152,27 @@ CREATE TABLE [Location]
 ALTER TABLE [Company reports] ADD CONSTRAINT [Company reports_Location_fk] FOREIGN KEY ([Site ID]) REFERENCES [Location]([ID]);
 """
     tables, rels = extract.parse_schema(text)
-    assert tables["Company reports"] == [("Site ID", "Long Integer"), ("Report No", "Text (20)"), ("Summary", "Memo/Hyperlink (SQL_LONGVARCHAR)")]
+    assert tables["Company reports"] == [
+        ("Site ID", "Long Integer"),
+        ("Report No", "Text (20)"),
+        ("Summary", "Memo/Hyperlink (SQL_LONGVARCHAR)"),
+    ]
     assert tables["Location"][1] == ("Added", "DateTime")
-    assert rels == [{"name": "Company reports_Location_fk", "origin": "Location.ID", "destination": "Company reports.Site ID",
-                     "cardinality": "1:n", "declared_by": "access"}]
+    assert rels == [
+        {
+            "name": "Company reports_Location_fk",
+            "origin": "Location.ID",
+            "destination": "Company reports.Site ID",
+            "cardinality": "1:n",
+            "declared_by": "access",
+        }
+    ]
 
 
-@pytest.mark.skipif(not shutil.which("mdb-tables") or not os.environ.get("AMA_TEST_MDB"), reason="needs mdbtools and an .mdb in AMA_TEST_MDB")
+@pytest.mark.skipif(
+    not shutil.which("mdb-tables") or not os.environ.get("AMA_TEST_MDB"),
+    reason="needs mdbtools and an .mdb in AMA_TEST_MDB",
+)
 def test_access_extractor_row_counts_equal_mdb_count():
     path = os.environ["AMA_TEST_MDB"]
     data = open(path, "rb").read()
@@ -145,7 +185,11 @@ def test_access_extractor_row_counts_equal_mdb_count():
 def test_mdb_header_with_a_comma_in_a_column_name_is_the_declared_name():
     text = "ID,Map Name (100,000),NOTE\n1,CHARTERS TOWERS,a\n2,CAIRNS,b\n"
     cols, rows = extract.parse_mdb_csv(text, ["ID", "Map Name (100,000)", "NOTE"])
-    assert cols == ["ID", "Map Name (100,000)", "NOTE"] and rows[0] == {"ID": "1", "Map Name (100,000)": "CHARTERS TOWERS", "NOTE": "a"}
+    assert cols == ["ID", "Map Name (100,000)", "NOTE"] and rows[0] == {
+        "ID": "1",
+        "Map Name (100,000)": "CHARTERS TOWERS",
+        "NOTE": "a",
+    }
     bad_cols, _ = extract.parse_mdb_csv(text)  # without the declared names the header splits (the fault this guards)
     assert len(bad_cols) == 4
 

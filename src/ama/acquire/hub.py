@@ -9,6 +9,7 @@ The token is read from the environment (`HF_TOKEN`) by `huggingface_hub`; it is 
 immutable and addressed by hash, so a push uploads only the files the bucket does not already hold.
 Needs the `hub` dependency group (`uv sync --group hub`).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -27,21 +28,28 @@ def _local_files(root: pathlib.Path) -> list[pathlib.Path]:
 
 def ensure(bucket: str) -> None:
     from huggingface_hub import create_bucket
+
     create_bucket(bucket, private=True, exist_ok=True)
 
 
 def push(bucket: str, root: pathlib.Path = LOCAL) -> tuple[int, int]:
     """Upload the local objects the bucket lacks. Returns (uploaded, already there)."""
     from huggingface_hub import batch_bucket_files, list_bucket_tree
+
     held = {i.path for i in list_bucket_tree(bucket, recursive=True) if i.type == "file"}
-    new = [(str(p), p.relative_to(root).as_posix()) for p in _local_files(root) if p.relative_to(root).as_posix() not in held]
+    new = [
+        (str(p), p.relative_to(root).as_posix())
+        for p in _local_files(root)
+        if p.relative_to(root).as_posix() not in held
+    ]
     for i in range(0, len(new), CHUNK):
-        batch_bucket_files(bucket, add=new[i: i + CHUNK])
+        batch_bucket_files(bucket, add=new[i : i + CHUNK])
     return len(new), len(_local_files(root)) - len(new)
 
 
 def pull(bucket: str, prefixes: list[str], root: pathlib.Path = LOCAL) -> int:
     from huggingface_hub import download_bucket_files, list_bucket_tree
+
     files = []
     for prefix in prefixes:
         for item in list_bucket_tree(bucket, recursive=True, prefix=prefix):
@@ -50,13 +58,14 @@ def pull(bucket: str, prefixes: list[str], root: pathlib.Path = LOCAL) -> int:
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 files.append((item, str(dest)))
     for i in range(0, len(files), CHUNK):
-        download_bucket_files(bucket, files=files[i: i + CHUNK])
+        download_bucket_files(bucket, files=files[i : i + CHUNK])
     return len(files)
 
 
 def held_paths(bucket: str) -> list[str]:
     """Every object path the bucket holds (the workflow gives this to `ama.sync` so an unchanged table is not re-fetched)."""
     from huggingface_hub import list_bucket_tree
+
     return sorted(i.path for i in list_bucket_tree(bucket, recursive=True) if i.type == "file")
 
 

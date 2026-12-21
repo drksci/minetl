@@ -36,6 +36,7 @@ class Kind(StrEnum):
     SITE = "site"
     ORIGINAL = "original"
     REPORT = "report"
+    CHECK = "check"
 
 
 _DOTTED_KINDS = frozenset({Kind.EDITION, Kind.RUN})

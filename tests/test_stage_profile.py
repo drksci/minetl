@@ -1,4 +1,5 @@
 """Column profiles: shapes, fill, distinct, ranges, lengths; no free text or names dumped."""
+
 from __future__ import annotations
 
 import pyarrow as pa
@@ -48,9 +49,17 @@ def test_top_values_only_for_code_like_columns():
 
 
 def test_all_null_column_and_internal_columns_are_not_profiled():
-    t = pa.table({"a": pa.array([None, None], type=pa.string()), "_row": ["1", "2"], "_geometry": pa.array([None, None], type=pa.binary())})
+    t = pa.table(
+        {
+            "a": pa.array([None, None], type=pa.string()),
+            "_row": ["1", "2"],
+            "_geometry": pa.array([None, None], type=pa.binary()),
+        }
+    )
     p = profile.profile_table(t)
-    assert [c["name"] for c in p["columns"]] == ["a"] and p["columns"][0]["fill"] == 0 and p["columns"][0]["distinct"] == 0
+    assert (
+        [c["name"] for c in p["columns"]] == ["a"] and p["columns"][0]["fill"] == 0 and p["columns"][0]["distinct"] == 0
+    )
 
 
 def test_summary_has_counts_only():

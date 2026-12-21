@@ -1,3 +1,5 @@
+# pyright: basic
+# CocoIndex ships untyped in places; strict mode would only report its gaps. The behaviour is what this file tests.
 """PP0: what the pipeline redesign (docs/SPEC-PIPELINE.md section 4) assumes about CocoIndex, tested.
 
 Toy components over a temporary directory, no network. Each test owns its Environment and
@@ -5,15 +7,16 @@ db_path (CocoIndex allows one environment per path per process) and closes it at
 Results are recorded in the pull request that added this file; a failing assumption is kept as
 an xfail(strict=True) that says what CocoIndex actually did.
 """
+
 from __future__ import annotations
 
 import pathlib
 import shutil
-from typing import Callable
-
-import pytest
+from collections.abc import Callable
+from typing import ClassVar
 
 import cocoindex as coco
+import pytest
 from cocoindex.connectors import localfs
 from cocoindex.resources.file import FileLike, PatternFilePathMatcher
 
@@ -46,7 +49,7 @@ class Probe:
     """Memo key = identity; memo state = freshness (the SourceProbe pattern of SPEC-PIPELINE 4.2)."""
 
     fresh = True  # what __coco_memo_state__ reports as memo_valid
-    states: list = []
+    states: ClassVar[list[object]] = []
 
     def __coco_memo_key__(self):
         return ("probe", "s1")

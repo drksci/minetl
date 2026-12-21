@@ -138,9 +138,9 @@ def test_export_table_types_nulls_and_metadata(monkeypatch: pytest.MonkeyPatch):
     assert r[0]["Opened"] == datetime(2017, 4, 1) and r[1]["Opened"] is None  # day-zero date: null, counted
     assert r[1]["Ok"] is False and r[2]["Blob"] == b""
     meta = pq.read_metadata(io.BytesIO(out.data)).metadata
-    assert json.loads(meta[b"minetl_unrepresentable_dates"]) == {"Opened": 1}
+    assert meta is not None and json.loads(meta[b"minetl_unrepresentable_dates"]) == {"Opened": 1}
     assert t.schema.field("SITE_NO").metadata == {b"access_type": b"Numeric (6, 0)", b"access_required": b"true"}
-    assert t.schema.metadata[b"access_table"] == b"Location"
+    assert t.schema.metadata is not None and t.schema.metadata[b"access_table"] == b"Location"
 
 
 def test_row_count_must_equal_mdb_count(monkeypatch: pytest.MonkeyPatch):

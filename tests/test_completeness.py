@@ -1,4 +1,5 @@
 """The generated completeness matrix: current, well formed, and computed from manifests."""
+
 from __future__ import annotations
 
 import json
@@ -47,17 +48,63 @@ def tree(tmp_path):
     ctx = make_ctx(tmp_path, "data/manifests")
     h1 = put_service(ctx, "prod", "sites", [rec(str(i), {"a": i, "b": "x" if i < 40 else 2}) for i in range(50)])
     h2 = put_service(ctx, "prod", "partial", [rec(str(i), {"a": i}) for i in range(10)])
-    write_manifest(ctx, "prod", {"sites": table_entry([h1], 50, [("a", "esriFieldTypeInteger"), ("b", "esriFieldTypeInteger")]),
-                                 "partial": table_entry([h2], 10, publisher_rows=30, count_mismatch_reason="server stopped at 10")},
-                   excluded={"9": "group layer"})
+    write_manifest(
+        ctx,
+        "prod",
+        {
+            "sites": table_entry([h1], 50, [("a", "esriFieldTypeInteger"), ("b", "esriFieldTypeInteger")]),
+            "partial": table_entry([h2], 10, publisher_rows=30, count_mismatch_reason="server stopped at 10"),
+        },
+        excluded={"9": "group layer"},
+    )
     app.run(ctx, db_path=tmp_path / "db")
     (tmp_path / "docs").mkdir()
-    (tmp_path / "docs/completeness-known.yaml").write_text(yaml.safe_dump({"preamble": "# T", "sections": [
-        {"id": "s", "title": "Known ({n})", "rows": [
-            {"publisher": "P", "table": "Sites: `sites`", "upstream_rows": "?", "columns": "?", "raw": "x", "staged": "x", "mapped": "partial (some)", "harmonised": "not started",
-             "gold": "not started", "explorer": "not started", "text": "not started", "tests": "x", "notes": "by hand", "match": {"product": "prod", "table": "sites"}},
-            {"publisher": "P", "table": "Elsewhere", "upstream_rows": "5", "columns": "2", "raw": "not started", "staged": "not started", "mapped": "not started",
-             "harmonised": "not started", "gold": "not started", "explorer": "not started", "text": "not started", "tests": "not started", "notes": ""}]}]}))
+    (tmp_path / "docs/completeness-known.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "preamble": "# T",
+                "sections": [
+                    {
+                        "id": "s",
+                        "title": "Known ({n})",
+                        "rows": [
+                            {
+                                "publisher": "P",
+                                "table": "Sites: `sites`",
+                                "upstream_rows": "?",
+                                "columns": "?",
+                                "raw": "x",
+                                "staged": "x",
+                                "mapped": "partial (some)",
+                                "harmonised": "not started",
+                                "gold": "not started",
+                                "explorer": "not started",
+                                "text": "not started",
+                                "tests": "x",
+                                "notes": "by hand",
+                                "match": {"product": "prod", "table": "sites"},
+                            },
+                            {
+                                "publisher": "P",
+                                "table": "Elsewhere",
+                                "upstream_rows": "5",
+                                "columns": "2",
+                                "raw": "not started",
+                                "staged": "not started",
+                                "mapped": "not started",
+                                "harmonised": "not started",
+                                "gold": "not started",
+                                "explorer": "not started",
+                                "text": "not started",
+                                "tests": "not started",
+                                "notes": "",
+                            },
+                        ],
+                    }
+                ],
+            }
+        )
+    )
     return tmp_path
 
 

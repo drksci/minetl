@@ -3,6 +3,7 @@ compatibility silver: one value and its companions (provenance, confidence, basi
 catalog/model/attributes.yaml declares with `gold:` (and is not omitted). Which statement a value comes from follows
 compat's competition order (rank, provenance, product precedence, confidence, record). Derived columns name their
 rule (catalog/ontology/derivations.yaml) as basis."""
+
 from __future__ import annotations
 
 import collections
@@ -16,13 +17,17 @@ from . import compat
 
 BOUNDS = ("at_least", "at_most", "approx", "range")
 QUALIFIER = {"lt": "at_most", "le": "at_most", "gt": "at_least", "ge": "at_least"}
-DERIVED_WITHOUT_RULE = {"in_current_release": "in_current_release_v1"}  # the engine derives it from the release sets, not a mapping rule
+DERIVED_WITHOUT_RULE = {
+    "in_current_release": "in_current_release_v1"
+}  # the engine derives it from the release sets, not a mapping rule
 ACTIVITY_WORKED = ("PRODUCTION", "MINING_PERIOD")
 
 
 def gold_columns() -> list[dict]:
     """Registry entries (attributes.registry) of the model's gold columns that silver carries (not derived at gold)."""
-    return [a for a in A.attributes("site", "gold") if a.get("model_attribute") and a["survivorship"] != "derived_at_gold"]
+    return [
+        a for a in A.attributes("site", "gold") if a.get("model_attribute") and a["survivorship"] != "derived_at_gold"
+    ]
 
 
 @functools.cache
@@ -61,20 +66,31 @@ def _value(attr: str, typ: str, s: dict):
     raise ValueError(f"{attr}: no value for gold type {typ}")
 
 
-USED: dict[int, dict] = {}  # gold basis key -> entry, for the entries gold values rest on (written to data/silver_full/bases.json)
+USED: dict[
+    int, dict
+] = {}  # gold basis key -> entry, for the entries gold values rest on (written to data/silver_full/bases.json)
 
 
 @functools.cache
 def _engine_entries(product: str, table: str, cols: str) -> dict[int, dict]:
     """engine.Run.basis entries a statement with this evidence can carry: key -> entry."""
     from . import mapping2, registry
+
     mv = mapping2.load(product).version if product in mapping2.format2_products() else None
     out = {}
     for col in [c for c in dict.fromkeys(cols.split("+") + [cols]) if c] or [""]:
         e = {"kind": "source", "product": product, "table": table, "column": col, "mapping_version": mv}
         out[values.basis_key(e)] = e
         for rid, r in registry.load().rules.items():
-            e = {"kind": "rule", "rule_id": rid, "version": r["version"], "product": product, "table": table, "column": col, "mapping_version": mv}
+            e = {
+                "kind": "rule",
+                "rule_id": rid,
+                "version": r["version"],
+                "product": product,
+                "table": table,
+                "column": col,
+                "mapping_version": mv,
+            }
             out[values.basis_key(e)] = e
     return out
 
@@ -86,13 +102,23 @@ def _gold_basis(s: dict, attr: str) -> int:
     product, table, _, cols = ((s["evidence"] or "").split("/", 3) + ["", "", "", ""])[:4]
     e = _engine_entries(product, table, cols).get(int(s["basis"]))
     if e is None:
-        raise ValueError(f"basis {s['basis']} of a statement with evidence {s['evidence']!r} matches no mapping line or rule")
+        raise ValueError(
+            f"basis {s['basis']} of a statement with evidence {s['evidence']!r} matches no mapping line or rule"
+        )
     if e["kind"] == "source" and s["provenance"] != "source" and attr in DERIVED_WITHOUT_RULE:
         e = {"kind": "rule", "rule_id": DERIVED_WITHOUT_RULE[attr]}
-    if e["kind"] == "rule" and s["provenance"] != "source":  # a rule that only splits stated values (commodity_list_v1) keeps them stated
+    if (
+        e["kind"] == "rule" and s["provenance"] != "source"
+    ):  # a rule that only splits stated values (commodity_list_v1) keeps them stated
         g = A.rule_basis(e["rule_id"])
     else:
-        g = {"kind": "source", "source_id": product, "attribute": attr, "mapping_version": e["mapping_version"], "fields": [f"{table}/{e['column']}"]}
+        g = {
+            "kind": "source",
+            "source_id": product,
+            "attribute": attr,
+            "mapping_version": e["mapping_version"],
+            "fields": [f"{table}/{e['column']}"],
+        }
     k = values.basis_key(g)
     USED[k] = g
     return k
@@ -101,17 +127,28 @@ def _gold_basis(s: dict, attr: str) -> int:
 def _src(s: dict) -> tuple[str, float, int, str | None]:
     qual = QUALIFIER.get(s.get("q_qualifier") or "", s.get("q_qualifier"))
     note = qual if qual in BOUNDS else s["note"] if s["note"] in BOUNDS else None
-    return s["provenance"], values.q(float(s["confidence"] if s["confidence"] is not None else 0.0)), _gold_basis(s, s["attribute"]), note
+    return (
+        s["provenance"],
+        values.q(float(s["confidence"] if s["confidence"] is not None else 0.0)),
+        _gold_basis(s, s["attribute"]),
+        note,
+    )
 
 
 def _rule(rule_id: str, inputs: list[float]) -> tuple[str, float, int, None]:
     r = A.rules()[rule_id]
-    return values.DERIVED, values.q(values.derived_confidence(r["reliability"], inputs or [1.0])), values.basis_key(A.rule_basis(rule_id)), None
+    return (
+        values.DERIVED,
+        values.q(values.derived_confidence(r["reliability"], inputs or [1.0])),
+        values.basis_key(A.rule_basis(rule_id)),
+        None,
+    )
 
 
 def _canonical(subjects: set[str], root) -> dict:
     """Site statements of the model's attributes; ref-linked workings' types; worked years; document counts."""
     import duckdb
+
     root = root or config.ROOT / "canonical"
     con = duckdb.connect()
     con.register("subj", pa.table({"s": sorted(subjects)}))
@@ -120,16 +157,24 @@ def _canonical(subjects: set[str], root) -> dict:
     rel = f"read_parquet('{root}/relations/*.parquet')"
     works = collections.defaultdict(set)
     for sid, wt, conf in con.execute(
-            f"""SELECT r.from_id, w.working_type, r.confidence FROM {rel} r JOIN read_parquet('{root}/workings/*.parquet') w ON w.feature_uid = r.to_id
-                WHERE r.relation = 'site_working' AND r.link_rule = 'ref' AND w.working_type IS NOT NULL AND r.from_id IN (SELECT s FROM subj)""").fetchall():
+        f"""SELECT r.from_id, w.working_type, r.confidence FROM {rel} r JOIN read_parquet('{root}/workings/*.parquet') w ON w.feature_uid = r.to_id
+                WHERE r.relation = 'site_working' AND r.link_rule = 'ref' AND w.working_type IS NOT NULL AND r.from_id IN (SELECT s FROM subj)"""
+    ).fetchall():
         works[sid].add(wt)
-    years = {sid: (lo, hi, c) for sid, lo, hi, c in con.execute(
-        f"""SELECT r.from_id, min(year(a.t_from)), max(year(coalesce(a.t_to, a.t_from))), min(r.confidence) FROM {rel} r
+    years = {
+        sid: (lo, hi, c)
+        for sid, lo, hi, c in con.execute(
+            f"""SELECT r.from_id, min(year(a.t_from)), max(year(coalesce(a.t_to, a.t_from))), min(r.confidence) FROM {rel} r
             JOIN read_parquet('{root}/activities/*.parquet') a ON a.activity_id = r.to_id
             WHERE r.relation = 'site_activity' AND a.activity_type IN {ACTIVITY_WORKED} AND a.t_from IS NOT NULL
-              AND coalesce(r.rank, 'normal') <> 'deprecated' AND r.from_id IN (SELECT s FROM subj) GROUP BY 1""").fetchall()}
-    docs = dict(con.execute(
-        f"""SELECT from_id, count(DISTINCT to_id) FROM {rel} WHERE relation = 'site_document' AND from_id IN (SELECT s FROM subj) GROUP BY 1""").fetchall())
+              AND coalesce(r.rank, 'normal') <> 'deprecated' AND r.from_id IN (SELECT s FROM subj) GROUP BY 1"""
+        ).fetchall()
+    }
+    docs = dict(
+        con.execute(
+            f"""SELECT from_id, count(DISTINCT to_id) FROM {rel} WHERE relation = 'site_document' AND from_id IN (SELECT s FROM subj) GROUP BY 1"""
+        ).fetchall()
+    )
     return {"st": st, "works": works, "years": years, "docs": docs}
 
 
@@ -166,10 +211,16 @@ def compile_rows(rows: list[dict], root=None) -> collections.Counter:
             groups = sorted({comm[c]["group"] for c in syms[0] if c in comm and comm[c].get("group")})
             got["commodity_groups"] = (groups, _rule("commodity_groups_v1", [syms[1][1]]) if groups else unknown)
             code = (r.get("primary_commodity_code") or "").upper()
-            term = code if code in comm else next((k for k, t in comm.items() if str(t.get("label", "")).upper() == code), None)
+            term = (
+                code
+                if code in comm
+                else next((k for k, t in comm.items() if str(t.get("label", "")).upper() == code), None)
+            )
             pick = term if term in syms[0] else min(syms[0], key=lambda c: (str(comm.get(c, {}).get("label", c)), c))
             got["primary_commodity"] = (pick, _rule("primary_commodity_v1", [syms[1][1]]))
-        present = {_bare(s["of_term"]) for s in attrs.get("working_presence", []) if _term(s) == "PRESENT" and s["of_term"]}
+        present = {
+            _bare(s["of_term"]) for s in attrs.get("working_presence", []) if _term(s) == "PRESENT" and s["of_term"]
+        }
         wt = sorted((present | data["works"].get(r["site_uid"], set())) & set(wtypes))
         if wt:
             got["working_types"] = (wt, _rule("working_types_v1", []))
@@ -178,10 +229,12 @@ def compile_rows(rows: list[dict], root=None) -> collections.Counter:
         if (y := data["years"].get(r["site_uid"])) is not None:
             got["first_worked_year"] = (y[0], _rule("worked_years_v1", [float(y[2] or 1.0)]))
             got["last_worked_year"] = (y[1], _rule("worked_years_v1", [float(y[2] or 1.0)]))
-        if (d := data["docs"].get(r["site_uid"])):
+        if d := data["docs"].get(r["site_uid"]):
             got["document_count"] = (int(d), _rule("document_count_v1", []))
         for a in cols:
-            v, (p, c, b, note) = got.get(a["id"], (a.get("unknown_value") or ([] if a["type"] in ("terms", "texts") else None), unknown))
+            v, (p, c, b, note) = got.get(
+                a["id"], (a.get("unknown_value") or ([] if a["type"] in ("terms", "texts") else None), unknown)
+            )
             r[a["id"]] = v
             r[a["id"] + A.PROV], r[a["id"] + A.CONF], r[a["id"] + A.BASIS] = p, c, b
             if a.get("note_kinds"):
@@ -189,7 +242,6 @@ def compile_rows(rows: list[dict], root=None) -> collections.Counter:
             if v not in (None, [], a.get("unknown_value")):
                 n[a["id"]] += 1
     return n
-
 
 
 def used_bases() -> dict[int, dict]:

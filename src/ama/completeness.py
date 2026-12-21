@@ -10,6 +10,7 @@ relation and ledger manifests, catalog/sources and data/manifests/<source>.json,
 `docs/completeness-known.yaml` for what is known by hand (tables with no manifest yet, and the cells no
 manifest can fill).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -22,9 +23,25 @@ import yaml
 from . import config
 from .stage import manifest_reader
 
-HEADER = ("| Publisher | Table | Upstream rows | Columns | Raw landed | Staged | Mapped | Harmonised | In gold | "
-          "Explorer and site pages | Text fields tagged | Tests | Notes |\n|---|---|---:|---:|---|---|---|---|---|---|---|---|---|")
-CELLS = ("publisher", "table", "upstream_rows", "columns", "raw", "staged", "mapped", "harmonised", "gold", "explorer", "text", "tests", "notes")
+HEADER = (
+    "| Publisher | Table | Upstream rows | Columns | Raw landed | Staged | Mapped | Harmonised | In gold | "
+    "Explorer and site pages | Text fields tagged | Tests | Notes |\n|---|---|---:|---:|---|---|---|---|---|---|---|---|---|"
+)
+CELLS = (
+    "publisher",
+    "table",
+    "upstream_rows",
+    "columns",
+    "raw",
+    "staged",
+    "mapped",
+    "harmonised",
+    "gold",
+    "explorer",
+    "text",
+    "tests",
+    "notes",
+)
 DEFAULT = "not started"
 
 
@@ -44,8 +61,12 @@ class Inputs:
         m = root / "data" / "manifests"
         self.known = yaml.safe_load((root / "docs" / "completeness-known.yaml").read_text())
         raw = {p.stem: json.loads(p.read_text()) for p in sorted((m / "products").glob("*.json"))}
-        self.discovered = {k: v.get("discovered") or {} for k, v in raw.items()}  # what the publisher lists, landed or not
-        self.stores = {k: v.get("store") for k, v in raw.items()}  # "local": landed in a session, objects not on the Hub
+        self.discovered = {
+            k: v.get("discovered") or {} for k, v in raw.items()
+        }  # what the publisher lists, landed or not
+        self.stores = {
+            k: v.get("store") for k, v in raw.items()
+        }  # "local": landed in a session, objects not on the Hub
         self.products = {k: manifest_reader.adapt(v) for k, v in raw.items()}
         self.stage = {p.stem: json.loads(p.read_text()) for p in sorted((m / "stage").glob("*.json"))}
         self.ledger = {p.stem: json.loads(p.read_text()) for p in sorted((m / "ledger").glob("*.json"))}
@@ -63,7 +84,9 @@ class Inputs:
 
     def mapping(self, sid: str) -> dict | None:
         name = (self.sources.get(sid) or {}).get("mapping")
-        p = self.root / "catalog" / "mappings" / (name or f"{sid}.yaml")  # a `mapping:` key names the format-1 file (config.mapping_path)
+        p = (
+            self.root / "catalog" / "mappings" / (name or f"{sid}.yaml")
+        )  # a `mapping:` key names the format-1 file (config.mapping_path)
         return yaml.safe_load(p.read_text()) if p.exists() else None
 
     def publisher(self, product: str) -> str:
@@ -87,8 +110,13 @@ def table_facts(inp: Inputs, product: str, tid: str) -> dict | None:
     if landed is None and staged is None and excluded is None:
         if seen is None:
             return None
-        return {"raw": DEFAULT, "staged": DEFAULT, "tests": DEFAULT, "upstream_rows": seen.get("rows"),
-                "notes": ["discovered at the publisher; not yet landed"]}
+        return {
+            "raw": DEFAULT,
+            "staged": DEFAULT,
+            "tests": DEFAULT,
+            "upstream_rows": seen.get("rows"),
+            "notes": ["discovered at the publisher; not yet landed"],
+        }
     f: dict = {}
     notes: list[str] = []
     if excluded is not None and landed is None and staged is None:
@@ -107,15 +135,31 @@ def table_facts(inp: Inputs, product: str, tid: str) -> dict | None:
             f["columns"] = len(landed["fields"])
     elif staged is not None:
         f["raw"] = "done"  # the original file is landed and hashed; this table was read out of it
-        f["upstream_rows"] = staged.get("publisher_rows") if staged.get("publisher_rows") is not None else staged["rows"]
+        f["upstream_rows"] = (
+            staged.get("publisher_rows") if staged.get("publisher_rows") is not None else staged["rows"]
+        )
     if staged is not None:
         want = (landed or {}).get("rows", staged.get("publisher_rows"))
-        f["staged"] = "done" if want is None or staged["rows"] == want else f"partial ({_n(staged['rows'])} of {_n(want)} rows staged)"
+        f["staged"] = (
+            "done"
+            if want is None or staged["rows"] == want
+            else f"partial ({_n(staged['rows'])} of {_n(want)} rows staged)"
+        )
         f.setdefault("columns", sum(1 for c in staged["columns"] if not c["name"].endswith("__raw")))
         if staged.get("misfits"):
-            notes.append(f"{len(staged['misfits'])} column(s) hold values that do not fit their type, kept as text in `__raw`")
+            notes.append(
+                f"{len(staged['misfits'])} column(s) hold values that do not fit their type, kept as text in `__raw`"
+            )
         if staged.get("geometry"):
-            notes.append("geometry: " + "/".join(staged["geometry"].get("types") or []) + (f" in {staged['geometry']['crs']}" if staged["geometry"].get("crs") else ", reference system unknown"))
+            notes.append(
+                "geometry: "
+                + "/".join(staged["geometry"].get("types") or [])
+                + (
+                    f" in {staged['geometry']['crs']}"
+                    if staged["geometry"].get("crs")
+                    else ", reference system unknown"
+                )
+            )
     else:
         f["staged"] = DEFAULT
     balanced = bool(lg) and not lg.get("problems") and tid in (lg.get("tables") or {})
@@ -137,7 +181,9 @@ def table_facts(inp: Inputs, product: str, tid: str) -> dict | None:
 
 def find_table(inp: Inputs, product: str, name: str) -> str | None:
     """A table id of a product that is `name`, or ends with `/name` (a table inside an extracted file)."""
-    ids = set((inp.products.get(product) or {}).get("tables") or {}) | set((inp.stage.get(product) or {}).get("tables") or {})
+    ids = set((inp.products.get(product) or {}).get("tables") or {}) | set(
+        (inp.stage.get(product) or {}).get("tables") or {}
+    )
     ids |= set((inp.products.get(product) or {}).get("excluded") or {}) | set(inp.discovered.get(product) or {})
     if name in ids:
         return name
@@ -167,7 +213,12 @@ def source_facts(inp: Inputs, sid: str) -> dict:
 
 
 def _row(cells: dict) -> str:
-    vals = [str(cells.get(k, DEFAULT if k not in ("publisher", "table", "upstream_rows", "columns", "notes") else "")).replace("|", "\\|").replace("\n", " ") for k in CELLS]
+    vals = [
+        str(cells.get(k, DEFAULT if k not in ("publisher", "table", "upstream_rows", "columns", "notes") else ""))
+        .replace("|", "\\|")
+        .replace("\n", " ")
+        for k in CELLS
+    ]
     return "| " + " | ".join(vals) + " |"
 
 
@@ -203,7 +254,9 @@ def generate(root: pathlib.Path | None = None) -> str:
     # tables of products that no hand-written row describes
     extra: list[dict] = []
     for product in sorted(set(inp.products) | set(inp.stage)):
-        ids = set((inp.products.get(product) or {}).get("tables") or {}) | set((inp.stage.get(product) or {}).get("tables") or {})
+        ids = set((inp.products.get(product) or {}).get("tables") or {}) | set(
+            (inp.stage.get(product) or {}).get("tables") or {}
+        )
         ids |= set((inp.products.get(product) or {}).get("excluded") or {}) | set(inp.discovered.get(product) or {})
         for tid in sorted(ids):
             if (product, tid) in used:
@@ -212,24 +265,44 @@ def generate(root: pathlib.Path | None = None) -> str:
             if facts is None:
                 continue
             notes = facts.pop("notes")
-            extra.append({"publisher": inp.publisher(product), "table": f"{product}: `{tid}`", "notes": "; ".join(notes),
-                          "upstream_rows": _n(facts.pop("upstream_rows", "")), "columns": _n(facts.pop("columns", "")), **facts})
+            extra.append(
+                {
+                    "publisher": inp.publisher(product),
+                    "table": f"{product}: `{tid}`",
+                    "notes": "; ".join(notes),
+                    "upstream_rows": _n(facts.pop("upstream_rows", "")),
+                    "columns": _n(facts.pop("columns", "")),
+                    **facts,
+                }
+            )
     if extra:
-        parts += ["## Tables of the evidence layer (generated from the manifests)", "",
-                  "Raw landed, staged and tests are read from `data/manifests/{products,stage,ledger}/`; the other cells are `not started` "
-                  "until a mapping, a view or a page exists for the table.", "", HEADER, *[_row(c) for c in extra], ""]
+        parts += [
+            "## Tables of the evidence layer (generated from the manifests)",
+            "",
+            "Raw landed, staged and tests are read from `data/manifests/{products,stage,ledger}/`; the other cells are `not started` "
+            "until a mapping, a view or a page exists for the table.",
+            "",
+            HEADER,
+            *[_row(c) for c in extra],
+            "",
+        ]
     return "\n".join(parts).rstrip("\n") + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m ama.completeness", description="Generate docs/SOURCE-COMPLETENESS.md.")
-    ap.add_argument("--check", action="store_true", help="fail if the committed file differs from what would be generated")
+    ap.add_argument(
+        "--check", action="store_true", help="fail if the committed file differs from what would be generated"
+    )
     args = ap.parse_args(argv)
     path = config.ROOT / "docs" / "SOURCE-COMPLETENESS.md"
     text = generate()
     if args.check:
         if not path.exists() or path.read_text() != text:
-            print("completeness: docs/SOURCE-COMPLETENESS.md is stale; run `python -m ama.completeness` and commit the result", file=sys.stderr)
+            print(
+                "completeness: docs/SOURCE-COMPLETENESS.md is stale; run `python -m ama.completeness` and commit the result",
+                file=sys.stderr,
+            )
             return 1
         print("completeness: docs/SOURCE-COMPLETENESS.md is current")
         return 0

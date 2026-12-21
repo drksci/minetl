@@ -1,4 +1,5 @@
 """Adapters, the access ladder and the evidence store, against a local server (tests/acquire_server.py)."""
+
 import hashlib
 import json
 import pathlib
@@ -33,6 +34,7 @@ def rows_of(f) -> list[dict]:
 
 
 # -- arcgis_service -------------------------------------------------------------
+
 
 def test_arcgis_discovers_layers_and_tables_and_marks_groups(up):
     tables = {t.id: t for t in adapters.get("arcgis_service").discover(up.product("arcgis_service"), http())}
@@ -103,6 +105,7 @@ def test_arcgis_table_has_no_geometry(up):
 
 # -- wfs_service ----------------------------------------------------------------
 
+
 def test_wfs_discovers_types_with_counts_fields_and_geometry(up):
     tables = {t.id: t for t in adapters.get("wfs_service").discover(up.product("wfs_service"), http())}
     assert set(tables) == {"ns_Alpha", "ns_Beta"}
@@ -128,9 +131,12 @@ def test_wfs_namespace_filter(up):
 
 # -- package, the ladder, the pin -----------------------------------------------
 
+
 def test_a_plain_request_that_is_challenged_falls_to_another_distribution(up):
     p = up.product("package", distributions=[f"{up.url}/pkg/alt.zip"])
-    ladder = Ladder(http(), browser=lambda url, dest: (_ for _ in ()).throw(AssertionError("the browser step is not unit tested")))
+    ladder = Ladder(
+        http(), browser=lambda url, dest: (_ for _ in ()).throw(AssertionError("the browser step is not unit tested"))
+    )
     f = package.fetch(p, adapters.get("package").discover(p, http())[0], http(), ladder=ladder)
     assert f.original == (ALT, "zip") and f.step == 2
     assert [(a["step"], a["ok"], a["status"]) for a in f.attempts] == [(1, False, 202), (2, True, 200)]
@@ -139,6 +145,7 @@ def test_a_plain_request_that_is_challenged_falls_to_another_distribution(up):
 def test_the_browser_step_is_next_and_its_result_is_recorded(up):
     def browser(url, dest):
         pathlib.Path(dest).write_bytes(PKG)
+
     p = up.product("package")
     f = package.fetch(p, adapters.get("package").discover(p, http())[0], http(), ladder=Ladder(http(), browser=browser))
     assert f.original == (PKG, "zip") and f.step == 3
@@ -148,6 +155,7 @@ def test_the_browser_step_is_next_and_its_result_is_recorded(up):
 def test_access_step_hint_starts_at_the_browser(up):
     def browser(url, dest):
         pathlib.Path(dest).write_bytes(PKG)
+
     p = up.product("package", access_step=3)
     ladder = Ladder(http(), browser=browser)
     package.fetch(p, adapters.get("package").discover(p, http())[0], http(), ladder=ladder)
@@ -189,10 +197,18 @@ def test_pin_metadata_change_is_reported():
 
 # -- http: retries, budget, resume ------------------------------------------------
 
+
 def test_retries_on_5xx_then_gives_up(up, monkeypatch):
     calls = []
     h = http(retries=2)
-    monkeypatch.setattr(h, "_open", lambda url, headers: (calls.append(url), (_ for _ in ()).throw(__import__("urllib.error").error.HTTPError(url, 503, "busy", {}, None)))[1])
+    monkeypatch.setattr(
+        h,
+        "_open",
+        lambda url, headers: (
+            calls.append(url),
+            (_ for _ in ()).throw(__import__("urllib.error").error.HTTPError(url, 503, "busy", {}, None)),
+        )[1],
+    )
     with pytest.raises(HttpError, match="503"):
         h.request(f"{up.url}/x")
     assert len(calls) == 3
@@ -214,6 +230,7 @@ def test_a_download_resumes_a_partial_file(up, tmp_path):
 
 
 # -- evidence ---------------------------------------------------------------------
+
 
 def test_a_table_hash_does_not_depend_on_paging_or_compression(tmp_path):
     rows = [{"b": 1, "a": i} for i in range(10)]
@@ -239,12 +256,14 @@ def test_an_existing_object_is_never_rewritten(tmp_path):
 
 # -- the stage layer reads what the ArcGIS adapter stores ----------------------------
 
+
 def test_esri_geometry_becomes_geojson_with_holes_and_parts():
     from ama.stage.extract import esri_to_geojson as g
+
     assert g({"x": 1, "y": 2}) == {"type": "Point", "coordinates": [1, 2]}
     assert g({"paths": [[[0, 0], [1, 1]]]})["type"] == "LineString"
-    outer = [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]]       # clockwise
-    hole = [[2, 2], [8, 2], [8, 8], [2, 8], [2, 2]]            # counter-clockwise
+    outer = [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]]  # clockwise
+    hole = [[2, 2], [8, 2], [8, 8], [2, 8], [2, 2]]  # counter-clockwise
     poly = g({"rings": [outer, hole]})
     assert poly["type"] == "Polygon" and len(poly["coordinates"]) == 2
     other = [[20, 0], [20, 5], [25, 5], [25, 0], [20, 0]]

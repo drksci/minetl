@@ -8,6 +8,7 @@ The hash of a table is taken over the canonical rows (sorted keys, no spaces, UT
 publisher's key order) of **every** page, before compression, so it does not depend on the compressor.
 Writing is `if_absent`: an existing hash is never rewritten.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -24,21 +25,23 @@ ZSTD_LEVEL = 10
 
 
 class Obj(NamedTuple):
-    role: str       # original | data | meta
+    role: str  # original | data | meta
     uri: str
     sha256: str
-    bytes: int      # size of the content before compression
+    bytes: int  # size of the content before compression
     rows: int | None
-    written: bool   # False when the object already existed
+    written: bool  # False when the object already existed
 
 
 def evidence_store(base: str | None = None) -> Store:
     """The store for layer `evidence`: `catalog/storage.yaml`, or `base` (a path or fsspec URL) when given."""
     from ..store import open_store
+
     if base is None:
         return open_store()
     if "://" not in base:
         import pathlib
+
         base = pathlib.Path(base).resolve().as_uri()
     return FsspecStore({"layers": {LAYER: {"base": base}}})
 

@@ -12,6 +12,7 @@ After the components have run, one plain step per product writes the stage manif
 (which must balance) and the relationships. CocoIndex owns no output files here: they are written
 through the Store port, so a lost CocoIndex cache costs a re-run, never data.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -43,7 +44,9 @@ async def process_unit(unit_json: str) -> None:
 @coco.fn
 async def app_main() -> None:
     for product, units in sorted(_RUNTIME["units"].items()):
-        await coco.mount_each(coco.component_subpath(product), process_unit, {u.key: u.to_json() for u in units}.items())
+        await coco.mount_each(
+            coco.component_subpath(product), process_unit, {u.key: u.to_json() for u in units}.items()
+        )
 
 
 def run_components(units: dict[str, list[manifest_reader.Unit]], ctx: Context, db_path: pathlib.Path) -> dict:
@@ -74,7 +77,9 @@ def run_components(units: dict[str, list[manifest_reader.Unit]], ctx: Context, d
 # aggregation
 
 
-def _load_results(ctx: Context, product: str, units: list[manifest_reader.Unit]) -> tuple[dict[str, dict], list[dict], dict[str, dict]]:
+def _load_results(
+    ctx: Context, product: str, units: list[manifest_reader.Unit]
+) -> tuple[dict[str, dict], list[dict], dict[str, dict]]:
     """Table entries by table id, skipped members, and per-unit facts, from the stored unit results."""
     tables: dict[str, dict] = {}
     skipped: list[dict] = []
@@ -84,7 +89,11 @@ def _load_results(ctx: Context, product: str, units: list[manifest_reader.Unit])
         if not ctx.store.exists(uri):
             continue
         r = json.loads(ctx.store.read(uri))
-        unit_facts[u.key] = {"objects": r["objects"], "hash_verified": r["hash_verified"], "tables": [t["table"] for t in r["tables"]]}
+        unit_facts[u.key] = {
+            "objects": r["objects"],
+            "hash_verified": r["hash_verified"],
+            "tables": [t["table"] for t in r["tables"]],
+        }
         for t in r["tables"]:
             tables[t["table"]] = t
         skipped += [{"unit": u.key, **s} for s in r["skipped"]]
@@ -112,14 +121,30 @@ def _gc(ctx: Context, product: str, units: list[manifest_reader.Unit], tables: d
     return removed
 
 
-def stage_manifest(product: str, manifest: dict, tables: dict[str, dict], skipped: list[dict], unit_facts: dict[str, dict]) -> dict:
+def stage_manifest(
+    product: str, manifest: dict, tables: dict[str, dict], skipped: list[dict], unit_facts: dict[str, dict]
+) -> dict:
     return {
-        "product": product, "stage_version": STAGE_VERSION,
-        "tables": {tid: {
-            "dir": t["dir"], "kind": t["kind"], "unit": t["unit"], "rows": t["rows_staged"], "publisher_rows": t["discovered"],
-            "row_key": t["row_key"], "columns": t["columns"], "misfits": t["misfits"], "renamed": t["renamed"],
-            "geometry": t["geometry"], "files": t["files"], "profile_sha256": t["profile_sha256"], "notes": t["notes"],
-        } for tid, t in sorted(tables.items())},
+        "product": product,
+        "stage_version": STAGE_VERSION,
+        "tables": {
+            tid: {
+                "dir": t["dir"],
+                "kind": t["kind"],
+                "unit": t["unit"],
+                "rows": t["rows_staged"],
+                "publisher_rows": t["discovered"],
+                "row_key": t["row_key"],
+                "columns": t["columns"],
+                "misfits": t["misfits"],
+                "renamed": t["renamed"],
+                "geometry": t["geometry"],
+                "files": t["files"],
+                "profile_sha256": t["profile_sha256"],
+                "notes": t["notes"],
+            }
+            for tid, t in sorted(tables.items())
+        },
         "units": dict(sorted(unit_facts.items())),
         "skipped_members": sorted(skipped, key=lambda s: (s["unit"], s["member"])),
         "excluded": manifest_reader.excluded(manifest),
@@ -149,10 +174,19 @@ def run(ctx: Context | None = None, products: list[str] | None = None, db_path: 
         sm = stage_manifest(p, manifests[p], tables, skipped, unit_facts)
         stage_manifests[p] = sm
         changed = write_if_changed(ctx.out_dir("stage") / f"{p}.json", pretty(sm))
-        expected = {u.table: {"discovered": u.publisher_rows, "fetched": u.rows, "reason": u.reason} for u in units[p] if u.kind == "service"}
+        expected = {
+            u.table: {"discovered": u.publisher_rows, "fetched": u.rows, "reason": u.reason}
+            for u in units[p]
+            if u.kind == "service"
+        }
         ledgers[p] = ledger_mod.build(ctx, p, tables, expected, manifest_reader.excluded(manifests[p]))
-        report["products"][p] = {"tables": len(tables), "rows_staged": sum(t["rows_staged"] for t in tables.values()),
-                                 "skipped_members": len(skipped), "stale_files_removed": removed, "stage_manifest_changed": changed}
+        report["products"][p] = {
+            "tables": len(tables),
+            "rows_staged": sum(t["rows_staged"] for t in tables.values()),
+            "skipped_members": len(skipped),
+            "stale_files_removed": removed,
+            "stage_manifest_changed": changed,
+        }
     # relationships look across products: staged products not chosen are read from their committed stage manifests
     everyone = dict(stage_manifests)
     for q in sorted(p.stem for p in ctx.out_dir("stage").glob("*.json")):
@@ -186,8 +220,12 @@ def _unit_relationships(ctx: Context, product: str, units: list[manifest_reader.
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m ama.stage", description="Stage, profile and relate the evidence of a product.")
-    ap.add_argument("--product", action="append", help="a product id (repeatable); default: every product with a manifest")
+    ap = argparse.ArgumentParser(
+        prog="python -m ama.stage", description="Stage, profile and relate the evidence of a product."
+    )
+    ap.add_argument(
+        "--product", action="append", help="a product id (repeatable); default: every product with a manifest"
+    )
     ap.add_argument("--db", type=pathlib.Path, help="CocoIndex state directory (a disposable cache)")
     ap.add_argument("--store", type=pathlib.Path, help="a storage config to use instead of catalog/storage.yaml")
     ap.add_argument("--manifests", type=pathlib.Path, help="the manifests directory (default data/manifests)")
@@ -198,9 +236,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"stage: units={c['units']} staged={c['staged']} unchanged={c['unchanged']} errors={c['errors']}")
     for p, r in sorted(report["products"].items()):
         t = r["ledger_totals"]
-        print(f"stage: {p} tables={r['tables']} rows_staged={r['rows_staged']} excluded={t['excluded_tables']} "
-              f"skipped_members={r['skipped_members']} stage_manifest_changed={r['stage_manifest_changed']} "
-              f"relations_rewritten={r['relations_rewritten']} ledger_changed={r['ledger_changed'] if 'ledger_changed' in r else 'FAILED'}")
+        print(
+            f"stage: {p} tables={r['tables']} rows_staged={r['rows_staged']} excluded={t['excluded_tables']} "
+            f"skipped_members={r['skipped_members']} stage_manifest_changed={r['stage_manifest_changed']} "
+            f"relations_rewritten={r['relations_rewritten']} ledger_changed={r['ledger_changed'] if 'ledger_changed' in r else 'FAILED'}"
+        )
     for line in report["problems"]:
         print(f"stage: LEDGER {line}", file=sys.stderr)
     return 1 if report["problems"] or c["errors"] else 0

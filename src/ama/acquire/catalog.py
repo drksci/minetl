@@ -1,4 +1,5 @@
 """Products (SPEC-INGEST 4.1): `catalog/products/<cc>.yaml`, one mapping of product id to product."""
+
 from __future__ import annotations
 
 import re
@@ -10,8 +11,15 @@ from .. import config
 ADAPTERS = ("arcgis_service", "wfs_service", "package")
 FAMILIES = ("registry", "documents", "context")
 LICENCE_FIELDS = (
-    "licence", "licence_url", "attribution", "redistribute", "licence_evidence",
-    "licence_statement", "licence_statement_url", "licence_checked", "licence_conditions",
+    "licence",
+    "licence_url",
+    "attribution",
+    "redistribute",
+    "licence_evidence",
+    "licence_statement",
+    "licence_statement_url",
+    "licence_checked",
+    "licence_conditions",
 )
 REQUIRED = ("title", "publisher", "country", "admin1", "family", "adapter", "url", "cadence", "tables", "budget")
 BUDGET_KEYS = ("requests", "bytes", "minutes")
@@ -59,7 +67,9 @@ def validate(pid: str, p: dict) -> dict:
                 raise CatalogError(f"{pid}: search {name} needs `{'fq' if p['mode'] == 'ckan_search' else 'scope'}`")
     if p["adapter"] == "package":
         pin = p.get("pin")
-        if pin is not None and not (re.fullmatch(r"[0-9a-f]{64}", str(pin.get("sha256", ""))) and isinstance(pin.get("bytes"), int)):
+        if pin is not None and not (
+            re.fullmatch(r"[0-9a-f]{64}", str(pin.get("sha256", ""))) and isinstance(pin.get("bytes"), int)
+        ):
             raise CatalogError(f"{pid}: pin needs a sha256 and a size in bytes")
     return p
 

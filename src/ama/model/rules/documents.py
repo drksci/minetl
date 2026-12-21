@@ -1,4 +1,5 @@
 """Document and tenure keys: `doc_ref_v1`, `tenure_ref_v1`, `biblio_type_v1` (rules.yaml)."""
+
 from __future__ import annotations
 
 import re
@@ -20,7 +21,12 @@ def doc_ref(text: str | None, jurisdiction: str = "au-qld") -> dict | None | str
         return "unhandled"
     system = "minocc-br" if m.group(1) == "BR" else "erms"
     key = f"{m.group(1).lower()}{int(m.group(2))}"
-    return {"system": system, "key": key, "native_ref": f"{m.group(1)} {int(m.group(2))}", "id": f"ama://doc/{jurisdiction}/{system}/{key}"}
+    return {
+        "system": system,
+        "key": key,
+        "native_ref": f"{m.group(1)} {int(m.group(2))}",
+        "id": f"ama://doc/{jurisdiction}/{system}/{key}",
+    }
 
 
 def tenure_ref(text: str | None, jurisdiction: str = "au-qld") -> dict | None | str:
@@ -34,14 +40,22 @@ def tenure_ref(text: str | None, jurisdiction: str = "au-qld") -> dict | None | 
     prefix, number = m.group(1), m.group(2)
     mm = crosswalk.lookup("au_qld_minocc_db.tenure_prefix", prefix)
     ttype = None if mm is crosswalk.UNMAPPED or mm.code is None else mm.code
-    return {"prefix": prefix, "number": number, "tenure_type": ttype, "id": f"ama://tenement/{jurisdiction}/minocc/{prefix.lower()}-{number}"}
+    return {
+        "prefix": prefix,
+        "number": number,
+        "tenure_type": ttype,
+        "id": f"ama://tenement/{jurisdiction}/minocc/{prefix.lower()}-{number}",
+    }
 
 
 _TYPES = [
     ("THESIS", r"\bTHESIS\b|\bUNIVERSITY\b"),
     ("MAP", r"\bMAP\b|1\s*:\s*\d"),
     ("JOURNAL_ARTICLE", r"JOURNAL|PROCEEDINGS|BULLETIN OF|ECONOMIC GEOLOGY|AUSIMM|TRANSACTIONS"),
-    ("SURVEY_PUBLICATION", r"GEOLOGICAL SURVEY|GEOLOGICAL RECORD|QUEENSLAND GOVERNMENT MINING|PUBLICATION|MEMOIR|RECORD\b|BMR|BUREAU OF MINERAL|GEOSCIENCE AUSTRALIA|REPORT \d|RECORDS?\s+\d{4}"),
+    (
+        "SURVEY_PUBLICATION",
+        r"GEOLOGICAL SURVEY|GEOLOGICAL RECORD|QUEENSLAND GOVERNMENT MINING|PUBLICATION|MEMOIR|RECORD\b|BMR|BUREAU OF MINERAL|GEOSCIENCE AUSTRALIA|REPORT \d|RECORDS?\s+\d{4}",
+    ),
     ("GOVERNMENT_REPORT", r"ANNUAL REPORT|DEPARTMENT OF MINES|WARDEN|PARLIAMENT|LEGISLATIVE"),
     ("COMPANY_REPORT", r"COMPANY REPORT|\bCR\s*\d+|\bPTY\b|\bLTD\b|LIMITED|N\.L\."),
     ("BOOK", r"PRESS|PUBLISHERS?\b|BOOK"),

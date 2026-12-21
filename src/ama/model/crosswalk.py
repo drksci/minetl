@@ -4,6 +4,7 @@ The files are TSV with a YAML header in `#` lines. The layout is read with the `
 map expansion and pandas for what is a lookup table here, so it is not used. The engine matches the publisher's value,
 trimmed, against `subject_label` exactly (case kept).
 """
+
 from __future__ import annotations
 
 import csv
@@ -15,8 +16,13 @@ import yaml
 
 from .registry import CROSSWALK_DIR, Registry
 
-PREDICATES = {"skos:exactMatch": "exact", "skos:closeMatch": "close", "skos:broadMatch": "broad", "skos:narrowMatch": "narrow",
-              "skos:relatedMatch": "related"}
+PREDICATES = {
+    "skos:exactMatch": "exact",
+    "skos:closeMatch": "close",
+    "skos:broadMatch": "broad",
+    "skos:narrowMatch": "narrow",
+    "skos:relatedMatch": "related",
+}
 NO_TERM = "sssom:NoTermFound"
 
 
@@ -53,7 +59,7 @@ def _object(object_id: str) -> tuple[str | None, str | None]:
         return None, None
     if not object_id.startswith("amaterm:"):
         raise ValueError(f"object_id {object_id!r}: not an amaterm: curie")
-    vocab, _, code = object_id[len("amaterm:"):].partition("/")
+    vocab, _, code = object_id[len("amaterm:") :].partition("/")
     return vocab, code
 
 
@@ -95,6 +101,7 @@ def lookup(stem: str, value, reg: Registry | None = None):
         code = _code(reg, vocab, code)
     else:
         from . import registry
+
         code = _code(registry.load(), vocab, code)
     return Match(vocab, code, PREDICATES.get(row["predicate_id"], "related"), conf)
 

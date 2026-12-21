@@ -1,4 +1,5 @@
 """Resource rules: `resource_ore_v1`, `resource_items_v1`, `reporting_code_from_year_v1` (rules.yaml)."""
+
 from __future__ import annotations
 
 import re
@@ -10,7 +11,9 @@ RESOURCE_ITEMS_V1 = 1
 REPORTING_CODE_FROM_YEAR_V1 = 1
 
 _CAT = r"(?:MEASURED|INDICATED|INFERRED|PROVED|PROBABLE)"
-_ORE = re.compile(rf"^(?P<cat>{_CAT}(?: - {_CAT})* (?:MINERAL RESOURCE|ORE RESERVE))\s*(?P<n>\d[\d.,]*)?\s*(?P<u>T|M\*3|MM\*3|MT|T/VM)?\s*$")
+_ORE = re.compile(
+    rf"^(?P<cat>{_CAT}(?: - {_CAT})* (?:MINERAL RESOURCE|ORE RESERVE))\s*(?P<n>\d[\d.,]*)?\s*(?P<u>T|M\*3|MM\*3|MT|T/VM)?\s*$"
+)
 _ORE_UNITS = {"T": ("t", 1.0), "MT": ("Mt", 1.0), "M*3": ("m3", 1.0), "MM*3": ("Mm3", 1.0)}  # T/VM: no ore_tonnage
 
 
@@ -36,7 +39,15 @@ def resource_ore(text: str | None) -> dict | None:
 
 
 _TONN_UNITS = {"T": "t", "KG": "kg", "BAROL": "[bbl_us]", "T/VM": "t/m", "M*3": "m3", "CM": "cm", "MT": "Mt"}
-_GRADE_UNITS = {"%": "%", "G/T": "g/t", "G/M*3": "g/m3", "KG/M*3": "kg/m3", "L/T": "L/t", "PPM": "[ppm]", "MG/L": "mg/L"}
+_GRADE_UNITS = {
+    "%": "%",
+    "G/T": "g/t",
+    "G/M*3": "g/m3",
+    "KG/M*3": "kg/m3",
+    "L/T": "L/t",
+    "PPM": "[ppm]",
+    "MG/L": "mg/L",
+}
 _NUM = re.compile(r"\d[\d.,]*$")
 
 
@@ -77,7 +88,15 @@ def resource_items(tonnage: str | None, grade: str | None) -> list[dict]:
         term = None if m is crosswalk.UNMAPPED or m.code is None else m.code
         key = term or f"~{name}"
         if key not in out:
-            out[key] = {"commodity": name, "term": term, "amount": it["value"], "unit": it["unit"], "grade": None, "grade_unit": None, "grade_code": None}
+            out[key] = {
+                "commodity": name,
+                "term": term,
+                "amount": it["value"],
+                "unit": it["unit"],
+                "grade": None,
+                "grade_unit": None,
+                "grade_code": None,
+            }
             order.append(key)
     for it in _items(grade, _GRADE_UNITS, True):
         if it["value"] is None:
@@ -86,7 +105,18 @@ def resource_items(tonnage: str | None, grade: str | None) -> list[dict]:
         m = crosswalk.lookup("au_qld_minocc_db.grade_code", code)
         term = None if m is crosswalk.UNMAPPED or m.code is None else m.code
         key = term or f"~{code}"
-        row = out.setdefault(key, {"commodity": code, "term": term, "amount": None, "unit": None, "grade": None, "grade_unit": None, "grade_code": None})
+        row = out.setdefault(
+            key,
+            {
+                "commodity": code,
+                "term": term,
+                "amount": None,
+                "unit": None,
+                "grade": None,
+                "grade_unit": None,
+                "grade_code": None,
+            },
+        )
         if key not in order:
             order.append(key)
         row["grade"], row["grade_unit"], row["grade_code"] = it["value"], it["unit"], code

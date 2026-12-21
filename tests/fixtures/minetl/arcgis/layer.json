@@ -1,0 +1,84 @@
+{
+ "fields": [
+  {
+   "alias": "OBJECTID",
+   "domain": null,
+   "name": "objectid",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "alias": "Site no",
+   "domain": null,
+   "name": "site_no",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "alias": "Occurrence name",
+   "domain": null,
+   "length": 60,
+   "name": "occur_name",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Location accuracy (m)",
+   "domain": null,
+   "name": "loc_accuracy",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "alias": "100k map sheet no",
+   "domain": null,
+   "name": "sheet_100_no",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "alias": "Latitude (GDA94)",
+   "domain": null,
+   "name": "latitude",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "alias": "Longitude (GDA94)",
+   "domain": null,
+   "name": "longitude",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "alias": "Date current",
+   "domain": null,
+   "length": 8,
+   "name": "date_current",
+   "type": "esriFieldTypeDate"
+  },
+  {
+   "alias": "Mine status",
+   "domain": null,
+   "length": 60,
+   "name": "mine_status",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "SHAPE",
+   "domain": null,
+   "name": "shape",
+   "type": "esriFieldTypeGeometry"
+  }
+ ],
+ "geometryType": "esriGeometryPoint",
+ "maxRecordCount": 2000,
+ "name": "Mines and mineral occurrence by status",
+ "spatialReference": {
+  "falseM": -100000,
+  "falseX": -20037700,
+  "falseY": -30241100,
+  "falseZ": -100000,
+  "latestWkid": 3857,
+  "mTolerance": 0.001,
+  "mUnits": 10000,
+  "wkid": 102100,
+  "xyTolerance": 0.001,
+  "xyUnits": 10000,
+  "zTolerance": 0.001,
+  "zUnits": 10000
+ }
+}

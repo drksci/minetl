@@ -3,6 +3,7 @@
 Pure functions, no I/O, no clock. Confidence is stored as float32 at two decimals; every function here
 returns a number already rounded that way, so a value computed twice is identical.
 """
+
 from __future__ import annotations
 
 import hashlib

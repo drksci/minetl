@@ -3,6 +3,7 @@
 Stands beside tests/test_data_contract.py and tests/test_feature_contract.py, which it does not touch. Points 1 to 7
 follow the specification; the recount in point 6 is written independently of `ama.attributes.coverage` (SQL, not Python).
 """
+
 import json
 
 import duckdb
@@ -69,7 +70,9 @@ def test_provenance_and_confidence_are_valid(key):
     codes = ", ".join(repr(c) for c in values.PROVENANCE)
     for a in attributes.attributes(*key):
         p, c = f'"{a["id"]}{P}"', f'"{a["id"]}{C}"'
-        bad = one(f"SELECT count(*) FROM {rel(key)} WHERE {p} IS NULL OR {p} NOT IN ({codes}) OR {c} IS NULL OR {c} < 0 OR {c} > 1")
+        bad = one(
+            f"SELECT count(*) FROM {rel(key)} WHERE {p} IS NULL OR {p} NOT IN ({codes}) OR {c} IS NULL OR {c} < 0 OR {c} > 1"
+        )
         assert bad == 0, (key, a["id"])
 
 
@@ -80,31 +83,58 @@ def test_unknown_is_stated_and_known_is_not_unknown(key):
         p, c = f'"{a["id"]}{P}"', f'"{a["id"]}{C}"'
         k = known_sql(a)
         assert one(f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'unknown' AND ({k} OR {c} <> 0)") == 0, (key, a["id"])
-        assert one(f"SELECT count(*) FROM {rel(key)} WHERE {p} IN ('source', 'derived', 'inferred') AND NOT ({k})") == 0, (key, a["id"])
-        assert one(f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'not_applicable'") == 0  # no attribute has an applies_when rule yet
+        assert (
+            one(f"SELECT count(*) FROM {rel(key)} WHERE {p} IN ('source', 'derived', 'inferred') AND NOT ({k})") == 0
+        ), (key, a["id"])
+        assert (
+            one(f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'not_applicable'") == 0
+        )  # no attribute has an applies_when rule yet
 
 
 # 4. source values have a member (gold sites) and a basis naming a mapping field; derived values a current rule
 @pytest.mark.parametrize("key", KEYS)
 def test_basis_backs_every_value(key):
-    by_kind = {k: sorted(int(i) for i, b in BASES.items() if b["kind"] == k) for k in ("source", "catalogue", "rule", "unknown")}
+    by_kind = {
+        k: sorted(int(i) for i, b in BASES.items() if b["kind"] == k)
+        for k in ("source", "catalogue", "rule", "unknown")
+    }
     source_like = by_kind["source"] + by_kind["catalogue"]
-    current = [int(i) for i, b in BASES.items() if b["kind"] == "rule" and RULES[b["rule_id"]]["version"] == b["version"]]
+    current = [
+        int(i) for i, b in BASES.items() if b["kind"] == "rule" and RULES[b["rule_id"]]["version"] == b["version"]
+    ]
     for i, b in BASES.items():
         assert b["fields"] if b["kind"] in ("source", "catalogue") else True, b
         assert b["kind"] != "rule" or b["rule_id"] in RULES, b
     for a in attributes.attributes(*key):
         p, bs = f'"{a["id"]}{P}"', f'"{a["id"]}{B}"'
-        assert one(f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'source' AND {bs} NOT IN ({', '.join(map(str, source_like))})") == 0, (key, a["id"])
-        assert one(f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'derived' AND {bs} NOT IN ({', '.join(map(str, current))})") == 0, (key, a["id"])
-        assert one(f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'unknown' AND {bs} NOT IN ({', '.join(map(str, by_kind['unknown']))})") == 0, (key, a["id"])
+        assert (
+            one(
+                f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'source' AND {bs} NOT IN ({', '.join(map(str, source_like))})"
+            )
+            == 0
+        ), (key, a["id"])
+        assert (
+            one(
+                f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'derived' AND {bs} NOT IN ({', '.join(map(str, current))})"
+            )
+            == 0
+        ), (key, a["id"])
+        assert (
+            one(
+                f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'unknown' AND {bs} NOT IN ({', '.join(map(str, by_kind['unknown']))})"
+            )
+            == 0
+        ), (key, a["id"])
         if key == ("site", "gold"):
             m = f'"{a["id"]}{M}"'
             assert one(f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'source' AND {m} IS NULL") == 0, a["id"]
             assert one(f"SELECT count(*) FROM {rel(key)} WHERE {p} = 'unknown' AND {m} IS NOT NULL") == 0, a["id"]
             # the member is a member of the site: its site_uid is in site_members for that site
-            assert one(f"""SELECT count(*) FROM {rel(key)} g WHERE {m} IS NOT NULL AND NOT EXISTS
-                           (SELECT 1 FROM read_parquet('{GOLD / 'site_members.parquet'}') x WHERE x.ama_id = g.ama_id AND x.site_uid = g.{m})""") == 0, a["id"]
+            assert (
+                one(f"""SELECT count(*) FROM {rel(key)} g WHERE {m} IS NOT NULL AND NOT EXISTS
+                           (SELECT 1 FROM read_parquet('{GOLD / "site_members.parquet"}') x WHERE x.ama_id = g.ama_id AND x.site_uid = g.{m})""")
+                == 0
+            ), a["id"]
 
 
 def test_basis_json_is_what_the_catalogue_gives():
@@ -119,7 +149,9 @@ def test_basis_json_is_what_the_catalogue_gives():
 def test_main_columns_hold_no_inferred_value(key):
     for a in attributes.attributes(*key):
         assert one(f"SELECT count(*) FROM {rel(key)} WHERE \"{a['id']}{P}\" = 'inferred'") == 0, (key, a["id"])
-    assert not [c for c in TABLES[key][1].names if "__inferred" in c]  # the inferred set is U-last; none is published yet
+    assert not [
+        c for c in TABLES[key][1].names if "__inferred" in c
+    ]  # the inferred set is U-last; none is published yet
 
 
 # 6. coverage.json equals a recount of the tables
@@ -132,9 +164,16 @@ def recount(rel_sql, entity, table, where="TRUE"):
     for a in attributes.attributes(entity, table):
         p, c = f'"{a["id"]}{P}"', f'"{a["id"]}{C}"'
         prov = dict(duckdb.sql(f"SELECT {p}, count(*) FROM {rel_sql} WHERE {where} GROUP BY 1").fetchall())
-        grade = dict(duckdb.sql(f"SELECT {grade_sql(c)}, count(*) FROM {rel_sql} WHERE {where} AND {p} IN ('source', 'derived', 'inferred') GROUP BY 1").fetchall())
-        out[a["id"]] = {"n": sum(prov.values()), "provenance": {k: prov[k] for k in values.PROVENANCE if k in prov},
-                        "grade": {k: grade[k] for k in values.GRADES if k in grade}}
+        grade = dict(
+            duckdb.sql(
+                f"SELECT {grade_sql(c)}, count(*) FROM {rel_sql} WHERE {where} AND {p} IN ('source', 'derived', 'inferred') GROUP BY 1"
+            ).fetchall()
+        )
+        out[a["id"]] = {
+            "n": sum(prov.values()),
+            "provenance": {k: prov[k] for k in values.PROVENANCE if k in prov},
+            "grade": {k: grade[k] for k in values.GRADES if k in grade},
+        }
     return out
 
 
@@ -147,7 +186,10 @@ def test_coverage_equals_a_recount():
         regions = [r for (r,) in duckdb.sql(f"SELECT DISTINCT {region} FROM {rel(key)} ORDER BY 1").fetchall()]
         assert sorted(cov["gold"][entity]["region"]) == regions
         for r in regions:
-            assert cov["gold"][entity]["region"][r] == recount(rel(key), entity, "gold", f"{region} = '{r}'"), (entity, r)
+            assert cov["gold"][entity]["region"][r] == recount(rel(key), entity, "gold", f"{region} = '{r}'"), (
+                entity,
+                r,
+            )
     for entity, layer in (("site", "silver"), ("feature", "silver_features")):
         sources = sorted(p.name for p in (config.DATA / layer).iterdir())
         assert sorted(cov["silver"][entity]) == sources
@@ -158,7 +200,9 @@ def test_coverage_equals_a_recount():
 
 # 7. companions add columns and change nothing else: a rebuild from silver reproduces every committed gold file
 def _concat(files):
-    return pa.concat_tables([pq.read_table(f) for f in files]).sort_by([("ama_id" if "sites" in str(files[0]) else "feature_uid", "ascending")])
+    return pa.concat_tables([pq.read_table(f) for f in files]).sort_by(
+        [("ama_id" if "sites" in str(files[0]) else "feature_uid", "ascending")]
+    )
 
 
 def test_gold_rebuild_matches_the_committed_files_and_ids_and_members_are_stable():

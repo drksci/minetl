@@ -6,6 +6,7 @@ dropped: the column holds null and a sibling `<name>__raw` holds the value as te
 tables, whose paging order is not the publisher's), and for tables with geometry `_geometry` (WKB), `_crs`, and for points `_lon`,
 `_lat` (WGS84).
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -26,7 +27,13 @@ RESERVED = ("_row", "_ord", "_geometry", "_crs", "_lon", "_lat")
 UTC = dt.timezone.utc
 EPOCH = dt.datetime(1970, 1, 1, tzinfo=UTC)
 INT_MIN, INT_MAX = -(2**63), 2**63 - 1
-ARROW = {"string": pa.string(), "int": pa.int64(), "float": pa.float64(), "bool": pa.bool_(), "date": pa.timestamp("ms", tz="UTC")}
+ARROW = {
+    "string": pa.string(),
+    "int": pa.int64(),
+    "float": pa.float64(),
+    "bool": pa.bool_(),
+    "date": pa.timestamp("ms", tz="UTC"),
+}
 INT_TEXT = re.compile(r"-?(0|[1-9][0-9]{0,17})")
 INT_LOOSE = re.compile(r"[+-]?[0-9]+")
 FLOAT_CANON = re.compile(r"-?(0|[1-9][0-9]*)\.[0-9]*[1-9]")
@@ -43,7 +50,9 @@ def declared_kind(type_name: str) -> str | None:
         return None
     if "geometry" in s or s.startswith("gml:") or "gml" in s and "geom" in s:
         return "geometry"
-    if any(w in s for w in ("string", "text", "char", "guid", "uuid", "xml", "uri", "memo", "varchar", "blob", "raster")):
+    if any(
+        w in s for w in ("string", "text", "char", "guid", "uuid", "xml", "uri", "memo", "varchar", "blob", "raster")
+    ):
         return "string"
     if "bool" in s or s in ("bit",):
         return "bool"
@@ -145,18 +154,34 @@ def infer_kind(values: list, text_typed: bool) -> str:
     if text_typed:
         if all(isinstance(v, str) and INT_TEXT.fullmatch(v) and v != "-0" for v in nonnull):
             return "int"
-        if all(isinstance(v, str) and (INT_TEXT.fullmatch(v) or FLOAT_CANON.fullmatch(v)) and v != "-0" for v in nonnull):
+        if all(
+            isinstance(v, str) and (INT_TEXT.fullmatch(v) or FLOAT_CANON.fullmatch(v)) and v != "-0" for v in nonnull
+        ):
             return "float" if all(_float_roundtrips(v) for v in nonnull) else "string"
         return "string"
     cats: dict[str, int] = {}
     for v in nonnull:
-        k = ("bool" if isinstance(v, bool) else "int" if isinstance(v, int) else "float" if isinstance(v, float)
-             else "date" if isinstance(v, (dt.datetime, dt.date)) else "string")
+        k = (
+            "bool"
+            if isinstance(v, bool)
+            else "int"
+            if isinstance(v, int)
+            else "float"
+            if isinstance(v, float)
+            else "date"
+            if isinstance(v, (dt.datetime, dt.date))
+            else "string"
+        )
         cats[k] = cats.get(k, 0) + 1
     if len(cats) == 1:
         return next(iter(cats))
     numeric = cats.get("int", 0) + cats.get("float", 0)
-    groups = {"numeric": numeric, "string": cats.get("string", 0), "bool": cats.get("bool", 0), "date": cats.get("date", 0)}
+    groups = {
+        "numeric": numeric,
+        "string": cats.get("string", 0),
+        "bool": cats.get("bool", 0),
+        "date": cats.get("date", 0),
+    }
     best = max(groups.values())
     winners = sorted(k for k, n in groups.items() if n == best)
     pick = "string" if "string" in winners else winners[0]
@@ -170,7 +195,9 @@ def _float_roundtrips(v: str) -> bool:
         f = float(v)
     except ValueError:
         return False
-    return math.isfinite(f) and (repr(f) == v or (INT_TEXT.fullmatch(v) is not None and f == int(v) and abs(int(v)) <= 2**53))
+    return math.isfinite(f) and (
+        repr(f) == v or (INT_TEXT.fullmatch(v) is not None and f == int(v) and abs(int(v)) <= 2**53)
+    )
 
 
 # --------------------------------------------------------------------------------------------------
@@ -256,7 +283,11 @@ def build(ex: extract.Extracted, unit: Unit | None) -> tuple[pa.Table, dict]:
     arrays = {name: arr for name, arr, _ in out_cols}
     ords = list(range(n)) if unit is None else [None] * n  # tables extracted from files keep the file's row order
     names = [name for name, _, _ in out_cols] + [n_ for n_, _ in raw_cols] + ["_row", "_ord"]
-    data = list(arrays.values()) + [a for _, a in raw_cols] + [pa.array(row_keys, type=pa.string()), pa.array(ords, type=pa.int64())]
+    data = (
+        list(arrays.values())
+        + [a for _, a in raw_cols]
+        + [pa.array(row_keys, type=pa.string()), pa.array(ords, type=pa.int64())]
+    )
     geo_meta: dict | None = None
     geometry_facts: dict | None = None
     if ex.geoms is not None:
@@ -267,14 +298,23 @@ def build(ex: extract.Extracted, unit: Unit | None) -> tuple[pa.Table, dict]:
         names += ["_lon", "_lat"]
         data += [pa.array(lon, type=pa.float64()), pa.array(lat, type=pa.float64())]
         geo_meta = geoparquet_meta(ex.geoms, crs_text, facts)
-        geometry_facts = {"crs": crs_text, "rows_with_geometry": facts["rows_with_geometry"], "types": facts["types"],
-                          "points_with_lonlat": facts["points_with_lonlat"]}
+        geometry_facts = {
+            "crs": crs_text,
+            "rows_with_geometry": facts["rows_with_geometry"],
+            "types": facts["types"],
+            "points_with_lonlat": facts["points_with_lonlat"],
+        }
     table = pa.Table.from_arrays(data, names=names)
     table = table.take(pc.sort_indices(table.column("_row")))
     if geo_meta:
         table = table.replace_schema_metadata({"geo": json.dumps(geo_meta, sort_keys=True)})
-    facts = {"row_key": how, "misfits": dict(sorted(misfits.items())), "renamed": renamed, "kinds": {pub_names[c]: k for c, k in kinds.items()},
-             "geometry": geometry_facts}
+    facts = {
+        "row_key": how,
+        "misfits": dict(sorted(misfits.items())),
+        "renamed": renamed,
+        "kinds": {pub_names[c]: k for c, k in kinds.items()},
+        "geometry": geometry_facts,
+    }
     return table, facts
 
 
@@ -294,8 +334,13 @@ def row_keys_for(ex: extract.Extracted, unit: Unit | None, columns: list[str], n
     keys = []
     for i, r in enumerate(ex.rows):
         g = ex.geoms[i] if ex.geoms is not None else None
-        blob = json.dumps({"p": {c: r.get(c) for c in sorted(columns)}, "g": g.hex() if g else None},
-                          sort_keys=True, default=str, ensure_ascii=False, separators=(",", ":")).encode()
+        blob = json.dumps(
+            {"p": {c: r.get(c) for c in sorted(columns)}, "g": g.hex() if g else None},
+            sort_keys=True,
+            default=str,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ).encode()
         h = sha256_hex(blob)[:32]
         seen[h] = seen.get(h, 0) + 1
         keys.append(h if seen[h] == 1 else f"{h}-{seen[h]}")
@@ -396,7 +441,7 @@ def list_keys(ctx: Context, prefix_dir: str) -> list[str]:
     if not fs.exists(base):
         return []
     base = fs._strip_protocol(base).rstrip("/")
-    return sorted(fs._strip_protocol(p)[len(base):].lstrip("/") for p in fs.find(base))
+    return sorted(fs._strip_protocol(p)[len(base) :].lstrip("/") for p in fs.find(base))
 
 
 # --------------------------------------------------------------------------------------------------
@@ -420,7 +465,9 @@ def stage_unit(ctx: Context, unit: Unit) -> dict:
         if sha256_hex(blobs[0]) != unit.objects[0]:
             raise ValueError(f"evidence object {unit.uris()[0]} does not match its hash")
         hash_verified = True
-        extracted, skipped = extract.extract_original(blobs[0], unit.original_name or f"original.{unit.ext}", unit.ext or "")
+        extracted, skipped = extract.extract_original(
+            blobs[0], unit.original_name or f"original.{unit.ext}", unit.ext or ""
+        )
     tables = []
     for ex in extracted:
         tid = unit.table if unit.kind == "service" else unit.table_prefix + ex.name
@@ -432,18 +479,40 @@ def stage_unit(ctx: Context, unit: Unit) -> dict:
         ctx.store.write(f"ama://profile/{unit.product}/{tdir}.json", prof_bytes)
         files = write_parts(ctx, unit.product, tdir, table)
         # discovered: the publisher's own count where there is one; a tool's count for extracted tables
-        discovered = unit.publisher_rows if unit.kind == "service" and unit.publisher_rows is not None else ex.expected_rows
-        tables.append({
-            "table": tid, "dir": tdir, "unit": unit.key, "kind": unit.kind,
-            "rows_read": len(ex.rows), "rows_staged": table.num_rows,
-            "discovered": discovered, "fetched": unit.rows if unit.kind == "service" and unit.rows is not None else ex.expected_rows,
-            "reason": unit.reason,
-            "columns": profile_mod.summary(prof), "row_key": facts["row_key"], "misfits": facts["misfits"], "renamed": facts["renamed"],
-            "geometry": facts["geometry"], "files": files, "profile_sha256": sha256_hex(prof_bytes), "notes": ex.notes,
-            "relationships": ex.relationships,
-        })
-    result = {"unit": unit.key, "product": unit.product, "stage_version": STAGE_VERSION, "objects": list(unit.objects),
-              "hash_verified": hash_verified, "tables": tables, "skipped": [{"member": s.member, "reason": s.reason} for s in skipped]}
+        discovered = (
+            unit.publisher_rows if unit.kind == "service" and unit.publisher_rows is not None else ex.expected_rows
+        )
+        tables.append(
+            {
+                "table": tid,
+                "dir": tdir,
+                "unit": unit.key,
+                "kind": unit.kind,
+                "rows_read": len(ex.rows),
+                "rows_staged": table.num_rows,
+                "discovered": discovered,
+                "fetched": unit.rows if unit.kind == "service" and unit.rows is not None else ex.expected_rows,
+                "reason": unit.reason,
+                "columns": profile_mod.summary(prof),
+                "row_key": facts["row_key"],
+                "misfits": facts["misfits"],
+                "renamed": facts["renamed"],
+                "geometry": facts["geometry"],
+                "files": files,
+                "profile_sha256": sha256_hex(prof_bytes),
+                "notes": ex.notes,
+                "relationships": ex.relationships,
+            }
+        )
+    result = {
+        "unit": unit.key,
+        "product": unit.product,
+        "stage_version": STAGE_VERSION,
+        "objects": list(unit.objects),
+        "hash_verified": hash_verified,
+        "tables": tables,
+        "skipped": [{"member": s.member, "reason": s.reason} for s in skipped],
+    }
     ctx.store.write(f"ama://stage/{unit.product}/_units/{unit.key}.json", pretty(result).encode())
     return result
 

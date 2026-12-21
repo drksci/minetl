@@ -24,6 +24,7 @@ Runs outside CocoIndex on purpose: it is a whole-dataset step (seconds in DuckDB
 so per-item memoisation buys nothing. Output is deterministic: every query that can
 tie has an explicit ORDER BY on a unique key, and nothing reads the clock.
 """
+
 from __future__ import annotations
 
 import base64
@@ -58,8 +59,29 @@ NAME_EXACT_MAX_M = 5000.0
 NAME_EXACT_MIN_CHARS = 6
 # Qualifier guard: two names whose qualifier sets differ never match by name. Any run of
 # digits is also a qualifier.
-QUALIFIER_TOKENS = ["NORTH", "SOUTH", "EAST", "WEST", "CENTRAL", "UPPER", "LOWER", "NEW", "OLD", "EXTENDED", "DEEPS",
-                    "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+QUALIFIER_TOKENS = [
+    "NORTH",
+    "SOUTH",
+    "EAST",
+    "WEST",
+    "CENTRAL",
+    "UPPER",
+    "LOWER",
+    "NEW",
+    "OLD",
+    "EXTENDED",
+    "DEEPS",
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V",
+    "VI",
+    "VII",
+    "VIII",
+    "IX",
+    "X",
+]
 RULE_RANK = {"pin": 0, "xref": 1, "name_exact": 2, "name_geo": 3}
 RULE_RANK_SQL = "CASE rule " + " ".join(f"WHEN '{k}' THEN {v}" for k, v in RULE_RANK.items()) + " END"
 EARTH_RADIUS_M = 6371008.8
@@ -131,11 +153,15 @@ def xref_specs(sources: dict[str, dict]) -> list[dict]:
 
 def load_silver(con: duckdb.DuckDBPyConnection, silver_glob: str | None = None) -> None:
     glob = silver_glob or str(config.DATA / "silver" / "*" / "*.parquet")
-    con.execute(f"CREATE TABLE silver AS SELECT * FROM read_parquet('{glob}') WHERE lon IS NOT NULL AND lat IS NOT NULL")
+    con.execute(
+        f"CREATE TABLE silver AS SELECT * FROM read_parquet('{glob}') WHERE lon IS NOT NULL AND lat IS NOT NULL"
+    )
 
 
 def load_sources(con: duckdb.DuckDBPyConnection, sources: dict[str, dict]) -> None:
-    rows = sorted((sid, int(s["priority"]), s.get("admin1") is not None, bool(s.get("attach_only"))) for sid, s in sources.items())
+    rows = sorted(
+        (sid, int(s["priority"]), s.get("admin1") is not None, bool(s.get("attach_only"))) for sid, s in sources.items()
+    )
     con.execute("CREATE TABLE src (source_id VARCHAR, priority INTEGER, regional BOOLEAN, attach_only BOOLEAN)")
     if rows:
         con.executemany("INSERT INTO src VALUES (?, ?, ?, ?)", rows)
@@ -200,7 +226,9 @@ def normalised_names(con: duckdb.DuckDBPyConnection) -> None:
     )
 
 
-def near_pairs(con: duckdb.DuckDBPyConnection, table: str, radius_m: float, where: str = "TRUE", one_national: bool = False) -> None:
+def near_pairs(
+    con: duckdb.DuckDBPyConnection, table: str, radius_m: float, where: str = "TRUE", one_national: bool = False
+) -> None:
     """Table `table`(a, b, dist_m): rows of different sources within radius_m, a < b.
     With one_national, only pairs of one national and one regional row.
 
@@ -226,7 +254,7 @@ def near_pairs(con: duckdb.DuckDBPyConnection, table: str, radius_m: float, wher
     con.execute(
         f"""CREATE TABLE {table} AS
             SELECT a, b, dist_m FROM (
-              SELECT e.site_uid AS a, p.site_uid AS b, {haversine_sql('e', 'p')} AS dist_m
+              SELECT e.site_uid AS a, p.site_uid AS b, {haversine_sql("e", "p")} AS dist_m
               FROM _exp e JOIN _pts p ON p.cy = e.ncy AND p.cx = e.ncx
               WHERE e.site_uid < p.site_uid AND e.source_id <> p.source_id{" AND e.regional <> p.regional" if one_national else ""})
             WHERE dist_m <= {radius_m}"""
@@ -296,7 +324,10 @@ def build_edges(con: duckdb.DuckDBPyConnection, pins: dict) -> None:
         "SELECT a, b FROM pin WHERE a NOT IN (SELECT site_uid FROM silver) OR b NOT IN (SELECT site_uid FROM silver) ORDER BY a, b"
     ).fetchall()
     for a, b in stale:
-        print(f"gold: warning: pinned merge {a} + {b} names a row not in silver (or without coordinates); ignored", file=sys.stderr)
+        print(
+            f"gold: warning: pinned merge {a} + {b} names a row not in silver (or without coordinates); ignored",
+            file=sys.stderr,
+        )
     con.execute(
         f"""CREATE TABLE edges AS
             WITH e AS (
@@ -307,7 +338,7 @@ def build_edges(con: duckdb.DuckDBPyConnection, pins: dict) -> None:
             ranked AS (
               SELECT e.*, row_number() OVER (PARTITION BY a, b ORDER BY {RULE_RANK_SQL}) AS k
               FROM e)
-            SELECT r.a, r.b, r.rule, r.score, {haversine_sql('sa', 'sb')} AS dist_m
+            SELECT r.a, r.b, r.rule, r.score, {haversine_sql("sa", "sb")} AS dist_m
             FROM ranked r JOIN silver sa ON sa.site_uid = r.a JOIN silver sb ON sb.site_uid = r.b
             WHERE k = 1"""
     )
@@ -363,8 +394,13 @@ def cluster(nodes: list[tuple[str, str, int, str | None]], edges: list[tuple], s
     return {u: find(u) for u in parent}, accepted, refused
 
 
-def attach(nodes: list[tuple[str, str, int, str | None]], edges: list[tuple], root: dict[str, str], attach_sources: set[str],
-           splits: list[tuple[str, str]]):
+def attach(
+    nodes: list[tuple[str, str, int, str | None]],
+    edges: list[tuple],
+    root: dict[str, str],
+    attach_sources: set[str],
+    splits: list[tuple[str, str]],
+):
     """Second pass for `attach_only` sources: after every other row is clustered, each such
     row joins at most one existing site, by its best edge that passes the guards. It never
     bridges two sites (it has one edge), never pulls a site in through another attach-only
@@ -412,9 +448,12 @@ def attach(nodes: list[tuple[str, str, int, str | None]], edges: list[tuple], ro
         su, pu, ru = info[u]
         if rule != "pin":
             reason = (
-                "same_source" if su in sources[r]
-                else "cross_region" if ru and regions[r] and regions[r] != {ru}
-                else "priority" if pu <= anchor[r][0]
+                "same_source"
+                if su in sources[r]
+                else "cross_region"
+                if ru and regions[r] and regions[r] != {ru}
+                else "priority"
+                if pu <= anchor[r][0]
                 else None
             )
             if reason:
@@ -444,7 +483,9 @@ def resolve(con: duckdb.DuckDBPyConnection, pins: dict | None = None) -> None:
         "SELECT s.site_uid, s.source_id, p.priority, s.admin1 FROM silver s JOIN src p USING (source_id) ORDER BY s.site_uid"
     ).fetchall()
     attach_sources = {r[0] for r in con.execute("SELECT source_id FROM src WHERE attach_only ORDER BY 1").fetchall()}
-    edges = con.execute(f"SELECT a, b, rule, score, dist_m FROM edges ORDER BY score DESC, {RULE_RANK_SQL}, dist_m, a, b").fetchall()
+    edges = con.execute(
+        f"SELECT a, b, rule, score, dist_m FROM edges ORDER BY score DESC, {RULE_RANK_SQL}, dist_m, a, b"
+    ).fetchall()
     src_of = {u: s for u, s, *_ in nodes}
     # First pass: every row of an ordinary source. Attach-only rows and their edges are left out,
     # so adding or removing such a source cannot change this result.
@@ -519,16 +560,16 @@ def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = No
         f"""
         WITH agg AS (
           SELECT m.anchor_site_uid,
-                 {first('name')} AS name,
+                 {first("name")} AS name,
                  list_sort(list_distinct(flatten(list(coalesce(s.alt_names, []))))) AS alt_names,
                  coalesce(first(s.status {order}) FILTER (WHERE s.status IS NOT NULL AND s.status <> 'UNKNOWN'), 'UNKNOWN') AS status,
-                 {first('working_type')} AS working_type,
+                 {first("working_type")} AS working_type,
                  list_sort(list_distinct(flatten(list(coalesce(s.commodity_codes, []))))) AS commodity_codes,
-                 {first('primary_commodity_code')} AS primary_commodity_code,
+                 {first("primary_commodity_code")} AS primary_commodity_code,
                  CAST(min(s.discovery_year) AS INTEGER) AS discovery_year,
                  bool_or(s.has_production) AS has_production,
                  max(s.depth_m) AS depth_m, max(s.length_m) AS length_m, max(s.width_m) AS width_m,
-                 {first('description')} AS description,
+                 {first("description")} AS description,
                  CAST(count(*) AS INTEGER) AS member_count,
                  list_sort(list_distinct(list(s.source_id))) AS sources,
                  list_sort(list_distinct(list(s.licence) FILTER (WHERE s.licence IS NOT NULL))) AS licences{model_agg}
@@ -558,15 +599,27 @@ def survive(con: duckdb.DuckDBPyConnection, sources: dict[str, dict] | None = No
     # The value model (docs/SPEC-UOD.md): which member each surviving value rests on, its provenance and confidence.
     sources = sources if sources is not None else config.sources()
     attrs = attributes.attributes("site", "gold")
-    want = {"site_uid", "source_id", "admin1_reported"} | {c for a in attrs if a.get("survivorship") != "derived_at_gold" for c in attributes.value_columns(a)}
-    comp = [n for a in attrs for n in (a["id"] + attributes.PROV, a["id"] + attributes.CONF, a["id"] + attributes.BASIS)
-            if a.get("survivorship") != "derived_at_gold"]
-    comp += [a["id"] + attributes.NOTE for a in attrs if "bound" in a.get("note_kinds", ())]  # a bound travels with its value
+    want = {"site_uid", "source_id", "admin1_reported"} | {
+        c for a in attrs if a.get("survivorship") != "derived_at_gold" for c in attributes.value_columns(a)
+    }
+    comp = [
+        n
+        for a in attrs
+        for n in (a["id"] + attributes.PROV, a["id"] + attributes.CONF, a["id"] + attributes.BASIS)
+        if a.get("survivorship") != "derived_at_gold"
+    ]
+    comp += [
+        a["id"] + attributes.NOTE for a in attrs if "bound" in a.get("note_kinds", ())
+    ]  # a bound travels with its value
     select = ", ".join([f"s.{c}" for c in sorted(want | set(comp))])
-    rows = con.sql(
-        f"SELECT m.anchor_site_uid AS anchor, p.priority, {select} FROM members m "
-        "JOIN silver s ON s.site_uid = m.site_uid JOIN src p ON p.source_id = s.source_id"
-    ).to_arrow_table().to_pylist()
+    rows = (
+        con.sql(
+            f"SELECT m.anchor_site_uid AS anchor, p.priority, {select} FROM members m "
+            "JOIN silver s ON s.site_uid = m.site_uid JOIN src p ON p.source_id = s.source_id"
+        )
+        .to_arrow_table()
+        .to_pylist()
+    )
     derived_from = {sid: list(src["derived_from"]) for sid, src in sources.items() if src.get("derived_from")}
     sites = _derive_model(sites.cast(schema.GOLD_SITES_VALUES))
     out = attributes.site_companions(sites, rows, derived_from, attributes.reported_bases(sources))
@@ -591,7 +644,9 @@ def _derive_model(sites: pa.Table) -> pa.Table:
     if "era" not in sites.column_names:
         return sites
     i = sites.column_names.index("era")
-    return sites.set_column(i, sites.schema.field(i), pa.array([era_of(y) for y in sites["discovery_year"].to_pylist()], pa.string()))
+    return sites.set_column(
+        i, sites.schema.field(i), pa.array([era_of(y) for y in sites["discovery_year"].to_pylist()], pa.string())
+    )
 
 
 def _model_sql(order: str) -> tuple[str, str]:
@@ -643,7 +698,12 @@ def connect(
     resolve(con, pins if pins is not None else load_pins())
     if full_silver is None and silver_glob is None:
         full_silver = committed_full_silver()
-    have = {r[0] for r in con.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'silver'").fetchall()}
+    have = {
+        r[0]
+        for r in con.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'silver'"
+        ).fetchall()
+    }
     for f in schema.SILVER_FULL:
         if f.name not in have:  # the model's columns: null for a source that is not re-expressed (unknown)
             con.execute(f'ALTER TABLE silver ADD COLUMN "{f.name}" {_duck_type(f.type)}')
@@ -651,7 +711,9 @@ def connect(
         con.register("_full", t)
         before = con.execute("SELECT count(*) FROM silver WHERE source_id = ?", [sid]).fetchall()[0][0]
         con.execute("DELETE FROM silver WHERE source_id = ?", [sid]).fetchall()
-        con.execute("INSERT INTO silver BY NAME SELECT * FROM _full WHERE lon IS NOT NULL AND lat IS NOT NULL").fetchall()
+        con.execute(
+            "INSERT INTO silver BY NAME SELECT * FROM _full WHERE lon IS NOT NULL AND lat IS NOT NULL"
+        ).fetchall()
         con.unregister("_full")
         after = con.execute("SELECT count(*) FROM silver WHERE source_id = ?", [sid]).fetchall()[0][0]
         if after != before:
@@ -660,12 +722,24 @@ def connect(
 
 
 def _duck_type(t: pa.DataType) -> str:
-    return {pa.string(): "VARCHAR", pa.list_(pa.string()): "VARCHAR[]", pa.int32(): "INTEGER", pa.float64(): "DOUBLE",
-            pa.float32(): "FLOAT", pa.bool_(): "BOOLEAN"}[t]
+    return {
+        pa.string(): "VARCHAR",
+        pa.list_(pa.string()): "VARCHAR[]",
+        pa.int32(): "INTEGER",
+        pa.float64(): "DOUBLE",
+        pa.float32(): "FLOAT",
+        pa.bool_(): "BOOLEAN",
+    }[t]
 
 
-REEXPRESSED_SITE_SOURCES = ("au_qld_minocc", "au_qld_coal", "au_qld_minocc_db")  # site namespaces of the canonical model
-FULL_SILVER = "silver_full"  # data/silver_full/<source>/: the full compatibility silver, committed so gold rebuilds from git
+REEXPRESSED_SITE_SOURCES = (
+    "au_qld_minocc",
+    "au_qld_coal",
+    "au_qld_minocc_db",
+)  # site namespaces of the canonical model
+FULL_SILVER = (
+    "silver_full"  # data/silver_full/<source>/: the full compatibility silver, committed so gold rebuilds from git
+)
 
 
 def committed_full_silver() -> dict[str, pa.Table]:
@@ -684,6 +758,7 @@ def full_silver_from_model() -> tuple[dict[str, pa.Table], dict]:
     if not (config.ROOT / "canonical" / "statements").exists():
         return {}, {}
     from .model import compat
+
     out, counts = {}, {}
     for sid in REEXPRESSED_SITE_SOURCES:
         files = sorted(config.silver_dir(sid).glob("*.parquet"))
@@ -695,9 +770,11 @@ def full_silver_from_model() -> tuple[dict[str, pa.Table], dict]:
         d.mkdir(parents=True, exist_ok=True)
         (d / "part-0.parquet").write_bytes(transform.to_parquet(out[sid]))
     from .model import goldcols
+
     bases = goldcols.used_bases()
     (config.DATA / FULL_SILVER / attributes.MODEL_BASES).write_text(
-        json.dumps({str(k): bases[k] for k in sorted(bases)}, indent=1, sort_keys=True) + "\n")
+        json.dumps({str(k): bases[k] for k in sorted(bases)}, indent=1, sort_keys=True) + "\n"
+    )
     return out, counts
 
 
@@ -738,7 +815,7 @@ def link_features(
     con.execute(
         f"""CREATE TABLE by_ref AS
             SELECT f.feature_uid, m.ama_id,
-                   CASE WHEN f.lon IS NULL THEN NULL ELSE {haversine_sql('f', 'g')} END AS dist_m
+                   CASE WHEN f.lon IS NULL THEN NULL ELSE {haversine_sql("f", "g")} END AS dist_m
             FROM f JOIN fsrc USING (source_id)
             JOIN m ON m.site_uid = fsrc.ref_source || ':' || f.site_native_ref
             JOIN g ON g.ama_id = m.ama_id
@@ -761,7 +838,7 @@ def link_features(
             SELECT feature_uid, ama_id, dist_m FROM (
               SELECT feature_uid, ama_id, dist_m,
                      row_number() OVER (PARTITION BY feature_uid ORDER BY dist_m, ama_id) AS rn
-              FROM (SELECT e.feature_uid, c.ama_id, {haversine_sql('e', 'c')} AS dist_m
+              FROM (SELECT e.feature_uid, c.ama_id, {haversine_sql("e", "c")} AS dist_m
                     FROM fexp e JOIN gcell c ON c.cy = e.ncy AND c.cx = e.ncx)
               WHERE dist_m <= {FEATURE_LINK_M})
             WHERE rn = 1"""
@@ -773,7 +850,9 @@ def link_features(
                   round(coalesce(r.dist_m, n.dist_m), 1) AS link_distance_m,
                   f.site_native_ref, f.feature_type, f.feature_type_raw, f.condition_raw, f.hazard_raw,
                   f.remediation_status, f.depth_m, f.depth_min_m, f.depth_max_m, f.lon, f.lat, f.coord_crs_src, f.country, f.admin1, f.licence,
-                  """ + ", ".join(f"f.{c}" for c in attributes.feature_passthrough()) + """
+                  """
+        + ", ".join(f"f.{c}" for c in attributes.feature_passthrough())
+        + """
            FROM f LEFT JOIN by_ref r USING (feature_uid) LEFT JOIN nearest n USING (feature_uid)
            ORDER BY f.feature_uid"""
     ).to_arrow_table()
@@ -835,11 +914,18 @@ def write_features(store: Store, features: pa.Table) -> list[dict]:
             row["positions"] += lon is not None
         for row in by_source.values():  # a map layer is drawn only where every opening has a position
             row["positions_complete"] = row["positions"] == row["rows"]
-        entries.append({"country": None if country == "_" else country, "admin1": None if admin1 == "_" else admin1,
-                        "path": rel, "rows": part.num_rows, "linked": linked,
-                        "positions": sum(r["positions"] for r in by_source.values()),
-                        "positions_complete": all(r["positions_complete"] for r in by_source.values()),
-                        "sources": [by_source[k] for k in sorted(by_source)]})
+        entries.append(
+            {
+                "country": None if country == "_" else country,
+                "admin1": None if admin1 == "_" else admin1,
+                "path": rel,
+                "rows": part.num_rows,
+                "linked": linked,
+                "positions": sum(r["positions"] for r in by_source.values()),
+                "positions_complete": all(r["positions_complete"] for r in by_source.values()),
+                "sources": [by_source[k] for k in sorted(by_source)],
+            }
+        )
     for stale in store.list(f"{GOLD}/features/"):
         if stale.uri.endswith(".parquet") and stale.uri not in keep:
             store.delete(stale.uri)
@@ -871,7 +957,9 @@ def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path, feature
     # Path is sites/<country>/<admin1>.parquet; `_` stands for unknown: a national source's
     # sites with no region yet are in sites/<country>/_.parquet, sites outside every
     # catalogued country in sites/_/_.parquet.
-    keys = sorted(set(zip([c or "_" for c in sites["country"].to_pylist()], [a or "_" for a in sites["admin1"].to_pylist()])))
+    keys = sorted(
+        set(zip([c or "_" for c in sites["country"].to_pylist()], [a or "_" for a in sites["admin1"].to_pylist()]))
+    )
     admin_col = pa.compute.fill_null(sites["admin1"], "_")
     country_col = pa.compute.fill_null(sites["country"], "_")
     index = {"schema_version": schema.SCHEMA_VERSION, "sites": [], "members": "site_members.parquet"}
@@ -883,20 +971,33 @@ def write(sites: pa.Table, members: pa.Table, out: Store | pathlib.Path, feature
         _write(store, f"{GOLD}/{rel}", transform.to_parquet(part))
         keep.add(f"{GOLD}/{rel}")
         legacy = sum(1 for v in part["is_legacy"].to_pylist() if v)
-        index["sites"].append({"country": None if country == "_" else country, "admin1": None if admin1 == "_" else admin1, "path": rel, "rows": part.num_rows, "legacy": legacy})
+        index["sites"].append(
+            {
+                "country": None if country == "_" else country,
+                "admin1": None if admin1 == "_" else admin1,
+                "path": rel,
+                "rows": part.num_rows,
+                "legacy": legacy,
+            }
+        )
     for stale in store.list(f"{GOLD}/sites/"):
         if stale.uri.endswith(".parquet") and stale.uri not in keep:
             store.delete(stale.uri)
     if store.exists(f"{GOLD}/sites.parquet"):  # pre-v2 layout
         store.delete(f"{GOLD}/sites.parquet")
     _write(store, f"{GOLD}/site_members.parquet", transform.to_parquet(members))
-    _write(store, f"{GOLD}/regions.json", (json.dumps(regions(index["sites"]), indent=2, sort_keys=True) + "\n").encode())
+    _write(
+        store, f"{GOLD}/regions.json", (json.dumps(regions(index["sites"]), indent=2, sort_keys=True) + "\n").encode()
+    )
     index["regions"] = "regions.json"
     index.update(_points(store, sites))
     if features is not None:
         index["features"] = write_features(store, features)
-    docs = {"attributes": attributes.attributes_json(), "basis": attributes.basis_json(attributes.all_bases()),
-            "coverage": attributes.coverage(sites, features, silver_tables())}
+    docs = {
+        "attributes": attributes.attributes_json(),
+        "basis": attributes.basis_json(attributes.all_bases()),
+        "coverage": attributes.coverage(sites, features, silver_tables()),
+    }
     for key, doc in docs.items():
         _write(store, f"{GOLD}/{key}.json", (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode())
         index[key] = f"{key}.json"
@@ -924,14 +1025,23 @@ def _points(store: Store, sites: pa.Table) -> dict:
     for name, keep in (("legacy", lambda r: r[5]), ("all", lambda r: True)):
         sel = [r for r in rows if keep(r)]
         body = {
-            "status": statuses, "regions": regions, "n": len(sel),
+            "status": statuses,
+            "regions": regions,
+            "n": len(sel),
             "id": [r[0][4:] for r in sel],  # ama_id without the "AMA-" prefix
-            "lon": [r[1] for r in sel], "lat": [r[2] for r in sel],
-            "s": [statuses.index(r[3]) for r in sel], "r": [regions.index(r[4]) for r in sel],
+            "lon": [r[1] for r in sel],
+            "lat": [r[2] for r in sel],
+            "s": [statuses.index(r[3]) for r in sel],
+            "r": [regions.index(r[4]) for r in sel],
         }
-        _write(store, f"{GOLD}/points/{name}.json", (json.dumps(body, separators=(",", ":"), sort_keys=True) + "\n").encode())
+        _write(
+            store,
+            f"{GOLD}/points/{name}.json",
+            (json.dumps(body, separators=(",", ":"), sort_keys=True) + "\n").encode(),
+        )
         out[name] = {"path": f"points/{name}.json", "n": len(sel)}
-    xs = [r[1] for r in rows]; ys = [r[2] for r in rows]
+    xs = [r[1] for r in rows]
+    ys = [r[2] for r in rows]
     extent = [min(xs), min(ys), max(xs), max(ys)] if rows else None
     return {"points": out, "extent": extent}
 
@@ -969,6 +1079,7 @@ def _stride(con, sql: str, n: int) -> list[tuple]:
 def render_report(con: duckdb.DuckDBPyConnection, sites: pa.Table, previous: str = "") -> str:
     """docs/resolution-report.md. Everything above the assessment is generated; the
     assessment section of the previous file (written by a person) is kept verbatim."""
+
     def q(sql: str) -> list[tuple]:
         return con.execute(sql).fetchall()
 
@@ -985,79 +1096,134 @@ def render_report(con: duckdb.DuckDBPyConnection, sites: pa.Table, previous: str
     w = out.append
     n_silver, n_sites = q("SELECT count(*) FROM silver")[0][0], sites.num_rows
     w("# Entity resolution report\n")
-    w("Generated by `uv run python -m ama.gold --report docs/resolution-report.md` from the committed "
-      "silver layer; every figure and sample below is reproducible from the repository. The "
-      "assessment at the end is written by hand.\n")
-    w(f"Silver rows with coordinates: **{n_silver:,}**. Gold sites after resolution: **{n_sites:,}** "
-      f"({n_silver - n_sites:,} rows merged into another row's site).\n")
-    w("Parameters (SPEC section 7 starting values, unchanged): candidate radius "
-      f"{MAX_DIST_M:.0f} m on {CELL_DEG} degree cells; `name_geo` = "
-      + " or ".join(f"similarity >= {s} within {d:.0f} m" + (" with a shared commodity code when both rows have codes" if c else "")
-                    for s, d, c in NAME_GEO_RULES)
-      + f"; `name_exact` = identical normalised names of at least {NAME_EXACT_MIN_CHARS} characters within "
-      f"{NAME_EXACT_MAX_M:.0f} m, one national and one regional row, regional side unique; qualifier tokens "
-      f"{', '.join(QUALIFIER_TOKENS)} and digit runs; stop tokens {', '.join(NAME_STOP_TOKENS)}; Jaro-Winkler is "
-      "DuckDB's `jaro_winkler_similarity`.\n")
+    w(
+        "Generated by `uv run python -m ama.gold --report docs/resolution-report.md` from the committed "
+        "silver layer; every figure and sample below is reproducible from the repository. The "
+        "assessment at the end is written by hand.\n"
+    )
+    w(
+        f"Silver rows with coordinates: **{n_silver:,}**. Gold sites after resolution: **{n_sites:,}** "
+        f"({n_silver - n_sites:,} rows merged into another row's site).\n"
+    )
+    w(
+        "Parameters (SPEC section 7 starting values, unchanged): candidate radius "
+        f"{MAX_DIST_M:.0f} m on {CELL_DEG} degree cells; `name_geo` = "
+        + " or ".join(
+            f"similarity >= {s} within {d:.0f} m"
+            + (" with a shared commodity code when both rows have codes" if c else "")
+            for s, d, c in NAME_GEO_RULES
+        )
+        + f"; `name_exact` = identical normalised names of at least {NAME_EXACT_MIN_CHARS} characters within "
+        f"{NAME_EXACT_MAX_M:.0f} m, one national and one regional row, regional side unique; qualifier tokens "
+        f"{', '.join(QUALIFIER_TOKENS)} and digit runs; stop tokens {', '.join(NAME_STOP_TOKENS)}; Jaro-Winkler is "
+        "DuckDB's `jaro_winkler_similarity`.\n"
+    )
 
     w("## Clusters by size\n")
     w(_table(["members", "sites"], q("SELECT size, count(DISTINCT anchor_site_uid) FROM mem GROUP BY 1 ORDER BY 1")))
     w("\nMulti-member clusters by source combination:\n")
-    w(_table(["sources", "sites"], q(
-        """SELECT combo, count(*) FROM (
+    w(
+        _table(
+            ["sources", "sites"],
+            q(
+                """SELECT combo, count(*) FROM (
              SELECT anchor_site_uid, array_to_string(list_sort(list(source_id)), ' + ') AS combo FROM mem WHERE size > 1 GROUP BY 1)
-           GROUP BY 1 ORDER BY 2 DESC, 1""")))
+           GROUP BY 1 ORDER BY 2 DESC, 1"""
+            ),
+        )
+    )
 
     w("\n## Edges by rule\n")
-    w("A candidate pair is two rows of different sources within the radius. An edge is a pair that "
-      "meets a rule (one row per pair, its strongest rule); it is accepted unless the union would put two "
-      "rows of one source, two different non-null regions, or a pinned split in one site. Only a pin "
-      "overrides the source and region constraints.\n")
+    w(
+        "A candidate pair is two rows of different sources within the radius. An edge is a pair that "
+        "meets a rule (one row per pair, its strongest rule); it is accepted unless the union would put two "
+        "rows of one source, two different non-null regions, or a pinned split in one site. Only a pin "
+        "overrides the source and region constraints.\n"
+    )
     n_cand = q("SELECT count(*) FROM cand")[0][0]
     n_named = q("SELECT count(raw_sim) FROM cand")[0][0]
     w(f"Candidate pairs: {n_cand:,} ({n_cand - n_named:,} without a usable name on one side).\n")
-    w(_table(["rule", "edges", "accepted", "refused: same source", "refused: cross region", "refused: split"], q(
-        """SELECT r, (SELECT count(*) FROM edges WHERE rule = r), (SELECT count(*) FROM accepted WHERE rule = r),
+    w(
+        _table(
+            ["rule", "edges", "accepted", "refused: same source", "refused: cross region", "refused: split"],
+            q(
+                """SELECT r, (SELECT count(*) FROM edges WHERE rule = r), (SELECT count(*) FROM accepted WHERE rule = r),
                   (SELECT count(*) FROM refused WHERE rule = r AND reason = 'same_source'),
                   (SELECT count(*) FROM refused WHERE rule = r AND reason = 'cross_region'),
                   (SELECT count(*) FROM refused WHERE rule = r AND reason = 'split')
-           FROM (VALUES ('pin', 0), ('xref', 1), ('name_exact', 2), ('name_geo', 3)) t(r, k) ORDER BY k""")))
+           FROM (VALUES ('pin', 0), ('xref', 1), ('name_exact', 2), ('name_geo', 3)) t(r, k) ORDER BY k"""
+            ),
+        )
+    )
     guarded = q(f"""SELECT count(*), count(*) FILTER (WHERE (a, b) NOT IN (SELECT (a, b) FROM edges)) FROM cand
-                    WHERE {name_geo_condition('raw_sim')} AND NOT coalesce({name_geo_condition()}, false)""")[0]
-    ex = q("SELECT count(DISTINCT (a, b)), count(DISTINCT (a, b)) FILTER (WHERE NOT unique_side), count(DISTINCT nat_uid) FILTER (WHERE NOT unique_side) FROM exact")[0]
-    w(f"\nQualifier guard: {guarded[0]:,} candidate pairs would meet `name_geo` without the guard and do not "
-      f"with it; {guarded[1]:,} of them meet no other rule either. `name_exact`: {ex[0]:,} national-regional "
-      f"pairs share an identical name; {ex[1]:,} of them (for {ex[2]:,} national rows) are not edges because the "
-      "regional source has more than one row with that name within range.\n")
+                    WHERE {name_geo_condition("raw_sim")} AND NOT coalesce({name_geo_condition()}, false)""")[0]
+    ex = q(
+        "SELECT count(DISTINCT (a, b)), count(DISTINCT (a, b)) FILTER (WHERE NOT unique_side), count(DISTINCT nat_uid) FILTER (WHERE NOT unique_side) FROM exact"
+    )[0]
+    w(
+        f"\nQualifier guard: {guarded[0]:,} candidate pairs would meet `name_geo` without the guard and do not "
+        f"with it; {guarded[1]:,} of them meet no other rule either. `name_exact`: {ex[0]:,} national-regional "
+        f"pairs share an identical name; {ex[1]:,} of them (for {ex[2]:,} national rows) are not edges because the "
+        "regional source has more than one row with that name within range.\n"
+    )
     w("\nAccepted `name_geo` edges by which branch they satisfy (an edge meeting both counts under the first):\n")
     s0, d0, _ = NAME_GEO_RULES[0]
-    w(_table(["branch", "accepted"], q(
-        f"""SELECT CASE WHEN c.sim >= {s0} AND c.dist_m <= {d0} THEN 'similarity >= {s0}, <= {d0:.0f} m'
+    w(
+        _table(
+            ["branch", "accepted"],
+            q(
+                f"""SELECT CASE WHEN c.sim >= {s0} AND c.dist_m <= {d0} THEN 'similarity >= {s0}, <= {d0:.0f} m'
                         WHEN c.shared_commodity THEN 'similarity < {s0}, <= 100 m, shared commodity'
                         ELSE 'similarity < {s0}, <= 100 m, one row without codes' END, count(*)
-            FROM accepted e JOIN cand c USING (a, b) WHERE e.rule = 'name_geo' GROUP BY 1 ORDER BY 1""")))
+            FROM accepted e JOIN cand c USING (a, b) WHERE e.rule = 'name_geo' GROUP BY 1 ORDER BY 1"""
+            ),
+        )
+    )
     w("\nCandidate pairs (within the radius) and edges and accepted edges (any distance) by source pair:\n")
-    w(_table(["source a", "source b", "candidates", "sim >= 0.92", "0.85 to 0.92", "edges", "accepted"], q(
-        """WITH sp AS (SELECT a, b, least(sa.source_id, sb.source_id) AS x, greatest(sa.source_id, sb.source_id) AS y
+    w(
+        _table(
+            ["source a", "source b", "candidates", "sim >= 0.92", "0.85 to 0.92", "edges", "accepted"],
+            q(
+                """WITH sp AS (SELECT a, b, least(sa.source_id, sb.source_id) AS x, greatest(sa.source_id, sb.source_id) AS y
                        FROM (SELECT a, b FROM cand UNION SELECT a, b FROM edges) u
                        JOIN silver sa ON sa.site_uid = u.a JOIN silver sb ON sb.site_uid = u.b)
            SELECT x, y, count(c.a), count(*) FILTER (c.sim >= 0.92), count(*) FILTER (c.sim >= 0.85 AND c.sim < 0.92),
                   count(e.a), count(k.a)
            FROM sp LEFT JOIN cand c USING (a, b) LEFT JOIN edges e USING (a, b) LEFT JOIN accepted k USING (a, b)
-           GROUP BY ALL ORDER BY 3 DESC, 1, 2""")))
-    w("\nSimilarity of candidate pairs with the qualifier guard applied (0.05 bins; pairs whose qualifiers never agree are left out):\n")
-    w(_table(["similarity from", "pairs", "of which <= 100 m"], q(
-        "SELECT round(floor(sim * 20) / 20, 2), count(*), count(*) FILTER (dist_m <= 100) FROM cand WHERE sim IS NOT NULL GROUP BY 1 ORDER BY 1")))
+           GROUP BY ALL ORDER BY 3 DESC, 1, 2"""
+            ),
+        )
+    )
+    w(
+        "\nSimilarity of candidate pairs with the qualifier guard applied (0.05 bins; pairs whose qualifiers never agree are left out):\n"
+    )
+    w(
+        _table(
+            ["similarity from", "pairs", "of which <= 100 m"],
+            q(
+                "SELECT round(floor(sim * 20) / 20, 2), count(*), count(*) FILTER (dist_m <= 100) FROM cand WHERE sim IS NOT NULL GROUP BY 1 ORDER BY 1"
+            ),
+        )
+    )
 
     w("\n## Sites per region, before and after\n")
-    w("Before = one site per silver row with coordinates (the previous resolver). After = gold. "
-      "`_` is unknown: national-source rows with no region, and overseas rows with no country. "
-      "A site anchored on a national source keeps a null region: placing it needs a boundary dataset, "
-      "which is a follow-up.\n")
-    w(_table(["country", "region", "before", "after", "change"], q(
-        """WITH b AS (SELECT coalesce(country, '_') c, coalesce(admin1, '_') r, count(*) n FROM silver GROUP BY ALL),
+    w(
+        "Before = one site per silver row with coordinates (the previous resolver). After = gold. "
+        "`_` is unknown: national-source rows with no region, and overseas rows with no country. "
+        "A site anchored on a national source keeps a null region: placing it needs a boundary dataset, "
+        "which is a follow-up.\n"
+    )
+    w(
+        _table(
+            ["country", "region", "before", "after", "change"],
+            q(
+                """WITH b AS (SELECT coalesce(country, '_') c, coalesce(admin1, '_') r, count(*) n FROM silver GROUP BY ALL),
                 a AS (SELECT coalesce(country, '_') c, coalesce(admin1, '_') r, count(*) n FROM _gold GROUP BY ALL)
            SELECT c, r, coalesce(b.n, 0), coalesce(a.n, 0), coalesce(a.n, 0) - coalesce(b.n, 0)
-           FROM b FULL JOIN a USING (c, r) ORDER BY c, r""")))
+           FROM b FULL JOIN a USING (c, r) ORDER BY c, r"""
+            ),
+        )
+    )
 
     w("\n## National rows: merged into a regional row or not\n")
     nat = q(
@@ -1072,17 +1238,44 @@ def render_report(con: duckdb.DuckDBPyConnection, sites: pa.Table, previous: str
                   count(*) FILTER (n.size = 1 AND s.country IS NOT NULL AND best.k = 0),
                   count(*) FILTER (n.size = 1 AND best.k > 0 AND n.site_uid NOT IN (SELECT a FROM refused UNION SELECT b FROM refused)),
                   count(*) FILTER (n.size = 1 AND n.site_uid IN (SELECT a FROM refused UNION SELECT b FROM refused))
-           FROM n JOIN silver s USING (site_uid) JOIN best USING (site_uid) GROUP BY 1 ORDER BY 1""")
-    w(_table(["national source", "rows", "merged into a regional row", "not merged", "of which: no country (overseas)",
-              f"no other source within {MAX_DIST_M:.0f} m", "candidates, none met a rule", "met a rule, refused (source, region or split)"], nat))
-    w("\nNot-merged national rows that do have a regional row with a similar name further away "
-      "(diagnostic only: a 5 km search, not used for merging). Counts are rows, by the distance of "
-      "the nearest such regional row:\n")
+           FROM n JOIN silver s USING (site_uid) JOIN best USING (site_uid) GROUP BY 1 ORDER BY 1"""
+    )
+    w(
+        _table(
+            [
+                "national source",
+                "rows",
+                "merged into a regional row",
+                "not merged",
+                "of which: no country (overseas)",
+                f"no other source within {MAX_DIST_M:.0f} m",
+                "candidates, none met a rule",
+                "met a rule, refused (source, region or split)",
+            ],
+            nat,
+        )
+    )
+    w(
+        "\nNot-merged national rows that do have a regional row with a similar name further away "
+        "(diagnostic only: a 5 km search, not used for merging). Counts are rows, by the distance of "
+        "the nearest such regional row:\n"
+    )
     near_pairs(con, "_far", 5000.0, where="TRUE")
     score_pairs(con, "_far", "_farc")
-    w(_table(["national source", "nearest sim >= 0.92 at 0.5-1 km", "1-2 km", "2-5 km",
-              "nearest sim >= 0.99 at 0.5-1 km", "1-2 km", "2-5 km", "no regional row within 5 km"], q(
-        f"""WITH solo AS (SELECT site_uid, source_id FROM mem WHERE NOT regional AND size = 1),
+    w(
+        _table(
+            [
+                "national source",
+                "nearest sim >= 0.92 at 0.5-1 km",
+                "1-2 km",
+                "2-5 km",
+                "nearest sim >= 0.99 at 0.5-1 km",
+                "1-2 km",
+                "2-5 km",
+                "no regional row within 5 km",
+            ],
+            q(
+                f"""WITH solo AS (SELECT site_uid, source_id FROM mem WHERE NOT regional AND size = 1),
                 c AS (SELECT a AS u, b AS o, dist_m, sim FROM _farc UNION ALL SELECT b, a, dist_m, sim FROM _farc),
                 cr AS (SELECT c.* FROM c JOIN silver so ON so.site_uid = c.o JOIN src p ON p.source_id = so.source_id WHERE p.regional),
                 best AS (SELECT solo.source_id, solo.site_uid,
@@ -1092,64 +1285,111 @@ def render_report(con: duckdb.DuckDBPyConnection, sites: pa.Table, previous: str
                   count(*) FILTER (d92 > {MAX_DIST_M} AND d92 <= 1000), count(*) FILTER (d92 > 1000 AND d92 <= 2000), count(*) FILTER (d92 > 2000),
                   count(*) FILTER (d99 > {MAX_DIST_M} AND d99 <= 1000), count(*) FILTER (d99 > 1000 AND d99 <= 2000), count(*) FILTER (d99 > 2000),
                   count(*) FILTER (k = 0)
-           FROM best GROUP BY 1 ORDER BY 1""")))
+           FROM best GROUP BY 1 ORDER BY 1"""
+            ),
+        )
+    )
     con.execute("DROP TABLE _far; DROP TABLE _farc")
 
     w("\n## Status disagreements inside merged sites\n")
-    w("Pairs of (anchor, other member) whose statuses are both known and differ. The anchor's status "
-      "wins; a large or implausible cell (an operating state row merged with a historic federal row) "
-      "points at a wrong merge or a stale source.\n")
-    w(_table(["anchor source", "anchor status", "member source", "member status", "pairs"], q(
-        """SELECT sa.source_id, sa.status, sm.source_id, sm.status, count(*)
+    w(
+        "Pairs of (anchor, other member) whose statuses are both known and differ. The anchor's status "
+        "wins; a large or implausible cell (an operating state row merged with a historic federal row) "
+        "points at a wrong merge or a stale source.\n"
+    )
+    w(
+        _table(
+            ["anchor source", "anchor status", "member source", "member status", "pairs"],
+            q(
+                """SELECT sa.source_id, sa.status, sm.source_id, sm.status, count(*)
            FROM mem m JOIN silver sa ON sa.site_uid = m.anchor_site_uid JOIN silver sm ON sm.site_uid = m.site_uid
            WHERE m.site_uid <> m.anchor_site_uid AND sa.status <> 'UNKNOWN' AND sm.status <> 'UNKNOWN' AND sa.status <> sm.status
-           GROUP BY ALL ORDER BY 5 DESC, 1, 2, 3, 4""")))
+           GROUP BY ALL ORDER BY 5 DESC, 1, 2, 3, 4"""
+            ),
+        )
+    )
     agree = q(
         """SELECT count(*) FILTER (sa.status = sm.status), count(*) FILTER (sa.status <> 'UNKNOWN' AND sm.status <> 'UNKNOWN')
            FROM mem m JOIN silver sa ON sa.site_uid = m.anchor_site_uid JOIN silver sm ON sm.site_uid = m.site_uid
-           WHERE m.site_uid <> m.anchor_site_uid""")[0]
+           WHERE m.site_uid <> m.anchor_site_uid"""
+    )[0]
     w(f"\nOf {agree[1]:,} merged pairs with both statuses known, {agree[0]:,} agree exactly.\n")
 
     w("\n## Stability of existing ids\n")
     lost = q(
         """SELECT m.site_uid, m.anchor_site_uid, m.match_rule, round(m.match_score, 3)
-           FROM mem m WHERE m.regional AND m.site_uid <> m.anchor_site_uid ORDER BY m.site_uid""")
+           FROM mem m WHERE m.regional AND m.site_uid <> m.anchor_site_uid ORDER BY m.site_uid"""
+    )
     n_reg = q("SELECT count(*) FROM mem WHERE regional")[0][0]
-    head = (f"Before this resolver every row was its own anchor, so every regional row's `ama_id` was "
-            f"`ama_id(site_uid)`. After it, {n_reg - len(lost):,} of {n_reg:,} regional rows are still anchors, "
-            "so their ids are unchanged.")
+    head = (
+        f"Before this resolver every row was its own anchor, so every regional row's `ama_id` was "
+        f"`ama_id(site_uid)`. After it, {n_reg - len(lost):,} of {n_reg:,} regional rows are still anchors, "
+        "so their ids are unchanged."
+    )
     if lost:
-        w(head + f" {len(lost)} regional rows were absorbed into a site anchored on another regional row of lower "
-          "priority number (only a pin can do this); their old ids no longer exist, and `site_members` maps "
-          "each to its new site:\n")
+        w(
+            head + f" {len(lost)} regional rows were absorbed into a site anchored on another regional row of lower "
+            "priority number (only a pin can do this); their old ids no longer exist, and `site_members` maps "
+            "each to its new site:\n"
+        )
         w(_table(["absorbed row", "now in the site anchored on", "rule", "score"], lost))
     else:
-        w(head + " No regional row is in another regional row's site: the cross-region guard allows that "
-          "only through a pin.\n")
+        w(
+            head + " No regional row is in another regional row's site: the cross-region guard allows that "
+            "only through a pin.\n"
+        )
 
     w(f"\n## Review sample: {REPORT_SAMPLE} matched pairs\n")
-    w(f"Rule: accepted edges ordered by (site_uid a, site_uid b), every k-th row with k = ceil(edges / {REPORT_SAMPLE}).\n")
-    w(_table(["name a", "source a", "name b", "source b", "distance m", "similarity", "rule"], _stride(con,
-        f"SELECT {pair_cols}, c.rule FROM (SELECT e.a, e.b, e.rule, e.dist_m, k.sim FROM accepted e LEFT JOIN cand k USING (a, b)) c "
-        f"{join_names} ORDER BY c.a, c.b", REPORT_SAMPLE)))
+    w(
+        f"Rule: accepted edges ordered by (site_uid a, site_uid b), every k-th row with k = ceil(edges / {REPORT_SAMPLE}).\n"
+    )
+    w(
+        _table(
+            ["name a", "source a", "name b", "source b", "distance m", "similarity", "rule"],
+            _stride(
+                con,
+                f"SELECT {pair_cols}, c.rule FROM (SELECT e.a, e.b, e.rule, e.dist_m, k.sim FROM accepted e LEFT JOIN cand k USING (a, b)) c "
+                f"{join_names} ORDER BY c.a, c.b",
+                REPORT_SAMPLE,
+            ),
+        )
+    )
     n1 = REPORT_SAMPLE // 3
     n2 = REPORT_SAMPLE // 3
     n3 = REPORT_SAMPLE - n1 - n2
     w(f"\n## Review sample: {REPORT_SAMPLE} near misses\n")
-    w(f"Rule: {n1} refused edges (any reason), then {n2} candidate pairs stopped only by the qualifier guard "
-      f"(similarity shown without the guard), then {n3} candidate pairs with similarity >= 0.80 that met no "
-      "rule; each list ordered by (site_uid a, site_uid b) and sampled every k-th row as above. A row of a "
-      "refused edge has usually merged with a better-scoring row of the same source instead.\n")
-    w(_table(["name a", "source a", "name b", "source b", "distance m", "similarity", "why not"],
-        _stride(con, f"SELECT {pair_cols}, 'refused: ' || replace(c.reason, '_', ' ') || ' (' || c.rule || ')' "
-                     f"FROM (SELECT r.a, r.b, r.rule, r.reason, r.dist_m, k.sim FROM refused r LEFT JOIN cand k USING (a, b)) c "
-                     f"{join_names} ORDER BY c.a, c.b", n1)
-        + _stride(con, f"SELECT {pair_cols.replace('c.sim', 'c.raw_sim')}, 'qualifier guard' FROM cand c {join_names} "
-                       f"WHERE {name_geo_condition('c.raw_sim')} AND NOT coalesce({name_geo_condition('c.sim')}, false) "
-                       "AND (c.a, c.b) NOT IN (SELECT (a, b) FROM edges) ORDER BY c.a, c.b", n2)
-        + _stride(con, f"SELECT {pair_cols}, 'below threshold' FROM cand c {join_names} "
-                       f"WHERE c.sim >= 0.80 AND (c.a, c.b) NOT IN (SELECT (a, b) FROM edges) "
-                       f"AND NOT coalesce({name_geo_condition('c.raw_sim')}, false) ORDER BY c.a, c.b", n3)))
+    w(
+        f"Rule: {n1} refused edges (any reason), then {n2} candidate pairs stopped only by the qualifier guard "
+        f"(similarity shown without the guard), then {n3} candidate pairs with similarity >= 0.80 that met no "
+        "rule; each list ordered by (site_uid a, site_uid b) and sampled every k-th row as above. A row of a "
+        "refused edge has usually merged with a better-scoring row of the same source instead.\n"
+    )
+    w(
+        _table(
+            ["name a", "source a", "name b", "source b", "distance m", "similarity", "why not"],
+            _stride(
+                con,
+                f"SELECT {pair_cols}, 'refused: ' || replace(c.reason, '_', ' ') || ' (' || c.rule || ')' "
+                f"FROM (SELECT r.a, r.b, r.rule, r.reason, r.dist_m, k.sim FROM refused r LEFT JOIN cand k USING (a, b)) c "
+                f"{join_names} ORDER BY c.a, c.b",
+                n1,
+            )
+            + _stride(
+                con,
+                f"SELECT {pair_cols.replace('c.sim', 'c.raw_sim')}, 'qualifier guard' FROM cand c {join_names} "
+                f"WHERE {name_geo_condition('c.raw_sim')} AND NOT coalesce({name_geo_condition('c.sim')}, false) "
+                "AND (c.a, c.b) NOT IN (SELECT (a, b) FROM edges) ORDER BY c.a, c.b",
+                n2,
+            )
+            + _stride(
+                con,
+                f"SELECT {pair_cols}, 'below threshold' FROM cand c {join_names} "
+                f"WHERE c.sim >= 0.80 AND (c.a, c.b) NOT IN (SELECT (a, b) FROM edges) "
+                f"AND NOT coalesce({name_geo_condition('c.raw_sim')}, false) ORDER BY c.a, c.b",
+                n3,
+            ),
+        )
+    )
     con.unregister("_gold")
     body = "\n".join(out) + "\n"
     keep = previous.find(ASSESSMENT_HEADING)
@@ -1175,7 +1415,11 @@ def main(argv: list[str] | None = None) -> int:
         print("gold: ama_id is not unique", file=sys.stderr)
         return 1
     sources = config.feature_sources()
-    features = link_features(sites, members, sources) if sources and list((config.DATA / "silver_features").glob("*/*.parquet")) else None
+    features = (
+        link_features(sites, members, sources)
+        if sources and list((config.DATA / "silver_features").glob("*/*.parquet"))
+        else None
+    )
     index = write(sites, members, open_store(), features)
     rules = dict(con.execute("SELECT rule, count(*) FROM accepted GROUP BY 1 ORDER BY 1").fetchall())
     print(

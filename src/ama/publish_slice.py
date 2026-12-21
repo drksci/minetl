@@ -5,6 +5,7 @@ Run: `HF_TOKEN=... uv run --with huggingface_hub python -m ama.publish_slice`
 Without HF_TOKEN it only builds the fixture and prints its aggregates.
 Prints aggregates and hashes, never rows and never the token.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -63,7 +64,9 @@ def build(out: Path) -> dict:
         "sites/sites.parquet": "SELECT * FROM s ORDER BY ama_id",
         "site_members/site_members.parquet": "SELECT * FROM m WHERE ama_id IN (SELECT ama_id FROM s) ORDER BY ama_id, site_uid",
     }
-    members = con.execute("SELECT DISTINCT source_id FROM m WHERE ama_id IN (SELECT ama_id FROM s) ORDER BY 1").fetchall()
+    members = con.execute(
+        "SELECT DISTINCT source_id FROM m WHERE ama_id IN (SELECT ama_id FROM s) ORDER BY 1"
+    ).fetchall()
     for (sid,) in members:
         files = str(config.DATA / "silver" / sid / "*.parquet")
         tables[f"silver/{sid}/silver.parquet"] = (
@@ -116,7 +119,9 @@ def publish(staged: Path, rows: dict, token: str) -> dict:
     report["files"], report["changed"] = len(files), len(changed)
     if changed:
         ops = [CommitOperationAdd(path_in_repo=rel, path_or_fileobj=str(staged / rel)) for rel in changed]
-        commit = api.create_commit(repo, ops, commit_message="Slice: Palmer River fixture", repo_type="dataset", parent_commit=head)
+        commit = api.create_commit(
+            repo, ops, commit_message="Slice: Palmer River fixture", repo_type="dataset", parent_commit=head
+        )
         new = commit.oid
         api.create_tag(repo, tag=f"slice-{new[:12]}", revision=new, repo_type="dataset", exist_ok=True)
     else:
@@ -130,7 +135,9 @@ def publish(staged: Path, rows: dict, token: str) -> dict:
     if len(history) > 1:
         probe = CommitOperationAdd(path_in_repo="stale-probe.txt", path_or_fileobj=b"must never be written\n")
         try:
-            api.create_commit(repo, [probe], commit_message="stale", repo_type="dataset", parent_commit=history[-1].commit_id)
+            api.create_commit(
+                repo, [probe], commit_message="stale", repo_type="dataset", parent_commit=history[-1].commit_id
+            )
             report["stale_parent_refused"] = False
         except Exception as e:  # noqa: BLE001 - any refusal passes; class and message are reported
             report["stale_parent_refused"] = True
@@ -146,7 +153,10 @@ def publish(staged: Path, rows: dict, token: str) -> dict:
     report["rows_local"], report["rows_remote"] = rows, back
     report["rows_match"] = back == rows
     with tempfile.TemporaryDirectory() as d:
-        got = {rel: sha256(Path(hf_hub_download(repo, rel, repo_type="dataset", revision=new, local_dir=d, token=token))) for rel in files}
+        got = {
+            rel: sha256(Path(hf_hub_download(repo, rel, repo_type="dataset", revision=new, local_dir=d, token=token)))
+            for rel in files
+        }
     report["bytes_match"] = all(got[rel] == sha256(staged / rel) for rel in files)
     return report
 
@@ -158,11 +168,16 @@ def main() -> int:
         hashes = {rel: sha256(staged / rel)[:12] for rel in rows}
         token = os.environ.get("HF_TOKEN", "")
         if not token:
-            print(json.dumps({"built": rows, "sha256": hashes, "published": False, "why": "HF_TOKEN not set"}, indent=1))
+            print(
+                json.dumps({"built": rows, "sha256": hashes, "published": False, "why": "HF_TOKEN not set"}, indent=1)
+            )
             return 0
         report = publish(staged, rows, token)
     print(json.dumps(report, indent=1))
-    ok = all(report.get(k, True) for k in ("rows_match", "bytes_match", "stale_parent_refused", "head_unchanged_after_stale", "probe_absent"))
+    ok = all(
+        report.get(k, True)
+        for k in ("rows_match", "bytes_match", "stale_parent_refused", "head_unchanged_after_stale", "probe_absent")
+    )
     return 0 if ok else 1
 
 

@@ -15,6 +15,7 @@ record rewrites one small Parquet file, not the whole dataset.
 Exit code 0 on success, 3 if any source failed (others still mirrored); `changed=true|false` is printed and written to
 $GITHUB_OUTPUT when present.
 """
+
 from __future__ import annotations
 
 import csv
@@ -146,7 +147,14 @@ def fetch_arcgis_gappy(src: dict) -> list[dict]:
     attrs: list[dict] = []
     last = -1
     while True:
-        page = _arcgis_query(src, where=f"{oid}>{last}", outFields="*", returnGeometry="false", orderByFields=oid, resultRecordCount=src["page_size"])
+        page = _arcgis_query(
+            src,
+            where=f"{oid}>{last}",
+            outFields="*",
+            returnGeometry="false",
+            orderByFields=oid,
+            resultRecordCount=src["page_size"],
+        )
         if "error" in page:
             raise RuntimeError(f"arcgis error: {page['error']}")
         feats = page.get("features", [])
@@ -159,10 +167,16 @@ def fetch_arcgis_gappy(src: dict) -> list[dict]:
     geom: dict[int, list] = {}
 
     def window(lo: int, hi: int) -> dict | None:  # geometry for oids lo..hi inclusive, or None when the server fails
-        page = _arcgis_query(src, where=f"{oid}>={lo} AND {oid}<={hi}", outFields=oid, returnGeometry="true", outSR=4283)
+        page = _arcgis_query(
+            src, where=f"{oid}>={lo} AND {oid}<={hi}", outFields=oid, returnGeometry="true", outSR=4283
+        )
         if "error" in page:
             return None
-        return {f["attributes"][oid]: [f["geometry"]["x"], f["geometry"]["y"]] for f in page["features"] if f.get("geometry") and f["geometry"].get("x") is not None}
+        return {
+            f["attributes"][oid]: [f["geometry"]["x"], f["geometry"]["y"]]
+            for f in page["features"]
+            if f.get("geometry") and f["geometry"].get("x") is not None
+        }
 
     def cover(part: list[int]) -> None:
         got = window(part[0], part[-1])
@@ -234,15 +248,24 @@ def reported_count(src: dict) -> int | None:
     """The service's own count of the layer, to prove a fetch is complete: ArcGIS `returnCountOnly`, WFS
     `numberMatched` (one row requested). None for a download (its row count is the parsed row count)."""
     if src["kind"] in ("arcgis", "arcgis_gappy"):
-        page = _get_json(f"{src['url'].rstrip('/')}/query?" + urllib.parse.urlencode({"where": "1=1", "returnCountOnly": "true", "f": "json"}))
+        page = _get_json(
+            f"{src['url'].rstrip('/')}/query?"
+            + urllib.parse.urlencode({"where": "1=1", "returnCountOnly": "true", "f": "json"})
+        )
         if "error" in page:
             raise RuntimeError(f"arcgis error: {page['error']}")
         return int(page["count"])
     if src["kind"] == "wfs":
         q = urllib.parse.urlencode(
-            {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": src["type_name"],
-             "outputFormat": "application/json", "count": 1,
-             **({"cql_filter": src["cql_filter"]} if src.get("cql_filter") else {})}
+            {
+                "service": "WFS",
+                "version": "2.0.0",
+                "request": "GetFeature",
+                "typeNames": src["type_name"],
+                "outputFormat": "application/json",
+                "count": 1,
+                **({"cql_filter": src["cql_filter"]} if src.get("cql_filter") else {}),
+            }
         )
         page = _get_json(f"{src['url']}?{q}")
         n = page.get("numberMatched", page.get("totalFeatures"))
@@ -269,6 +292,7 @@ def fetch_staged(src: dict) -> list[dict]:
     import shapely
 
     from .model import engine
+
     man = engine.stage_manifest(src["product"])
     tables = [str(t) for t in src["tables"]]
     skip: set[str] = set()
@@ -284,7 +308,9 @@ def fetch_staged(src: dict) -> list[dict]:
             if skip and _int_text(row.get(src["native_id"])) in skip:
                 continue
             rec = engine.staged_record(row, src["native_id"])
-            if rec["geometry"] is None and row.get("_geometry"):  # an outline: its centroid (SPEC-MODEL 9.1), in the staged CRS
+            if rec["geometry"] is None and row.get(
+                "_geometry"
+            ):  # an outline: its centroid (SPEC-MODEL 9.1), in the staged CRS
                 c = shapely.from_wkb(row["_geometry"]).centroid
                 rec["geometry"] = [c.x, c.y]
             if len(tables) > 1:
@@ -293,8 +319,13 @@ def fetch_staged(src: dict) -> list[dict]:
     return out
 
 
-FETCHERS = {"wfs": fetch_wfs, "arcgis": fetch_arcgis, "arcgis_gappy": fetch_arcgis_gappy, "csv_zip": fetch_csv_zip,
-            "staged": fetch_staged}
+FETCHERS = {
+    "wfs": fetch_wfs,
+    "arcgis": fetch_arcgis,
+    "arcgis_gappy": fetch_arcgis_gappy,
+    "csv_zip": fetch_csv_zip,
+    "staged": fetch_staged,
+}
 
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
@@ -360,8 +391,10 @@ def mirror(source_id: str) -> bool:
     # catalogue gives a written reason (`count_mismatch_reason`).
     reported = reported_count(src)
     if reported is not None and reported != len(records) and not src.get("count_mismatch_reason"):
-        raise SystemExit(f"{source_id}: fetched {len(records)} rows but the service reports {reported}; "
-                         "not complete (add `count_mismatch_reason` to the catalogue entry only with a written reason)")
+        raise SystemExit(
+            f"{source_id}: fetched {len(records)} rows but the service reports {reported}; "
+            "not complete (add `count_mismatch_reason` to the catalogue entry only with a written reason)"
+        )
     id_field = src["native_id"]
     # Upstream layers can repeat a native id (join fan-out, e.g. one row per commodity
     # species). Raw/bronze keep every row; silver collapses to one row per native id.
@@ -422,7 +455,9 @@ def mirror(source_id: str) -> bool:
         new["fetched_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         config.MANIFESTS.mkdir(parents=True, exist_ok=True)
         (config.MANIFESTS / f"{source_id}.json").write_text(json.dumps(new, indent=2, sort_keys=True) + "\n")
-    print(f"{source_id}: rows={new['rows']} sites={new['sites']} sha256={new['content_sha256'][:12]} changed={str(changed).lower()}")
+    print(
+        f"{source_id}: rows={new['rows']} sites={new['sites']} sha256={new['content_sha256'][:12]} changed={str(changed).lower()}"
+    )
     if gh := os.environ.get("GITHUB_OUTPUT"):
         with open(gh, "a") as f:
             f.write(f"changed={str(changed).lower()}\n")

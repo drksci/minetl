@@ -1,5 +1,6 @@
 """Logical identifiers (docs/SPEC-IDS.md): one grammar, a parser, and the mappings to the
 keys already in the tables. Pure functions; no I/O."""
+
 from __future__ import annotations
 
 import base64
@@ -9,28 +10,33 @@ from typing import NamedTuple
 
 # kind -> (min segments, max segments) after the kind
 KINDS: dict[str, tuple[int, int]] = {
-    "site": (1, 1),        # ama://site/2t645rto4x
-    "source": (2, 2),      # ama://source/au-qld/minocc
-    "record": (3, 4),      # ama://record/au-qld/minocc/<native id> (3: a site record alias) or .../<product>/<table>/<_row> (4)
+    "site": (1, 1),  # ama://site/2t645rto4x
+    "source": (2, 2),  # ama://source/au-qld/minocc
+    "record": (
+        3,
+        4,
+    ),  # ama://record/au-qld/minocc/<native id> (3: a site record alias) or .../<product>/<table>/<_row> (4)
     "feature": (3, 3),
     "tenement": (3, 3),
-    "activity": (4, 5),    # ama://activity/au-qld/<product>/<table>/<_row>[/<emit key>] (SPEC-MODEL 2.1)
-    "measure": (4, 5),     # likewise
-    "party": (2, 2),       # ama://party/au-qld/<name key>
-    "place": (3, 3),       # ama://place/au-qld/<place kind>/<key>
-    "resource": (3, 5),    # ama://resource/au/ga/magnetics-tmi[/layer...]
-    "doc": (3, 6),         # ama://doc/au-qld/qdex/cr12345[/p17[/fig2]]
-    "artifact": (2, 2),    # ama://artifact/sha256/<64 hex>
-    "analysis": (2, 8),    # ama://analysis/<component>/<subject path>@<version>
-    "card": (2, 8),        # ama://card/<subject kind>/<subject path>@<n>
-    "map": (2, 2),         # ama://map/au/001
+    "activity": (4, 5),  # ama://activity/au-qld/<product>/<table>/<_row>[/<emit key>] (SPEC-MODEL 2.1)
+    "measure": (4, 5),  # likewise
+    "party": (2, 2),  # ama://party/au-qld/<name key>
+    "place": (3, 3),  # ama://place/au-qld/<place kind>/<key>
+    "resource": (3, 5),  # ama://resource/au/ga/magnetics-tmi[/layer...]
+    "doc": (3, 6),  # ama://doc/au-qld/qdex/cr12345[/p17[/fig2]]
+    "artifact": (2, 2),  # ama://artifact/sha256/<64 hex>
+    "analysis": (2, 8),  # ama://analysis/<component>/<subject path>@<version>
+    "card": (2, 8),  # ama://card/<subject kind>/<subject path>@<n>
+    "map": (2, 2),  # ama://map/au/001
     "book": (2, 2),
-    "dataset": (1, 3),     # ama://dataset/ama/sites@<edition>
-    "term": (2, 2),        # ama://term/commodity/au
+    "dataset": (1, 3),  # ama://dataset/ama/sites@<edition>
+    "term": (2, 2),  # ama://term/commodity/au
     "model": (1, 3),
 }
 # First segments used by storage locations (SPEC section 8). Disjoint from KINDS by test.
-STORAGE_LAYERS = frozenset({"raw", "bronze", "silver", "gold", "manifests", "derived", "documents", "rasters", "publications", "work"})
+STORAGE_LAYERS = frozenset(
+    {"raw", "bronze", "silver", "gold", "manifests", "derived", "documents", "rasters", "publications", "work"}
+)
 
 SEGMENT = r"[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?"
 VERSION = r"[a-z0-9][a-z0-9.+_-]{0,63}"
@@ -65,7 +71,20 @@ def parse(text: str) -> Id:
     lo, hi = KINDS[kind]
     if not lo <= len(segments) <= hi:
         raise ValueError(f"{kind} takes {lo} to {hi} segments, got {len(segments)}")
-    if kind in {"source", "record", "feature", "tenement", "resource", "doc", "map", "book", "activity", "measure", "party", "place"} and not JURISDICTION.match(segments[0]):
+    if kind in {
+        "source",
+        "record",
+        "feature",
+        "tenement",
+        "resource",
+        "doc",
+        "map",
+        "book",
+        "activity",
+        "measure",
+        "party",
+        "place",
+    } and not JURISDICTION.match(segments[0]):
         raise ValueError(f"first segment of a {kind} id must be a jurisdiction such as 'au' or 'au-qld'")
     if kind == "artifact" and not (segments[0] == "sha256" and re.fullmatch(r"[0-9a-f]{64}", segments[1])):
         raise ValueError("artifact ids are ama://artifact/sha256/<64 hex characters>")
@@ -118,6 +137,7 @@ def mint(*parts: str, length: int = 10) -> str:
 
 
 # ---- mappings to keys already in the data ---------------------------------------------
+
 
 def site(ama_id: str) -> Id:
     """'AMA-2T645RTO4X' <-> ama://site/2t645rto4x"""
@@ -175,7 +195,9 @@ def site_permalink(i: Id, description: str = "") -> str:
     `description` is `site_slug(...)` built from current data; any other description, or
     none, is a valid request that redirects to this form."""
     assert i.kind == "site"
-    return f"/dossier-ama-{description + '-' if description else ''}{i.segments[0]}" + (f"-v{i.version}" if i.version else "")
+    return f"/dossier-ama-{description + '-' if description else ''}{i.segments[0]}" + (
+        f"-v{i.version}" if i.version else ""
+    )
 
 
 def from_site_permalink(path: str) -> Id:

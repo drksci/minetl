@@ -1,4 +1,5 @@
 """Production rules: `production_items_v1`, `ore_amount_v1`, `production_date_v1` (rules.yaml)."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -62,7 +63,9 @@ def production_items(text: str | None, forms: set[str] | None = None) -> tuple[l
             i += 2
         elif _NUM.match(t) and nxt in _GRADE_UNITS and cur is not None and cur["words"]:
             cur["grade"], cur["grade_unit"] = _number(t), _GRADE_UNITS[nxt]
-            items.append(cur)  # a grade ends the item: words after it start the next (4 memos have such amount-less items)
+            items.append(
+                cur
+            )  # a grade ends the item: words after it start the next (4 memos have such amount-less items)
             cur = None
             i += 2
         elif _NUM.match(t):
@@ -77,8 +80,17 @@ def production_items(text: str | None, forms: set[str] | None = None) -> tuple[l
     out = []
     for n, it in enumerate(items, 1):
         commodity, form = _product_form_suffix(it["words"], forms)
-        out.append({"index": n, "amount": it["amount"], "unit": it["unit"], "commodity": " ".join(commodity) or None,
-                    "product_form": form, "grade": it["grade"], "grade_unit": it["grade_unit"]})
+        out.append(
+            {
+                "index": n,
+                "amount": it["amount"],
+                "unit": it["unit"],
+                "commodity": " ".join(commodity) or None,
+                "product_form": form,
+                "grade": it["grade"],
+                "grade_unit": it["grade_unit"],
+            }
+        )
     return out, True
 
 

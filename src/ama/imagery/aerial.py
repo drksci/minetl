@@ -14,6 +14,7 @@ Writes under data/imagery/<selection>/: `aerial.jsonl` (one provenance record pe
 pixel size, the exact request, licence, cover), `aerial_checks.jsonl` (what the service answered per site and inputs),
 `previews/<ama_id>/aerial.jpg` and `aerial_run.json`. Deterministic: no clock; equal provider answers give equal files.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -29,7 +30,7 @@ from .elevation import Grid, _hash, _iso_day, http_get
 
 ANALYSIS_ID = "ama.imagery.aerial/1"
 VIEW = "aerial"
-UNIT_M = {1: 0.001, 2: 0.01, 3: 1.0}     # the service's res_unit domain: millimetre, centimetre, metre
+UNIT_M = {1: 0.001, 2: 0.01, 3: 1.0}  # the service's res_unit domain: millimetre, centimetre, metre
 
 
 def config() -> dict:
@@ -59,8 +60,13 @@ def pick(rows: list[dict], acfg: dict) -> dict | None:
     keep = []
     for r in rows:
         m = res_m(r)
-        if (r.get("category") in (None, 1) and r.get("product_type") in acfg["product_types"]
-                and r.get("acq_platform") not in acfg["exclude_platforms"] and m is not None and m <= acfg["max_res_m"]):
+        if (
+            r.get("category") in (None, 1)
+            and r.get("product_type") in acfg["product_types"]
+            and r.get("acq_platform") not in acfg["exclude_platforms"]
+            and m is not None
+            and m <= acfg["max_res_m"]
+        ):
             keep.append(r | {"_res_m": m})
     if not keep:
         return None
@@ -76,9 +82,17 @@ class QldAerial:
         return f"{self.cfg['url'].rstrip('/')}/{op}?" + urllib.parse.urlencode(params)
 
     def items_at(self, lon: float, lat: float) -> list[dict]:
-        url = self._url("query", geometry=f"{lon},{lat}", geometryType="esriGeometryPoint", inSR=4326,
-                        spatialRel="esriSpatialRelIntersects", where="1=1", returnGeometry="false", f="json",
-                        outFields="objectid,name,title,year,capturestart,captureend,category,product_type,acq_platform,res_value,res_unit")
+        url = self._url(
+            "query",
+            geometry=f"{lon},{lat}",
+            geometryType="esriGeometryPoint",
+            inSR=4326,
+            spatialRel="esriSpatialRelIntersects",
+            where="1=1",
+            returnGeometry="false",
+            f="json",
+            outFields="objectid,name,title,year,capturestart,captureend,category,product_type,acq_platform,res_value,res_unit",
+        )
         self.requests += 1
         return [f.get("attributes", {}) for f in json.loads(self.get(url)).get("features", [])]
 
@@ -87,10 +101,23 @@ class QldAerial:
         px = self.cfg["preview_px"]
         grid = Grid(lon, lat, self.cfg["size_m"], self.cfg["size_m"] / px)
         left, bottom, right, top = grid.bounds()
-        rule = {"mosaicMethod": "esriMosaicAttribute", "sortField": "ZOrder", "where": f"objectid={int(item['objectid'])}"}
-        url = self._url("exportImage", bbox=f"{left},{bottom},{right},{top}", bboxSR=grid.epsg, imageSR=grid.epsg,
-                        size=f"{px},{px}", format="jpg", compressionQuality=self.cfg["preview_quality"],
-                        interpolation="RSP_BilinearInterpolation", mosaicRule=json.dumps(rule, separators=(",", ":")), f="image")
+        rule = {
+            "mosaicMethod": "esriMosaicAttribute",
+            "sortField": "ZOrder",
+            "where": f"objectid={int(item['objectid'])}",
+        }
+        url = self._url(
+            "exportImage",
+            bbox=f"{left},{bottom},{right},{top}",
+            bboxSR=grid.epsg,
+            imageSR=grid.epsg,
+            size=f"{px},{px}",
+            format="jpg",
+            compressionQuality=self.cfg["preview_quality"],
+            interpolation="RSP_BilinearInterpolation",
+            mosaicRule=json.dumps(rule, separators=(",", ":")),
+            f="image",
+        )
         self.requests += 1
         return self.get(url), url, grid
 
@@ -99,28 +126,63 @@ def cover(jpg: bytes) -> float:
     """Share of the image that holds pixels (not the black of no data): near-black in all three bands is no data."""
     import numpy as np
     from PIL import Image
+
     a = np.asarray(Image.open(io.BytesIO(jpg)).convert("RGB")).astype("int16")
     return float(np.round(1 - (a.max(axis=2) <= 6).mean(), 4)) if a.size else 0.0
 
 
-def _record(site: dict, item: dict, jpg: bytes, url: str, grid: Grid, cov: float, acfg: dict, pv: pathlib.Path,
-            root: pathlib.Path) -> dict:
+def _record(
+    site: dict,
+    item: dict,
+    jpg: bytes,
+    url: str,
+    grid: Grid,
+    cov: float,
+    acfg: dict,
+    pv: pathlib.Path,
+    root: pathlib.Path,
+) -> dict:
     from rasterio.warp import transform_bounds
+
     sha = hashlib.sha256(jpg).hexdigest()
     b = grid.bounds()
     start, end = _iso_day(item.get("capturestart")), _iso_day(item.get("captureend"))
-    return {"chip_id": f"ama://artifact/sha256/{sha}", "ama_id": site["ama_id"], "selection": VIEW, "kind": "aerial",
-            "source_id": "qld_aerial", "dataset": acfg["label"], "publisher": acfg["publisher"],
-            "item_id": f"objectid={item['objectid']}", "item_name": str(item.get("name") or ""),
-            "item_title": str(item.get("title") or item.get("name") or ""), "asset_hrefs": [url],
-            "captured_start": start, "captured_end": end, "acquired_at": end or start or str(item.get("year") or ""),
-            "platform": "aeroplane" if item.get("acq_platform") == 1 else "aerial", "gsd_m": item["_res_m"],
-            "view_res_m": grid.res_m, "size_m": grid.n * grid.res_m, "crs": grid.crs, "bounds": [round(v, 3) for v in b],
-            "bounds_lonlat": [round(v, 6) for v in transform_bounds(grid.crs, "EPSG:4326", *b)], "width": grid.n,
-            "height": grid.n, "cover_share": cov, "licence": acfg["licence"], "attribution": acfg["attribution"],
-            "licence_evidence": acfg["licence_evidence"], "properties_hash": _hash({k: v for k, v in item.items() if k != "_res_m"}),
-            "sha256": sha, "bytes": len(jpg), "preview": pv.relative_to(root).as_posix(), "preview_sha256": sha,
-            "analysis_id": ANALYSIS_ID, "inputs_id": inputs_id(acfg)}
+    return {
+        "chip_id": f"ama://artifact/sha256/{sha}",
+        "ama_id": site["ama_id"],
+        "selection": VIEW,
+        "kind": "aerial",
+        "source_id": "qld_aerial",
+        "dataset": acfg["label"],
+        "publisher": acfg["publisher"],
+        "item_id": f"objectid={item['objectid']}",
+        "item_name": str(item.get("name") or ""),
+        "item_title": str(item.get("title") or item.get("name") or ""),
+        "asset_hrefs": [url],
+        "captured_start": start,
+        "captured_end": end,
+        "acquired_at": end or start or str(item.get("year") or ""),
+        "platform": "aeroplane" if item.get("acq_platform") == 1 else "aerial",
+        "gsd_m": item["_res_m"],
+        "view_res_m": grid.res_m,
+        "size_m": grid.n * grid.res_m,
+        "crs": grid.crs,
+        "bounds": [round(v, 3) for v in b],
+        "bounds_lonlat": [round(v, 6) for v in transform_bounds(grid.crs, "EPSG:4326", *b)],
+        "width": grid.n,
+        "height": grid.n,
+        "cover_share": cov,
+        "licence": acfg["licence"],
+        "attribution": acfg["attribution"],
+        "licence_evidence": acfg["licence_evidence"],
+        "properties_hash": _hash({k: v for k, v in item.items() if k != "_res_m"}),
+        "sha256": sha,
+        "bytes": len(jpg),
+        "preview": pv.relative_to(root).as_posix(),
+        "preview_sha256": sha,
+        "analysis_id": ANALYSIS_ID,
+        "inputs_id": inputs_id(acfg),
+    }
 
 
 class Store:
@@ -158,8 +220,14 @@ def aerial_site(site: dict, acfg: dict, src: QldAerial, store: Store, refresh: b
         return None
     cov = cover(jpg)
     ok = cov >= acfg["min_cover"]
-    store.checks[key] = {"ama_id": site["ama_id"], "inputs_id": iid, "accepted": ok, "outcome": "used" if ok else "no_coverage",
-                         "cover": cov, "item_id": f"objectid={item['objectid']}"}
+    store.checks[key] = {
+        "ama_id": site["ama_id"],
+        "inputs_id": iid,
+        "accepted": ok,
+        "outcome": "used" if ok else "no_coverage",
+        "cover": cov,
+        "item_id": f"objectid={item['objectid']}",
+    }
     if not ok:
         st["none"] += 1
         return None
@@ -174,8 +242,10 @@ def capture(sites: list[dict], acfg: dict, src: QldAerial, root: pathlib.Path, r
     store = Store(root)
     st = {"sites": len(sites), "read": 0, "reused": 0, "declined": 0, "none": 0, "errors": 0}
     with cf.ThreadPoolExecutor(max_workers=acfg.get("concurrency", 1)) as pool:
-        jobs = {pool.submit(aerial_site, s, acfg, src, store, refresh, local): (s, local)
-                for s, local in [(s, {k: 0 for k in st if k != "sites"}) for s in sites]}
+        jobs = {
+            pool.submit(aerial_site, s, acfg, src, store, refresh, local): (s, local)
+            for s, local in [(s, {k: 0 for k in st if k != "sites"}) for s in sites]
+        }
         for fut in cf.as_completed(jobs):
             (s, local), rec = jobs[fut], fut.result()
             for k, v in local.items():
@@ -204,8 +274,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     sites = cap.site_rows(a.selection, a.limit)
     st = capture(sites, acfg, QldAerial(acfg), cap.OUT / a.selection, a.refresh)
-    print(f"aerial {a.selection}: {st['sites']} sites; {st['read']} read, {st['reused']} unchanged, {st['none'] + st['declined']} "
-          f"with no aerial photo, {st['errors']} errors; {st['requests']} requests; {st['with_aerial']} sites have one")
+    print(
+        f"aerial {a.selection}: {st['sites']} sites; {st['read']} read, {st['reused']} unchanged, {st['none'] + st['declined']} "
+        f"with no aerial photo, {st['errors']} errors; {st['requests']} requests; {st['with_aerial']} sites have one"
+    )
     return 0
 
 

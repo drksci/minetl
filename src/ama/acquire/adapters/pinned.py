@@ -1,5 +1,6 @@
 """`pinned` (SPEC-INGEST 4.4, ladder step 5): verify the stored object against the catalogue's pin, and read the
 publisher's metadata (readable where the file is not) to report a change in its listed size or date."""
+
 from __future__ import annotations
 
 import hashlib

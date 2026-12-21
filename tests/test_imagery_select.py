@@ -1,4 +1,5 @@
 """Imagery selection: the workings scale's rules (catalog/models/scales.yaml) and the site list, from committed gold."""
+
 from __future__ import annotations
 
 import json
@@ -12,6 +13,7 @@ from ama.imagery import select as sel
 
 
 # --- the workings scale (catalog/models/scales.yaml) ---------------------------------------------------------------
+
 
 def test_expressions_refuse_anything_outside_the_subset():
     for bad in ("__import__('os')", "a.b()", "[1][0]", "x if y else z", "a and b", "lambda: 1", "a.b ** 2"):
@@ -28,27 +30,40 @@ def test_unknown_never_promotes():
 
 
 def _row(wt, realm, presence="PRESENT", stated=None, positioned=0, depth=None, remediated=0):
-    return {"working_type": wt, "realm": realm, "stated_presence": presence, "stated_count": stated, "positioned_count": positioned,
-            "positioned_count_nearest": 0, "min_depth_m": depth, "max_depth_m": depth, "remediated_count": remediated}
+    return {
+        "working_type": wt,
+        "realm": realm,
+        "stated_presence": presence,
+        "stated_count": stated,
+        "positioned_count": positioned,
+        "positioned_count_nearest": 0,
+        "min_depth_m": depth,
+        "max_depth_m": depth,
+        "remediated_count": remediated,
+    }
 
 
-@pytest.mark.parametrize("rows,depth,tier", [
-    ([_row("SHAFT", "UNDERGROUND", stated=3)], None, 1),                                   # three openings
-    ([_row("SHAFT", "UNDERGROUND")], 45.0, 1),                                             # one shaft, 45 m
-    ([_row("ADIT", "UNDERGROUND")], None, 2),                                              # an adit
-    ([_row("SHAFT", "UNDERGROUND")], 12.0, 2),                                             # a shaft of 12 m
-    ([_row("SHAFT", "UNDERGROUND")], 4.0, 3),                                              # a shallow shaft
-    ([_row("UNDERGROUND_UNSPECIFIED", "UNDERGROUND")], None, 3),                            # underground in words
-    ([_row("PIT", "SURFACE")], 80.0, 4),                                                    # depth without an opening: surface
-    ([_row("SHAFT", "UNDERGROUND", presence="ABSENT", stated=0)], None, 5),                # stated absent
-    ([_row("SHAFT", "UNDERGROUND", stated=1, positioned=1, remediated=1)], 60.0, 5),       # remediated
-    ([], 100.0, None),                                                                      # nothing said: unranked
-])
+@pytest.mark.parametrize(
+    "rows,depth,tier",
+    [
+        ([_row("SHAFT", "UNDERGROUND", stated=3)], None, 1),  # three openings
+        ([_row("SHAFT", "UNDERGROUND")], 45.0, 1),  # one shaft, 45 m
+        ([_row("ADIT", "UNDERGROUND")], None, 2),  # an adit
+        ([_row("SHAFT", "UNDERGROUND")], 12.0, 2),  # a shaft of 12 m
+        ([_row("SHAFT", "UNDERGROUND")], 4.0, 3),  # a shallow shaft
+        ([_row("UNDERGROUND_UNSPECIFIED", "UNDERGROUND")], None, 3),  # underground in words
+        ([_row("PIT", "SURFACE")], 80.0, 4),  # depth without an opening: surface
+        ([_row("SHAFT", "UNDERGROUND", presence="ABSENT", stated=0)], None, 5),  # stated absent
+        ([_row("SHAFT", "UNDERGROUND", stated=1, positioned=1, remediated=1)], 60.0, 5),  # remediated
+        ([], 100.0, None),  # nothing said: unranked
+    ],
+)
 def test_workings_tiers(rows, depth, tier):
     assert scales.tier("workings", scales.workings_inputs(rows, depth)) == tier
 
 
 # --- the selection --------------------------------------------------------------------------------------------------
+
 
 @pytest.fixture(scope="module")
 def selected():
@@ -82,10 +97,10 @@ def test_committed_list_is_current(selected):
 def test_include_adds_named_qualifying_sites_after_the_limit(selected):
     s, chosen, _ = selected
     beyond, _ = sel.select(s, None, len(chosen) + 3)
-    extra = [c["ama_id"] for c in beyond[len(chosen):]] + ["AMA-NOTASITE00"]
+    extra = [c["ama_id"] for c in beyond[len(chosen) :]] + ["AMA-NOTASITE00"]
     out, funnel = sel.select(s, None, len(chosen), include=extra)
-    assert [c["ama_id"] for c in out[:len(chosen)]] == [c["ama_id"] for c in chosen]
-    assert [c["ama_id"] for c in out[len(chosen):]] == extra[:3]
+    assert [c["ama_id"] for c in out[: len(chosen)]] == [c["ama_id"] for c in chosen]
+    assert [c["ama_id"] for c in out[len(chosen) :]] == extra[:3]
     assert funnel["included"] == 3 and funnel["include_not_qualifying"] == 1
     assert [c["rank"] for c in out] == list(range(1, len(out) + 1))
 
@@ -104,4 +119,4 @@ def test_scales_yaml_names_every_input_it_uses():
     env = scales.workings_inputs([], None)
     assert set(env) == set(doc["inputs"])
     for t in doc["tiers"]:
-        scales.evaluate(t["when"], env)   # every input a rule names exists
+        scales.evaluate(t["when"], env)  # every input a rule names exists

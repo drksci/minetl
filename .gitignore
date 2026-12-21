@@ -14,3 +14,6 @@ evidence/
 /views/
 /.cocoindex_model_db/
 .cocoindex_stage_db/
+
+# minetl local run root
+/.minetl/

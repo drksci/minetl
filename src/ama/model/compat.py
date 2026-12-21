@@ -9,6 +9,7 @@ mapping named by the namespace's `legacy_mapping`, exactly as today's silver get
 statements of the tables that today's format-1 mapping read (resolution's frozen input); `stage="full"` reads every
 competing statement (enrichment; survivorship's input).
 """
+
 from __future__ import annotations
 
 import collections
@@ -22,7 +23,9 @@ RANK_ORDER = {"preferred": 0, "normal": 1}
 PROV_ORDER = {"source": 0, "derived": 1, "inferred": 2}
 
 
-def _group(statements: pa.Table, subject_ids: set[str] | None = None, tables: set[tuple[str, str]] | None = None) -> dict[str, dict[str, list[dict]]]:
+def _group(
+    statements: pa.Table, subject_ids: set[str] | None = None, tables: set[tuple[str, str]] | None = None
+) -> dict[str, dict[str, list[dict]]]:
     """subject -> attribute -> competing statements (not deprecated), in the order of SPEC-MODEL 3.2."""
     out: dict[str, dict[str, list[dict]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in statements.to_pylist():
@@ -37,14 +40,31 @@ def _group(statements: pa.Table, subject_ids: set[str] | None = None, tables: se
         out[r["subject_id"]][r["attribute"]].append(r)
     for attrs in out.values():
         for v in attrs.values():
-            v.sort(key=lambda r: (RANK_ORDER.get(r["rank"], 9), PROV_ORDER.get(r["provenance"], 9), -(r["confidence"] or 0), r["record_id"], r["emit_key"] or ""))
+            v.sort(
+                key=lambda r: (
+                    RANK_ORDER.get(r["rank"], 9),
+                    PROV_ORDER.get(r["provenance"], 9),
+                    -(r["confidence"] or 0),
+                    r["record_id"],
+                    r["emit_key"] or "",
+                )
+            )
     return out
 
 
 # the silver column each compared attribute fills (a statement is a stage-A input only when its evidence column is one the
 # format-1 mapping reads for that silver column)
-ATTR_FIELD = {"name": "name", "status": "status", "exposure_type": "working_type_raw", "commodity_codes": "commodity_codes",
-              "primary_commodity_code": "primary_commodity_code", "description": "description", "depth_m": "depth_m", "length_m": "length_m", "width_m": "width_m"}
+ATTR_FIELD = {
+    "name": "name",
+    "status": "status",
+    "exposure_type": "working_type_raw",
+    "commodity_codes": "commodity_codes",
+    "primary_commodity_code": "primary_commodity_code",
+    "description": "description",
+    "depth_m": "depth_m",
+    "length_m": "length_m",
+    "width_m": "width_m",
+}
 
 
 def _legacy_inputs(legacy: dict) -> dict[str, set[str]]:
@@ -77,7 +97,14 @@ def _catalogue(row: dict, source: dict | None):
     return row
 
 
-def compat_silver(source_id: str, canonical: dict, source: dict | None, legacy: dict, stage: str = "match", tables: set[tuple[str, str]] | None = None) -> pa.Table:
+def compat_silver(
+    source_id: str,
+    canonical: dict,
+    source: dict | None,
+    legacy: dict,
+    stage: str = "match",
+    tables: set[tuple[str, str]] | None = None,
+) -> pa.Table:
     """The compatibility silver of one site namespace. `tables`: (product, table) pairs the format-1 mapping read; required for
     stage "match"."""
     if stage == "match" and tables is None:
@@ -86,7 +113,10 @@ def compat_silver(source_id: str, canonical: dict, source: dict | None, legacy: 
     by_subject = _group(canonical["statements"], {c["site_uid"] for c in cores}, tables if stage == "match" else None)
     if stage == "match":
         inputs = _legacy_inputs(legacy)
-        by_subject = {sid: {a: [r for r in v if _is_match_input(r, inputs)] for a, v in attrs.items()} for sid, attrs in by_subject.items()}
+        by_subject = {
+            sid: {a: [r for r in v if _is_match_input(r, inputs)] for a, v in attrs.items()}
+            for sid, attrs in by_subject.items()
+        }
     hashes = collections.defaultdict(list)
     for r in canonical["records"].to_pylist():
         if r["subject_id"]:
@@ -127,7 +157,9 @@ def compat_silver(source_id: str, canonical: dict, source: dict | None, legacy: 
     return attributes.add_companions(base, "site", source_id, legacy, dict(notes))
 
 
-def compat_features(source_id: str, canonical: dict, source: dict | None, legacy: dict, relations: pa.Table | None = None) -> pa.Table:
+def compat_features(
+    source_id: str, canonical: dict, source: dict | None, legacy: dict, relations: pa.Table | None = None
+) -> pa.Table:
     """The compatibility silver features of one working namespace (layer 45: the format-1 feature map is kept)."""
     maps = legacy.get("maps", {})
     cores = [c for c in canonical["entities"]["working"].to_pylist() if c["namespace"] == source_id]
@@ -145,8 +177,12 @@ def compat_features(source_id: str, canonical: dict, source: dict | None, legacy
         rs = _first(attrs, "remediation_status")
         row["feature_type_raw"] = ft["original"] if ft else None
         row["condition_raw"] = rs["original"] if rs else None
-        row["feature_type"] = maps["feature_type"].get(row["feature_type_raw"]) if row["feature_type_raw"] is not None else None
-        row["remediation_status"] = maps["remediation_status"].get(row["condition_raw"]) if row["condition_raw"] is not None else None
+        row["feature_type"] = (
+            maps["feature_type"].get(row["feature_type_raw"]) if row["feature_type_raw"] is not None else None
+        )
+        row["remediation_status"] = (
+            maps["remediation_status"].get(row["condition_raw"]) if row["condition_raw"] is not None else None
+        )
         row["feature_type"] = row["feature_type"] or "OTHER"
         row["remediation_status"] = row["remediation_status"] or "UNKNOWN"
         link = rels.get(c["feature_uid"])
@@ -156,12 +192,19 @@ def compat_features(source_id: str, canonical: dict, source: dict | None, legacy
         for k in ("country", "admin1", "licence"):
             row[k] = (source or {}).get(k)
         bbox = (source or {}).get("bbox")
-        if bbox and row["lon"] is not None and row["lat"] is not None and not (bbox[0] <= row["lon"] <= bbox[2] and bbox[1] <= row["lat"] <= bbox[3]):
+        if (
+            bbox
+            and row["lon"] is not None
+            and row["lat"] is not None
+            and not (bbox[0] <= row["lon"] <= bbox[2] and bbox[1] <= row["lat"] <= bbox[3])
+        ):
             row["country"] = row["admin1"] = None
         row["feature_uid"], row["source_id"], row["native_id"] = c["feature_uid"], source_id, c["native_id"]
         row["row_hash"] = hashes.get(c["feature_uid"])
         rows.append(row)
-    return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_FEATURES_BASE), "feature", source_id, legacy)
+    return attributes.add_companions(
+        pa.Table.from_pylist(rows, schema=schema.SILVER_FEATURES_BASE), "feature", source_id, legacy
+    )
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -170,39 +213,64 @@ def compat_features(source_id: str, canonical: dict, source: dict | None, legacy
 PRECEDENCE = {"au_qld_miningresources": 1, "au_qld_abandonedmines": 1, "au_qld_minocc_db": 2}
 
 
-def _canonical_site_statements(subjects: set[str], attributes_: set[str], root=None) -> dict[str, dict[str, list[dict]]]:
+def _canonical_site_statements(
+    subjects: set[str], attributes_: set[str], root=None
+) -> dict[str, dict[str, list[dict]]]:
     import duckdb
+
     root = root or config.ROOT / "canonical"
     con = duckdb.connect()
     con.register("subj", pa.table({"s": sorted(subjects)}))
-    rows = con.execute(
-        f"SELECT * FROM read_parquet('{root}/statements/*/*.parquet', union_by_name=true) WHERE subject_kind = 'site' AND rank <> 'deprecated' "
-        f"AND attribute IN ({', '.join(repr(a) for a in sorted(attributes_))}) AND subject_id IN (SELECT s FROM subj)").to_arrow_table().to_pylist()
+    rows = (
+        con.execute(
+            f"SELECT * FROM read_parquet('{root}/statements/*/*.parquet', union_by_name=true) WHERE subject_kind = 'site' AND rank <> 'deprecated' "
+            f"AND attribute IN ({', '.join(repr(a) for a in sorted(attributes_))}) AND subject_id IN (SELECT s FROM subj)"
+        )
+        .to_arrow_table()
+        .to_pylist()
+    )
     out: dict[str, dict[str, list[dict]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in rows:
         out[r["subject_id"]][r["attribute"]].append(r)
     for attrs in out.values():
         for v in attrs.values():
-            v.sort(key=lambda r: (RANK_ORDER.get(r["rank"], 9), PROV_ORDER.get(r["provenance"], 9), PRECEDENCE.get(r["evidence"].split("/", 1)[0], 9),
-                                  -(r["confidence"] or 0), r["record_id"], r["emit_key"] or ""))
+            v.sort(
+                key=lambda r: (
+                    RANK_ORDER.get(r["rank"], 9),
+                    PROV_ORDER.get(r["provenance"], 9),
+                    PRECEDENCE.get(r["evidence"].split("/", 1)[0], 9),
+                    -(r["confidence"] or 0),
+                    r["record_id"],
+                    r["emit_key"] or "",
+                )
+            )
     return out
 
 
 def _derived_flags(subjects: set[str], root=None) -> tuple[set[str], set[str]]:
     """Sites with production (has_production_from_activities_v1) and with an estimate (has_resource_from_measures_v1)."""
     import duckdb
+
     root = root or config.ROOT / "canonical"
     con = duckdb.connect()
-    prod = {r[0] for r in con.execute(
-        f"""SELECT DISTINCT r.from_id FROM read_parquet('{root}/relations/*.parquet') r
+    prod = {
+        r[0]
+        for r in con.execute(
+            f"""SELECT DISTINCT r.from_id FROM read_parquet('{root}/relations/*.parquet') r
             JOIN read_parquet('{root}/activities/*.parquet') a ON a.activity_id = r.to_id
             JOIN read_parquet('{root}/statements/*/*.parquet', union_by_name=true) s ON s.subject_id = a.activity_id
             WHERE r.relation = 'site_activity' AND a.activity_type = 'PRODUCTION' AND s.attribute IN ('commodity_amount', 'ore_amount')
-              AND s.rank <> 'deprecated' AND coalesce(s.q_value, 0) > 0""").fetchall()}
-    res = {r[0] for r in con.execute(
-        f"""SELECT DISTINCT r.from_id FROM read_parquet('{root}/relations/*.parquet') r
+              AND s.rank <> 'deprecated' AND coalesce(s.q_value, 0) > 0"""
+        ).fetchall()
+    }
+    res = {
+        r[0]
+        for r in con.execute(
+            f"""SELECT DISTINCT r.from_id FROM read_parquet('{root}/relations/*.parquet') r
             JOIN read_parquet('{root}/measures/*.parquet') m ON m.measure_id = r.to_id
-            WHERE r.relation = 'site_measure' AND m.category IS NOT NULL""").fetchall()}
+            WHERE r.relation = 'site_measure' AND m.category IS NOT NULL"""
+        ).fetchall()
+    }
     return prod & subjects, res & subjects
 
 
@@ -213,12 +281,16 @@ def compat_full(match: pa.Table, root=None) -> tuple[pa.Table, dict]:
     a value only the other tables give fills an unknown one; has_production and has_resource come from activities and
     measures; former names join alt_names. Every other column is the stage-A value. Returns (table, counts)."""
     from .. import attributes as A, values
+
     rows = match.to_pylist()
     subjects = {r["site_uid"] for r in rows}
     st = _canonical_site_statements(subjects, {"depth_m", "length_m", "width_m", "name"}, root)
     prod, res = _derived_flags(subjects, root)
     rb = lambda rid: values.basis_key(A.rule_basis(rid))  # noqa: E731
-    rel = {rid: A.rules()[rid]["reliability"] for rid in ("has_production_from_activities_v1", "has_resource_from_measures_v1", "former_name_v1")}
+    rel = {
+        rid: A.rules()[rid]["reliability"]
+        for rid in ("has_production_from_activities_v1", "has_resource_from_measures_v1", "former_name_v1")
+    }
     n = collections.Counter()
     for r in rows:
         attrs = st.get(r["site_uid"], {})
@@ -230,25 +302,41 @@ def compat_full(match: pa.Table, root=None) -> tuple[pa.Table, dict]:
             n[f"{a}:{'filled' if r[a] is None else 'unknown' if new is None else 'changed'}"] += 1
             r[a] = new
             if s is None:
-                r[a + A.PROV], r[a + A.CONF], r[a + A.BASIS], r[a + A.NOTE] = values.UNKNOWN, 0.0, values.basis_key(values.UNKNOWN_BASIS), None
+                r[a + A.PROV], r[a + A.CONF], r[a + A.BASIS], r[a + A.NOTE] = (
+                    values.UNKNOWN,
+                    0.0,
+                    values.basis_key(values.UNKNOWN_BASIS),
+                    None,
+                )
             else:
                 rule = s["evidence"] and _rule_of(s)
                 r[a + A.PROV], r[a + A.CONF] = s["provenance"], values.q(float(s["confidence"]))
                 r[a + A.BASIS] = rb(rule) if rule else values.basis_key(values.UNKNOWN_BASIS)
                 r[a + A.NOTE] = s["note"] if s["note"] in ("at_least", "at_most", "approx", "range") else None
-        former = sorted({s["n_text"] for s in attrs.get("name", []) if s["n_kind"] == "former"} - {r["name"]} - set(r["alt_names"] or []))
+        former = sorted(
+            {s["n_text"] for s in attrs.get("name", []) if s["n_kind"] == "former"}
+            - {r["name"]}
+            - set(r["alt_names"] or [])
+        )
         if former:
             r["alt_names"] = sorted(set(r["alt_names"] or []) | set(former))
-            r["alt_names" + A.PROV], r["alt_names" + A.CONF], r["alt_names" + A.BASIS] = values.DERIVED, values.q(rel["former_name_v1"]), rb("former_name_v1")
+            r["alt_names" + A.PROV], r["alt_names" + A.CONF], r["alt_names" + A.BASIS] = (
+                values.DERIVED,
+                values.q(rel["former_name_v1"]),
+                rb("former_name_v1"),
+            )
             n["alt_names:filled"] += 1
-        for col, flag, rid in (("has_production", r["site_uid"] in prod, "has_production_from_activities_v1"),
-                               ("has_resource", r["site_uid"] in res, "has_resource_from_measures_v1")):
+        for col, flag, rid in (
+            ("has_production", r["site_uid"] in prod, "has_production_from_activities_v1"),
+            ("has_resource", r["site_uid"] in res, "has_resource_from_measures_v1"),
+        ):
             if flag and r[col] is None:
                 r[col] = True
                 r[col + A.PROV], r[col + A.CONF], r[col + A.BASIS] = values.DERIVED, values.q(rel[rid]), rb(rid)
                 n[f"{col}:filled"] += 1
     from .. import schema
     from . import goldcols
+
     for k, v in goldcols.compile_rows(rows, root).items():
         n[f"{k}:filled"] += v
     return pa.Table.from_pylist(rows, schema=schema.SILVER_FULL), dict(sorted(n.items()))

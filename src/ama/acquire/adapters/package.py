@@ -11,6 +11,7 @@ Two search modes land a catalogue's records as rows (the index of a report syste
 Both take `snapshot_lag_hours`: a cut-off date `lag` hours before now, applied to the count and to every page
 (CKAN `metadata_created`, DSpace `dc.date.accessioned_dt`), so a portal that grows during a long fetch still adds up.
 The table's publisher count is the portal's own total; landed rows must equal it, and a repeated id fails the table."""
+
 from __future__ import annotations
 
 import hashlib
@@ -43,8 +44,11 @@ def listed(product: dict, http: Http) -> dict:
         return {}
     items = res.get("resources") or []
     r = next((x for x in items if x.get("url") == product["url"]), items[0] if items else {})
-    return {"size": r.get("size"), "modified": r.get("last_modified") or r.get("created") or res.get("metadata_modified"),
-            "name": r.get("name")}
+    return {
+        "size": r.get("size"),
+        "modified": r.get("last_modified") or r.get("created") or res.get("metadata_modified"),
+        "name": r.get("name"),
+    }
 
 
 SEARCH_MODES = ("ckan_search", "dspace_search")
@@ -88,6 +92,7 @@ def _cut(product: dict) -> str | None:
     if hours is None:
         return None
     import datetime as dt
+
     return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=float(hours))).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -100,27 +105,41 @@ def _search_tables(product: dict, http: Http) -> list[Table]:
             n, key = int(_ckan(product, http, name, 0, cut)["count"]), "id"
         else:
             n, key = int(_dspace(product, http, name, 0, 1, cut)["page"]["totalElements"]), "uuid"
-        out.append(Table(id=safe_id(name), name=spec.get("name", name), rows=n, key=key, extra={"search": name, "cut": cut}))
+        out.append(
+            Table(id=safe_id(name), name=spec.get("name", name), rows=n, key=key, extra={"search": name, "cut": cut})
+        )
     return out
 
 
 def _search_rows(product: dict, t: Table, http: Http) -> Iterator[dict]:
-    ckan, size = product["mode"] == "ckan_search", int(product.get("page_size", 1000 if product["mode"] == "ckan_search" else 100))
+    ckan, size = (
+        product["mode"] == "ckan_search",
+        int(product.get("page_size", 1000 if product["mode"] == "ckan_search" else 100)),
+    )
     name, seen, got, last = t.extra["search"], set(), 0, None
     while True:
         if ckan:
             items = _ckan(product, http, name, size, t.extra.get("cut"), last)["results"]
             back = [x[t.key] for x in items if last is not None and x[t.key] <= last]
             if back:  # the portal ignored the keyset bound: it would page forever or repeat
-                raise ValueError(f"{t.id}: the portal repeated {t.key} {back[0]} while paging (at or before the last seen, {last}); "
-                                 "the count check cannot be trusted")
+                raise ValueError(
+                    f"{t.id}: the portal repeated {t.key} {back[0]} while paging (at or before the last seen, {last}); "
+                    "the count check cannot be trusted"
+                )
             if items:
                 last = max(x[t.key] for x in items)
         else:
-            items = [o["_embedded"]["indexableObject"] for o in _dspace(product, http, name, got // size, size, t.extra.get("cut")).get("_embedded", {}).get("objects", [])]
+            items = [
+                o["_embedded"]["indexableObject"]
+                for o in _dspace(product, http, name, got // size, size, t.extra.get("cut"))
+                .get("_embedded", {})
+                .get("objects", [])
+            ]
         for x in items:
             if x[t.key] in seen:
-                raise ValueError(f"{t.id}: the portal repeated {t.key} {x[t.key]} while paging; the count check cannot be trusted")
+                raise ValueError(
+                    f"{t.id}: the portal repeated {t.key} {x[t.key]} while paging; the count check cannot be trusted"
+                )
             seen.add(x[t.key])
             yield x
         got += len(items)
@@ -133,29 +152,70 @@ def discover(product: dict, http: Http) -> list[Table]:
     if product.get("mode") in SEARCH_MODES:
         return _search_tables(product, http)
     info = listed(product, http)
-    return [Table(id=table_id(product), name=info.get("name") or product["title"], rows=None, modified=info.get("modified"),
-                  extra={"listed": info, "ext": ext_of(product)})]
+    return [
+        Table(
+            id=table_id(product),
+            name=info.get("name") or product["title"],
+            rows=None,
+            modified=info.get("modified"),
+            extra={"listed": info, "ext": ext_of(product)},
+        )
+    ]
 
 
 def fetch(product: dict, t: Table, http: Http, store=None, ladder: Ladder | None = None) -> Fetched:
     if product.get("mode") in SEARCH_MODES:
         host = urlsplit(product["url"]).netloc
-        return Fetched(rows=_search_rows(product, t, http), step=1,
-                       attempts=[{"step": 1, "how": "plain", "host": host, "ok": True, "status": 200, "note": f"{product['mode']}, paged"}])
+        return Fetched(
+            rows=_search_rows(product, t, http),
+            step=1,
+            attempts=[
+                {
+                    "step": 1,
+                    "how": "plain",
+                    "host": host,
+                    "ok": True,
+                    "status": 200,
+                    "note": f"{product['mode']}, paged",
+                }
+            ],
+        )
     pin, ext = product.get("pin"), ext_of(product)
     ladder = ladder or Ladder(http)
     if pin and store is not None:  # a pinned product never depends on step 3 or 4 succeeding that day
         data = pinned.stored(store, product["id"], pin, ext)
         if data is not None:
-            return Fetched(original=(data, ext), step=5, note="verified against the pin",
-                           attempts=[{"step": 5, "how": "pin", "host": "evidence", "ok": True, "status": None, "note": "stored object matches the pin"}])
+            return Fetched(
+                original=(data, ext),
+                step=5,
+                note="verified against the pin",
+                attempts=[
+                    {
+                        "step": 5,
+                        "how": "pin",
+                        "host": "evidence",
+                        "ok": True,
+                        "status": None,
+                        "note": "stored object matches the pin",
+                    }
+                ],
+            )
     try:
-        data, step = ladder.fetch_file(product["url"], alternatives=tuple(product.get("distributions") or ()),
-                                       start=int(product.get("access_step", 1)), tool=product.get("tool"))
+        data, step = ladder.fetch_file(
+            product["url"],
+            alternatives=tuple(product.get("distributions") or ()),
+            start=int(product.get("access_step", 1)),
+            tool=product.get("tool"),
+        )
     except HttpError:
-        raise PinNeeded(None, "no access step delivered the file and no stored object matches the pin; "
-                              "supply a copy and pin it (D83 step 5)") from None
+        raise PinNeeded(
+            None,
+            "no access step delivered the file and no stored object matches the pin; "
+            "supply a copy and pin it (D83 step 5)",
+        ) from None
     if pin and (hashlib.sha256(data).hexdigest() != pin["sha256"] or len(data) != pin["bytes"]):
-        raise ValueError(f"the file differs from the pin (sha256 {hashlib.sha256(data).hexdigest()[:12]}…, {len(data):,} bytes): "
-                         "the publisher changed it; review and re-pin in the catalogue")
+        raise ValueError(
+            f"the file differs from the pin (sha256 {hashlib.sha256(data).hexdigest()[:12]}…, {len(data):,} bytes): "
+            "the publisher changed it; review and re-pin in the catalogue"
+        )
     return Fetched(original=(data, ext), step=step, attempts=ladder.attempts)

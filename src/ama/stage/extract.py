@@ -5,6 +5,7 @@ them. Nothing is dropped here: what an extractor cannot read is reported in `ski
 
 Kinds are `string`, `int`, `float`, `bool`, `date` (see stage.py for how a value is fitted to a kind).
 """
+
 from __future__ import annotations
 
 import csv
@@ -72,7 +73,11 @@ def esri_to_geojson(g: dict) -> dict | None:
         return {"type": "MultiPoint", "coordinates": g["points"]}
     if g.get("paths"):
         paths = g["paths"]
-        return {"type": "LineString", "coordinates": paths[0]} if len(paths) == 1 else {"type": "MultiLineString", "coordinates": paths}
+        return (
+            {"type": "LineString", "coordinates": paths[0]}
+            if len(paths) == 1
+            else {"type": "MultiLineString", "coordinates": paths}
+        )
     if g.get("rings"):
         outers: list[list] = []
         holes: list[list] = []
@@ -87,7 +92,11 @@ def esri_to_geojson(g: dict) -> dict | None:
             pt = shapely.geometry.Point(h[0][0], h[0][1])
             owner = next((p for p in polys if shapely.geometry.Polygon(p[0]).contains(pt)), polys[0])
             owner.append(h)
-        return {"type": "Polygon", "coordinates": polys[0]} if len(polys) == 1 else {"type": "MultiPolygon", "coordinates": polys}
+        return (
+            {"type": "Polygon", "coordinates": polys[0]}
+            if len(polys) == 1
+            else {"type": "MultiPolygon", "coordinates": polys}
+        )
     return None
 
 
@@ -116,9 +125,14 @@ def read_service(blobs: list[bytes]) -> Extracted:
                 geoms.append(shapely.to_wkb(geom))
             else:
                 geoms.append(None)
-    return Extracted(name="", columns=None, rows=rows, ids=ids,
-                     geoms=geoms if any(g is not None for g in geoms) else None,
-                     geometry_type="/".join(sorted(types)) or None)
+    return Extracted(
+        name="",
+        columns=None,
+        rows=rows,
+        ids=ids,
+        geoms=geoms if any(g is not None for g in geoms) else None,
+        geometry_type="/".join(sorted(types)) or None,
+    )
 
 
 # --------------------------------------------------------------------------------------------------
@@ -167,12 +181,36 @@ def _unzip(data: bytes, root: pathlib.Path) -> list[pathlib.Path]:
     return files
 
 
-SIDECARS = {".dbf", ".shx", ".prj", ".cpg", ".sbn", ".sbx", ".qix", ".idx", ".dat", ".map", ".id", ".ind", ".mid", ".atx", ".fix"}
+SIDECARS = {
+    ".dbf",
+    ".shx",
+    ".prj",
+    ".cpg",
+    ".sbn",
+    ".sbx",
+    ".qix",
+    ".idx",
+    ".dat",
+    ".map",
+    ".id",
+    ".ind",
+    ".mid",
+    ".atx",
+    ".fix",
+}
 
 
-def _walk(base: pathlib.Path, files: list[pathlib.Path], tables: list[Extracted], skipped: list[Skipped], depth: int) -> None:
-    gdb_roots = sorted({base / pathlib.Path(*f.relative_to(base).parts[: i + 1]) for f in files
-                        for i, part in enumerate(f.relative_to(base).parts[:-1]) if part.lower().endswith(".gdb")})
+def _walk(
+    base: pathlib.Path, files: list[pathlib.Path], tables: list[Extracted], skipped: list[Skipped], depth: int
+) -> None:
+    gdb_roots = sorted(
+        {
+            base / pathlib.Path(*f.relative_to(base).parts[: i + 1])
+            for f in files
+            for i, part in enumerate(f.relative_to(base).parts[:-1])
+            if part.lower().endswith(".gdb")
+        }
+    )
     handled_dirs = set(gdb_roots)
     for g in gdb_roots:
         rel = g.relative_to(base).as_posix()
@@ -309,11 +347,13 @@ def _xlsx(path: pathlib.Path, name: str) -> list[Extracted]:
                 if rec is None or all(c is None or c == "" for c in rec):
                     blank += 1
                     continue
-                while len(columns) < len(rec) and any(c is not None for c in rec[len(columns):]):
+                while len(columns) < len(rec) and any(c is not None for c in rec[len(columns) :]):
                     columns.append(f"column_{len(columns) + 1}")
                 rows.append({c: _xl_value(v) for c, v in zip(columns, rec)})
             notes = {"blank_rows_skipped": blank} if blank else {}
-            out.append(Extracted(name=f"{name}/{ws.title}", columns=columns, rows=rows, expected_rows=len(rows), notes=notes))
+            out.append(
+                Extracted(name=f"{name}/{ws.title}", columns=columns, rows=rows, expected_rows=len(rows), notes=notes)
+            )
     finally:
         wb.close()
     return out
@@ -351,11 +391,25 @@ def mdb_table_names(path: pathlib.Path) -> list[str]:
 
 
 _KIND_WORDS = (
-    ("bool", "bool"), ("yes/no", "bool"), ("bit", "bool"),
-    ("datetime", "date"), ("date", "date"), ("time", "date"),
-    ("long integer", "int"), ("integer", "int"), ("byte", "int"), ("autonumber", "int"), ("int", "int"),
-    ("double", "float"), ("single", "float"), ("float", "float"), ("currency", "float"), ("numeric", "float"),
-    ("decimal", "float"), ("real", "float"), ("money", "float"),
+    ("bool", "bool"),
+    ("yes/no", "bool"),
+    ("bit", "bool"),
+    ("datetime", "date"),
+    ("date", "date"),
+    ("time", "date"),
+    ("long integer", "int"),
+    ("integer", "int"),
+    ("byte", "int"),
+    ("autonumber", "int"),
+    ("int", "int"),
+    ("double", "float"),
+    ("single", "float"),
+    ("float", "float"),
+    ("currency", "float"),
+    ("numeric", "float"),
+    ("decimal", "float"),
+    ("real", "float"),
+    ("money", "float"),
 )
 
 
@@ -385,7 +439,13 @@ def parse_schema(text: str) -> tuple[dict[str, list[tuple[str, str]]], list[dict
         tables[name] = cols
     rels: list[dict] = []
     fk = re.compile(
-        r"ALTER TABLE\s+" + ident + r"\s+ADD CONSTRAINT\s+" + ident + r"\s+FOREIGN KEY\s*\(([^)]*)\)\s*REFERENCES\s+" + ident + r"\s*\(([^)]*)\)",
+        r"ALTER TABLE\s+"
+        + ident
+        + r"\s+ADD CONSTRAINT\s+"
+        + ident
+        + r"\s+FOREIGN KEY\s*\(([^)]*)\)\s*REFERENCES\s+"
+        + ident
+        + r"\s*\(([^)]*)\)",
         re.I | re.S,
     )
     for m in fk.finditer(text):
@@ -395,8 +455,15 @@ def parse_schema(text: str) -> tuple[dict[str, list[tuple[str, str]]], list[dict
         parent = next(x for x in g[7:10] if x)
         ccols = [c.strip().strip('[]"`') for c in g[6].split(",")]
         pcols = [c.strip().strip('[]"`') for c in g[10].split(",")]
-        rels.append({"name": cname, "origin": f"{parent}.{'+'.join(pcols)}", "destination": f"{child}.{'+'.join(ccols)}",
-                     "cardinality": "1:n", "declared_by": "access"})
+        rels.append(
+            {
+                "name": cname,
+                "origin": f"{parent}.{'+'.join(pcols)}",
+                "destination": f"{child}.{'+'.join(ccols)}",
+                "cardinality": "1:n",
+                "declared_by": "access",
+            }
+        )
     return tables, rels
 
 
@@ -434,7 +501,9 @@ def parse_mdb_csv(text: str, declared: list[str] | None = None) -> tuple[list[st
 def _access(path: pathlib.Path, name: str) -> list[Extracted]:
     names = mdb_table_names(path)
     try:
-        schema_text = _mdb(["mdb-schema", "--no-indexes", "--no-comments", "--no-drop-table", "--relations", str(path), "access"])
+        schema_text = _mdb(
+            ["mdb-schema", "--no-indexes", "--no-comments", "--no-drop-table", "--relations", str(path), "access"]
+        )
         schema, rels = parse_schema(schema_text)
         names_by_table = schema_column_names(schema_text)
     except ExtractError:
@@ -442,19 +511,39 @@ def _access(path: pathlib.Path, name: str) -> list[Extracted]:
     out: list[Extracted] = []
     for tname in names:
         count = int(_mdb(["mdb-count", str(path), tname]).strip())
-        raw = _mdb([
-            "mdb-export", "-D", "%Y-%m-%d %H:%M:%S", "-T", "%Y-%m-%d %H:%M:%S", "-0", NULL_SENTINEL, "-b", "hex",
-            str(path), tname,
-        ])
+        raw = _mdb(
+            [
+                "mdb-export",
+                "-D",
+                "%Y-%m-%d %H:%M:%S",
+                "-T",
+                "%Y-%m-%d %H:%M:%S",
+                "-0",
+                NULL_SENTINEL,
+                "-b",
+                "hex",
+                str(path),
+                tname,
+            ]
+        )
         decl = schema.get(tname)
         cols, rows = parse_mdb_csv(raw, names_by_table.get(tname))
         kinds = {c: access_kind(t) for c, t in decl} if decl else None
         if kinds is not None:
             kinds = {c: kinds[c] for c in cols if c in kinds} or None
-        out.append(Extracted(
-            name=f"{name}/{tname}", columns=cols, rows=rows, kinds=kinds, text_typed=True, expected_rows=count,
-            relationships=[r for r in rels if r["destination"].split(".")[0] == tname or r["origin"].split(".")[0] == tname],
-        ))
+        out.append(
+            Extracted(
+                name=f"{name}/{tname}",
+                columns=cols,
+                rows=rows,
+                kinds=kinds,
+                text_typed=True,
+                expected_rows=count,
+                relationships=[
+                    r for r in rels if r["destination"].split(".")[0] == tname or r["origin"].split(".")[0] == tname
+                ],
+            )
+        )
     return out
 
 
@@ -499,11 +588,18 @@ def _ogr(path: pathlib.Path, name: str) -> list[Extracted]:
         gtype = info.get("geometry_type")
         if geom_col in table.column_names and gtype:
             geoms = [bytes(g) if g is not None else None for g in table.column(geom_col).to_pylist()]
-        out.append(Extracted(
-            name=f"{name}/{lname}" if multi else name, columns=cols, rows=pyrows, kinds=kinds or None,
-            expected_rows=int(info.get("features", table.num_rows)), geoms=geoms, crs=_ogr_crs(meta.get("crs") or info.get("crs")),
-            geometry_type=gtype if geoms else None,
-        ))
+        out.append(
+            Extracted(
+                name=f"{name}/{lname}" if multi else name,
+                columns=cols,
+                rows=pyrows,
+                kinds=kinds or None,
+                expected_rows=int(info.get("features", table.num_rows)),
+                geoms=geoms,
+                crs=_ogr_crs(meta.get("crs") or info.get("crs")),
+                geometry_type=gtype if geoms else None,
+            )
+        )
     return out
 
 

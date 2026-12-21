@@ -1,4 +1,5 @@
 """`ama.sync` end to end against a local server: landing, counts, skipping, determinism, failures, budgets."""
+
 import datetime as dt
 import hashlib
 import json
@@ -31,8 +32,17 @@ def run(env, adapter, now=NOW, **kw):
     p = up.product(adapter, **{"page_size": 2, "geometry_window": 4, **over})
     lines: list[str] = []
     http = Http(pause=0, backoff=0, sleep=lambda s: None)
-    r = sync.sync_product(p["id"], p, store, now=now, http=http, root=root, out=lines.append,
-                          ladder=Ladder(http, browser=lambda u, d: d.write_bytes(PKG)), **kw)
+    r = sync.sync_product(
+        p["id"],
+        p,
+        store,
+        now=now,
+        http=http,
+        root=root,
+        out=lines.append,
+        ladder=Ladder(http, browser=lambda u, d: d.write_bytes(PKG)),
+        **kw,
+    )
     return r, lines, manifest.load(p["id"], root), p
 
 
@@ -97,6 +107,7 @@ def test_a_changed_publisher_count_is_fetched_and_the_previous_count_kept(env):
     up, store, root = env
     run(env, "wfs_service")
     from acquire_server import WFS_ROWS, _wfs_rows
+
     WFS_ROWS["ns:Beta"] = _wfs_rows(4)
     try:
         r, _, m, _ = run(env, "wfs_service", now=NOW + dt.timedelta(days=1))
@@ -142,6 +153,7 @@ def test_a_budget_reached_records_partial_with_what_is_missing(env):
 
 def test_discover_only_writes_no_evidence_but_records_what_the_publisher_lists(env):
     import json
+
     up, store, root = env
     r, *_ = run(env, "arcgis_service", discover_only=True)
     assert len(r["tables"]) == 4 and not list(store.list("ama://evidence/"))
@@ -152,7 +164,9 @@ def test_discover_only_writes_no_evidence_but_records_what_the_publisher_lists(e
 def test_a_fresh_manifest_does_not_skip_a_table_whose_objects_are_absent_from_the_store_in_use(env, tmp_path):
     up, store, root = env
     run(env, "arcgis_service")
-    empty = local_layer("evidence", tmp_path / "another-empty-evidence-folder")  # a new runner: manifest committed, store empty
+    empty = local_layer(
+        "evidence", tmp_path / "another-empty-evidence-folder"
+    )  # a new runner: manifest committed, store empty
     p = up.product("arcgis_service", page_size=2, geometry_window=4)
     http = Http(pause=0, backoff=0, sleep=lambda s: None)
     r = sync.sync_product(p["id"], p, empty, now=NOW + dt.timedelta(days=1), http=http, root=root, out=lambda *_: None)
@@ -165,7 +179,9 @@ def test_objects_the_bucket_already_holds_count_as_present_so_an_unchanged_table
     run(env, "arcgis_service")
     doc = json.loads(next(root.glob("*.json")).read_text())
     held = tmp_path / "held.txt"  # what `ama.acquire.hub list` prints: one object path per line
-    held.write_text("\n".join(o["uri"].removeprefix("ama://evidence/") for t in doc["tables"].values() for o in t["objects"]))
+    held.write_text(
+        "\n".join(o["uri"].removeprefix("ama://evidence/") for t in doc["tables"].values() for o in t["objects"])
+    )
     monkeypatch.setenv("AMA_EVIDENCE_HELD", str(held))
     sync._held_paths.cache_clear()
     empty = local_layer("evidence", tmp_path / "runner-evidence-folder")
@@ -180,7 +196,9 @@ def test_a_failed_discovery_fails_the_product_and_others_continue(env):
     up, store, root = env
     p = up.product("arcgis_service", url=f"{up.url}/nowhere")
     lines = []
-    r = sync.sync_product(p["id"], p, store, http=Http(pause=0, backoff=0, retries=0, sleep=lambda s: None), root=root, out=lines.append)
+    r = sync.sync_product(
+        p["id"], p, store, http=Http(pause=0, backoff=0, retries=0, sleep=lambda s: None), root=root, out=lines.append
+    )
     assert r["status"] == "failed" and "discovery failed" in lines[0]
 
 
@@ -190,8 +208,15 @@ def test_a_discovery_that_fails_in_transport_is_tried_again_after_the_waits(env)
     up.arc_down = 2
     p = up.product("arcgis_service", discovery_waits=[60, 120])
     lines, slept = [], []
-    r = sync.sync_product(p["id"], p, store, http=Http(pause=0, backoff=0, retries=0, sleep=lambda s: None), root=root,
-                          out=lines.append, sleep=slept.append)
+    r = sync.sync_product(
+        p["id"],
+        p,
+        store,
+        http=Http(pause=0, backoff=0, retries=0, sleep=lambda s: None),
+        root=root,
+        out=lines.append,
+        sleep=slept.append,
+    )
     assert r["status"] == "complete" and slept == [60.0, 120.0]
     assert sum("trying again" in x for x in lines) == 2
 
@@ -201,8 +226,15 @@ def test_a_discovery_still_failing_after_the_waits_fails_the_product(env):
     up.arc_down = 3
     p = up.product("arcgis_service", discovery_waits=[1, 2])
     lines, slept = [], []
-    r = sync.sync_product(p["id"], p, store, http=Http(pause=0, backoff=0, retries=0, sleep=lambda s: None), root=root,
-                          out=lines.append, sleep=slept.append)
+    r = sync.sync_product(
+        p["id"],
+        p,
+        store,
+        http=Http(pause=0, backoff=0, retries=0, sleep=lambda s: None),
+        root=root,
+        out=lines.append,
+        sleep=slept.append,
+    )
     assert r["status"] == "failed" and slept == [1.0, 2.0] and "discovery failed, HttpError" in lines[-1]
 
 
@@ -217,12 +249,15 @@ def test_a_type_that_declares_no_fields_gets_the_fields_seen_in_its_rows(env):
     up.wfs_nofields = True
     r, _, m, _ = run(env, "wfs_service", product={"keys": {"ns_Alpha": "code", "ns_Beta": "code"}})
     t = m["tables"]["ns_Alpha"]
-    assert t["fields"] == [] and t["fields_observed"] == [{"name": "code", "types": ["integer"]}, {"name": "label", "types": ["string"]}]
+    assert t["fields"] == [] and t["fields_observed"] == [
+        {"name": "code", "types": ["integer"]},
+        {"name": "label", "types": ["string"]},
+    ]
 
 
 def test_repeating_ids_without_a_declared_key_fail_the_table(env):
     up, *_ = env
-    up.wfs_nofields = True   # no declared fields, so no key can be found by name
+    up.wfs_nofields = True  # no declared fields, so no key can be found by name
     up.wfs_dupes = True
     r, _, m, _ = run(env, "wfs_service")
     assert r["status"] == "failed" and "repeat" in m["failed"]["ns_Alpha"] and not m["tables"]
@@ -238,14 +273,24 @@ def test_declared_key_allows_the_ids_to_be_trusted_to_the_server(env):
 def test_when_no_access_step_works_the_product_reports_a_pinned_copy_is_needed_and_the_run_continues(env):
     import hashlib
     from acquire_server import PKG
+
     up, *_ = env
     pin = {"sha256": hashlib.sha256(PKG).hexdigest(), "bytes": len(PKG)}
     p = up.product("package", pin=pin)
     from ama.acquire.ladder import HttpError
+
     lines = []
     http = Http(pause=0, backoff=0, sleep=lambda s: None)
-    r = sync.sync_product(p["id"], p, env[1], now=NOW, http=http, root=env[2], out=lines.append,
-                          ladder=Ladder(http, browser=lambda u, d: (_ for _ in ()).throw(HttpError(403, "refused"))))
+    r = sync.sync_product(
+        p["id"],
+        p,
+        env[1],
+        now=NOW,
+        http=http,
+        root=env[2],
+        out=lines.append,
+        ladder=Ladder(http, browser=lambda u, d: (_ for _ in ()).throw(HttpError(403, "refused"))),
+    )
     m = manifest.load(p["id"], env[2])
     assert (r["pin_needed"], r["status"], r["failed"]) == (True, "partial", 0)
     assert m["missing"]["file"].startswith("pinned copy needed") and any("pinned copy needed" in x for x in lines)
@@ -254,18 +299,24 @@ def test_when_no_access_step_works_the_product_reports_a_pinned_copy_is_needed_a
 def test_an_owner_supplied_copy_is_stored_only_when_it_matches_the_pin(env):
     import hashlib
     from acquire_server import ALT
+
     up, store, _ = env
     good = up.product("package", pin={"sha256": hashlib.sha256(ALT).hexdigest(), "bytes": len(ALT)})
-    uri = sync.store_pinned_copy(good["id"], good, f"{up.url}/pkg/alt.zip", store, Http(pause=0, backoff=0, sleep=lambda s: None))
+    uri = sync.store_pinned_copy(
+        good["id"], good, f"{up.url}/pkg/alt.zip", store, Http(pause=0, backoff=0, sleep=lambda s: None)
+    )
     assert store.read(uri) == ALT
     bad = up.product("package", pin={"sha256": "0" * 64, "bytes": 1})
     with pytest.raises(SystemExit, match="does not match the pin"):
-        sync.store_pinned_copy("xx_test_bad", bad, f"{up.url}/pkg/alt.zip", store, Http(pause=0, backoff=0, sleep=lambda s: None))
+        sync.store_pinned_copy(
+            "xx_test_bad", bad, f"{up.url}/pkg/alt.zip", store, Http(pause=0, backoff=0, sleep=lambda s: None)
+        )
     assert not store.exists(f"ama://evidence/xx_test_bad/{'0' * 64}.zip")
 
 
 def test_the_hub_list_action_prints_one_object_path_per_line(monkeypatch, capsys):
     from ama.acquire import hub
+
     monkeypatch.setattr(hub, "held_paths", lambda bucket: ["a/1.zip", "b/t/2.ndjson.zst"])
     assert hub.main(["list", "owner/bucket"]) == 0
     assert capsys.readouterr().out.split() == ["a/1.zip", "b/t/2.ndjson.zst"]

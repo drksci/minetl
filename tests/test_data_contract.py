@@ -1,6 +1,7 @@
 """Acceptance tests for committed data. They run over EVERY source in the catalogue, so
 adding a source needs no new test code: if these pass, the source meets the contract in
 docs/SPEC.md. Do not weaken or skip these to make a source pass; fix the source."""
+
 import glob
 import os
 
@@ -12,8 +13,21 @@ from ama import config, schema
 
 SOURCES = config.sources()
 REQUIRED_KEYS = {
-    "title", "publisher", "country", "admin1", "priority", "kind", "url", "native_id", "buckets",
-    "crs", "cadence", "licence", "licence_url", "attribution", "redistribute",
+    "title",
+    "publisher",
+    "country",
+    "admin1",
+    "priority",
+    "kind",
+    "url",
+    "native_id",
+    "buckets",
+    "crs",
+    "cadence",
+    "licence",
+    "licence_url",
+    "attribution",
+    "redistribute",
 }
 ENUMS = {"status": set(schema.STATUS), "working_type": set(schema.WORKING_TYPE)}
 MAX_FILE_BYTES = 25 * 1024 * 1024
@@ -114,8 +128,15 @@ def test_every_enum_value_is_mapped(sid):
         if spec.get("op") != "map":
             continue
         col = spec["from"]
-        seen = {r[0] for r in duckdb.execute(f"SELECT DISTINCT trim(\"{col}\") FROM read_parquet('{g}') WHERE \"{col}\" IS NOT NULL").fetchall()}
-        assert seen <= set(m["maps"][spec["map"]]), f"{name}: unmapped source values {sorted(seen - set(m['maps'][spec['map']]))}"
+        seen = {
+            r[0]
+            for r in duckdb.execute(
+                f'SELECT DISTINCT trim("{col}") FROM read_parquet(\'{g}\') WHERE "{col}" IS NOT NULL'
+            ).fetchall()
+        }
+        assert seen <= set(m["maps"][spec["map"]]), (
+            f"{name}: unmapped source values {sorted(seen - set(m['maps'][spec['map']]))}"
+        )
 
 
 def test_gold_contract():
@@ -134,7 +155,9 @@ def test_gold_contract():
         ids = t["ama_id"].to_pylist()
         assert ids == sorted(set(ids))
         all_ids += ids
-        for status, is_legacy, sources, licences in zip(*(t[c].to_pylist() for c in ("status", "is_legacy", "sources", "licences"))):
+        for status, is_legacy, sources, licences in zip(
+            *(t[c].to_pylist() for c in ("status", "is_legacy", "sources", "licences"))
+        ):
             assert status in schema.STATUS and is_legacy == (status in schema.LEGACY_STATUS)
             assert sources and licences, "every gold row must carry its sources and licences"
     assert len(all_ids) == len(set(all_ids))
@@ -170,7 +193,10 @@ def test_licence_bibliography_entry(sid):
     allowed = {"attribution", "share-alike", "non-commercial", "no-derivatives"}
     assert set(src["licence_conditions"]) <= allowed
     # Restrictive sources must not be mixed into the permissive committed layers.
-    assert not {"non-commercial", "no-derivatives", "share-alike"} & set(src["licence_conditions"]) or not src["redistribute"]
+    assert (
+        not {"non-commercial", "no-derivatives", "share-alike"} & set(src["licence_conditions"])
+        or not src["redistribute"]
+    )
 
 
 def test_generated_licence_files_are_current():
@@ -197,6 +223,8 @@ def test_gold_points_and_extent():
     for name, cond in (("legacy", "is_legacy AND country IS NOT NULL"), ("all", "country IS NOT NULL")):
         pts = json.loads((gold / index["points"][name]["path"]).read_text())
         (expected,) = duckdb.execute(f"SELECT count(*) FROM read_parquet('{files}') WHERE {cond}").fetchone()
-        assert pts["n"] == index["points"][name]["n"] == expected == len(pts["id"]) == len(pts["lon"]) == len(pts["lat"])
+        assert (
+            pts["n"] == index["points"][name]["n"] == expected == len(pts["id"]) == len(pts["lon"]) == len(pts["lat"])
+        )
         assert pts["id"] == sorted(pts["id"])
         assert x0 <= min(pts["lon"]) and max(pts["lon"]) <= x1 and y0 <= min(pts["lat"]) and max(pts["lat"]) <= y1
