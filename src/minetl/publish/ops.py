@@ -24,8 +24,9 @@ from minetl.publish.layout import HOME_PREFIX, lease_key
 
 LEASE_TTL = timedelta(hours=2)
 MANIFEST = ".manifest.json"
-# Never persisted: caches that are cheap to rebuild, and the staged inputs the bucket holds under `staged/`.
-EXCLUDE = ("work/*", "staged/*", "*.part")
+# What the Job persists: the folders it owns. A working root may be shared with other commands (captures, caches,
+# staged inputs), and those are never the Job's to send.
+OWNED = ("source", "harmonised", "registry", "ids", "derived", "state", "runs", "quarantine", "_cache")
 
 
 class LeaseHeldError(MinetlError):
@@ -64,7 +65,7 @@ def _local_files(directory: Path) -> dict[str, Path]:
     found: dict[str, Path] = {}
     for p in sorted(directory.rglob("*")):
         rel = p.relative_to(directory).as_posix()
-        if p.is_file() and not any(fnmatch.fnmatch(rel, pattern) for pattern in EXCLUDE):
+        if p.is_file() and rel.split("/", 1)[0] in OWNED and not fnmatch.fnmatch(rel, "*.part"):
             found[rel] = p
     return found
 
