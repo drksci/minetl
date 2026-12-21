@@ -15,16 +15,21 @@ stages:
     facets: [dossier/document_figures]
   - id: survey
     facets: [dossier/document_survey]
+  - id: ground  # before the plans: a plan's ties may name the ground marks
+    facets: [dossier/surface_reading]
   - id: read
     facets: [dossier/document_digest, dossier/plan_digitise]
-  - id: ground
-    facets: [dossier/surface_reading]
   - id: synthesis
-    facets: [dossier/workings_synthesis, dossier/history]
+    facets: [dossier/plan_placement, dossier/workings_synthesis, dossier/history]
   - id: figures
     figures:
       documents: [dossier/plan_digitise, dossier/document_digest]
       imagery: {from: dossier/surface_reading, products: imagery/terrain_products, paths: products, match: point, kinds: [rgb, lrm], window_m: 250}
       sheets: {from: dossier/workings_synthesis, sources: dossier/document_triage, notice: "Abandoned mine workings are dangerous. Do not enter."}
+  - id: scene   # the workings as the site scene's enhancements: the next edition's terrain/site_scene merges them
+    scene:
+      from: dossier/workings_synthesis
+      table: derived/terrain/site_scene_enhanced/site_scene_enhanced
+      rules: {plan_placement: "digitised plans placed on the ground by a least-squares fit of their ties, residuals kept"}
   - id: assemble
     facets: [dossier/site_dossier]

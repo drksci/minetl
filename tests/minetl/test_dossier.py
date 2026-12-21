@@ -513,3 +513,35 @@ def test_blobs_are_pushed_once_and_addressed_by_hash_alone() -> None:
     assert verify(lambda url: 404, "https://x/blobs/", blobs) == [f"{sha}.svg"]
     with pytest.raises(Exception, match="not a blob address"):
         blob_path("zz", "svg")
+
+
+def test_plans_are_placed_by_a_least_squares_fit_of_their_ties_and_chain_to_sections() -> None:
+    import math
+
+    from minetl.facets.dossier.placement import _Known, place_site
+
+    # a plan drawn 30 degrees off north, in metres, tied at three points; the true ground points are known
+    rot = math.radians(30)
+
+    def ground(x: float, y: float) -> tuple[float, float]:
+        return (math.cos(rot) * x - math.sin(rot) * y + 5, math.sin(rot) * x + math.cos(rot) * y - 3)
+
+    known = _Known({"o1": ground(0, 0), "o2": ground(100, 0)}, {"g1": ground(0, 50)})
+    plan = {"id": "p1", "frame": "plan", "scale": "1:500", "confidence": 1.0, "bearing_deg": None,
+            "ties": [{"plan": [0, 0], "ref": "opening:o1"}, {"plan": [100, 0], "ref": "opening:o2"},
+                     {"plan": [0, 50], "ref": "mark:g1"}],
+            "elements": [{"id": "shaft", "kind": "shaft", "path": [[0, 0, 0], [0, 0, -120]], "confidence": 0.9},
+                         {"id": "d1", "kind": "drive", "path": [[0, 0, -60], [40, 0, -60]], "confidence": 0.8}]}  # fmt: skip
+    section = {"id": "s1", "frame": "long_section", "scale": "1:1000", "confidence": 1.0, "bearing_deg": 90,
+               "ties": [{"plan": [10, 0], "ref": "element:p1/shaft"}],
+               "elements": [{"id": "l2", "kind": "level", "path": [[10, -90], [60, -90]], "confidence": 0.7}]}  # fmt: skip
+    lonely = {"id": "x", "frame": "plan", "scale": "?", "confidence": 1.0, "ties": [],
+              "elements": [{"id": "e", "kind": "stope", "path": [[0, 0]], "confidence": 0.5}]}  # fmt: skip
+    rows = {(r["plan_id"], r["element_id"]): r for r in place_site([section, plan, lonely], known, "S")}
+    shaft = rows[("p1", "shaft")]
+    assert shaft["method"] == "rigid" and shaft["n_ties"] == 3 and shaft["rms_m"] < 0.01
+    assert json.loads(shaft["path"])[0] == pytest.approx([5.0, -3.0, 0.0], abs=0.01)
+    assert json.loads(rows[("p1", "d1")]["path"])[1][:2] == pytest.approx(list(ground(40, 0)), abs=0.01)
+    level = rows[("s1", "l2")]  # placed through the plan's shaft, after the plan: x along 90 degrees, z kept
+    assert level["placed"] and json.loads(level["path"])[1] == pytest.approx([55.0, -3.0, -90.0], abs=0.01)
+    assert not rows[("x", "e")]["placed"] and "0 usable tie" in rows[("x", "e")]["reason"]

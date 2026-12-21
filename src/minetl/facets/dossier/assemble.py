@@ -169,7 +169,9 @@ def site_dossier(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                           "of all workings, one for each level, a long section and a cross section.")  # fmt: skip
         if figures:
             items = [{k: f.get(k) for k in ("figure_urn", "sha256", "kind", "caption", "document_urn", "file_urn", "page",
-                      "plan_ids", "scale", "source_id", "licence", "attribution", "width", "height")}
+                      "plan_ids", "scale", "source_id", "licence", "attribution", "width", "height",
+                      "thumb_sha256", "display_sha256")}
+                     | ({"markup": json.loads(str(f["markup"]))} if f.get("markup") else {})
                      | {"path": str(f.get("store") or "").split(":", 1)[-1] or None}
                      for f in figures if f.get("destination") == "public"]  # fmt: skip
             if items:

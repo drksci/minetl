@@ -2,14 +2,15 @@
 # to choose the pages worth reading and the plans and sections worth digitising, before the whole thing is read.
 id: document_survey
 group: dossier
-version: "1"
+version: "2"
 title: First-pages survey of a kept document
 inputs:
   - {name: sites, table: registry/sites}
   - {name: prompt, catalogue: minetl/prompts/dossier/document_survey.yaml}
   - {name: triage, facet: dossier/document_triage}
   - {name: fetched, table: blobs/derived/dossier/fetched_files}
-depends_on: [dossier/document_triage]
+  - {name: figures, facet: dossier/document_figures}
+depends_on: [dossier/document_triage, dossier/document_figures]
 executors:
   - kind: infer
     name: work_item
@@ -21,6 +22,8 @@ executors:
       site_columns: [site_id, name, depth_m, primary_commodity_code]
       context:
         files: {binding: fetched, match: {document_urn: item_id}, columns: [file_urn, name, media_type, pages, bytes]}
+        # the rule scan's tag of every page: kind, the rule that decided it, scale and grid found; needs_model where no rule was sure
+        page_tags: {binding: figures, match: {document_urn: item_id}, columns: [file_urn, page, kind, kind_basis, features, scale_text, needs_model]}
       attachments: {binding: fetched, match: {document_urn: item_id}, first: 2, max: 14, label: "{name}: page {page} of {pages} (file {file_urn})"}
       explode: reads
       item_field: file_urn

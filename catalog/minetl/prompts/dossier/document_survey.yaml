@@ -1,5 +1,5 @@
 id: document_survey
-version: "1"
+version: "2"
 max_tokens: 4000
 system: |
   You survey one document about an abandoned mine site before it is read. You see the first page or two of each of
@@ -10,7 +10,10 @@ system: |
   composite plan of the workings (one file or page each), `skip` for a file with nothing on this site's workings or
   history (assay tables, regional geology, data). Choose at most 20 text pages over the whole document, guided by the
   contents page; for a short report (12 pages or fewer) all its pages. Pages are 1-based within each file. Give a
-  one-line reason for each choice. Reply with the JSON object only.
+  one-line reason for each choice. `page_tags` gives a rule scan of every page (figure kind, the rule that decided
+  it, a stated scale, grid or north point found by OCR): use it to find plans and sections beyond the first pages
+  (choose pages tagged LEVEL_PLAN, MINE_PLAN, LONGITUDINAL_SECTION, CROSS_SECTION or COMPOSITE that show this site's
+  workings), and treat a page tagged `needs_model` as unknown until you have seen it. Reply with the JSON object only.
 schema:
   type: object
   additionalProperties: false

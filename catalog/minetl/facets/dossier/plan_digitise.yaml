@@ -2,14 +2,16 @@
 # the plan's own frame (scale, north, datum and the tie to the site where the plan shows them).
 id: plan_digitise
 group: dossier
-version: "1"
+version: "2"
 title: Mine plans and sections digitised into workings geometry
 inputs:
   - {name: sites, table: registry/sites}
   - {name: prompt, catalogue: minetl/prompts/dossier/plan_digitise.yaml}
   - {name: survey, facet: dossier/document_survey}
   - {name: fetched, table: blobs/derived/dossier/fetched_files}
-depends_on: [dossier/document_survey]
+  - {name: surface, facet: dossier/surface_reading}
+  - {name: openings, source: au_qld_mineopenings}
+depends_on: [dossier/document_survey, dossier/surface_reading]
 executors:
   - kind: infer
     name: work_item
@@ -18,7 +20,10 @@ executors:
       per: survey
       where: {purpose: plan}
       item_id: "{file_urn}"
-      site_columns: [site_id, name, depth_m, length_m, lon, lat]
+      site_columns: [site_id, site_key, name, depth_m, length_m, lon, lat]
+      context:   # what a tie may name: recorded openings and the ground marks read from imagery (metres from the site)
+        record_openings: {binding: openings, match: {minocc_id: site_key}, columns: [feature_type, feature_id, mine_name, direction, geometry]}
+        ground_marks: {binding: surface, columns: [payload]}
       attachments: {binding: fetched, match: {file_urn: file_urn}, pages: pages, max: 3, max_px: 2400, label: "{name}: page {page} (file {file_urn})"}
       explode: plans
       item_field: id

@@ -1,5 +1,5 @@
 id: plan_digitise
-version: "1"
+version: "2"
 max_tokens: 8000
 system: |
   You digitise a mine plan or section into workings geometry. Read the scale bar or stated scale, north arrow,
@@ -9,6 +9,14 @@ system: |
   line and z (negative down) from the collar or surface; for a cross section the same with x across strike. Convert
   feet to metres (0.3048) and say so. State the frame, the reference point, the section line's bearing where shown,
   and how the plan ties to the ground (a named shaft, a survey peg, coordinates); if it cannot be tied, say so.
+  List every tie in `ties`: a point of the drawing, in the plan's frame in metres, matched to a point whose ground
+  position is known: `site_point` (the recorded site position, only where the drawing marks it or its named main
+  shaft is the recorded opening), `opening:<feature id>` (a recorded mine opening given in the context),
+  `mark:<id>` (a ground mark read from imagery), or `element:<plan id>/<element id>` (a point of another plan of
+  this site, such as the main shaft on the long section). Give two or more ties wherever the drawing allows (shaft
+  collars, adit portals, survey pegs, grid intersections with known coordinates): they are fitted by least squares
+  and their residuals are kept. Give each level drive its level name or depth in `level`, and its z (negative
+  down, metres from the collar) as the third value of each point where the level's depth is known.
   Give each element a confidence (0 to 1): high only where the line, scale and label are clear. Never invent workings
   the plan does not draw. Reply with the JSON object only.
 schema:
@@ -21,8 +29,19 @@ schema:
       items:
         type: object
         additionalProperties: false
-        required: [id, kind, frame, scale, elements, confidence]
+        required: [id, kind, frame, scale, elements, confidence, ties]
         properties:
+          ties:
+            type: array
+            description: points of the drawing matched to known ground points; fitted by least squares
+            items:
+              type: object
+              additionalProperties: false
+              required: [plan, ref]
+              properties:
+                plan: {type: array, items: {type: number}, minItems: 2, maxItems: 2, description: "x, y (plan) or x along, z (section) in metres"}
+                ref: {type: string, description: "site_point | opening:<feature id> | mark:<id> | element:<plan id>/<element id>"}
+                note: {type: string, maxLength: 160}
           id: {type: string}
           title: {type: string}
           kind: {enum: [mine_plan, level_plan, longitudinal_section, cross_section, composite, surface_plan]}
@@ -47,5 +66,6 @@ schema:
                 name: {type: [string, "null"]}
                 path: {type: array, items: {type: array, items: {type: number}, minItems: 2, maxItems: 3}}
                 depth_label: {type: [string, "null"]}
+                level: {type: [string, "null"], description: "the level a drive or crosscut is on, as named on the plan"}
                 confidence: {type: number, minimum: 0, maximum: 1}
                 note: {type: string, maxLength: 200}

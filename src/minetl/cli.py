@@ -451,7 +451,15 @@ def blobs_push(
         file = root / "blobs" / bucket / path
         return Blob(str(r["sha256"]), path.rsplit(".", 1)[-1], file.read_bytes)
 
-    blobs = [blob(r) for r in rows]
+    def variants(r: dict[str, object]) -> list[Blob]:  # the thumbnail and display WebPs beside a figure
+        out: list[Blob] = []
+        for name in ("thumb", "display"):
+            if r.get(f"{name}_sha256") and r.get(f"{name}_store"):
+                bucket, _, path = str(r[f"{name}_store"]).partition(":")
+                out.append(Blob(str(r[f"{name}_sha256"]), "webp", (root / "blobs" / bucket / path).read_bytes))
+        return out
+
+    blobs = [b for r in rows for b in (blob(r), *variants(r))]
     result = push(HfBlobs(os.environ.get("HF_TOKEN")), config.blobs, blobs, f"blobs: {len(blobs)} dossier figures")
     typer.echo(f"{config.blobs}: wanted={result.wanted} added={result.added}")
 

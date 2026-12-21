@@ -124,6 +124,7 @@ def wire(
                 read_root=runner.read_root,
                 read_file=files.get,
                 licence_of=lambda s: (infos[s].licence, infos[s].attribution) if s in infos else (None, None),
+                write_root=runner.write_root,
             )
         )
     budgets_path = catalog / "minetl" / "budgets.yaml"
