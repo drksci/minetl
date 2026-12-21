@@ -132,3 +132,42 @@ def test_the_same_inputs_give_the_same_bytes():
     a = _run(_sites(), _features([("SHAFT", LON, LAT)]), _flags(shaft=True))
     b = _run(_sites(), _features([("SHAFT", LON, LAT)]), _flags(shaft=True))
     assert a == b
+
+
+def test_a_procedural_run_withholds_the_ai_port():
+    from minetl.facets.terrain.scene import _NoModel
+
+    seen = []
+
+    class Port:
+        def __getattr__(self, name):
+            seen.append(name)
+            raise AssertionError("the AI port was called")
+
+    ctx = RunContext(facet="terrain/site_scene", catalog_dir=Path("."), now=datetime(2026, 12, 22, tzinfo=UTC), ai=Port(),
+                     params={"subject": "s"})  # fmt: skip
+    import minetl.facets.terrain.scene as scene
+
+    captured = {}
+    real = scene.SceneBuilder
+
+    class Spy(real):
+        def __init__(self, c, inputs):
+            captured["ai"] = c.ai
+            raise StopIteration
+
+    scene.SceneBuilder = Spy
+    try:
+        try:
+            scene.site_scene(ctx, {})
+        except StopIteration:
+            pass
+    finally:
+        scene.SceneBuilder = real
+    assert isinstance(captured["ai"], _NoModel) and not seen
+    try:
+        captured["ai"].complete
+    except RuntimeError as e:
+        assert "procedural" in str(e)
+    else:
+        raise AssertionError("the stand-in let a call through")
