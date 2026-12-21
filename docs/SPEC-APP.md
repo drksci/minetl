@@ -34,6 +34,11 @@ CLI). API drift already met is listed in `spike/tanstack/README.md`.
 
 ## 2. URLs (D69, D71)
 
+> **Proposed successor (2026-12-21, D152, not built):** the single-segment `/dossier-ama…` URLs are replaced by
+> three products under `drksci.com/dossier/`: `minetl` (the data product), `stope` (the explorer) and `mines`
+> (index and site pages). Routes and the redirect table are in [SPEC-DEPLOY.md](SPEC-DEPLOY.md) section 8.
+
+
 | URL | Rendered | Access |
 |---|---|---|
 | `/dossier-ama` | prerendered `dossier-ama.html` | public |

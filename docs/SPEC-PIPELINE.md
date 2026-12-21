@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D151 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D152 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -567,6 +567,13 @@ at all, only added to.
 
 A reader who wants the evidence goes to the first three rows; a reader who wants answers goes to
 the rest, and every materialised row says which raw objects and which catalogue version it came from.
+
+**The estate's own site: minetl (D152).** The pipeline and this estate are one product, named
+**minetl**, at `drksci.com/dossier/minetl`: status, dataset and table cards, facet cards, the
+ontology, sources, licences. Every card on the Hub says "part of minetl" and links there, and
+minetl links to every repository and bucket. Repository ids stay as the naming rule gives them. The
+explorer is `drksci.com/dossier/stope` and the reader `drksci.com/dossier/mines`; routes, redirects
+and what is built when are in SPEC-DEPLOY section 8. Slice 1 builds only a minimal minetl page.
 
 ### 6.1 Repositories
 

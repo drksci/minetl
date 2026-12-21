@@ -1,7 +1,7 @@
 # Backlog: the pipeline, the estate, enrichment and modelling
 
 One prioritised list for everything designed in [SPEC-PIPELINE.md](SPEC-PIPELINE.md) (decisions D91
-to D151). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
+to D152). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
 section 15.1 and the enrichment order in 15.3. [ROADMAP.md](../ROADMAP.md) stays the board for the
 whole project and points here for this work.
 
@@ -40,6 +40,7 @@ progress.** Nothing else has started.
 | 7 | S1.4c (VF1 first part) derived values and fill rates | fill-rate table in the status | 5 | M | Sonnet medium; Opus reviews rules | designed | rules tested and versioned; no source value overwritten |
 | 8 | S1.5 (PP6, PP7, PP8) the Job, lease, state, bootstrap, bundle on push; first public edition; weekly schedule; badge, Discussion | **the public dataset `drksci/ama`** with its viewer, badge and status | 4, 5, 6 | L | Sonnet medium; lead runs the first edition | designed | reach test; every config valid in the viewer; a second run does nothing |
 | 9 | S1.6 (PP8, PP9 site build) `ama deploy` with local `wrangler` (D150) | **drksci.com built from the Hub edition**, with the edition id on the page | 8 | M | Sonnet medium | designed | preview equals the git-built site; no new edition means one conditional request; no Cloudflare secret on the Hub |
+| 9a | MN1 minimal `/dossier/minetl` (D152) | **drksci.com/dossier/minetl**: status, two dataset cards, the `au_qld_minocc` table cards | 8, 9 | S | Sonnet medium | designed | generated from the edition manifests; linked from the Hub cards |
 | 10 | S1.6b (TS1 first part) Irvinebank test and report page | **the first test report** on the preview site, linked from the status table | 8 | M | Sonnet medium; Opus designs the page | designed | three sites shown; everything not yet due listed as missing with its task |
 | 11 | S1.7 slice acceptance | two clean scheduled runs | 9, 10 | S | lead | designed | forced failure keeps last good; forced registry fall is `held`; cost in COSTS.md |
 
@@ -53,6 +54,8 @@ progress.** Nothing else has started.
 | 15 | Slice 5 `au_qld_am` (hub_staged, PP4), NM1 bucket move, RD1 layers 62, 44, 60, 14, 25 | the originals bucket public as `drksci/ama`; new layers in the report | 14 | L | Sonnet medium; lead reviews | designed | object hashes equal before and after; layer counts of the fixture |
 | 16 | Slices 6 to 8 `au_qld_am_ugw`, `au_qld_coal`, `au_qld_minocc_db`; stage, model and views in the Job; RD1 cross-layer identity | `views/` built by the Job; Great Southern's nine openings counted once | 15 | L | Sonnet medium | designed | fixture's physical-opening counts |
 | 17 | GR1 mine groups | **a page for the Governor Norman group** listing its members' workings | 16 | M | Opus high designs; Sonnet medium | designed | three groups of the fixture, members with method and confidence |
+| 17a | RT1 explorer to `/dossier/stope`, with its redirects | the explorer at its new address; old links still work | 16 | S | Sonnet medium | designed | redirect rows tested in the fast tier; VIP paths covered by Access |
+| 17b | RT2 reader to `/dossier/mines`, site permalinks, sitemaps, the rest of the redirects | index and site pages at their new address | 17, 17a | M | Sonnet medium; lead reviews redirects | designed | every old URL one 301 hop; no `dossier-ama` outside the redirect table |
 | 18 | Slices 9 to 19, one source each | each source live in turn | 16 | L in all | Sonnet medium | designed | per slice: live equals imported or explained; two clean runs |
 | 19 | ON1 deterministic vocabulary and mapping proposer; names-only fields table | a proposal resolved without a person, in the status | 18 | M | Opus high designs checks; Sonnet medium | designed | replay on recorded history, with the share a person agrees with |
 | 20 | Slice 20 (PP9) `data/` out of git; `sync.yml`, `model.yml`, `fetch.py` retired | a smaller repository; nothing else changes | 18 | M | Sonnet medium; lead reviews | designed | site identical from the same data; suite passes without `data/` |
@@ -164,5 +167,6 @@ progress.** Nothing else has started.
 | Professional engineering, fast tests | D147 | 23 | 2 (durations and markers), then every item | the list of slow tests waits for item 2's run |
 | No legacy flag; status from the ontology | D148 | 15.1 | 2a | SPEC.md still names `is_legacy` until LG1 edits it |
 | Estate framed as raw and materialised | D149 | 6.0 | 4 (cards state the kind), 8 | the edition must record the catalogue version: checked in item 4 |
+| Three products: minetl, stope, mines | D152 | 6 (estate links); SPEC-DEPLOY 8 | 9a, 17a, 17b; minetl pages with 19, 23 | reverses D63 and D69 for AMA; Goldspur's URLs undecided; route patterns not dry-run |
 | Efficient and pragmatic | D141 | 21 | deferrals: 21, 32, 37, 54 | changed-shard upload on deploy not designed |
 | Specified and backlogged | D144 | 15, this file | all | OS1's OpenSpec tree is not generated from this file |

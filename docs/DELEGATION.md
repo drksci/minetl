@@ -895,6 +895,16 @@ self-hosted runner workflow that calls it. Done when: a new edition is deployed 
 with the git-built site, then to production; a second run with no new edition makes one conditional
 request and stops; a `held` edition is refused; no Cloudflare secret exists on Hugging Face.
 
+**MN1, RT1, RT2: the three products (D152).** Read SPEC-DEPLOY section 8. **MN1** (with S1.6; Sonnet medium;
+small): the build script takes `--base`; a static `/dossier/minetl` generated from the edition's manifests:
+status of every source, dataset cards for `drksci/ama` and `ama-sources`, table cards for `au_qld_minocc`;
+its own Worker and route; the Hub cards link to it. Nothing else on minetl. **RT1** (small): the explorer
+at `/dossier/stope`, its rows of `apps/web/redirects.yaml`, the Access policy for the VIP paths checked
+first. **RT2** (medium): the reader at `/dossier/mines`, site permalinks at `/dossier/mines/site/…`,
+sitemaps, canonical links, `url` columns and Hub cards updated, the remaining redirect rows. Done for
+RT1 and RT2: every row of the table tested in the fast tier, one hop, query string kept, unknown path
+404; no reference to `dossier-ama` left outside the redirect table and history.
+
 **Facets (D151).** Read SPEC-PIPELINE section 24. EN1 builds `src/ama/facets/runner.py` and the schema of
 `catalog/facets/*.yaml` (a Pydantic model), with the two worked facets, a DAG test and the rename of the
 explorer's `facet:` key to `filter`. Every later task that the briefs call a routine, stream, derivation

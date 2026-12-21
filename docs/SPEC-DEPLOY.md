@@ -277,3 +277,96 @@ application configuration.
 3. `site/` contains no absolute `/...` or `http://localhost` URL (a grep test).
 4. On the preview URL a `Range` request for a Parquet file returns 206.
 5. Screenshots at 1280 and 390 px in both themes, compared by eye with a drksci page.
+
+## 8. Three products under `drksci.com/dossier/` (D152, 2026-12-21; proposed, not built)
+
+The owner: "split out these dossiers -- the data product (everything in HF) goes under
+drksci.com/dossier/minetl, and we just show status and dataset / table cards there, facets etc.; the
+explorer becomes /dossier/stope, and the index pages / other project become /dossier/mines or
+something -- spec and doc it, but only build what's required to produce progress now".
+
+This replaces, for these three products, the rule of D63 and D69 that every page is one hyphenated
+segment with no nested path. That is a reversal of a recorded owner decision and is stated here as
+such; SPEC-PERMALINKS section 1 carries a pointer. Goldspur's `/dossier-goldspur-…` pages are not
+covered by the owner's words and are left as they are until the owner says.
+
+### 8.1 Products and routes
+
+| Product | Prefix | What it is | Rendering |
+|---|---|---|---|
+| **minetl** | `/dossier/minetl` | the data product: the pipeline and the Hugging Face estate | static, generated from edition manifests and the catalogue at build |
+| **stope** | `/dossier/stope` | the explorer: today's map and filter rail | static shell, application in the browser |
+| **mines** | `/dossier/mines` | the atlas reader: index pages, site pages, dossiers | index pages prerendered; site pages by the Worker on request, as today |
+
+On the name `mines`: the naming rule (plural noun for what is inside) gives `mines`, and it is kept.
+`atlas` was considered, as the project's own word, and not chosen: `mines` says what a reader finds.
+
+| Route | Page |
+|---|---|
+| `/dossier/minetl` | status: latest edition, each source, each Job, badges |
+| `/dossier/minetl/datasets/<repo>` | a card per repository and bucket, raw or materialised (D149), with its Hub link |
+| `/dossier/minetl/tables/<repo>/<table>` | a table card: schema, rows, licence, kind, edition |
+| `/dossier/minetl/sources/<source_id>` | a source: publisher, licence, cadence, status history |
+| `/dossier/minetl/facets/<facet_id>` | a facet card (D151): inputs, executor, outputs, eval score, cost |
+| `/dossier/minetl/ontology/<vocabulary>` | vocabularies and attributes |
+| `/dossier/minetl/licences`, `/costs`, `/progress` | licences, COSTS.md, the backlog |
+| `/dossier/stope` | the explorer; state in the query string and hash as today |
+| `/dossier/stope/vip…` | the VIP routes of SPEC-APP, behind Cloudflare Access |
+| `/dossier/mines` | landing |
+| `/dossier/mines/<index slug>` | country, region, field, commodity-in-region and group index pages |
+| `/dossier/mines/site/<description>-<id>` | a site page and its dossier; only the trailing id routes (D71 unchanged); `-v<n>` for a version |
+| `/dossier/mines/model/<model id>` | a 3D model page |
+| `/dossier/<product>/assets/…` | each product's built files and page data |
+
+**The name minetl** is the product name of the pipeline and data product. It appears in the titles
+of that site and on every Hugging Face card ("part of minetl", with a link to `/dossier/minetl`);
+minetl links to every repository. Repository ids stay as D113 (`drksci/ama`, `drksci/ama-*`): they
+name the data, are already cited in this design, and a rename buys nothing a card title does not.
+
+### 8.2 Mechanics
+
+The same static-assets Worker pattern and the same build script, with the base path as a parameter
+(`--base /dossier/minetl`). One Worker and one route per product, so each is deployed on its own by
+`ama deploy <product>` with local `wrangler` (D150). Route patterns follow the finding of
+2026-12-14 (an exact route does not match a URL with a query string): `drksci.com/dossier/minetl*`,
+`drksci.com/dossier/stope*`, `drksci.com/dossier/mines*`. [U: not dry-run for these patterns.]
+`drksci.com/dossier` itself belongs to the main site and is outside this specification.
+
+### 8.3 Redirects
+
+Every existing `drksci.com/dossier-ama*` URL answers **301** to its new home, in one hop, from one
+table (`apps/web/redirects.yaml`), which generates the Worker's rules and the tests. The old route
+`drksci.com/dossier-ama*` stays bound, to the `mines` Worker, for as long as the redirects are served.
+
+| Old | New | Note |
+|---|---|---|
+| `/dossier-ama` | `/dossier/mines` | |
+| `/dossier-ama-explore`, `/dossier-ama-explore.html`, `/dossier-ama/explore` | `/dossier/stope` | query string kept; the browser keeps the `#` state |
+| `/dossier-ama-<anything>-<id>`, `/dossier-ama-<id>` | `/dossier/mines/site/<canonical description>-<id>` | the id at the end routes, as now; one hop straight to the canonical form |
+| the same with `-v<n>` | `/dossier/mines/site/…-<id>-v<n>` | |
+| `/dossier-ama-<region>`, `/dossier-ama-<commodity>-in-<region>`, other index slugs | `/dossier/mines/<slug>` | slug unchanged |
+| `/dossier-ama-about` | `/dossier/mines/about` | |
+| `/dossier-ama-data`, `/dossier-ama-data-source-<source id>` | `/dossier/minetl`, `/dossier/minetl/sources/<source id>` | |
+| `/dossier-ama-model-<model id>` | `/dossier/mines/model/<model id>` | |
+| `/dossier-ama-vip`, `-vip-ask`, `-vip-portfolio-…` | `/dossier/stope/vip…` | the Cloudflare Access policy must cover the new paths first |
+| `/dossier-ama/<path>` (already redirected) | the new home directly | no chain through the flat URL |
+| `/dossier-ama-assets/…` | served unchanged until both stope and mines have moved, then 301 to the product's assets | cached pages keep working meanwhile |
+
+An unmatched `/dossier-ama…` path answers 404, not a redirect to a landing page. Sitemaps, canonical
+links, Open Graph URLs, the permalinks written into Hub cards and into published tables (`url`
+columns), and the 22 or more references in the repository change with the move that owns them. Tests
+for the table are in the `fast` tier: every row, a query string, a version suffix, an unknown path.
+
+### 8.4 What is built now, and what later
+
+**Now, with slice 1 (S1.6 and S1.7), only this:** a minimal `/dossier/minetl`: the status of the one
+live source and the eighteen imported ones, the dataset cards for `drksci/ama` and `ama-sources`,
+and the table cards for `au_qld_minocc`, generated from the edition's manifests at build. The
+explorer and the reader stay where they are.
+
+**Later, as two small items before `data/` leaves git:** the explorer to `/dossier/stope` (RT1) and
+the reader to `/dossier/mines` (RT2), each with its rows of the redirect table. They are placed
+after the Queensland slices, where no slice is changing the page build.
+
+**Everything else on minetl** is added by the task that creates the thing it describes: a facet card
+by EN1, the ontology pages by ON1, costs and progress pages when a reader asks for them.
