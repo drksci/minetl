@@ -6,6 +6,7 @@ import json
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -276,11 +277,15 @@ def test_an_answer_that_breaks_its_schema_is_never_imported(world: World) -> Non
 
 def test_an_infer_facet_is_held_when_its_budget_level_is_spent(world: World) -> None:
     class Spent:
-        def authorise(self, level: str, estimate: float, *, consumer: str | None = None, request: str | None = None) -> None:
+        def authorise(
+            self, level: str, estimate: float, *, consumer: str | None = None, request: str | None = None
+        ) -> None:
             raise HeldError(f"{level}: over its cap")
 
-    world.facet("toy", "ask", executors=[{"kind": "infer", "name": "ask", "params": {}}], budget={"level": "model"})
-    states_ = states(world.run({"toy/ask"}, budget=Spent()))
+    executors: list[dict[str, Any]] = [{"kind": "infer", "name": "t_ask", "params": {}}]
+    world.facet("toy", "ask", executors=executors, budget={"level": "model"})
+    record = world.run({"toy/ask"}, budget=Spent())
+    states_ = states(record)
     assert states_ == {"toy/ask": "failed"}
 
 

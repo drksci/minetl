@@ -92,8 +92,6 @@ def check_spec(spec: FacetSpec) -> None:
     used: set[str] = set()
     for ref in spec.executors:
         ex = lookup(ref.kind, ref.name)
-        if ref.kind in ("api", "infer") and services.budget is not None:
-            services.budget.authorise(spec.budget.level or ref.kind, 0.0)  # HeldError when its level is spent
         reads = ex.uses(ref.params)
         unknown = reads - names
         if unknown:
@@ -354,9 +352,7 @@ def run_facets(
     chosen = with_dependencies(specs, facet_ids if facet_ids is not None else set(specs))
     ordered = [s for s in order({k: v for k, v in specs.items() if k in chosen})]
     stamp = started.strftime("%Y-%m-%dt%H%M%Sz")
-    services = RunServices(
-        root=root, catalog_dir=catalog_dir, budget=budget, ai=ai, search=search, now=now
-    )
+    services = RunServices(root=root, catalog_dir=catalog_dir, budget=budget, ai=ai, search=search, now=now)
     tasks = [FacetTask(spec, specs, services, scope) for spec in ordered]
 
     builder = coco.EnvironmentBuilder()

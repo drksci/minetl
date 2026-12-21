@@ -185,11 +185,16 @@ def _load_one(path: Path) -> FacetSpec:
     return spec
 
 
+# Groups still declared in the document stream's own dialect and run by `jobs/document_facets.py`; they move onto this
+# runner when that bootstrap is retired (per-source inputs and an ObjectStore-backed output are what it lacks).
+BOOTSTRAP_GROUPS = frozenset({"documents"})
+
+
 def load_facets(directory: Path) -> dict[str, FacetSpec]:
     """Every `<group>/<name>.yaml` under `directory`, keyed by `group/name`."""
     specs: dict[str, FacetSpec] = {}
     for path in sorted(directory.glob("*/*.yaml")):
-        if path.parent.name.startswith("_"):
+        if path.parent.name.startswith("_") or path.parent.name in BOOTSTRAP_GROUPS:
             continue
         spec = _load_one(path)
         specs[spec.facet_id] = spec
