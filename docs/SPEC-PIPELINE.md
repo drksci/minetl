@@ -20,7 +20,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D159 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D160 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -1470,6 +1470,44 @@ per site. The research pull request proposes the thresholds; they are recorded i
 This gates the stages that cost: file acquisition at scale, the streams, and R1 to R3. The
 catalogue harvest and deterministic linking (R0) are cheap and run for all Queensland sites from the
 start; other states' harvests follow their ingestion slices.
+
+### 11.12a What the exemplar experiment found, and what it changes (D160)
+
+EX1 landed as pull request 108 (`claude/exp-irvinebank-yield`): `docs/research/irvinebank-source-yield.md`,
+`qld-procedural-extraction.md`, `qld-exemplars.yaml` (15 sites and the Irvinebank field) and
+`irvinebank-candidates.yaml`. Read with git on 2026-12-21; its figures are the experiment's own
+measurements, on small hand-checked samples, and are quoted, not reproduced.
+
+| Finding | Consequence for the design |
+|---|---|
+| A title-phrase link is 3 of 3 right, but 114 of 123 "Irvinebank" title links are about the field, not a site | every link carries a **`link_level`**: `site`, `group`, `field` or `region` (a proposed vocabulary). Only `site` and `group` links appear in a site's "about" list; `field` links attach to the field as a place and are shown as context |
+| Footprint matching is 1% strict under 1,000 km2 and useless above it | footprint is never evidence of a site-level link. It only proposes `field` or `region` candidates, and footprints over 1,000 km2 are ignored |
+| The only key-based links to reports are `Biblio` and `Company reports` in the MINOCC database | link methods in order: key, title phrase, permit number, name with area text, footprint. The key links are the ground truth that calibrates the others, so the database comes before any text method |
+| MINOCC `work_extent` regex: 96.6% coverage, 25 of 25 right; comparators `>` and `~` are lost | a `rule` executor; the comparator is kept as a bound (`depth_m__qualifier`: `exact`, `at_least`, `about`) |
+| Document type from the catalogue's code, title rule agreeing 98% | `rule`; no model for document type |
+| Working-type lexicon: 89% precision, 38% recall | used only to corroborate, never alone |
+| Discovery year 87%, production figures 75%, narrative depth 80% on confirmed mine places and 60% otherwise | `rule`, each published only above its gate; production carries "ore or metal unknown" until resolved |
+| Lease numbers from titles found in the lease index 1 time in 10 | accident and lease rows are linked by position, or name with district, not by lease number |
+| A model is needed only for: conflicting depths (Vulcan 305 m against about 453 m), whether a report is about a site or only its field, ore against metal tonnes, unnamed plan scans, grouping unnamed workings | these five are the `infer` executors of the first facets, and nothing else calls a model. A rough bound is 150 sites by about 10 candidate documents. Conflicts are **flagged with every candidate value and its evidence, not resolved** by a rule |
+| Full report text is 54 to 194 GB and about 54 hours; map collections about 380 GB | not harvested in bulk. Text is fetched by tier (D136); map collections are link-only. This narrows D131's "bulk upfront" to indexes and small files |
+| The GSQ file store and the MINOCC database zip refused the agent's address (a datacentre) | a Job will probably be refused too. They are obtained by D83's last step: staged once from the owner's connection with `minetl stage`, into `minetl-ops/staged/`, and read by the `hub_staged` connector. An owner action |
+| Wikipedia answered 429 at a 2.5 s gap; 42,000 searches would take 12 hours | one SPARQL query for all Queensland mines |
+
+**Harvest order**, by yield per cost, as the experiment recommends and this design adopts for DS1:
+the heritage register (1 request, 28 MB, the best narrative text per request); the remaining
+abandoned-mines layers, joining layer 45 on `minocc_id`; the accident and lease CSVs; the report
+catalogue's slim index (108 requests, 24 MB), with full records only for reports whose title or
+permit matches; the MINOCC database from the staged copy; current tenements; Wikidata by SPARQL;
+report text by tier; search facets once keys and terms are in hand; Mindat, the archives search and
+the library catalogue not until their terms are read.
+
+**Gate GT1** takes the experiment's criteria as its thresholds in `catalog/minetl/gates.yaml`: every
+exemplar has each lookup run with a recorded status; link precision at least 90% for links shown at
+confidence 0.6 or more, on at least 100 hand-checked links, with field-level links labelled; numeric
+extraction at least 90% on at least 50 values per type; the staged database and files obtained, so
+key links exist as ground truth; a rerun with no new requests reproduces the same tables; blockers
+recorded with the ladder step reached. Then widen: Queensland sites with a key link, then by
+position only, then other states one source family at a time.
 
 ### 11.13 Triage
 

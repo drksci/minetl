@@ -1,7 +1,7 @@
 # Backlog: minetl
 
 One prioritised list for the data product described in [minetl/ARCHITECTURE.md](minetl/ARCHITECTURE.md)
-(decisions D91 to D159); names are in [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md). Briefs are in [DELEGATION.md](DELEGATION.md); detail of each part is in
+(decisions D91 to D160); names are in [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md). Briefs are in [DELEGATION.md](DELEGATION.md); detail of each part is in
 [SPEC-PIPELINE.md](SPEC-PIPELINE.md). [ROADMAP.md](../ROADMAP.md) stays the board for AMA and points here.
 
 **Scope (D153).** minetl only. No item changes the AMA site, the explorer or `data/` in this repository.
@@ -66,13 +66,14 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 
 | Item | Delivers, visibly | Depends on | Size | Who | Status | Acceptance |
 |---|---|---|---|---|---|---|
-| EX1 the experiment and the exemplar set | a table per source: yield, precision, size, licence | none (research, read only) | M | Opus; Sonnet 5.5 assists | **in progress** (`claude/exp-irvinebank-yield`) | every figure measured or marked estimated |
+| EX1 the experiment and the exemplar set | a table per source: yield, precision, size, licence; 15 exemplars | none | M | Opus; Sonnet 5.5 assisted | **done** (PR 108, open): merge it | figures measured on hand-checked samples; folded in as D160 |
+| STG1 stage the GSQ report files for the exemplars and the MINOCC database zip from the owner's connection into `minetl-ops/staged/` (`minetl stage`) | key links to reports for every exemplar | MT0; the owner runs it | S | Sonnet 5.5 writes the command; the owner runs it | designed | hashes recorded; nothing fetched outside its terms |
 | EN1 the facet runner and schema, budget meter, AI port, search port; facet cards on minetl | the workings and depth facets end to end on one exemplar | EX1, M-A | M | Sonnet 5.5; Opus designs the runner's contract | designed | a second run does nothing; a DAG test; an unused binding fails |
-| DS1 discovery facets, by `api` and `rule`: report search, reference follow, abandoned-mines layers, tenement history, heritage, OZMIN | **Vulcan's three reports found with no model** | EN1 | M | Sonnet 5.5; Opus reads each host's terms | designed | yield and precision on the exemplars |
+| DS1 discovery facets, by `api` and `rule`, in the measured order (D160): heritage register; abandoned-mines layers; accident and lease CSVs; report catalogue slim index; MINOCC database key links; tenements; Wikidata by SPARQL. Every link with `link_level` | **Vulcan's three reports found with no model**; field-level reports shown as context | EN1, STG1 | M | Sonnet 5.5; Opus reads each host's terms | designed | link precision at least 90% at confidence 0.6 or more on 100 links; footprint never a site link |
 | ES2 with IM1: imagery to `minetl-imagery`, both LiDAR services at native resolution | **Vulcan's shafts visible** | S1.5 | L | Sonnet 5.5; Opus designs resampling and selection | designed | both services recorded; bytes per site |
 | SC1 the funnel: score, target, level, triggers | each exemplar's funnel choice | EN1, ES2 | M | Sonnet 5.5; Opus sets the criteria | designed | a changed input re-runs one site |
 | TR1 acquisition of originals, publisher text, parts; TR3 parts to streams (ES3 vocabularies) | parts per document; share placed by rule | DS1 | M | Sonnet 5.5; Opus reviews rules | designed | bytes and requests per document; no part without a stream |
-| ST1 workings facet | **Governor Norman's adits, portals and declines**, with evidence | TR3, GR1 | L | Sonnet 5.5; Opus writes the eval set | designed | found, or the documents read are named |
+| ST1 workings facet: `work_extent` and narrative rules first, `infer` only for conflicts and unnamed workings (D160) | **Governor Norman's adits, portals and declines**, with evidence | TR3, GR1 | L | Sonnet 5.5; Opus writes the eval set | designed | found, or the documents read are named; numeric precision at least 90% on 50 values; conflicts flagged |
 | ST2 to ST8 stream facets, in the order of yield EX1 measures | a dossier section each | TR3 | M each | Sonnet 5.5 | designed | procedural share per attribute |
 | TR2 our OCR, only if EX1 shows it is needed | the share of pages that needed it | TR1 | M | Sonnet 5.5; Opus designs the evaluation | designed | quality on a labelled sample |
 | DS2 search facets (R1) on the exemplars | yield and cost per site | EN1 | S each | Sonnet 5.5 | designed | precision on a labelled sample |
@@ -88,7 +89,7 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 | EV1 rainfall grids, forecasts, gauges as sources; EV2 stream networks and catchments | cards in `minetl-environment`; a daily status row | M-A | M each | Sonnet 5.5; Opus reads terms | designed | a no-change day fetches nothing new |
 | WX1 `minetl-weather` on the Palmer River and Irvinebank catchments | **conditions on the site cards** | EV1, EV2, M-C | L | Sonnet 5.5; Opus designs the model checks | designed | SPEC-WATER section 7; eligible count and sites per day reported |
 | AN1 terrain, hydrology and prospecting facets | their tables in `minetl-derived` | EV2 | M | Sonnet 5.5; Opus reviews the hydrology | designed | two scheduled runs; cost recorded |
-| GT1 gate: exemplars to all Queensland | the measurements | EN8 | S | Opus | designed | thresholds of the gates file met |
+| GT1 gate: exemplars to all Queensland | the measurements | EN8 | S | Opus | designed | the experiment's criteria (D160) met on the 15 exemplars |
 | DS1, TR1, DS2 and stream facets statewide | documents and dossier sections across Queensland | GT1 | L | Sonnet 5.5 | designed | budgets respected; precision holds on a new sample |
 | EV3 regolith grid and geology; MD2 to MD5 surface, workings, regolith base, wireframe | **a wireframe** for each exemplar | ES2, ST1, SC1 | L | Sonnet 5.5; Opus designs geometry and the view | designed | SPEC-PIPELINE 11.16 |
 | EV4 drillholes, geophysics; MD6 to MD8 lode plane, paleo-surface, workings from plans | one exemplar with its uncertainty | MD5 | L | Opus (cross-cutting geometry), then Sonnet 5.5 | designed | never drawn unmarked |
@@ -99,7 +100,7 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 
 1. **MT0**, the package skeleton. Nothing blocks it. (The Worker's landing page, part of S1.6, is already in progress.)
 2. **Merge PR 107** (PP0), then **S1.2** and **S1.3** side by side as soon as MT0 merges.
-3. **EX1** continues; it reads only.
+3. **Merge PR 108** (EX1, done), and **STG1** once MT0 is in, since the owner must run it.
 
 ## In-flight work, audited against the architecture (2026-12-21)
 
@@ -111,7 +112,7 @@ Branches were read with `git log` and `git diff` only; nothing was run.
 | PR 107 `claude/pp0-cocoindex-tests` | one commit, `tests/test_cocoindex_assumptions.py` | **keep, merge** | independent of the package; its result picks S1.2's branch. Move the file under minetl's tests when MT0 lands |
 | `claude/hf-store` (`295ee70`, WIP) | `catalog/publish.yaml`, `src/ama/publish.py`, `src/ama/job.py`, `tests/hub_fake.py` | **adapt into S1.3 and S1.5** | port, do not merge: `publish.py` becomes `minetl/publish/` (store port, Hub adapter, cards, gate in `policy/`); `hub_fake.py` is kept as is; ids become `drksci/minetl*`, Job `minetl-ingest`, bucket `minetl-ops`; drop `ama-restricted`; its `LAYOUT` of gold, silver, bronze becomes the layer names; keep the licence overrides |
 | `claude/sources-robust` (`915a488`, WIP, unverified) | `acquire/client.py`, `acquire/staged.py`, a rewrite of `fetch.py`, 546 lines of tests | **adapt into S1.2 and slice 5; drop the `fetch.py` rewrite** | `client.py` becomes `minetl/services/http.py`; `staged.py` becomes the `hub_staged` connector; the changes to AMA's `fetch.py` are not merged (AMA stays as it is), their logic goes into minetl's connectors; tests are thinned to the fast tier |
-| `claude/exp-irvinebank-yield` (EX1) | local branch with no commit yet; running | **keep** | read-only research; it should write `docs/research/qld-exemplars.yaml` and its yields in the facet vocabulary (group, executor) |
+| `claude/exp-irvinebank-yield` (EX1), PR 108 | four research files, landed | **keep, merge** | folded in as D160: link levels, method order, first executors, harvest order, GT1 thresholds, staging from the owner's connection |
 | LG1 | designed | **fold into S1.4, drop as an item** | minetl never has `is_legacy`; removal from AMA's explorer and data waits for the owner |
 | S1.1 | was "in progress" | **replaced by MT0** | no rename of AMA |
 | Slice 20, PP9, the site build from the Hub | designed | **drop from minetl** | AMA integration |
@@ -128,8 +129,9 @@ Branches were read with `git log` and `git diff` only; nothing was run.
 2. Whether `is_legacy` is removed from AMA's explorer and data now, or with the integration.
 3. Whether `drksci/ama-slice-test` and `drksci/ama-evidence` are deleted once nothing reads them.
 4. Confirming minetl stays in this repository as a package (the recommendation), not its own repository.
-5. Entering the Hugging Face write token and `ANTHROPIC_API_KEY` as Hugging Face Job secrets before S1.5 (GitHub secrets cannot be read back).
-6. The optional `TROVE_API_KEY`, and pinning the status Discussion.
+5. Running `minetl stage` from the owner's own connection for the GSQ report files and the MINOCC database zip, which refuse datacentre addresses (STG1).
+6. Entering the Hugging Face write token and `ANTHROPIC_API_KEY` as Hugging Face Job secrets before S1.5 (GitHub secrets cannot be read back).
+7. The optional `TROVE_API_KEY`, and pinning the status Discussion.
 
 ## Completeness: every owner request of the design thread
 
@@ -143,7 +145,7 @@ Branches were read with `git log` and `git diff` only; nothing was run.
 | Robust sources, one at a time | D93, D97, D122, D123 | SPEC-PIPELINE 3, 5, 15.1 | S1.2, slices | none |
 | Discover, triage, streams; routines; research levels; score, target, level; funnel | D130 to D136 | SPEC-PIPELINE 11.10 to 11.15, as facets | EN1 to EN8 | those sections use the older names |
 | Bulk upfront, efficient | D131, D141 | architecture 9 | DS1 | R1 by target, not every site |
-| Exemplars, procedural first | D134 | SPEC-PIPELINE 11.12 | EX1, GT1 | exemplar file not arrived |
+| Exemplars, procedural first | D134, D160 | SPEC-PIPELINE 11.12, 11.12a | EX1, STG1, GT1 | report text not yet read by any rule, so model cost per site is unmeasured |
 | Value backfill | D125 | SPEC-PIPELINE 12.5 | VF1, EN9 | none |
 | LiDAR, both services | D124 | SPEC-PIPELINE 11.9 | ES2 with IM1 | diagnosis is the lead's |
 | Irvinebank test set and report; groups; workings from documents | D126 to D129 | SPEC-PIPELINE 13 | S1.6b, GR1, ST1 | baseline numbers unreproduced |

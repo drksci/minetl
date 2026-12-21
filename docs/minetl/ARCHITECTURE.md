@@ -103,7 +103,8 @@ Seven, each with one contract. Nothing else is a concept in the code, the catalo
 value derivation and inference, the staged funnel, modelling products and weather conditions are all
 facets, grouped by a `group` field; SPEC-PIPELINE sections 11.10 to 11.18 describe what each group
 does. Executors are tried in the order `rule`, `gis`, `library`, `api`, `infer`: procedural first,
-a model last. (D134)
+a model last. (D134) The exemplar experiment measured where rules suffice: a model is needed for five
+cases only, and every document link carries a level (site, group, field, region). (D160)
 
 **CocoIndex is the engine** (D116). A source's extraction and each facet compile to a memoised
 CocoIndex component; its state gives change detection, isolation and deletes. minetl adds no second
