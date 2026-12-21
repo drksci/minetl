@@ -729,3 +729,76 @@ us_mt_mbmg_abandoned:
   verified: true
   verified_on: 2026-12-21
   note: "Historical inventory of abandoned and inactive mines (duplicate landing page; split at ingestion)"
+
+# National USGS sources (docs/research/global-sources.md, 2026-12-21). Fields as above, plus: slice (the BACKLOG item
+# that makes the source live, or null), entity (site or feature), records with its mark ([T] counted here,
+# [R] read in the publisher's docs, [U] not verified), and access (what a plain request got).
+us_usgs_usmin:
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  language: en
+  slice: S3
+  role: primary
+  entity: feature
+  title: Consolidated prospect- and mine-related features from USGS 7.5- and 15-minute topographic maps (USMIN)
+  publisher: U.S. Geological Survey, Geology, Geophysics, and Geochemistry Science Center
+  country: US
+  admin1: null                        # national; the row's `State` (USPS code) gives US-<st>
+  kind: zip                           # a ScienceBase file; S3 adds the `sciencebase` connector
+  url: https://doi.org/10.5066/P9TAALR6
+  landing_url: https://www.usgs.gov/data/consolidated-prospect-and-mine-related-features-us-geological-survey-75-and-15-minute
+  sciencebase_item: 64dfc0efd34e5f6cd553c265
+  alternate_distributions:
+    - {what: "version 10.0 (May 2023), not consolidated: 571,117 points + 154,573 polygons [R metadata]", url: "https://www.sciencebase.gov/catalog/file/get/5a1492c3e4b09fc93dcfd574?name=USGS_TopoMineSymbols_ver10_Geodatabase.zip", bytes: 149254907}
+    - {what: "WFS 1.1.0 at mrdata.usgs.gov, layers points (429,024) and polygons (50,203) [T 2026-12-21]: an older version than either release", url: "https://mrdata.usgs.gov/services/wfs/usmin"}
+  native_id: null                     # no publisher key: OBJECTID only. See global-sources.md, schema fit F3
+  crs: EPSG:4326                      # WGS 84, reprojected by USGS from the maps' NAD27
+  records: "597,612 points and polygons [R 2026-12-21, release page]; 725,690 before consolidation (v10) [R]"
+  feature_types: 53                   # Ftr_Type domain in the v10 metadata [R]
+  cadence: irregular                  # "As needed"; versions 2016 to 2025
+  licence: CC0-1.0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+  attribution: "U.S. Geological Survey, Consolidated Prospect- and Mine-Related Features from U.S. Geological Survey 7.5- and 15-Minute Topographic Quadrangle Maps of the United States, https://doi.org/10.5066/P9TAALR6"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Release page: 'This work is marked with CC0 1.0 Universal.' v10 metadata: Access_Constraints None; Use_Constraints a disclaimer, 'Acknowledgment of the U.S. Geological Survey would be appreciated'."
+  licence_statement_url: https://www.usgs.gov/data/consolidated-prospect-and-mine-related-features-us-geological-survey-75-and-15-minute
+  licence_checked: 2026-12-21
+  licence_conditions: []
+  access: "ScienceBase item JSON: timeout, then HTTP 502; item page 403 to WebFetch; the v10 file URL answered a HEAD (149,254,907 bytes). Ladder step 1 partly fails: S3 pins the file by hash"
+  mapping: catalog/mappings/us_usgs_usmin.yaml
+
+us_usgs_mrds:
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  language: en
+  slice: null                          # proposed next after S4; see global-sources.md
+  role: primary
+  entity: site
+  title: Mineral Resources Data System (MRDS)
+  publisher: U.S. Geological Survey
+  country: US
+  admin1: null
+  kind: csv_zip
+  url: https://mrdata.usgs.gov/mrds/mrds-csv.zip
+  alternate_distributions:
+    - {what: "WFS 1.1.0, one layer `mrds` (304,632) [T 2026-12-21]", url: "https://mrdata.usgs.gov/services/wfs/mrds"}
+    - {what: "the relational form, 35 tables (SPEC-INGEST section 14) [R]", url: "https://mrdata.usgs.gov/mrds/"}
+  native_id: dep_id
+  crs: EPSG:4326                      # metadata: World Geodetic System 1984
+  records: "304,632 rows, 46 columns [T 2026-12-21]; 266,599 in the United States, the rest in 166 other countries"
+  bytes: 25791223                     # mrds-csv.zip, last-modified 2022-08-23
+  cadence: frozen                     # "Maintenance_and_Update_Frequency: None planned" (edition 20160315)
+  licence: public-domain-us-gov
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  attribution: "U.S. Geological Survey, Mineral Resources Data System, https://mrdata.usgs.gov/mrds/"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "mrds.met (FGDC): 'Access_Constraints: none', 'Use_Constraints: none'. WFS capabilities: Fees none, AccessConstraints none. A work of the US federal government."
+  licence_statement_url: https://mrdata.usgs.gov/mrds/
+  licence_checked: 2026-12-21
+  licence_conditions: []
+  access: plain
+  notes: "One product worldwide: 38,033 of its rows are outside the US. The source's country is its publisher's; each row keeps its own country (global-sources.md, schema fit F13). dev_stat: Past Producer 128,823, Occurrence 67,526, Producer 42,879, Prospect 35,587, Unknown 26,809, Plant 3,008. Record grade `score` A to E."

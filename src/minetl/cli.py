@@ -55,3 +55,28 @@ def extract(
     typer.echo(f"run {record.outcome.value}")
     if record.outcome.value == "failed":
         raise typer.Exit(1)
+
+
+@app.command()
+def harmonise(
+    out: Annotated[
+        Path, typer.Option(help="Local root holding source/ and runs/; harmonised/, registry/, ids/ go under it.")
+    ] = Path(".minetl"),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+    refresh: Annotated[bool, typer.Option(help="Rebuild even when nothing changed.")] = False,
+) -> None:
+    """Harmonise the two Queensland MINOCC distributions into statements and the registry. Publishes nothing."""
+    from minetl.core.status import Level
+    from minetl.jobs.harmonise import run_harmonise
+
+    result = run_harmonise(out_dir=out, catalog_dir=catalog, full_reprocess=refresh)
+    for f in result.findings:
+        if f.level is not Level.PASS:
+            typer.echo(f"{f.level.value}: {f.check.id}: {f.message}")
+    typer.echo(f"statements: {result.report.get('statements')}")
+    typer.echo(f"registry: {result.report.get('registry')}")
+    typer.echo(
+        f"harmonise {result.outcome.value} in {result.seconds}s" + (f" ({result.error})" if result.error else "")
+    )
+    if result.outcome.value == "failed":
+        raise typer.Exit(1)

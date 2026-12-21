@@ -34,6 +34,7 @@ class SourceEntry(BaseModel):
     country: str
     cadence: str = "weekly"  # weekly or monthly
     native_id: str
+    priority: int = 100  # lower outranks when two sources state the same site
     page_size: int = 2000
     crs: str | None = None  # "EPSG:4283"
     # admission overrides (SPEC-PIPELINE 5.2)

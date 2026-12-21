@@ -1,0 +1,97 @@
+# Mapping STUB for us_usgs_usmin (catalog/sources/us.yaml). Not executable: no harmonise code reads
+# minetl mappings yet. Slice S3 turns it into a real mapping in the format minetl adopts.
+# Purpose now: every source field has a disposition (SPEC-INGEST principle 5), and every value of the feature
+# type list has a target, so gaps in the ontology are visible before code.
+#
+# Field list: version 10.0 FGDC metadata (mrdata.usgs.gov/usmin/metadata/usmin-topo.txt) [R 2026-12-21]; the
+# WFS exposes the same names in lower case [T]. The 2025 consolidated release (the catalogued distribution)
+# was not readable from here (ScienceBase 502); S3 confirms its field list and adds any new field. [U]
+#
+# `to:` an attribute of catalog/ontology/attributes.yaml, or `unmapped` (kept in source/ only), or
+# `proposed:<name>` (an attribute proposed in catalog/ontology/proposed/global-sources.yaml).
+source_id: us_usgs_usmin
+status: stub
+entity: feature
+fields:
+  OBJECTID:     {to: unmapped, why: "system id; not stable across versions (the consolidation renumbered). Not a native_id: see schema fit F3"}
+  Shape:        {to: position, note: "points (feature position) and polygons (feature outline): polygons need proposed:geometry on features, F5"}
+  State:        {to: admin1, op: "prefix 'US-' to the USPS code"}
+  County:       {to: proposed:place_path, note: "GNIS county name; a place, not a column (SPEC-INGEST 6.3)"}
+  Ftr_Type:     {to: feature_type, op: map, map: ftr_type, also: [feature_type_raw], note: "13 values also carry a commodity, emitted as commodity statements"}
+  Ftr_Name:     {to: proposed:feature_name, note: "map label: a proper name or a descriptive label ('Tunnel', 'Mine'); descriptive labels are not names (rule in S3)"}
+  Ftr_Azimuth:  {to: proposed:azimuth_deg, note: "adits only; degrees clockwise from north; USGS says it is perpendicular to slope, not the adit's real bearing: confidence 0.3"}
+  Topo_Name:    {to: proposed:observed_on, note: "the map the symbol was read from: a document reference (document entity, kind TOPOGRAPHIC_MAP)"}
+  Topo_Date:    {to: proposed:observed_on, note: "the date the feature existed: observation time, not a start or end date (F8)"}
+  Topo_Scale:   {to: coord_accuracy_m, op: "derived: map scale to positional accuracy (1:24,000 about 12 m; 1:62,500 about 32 m, by the US National Map Accuracy Standard)", note: "also location_method TOPOGRAPHIC_MAP"}
+  CompiledBy:   {to: unmapped, why: "capture agency; provenance only"}
+  Remarks:      {to: condition_raw, op: map, map: remarks, note: "standardised sentences: 'Labeled as abandoned|active|inactive' map to working_status; the rest stay text"}
+  GDA_ID:       {to: unmapped, why: "USGS internal geospatial id"}
+  ScanID:       {to: proposed:observed_on, note: "HTMC scan id of the source map: the document's key, with Topo_Name"}
+  Shape_Length: {to: unmapped, why: "derived by Esri in degrees; recomputed in metres from the geometry"}
+  Shape_Area:   {to: unmapped, why: "as Shape_Length"}
+constants:
+  country: US
+  coord_crs_src: EPSG:4326
+  location_method: TOPOGRAPHIC_MAP
+  geometry_represents: UNSPECIFIED     # the symbol's position on the map, not a surveyed collar
+maps:
+  # Ftr_Type -> working_type (catalog/ontology/working_type.yaml, or a term proposed in proposed/global-sources.yaml)
+  # match: exact | close | broad (ours is broader) | narrow (ours is narrower). `commodity` is emitted as well.
+  ftr_type:
+    "Adit":                                {term: ADIT, match: exact}
+    "Air Shaft":                           {term: VENTILATION_SHAFT, match: exact}
+    "Bentonite Pit":                       {term: PIT, match: broad, commodity: BENT}
+    "Borrow Pit":                          {term: BORROW_PIT, match: exact}
+    "Caliche Pit":                         {term: PIT, match: broad, commodity: proposed:CALICHE}
+    "Chert Pit":                           {term: PIT, match: broad, commodity: STONE, note: "chert pits mostly supplied road metal; SILICA here means silica sand"}
+    "Cinder Pit":                          {term: PIT, match: broad, commodity: proposed:SCORIA}
+    "Clay Pit":                            {term: PIT, match: broad, commodity: CLAY}
+    "Coal Mine":                           {term: proposed:MINE_UNSPECIFIED, match: exact, commodity: COAL}
+    "Diggings":                            {term: DIGGINGS, match: exact}
+    "Disturbed Surface":                   {term: proposed:DISTURBED_GROUND, match: exact}
+    "Disturbed Surface - Pit":             {term: PIT, match: close}
+    "Evaporation Pond":                    {term: proposed:EVAPORATION_POND, match: exact}
+    "Glory Hole":                          {term: GLORY_HOLE, match: exact}
+    "Gravel Pit":                          {term: PIT, match: broad, commodity: GRAVEL}
+    "Gravel/Borrow Pit - Undifferentiated": {term: BORROW_PIT, match: broad}
+    "Hydraulic Mine":                      {term: proposed:HYDRAULIC_WORKINGS, match: exact}
+    "Iron Pit":                            {term: PIT, match: broad, commodity: FE}
+    "Leach Pond":                          {term: LEACH_PAD, match: close}
+    "Lignite Pit":                         {term: OPEN_CUT, match: broad, commodity: COAL, coal_rank: proposed:LIGNITE}
+    "Marl Pit":                            {term: PIT, match: broad, commodity: proposed:MARL}
+    "Mill Site":                           {term: MILL, match: exact}
+    "Mine":                                {term: proposed:MINE_UNSPECIFIED, match: exact}
+    "Mine Dump":                           {term: DUMP, match: exact}
+    "Mine Shaft":                          {term: SHAFT, match: exact}
+    "Open Pit Mine":                       {term: OPEN_PIT, match: exact}
+    "Open Pit Mine or Quarry":             {term: OPEN_PIT, match: broad, note: "either OPEN_PIT or QUARRY; a disjunction maps to the common parent (SURFACE group), F9"}
+    "Ore Stockpile/Storage":               {term: STOCKPILE, match: exact}
+    "Placer Mine":                         {term: ALLUVIAL, match: close}
+    "Prospect Pit":                        {term: proposed:PROSPECT_PIT, match: exact, note: "215,748 of 429,024 WFS points [T]: the largest single class"}
+    "Quarry":                              {term: QUARRY, match: exact}
+    "Quarry - Gypsum":                     {term: QUARRY, match: broad, commodity: GYPS}
+    "Quarry - Limestone":                  {term: QUARRY, match: broad, commodity: LIME}
+    "Quarry - Pumice":                     {term: QUARRY, match: broad, commodity: proposed:PUMICE}
+    "Quarry - Rock":                       {term: QUARRY, match: broad, commodity: STONE}
+    "Salt Evaporator":                     {term: proposed:EVAPORATION_POND, match: broad, commodity: SALT}
+    "Sand and Gravel Pit":                 {term: PIT, match: broad, commodity: [SAND, GRAVEL]}
+    "Sand Pit":                            {term: PIT, match: broad, commodity: SAND}
+    "Scoria Pit":                          {term: PIT, match: broad, commodity: proposed:SCORIA}
+    "Settling Pond":                       {term: SETTLING_POND, match: exact}
+    "Shale Pit":                           {term: PIT, match: broad, commodity: CLAY, note: "not SHALE: that term is oil shale. Shale pits mostly supplied brick clay and fill"}
+    "Shell Pit":                           {term: PIT, match: broad, commodity: proposed:SHELL}
+    "Silica Mine":                         {term: proposed:MINE_UNSPECIFIED, match: exact, commodity: SILICA}
+    "Slag Pile":                           {term: proposed:SLAG, match: exact}
+    "Strip Mine":                          {term: proposed:STRIP_MINE, match: exact}
+    "Tailings - Dredge":                   {term: proposed:DREDGE_TAILINGS, match: exact}
+    "Tailings - Mill":                     {term: TAILINGS, match: narrow}
+    "Tailings - Placer":                   {term: TAILINGS, match: narrow}
+    "Tailings - Pond":                     {term: TAILINGS, match: close, note: "or SETTLING_POND; USGS separates the two"}
+    "Tailings - Undifferentiated":         {term: TAILINGS, match: exact}
+    "Tipple":                              {term: proposed:TIPPLE, match: exact}
+    "Trench":                              {term: TRENCH, match: exact}
+    "Uranium Mine":                        {term: proposed:MINE_UNSPECIFIED, match: exact, commodity: U}
+  remarks:   # only the standardised sentences that carry a status; the others stay text
+    "Labeled as abandoned.": {working_status: ABANDONED}
+    "Labeled as active.":    {working_status: ACTIVE}
+    "Labeled as inactive.":  {working_status: INACTIVE}

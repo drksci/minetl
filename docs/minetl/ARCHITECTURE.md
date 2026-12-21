@@ -371,7 +371,7 @@ check that it validates is a later item.
 ---
 license: other
 pretty_name: minetl registry
-tags: [mining, geospatial, australia, open-government-data]
+tags: [mining, geospatial, open-government-data, australia]   # one tag per country in the edition, generated
 configs:
   - {config_name: sites,   data_files: "registry/sites/**/*.parquet"}
   - {config_name: aliases, data_files: "ids/aliases.parquet"}
@@ -379,7 +379,7 @@ configs:
 ---
 # minetl registry
 
-Every mine site that Australian governments publish, resolved to one record each. **Materialised**
+Every mine site that the governments in its sources publish, resolved to one record each. **Materialised**
 from the raw data in [minetl-sources](https://huggingface.co/datasets/drksci/minetl-sources).
 
 ![status: ok](assets/badge-status.svg) ![data 1.0.0](assets/badge-version.svg)

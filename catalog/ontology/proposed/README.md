@@ -17,6 +17,7 @@ existing vocabularies).
 | `link_relation.yaml` | what the tie means | new |
 | `text_origin.yaml` | where a page's text came from | new |
 | `document_type.additions.yaml` | terms to add to the existing `document_type` (version 1 to 2) | addition to an existing vocabulary |
+| `global-sources.yaml` | terms, vocabularies and attributes the US and Czech sources need (D165; `legal_category` is already live) | additions; moved live by S3 and S4 |
 
 Already covered by existing vocabularies, so nothing is proposed: commodity (`commodity`,
 `commodity_group`), period (`mining_era`, `period_type`), place (`place_kind`, with `admin1` from the
