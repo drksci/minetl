@@ -24,6 +24,7 @@ class PublishConfig(BaseModel):
     schema_version: int
     datasets: dict[str, str]  # dataset name -> Hub repo id
     ops_bucket: str
+    blobs: str | None = None  # the content-addressed public store (figures, plan sheets): never an edition dataset
     job: str
     kinds: dict[str, Literal["raw", "materialised"]]
     # The sources the Job runs: catalogue entry ids. The Job reads their `kind` and picks the connector; adding a

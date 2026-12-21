@@ -1,0 +1,32 @@
+# The procedural half of document triage, for any site (no model): every document the site's key links point at,
+# joined to the document catalogues with its file list, dates and notes. A reference with no catalogue record stays,
+# marked `in_catalogue: false`.
+id: document_candidates
+group: dossier
+version: "1"
+title: Documents a site's records point at, with their catalogue metadata
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: company_reports, facet: discovery/company_report_links}
+  - {name: biblio, facet: discovery/biblio_links}
+  - {name: documents, source: au_qld_gsq_reports, part: documents}
+  - {name: files, source: au_qld_gsq_reports, part: document_files}
+depends_on: [discovery/company_report_links, discovery/biblio_links]
+executors:
+  - kind: rule
+    name: document_candidates
+    params:
+      links: [company_reports, biblio]
+      documents: documents
+      files: files
+      title_match:
+        stopwords: [mine, mines, mining, tin, gold, copper, silver, lead, zinc, tungsten, wolfram, molybdenum, 'no', the, and, of, prospect, claim, t]
+        min_chars: 5
+        confidence: 0.5
+      key_formats:
+        company_report: {pattern: '^CR\s*0*(\d+)$', native_id: 'cr{0:0>6}'}
+outputs:
+  table: dossier_candidates
+  key: [site_id, document_id]
+  columns: {site_id: string, document_id: string, record_kind: string, record_id: string, title: string, notes: string, date: string, link_method: string, link_level: string, confidence: float, in_catalogue: bool, is_open: bool, n_files: int, files: list_string, url: string}
+budget: {level: null}

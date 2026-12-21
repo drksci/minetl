@@ -1,0 +1,30 @@
+# The on-demand site dossier (request `dossier.build`): one template for every site. Each stage is a list of facets
+# run over the request's sites, or the fetch of what the triage kept. Procedural sections run for any site at no cost;
+# the model sections run only on request, through the AI port (session or batch adapter, the same work items).
+# The sites a dossier may be built for (owner, 2026-12-22: "no inference for 3D sites by default, only our top list for
+# now"): the twenty deepest of the Townsville to Cooktown list (study area dossier-deep-20). A request for any other site
+# is refused at validation. Remove the list to open the dossier to every site.
+sites: [AMA-V5GJFGVSVM, AMA-VR2UEASSCT, AMA-Y22WUQNSR3, AMA-4Q27B6WE7Y, AMA-IYX7WQ5GYR, AMA-TCJKJFWKP4, AMA-QEEJ2NGHVO, AMA-BOXRRDJHI7, AMA-MSGON57ZCB, AMA-OOASCNYN3M, AMA-6O22RCRYJS, AMA-AV7MT7WMSC, AMA-FX2LF53N7M, AMA-DDSQGZF7TE, AMA-DUQHOBUS3Q, AMA-SPGWHRV76C, AMA-7PG6J4XSRC, AMA-WTHNMVXLMJ, AMA-ALYKCK5LQU, AMA-5OAHSEQ3S5]
+estimate_usd_per_site: 1.50     # about 250k input and 25k output tokens a site at Sonnet prices; recorded in COSTS.md
+stages:
+  - id: triage
+    facets: [dossier/document_candidates, dossier/document_triage]
+  - id: fetch
+    fetch: {from: dossier/document_triage, max_files: 8, max_bytes_per_file: 150000000}
+  - id: scan    # every fetched page tagged by rule and OCR (figure kind, scale, grid, north point): no model
+    facets: [dossier/document_figures]
+  - id: survey
+    facets: [dossier/document_survey]
+  - id: read
+    facets: [dossier/document_digest, dossier/plan_digitise]
+  - id: ground
+    facets: [dossier/surface_reading]
+  - id: synthesis
+    facets: [dossier/workings_synthesis, dossier/history]
+  - id: figures
+    figures:
+      documents: [dossier/plan_digitise, dossier/document_digest]
+      imagery: {from: dossier/surface_reading, products: imagery/terrain_products, paths: products, match: point, kinds: [rgb, lrm], window_m: 250}
+      sheets: {from: dossier/workings_synthesis, sources: dossier/document_triage, notice: "Abandoned mine workings are dangerous. Do not enter."}
+  - id: assemble
+    facets: [dossier/site_dossier]

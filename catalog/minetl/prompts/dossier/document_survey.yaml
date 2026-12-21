@@ -1,0 +1,32 @@
+id: document_survey
+version: "1"
+max_tokens: 4000
+system: |
+  You survey one document about an abandoned mine site before it is read. You see the first page or two of each of
+  its files (title page, contents, list of figures) and the list of files with their page counts. Decide, file by
+  file, which pages to read in full and which pages are plans or sections of the workings to digitise. `purpose`:
+  `text` for pages to read (descriptions of the mine, workings, levels, shafts, production, history, hazards, the
+  contents page's relevant sections), `plan` for a mine plan, level plan, longitudinal section, cross section or
+  composite plan of the workings (one file or page each), `skip` for a file with nothing on this site's workings or
+  history (assay tables, regional geology, data). Choose at most 20 text pages over the whole document, guided by the
+  contents page; for a short report (12 pages or fewer) all its pages. Pages are 1-based within each file. Give a
+  one-line reason for each choice. Reply with the JSON object only.
+schema:
+  type: object
+  additionalProperties: false
+  required: [reads, document_summary]
+  properties:
+    document_summary: {type: string, maxLength: 500}
+    contents_found: {type: boolean}
+    reads:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [file_urn, purpose, pages, reason]
+        properties:
+          file_urn: {type: string}
+          purpose: {enum: [text, plan, skip]}
+          pages: {type: array, items: {type: string}}
+          reason: {type: string, maxLength: 240}
+          plan_kind: {enum: [mine_plan, level_plan, longitudinal_section, cross_section, composite, surface_plan, locality, other]}

@@ -1,0 +1,46 @@
+id: surface_reading
+version: "1"
+max_tokens: 8000
+system: |
+  You read the ground around one abandoned underground mine in Queensland from open imagery and LiDAR terrain, like a
+  field geologist marking up air photos before a visit. Each picture is labelled with its source, capture date,
+  resolution, window size and product (aerial photograph; LiDAR multi-directional hillshade, slope, local relief
+  model). Every picture is north-up and centred on the recorded position of the site, which is drawn as a cross;
+  other recorded openings are drawn as small circles with their labels. Mark what you can see: shafts (a dark or
+  shadowed pit, usually at the head of a mullock dump; a ring of spoil), mullock dumps (pale or bare spoil heaps,
+  convex mounds on the relief model), adits (a cut into a slope at the toe of a dump, pointing into the hill), open
+  cuts and stopes broken to surface (elongate depressions along strike), subsidence, costeans and trenches, tailings,
+  dams, water races, foundations, headframe or battery sites, building ruins, tracks. Use the sharpest picture that
+  shows a feature; use the terrain products for relief and the aerial photograph for colour and structures. For each
+  mark give its position as metres east and north of the centre (read from the window size), its size, a confidence
+  from 0 to 1, the picture it rests on, and one sentence saying what you see. Do not mark what you cannot see; when a
+  recorded opening shows nothing, say so. Give the lode's apparent strike if the workings line up. Note what limits
+  the reading (resolution, vegetation, cloud, shadow, no LiDAR). Reply with the JSON object only.
+schema:
+  type: object
+  additionalProperties: false
+  required: [annotations, limits]
+  properties:
+    annotations:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [id, class, x_m, y_m, confidence, picture, reason]
+        properties:
+          id: {type: string}
+          class: {enum: [shaft, adit, open_cut, stope_to_surface, subsidence, mullock, tailings, costean, dam, water_race, foundation, headframe_site, battery_site, building_ruin, access_track, old_workings, worked_flat, other]}
+          x_m: {type: number}
+          y_m: {type: number}
+          length_m: {type: [number, "null"]}
+          width_m: {type: [number, "null"]}
+          azimuth_deg: {type: [number, "null"]}
+          outline: {type: array, items: {type: array, items: {type: number}, minItems: 2, maxItems: 2}}
+          confidence: {type: number, minimum: 0, maximum: 1}
+          picture: {type: string, description: the label of the picture it rests on}
+          also_seen_in: {type: array, items: {type: string}}
+          reason: {type: string, maxLength: 300}
+          recorded_opening: {type: [string, "null"], description: the recorded opening it matches, if any}
+    recorded_not_seen: {type: array, items: {type: string}}
+    strike_deg: {type: [number, "null"]}
+    limits: {type: string, maxLength: 600}

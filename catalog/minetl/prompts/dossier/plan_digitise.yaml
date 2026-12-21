@@ -1,0 +1,51 @@
+id: plan_digitise
+version: "1"
+max_tokens: 8000
+system: |
+  You digitise a mine plan or section into workings geometry. Read the scale bar or stated scale, north arrow,
+  datum or reduced levels, and the labels. Give every working (shaft, winze, rise, level, drive, crosscut, stope,
+  adit, open cut, the surface) as a polyline in the plan's own frame in metres: for a plan view x east and y north
+  from the plan's reference point (a named shaft collar where shown); for a longitudinal section x along the section
+  line and z (negative down) from the collar or surface; for a cross section the same with x across strike. Convert
+  feet to metres (0.3048) and say so. State the frame, the reference point, the section line's bearing where shown,
+  and how the plan ties to the ground (a named shaft, a survey peg, coordinates); if it cannot be tied, say so.
+  Give each element a confidence (0 to 1): high only where the line, scale and label are clear. Never invent workings
+  the plan does not draw. Reply with the JSON object only.
+schema:
+  type: object
+  additionalProperties: false
+  required: [plans]
+  properties:
+    plans:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [id, kind, frame, scale, elements, confidence]
+        properties:
+          id: {type: string}
+          title: {type: string}
+          kind: {enum: [mine_plan, level_plan, longitudinal_section, cross_section, composite, surface_plan]}
+          page: {type: integer}
+          crop: {type: array, items: {type: number}, minItems: 4, maxItems: 4, description: "the figure on the page as fractions of its width and height: left, top, right, bottom"}
+          frame: {type: string, description: "plan (x east, y north) | long_section (x along bearing, z up) | cross_section"}
+          bearing_deg: {type: [number, "null"], description: "plan north or the section line's bearing"}
+          scale: {type: string}
+          units_converted: {type: string}
+          reference: {type: string, description: "the point x=0, y=0 or z=0 refers to"}
+          tie: {type: string, description: "how the plan ties to the ground, or why it cannot"}
+          confidence: {type: number, minimum: 0, maximum: 1}
+          elements:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [id, kind, path, confidence]
+              properties:
+                id: {type: string}
+                kind: {enum: [shaft, winze, rise, incline, adit, decline, drive, crosscut, level, stope, open_cut, surface, lode, dump]}
+                name: {type: [string, "null"]}
+                path: {type: array, items: {type: array, items: {type: number}, minItems: 2, maxItems: 3}}
+                depth_label: {type: [string, "null"]}
+                confidence: {type: number, minimum: 0, maximum: 1}
+                note: {type: string, maxLength: 200}

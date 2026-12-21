@@ -49,3 +49,28 @@ palmer-river:
     "41137": [144.33733, -16.06198]
     "41138": [144.30571, -16.01714]
     "41141": [144.31334, -16.04000]
+dossier-deep-20:
+  title: Twenty north Queensland mine sites captured at the finest open imagery and LiDAR (windows, not buffers)
+  buffer_km: 0.5
+  # Published MINOCC coordinates (location.parquet, long94/LAT94); site_no: name, locality.
+  points:
+    "37000": [145.196228, -17.426800]    # Vulcan Tin, Irvinebank
+    "38514": [144.870836, -17.405067]    # Tommy Burns, Lappa Junction
+    "42114": [144.394706, -17.108600]    # Girofla, Mungana
+    "36817": [145.216786, -17.296419]    # Lass O'Gowrie, N of Irvinebank
+    "479619": [144.099928, -18.507378]   # Einasleigh
+    "43692": [145.020402, -16.922389]    # General Grant, Thornborough
+    "36291": [145.388919, -17.382456]    # Great Northern Gully, Herberton
+    "36289": [145.390522, -17.382108]    # Great Northern East, Herberton
+    "38295": [144.926494, -17.308986]    # Bamford Hill, Petford
+    "37885": [144.927708, -17.534856]    # Gilmore, Woepen
+    "38352": [144.891717, -17.307269]    # Dover Castle, Petford
+    "36918": [145.315278, -17.388083]    # Stewarts T. Claim, W of Herberton
+    "36807": [145.211492, -17.309022]    # Ivanhoe, N of Irvinebank
+    "36008": [145.147689, -17.442528]    # Adventure, WSW of Irvinebank
+    "38524": [144.969389, -17.084464]    # Wolfram Camp, NW of Dimbulah
+    "36533": [145.196864, -17.410089]    # Mount Agnes, Irvinebank
+    "36330": [145.400117, -17.382908]    # Wild Irishman, Herberton
+    "38530": [144.965316, -17.087494]    # Mulligan-McIntyre, Monahans Hill
+    "36517": [145.142219, -17.406517]    # Rio Tinto, WNW of Irvinebank
+    "43753": [145.335061, -16.703928]    # Mount Molloy

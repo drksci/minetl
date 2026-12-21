@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from minetl.facets.executors import load_builtin
-from minetl.facets.spec import FacetSpec, load_facets
+from minetl.facets.spec import REQUEST_GROUPS, FacetSpec, load_facets
 from minetl.sources.catalogue import load_entry
 
 AI_EXECUTOR = "infer"
@@ -60,6 +60,8 @@ class FacetPlan:
 
 
 def _blocker(spec: FacetSpec, catalog: Path, extractable: Collection[str]) -> str | None:
+    if spec.group in REQUEST_GROUPS:
+        return "runs only when a request names it (the site dossier of the listed sites)"
     if any(e.kind == AI_EXECUTOR for e in spec.executors):
         return "answered by on-demand requests, not the weekly Job"
     for b in spec.inputs:

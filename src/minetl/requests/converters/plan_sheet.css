@@ -1,0 +1,57 @@
+/* plan_sheet theme contract: every colour is a custom property; the fallbacks print black on white.
+   Units are sheet millimetres, so weights hold from A3 to A1. */
+.mp-sheet{font-family:var(--mp-font,'Inter','Helvetica Neue',Arial,sans-serif);font-feature-settings:'tnum' 1}
+.mp-paper{fill:var(--mp-ground,#fff)}
+.mp-border{fill:none;stroke:var(--mp-ink,#000);stroke-width:.7}
+.mp-frame{fill:none;stroke:var(--mp-ink,#000);stroke-width:.35}
+.mp-grid line{stroke:var(--mp-grid,#c8c8c8);stroke-width:.12}
+.mp-grid text,.mp-coord{font-family:var(--mp-font-mono,'JetBrains Mono','IBM Plex Mono',Menlo,monospace);fill:var(--mp-muted,#555);font-size:2.3px}
+.mp-text,.mp-title-field{fill:var(--mp-ink,#000)}
+.mp-muted{fill:var(--mp-muted,#555)}
+.mp-heading{fill:var(--mp-ink,#000);font-weight:700;font-size:3.6px;letter-spacing:.6px}
+.mp-el{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.mp-el.kind-shaft,.mp-el.kind-incline,.mp-el.kind-decline{stroke:var(--mp-shaft,#000);stroke-width:.9}
+.mp-el.kind-winze{stroke:var(--mp-shaft,#000);stroke-width:.5}
+.mp-el.kind-level,.mp-el.kind-drive,.mp-el.kind-crosscut{stroke:var(--mp-level,#000);stroke-width:.55}
+.mp-el.kind-adit{stroke:var(--mp-adit,#000);stroke-width:.6}
+.mp-el.kind-stope,.mp-el.kind-orebody{stroke:var(--mp-stope,#000);fill:var(--mp-stope-fill,#e6e6e6);stroke-width:.3}
+.mp-el.kind-open_cut,.mp-el.kind-pit{stroke:var(--mp-open-cut,#000);fill:var(--mp-open-cut-fill,#efefef);stroke-width:.35}
+.mp-el.kind-subsidence{stroke:var(--mp-subsidence,#000);fill:var(--mp-subsidence-fill,#f2f2f2);stroke-width:.3}
+.mp-el.kind-dump{stroke:var(--mp-dump,#000);fill:var(--mp-dump-fill,#f6f6f6);stroke-width:.2}
+.mp-el.kind-opening{stroke:var(--mp-shaft,#000);stroke-width:.4}
+.mp-el.level-band-0{stroke:var(--mp-level-0,var(--mp-level,#000))}
+.mp-level-label.level-band-0{fill:var(--mp-level-0,var(--mp-level,#000))}
+.mp-el.level-band-1{stroke:var(--mp-level-1,var(--mp-level,#000))}
+.mp-level-label.level-band-1{fill:var(--mp-level-1,var(--mp-level,#000))}
+.mp-el.level-band-2{stroke:var(--mp-level-2,var(--mp-level,#000))}
+.mp-level-label.level-band-2{fill:var(--mp-level-2,var(--mp-level,#000))}
+.mp-el.level-band-3{stroke:var(--mp-level-3,var(--mp-level,#000))}
+.mp-level-label.level-band-3{fill:var(--mp-level-3,var(--mp-level,#000))}
+.mp-el.level-band-4{stroke:var(--mp-level-4,var(--mp-level,#000))}
+.mp-level-label.level-band-4{fill:var(--mp-level-4,var(--mp-level,#000))}
+.mp-el.level-band-5{stroke:var(--mp-level-5,var(--mp-level,#000))}
+.mp-level-label.level-band-5{fill:var(--mp-level-5,var(--mp-level,#000))}
+.mp-el.level-band-6{stroke:var(--mp-level-6,var(--mp-level,#000))}
+.mp-level-label.level-band-6{fill:var(--mp-level-6,var(--mp-level,#000))}
+.mp-el.level-band-7{stroke:var(--mp-level-7,var(--mp-level,#000))}
+.mp-level-label.level-band-7{fill:var(--mp-level-7,var(--mp-level,#000))}
+.mp-el.est{stroke-dasharray:1.6 1.1;opacity:var(--mp-estimate-opacity,.6)}
+.mp-marker{fill:var(--mp-ground,#fff);stroke:var(--mp-shaft,#000);stroke-width:.35}
+.mp-recorded{stroke:var(--mp-recorded,#000);stroke-width:.25;fill:none}
+.mp-recorded-label{fill:var(--mp-recorded,#000);font-size:2.1px}
+.mp-label,.mp-recorded-label,.mp-level-label{paint-order:stroke;stroke:var(--mp-ground,#fff);stroke-width:.8px;stroke-linejoin:round}
+.mp-label{fill:var(--mp-ink,#000);font-size:2.5px;font-weight:500}
+.mp-level-label{font-size:2.2px;font-family:var(--mp-font-mono,'JetBrains Mono',Menlo,monospace)}
+.mp-datum{stroke:var(--mp-surface,#777);stroke-width:.25;stroke-dasharray:3 1}
+.mp-scalebar rect.on{fill:var(--mp-ink,#000)}
+.mp-scalebar rect.off{fill:var(--mp-ground,#fff);stroke:var(--mp-ink,#000);stroke-width:.2}
+.mp-scalebar text{fill:var(--mp-ink,#000);font-size:2.3px}
+.mp-north path.on{fill:var(--mp-ink,#000)}
+.mp-north path.off{fill:var(--mp-ground,#fff);stroke:var(--mp-ink,#000);stroke-width:.25}
+.mp-north text{fill:var(--mp-ink,#000);font-size:3.6px;font-weight:700}
+.mp-legend text{fill:var(--mp-ink,#000);font-size:2.4px}
+.mp-title-block line{stroke:var(--mp-ink,#000);stroke-width:.2}
+.mp-title-name{font-size:9px;font-weight:800;letter-spacing:.4px}
+.mp-title-sub{font-size:3.4px}
+.mp-notes text{font-size:2.2px}
+.mp-accent{fill:var(--mp-accent,#000)}

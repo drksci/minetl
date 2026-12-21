@@ -1,0 +1,42 @@
+# Figure kind: what a figure in a document shows. Version 1.
+name: figure_kind
+label: Figure kind
+description: The kind of a figure or page in a staged document (a plan, a section, a map, a photograph), as the documents/document_figures facet tags it
+version: 1
+added_by: the on-demand site dossier (docs/minetl/FACETS.md, "Document figures")
+terms:
+  LEVEL_PLAN:
+    label: Level plan
+    description: A plan of the workings on one underground level
+  MINE_PLAN:
+    label: Mine plan
+    description: A plan of a mine's workings, several levels or the surface and underground together
+  LONGITUDINAL_SECTION:
+    label: Longitudinal section
+    description: A vertical section or projection along the lode
+  CROSS_SECTION:
+    label: Cross section
+    description: A vertical section across the lode
+  COMPOSITE:
+    label: Composite plan
+    description: A plan combining geology, workings and survey data
+  SURFACE_PLAN:
+    label: Surface plan
+    description: A plan of surface workings, leases and plant
+  DRILL_SECTION:
+    label: Drill hole section or log
+  LOCALITY_MAP:
+    label: Locality map
+  GEOLOGICAL_MAP:
+    label: Geological map
+  PHOTO:
+    label: Photograph
+  TABLE:
+    label: Table
+  GRAPH:
+    label: Graph or chart
+  TEXT_PAGE:
+    label: Text page
+    description: A page of text with no figure worth cutting out
+  OTHER:
+    label: Other

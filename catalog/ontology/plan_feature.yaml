@@ -1,0 +1,32 @@
+# Plan feature: the cartographic furniture a plan or section carries, which decides whether it can be digitised and tied
+# to the ground. Version 1.
+name: plan_feature
+label: Plan feature
+description: What a plan or section shows that lets it be scaled and placed, as the documents/document_figures facet tags it
+version: 1
+added_by: the on-demand site dossier (docs/minetl/FACETS.md, "Document figures")
+terms:
+  SCALE_STATED:
+    label: Scale stated
+    description: A ratio or an inches-to-feet scale in the text (1:960, 1" = 80')
+  SCALE_BAR:
+    label: Scale bar
+  NORTH_ARROW:
+    label: North arrow or north point
+  GRID_COORDINATES:
+    label: Grid coordinates
+    description: Eastings and northings, a local mine grid or AMG/MGA values on the margins
+  REDUCED_LEVELS:
+    label: Reduced levels
+    description: R.L. or elevation lines on a section
+  LEVEL_LABELS:
+    label: Level labels
+    description: Named or numbered levels (100' level, No. 4 level)
+  SHAFT_LABEL:
+    label: Named shaft or adit
+    description: A named collar or portal, which can tie the drawing to the ground
+  LEGEND:
+    label: Legend
+  TITLE_BLOCK:
+    label: Title block
+    description: Drawing number, company, date or draughtsman

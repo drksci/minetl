@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:minetl:schema:site_dossier:1",
+  "title": "minetl site dossier (minetl.site_dossier/1)",
+  "description": "One site's dossier: typed sections, procedural (basis recorded or rule:<name>) or model-read on request (basis model:<id>, review_state proposed until a person agrees). Written by facet dossier/site_dossier; consumers render sections by type and skip types they do not know. Workings elements are site-scene elements (site_scene.schema.json) in metres east and north of `origin`. Every model-read section carries `reasoning` (its working note); procedural sections carry `rules`; `method` says how the whole was made. Figures are public originals cited by URN (figure_urn), each with its licence and attribution.",
+  "type": "object",
+  "required": [
+    "schema",
+    "site_id",
+    "sections"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "minetl.site_dossier/1"
+    },
+    "site_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "basis"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "documents",
+              "digests",
+              "figures",
+              "sheets",
+              "plans",
+              "surface",
+              "workings",
+              "history",
+              "access",
+              "hazards"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "review_state": {
+            "enum": [
+              "proposed",
+              "agreed",
+              "corrected",
+              "rejected",
+              "field_checked"
+            ]
+          },
+          "items": {
+            "type": "array"
+          },
+          "facts": {
+            "type": "array"
+          },
+          "elements": {
+            "type": "array"
+          },
+          "annotations": {
+            "type": "array"
+          },
+          "paragraphs": {
+            "type": "array"
+          },
+          "origin": {
+            "type": "object"
+          },
+          "reasoning": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "A model-read section's working note: numbered steps citing evidence, with the prompt version and the model (basis).",
+            "properties": {
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "basis": {
+                "type": "string"
+              },
+              "prompt_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For a procedural section: the rules and records it rests on."
+          },
+          "unplaced": {
+            "type": "array",
+            "description": "Workings known from documents that could not be placed on the ground: itemised with dimensions, basis, evidence and why."
+          }
+        }
+      }
+    },
+    "method": {
+      "type": "object",
+      "description": "How the whole dossier was made: procedural steps with counts, and the rules used.",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

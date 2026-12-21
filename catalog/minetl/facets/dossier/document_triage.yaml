@@ -1,0 +1,31 @@
+# Which of a site's documents are worth reading for this site, judged from metadata only (titles, notes, file names,
+# dates, how each was linked), with a score and a reason for every document, kept or skipped: the audit trail of
+# what the dossier read. On demand (a `dossier.build` request); the same work item runs through any AI adapter.
+id: document_triage
+group: dossier
+version: "1"
+title: Document triage for a site dossier
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: prompt, catalogue: minetl/prompts/dossier/document_triage.yaml}
+  - {name: candidates, facet: dossier/document_candidates}
+  - {name: text, source: au_qld_minocc_db, part: text}
+depends_on: [dossier/document_candidates]
+executors:
+  - kind: infer
+    name: work_item
+    params:
+      prompt: prompt
+      site_columns: [site_id, name, status, depth_m, length_m, primary_commodity_code, size_class, lon, lat]
+      context:
+        candidates: {binding: candidates, columns: [document_id, record_kind, record_id, title, notes, date, link_method, link_level, in_catalogue, is_open, n_files, files]}
+        record_text: {binding: text, match: {SITE_NO: site_key}, columns: ["Type of Text", TEXT]}
+      explode: documents
+      item_field: document_id
+      project: {kept: keep, score: score, wanted_files: files}
+outputs:
+  table: dossier_triage
+  key: [site_id, item_id]
+  columns_from: dossier_section
+  columns: {kept: bool, score: float, wanted_files: list_string}
+budget: {level: model}

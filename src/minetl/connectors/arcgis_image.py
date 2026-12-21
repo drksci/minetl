@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Iterable, Iterator, Mapping
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 import pyarrow as pa
 from pydantic import BaseModel, ConfigDict
@@ -57,6 +57,7 @@ class ImageItem(BaseModel):
     capture_end_ms: int | None = None
     res_m: float | None = None
     title: str = ""
+    platform: int | None = None  # `acq_platform` where the service has one (aerial 1, satellite 2)
 
 
 class Window(BaseModel):
@@ -106,6 +107,16 @@ class ArcgisImageOptions(BaseModel):
 
     study_area: str | None = None  # the named places (`catalog/minetl/study_areas.yaml`) windows are captured around
     window_m: float = 900.0  # ground a side; 900 m keeps 0.5 m cells under a service's 2,048-pixel height limit
+    derive: Literal["terrain", "none"] = (
+        "terrain"  # `terrain`: a one-band elevation window with hillshade, slope, relief; `none`: RGB kept as is
+    )
+    item_where: str | None = (
+        None  # a service-side filter on catalogue items (D90: ortho aerial, never the satellite fill)
+    )
+    item_max_res_m: float | None = None  # items coarser than this (or of unknown cell) are not read
+    item_pick: Literal["all", "finest"] = (
+        "all"  # `all`: every item under the point; `finest`: the one finest, then newest, then lowest id
+    )
     lidar_max_res_m: float = 2.0  # a catalogue item at this cell or finer is LiDAR; coarser is a marked fallback
     catalogue: str = "items"  # `none`: the service answers no catalogue query, so coverage is decided by an export
     views: ViewOptions | None = None  # set when the service also serves the per-site elevation views
@@ -166,7 +177,16 @@ class ArcgisImageConnector:
                 raise ChangedShapeError(f"image service metadata is incomplete: {type(exc).__name__}: {exc}") from None
         return self._info
 
-    def items_at(self, lon: float, lat: float) -> list[ImageItem] | None:
+    def select(self, items: list[ImageItem]) -> list[ImageItem]:
+        """The items to read: those at `item_max_res_m` or finer, then (`item_pick: finest`) the single best one."""
+        cap = self.options.item_max_res_m
+        kept = [i for i in items if cap is None or (i.res_m is not None and i.res_m <= cap)]
+        if self.options.item_pick == "finest":
+            kept = sorted(kept, key=lambda i: (i.res_m or 99.0, -(i.capture_end_ms or 0), i.object_id))[:1]
+        return kept
+
+    def items_at(self, lon: float, lat: float, *, filtered: bool = True) -> list[ImageItem] | None:
+        """The catalogue items under a point; `filtered=False` ignores `item_where` (to say what was passed over)."""
         info = self.info()
         if not info.catalogue:
             return None
@@ -180,6 +200,7 @@ class ArcgisImageConnector:
                 "outFields": "*",
                 "returnGeometry": "false",
                 "f": "json",
+                **({"where": self.options.item_where} if filtered and self.options.item_where else {}),
             },
         )
         data = _json(reply.body)
@@ -191,9 +212,7 @@ class ArcgisImageConnector:
         bbox, size = window_bbox(window, self.info().wkid)
         return self.export_box(bbox, size, item)
 
-    def export_box(
-        self, bbox: tuple[float, float, float, float], size: int, item: ImageItem | None = None
-    ) -> Export:
+    def export_box(self, bbox: tuple[float, float, float, float], size: int, item: ImageItem | None = None) -> Export:
         """One square box in the service's projection, `size` pixels a side, sampled nearest-neighbour: at a cell
         coarser than the native one this is a decimated view (every pixel a native sample, none averaged)."""
         info = self.info()
@@ -225,12 +244,14 @@ class ArcgisImageConnector:
 
 def _item(a: dict[str, Any]) -> ImageItem:
     res = a.get("res_value")
+    unit = {1: 0.001, 2: 0.01, 3: 1.0}.get(a["res_unit"], 1.0) if isinstance(a.get("res_unit"), int) else 1.0
     return ImageItem(
         object_id=int(a["objectid"]),
         name=str(a.get("name", "")),
         year=a.get("year") if isinstance(a.get("year"), int) else None,
         capture_start_ms=a.get("capturestart") if isinstance(a.get("capturestart"), int) else None,
         capture_end_ms=a.get("captureend") if isinstance(a.get("captureend"), int) else None,
-        res_m=float(res) if isinstance(res, int | float) else None,
+        res_m=float(res) * unit if isinstance(res, int | float) else None,
         title=str(a.get("title", "")),
+        platform=a.get("acq_platform") if isinstance(a.get("acq_platform"), int) else None,
     )

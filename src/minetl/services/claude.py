@@ -7,6 +7,13 @@ One contract, the Message Batches shape. A facet's `infer` executor builds `AiRe
 * `batch`: the Message Batches API. A stub until `ANTHROPIC_API_KEY` is set: it builds the request parameters and
   refuses to send.
 
+A request may carry `attachments`: images (a page of a scanned report, a plan, an imagery chip) addressed by SHA-256.
+Their bytes are part of the question, so their hashes are in `custom_id`. The `batch` adapter embeds them as base64
+image blocks; the `session` adapter writes them once to `<root>/ai/attachments/<sha256>.<ext>` and lists the paths in
+the request's `meta`, so the session reads the same pixels the API would. A `view` is a picture the answerer fetches
+itself at answer time and never stores (a licence that allows reading but not keeping): it carries the request's
+parameters, not bytes, and its hash is the hash of those parameters.
+
 Request line (`requests.jsonl`), the Batches request plus our `meta`:
     {"custom_id": "r-...", "params": {"model", "max_tokens", "system", "messages", "output_config"}, "meta": {...}}
 Response line (`responses.jsonl`), the Batches result:
@@ -19,6 +26,8 @@ twice and moving from `session` to `batch` is a change of configuration.
 
 from __future__ import annotations
 
+import base64
+import fcntl
 import hashlib
 import json
 from collections.abc import Mapping, Sequence
@@ -38,6 +47,28 @@ class AiNotConfiguredError(MinetlError):
     """The adapter cannot answer: no API key for `batch`."""
 
 
+IMAGE_TYPES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}
+
+
+class Attachment(BaseModel):
+    """An image that is part of a question. `data` travels with the request and is never serialised into the
+    request record; `label` says what it is (`page 3 of cr015690_1`, `aerial 2019 0.2 m, 250 m window`)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    sha256: str
+    media_type: str
+    label: str
+    data: bytes | None = None  # None for a `view`: the answerer fetches it from `view` and keeps nothing
+    view: dict[str, Any] | None = None
+
+    def ref(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"sha256": self.sha256, "media_type": self.media_type, "label": self.label}
+        if self.view is not None:
+            out["view"] = self.view
+        return out
+
+
 class AiRequest(BaseModel):
     """One question. `subject` is the URN of what it is about; `input_hash` pins its input."""
 
@@ -50,11 +81,15 @@ class AiRequest(BaseModel):
     input: str
     output_schema: dict[str, Any]
     max_tokens: int = 1024
+    attachments: tuple[Attachment, ...] = ()
 
     @property
     def custom_id(self) -> str:
-        """Valid for the Batches API (`[a-zA-Z0-9_-]{1,64}`): a hash of subject, input hash and prompt version."""
-        digest = hashlib.sha256(f"{self.subject}|{self.input_hash}|{self.prompt_version}".encode()).hexdigest()
+        """Valid for the Batches API (`[a-zA-Z0-9_-]{1,64}`): a hash of subject, input hash, prompt version and the
+        attachments' hashes."""
+        pictures = ",".join(a.sha256 for a in self.attachments)
+        key = f"{self.subject}|{self.input_hash}|{self.prompt_version}" + (f"|{pictures}" if pictures else "")
+        digest = hashlib.sha256(key.encode()).hexdigest()
         return f"r-{digest[:40]}"
 
 
@@ -87,22 +122,51 @@ class Answered(BaseModel):
     pending: Pending
 
 
-def request_line(request: AiRequest, model: str) -> dict[str, Any]:
-    """The Message Batches request for `request`, with `meta` that identifies it to us."""
+_API_UNSUPPORTED = frozenset(
+    {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength", "maxItems"}
+)
+
+
+def api_schema(schema: Any) -> Any:
+    """The schema as the API's structured outputs accept it: numeric and length constraints removed (they are still
+    checked here, against the full schema, when the answer comes back)."""
+    if isinstance(schema, dict):
+        return {k: api_schema(v) for k, v in cast("dict[str, Any]", schema).items() if k not in _API_UNSUPPORTED}
+    if isinstance(schema, list):
+        return [api_schema(v) for v in cast("list[Any]", schema)]
+    return schema
+
+
+def request_line(request: AiRequest, model: str, *, embed: bool = False) -> dict[str, Any]:
+    """The Message Batches request for `request`, with `meta` that identifies it to us. With `embed`, attachments with
+    bytes become base64 image blocks before the text (the API's shape); without, they are only listed in `meta`."""
+    content: str | list[dict[str, Any]] = request.input
+    if embed and request.attachments:
+        blocks: list[dict[str, Any]] = []
+        for a in request.attachments:
+            if a.data is None:
+                continue
+            blocks.append({"type": "text", "text": a.label})
+            source = {"type": "base64", "media_type": a.media_type, "data": base64.b64encode(a.data).decode()}
+            blocks.append({"type": "image", "source": source})
+        content = [*blocks, {"type": "text", "text": request.input}]
+    meta: dict[str, Any] = {
+        "subject": request.subject,
+        "input_hash": request.input_hash,
+        "prompt_version": request.prompt_version,
+    }
+    if request.attachments:
+        meta["attachments"] = [a.ref() for a in request.attachments]
     return {
         "custom_id": request.custom_id,
         "params": {
             "model": model,
             "max_tokens": request.max_tokens,
             "system": request.system,
-            "messages": [{"role": "user", "content": request.input}],
-            "output_config": {"format": {"type": "json_schema", "schema": request.output_schema}},
+            "messages": [{"role": "user", "content": content}],
+            "output_config": {"format": {"type": "json_schema", "schema": api_schema(request.output_schema)}},
         },
-        "meta": {
-            "subject": request.subject,
-            "input_hash": request.input_hash,
-            "prompt_version": request.prompt_version,
-        },
+        "meta": meta,
     }
 
 
@@ -226,13 +290,50 @@ class SessionAdapter:
             todo = [r for r in todo if r.custom_id not in answers]
         path: str | None = None
         if todo:
-            self.requests_path.parent.mkdir(parents=True, exist_ok=True)
-            lines = (json.dumps(request_line(r, self.model), sort_keys=True) for r in todo)
-            self.requests_path.write_text("\n".join(lines) + "\n")
+            self._write_pending(todo)
             path = str(self.requests_path)
         return Answered(
             answers=answers, pending=Pending(custom_ids=tuple(r.custom_id for r in todo), requests_path=path)
         )
+
+    def _write_pending(self, todo: Sequence[AiRequest]) -> None:
+        """Add `todo` to the pending file. Work items other facets left there stay until they are answered, so
+        facets of one stage that run side by side each find their items in the file (a lock serialises writers)."""
+        self.requests_path.parent.mkdir(parents=True, exist_ok=True)
+        with (self.requests_path.parent / ".requests.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            answered = {key[0] for key in self._cache.load()}
+            kept: dict[str, str] = {}
+            if self.requests_path.exists():
+                for text in self.requests_path.read_text().splitlines():
+                    if text.strip():
+                        cid = str(json.loads(text).get("custom_id"))
+                        if cid not in answered:
+                            kept[cid] = text
+            for r in todo:
+                kept[r.custom_id] = json.dumps(self._line(r), sort_keys=True)
+            self.requests_path.write_text("\n".join(kept.values()) + "\n")
+
+    def _line(self, request: AiRequest) -> dict[str, Any]:
+        """The request line, its attachments written once by hash beside it and their paths in `meta`."""
+        line = request_line(request, self.model)
+        # the full schema, with the bounds the API strips (`api_schema`), so a session answerer checks its answer
+        # against what the facet will validate
+        line["meta"]["output_schema"] = request.output_schema
+        if request.attachments:
+            folder = self._root / "ai" / "attachments"
+            folder.mkdir(parents=True, exist_ok=True)
+            refs: list[dict[str, Any]] = []
+            for a in request.attachments:
+                ref = a.ref()
+                if a.data is not None:
+                    path = folder / f"{a.sha256}.{IMAGE_TYPES.get(a.media_type, 'bin')}"
+                    if not path.exists():
+                        path.write_bytes(a.data)
+                    ref["path"] = str(path)
+                refs.append(ref)
+            line["meta"]["attachments"] = refs
+        return line
 
 
 class BatchAdapter:
@@ -246,7 +347,7 @@ class BatchAdapter:
 
     def build(self, requests: Sequence[AiRequest]) -> list[dict[str, Any]]:
         """The `requests` argument of `client.messages.batches.create`, without our `meta`."""
-        lines = [request_line(r, self.model) for r in requests]
+        lines = [request_line(r, self.model, embed=True) for r in requests]
         return [{"custom_id": x["custom_id"], "params": x["params"]} for x in lines]
 
     def submit(self, requests: Sequence[AiRequest]) -> Answered:

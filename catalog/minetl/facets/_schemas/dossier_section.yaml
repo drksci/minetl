@@ -1,0 +1,11 @@
+# The one shape of a model-read dossier section (facets/dossier/work_item.py): the answer as JSON, where it came from,
+# and whether a person has looked at it (MK6's review states).
+columns:
+  site_id: string
+  item_id: string          # `site`, a document URN, a file URN, or `<parent>/<element id>` for exploded answers
+  section: string          # the prompt id: document_triage, document_digest, plan_digitise, ...
+  payload: string          # the validated answer (JSON); its evidence and citations are inside
+  basis: string            # model:<model id>
+  prompt_version: string   # <prompt id>-<version>
+  review_state: string     # proposed | agreed | corrected | rejected | field_checked
+  reasoning_summary: list_string   # the model's working note: 3 to 10 steps, each citing its evidence

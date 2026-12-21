@@ -30,6 +30,7 @@ _TYPES: dict[str, pa.DataType] = {
     "bool": pa.bool_(),
     "list_string": pa.list_(pa.string()),
     "binary": pa.binary(),  # an encoded payload, e.g. a site scene's heightmap PNG
+    "list_float": pa.list_(pa.float64()),
 }
 STAMP_COLUMNS = ("facet", "facet_version", "inputs_id", "origin", "executor", "model", "adapter")
 
@@ -84,7 +85,7 @@ class Outputs(BaseModel):
 
     table: str
     key: tuple[str, ...]  # an earlier executor's row wins over a later one's for the same key
-    columns: dict[str, str]  # name -> string | int | float | bool | list_string | binary
+    columns: dict[str, str]  # name -> string | int | float | bool | list_string | list_float | binary
     layer: str = "derived"
 
     @model_validator(mode="after")
@@ -190,6 +191,9 @@ def _load_one(path: Path) -> FacetSpec:
 # Groups still declared in the document stream's own dialect and run by `jobs/document_facets.py`; they move onto this
 # runner when that bootstrap is retired (per-source inputs and an ObjectStore-backed output are what it lacks).
 BOOTSTRAP_GROUPS = frozenset({"documents"})
+# Groups that run only when a request names them (the dossier's model-read facets): a run of "all facets", as the
+# scheduled edition chain makes, never includes them, so nothing scheduled calls the model (owner, 2026-12-22).
+REQUEST_GROUPS = frozenset({"dossier"})
 
 
 def load_facets(directory: Path) -> dict[str, FacetSpec]:

@@ -1,0 +1,60 @@
+id: document_digest
+version: "1"
+max_tokens: 8000
+system: |
+  You read pages of one document about an abandoned mine site in Queensland and record what it says about this
+  site. Pages are labelled with their file URN and page number; cite every fact with them. Write a summary of what
+  the document is and what it says about the site (at most 120 words, plain and factual). Extract key facts: depths
+  of shafts and winzes, levels (name or number and depth), drives and crosscuts (direction and length), stopes,
+  shafts and adits by name, ore tonnages, grades, production, dates, companies and people, the state of the workings
+  when written (open, collapsed, flooded, filled), and hazards (water, bad air, unstable ground, open shafts). Give
+  each fact its value and unit as written, the page and file, and a short quotation of at most 25 words. Do not
+  estimate, convert or combine; if a figure is illegible say so. A fact about a neighbouring mine is not a fact about
+  this site: say which mine a fact is about when the page names several. List the plans and sections the pages
+  show, and the photographs and old maps of the site, each with where it sits on its page (`crop`) so it can be cut out
+  and shown with its caption. Reply with the JSON object only.
+schema:
+  type: object
+  additionalProperties: false
+  required: [summary, facts, plans, document]
+  properties:
+    document:
+      type: object
+      additionalProperties: false
+      properties:
+        title: {type: string}
+        authors: {type: array, items: {type: string}}
+        organisation: {type: string}
+        date: {type: string}
+        report_number: {type: string}
+    summary: {type: string, maxLength: 900}
+    facts:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [kind, statement, file_urn, page]
+        properties:
+          kind: {enum: [depth, level, drive, crosscut, winze, shaft, adit, stope, open_cut, tonnage, grade, production, date, company, person, condition, hazard, water, geology, lode, other]}
+          statement: {type: string, maxLength: 300}
+          subject: {type: string, description: the working or mine the fact is about}
+          value: {type: [number, "null"]}
+          unit: {type: [string, "null"]}
+          year: {type: [integer, "null"]}
+          file_urn: {type: string}
+          page: {type: integer}
+          quote: {type: string, maxLength: 220}
+    plans:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [file_urn, page, kind, title]
+        properties:
+          file_urn: {type: string}
+          page: {type: integer}
+          kind: {enum: [mine_plan, level_plan, longitudinal_section, cross_section, composite, surface_plan, locality, photo, map, other]}
+          title: {type: string}
+          scale: {type: [string, "null"]}
+          crop: {type: array, items: {type: number}, minItems: 4, maxItems: 4, description: "the figure on the page as fractions of its width and height: left, top, right, bottom"}
+    illegible: {type: array, items: {type: string}}

@@ -17,6 +17,7 @@ from typing import Any
 
 import pyarrow as pa
 
+from minetl.core.objects import ObjectStore
 from minetl.core.telemetry import Budget
 from minetl.services.claude import AiPort
 from minetl.services.search import SearchPort
@@ -34,6 +35,7 @@ class RunContext:
     budget: Budget | None = None
     ai: AiPort | None = None
     search: SearchPort | None = None
+    objects: ObjectStore | None = None  # stored originals, read by path (an executor never writes)
     params: Mapping[str, Any] = field(default_factory=lambda: {})
 
 

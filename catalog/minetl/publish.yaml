@@ -6,6 +6,10 @@ datasets:
   registry: drksci/minetl
   sources: drksci/minetl-sources
   derived: drksci/minetl-derived
+# Content-addressed public files (dossier figures, plan sheets) by sha256, under blobs/<aa>/<sha256>.<ext>
+# (publish/layout.py `blob_path`). Not an edition dataset: no edition publish lists, rewrites or deletes it, and a
+# file once added stays. Served at /dossier/minetl/data/v1/blobs/<sha256>.<ext> (docs/minetl/DELIVERY.md).
+blobs: drksci/minetl-documents
 # Private operational bucket (state, lease, caches, run records, staged inputs). Not a dataset.
 ops_bucket: drksci/minetl-ops
 # The scheduled Job that publishes editions (built in S1.5).

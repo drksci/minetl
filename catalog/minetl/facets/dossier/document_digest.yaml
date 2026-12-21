@@ -1,0 +1,35 @@
+# The reading of a kept document: the pages the survey chose, read in full; a summary, key facts each with its page,
+# and the plans and sections it holds.
+id: document_digest
+group: dossier
+version: "1"
+title: Digest of a kept document with page citations
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: prompt, catalogue: minetl/prompts/dossier/document_digest.yaml}
+  - {name: triage, facet: dossier/document_triage}
+  - {name: survey, facet: dossier/document_survey}
+  - {name: fetched, table: blobs/derived/dossier/fetched_files}
+depends_on: [dossier/document_triage, dossier/document_survey]
+executors:
+  - kind: infer
+    name: work_item
+    params:
+      prompt: prompt
+      per: triage
+      where: {kept: true}
+      item_id: "{item_id}"
+      site_columns: [site_id, name, depth_m, length_m, primary_commodity_code]
+      context:
+        survey: {binding: survey, match: {site_id: site_id}, columns: [item_id, payload]}
+      attachments:
+        binding: fetched
+        match: {document_urn: item_id}
+        pages_from: {binding: survey, match: {file_urn: file_urn}, column: pages, where: {purpose: [text, plan]}}
+        max: 24
+        label: "{name}: page {page} of {pages} (file {file_urn})"
+outputs:
+  table: dossier_digest
+  key: [site_id, item_id]
+  columns_from: dossier_section
+budget: {level: model}

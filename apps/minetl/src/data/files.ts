@@ -6,7 +6,7 @@ import { encodePath, fileAt, NotFound } from './hub'
 
 const TYPES: Record<string, string> = {
   json: 'application/json; charset=utf-8', md: 'text/markdown; charset=utf-8', txt: 'text/plain; charset=utf-8',
-  svg: 'image/svg+xml', png: 'image/png', parquet: 'application/vnd.apache.parquet', pmtiles: 'application/vnd.pmtiles',
+  svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf', parquet: 'application/vnd.apache.parquet', pmtiles: 'application/vnd.pmtiles',
   fgb: 'application/octet-stream', csv: 'text/csv; charset=utf-8', yaml: 'text/yaml; charset=utf-8',
 }
 const typeOf = (path: string) => TYPES[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream'

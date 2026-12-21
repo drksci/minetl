@@ -1,0 +1,256 @@
+# ruff: noqa: E501  (the dossier's literal sections read best one key group a line)
+"""`rule:site_dossier`: one JSON document per site from the dossier's section tables (schema
+`catalog/minetl/schemas/site_dossier.schema.json`, `minetl.site_dossier/1`).
+
+No model and no wording of a consumer: it gathers what the sections hold, typed by section, each with its basis and
+review state, and adds the procedural sections every site can have (access and tenure from the record). A section with
+nothing in it is left out. The workings section's elements are site-scene elements in metres from the recorded
+position (`origin`), with `basis` per value (`recorded` or `model:<id>`), so the scene can take them by id.
+Readings marked `experimental` (a picture source whose terms allow reading only) never reach this document.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from typing import Any, cast
+
+import pyarrow as pa
+
+from minetl.facets.executors import executor
+from minetl.facets.ports import RunContext
+
+SCHEMA = "minetl.site_dossier/1"
+SECTIONS = ("triage", "digest", "plans", "surface", "workings", "history")
+
+
+def _uses(p: Mapping[str, Any]) -> list[str]:
+    return ["sites", *cast("Mapping[str, str]", p["sections"]).values(), *cast("list[str]", p.get("record") or [])]
+
+
+def _by_site(table: pa.Table) -> dict[str, list[dict[str, Any]]]:
+    out: dict[str, list[dict[str, Any]]] = {}
+    for r in table.to_pylist():
+        out.setdefault(str(r["site_id"]), []).append(r)
+    return out
+
+
+def _payload(row: Mapping[str, Any]) -> dict[str, Any]:
+    return cast("dict[str, Any]", json.loads(str(row["payload"])))
+
+
+def _model_basis(value: Any, basis: str) -> Any:
+    """`model` in an answer is the model that wrote it: `model:<id>`."""
+    if isinstance(value, dict):
+        return {k: (basis if v == "model" else v) for k, v in cast("dict[str, Any]", value).items()}
+    return basis if value == "model" else value
+
+
+def _workings(rows: list[dict[str, Any]], site: Mapping[str, Any]) -> dict[str, Any] | None:
+    if not rows:
+        return None
+    row = rows[0]
+    answer = _payload(row)
+    basis = str(row["basis"])
+    elements: list[dict[str, Any]] = []
+    for e in cast("list[dict[str, Any]]", answer.get("elements") or []):
+        el = {k: v for k, v in e.items() if k != "estimate" and v is not None}
+        el["basis"] = _model_basis(e.get("basis") or {"position": "model"}, basis)
+        if e.get("estimate"):
+            evidence = cast("list[dict[str, Any]]", el.get("evidence") or [])
+            el["evidence"] = [*evidence, {"note": f"estimate: {e['estimate']}"}]
+        elements.append(el)
+    return {
+        "type": "workings",
+        "title": "Workings in three dimensions",
+        "basis": basis,
+        "review_state": row["review_state"],
+        "origin": {"lon": site.get("lon"), "lat": site.get("lat"), "basis": "recorded"},
+        "summary": answer.get("summary"),
+        "lode": answer.get("lode"),
+        "elements": elements,
+        "conflicts": answer.get("conflicts") or [],
+        "unplaced": [
+            {**u, "basis": _model_basis(u.get("basis") or {}, basis)}
+            for u in cast("list[dict[str, Any]]", answer.get("unplaced") or [])
+        ],
+    }
+
+
+def _reasoning(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The working note of a model-read section: the steps of its answers (deduplicated, in order), with the prompt
+    version and model."""
+    steps: list[str] = []
+    for r in rows:
+        for step in cast("list[str]", r.get("reasoning_summary") or []):
+            if step not in steps:
+                steps.append(step)
+    if not rows:
+        return None
+    return {"steps": steps, "basis": rows[0]["basis"], "prompt_version": rows[0].get("prompt_version")}
+
+
+def _section(kind: str, title: str, rows: list[dict[str, Any]], **body: Any) -> dict[str, Any]:
+    return {"type": kind, "title": title, "basis": rows[0]["basis"], "review_state": rows[0]["review_state"],
+            "reasoning": _reasoning(rows), **body}  # fmt: skip
+
+
+def _year(value: Any) -> int | None:
+    text = str(value or "")
+    return int(text[:4]) if text[:4].isdigit() else None
+
+
+@executor("rule", "site_dossier", uses=_uses)
+def site_dossier(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
+    p = ctx.params
+    names = cast("Mapping[str, str]", p["sections"])
+    tables = {k: _by_site(inputs[v]) for k, v in names.items()}
+    record = {name: _by_site_key(inputs[name]) for name in cast("list[str]", p.get("record") or []) if name in inputs}
+    notice = str(p.get("notice") or "")
+    out: dict[str, list[Any]] = {"site_id": [], "schema": [], "sections": [], "document": []}
+    for site in inputs["sites"].to_pylist():
+        sid = str(site["site_id"])
+
+        def get(k: str, sid: str = sid) -> list[dict[str, Any]]:
+            return tables.get(k, {}).get(sid, [])
+
+        candidates = {str(r["document_id"]): r for r in get("candidates")}
+        fetched = get("fetched")
+        figures = get("figures")
+        digests = get("digest")
+        facts_by_doc = {str(r["item_id"]): len(_payload(r).get("facts") or []) for r in digests}
+        digest_doc = {str(r["item_id"]): cast("dict[str, Any]", _payload(r).get("document") or {}) for r in digests}
+        sections: list[dict[str, Any]] = []
+        method: list[str] = []
+        triage = get("triage")
+        if candidates or triage:
+            decided = {str(r["item_id"]): _payload(r) for r in triage}
+            items: list[dict[str, Any]] = []
+            for doc_id in sorted(set(candidates) | set(decided)):
+                c, a, d = candidates.get(doc_id, {}), decided.get(doc_id, {}), digest_doc.get(doc_id, {})
+                pages = sum(int(f.get("pages") or 0) for f in fetched if f["document_urn"] == doc_id)
+                items.append({
+                    "document_id": doc_id, "record_id": c.get("record_id"), "title": d.get("title") or c.get("title"),
+                    "year": _year(d.get("date")) or _year(c.get("date")), "authors": d.get("authors") or [],
+                    "organisation": d.get("organisation"), "kind": c.get("record_kind"), "url": c.get("url"),
+                    "in_catalogue": c.get("in_catalogue"), "n_files": c.get("n_files"), "pages_fetched": pages or None,
+                    "link": {"method": c.get("link_method"), "level": c.get("link_level")},
+                    "kept": bool(a.get("keep")), "score": a.get("score"), "reason": a.get("reason"),
+                    "expects": a.get("expects") or [], "facts": facts_by_doc.get(doc_id, 0),
+                })  # fmt: skip
+            items.sort(key=lambda x: (not x["kept"], -float(x["score"] or 0), str(x["document_id"])))
+            body = {"items": items}
+            sec: dict[str, Any] = _section("documents", "Documents", triage, **body) if triage else {
+                "type": "documents", "title": "Documents", "basis": "rule:document_candidates", **body}  # fmt: skip
+            sec["rules"] = ["rule:document_candidates"]
+            sections.append(sec)
+            kept = sum(1 for i in items if i["kept"])
+            method.append(f"{len(items)} documents linked to the site by the state record's own references "
+                          f"(rule:document_candidates); {kept} kept for reading after triage of their titles, notes "
+                          "and file lists, each with a score and reason.")  # fmt: skip
+        if fetched:
+            method.append(f"{len(fetched)} files fetched from the publishers ({sum(int(f.get('pages') or 0) for f in fetched)}"
+                          " pages); first pages surveyed to choose what to read and which pages are plans.")  # fmt: skip
+        if digests:
+            items = [{"document_id": r["item_id"], **_payload(r), "basis": r["basis"]} for r in digests]
+            sections.append(_section("digests", "What the documents say", digests, items=items))
+            method.append(f"{len(digests)} documents read; {sum(facts_by_doc.values())} facts recorded, each with its "
+                          "page and a short quotation.")  # fmt: skip
+        sheets = [f for f in figures if f.get("kind") == "plan_sheets" and f.get("destination") == "public"]
+        figures = [f for f in figures if f.get("kind") != "plan_sheets"]
+        if sheets:
+            sections.append({"type": "sheets", "title": "Plans and sections", "basis": "rule:plan_sheet",
+                             "rules": ["rule:plan_sheet"], "items": [
+                                 {"figure_urn": f["figure_urn"], "sha256": f["sha256"], "media_type": "image/svg+xml",
+                                  "path": str(f.get("store") or "").split(":", 1)[-1] or None,
+                                  "caption": f.get("caption"), "licence": f.get("licence"),
+                                  "attribution": f.get("attribution")} for f in sheets]})  # fmt: skip
+            method.append("Plans and sections drawn from the placed workings as unstyled, labelled print sheets: one plan "
+                          "of all workings, one for each level, a long section and a cross section.")  # fmt: skip
+        if figures:
+            items = [{k: f.get(k) for k in ("figure_urn", "sha256", "kind", "caption", "document_urn", "file_urn", "page",
+                      "plan_ids", "scale", "source_id", "licence", "attribution", "width", "height")}
+                     | {"path": str(f.get("store") or "").split(":", 1)[-1] or None}
+                     for f in figures if f.get("destination") == "public"]  # fmt: skip
+            if items:
+                sections.append({"type": "figures", "title": "Figures", "basis": "rule:figures",
+                                 "rules": ["rule:figures"], "items": items})  # fmt: skip
+                method.append(f"{len(items)} figures cut from their pages or drawn from open imagery, each with its "
+                              "source, page and licence.")  # fmt: skip
+        plans = get("plans")
+        if plans:
+            fig_of: dict[str, Any] = {
+                cast("str", pid): f["figure_urn"] for f in figures for pid in cast("list[Any]", f.get("plan_ids") or [])
+            }
+            items = [{"item_id": r["item_id"], **_payload(r), "basis": r["basis"],
+                      "figure_urn": fig_of.get(str(_payload(r).get("id")))} for r in plans]  # fmt: skip
+            sections.append(_section("plans", "Plans and sections digitised", plans, items=items))
+            n = sum(len(cast("list[Any]", i.get("elements") or [])) for i in items)
+            method.append(f"{len(plans)} plans and sections digitised into {n} traced workings in their own frames.")
+        surface = [r for r in get("surface") if '"experimental": true' not in str(r["payload"])]
+        if surface:
+            a = _payload(surface[0])
+            origin = {"lon": site.get("lon"), "lat": site.get("lat")}
+            sections.append(_section("surface", "Ground features from open imagery and LiDAR", surface,
+                                     origin=origin, **a))  # fmt: skip
+            method.append(f"{len(a.get('annotations') or [])} ground features marked on open aerial photographs and "
+                          "LiDAR terrain at three window sizes.")  # fmt: skip
+        workings = _workings(get("workings"), site)
+        if workings:
+            workings["reasoning"] = _reasoning(get("workings"))
+            sections.append(workings)
+            method.append(f"{len(workings['elements'])} workings placed in three dimensions and "
+                          f"{len(workings['unplaced'])} itemised apart where they could not be placed; "
+                          f"{len(workings['conflicts'])} conflicts between sources settled with reasons.")  # fmt: skip
+        history = get("history")
+        if history:
+            sections.append(_section("history", "History", history, **_payload(history[0])))
+            method.append(
+                "History written from the cited facts and the record only, every sentence carrying its sources."
+            )
+        access = _access(site, {k: v.get(str(site.get("site_key")), []) for k, v in record.items()})
+        if access:
+            sections.append({"type": "access", "title": "Tenure and access", "basis": "recorded",
+                             "rules": ["recorded: registry/sites", "recorded: au_qld_minocc_db tenure"], "facts": access})  # fmt: skip
+        hazards = [
+            {**f, "document_id": d["item_id"], "basis": d["basis"]}
+            for d in digests
+            for f in cast("list[dict[str, Any]]", _payload(d).get("facts") or [])
+            if f.get("kind") in ("hazard", "condition", "water")
+        ]
+        if hazards:
+            sections.append({"type": "hazards", "title": "Hazards and condition", "basis": digests[0]["basis"],
+                             "review_state": "proposed", "notice": notice, "facts": hazards})  # fmt: skip
+        if not sections:
+            continue
+        doc = {"schema": SCHEMA, "site_id": sid, "name": site.get("name"), "sections": sections,
+               "method": {"steps": method, "rules": ["rule:document_candidates", "rule:figures", "rule:site_dossier"]}}  # fmt: skip
+        out["site_id"].append(sid)
+        out["schema"].append(SCHEMA)
+        out["sections"].append([s["type"] for s in sections])
+        out["document"].append(json.dumps(doc, sort_keys=True, ensure_ascii=False))
+    return pa.Table.from_pydict(out)
+
+
+def _by_site_key(table: pa.Table) -> dict[str, list[dict[str, Any]]]:
+    out: dict[str, list[dict[str, Any]]] = {}
+    for r in table.to_pylist():
+        key = r.get("SITE_NO")
+        if key is not None:
+            k = int(key) if isinstance(key, float) else key
+            out.setdefault(str(k), []).append({c: v for c, v in r.items() if not isinstance(v, bytes)})
+    return out
+
+
+def _access(site: Mapping[str, Any], record: Mapping[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Procedural facts any site has: status, position accuracy, locality, tenure rows of the record."""
+    facts: list[dict[str, Any]] = []
+    fields = (("Status", "status"), ("Locality", "locality"), ("Position accurate to (m)", "coord_accuracy_m"))
+    for label, col in fields:
+        if site.get(col) not in (None, ""):
+            facts.append({"label": label, "value": site[col], "basis": "recorded", "source": "registry/sites"})
+    for row in record.get("tenure", []):
+        text = ", ".join(f"{k}: {v}" for k, v in row.items() if k != "SITE_NO" and v not in (None, ""))
+        if text:
+            facts.append({"label": "Tenure (record)", "value": text, "basis": "recorded", "source": "au_qld_minocc_db"})
+    return facts
