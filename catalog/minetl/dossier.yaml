@@ -53,3 +53,5 @@ stages:
       rules: {plan_placement: "digitised plans placed on the ground by a least-squares fit of their ties, residuals kept"}
   - id: assemble
     facets: [dossier/site_dossier]
+  - id: publish  # the dossier documents as request results: `minetl results-push` carries them to the next edition
+    results: {from: dossier/site_dossier, table: derived/dossier/site_dossier/site_dossier}

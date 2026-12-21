@@ -14,7 +14,7 @@ blobs: drksci/minetl-documents
 # (jobs/results_stage.py). Kept in the blob store under results/ (publish/layout.py), never in the private ops bucket.
 results:
   store: blobs
-  tables: [derived/terrain/site-scene-enhanced]
+  tables: [derived/terrain/site-scene-enhanced, derived/dossier/site-dossier]
 # Private operational bucket (state, lease, caches, run records, staged inputs). Not a dataset.
 ops_bucket: drksci/minetl-ops
 # The scheduled Job that publishes editions (built in S1.5).
