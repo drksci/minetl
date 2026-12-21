@@ -54,6 +54,7 @@ class Binding(BaseModel):
         None  # a glob under the catalogue folder (the ontology's vocabularies): hashed, read as files
     )
     confidence: float = Field(default=1.0, ge=0.0, le=1.0)
+    optional: bool = False  # a table that may not exist yet (an enhancement written on demand): read as empty
 
     @model_validator(mode="after")
     def _one_kind(self) -> Binding:

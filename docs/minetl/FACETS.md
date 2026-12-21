@@ -56,8 +56,18 @@ above `terrain.min_m` in red and green, north-up), and counts.
   (QldDem is 0.5 m LiDAR at Irvinebank town and the 30 m SRTM DEM-H at Governor Norman, Great Southern and Lancelot).
 - **Elements.** Every recorded opening and outline in the window (mine openings, underground workings points and
   outlines), at its position on the surface. The rules: `work_extent_depth` and `work_extent_length` (a site's recorded
-  work extent goes to its nearest shaft or adit within 150 m), `site_position` (a site with only flags gets one working
-  at its own position), `into_slope` (an adit with no recorded direction is driven uphill), `default_*` (short marked
-  stubs where nothing is recorded), `surface` (z sampled from the surface).
-- **Not yet.** Orebody planes from MINOCC's orebody orientation (strike, dip, dip azimuth) and widths are a later,
-  on-demand facet (BACKLOG); levels, drives and stopes come from digitised plans as `model:` elements.
+  work extent goes to its nearest shaft or adit within 150 m), `into_slope` (an adit with no recorded direction is driven
+  uphill), `workings_alignment` (else the site's recorded alignment of mine workings), `default_*` (short marked stubs
+  where nothing is recorded), `surface` (z sampled from the surface).
+- **The lode.** MINOCC's recorded orebody orientation (strike, dip, dip azimuth) as a plane through the site's
+  position, its extent the site's work extent (`kind: lode`, `rule:site_point`).
+- **Unplaced.** What the record names without a usable position (an opening published without one, a work extent with
+  no opening near it to carry it, a kind of working listed without position or size) goes in `unplaced` with its
+  reason, never on the ground. One exception, so a site with a position never shows an empty scene: when none of the
+  site's workings has a position, its principal working (the deepest shaft, else the longest adit, else the open cut)
+  is drawn at the site's recorded position (`rule:site_point`, `confidence` from the stated location accuracy) and its
+  list entry says so (`placed: true`). Recorded positions always win.
+- **Enhancements.** A selective enhancement (a digitised plan, a document reading, a model) writes
+  `derived/terrain/site_scene_enhanced/site_scene_enhanced.parquet` (`site_id`, and `elements`, `unplaced`, `rules` as
+  JSON in this schema, basis `model:<id>`), an optional input: its elements replace the procedural ones of the same id
+  or are added. The orebody model and digitised levels arrive this way (BACKLOG SC2, SC3).

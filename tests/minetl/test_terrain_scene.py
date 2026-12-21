@@ -1,0 +1,134 @@
+"""The site scene facet (terrain/site_scene) and the elevation tiles it reads, on synthetic inputs: no network."""
+
+from __future__ import annotations
+
+import json
+import math
+from datetime import UTC, datetime
+from pathlib import Path
+
+import numpy as np
+import pyarrow as pa
+from pyproj import Transformer
+from shapely import wkb
+from shapely.geometry import Point
+
+from minetl.connectors.arcgis_image import ViewOptions
+from minetl.facets.ports import RunContext
+from minetl.facets.terrain.scene import _principal, effective_cell, site_scene
+from minetl.jobs.views import decode_dm, encode_dm, tiles_for
+
+LON, LAT = 145.2233, -17.4281
+VIEW = ViewOptions(cell=5.0, tile_px=384)
+
+
+def test_decimetres_round_trip_and_nodata():
+    band = np.array([[100.04, 101.26], [np.nan, -3.0]], dtype=np.float64)
+    out = decode_dm(encode_dm(band), 2)
+    assert out[0, 0] == np.float32(100.0) and out[0, 1] == np.float32(101.3) and out[1, 1] == np.float32(-3.0)
+    assert np.isnan(out[1, 0])
+
+
+def test_a_window_needs_the_tiles_it_overlaps():
+    span = VIEW.cell * VIEW.tile_px
+    keys = tiles_for(span * 10 + 5, -(span * 10 + 5), 300.0, VIEW)
+    assert len(keys) == 4  # a window straddling a tile corner reads its four tiles
+
+
+def test_effective_cell_is_the_run_of_equal_values():
+    fine = np.arange(64, dtype=np.float32).reshape(8, 8)
+    coarse = np.repeat(np.repeat(np.arange(4, dtype=np.float32).reshape(2, 2), 6, 0), 6, 1)
+    assert effective_cell(fine, 5.0) == 5.0
+    assert effective_cell(coarse, 5.0) >= 25.0
+
+
+def test_the_principal_working_is_the_deepest_shaft_else_the_adit():
+    items = [{"kind": "adit", "length_m": 120.0}, {"kind": "shaft", "depth_m": 20.0}, {"kind": "shaft", "depth_m": 80.0}]
+    assert _principal(items) == {"kind": "shaft", "depth_m": 80.0}
+    assert _principal([{"kind": "adit", "length_m": 5.0}, {"kind": "adit", "length_m": 9.0}]) == {"kind": "adit", "length_m": 9.0}
+    assert _principal([{"kind": "workings"}]) is None
+
+
+def _tiles() -> pa.Table:
+    """Every tile around the site: a plane rising 0.1 m a metre to the east from 400 m."""
+    to_merc = Transformer.from_crs(4326, 3857, always_xy=True)
+    x, y = to_merc.transform(LON, LAT)
+    rows = []
+    span = VIEW.cell * VIEW.tile_px
+    for tx, ty in tiles_for(x, y, 400.0, VIEW):
+        cols = (tx * span + (np.arange(VIEW.tile_px) + 0.5) * VIEW.cell)[None, :]
+        band = np.repeat(400 + 0.1 * (cols - x), VIEW.tile_px, axis=0)
+        rows.append(
+            {"source_id": "dem", "wkid": 3857, "cell": VIEW.cell, "tile_px": VIEW.tile_px, "tx": tx, "ty": ty,
+             "status": "ok", "nodata_share": 0.0, "elev_min_m": float(band.min()), "elev_max_m": float(band.max()),
+             "elev_dm": encode_dm(band), "licence": "CC-BY-4.0", "commercial_use": True}  # fmt: skip
+        )
+    return pa.Table.from_pylist(rows)
+
+
+def _sites(**extra: object) -> pa.Table:
+    row = {"site_id": "AMA-TEST000001", "site_key": "1", "name": "TEST MINE", "lon": LON, "lat": LAT,
+           "depth_m": 80.0, "length_m": 120.0, "width_m": None, "coord_accuracy_m": 50.0}  # fmt: skip
+    row.update(extra)
+    return pa.Table.from_pylist([row])
+
+
+def _features(points: list[tuple[str, float, float]]) -> pa.Table:
+    return pa.Table.from_pylist(
+        [
+            {"feature_uid": f"f{i}", "source_id": "src", "source_table": "63", "native_id": str(i), "working_type": kind,
+             "working_type_raw": kind.title(), "working_name": None, "working_direction": None, "working_ref": None,
+             "geometry_wkb": wkb.dumps(Point(lon, lat))}  # fmt: skip
+            for i, (kind, lon, lat) in enumerate(points)
+        ]
+    )
+
+
+def _flags(**f: bool) -> pa.Table:
+    return pa.Table.from_pylist([{"SITE_NO": "1", "SHAFTS": f.get("shaft", False), "ADIT": f.get("adit", False),
+                                  "OPEN_CUT": f.get("open_cut", False)}])  # fmt: skip
+
+
+def _run(sites: pa.Table, features: pa.Table, flags: pa.Table) -> list[dict]:
+    params = {
+        "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": "dem",
+        "flags": {"binding": "flags", "key": "SITE_NO", "columns": {"SHAFTS": "shaft", "ADIT": "adit", "OPEN_CUT": "open_cut"}},
+        "window_px": 64, "coarse_px": 16, "main_radius_m": 150,
+        "defaults": {"shaft_depth_m": 10, "adit_length_m": 20, "decline_dip_deg": 8, "incline_dip_deg": 60},
+    }  # fmt: skip
+    ctx = RunContext(facet="terrain/site_scene", catalog_dir=Path("."), now=datetime(2026, 12, 22, tzinfo=UTC), params=params)
+    out = site_scene(ctx, {"sites": sites, "tiles": _tiles(), "features": features, "flags": flags})
+    return [json.loads(s) for s in out["scene"].to_pylist()]
+
+
+def test_a_recorded_shaft_carries_the_site_depth_on_its_ground():
+    near = LAT + 20 / 111_000  # a shaft 20 m north of the site point
+    (scene,) = _run(_sites(), _features([("SHAFT", LON, near)]), _flags(shaft=True, adit=True))
+    assert scene["schema"] == "minetl.site_scene/1"
+    shaft = next(e for e in scene["elements"] if e["kind"] == "shaft")
+    assert shaft["depth_m"] == 80.0 and shaft["basis"]["position"] == "recorded"
+    assert shaft["basis"]["depth"] == "rule:work_extent_depth"
+    assert math.isclose(shaft["z"], 400.0, abs_tol=1.0)
+    # the adit has no position: listed with its length, never placed
+    adit = next(u for u in scene["unplaced"] if u["kind"] == "adit")
+    assert adit["length_m"] == 120.0 and "position" not in adit["basis"]
+    assert scene["terrain"]["effective_cell_m"] <= 10
+
+
+def test_a_site_whose_workings_have_no_position_draws_its_principal_working_at_the_site_point():
+    (scene,) = _run(_sites(), _features([]), _flags(shaft=True, adit=True, open_cut=True))
+    placed = [e for e in scene["elements"] if e["kind"] != "lode"]
+    assert [e["kind"] for e in placed] == ["shaft"]
+    assert placed[0]["basis"]["position"] == "rule:site_point" and placed[0]["depth_m"] == 80.0
+    assert 0 < placed[0]["confidence"] < 1
+    listed = {u["kind"]: u for u in scene["unplaced"]}
+    assert listed["shaft"].get("placed") is True and "site position" in listed["shaft"]["reason"]
+    assert not listed["adit"].get("placed") and listed["adit"]["length_m"] == 120.0
+    assert "open_cut" in listed
+    assert "site_point" in scene["rules"]
+
+
+def test_the_same_inputs_give_the_same_bytes():
+    a = _run(_sites(), _features([("SHAFT", LON, LAT)]), _flags(shaft=True))
+    b = _run(_sites(), _features([("SHAFT", LON, LAT)]), _flags(shaft=True))
+    assert a == b

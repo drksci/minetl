@@ -132,6 +132,8 @@ class InputResolver:
         else:
             path = self._path(b)
         if path is None or not path.exists():
+            if b.optional:
+                return "absent"
             raise FacetFailedError(f"input {b.name!r} is missing: {path}")
         return _sha(path)
 
@@ -145,6 +147,8 @@ class InputResolver:
         else:
             path = self._path(b)
             if path is None or not path.exists():
+                if b.optional:
+                    return pa.table({SITE_ID: pa.array([], pa.string())})
                 raise FacetFailedError(f"input {b.name!r} is missing: {path}")
             table = pq.read_table(path)  # pyright: ignore[reportUnknownMemberType]
         if subject and self._scope.site_ids is not None:

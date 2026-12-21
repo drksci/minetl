@@ -12,8 +12,8 @@ What is drawn:
 - underground-workings outlines (polygons) as footprints on the surface;
 - per site in the window, the recorded work extent (depth, length) goes to its nearest opening of the matching kind
   (`rule:work_extent_*`); other openings get short marked stubs (`rule:default_*`);
-- a site whose workings are recorded only as flags (shafts, adit, open cut) gets one working at its own position
-  (`rule:site_position`), so every site with a position has a scene;
+- what has no position (an opening published without one, a site's work extent with no opening near it to carry it, a
+  kind of working the site lists without position or size) is itemised in `unplaced` with the reason, never placed;
 - an adit with no recorded direction is driven uphill, against the surface's fall at its portal (`rule:into_slope`).
 
 Pure in its inputs; the elevation tiles are read through a small cache, the subject sites ordered by tile.
@@ -48,8 +48,13 @@ RULES: dict[str, str] = {
     "default_adit_length": "no length recorded for this opening: a short stub of fixed length marks it",
     "default_dip": "no dip recorded: the kind's typical dip (shaft vertical, incline 60, adit level, decline 8 degrees)",
     "into_slope": "no direction recorded: driven uphill, against the fall of the surface at the portal",
-    "site_position": "no opening recorded at the site: one working of the recorded kind at the site's own position",
-    "default_open_cut": "an open cut is recorded but not its size: a shallow depression of fixed size marks it",
+    "work_extent_only": "the site's work extent names no kind of working: listed as workings",
+    "work_extent_width": "the site's recorded work-extent width, as the lode's thickness",
+    "workings_alignment": "no direction recorded for the opening: the site's recorded alignment of mine workings",
+    "site_point": "drawn at the site's recorded position: its own position is not recorded",
+    "strike_from_dip_azimuth": "strike not recorded: the dip azimuth less 90 degrees",
+    "right_hand_rule": "dip azimuth not recorded: the strike plus 90 degrees (right-hand rule)",
+    "default_lode_extent": "the lode's extent is not recorded: 50 m along strike or down dip marks it",
     "surface": "elevation sampled from the decimated surface at the position",
 }
 KINDS = {
@@ -285,6 +290,10 @@ def _num(v: object) -> float | None:
     return f if math.isfinite(f) else None
 
 
+def _fmt(v: float) -> str:
+    return str(int(v)) if float(v).is_integer() else str(v)
+
+
 def _r(v: float | None, nd: int = 1) -> float | None:
     return None if v is None else round(v, nd)
 
@@ -301,8 +310,7 @@ class SceneBuilder:
         self.adit_length = float(d.get("adit_length_m", 20))
         self.decline_dip = float(d.get("decline_dip_deg", 8))
         self.incline_dip = float(d.get("incline_dip_deg", 60))
-        self.open_cut_m = float(d.get("open_cut_m", 20))
-        self.open_cut_depth = float(d.get("open_cut_depth_m", 4))
+        self.lode_extent = float(d.get("lode_extent_m", 50))
         self.terrain_source = str(p["terrain_source"])
         self.tiles = Tiles(inputs[str(p["tiles"])], self.terrain_source)
         self.refs = _refs(inputs[str(p["entries"])]) if p.get("entries") else {}
@@ -311,8 +319,12 @@ class SceneBuilder:
         self.all_sites = inputs[str(p.get("all_sites", p["subject"]))]
         self.flags = self._flags(inputs)
         self.unplaced = self._unplaced(inputs)
+        self.orient = self._orient(inputs)
+        self.enhanced = self._enhanced(inputs)
         self.to_merc = Transformer.from_crs(4326, self.tiles.wkid or 3857, always_xy=True)
-        site_rows = self.all_sites.select(["site_id", "site_key", "name", "lon", "lat", "depth_m", "length_m"]).to_pylist()
+        site_rows = self.all_sites.select(
+            ["site_id", "site_key", "name", "lon", "lat", "depth_m", "length_m", "width_m"]
+        ).to_pylist()
         self.site_grid: dict[tuple[int, int], list[dict[str, Any]]] = {}
         for r in site_rows:
             if r["lon"] is not None and r["lat"] is not None:
@@ -331,20 +343,77 @@ class SceneBuilder:
                 out.setdefault(str(r[str(spec["key"])]), set()).update(kinds)
         return out
 
-    def _unplaced(self, inputs: Mapping[str, pa.Table]) -> dict[str, int]:
-        """Openings linked to a site but published without a position, counted per site key."""
+    def _unplaced(self, inputs: Mapping[str, pa.Table]) -> dict[str, list[dict[str, Any]]]:
+        """Openings linked to a site but published without a position, per site key: itemised, never placed."""
         spec = cast("dict[str, str] | None", self.p.get("unplaced"))
         if not spec:
             return {}
-        placed = {
-            r["feature_uid"]
-            for r in inputs[spec["features"]].select(["feature_uid", "geometry_wkb"]).to_pylist()
-            if r["geometry_wkb"]
+        cols = ["feature_uid", "source_id", "source_table", "native_id", "working_type", "working_type_raw",
+                "working_name", "working_ref", "geometry_wkb"]  # fmt: skip
+        table = inputs[spec["features"]]
+        rows = {
+            r["feature_uid"]: r
+            for r in table.select([c for c in cols if c in table.column_names]).to_pylist()
+            if not r["geometry_wkb"]
         }
-        out: dict[str, int] = {}
-        for r in inputs[spec["links"]].select(["feature_uid", "target_key"]).to_pylist():
-            if r["feature_uid"] not in placed and r["target_key"] is not None:
-                out[str(r["target_key"])] = out.get(str(r["target_key"]), 0) + 1
+        out: dict[str, list[dict[str, Any]]] = {}
+        for link in inputs[spec["links"]].select(["feature_uid", "target_key"]).to_pylist():
+            r = rows.get(link["feature_uid"])
+            if r is None or link["target_key"] is None:
+                continue
+            entry = self.refs.get(str(r["source_id"]))
+            out.setdefault(str(link["target_key"]), []).append(
+                {
+                    "kind": KINDS.get(str(r.get("working_type") or ""), "opening"),
+                    "raw": r.get("working_type_raw"),
+                    "name": r.get("working_ref") or (r.get("working_name") if r.get("working_name") != "Unknown" else None),
+                    "basis": {"kind": "recorded"},
+                    "reason": "published by the source without a position",
+                    "ref": {
+                        "source_id": r["source_id"],
+                        "native_id": r.get("native_id"),
+                        "feature_uid": r["feature_uid"],
+                        "url": _row_url(entry, r.get("source_table"), r.get("native_id")),
+                    },
+                }
+            )
+        return out
+
+    def _orient(self, inputs: Mapping[str, pa.Table]) -> dict[str, dict[str, dict[str, float | None]]]:
+        """Recorded orientations per site key, by structural type: the orebody's and the workings' alignment."""
+        spec = cast("dict[str, str] | None", self.p.get("orientation"))
+        if not spec:
+            return {}
+        t = inputs[spec["binding"]]
+        cols = [spec["key"], spec["type"], spec["dip"], spec["dip_azimuth"], spec["strike"]]
+        out: dict[str, dict[str, dict[str, float | None]]] = {}
+        wanted = {str(spec["orebody"]): "orebody", str(spec["workings"]): "workings"}
+        for r in t.select(cols).to_pylist():
+            kind = wanted.get(str(r[spec["type"]] or "").upper())
+            if not kind:
+                continue
+            o = {"dip": _num(r[spec["dip"]]), "dip_azimuth": _num(r[spec["dip_azimuth"]]), "strike": _num(r[spec["strike"]])}
+            if all(v is None for v in o.values()):
+                continue
+            out.setdefault(str(r[spec["key"]]), {}).setdefault(kind, o)  # the first row of a type stands
+        return out
+
+    def _enhanced(self, inputs: Mapping[str, pa.Table]) -> dict[str, dict[str, Any]]:
+        """Elements a selective enhancement wrote for a site (a digitised plan, a document reading, a model), in this
+        schema with basis `model:<id>`: they replace the procedural element of the same id, or are added."""
+        name = self.p.get("enhancements")
+        if not name:
+            return {}
+        t = inputs[str(name)]
+        if t.num_rows == 0 or "elements" not in t.column_names:
+            return {}
+        out: dict[str, dict[str, Any]] = {}
+        for r in t.to_pylist():
+            out[str(r["site_id"])] = {
+                "elements": json.loads(r.get("elements") or "[]"),
+                "unplaced": json.loads(r.get("unplaced") or "[]"),
+                "rules": json.loads(r.get("rules") or "{}"),
+            }
         return out
 
     def _sites_near(self, lon: float, lat: float, deg: float) -> list[dict[str, Any]]:
@@ -354,6 +423,49 @@ class SceneBuilder:
         for dx in range(-r, r + 1):
             for dy in range(-r, r + 1):
                 out.extend(self.site_grid.get((cx + dx, cy + dy), ()))
+        return out
+
+    def _lode(self, o: Mapping[str, float | None], me: Mapping[str, Any], place: Any, f: Frame) -> dict[str, Any] | None:
+        strike = _trend(o)
+        dip = o.get("dip")
+        if strike is None or dip is None:
+            return None
+        basis: dict[str, str] = {"position": "rule:site_point", "z": "rule:surface", "strike": "recorded", "dip": "recorded"}
+        if o.get("strike") is None:
+            basis["strike"] = "rule:strike_from_dip_azimuth"
+        if o.get("dip_azimuth") is not None:
+            dip_az = float(cast("float", o["dip_azimuth"]))
+        else:
+            dip_az, basis["dip_azimuth"] = (strike + 90) % 360, "rule:right_hand_rule"
+        length = _num(me.get("length_m"))
+        depth = _num(me.get("depth_m"))
+        basis["length"] = "rule:work_extent_length" if length else "rule:default_lode_extent"
+        basis["depth"] = "rule:work_extent_depth" if depth else "rule:default_lode_extent"
+        length, depth = length or self.lode_extent, depth or self.lode_extent
+        se, sn = place(float(me["lon"]), float(me["lat"]))
+        z = f.z(se, sn) or 0.0
+        sx, sy = math.sin(math.radians(strike)), math.cos(math.radians(strike))
+        run = 0.0 if float(dip) >= 89.5 else depth / math.tan(math.radians(float(dip)))
+        dx, dy = run * math.sin(math.radians(dip_az)), run * math.cos(math.radians(dip_az))
+        h = length / 2
+        corners = [(se - h * sx, sn - h * sy, z), (se + h * sx, sn + h * sy, z), (se + h * sx + dx, sn + h * sy + dy, z - depth), (se - h * sx + dx, sn - h * sy + dy, z - depth)]  # fmt: skip
+        out: dict[str, Any] = {
+            "kind": "lode",
+            "x": round(se, 1),
+            "y": round(sn, 1),
+            "z": _r(z),
+            "azimuth_deg": round(strike, 0),
+            "dip_deg": float(dip),
+            "length_m": length,
+            "depth_m": depth,
+            "path": [[round(a, 1), round(b, 1), round(c, 1)] for a, b, c in corners],
+            "site_id": me["site_id"],
+            "basis": basis,
+            "ref": {"site_id": me["site_id"]},
+        }
+        width = _num(me.get("width_m"))
+        if width:
+            out["width_m"], basis["width"] = width, "rule:work_extent_width"
         return out
 
     def order(self) -> list[dict[str, Any]]:
@@ -445,6 +557,7 @@ class SceneBuilder:
             self._sites_near(lon, lat, deg), key=lambda s: (s["site_id"] != site["site_id"], str(s["site_id"]))
         )
         claimed: set[int] = set()
+        unplaced: list[dict[str, Any]] = [dict(u) for u in self.unplaced.get(str(site.get("site_key")), [])]
         for s in sites_here:
             se, sn = place(float(s["lon"]), float(s["lat"]))
             if not f.inside(se, sn):
@@ -481,35 +594,74 @@ class SceneBuilder:
                     claimed.add(best[1])
                     el[f"{dim}_m"], el["basis"][dim] = value, f"rule:work_extent_{dim}"
                     el["site_id"] = s["site_id"]
-                elif is_subject and (dim == "depth" and ("shaft" in flags or "underground" in flags or not flags) or dim == "length" and "adit" in flags):
-                    kind = "shaft" if dim == "depth" else "adit"
-                    elements.append(
+                elif is_subject:
+                    # the record gives the extent but no opening to carry it: itemised beside the scene, not placed
+                    kind = "shaft" if dim == "depth" and ("shaft" in flags or "underground" in flags or not flags) else (
+                        "adit" if dim == "length" and "adit" in flags else "workings"
+                    )
+                    unplaced.append(
                         {
                             "kind": kind,
-                            "x": round(se, 1),
-                            "y": round(sn, 1),
-                            "z": _r(f.z(se, sn)),
                             f"{dim}_m": value,
                             "site_id": s["site_id"],
-                            "basis": {"position": "rule:site_position", "z": "rule:surface", dim: f"rule:work_extent_{dim}"},
+                            "basis": {"kind": "recorded" if kind != "workings" else "rule:work_extent_only", dim: "recorded"},
+                            "reason": f"the site record gives its {dim} ({_fmt(value)} m, work extent) but no position for the working",
                             "ref": {"site_id": s["site_id"]},
                         }
                     )
-                    claimed.add(len(elements) - 1)
-            if is_subject and "open_cut" in flags:
-                elements.append(
+            if is_subject:
+                for kind in ("shaft", "adit", "incline", "decline", "open_cut", "pit"):
+                    if kind not in flags or any(u["kind"] == kind for u in unplaced):
+                        continue
+                    near = any(
+                        el["kind"] == kind and math.hypot(el["x"] - se, el["y"] - sn) <= radius for el in elements
+                    )
+                    if not near:
+                        unplaced.append(
+                            {
+                                "kind": kind,
+                                "site_id": s["site_id"],
+                                "basis": {"kind": "recorded"},
+                                "reason": "the site record lists this kind of working but neither its position nor its size",
+                                "ref": {"site_id": s["site_id"]},
+                            }
+                        )
+
+        me = next((s for s in sites_here if s["site_id"] == site["site_id"]), None)
+        # A site with a position whose workings have none would show an empty scene: its principal working (the
+        # deepest shaft, else the longest adit, else the open cut) is placed at the site's recorded position, marked as
+        # such, with a confidence from the stated location accuracy. The rest stay listed. Recorded positions win.
+        mine = [el for el in elements if el.get("site_id") == site["site_id"] and el["kind"] != "lode"]
+        if me is not None and not mine:
+            principal = _principal([u for u in unplaced if u.get("site_id") == site["site_id"]])
+            if principal is not None:
+                se, sn = place(float(me["lon"]), float(me["lat"]))
+                acc = _num(site.get("coord_accuracy_m"))
+                el = {k: v for k, v in principal.items() if k not in ("reason", "id")}
+                el.update(
                     {
-                        "kind": "open_cut",
                         "x": round(se, 1),
                         "y": round(sn, 1),
                         "z": _r(f.z(se, sn)),
-                        "width_m": self.open_cut_m,
-                        "depth_m": self.open_cut_depth,
-                        "site_id": s["site_id"],
-                        "basis": {"position": "rule:site_position", "z": "rule:surface", "width": "rule:default_open_cut", "depth": "rule:default_open_cut"},
-                        "ref": {"site_id": s["site_id"]},
+                        "basis": {**principal["basis"], "position": "rule:site_point", "z": "rule:surface"},
+                        "confidence": round(1 / (1 + (acc or 100) / 50), 2),
                     }
                 )
+                el["basis"].pop("kind", None)
+                for dim in ("depth", "length"):
+                    if f"{dim}_m" in el:
+                        el["basis"][dim] = "recorded"
+                elements.append(el)
+                principal["reason"] = "placed at the recorded site position: its own position is not recorded"
+                principal["placed"] = True
+
+        # the recorded orientation of the subject's orebody, as a plane through the site's position (a model of the lode)
+        ori = self.orient.get(str(site.get("site_key")), {})
+        if me is not None and ori.get("orebody"):
+            lode = self._lode(ori["orebody"], me, place, f)
+            if lode:
+                elements.append(lode)
+        aligned = {str(s["site_id"]): self.orient.get(str(s.get("site_key")), {}).get("workings") for s in sites_here}
 
         for el in elements:  # what is still unknown gets a marked default
             b = el["basis"]
@@ -525,14 +677,33 @@ class SceneBuilder:
                     el["length_m"], b["length"] = self.adit_length, "rule:default_adit_length"
                 if "azimuth_deg" not in el:
                     up = f.uphill(el["x"], el["y"])
-                    el["azimuth_deg"], b["azimuth"] = (_r(up, 0) if up is not None else 0.0), "rule:into_slope"
+                    line = aligned.get(str(el.get("site_id"))) if el.get("site_id") else None
+                    trend = _trend(line) if line else None
+                    if trend is not None:
+                        # the recorded alignment of the site's workings, driven the way that goes into the hill
+                        pick = trend if up is None or _angle(trend, up) <= 90 else (trend + 180) % 360
+                        el["azimuth_deg"], b["azimuth"] = round(pick, 0), "rule:workings_alignment"
+                    else:
+                        el["azimuth_deg"], b["azimuth"] = (_r(up, 0) if up is not None else 0.0), "rule:into_slope"
                 el["dip_deg"], b["dip"] = (
                     (self.decline_dip, "rule:default_dip") if el["kind"] == "decline" else (0.0, "rule:default_dip")
                 )
 
         for i, el in enumerate(elements, 1):
-            el["id"] = f"w{i}"
-        used = sorted({v.split(":", 1)[1] for el in elements for v in el["basis"].values() if v.startswith("rule:")})
+            el.setdefault("id", f"w{i}")
+        for i, el in enumerate(unplaced, 1):
+            el.setdefault("id", f"u{i}")
+        extra_rules: dict[str, str] = {}
+        enh = self.enhanced.get(str(site["site_id"]))
+        if enh:
+            for new in [*enh["elements"], *enh["unplaced"]]:
+                elements = [e for e in elements if e["id"] != new.get("id")]
+                unplaced = [u for u in unplaced if u["id"] != new.get("id")]
+                (elements if "x" in new and "y" in new else unplaced).append(new)
+            extra_rules = {str(k): str(v) for k, v in enh["rules"].items()}
+        used = sorted(
+            {v.split(":", 1)[1] for el in [*elements, *unplaced] for v in el["basis"].values() if v.startswith("rule:")}
+        )
         recorded = sum(1 for el in elements if el["basis"]["position"] == "recorded")
         terrain = None
         base = 0.0
@@ -559,6 +730,9 @@ class SceneBuilder:
                 "basis": "recorded",
                 "note": "nearest-neighbour samples of the source surface at the cell given, not averaged",
             }
+        zone = int((clon + 180) // 6) + 1
+        crs = f"EPSG:{7800 + zone}" if clat < 0 else f"EPSG:{32600 + zone}"  # GDA2020 MGA in the south, else UTM
+        ge, gn = cast("tuple[float, float]", Transformer.from_crs(4326, crs, always_xy=True).transform(clon, clat))
         scene = {
             "schema": SCHEMA,
             "site_id": site["site_id"],
@@ -569,17 +743,40 @@ class SceneBuilder:
                 "size_px": n,
                 "cell_m": round(f.ground_cell, 3),
                 "window_m": round(2 * f.half, 1),
+                "grid": {"crs": crs, "e": round(ge, 1), "n": round(gn, 1), "note": "x, y are ground metres east and north; the grid's easting and northing of the centre, to within its convergence"},
             },
             "terrain": terrain,
             "elements": elements,
             "sites": neighbours,
-            "unplaced": self.unplaced.get(str(site.get("site_key")), 0),
+            "unplaced": unplaced,
             "accuracy_m": _num(site.get("coord_accuracy_m")),
-            "rules": {k: RULES[k] for k in used},
+            "rules": {**{k: RULES[k] for k in used if k in RULES}, **extra_rules},
         }
         scene["_heightmap"] = encode_heightmap(elev, base) if elev is not None else None
         scene["_counts"] = (len(elements), recorded, len(elements) - recorded)
         return scene
+
+
+def _principal(items: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The working a site is best drawn by: its deepest shaft, else its longest adit, else its open cut."""
+    for kind, size in (("shaft", "depth_m"), ("adit", "length_m"), ("open_cut", None), ("pit", None)):
+        cands = [u for u in items if u["kind"] == kind]
+        if cands:
+            return max(cands, key=lambda u: float(u.get(size) or 0) if size else 0)
+    return None
+
+
+def _trend(o: Mapping[str, float | None]) -> float | None:
+    """The horizontal direction of a recorded orientation: its strike, else its dip azimuth less 90 degrees."""
+    if o.get("strike") is not None:
+        return float(cast("float", o["strike"])) % 360
+    if o.get("dip_azimuth") is not None:
+        return (float(cast("float", o["dip_azimuth"])) - 90) % 360
+    return None
+
+
+def _angle(a: float, b: float) -> float:
+    return abs((a - b + 180) % 360 - 180)
 
 
 @executor(
@@ -593,6 +790,8 @@ class SceneBuilder:
         *([str(p["all_sites"])] if p.get("all_sites") else []),
         *([str(p["flags"]["binding"])] if p.get("flags") else []),
         *([str(p["unplaced"]["features"]), str(p["unplaced"]["links"])] if p.get("unplaced") else []),
+        *([str(p["orientation"]["binding"])] if p.get("orientation") else []),
+        *([str(p["enhancements"])] if p.get("enhancements") else []),
     ],
 )
 def site_scene(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:

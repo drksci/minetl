@@ -2,9 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:minetl:schema:site_scene:1",
   "title": "minetl site scene (minetl.site_scene/1)",
-  "description": "The one per-site 3D payload: a decimated elevation window and the site's workings in local metres. Written procedurally by facet terrain/site_scene (basis recorded | rule:<name>); a selective enhancement (a digitised plan, a model) replaces or adds elements in the same schema with basis model:<id>, confidence and evidence (docs/minetl/FACETS.md, 'Procedural first'). The heightmap travels beside the JSON (column `heightmap`, a PNG).",
+  "description": "The one per-site 3D payload: a decimated elevation window and the site's workings in local metres. Written procedurally by facet terrain/site_scene (basis recorded | rule:<name>); a selective enhancement (a digitised plan, a model) replaces or adds elements in the same schema with basis model:<id>, confidence and evidence (docs/minetl/FACETS.md, 'Procedural first'). Only what has a position (recorded, ground evidence, a georeferenced plan) is placed; the rest is in `unplaced` with its reason. The heightmap travels beside the JSON (column `heightmap`, a PNG).",
   "type": "object",
-  "required": ["schema", "site_id", "frame", "terrain", "elements", "sites", "rules"],
+  "required": [
+    "schema",
+    "site_id",
+    "frame",
+    "terrain",
+    "elements",
+    "sites",
+    "rules"
+  ],
   "additionalProperties": false,
   "$defs": {
     "basis": {
@@ -12,129 +20,449 @@
       "type": "string",
       "pattern": "^(recorded|rule:[a-z][a-z0-9_]*|model:[A-Za-z0-9._:/-]+)$"
     },
-    "xy": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
-    "xyz": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "xy": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "xyz": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
     "ref": {
       "description": "The record an element rests on: a source row (with a link to it where the publisher serves one), a site, or a document.",
       "type": "object",
       "properties": {
-        "source_id": { "type": "string" },
-        "native_id": { "type": ["string", "null"] },
-        "feature_uid": { "type": "string" },
-        "url": { "type": ["string", "null"], "format": "uri" },
-        "site_id": { "type": "string" },
-        "document_urn": { "type": "string" }
+        "source_id": {
+          "type": "string"
+        },
+        "native_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feature_uid": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "site_id": {
+          "type": "string"
+        },
+        "document_urn": {
+          "type": "string"
+        }
       },
       "additionalProperties": false
     },
     "element": {
       "type": "object",
-      "required": ["id", "kind", "basis"],
+      "required": [
+        "id",
+        "kind",
+        "basis"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "description": "Unique within the scene; a model element replacing a procedural one keeps its id." },
-        "kind": {
-          "enum": ["shaft", "incline", "adit", "decline", "drive", "stope", "level", "open_cut", "pit", "subsidence", "dump", "outline", "opening", "orebody"]
+        "id": {
+          "type": "string",
+          "description": "Unique within the scene; a model element replacing a procedural one keeps its id."
         },
-        "raw": { "type": ["string", "null"], "description": "The publisher's own word for the working." },
-        "name": { "type": ["string", "null"] },
-        "x": { "type": "number", "description": "Collar, portal or centre: metres east of the frame centre." },
-        "y": { "type": "number", "description": "Metres north of the frame centre." },
-        "z": { "type": ["number", "null"], "description": "Elevation of the collar or surface point, metres, the terrain's datum." },
-        "depth_m": { "type": "number", "minimum": 0, "description": "Vertical depth below z (shafts, inclines, open cuts)." },
-        "length_m": { "type": "number", "minimum": 0, "description": "Along the working's axis (adits, declines, drives)." },
-        "width_m": { "type": "number", "minimum": 0 },
-        "azimuth_deg": { "type": "number", "minimum": 0, "maximum": 360, "description": "Direction of the axis, degrees clockwise from grid north." },
-        "dip_deg": { "type": "number", "minimum": -90, "maximum": 90, "description": "Below horizontal, positive down (a vertical shaft is 90)." },
-        "path": { "type": "array", "items": { "$ref": "#/$defs/xyz" }, "description": "An explicit polyline (digitised plans, levels, drives), local metres; overrides the axis fields." },
-        "rings": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/xy" } }, "description": "Outlines in plan (outline, open_cut, dump, stope), drawn at z." },
-        "site_id": { "type": "string", "description": "The site whose recorded extent the element carries." },
+        "kind": {
+          "enum": [
+            "shaft",
+            "incline",
+            "winze",
+            "rise",
+            "adit",
+            "decline",
+            "drive",
+            "crosscut",
+            "level",
+            "stope",
+            "open_cut",
+            "pit",
+            "subsidence",
+            "dump",
+            "outline",
+            "opening",
+            "lode",
+            "workings"
+          ]
+        },
+        "raw": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The publisher's own word for the working."
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "x": {
+          "type": "number",
+          "description": "Collar, portal or centre: metres east of the frame centre."
+        },
+        "y": {
+          "type": "number",
+          "description": "Metres north of the frame centre."
+        },
+        "z": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Elevation of the collar or surface point, metres, the terrain's datum."
+        },
+        "depth_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Vertical depth below z (shafts, inclines, open cuts)."
+        },
+        "length_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Along the working's axis (adits, declines, drives)."
+        },
+        "width_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "azimuth_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360,
+          "description": "Direction of the axis, degrees clockwise from grid north."
+        },
+        "dip_deg": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "Below horizontal, positive down (a vertical shaft is 90)."
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/xyz"
+          },
+          "description": "An explicit polyline (digitised plans: levels, drives, crosscuts, winzes, rises), local metres; overrides the axis fields. For a lode, its outline as a closed 3D polygon."
+        },
+        "rings": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/xy"
+            }
+          },
+          "description": "Outlines in plan (outline, open_cut, dump, stope), drawn at z."
+        },
+        "site_id": {
+          "type": "string",
+          "description": "The site whose recorded extent the element carries."
+        },
         "basis": {
           "type": "object",
-          "description": "One entry per value: position, z, depth, length, width, azimuth, dip, path, rings.",
-          "additionalProperties": { "$ref": "#/$defs/basis" },
-          "required": ["position"]
+          "description": "One entry per value: position, z, depth, length, width, azimuth, dip, strike, path, rings, kind.",
+          "additionalProperties": {
+            "$ref": "#/$defs/basis"
+          },
+          "required": []
         },
-        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "For model and digitised elements; absent on recorded and rule values." },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "For model and digitised elements; absent on recorded and rule values."
+        },
         "evidence": {
           "type": "array",
           "description": "What a model or digitised element rests on: document pages, plans, imagery.",
           "items": {
             "type": "object",
             "properties": {
-              "urn": { "type": "string" },
-              "url": { "type": "string" },
-              "page": { "type": "integer" },
-              "note": { "type": "string" }
+              "urn": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
             },
             "additionalProperties": false
           }
         },
-        "ref": { "$ref": "#/$defs/ref" }
+        "ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "level": {
+          "type": "string",
+          "description": "The level's name as the plan gives it (e.g. '200 ft level')."
+        },
+        "rl_m": {
+          "type": "number",
+          "description": "Reduced level of a level or drive floor, metres on the terrain's datum."
+        },
+        "height_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Cross-section height of a drive or stope (a drive's default is drawn 2.1 m)."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why an unplaced item could not be placed."
+        },
+        "placed": {
+          "type": "boolean",
+          "description": "On an unplaced item: it is also drawn in the scene at the site's recorded position (basis rule:site_point)."
+        }
       }
+    },
+    "unplaced": {
+      "description": "A working the record names but that cannot be placed: drawn beside the scene as a schematic, never on the terrain.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/element"
+        }
+      ],
+      "required": [
+        "id",
+        "kind",
+        "reason",
+        "basis"
+      ],
+      "unevaluatedProperties": false
     }
   },
   "properties": {
-    "schema": { "const": "minetl.site_scene/1" },
-    "site_id": { "type": "string" },
-    "name": { "type": ["string", "null"] },
+    "schema": {
+      "const": "minetl.site_scene/1"
+    },
+    "site_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "frame": {
       "type": "object",
-      "required": ["centre", "axes", "size_px", "cell_m", "window_m"],
+      "required": [
+        "centre",
+        "axes",
+        "size_px",
+        "cell_m",
+        "window_m"
+      ],
       "additionalProperties": false,
       "properties": {
-        "centre": { "$ref": "#/$defs/xy", "description": "lon, lat (EPSG:4326) of the window centre." },
-        "axes": { "type": "string" },
-        "size_px": { "type": "integer" },
-        "cell_m": { "type": "number", "description": "Ground metres a heightmap pixel." },
-        "window_m": { "type": "number", "description": "Ground metres a side." }
+        "centre": {
+          "$ref": "#/$defs/xy",
+          "description": "lon, lat (EPSG:4326) of the window centre."
+        },
+        "axes": {
+          "type": "string"
+        },
+        "size_px": {
+          "type": "integer"
+        },
+        "cell_m": {
+          "type": "number",
+          "description": "Ground metres a heightmap pixel."
+        },
+        "window_m": {
+          "type": "number",
+          "description": "Ground metres a side."
+        },
+        "grid": {
+          "type": "object",
+          "properties": {
+            "crs": {
+              "type": "string"
+            },
+            "e": {
+              "type": "number"
+            },
+            "n": {
+              "type": "number"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The map grid's easting and northing of the centre (GDA2020 MGA in Australia), for grid ticks."
+        }
       }
     },
     "terrain": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "description": "null where no elevation source covers the site.",
       "additionalProperties": false,
       "properties": {
-        "source_id": { "type": "string" },
-        "licence": { "type": ["string", "null"] },
-        "attribution": { "type": ["string", "null"] },
-        "min_m": { "type": "number" },
-        "max_m": { "type": "number" },
-        "scale_m": { "type": "number" },
-        "encoding": { "type": "string" },
-        "nodata_share": { "type": "number" },
-        "effective_cell_m": { "type": "number", "description": "The surface's own resolution at the site (a 30 m DEM sampled at 5 m measures about 30)." },
+        "source_id": {
+          "type": "string"
+        },
+        "licence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attribution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "min_m": {
+          "type": "number"
+        },
+        "max_m": {
+          "type": "number"
+        },
+        "scale_m": {
+          "type": "number"
+        },
+        "encoding": {
+          "type": "string"
+        },
+        "nodata_share": {
+          "type": "number"
+        },
+        "effective_cell_m": {
+          "type": "number",
+          "description": "The surface's own resolution at the site (a 30 m DEM sampled at 5 m measures about 30)."
+        },
         "coarse": {
           "type": "object",
-          "properties": { "n": { "type": "integer" }, "dm": { "type": "array", "items": { "type": "integer" } }, "nodata": { "type": "integer" } },
+          "properties": {
+            "n": {
+              "type": "integer"
+            },
+            "dm": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "nodata": {
+              "type": "integer"
+            }
+          },
           "additionalProperties": false
         },
-        "basis": { "$ref": "#/$defs/basis" },
-        "note": { "type": "string" }
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "note": {
+          "type": "string"
+        }
       }
     },
-    "elements": { "type": "array", "items": { "$ref": "#/$defs/element" } },
+    "elements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/element"
+      }
+    },
     "sites": {
       "type": "array",
       "description": "Every registry site in the window, the subject flagged.",
       "items": {
         "type": "object",
-        "required": ["site_id", "x", "y"],
+        "required": [
+          "site_id",
+          "x",
+          "y"
+        ],
         "additionalProperties": false,
         "properties": {
-          "site_id": { "type": "string" },
-          "name": { "type": ["string", "null"] },
-          "x": { "type": "number" },
-          "y": { "type": "number" },
-          "z": { "type": ["number", "null"] },
-          "depth_m": { "type": ["number", "null"] },
-          "length_m": { "type": ["number", "null"] },
-          "subject": { "type": "boolean" }
+          "site_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "depth_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "length_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "subject": {
+            "type": "boolean"
+          }
         }
       }
     },
-    "unplaced": { "type": "integer", "description": "Openings recorded for the site without a position: not drawn." },
-    "accuracy_m": { "type": ["number", "null"] },
-    "rules": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Each rule:<name> and model:<id> used, with what it does." }
+    "unplaced": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unplaced"
+      },
+      "description": "Workings the record names without a usable position: itemised, with the reason."
+    },
+    "accuracy_m": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Each rule:<name> and model:<id> used, with what it does."
+    }
   }
 }
