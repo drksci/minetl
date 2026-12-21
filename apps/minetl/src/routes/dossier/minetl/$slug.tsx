@@ -1,6 +1,7 @@
 // Every page below /dossier/minetl other than the index and the ontology lives at one flat slug, minted at build
 // (src/lib/ids.ts slugIndex). The URN stays the thing's canonical name: shown on the page and as JSON-LD @id.
 import { createFileRoute, notFound } from '@tanstack/react-router'
+import { CardPage } from '@/components/pages/card-page'
 import { DatasetPage } from '@/components/pages/dataset-page'
 import { SourcePage } from '@/components/pages/source-page'
 import { TablePage } from '@/components/pages/table-page'
@@ -39,6 +40,11 @@ function about(page: Page, url: string): { title: string; description: string; u
       const urn = `urn:minetl:term:${vocabulary.urn_id}/${term.code.toLowerCase().replaceAll('_', '-')}`
       return { title: `${term.label} · ${vocabulary.label} · minetl`, description, urn,
         ld: { '@type': 'DefinedTerm', name: term.label, termCode: term.code, description, url, identifier: urn, inDefinedTermSet: `urn:minetl:vocabulary:${vocabulary.urn_id}` } }
+    }
+    case 'card': {
+      const c = page.doc
+      const description = c.summary ?? `${c.title}, as minetl's current edition publishes it.`
+      return { title: `${c.title} · minetl`, description, urn: c.urn, ld: { '@type': c.kind === 'term' ? 'DefinedTerm' : 'Dataset', name: c.title, description, url, identifier: c.urn, creator: DRKSCI } }
     }
     case 'dataset': {
       const d = page.doc
@@ -84,5 +90,7 @@ function SlugPage() {
       return <TermPage doc={page.doc} />
     case 'dataset':
       return <DatasetPage d={page.doc} />
+    case 'card':
+      return <CardPage c={page.doc} />
   }
 }

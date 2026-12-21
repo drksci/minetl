@@ -11,15 +11,16 @@ import { SiteMap, WorldMap } from '@/components/maps'
 import { PageShell, Section } from '@/components/section'
 import { CountrySummary, SourcesTable } from '@/components/sources-table'
 import { StatusLabel } from '@/components/status'
-import { getCatalog, getFeatured, getOntologySummary } from '@/lib/content.functions'
+import { getCatalog, getEdition, getFeatured, getOntologySummary } from '@/lib/content.functions'
 import { FAMILIES, familyOf } from '@/lib/families'
 import { KIND } from '@/lib/kinds'
 import { page } from '@/lib/links'
+import { EditionTables } from '@/components/edition-tables'
 
 export const Route = createFileRoute('/dossier/minetl/')({
   loader: async () => {
-    const [catalog, ontology, featured] = await Promise.all([getCatalog(), getOntologySummary(), getFeatured()])
-    return { catalog, ontology, featured }
+    const [catalog, ontology, featured, edition] = await Promise.all([getCatalog(), getOntologySummary(), getFeatured(), getEdition()])
+    return { catalog, ontology, featured, edition }
   },
   head: () => ({
     links: [{ rel: 'canonical', href: 'https://drksci.com/dossier/minetl' }],
@@ -42,7 +43,7 @@ export const Route = createFileRoute('/dossier/minetl/')({
 const fmt = (n: number) => n.toLocaleString('en')
 
 function Index() {
-  const { catalog, ontology, featured } = Route.useLoaderData()
+  const { catalog, ontology, featured, edition } = Route.useLoaderData()
   const c = catalog.counts
   const counts: Record<string, number> = {}
   for (const s of catalog.sources) counts[s.country] = (counts[s.country] ?? 0) + 1
@@ -127,6 +128,14 @@ function Index() {
         </Section>
       ) : null}
 
+      {edition ? (
+        <Section id="edition" title={`Edition ${edition.edition}`}
+          lead={`What the current edition publishes: ${edition.tables.length} tables from ${edition.sources} sources${edition.data_version ? `, data version ${edition.data_version}` : ''}${edition.built_at ? `, built ${edition.built_at.slice(0, 10)}` : ''}. Read live from Hugging Face; a new edition shows here without a deploy.`}
+          aside={<Button asChild variant="outline"><Link to="/dossier/minetl/$slug" params={{ slug: page(`urn:minetl:edition:${edition.edition}`) }}>The edition <ArrowRightIcon data-icon="inline-end" /></Link></Button>}>
+          <EditionTables tables={edition.tables} />
+        </Section>
+      ) : null}
+
       <Section id="sources" title={`${fmt(c.sources ?? 0)} sources in ${countries} countries`} lead="Every source in the catalogue. Filter by country, status or licence; work under way comes first.">
         <CountrySummary sources={catalog.sources} />
         <SourcesTable sources={catalog.sources} />
@@ -155,7 +164,7 @@ function Index() {
         </div>
       </Section>
 
-      <Section id="datasets" title="Get the data" lead={<>Two datasets on Hugging Face, free to use. The first <Explain term="edition">edition</Explain> is being prepared.</>}>
+      <Section id="datasets" title="Get the data" lead={<>Two datasets on Hugging Face, free to use. The first <Explain term="edition">edition</Explain> {edition ? `is ${edition.edition}` : 'is being prepared'}.</>}>
         <div className="grid gap-4 md:grid-cols-2">
           {catalog.datasets.map((d) => (
             <ElementCard

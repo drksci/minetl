@@ -1,6 +1,7 @@
 # minetl: delivery
 
-**Status:** design, 2026-12-22. Not built. Part of [ARCHITECTURE.md](ARCHITECTURE.md); it extends
+**Status:** DL1 built and live, 2026-12-22 (section 12 is the flow as built and where it differs from
+this design). DL0's measurements and DL3's shards are not done. Part of [ARCHITECTURE.md](ARCHITECTURE.md); it extends
 section 11 (the Worker that reads the Hub) into a delivery layer that every consumer shares: the
 minetl page, `prospect` (the atlas, repository `drksci/prospect`), `stope` (map and chat, designed in
 `drksci/prospect`, not built) and outside users. Names follow
@@ -328,3 +329,61 @@ To be numbered by the lead when this is merged (the next free numbers follow D16
 | **Consumers' derived datasets are served by the same service** through the allow-list, and are never computed by minetl | the owner's boundary, 2026-12-22 |
 | **On-demand enrichment has a generic, authenticated request interface with idempotent requests, an estimate before any spend, and per-consumer budgets** | amends D132 and D61 for this interface only |
 | **Workers Cache for file routes, with `cross_version_cache`**, subject to DL0's measurement against the Cache API | extends D157 |
+
+## 12. The flow as built (2026-12-22)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant J as minetl edition Job (home-imac-01)
+  participant H as Hub drksci/minetl, drksci/minetl-sources
+  participant W as drksci-minetl-production (data service)
+  participant K as KV minetl-data
+  participant P as drksci-prospect
+  participant A as atlas Job (home-imac-01, launchd 5 min)
+  participant HP as Hub drksci/prospect
+  J->>H: files of both repositories, then editions/current.json last (the edition event)
+  H-->>W: webhook POST /data/v1/hooks/hub (secret, Webhook-Id)
+  Note over W: cron */15 re-reads the same file if a delivery is lost
+  W->>H: head commit, editions/current.json at the head
+  W->>K: current/registry, current/sources (only if moved)
+  Note over W: pages key their cache by the data commit: the next view renders the new edition
+  A->>W: GET /data/v1/current (pointer), editions/<ed>.json (manifest)
+  A->>H: contract tables by sha-pinned URL (around the Worker)
+  A->>HP: one commit: atlas files, editions/<ed+aN>.json, editions/current.json
+  HP-->>W: webhook: current/prospect moves
+  P->>W: DATA binding: /current once a minute, then prospect/sha/<sha>/<path>
+  Note over P: the atlas edition is in the page cache key: new pages with no deploy
+```
+
+As built, in `apps/minetl/src/data/` (route modules under `routes/`; the table, OpenAPI document at
+`/dossier/minetl/data/v1/openapi.json` and the `DataService` methods are generated from them):
+
+- **Routes:** `/current`, `/<dataset>/current/<path>`, `/<dataset>/sha/<sha>/<path>`,
+  `/<dataset>/@<edition>/<path>`, `POST /hooks/hub`, `/openapi.json`. The allow-list is the Worker
+  variable `DATA_DATASETS`: `registry` (`drksci/minetl`), `sources` (`drksci/minetl-sources`, whose
+  commit the registry's `editions/current.json` names) and `prospect` (`drksci/prospect`). `/sites/<id>`
+  waits for DL3's shards.
+- **Pointer:** `editions/current.json` is read at the repository's **head**, not at the payload's
+  `headSha`. The body only names the repository, so a forged, repeated or out-of-order delivery
+  cannot move a pointer backwards, and a pointer never moves to an older edition. For the publishing
+  repository the pointer's sha is the head commit (it holds the files, the cards and `current.json`).
+  For a repository whose files are published elsewhere, the sha comes from `commits`. KV is written
+  only when a pointer moves. **Rollback** is `wrangler kv key put current/<dataset>` with
+  `"pinned": true`; the webhook and the cron then leave that pointer alone until the key is put back
+  without the flag.
+- **Webhook:** id `6b295b65fdb068b6a1104a63`. It watches every repository of `drksci`, so a consumer
+  dataset created later (`drksci/prospect`) is covered without editing the webhook. Repositories that
+  are not on the allow-list get a 202 and nothing else happens.
+- **Which cache:** the Cache API (`caches.default`), not Workers Cache, pending DL0. Files are keyed by
+  repository, sha and path, and a `current` view looks up the same immutable entry through the
+  pointer, so a moved pointer is visible at once and **nothing is purged**. Service-binding calls stay
+  free. The pages of `/dossier/minetl` key their cache by build and data commit.
+- **Dossier pages:** the status manifest overlays source and dataset statuses. The index lists every
+  table of the edition card. Any URN the edition has a card for and the bundle has no page for
+  (a new source, table, enrichment or the edition itself) renders through one generic card page and
+  is added to the sitemap.
+- **Not built:** the read-only Hub token (the Worker reads anonymously; `HF_TOKEN` is optional); the
+  80% throttle and fail-closed routes; manifest membership as the file gate (cards and status files
+  are not in the edition manifest's `files` yet, DL2, so a path is served if the Hub has it at that
+  commit); `/sites`, `/search`, `/nearby`.
