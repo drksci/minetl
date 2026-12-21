@@ -54,12 +54,44 @@ au_qld_coal:
   admin1: AU-QLD
   priority: 21
   attach_only: true    # SPEC-MODEL M4: a new site namespace attaches to existing sites; no existing anchor or ama_id changes
-  kind: staged         # re-read from the staged evidence of product au_qld_miningresources (landed by ama.sync); no network
-  product: au_qld_miningresources
-  tables: ["2", "101", "102", "103", "104", "105"]
-  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/2
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer
+  options:
+    layers: ["2", "101", "102", "103", "104", "105"]   # the six coal layers, a table each; 407 rows
+    page_size: 1000
+  identity:      # one site_no is in two layers: one site, the first layer then object id kept (registry/identity.py)
+    key: site_no
+    compare_with: [{source: au_qld_minocc}, {source: au_qld_miningresources}, {source: au_qld_minocc_db, column: SITE_NO}]
   native_id: site_no   # 407 rows, 406 sites (one site_no is in two layers; silver collapses them, ordered by layer then objectid)
-  buckets: 1
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-coal-petroleum-mineral-occurrence-series
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
+au_qld_miningresources:
+  title: Queensland Mining Resources service, the layers no other source holds (KRA planning layers, the MINOCC status subsets, petroleum sites)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 23
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer
+  options:
+    # Every leaf layer except 12 (au_qld_minocc) and 2, 101 to 105 (au_qld_coal): no row is kept twice. Group layers hold no rows.
+    layers: ["6", "7", "8", "9", "10", "14", "15", "16", "17", "19", "202", "203", "204", "205"]
+    page_size: 1000
+  admission:
+    min_in_bbox: 0.99
+  native_id: objectid   # the one column every layer has: the KRA outline layers carry no site_no (the others key on it, see `identity`)
+  identity:
+    key: site_no
+    compare_with: [{source: au_qld_minocc}, {source: au_qld_coal}]
   crs: EPSG:4283
   cadence: weekly
   licence: CC-BY-4.0

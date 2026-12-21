@@ -34,6 +34,27 @@ class Admission(BaseModel):
     native_id_unique: Literal["table", "source"] = "table"  # the key is unique within a table, or across all of them
 
 
+class IdentityPeer(BaseModel):
+    """Another source whose keys are compared with this one's (the same publisher's number may be held there)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    source: str
+    column: str | None = None  # that source's name for the key, when it differs
+
+
+class Identity(BaseModel):
+    """How rows of one source are one site (`registry/identity.py`): the key and who else holds it."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    key: str  # the column that carries the publisher's number
+    object_id: str = (
+        "objectid"  # the column that orders rows of one layer; the kept row is the first by layer, then this
+    )
+    compare_with: tuple[IdentityPeer, ...] = ()
+
+
 class SourceEntry(BaseModel):
     """The fields extraction reads. Licence and attribution fields stay in the file for the gate and the cards."""
 
@@ -50,6 +71,7 @@ class SourceEntry(BaseModel):
     crs: str | None = None  # "EPSG:4283"
     mapping: str | None = None  # the stem of `catalog/mappings/<stem>.yaml` that expresses the source's rows
     admission: Admission = Admission()
+    identity: Identity | None = None  # present when rows of several layers can be one site
     entry_sha256: str = ""
 
     @property

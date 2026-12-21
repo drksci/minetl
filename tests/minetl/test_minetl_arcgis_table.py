@@ -93,9 +93,9 @@ def test_an_integer_out_of_range_for_its_column_is_a_changed_shape() -> None:
         build_table(layer(), [page(features)])
 
 
-def test_a_polyline_layer_is_not_supported_yet() -> None:
+def test_a_multipoint_layer_is_not_supported_yet() -> None:
     raw = copy.deepcopy(recorded_layer())
-    raw["geometryType"] = "esriGeometryPolyline"
+    raw["geometryType"] = "esriGeometryMultipoint"
     with pytest.raises(ChangedShapeError):
         build_table(LayerInfo.parse(json.dumps(raw).encode(), None), [page([])])
 
@@ -122,3 +122,15 @@ def test_a_polygon_layer_keeps_its_geometry_as_wkb_and_a_blob_as_bytes() -> None
     feature = {"attributes": {"objectid": 1, "note": "aGk="}, "geometry": {"rings": [ring]}}
     table = build_table(info, [json.dumps({"features": [feature]}).encode()])
     assert table["geometry_wkb"][0].as_py() is not None and table["note"][0].as_py() == b"hi"
+
+
+def test_esri_paths_become_a_line_or_a_multi_line() -> None:
+    from minetl.connectors.arcgis_table import polyline_wkb
+
+    one: Any = wkb.loads(cast("bytes", polyline_wkb([[[0, 0], [3, 4]]])))
+    assert one.geom_type == "LineString" and one.length == 5
+    two: Any = wkb.loads(cast("bytes", polyline_wkb([[[0, 0], [3, 4]], [[1, 1], [1, 2]]])))
+    assert two.geom_type == "MultiLineString" and len(two.geoms) == 2
+    assert polyline_wkb([]) is None and polyline_wkb(None) is None
+    with pytest.raises(ChangedShapeError):
+        polyline_wkb([[[0, 0]]])

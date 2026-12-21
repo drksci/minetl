@@ -23,13 +23,14 @@ from typing import Any, cast
 
 import pyarrow as pa
 import shapely
-from shapely.geometry import MultiPolygon, Point, Polygon
+from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, Polygon
 
 from minetl.connectors.arcgis_layer import LayerField, LayerInfo
 from minetl.core.errors import ChangedShapeError
 
 GEOMETRY_WKB = "geometry_wkb"
 POINT = "esriGeometryPoint"
+POLYLINE = "esriGeometryPolyline"
 POLYGON = "esriGeometryPolygon"
 
 _ARROW: dict[str, pa.DataType] = {
@@ -57,7 +58,7 @@ def attribute_fields(layer: LayerInfo) -> tuple[LayerField, ...]:
 
 
 def arrow_schema(layer: LayerInfo) -> pa.Schema:
-    if layer.geometry_type not in (None, POINT, POLYGON):
+    if layer.geometry_type not in (None, POINT, POLYLINE, POLYGON):
         raise ChangedShapeError(f"geometry type {layer.geometry_type} is not supported yet by the arcgis table")
     columns: list[pa.Field] = []
     for field in attribute_fields(layer):
@@ -89,7 +90,24 @@ def _wkb(geometry_type: str | None, geometry: dict[str, Any]) -> bytes | None:
     if geometry_type == POINT:
         x, y = _number(geometry.get("x")), _number(geometry.get("y"))
         return None if x is None or y is None else bytes(shapely.to_wkb(Point(x, y), byte_order=1))
+    if geometry_type == POLYLINE:
+        return polyline_wkb(geometry.get("paths"))
     return polygon_wkb(geometry.get("rings"))
+
+
+def polyline_wkb(paths: object) -> bytes | None:
+    """The WKB of an Esri polyline (`paths`): one line, or a multi-line when it has several parts. None when the
+    server gave no paths. A part is kept as published."""
+    if not isinstance(paths, list) or not paths:
+        return None
+    parts: list[LineString] = []
+    for path in cast("list[Any]", paths):
+        coords = [(float(p[0]), float(p[1])) for p in cast("list[list[float]]", path)]
+        if len(coords) < 2:
+            raise ChangedShapeError("a polyline path has fewer than two points")
+        parts.append(LineString(coords))
+    shape = parts[0] if len(parts) == 1 else MultiLineString(parts)
+    return bytes(shapely.to_wkb(shape, byte_order=1))
 
 
 def polygon_wkb(rings: object) -> bytes | None:
