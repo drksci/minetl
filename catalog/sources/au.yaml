@@ -1152,6 +1152,7 @@ au_qld_dem_latest:
     study_area: qld-exemplars
     window_m: 900  # 0.5 m cells on Web Mercator stay under the service's 2,048-pixel height limit
     catalogue: none  # the service answers no catalogue query; coverage is decided by exporting a window (D124)
+    views: {cell: 5.0, tile_px: 384}  # statewide decimated views for every site's 3D scene (minetl capture-views)
   crs: EPSG:3857
   cadence: monthly
   licence: "CC-BY-NC-4.0"

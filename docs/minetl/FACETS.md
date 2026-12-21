@@ -12,7 +12,7 @@ A facet is the one unit of computation (D151, PLATFORM 3.4). Declare it; do not 
    executor's row for a key wins over a later one's. Generic executors that exist: `rule:link_by_name`, `rule:link_by_key`,
    `rule:project`, `rule:dimensions`, `rule:fill_rates`, `rule:union`, `rule:vocabulary`, `rule:match_near`,
    `gis:areas_of`, `gis:overlaps`, `gis:near`, `infer:judge_links`.
-4. **Outputs.** `table`, `key`, `columns` (types `string int float bool list_string`), or `columns_from: <name>` to take a
+4. **Outputs.** `table`, `key`, `columns` (types `string int float bool list_string binary`), or `columns_from: <name>` to take a
    shared shape from `catalog/minetl/facets/_schemas/<name>.yaml` (every discovery facet uses `links`). The runner adds
    `facet`, `facet_version`, `inputs_id`, `origin`, `executor`, `model`, `adapter`; an executor never writes them.
 5. **Validation** (load time): executors registered and in order; every binding used by an executor, every `uses` bound;
@@ -25,3 +25,39 @@ A facet is the one unit of computation (D151, PLATFORM 3.4). Declare it; do not 
 7. **Models.** An `infer` executor asks `ctx.ai` (the AI port: `session` or `batch`, same contract). With no answers
    yet the facet is `pending` and `ai/requests.jsonl` lists the questions; answer into `ai/responses.jsonl` in the Message
    Batches result shape and run again.
+
+# Procedural first, models selectively
+
+The owner's principle (2026-12-22): "procedural versions, automated as much as possible, with selective AI/inference
+enhancement later". A facet that describes a site in a rich form (a 3D scene, a reach, a plan) is built in two passes
+over **one schema**:
+
+1. **Procedural, for every site.** A `rule`/`gis`/`library` facet uses every recorded attribute and derives what can be
+   computed deterministically. Each value carries a `basis`: `recorded` (the publisher's value) or `rule:<name>`, and
+   the payload lists each rule it used with one sentence on what it does. It runs statewide on the shared runner and
+   is part of the edition chain.
+2. **Enhanced, selectively.** A digitised plan, a document reading or a model replaces or adds elements in the same
+   schema with `basis: model:<id>`, a `confidence` and its `evidence`. It runs per site on demand through the request
+   mechanism (`facet.run` with a scope), never as a bulk pass, and its rows win over the procedural rows for the same
+   element id.
+
+A consumer draws by basis, never by source: a recorded value plainly, a rule's value marked (dashed, with the rule's
+sentence), a model's value marked with its confidence.
+
+## The site scene (`terrain/site_scene`, schema `minetl.site_scene/1`)
+
+The one per-site 3D payload: `catalog/minetl/schemas/site_scene.schema.json`. Output table
+`derived/terrain/site_scene/site_scene.parquet`, one row a site: `scene` (the JSON), `heightmap` (a PNG: decimetres
+above `terrain.min_m` in red and green, north-up), and counts.
+
+- **Surface.** `minetl capture-views <source>` fetches decimated elevation tiles on a fixed Web Mercator grid
+  (`options.views` of an `arcgis_image` entry: Queensland's QldDem, 5 m cells, 384-pixel tiles) for every registry
+  site, nearest-neighbour, so no pixel is averaged. `terrain.effective_cell_m` reports the surface's own resolution
+  (QldDem is 0.5 m LiDAR at Irvinebank town and the 30 m SRTM DEM-H at Governor Norman, Great Southern and Lancelot).
+- **Elements.** Every recorded opening and outline in the window (mine openings, underground workings points and
+  outlines), at its position on the surface. The rules: `work_extent_depth` and `work_extent_length` (a site's recorded
+  work extent goes to its nearest shaft or adit within 150 m), `site_position` (a site with only flags gets one working
+  at its own position), `into_slope` (an adit with no recorded direction is driven uphill), `default_*` (short marked
+  stubs where nothing is recorded), `surface` (z sampled from the surface).
+- **Not yet.** Orebody planes from MINOCC's orebody orientation (strike, dip, dip azimuth) and widths are a later,
+  on-demand facet (BACKLOG); levels, drives and stopes come from digitised plans as `model:` elements.
