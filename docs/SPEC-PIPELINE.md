@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D129 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D136 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -972,6 +972,12 @@ else exists: reports and their text, plans and sections, imagery and terrain, te
 archive records, links to outside collections. It writes each kind to its standard repository, writes
 the links, and assembles one dossier per site.
 
+It has three layers, **discover, triage and streams**, set out in 11.10 to 11.15 (D130 to D134).
+Its default is bulk, automated and upfront: whole catalogues harvested and linked to every site,
+files acquired in priority order, and research by a model only for the gaps that leaves. It is
+developed on a Queensland exemplar set, procedural code before inference, and widened through
+measured gates.
+
 | Trigger | What is processed |
 |---|---|
 | after every registry edition | sites that are new or whose registry row changed (from the manifest's `changes`), and documents whose index row changed |
@@ -985,12 +991,16 @@ manifest carries the registry's commit unchanged and new commits for the reposit
 
 `ama_enrich` is a CocoIndex app with its own environment. The pattern is the core pipeline's.
 
-| Component path | Unit | Memoised on | Does |
-|---|---|---|---|
-| `/index/<system>` | one document system (GSQ, WAMEX, GEMIS, …) | connector keys; probe as memo state | lands the system's index (every report's catalogue row) through the connector, with admission checks |
-| `/link/<system>/<admin1>` | one system in one region | hashes of the index and of the region's registry file; `LINK_VERSION` | set-based linking in DuckDB (section 11.4); declares `document_sites` rows |
-| `/document/<document_id>` | one document | index row hash; file sha256; `DOC_VERSION` | fetches the file to evidence if the gate and the budget allow; text (11.5); page triage; classification (12) |
-| `/site/<ama_id>` | one site | the site's registry row hash; the keys linked to it; connector versions | imagery and terrain capture (SPEC-IMAGERY); link-only searches (11.7); declares the site's `site_items` and dossier fragment |
+| Component path | Layer | Unit | Memoised on | Does |
+|---|---|---|---|---|
+| `/harvest/<system>` | discover | one catalogue (GSQ, QDEX, WAMEX, GEMIS, a heritage register, …) | connector keys; probe as memo state | lands the whole index through the connector, with admission checks |
+| `/link/<system>/<admin1>` | discover | one system in one region | hashes of the index and of the region's registry file; `LINK_VERSION` | set-based linking in DuckDB (11.4); declares candidates and link rows for every site |
+| `/research/<level>/<subject>` | discover | one site or group at one level (R1 to R3) | subject, level, prompt version, inputs hash | queries, or a model or agent run; declares candidates, facts and a `research_runs` row (11.11) |
+| `/document/<document_id>` | triage | one document | index row hash; file sha256; `DOC_VERSION` | acquires the file if the gate and the budget allow; text (11.5); splits into parts; classifies each part to a stream (11.13) |
+| `/stream/<stream>/<part_id>` | streams | one part in one stream | part hash; the stream's processor version | the stream's extraction; declares rows of the stream's table (11.14) |
+| `/site/<ama_id>` | collate | one site or group | the site's registry row hash; the keys linked to it | score, target and level (11.15); declares the site's `site_items` and site dossier fragment |
+
+Imagery and terrain are captured by selection (11.3, 11.9), not inside `/site/<ama_id>`.
 
 Three CocoIndex behaviours make this work:
 
@@ -1230,6 +1240,284 @@ LiDAR services are found source by source as their slices arrive; the rule (fine
 native read, every epoch, fallbacks marked) is the same.
 
 `catalog/imagery.yaml` is amended in the task (IM1), not here.
+
+### 11.10 The shape of enrichment: discover, triage, streams (D130)
+
+The owner asked for "an explore / research pipeline (find docs available), then split those out into
+standardised streams i.e. plans, geology etc generically for all sites". Enrichment therefore has
+three layers, the same for every site, group and source. Sections 11.2 to 11.9 describe parts of
+them and stand as detail; where they differ from 11.10 to 11.15, these govern.
+
+```
+ DISCOVER                    TRIAGE                        STREAMS                       COLLATE
+ what exists, and            acquire, read,                one processor and one         site_items,
+ which site it concerns      split, classify               table per stream              site_dossiers
+
+ harvest whole catalogues    originals -> public bucket    workings and plans            (11.8)
+ link to every site       -> text: publisher's first    -> geology                    ->
+ R0 R1 for all sites         split into parts              production and resources
+ R2 R3 for the gaps          classify part -> stream       history and people
+                                                           photographs and imagery
+ candidates, research_runs   documents, pages, parts       newspapers and archives
+                                                           tenure
+                                                           hazards and remediation
+                                                           other
+```
+
+Each layer writes tables with fixed shapes, so a layer can be built, run and shown by itself, and a
+new source or a new stream is added without touching the others. Every layer is CocoIndex components
+(D116): per system for a harvest, per document for triage, per part for a stream, per site for
+research and collation.
+
+### 11.11 Discover: bulk and upfront first (D131)
+
+The default posture is the owner's: "based on the sources we do have or are available, experiment
+and automate as much as possible to be acquired upfront". Discovery is a harvest, not a search per
+site.
+
+**Harvest whole.** Every open catalogue we know of is harvested whole on a schedule, indexed, and
+linked to **all** sites deterministically. The catalogues already landed under SPEC-INGEST (L1, L4a)
+are the start: the GSQ CKAN report index (118,637 records), QDEX, NT GEMIS, SARIG, WA WAMEX and
+DASC, Tasmania's MRT, Victoria's earth resources, NSW DIGS, Geoscience Australia; then heritage
+registers, tenement registers, state archives and library catalogues where their terms allow a
+harvest; every layer of Queensland's AbandonedMines service (13.6). Linking is the order of 11.4:
+the publisher's own reference or id, tenure, coordinates and footprints, then names with place.
+Document files and the publisher's text are then **acquired in bulk in priority order**: cheap and
+small first, then by the interest order of the queue, within the byte and request budgets, not on
+demand.
+
+**The research ladder.** One ladder for every site. Levels differ in cost and reach, never in the
+shape of what they write.
+
+| Level | Method | Runs for | Cost |
+|---|---|---|---|
+| R0 | catalogue connectors, deterministic: the harvest above, linked to the site | every site, upfront | requests only |
+| R1 | web search queries from templates (name, field, commodity, lease numbers, companies), through a search API; cached by query | every site, upfront, cheapest queries first | metered per query; budgeted |
+| R2 | AI-assisted research: a pinned model reads the R0 and R1 results and the site's own documents, follows leads (report numbers cited in other reports, companies, leases), and proposes further candidates with reasons | the gaps bulk acquisition leaves, by score and target (11.15) | model calls; under the cap |
+| R3 | deep research: a multi-step agent with web search and fetch produces a sourced research brief for a site or a mine group, with candidates and extracted facts, each fact cited | the highest targets, and on demand | its own cap, per site and per month |
+
+What R1 to R3 look for is what catalogues miss: company websites and annual reports, stock-exchange
+announcements and quarterlies, historical prospectuses, university theses, museum collections,
+Wikipedia and Wikidata, Mindat. Each host's `robots.txt` and terms are read first and recorded (D104);
+nothing is fetched against them, the access ladder of D83 applies, and where content may not be
+copied the candidate is link-only. Leads from what is already held are a third source at every
+level: references inside documents, report numbers cited by other reports, company names and lease
+numbers from the sources.
+
+**Discovery is a set of named, versioned routines (D135).** The owner: "this will likely include
+specific routines / specific streams like company reports google search, documents / reports search".
+Every way of finding material is a routine with one interface, registered in
+`catalog/enrich/routines.yaml`, so a routine is added, measured and switched on per jurisdiction
+with no code changed elsewhere.
+
+| Part of the interface | What it is |
+|---|---|
+| input | a site or group with its names and former names, ids, leases, companies, coordinates and footprint, field, commodities, era |
+| output | candidates in the standard shape below, each with a match method and a confidence |
+| metadata, in the registry | version; cost class (R0 to R3); requests and cost per call; cache key; jurisdictions it is switched on for; licence handling (`copy` or `link_only`); the host's `robots.txt` and terms as read, with the date |
+| report | yield and precision on the Queensland exemplar set, required before it is switched on statewide (11.12) |
+
+The first routines, each its own small task:
+
+| Routine | Class | Finds | Licence handling |
+|---|---|---|---|
+| `gsq_report_search` | R0 | GSQ reports through CKAN, by reference, keyword and location | copy |
+| `qdex_reference_follow` | R0 | reports whose numbers are cited in sources and in documents already held | copy |
+| `qld_abandoned_mines_layers` | R0 | every layer of the service for the site and its group (13.6) | copy |
+| `tenement_history` | R0 | leases over the site, past and present | copy |
+| `heritage_register` | R0 | register entries by boundary, then name | copy |
+| `ozmin_references` | R0 | references and groupings in Geoscience Australia's deposit records | copy |
+| `state_archives_search`, `state_library_search` | R0 or R1 by host | catalogue records | link_only |
+| `trove_api` | R0 | newspaper articles through the official API; needs `TROVE_API_KEY` (D108) | link_only |
+| `wikipedia_wikidata` | R0 | an article or item for the mine, field or company | link_only, with the licence recorded |
+| `mindat` | R1 | a locality page | link_only |
+| `company_report_web_search` | R1 | annual reports, prospectuses and company histories, by templated queries from company and lease names | per host |
+| `asx_announcements_search` | R1 | exchange announcements and quarterlies naming the site or lease | per host |
+| `thesis_search` | R1 | university repository theses | per host |
+
+R2 and R3 are routines too (`assisted_research`, `deep_research`), with the same interface.
+
+**The web search provider** sits behind one interface (`search(query, n) -> results`). The default
+is the Claude API's server-side web search tool on the existing `ANTHROPIC_API_KEY`, so no new
+account is needed: tool type `web_search_20260318`, **USD 10 per 1,000 searches plus the tokens of
+the results** [R, Anthropic's pricing documentation, read 2026-12-21]. A Google Programmable Search
+or Brave key can replace it by configuration. Results are cached by query and provider, so a query
+is paid for once until its refresh interval passes.
+
+**Discovery produces candidates, not downloads.** One shape, whatever found it:
+
+| Table | Columns |
+|---|---|
+| `candidates` | `candidate_id`, `url`, `system`, `title`, `date`, `mime`, `size_bytes`, `licence_stated`, `licence_class`, `subject` (`ama_id` of a site or group), `match_method`, `confidence`, `reason`, `discovered_by` (connector, or level, model and prompt version), `discovered_in_edition`, `state` (`new`, `accepted`, `acquired`, `link_only`, `rejected` with the reason) |
+| `facts` | `fact_id`, `subject`, `attribute`, `value`, `unit`, `citation` (an item id with page, or a URL with the date read), `provenance` (`inferred` for R2 and R3), `confidence`, `level`, `model`, `prompt_version`, `run_id` |
+| `research_runs` | `run_id`, `subject`, `level`, `prompt_version`, `inputs_hash`, `model`, `started_in_edition`, `candidates`, `facts`, `requests`, `tokens`, `cost_usd`, `outcome` |
+
+Accepted candidates go to the `acquisition_queue` of SPEC-RESOURCES 5 and D47, ordered by interest
+tier and budget. A fact from research is a proposal: it reaches a site's values only through the
+`__inferred` columns (12.5), and a research brief is published as our own text in `ama-derived`,
+every statement with its citation.
+
+**Never paid twice.** Models and prompts are pinned in `catalog/enrich.yaml`. A run is a memoised
+component keyed on (subject, level, prompt version, inputs hash); unchanged inputs are a memo hit and
+cost nothing. Search results are cached by query. Cost is recorded per run.
+
+### 11.12 Experiment first, on Queensland exemplars, procedural before inference (D131, D134)
+
+The owner: "do an exploratory pass for good exemplar sites in QLD to start, and see what can be
+automated with procedural code to offload inference work, then expand to all other sites/sources
+once producing good results / well understood".
+
+**The exemplar set.** Enrichment is developed on about 10 to 15 diverse, well-documented Queensland
+sites and groups, the Irvinebank set among them. The set is being chosen in the research pull
+request `claude/exp-irvinebank-yield`, as `docs/research/qld-exemplars.yaml`. That file and the
+experiment's results had not arrived when this section was written, so no figure from them is used
+here; the tasks read them when they land. The test report (13.9) covers the whole exemplar set.
+
+**The experiment** is the first enrichment task and is a measurement, not a build. Per source: what
+it yields per site (documents, pages, figures, by type); link precision on a labelled sample; bytes
+and request counts for a full harvest; licence; refresh cadence; and whether its files can be
+fetched from a Job at all. The bulk harvests are then built one source at a time **in yield order**.
+Until it reports, the order assumed is GSQ CKAN and QDEX first, which serve the exemplars.
+
+**Procedural first.** Every extraction is tried as code before a model is asked: patterns with units
+(`pint`), publisher codes and crosswalks, cited references and report numbers, spatial and name
+joins, table parsing. Each stream reports, per attribute, the share filled procedurally and the
+remainder. A model step is written only for a measured remainder, and its prompt is sized to that
+remainder, not to the whole task.
+
+**Expansion is gated.** From the exemplars to all Queensland sites, and then to other states, each
+step waits on explicit "good results" criteria measured on the exemplars: coverage (the share of
+checklist items retrieved and of key attributes filled), precision on a labelled sample, and cost
+per site. The research pull request proposes the thresholds; they are recorded in
+`catalog/enrich/gates.yaml`, and a gate is passed by a pull request that shows the measurements.
+This gates the stages that cost: file acquisition at scale, the streams, and R1 to R3. The
+catalogue harvest and deterministic linking (R0) are cheap and run for all Queensland sites from the
+start; other states' harvests follow their ingestion slices.
+
+### 11.13 Triage
+
+For each accepted candidate, in queue order:
+
+1. **Acquire.** The original goes to the public bucket under `originals/` by hash (D113), through the
+   gate; a link-only candidate is recorded and not fetched.
+2. **Text.** The publisher's text first, then our OCR for pages with none (11.5).
+3. **Split into parts.** A report becomes its text sections, figures, plans, tables and photographs;
+   a part has a `part_id`, a `part_kind` (the `artifact_kind` and `figure_type` vocabularies), its
+   pages, and its parent. SPEC-MAPS-DATASET's figure detection is the splitter for figures.
+4. **Classify each part into a stream** by the ontology: deterministic rules first (publisher type
+   codes, title and caption patterns, figure type), a model only for what stays unknown, under the
+   cap, stamped `inferred` (12.3). A part can feed more than one stream.
+
+Output: `documents`, `pages`, `parts` and `part_streams` in `ama-documents`.
+
+### 11.14 Streams
+
+A stream is standard and generic for every site. Each has one processor, one output table in its
+standard repository, and the dossier section it fills. The names are a proposed vocabulary,
+`catalog/ontology/proposed/stream.yaml`.
+
+| Stream | Takes parts of kind | Produces | Table (repository) | Dossier section |
+|---|---|---|---|---|
+| `WORKINGS_AND_PLANS` | plans, sections, longitudinal sections, tables and text describing workings | georeferenced figures; workings as features: adits, portals, declines, shafts, levels, stopes, with dimensions (13.8) | `figures`, `figure_sites` (`ama-plans`); `features_documented` (`drksci/ama`) | workings; plans, sections, maps |
+| `GEOLOGY` | geological text, maps, logs, assay tables | host units, structure, mineralisation, assays | `geology` (`ama-derived`) | geology and occurrence context |
+| `PRODUCTION_AND_RESOURCES` | production tables, resource statements, returns | tonnes, grades, years, units normalised (`pint`) | `measures_documented` (`ama-derived`), in the shape of SPEC-MODEL's measures view | production and history |
+| `HISTORY_AND_PEOPLE` | narrative history, company and ownership passages | dates, companies, owners, events: a site timeline | `events`, `parties_documented` (`ama-derived`) | production and history |
+| `PHOTOGRAPHS_AND_IMAGERY` | photographs in documents; captured imagery and terrain (11.9) | images with caption, date, subject | SPEC-IMAGERY's tables (`ama-imagery`) | imagery; photographs |
+| `NEWSPAPERS_AND_ARCHIVES` | link-only candidates | links with metadata, never text or images (11.7) | `links` (`drksci/ama`) | newspapers; archives; library |
+| `TENURE` | tenement registers, lease references in documents | leases over time | `tenures_documented` (`ama-derived`), in the shape of SPEC-MODEL's tenures view | tenements |
+| `HAZARDS_AND_REMEDIATION` | inspection and remediation records and passages | hazards, remediation works and their status | `hazards` (`ama-derived`) | access, land tenure, safety |
+| `OTHER` | anything unclassified | nothing extracted; the part is listed | `parts` only | "other material" |
+
+**The contract every stream keeps**, which is what lets a stream be added without changing the
+others:
+
+- input: parts whose `part_streams` row names it; nothing else;
+- output: one table, keyed by its own id and the subject (`ama_id`, or a `feature_uid`), every value
+  with the D77 companions (`provenance`, `confidence`, `basis`), `commercial_use`, and
+  `evidence_part_ids`; a value read by a rule from a table or title block is `derived`, one read by
+  a model is `inferred`;
+- a processor version, so a change reprocesses its own parts only;
+- a row in `stream_status` per run: parts in, values out, by provenance, and cost;
+- a line in `catalog/enrich/streams.yaml` giving its part kinds, table, repository and dossier
+  section, from which `site_items`, the cards and the site page sections are generated.
+
+Where a product specification already defines the table (D121), the stream writes that table and
+defines nothing new; the `_documented` tables are the same shape as the model's views, kept apart
+because the enrichment Job owns them (7.5), and united in `site_items`.
+
+### 11.15 Score, target, triggers and budgets (D132, D133)
+
+**The capability for expensive work is there, and what gets it is decided in advance by a written
+rule.** The owner: "the ability to trigger backfill or grade sites based on predefined /
+standardised criteria for when to fetch in advance".
+
+**The trigger is a staged funnel (D136).** The owner: "perhaps the triggers are multi stage too i.e.
+parametric, then imagery retrieval and analysis (layers), then decision". Each stage is a memoised
+component per site, so only a site whose inputs changed runs again, and each stage has its own
+budget.
+
+| Stage | Runs for | Reads | Writes | Cost |
+|---|---|---|---|---|
+| 1. Parametric | every site, every build | registry values only: interest, evidence gaps, significance signals, documents held, staleness | `score_parametric` | none |
+| 2. Evidence from layers and imagery | sites above a stage-1 threshold | cheap retrieval and **procedural** analysis: every AbandonedMines layer and outline (13.6); tenement history; LiDAR at native resolution from both services (11.9), with local relief and sky-view analysis to count shaft-like depressions and dumps, disturbed area and linear features; satellite and aerial chips (`ama.imagery`) | measured indicators, provenance `derived`: `detected_workings_count`, `disturbed_area_m2`, `linear_features_m`, `lidar_available`, `lidar_epochs`, `outline_present`, …; and `score_evidence` | requests and compute; its own budget |
+| 3. Decision | every site with a score | both components, through `catalog/enrich/targets.yaml` | `enrichment_target` | none |
+
+Stage 2 is where imagery tiers come from. D88 to D90 capture imagery for hand-picked selections;
+stage 2's threshold is a measured selection that can replace them, once the exemplars show it picks
+at least what a person would. Its indicators are also evidence in their own right: they are
+published, feed the derivation rules of 12.5, and appear in the site dossier. No model runs in
+stages 1 to 3. An escalation above R1 is logged with the indicators that caused it. On-demand
+requests and events can enter at any stage.
+
+**Three published fields per site**, in `site_enrichment` (`drksci/ama`):
+
+| Field | What it is |
+|---|---|
+| `enrichment_score` | 0 to 1, computed deterministically; published with its two components, `score_parametric` (stage 1) and `score_evidence` (stage 2, null where stage 2 has not run), and every input |
+| `enrichment_target` | the research level (R0 to R3) and refresh interval the score earns under the versioned rules file `catalog/enrich/targets.yaml`, with the rule version |
+| `enrichment_level` | the level actually reached, with the date and edition |
+
+The stage-1 criteria, all from published values:
+
+| Input | From |
+|---|---|
+| interest tier and score | SPEC-INTEREST (the tier frozen at the start of the run, 11.3) |
+| evidence gaps | the fill of key attributes: depth, length, working type, era, production (12.5) |
+| size and significance | production recorded; deposit or occurrence; number of workings; membership of a group (13.7) |
+| what is already held | document count; levels already run |
+| jurisdiction | which catalogues exist for it |
+| availability | licence and whether files can be fetched |
+| staleness | time since the last research at each level |
+
+`catalog/enrich/targets.yaml` holds the weights that make the score, the stage-1 threshold, and the
+explicit, versioned thresholds that map the combined evidence to a target. The starting rule, to be tuned on the exemplars: the top band earns R3 once and R1
+quarterly; the middle band R2; the long tail R0 and R1. Because the inputs and the rule version are
+published, a reader can see why a site got the research it did. **A trigger fires when
+`enrichment_level` is below `enrichment_target`, or is older than the target's refresh interval.**
+
+**Triggers.**
+
+| Trigger | What happens |
+|---|---|
+| scheduled backfill | the enrichment Job works through sites whose level is below target or stale, in order of `enrichment_score`, until the run's or the month's budget is spent |
+| on demand | the owner requests a level for a site, group, field or list: `python -m ama.ops research --level R3 --sites …`, or a request file in `drksci/ama-ops/requests/`, or a command in the "Pipeline status" Discussion read from the owner's account only. It jumps the queue within a separate on-demand budget. There is no public API (D61) |
+| event | a site whose registry row changes materially, or a new document that cites it, is re-scored, and re-queued if its level is now below target |
+
+**Budgets.** Per level, per run and per month, in `catalog/enrich.yaml`. D120's cap is generalised:
+USD 10 a month by default for model steps (R2, classification, extraction, inferred values); deep
+research (R3) has its own caps, a maximum per site and a maximum per month, **conservative by
+default until the owner raises them**; the search API has a query budget per site and per month;
+on-demand requests have their own monthly budget. Before each batch a dry run prints an estimate, as
+`imagery_analyse.py` already does, and a batch whose estimate exceeds what is left does not start.
+Stage 2 of the funnel has its own request and byte budget per run. Costs are recorded per run in
+`research_runs`, summed in the status table, and listed in `docs/COSTS.md` (D79).
+
+**Acceptance on the test set.** Discovery finds the three GSQ reports already known for Vulcan from
+the harvest alone, with no model. Every site of the set has a score, a target and a level, and the score is explained by
+its inputs. Vulcan, Governor Norman and Great Southern reach R3 on demand. The streams yield
+Governor Norman's adits, portals and declines from documents. The test report (13.9) shows, per
+exemplar: the funnel's choice at each stage with the indicators behind it, each routine's yield,
+level reached, cost, candidates, facts, and what each stream produced.
 
 ## 12. Classification
 
@@ -1604,8 +1892,10 @@ an expectation that applies and is not met makes the edition `held` (7.5).
 preview site and linked from the status table and the Discussion comment. For each test site and
 group it shows four things: what was retrieved from sources, layer by layer and record by record,
 against the checklist; what enrichment added, with provenance and confidence; what is still missing,
-each with the slice or task that will supply it; and the site dossier itself. It carries the edition
-id and is kept per edition, so two runs can be compared. The same data is published as
+each with the slice or task that will supply it; and the site dossier itself. It carries the edition id and is kept per edition, so two runs can be compared. From the first
+enrichment task it covers the whole Queensland exemplar set (11.12), and shows for each site its
+`enrichment_score` with inputs, target, level reached, cost, candidates, facts, and what each stream
+produced, with the share done by procedural code. The same data is published as
 `status/testsets/irvinebank.json`.
 
 Slice 1 produces the first report: the three sites from `au_qld_minocc` live, with nearly everything
@@ -1757,7 +2047,8 @@ connector kind early and then follows catalogue priority.
 | 9 to 19 | `au_nsw_mineview`, `au_wa_minedex`, `au_vic_minsite`, `au_nat_mineview`, `au_tas_minocc`, `au_nat_deposits`, `au_nat_occurrences`, `au_act_minocc`, `au_vic_mineralp`, `au_wa_wabmines`, `au_vic_shafts` | wfs, arcgis, csv_zip | nothing new in kind; `au_vic_shafts` is rebuilt without redaction (D113) |
 | 20 | git retired as a data store | n/a | the rest of PP9: `data/` leaves git, `sync.yml`, `model.yml` and `fetch.py` retired; ON1 switched on after its replay. Production has read the Hub since slice 1 |
 
-Enrichment follows the last ingestion slice and is cut the same way, by site: the Irvinebank test set first (the
+Enrichment follows the last ingestion slice. It is cut by layer and shown one piece at a time on the
+Queensland exemplar set (15.3): the Irvinebank test set first (the
 acceptance of 13.4), then the tier-1 queue. ES2, IM1, ES3, EN1 to EN10, ON2 and PP10 are not started
 before then. IM1 follows ES2 and takes Vulcan's selection first.
 
@@ -1787,7 +2078,7 @@ before then. IM1 follows ES2 and takes Vulcan's selection first.
 | VF1 | Derived values: the new rules, `pint` parsing, fill-rate report | S1.4, then extended each slice | every rule tested and versioned; fill rates published; no `source` value overwritten | switch a rule off in `derivations.yaml` |
 | EN9 | Inferred values for `inferable` attributes, under the monthly cap | EN3, EN6, VF1 | calibrated on a labelled sample; `__inferred` columns only; Vulcan's four attributes filled or `unknown` | switch it off |
 | ES3 | Vocabularies accepted by the automated checks and published | ON1 | `ontology` config lists them | move the files back |
-| EN1 to EN8 | Enrichment | PP7, ES1 | the Vulcan acceptance of section 13.4 | each writes only its own tables |
+| EX1, EN1, DS1 to DS4, SC1, TR1 to TR3, ST1 to ST9, EN8, EN9 | Enrichment, re-cut by layer (15.3); the briefs EN2 to EN7 and EN10 stand as detail inside them | the last ingestion slice | the acceptance of 13.4 and 11.15 on the exemplar set | each writes only its own tables |
 | ON1 | Deterministic ontology and mapping proposer in the weekly Job; the names-only fields table | PP3, PP5 | on recorded history: quarantines it would have resolved, and how many a person agrees with | switch it off: quarantine as before |
 | ON2 | Model-assisted proposer in the enrichment Job | ON1, EN6 | estimate, cap and actual cost of the first batch; every accepted value stamped | switch it off |
 
@@ -1796,6 +2087,36 @@ mirror ran "for several syncs". The owner has decided the Hub is the store now (
 mirror gave is kept another way: from PP7 to PP9, git still holds the last committed data and the
 site still builds from it; PP9 removes it only after two scheduled runs and a byte comparison of the
 built site.
+
+### 15.3 Enrichment, re-cut by layer (D130 to D136)
+
+After the ingestion slices. Every task is built and shown on the Queensland exemplar set first
+(11.12), with its numbers in the test report, and widens only through a gate. At most three in
+progress (D59). The earlier briefs EN2 to EN7 and EN10 are not thrown away: each is the detail of
+the task named beside it.
+
+| Order | Task | What | Replaces or uses | Shown by |
+|---|---|---|---|---|
+| 1 | EX1 | The experiment: per source, yield per site, link precision on a labelled sample, bytes and requests for a full harvest, licence, cadence, reachability from a Job; the exemplar set and the gate thresholds adopted from the research pull request | new; reads `docs/research/` | a table per source, and the harvest order |
+| 2 | EN1 | Framework: the app, the candidate, fact and run shapes, the routine interface and registry, budgets, the search provider interface, `site_items` and `site_dossiers` | EN1 | a toy routine and stream end to end on one exemplar |
+| 3 | DS1.x | Bulk harvests, one catalogue each, in yield order, with deterministic linking to all sites: `gsq_report_search` and `qdex_reference_follow` first, then `qld_abandoned_mines_layers`, `tenement_history`, `heritage_register`, `ozmin_references`, then other states' catalogues | EN2, EN5, EN7 | the Vulcan reports found with no model; yield and precision per routine |
+| 4 | SC1 | The staged funnel: `score_parametric`, the stage-2 indicators from layers, LiDAR and imagery, `enrichment_score`, `enrichment_target`, `enrichment_level`, `targets.yaml`, triggers, the `ops research` command and request file | new; uses IM1, RD1 | each exemplar's funnel choices with their indicators |
+| 5 | TR1 | Triage: bulk acquisition in priority order, publisher text, splitting into parts | EN3 | parts per document, text origin shares, bytes |
+| 6 | TR2 | Our OCR for pages with no usable text | EN4 | the share of pages that needed it; quality on a sample |
+| 7 | TR3 | Classifying parts into streams: rules first, a model for the remainder | EN6, ES3 | share placed by rule, by model, and left `OTHER` |
+| 8 | ST1 | Stream: workings and plans | EN10, SPEC-MAPS-DATASET | Governor Norman's adits, portals and declines |
+| 9 | ST2 to ST8 | Streams, one task each: geology; production and resources; history and people; photographs and imagery; newspapers and archives; tenure; hazards and remediation | EN5, EN7, IM1, ES2 | each stream's dossier section on the exemplars, with the procedural share |
+| 10 | ST9 | Stream: other, and the report of what lands there | new | what kinds of part are unplaced, as input to new streams |
+| 11 | DS2.x | R1 routines, one each: `company_report_web_search`, `asx_announcements_search`, `thesis_search`, `mindat`, the archive and library searches, `trove_api` when a key is set | EN5 | yield, precision and cost per site per routine |
+| 12 | DS3 | R2, assisted research, for the gaps | new | candidates no R0 or R1 routine found, with reasons and cost |
+| 13 | DS4 | R3, deep research, on demand and for the highest targets | new | a cited brief for each of the three Irvinebank sites, with cost |
+| 14 | EN9 | Inferred values from stream facts and research facts | EN9 | Vulcan's four attributes filled or `unknown` |
+| 15 | EN8 | Site and group dossiers, cards, site page | EN8 | the acceptance of 13.4 and 11.15 on the exemplar set |
+| gate | GT1, GT2 | Widening: exemplars to all Queensland sites; Queensland to other states | new | the measurements of `catalog/enrich/gates.yaml`, in a pull request |
+
+R0 harvesting and linking (DS1.x) run for every Queensland site from the start, since they are cheap
+and deterministic. Everything that costs (bulk file acquisition beyond the exemplars, the streams,
+R1 to R3) waits for GT1.
 
 ## 16. Costs
 

@@ -742,6 +742,77 @@ sites; every non-commercial row and file carries `licence_class: OPEN_NON_COMMER
 call-out; `data/imagery` is removed in a
 separate commit after that.
 
+### Enrichment, re-cut by layer (D130 to D136)
+
+After the ingestion slices. SPEC-PIPELINE sections 11.10 to 11.15 and 15.3 are the specification. Three
+layers: discover (routines that produce candidates), triage (acquire, text, split, classify), streams
+(one processor and one table each). Posture: bulk, automated, upfront (D131). Every task is built and
+shown on the Queensland exemplar set first, procedural code before any model (D134), and its numbers go
+in the test report (TS1). The briefs EN2 to EN7 and EN10 further down stand as the detail inside the
+tasks named in the "uses" column; where they differ from this table, the table governs.
+
+| # | Task | Uses | Depends on | Tier |
+|---|---|---|---|---|
+| EX1 | The experiment and the exemplar set: per source, yield, link precision, harvest size, licence, cadence, reachability | `docs/research/` from `claude/exp-irvinebank-yield` | last ingestion slice | lead runs; Sonnet medium assists |
+| EN1 | Framework: shapes, routine interface and registry, budgets, search provider interface | EN1 | EX1 | Opus high designs; Sonnet medium builds |
+| DS1.x | Bulk harvest and linking, one catalogue routine per task, in yield order | EN2, EN5, EN7 | EN1 | Sonnet medium; lead reads licences and terms |
+| SC1 | Staged funnel, score, target, level, triggers, `ops research` | IM1, RD1 | EN1, DS1 (Queensland) | Opus high designs; Sonnet medium builds |
+| TR1 | Triage: bulk acquisition, publisher text, parts | EN3 | DS1 (Queensland) | Sonnet medium |
+| TR2 | Our OCR | EN4 | TR1, H4 | Opus designs the evaluation; Sonnet builds |
+| TR3 | Parts to streams | EN6, ES3 | TR1 | Sonnet medium; Opus reviews rules |
+| ST1 | Stream: workings and plans | EN10 | TR3, GR1 | Opus high designs; Sonnet medium builds |
+| ST2 to ST8 | Streams: geology; production and resources; history and people; photographs and imagery; newspapers and archives; tenure; hazards and remediation | EN5, EN7, IM1, ES2 | TR3 | Sonnet medium each; Opus reviews each contract |
+| ST9 | Stream: other | new | TR3 | Sonnet medium |
+| DS2.x | R1 routines, one per task | EN5 | EN1, GT1 for statewide | Sonnet medium; lead reads terms |
+| DS3 | R2 assisted research | new | DS1, DS2, TR1 | Opus high designs prompt; Sonnet medium builds; lead reviews budget |
+| DS4 | R3 deep research | new | DS3, SC1 | Opus high designs; lead reviews budget and the first briefs |
+| EN9 | Inferred values | EN9 | ST1 to ST4, VF1 | as its brief |
+| EN8 | Site and group dossiers, cards, page | EN8 | the streams | as its brief |
+| GT1, GT2 | Gates: exemplars to Queensland; Queensland to other states | new | the measurements | lead |
+
+**EX1.** Read SPEC-PIPELINE section 11.12, D131, D134. No pipeline code. Adopt `docs/research/qld-exemplars.yaml`
+and the experiment's results when they land (they had not when this was written); where a figure is
+missing, measure it with at most one small request per host and say so. Files:
+`docs/research/enrichment-yield.md`, `catalog/enrich/gates.yaml` (the thresholds the research pull request
+proposes, each with the measurement that sets it), `tests/fixtures/exemplars/expected.yaml` (the Irvinebank
+fixture's shape, for every exemplar). Done when: for each known source there is a row with yield per
+exemplar by type, link precision on a labelled sample with its size, bytes and requests for a full
+harvest, licence, refresh cadence and whether a Job can reach it; the harvest order follows; and every
+figure is marked measured or estimated.
+
+**EN1, added to its brief.** The routine interface (`run(subject) -> candidates`), `catalog/enrich/routines.yaml`
+with the metadata of section 11.11, the `candidates`, `facts` and `research_runs` shapes, the budget
+ledger (per level, per run, per month, checked before every metered call; a dry-run estimate before
+each batch), and the search provider interface with the Claude API web search tool as the default
+provider and a fake for tests. Done when a toy routine and a toy stream run end to end on one exemplar
+through CocoIndex components, twice, the second time doing nothing.
+
+**DS1.x and DS2.x, one routine each.** A routine task is small: the routine, its registry entry, recorded
+responses for tests, the host's `robots.txt` and terms read and recorded first (stop and report if they
+disallow it, D104), and its report on the exemplar set: candidates per exemplar, precision on a labelled
+sample, requests, cost. It is switched on statewide only by a registry change that cites that report.
+DS1 routines harvest whole and link to all sites; DS2 routines query per site within the search budget.
+
+**SC1.** Read SPEC-PIPELINE section 11.15, D132, D133, D136. Files: `src/ama/enrich/score.py` (three stage
+components), `src/ama/enrich/indicators.py` (procedural terrain and layer indicators; no model),
+`catalog/enrich/targets.yaml`, `src/ama/ops.py` (`research`), the request-file reader, tests. Done when:
+`site_enrichment` holds score, both components, every input, target, level and rule version for every
+site; a changed input re-runs only that site's stage; an escalation above R1 is logged with its
+indicators; an on-demand request for R3 on the three Irvinebank sites runs within the on-demand budget;
+the stage-2 selection is compared with the hand-picked imagery selections and the difference reported.
+
+**TR1 to TR3, ST1 to ST9.** Each stream task delivers its processor, its line in
+`catalog/enrich/streams.yaml`, its table with the contract of section 11.14, and its section of the test
+report showing, per attribute, the share filled procedurally and the remainder. A model step is added
+only for a measured remainder, under the caps. No stream reads another stream's table.
+
+**DS3, DS4.** Read section 11.11, D131, D133 and the claude-api skill before writing any call. Pinned
+model ids and prompt versions in `catalog/enrich.yaml`; every run a memoised component keyed on subject,
+level, prompt version and inputs hash; every fact with a citation; a research brief published only with
+its citations; cost recorded per run. DS4's caps are a maximum per site and per month, conservative by
+default, raised only by the owner. Done when the three Irvinebank sites have an R3 brief on demand, the
+report shows level, cost, candidates and facts, and a repeat request with unchanged inputs costs nothing.
+
 ### TS1. The Irvinebank test set and its report (Sonnet medium; Opus high designs the page)
 
 Read SPEC-PIPELINE sections 13.5 and 13.9, D129, and `tests/fixtures/irvinebank/expected.yaml`. First part is

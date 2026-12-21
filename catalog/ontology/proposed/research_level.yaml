@@ -1,0 +1,21 @@
+# Research level: PROPOSED, not loaded. See docs/SPEC-PIPELINE.md sections 11.11 and 11.15 (D131, D132). Version 1.
+# One ladder for every site and group. Levels differ in cost and reach; every level writes the same
+# `candidates` and `facts` shapes. `enrichment_target` and `enrichment_level` take these values.
+name: research_level
+label: Research level
+description: How far discovery has gone, or should go, for a site or group
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 11.11)
+terms:
+  R0:
+    label: Catalogues
+    description: Deterministic connectors to known catalogues, harvested whole and linked; no model, no metered service
+  R1:
+    label: Web search
+    description: Search API queries from templates, cached by query
+  R2:
+    label: Assisted research
+    description: A pinned model reads R0 and R1 results and the site's documents, follows leads and proposes further candidates with reasons
+  R3:
+    label: Deep research
+    description: A multi-step agent with web search and fetch produces a sourced research brief, candidates and cited facts for a site or a mine group

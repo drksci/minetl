@@ -1,0 +1,75 @@
+# Enrichment stream: PROPOSED, not loaded. See docs/SPEC-PIPELINE.md section 11.14 (D130). Version 1.
+# A stream is the standard, generic route a part of a document or an item takes after triage: one
+# processor, one output table, one dossier section. `takes` names part kinds from the proposed
+# `artifact_kind` and `figure_type` vocabularies and from `document_type`; `table` and `repository` are
+# the names of catalog/enrich/streams.yaml once that file exists. A stream is added by adding a term
+# here and a line there; no other stream changes.
+name: stream
+label: Enrichment stream
+description: The standard stream a triaged part is processed by
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 11.14)
+terms:
+  WORKINGS_AND_PLANS:
+    label: Workings and plans
+    description: Plans, sections and longitudinal sections, and text or tables describing workings; yields georeferenced figures and workings as features (adits, portals, declines, shafts, levels, stopes)
+    takes: [PLAN, SECTION, LONGITUDINAL_SECTION, TABLE, TEXT_SECTION]
+    table: features_documented
+    repository: ama
+    dossier_section: workings; plans, sections, maps
+  GEOLOGY:
+    label: Geology
+    description: Host units, structure, mineralisation and assays from geological text, maps, logs and assay tables
+    takes: [GEOLOGICAL_MAP, LOG, TABLE, TEXT_SECTION]
+    table: geology
+    repository: ama-derived
+    dossier_section: geology and occurrence context
+  PRODUCTION_AND_RESOURCES:
+    label: Production and resources
+    description: Tonnes, grades and years from production tables, returns and resource statements, with units normalised
+    takes: [TABLE, TEXT_SECTION]
+    table: measures_documented
+    repository: ama-derived
+    dossier_section: production and history
+  HISTORY_AND_PEOPLE:
+    label: History and people
+    description: Dates, companies, owners and events from narrative passages; a site timeline
+    takes: [TEXT_SECTION]
+    table: events
+    repository: ama-derived
+    dossier_section: production and history
+  PHOTOGRAPHS_AND_IMAGERY:
+    label: Photographs and imagery
+    description: Photographs found in documents, and captured imagery and terrain
+    takes: [PHOTOGRAPH, SATELLITE_CHIP, AERIAL_PHOTO, TERRAIN_PRODUCT]
+    table: (the tables of SPEC-IMAGERY)
+    repository: ama-imagery
+    dossier_section: imagery; photographs
+  NEWSPAPERS_AND_ARCHIVES:
+    label: Newspapers and archives
+    description: Link-only items from newspapers, archives and libraries; metadata and a permalink, never text or images
+    takes: [NEWSPAPER_ARTICLE, ARCHIVE_RECORD, LIBRARY_RECORD]
+    table: links
+    repository: ama
+    dossier_section: newspapers; state archives; library and museum
+  TENURE:
+    label: Tenure
+    description: Leases over time, from tenement registers and lease references in documents
+    takes: [TENEMENT_RECORD, TABLE, TEXT_SECTION]
+    table: tenures_documented
+    repository: ama-derived
+    dossier_section: tenements
+  HAZARDS_AND_REMEDIATION:
+    label: Hazards and remediation
+    description: Hazards, remediation works and their status, from inspection and remediation records and passages
+    takes: [TABLE, TEXT_SECTION]
+    table: hazards
+    repository: ama-derived
+    dossier_section: access, land tenure, safety
+  OTHER:
+    label: Other
+    description: A part no rule or model placed in another stream; listed, nothing extracted
+    takes: []
+    table: parts
+    repository: ama-documents
+    dossier_section: other material
