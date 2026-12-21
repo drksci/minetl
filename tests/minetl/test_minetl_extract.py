@@ -12,6 +12,7 @@ import pyarrow.parquet as pq
 import pytest
 from fakes import LAYER_URL, FakeArcgis, transient
 
+from minetl.core.errors import ChangedShapeError
 from minetl.core.status import Outcome, RunRecord, SourceState, SourceStatus
 from minetl.sources.extract import run_extract
 

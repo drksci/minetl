@@ -84,24 +84,6 @@ class SourceEntry(BaseModel):
         return table if "layers" in self.options else self.url.rstrip("/").rsplit("/", 1)[-1]
 
 
-class FetchConfig(BaseModel):
-    """`catalog/minetl/fetch.yaml`: where staged inputs come from."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    evidence_bucket: str
-    # Where the pinned files sit in the evidence bucket: it keeps `<product>/<table>/<sha>.<suffix>` at its top level.
-    evidence_root: str = "staged/"
-
-
-def load_fetch_config(catalog_dir: Path) -> FetchConfig:
-    path = catalog_dir / "minetl" / "fetch.yaml"
-    try:
-        return FetchConfig.model_validate(cast("object", yaml.safe_load(path.read_text())))
-    except ValidationError as exc:
-        raise ChangedShapeError(f"{path.name}: {exc.errors()[0]['loc']}: {exc.errors()[0]['msg']}") from None
-
-
 def entry_hash(raw: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(raw, sort_keys=True, default=str, separators=(",", ":")).encode()).hexdigest()
 

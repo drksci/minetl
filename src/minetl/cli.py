@@ -102,18 +102,23 @@ def stage_evidence(
     from minetl.connectors.arcgis import ArcgisOptions
     from minetl.connectors.arcgis_staged import acquire
     from minetl.core.errors import ChangedShapeError
+    from minetl.jobs.wiring import load_fetch_config
     from minetl.publish.stores import LocalObjectStore
     from minetl.services.hf import HfBucket
-    from minetl.sources.catalogue import load_entry, load_fetch_config
+    from minetl.sources.catalogue import load_entry
 
-    origin = HfBucket(HfApi(), load_fetch_config(catalog).evidence_bucket)
+    fetch = load_fetch_config(catalog)
+    bucket = fetch.evidence_bucket
+    if not bucket:
+        raise typer.BadParameter("catalog/minetl/fetch.yaml names no evidence_bucket")
+    origin = HfBucket(HfApi(), bucket)
     staging = LocalObjectStore(out)
     for source_id in sources:
         entry = load_entry(catalog, source_id)
         staged = ArcgisOptions.model_validate(entry.options).staged if entry.kind == "arcgis" else None
         if staged is None:
             raise ChangedShapeError(f"{source_id} has no `options.staged` pins")
-        fetched = acquire(staged.product, staged.pins, origin, staging)
+        fetched = acquire(staged.product, staged.pins, origin, staging, origin_root=fetch.evidence_root)
         typer.echo(f"{source_id}: {len(staged.pins)} layers pinned, {fetched} files staged")
 
 
@@ -385,11 +390,11 @@ def ingest(
     from huggingface_hub import HfApi
 
     from minetl.jobs.minetl_ingest import IngestContext, code_digest, run_ingest
+    from minetl.jobs.wiring import load_fetch_config
     from minetl.publish.config import load_config
     from minetl.publish.stores import LocalObjectStore
     from minetl.services import hf
     from minetl.services.http import Client
-    from minetl.sources.catalogue import load_fetch_config
 
     token = os.environ.get("HF_TOKEN")
     if not token:
@@ -417,7 +422,7 @@ def ingest(
         repos={d: hf.HfRepo(api, repo_id) for d, repo_id in config.datasets.items()},
         http=Client(),
         code_version=code_digest(Path.cwd()),
-        evidence=hf.HfBucket(api, fetch.evidence_bucket),
+        evidence=hf.HfBucket(api, fetch.evidence_bucket) if fetch.evidence_bucket else None,
         evidence_root=fetch.evidence_root,
         full_reprocess=refresh,
         limit=limit,

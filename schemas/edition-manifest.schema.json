@@ -205,7 +205,9 @@
         "site",
         "original",
         "report",
-        "check"
+        "check",
+        "document",
+        "request"
       ],
       "title": "Kind",
       "type": "string"

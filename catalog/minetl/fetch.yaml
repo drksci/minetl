@@ -2,6 +2,7 @@
 # ladder is a pinned copy in the staging store, by SHA-256 (`options.staged` in a source entry).
 # Where pinned copies captured before minetl existed are read from, once, to be staged. Read-only; never written.
 evidence_bucket: drksci/ama-evidence
+evidence_root: ""   # the bucket holds <product>/<table>/<sha>.<suffix> at its top level, not staged/<product>/...
 # Politeness and caps for on-demand fetches (documents/fetch.py, D79, D83). One request at a time per host is the shared
 # client's rule; `host_interval_s` adds a gap on top for hosts that ask for more. A file over `max_bytes` is refused, not truncated.
 max_bytes: 268435456            # 256 MiB per file; bigger files are fetched by an owner-approved request with params.max_bytes
@@ -13,4 +14,4 @@ host_interval_s:
 # the access ladder (D83), in order, per host: plain; another official URL of the same file; a real headless browser (the
 # site's own check runs; never a CAPTCHA, a login or credentials); a pinned copy supplied by the owner.
 ladder: [plain, alternate_url, browser, pinned]
-evidence_root: ""   # the bucket holds <product>/<table>/<sha>.<suffix>, not staged/<product>/...
+evidence_root: ""   # the bucket holds <product>/<table>/<sha>.<suffix> at its top level, not staged/<product>/...
