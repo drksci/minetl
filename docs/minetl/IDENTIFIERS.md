@@ -33,6 +33,7 @@ urn:minetl:<kind>:<id>[@<edition>]
 | `site` | the site's identifier, lower case, without its prefix | `urn:minetl:site:av7mt7wmsc` |
 | `original` | `sha256/<hex>` | `urn:minetl:original:sha256/9f2c…` |
 | `report` | its slug | `urn:minetl:report:irvinebank` |
+| `check` | `<family>/<check>` | `urn:minetl:check:admission/row-drop` |
 
 Against the provisional form the lead gave: ratified, with three additions (`site`, `original`,
 `report`) and one spelling rule (hyphens, never underscores, inside a URN, so `site_status` is

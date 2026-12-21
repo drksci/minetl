@@ -1,4 +1,5 @@
 """The registry of the canonical model (SPEC-MODEL 4 to 6): attributes, rules, vocabularies, crosswalks, ids."""
+
 from __future__ import annotations
 
 import pytest
@@ -26,6 +27,7 @@ def test_attribute_and_rule_lookup_and_fingerprint():
 
 def test_every_rule_and_check_id_a_mapping_names_exists_and_every_vocabulary_exists():
     from ama.model import mapping2
+
     for prod in mapping2.format2_products():
         m = mapping2.load(prod)
         for spec in m.tables.values():
@@ -59,13 +61,24 @@ def test_crosswalk_lookup_shapes():
 
 
 def test_new_id_kinds_and_segments():
-    assert str(ids.parse("ama://record/au-qld/minocc/578045")) and ids.parse("ama://record/au-qld/p/location/5").segments[-1] == "5"
+    assert (
+        str(ids.parse("ama://record/au-qld/minocc/578045"))
+        and ids.parse("ama://record/au-qld/p/location/5").segments[-1] == "5"
+    )
     assert ids.is_valid("ama://activity/au-qld/au_qld_minocc_db/production/12345/1")
-    assert ids.is_valid("ama://measure/au-qld/p/resources/9") and ids.is_valid("ama://party/au-qld/acme-pty-ltd") and ids.is_valid("ama://place/au-qld/mining_field/cooktown")
+    assert (
+        ids.is_valid("ama://measure/au-qld/p/resources/9")
+        and ids.is_valid("ama://party/au-qld/acme-pty-ltd")
+        and ids.is_valid("ama://place/au-qld/mining_field/cooktown")
+    )
     assert not ids.is_valid("ama://party/au-qld/a/b") and not ids.is_valid("ama://place/au-qld/x")
     assert ids.table_segment("Queensland/MINOCC 2017.mdb/Company reports") == "company-reports"
     assert ids.table_segment("12") == "12"
-    assert ids.row_segment("21371") == "21371" and ids.row_segment("x|1") != ids.row_segment("x-1") and ids.is_valid("ama://record/au-qld/p/t/" + ids.row_segment("X|1 Y"))
+    assert (
+        ids.row_segment("21371") == "21371"
+        and ids.row_segment("x|1") != ids.row_segment("x-1")
+        and ids.is_valid("ama://record/au-qld/p/t/" + ids.row_segment("X|1 Y"))
+    )
 
 
 def test_name_rules():
@@ -73,4 +86,9 @@ def test_name_rules():
     long = names.name_key("A" * 100)
     assert len(long) <= 64 and long.startswith("a" * 40)
     assert names.name_fold("St. Mary’s  MINE") == "st mary s mine"
-    assert [names.party_kind(n) for n in ["ACME MINING PTY LTD", "QUEENSLAND GOVERNMENT", "J SMITH", None]] == ["ORGANISATION", "GOVERNMENT", "PERSON", "UNKNOWN"]
+    assert [names.party_kind(n) for n in ["ACME MINING PTY LTD", "QUEENSLAND GOVERNMENT", "J SMITH", None]] == [
+        "ORGANISATION",
+        "GOVERNMENT",
+        "PERSON",
+        "UNKNOWN",
+    ]

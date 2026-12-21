@@ -8,6 +8,7 @@ lives, so moving a layer is configuration only. One fsspec-backed implementation
     store.write("ama://gold/index.json", b"{}")
     fs, path = store.resolve("ama://silver/au_sa_mindep/bucket-03.parquet")
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -56,7 +57,7 @@ def split_uri(uri: str) -> tuple[str, str]:
     """``ama://gold/sites/XX/a.parquet`` -> ``("gold", "sites/XX/a.parquet")``; path may be empty."""
     if not uri.startswith(SCHEME):
         raise ValueError(f"not an ama:// uri: {uri!r}")
-    layer, _, path = uri[len(SCHEME):].partition("/")
+    layer, _, path = uri[len(SCHEME) :].partition("/")
     if not layer or ".." in path.split("/") or path.startswith("/") or "//" in path:
         raise ValueError(f"bad ama:// uri: {uri!r}")
     return layer, path
@@ -177,7 +178,7 @@ class FsspecStore:
         found = []
         for full in fs.find(top):
             full = fs._strip_protocol(full)
-            key = full[len(root):].lstrip("/")
+            key = full[len(root) :].lstrip("/")
             if key.startswith(key_prefix):
                 found.append(key)
         for key in sorted(found):

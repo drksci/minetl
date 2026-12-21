@@ -2,6 +2,7 @@
 
 Changing a column here is a schema change: bump SCHEMA_VERSION and update docs/SPEC.md.
 """
+
 from __future__ import annotations
 
 import pyarrow as pa
@@ -166,15 +167,28 @@ def _with_companions(base: pa.Schema, entity: str, table: str) -> pa.Schema:
     return pa.schema(list(base) + _attrs.companion_fields(entity, table))
 
 
-_TYPES = {"text": _S, "term": _S, "texts": pa.list_(_S), "terms": pa.list_(_S), "year": pa.int32(), "number": pa.float64(),
-          "flag": pa.bool_(), "count": pa.int32()}
+_TYPES = {
+    "text": _S,
+    "term": _S,
+    "texts": pa.list_(_S),
+    "terms": pa.list_(_S),
+    "year": pa.int32(),
+    "number": pa.float64(),
+    "flag": pa.bool_(),
+    "count": pa.int32(),
+}
 
 
 def model_fields() -> list[pa.Field]:
     """Gold value columns of the registry's site attributes that are not in GOLD_SITES_BASE: has_resource and the
     model's columns (SPEC-MODEL 9.2), in registry order."""
     base = set(GOLD_SITES_BASE.names)
-    return [pa.field(c, _TYPES[a["type"]]) for a in _attrs.entries("site", "gold") for c in _attrs.columns(a) if c not in base]
+    return [
+        pa.field(c, _TYPES[a["type"]])
+        for a in _attrs.entries("site", "gold")
+        for c in _attrs.columns(a)
+        if c not in base
+    ]
 
 
 SILVER = _with_companions(SILVER_BASE, "site", "silver")
@@ -182,9 +196,17 @@ GOLD_SITES_VALUES = pa.schema(list(GOLD_SITES_BASE) + model_fields())  # gold si
 GOLD_SITES = pa.schema(list(GOLD_SITES_BASE) + model_fields() + _attrs.companion_fields("site", "gold"))
 # The full compatibility silver of a re-expressed source (data/silver_full/, SPEC-MODEL 9.1): silver plus the value
 # columns gold reads for the model's attributes and their companions (no __member: that is gold's).
-_MODEL_SILVER = [a for a in _attrs.attributes("site", "gold") if a.get("model_attribute") and a["survivorship"] != "derived_at_gold"]
-SILVER_FULL = pa.schema(list(SILVER) + [pa.field(a["id"], _TYPES[a["type"]]) for a in _MODEL_SILVER]
-                        + [pa.field(n, pa.float32() if n.endswith(_attrs.CONF) else pa.int32() if n.endswith(_attrs.BASIS) else _S)
-                           for a in _MODEL_SILVER for n in _attrs.companion_names(a, "site", "silver")])
+_MODEL_SILVER = [
+    a for a in _attrs.attributes("site", "gold") if a.get("model_attribute") and a["survivorship"] != "derived_at_gold"
+]
+SILVER_FULL = pa.schema(
+    list(SILVER)
+    + [pa.field(a["id"], _TYPES[a["type"]]) for a in _MODEL_SILVER]
+    + [
+        pa.field(n, pa.float32() if n.endswith(_attrs.CONF) else pa.int32() if n.endswith(_attrs.BASIS) else _S)
+        for a in _MODEL_SILVER
+        for n in _attrs.companion_names(a, "site", "silver")
+    ]
+)
 SILVER_FEATURES = _with_companions(SILVER_FEATURES_BASE, "feature", "silver")
 GOLD_FEATURES = _with_companions(GOLD_FEATURES_BASE, "feature", "gold")

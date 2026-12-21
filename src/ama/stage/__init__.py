@@ -7,6 +7,7 @@ Evidence in, lossless Parquet and column profiles out:
 Layers (all through the Store port): ``evidence`` is read; ``stage`` and ``profile`` are written.
 Manifests that belong in git are written under ``data/manifests/{stage,relations,ledger}/``.
 """
+
 from __future__ import annotations
 
 import dataclasses

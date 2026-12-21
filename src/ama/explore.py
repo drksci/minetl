@@ -18,6 +18,7 @@ Columns that gold may gain later (Track A: `site_kind`, `commodity_groups`, `siz
 are optional here: a facet is built when its column exists. Deterministic: no clock, every list
 in a fixed order, and a file is rewritten only when its bytes change.
 """
+
 from __future__ import annotations
 
 import bisect
@@ -45,10 +46,23 @@ def commodity_values(codes: list[str], terms: dict[str, dict]) -> tuple[list[dic
     by_name = {str(t.get("name", "")).upper(): k for k, t in terms.items()}
     raw_to_term = {c: (c if c in terms else by_name.get(c)) for c in sorted(set(codes))}
     cats = list(dict.fromkeys(t["category"] for t in terms.values()))
-    keys = sorted({t or c for c, t in raw_to_term.items()},
-                  key=lambda k: (cats.index(terms[k]["category"]) if k in terms else len(cats), terms.get(k, {}).get("name", k), k))
-    values = [{"code": k, "name": terms[k]["name"] if k in terms else None, "category": terms[k]["category"] if k in terms else "unmapped",
-               "raw": sorted(c for c, t in raw_to_term.items() if (t or c) == k)} for k in keys]
+    keys = sorted(
+        {t or c for c, t in raw_to_term.items()},
+        key=lambda k: (
+            cats.index(terms[k]["category"]) if k in terms else len(cats),
+            terms.get(k, {}).get("name", k),
+            k,
+        ),
+    )
+    values = [
+        {
+            "code": k,
+            "name": terms[k]["name"] if k in terms else None,
+            "category": terms[k]["category"] if k in terms else "unmapped",
+            "raw": sorted(c for c, t in raw_to_term.items() if (t or c) == k),
+        }
+        for k in keys
+    ]
     pos = {k: i for i, k in enumerate(keys)}
     return values, {c: pos[t or c] for c, t in raw_to_term.items()}
 
@@ -60,14 +74,35 @@ def depth_bands() -> dict:
     f = a["facet"]
     e = f["edges"]
     keys = [f"lt{e[0]:g}"] + [f"{lo:g}-{hi:g}" for lo, hi in zip(e, e[1:])] + [f"ge{e[-1]:g}"]
-    return {"edges": e, "values": keys + [None], "labels": f["labels"] + ["Unknown"],
-            "how": attributes.registry()["provenance_labels"], "bound": a["note_labels"]}
+    return {
+        "edges": e,
+        "values": keys + [None],
+        "labels": f["labels"] + ["Unknown"],
+        "how": attributes.registry()["provenance_labels"],
+        "bound": a["note_labels"],
+    }
 
 
 def body(sites: pa.Table, names: dict[str, str], status_terms: dict, terms: dict) -> dict:
     """The facet file's content for a gold sites table (any row order)."""
-    cols = {c: sites[c].to_pylist() for c in ("ama_id", "name", "lon", "lat", "status", "country", "admin1", "is_legacy",
-                                              "discovery_year", "has_production", "working_type", "commodity_codes", "depth_m")}
+    cols = {
+        c: sites[c].to_pylist()
+        for c in (
+            "ama_id",
+            "name",
+            "lon",
+            "lat",
+            "status",
+            "country",
+            "admin1",
+            "is_legacy",
+            "discovery_year",
+            "has_production",
+            "working_type",
+            "commodity_codes",
+            "depth_m",
+        )
+    }
     rows = sorted((r + (i,) for i, r in enumerate(zip(*cols.values())) if r[5] is not None), key=lambda r: r[0])
     admins = sorted({r[6] for r in rows if r[6] is not None}) + ([None] if any(r[6] is None for r in rows) else [])
     countries = sorted({r[5] for r in rows})
@@ -78,31 +113,62 @@ def body(sites: pa.Table, names: dict[str, str], status_terms: dict, terms: dict
     flat, per_row = [], []
     for r in rows:
         idx = sorted({cpos[c] for c in (r[11] or [])})
-        per_row.append(len(idx)); flat.extend(idx)
+        per_row.append(len(idx))
+        flat.extend(idx)
     return {
-        "version": VERSION, "n": len(rows),
+        "version": VERSION,
+        "n": len(rows),
         "id": [r[0][4:] for r in rows],  # ama_id without the "AMA-" prefix
         "name": [r[1] or "" for r in rows],
-        "lon": [round(r[2], 5) for r in rows], "lat": [round(r[3], 5) for r in rows],
+        "lon": [round(r[2], 5) for r in rows],
+        "lat": [round(r[3], 5) for r in rows],
         "legacy": [1 if r[7] else 0 for r in rows],
         "year": [r[8] or 0 for r in rows],
-        "status": {"values": list(schema.STATUS), "labels": [status_terms.get(s, {}).get("label", s) for s in schema.STATUS],
-                   "descriptions": [status_terms.get(s, {}).get("description", "") for s in schema.STATUS],
-                   # the one word for the legacy statuses as a group, from the same vocabulary file
-                   "group": config.ontology("site_status").get("group") or {},
-                   "legacy": [s in schema.LEGACY_STATUS for s in schema.STATUS], "i": [schema.STATUS.index(r[4]) for r in rows]},
-        "country": {"values": countries, "names": [names.get(c, c) for c in countries], "i": [countries.index(r[5]) for r in rows]},
-        "admin1": {"values": admins, "names": [names.get(a, a) if a else None for a in admins],
-                   "country": [a.split("-")[0] if a else None for a in admins], "i": [admins.index(r[6]) for r in rows]},
+        "status": {
+            "values": list(schema.STATUS),
+            "labels": [status_terms.get(s, {}).get("label", s) for s in schema.STATUS],
+            "descriptions": [status_terms.get(s, {}).get("description", "") for s in schema.STATUS],
+            # the one word for the legacy statuses as a group, from the same vocabulary file
+            "group": config.ontology("site_status").get("group") or {},
+            "legacy": [s in schema.LEGACY_STATUS for s in schema.STATUS],
+            "i": [schema.STATUS.index(r[4]) for r in rows],
+        },
+        "country": {
+            "values": countries,
+            "names": [names.get(c, c) for c in countries],
+            "i": [countries.index(r[5]) for r in rows],
+        },
+        "admin1": {
+            "values": admins,
+            "names": [names.get(a, a) if a else None for a in admins],
+            "country": [a.split("-")[0] if a else None for a in admins],
+            "i": [admins.index(r[6]) for r in rows],
+        },
         "production": {"values": prod, "i": [prod.index(r[9]) for r in rows]},
         "working_type": {"values": wtypes, "i": [wtypes.index(r[10]) for r in rows]},
         "commodity": {"values": cvalues, "n": per_row, "v": flat},
-        "depth": {**depth, "i": [len(depth["edges"]) + 1 if r[12] is None else bisect.bisect_right(depth["edges"], r[12]) for r in rows]},
+        "depth": {
+            **depth,
+            "i": [
+                len(depth["edges"]) + 1 if r[12] is None else bisect.bisect_right(depth["edges"], r[12]) for r in rows
+            ],
+        },
         "facets": registry_facets(sites, [r[-1] for r in rows]),
     }
 
 
-HAND_FACETS = {"status", "working_type", "commodity_codes", "commodity_symbols", "depth_m", "country", "admin1", "has_production", "is_legacy", "discovery_year"}
+HAND_FACETS = {
+    "status",
+    "working_type",
+    "commodity_codes",
+    "commodity_symbols",
+    "depth_m",
+    "country",
+    "admin1",
+    "has_production",
+    "is_legacy",
+    "discovery_year",
+}
 
 
 def _label(vocab: dict, code) -> str:
@@ -126,7 +192,9 @@ def registry_facets(sites: pa.Table, keep: list[int]) -> dict:
             continue
         col = sites[a["id"]].to_pylist()
         unk = a.get("unknown_value")
-        vals = [None if unk is not None and col[i] == unk else col[i] for i in keep]  # the stated unknown is the Unknown value
+        vals = [
+            None if unk is not None and col[i] == unk else col[i] for i in keep
+        ]  # the stated unknown is the Unknown value
         e = {"label": a["label"], "control": f["control"]}
         if f["control"] == "flag":
             e["values"] = [True, False, None]
@@ -140,11 +208,17 @@ def registry_facets(sites: pa.Table, keep: list[int]) -> dict:
             for v in vals:
                 for x in (v or []) if many else ([v] if v is not None else []):
                     counts[x] = counts.get(x, 0) + 1
-            order = sorted(counts, key=(lambda k: (-counts[k], str(k))) if f.get("order") == "by_count" else (lambda k: _label(vocab, k)))
+            order = sorted(
+                counts,
+                key=(lambda k: (-counts[k], str(k))) if f.get("order") == "by_count" else (lambda k: _label(vocab, k)),
+            )
             pos = {k: i for i, k in enumerate(order)}
             e["values"], e["labels"] = order, [_label(vocab, k) for k in order]
             if many:
-                e["n"], e["v"] = [len(v or []) for v in vals], [pos[x] for v in vals for x in sorted(v or [], key=pos.get)]
+                e["n"], e["v"] = (
+                    [len(v or []) for v in vals],
+                    [pos[x] for v in vals for x in sorted(v or [], key=pos.get)],
+                )
             else:
                 e["i"] = [len(order) if v is None else pos[v] for v in vals]
                 e["values"], e["labels"] = order + [None], e["labels"] + ["Unknown"]
@@ -157,8 +231,16 @@ def registry_facets(sites: pa.Table, keep: list[int]) -> dict:
 # (catalog/models/scales.yaml), so a label and the tier that ranks it count the same openings; the surface kinds
 # are the common ones on gold fields. A battery has no working type: the map takes it from the site's name, as the
 # explorer's Type facet does (site/kinds.js).
-LABEL_KINDS = [("shaft", None), ("decline", None), ("adit", None), ("opencut", ["OPEN_CUT", "PIT"]),
-               ("trench", ["TRENCH", "COSTEAN"]), ("alluvial", ["ALLUVIAL"]), ("tailings", ["TAILINGS"]), ("dump", ["DUMP"])]
+LABEL_KINDS = [
+    ("shaft", None),
+    ("decline", None),
+    ("adit", None),
+    ("opencut", ["OPEN_CUT", "PIT"]),
+    ("trench", ["TRENCH", "COSTEAN"]),
+    ("alluvial", ["ALLUVIAL"]),
+    ("tailings", ["TAILINGS"]),
+    ("dump", ["DUMP"]),
+]
 LABEL_DEPTH_KINDS = ("shaft", "decline")  # the site's recorded depth is shown with the first of these it has
 
 
@@ -190,7 +272,9 @@ def labels(sites: pa.Table, summary: dict[str, list[dict]]) -> dict:
     kinds = _label_types()
     keep = []
     for i, (ama_id, name, _, depth, length, size) in enumerate(rows):
-        sm = [r for r in summary.get(ama_id, []) if r["stated_presence"] != "ABSENT" or (r["positioned_count"] or 0) > 0]
+        sm = [
+            r for r in summary.get(ama_id, []) if r["stated_presence"] != "ABSENT" or (r["positioned_count"] or 0) > 0
+        ]
         if not sm and depth is None and length is None and size is None:
             continue
         by_type = {r["working_type"]: r for r in sm}
@@ -209,15 +293,32 @@ def labels(sites: pa.Table, summary: dict[str, list[dict]]) -> dict:
         tier = scales.tier("workings", env)
         deep = max((x for x in (env["workings.max_depth_m"], depth) if x is not None), default=None)
         sz = int(size) if size is not None and str(size).isdigit() else None
-        key = (tier or 9, deep is None, -(deep or 0), length is None, -(length or 0), sz is None, -(sz or 0),
-               -env["workings.underground_openings"], -env["workings.surface_workings"], (name or "~").lower(), ama_id)
+        key = (
+            tier or 9,
+            deep is None,
+            -(deep or 0),
+            length is None,
+            -(length or 0),
+            sz is None,
+            -(sz or 0),
+            -env["workings.underground_openings"],
+            -env["workings.surface_workings"],
+            (name or "~").lower(),
+            ama_id,
+        )
         keep.append((key, i, ",".join(w)))
     order = sorted(range(len(keep)), key=lambda j: keep[j][0])
     rank = [0] * len(keep)
     for r, j in enumerate(order):
         rank[j] = r
-    return {"version": VERSION, "n": len(keep), "kinds": [k for k, _ in kinds],
-            "i": [k[1] for k in keep], "r": rank, "w": [k[2] for k in keep]}
+    return {
+        "version": VERSION,
+        "n": len(keep),
+        "kinds": [k for k, _ in kinds],
+        "i": [k[1] for k in keep],
+        "r": rank,
+        "w": [k[2] for k in keep],
+    }
 
 
 def workings_summary(gold: pathlib.Path) -> dict[str, list[dict]]:
@@ -226,7 +327,9 @@ def workings_summary(gold: pathlib.Path) -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = {}
     if not views.exists():
         return out
-    cur = duckdb.connect().execute(f"select * from read_parquet('{views.as_posix()}/**/*.parquet') order by ama_id, working_type")
+    cur = duckdb.connect().execute(
+        f"select * from read_parquet('{views.as_posix()}/**/*.parquet') order by ama_id, working_type"
+    )
     names = [d[0] for d in cur.description]
     for rec in cur.fetchall():
         d = dict(zip(names, rec))
@@ -261,15 +364,21 @@ def write(gold: pathlib.Path | None = None) -> dict:
     index = json.loads((gold / "index.json").read_text())
     files = [str(gold / e["path"]) for e in index["sites"]]
     sites = duckdb.connect().sql(f"SELECT * FROM read_parquet({files!r})").to_arrow_table()
-    b = body(sites, region_names(gold, index), config.ontology("site_status")["terms"], config.ontology("commodity")["terms"])
+    b = body(
+        sites, region_names(gold, index), config.ontology("site_status")["terms"], config.ontology("commodity")["terms"]
+    )
     _write(gold / "explore" / "all.json", json.dumps(b, separators=(",", ":"), sort_keys=True) + "\n")
     # the status vocabulary (one display word per code, from catalog/ontology/site_status.yaml),
     # small and loaded first, so every page shows labels without waiting for the facet file
     lb = labels(sites, workings_summary(gold))
     _write(gold / "explore" / "labels.json", json.dumps(lb, separators=(",", ":"), sort_keys=True) + "\n")
     words = {k: b["status"][k] for k in ("values", "labels", "descriptions", "legacy", "group")}
-    out = {"version": VERSION, "all": {"path": "explore/all.json", "n": b["n"]}, "labels": {"path": "explore/labels.json", "n": lb["n"]},
-           "status": words}
+    out = {
+        "version": VERSION,
+        "all": {"path": "explore/all.json", "n": b["n"]},
+        "labels": {"path": "explore/labels.json", "n": lb["n"]},
+        "status": words,
+    }
     _write(gold / "explore" / "index.json", json.dumps(out, indent=2, sort_keys=True) + "\n")
     return out
 

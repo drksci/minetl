@@ -10,6 +10,7 @@
 
 Pure functions over tables and mappings; deterministic (no clock, no randomness, sorted iteration).
 """
+
 from __future__ import annotations
 
 import functools
@@ -45,14 +46,23 @@ def model_gold(entity: str = "site") -> list[dict]:
     """The canonical model's attributes (catalog/model/attributes.yaml) that declare `gold:` (SPEC-MODEL 9.2): each
     one becomes a gold column or names why it is not one (`omit:` view, display_only, relation, record, withheld,
     flagged). Existing attributes are declared in catalog/ontology/attributes.yaml and are not repeated here."""
-    return [a for a in _model_registry()["attributes"] if a["entity"] == entity and "gold" in a and not a.get("existing")]
+    return [
+        a for a in _model_registry()["attributes"] if a["entity"] == entity and "gold" in a and not a.get("existing")
+    ]
 
 
 def _model_entry(a: dict) -> dict:
     g = a["gold"]
-    e = {"id": g.get("column", a["id"]), "entity": a["entity"], "label": g["label"], "type": g["type"], "tables": ["gold"],
-         "survivorship": g.get("survivorship") or ("union" if g["type"] in ("terms", "texts") else a.get("survivorship") or "first_known"),
-         "model_attribute": a["id"]}
+    e = {
+        "id": g.get("column", a["id"]),
+        "entity": a["entity"],
+        "label": g["label"],
+        "type": g["type"],
+        "tables": ["gold"],
+        "survivorship": g.get("survivorship")
+        or ("union" if g["type"] in ("terms", "texts") else a.get("survivorship") or "first_known"),
+        "model_attribute": a["id"],
+    }
     vocab = a.get("vocabulary")
     if vocab and " " not in vocab and "," not in vocab:
         e["vocabulary"] = vocab
@@ -93,8 +103,11 @@ def fingerprint() -> str:
 
 def entries(entity: str, table: str, role: str | None = None) -> list[dict]:
     """Registry entries of an entity that exist in a table ("silver" or "gold"), in declared order."""
-    return [a for a in registry()["attributes"]
-            if a["entity"] == entity and table in a["tables"] and (role is None or a.get("role", "attribute") == role)]
+    return [
+        a
+        for a in registry()["attributes"]
+        if a["entity"] == entity and table in a["tables"] and (role is None or a.get("role", "attribute") == role)
+    ]
 
 
 def attributes(entity: str, table: str) -> list[dict]:
@@ -127,7 +140,7 @@ def companion_fields(entity: str, table: str) -> list[pa.Field]:
     out = []
     for a in attributes(entity, table):
         for name in companion_names(a, entity, table):
-            t = (pa.float32() if name.endswith(CONF) else pa.int32() if name.endswith(BASIS) else pa.string())
+            t = pa.float32() if name.endswith(CONF) else pa.int32() if name.endswith(BASIS) else pa.string()
             out.append(pa.field(name, t))
     return out
 
@@ -165,7 +178,9 @@ def resolve(source_id: str, entity: str, mapping: dict) -> dict[str, tuple[float
     def one(attr: str, cols: list[str]) -> tuple[float, dict] | None:
         names, confs = [], []
         for c in cols:
-            if c in fields and fields[c].get("op") == "parse":  # read out of text by a registered rule: derived, basis is the rule
+            if (
+                c in fields and fields[c].get("op") == "parse"
+            ):  # read out of text by a registered rule: derived, basis is the rule
                 return fields[c].get("confidence", 1.0), rule_basis(fields[c]["rule"])
             if c in fields:
                 names += _from(fields[c])
@@ -175,13 +190,21 @@ def resolve(source_id: str, entity: str, mapping: dict) -> dict[str, tuple[float
                 confs.append(1.0)
             else:
                 return None
-        return min(confs), {"kind": "source", "source_id": source_id, "attribute": attr,
-                            "mapping_version": version, "fields": list(dict.fromkeys(names))}
+        return min(confs), {
+            "kind": "source",
+            "source_id": source_id,
+            "attribute": attr,
+            "mapping_version": version,
+            "fields": list(dict.fromkeys(names)),
+        }
 
     out: dict[str, tuple[float, dict]] = {}
     for a in attributes(entity, "silver"):
         if a.get("catalogue"):
-            out[a["id"]] = (1.0, {"kind": "catalogue", "source_id": source_id, "attribute": a["id"], "fields": [a["id"]]})
+            out[a["id"]] = (
+                1.0,
+                {"kind": "catalogue", "source_id": source_id, "attribute": a["id"], "fields": [a["id"]]},
+            )
             if a.get("reported_column") and (r := one(a["id"], [a["reported_column"]])):
                 out[a["id"] + ":reported"] = r
         elif r := one(a["id"], value_columns(a)):
@@ -223,11 +246,18 @@ def model_bases() -> list[dict]:
 
 
 def basis_json(bases: dict[int, dict]) -> dict:
-    return {"version": 1, "bases": {str(k): {**bases[k], "analysis_id": values.analysis_id(bases[k])} for k in sorted(bases)}}
+    return {
+        "version": 1,
+        "bases": {str(k): {**bases[k], "analysis_id": values.analysis_id(bases[k])} for k in sorted(bases)},
+    }
 
 
 def attributes_json() -> dict:
-    return {"version": registry()["version"], "attributes": registry()["attributes"], "derivations": _load("derivations")["rules"]}
+    return {
+        "version": registry()["version"],
+        "attributes": registry()["attributes"],
+        "derivations": _load("derivations")["rules"],
+    }
 
 
 # --------------------------------------------------------------------------- silver
@@ -249,14 +279,20 @@ def parse_lines(mapping: dict) -> dict[str, dict]:
     return {k: v for k, v in mapping.get("fields", {}).items() if v.get("op") == "parse"}
 
 
-def add_companions(table: pa.Table, entity: str, source_id: str, mapping: dict, notes: dict[str, list] | None = None) -> pa.Table:
+def add_companions(
+    table: pa.Table, entity: str, source_id: str, mapping: dict, notes: dict[str, list] | None = None
+) -> pa.Table:
     """Silver: a stated value is `source` with the mapping line's confidence and a basis naming its fields; a value a
     rule read out of text (`op: parse`) is `derived`, its confidence the rule's reliability times the line's confidence
     times the line's multiplier for the qualifier the text carried; anything else is `unknown` with confidence 0.
     `table` holds the base columns only (companions already present are replaced). `notes[attr]` is each row's qualifier
     for a parsed attribute (at_least, at_most, approx, range or None); where it is not given, the qualifier already in the
     table's `__note` column is kept, so a silver file's companions stay a function of the file."""
-    kept = {a["id"]: table[a["id"] + NOTE].to_pylist() for a in attributes(entity, "silver") if a["id"] + NOTE in table.column_names}
+    kept = {
+        a["id"]: table[a["id"] + NOTE].to_pylist()
+        for a in attributes(entity, "silver")
+        if a["id"] + NOTE in table.column_names
+    }
     table = table.select([c for c in table.column_names if "__" not in c])  # drop companions already there
     attrs = attributes(entity, "silver")
     need = sorted({c for a in attrs for c in value_columns(a)} | ({"coord_accuracy_m"} & set(table.column_names)))
@@ -281,10 +317,15 @@ def add_companions(table: pa.Table, entity: str, source_id: str, mapping: dict, 
                     conf.append(values.derived_confidence(rules()[line["rule"]]["reliability"], [got[0] * mult]))
                     note.append(ql)
                 else:
-                    prov.append(values.SOURCE); conf.append(got[0]); note.append(_note(a, r))
+                    prov.append(values.SOURCE)
+                    conf.append(got[0])
+                    note.append(_note(a, r))
                 basis.append(got[1])
             else:
-                prov.append(values.UNKNOWN); conf.append(0.0); basis.append(unknown_key); note.append(None)
+                prov.append(values.UNKNOWN)
+                conf.append(0.0)
+                basis.append(unknown_key)
+                note.append(None)
         cols = {a["id"] + PROV: prov, a["id"] + CONF: [values.q(c) for c in conf], a["id"] + BASIS: basis}
         if a.get("note_kinds"):
             cols[a["id"] + NOTE] = note
@@ -309,8 +350,12 @@ def _comp(a: dict, m: dict) -> tuple[str, float, int]:
     return p, float(m[a["id"] + CONF]), m[a["id"] + BASIS]
 
 
-def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str, list[str]] | None = None,
-                    reported: dict[str, tuple[float, int]] | None = None) -> pa.Table:
+def site_companions(
+    sites: pa.Table,
+    members: list[dict],
+    derived_from: dict[str, list[str]] | None = None,
+    reported: dict[str, tuple[float, int]] | None = None,
+) -> pa.Table:
     """Gold sites: for each attribute the member whose value survived, its provenance, a confidence corroborated across
     independent sources where several members state the same value (SPEC-UOD 4.3, 5.3), and a note where the attribute
     declares one. `members` are the sites' silver rows (with their companions) plus `anchor` (the site's anchor_site_uid)
@@ -340,9 +385,17 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
                     got = site[col]
                 else:
                     got = site[col]
-                    expect = (None if not cands else cands[0][col] if s == "first_known"
-                              else min(m[col] for m in cands) if s == "min"
-                              else max(m[col] for m in cands) if a["type"] in NUMERIC else any(m[col] for m in cands))
+                    expect = (
+                        None
+                        if not cands
+                        else cands[0][col]
+                        if s == "first_known"
+                        else min(m[col] for m in cands)
+                        if s == "min"
+                        else max(m[col] for m in cands)
+                        if a["type"] in NUMERIC
+                        else any(m[col] for m in cands)
+                    )
                     if expect is None and a.get("unknown_value"):
                         expect = a["unknown_value"]
                 if got != expect:
@@ -353,7 +406,9 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
                     top = cands[0]
                     p, _, b = _comp(a, top)
                     same = [m for m in cands if _key(a, m) == _key(a, top)]
-                    c = values.corroborate(values.independent([(m["source_id"], _comp(a, m)[1]) for m in same], derived_from))
+                    c = values.corroborate(
+                        values.independent([(m["source_id"], _comp(a, m)[1]) for m in same], derived_from)
+                    )
                     note = None
                     if "disagreement" in a.get("note_kinds", ()):
                         other = sorted({m["source_id"] for m in cands if _key(a, m) != _key(a, top)})
@@ -361,20 +416,30 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
                     res = (p, c, b, top["site_uid"], note)
                 elif s == "union":
                     best = values.strongest(_comp(a, m)[0] for m in cands)
-                    pick = max((m for m in cands if _comp(a, m)[0] == best), key=lambda m: _comp(a, m)[1])  # first of the highest
+                    pick = max(
+                        (m for m in cands if _comp(a, m)[0] == best), key=lambda m: _comp(a, m)[1]
+                    )  # first of the highest
                     res = (best, _comp(a, pick)[1], _comp(a, pick)[2], pick["site_uid"], None)
                 elif s == "min":
                     top = min(cands, key=lambda m: m[col])  # the first member holding the minimum
                     res = (*_comp(a, top), top["site_uid"], None)
                 elif a["type"] in NUMERIC:
                     top = max(cands, key=lambda m: m[col])  # the first member holding the greatest value
-                    res = (*_comp(a, top), top["site_uid"], top.get(a["id"] + NOTE))  # its own qualifier travels with it
+                    res = (
+                        *_comp(a, top),
+                        top["site_uid"],
+                        top.get(a["id"] + NOTE),
+                    )  # its own qualifier travels with it
                 else:
                     top = next((m for m in cands if m[col]), cands[0])  # a True beats a False
                     res = (*_comp(a, top), top["site_uid"], None)
             elif s == "anchor":
                 anchor = next(m for m in ms if m["site_uid"] == uid)
-                if a.get("reported_column") and anchor.get(a["id"]) is None and anchor.get(a["reported_column"]) is not None:
+                if (
+                    a.get("reported_column")
+                    and anchor.get(a["id"]) is None
+                    and anchor.get(a["reported_column"]) is not None
+                ):
                     c, b = (reported or {}).get(anchor["source_id"], (0.0, unknown_key))
                     res = (values.SOURCE, c, b, anchor["site_uid"], None)
                 elif site.get(columns(a)[0]) is not None and all(site.get(c) is not None for c in value_columns(a)):
@@ -384,11 +449,18 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
             elif s == "derived_at_gold":
                 r = rule[a["id"]]
                 src = done[r["inputs"][0]]  # a single input: status
-                res = (values.DERIVED, values.derived_confidence(r["reliability"], [src[1]]),
-                       values.basis_key(rule_basis(r["id"])), src[3], None)
+                res = (
+                    values.DERIVED,
+                    values.derived_confidence(r["reliability"], [src[1]]),
+                    values.basis_key(rule_basis(r["id"])),
+                    src[3],
+                    None,
+                )
             done[a["id"]] = res
             p, c, b, mem, note = res
-            cols[a["id"] + PROV].append(p); cols[a["id"] + CONF].append(values.q(c)); cols[a["id"] + BASIS].append(b)
+            cols[a["id"] + PROV].append(p)
+            cols[a["id"] + CONF].append(values.q(c))
+            cols[a["id"] + BASIS].append(b)
             cols[a["id"] + MEMBER].append(mem)
             if a.get("note_kinds"):
                 cols[a["id"] + NOTE].append(note)
@@ -403,7 +475,12 @@ def site_companions(sites: pa.Table, members: list[dict], derived_from: dict[str
 
 def feature_passthrough() -> list[str]:
     """Companion columns a gold feature takes unchanged from its silver row (every attribute but the site link)."""
-    return [n for a in attributes("feature", "gold") if a["id"] != "site_link" for n in companion_names(a, "feature", "gold")]
+    return [
+        n
+        for a in attributes("feature", "gold")
+        if a["id"] != "site_link"
+        for n in companion_names(a, "feature", "gold")
+    ]
 
 
 def feature_link_companions(features: pa.Table, ref_basis: dict[str, tuple[float, int]] | None = None) -> pa.Table:
@@ -418,13 +495,19 @@ def feature_link_companions(features: pa.Table, ref_basis: dict[str, tuple[float
     for x in rows:
         if x["link_rule"] == "ref":
             c, b = (ref_basis or {}).get(x["source_id"], (0.0, unknown_key))
-            prov.append(values.SOURCE); conf.append(values.q(c)); basis.append(b)
+            prov.append(values.SOURCE)
+            conf.append(values.q(c))
+            basis.append(b)
         elif x["link_rule"] == "nearest":
             d = x["link_distance_m"] or 0.0
             rel = r["reliability"] * (1 - p["falloff_at_max"] * min(d, p["max_distance_m"]) / p["max_distance_m"])
-            prov.append(values.DERIVED); conf.append(values.derived_confidence(rel, [x["position" + CONF] or 0.0])); basis.append(nearest)
+            prov.append(values.DERIVED)
+            conf.append(values.derived_confidence(rel, [x["position" + CONF] or 0.0]))
+            basis.append(nearest)
         else:
-            prov.append(values.UNKNOWN); conf.append(0.0); basis.append(unknown_key)
+            prov.append(values.UNKNOWN)
+            conf.append(0.0)
+            basis.append(unknown_key)
     out = features
     for name, vals in (("site_link" + PROV, prov), ("site_link" + CONF, conf), ("site_link" + BASIS, basis)):
         out = out.append_column(name, _array(vals, name))
@@ -464,11 +547,17 @@ def cell(prov: list[str], conf: list[float]) -> dict:
     """Counts by provenance code, and by confidence grade over the values that state something."""
     pc = Counter(prov)
     gc = Counter(values.grade(c) for p, c in zip(prov, conf) if p in values.KNOWN)
-    return {"n": len(prov), "provenance": {k: pc[k] for k in values.PROVENANCE if pc[k]}, "grade": {k: gc[k] for k in values.GRADES if gc[k]}}
+    return {
+        "n": len(prov),
+        "provenance": {k: pc[k] for k in values.PROVENANCE if pc[k]},
+        "grade": {k: gc[k] for k in values.GRADES if gc[k]},
+    }
 
 
 def table_coverage(t: pa.Table, entity: str, table: str) -> dict[str, dict]:
-    return {a["id"]: cell(t[a["id"] + PROV].to_pylist(), t[a["id"] + CONF].to_pylist()) for a in attributes(entity, table)}
+    return {
+        a["id"]: cell(t[a["id"] + PROV].to_pylist(), t[a["id"] + CONF].to_pylist()) for a in attributes(entity, table)
+    }
 
 
 def region_key(country: str | None, admin1: str | None) -> str:
@@ -478,6 +567,7 @@ def region_key(country: str | None, admin1: str | None) -> str:
 def coverage(sites: pa.Table, features: pa.Table | None, silver: dict[tuple[str, str], pa.Table]) -> dict:
     """`coverage.json`: per attribute, for all of gold, per region, and per source's silver. `silver` maps
     (entity, source_id) to that source's silver table."""
+
     def by_region(t: pa.Table, entity: str) -> dict:
         keys = [region_key(c, a) for c, a in zip(t["country"].to_pylist(), t["admin1"].to_pylist())]
         out = {}
@@ -486,7 +576,12 @@ def coverage(sites: pa.Table, features: pa.Table | None, silver: dict[tuple[str,
             out[k] = table_coverage(t.take(idx), entity, "gold")
         return out
 
-    doc: dict = {"version": 1, "grade_of": "values with provenance source, derived or inferred", "gold": {}, "silver": {}}
+    doc: dict = {
+        "version": 1,
+        "grade_of": "values with provenance source, derived or inferred",
+        "gold": {},
+        "silver": {},
+    }
     for entity, t in (("site", sites), ("feature", features)):
         if t is not None:
             doc["gold"][entity] = {"all": table_coverage(t, entity, "gold"), "region": by_region(t, entity)}
@@ -501,7 +596,10 @@ def coverage(sites: pa.Table, features: pa.Table | None, silver: dict[tuple[str,
 def records_from_bronze(t: pa.Table) -> list[dict]:
     """A bronze bucket as the fetcher's records (what `transform.silver_table` reads): id, geometry, properties."""
     props = [c for c in t.column_names if not c.startswith("_")]
-    return [{"id": r["_native_id"], "geometry": [r["_lon"], r["_lat"]], "properties": {c: r[c] for c in props}} for r in t.to_pylist()]
+    return [
+        {"id": r["_native_id"], "geometry": [r["_lon"], r["_lat"]], "properties": {c: r[c] for c in props}}
+        for r in t.to_pylist()
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -519,7 +617,7 @@ def main(argv: list[str] | None = None) -> int:
         entity = config.entity(src)
         mapping = config.mapping(sid)
         target = schema.SILVER if entity == "site" else schema.SILVER_FEATURES
-        base = (schema.SILVER_BASE if entity == "site" else schema.SILVER_FEATURES_BASE)
+        base = schema.SILVER_BASE if entity == "site" else schema.SILVER_FEATURES_BASE
         for f in sorted(config.silver_dir(sid).glob("*.parquet")):
             t = pq.read_table(f)
             t = t.select([c for c in t.column_names if "__" not in c or c.endswith(NOTE)])
@@ -530,11 +628,20 @@ def main(argv: list[str] | None = None) -> int:
                     bronze = config.DATA / "bronze" / sid / f.name
                     fn = transform.silver_table if entity == "site" else transform.silver_features_table
                     built = fn(sid, records_from_bronze(pq.read_table(bronze)), mapping, src)
-                    old = [c for c in t.column_names if "__" not in c and c != "row_hash"]  # row_hash hashes the raw records, which bronze does not keep
-                    assert built.select(old).equals(t.select(old)), f"{f}: a rebuild from bronze differs in the columns the file has"
+                    old = [
+                        c for c in t.column_names if "__" not in c and c != "row_hash"
+                    ]  # row_hash hashes the raw records, which bronze does not keep
+                    assert built.select(old).equals(t.select(old)), (
+                        f"{f}: a rebuild from bronze differs in the columns the file has"
+                    )
                     rebuilt += 1
                 for c in missing:
-                    t = t.append_column(base.field(c), built[c] if built is not None and c in built.column_names else pa.nulls(t.num_rows, base.field(c).type))
+                    t = t.append_column(
+                        base.field(c),
+                        built[c]
+                        if built is not None and c in built.column_names
+                        else pa.nulls(t.num_rows, base.field(c).type),
+                    )
                     if built is not None and c + NOTE in built.column_names:
                         t = t.append_column(c + NOTE, built[c + NOTE])
                 t = t.select([c for c in base.names] + [c for c in t.column_names if c.endswith(NOTE)])

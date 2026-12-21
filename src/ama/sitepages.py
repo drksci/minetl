@@ -12,6 +12,7 @@ Called by ``ama.pages``; writes, under ``apps/web/public/<assets>/``:
 Deterministic: no clock, no randomness, a fixed order everywhere. Words shown come from the vocabularies and the
 attribute registry; no source id is written to any page.
 """
+
 from __future__ import annotations
 
 import bisect
@@ -32,8 +33,8 @@ from . import attributes, config, explore, ids, pagehtml, schema
 from .gold import FEATURE_LINK_M
 
 PAGE_SIZE = 200
-MIN_LIST = 10          # a list of fewer sites than this has no page of its own
-SITEMAP_MAX = 50_000   # URLs per sitemap file
+MIN_LIST = 10  # a list of fewer sites than this has no page of its own
+SITEMAP_MAX = 50_000  # URLs per sitemap file
 NEARBY_KM, NEARBY_N = 25.0, 8
 CONFIDENCE_BANDS = ((0.85, "high"), (0.6, "medium"), (0.0, "low"))  # the word for a confidence; 0 is "not recorded"
 RESERVED = {"explore", "assets", "about", "data", "sitemap"}
@@ -66,17 +67,45 @@ def _join(items: list[str]) -> str:
 def _range(lo: float | None, hi: float | None) -> str:
     if lo is None and hi is None:
         return ""
-    return f"depth {_num(lo)} m" if lo == hi or hi is None else f"depth {_num(lo)} to {_num(hi)} m" if lo is not None else f"depth to {_num(hi)} m"
+    return (
+        f"depth {_num(lo)} m"
+        if lo == hi or hi is None
+        else f"depth {_num(lo)} to {_num(hi)} m"
+        if lo is not None
+        else f"depth to {_num(hi)} m"
+    )
 
 
 def _bands(m: dict) -> list[dict]:
     """A measure's graduated bands (``working_facet.yaml``), then "not recorded": the chip's label, the page title's
     phrase, the breadcrumb and the slug of each. A value ``v`` falls in band ``bisect_right(edges, v)``."""
     e, adj, noun = m["edges"], m["adjective"], m["noun"]
-    out = [{"label": f"Under {_num(e[0])} m", "phrase": f"under {_num(e[0])} m {adj}", "slug": f"under-{e[0]:g}-m-{adj}"}]
-    out += [{"label": f"{_num(lo)} to {_num(hi)} m", "phrase": f"{_num(lo)} to {_num(hi)} m {adj}", "slug": f"{lo:g}-to-{hi:g}-m-{adj}"} for lo, hi in zip(e, e[1:])]
-    out.append({"label": f"{_num(e[-1])} m and more", "phrase": f"{_num(e[-1])} m {adj} or more", "slug": f"{e[-1]:g}-m-{adj}-or-more"})
-    out.append({"label": "Not recorded", "phrase": f"of unrecorded {noun}", "slug": f"{noun}-not-recorded", "crumb": f"{noun.capitalize()} not recorded"})
+    out = [
+        {"label": f"Under {_num(e[0])} m", "phrase": f"under {_num(e[0])} m {adj}", "slug": f"under-{e[0]:g}-m-{adj}"}
+    ]
+    out += [
+        {
+            "label": f"{_num(lo)} to {_num(hi)} m",
+            "phrase": f"{_num(lo)} to {_num(hi)} m {adj}",
+            "slug": f"{lo:g}-to-{hi:g}-m-{adj}",
+        }
+        for lo, hi in zip(e, e[1:])
+    ]
+    out.append(
+        {
+            "label": f"{_num(e[-1])} m and more",
+            "phrase": f"{_num(e[-1])} m {adj} or more",
+            "slug": f"{e[-1]:g}-m-{adj}-or-more",
+        }
+    )
+    out.append(
+        {
+            "label": "Not recorded",
+            "phrase": f"of unrecorded {noun}",
+            "slug": f"{noun}-not-recorded",
+            "crumb": f"{noun.capitalize()} not recorded",
+        }
+    )
     for b in out:
         b.setdefault("crumb", b["phrase"][0].upper() + b["phrase"][1:])
     return out
@@ -108,7 +137,9 @@ class Vocab:
         self._vocabs: dict[str, dict] = {}
         fv = config.ontology("working_facet")
         self.measures = {k: {**m, "bands": _bands(m)} for k, m in fv["measures"].items()}
-        self.facets = {k: {"code": k, **t} for k, t in fv["terms"].items()}  # in vocabulary order: the order of the chips
+        self.facets = {
+            k: {"code": k, **t} for k, t in fv["terms"].items()
+        }  # in vocabulary order: the order of the chips
         self.facet_of_type = {m: k for k, t in fv["terms"].items() for m in t["members"]}
 
     def term(self, vocabulary: str | None, code: object) -> str:
@@ -152,54 +183,182 @@ def _measure(v: float | None, note: str | None, how: str | None, vocab: Vocab, u
 
 # ---- site detail (L3b milestone 2): every registry attribute and every related view row of a site --------------------
 
-VIEW_NAMES = ("activities", "measures", "documents", "parties", "workings_summary", "texts", "orientations", "tenures", "doubtful")
+VIEW_NAMES = (
+    "activities",
+    "measures",
+    "documents",
+    "parties",
+    "workings_summary",
+    "texts",
+    "orientations",
+    "tenures",
+    "doubtful",
+)
 # A value a check flagged is never shown as a fact: always in these words (from the `doubtful` view; check id -> its name).
 DOUBTFUL = "recorded as {value}, doubtful: it fails the {check} check"
 # Registry attributes shown by the Facts table, the prose or the Description section already; each still has its place.
-SHOWN_IN_FACTS = ("name", "alt_names", "status", "working_type", "commodity_codes", "position", "discovery_year", "has_production",
-                  "depth_m", "length_m", "width_m", "admin1", "description")
+SHOWN_IN_FACTS = (
+    "name",
+    "alt_names",
+    "status",
+    "working_type",
+    "commodity_codes",
+    "position",
+    "discovery_year",
+    "has_production",
+    "depth_m",
+    "length_m",
+    "width_m",
+    "admin1",
+    "description",
+)
 # Attributes a page states through another one, never on their own: the region names the country; the status names the
 # disused group (and its retired word is not shown, D80); the primary commodity code is the commodity named first.
 NOT_SHOWN = {"country": "admin1", "is_legacy": "status", "primary_commodity_code": "commodity_codes"}
 # The groups of the detail, in page order: (key, heading, the registry attributes placed in it).
 DETAIL_GROUPS = (
-    ("geology", "Geology", ("host_lithology", "host_units", "host_ages", "deposit_model", "deposit_model_detail", "mineralisation_age",
-                        "ore_minerals", "ore_observations", "deposit_form", "deposit_expression", "alteration")),
-    ("production", "Production and activity", ("first_worked_year", "last_worked_year", "main_commodity_size", "exploration_status")),
+    (
+        "geology",
+        "Geology",
+        (
+            "host_lithology",
+            "host_units",
+            "host_ages",
+            "deposit_model",
+            "deposit_model_detail",
+            "mineralisation_age",
+            "ore_minerals",
+            "ore_observations",
+            "deposit_form",
+            "deposit_expression",
+            "alteration",
+        ),
+    ),
+    (
+        "production",
+        "Production and activity",
+        ("first_worked_year", "last_worked_year", "main_commodity_size", "exploration_status"),
+    ),
     ("resources", "Resources and reserves", ("has_resource",)),
     ("workings-stated", "Workings in the records", ("working_types", "working_realms")),
     ("history", "History and description", ()),
     ("documents", "Documents and reports", ("document_count",)),
     ("tenure", "Tenure", ()),
     ("companies", "Companies", ()),
-    ("record", "Record", ("site_kind", "era", "size_class", "size_basis", "commodity_size_classes", "primary_commodity", "commodity_symbols",
-                       "commodity_groups", "exposure_type", "site_groups", "locality", "location_method", "field_checked", "record_created",
-                       "record_updated", "in_current_release", "web_links")),
+    (
+        "record",
+        "Record",
+        (
+            "site_kind",
+            "era",
+            "size_class",
+            "size_basis",
+            "commodity_size_classes",
+            "primary_commodity",
+            "commodity_symbols",
+            "commodity_groups",
+            "exposure_type",
+            "site_groups",
+            "locality",
+            "location_method",
+            "field_checked",
+            "record_created",
+            "record_updated",
+            "in_current_release",
+            "web_links",
+        ),
+    ),
     ("other", "Other recorded facts", ()),
 )
 # The explorer's site view renders the views from this table (written to data/pages/detail.json): view -> (group, heading,
 # [(column, heading, vocabulary)]). The static page builds the same groups in Atlas.detail.
 VIEW_TABLES = {
-    "orientations": ("geology", "Orientation", [("structure", "Structure", None), ("measure", "Measure", None), ("degrees", "Degrees", None)]),
-    "activities": ("production", "Production and activity periods", [
-        ("activity_type", "Activity", "activity_type"), ("period_type", "Period", "period_type"), ("t_from", "From", None), ("t_to", "To", None),
-        ("commodity", "Commodity", "commodity"), ("product_form", "Form", "product_form"), ("amount", "Amount", None), ("unit", "Unit", None),
-        ("ore_amount_t", "Ore (t)", None), ("recovered_grade", "Grade", None), ("grade_unit", "Grade unit", None), ("summary_of", "Publisher's total of", None)]),
-    "measures": ("resources", "Estimates", [
-        ("category", "Category", "measure_category"), ("reporting_code", "Reporting code", "reporting_code"), ("as_at_year", "As at", None),
-        ("ore_tonnage_t", "Ore (t)", None), ("commodity", "Commodity", "commodity"), ("amount", "Amount", None), ("unit", "Unit", None),
-        ("grade", "Grade", None), ("grade_unit", "Grade unit", None)]),
-    "workings_summary": ("workings-stated", "Workings by type", [
-        ("working_type", "Working", "working_type"), ("realm", "Realm", "working_realm"), ("stated_presence", "Stated", "working_presence"),
-        ("stated_count", "Stated count", None), ("positioned_count", "Positioned, by reference", None), ("positioned_count_nearest", "Positioned, nearest site", None),
-        ("min_depth_m", "Shallowest (m)", None), ("max_depth_m", "Deepest (m)", None)]),
+    "orientations": (
+        "geology",
+        "Orientation",
+        [("structure", "Structure", None), ("measure", "Measure", None), ("degrees", "Degrees", None)],
+    ),
+    "activities": (
+        "production",
+        "Production and activity periods",
+        [
+            ("activity_type", "Activity", "activity_type"),
+            ("period_type", "Period", "period_type"),
+            ("t_from", "From", None),
+            ("t_to", "To", None),
+            ("commodity", "Commodity", "commodity"),
+            ("product_form", "Form", "product_form"),
+            ("amount", "Amount", None),
+            ("unit", "Unit", None),
+            ("ore_amount_t", "Ore (t)", None),
+            ("recovered_grade", "Grade", None),
+            ("grade_unit", "Grade unit", None),
+            ("summary_of", "Publisher's total of", None),
+        ],
+    ),
+    "measures": (
+        "resources",
+        "Estimates",
+        [
+            ("category", "Category", "measure_category"),
+            ("reporting_code", "Reporting code", "reporting_code"),
+            ("as_at_year", "As at", None),
+            ("ore_tonnage_t", "Ore (t)", None),
+            ("commodity", "Commodity", "commodity"),
+            ("amount", "Amount", None),
+            ("unit", "Unit", None),
+            ("grade", "Grade", None),
+            ("grade_unit", "Grade unit", None),
+        ],
+    ),
+    "workings_summary": (
+        "workings-stated",
+        "Workings by type",
+        [
+            ("working_type", "Working", "working_type"),
+            ("realm", "Realm", "working_realm"),
+            ("stated_presence", "Stated", "working_presence"),
+            ("stated_count", "Stated count", None),
+            ("positioned_count", "Positioned, by reference", None),
+            ("positioned_count_nearest", "Positioned, nearest site", None),
+            ("min_depth_m", "Shallowest (m)", None),
+            ("max_depth_m", "Deepest (m)", None),
+        ],
+    ),
     "texts": ("history", "Texts", [("text_kind", "Kind", "text_kind"), ("text", "Text", None)]),
-    "documents": ("documents", "Documents", [
-        ("native_ref", "Reference", None), ("document_type", "Type", "document_type"), ("title", "Title", None), ("year", "Year", None),
-        ("authors", "Authors", None), ("citation_source", "Published in", None)]),
-    "tenures": ("tenure", "Titles", [("tenure_type", "Type", "tenure_type"), ("number", "Number", None), ("historic", "Historic", None),
-                                  ("valid_from", "From", None), ("valid_to", "To", None)]),
-    "parties": ("companies", "Companies", [("name", "Company", None), ("role", "Role", "party_role"), ("valid_from", "From", None), ("valid_to", "To", None)]),
+    "documents": (
+        "documents",
+        "Documents",
+        [
+            ("native_ref", "Reference", None),
+            ("document_type", "Type", "document_type"),
+            ("title", "Title", None),
+            ("year", "Year", None),
+            ("authors", "Authors", None),
+            ("citation_source", "Published in", None),
+        ],
+    ),
+    "tenures": (
+        "tenure",
+        "Titles",
+        [
+            ("tenure_type", "Type", "tenure_type"),
+            ("number", "Number", None),
+            ("historic", "Historic", None),
+            ("valid_from", "From", None),
+            ("valid_to", "To", None),
+        ],
+    ),
+    "parties": (
+        "companies",
+        "Companies",
+        [
+            ("name", "Company", None),
+            ("role", "Role", "party_role"),
+            ("valid_from", "From", None),
+            ("valid_to", "To", None),
+        ],
+    ),
 }
 
 
@@ -224,7 +383,11 @@ def _year(d) -> str:
 def view_files(gold: pathlib.Path) -> dict[str, list[str]]:
     """The committed view files, relative to gold, by view (HTTP readers cannot glob, so the explorer reads this list)."""
     root = gold / "views"
-    return {v: sorted(str(p.relative_to(gold)) for p in (root / v).glob("*/*.parquet")) for v in VIEW_NAMES if (root / v).is_dir()}
+    return {
+        v: sorted(str(p.relative_to(gold)) for p in (root / v).glob("*/*.parquet"))
+        for v in VIEW_NAMES
+        if (root / v).is_dir()
+    }
 
 
 def load_views(gold: pathlib.Path, ids: list[str]) -> dict[str, dict[str, list[dict]]]:
@@ -233,7 +396,9 @@ def load_views(gold: pathlib.Path, ids: list[str]) -> dict[str, dict[str, list[d
     con.register("want", pa.table({"ama_id": pa.array(sorted(ids), pa.string())}))
     out: dict[str, dict[str, list[dict]]] = {}
     for v, files in view_files(gold).items():
-        rel = con.sql(f"SELECT v.* FROM read_parquet({[str(gold / f) for f in files]!r}, union_by_name=true) v JOIN want USING (ama_id) ORDER BY ALL")
+        rel = con.sql(
+            f"SELECT v.* FROM read_parquet({[str(gold / f) for f in files]!r}, union_by_name=true) v JOIN want USING (ama_id) ORDER BY ALL"
+        )
         names = rel.columns
         rows: dict[str, list[dict]] = defaultdict(list)
         for row in rel.fetchall():
@@ -249,14 +414,31 @@ def load_detail(gold: pathlib.Path, ids: list[str], attrs: list[dict]) -> dict[s
     files = [str(gold / e["path"]) for e in index["sites"]]
     con = duckdb.connect()
     have = set(con.sql(f"SELECT * FROM read_parquet({files!r}) LIMIT 0").columns)
-    cols = [c for a in attrs for c in (a["id"], *(a["id"] + k for k in ("__provenance", "__confidence", "__member", "__note"))) if c in have]
+    cols = [
+        c
+        for a in attrs
+        for c in (a["id"], *(a["id"] + k for k in ("__provenance", "__confidence", "__member", "__note")))
+        if c in have
+    ]
     con.register("want", pa.table({"ama_id": pa.array(sorted(ids), pa.string())}))
     rel = con.sql(f"SELECT ama_id, {', '.join(cols)} FROM read_parquet({files!r}) JOIN want USING (ama_id)")
     names = rel.columns
     return {row[0]: dict(zip(names, row)) for row in rel.fetchall()}
 
 
-FACT_COLS = ("name", "status", "working_type", "commodity_codes", "position", "discovery_year", "has_production", "depth_m", "length_m", "width_m", "admin1")
+FACT_COLS = (
+    "name",
+    "status",
+    "working_type",
+    "commodity_codes",
+    "position",
+    "discovery_year",
+    "has_production",
+    "depth_m",
+    "length_m",
+    "width_m",
+    "admin1",
+)
 
 
 def load(gold: pathlib.Path) -> list[dict]:
@@ -264,9 +446,11 @@ def load(gold: pathlib.Path) -> list[dict]:
     index = json.loads((gold / "index.json").read_text())
     files = [str(gold / e["path"]) for e in index["sites"]]
     comp = ", ".join(f"{c}__provenance, {c}__confidence, {c}__member" for c in FACT_COLS)
-    cols = ("ama_id, name, alt_names, status, working_type, commodity_codes, primary_commodity_code, commodity_symbols, primary_commodity, lon, lat, coord_accuracy_m, "
-            "discovery_year, has_production, depth_m, length_m, width_m, description, admin1, sources, "
-            f"depth_m__note, length_m__note, width_m__note, {comp}")
+    cols = (
+        "ama_id, name, alt_names, status, working_type, commodity_codes, primary_commodity_code, commodity_symbols, primary_commodity, lon, lat, coord_accuracy_m, "
+        "discovery_year, has_production, depth_m, length_m, width_m, description, admin1, sources, "
+        f"depth_m__note, length_m__note, width_m__note, {comp}"
+    )
     rel = duckdb.connect().sql(f"SELECT {cols} FROM read_parquet({files!r}) WHERE country IS NOT NULL ORDER BY ama_id")
     names = [d[0] for d in rel.description]
     return [dict(zip(names, row)) for row in rel.fetchall()]
@@ -281,7 +465,8 @@ def load_workings(gold: pathlib.Path) -> dict[str, list[tuple]]:
         return {}
     rel = duckdb.connect().sql(
         "SELECT ama_id, feature_type, count(*), min(coalesce(depth_min_m, depth_m)), max(coalesce(depth_max_m, depth_m)) "
-        f"FROM read_parquet({files!r}) WHERE ama_id IS NOT NULL AND feature_type IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2")
+        f"FROM read_parquet({files!r}) WHERE ama_id IS NOT NULL AND feature_type IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2"
+    )
     out: dict[str, list[tuple]] = defaultdict(list)
     for ama_id, ftype, n, lo, hi in rel.fetchall():
         out[ama_id].append((ftype, n, lo, hi))
@@ -296,9 +481,12 @@ def load_working_kinds(gold: pathlib.Path) -> dict[str, dict[str, float | None]]
     if not files:
         return {}
     rel = duckdb.connect().sql(
-        "SELECT ama_id, working_type, max(max_depth_m) FROM read_parquet(" + repr([str(gold / f) for f in files]) + ", union_by_name=true) "
+        "SELECT ama_id, working_type, max(max_depth_m) FROM read_parquet("
+        + repr([str(gold / f) for f in files])
+        + ", union_by_name=true) "
         "WHERE stated_presence = 'PRESENT' OR coalesce(positioned_count, 0) > 0 OR coalesce(positioned_count_nearest, 0) > 0 "
-        "GROUP BY 1, 2 ORDER BY 1, 2")
+        "GROUP BY 1, 2 ORDER BY 1, 2"
+    )
     out: dict[str, dict[str, float | None]] = defaultdict(dict)
     for ama_id, wt, deepest in rel.fetchall():
         out[ama_id][wt] = deepest
@@ -322,9 +510,16 @@ def _products() -> dict[str, dict]:
                 elif (tm or {}).get("fetched"):
                     dates[str(tid).lower()] = f"fetched {str(tm['fetched'])[:10]}"
             fetched = sorted(str(tm.get("fetched"))[:10] for tm in tables.values() if (tm or {}).get("fetched"))
-            out[pid] = {"title": prod.get("title") or "", "dates": dates, "licence": prod.get("licence") or "", "licence_url": prod.get("licence_url") or "",
-                        "attribution": prod.get("attribution") or "", "url": prod.get("url") or "", "retrieved": fetched[-1] if fetched else "",
-                        "redistribute": bool(prod.get("redistribute"))}
+            out[pid] = {
+                "title": prod.get("title") or "",
+                "dates": dates,
+                "licence": prod.get("licence") or "",
+                "licence_url": prod.get("licence_url") or "",
+                "attribution": prod.get("attribution") or "",
+                "url": prod.get("url") or "",
+                "retrieved": fetched[-1] if fetched else "",
+                "redistribute": bool(prod.get("redistribute")),
+            }
     return out
 
 
@@ -336,7 +531,9 @@ class Atlas:
         self.vocab = v = Vocab()
         index = json.loads((gold / "index.json").read_text())
         reg = json.loads((gold / index["regions"]).read_text())
-        self.regions = {r["code"]: {"code": r["code"], "name": r["name"], "slug": _slug(r["name"])} for r in reg["regions"]}
+        self.regions = {
+            r["code"]: {"code": r["code"], "name": r["name"], "slug": _slug(r["name"])} for r in reg["regions"]
+        }
         self.sources = json.loads((gold / "sources.json").read_text())
         raw = load(gold)
         # a site from a source that does not allow redistribution has no page (SPEC-PERMALINKS section 4)
@@ -348,7 +545,9 @@ class Atlas:
         for s in self.sites:
             s["id10"] = s["ama_id"][4:].lower()
             # the publisher's codes that name a term, and the model's harmonised commodities (commodity_symbols)
-            raw = {fold(c) for c in (s["commodity_codes"] or []) if fold(c)} | {c for c in (s["commodity_symbols"] or []) if c in v.commodity}
+            raw = {fold(c) for c in (s["commodity_codes"] or []) if fold(c)} | {
+                c for c in (s["commodity_symbols"] or []) if c in v.commodity
+            }
             # the model's primary commodity (primary_commodity_v1) when gold has it, else the publisher's primary code
             model = s["primary_commodity"] if s["primary_commodity"] in v.commodity else None
             s["cods"] = sorted(raw | ({model} if model else set()), key=lambda c: (v.commodity[c]["name"], c))
@@ -360,12 +559,14 @@ class Atlas:
                 s["cods"] = [s["prim"]] + [c for c in s["cods"] if c != s["prim"]]
             # one entry per commodity name after folding (a publisher code and a harmonised term can name the same commodity)
             names: set[str] = set()
-            s["cods"] = [c for c in s["cods"] if not (v.commodity[c]["name"] in names or names.add(v.commodity[c]["name"]))]
+            s["cods"] = [
+                c for c in s["cods"] if not (v.commodity[c]["name"] in names or names.add(v.commodity[c]["name"]))
+            ]
         self._index_slugs()
         self._site_slugs()
         self.workings = load_workings(gold)
         self._facet_values(load_working_kinds(gold))
-        self.imagery: dict[str, dict] = {}   # ama_id -> chips and their AI reading (ama.imagery.display); set by write()
+        self.imagery: dict[str, dict] = {}  # ama_id -> chips and their AI reading (ama.imagery.display); set by write()
         self.kind_label = {k: v_["label"].lower() for k, v_ in config.ontology("site_kind")["terms"].items()}
         self._by_id = {s["id10"]: s for s in self.sites}
         self._grid: dict[tuple[int, int], list[dict]] = defaultdict(list)
@@ -377,7 +578,9 @@ class Atlas:
         self.published = set(self._by_id)
         self.gold = gold
         self.products = _products()
-        self.edition = hashlib.sha256((gold / "index.json").read_bytes()).hexdigest()[:12]  # as ama.pages.summary names it
+        self.edition = hashlib.sha256((gold / "index.json").read_bytes()).hexdigest()[
+            :12
+        ]  # as ama.pages.summary names it
         self._detail_attrs = [a for a in v.attr.values() if a["id"] not in SHOWN_IN_FACTS and a["id"] not in NOT_SHOWN]
         self._detail: dict[str, dict] = {}
         self._views: dict[str, dict[str, list[dict]]] = {}
@@ -403,7 +606,13 @@ class Atlas:
             if slug in used or _reserved(slug):
                 slug += "-commodity"
             used.add(slug)
-            self.commodities[c] = {"code": c, "name": v.commodity[c]["name"], "slug": slug, "n": counts[c], "group": v.commodity[c]["group"]}
+            self.commodities[c] = {
+                "code": c,
+                "name": v.commodity[c]["name"],
+                "slug": slug,
+                "n": counts[c],
+                "group": v.commodity[c]["group"],
+            }
         self.region_commodity = {k: n for k, n in rc.items() if n >= MIN_LIST and k[1] in self.commodities}
         for r in self.regions.values():
             if _reserved(r["slug"]):
@@ -428,7 +637,13 @@ class Atlas:
                 if f not in have:
                     continue
                 m = v.facets[f].get("measure")
-                fac[f] = (max(have[f]) if have[f] else s["depth_m"]) if m == "depth" else s["length_m"] if m == "length" else None
+                fac[f] = (
+                    (max(have[f]) if have[f] else s["depth_m"])
+                    if m == "depth"
+                    else s["length_m"]
+                    if m == "length"
+                    else None
+                )
             s["fac"] = fac
 
     def _site_slugs(self) -> None:
@@ -450,7 +665,9 @@ class Atlas:
 
     # ---- site pages --------------------------------------------------------------------------
     def kind(self, s: dict) -> str:
-        return self.kind_label["QUARRY" if s["working_type"] == "QUARRY" else "PROSPECT" if s["status"] == "UNDEVELOPED" else "MINE"]
+        return self.kind_label[
+            "QUARRY" if s["working_type"] == "QUARRY" else "PROSPECT" if s["status"] == "UNDEVELOPED" else "MINE"
+        ]
 
     def _base_title(self, s: dict) -> str:
         v = self.vocab
@@ -470,14 +687,19 @@ class Atlas:
             groups[s["title"]].append(s)
 
         def extras(s: dict) -> list[str]:
-            second = [f"also {v.commodity[c]['name'].lower()}" for c in s["cods"] if c != s["prim"]][:1]  # a second commodity, never read as the main one
+            second = [f"also {v.commodity[c]['name'].lower()}" for c in s["cods"] if c != s["prim"]][
+                :1
+            ]  # a second commodity, never read as the main one
             band = v.depth["labels"][v.depth_band(s["depth_m"])] if s["depth_m"] is not None else ""
             return [x for x in (*second, (v.working.get(s["working_type"]) or "").lower(), band) if x]
+
         for group in (g for g in groups.values() if len(g) > 1):
             for step in range(1, 4):
                 counts = defaultdict(int)
                 for s in group:
-                    s["title"] = f"{self._base_title(s)} ({', '.join(extras(s)[:step])})" if extras(s) else self._base_title(s)
+                    s["title"] = (
+                        f"{self._base_title(s)} ({', '.join(extras(s)[:step])})" if extras(s) else self._base_title(s)
+                    )
                     counts[s["title"]] += 1
                 if max(counts.values()) == 1:
                     break
@@ -538,14 +760,22 @@ class Atlas:
         wt = v.working.get(s["working_type"])
         how = lambda col: v.how.get(s.get(f"{col}__provenance") or "", "not recorded")
         conf = lambda col: self._conf(s.get(f"{col}__confidence"))
-        fx = lambda col, value, h=None, c=None: [v.label(col), value, how(col) if h is None else h, conf(col) if c is None else c, *self.source_of_member(s.get(f"{col}__member"))]
+        fx = lambda col, value, h=None, c=None: [
+            v.label(col),
+            value,
+            how(col) if h is None else h,
+            conf(col) if c is None else c,
+            *self.source_of_member(s.get(f"{col}__member")),
+        ]
         facts: list[list[str]] = [fx("status", status)]
         if wt:
             facts.append(fx("working_type", wt))
         if comms:
             facts.append(fx("commodity_codes", ", ".join(comms)))
         acc = s["coord_accuracy_m"]
-        facts.append(fx("position", f"{s['lat']:.5f}, {s['lon']:.5f}" + (f" (recorded to about {_num(acc)} m)" if acc else "")))
+        facts.append(
+            fx("position", f"{s['lat']:.5f}, {s['lon']:.5f}" + (f" (recorded to about {_num(acc)} m)" if acc else ""))
+        )
         for col in ("depth_m", "length_m", "width_m"):
             if s[col] is not None:
                 q = v.attr["depth_m"]["note_labels"].get(s[f"{col}__note"] or "", "")
@@ -558,30 +788,63 @@ class Atlas:
             facts.append(fx("alt_names", "; ".join(s["alt_names"]), "", ""))
         if reg:
             facts.append(fx("admin1", reg["name"]))
-        work = [[v.working_label(f), n, _range(lo, hi)] for f, n, lo, hi in self.workings.get(s["ama_id"], []) if v.working_label(f)]
+        work = [
+            [v.working_label(f), n, _range(lo, hi)]
+            for f, n, lo, hi in self.workings.get(s["ama_id"], [])
+            if v.working_label(f)
+        ]
         subject = s["name"] or "Unnamed site"
         kind = self.kind(s)
         # the prose: sentence templates chosen by which fields are known; nothing is said that the data does not hold
-        what = " ".join(x for x in ("" if s["status"] in ("UNKNOWN", "OTHER") else status.lower(), comms[0].lower() if comms else "", kind) if x)
-        prose = [f"{subject} is recorded as {'an' if what[0] in 'aeiou' else 'a'} {what}{' in ' + reg['name'] if reg else ''}."]
+        what = " ".join(
+            x
+            for x in (
+                "" if s["status"] in ("UNKNOWN", "OTHER") else status.lower(),
+                comms[0].lower() if comms else "",
+                kind,
+            )
+            if x
+        )
+        prose = [
+            f"{subject} is recorded as {'an' if what[0] in 'aeiou' else 'a'} {what}{' in ' + reg['name'] if reg else ''}."
+        ]
         if len(comms) > 1:
             prose.append(f"The records name {_join([c.lower() for c in comms])} as its commodities.")
         depth = next((f for f in facts if f[0] == v.label("depth_m")), None)
         if depth:
-            prose.append(f"Its recorded depth is {depth[1]}" + (f" ({depth[2]})." if depth[2] != "not recorded" else "."))
+            prose.append(
+                f"Its recorded depth is {depth[1]}" + (f" ({depth[2]})." if depth[2] != "not recorded" else ".")
+            )
         if work:
-            prose.append("Linked workings: " + _join([f"{n} {w.lower()}{'' if n == 1 or w.endswith('s') else 's'}" + (f" ({rng})" if rng else "") for w, n, rng in work[:4]]) + ".")
+            prose.append(
+                "Linked workings: "
+                + _join(
+                    [
+                        f"{n} {w.lower()}{'' if n == 1 or w.endswith('s') else 's'}" + (f" ({rng})" if rng else "")
+                        for w, n, rng in work[:4]
+                    ]
+                )
+                + "."
+            )
         if s["discovery_year"]:
-            prose.append(f"It was first recorded in {s['discovery_year']}" + (", and production is recorded." if s["has_production"] else "."))
+            prose.append(
+                f"It was first recorded in {s['discovery_year']}"
+                + (", and production is recorded." if s["has_production"] else ".")
+            )
         if len(prose) < 4 and acc:
             prose.append(f"Its position is recorded to about {_num(acc)} m.")
         prose = prose[:4]
         if len(prose) < 2:
             prose.append(f"Its recorded position is {s['lat']:.4f}, {s['lon']:.4f}.")
-        detail = " ".join(x for x in (
-            f"Recorded depth {depth[1]}." if depth else "",
-            f"{sum(n for _, n, _ in work)} linked workings." if work else "",
-            f"First recorded {s['discovery_year']}." if s["discovery_year"] else "") if x)
+        detail = " ".join(
+            x
+            for x in (
+                f"Recorded depth {depth[1]}." if depth else "",
+                f"{sum(n for _, n, _ in work)} linked workings." if work else "",
+                f"First recorded {s['discovery_year']}." if s["discovery_year"] else "",
+            )
+            if x
+        )
         crumbs: list[tuple[str, str]] = []
         links = []
         for c in s["cods"]:
@@ -591,10 +854,18 @@ class Atlas:
         if reg:
             crumbs.append((reg["name"], reg["slug"]))
             if s["prim"] in self.commodities and (reg["code"], s["prim"]) in self.region_commodity:
-                crumbs.append((f"{self.commodities[s['prim']]['name']} in {reg['name']}", f"{self.commodities[s['prim']]['slug']}-in-{reg['slug']}"))
+                crumbs.append(
+                    (
+                        f"{self.commodities[s['prim']]['name']} in {reg['name']}",
+                        f"{self.commodities[s['prim']]['slug']}-in-{reg['slug']}",
+                    )
+                )
         elif s["prim"] in self.commodities:
             crumbs.append((self.commodities[s["prim"]]["name"], self.commodities[s["prim"]]["slug"]))
-        nearby = [[o["name"] or "Unnamed site", self.link(o), f"{d:.1f} km", v.status_label.get(o["status"], o["status"])] for d, o in self._nearby(s)]
+        nearby = [
+            [o["name"] or "Unnamed site", self.link(o), f"{d:.1f} km", v.status_label.get(o["status"], o["status"])]
+            for d, o in self._nearby(s)
+        ]
         sources = sorted(s["sources"] or [])
         place = f" in {reg['name']}" if reg else ""
         desc = f"{subject}, {what}{place}. {detail} Position {s['lat']:.4f}, {s['lon']:.4f}.".replace("  ", " ")
@@ -602,11 +873,25 @@ class Atlas:
             desc += f" Record {s['id10']}."
         sections = self.detail(s, facts) if dedupe else []  # appends the doubtful values to the facts, after the prose
         return {
-            "u": s["slug"], "n": subject, "t": s["title"], "d": desc, "id": s["id10"],
-            "la": round(s["lat"], 6), "lo": round(s["lon"], 6), "r": reg["name"] if reg else None,
-            "p": prose, "f": facts, "w": work, "k": links, "nb": nearby, "x": s["description"] or None,
-            "c": [[n, sl] for n, sl in crumbs], "s": sources, "e": self.explore_link(sel=s["ama_id"]),
-            "thin": self.is_thin(s), "g": sections,
+            "u": s["slug"],
+            "n": subject,
+            "t": s["title"],
+            "d": desc,
+            "id": s["id10"],
+            "la": round(s["lat"], 6),
+            "lo": round(s["lon"], 6),
+            "r": reg["name"] if reg else None,
+            "p": prose,
+            "f": facts,
+            "w": work,
+            "k": links,
+            "nb": nearby,
+            "x": s["description"] or None,
+            "c": [[n, sl] for n, sl in crumbs],
+            "s": sources,
+            "e": self.explore_link(sel=s["ama_id"]),
+            "thin": self.is_thin(s),
+            "g": sections,
         }
 
     # ---- site detail -------------------------------------------------------------------------
@@ -655,7 +940,13 @@ class Atlas:
         if typ == "terms":
             if a["id"] == "commodity_size_classes":
                 pairs = [str(x).split("=", 1) for x in val]
-                return "; ".join(f"{v.term('commodity', c)}: {v.term(voc, k)}" if k else v.term("commodity", c) for c, k in ((p[0], p[1] if len(p) > 1 else "") for p in pairs)) or None
+                return (
+                    "; ".join(
+                        f"{v.term('commodity', c)}: {v.term(voc, k)}" if k else v.term("commodity", c)
+                        for c, k in ((p[0], p[1] if len(p) > 1 else "") for p in pairs)
+                    )
+                    or None
+                )
             return "; ".join(v.term(voc, x) for x in val if x != a.get("unknown_value")) or None
         if typ == "texts":
             return "; ".join(str(x) for x in val)
@@ -673,8 +964,13 @@ class Atlas:
         if val is None:
             return None
         col = a["id"]
-        return [a["label"], val, self.vocab.how.get(d.get(f"{col}__provenance") or "", "not recorded"), self._conf(d.get(f"{col}__confidence")),
-                *self.source_of_member(d.get(f"{col}__member"))]
+        return [
+            a["label"],
+            val,
+            self.vocab.how.get(d.get(f"{col}__provenance") or "", "not recorded"),
+            self._conf(d.get(f"{col}__confidence")),
+            *self.source_of_member(d.get(f"{col}__member")),
+        ]
 
     def site_extra(self, s: dict) -> tuple[dict, dict[str, list[dict]]]:
         """A site's other registry columns and its view rows (loaded at start for published sites, on demand for others)."""
@@ -709,17 +1005,37 @@ class Atlas:
 
         # geology: orientations
         if views["orientations"]:
-            g["geology"]["t"].append({"id": "orientation", "h": "Orientation", "c": ["Structure", "Measure", "Degrees"],
-                                  "r": [[_sentence(r["structure"] or ""), _sentence(r["measure"] or ""), f"{_num(r['degrees'])}°", *src(r["source_id"])] for r in views["orientations"]]})
+            g["geology"]["t"].append(
+                {
+                    "id": "orientation",
+                    "h": "Orientation",
+                    "c": ["Structure", "Measure", "Degrees"],
+                    "r": [
+                        [
+                            _sentence(r["structure"] or ""),
+                            _sentence(r["measure"] or ""),
+                            f"{_num(r['degrees'])}°",
+                            *src(r["source_id"]),
+                        ]
+                        for r in views["orientations"]
+                    ],
+                }
+            )
         # production and activity (production_total_v1: summable periods only; publisher totals shown apart, never added)
         summable = {k for k, t_ in v._terms("period_type").items() if t_.get("summable")}
-        when = lambda r: (r["t_from"] is None and r["t_to"] is None, r["t_from"] or r["t_to"] or date.min, r["activity_id"], r["commodity"] or "")
+        when = lambda r: (
+            r["t_from"] is None and r["t_to"] is None,
+            r["t_from"] or r["t_to"] or date.min,
+            r["activity_id"],
+            r["commodity"] or "",
+        )
 
         def period(r: dict) -> str:
             f, to = _year(r["t_from"]), _year(r["t_to"])
             if not f and not to:
                 return v.term("period_type", r["period_type"]) if r["period_type"] else "Undated"
             return f if f == to or not to else (f"to {to}" if not f else f"{f} to {to}")
+
         acts = sorted(views["activities"], key=when)
         prod = [r for r in acts if r["activity_type"] == "PRODUCTION" and not r["summary_of"]]
         totals: dict[tuple, list] = {}
@@ -728,116 +1044,323 @@ class Atlas:
             if r["period_type"] not in summable:
                 continue
             if r["commodity"] and r["amount"] is not None:
-                e = totals.setdefault((r["commodity"], r["product_form"] or "", r["unit"] or ""), [0.0, 0, [], src(r["source_id"], r["record_id"])])
+                e = totals.setdefault(
+                    (r["commodity"], r["product_form"] or "", r["unit"] or ""),
+                    [0.0, 0, [], src(r["source_id"], r["record_id"])],
+                )
                 e[0] += r["amount"]
                 e[1] += 1
                 e[2] += [y for y in (_year(r["t_from"]), _year(r["t_to"])) if y]
             if r["ore_amount_t"] is not None:
-                ore[r["activity_id"]] = (r["ore_amount_t"], [y for y in (_year(r["t_from"]), _year(r["t_to"])) if y], src(r["source_id"], r["record_id"]))
+                ore[r["activity_id"]] = (
+                    r["ore_amount_t"],
+                    [y for y in (_year(r["t_from"]), _year(r["t_to"])) if y],
+                    src(r["source_id"], r["record_id"]),
+                )
         years = lambda ys: (min(ys) if min(ys) == max(ys) else f"{min(ys)} to {max(ys)}") if ys else ""
-        rows = [[comm(c), v.term("product_form", f) if f else "", amount(e[0], u), str(e[1]), years(e[2]), *e[3]]
-                for (c, f, u), e in sorted(totals.items(), key=lambda kv: (comm(kv[0][0]), kv[0][1], kv[0][2]))]
+        rows = [
+            [comm(c), v.term("product_form", f) if f else "", amount(e[0], u), str(e[1]), years(e[2]), *e[3]]
+            for (c, f, u), e in sorted(totals.items(), key=lambda kv: (comm(kv[0][0]), kv[0][1], kv[0][2]))
+        ]
         if ore:
             ys = [y for o in ore.values() for y in o[1]]
-            rows.append(["Ore", "", amount(sum(o[0] for o in ore.values()), "t"), str(len(ore)), years(ys), *next(iter(ore.values()))[2]])
+            rows.append(
+                [
+                    "Ore",
+                    "",
+                    amount(sum(o[0] for o in ore.values()), "t"),
+                    str(len(ore)),
+                    years(ys),
+                    *next(iter(ore.values()))[2],
+                ]
+            )
         if rows:
-            g["production"]["t"].append({"id": "production_total", "h": "Production totals", "c": ["Commodity", "Form", "Total", "Periods added", "Years"], "r": rows})
-            g["production"]["n"].append("Totals add the recorded periods of each commodity, form and unit; the publisher's own totals are listed apart and never added.")
+            g["production"]["t"].append(
+                {
+                    "id": "production_total",
+                    "h": "Production totals",
+                    "c": ["Commodity", "Form", "Total", "Periods added", "Years"],
+                    "r": rows,
+                }
+            )
+            g["production"]["n"].append(
+                "Totals add the recorded periods of each commodity, form and unit; the publisher's own totals are listed apart and never added."
+            )
         summ = [r for r in acts if r["activity_type"] == "PRODUCTION" and r["summary_of"]]
         if summ:
-            g["production"]["t"].append({"id": "publisher_total", "h": "The publisher's totals", "c": ["Commodity", "Form", "Amount", "Ore"],
-                                   "r": [[comm(r["commodity"]), v.term("product_form", r["product_form"]) if r["product_form"] else "", amount(r["amount"], r["unit"]),
-                                          amount(r["ore_amount_t"], "t"), *src(r["source_id"], r["record_id"])] for r in summ]})
+            g["production"]["t"].append(
+                {
+                    "id": "publisher_total",
+                    "h": "The publisher's totals",
+                    "c": ["Commodity", "Form", "Amount", "Ore"],
+                    "r": [
+                        [
+                            comm(r["commodity"]),
+                            v.term("product_form", r["product_form"]) if r["product_form"] else "",
+                            amount(r["amount"], r["unit"]),
+                            amount(r["ore_amount_t"], "t"),
+                            *src(r["source_id"], r["record_id"]),
+                        ]
+                        for r in summ
+                    ],
+                }
+            )
         if prod:
-            g["production"]["t"].append({"id": "production", "h": "Production by period", "c": ["Period", "Commodity", "Form", "Amount", "Ore", "Grade"],
-                                   "r": [[period(r), comm(r["commodity"]), v.term("product_form", r["product_form"]) if r["product_form"] else "", amount(r["amount"], r["unit"]),
-                                          amount(r["ore_amount_t"], "t"), amount(r["recovered_grade"], r["grade_unit"]), *src(r["source_id"], r["record_id"])] for r in prod]})
+            g["production"]["t"].append(
+                {
+                    "id": "production",
+                    "h": "Production by period",
+                    "c": ["Period", "Commodity", "Form", "Amount", "Ore", "Grade"],
+                    "r": [
+                        [
+                            period(r),
+                            comm(r["commodity"]),
+                            v.term("product_form", r["product_form"]) if r["product_form"] else "",
+                            amount(r["amount"], r["unit"]),
+                            amount(r["ore_amount_t"], "t"),
+                            amount(r["recovered_grade"], r["grade_unit"]),
+                            *src(r["source_id"], r["record_id"]),
+                        ]
+                        for r in prod
+                    ],
+                }
+            )
         other = [r for r in acts if r["activity_type"] != "PRODUCTION"]
         if other:
-            g["production"]["t"].append({"id": "periods", "h": "Mining and exploration periods", "c": ["Activity", "Period"],
-                                   "r": [[v.term("activity_type", r["activity_type"]), period(r), *src(r["source_id"], r["record_id"])] for r in other]})
+            g["production"]["t"].append(
+                {
+                    "id": "periods",
+                    "h": "Mining and exploration periods",
+                    "c": ["Activity", "Period"],
+                    "r": [
+                        [v.term("activity_type", r["activity_type"]), period(r), *src(r["source_id"], r["record_id"])]
+                        for r in other
+                    ],
+                }
+            )
         # resources and reserves
         if views["measures"]:
-            ms = sorted(views["measures"], key=lambda r: (-(r["as_at_year"] or 0), r["measure_id"], r["commodity"] or ""))
-            g["resources"]["t"].append({"id": "measures", "h": "Estimates", "c": ["Category", "Reporting code", "As at", "Ore", "Commodity", "Amount", "Grade"],
-                                  "r": [[v.term("measure_category", r["category"]) if r["category"] else "", v.term("reporting_code", r["reporting_code"]) if r["reporting_code"] else "",
-                                         str(r["as_at_year"] or ""), amount(r["ore_tonnage_t"], "t"), comm(r["commodity"]), amount(r["amount"], r["unit"]),
-                                         amount(r["grade"], r["grade_unit"]), *src(r["source_id"], r["record_id"])] for r in ms]})
+            ms = sorted(
+                views["measures"], key=lambda r: (-(r["as_at_year"] or 0), r["measure_id"], r["commodity"] or "")
+            )
+            g["resources"]["t"].append(
+                {
+                    "id": "measures",
+                    "h": "Estimates",
+                    "c": ["Category", "Reporting code", "As at", "Ore", "Commodity", "Amount", "Grade"],
+                    "r": [
+                        [
+                            v.term("measure_category", r["category"]) if r["category"] else "",
+                            v.term("reporting_code", r["reporting_code"]) if r["reporting_code"] else "",
+                            str(r["as_at_year"] or ""),
+                            amount(r["ore_tonnage_t"], "t"),
+                            comm(r["commodity"]),
+                            amount(r["amount"], r["unit"]),
+                            amount(r["grade"], r["grade_unit"]),
+                            *src(r["source_id"], r["record_id"]),
+                        ]
+                        for r in ms
+                    ],
+                }
+            )
         # workings the sources state (working_presence, working_count) and those positioned by linked features
         # Positioned: openings with a recorded position that gold links to the site, by the source's own reference or as the
         # nearest site within gold.FEATURE_LINK_M; both count. A column empty in every row is dropped by the payload.
         if views["workings_summary"]:
             ws = views["workings_summary"]
             positioned = lambda r: (r["positioned_count"] or 0) + (r.get("positioned_count_nearest") or 0)  # noqa: E731
-            stated = lambda r: v.term("working_presence", r["stated_presence"]) if r["stated_presence"] and r["stated_presence"] != "UNKNOWN" else ""  # noqa: E731
+            stated = lambda r: (
+                v.term("working_presence", r["stated_presence"])
+                if r["stated_presence"] and r["stated_presence"] != "UNKNOWN"
+                else ""
+            )  # noqa: E731
             any_pos = any(positioned(r) for r in ws)
-            g["workings-stated"]["t"].append({"id": "workings_summary", "h": "Workings by type", "c": ["Working", "Realm", "Stated", "Stated count", "Positioned", "Depth"],
-                                 "r": [[v.term("working_type", r["working_type"]), v.term("working_realm", r["realm"]) if r["realm"] else "",
-                                        stated(r), "" if r["stated_count"] is None else str(r["stated_count"]),
-                                        f"{positioned(r):,}" if any_pos else "", _range(r["min_depth_m"], r["max_depth_m"]), *self.sources_of_row(r.get("source_ids"))]
-                                       for r in ws]})
+            g["workings-stated"]["t"].append(
+                {
+                    "id": "workings_summary",
+                    "h": "Workings by type",
+                    "c": ["Working", "Realm", "Stated", "Stated count", "Positioned", "Depth"],
+                    "r": [
+                        [
+                            v.term("working_type", r["working_type"]),
+                            v.term("working_realm", r["realm"]) if r["realm"] else "",
+                            stated(r),
+                            "" if r["stated_count"] is None else str(r["stated_count"]),
+                            f"{positioned(r):,}" if any_pos else "",
+                            _range(r["min_depth_m"], r["max_depth_m"]),
+                            *self.sources_of_row(r.get("source_ids")),
+                        ]
+                        for r in ws
+                    ],
+                }
+            )
             nearest = sum(r.get("positioned_count_nearest") or 0 for r in ws)
             if any_pos:
-                g["workings-stated"]["n"].append(f"Positioned counts the recorded openings with a position linked to this site: by the source's own reference, or as "
-                                                 f"the nearest site within {FEATURE_LINK_M:,.0f} m" + (f" ({nearest:,} of them)." if nearest else "."))
+                g["workings-stated"]["n"].append(
+                    f"Positioned counts the recorded openings with a position linked to this site: by the source's own reference, or as "
+                    f"the nearest site within {FEATURE_LINK_M:,.0f} m"
+                    + (f" ({nearest:,} of them)." if nearest else ".")
+                )
             else:
-                g["workings-stated"]["n"].append("No opening with a recorded position is linked to this site; the workings are known from the records only.")
+                g["workings-stated"]["n"].append(
+                    "No opening with a recorded position is linked to this site; the workings are known from the records only."
+                )
             depth = next((f for f in facts if f[0] == v.label("depth_m") and len(f) <= 6), None)
             if depth and not any(r["min_depth_m"] is not None for r in ws):
-                g["workings-stated"]["n"].append(f"The depth of each kind of working is not recorded; the site's recorded depth is {depth[1]} (see Facts).")
+                g["workings-stated"]["n"].append(
+                    f"The depth of each kind of working is not recorded; the site's recorded depth is {depth[1]} (see Facts)."
+                )
         # doubtful values: in the facts, in the doubtful words, never as a fact
         doubt: dict[tuple, list] = {}
         for r in views["doubtful"]:
-            doubt.setdefault((r["attribute"], r["value"], r["unit"] or "", r["check_id"]), []).append((src(r["source_id"], r["record_id"]), r["record_id"]))
+            doubt.setdefault((r["attribute"], r["value"], r["unit"] or "", r["check_id"]), []).append(
+                (src(r["source_id"], r["record_id"]), r["record_id"])
+            )
         notes: list[tuple] = []
-        for (attr, val, u, check), hits in sorted(doubt.items(), key=lambda kv: (kv[0][0], kv[0][1] or 0, kv[0][2], kv[0][3])):
+        for (attr, val, u, check), hits in sorted(
+            doubt.items(), key=lambda kv: (kv[0][0], kv[0][1] or 0, kv[0][2], kv[0][3])
+        ):
             words = DOUBTFUL.format(value=amount(val, u), check=re.sub(r"_v\d+$", "", check).replace("_", " "))
             label = v.attr[attr]["label"] if attr in v.attr else _sentence(attr.replace("_", " "))
             names = list(dict.fromkeys(h[0][0] for h in hits if h[0][0]))
             dates = list(dict.fromkeys(h[0][1] for h in hits if h[0][1]))
-            facts.append([label, words, v.how["source"], self._conf(0.2), "; ".join(names), "; ".join(dates), amount(val, u)])  # 7th: the doubtful value
+            facts.append(
+                [label, words, v.how["source"], self._conf(0.2), "; ".join(names), "; ".join(dates), amount(val, u)]
+            )  # 7th: the doubtful value
             n = int(val) if val is not None and float(val).is_integer() else None
             pat = re.compile(rf"(?<![\d.,])({n}|{n:,})(?![\d,])") if n is not None else None
             notes.append((f"{label} {words}.", {h[1] for h in hits}, pat))
         # history and description: the narrative texts by text kind, in the vocabulary's order
         order = {k: i for i, k in enumerate(v._terms("text_kind"))}
-        for r in sorted(views["texts"], key=lambda r: (order.get(r["text_kind"], len(order)), r["text_kind"] or "", r["record_id"] or "", r["text"])):
+        for r in sorted(
+            views["texts"],
+            key=lambda r: (
+                order.get(r["text_kind"], len(order)),
+                r["text_kind"] or "",
+                r["record_id"] or "",
+                r["text"],
+            ),
+        ):
             note = " ".join(w for w, recs, pat in notes if r["record_id"] in recs or (pat and pat.search(r["text"])))
-            g["history"]["x"].append([v.term("text_kind", r["text_kind"]) if r["text_kind"] else "Text", r["text"], *src(r["source_id"], r["record_id"]), note])
+            g["history"]["x"].append(
+                [
+                    v.term("text_kind", r["text_kind"]) if r["text_kind"] else "Text",
+                    r["text"],
+                    *src(r["source_id"], r["record_id"]),
+                    note,
+                ]
+            )
         # documents and reports: citations and report numbers, never files
         if views["documents"]:
-            docs = list({r["document_id"]: r for r in sorted(views["documents"], key=lambda r: (r["document_id"], r["role"] or ""), reverse=True)}.values())
-            docs = sorted(docs, key=lambda r: (r["year"] is None, -(r["year"] or 0), r["system"] or "", r["native_ref"] or "", r["document_id"]))
-            g["documents"]["t"].append({"id": "documents", "h": "Documents", "c": ["Reference", "Type", "Title", "Year", "Authors", "Published in"],
-                                   "r": [[r["native_ref"] or "", v.term("document_type", r["document_type"]) if r["document_type"] else "", r["title"] or "", str(r["year"] or ""),
-                                          r["authors"] or "", r["citation_source"] or "", *src(r.get("source_id"), r.get("record_id"))] for r in docs]})
+            docs = list(
+                {
+                    r["document_id"]: r
+                    for r in sorted(views["documents"], key=lambda r: (r["document_id"], r["role"] or ""), reverse=True)
+                }.values()
+            )
+            docs = sorted(
+                docs,
+                key=lambda r: (
+                    r["year"] is None,
+                    -(r["year"] or 0),
+                    r["system"] or "",
+                    r["native_ref"] or "",
+                    r["document_id"],
+                ),
+            )
+            g["documents"]["t"].append(
+                {
+                    "id": "documents",
+                    "h": "Documents",
+                    "c": ["Reference", "Type", "Title", "Year", "Authors", "Published in"],
+                    "r": [
+                        [
+                            r["native_ref"] or "",
+                            v.term("document_type", r["document_type"]) if r["document_type"] else "",
+                            r["title"] or "",
+                            str(r["year"] or ""),
+                            r["authors"] or "",
+                            r["citation_source"] or "",
+                            *src(r.get("source_id"), r.get("record_id")),
+                        ]
+                        for r in docs
+                    ],
+                }
+            )
         # tenure (historic_tenure_ref and current titles)
         if views["tenures"]:
-            g["tenure"]["t"].append({"id": "tenures", "h": "Titles", "c": ["Type", "Number", "Held", "From", "To"],
-                                  "r": [[v.term("tenure_type", r["tenure_type"]) if r["tenure_type"] else "", r["number"] or "", "" if r["historic"] is None else ("historic" if r["historic"] else "current"),
-                                         _iso(r["valid_from"]), _iso(r["valid_to"]), *src(r["source_id"])] for r in views["tenures"]]})
+            g["tenure"]["t"].append(
+                {
+                    "id": "tenures",
+                    "h": "Titles",
+                    "c": ["Type", "Number", "Held", "From", "To"],
+                    "r": [
+                        [
+                            v.term("tenure_type", r["tenure_type"]) if r["tenure_type"] else "",
+                            r["number"] or "",
+                            "" if r["historic"] is None else ("historic" if r["historic"] else "current"),
+                            _iso(r["valid_from"]),
+                            _iso(r["valid_to"]),
+                            *src(r["source_id"]),
+                        ]
+                        for r in views["tenures"]
+                    ],
+                }
+            )
         # companies: a named party only (a person's name is withheld in the view and never inferred here)
         named = [r for r in views["parties"] if r["name"]]
         if named:
-            g["companies"]["t"].append({"id": "parties", "h": "Companies", "c": ["Company", "Role", "From", "To"],
-                                 "r": [[r["name"], v.term("party_role", r["role"]) if r["role"] else "", _iso(r["valid_from"]), _iso(r["valid_to"]),
-                                        *src(r.get("source_id"), r.get("record_id"))] for r in named]})
+            g["companies"]["t"].append(
+                {
+                    "id": "parties",
+                    "h": "Companies",
+                    "c": ["Company", "Role", "From", "To"],
+                    "r": [
+                        [
+                            r["name"],
+                            v.term("party_role", r["role"]) if r["role"] else "",
+                            _iso(r["valid_from"]),
+                            _iso(r["valid_to"]),
+                            *src(r.get("source_id"), r.get("record_id")),
+                        ]
+                        for r in named
+                    ],
+                }
+            )
         unnamed = sum(1 for r in views["parties"] if not r["name"] and r["party_kind"] == "ORGANISATION")
         if unnamed:
-            g["companies"]["n"].append(f"{unnamed:,} company record{'' if unnamed == 1 else 's'} linked to this site carr{'ies' if unnamed == 1 else 'y'} no company name in this release.")
+            g["companies"]["n"].append(
+                f"{unnamed:,} company record{'' if unnamed == 1 else 's'} linked to this site carr{'ies' if unnamed == 1 else 'y'} no company name in this release."
+            )
         return [x for x in g.values() if x["f"] or x["t"] or x["x"] or x["n"]]
 
     def explorer_detail(self) -> dict:
         """What the explorer's site view needs to show the same detail: the view files, the groups, the column headings,
         the vocabulary labels, the products' titles and dates, and the doubtful wording (data/pages/detail.json)."""
         v = self.vocab
-        names = sorted({a["vocabulary"] for a in v.attr.values() if a.get("vocabulary")} | {c[2] for _, _, cols in VIEW_TABLES.values() for c in cols if c[2]}
-                       | {"period_type"})
-        labels = {n: {k: (t_.get("label") or t_.get("name") or k) for k, t_ in v._terms(n).items()} for n in names if v._terms(n)}
+        names = sorted(
+            {a["vocabulary"] for a in v.attr.values() if a.get("vocabulary")}
+            | {c[2] for _, _, cols in VIEW_TABLES.values() for c in cols if c[2]}
+            | {"period_type"}
+        )
+        labels = {
+            n: {k: (t_.get("label") or t_.get("name") or k) for k, t_ in v._terms(n).items()}
+            for n in names
+            if v._terms(n)
+        }
         summable = sorted(k for k, t_ in v._terms("period_type").items() if t_.get("summable"))
-        return {"files": view_files(self.gold), "groups": [[k, h, list(a)] for k, h, a in DETAIL_GROUPS], "facts": list(SHOWN_IN_FACTS),
-                "not_shown": sorted(NOT_SHOWN), "views": {k: [g, h, [list(c) for c in cols]] for k, (g, h, cols) in VIEW_TABLES.items()},
-                "labels": labels, "summable": summable, "products": self.products, "doubtful": DOUBTFUL, "how": v.how}
+        return {
+            "files": view_files(self.gold),
+            "groups": [[k, h, list(a)] for k, h, a in DETAIL_GROUPS],
+            "facts": list(SHOWN_IN_FACTS),
+            "not_shown": sorted(NOT_SHOWN),
+            "views": {k: [g, h, [list(c) for c in cols]] for k, (g, h, cols) in VIEW_TABLES.items()},
+            "labels": labels,
+            "summable": summable,
+            "products": self.products,
+            "doubtful": DOUBTFUL,
+            "how": v.how,
+        }
 
     def source_blocks(self) -> dict[str, dict]:
         """The attribution block of each source (a licence condition): the one place a source is named."""
@@ -848,7 +1371,12 @@ class Atlas:
     def row(self, s: dict, facet: str | None = None) -> list:
         """A site in a list: link, name, status, commodities; on a measured facet's page also the value its bands read."""
         v = self.vocab
-        out = [self.link(s), s["name"] or "", v.status_label.get(s["status"], s["status"]), ", ".join(v.commodity[c]["name"] for c in s["cods"][:3])]
+        out = [
+            self.link(s),
+            s["name"] or "",
+            v.status_label.get(s["status"], s["status"]),
+            ", ".join(v.commodity[c]["name"] for c in s["cods"][:3]),
+        ]
         m = v.facets[facet].get("measure") if facet else None
         if m and s["fac"][facet] is not None:
             out.append(f"{v.measures[m]['noun']} {_num(s['fac'][facet])} m")
@@ -862,9 +1390,11 @@ class Atlas:
             by_status[s["status"]] += 1
             by_depth[v.depth_band(s["depth_m"])] += 1
         legacy = sum(n for k, n in by_status.items() if k in schema.LEGACY_STATUS)
-        return {"status": [{"label": v.status_label[k], "n": by_status[k]} for k in schema.STATUS if by_status[k]],
-                "disused": {"label": v.disused, "n": legacy},
-                "depth": [{"label": v.depth["labels"][i], "n": n} for i, n in enumerate(by_depth) if n]}
+        return {
+            "status": [{"label": v.status_label[k], "n": by_status[k]} for k in schema.STATUS if by_status[k]],
+            "disused": {"label": v.disused, "n": legacy},
+            "depth": [{"label": v.depth["labels"][i], "n": n} for i, n in enumerate(by_depth) if n],
+        }
 
     def lists(self) -> dict[str, dict]:
         """Every index list: slug -> its sites and the facts of the page. Landing is separate."""
@@ -889,11 +1419,23 @@ class Atlas:
                 for c in s["cods"]:
                     comm_n[c] += 1
             out[r["slug"]] = {
-                "kind": "region", "title_of": f"Mine sites in {r['name']}", "sites": sites, "crumbs": [(r["name"], None)], "parts": (code, None),
+                "kind": "region",
+                "title_of": f"Mine sites in {r['name']}",
+                "sites": sites,
+                "crumbs": [(r["name"], None)],
+                "parts": (code, None),
                 "explore": self.explore_link(a1=code, leg="0"),
-                "children": [{"label": self.commodities[c]["name"], "n": n, "slug": f"{self.commodities[c]['slug']}-in-{r['slug']}"}
-                             for c, n in sorted(comm_n.items(), key=lambda kv: (-kv[1], self.commodities.get(kv[0], {}).get("name", kv[0])))
-                             if (code, c) in self.region_commodity],
+                "children": [
+                    {
+                        "label": self.commodities[c]["name"],
+                        "n": n,
+                        "slug": f"{self.commodities[c]['slug']}-in-{r['slug']}",
+                    }
+                    for c, n in sorted(
+                        comm_n.items(), key=lambda kv: (-kv[1], self.commodities.get(kv[0], {}).get("name", kv[0]))
+                    )
+                    if (code, c) in self.region_commodity
+                ],
                 "children_title": "Commodities",
             }
         for c in sorted(self.commodities, key=lambda c: self.commodities[c]["slug"]):
@@ -904,18 +1446,30 @@ class Atlas:
                 if s["admin1"] in self.regions:
                     rn[s["admin1"]] += 1
             out[cm["slug"]] = {
-                "kind": "commodity", "title_of": f"{cm['name']} mine sites in Australia", "sites": sites, "crumbs": [(cm["name"], None)], "parts": (None, c),
+                "kind": "commodity",
+                "title_of": f"{cm['name']} mine sites in Australia",
+                "sites": sites,
+                "crumbs": [(cm["name"], None)],
+                "parts": (None, c),
                 "explore": self.explore_link(c=c, leg="0"),
-                "children": [{"label": self.regions[r]["name"], "n": n, "slug": f"{cm['slug']}-in-{self.regions[r]['slug']}"}
-                             for r, n in sorted(rn.items(), key=lambda kv: (-kv[1], kv[0])) if (r, c) in self.region_commodity],
+                "children": [
+                    {"label": self.regions[r]["name"], "n": n, "slug": f"{cm['slug']}-in-{self.regions[r]['slug']}"}
+                    for r, n in sorted(rn.items(), key=lambda kv: (-kv[1], kv[0]))
+                    if (r, c) in self.region_commodity
+                ],
                 "children_title": "Regions",
             }
         for (r, c), sites in sorted(by_rc.items()):
             reg, cm = self.regions[r], self.commodities[c]
             out[f"{cm['slug']}-in-{reg['slug']}"] = {
-                "kind": "region-commodity", "title_of": f"{cm['name']} mine sites in {reg['name']}", "sites": sites,
-                "crumbs": [(reg["name"], reg["slug"]), (cm["name"], None)], "parts": (r, c),
-                "explore": self.explore_link(a1=r, c=c, leg="0"), "children": [], "children_title": "",
+                "kind": "region-commodity",
+                "title_of": f"{cm['name']} mine sites in {reg['name']}",
+                "sites": sites,
+                "crumbs": [(reg["name"], reg["slug"]), (cm["name"], None)],
+                "parts": (r, c),
+                "explore": self.explore_link(a1=r, c=c, leg="0"),
+                "children": [],
+                "children_title": "",
             }
         self._drill_lists(out)
         return out
@@ -951,8 +1505,16 @@ class Atlas:
                     by_b: dict[int, list[dict]] = defaultdict(list)
                     for s in fs:
                         by_b[v.facet_band(fd["measure"], s["fac"][f])].append(s)
-                    bands = [{"label": b["label"], "n": len(by_b[i]), "slug": self._drill_slug(r, c, f"{fd['slug']}-{b['slug']}") if len(by_b[i]) >= MIN_LIST else None}
-                             for i, b in enumerate(m["bands"])]
+                    bands = [
+                        {
+                            "label": b["label"],
+                            "n": len(by_b[i]),
+                            "slug": self._drill_slug(r, c, f"{fd['slug']}-{b['slug']}")
+                            if len(by_b[i]) >= MIN_LIST
+                            else None,
+                        }
+                        for i, b in enumerate(m["bands"])
+                    ]
                 facet_lists.append((fslug, f, None, fs))
                 if bands:
                     facet_lists += [(bands[i]["slug"], f, i, by_b[i]) for i in range(len(bands)) if bands[i]["slug"]]
@@ -965,15 +1527,34 @@ class Atlas:
                 what = fd["label"].lower() + (f" {m['bands'][band]['phrase']}" if band is not None else "")
                 fslug = self._drill_slug(r, c, fd["slug"])
                 crumbs = [*lst["crumbs"][:-1], (lst["crumbs"][-1][0], slug)]
-                crumbs += [(fd["label"], None)] if band is None else [(fd["label"], fslug), (m["bands"][band]["crumb"], None)]
+                crumbs += (
+                    [(fd["label"], None)] if band is None else [(fd["label"], fslug), (m["bands"][band]["crumb"], None)]
+                )
                 made[dslug] = {
                     "kind": f"{lst['kind']}/working" + ("/band" if band is not None else ""),
                     "title_of": f"{self.commodities[c]['name'] + ' mine' if c else 'Mine'} sites with {what} in {self.regions[r]['name'] if r else 'Australia'}",
-                    "sites": sites, "crumbs": crumbs, "parts": (r, c), "facet": f, "band": band,
-                    "explore": lst["explore"], "children": [], "children_title": "",
-                    "drill": {"base": {"slug": slug, "n": len(lst["sites"])}, "types": types, "facet": f, "band": band,
-                              "measure": None if m is None else {"label": m["label"], "reads": m["reads"].format(facet=fd["one"]),
-                                                                 "all": {"slug": fslug, "n": len(by_f[f])}, "bands": bands}},
+                    "sites": sites,
+                    "crumbs": crumbs,
+                    "parts": (r, c),
+                    "facet": f,
+                    "band": band,
+                    "explore": lst["explore"],
+                    "children": [],
+                    "children_title": "",
+                    "drill": {
+                        "base": {"slug": slug, "n": len(lst["sites"])},
+                        "types": types,
+                        "facet": f,
+                        "band": band,
+                        "measure": None
+                        if m is None
+                        else {
+                            "label": m["label"],
+                            "reads": m["reads"].format(facet=fd["one"]),
+                            "all": {"slug": fslug, "n": len(by_f[f])},
+                            "bands": bands,
+                        },
+                    },
                 }
             lst.pop("_bands", None)
         for dslug in made:
@@ -985,10 +1566,16 @@ class Atlas:
             if d["band"] is not None or (r and c):
                 continue
             kids = []
-            for o in (self.commodities if r else self.regions):
+            for o in self.commodities if r else self.regions:
                 kslug = self._drill_slug(r or o, c or o, self.vocab.facets[d["facet"]]["slug"])
                 if kslug in made:
-                    kids.append({"label": (self.commodities[o] if r else self.regions[o])["name"], "n": len(made[kslug]["sites"]), "slug": kslug})
+                    kids.append(
+                        {
+                            "label": (self.commodities[o] if r else self.regions[o])["name"],
+                            "n": len(made[kslug]["sites"]),
+                            "slug": kslug,
+                        }
+                    )
             d["children"] = sorted(kids, key=lambda k: (-k["n"], k["label"]))
             d["children_title"] = "Commodities" if r else "Regions"
         out.update(made)
@@ -1002,10 +1589,16 @@ class Atlas:
         n = len(sites)
         counts = self.counts(sites)
         top_status = max(counts["status"], key=lambda s: s["n"])
-        intro = [f"{lst['title_of']}: {n:,} recorded sites, of which {counts['disused']['n']:,} ({100 * counts['disused']['n'] // n} percent) are "
-                 f"{counts['disused']['label'].lower()}. The commonest status is {top_status['label'].lower()} ({top_status['n']:,})."]
+        intro = [
+            f"{lst['title_of']}: {n:,} recorded sites, of which {counts['disused']['n']:,} ({100 * counts['disused']['n'] // n} percent) are "
+            f"{counts['disused']['label'].lower()}. The commonest status is {top_status['label'].lower()} ({top_status['n']:,})."
+        ]
         if lst["children"]:
-            intro.append(f"{lst['children_title']} with the most sites: " + _join([f"{c['label']} ({c['n']:,})" for c in lst["children"][:3]]) + ".")
+            intro.append(
+                f"{lst['children_title']} with the most sites: "
+                + _join([f"{c['label']} ({c['n']:,})" for c in lst["children"][:3]])
+                + "."
+            )
         key = self.depth_key(lst)
         deep = self.deepest(sites, key=key)
         drill = lst["drill"]
@@ -1015,14 +1608,23 @@ class Atlas:
             if known is not None:
                 intro.append(f"{known:,} of them have a recorded {m['label'].lower()}.")
         page = {
-            "kind": lst["kind"], "slug": slug, "total": n, "shown": min(n, PAGE_SIZE),
-            "h1": lst["title_of"], "title": f"{lst['title_of']}: {n:,} sites",
+            "kind": lst["kind"],
+            "slug": slug,
+            "total": n,
+            "shown": min(n, PAGE_SIZE),
+            "h1": lst["title_of"],
+            "title": f"{lst['title_of']}: {n:,} sites",
             "description": f"{lst['title_of']}: {n:,} recorded sites, {counts['disused']['n']:,} {counts['disused']['label'].lower()}. "
-                           f"From open government data; not for navigation or safety decisions.",
-            "crumbs": self.crumbs(*lst["crumbs"][:-1], (lst["crumbs"][-1][0], None)), "explore": lst["explore"],
-            "intro": intro, "deepest": [[s["name"] or "Unnamed site", self.link(s), f"{_num(key(s))} m"] for s in deep],
+            f"From open government data; not for navigation or safety decisions.",
+            "crumbs": self.crumbs(*lst["crumbs"][:-1], (lst["crumbs"][-1][0], None)),
+            "explore": lst["explore"],
+            "intro": intro,
+            "deepest": [[s["name"] or "Unnamed site", self.link(s), f"{_num(key(s))} m"] for s in deep],
             "rows": [self.row(s, lst.get("facet")) for s in sites[:PAGE_SIZE]],
-            "children": lst["children"], "children_title": lst["children_title"], "drill": drill, **counts,
+            "children": lst["children"],
+            "children_title": lst["children_title"],
+            "drill": drill,
+            **counts,
         }
         yield f"i/{slug}", page
 
@@ -1037,10 +1639,21 @@ class Atlas:
         for g in v.group_order:
             comms = [c for c in self.commodities.values() if c["group"] == g]
             if comms:
-                groups.append({"code": g, "label": v.group_label[g],
-                               "commodities": [{"name": c["name"], "sites": c["n"], "slug": c["slug"]} for c in sorted(comms, key=lambda c: (-c["n"], c["slug"]))]})
-        return {"regions": sorted(regions, key=lambda r: (-r["sites"], r["code"])), "groups": groups,
-                "disused": {"label": v.disused, "members": v.disused_members}}
+                groups.append(
+                    {
+                        "code": g,
+                        "label": v.group_label[g],
+                        "commodities": [
+                            {"name": c["name"], "sites": c["n"], "slug": c["slug"]}
+                            for c in sorted(comms, key=lambda c: (-c["n"], c["slug"]))
+                        ],
+                    }
+                )
+        return {
+            "regions": sorted(regions, key=lambda r: (-r["sites"], r["code"])),
+            "groups": groups,
+            "disused": {"label": v.disused, "members": v.disused_members},
+        }
 
     def all_pages(self):
         """Every generated page as ``(key, payload)``, in a fixed order: ``i/<slug>`` an index first page and ``s/<id>`` a
@@ -1055,57 +1668,97 @@ class Atlas:
 
         def urlset(paths: list[str]) -> str:
             assert len(paths) <= SITEMAP_MAX
-            return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                    + "".join(f"<url><loc>{escape(f'https://{host}{p}')}</loc></url>\n" for p in paths) + "</urlset>\n")
-        files = {f"{base}-sitemap-pages.xml": urlset([f"/{base}", f"/{base}-explore"] + [f"/{base}-{slug}" for slug in sorted(self._lists)])}
+            return (
+                '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + "".join(f"<url><loc>{escape(f'https://{host}{p}')}</loc></url>\n" for p in paths)
+                + "</urlset>\n"
+            )
+
+        files = {
+            f"{base}-sitemap-pages.xml": urlset(
+                [f"/{base}", f"/{base}-explore"] + [f"/{base}-{slug}" for slug in sorted(self._lists)]
+            )
+        }
         by_region: dict[str, list[str]] = defaultdict(list)
         for i in self.published:
             s = self._by_id[i]
             if not self.is_thin(s):
-                by_region[self.regions[s["admin1"]]["slug"] if s["admin1"] in self.regions else "unplaced"].append(f"/{base}-{s['slug']}")
+                by_region[self.regions[s["admin1"]]["slug"] if s["admin1"] in self.regions else "unplaced"].append(
+                    f"/{base}-{s['slug']}"
+                )
         for region in sorted(by_region):
             paths = sorted(by_region[region])
             for i in range(0, len(paths), SITEMAP_MAX):
-                files[f"{base}-sitemap-sites-{region}{'' if i == 0 else f'-{i // SITEMAP_MAX + 1}'}.xml"] = urlset(paths[i:i + SITEMAP_MAX])
-        files[f"{base}-sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                       + "".join(f"<sitemap><loc>{escape(f'https://{host}/{n}')}</loc></sitemap>\n" for n in sorted(files)) + "</sitemapindex>\n")
+                files[f"{base}-sitemap-sites-{region}{'' if i == 0 else f'-{i // SITEMAP_MAX + 1}'}.xml"] = urlset(
+                    paths[i : i + SITEMAP_MAX]
+                )
+        files[f"{base}-sitemap.xml"] = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"<sitemap><loc>{escape(f'https://{host}/{n}')}</loc></sitemap>\n" for n in sorted(files))
+            + "</sitemapindex>\n"
+        )
         return files
 
 
 MANIFEST_VERSION = 3
-TEMPLATE_VERSION = "r5b2-3"  # bump when a template's wording or the page data's shape changes: every page's hash then changes
+TEMPLATE_VERSION = (
+    "r5b2-3"  # bump when a template's wording or the page data's shape changes: every page's hash then changes
+)
 CSS_NAME = "pages.css"
 
 
 def page_hash(payload: object, salt: str) -> str:
     """A page's content hash: its data, the template version, the schema version and the stylesheet (``salt``)."""
-    return hashlib.sha256((salt + "\x1f" + json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)).encode()).hexdigest()[:12]
+    return hashlib.sha256(
+        (salt + "\x1f" + json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)).encode()
+    ).hexdigest()[:12]
 
 
 def manifest_text(head: dict, pages: dict[str, str]) -> str:
     """One page a line, so a change is a readable diff."""
-    return json.dumps(head, sort_keys=True)[:-1] + ', "pages": {\n' + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(pages.items())) + "\n}}\n"
+    return (
+        json.dumps(head, sort_keys=True)[:-1]
+        + ', "pages": {\n'
+        + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(pages.items()))
+        + "\n}}\n"
+    )
 
 
 def diff(new: dict[str, str], old: dict[str, str]) -> dict[str, list[str]]:
-    return {"added": sorted(set(new) - set(old)), "removed": sorted(set(old) - set(new)),
-            "changed": sorted(k for k in new if k in old and old[k] != new[k])}
+    return {
+        "added": sorted(set(new) - set(old)),
+        "removed": sorted(set(old) - set(new)),
+        "changed": sorted(k for k in new if k in old and old[k] != new[k]),
+    }
 
 
-def write(public: pathlib.Path, gold: pathlib.Path, base: str, assets: str, host: str, manifest: pathlib.Path,
-          css: pathlib.Path, dry_run: bool = False, only_manifest: bool = False, imagery: dict[str, dict] | None = None) -> dict:
+def write(
+    public: pathlib.Path,
+    gold: pathlib.Path,
+    base: str,
+    assets: str,
+    host: str,
+    manifest: pathlib.Path,
+    css: pathlib.Path,
+    dry_run: bool = False,
+    only_manifest: bool = False,
+    imagery: dict[str, dict] | None = None,
+) -> dict:
     """Generate the index first pages as static files (``<base>-<slug>.html``), the stylesheet, every site's payload in
     shards (``<assets>/data/sites/<bucket>.json`` and its ``index.json``; the Worker renders site pages from them, D87),
     the canonical-slug lookup and the sitemaps. Every index page's and every shard's content hash is recorded in
     ``manifest`` (committed); only a file whose bytes changed is written. ``dry_run`` reports against the manifest and
     writes nothing; ``only_manifest`` writes just the manifest."""
     from . import sitepayload  # imports this module
+
     atlas = Atlas(gold, base, host)
     atlas.imagery = imagery or {}
     stylesheet = css.read_text()
     blocks = atlas.source_blocks()
-    salt = (f"{TEMPLATE_VERSION}\x1f{schema.SCHEMA_VERSION}\x1f{hashlib.sha256(stylesheet.encode()).hexdigest()[:12]}\x1f"
-            + hashlib.sha256(json.dumps(blocks, sort_keys=True).encode()).hexdigest()[:12])
+    salt = (
+        f"{TEMPLATE_VERSION}\x1f{schema.SCHEMA_VERSION}\x1f{hashlib.sha256(stylesheet.encode()).hexdigest()[:12]}\x1f"
+        + hashlib.sha256(json.dumps(blocks, sort_keys=True).encode()).hexdigest()[:12]
+    )
     hashes = {key: page_hash(payload, salt) for key, payload in atlas.all_pages()}
     texts = {a: sitepayload.dumps(p) for a, p in sitepayload.payloads(atlas)}
     n = sitepayload.choose_n({a: len(x.encode()) for a, x in texts.items()})
@@ -1117,11 +1770,25 @@ def write(public: pathlib.Path, gold: pathlib.Path, base: str, assets: str, host
     old = json.loads(manifest.read_text())["pages"] if manifest.exists() else {}
     report = diff(hashes, old)
     thin = sum(1 for i in atlas.published if atlas.is_thin(atlas._by_id[i]))
-    result = {"sites": len(atlas.sites), "withheld": atlas.withheld, "regions": len(atlas.regions), "commodities": len(atlas.commodities),
-              "pages": len(hashes), "landing": atlas.landing(), "report": report, "index_pages": sum(1 for k in hashes if k[0] == "i"),
-              "site_pages": len(atlas.published), "thin": thin, "unpublished": len(atlas.sites) - len(atlas.published),
-              "buckets": n, "shards": len(shards), "shard_max": sizes[-1], "shard_total": sum(sizes),
-              **{k: len(v) for k, v in report.items()}, "unchanged": len(hashes) - len(report["added"]) - len(report["changed"])}
+    result = {
+        "sites": len(atlas.sites),
+        "withheld": atlas.withheld,
+        "regions": len(atlas.regions),
+        "commodities": len(atlas.commodities),
+        "pages": len(hashes),
+        "landing": atlas.landing(),
+        "report": report,
+        "index_pages": sum(1 for k in hashes if k[0] == "i"),
+        "site_pages": len(atlas.published),
+        "thin": thin,
+        "unpublished": len(atlas.sites) - len(atlas.published),
+        "buckets": n,
+        "shards": len(shards),
+        "shard_max": sizes[-1],
+        "shard_total": sum(sizes),
+        **{k: len(v) for k, v in report.items()},
+        "unchanged": len(hashes) - len(report["added"]) - len(report["changed"]),
+    }
     if dry_run:
         return result
     head = {"version": MANIFEST_VERSION, "template": TEMPLATE_VERSION, "schema_version": schema.SCHEMA_VERSION}
@@ -1136,7 +1803,10 @@ def write(public: pathlib.Path, gold: pathlib.Path, base: str, assets: str, host
     want_shards = {f"{b}.json" for b in shards} | {"index.json"}
     for b, text in shards.items():
         _write(sites_dir / f"{b}.json", text)
-    _write(sites_dir / "index.json", _dump({"v": sitepayload.PAYLOAD_VERSION, "n": n, "edition": atlas.edition, "sites": len(atlas.published)}))
+    _write(
+        sites_dir / "index.json",
+        _dump({"v": sitepayload.PAYLOAD_VERSION, "n": n, "edition": atlas.edition, "sites": len(atlas.published)}),
+    )
     for p in sorted(sites_dir.glob("*.json")):
         if p.name not in want_shards:
             p.unlink()

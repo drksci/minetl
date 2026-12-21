@@ -1,5 +1,6 @@
 """The aerial photograph view (SPEC-IMAGERY section 3b): which catalogue item is read, the licence gate, the request,
 cover, the records and the reuse of what is recorded. Offline: the service is a fake."""
+
 from __future__ import annotations
 
 import io
@@ -29,8 +30,19 @@ def jpg(px: int, black_share: float = 0.0) -> bytes:
 
 
 def row(oid, res, unit=2, product=3, platform=1, category=1, end=1_600_000_000_000):
-    return {"objectid": oid, "name": f"item{oid}", "title": f"Item {oid}", "year": 2021, "capturestart": end, "captureend": end,
-            "category": category, "product_type": product, "acq_platform": platform, "res_value": res, "res_unit": unit}
+    return {
+        "objectid": oid,
+        "name": f"item{oid}",
+        "title": f"Item {oid}",
+        "year": 2021,
+        "capturestart": end,
+        "captureend": end,
+        "category": category,
+        "product_type": product,
+        "acq_platform": platform,
+        "res_value": res,
+        "res_unit": unit,
+    }
 
 
 class FakeService:
@@ -54,8 +66,12 @@ def test_satellite_fill_is_never_read_even_when_it_is_the_only_cover(acfg):
 
 
 def test_the_finest_aerial_photo_wins_then_the_newest(acfg):
-    rows = [row(1, 25, end=1_700_000_000_000), row(2, 10, end=1_500_000_000_000), row(3, 10, end=1_600_000_000_000),
-            row(4, 5, platform=2, product=2)]
+    rows = [
+        row(1, 25, end=1_700_000_000_000),
+        row(2, 10, end=1_500_000_000_000),
+        row(3, 10, end=1_600_000_000_000),
+        row(4, 5, platform=2, product=2),
+    ]
     assert ae.pick(rows, acfg)["objectid"] == 3
 
 
@@ -73,10 +89,21 @@ def test_the_gate_needs_both_analysis_and_redistribution(acfg):
 
 def test_the_export_is_locked_to_the_chosen_item_in_the_sites_utm_zone(acfg, tmp_path):
     svc = FakeService([row(7, 10), row(8, 30, product=2, platform=2)], jpg(acfg["preview_px"]))
-    rec = ae.aerial_site(SITE, acfg, ae.QldAerial(acfg, svc), ae.Store(tmp_path), False, {k: 0 for k in ("read", "reused", "declined", "none", "errors")})
+    rec = ae.aerial_site(
+        SITE,
+        acfg,
+        ae.QldAerial(acfg, svc),
+        ae.Store(tmp_path),
+        False,
+        {k: 0 for k in ("read", "reused", "declined", "none", "errors")},
+    )
     q = urllib.parse.parse_qs(urllib.parse.urlparse(svc.urls[-1]).query)
     assert json.loads(q["mosaicRule"][0])["where"] == "objectid=7"
-    assert q["bboxSR"] == ["32755"] and q["format"] == ["jpg"] and q["size"] == [f"{acfg['preview_px']},{acfg['preview_px']}"]
+    assert (
+        q["bboxSR"] == ["32755"]
+        and q["format"] == ["jpg"]
+        and q["size"] == [f"{acfg['preview_px']},{acfg['preview_px']}"]
+    )
     assert rec["item_id"] == "objectid=7" and rec["gsd_m"] == pytest.approx(0.1) and rec["kind"] == "aerial"
     assert rec["licence"] == acfg["licence"] and "State of Queensland" in rec["attribution"]
     assert (tmp_path / rec["preview"]).read_bytes() == svc.image
@@ -101,11 +128,27 @@ def test_a_recorded_view_is_reused_without_a_request(acfg, tmp_path):
 
 def test_the_reading_sends_the_aerial_photo_and_prices_it_at_its_own_size(acfg, tmp_path):
     svc = FakeService([row(7, 10)], jpg(acfg["preview_px"]))
-    rec = ae.aerial_site(SITE, acfg, ae.QldAerial(acfg, svc), ae.Store(tmp_path), False, {k: 0 for k in ("read", "reused", "declined", "none", "errors")})
+    rec = ae.aerial_site(
+        SITE,
+        acfg,
+        ae.QldAerial(acfg, svc),
+        ae.Store(tmp_path),
+        False,
+        {k: 0 for k in ("read", "reused", "declined", "none", "errors")},
+    )
     cfg = an.load_config()
     small = jpg(256)
-    chips = {"current": {"chip_id": "c", "preview_sha256": "x", "acquired_at": "2026-08-01", "platform": "sentinel-2c",
-                         "gsd_m": 10, "cloud_cover_chip": 0}, "aerial": rec}
+    chips = {
+        "current": {
+            "chip_id": "c",
+            "preview_sha256": "x",
+            "acquired_at": "2026-08-01",
+            "platform": "sentinel-2c",
+            "gsd_m": 10,
+            "cloud_cover_chip": 0,
+        },
+        "aerial": rec,
+    }
     params = an.request(cfg, SITE, chips, {"current": small, "aerial": svc.image}, "{}")
     texts = [b["text"] for b in params["messages"][0]["content"] if b["type"] == "text"]
     assert any(t.startswith("Aerial photograph:") and "0.1 m pixels" in t for t in texts)

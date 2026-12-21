@@ -1,5 +1,5 @@
 [project]
-name = "ama"
+name = "minetl"
 version = "0.1.0"
 description = "Abandoned Mines Atlas: harmonised Australian legacy mine sites as Parquet-in-git"
 requires-python = ">=3.12"
@@ -24,7 +24,12 @@ dependencies = [
 minetl = "minetl.cli:app"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8", "pyright>=1.1.390"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "pyright>=1.1.390",
+    "pyarrow-stubs>=26.0.1.20261221",
+]
 hub = [
     "huggingface-hub>=2.7.0",
 ]

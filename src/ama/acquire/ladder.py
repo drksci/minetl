@@ -8,6 +8,7 @@ One request at a time per host with a pause; retries with backoff on 429, 5xx an
 resumes with a Range request. No CAPTCHA solving, no logins, no credentials taken from a site's code, and TLS is
 always verified (`config.tls_context` adds one pinned intermediate for the one host of D70).
 """
+
 from __future__ import annotations
 
 import json
@@ -69,8 +70,16 @@ def is_challenge(status: int | None, headers: dict) -> bool:
 class Http:
     """Plain requests: one at a time per host, a pause between them, retries, a budget."""
 
-    def __init__(self, budget: Budget | None = None, pause: float = 0.5, retries: int = 5, backoff: float = 5.0,
-                 timeout: int = 300, sleep=time.sleep, clock=time.monotonic):
+    def __init__(
+        self,
+        budget: Budget | None = None,
+        pause: float = 0.5,
+        retries: int = 5,
+        backoff: float = 5.0,
+        timeout: int = 300,
+        sleep=time.sleep,
+        clock=time.monotonic,
+    ):
         self.budget, self.pause, self.retries, self.backoff = budget, pause, retries, backoff
         self.timeout, self._sleep, self._clock = timeout, sleep, clock
         self._last: dict[str, float] = {}
@@ -189,10 +198,20 @@ class Ladder:
         self.attempts: list[dict] = []
 
     def _note(self, step: int, url: str, ok: bool, status: int | None = None, note: str = "") -> None:
-        self.attempts.append({"step": step, "how": STEP_NAMES[step], "host": urllib.parse.urlsplit(url).netloc,
-                              "ok": ok, "status": status, "note": note})
+        self.attempts.append(
+            {
+                "step": step,
+                "how": STEP_NAMES[step],
+                "host": urllib.parse.urlsplit(url).netloc,
+                "ok": ok,
+                "status": status,
+                "note": note,
+            }
+        )
 
-    def fetch_file(self, url: str, *, alternatives: tuple[str, ...] = (), start: int = 1, tool: str | None = None) -> tuple[bytes, int]:
+    def fetch_file(
+        self, url: str, *, alternatives: tuple[str, ...] = (), start: int = 1, tool: str | None = None
+    ) -> tuple[bytes, int]:
         """(bytes, step used). Raises HttpError when steps 1 to 4 all fail; the caller then tries step 5, the pin."""
         with tempfile.TemporaryDirectory(prefix="ama-acquire-") as tmp:
             dest = pathlib.Path(tmp) / "download"

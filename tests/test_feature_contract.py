@@ -4,6 +4,7 @@
 is the same contract for `config.feature_sources()` (that file is not edited), plus tests of the
 pieces that are new: the `join` op, the feature silver table, the e-mail redaction and the gold link.
 """
+
 import glob
 import json
 import math
@@ -19,8 +20,22 @@ from ama import config, fetch, gold, schema, transform
 FEATURES = config.feature_sources()
 MAX_FILE_BYTES = 25 * 1024 * 1024
 REQUIRED_KEYS = {
-    "title", "publisher", "country", "admin1", "priority", "kind", "url", "native_id", "buckets",
-    "crs", "cadence", "licence", "licence_url", "attribution", "redistribute", "entity",
+    "title",
+    "publisher",
+    "country",
+    "admin1",
+    "priority",
+    "kind",
+    "url",
+    "native_id",
+    "buckets",
+    "crs",
+    "cadence",
+    "licence",
+    "licence_url",
+    "attribution",
+    "redistribute",
+    "entity",
 }
 ENUMS = {"feature_type": set(schema.FEATURE_TYPE), "remediation_status": set(schema.REMEDIATION_STATUS)}
 
@@ -154,15 +169,23 @@ def test_every_feature_enum_value_is_mapped(sid):
         cols = spec["from"] if isinstance(spec["from"], list) else [spec["from"]]
         expr = "coalesce(" + ", ".join(f"nullif(trim(\"{c}\"), '')" for c in cols) + ")"
         seen = {r[0] for r in duckdb.execute(f"SELECT DISTINCT {expr} FROM read_parquet('{g}')").fetchall()} - {None}
-        assert seen <= set(m["maps"][spec["map"]]), f"{name}: unmapped source values {sorted(seen - set(m['maps'][spec['map']]))}"
+        assert seen <= set(m["maps"][spec["map"]]), (
+            f"{name}: unmapped source values {sorted(seen - set(m['maps'][spec['map']]))}"
+        )
 
 
 @pytest.mark.parametrize("sid", sorted(FEATURES))
 def test_no_email_address_is_committed(sid):
     g = str(config.DATA / "bronze" / sid / "*.parquet")
-    cols = [c for c, t in zip(pq.read_schema(files("bronze", sid)[0]).names, pq.read_schema(files("bronze", sid)[0]).types) if t == pa.string()]
+    cols = [
+        c
+        for c, t in zip(pq.read_schema(files("bronze", sid)[0]).names, pq.read_schema(files("bronze", sid)[0]).types)
+        if t == pa.string()
+    ]
     for c in cols:
-        (n,) = duckdb.execute(f"SELECT count(*) FROM read_parquet('{g}') WHERE regexp_matches(\"{c}\", '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+[.][A-Za-z]')").fetchone()
+        (n,) = duckdb.execute(
+            f"SELECT count(*) FROM read_parquet('{g}') WHERE regexp_matches(\"{c}\", '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+[.][A-Za-z]')"
+        ).fetchone()
         assert n == 0, f"{sid}.{c}: {n} values hold an e-mail address (use `redact_emails: true`)"
 
 
@@ -187,7 +210,8 @@ MAPPING = {
         "hazard_raw": {"from": ["edge", "depth"], "op": "join", "sep": " | "},
         "remediation_status": {"from": "grp", "op": "map", "map": "remediation_status"},
         "depth_m": {"from": "d", "op": "float", "null_values": [0]},
-        "lon": {"from": "_lon"}, "lat": {"from": "_lat"},
+        "lon": {"from": "_lon"},
+        "lat": {"from": "_lat"},
     },
     "constants": {"coord_crs_src": "EPSG:7844"},
     "maps": {"feature_type": {"Shaft": "SHAFT", "Adit": "ADIT"}, "remediation_status": {"Done": "REMEDIATED"}},
@@ -203,7 +227,9 @@ def test_join_op_keeps_every_non_blank_value_in_order():
 
 def test_silver_features_table():
     recs = [
-        _rec(1, {"ty": "Shaft", "sub": "Other", "edge": "Severe", "depth": "Deep", "grp": "Done", "ref": 12345, "d": 7.5}),
+        _rec(
+            1, {"ty": "Shaft", "sub": "Other", "edge": "Severe", "depth": "Deep", "grp": "Done", "ref": 12345, "d": 7.5}
+        ),
         _rec(2, {"ty": None, "sub": "Mystery", "edge": None, "depth": None, "grp": "Other group", "ref": 0, "d": 0}),
         _rec(3, {"ty": "Adit", "grp": None, "ref": 9.0}, geom=(10.0, 50.0)),  # outside the country box
         _rec(4, {"ty": "Adit"}, geom=None),
@@ -211,11 +237,19 @@ def test_silver_features_table():
     t = transform.silver_features_table("au_x_f", recs, MAPPING, SRC)
     assert t.schema.equals(schema.SILVER_FEATURES)
     r = {x["native_id"]: x for x in t.to_pylist()}
-    assert r["1"]["feature_uid"] == "au_x_f:1" and r["1"]["feature_type"] == "SHAFT" and r["1"]["feature_type_raw"] == "Shaft"
+    assert (
+        r["1"]["feature_uid"] == "au_x_f:1"
+        and r["1"]["feature_type"] == "SHAFT"
+        and r["1"]["feature_type_raw"] == "Shaft"
+    )
     assert r["1"]["hazard_raw"] == "Severe | Deep" and r["1"]["remediation_status"] == "REMEDIATED"
     assert r["1"]["site_native_ref"] == "12345" and r["1"]["depth_m"] == 7.5 and r["1"]["country"] == "AU"
     # Nothing is dropped: an unmapped value is OTHER / UNKNOWN with the raw text kept; zero is "not recorded".
-    assert r["2"]["feature_type"] == "OTHER" and r["2"]["feature_type_raw"] == "Mystery" and r["2"]["remediation_status"] == "UNKNOWN"
+    assert (
+        r["2"]["feature_type"] == "OTHER"
+        and r["2"]["feature_type_raw"] == "Mystery"
+        and r["2"]["remediation_status"] == "UNKNOWN"
+    )
     assert r["2"]["site_native_ref"] is None and r["2"]["depth_m"] is None and r["2"]["hazard_raw"] is None
     assert r["3"]["country"] is None and r["3"]["admin1"] is None and r["3"]["site_native_ref"] == "9"
     assert r["4"]["lon"] is None and r["4"]["lat"] is None
@@ -246,25 +280,51 @@ def east(lon: float, metres: float) -> float:
 
 def _gold_fixture(tmp_path):
     sites = pa.table(
-        {"ama_id": ["AMA-A", "AMA-B", "AMA-C", "AMA-D"], "lon": [140.0, 141.0, east(142.0, 0), east(142.0, 100)], "lat": [LAT] * 4}
+        {
+            "ama_id": ["AMA-A", "AMA-B", "AMA-C", "AMA-D"],
+            "lon": [140.0, 141.0, east(142.0, 0), east(142.0, 100)],
+            "lat": [LAT] * 4,
+        }
     )
-    members = pa.table({"ama_id": ["AMA-A", "AMA-B", "AMA-C", "AMA-D"], "site_uid": ["s_ref:R1", "s_ref:R2", "s_other:O1", "s_other:O2"]})
+    members = pa.table(
+        {
+            "ama_id": ["AMA-A", "AMA-B", "AMA-C", "AMA-D"],
+            "site_uid": ["s_ref:R1", "s_ref:R2", "s_other:O1", "s_other:O2"],
+        }
+    )
     rows = [
         # (native id, site_native_ref, lon, lat)
-        ("f1", "R2", 140.0, LAT),                    # ref wins over a nearer site: B is 96 km away
-        ("f2", "NOPE", east(142.0, 40), LAT),        # ref does not resolve: nearest. C is 40 m, D 60 m
-        ("f3", None, east(142.0, 50), LAT),          # equidistant (50 m) from C and D: smaller ama_id, C
-        ("f4", None, east(142.0, 380), LAT),         # 280 m from D: beyond 250 m, no link
-        ("f5", None, None, None),                    # no position, no ref: none
-        ("f6", "R1", None, None),                    # ref, no position: linked, no distance
-        ("f7", None, east(142.0, 340), LAT),         # 240 m from D: inside the radius
+        ("f1", "R2", 140.0, LAT),  # ref wins over a nearer site: B is 96 km away
+        ("f2", "NOPE", east(142.0, 40), LAT),  # ref does not resolve: nearest. C is 40 m, D 60 m
+        ("f3", None, east(142.0, 50), LAT),  # equidistant (50 m) from C and D: smaller ama_id, C
+        ("f4", None, east(142.0, 380), LAT),  # 280 m from D: beyond 250 m, no link
+        ("f5", None, None, None),  # no position, no ref: none
+        ("f6", "R1", None, None),  # ref, no position: linked, no distance
+        ("f7", None, east(142.0, 340), LAT),  # 240 m from D: inside the radius
     ]
     out = []
     for nid, ref, lon, lat in rows:
-        out.append({"feature_uid": f"fs:{nid}", "source_id": "fs", "native_id": nid, "site_native_ref": ref, "feature_type": "SHAFT",
-                    "feature_type_raw": "Shaft", "condition_raw": None, "hazard_raw": None, "remediation_status": "UNKNOWN",
-                    "depth_m": None, "lon": lon, "lat": lat, "coord_crs_src": "EPSG:7844", "country": "AU", "admin1": "AU-WA",
-                    "licence": "L", "row_hash": "x"})
+        out.append(
+            {
+                "feature_uid": f"fs:{nid}",
+                "source_id": "fs",
+                "native_id": nid,
+                "site_native_ref": ref,
+                "feature_type": "SHAFT",
+                "feature_type_raw": "Shaft",
+                "condition_raw": None,
+                "hazard_raw": None,
+                "remediation_status": "UNKNOWN",
+                "depth_m": None,
+                "lon": lon,
+                "lat": lat,
+                "coord_crs_src": "EPSG:7844",
+                "country": "AU",
+                "admin1": "AU-WA",
+                "licence": "L",
+                "row_hash": "x",
+            }
+        )
     d = tmp_path / "fs"
     d.mkdir()
     pq.write_table(pa.Table.from_pylist(out, schema=schema.SILVER_FEATURES), d / "bucket-00.parquet")
@@ -328,7 +388,9 @@ def test_committed_gold_features_are_consistent():
     ).fetchone()
     assert (bad_link, orphan, far, ref_missing) == (0, 0, 0, 0)
     for e in index["features"]:  # positions are counted per source; a map layer needs them complete
-        assert e["positions"] == sum(x["positions"] for x in e["sources"]) and e["rows"] == sum(x["rows"] for x in e["sources"])
+        assert e["positions"] == sum(x["positions"] for x in e["sources"]) and e["rows"] == sum(
+            x["rows"] for x in e["sources"]
+        )
         assert e["positions_complete"] == all(x["positions"] == x["rows"] for x in e["sources"])
         for x in e["sources"]:
             assert x["positions_complete"] == (x["positions"] == x["rows"])
@@ -351,8 +413,16 @@ def test_features_change_no_site_file(tmp_path):
     assert {k: v for k, v in with_feats.items() if k != "features"} == without
     committed = config.DATA / "gold"
 
-    def layer(root):  # the files `gold.write` owns (sources.json: `ama.licences`; explore/: `ama.explore`, Track B; views/: `ama.model`, SPEC-MODEL 10)
-        return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and not str(p.relative_to(root)).startswith(("features/", "explore/", "views/")) and p.name != "sources.json")
+    def layer(
+        root,
+    ):  # the files `gold.write` owns (sources.json: `ama.licences`; explore/: `ama.explore`, Track B; views/: `ama.model`, SPEC-MODEL 10)
+        return sorted(
+            str(p.relative_to(root))
+            for p in root.rglob("*")
+            if p.is_file()
+            and not str(p.relative_to(root)).startswith(("features/", "explore/", "views/"))
+            and p.name != "sources.json"
+        )
 
     assert layer(out) == layer(committed)
     for rel in layer(out):
@@ -368,16 +438,28 @@ def test_features_change_no_site_file(tmp_path):
 
 def test_wa_depth_bands_and_decline_in_committed_silver():
     g = str(config.DATA / "silver_features" / "au_wa_wabmines" / "*.parquet")
-    bands = dict(duckdb.execute(f"SELECT hazard_raw, count(*) FROM read_parquet('{g}') WHERE depth_min_m IS NOT NULL GROUP BY 1").fetchall())
+    bands = dict(
+        duckdb.execute(
+            f"SELECT hazard_raw, count(*) FROM read_parquet('{g}') WHERE depth_min_m IS NOT NULL GROUP BY 1"
+        ).fetchall()
+    )
     assert bands and all(v for v in bands.values())
-    rows = duckdb.execute(f"SELECT depth_m, depth_min_m, depth_max_m, hazard_raw FROM read_parquet('{g}') WHERE hazard_raw LIKE '%Deep (5-10 m)%'").fetchall()
+    rows = duckdb.execute(
+        f"SELECT depth_m, depth_min_m, depth_max_m, hazard_raw FROM read_parquet('{g}') WHERE hazard_raw LIKE '%Deep (5-10 m)%'"
+    ).fetchall()
     assert rows and all(r[0] is None and r[1] == 5 and r[2] == 10 for r in rows)
-    open_band = duckdb.execute(f"SELECT count(*) FROM read_parquet('{g}') WHERE hazard_raw LIKE '%>20 m)%' AND depth_min_m = 20 AND depth_max_m IS NULL").fetchone()[0]
+    open_band = duckdb.execute(
+        f"SELECT count(*) FROM read_parquet('{g}') WHERE hazard_raw LIKE '%>20 m)%' AND depth_min_m = 20 AND depth_max_m IS NULL"
+    ).fetchone()[0]
     assert open_band == 715
-    (n,) = duckdb.execute(f"SELECT count(*) FROM read_parquet('{g}') WHERE feature_type = 'DECLINE' AND feature_type_raw = 'Decline'").fetchone()
+    (n,) = duckdb.execute(
+        f"SELECT count(*) FROM read_parquet('{g}') WHERE feature_type = 'DECLINE' AND feature_type_raw = 'Decline'"
+    ).fetchone()
     assert n == 17
     v = str(config.DATA / "silver_features" / "au_vic_shafts" / "*.parquet")
-    (bad,) = duckdb.execute(f"SELECT count(*) FROM read_parquet('{v}') WHERE depth_m IS DISTINCT FROM depth_min_m OR depth_m IS DISTINCT FROM depth_max_m").fetchone()
+    (bad,) = duckdb.execute(
+        f"SELECT count(*) FROM read_parquet('{v}') WHERE depth_m IS DISTINCT FROM depth_min_m OR depth_m IS DISTINCT FROM depth_max_m"
+    ).fetchone()
     assert bad == 0
 
 
@@ -393,7 +475,12 @@ def test_arcgis_gappy_fetch_is_attribute_complete_and_never_invents_a_position(m
         lo, hi = (int(x.split(">=")[1] if ">=" in x else x.split("<=")[1]) for x in w.split(" AND "))
         if any(lo <= b <= hi for b in bad):
             return {"error": {"code": 400}}
-        return {"features": [{"attributes": {"objectid": i}, "geometry": {"x": 140.0 + i / 1000, "y": -25.0}} for i in range(lo, hi + 1)]}
+        return {
+            "features": [
+                {"attributes": {"objectid": i}, "geometry": {"x": 140.0 + i / 1000, "y": -25.0}}
+                for i in range(lo, hi + 1)
+            ]
+        }
 
     monkeypatch.setattr(fetch, "_arcgis_query", fake)
     recs = fetch.fetch_arcgis_gappy({"url": "x", "page_size": 30, "geometry_window": 25})

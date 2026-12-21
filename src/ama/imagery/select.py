@@ -8,6 +8,7 @@ of its country and region, the gold `workings_summary` view and `sources.json`; 
 `data/imagery/selections/<id>.csv` and the funnel to `<id>.json`. Sites whose sources are not all
 redistributable are left out (SPEC-IMAGERY rule 5: a site withheld from public listings has no public chips).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,8 +25,24 @@ from .. import config, scales
 SELECTIONS = config.CATALOG / "imagery" / "selections"
 GOLD = config.DATA / "gold"
 OUT = config.DATA / "imagery" / "selections"
-COLUMNS = ["rank", "ama_id", "name", "lat", "lon", "depth_m", "depth_note", "length_m", "size_class", "openings", "shafts", "adits",
-           "declines", "workings_tier", "status", "why"]
+COLUMNS = [
+    "rank",
+    "ama_id",
+    "name",
+    "lat",
+    "lon",
+    "depth_m",
+    "depth_note",
+    "length_m",
+    "size_class",
+    "openings",
+    "shafts",
+    "adits",
+    "declines",
+    "workings_tier",
+    "status",
+    "why",
+]
 
 
 def load_selection(sel_id: str) -> dict:
@@ -51,7 +68,9 @@ def _why(s: dict, tier: int) -> str:
     kinds = [f"{s[k]} {k[:-1] if s[k] == 1 else k}" for k in ("shafts", "adits", "declines") if s[k]]
     bits.append(f"{s['openings']} recorded opening{'s' if s['openings'] != 1 else ''} ({', '.join(kinds)})")
     if s["depth_m"] is not None:
-        note = {"at_least": "at least ", "at_most": "at most ", "approx": "about ", "range": "up to "}.get(s["depth_note"] or "", "")
+        note = {"at_least": "at least ", "at_most": "at most ", "approx": "about ", "range": "up to "}.get(
+            s["depth_note"] or "", ""
+        )
         bits.append(f"recorded depth {note}{_fmt(s['depth_m'])} m")
     if s["length_m"] is not None:
         bits.append(f"recorded length {_fmt(s['length_m'])} m")
@@ -73,11 +92,17 @@ def _sort_key(rank: list[dict]):
                 v = -v
             out.append((missing, v if not missing else 0))
         return tuple(out)
+
     return key
 
 
-def select(sel: dict, window: dict | None = None, limit: int | None = None, gold: pathlib.Path = GOLD,
-           include: list[str] | None = None) -> tuple[list[dict], dict]:
+def select(
+    sel: dict,
+    window: dict | None = None,
+    limit: int | None = None,
+    gold: pathlib.Path = GOLD,
+    include: list[str] | None = None,
+) -> tuple[list[dict], dict]:
     """The ranked, capped list and the funnel of counts. Pure function of committed files and the config. ``include``
     names qualifying sites to add after the capped list, in the selection's own order (a site that does not qualify is
     not added; the funnel counts both)."""
@@ -88,7 +113,8 @@ def select(sel: dict, window: dict | None = None, limit: int | None = None, gold
     rows = con.execute(
         "select ama_id, name, status, lat, lon, depth_m, depth_m__note, length_m, size_class, sources from read_parquet(?) "
         "where lat between ? and ? and lon between ? and ? order by ama_id",
-        [str(path), w["lat_min"], w["lat_max"], w["lon_min"], w["lon_max"]]).fetchall()
+        [str(path), w["lat_min"], w["lat_max"], w["lon_min"], w["lon_max"]],
+    ).fetchall()
     funnel = {"in_window": len(rows)}
     statuses = set(sel["status_in"])
     rows = [r for r in rows if r[2] in statuses]
@@ -100,7 +126,9 @@ def select(sel: dict, window: dict | None = None, limit: int | None = None, gold
     summary: dict[str, list[dict]] = {}
     if ids:
         views = gold / "views" / "workings_summary"
-        cur = con.execute(f"select * from read_parquet('{views.as_posix()}/**/*.parquet') where ama_id in (select unnest(?))", [ids])
+        cur = con.execute(
+            f"select * from read_parquet('{views.as_posix()}/**/*.parquet') where ama_id in (select unnest(?))", [ids]
+        )
         cols = [d[0] for d in cur.description]
         for rec in cur.fetchall():
             d = dict(zip(cols, rec))
@@ -112,12 +140,30 @@ def select(sel: dict, window: dict | None = None, limit: int | None = None, gold
         env = scales.workings_inputs(summary.get(ama_id, []), depth)
         t = scales.tier(sel["scale"], env)
         by_tier[str(t) if t else "unranked"] = by_tier.get(str(t) if t else "unranked", 0) + 1
-        if t not in tiers_kept or env["workings.underground_openings"] < sel.get("min_openings", 1) or env["workings.all_remediated"]:
+        if (
+            t not in tiers_kept
+            or env["workings.underground_openings"] < sel.get("min_openings", 1)
+            or env["workings.all_remediated"]
+        ):
             continue
-        keep.append({"ama_id": ama_id, "name": name, "lat": lat, "lon": lon, "depth_m": depth, "depth_note": depth_note,
-                     "length_m": length, "size_class": size_class, "openings": env["workings.underground_openings"],
-                     "shafts": env["workings.shafts"], "adits": env["workings.adits"], "declines": env["workings.declines"],
-                     "workings_tier": t, "status": status})
+        keep.append(
+            {
+                "ama_id": ama_id,
+                "name": name,
+                "lat": lat,
+                "lon": lon,
+                "depth_m": depth,
+                "depth_note": depth_note,
+                "length_m": length,
+                "size_class": size_class,
+                "openings": env["workings.underground_openings"],
+                "shafts": env["workings.shafts"],
+                "adits": env["workings.adits"],
+                "declines": env["workings.declines"],
+                "workings_tier": t,
+                "status": status,
+            }
+        )
     funnel["workings_tiers"] = dict(sorted(by_tier.items()))
     funnel["qualifying"] = len(keep)
     keep.sort(key=_sort_key(sel["rank"]))
@@ -145,14 +191,30 @@ def to_csv(chosen: list[dict]) -> str:
     return buf.getvalue()
 
 
-def write(sel: dict, chosen: list[dict], funnel: dict, window: dict, limit: int, out: pathlib.Path = OUT,
-          include: list[str] | None = None) -> pathlib.Path:
+def write(
+    sel: dict,
+    chosen: list[dict],
+    funnel: dict,
+    window: dict,
+    limit: int,
+    out: pathlib.Path = OUT,
+    include: list[str] | None = None,
+) -> pathlib.Path:
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{sel['id']}.csv"
     path.write_text(to_csv(chosen))
-    meta = {"selection": sel["id"], "label": sel["label"], "window": window, "limit": limit, "status_in": sel["status_in"],
-            "scale": sel["scale"], "tiers": sel["tiers"], "rank": [f"{r['key']} {r['order']}" for r in sel["rank"]], "funnel": funnel,
-            "scale_version": scales.load()[sel["scale"]]["version"]} | ({"include": sorted(set(include))} if include else {})
+    meta = {
+        "selection": sel["id"],
+        "label": sel["label"],
+        "window": window,
+        "limit": limit,
+        "status_in": sel["status_in"],
+        "scale": sel["scale"],
+        "tiers": sel["tiers"],
+        "rank": [f"{r['key']} {r['order']}" for r in sel["rank"]],
+        "funnel": funnel,
+        "scale_version": scales.load()[sel["scale"]]["version"],
+    } | ({"include": sorted(set(include))} if include else {})
     (out / f"{sel['id']}.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
     return path
 
@@ -178,12 +240,18 @@ def main(argv: list[str] | None = None) -> int:
     path = write(sel, chosen, funnel, window, limit, include=include)
     f = funnel
     print(f"imagery selection {sel['id']}: window {window}")
-    print(f"  {f['in_window']} sites in the window; {f['status_kept']} with status in {sel['status_in']}; {f['redistributable']} redistributable")
+    print(
+        f"  {f['in_window']} sites in the window; {f['status_kept']} with status in {sel['status_in']}; {f['redistributable']} redistributable"
+    )
     print(f"  workings tiers among those: {f['workings_tiers']}")
-    print(f"  {f['qualifying']} qualify (tiers {sel['tiers']}, >= {sel.get('min_openings', 1)} opening, not all remediated): "
-          f"by tier {f['qualifying_by_tier']}")
+    print(
+        f"  {f['qualifying']} qualify (tiers {sel['tiers']}, >= {sel.get('min_openings', 1)} opening, not all remediated): "
+        f"by tier {f['qualifying_by_tier']}"
+    )
     if include:
-        print(f"  {f['included']} of {len(set(include))} named sites added after the limit; {f['include_not_qualifying']} do not qualify")
+        print(
+            f"  {f['included']} of {len(set(include))} named sites added after the limit; {f['include_not_qualifying']} do not qualify"
+        )
     print(f"  {f['selected']} selected (limit {limit}) -> {path.relative_to(config.ROOT)}")
     if a.print:
         for s in chosen:

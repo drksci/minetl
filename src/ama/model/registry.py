@@ -1,10 +1,11 @@
 """The registry of the canonical model: kinds, attributes, rules, vocabularies, crosswalks (SPEC-MODEL 4 to 6).
 
-    reg = registry.load()
-    reg.attribute("site", "depth_m")   # -> dict
-    reg.rule("depth_consistency_v1")   # -> dict (rules and checks)
-    reg.fingerprint()                  # -> hash of every file read, part of every memo key
+reg = registry.load()
+reg.attribute("site", "depth_m")   # -> dict
+reg.rule("depth_consistency_v1")   # -> dict (rules and checks)
+reg.fingerprint()                  # -> hash of every file read, part of every memo key
 """
+
 from __future__ import annotations
 
 import functools
@@ -85,7 +86,7 @@ class Registry:
         return (self.vocabulary(vocab).get("terms") or {}).get(code)
 
     def crosswalk_files(self) -> list[str]:
-        return sorted(p[len("crosswalks/"):-len(".sssom.tsv")] for p in self._files if p.startswith("crosswalks/"))
+        return sorted(p[len("crosswalks/") : -len(".sssom.tsv")] for p in self._files if p.startswith("crosswalks/"))
 
     def fingerprint(self) -> str:
         h = hashlib.sha256()

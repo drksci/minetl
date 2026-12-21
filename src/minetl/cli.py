@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import Annotated
+
 import typer
 
 from minetl import __version__
@@ -26,3 +29,29 @@ def main(
 def status() -> None:
     """Show what is published. Nothing is yet; this is the frame later slices fill."""
     typer.echo("minetl: no editions published yet")
+
+
+@app.command()
+def extract(
+    sources: Annotated[list[str], typer.Argument(help="Source ids to extract, e.g. au_qld_minocc.")],
+    out: Annotated[Path, typer.Option(help="Local root: source/, runs/, quarantine/ and state/ go under it.")] = Path(
+        ".minetl"
+    ),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+    refresh: Annotated[bool, typer.Option(help="Fetch even when the probe says nothing changed.")] = False,
+) -> None:
+    """Extract sources into the local `source/` layer and write a run record. Publishes nothing."""
+    from minetl.services.http import Client
+    from minetl.sources.extract import run_extract
+
+    record = run_extract(out_dir=out, catalog_dir=catalog, source_ids=sources, http=Client(), full_reprocess=refresh)
+    for s in record.statuses:
+        typer.echo(
+            f"{s.source_id}: {s.state.value}"
+            + (f" ({s.reason_code}: {s.detail})" if s.reason_code else "")
+            + f", rows={s.rows} fields={s.fields} bytes={s.bytes} requests={s.requests} seconds={s.seconds}"
+            + f" sha256={s.content_sha256}"
+        )
+    typer.echo(f"run {record.outcome.value}")
+    if record.outcome.value == "failed":
+        raise typer.Exit(1)

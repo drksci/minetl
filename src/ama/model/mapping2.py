@@ -2,6 +2,7 @@
 
 A format-1 file (`fields`, `maps`, `constants`) is not read here: it keeps running through `transform`.
 """
+
 from __future__ import annotations
 
 import copy
@@ -17,8 +18,25 @@ from .registry import Registry
 
 DISPOSITIONS = ("key", "map", "part_of", "relate", "text", "exclude")
 TABLE_DISPOSITIONS = ("map", "staged_only", "exclude")
-EXCLUDE_REASONS = ("system_id", "projection_of", "repeated_from", "code_of", "duplicate_of", "constant", "empty", "geometry_metric", "not_published")
-ADDED_COLUMNS = ("_row", "_ord", "_geometry", "_crs", "_lon", "_lat")  # columns staging adds; they are not the publisher's
+EXCLUDE_REASONS = (
+    "system_id",
+    "projection_of",
+    "repeated_from",
+    "code_of",
+    "duplicate_of",
+    "constant",
+    "empty",
+    "geometry_metric",
+    "not_published",
+)
+ADDED_COLUMNS = (
+    "_row",
+    "_ord",
+    "_geometry",
+    "_crs",
+    "_lon",
+    "_lat",
+)  # columns staging adds; they are not the publisher's
 GEOMETRY_COLUMN = "shape"
 ROW_KIND_ENTITY = {"site": "site", "working": "working", "activity": "activity", "measure": "measure", "place": "place"}
 
@@ -111,6 +129,7 @@ def format2_products(root: pathlib.Path | None = None) -> list[str]:
 # ---------------------------------------------------------------------------------------------------------------
 # validation
 
+
 def _refs(obj, key: str) -> Iterable:
     """Every value of `key` anywhere in a nested structure (a line's `crosswalk`, `rule`, `size_crosswalk` ...)."""
     if isinstance(obj, dict):
@@ -156,7 +175,9 @@ def validate(m: Mapping, staged: dict[str, list[str]] | None, reg: Registry) -> 
                 out.append(f"{p} {tid}: check {c} does not exist")
         for local, line in (spec.get("columns") or {}).items():
             if not isinstance(line, dict) or len(line_disposition(line)) != 1:
-                out.append(f"{p} {tid}.{local}: needs exactly one disposition, has {line_disposition(line) if isinstance(line, dict) else line!r}")
+                out.append(
+                    f"{p} {tid}.{local}: needs exactly one disposition, has {line_disposition(line) if isinstance(line, dict) else line!r}"
+                )
                 continue
             if "exclude" in line:
                 reason = (line["exclude"] or {}).get("reason")
@@ -173,7 +194,7 @@ def validate(m: Mapping, staged: dict[str, list[str]] | None, reg: Registry) -> 
                     out.append(f"{p} {tid}.{local}: rule {name!r} does not exist")
             part = line.get("part_of")
             if part is not None:
-                for target in ([part] if isinstance(part, str) else part):
+                for target in [part] if isinstance(part, str) else part:
                     if target not in spec["columns"]:
                         out.append(f"{p} {tid}.{local}: part_of {target!r} is not a column of the table")
     if staged is not None:
@@ -195,7 +216,9 @@ def validate(m: Mapping, staged: dict[str, list[str]] | None, reg: Registry) -> 
                 continue
             have = staged_columns(staged[tids[0]])
             if "_geometry" in staged[tids[0]]:
-                have.append(GEOMETRY_COLUMN)  # the layer's geometry field: staged as `_geometry`, named `shape` by the mappings
+                have.append(
+                    GEOMETRY_COLUMN
+                )  # the layer's geometry field: staged as `_geometry`, named `shape` by the mappings
             declared = list((spec.get("columns") or {}).keys())
             for c in have:
                 if c not in declared:

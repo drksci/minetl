@@ -6,6 +6,7 @@ without losing the page, which the Queensland AbandonedMines layer 45 needs (see
 for whole (no generalisation, no quantisation) in the layer's own reference system (`outSR` = its source wkid).
 A row's stored form is {"attributes": {...}, "geometry": {...} | null}, the server's own JSON.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -43,7 +44,9 @@ def discover(product: dict, http: Http) -> list[Table]:
     if "error" in root:
         raise HttpError(None, f"service: {root['error'].get('message')}")
     tables = []
-    include = {str(i) for i in product.get("include") or ()}  # layer ids: a service of dozens of layers is not described layer by layer
+    include = {
+        str(i) for i in product.get("include") or ()
+    }  # layer ids: a service of dozens of layers is not described layer by layer
     for item in [*root.get("layers", []), *root.get("tables", [])]:
         if include and str(item["id"]) not in include:
             continue
@@ -57,14 +60,25 @@ def discover(product: dict, http: Http) -> list[Table]:
         oid = next((f["name"] for f in meta.get("fields", []) if f["type"] == OID), meta.get("objectIdField"))
         sr = meta.get("sourceSpatialReference") or meta.get("extent", {}).get("spatialReference") or {}
         wkid = sr.get("wkid") or sr.get("latestWkid")
-        tables.append(Table(
-            id=str(item["id"]), name=meta.get("name", item["name"]), rows=_count(http, f"{base}/{item['id']}"),
-            fields=[{"name": f["name"], "type": f["type"]} for f in meta.get("fields", [])],
-            geometry=meta.get("geometryType"), modified=_date((meta.get("editingInfo") or {}).get("dataLastEditDate")),
-            key=oid, kind="data",
-            extra={"meta": raw, "wkid": wkid, "max": int(meta.get("maxRecordCount") or 1000),
-                   "crs": f"EPSG:{wkid}" if wkid else None, "kind": meta.get("type")},
-        ))
+        tables.append(
+            Table(
+                id=str(item["id"]),
+                name=meta.get("name", item["name"]),
+                rows=_count(http, f"{base}/{item['id']}"),
+                fields=[{"name": f["name"], "type": f["type"]} for f in meta.get("fields", [])],
+                geometry=meta.get("geometryType"),
+                modified=_date((meta.get("editingInfo") or {}).get("dataLastEditDate")),
+                key=oid,
+                kind="data",
+                extra={
+                    "meta": raw,
+                    "wkid": wkid,
+                    "max": int(meta.get("maxRecordCount") or 1000),
+                    "crs": f"EPSG:{wkid}" if wkid else None,
+                    "kind": meta.get("type"),
+                },
+            )
+        )
     return tables
 
 
@@ -130,18 +144,23 @@ def _attributes(http: Http, base: str, t: Table, where: str, common: dict, windo
     out: list[dict] = []
 
     def cover(chunk: list[int]) -> None:
-        p = _try(http, base, where=f"{oid}>={chunk[0]} AND {oid}<={chunk[-1]}", returnGeometry="false",
-                 **{**common, "resultRecordCount": len(chunk)})
+        p = _try(
+            http,
+            base,
+            where=f"{oid}>={chunk[0]} AND {oid}<={chunk[-1]}",
+            returnGeometry="false",
+            **{**common, "resultRecordCount": len(chunk)},
+        )
         if p is not None:
             out.extend(x["attributes"] for x in p["features"])
             return
         if len(chunk) == 1:
             raise HttpError(None, f"layer {t.id}: attributes refused for {oid} {chunk[0]} alone")
         cover(chunk[: len(chunk) // 2])
-        cover(chunk[len(chunk) // 2:])
+        cover(chunk[len(chunk) // 2 :])
 
     for i in range(0, len(ids), window):
-        cover(ids[i: i + window])
+        cover(ids[i : i + window])
     print(f"  {t.id}: page where {where} read in windows of {window} ids ({len(out):,} rows)", file=sys.stderr)
     return out
 
@@ -156,8 +175,15 @@ def _degraded(http, base, t, where, common, window, f: Fetched) -> list[dict]:
     geom: dict[int, dict] = {}
 
     def get(lo: int, hi: int):
-        p = _try(http, base, again=0, where=f"{oid}>={lo} AND {oid}<={hi}", outFields=oid, returnGeometry="true",
-                 **({"outSR": common["outSR"]} if "outSR" in common else {}))
+        p = _try(
+            http,
+            base,
+            again=0,
+            where=f"{oid}>={lo} AND {oid}<={hi}",
+            outFields=oid,
+            returnGeometry="true",
+            **({"outSR": common["outSR"]} if "outSR" in common else {}),
+        )
         return None if p is None else {x["attributes"][oid]: x["geometry"] for x in p["features"] if x.get("geometry")}
 
     def cover(ids: list[int]) -> None:
@@ -171,11 +197,11 @@ def _degraded(http, base, t, where, common, window, f: Fetched) -> list[dict]:
         if all(get(i, i) is None for i in sorted({ids[0], ids[n // 4], ids[n // 2], ids[(3 * n) // 4], ids[-1]})):
             return
         cover(ids[: n // 2])
-        cover(ids[n // 2:])
+        cover(ids[n // 2 :])
 
     ids = sorted(a[oid] for a in attrs)
     for i in range(0, len(ids), window):
-        cover(ids[i: i + window])
+        cover(ids[i : i + window])
     f.gaps += sum(1 for a in attrs if a[oid] not in geom)
     return [{"attributes": a, "geometry": geom.get(a[oid])} for a in attrs]
 
@@ -185,10 +211,13 @@ def fetch(product: dict, t: Table, http: Http, store=None) -> Fetched:
     f = Fetched(meta=(t.extra["meta"], "layer.json"), step=1, crs=t.extra.get("crs"))
     page_size = min(int(product.get("page_size", 1000)), t.extra["max"])
     f.rows = _rows(http, base, t, page_size, int(product.get("geometry_window", 500)), f)
-    f.attempts = [{"step": 1, "how": "plain", "host": http_host(base), "ok": True, "status": 200, "note": "paged by object id"}]
+    f.attempts = [
+        {"step": 1, "how": "plain", "host": http_host(base), "ok": True, "status": 200, "note": "paged by object id"}
+    ]
     return f
 
 
 def http_host(url: str) -> str:
     from urllib.parse import urlsplit
+
     return urlsplit(url).netloc

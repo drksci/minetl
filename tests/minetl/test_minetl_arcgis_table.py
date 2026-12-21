@@ -1,0 +1,97 @@
+"""The source-layer table: typed from the layer's own field list, sorted, lossless, byte-deterministic."""
+
+from __future__ import annotations
+
+import copy
+import io
+import json
+from datetime import UTC, datetime
+from typing import Any
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+from fakes import recorded_features, recorded_layer
+
+from minetl.connectors.arcgis import LayerInfo
+from minetl.core.errors import ChangedShapeError
+from minetl.sources.arcgis_table import build_table, parquet_bytes
+
+META = {"minetl.source_id": "au_qld_minocc", "minetl.crs": "EPSG:4283"}
+
+
+def layer() -> LayerInfo:
+    return LayerInfo.parse(json.dumps(recorded_layer()).encode(), None)
+
+
+def page(features: list[dict[str, Any]]) -> bytes:
+    return json.dumps({"features": features}).encode()
+
+
+def test_columns_are_the_layers_fields_typed_by_the_layer_plus_the_point() -> None:
+    table = build_table(layer(), [page(recorded_features())])
+    types = {f.name: f.type for f in table.schema}
+    assert types["objectid"] == pa.int64() and types["site_no"] == pa.int32() and types["sheet_100_no"] == pa.int16()
+    assert types["occur_name"] == pa.string() and types["latitude"] == pa.float64()
+    assert types["date_current"] == pa.timestamp("ms", tz="UTC")
+    assert types["geometry_x"] == pa.float64() and "shape" not in types
+    assert table.num_rows == 6
+
+
+def test_a_date_keeps_its_instant_and_values_are_not_rounded() -> None:
+    table = build_table(layer(), [page(recorded_features())])
+    first = table.slice(0, 1).to_pylist()[0]
+    assert first["date_current"] == datetime.fromtimestamp(1527638400, tz=UTC)
+    assert first["geometry_x"] == 147.57211533332898, "coordinates are kept at the precision served"
+
+
+def test_rows_are_sorted_by_object_id_whatever_the_page_order() -> None:
+    features = recorded_features()
+    forward = build_table(layer(), [page(features)])
+    shuffled = build_table(layer(), [page(features[3:]), page(features[:3][::-1])])
+    assert forward.equals(shuffled)
+
+
+def test_a_missing_geometry_and_a_nan_geometry_are_null() -> None:
+    features = copy.deepcopy(recorded_features())
+    features[0].pop("geometry")
+    features[1]["geometry"] = {"x": "NaN", "y": "NaN"}
+    table = build_table(layer(), [page(features)])
+    assert table["geometry_x"].to_pylist()[:2] == [None, None]
+
+
+def test_bytes_are_identical_for_identical_input_and_carry_no_clock() -> None:
+    a = parquet_bytes(build_table(layer(), [page(recorded_features())]), META)
+    b = parquet_bytes(build_table(layer(), [page(recorded_features()[::-1])]), META)
+    assert a == b
+    meta = pq.ParquetFile(io.BytesIO(a)).schema_arrow.metadata
+    assert meta is not None and meta[b"minetl.source_id"] == b"au_qld_minocc"
+    assert b"2026" not in a, "no timestamp of the run in the file"
+
+
+def test_an_attribute_the_layer_does_not_list_is_a_changed_shape() -> None:
+    features = copy.deepcopy(recorded_features())
+    features[0]["attributes"]["surprise"] = 1
+    with pytest.raises(ChangedShapeError):
+        build_table(layer(), [page(features)])
+
+
+def test_a_value_of_the_wrong_type_is_a_changed_shape() -> None:
+    features = copy.deepcopy(recorded_features())
+    features[0]["attributes"]["site_no"] = "25560"
+    with pytest.raises(ChangedShapeError):
+        build_table(layer(), [page(features)])
+
+
+def test_an_integer_out_of_range_for_its_column_is_a_changed_shape() -> None:
+    features = copy.deepcopy(recorded_features())
+    features[0]["attributes"]["sheet_100_no"] = 10**9
+    with pytest.raises(ChangedShapeError):
+        build_table(layer(), [page(features)])
+
+
+def test_a_polygon_layer_is_not_supported_yet() -> None:
+    raw = copy.deepcopy(recorded_layer())
+    raw["geometryType"] = "esriGeometryPolygon"
+    with pytest.raises(ChangedShapeError):
+        build_table(LayerInfo.parse(json.dumps(raw).encode(), None), [page([])])

@@ -15,6 +15,7 @@ section 4), `scenes.jsonl` (every candidate scene: imagery_scenes), `scene_check
 --cogs (the workflow uploads them as a run artifact; Hugging Face `ama-rasters` is their later home, SPEC-IMAGERY 4).
 No clock is read: `--as-of` sets the end of the `current` search window, so equal provider records give equal files.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -45,10 +46,11 @@ def load_config() -> dict:
 
 def sources_from(cfg: dict) -> dict[str, ImagerySource]:
     from .stac_cog import StacCogSource
+
     out = {}
     for sid, s in cfg["sources"].items():
         if not s.get("analysis") or not s.get("redistribute"):
-            continue   # the licence gate: only sources whose pixels may be stored, derived from and published
+            continue  # the licence gate: only sources whose pixels may be stored, derived from and published
         if s["kind"] != "stac_cog":
             raise ValueError(f"{sid}: no adapter for kind {s['kind']}")
         out[sid] = StacCogSource(sid, s)
@@ -92,10 +94,15 @@ def chip_stats(cog: bytes, mask_codes: dict) -> dict:
         valid = total - nodata
         cloud = int(np.isin(mask, mask_codes["cloud"]).sum())
         b = ds.bounds
-        return {"nodata_share": round(100 * nodata / total, 2), "cloud_cover_chip": round(100 * cloud / valid, 2) if valid else 100.0,
-                "crs": ds.crs.to_string(), "bounds": [round(v, 3) for v in (b.left, b.bottom, b.right, b.top)],
-                "bounds_lonlat": [round(v, 6) for v in transform_bounds(ds.crs, "EPSG:4326", *b)],
-                "width": ds.width, "height": ds.height}
+        return {
+            "nodata_share": round(100 * nodata / total, 2),
+            "cloud_cover_chip": round(100 * cloud / valid, 2) if valid else 100.0,
+            "crs": ds.crs.to_string(),
+            "bounds": [round(v, 3) for v in (b.left, b.bottom, b.right, b.top)],
+            "bounds_lonlat": [round(v, 6) for v in transform_bounds(ds.crs, "EPSG:4326", *b)],
+            "width": ds.width,
+            "height": ds.height,
+        }
 
 
 def preview(cog: bytes, chip_cfg: dict, scale: float) -> bytes:
@@ -130,7 +137,10 @@ class Store:
 
     def __post_init__(self):
         self.records = {(r["ama_id"], r["selection"]): r for r in _jsonl(self.root / "chips.jsonl")}
-        self.checks = {(c["ama_id"], c["role"], c["item_id"], c["properties_hash"]): c for c in _jsonl(self.root / "scene_checks.jsonl")}
+        self.checks = {
+            (c["ama_id"], c["role"], c["item_id"], c["properties_hash"]): c
+            for c in _jsonl(self.root / "scene_checks.jsonl")
+        }
         self.scenes = {(s["source_id"], s["item_id"]): s for s in _jsonl(self.root / "scenes.jsonl")}
 
     def preview_path(self, ama_id: str, role: str) -> pathlib.Path:
@@ -146,20 +156,29 @@ def _order(cands: list[Scene], order: str) -> list[Scene]:
     return sorted(cands, key=lambda s: (s.acquired_at, s.item_id), reverse=(order == "newest"))
 
 
-def capture_site(site: dict, role: str, scenes: list[Scene], src: ImagerySource, cfg: dict, store: Store, stats: dict) -> dict | None:
+def capture_site(
+    site: dict, role: str, scenes: list[Scene], src: ImagerySource, cfg: dict, store: Store, stats: dict
+) -> dict | None:
     cap = cfg["captures"][role]
     scfg = cfg["sources"][cap["source"]]
     chip = cfg["chip"]
     lon, lat = site["lon"], site["lat"]
-    cands = [s for s in scenes if s.covers(lon, lat) and (s.cloud_cover is None or s.cloud_cover <= cap["max_scene_cloud"])]
+    cands = [
+        s for s in scenes if s.covers(lon, lat) and (s.cloud_cover is None or s.cloud_cover <= cap["max_scene_cloud"])
+    ]
     old = store.records.get((site["ama_id"], role))
     for sc in _order(cands, cap["order"])[: cap["max_candidates"]]:
         key = (site["ama_id"], role, sc.item_id, sc.properties_hash)
         check = store.checks.get(key)
         if check and not check["accepted"]:
             continue
-        if check and old and old["item_id"] == sc.item_id and old["properties_hash"] == sc.properties_hash \
-                and store.preview_path(site["ama_id"], role).exists():
+        if (
+            check
+            and old
+            and old["item_id"] == sc.item_id
+            and old["properties_hash"] == sc.properties_hash
+            and store.preview_path(site["ama_id"], role).exists()
+        ):
             stats["reused"] += 1
             return old
         cog = src.read(sc, (lon, lat), chip["size_m"], BANDS)
@@ -167,9 +186,16 @@ def capture_site(site: dict, role: str, scenes: list[Scene], src: ImagerySource,
         stats["bytes"] += len(cog)
         st = chip_stats(cog, scfg["mask_codes"])
         ok = st["cloud_cover_chip"] <= cap["max_chip_cloud"] and st["nodata_share"] <= cap["max_chip_nodata"]
-        store.checks[key] = {"ama_id": site["ama_id"], "role": role, "item_id": sc.item_id, "properties_hash": sc.properties_hash,
-                             "acquired_at": sc.acquired_at, "cloud_cover_chip": st["cloud_cover_chip"], "nodata_share": st["nodata_share"],
-                             "accepted": ok}
+        store.checks[key] = {
+            "ama_id": site["ama_id"],
+            "role": role,
+            "item_id": sc.item_id,
+            "properties_hash": sc.properties_hash,
+            "acquired_at": sc.acquired_at,
+            "cloud_cover_chip": st["cloud_cover_chip"],
+            "nodata_share": st["nodata_share"],
+            "accepted": ok,
+        }
         if not ok:
             continue
         sha = hashlib.sha256(cog).hexdigest()
@@ -181,23 +207,50 @@ def capture_site(site: dict, role: str, scenes: list[Scene], src: ImagerySource,
             p = store.cogs / sc.collection / f"{sha}.tif"
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(cog)
-        rec = {"chip_id": f"ama://artifact/sha256/{sha}", "ama_id": site["ama_id"], "source_id": sc.source_id, "collection": sc.collection,
-               "item_id": sc.item_id, "item_href": sc.item_href, "asset_hrefs": [sc.assets[b] for b in BANDS],
-               "acquired_at": sc.acquired_at, "platform": sc.platform, "instrument": sc.instrument,
-               "processing_level": scfg["processing_level"], "bands": BANDS, "gsd_m": sc.gsd_m,
-               "cloud_cover_scene": sc.cloud_cover, "selection": role, "licence": scfg["licence"],
-               "attribution": scfg["attribution"], "licence_evidence": scfg["licence_evidence"],
-               "properties_hash": sc.properties_hash, "sha256": sha, "bytes": len(cog),
-               "preview": pv.relative_to(store.root).as_posix(), "preview_sha256": hashlib.sha256(jpg).hexdigest(),
-               "analysis_id": ANALYSIS_ID, "inputs_id": inputs_id(cfg, role), **st}
+        rec = {
+            "chip_id": f"ama://artifact/sha256/{sha}",
+            "ama_id": site["ama_id"],
+            "source_id": sc.source_id,
+            "collection": sc.collection,
+            "item_id": sc.item_id,
+            "item_href": sc.item_href,
+            "asset_hrefs": [sc.assets[b] for b in BANDS],
+            "acquired_at": sc.acquired_at,
+            "platform": sc.platform,
+            "instrument": sc.instrument,
+            "processing_level": scfg["processing_level"],
+            "bands": BANDS,
+            "gsd_m": sc.gsd_m,
+            "cloud_cover_scene": sc.cloud_cover,
+            "selection": role,
+            "licence": scfg["licence"],
+            "attribution": scfg["attribution"],
+            "licence_evidence": scfg["licence_evidence"],
+            "properties_hash": sc.properties_hash,
+            "sha256": sha,
+            "bytes": len(cog),
+            "preview": pv.relative_to(store.root).as_posix(),
+            "preview_sha256": hashlib.sha256(jpg).hexdigest(),
+            "analysis_id": ANALYSIS_ID,
+            "inputs_id": inputs_id(cfg, role),
+            **st,
+        }
         stats["captured"] += 1
         return rec
     stats["none_clear"] += 1
     return None
 
 
-def capture(sites: list[dict], cfg: dict, sources: dict[str, ImagerySource], as_of: date, root: pathlib.Path,
-            cogs: pathlib.Path | None = None, roles: list[str] | None = None, log=print) -> dict:
+def capture(
+    sites: list[dict],
+    cfg: dict,
+    sources: dict[str, ImagerySource],
+    as_of: date,
+    root: pathlib.Path,
+    cogs: pathlib.Path | None = None,
+    roles: list[str] | None = None,
+    log=print,
+) -> dict:
     store = Store(root, cogs)
     roles = roles or list(cfg["captures"])
     run = {"as_of": as_of.isoformat(), "sites": len(sites), "roles": {}}
@@ -208,16 +261,24 @@ def capture(sites: list[dict], cfg: dict, sources: dict[str, ImagerySource], as_
         stats = {"searches": 0, "scenes": 0, "reads": 0, "bytes": 0, "captured": 0, "reused": 0, "none_clear": 0}
         for cell, group in cells(sites, cfg["chip"]["search_cell_deg"]).items():
             pad = 0.03
-            bbox = (min(s["lon"] for s in group) - pad, min(s["lat"] for s in group) - pad,
-                    max(s["lon"] for s in group) + pad, max(s["lat"] for s in group) + pad)
+            bbox = (
+                min(s["lon"] for s in group) - pad,
+                min(s["lat"] for s in group) - pad,
+                max(s["lon"] for s in group) + pad,
+                max(s["lat"] for s in group) + pad,
+            )
             scenes = list(src.search(bbox, start, end))
             stats["searches"] += 1
             stats["scenes"] += len(scenes)
             for sc in scenes:
                 store.scenes[(sc.source_id, sc.item_id)] = sc.row()
             with cf.ThreadPoolExecutor(max_workers=cfg["chip"]["concurrency"]) as pool:
-                jobs = [(s, dict.fromkeys(stats, 0)) for s in group]   # per-site counters, summed here (no shared writes)
-                futs = {pool.submit(capture_site, s, role, scenes, src, cfg, store, local): (s, local) for s, local in jobs}
+                jobs = [
+                    (s, dict.fromkeys(stats, 0)) for s in group
+                ]  # per-site counters, summed here (no shared writes)
+                futs = {
+                    pool.submit(capture_site, s, role, scenes, src, cfg, store, local): (s, local) for s, local in jobs
+                }
                 for fut in cf.as_completed(futs):
                     s, local = futs[fut]
                     rec = fut.result()
@@ -252,10 +313,20 @@ def main(argv: list[str] | None = None) -> int:
     roles = [r for r in a.roles.split(",") if r] or None
     root = OUT / a.selection
     print(f"imagery capture {a.selection}: {len(sites)} sites, as of {a.as_of}, roles {roles or list(cfg['captures'])}")
-    run = capture(sites, cfg, sources_from(cfg), date.fromisoformat(a.as_of), root, pathlib.Path(a.cogs) if a.cogs else None, roles)
+    run = capture(
+        sites,
+        cfg,
+        sources_from(cfg),
+        date.fromisoformat(a.as_of),
+        root,
+        pathlib.Path(a.cogs) if a.cogs else None,
+        roles,
+    )
     for role, st in run["roles"].items():
-        print(f"{role}: {st['captured']} captured, {st['reused']} unchanged, {st['none_clear']} with no clear scene; "
-              f"{st['searches']} searches, {st['scenes']} scenes, {st['reads']} chip reads, {st['bytes']:,} bytes")
+        print(
+            f"{role}: {st['captured']} captured, {st['reused']} unchanged, {st['none_clear']} with no clear scene; "
+            f"{st['searches']} searches, {st['scenes']} scenes, {st['reads']} chip reads, {st['bytes']:,} bytes"
+        )
     return 0
 
 

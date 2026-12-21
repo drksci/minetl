@@ -6,6 +6,7 @@ subset is accepted, so a rule can never reach a raw field or call code. Unknown 
 false and `!` of an unknown false, so an unknown never promotes a site. A2 chooses the production evaluator; until
 then this one is the single definition used by the build and the tests.
 """
+
 from __future__ import annotations
 
 import ast
@@ -18,8 +19,14 @@ from . import config
 
 SCALES = config.CATALOG / "models" / "scales.yaml"
 
-_CMP = {ast.Gt: lambda a, b: a > b, ast.GtE: lambda a, b: a >= b, ast.Lt: lambda a, b: a < b, ast.LtE: lambda a, b: a <= b,
-        ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b}
+_CMP = {
+    ast.Gt: lambda a, b: a > b,
+    ast.GtE: lambda a, b: a >= b,
+    ast.Lt: lambda a, b: a < b,
+    ast.LtE: lambda a, b: a <= b,
+    ast.Eq: lambda a, b: a == b,
+    ast.NotEq: lambda a, b: a != b,
+}
 
 
 @functools.cache
@@ -36,8 +43,26 @@ def compile_expr(expr: str) -> ast.Expression:
     py = re.sub(r"\btrue\b", "True", re.sub(r"\bfalse\b", "False", py))
     tree = ast.parse(" ".join(py.split()), mode="eval")
     for node in ast.walk(tree):
-        ok = isinstance(node, (ast.Expression, ast.BoolOp, ast.And, ast.Or, ast.UnaryOp, ast.Not, ast.USub, ast.BinOp, ast.Add,
-                               ast.Sub, ast.Compare, ast.Name, ast.Attribute, ast.Load, *_CMP))
+        ok = isinstance(
+            node,
+            (
+                ast.Expression,
+                ast.BoolOp,
+                ast.And,
+                ast.Or,
+                ast.UnaryOp,
+                ast.Not,
+                ast.USub,
+                ast.BinOp,
+                ast.Add,
+                ast.Sub,
+                ast.Compare,
+                ast.Name,
+                ast.Attribute,
+                ast.Load,
+                *_CMP,
+            ),
+        )
         ok = ok or (isinstance(node, ast.Constant) and isinstance(node.value, (int, float, bool)))
         if not ok:
             raise ValueError(f"unsupported syntax in scale expression {expr!r}: {type(node).__name__}")
@@ -120,7 +145,9 @@ def workings_inputs(summary_rows: list[dict], site_depth_m: float | None = None)
             r = by_type.get(wt)
             if not r:
                 continue
-            stated = r["stated_count"] if r["stated_count"] is not None else (1 if r["stated_presence"] == "PRESENT" else 0)
+            stated = (
+                r["stated_count"] if r["stated_count"] is not None else (1 if r["stated_presence"] == "PRESENT" else 0)
+            )
             n += max(stated, r["positioned_count"] or 0)
             positioned += r["positioned_count"] or 0
             remediated += r["remediated_count"] or 0
@@ -131,9 +158,14 @@ def workings_inputs(summary_rows: list[dict], site_depth_m: float | None = None)
     openings = sum(counts.values())
     env["workings.underground_openings"] = openings
     env["workings.underground_recorded"] = any(
-        r.get("realm") == "UNDERGROUND" and (r["stated_presence"] == "PRESENT" or (r["positioned_count"] or 0) > 0) for r in summary_rows)
+        r.get("realm") == "UNDERGROUND" and (r["stated_presence"] == "PRESENT" or (r["positioned_count"] or 0) > 0)
+        for r in summary_rows
+    )
     env["workings.surface_workings"] = sum(
-        1 for r in summary_rows if r.get("realm") == "SURFACE" and (r["stated_presence"] == "PRESENT" or (r["positioned_count"] or 0) > 0))
+        1
+        for r in summary_rows
+        if r.get("realm") == "SURFACE" and (r["stated_presence"] == "PRESENT" or (r["positioned_count"] or 0) > 0)
+    )
     if openings and site_depth_m is not None:
         depths.append(site_depth_m)
     env["workings.max_depth_m"] = max(depths) if depths else None

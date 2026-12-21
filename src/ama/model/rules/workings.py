@@ -1,5 +1,6 @@
 """Working, host rock and commodity-list rules: `working_flag_v1`, `host_rock_split_v1`, `commodity_list_v1`,
 `size_band_v1` (rules.yaml)."""
+
 from __future__ import annotations
 
 import re
@@ -10,7 +11,9 @@ WORKING_FLAG_V1 = 1
 HOST_ROCK_SPLIT_V1 = 1
 COMMODITY_LIST_V1 = 1
 SIZE_BAND_V1 = 1
-SIZE_BAND_V2 = 2  # v2: MILLION TONES (the publisher's spelling on 3 coal rows) reads as MILLION TONNES (lead, 2026-12-14)
+SIZE_BAND_V2 = (
+    2  # v2: MILLION TONES (the publisher's spelling on 3 coal rows) reads as MILLION TONNES (lead, 2026-12-14)
+)
 
 
 def working_flag(value) -> dict | None:
@@ -60,8 +63,17 @@ def commodity_list(text: str | None, sep: str | None = ";") -> list[dict]:
     return out
 
 
-_BAND = re.compile(r"^(?P<op><|>)?\s*(?P<a>\d[\d ]*(?:\.\d+)?)\s*(?:-\s*(?P<b>\d[\d ]*(?:\.\d+)?))?\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONN?ES)$")
-_UNIT = {"TONNE": "t", "TONNES": "t", "T": "t", "BARRELS": "[bbl_us]", "BILLION BARRELS": "[bbl_us]", "MILLION TONNES": "t"}
+_BAND = re.compile(
+    r"^(?P<op><|>)?\s*(?P<a>\d[\d ]*(?:\.\d+)?)\s*(?:-\s*(?P<b>\d[\d ]*(?:\.\d+)?))?\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONN?ES)$"
+)
+_UNIT = {
+    "TONNE": "t",
+    "TONNES": "t",
+    "T": "t",
+    "BARRELS": "[bbl_us]",
+    "BILLION BARRELS": "[bbl_us]",
+    "MILLION TONNES": "t",
+}
 _SCALE = {"BILLION BARRELS": 1e9, "MILLION TONNES": 1e6}
 
 
@@ -74,7 +86,7 @@ def size_band(text: str | None, strip_prefix: tuple[str, ...] = (), version: int
     s = " ".join(text.upper().split())
     for w in sorted(strip_prefix, key=len, reverse=True):
         if s.startswith(w.upper() + " "):
-            s = s[len(w) + 1:]
+            s = s[len(w) + 1 :]
             break
     m = _BAND.match(s)
     if not m:

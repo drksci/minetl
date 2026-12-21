@@ -19,15 +19,15 @@ GOOD = [
     "ama://term/commodity/au",
 ]
 BAD = [
-    "ama://Site/2t645rto4x",            # upper case kind
-    "ama://site/2T645RTO4X",            # upper case segment
-    "ama://site/a/b",                   # too many segments
-    "ama://thing/x",                    # unknown kind
-    "ama://doc/qdex/cr12345/p1",        # first segment is not a jurisdiction
-    "ama://artifact/sha256/abc",        # not a full hash
-    "ama://source/au-qld/minocc/",      # trailing slash
-    "ama://source/au-qld/min occ",      # space
-    "ama://source/au-qld/-minocc",      # leading hyphen
+    "ama://Site/2t645rto4x",  # upper case kind
+    "ama://site/2T645RTO4X",  # upper case segment
+    "ama://site/a/b",  # too many segments
+    "ama://thing/x",  # unknown kind
+    "ama://doc/qdex/cr12345/p1",  # first segment is not a jurisdiction
+    "ama://artifact/sha256/abc",  # not a full hash
+    "ama://source/au-qld/minocc/",  # trailing slash
+    "ama://source/au-qld/min occ",  # space
+    "ama://source/au-qld/-minocc",  # leading hyphen
     "https://example.org/site/x",
     "ama://site/" + "a" * 300,
 ]
@@ -63,8 +63,13 @@ def test_every_gold_site_maps_both_ways_and_keeps_its_permalink():
     i = ids.site("AMA-2T645RTO4X")
     assert ids.site_permalink(i, "burra-west") == "/dossier-ama-burra-west-2t645rto4x"
     assert ids.site_permalink(i) == "/dossier-ama-2t645rto4x"
-    for url in ("/dossier-ama-burra-west-2t645rto4x", "/dossier-ama-wrong-slug-2t645rto4x", "/dossier-ama-2t645rto4x",
-                "/dossier-ama/burra-west-2t645rto4x", "/dossier-ama/site/burra-west-2t645rto4x"):   # new form, then older ones
+    for url in (
+        "/dossier-ama-burra-west-2t645rto4x",
+        "/dossier-ama-wrong-slug-2t645rto4x",
+        "/dossier-ama-2t645rto4x",
+        "/dossier-ama/burra-west-2t645rto4x",
+        "/dossier-ama/site/burra-west-2t645rto4x",
+    ):  # new form, then older ones
         assert ids.from_site_permalink(url) == i
     v3 = ids.Id("site", ("2t645rto4x",), "3")
     assert ids.site_permalink(v3, "burra-west") == "/dossier-ama-burra-west-2t645rto4x-v3"
@@ -116,7 +121,7 @@ def test_site_slug_is_descriptive_capped_and_only_the_id_routes():
     # any description, or none, resolves to the same site: renames and region fixes never break links
     for other in (url, "/dossier-ama-2t645rto4x", "/dossier-ama-victoria-old-name-tin-2t645rto4x"):
         assert ids.from_site_permalink(other) == i
-    assert ids.site_slug("Queensland", "Queensland Gold Mine", ["gold"]) == "queensland-gold-mine"      # no repeated words
+    assert ids.site_slug("Queensland", "Queensland Gold Mine", ["gold"]) == "queensland-gold-mine"  # no repeated words
     long = ids.site_slug("Western Australia", "x" * 40 + " " + "y" * 40 + " " + "z" * 40, ["gold"])
     assert len(long) <= ids.MAX_SITE_SLUG and not long.endswith("-")
     assert ids.site_slug() == "" and ids.site_permalink(i, ids.site_slug()) == "/dossier-ama-2t645rto4x"

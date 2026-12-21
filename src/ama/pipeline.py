@@ -10,6 +10,7 @@ its Parquet files are deleted.
 The CocoIndex state (.cocoindex_db/, LMDB) is a disposable cache. Outputs are
 deterministic, so a cold run rewrites identical bytes and git sees no change.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -50,7 +51,10 @@ async def process_bucket(file: FileLike, source_cfg: str, target: localfs.DirTar
     name = file.file_path.path.with_suffix(".parquet").name  # bucket-NN.parquet
     bronze = transform.bronze_table(source_id, records, cfg["schema"])
     if cfg["source"].get("entity") == "feature":  # SPEC section 9: own schema, own layer directory
-        silver, layer = transform.silver_features_table(source_id, records, cfg["mapping"], cfg["source"]), "silver_features"
+        silver, layer = (
+            transform.silver_features_table(source_id, records, cfg["mapping"], cfg["source"]),
+            "silver_features",
+        )
     else:
         silver, layer = transform.silver_table(source_id, records, cfg["mapping"], cfg["source"]), "silver"
     target.declare_file(
@@ -78,7 +82,11 @@ async def app_main() -> None:
                 "schema": manifest["schema"],
                 "mapping": config.mapping(source_id),
                 "registry": attributes.fingerprint(),  # an edit to the attribute registry or the rules re-runs the buckets
-                "source": {**{k: src.get(k) for k in ("country", "admin1", "licence")}, **({"entity": src["entity"]} if "entity" in src else {}), "bbox": config.countries()[src["country"]]["bbox"]},
+                "source": {
+                    **{k: src.get(k) for k in ("country", "admin1", "licence")},
+                    **({"entity": src["entity"]} if "entity" in src else {}),
+                    "bbox": config.countries()[src["country"]]["bbox"],
+                },
             },
             sort_keys=True,
         )
@@ -106,8 +114,11 @@ def _guard_state() -> int:
         has_raw = (config.RAW / source_id).is_dir()
         built = config.silver_dir(source_id).is_dir()
         if db.exists() and built and not has_raw:
-            print(f"pipeline: {source_id} has outputs and CocoIndex state but no raw/. "
-                  f"Run `python -m ama.fetch {source_id}` or delete .cocoindex_db/.", file=sys.stderr)
+            print(
+                f"pipeline: {source_id} has outputs and CocoIndex state but no raw/. "
+                f"Run `python -m ama.fetch {source_id}` or delete .cocoindex_db/.",
+                file=sys.stderr,
+            )
             return 2
         if not db.exists() and has_raw:
             shutil.rmtree(config.DATA / "bronze" / source_id, ignore_errors=True)
@@ -118,6 +129,7 @@ def _guard_state() -> int:
 def run() -> int:
     if rc := _guard_state():
         return rc
+
     async def _run() -> coco.UpdateStats | None:
         handle = app.update()
         await handle.result()
