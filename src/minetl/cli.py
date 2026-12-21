@@ -47,11 +47,17 @@ def extract(
     ] = None,
 ) -> None:
     """Extract sources into the local `source/` layer and write a run record. Publishes nothing."""
+    from minetl.jobs.wiring import load_fetch_config
     from minetl.services.http import Client
     from minetl.sources.extract import run_extract
 
     record = run_extract(
-        out_dir=out, catalog_dir=catalog, source_ids=sources, limit=limit, http=Client(), full_reprocess=refresh
+        out_dir=out,
+        catalog_dir=catalog,
+        source_ids=sources,
+        limit=limit,
+        http=Client(config=load_fetch_config(catalog)),
+        full_reprocess=refresh,
     )
     for s in record.statuses:
         typer.echo(

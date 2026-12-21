@@ -7,17 +7,10 @@ source_id: au_nat_occurrences
 mapping_version: 1
 fields:
   name:                   {from: name, confidence: 1.0, pinned: false}
-  status_raw:             {from: mineralOccurrenceType, confidence: 1.0, pinned: false}
-  status:                 {from: mineralOccurrenceType, op: map, map: status, confidence: 1.0, pinned: false}
   site_class_raw:         {from: mineralOccurrenceType, confidence: 1.0, pinned: false}
   commodities_raw:        {from: commodity, confidence: 1.0, pinned: false}
   commodity_codes:        {from: commodity, op: split, sep: ",", confidence: 0.7, pinned: false}  # names, upper-cased by the transform
-  lon:                    {from: _lon, op: float, confidence: 1.0, pinned: false}
-  lat:                    {from: _lat, op: float, confidence: 1.0, pinned: false}
+  lon:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
+  lat:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
 constants:
   coord_crs_src: EPSG:4283
-maps:
-  status:   # the source gives a site class, not a status: every value is UNKNOWN
-    mineralized zone: UNKNOWN
-    deposit: UNKNOWN
-    project: UNKNOWN

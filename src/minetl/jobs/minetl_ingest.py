@@ -217,7 +217,7 @@ def _raw(catalog: Path, source_id: str) -> dict[str, Any]:
     raise ChangedShapeError(f"no catalogue entry for {source_id}")
 
 
-EXTRACTORS: dict[str, Extractor] = {"arcgis": _registry, "file": _file}
+EXTRACTORS: dict[str, Extractor] = {"arcgis": _registry, "wfs": _registry, "file": _file}
 
 
 def _minocc(ctx: IngestContext, source_ids: Sequence[str]) -> tuple[Outcome, str | None]:

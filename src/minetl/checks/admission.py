@@ -36,6 +36,7 @@ class AdmissionInputs(BaseModel):
     max_row_drop: float = 0.10
     min_in_bbox: float = 0.99
     count_mismatch_reason: str | None = None
+    repeated_native_ids_reason: str | None = None  # why the publisher serves one key on more than one row
 
 
 def code_of(finding: Finding) -> str:
@@ -85,6 +86,8 @@ def _duplicate_native_id(i: AdmissionInputs) -> tuple[Level, str]:
 def _repeated_native_id(i: AdmissionInputs) -> tuple[Level, str]:
     if i.repeated_native_ids == 0:
         return Level.PASS, ""
+    if i.repeated_native_ids_reason:
+        return Level.WARN, f"{i.repeated_native_ids} rows repeat a native id; accepted: {i.repeated_native_ids_reason}"
     return Level.FAIL, f"{i.repeated_native_ids} rows repeat a native id the catalogue says is unique"
 
 

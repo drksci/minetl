@@ -1,0 +1,700 @@
+{
+"type":"FeatureCollection",
+"features":[
+{
+"type":"Feature",
+"id":"MineralDeposits.333286",
+"geometry":{
+"type":"Point",
+"coordinates":[
+147.0912,
+-36.1154
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333286,
+"DEPOSIT_NAME":"Bethanga",
+"SYNONYMS":null,
+"STATE":"VIC",
+"LONG_GDA94":147.0912,
+"LAT_GDA94":-36.1154,
+"ACCURACY_M":100,
+"OPERATING_STATUS":"historic mine",
+"COMMODITY_CODES":"Au, Cu",
+"COMMODITY_NAMES":"Gold, Copper",
+"COMPANIES":null,
+"COMPANY_WEBSITES":null,
+"PROVINCES":"Lachlan Orogen, Lachlan Orogen, Adelong Gold Metallogenic Province",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":null,
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":null,
+"DEPOSIT_GROUP":null,
+"DEPOSIT_TYPE":null
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333287",
+"geometry":{
+"type":"Point",
+"coordinates":[
+125.968,
+-18.7109
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333287,
+"DEPOSIT_NAME":"Cadjebut",
+"SYNONYMS":"East Pillara, Pinnacles",
+"STATE":"WA",
+"LONG_GDA94":125.968,
+"LAT_GDA94":-18.7109,
+"ACCURACY_M":10,
+"OPERATING_STATUS":"historic mine",
+"COMMODITY_CODES":"Zn, Pb, Ag",
+"COMMODITY_NAMES":"Zinc, Lead, Silver",
+"COMPANIES":"Meridian Minerals Ltd",
+"COMPANY_WEBSITES":"http://www.meridianminerals.com.au/",
+"PROVINCES":"Canning Basin, Lennard Shelf",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":"Environment: Basin hydrothermal, Group: Mississippi Valley-type (MVT), Type: MVT zinc-lead",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Basin hydrothermal",
+"DEPOSIT_GROUP":"Mississippi Valley-type (MVT)",
+"DEPOSIT_TYPE":"MVT zinc-lead"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333288",
+"geometry":{
+"type":"Point",
+"coordinates":[
+140.6624,
+-31.741
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333288,
+"DEPOSIT_NAME":"Honeymoon",
+"SYNONYMS":null,
+"STATE":"SA",
+"LONG_GDA94":140.6624,
+"LAT_GDA94":-31.741,
+"ACCURACY_M":50,
+"OPERATING_STATUS":"operating mine",
+"COMMODITY_CODES":"U, (U3O8)",
+"COMMODITY_NAMES":"Uranium, (Uranium oxide)",
+"COMPANIES":"Boss Resources Ltd",
+"COMPANY_WEBSITES":"http://bossresources.com.au/",
+"PROVINCES":"Lake Eyre Basin, Callabonna Sub-basin",
+"GEOLOGIC_AGE":"Cenozoic",
+"DEPOSIT_MODEL":"Environment: Infiltrational, Group: Uranium, Type: Sandstone uranium",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Infiltrational",
+"DEPOSIT_GROUP":"Uranium",
+"DEPOSIT_TYPE":"Sandstone uranium"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333289",
+"geometry":{
+"type":"Point",
+"coordinates":[
+118.1386,
+-22.6355
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333289,
+"DEPOSIT_NAME":"Hamersley Iron - Marandoo",
+"SYNONYMS":null,
+"STATE":"WA",
+"LONG_GDA94":118.1386,
+"LAT_GDA94":-22.6355,
+"ACCURACY_M":100,
+"OPERATING_STATUS":"operating mine",
+"COMMODITY_CODES":"Fe, FeOre",
+"COMMODITY_NAMES":"Iron, Iron ore",
+"COMPANIES":"Rio Tinto Limited, HIsmelt",
+"COMPANY_WEBSITES":"http://www.riotinto.com.au/, http://www.hismelt.com.au",
+"PROVINCES":"Hamersley Basin",
+"GEOLOGIC_AGE":"Archean",
+"DEPOSIT_MODEL":null,
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":null,
+"DEPOSIT_GROUP":null,
+"DEPOSIT_TYPE":null
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333293",
+"geometry":{
+"type":"Point",
+"coordinates":[
+133.92,
+-23.8771
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333293,
+"DEPOSIT_NAME":"Pamela",
+"SYNONYMS":null,
+"STATE":"NT",
+"LONG_GDA94":133.92,
+"LAT_GDA94":-23.8771,
+"ACCURACY_M":2000,
+"OPERATING_STATUS":"mineral deposit",
+"COMMODITY_CODES":"U",
+"COMMODITY_NAMES":"Uranium",
+"COMPANIES":null,
+"COMPANY_WEBSITES":null,
+"PROVINCES":"Amadeus Basin",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":null,
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":null,
+"DEPOSIT_GROUP":null,
+"DEPOSIT_TYPE":null
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333296",
+"geometry":{
+"type":"Point",
+"coordinates":[
+117.8306,
+-20.8437
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333296,
+"DEPOSIT_NAME":"Whim Creek",
+"SYNONYMS":null,
+"STATE":"WA",
+"LONG_GDA94":117.8306,
+"LAT_GDA94":-20.8437,
+"ACCURACY_M":100,
+"OPERATING_STATUS":"definitive feasibility",
+"COMMODITY_CODES":"Cu, Zn, (Pb, Ag, Au)",
+"COMMODITY_NAMES":"Copper, Zinc, (Lead, Silver, Gold)",
+"COMPANIES":"ANAX Metals Limited",
+"COMPANY_WEBSITES":"https://anaxmetals.com.au/",
+"PROVINCES":"Pilbara Craton, Mons Cupri Base Metal Metallogenic Province",
+"GEOLOGIC_AGE":"Archean",
+"DEPOSIT_MODEL":"Environment: Volcanic basin hydrothermal, Group: Volcanogenic massive sulfide (VMS), Type: Bimodal felsic VMS",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Volcanic basin hydrothermal",
+"DEPOSIT_GROUP":"Volcanogenic massive sulfide (VMS)",
+"DEPOSIT_TYPE":"Bimodal felsic VMS"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333298",
+"geometry":{
+"type":"Point",
+"coordinates":[
+116.8861,
+-20.9168
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333298,
+"DEPOSIT_NAME":"Mount Sholl",
+"SYNONYMS":null,
+"STATE":"WA",
+"LONG_GDA94":116.8861,
+"LAT_GDA94":-20.9168,
+"ACCURACY_M":2000,
+"OPERATING_STATUS":"mineral deposit",
+"COMMODITY_CODES":"Ni, Cu, PGE, Pd, Pt, Co, Ir",
+"COMMODITY_NAMES":"Nickel, Copper, Platinum group elements, Palladium, Platinum, Cobalt, Iridium",
+"COMPANIES":"Raiden Resources Ltd, First Quantum Minerals",
+"COMPANY_WEBSITES":"https://raidenresources.com.au/, http://www.first-quantum.com",
+"PROVINCES":"Pilbara Craton",
+"GEOLOGIC_AGE":"Archean",
+"DEPOSIT_MODEL":"Environment: Magmatic, Group: Ultramafic and (or) mafic intrusion, Type: U-M intrusion nickel-copper-PGE",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Magmatic",
+"DEPOSIT_GROUP":"Ultramafic and (or) mafic intrusion",
+"DEPOSIT_TYPE":"U-M intrusion nickel-copper-PGE"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333301",
+"geometry":{
+"type":"Point",
+"coordinates":[
+146.0678,
+-20.4095
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333301,
+"DEPOSIT_NAME":"Liontown",
+"SYNONYMS":"Mt Windsor, Ravenswood Consolidated",
+"STATE":"QLD",
+"LONG_GDA94":146.0678,
+"LAT_GDA94":-20.4095,
+"ACCURACY_M":500,
+"OPERATING_STATUS":"scoping",
+"COMMODITY_CODES":"Zn, Au, Pb, Cu, (Ag)",
+"COMMODITY_NAMES":"Zinc, Gold, Lead, Copper, (Silver)",
+"COMPANIES":"Sunshine Metals Ltd",
+"COMPANY_WEBSITES":"https://shnmetals.com.au/",
+"PROVINCES":"Charters Towers Province, Lolworth-Ravenswood Block, Thalanga Base Metal Metallogenic Province, Thalanga Province",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":"Environment: Volcanic basin hydrothermal, Group: Volcanogenic massive sulfide (VMS), Type: Bimodal felsic VMS",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Volcanic basin hydrothermal",
+"DEPOSIT_GROUP":"Volcanogenic massive sulfide (VMS)",
+"DEPOSIT_TYPE":"Bimodal felsic VMS"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333311",
+"geometry":{
+"type":"Point",
+"coordinates":[
+136.33,
+-19.8971
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333311,
+"DEPOSIT_NAME":"Wonarah",
+"SYNONYMS":null,
+"STATE":"NT",
+"LONG_GDA94":136.33,
+"LAT_GDA94":-19.8971,
+"ACCURACY_M":2000,
+"OPERATING_STATUS":"under development",
+"COMMODITY_CODES":"Phos, (P2O5)",
+"COMMODITY_NAMES":"Phosphate, (Phosphorus oxide)",
+"COMPANIES":"Minemakers Ltd (MAK)",
+"COMPANY_WEBSITES":"http://www.minemakers.com.au",
+"PROVINCES":"Georgina Basin",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":"Environment: Basin chemical, Group: Phosphorite, Type: Phosphorite",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Basin chemical",
+"DEPOSIT_GROUP":"Phosphorite",
+"DEPOSIT_TYPE":"Phosphorite"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333323",
+"geometry":{
+"type":"Point",
+"coordinates":[
+120.6619,
+-30.495
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333323,
+"DEPOSIT_NAME":"Iguana (South Ida Shear)",
+"SYNONYMS":"Lady Ida Project",
+"STATE":"WA",
+"LONG_GDA94":120.6619,
+"LAT_GDA94":-30.495,
+"ACCURACY_M":500,
+"OPERATING_STATUS":"pre-feasibility",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"COMPANIES":"Geoda Pty Ltd, Lamerton Pty Ltd, Beacon Minerals Limited",
+"COMPANY_WEBSITES":"https://minedex.dmirs.wa.gov.au/Web/owners/details/15d9da9a-f1c4-40a0-afac-759e26a967bb, https://minedex.dmirs.wa.gov.au/Web/owners/details/c91d6866-d928-428c-b147-c72fa2496c04, http://www.beaconminerals.com/",
+"PROVINCES":"Yilgarn Craton, Eastern Goldfields Province",
+"GEOLOGIC_AGE":"Archean",
+"DEPOSIT_MODEL":null,
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":null,
+"DEPOSIT_GROUP":null,
+"DEPOSIT_TYPE":null
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333327",
+"geometry":{
+"type":"Point",
+"coordinates":[
+122.4996,
+-29.4585
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333327,
+"DEPOSIT_NAME":"Blue Peter",
+"SYNONYMS":"Kangaroo Bore",
+"STATE":"WA",
+"LONG_GDA94":122.4996,
+"LAT_GDA94":-29.4585,
+"ACCURACY_M":5,
+"OPERATING_STATUS":"care and maintenance",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"COMPANIES":"Legacy Iron Ore Limited",
+"COMPANY_WEBSITES":"http://www.legacyiron.com.au/projects/australian-projects/",
+"PROVINCES":"Yilgarn Craton",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":"Environment: Metamorphic hydrothermal, Group: Orogenic, Type: Epizonal orogenic gold",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Metamorphic hydrothermal",
+"DEPOSIT_GROUP":"Orogenic",
+"DEPOSIT_TYPE":"Epizonal orogenic gold"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333334",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.9777,
+-32.8964
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333334,
+"DEPOSIT_NAME":"Charbon",
+"SYNONYMS":null,
+"STATE":"NSW",
+"LONG_GDA94":149.9777,
+"LAT_GDA94":-32.8964,
+"ACCURACY_M":500,
+"OPERATING_STATUS":"closed",
+"COMMODITY_CODES":"Cbl",
+"COMMODITY_NAMES":"Coal - black",
+"COMPANIES":"SK Holdings Co. Ltd, Banpu Public Company Limited",
+"COMPANY_WEBSITES":"http://www.hc.sk.co.kr/en/, http://www.banpu.com/en_index.php",
+"PROVINCES":"Sydney Basin",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":null,
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":null,
+"DEPOSIT_GROUP":null,
+"DEPOSIT_TYPE":null
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333337",
+"geometry":{
+"type":"Point",
+"coordinates":[
+122.5793,
+-31.2239
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333337,
+"DEPOSIT_NAME":"French Kiss",
+"SYNONYMS":"Aldiss Project, French Kiss Project",
+"STATE":"WA",
+"LONG_GDA94":122.5793,
+"LAT_GDA94":-31.2239,
+"ACCURACY_M":20,
+"OPERATING_STATUS":"care and maintenance",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"COMPANIES":"Genesis Minerals Ltd",
+"COMPANY_WEBSITES":"http://www.genesisminerals.com.au",
+"PROVINCES":"Yilgarn Craton, Eastern Goldfields Province",
+"GEOLOGIC_AGE":"Archean",
+"DEPOSIT_MODEL":"Environment: Metamorphic hydrothermal, Group: Orogenic, Type: Epizonal orogenic gold",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Metamorphic hydrothermal",
+"DEPOSIT_GROUP":"Orogenic",
+"DEPOSIT_TYPE":"Epizonal orogenic gold"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333360",
+"geometry":{
+"type":"Point",
+"coordinates":[
+150.72,
+-34.1669
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333360,
+"DEPOSIT_NAME":"Tower",
+"SYNONYMS":null,
+"STATE":"NSW",
+"LONG_GDA94":150.72,
+"LAT_GDA94":-34.1669,
+"ACCURACY_M":500,
+"OPERATING_STATUS":"closed",
+"COMMODITY_CODES":"Cbl",
+"COMMODITY_NAMES":"Coal - black",
+"COMPANIES":"Illawarra Coal",
+"COMPANY_WEBSITES":"http://www.illawarracoal.com",
+"PROVINCES":"Sydney Basin",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":null,
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":null,
+"DEPOSIT_GROUP":null,
+"DEPOSIT_TYPE":null
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333379",
+"geometry":{
+"type":"Point",
+"coordinates":[
+130.7947,
+-12.67
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333379,
+"DEPOSIT_NAME":"Bynoe",
+"SYNONYMS":"Finniss River",
+"STATE":"NT",
+"LONG_GDA94":130.7947,
+"LAT_GDA94":-12.67,
+"ACCURACY_M":100,
+"OPERATING_STATUS":"pre-feasibility",
+"COMMODITY_CODES":"Sn, Ta2O5, SnO2, Ta",
+"COMMODITY_NAMES":"Tin, Tantalum pentoxide, Tin oxide/cassiterite, Tantalum",
+"COMPANIES":"Lithium Plus Minerals Ltd",
+"COMPANY_WEBSITES":"http://www.lithiumplus.com.au/",
+"PROVINCES":"Pine Creek Orogen",
+"GEOLOGIC_AGE":"Proterozoic",
+"DEPOSIT_MODEL":"Environment: Magmatic, Group: Pegmatite, Type: LCT pegmatite",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Magmatic",
+"DEPOSIT_GROUP":"Pegmatite",
+"DEPOSIT_TYPE":"LCT pegmatite"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333403",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.2672,
+-33.2613
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333403,
+"DEPOSIT_NAME":"Lewis Ponds",
+"SYNONYMS":null,
+"STATE":"NSW",
+"LONG_GDA94":149.2672,
+"LAT_GDA94":-33.2613,
+"ACCURACY_M":2000,
+"OPERATING_STATUS":"scoping",
+"COMMODITY_CODES":"Cu, Au, Pb, Ag, Zn",
+"COMMODITY_NAMES":"Copper, Gold, Lead, Silver, Zinc",
+"COMPANIES":"TriAusMin Limited, Orbit Resources Limited",
+"COMPANY_WEBSITES":"http://www.triausmin.com/, https://orbitresources.au/",
+"PROVINCES":"Lachlan Orogen, Lachlan Orogen, Hill End - Ngunnawal Province, Woodlawn Base Metal Metallogenic Province",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":"Environment: Volcanic basin hydrothermal, Group: Volcanogenic massive sulfide (VMS), Type: Felsic-siliciclastic VMS",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Volcanic basin hydrothermal",
+"DEPOSIT_GROUP":"Volcanogenic massive sulfide (VMS)",
+"DEPOSIT_TYPE":"Felsic-siliciclastic VMS"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333525",
+"geometry":{
+"type":"Point",
+"coordinates":[
+117.7045,
+-20.7571
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333525,
+"DEPOSIT_NAME":"Salt Creek",
+"SYNONYMS":null,
+"STATE":"WA",
+"LONG_GDA94":117.7045,
+"LAT_GDA94":-20.7571,
+"ACCURACY_M":999,
+"OPERATING_STATUS":"definitive feasibility",
+"COMMODITY_CODES":"Cu, Zn, Pb, (Ag, Au)",
+"COMMODITY_NAMES":"Copper, Zinc, Lead, (Silver, Gold)",
+"COMPANIES":"Develop Global Ltd, ANAX Metals Limited",
+"COMPANY_WEBSITES":"https://develop.com.au/, https://anaxmetals.com.au/",
+"PROVINCES":"Pilbara Craton, Plumridge Lakes Chromium (prospective) Metallogenic Province",
+"GEOLOGIC_AGE":"Archean",
+"DEPOSIT_MODEL":"Environment: Volcanic basin hydrothermal, Group: Volcanogenic massive sulfide (VMS), Type: Bimodal-mafic VMS",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Volcanic basin hydrothermal",
+"DEPOSIT_GROUP":"Volcanogenic massive sulfide (VMS)",
+"DEPOSIT_TYPE":"Bimodal-mafic VMS"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333708",
+"geometry":{
+"type":"Point",
+"coordinates":[
+121.2546,
+-30.3269
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333708,
+"DEPOSIT_NAME":"Eureka - Bardoc",
+"SYNONYMS":null,
+"STATE":"WA",
+"LONG_GDA94":121.2546,
+"LAT_GDA94":-30.3269,
+"ACCURACY_M":2000,
+"OPERATING_STATUS":"under development",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"COMPANIES":"Javelin Minerals Limited",
+"COMPANY_WEBSITES":"http://www.javelinminerals.com.au",
+"PROVINCES":"Yilgarn Craton, Eastern Goldfields Province, Norseman-Wiluna Belt",
+"GEOLOGIC_AGE":"Archean",
+"DEPOSIT_MODEL":null,
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":null,
+"DEPOSIT_GROUP":null,
+"DEPOSIT_TYPE":null
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.333913",
+"geometry":{
+"type":"Point",
+"coordinates":[
+144.9555,
+-19.0254
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":333913,
+"DEPOSIT_NAME":"Lucknow",
+"SYNONYMS":null,
+"STATE":"QLD",
+"LONG_GDA94":144.9555,
+"LAT_GDA94":-19.0254,
+"ACCURACY_M":100,
+"OPERATING_STATUS":"bankable feasibility",
+"COMMODITY_CODES":"Ni, Co, Sc",
+"COMMODITY_NAMES":"Nickel, Cobalt, Scandium",
+"COMPANIES":"Australian Mines Ltd",
+"COMPANY_WEBSITES":"https://australianmines.com.au/",
+"PROVINCES":"Thomson Orogen",
+"GEOLOGIC_AGE":"Cenozoic",
+"DEPOSIT_MODEL":"Environment: Supergene, Group: Laterite, Type: Laterite nickel",
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":"Supergene",
+"DEPOSIT_GROUP":"Laterite",
+"DEPOSIT_TYPE":"Laterite nickel"
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.334118",
+"geometry":{
+"type":"Point",
+"coordinates":[
+148.9147,
+-23.6326
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":334118,
+"DEPOSIT_NAME":"Minyango",
+"SYNONYMS":null,
+"STATE":"QLD",
+"LONG_GDA94":148.9147,
+"LAT_GDA94":-23.6326,
+"ACCURACY_M":999,
+"OPERATING_STATUS":"feasibility",
+"COMMODITY_CODES":"Cbl",
+"COMMODITY_NAMES":"Coal - black",
+"COMPANIES":"QCoal Pty Ltd, Bounty Mining Limited, Caledon Resources plc",
+"COMPANY_WEBSITES":"http://qcoal.com.au/, http://www.bounty.com.au/, http://www.caledonresources.com",
+"PROVINCES":"Bowen Basin",
+"GEOLOGIC_AGE":null,
+"DEPOSIT_MODEL":null,
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":null,
+"DEPOSIT_GROUP":null,
+"DEPOSIT_TYPE":null
+}
+},
+{
+"type":"Feature",
+"id":"MineralDeposits.334156",
+"geometry":{
+"type":"Point",
+"coordinates":[
+120.1964,
+-33.6818
+]
+},
+"geometry_name":"DEPOSIT_LOCATION",
+"properties":{
+"ENO":334156,
+"DEPOSIT_NAME":"Harbour View",
+"SYNONYMS":"Great Southern Project, Harbour View - Kundip",
+"STATE":"WA",
+"LONG_GDA94":120.1964,
+"LAT_GDA94":-33.6818,
+"ACCURACY_M":500,
+"OPERATING_STATUS":"feasibility",
+"COMMODITY_CODES":"Au, Ag, Cu",
+"COMMODITY_NAMES":"Gold, Silver, Copper",
+"COMPANIES":"Medallion Metals Limited",
+"COMPANY_WEBSITES":null,
+"PROVINCES":"Yilgarn Craton, Southern Cross Province",
+"GEOLOGIC_AGE":"Archean",
+"DEPOSIT_MODEL":null,
+"LINKED_FILES":"N",
+"DEPOSIT_ENVIRONMENT":null,
+"DEPOSIT_GROUP":null,
+"DEPOSIT_TYPE":null
+}
+}
+],
+"numberMatched":21,
+"numberReturned":21
+}

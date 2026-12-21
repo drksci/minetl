@@ -1,0 +1,15 @@
+# Source -> silver mapping for au_vic_former_mining (Victoria, former mining and quarrying features on Crown land, FMQF).
+# Profiled 2026-12-22 on a sample. A feature entity (workings, never a site): `feattype` and `featgrp` are kept raw; the layer
+# gives no operating status. `sitename` is blank where the feature was found by LiDAR.
+source_id: au_vic_former_mining
+mapping_version: 1
+fields:
+  name:                   {from: sitename, confidence: 1.0, pinned: false}
+  feature_type_raw:       {from: feattype, confidence: 1.0, pinned: false}
+  feature_group_raw:      {from: featgrp, confidence: 1.0, pinned: false}
+  commodities_raw:        {from: commodity, confidence: 1.0, pinned: false}
+  description:            {from: descript, confidence: 0.8, pinned: false}
+  lon:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
+  lat:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
+constants:
+  coord_crs_src: EPSG:7844

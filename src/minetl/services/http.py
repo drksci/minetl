@@ -12,7 +12,7 @@ so a connector does not have to:
 
 Errors once the retries are spent: `TransientError`, `RefusedError` (401, 403, 451: climb the access ladder,
 never call a source blocked untried), `UpstreamError` (any other status). TLS is always verified; D70's one
-pinned host (Northern Territory) is not needed by any source yet and is added by the slice that needs it.
+pinned host (Northern Territory) completes its chain from `config.host_ca`, an intermediate trusted for that host only.
 The User-Agent names the project and its repository, nothing personal.
 """
 
@@ -144,6 +144,21 @@ class Client:
         self._last: dict[str, float] = {}
         self._guard = threading.Lock()
         self._stats: dict[str, dict[str, int]] = {}
+        self._contexts: dict[str, ssl.SSLContext] = {}
+
+    def _open(self, req: urllib.request.Request, host: str) -> AbstractContextManager[_Reply]:
+        """The opener; a host with a pinned intermediate (D70) verifies against it as well as the system roots."""
+        pem = self.config.host_ca.get(host)
+        if pem is None or self._opener is not _urlopen:
+            return self._opener(req, self.timeout)
+        if host not in self._contexts:
+            context = ssl.create_default_context()
+            context.load_verify_locations(cafile=pem)
+            self._contexts[host] = context
+        return cast(
+            "AbstractContextManager[_Reply]",
+            urllib.request.urlopen(req, timeout=self.timeout, context=self._contexts[host]),
+        )
 
     def stats(self) -> Mapping[str, HostStats]:
         with self._guard:
@@ -310,9 +325,9 @@ class Client:
                 if wait > 0:
                     self._sleep(wait)
                 try:
-                    with self._opener(
+                    with self._open(
                         urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method),
-                        self.timeout,
+                        host,
                     ) as reply:
                         body = reply.read() if max_bytes is None else reply.read(max_bytes + 1)
                         if max_bytes is not None and len(body) > max_bytes:

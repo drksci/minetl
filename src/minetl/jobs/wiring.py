@@ -70,7 +70,8 @@ def hf_token() -> str:
 
 
 def load_fetch_config(catalog: Path) -> FetchConfig:
-    return FetchConfig.model_validate(yaml.safe_load((catalog / "minetl" / "fetch.yaml").read_text()))
+    config = FetchConfig.model_validate(yaml.safe_load((catalog / "minetl" / "fetch.yaml").read_text()))
+    return config.model_copy(update={"host_ca": {h: str(catalog / "certs" / f) for h, f in config.host_ca.items()}})
 
 
 def wire(

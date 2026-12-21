@@ -1,0 +1,153 @@
+{
+"type":"FeatureCollection",
+"features":[
+{
+"type":"Feature",
+"id":"ga.erl.mineraloccurrenceview.1009004",
+"geometry":{
+"type":"Point",
+"coordinates":[
+138.987,
+-34.36
+]
+},
+"properties":{
+"@featureType":"MineralOccurrenceView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineraloccurrenceview/1009004",
+"name":"Tom\u2019s Phosphate Quarry",
+"mineralOccurrenceType":"project",
+"commodity":"Phosphate, Phosphorus oxide",
+"mineName":"Tom\u2019s Phosphate Quarry",
+"observationMethod":"http://resource.geosciml.org/classifier/cgi/mineral-occurrence-type/project",
+"source":" metres",
+"mineralOccurrenceType_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/phosphate-rock",
+"mine_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1009004",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mineraloccurrence/1009004"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineraloccurrenceview.1009005",
+"geometry":{
+"type":"Point",
+"coordinates":[
+138.5625,
+-32.9588
+]
+},
+"properties":{
+"@featureType":"MineralOccurrenceView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineraloccurrenceview/1009005",
+"name":"Catford\u2019s Cut Phosphate Mine",
+"mineralOccurrenceType":"project",
+"commodity":"Phosphate, Phosphorus oxide",
+"mineName":"Catford\u2019s Cut Phosphate Mine",
+"observationMethod":"http://resource.geosciml.org/classifier/cgi/mineral-occurrence-type/project",
+"source":" metres",
+"mineralOccurrenceType_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/phosphate-rock",
+"mine_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1009005",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mineraloccurrence/1009005"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineraloccurrenceview.1009015",
+"geometry":{
+"type":"Point",
+"coordinates":[
+-130.6,
+61.4667
+]
+},
+"properties":{
+"@featureType":"MineralOccurrenceView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineraloccurrenceview/1009015",
+"name":"ABM",
+"mineralOccurrenceType":"deposit",
+"commodity":"Zinc, Copper, Lead, Gold, Silver",
+"mineralDepositModel":"Bimodal felsic VMS",
+"observationMethod":"http://resource.geosciml.org/classifier/cgi/mineral-occurrence-type/deposit",
+"source":"2000 metres",
+"mineralOccurrenceType_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/zinc",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mineraloccurrence/1009015"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineraloccurrenceview.1009016",
+"geometry":{
+"type":"Point",
+"coordinates":[
+107.2833,
+26.3978
+]
+},
+"properties":{
+"@featureType":"MineralOccurrenceView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineraloccurrenceview/1009016",
+"name":"Banbianjie",
+"mineralOccurrenceType":"deposit",
+"commodity":null,
+"mineralDepositModel":"MVT zinc-lead",
+"observationMethod":"http://resource.geosciml.org/classifier/cgi/mineral-occurrence-type/deposit",
+"source":"2000 metres",
+"mineralOccurrenceType_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/zinc",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mineraloccurrence/1009016"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineraloccurrenceview.1012881",
+"geometry":{
+"type":"Point",
+"coordinates":[
+115.6932,
+-29.5848
+]
+},
+"properties":{
+"@featureType":"MineralOccurrenceView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineraloccurrenceview/1012881",
+"name":"Thomas",
+"mineralOccurrenceType":"mineralized zone",
+"commodity":"Titanium dioxide",
+"observationMethod":"http://resource.geosciml.org/classifier/cgi/mineral-occurrence-type/mineralized-zone",
+"positionalAccuracy":"State or NT agency supplied location, method unknown",
+"source":" metres",
+"mineralOccurrenceType_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/titanium-dioxide ",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mineraloccurrence/1012881"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineraloccurrenceview.1014381",
+"geometry":{
+"type":"Point",
+"coordinates":[
+115.6669,
+-29.4759
+]
+},
+"properties":{
+"@featureType":"MineralOccurrenceView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineraloccurrenceview/1014381",
+"name":"Cosgrove",
+"mineralOccurrenceType":"mineralized zone",
+"commodity":"Titanium dioxide",
+"observationMethod":"http://resource.geosciml.org/classifier/cgi/mineral-occurrence-type/mineralized-zone",
+"positionalAccuracy":"State or NT agency supplied location, method unknown",
+"source":" metres",
+"mineralOccurrenceType_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/titanium-dioxide ",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mineraloccurrence/1014381"
+}
+}
+],
+"numberMatched":6,
+"numberReturned":6
+}

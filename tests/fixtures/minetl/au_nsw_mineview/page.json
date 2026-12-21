@@ -1,0 +1,337 @@
+{
+"type":"FeatureCollection",
+"features":[
+{
+"type":"Feature",
+"id":"erl.mineview.101027",
+"geometry":{
+"type":"Point",
+"coordinates":[
+147.651,
+-34.7617
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101027",
+"name":"Dobroyde Prospect",
+"status":"never worked",
+"observationMethod":"50K",
+"positionalAccuracy":"50",
+"source":"publication",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/retention",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101027"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101028",
+"geometry":{
+"type":"Point",
+"coordinates":[
+147.459,
+-34.3258
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101028",
+"name":"Gidginbung Mine",
+"status":"closed",
+"observationMethod":"GPSG94",
+"positionalAccuracy":"50",
+"source":"company report",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/closed",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101028"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101030",
+"geometry":{
+"type":"Point",
+"coordinates":[
+147.334,
+-34.0465
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101030",
+"name":"Yiddah Prospect",
+"status":"identified prospect",
+"observationMethod":"50K",
+"positionalAccuracy":"50",
+"source":"company report",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/retention",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101030"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101050",
+"geometry":{
+"type":"Point",
+"coordinates":[
+147.47,
+-32.692
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101050",
+"name":"Owendale North residual Pt-Cu-Ni-Co prospect",
+"status":"identified prospect",
+"observationMethod":"50K",
+"positionalAccuracy":"200",
+"source":"company report",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/retention",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101050"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101053",
+"geometry":{
+"type":"Point",
+"coordinates":[
+150.049,
+-33.1124
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101053",
+"name":"Airly Mountain Deep Lead",
+"status":"closed",
+"observationMethod":"250K",
+"positionalAccuracy":"250",
+"source":"publication",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/closed",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101053"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101149",
+"geometry":{
+"type":"Point",
+"coordinates":[
+148.051,
+-34.1764
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101149",
+"name":"Thuddungra Magnesite Mine",
+"status":"operating continuously",
+"observationMethod":"GISLYR",
+"positionalAccuracy":"25",
+"source":"company report",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/operating-continuously",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101149"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101159",
+"geometry":{
+"type":"Point",
+"coordinates":[
+147.049,
+-34.4949
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101159",
+"name":"Walleroobie Quarry",
+"status":"operating continuously",
+"observationMethod":"GISLYR",
+"positionalAccuracy":"50",
+"source":"publication",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/operating-continuously",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101159"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101165",
+"geometry":{
+"type":"Point",
+"coordinates":[
+147.546,
+-34.4575
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101165",
+"name":"Mother Shipton Reefs",
+"status":null,
+"observationMethod":"GRDSVY",
+"positionalAccuracy":"50",
+"source":"publication",
+"status_uri":null,
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101165"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101220",
+"geometry":{
+"type":"Point",
+"coordinates":[
+147.964,
+-34.558
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101220",
+"name":"Bauloora Mine",
+"status":null,
+"observationMethod":"GPSA66",
+"positionalAccuracy":"50",
+"source":"field checked",
+"status_uri":null,
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101220"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101226",
+"geometry":{
+"type":"Point",
+"coordinates":[
+148.145,
+-34.6463
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101226",
+"name":"Cullinga Manganese Workings",
+"status":"never worked",
+"observationMethod":"100K",
+"positionalAccuracy":"250",
+"source":"publication",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/retention",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101226"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101228",
+"geometry":{
+"type":"Point",
+"coordinates":[
+148.18,
+-34.664
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101228",
+"name":"Democrat Mine",
+"status":"care and maintenance",
+"observationMethod":"100K",
+"positionalAccuracy":"250",
+"source":"publication",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/care-and-maintenance",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101228"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.101664",
+"geometry":{
+"type":"Point",
+"coordinates":[
+146.87,
+-31.2587
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/101664",
+"name":"Girilambone Cu Mine (Murrawombie)",
+"status":"care and maintenance",
+"observationMethod":"GISLYR",
+"positionalAccuracy":"25",
+"source":"publication",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/care-and-maintenance",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/101664"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.102352",
+"geometry":{
+"type":"Point",
+"coordinates":[
+148.054,
+-32.9787
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/102352",
+"name":"Wilsons Blue Metal Quarry",
+"status":"operating intermittently",
+"observationMethod":"50K",
+"positionalAccuracy":"50",
+"source":"publication",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/operating-intermittently",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/102352"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.102358",
+"geometry":{
+"type":"Point",
+"coordinates":[
+148.048,
+-32.9253
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/102358",
+"name":"Endeavour 48",
+"status":"pending approval",
+"observationMethod":"50K",
+"positionalAccuracy":"50",
+"source":"company report",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/pending-approval",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/102358"
+}
+},
+{
+"type":"Feature",
+"id":"erl.mineview.103394",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.587,
+-32.6342
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/erl/mineview/103394",
+"name":"Mudgee South Clay Pit",
+"status":"operating intermittently",
+"observationMethod":"25K",
+"positionalAccuracy":"100",
+"source":"documented",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/operating-intermittently",
+"specification_uri":"http://gs.geoscience.nsw.gov.au/resource/feature/gsnsw/mine/103394"
+}
+}
+],
+"numberMatched":15,
+"numberReturned":15
+}

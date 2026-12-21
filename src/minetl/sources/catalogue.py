@@ -32,6 +32,9 @@ class Admission(BaseModel):
     min_in_bbox: float = 0.99
     min_in_bbox_reason: str | None = None  # why a lower `min_in_bbox` is right for this source
     count_mismatch_reason: str | None = None
+    repeated_native_ids_reason: str | None = (
+        None  # the publisher serves a key on more than one row, and says why it is kept
+    )
     native_id_unique: Literal["table", "source"] = "table"  # the key is unique within a table, or across all of them
 
 

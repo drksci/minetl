@@ -16,8 +16,8 @@ fields:
   # WA's own commodity codes, comma-separated ("Au, Ag"; "Gvl" gravel). Some are formulas
   # (SnO2, H2O: 1,003 of the parts), which `codes` would cut to "SNO", so plain `split`.
   commodity_codes:        {from: site_commo, op: split, sep: ",", confidence: 0.8, pinned: false}
-  lon:                    {from: _lon, confidence: 1.0, pinned: false}
-  lat:                    {from: _lat, confidence: 1.0, pinned: false}
+  lon:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
+  lat:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
 constants:
   coord_crs_src: EPSG:4283
 maps:
