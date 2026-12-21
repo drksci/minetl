@@ -1,0 +1,69 @@
+# Enrichment subsources (planned): catalog/enrich/sources/<iso2>.yaml; xx = global.
+# role: enrichment; stream is one of documents|plans|imagery|terrain|tenure|history|hazards.
+# verified: true only after a plain request succeeded on 2026-12-21. link_only: true = terms forbid copying.
+
+za_sahris:
+  title: South African Heritage Resources Information System
+  publisher: South African Heritage Resources Agency
+  country: ZA
+  url: "https://sahris.sahra.org.za/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Heritage sites incl. historic mines.
+za_ngi_aerial:
+  title: "Chief Directorate: National Geo-spatial Information"
+  publisher: "CD:NGI"
+  country: ZA
+  url: "https://www.ngi.gov.za/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Historic aerial photography; commercial.
+  link_only: true
+za_cgs_library:
+  title: CGS data catalogue and library
+  publisher: Council for Geoscience
+  country: ZA
+  url: "https://www.geoscience.org.za/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mine plans and borehole records; contact data@geoscience.org.za."
+za_sansa:
+  title: SANSA earth observation
+  publisher: South African National Space Agency
+  country: ZA
+  url: "https://www.sansa.org.za/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: SPOT national mosaics; terms unknown.

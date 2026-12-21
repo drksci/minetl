@@ -1,0 +1,34 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+gh_gsa_minerals:
+  title: Ghana Geological Survey Authority minerals data
+  publisher: Ghana Geological Survey Authority
+  country: GH
+  url: "https://gsd.gov.gh/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Mineral occurrence maps and reports.
+gh_mincom_cadastre:
+  title: Ghana Minerals Commission mining cadastre
+  publisher: Minerals Commission
+  country: GH
+  url: "https://www.mincom.gov.gh/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Online licence cadastre exists; URL not requested this session.

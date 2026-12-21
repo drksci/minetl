@@ -1,0 +1,20 @@
+# Enrichment subsources (planned): catalog/enrich/sources/<iso2>.yaml; xx = global.
+# role: enrichment; stream is one of documents|plans|imagery|terrain|tenure|history|hazards.
+# verified: true only after a plain request succeeded on 2026-12-21. link_only: true = terms forbid copying.
+
+mn_opendata:
+  title: opendata.gov.mn
+  publisher: Government of Mongolia
+  country: MN
+  url: "https://opendata.gov.mn/"
+  kind: api
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: mn
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mining licence datasets may appear here.

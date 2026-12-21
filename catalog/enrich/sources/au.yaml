@@ -1,0 +1,480 @@
+# Enrichment subsources (planned): catalog/enrich/sources/<iso2>.yaml; xx = global.
+# role: enrichment; stream is one of documents|plans|imagery|terrain|tenure|history|hazards.
+# verified: true only after a plain request succeeded on 2026-12-21. link_only: true = terms forbid copying.
+
+au_qld_qdex_reports:
+  title: QDEX reports (Queensland Digital Exploration Reports)
+  publisher: Geological Survey of Queensland
+  country: AU
+  admin1: AU-QLD
+  url: "https://geoscience.data.qld.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: Mining and exploration reports with plans Procedural extraction notes in docs/research/qld-procedural-extraction.md.
+au_qld_data_portal:
+  title: Queensland Government open data portal
+  publisher: Queensland Government
+  country: AU
+  admin1: AU-QLD
+  url: "https://www.data.qld.gov.au/"
+  kind: api
+  licence: CC-BY-4.0 (typical for the portal; per dataset)
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "CKAN API; tenure, heritage and imagery programme records."
+au_qld_spatial_catalogue:
+  title: Queensland Spatial Catalogue (QSpatial)
+  publisher: Queensland Government
+  country: AU
+  admin1: AU-QLD
+  url: "https://qldspatial.information.qld.gov.au/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 302; not retried through the D83 ladder
+  note: "Historical aerial photography index, state DEM and lidar. Redirected (302) on a plain request."
+au_qld_state_archives:
+  title: Queensland State Archives
+  publisher: Queensland State Archives
+  country: AU
+  admin1: AU-QLD
+  url: "https://www.archives.qld.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mines Department files, mine plans and inspector reports; catalogue searchable."
+au_qld_heritage_register:
+  title: Queensland Heritage Register
+  publisher: "Department of Environment, Science and Innovation"
+  country: AU
+  admin1: AU-QLD
+  url: "https://apps.des.qld.gov.au/heritage-register/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Listed mining places.
+au_wa_geodocs_wamex:
+  title: WAMEX mineral exploration reports (GeoDocs)
+  publisher: "Department of Energy, Mines, Industry Regulation and Safety"
+  country: AU
+  admin1: AU-WA
+  url: "https://geodocs.dmirs.wa.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: Exploration reports and mine plans.
+au_wa_data_catalogue:
+  title: WA data catalogue
+  publisher: Government of Western Australia
+  country: AU
+  admin1: AU-WA
+  url: "https://catalogue.data.wa.gov.au/"
+  kind: api
+  licence: Per dataset (CC-BY typical)
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: CKAN catalogue; Landgate historical imagery and DEMs are listed here.
+au_wa_geoview:
+  title: GeoVIEW.WA
+  publisher: Geological Survey of Western Australia
+  country: AU
+  admin1: AU-WA
+  url: "https://geoview.dmirs.wa.gov.au/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Services behind the map viewer.
+au_nsw_digs:
+  title: NSW DIGS (Digital Imaging of Geological System)
+  publisher: Geological Survey of NSW
+  country: AU
+  admin1: AU-NSW
+  url: "https://search.geoscience.nsw.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Exploration reports, mine plans, drill logs."
+au_nsw_spatial_portal:
+  title: NSW Spatial Collaboration Portal
+  publisher: NSW Spatial Services
+  country: AU
+  admin1: AU-NSW
+  url: "https://portal.spatial.nsw.gov.au/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Historical imagery, lidar and DEM services."
+au_nsw_heritage:
+  title: NSW State Heritage Inventory
+  publisher: NSW Heritage
+  country: AU
+  admin1: AU-NSW
+  url: "https://www.heritage.nsw.gov.au/search-for-heritage/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Mining heritage items.
+au_vic_gsv:
+  title: Geological Survey of Victoria catalogue
+  publisher: Earth Resources Victoria
+  country: AU
+  admin1: AU-VIC
+  url: "https://gsv.vic.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mining plans and reports for the goldfields.
+au_vic_prov:
+  title: Public Record Office Victoria
+  publisher: PROV
+  country: AU
+  admin1: AU-VIC
+  url: "https://prov.vic.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 202; not retried through the D83 ladder
+  note: Mines Department records and mining plans.
+au_vic_heritage_database:
+  title: Victorian Heritage Database
+  publisher: Heritage Council of Victoria
+  country: AU
+  admin1: AU-VIC
+  url: "https://vhd.heritagecouncil.vic.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Heritage-listed mining places.
+au_vic_open_data:
+  title: Victorian open data (DataVic)
+  publisher: Victorian Government
+  country: AU
+  admin1: AU-VIC
+  url: "https://discover.data.vic.gov.au/"
+  kind: api
+  licence: CC-BY-4.0 (typical; per dataset)
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Vicmap, lidar and historical imagery listings."
+au_sa_sarig:
+  title: SARIG (South Australian Resources Information Gateway)
+  publisher: Geological Survey of South Australia
+  country: AU
+  admin1: AU-SA
+  url: "https://map.sarig.sa.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mine plans, company reports, drill logs; see primary entry in au.yaml for MINDEP."
+au_sa_state_records:
+  title: State Records of South Australia
+  publisher: State Records of South Australia
+  country: AU
+  admin1: AU-SA
+  url: "https://archives.sa.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mines Department files.
+au_tas_mrt:
+  title: Mineral Resources Tasmania digital data and reports
+  publisher: Mineral Resources Tasmania
+  country: AU
+  admin1: AU-TAS
+  url: "https://www.mrt.tas.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: Unpublished reports and abandoned mine data.
+au_tas_list_open_data:
+  title: LIST open data (Tasmania)
+  publisher: Tasmanian Government
+  country: AU
+  admin1: AU-TAS
+  url: "https://listdata.thelist.tas.gov.au/open-data"
+  kind: arcgis
+  licence: CC-BY-4.0 (typical)
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 404; not retried through the D83 ladder
+  note: "Imagery, lidar, tenure layers; page path returned 404, locate the new URL."
+au_nt_gemis:
+  title: NT GEMIS (Geoscience Exploration and Mining Information System)
+  publisher: Northern Territory Geological Survey
+  country: AU
+  admin1: AU-NT
+  url: "https://geoscience.nt.gov.au/gemis/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Reports, mine records."
+au_nla_trove:
+  title: Trove (newspapers and digitised collections)
+  publisher: National Library of Australia
+  country: AU
+  url: "https://trove.nla.gov.au/"
+  kind: html
+  licence: Per item; newspaper text mostly public domain
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Historic mining news. API (key required) at trove.nla.gov.au/about/create-something/using-api.
+au_ga_elvis:
+  title: ELVIS (Elevation and Depth Foundation Spatial Data)
+  publisher: Geoscience Australia / ICSM
+  country: AU
+  url: "https://elevation.fsdf.org.au/"
+  kind: cog
+  licence: CC-BY-4.0 (per dataset)
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Lidar and DEM tiles for download by area; no login needed.
+au_ga_portal:
+  title: Geoscience Australia portal and data catalogue
+  publisher: Geoscience Australia
+  country: AU
+  url: "https://portal.ga.gov.au/"
+  kind: html
+  licence: CC-BY-4.0 (typical)
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "National datasets incl. Australian Mines Atlas, GEODATA, historical aerial photography index."
+au_ga_dea_stac:
+  title: Digital Earth Australia STAC
+  publisher: Geoscience Australia
+  country: AU
+  url: "https://explorer.dea.ga.gov.au/stac"
+  kind: api
+  licence: CC-BY-4.0
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Landsat and Sentinel analysis-ready products back to 1987.
+au_digital_atlas:
+  title: Digital Atlas of Australia
+  publisher: Geoscience Australia
+  country: AU
+  url: "https://digital.atlas.gov.au/"
+  kind: arcgis
+  licence: CC-BY-4.0 (per dataset)
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: National layers incl. mines and heritage.
+au_dcceew_heritage:
+  title: Australian Heritage Database
+  publisher: "Department of Climate Change, Energy, the Environment and Water"
+  country: AU
+  url: "https://www.dcceew.gov.au/parks-heritage/heritage/ahdb"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: National and Commonwealth heritage lists.
+au_vic_historical_imagery:
+  title: Victorian historical aerial photography
+  publisher: Victorian Government (DEECA)
+  country: AU
+  admin1: AU-VIC
+  url: "https://www.land.vic.gov.au/maps-and-spatial/imagery/historical-aerial-photography"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: Landing page only; no dataset URL located.
+au_nla_catalogue:
+  title: National Library of Australia catalogue
+  publisher: National Library of Australia
+  country: AU
+  url: "https://www.nla.gov.au/"
+  kind: html
+  licence: Per item
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mining maps and plans; also reached via Trove.

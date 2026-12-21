@@ -1,0 +1,20 @@
+# Enrichment subsources (planned): catalog/enrich/sources/<iso2>.yaml; xx = global.
+# role: enrichment; stream is one of documents|plans|imagery|terrain|tenure|history|hazards.
+# verified: true only after a plain request succeeded on 2026-12-21. link_only: true = terms forbid copying.
+
+in_bhuvan:
+  title: Bhuvan NRSC portal
+  publisher: NRSC / ISRO
+  country: IN
+  url: "https://bhuvan.nrsc.gov.in/"
+  kind: html
+  licence: NRSC terms (registration)
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Imagery and DEMs; downloads need login, so catalogue only."

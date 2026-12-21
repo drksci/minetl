@@ -1,0 +1,376 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+xx_usgs_critical_minerals_global:
+  title: "Global distribution of selected mines, deposits and districts of critical minerals"
+  publisher: US Geological Survey
+  country: XX
+  url: "https://www.usgs.gov/data/global-distribution-selected-mines-deposits-and-districts-critical-minerals"
+  kind: other
+  licence: Public domain (US Government work)
+  redistribute: yes
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Point and polygon layers for 22 critical commodities, DOI 10.5066/F7GH9GQR (via ScienceBase); not an exhaustive mine inventory."
+xx_usgs_mineral_facilities_global:
+  title: USGS global mineral facilities / mines data releases (ScienceBase catalogue record)
+  publisher: US Geological Survey
+  country: XX
+  url: "https://data.usgs.gov/datacatalog/data/USGS:594d3c8ee4b062508e39b332"
+  kind: other
+  licence: Public domain (US Government work)
+  redistribute: yes
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Catalogue record found by search; confirm which release it is before building a pipeline.
+xx_usgs_indo_pacific_minerals_gis:
+  title: Compilation of geospatial data (GIS) for mineral industries and infrastructure of select Indo-Pacific countries
+  publisher: US Geological Survey
+  country: XX
+  url: "https://www.usgs.gov/data/compilation-geospatial-data-gis-mineral-industries-select-countries-indo-pacific"
+  kind: other
+  licence: Public domain (US Government work)
+  redistribute: yes
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Country-by-country mine, processing-plant and infrastructure points compiled from open sources; covers part of the Asia-Pacific region."
+xx_maus_mining_polygons_v2:
+  title: "Global-scale mining polygons (Version 2), Maus et al."
+  publisher: "IIASA / Vienna University of Economics and Business, via PANGAEA"
+  country: XX
+  url: "https://doi.pangaea.de/10.1594/PANGAEA.942325"
+  kind: zip
+  size: "44,929 polygons"
+  licence: CC-BY-SA-4.0
+  licence_url: "https://creativecommons.org/licenses/by-sa/4.0/"
+  redistribute: yes
+  cadence: one-off (2022)
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "44,929 polygons from satellite mapping (stated in the PANGAEA record); share-alike licence read from the IIASA repository record, not confirmed on PANGAEA."
+xx_maus_mining_polygons_v1:
+  title: "Global-scale mining polygons (Version 1), Maus et al."
+  publisher: "IIASA / Vienna University of Economics and Business, via PANGAEA"
+  country: XX
+  url: "https://doi.pangaea.de/10.1594/PANGAEA.910894"
+  kind: zip
+  licence: CC-BY-SA-4.0
+  licence_url: "https://creativecommons.org/licenses/by-sa/4.0/"
+  redistribute: yes
+  cadence: one-off (2020)
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Superseded by Version 2; keep only for reproducibility.
+xx_gem_coal_mine_tracker:
+  title: Global Coal Mine Tracker
+  publisher: Global Energy Monitor
+  country: XX
+  url: "https://globalenergymonitor.org/projects/global-coal-mine-tracker/"
+  kind: csv
+  licence: unknown
+  redistribute: unclear
+  cadence: semi-annual
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: "Mine-level coal inventory GEM states most trackers are CC BY 4.0, to be confirmed."
+xx_gem_iron_ore_mine_tracker:
+  title: Global Iron Ore Mine Tracker
+  publisher: Global Energy Monitor
+  country: XX
+  url: "https://globalenergymonitor.org/projects/global-iron-ore-mine-tracker/"
+  kind: csv
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: Same terms question as the coal tracker; 403 on plain request.
+xx_osm_planet:
+  title: "OpenStreetMap planet extract (mine, quarry, adit, shaft tags)"
+  publisher: OpenStreetMap contributors
+  country: XX
+  url: "https://planet.openstreetmap.org/"
+  kind: other
+  licence: ODbL-1.0
+  licence_url: "https://opendatacommons.org/licenses/odbl/1-0/"
+  redistribute: yes
+  cadence: weekly
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Filter on landuse=quarry, man_made=adit|mineshaft|petroleum_well, historic=mine, industrial=mine, disused:*; share-alike on derived databases."
+xx_osm_geofabrik:
+  title: Geofabrik regional OpenStreetMap extracts
+  publisher: Geofabrik GmbH (OpenStreetMap data)
+  country: XX
+  url: "https://download.geofabrik.de/"
+  kind: zip
+  licence: ODbL-1.0
+  licence_url: "https://opendatacommons.org/licenses/odbl/1-0/"
+  redistribute: yes
+  cadence: daily
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Per-country PBF; cheaper than the planet file for regional runs.
+xx_osm_overpass:
+  title: Overpass API (OpenStreetMap query service)
+  publisher: OpenStreetMap contributors
+  country: XX
+  url: "https://overpass-api.de/api/interpreter"
+  kind: api
+  licence: ODbL-1.0
+  licence_url: "https://opendatacommons.org/licenses/odbl/1-0/"
+  redistribute: yes
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: "Interactive endpoint; status Use for small targeted queries, not bulk extraction."
+xx_wikidata_mines:
+  title: Wikidata mines (instances of mine and subclasses) via SPARQL
+  publisher: Wikimedia Foundation
+  country: XX
+  url: "https://query.wikidata.org/sparql"
+  kind: api
+  licence: CC0-1.0
+  licence_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+  redistribute: yes
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Query P31/P279* of Q820477 (mine); also dumps at dumps.wikimedia.org/wikidatawiki/entities. Coordinates P625, operator P137, inception P571."
+xx_wikidata_dump:
+  title: Wikidata entity dumps
+  publisher: Wikimedia Foundation
+  country: XX
+  url: "https://dumps.wikimedia.org/wikidatawiki/entities/"
+  kind: other
+  licence: CC0-1.0
+  licence_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+  redistribute: yes
+  cadence: weekly
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Bulk alternative to SPARQL for filtering mines offline.
+xx_mindat_localities:
+  title: Mindat.org mine and mineral localities
+  publisher: Hudson Institute of Mineralogy (Mindat)
+  country: XX
+  url: "https://www.mindat.org/"
+  kind: html
+  licence: Mindat terms of use (not an open licence)
+  redistribute: no
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: "Very rich locality coverage, but terms restrict reuse and the Catalogue as a link only; check the API terms before any use."
+  link_only: true
+xx_eiti_data:
+  title: "EITI summary data and open data (revenues, licences, contracts)"
+  publisher: Extractive Industries Transparency Initiative
+  country: XX
+  url: "https://eiti.org/"
+  kind: api
+  licence: unknown
+  redistribute: unclear
+  cadence: annual
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Country reports and licence registers; mostly aggregate and contract data, few site-level coordinates. Licence not read this session."
+xx_resourceprojects:
+  title: ResourceProjects.org extractive projects database
+  publisher: PWYP / NRGI / partners
+  country: XX
+  url: "https://resourceprojects.org/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Project-level payments and ownership; coordinates for some projects. Terms not read.
+xx_onegeology_portal:
+  title: OneGeology global geological map services
+  publisher: OneGeology / national geological surveys
+  country: XX
+  url: "https://www.onegeology.org/"
+  kind: other
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Federated WMS/WFS of national geology maps (not mine sites); terms vary per contributing survey.
+xx_ccgm_world_geology:
+  title: Commission for the Geological Map of the World (CGMW) maps
+  publisher: CCGM-CGMW
+  country: XX
+  url: "https://ccgm.org/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: no plain-request check made this session (URL from web search results)
+  note: "World and continental geological, metallogenic and tectonic maps; terms per product. Context layer only."
+xx_overture_places:
+  title: Overture Maps (places and land-use themes)
+  publisher: Overture Maps Foundation
+  country: XX
+  url: "https://docs.overturemaps.org/"
+  kind: other
+  licence: CDLA-Permissive-2.0 / ODbL by theme (see docs)
+  redistribute: unclear
+  cadence: monthly
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Land-use themes derive from OSM (ODbL); check theme licence before using.
+xx_gfw_data_api:
+  title: Global Forest Watch data API (mining-related layers)
+  publisher: World Resources Institute
+  country: XX
+  url: "https://data-api.globalforestwatch.org/"
+  kind: api
+  licence: CC-BY-4.0 for most datasets (per-dataset)
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Includes tree-cover-loss and some mining-area layers; licence differs per dataset so read each.
+xx_geonames:
+  title: "GeoNames gazetteer dump (mine and quarry feature codes MN, MNQR, MNA)"
+  publisher: GeoNames
+  country: XX
+  url: "https://download.geonames.org/export/dump/"
+  kind: zip
+  licence: CC-BY-4.0
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: daily
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Feature codes MN (mine), MNQR (quarry), MNA (mining area) give place names and rough points worldwide."
+xx_naturalearth:
+  title: Natural Earth cultural/physical vectors
+  publisher: Natural Earth
+  country: XX
+  url: "https://www.naturalearthdata.com/"
+  kind: zip
+  licence: Public domain
+  redistribute: yes
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Boundaries and context only, not mine sites."
+xx_wdpa:
+  title: World Database on Protected Areas
+  publisher: UNEP-WCMC / IUCN (Protected Planet)
+  country: XX
+  url: "https://www.protectedplanet.net/"
+  kind: api
+  licence: "Protected Planet terms (non-commercial, no redistribution)"
+  redistribute: no
+  cadence: monthly
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Hazard/constraint overlay; terms forbid redistribution so link only.
+  link_only: true
+xx_usgs_mrds:
+  title: "USGS Mineral Resources Data System (MRDS), world records"
+  publisher: US Geological Survey
+  country: XX
+  url: "https://mrdata.usgs.gov/mrds/"
+  kind: other
+  licence: Public domain (US Government work)
+  redistribute: yes
+  cadence: frozen (no longer updated)
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Worldwide ~300k records, mainly pre-2011; stated as discontinued by USGS. Not a US-federal primary for this run: listed for its non-US records only."
+xx_africageoportal:
+  title: Africa GeoPortal (Esri ArcGIS Hub)
+  publisher: Esri / African Development Bank and partners
+  country: XX
+  url: "https://www.africageoportal.com/"
+  kind: arcgis
+  licence: Per item
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Hub with continental layers; search it for mining layers by country.
