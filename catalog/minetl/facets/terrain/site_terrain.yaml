@@ -2,7 +2,7 @@
 # relief, steepest slope), derived from `minetl capture` (D124). Sites without a captured window have no row.
 id: site_terrain
 group: terrain
-version: "1"
+version: "2"
 title: Terrain summary of each site from native LiDAR and DEM windows
 inputs:
   - {name: sites, table: registry/sites}
@@ -14,4 +14,4 @@ executors:
 outputs:
   table: site_terrain
   key: [site_id]
-  columns: {site_id: string, surfaces: int, lidar_epochs: int, finest_cell_m: float, latest_epoch_year: int, relief_m: float, slope_max_deg: float}
+  columns: {site_id: string, surfaces: int, lidar_epochs: int, finest_cell_m: float, basis: string, latest_epoch_year: int, relief_m: float, slope_max_deg: float}

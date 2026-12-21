@@ -301,3 +301,18 @@ def test_terrain_derivatives_of_a_ramp_have_the_ramp_slope() -> None:
 
     with MemoryFile(derived.products[0].data) as m, m.open() as src:  # the native surface is a COG, unchanged
         assert src.profile["driver"] == "GTiff" and np.array_equal(src.read(1), ramp)
+
+
+def test_resampled_coarse_surface_is_detected_and_slope_uses_effective_resolution() -> None:
+    pytest.importorskip("xrspatial")
+    from minetl.facets.terrain.derive import derive_terrain
+
+    rng = np.random.default_rng(1)
+    coarse = np.cumsum(rng.normal(0, 1.0, (8, 8)), axis=1).astype("float32")  # gentle 30 m cells
+    stair = np.kron(coarse, np.ones((60, 60), dtype="float32"))  # the service's 0.5 m resample of them
+    derived = derive_terrain(_tiff(stair), latitude=0.0, nodata=-9999, source_res_m=30.0)
+    m = derived.measurements
+    assert m.basis == "duplicated_cells" and m.effective_resolution_m == pytest.approx(60.0, rel=0.1)
+    assert m.slope_max_deg is not None and m.slope_max_deg < 20  # at 0.5 m the steps read as near-vertical walls
+    fine = derive_terrain(_tiff(np.tile(np.arange(40, dtype="float32") * 0.1, (40, 1))), latitude=0.0, nodata=-9999)
+    assert fine.measurements.basis == "native" and fine.measurements.effective_resolution_m == 1.0
