@@ -113,6 +113,11 @@ cases only, and every document link carries a level (site, group, field, region)
 CocoIndex component; its state gives change detection, isolation and deletes. minetl adds no second
 orchestrator, queue or scheduler. (D146)
 
+**Two distributions of one register are two sources, one record.** Queensland's MINOCC comes as a
+web service and as a downloadable Access database; both are ingested, joined on the publisher's own
+number, and each value keeps its source, so a disagreement is visible, not resolved by overwriting.
+This is slice 1. (D163)
+
 **Adding things.** A new source, connector or facet is a catalogue file and one module. If it needs
 an edit to `core/` or to another plug-in, the design is wrong and the pull request says so.
 

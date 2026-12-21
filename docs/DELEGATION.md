@@ -918,6 +918,19 @@ markers and the suite time; done when the diff touches nothing under `src/ama`, 
 audit says, not merged. Cards (S1.3, S1.6): the architecture's section 12 (D156): generated, with build
 block, data version, changelog and deterministic SVG visuals.
 
+**S1.2b, S1.2c: the MINOCC database (D163).** Sonnet 5.5. **S1.2b, acquisition:** work D83's ladder in
+order and record each step's result on the status row: (1) is a pinned copy already in `drksci/ama-evidence`
+(the catalogue marks the product `staged`)? If so, copy it by hash to `minetl-ops/staged/`; (2) another
+official distribution of the same product (data.qld.gov.au, the GSQ open data portal), terms read first;
+(3) one fetch with a real headless browser, `scripts/browser_fetch.mjs`; (4) ask the owner for a copy. Never
+solve a CAPTCHA, log in, or work around bot protection. Record the zip's SHA-256 and the database's release
+date. **S1.2c, the `access` connector** (`src/minetl/connectors/access.py`, logic copied from AMA's
+`stage/extract.py`): list tables, export every one with `mdbtools`, keep column types and the difference
+between null and empty, write each to `source/au_qld_minocc_db/<table>`; row counts equal `mdb-count`.
+Check first that `mdbtools` can be had in the Job image, and say how. **S1.4** then joins the two sources
+on the occurrence number with `int_text`, harmonises the database's tables with
+`catalog/mappings/au_qld_minocc_db.yaml`, and keeps every disagreement as statements.
+
 **Scope: minetl only (D153).** Every brief below builds the independent data product `drksci/minetl`.
 Where a brief says to switch the AMA site build to a Hub edition, to remove `data/` from git, to move or
 rename the bucket `ama-evidence`, or to change the existing explorer or `site/`: that part is **not

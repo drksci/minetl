@@ -20,7 +20,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D162 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D163 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -2415,6 +2415,15 @@ Each step is one pull request, reversible, with its verification. Briefs are in
 The prioritised order of every task, with what each delivers, is [BACKLOG.md](BACKLOG.md) (D144).
 
 ### 15.1 Delivery in slices, one source at a time (D122)
+
+**Slice 1 is both MINOCC distributions (D163).** `au_qld_minocc` (the ArcGIS service) and
+`au_qld_minocc_db` (the Access database in the publisher's zip) are both live in slice 1, harmonised
+into one set of tables: every database table raw in `source/` through a new `access` connector
+(`mdbtools`), sites joined on the occurrence number normalised as `int_text`, one record a site with
+provenance per value, disagreements kept as statements. The zip is obtained by D83's ladder, since a
+plain request is refused. Seventeen sources, not eighteen, are imported once; the slice that was to
+migrate `au_qld_minocc_db` (slice 8) is part of slice 1. Tasks S1.2a, S1.2b, S1.2c and S1.4 in
+BACKLOG.md replace S1.2 and S1.4 as tabled below.
 
 **Before the first public edition: no legacy flag (D148, task LG1).** Every site is shown, and the
 only lifecycle field is `status` from the `site_status` vocabulary. `is_legacy`, `LEGACY_STATUS`,

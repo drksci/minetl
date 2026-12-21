@@ -1,7 +1,7 @@
 # Backlog: minetl
 
 One prioritised list for the data product described in [minetl/ARCHITECTURE.md](minetl/ARCHITECTURE.md)
-(decisions D91 to D162); names are in [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md). Briefs are in [DELEGATION.md](DELEGATION.md); detail of each part is in
+(decisions D91 to D163); names are in [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md). Briefs are in [DELEGATION.md](DELEGATION.md); detail of each part is in
 [SPEC-PIPELINE.md](SPEC-PIPELINE.md). [ROADMAP.md](../ROADMAP.md) stays the board for AMA and points here.
 
 **Scope (D153).** minetl only. No item changes the AMA site, the explorer or `data/` in this repository.
@@ -24,7 +24,7 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 
 | | Milestone | Ends with |
 |---|---|---|
-| M-A | First live increment | the public dataset `drksci/minetl` with one live source and eighteen imported, its generated cards, the weekly Job, and `drksci.com/dossier/minetl` |
+| M-A | First live increment | the public dataset `drksci/minetl` with Queensland's MINOCC live from both its distributions, harmonised into one record a site, and seventeen sources imported, its generated cards, the weekly Job, and `drksci.com/dossier/minetl` |
 | M-B | All ingestion sources live | every source through its own connector; Queensland's layers complete; mine groups |
 | M-C | Queensland exemplars enriched | the facet runner; discovery, triage and stream facets on the exemplar set; dossiers; the test report for the set |
 | M-W | Conditions by weather | `minetl-weather` on the Palmer River and Irvinebank catchments |
@@ -38,13 +38,15 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 |---|---|---|---|---|---|---|
 | PP0 CocoIndex behaviour tests | which extraction branch applies | none | S | Sonnet 5.5 | done (PR 107, open): merge it | six behaviours pass or are recorded |
 | MT0 package skeleton: `src/minetl/` with `core/` (including `to_urn` and `from_urn` with the round-trip test), the import-graph test, `catalog/minetl/publish.yaml` with the ids, the naming test, pytest markers and suite time | nothing visible; the frame every other item fills | none | S | Sonnet 5.5 | **ready** | `fast` tier runs in seconds; no import from `ama` (the import-graph test); no file under `src/ama`, `data/`, `site/` in the diff |
-| S1.2 `arcgis` connector, HTTP service, extraction component, admission checks, status row | a status row for `au_qld_minocc` | MT0, PP0 | M | Sonnet 5.5; Opus decides the 4.2 branch from PP0 | ready when MT0 merges | a fake failing each check is quarantined, last good kept |
+| S1.2a `arcgis` connector, HTTP service, extraction component, admission checks, status row: `au_qld_minocc` | a status row for the service | MT0, PP0 | M | Sonnet 5.5; Opus decides the 4.2 branch from PP0 | ready when MT0 merges | a fake failing each check is quarantined, last good kept |
+| S1.2b acquisition of the MINOCC database zip by D83's ladder, in order: a pinned copy already staged in `ama-evidence`; another official distribution; a headless browser fetch (`scripts/browser_fetch.mjs`); an owner-supplied copy to `minetl-ops/staged/` (D163) | the zip's hash and how it was obtained, on the status row | MT0 | S | Sonnet 5.5; Opus reads each distribution's terms | ready when MT0 merges | each step tried is recorded with its result; no CAPTCHA solved, no protection evaded; the release date of the database is read from it |
+| S1.2c `access` connector: every table exported with `mdbtools`, schema and nulls kept, into `source/`: `au_qld_minocc_db` (D163) | every database table browsable in `minetl-sources` | S1.2b, PP0 | M | Sonnet 5.5 (ported from AMA's `stage/extract.py`) | designed | row counts equal `mdb-count` for every table; `mdbtools` available in the Job image [U] |
 | S1.3 store port with local and Hub adapters, gate, editions with `held`, **card data, generated cards and changelog** (architecture section 12) | a scratch dataset on the Hub with its card | MT0 | M | Sonnet 5.5; Opus reviews the gate | ready when MT0 merges | fake-Hub tests; gate tests; card bytes identical for identical inputs |
-| S1.4 registry from published sources; `ids/aliases.parquet`; edition checks; no `is_legacy` column | registry tables | S1.2 | M | Sonnet 5.5; Opus reviews identity | designed | equals AMA's registry for the source; an unaliased retirement fails |
-| S1.4b one-time import of the other eighteen sources from this repository's `data/` (read only) | nineteen sources in the edition, eighteen "not yet migrated" | S1.3, S1.4 | S | Sonnet 5.5 | designed | hashes equal git's; the data contract passes on a scratch edition |
+| S1.4 registry from both MINOCC sources: joined on the occurrence number (`int_text`), one record a site, provenance per value, disagreements kept as statements; the database's tables harmonised by the existing format-2 mapping; `ids/aliases.parquet`; edition checks; no `is_legacy` column | registry and detail tables; a count of values that differ between the two distributions | S1.2a, S1.2c | L | Sonnet 5.5; Opus reviews identity and precedence | designed | equals AMA's registry for the service's sites; the 9 database-only sites present; no value overwritten; an unaliased retirement fails |
+| S1.4b one-time import of the other seventeen sources from this repository's `data/` (read only) | nineteen sources in the edition, seventeen "not yet migrated" | S1.3, S1.4 | S | Sonnet 5.5 | designed | hashes equal git's; the data contract passes on a scratch edition |
 | S1.5 `minetl-ingest` Job: lease, state, bundle; bootstrap that passes secrets from the Keychain by name; first public edition; weekly schedule; badge and Discussion | **the public dataset `drksci/minetl`**, browsable in the viewer | S1.3, S1.4, S1.4b | L | Sonnet 5.5; Opus runs the first edition | designed | reach test; every config valid in the viewer; a second run publishes nothing |
-| S1.6 with MN1: the Worker `drksci-minetl` (D157): pages rendered on request from card data on the Hub, cached by commit, webhook refresh, URN permalinks and resolver | **drksci.com/dossier/minetl**: status, two dataset cards, the table cards of `au_qld_minocc`, always the current edition | S1.3 for the card-data contract; S1.5 for real data. A landing page against the provisional forms is being built now | M | Sonnet 5.5; Opus reviews caching and the webhook | **in progress** (landing page) | renders from card data only, no Parquet; a new edition shows without a deploy; Hub down gives the stale banner; free plan |
-| S1.6b Irvinebank test and report page | **the first test report** at `/dossier/minetl/reports/irvinebank` | S1.5 | M | Sonnet 5.5; Opus designs the page | designed | three sites shown; what is not yet due is listed as missing with its item |
+| S1.6 with MN1: the Worker `drksci-minetl` (D157): pages rendered on request from card data on the Hub, cached by commit, webhook refresh, URN permalinks and resolver | **drksci.com/dossier/minetl**: status with both MINOCC sources (shown as "in progress" until their first edition), two dataset cards, their table cards, always the current edition | S1.3 for the card-data contract; S1.5 for real data. A landing page against the provisional forms is being built now | M | Sonnet 5.5; Opus reviews caching and the webhook | **in progress** (landing page) | renders from card data only, no Parquet; a new edition shows without a deploy; Hub down gives the stale banner; free plan |
+| S1.6b Irvinebank test and report page | **the first test report** at `/dossier/minetl/reports/irvinebank` | S1.5 | M | Sonnet 5.5; Opus designs the page | designed | three sites shown; for Vulcan, rows from tables only the database has (`Text`, `Biblio`, `Company reports`); what is not yet due is listed as missing with its item |
 | S1.7 acceptance | two clean scheduled runs | S1.6, S1.6b | S | Opus | designed | forced failure keeps last good; forced registry fall is `held`; cost in COSTS.md |
 
 ## M-B. All ingestion sources live
@@ -55,9 +57,9 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 | Slice 2 `au_sa_mindep` (wfs); slice 3 `au_nt_modat` (csv_zip) | each no longer "not yet migrated" | M-A | M, S | Sonnet 5.5 | designed | live equals imported, or the difference explained |
 | Slice 4 `au_qld_mineopenings` (arcgis_gappy), RD1 part | openings by `minocc_id` in the report | slice 3 | M | Sonnet 5.5; Opus reviews linking | designed | fixture: 9 and 14 openings |
 | Slice 5 `au_qld_am` (hub_staged from `minetl-ops/staged/`), the public originals bucket, RD1 layers | originals public; new layers in the report | slice 4 | L | Sonnet 5.5 | designed | staged files copied by hash from `ama-evidence`, which is left in place; layer counts of the fixture |
-| Slices 6 to 8: the remaining Queensland sources; cross-layer identity | Great Southern's nine openings counted once | slice 5 | L | Sonnet 5.5; Opus reviews identity | designed | the fixture's physical-opening counts |
-| GR1 mine groups | **a group card** for Governor Norman | slices 6 to 8 | M | Sonnet 5.5; Opus designs membership rules | designed | three groups of the fixture, with method and confidence |
-| Slices 9 to 19, one source each | each source live | slices 6 to 8 | L in all | Sonnet 5.5; Haiku 5.5 for mapping files copied from AMA | designed | per slice: live equals imported or explained |
+| Slices 6 and 7: the remaining Queensland sources (the MINOCC database moved to slice 1, D163); cross-layer identity | Great Southern's nine openings counted once | slice 5 | L | Sonnet 5.5; Opus reviews identity | designed | the fixture's physical-opening counts |
+| GR1 mine groups | **a group card** for Governor Norman | slices 6 and 7 | M | Sonnet 5.5; Opus designs membership rules | designed | three groups of the fixture, with method and confidence |
+| Slices 9 to 19, one source each | each source live | slices 6 and 7 | L in all | Sonnet 5.5; Haiku 5.5 for mapping files copied from AMA | designed | per slice: live equals imported or explained |
 | ON1 deterministic vocabulary and mapping proposer; ontology pages on minetl | a proposal resolved without a person | slices 9 to 19 | M | Sonnet 5.5; Opus designs the checks | designed | replay on recorded history |
 | API1 a FlatGeobuf beside each spatial GeoParquet, with a tested QGIS recipe on the card (D159) | **the sites open in QGIS from a URL**, by bounding box | M-A | S | Sonnet 5.5 | designed | a bbox read fetches a fraction of the file; bytes deterministic |
 | API2 OGC API Features Core on the Worker, after a CPU spike, only if a consumer needs it (D159) | `/dossier/minetl/api` | slices 9 to 19 | M | Sonnet 5.5; Opus judges the spike | designed | within the free plan's CPU, or not built |
@@ -74,7 +76,7 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 | Item | Delivers, visibly | Depends on | Size | Who | Status | Acceptance |
 |---|---|---|---|---|---|---|
 | EX1 the experiment and the exemplar set | a table per source: yield, precision, size, licence; 15 exemplars | none | M | Opus; Sonnet 5.5 assisted | **done** (PR 108, open): merge it | figures measured on hand-checked samples; folded in as D160 |
-| STG1 stage the GSQ report files for the exemplars and the MINOCC database zip from the owner's connection into `minetl-ops/staged/` (`minetl stage`) | key links to reports for every exemplar | MT0; the owner runs it | S | Sonnet 5.5 writes the command; the owner runs it | designed | hashes recorded; nothing fetched outside its terms |
+| STG1 stage the GSQ report files for the exemplars from the owner's connection into `minetl-ops/staged/` (`minetl stage`); the MINOCC database is S1.2b | report text for every exemplar | MT0; the owner runs it | S | Sonnet 5.5 writes the command; the owner runs it | designed | hashes recorded; nothing fetched outside its terms |
 | EN1 the facet runner and schema, budget meter, AI port with the `session` and `batch` adapters (D161), search port; facet cards on minetl | the workings and depth facets end to end on one exemplar | EX1, M-A | M | Sonnet 5.5; Opus designs the runner's contract | designed | a second run does nothing; a DAG test; an unused binding fails; the same requests file answered by either adapter imports identically |
 | DS1 discovery facets, by `api` and `rule`, in the measured order (D160): heritage register; abandoned-mines layers; accident and lease CSVs; report catalogue slim index; MINOCC database key links; tenements; Wikidata by SPARQL. Every link with `link_level` | **Vulcan's three reports found with no model**; field-level reports shown as context | EN1, STG1 | M | Sonnet 5.5; Opus reads each host's terms | designed | link precision at least 90% at confidence 0.6 or more on 100 links; footprint never a site link |
 | ES2 with IM1: imagery to `minetl-imagery`, both LiDAR services at native resolution | **Vulcan's shafts visible** | S1.5 | L | Sonnet 5.5; Opus designs resampling and selection | designed | both services recorded; bytes per site |
@@ -106,7 +108,7 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 ## Ready to start now
 
 1. **MT0**, the package skeleton. Nothing blocks it. (The Worker's landing page, part of S1.6, is already in progress.)
-2. **Merge PR 107** (PP0), then **S1.2** and **S1.3** side by side as soon as MT0 merges.
+2. **Merge PR 107** (PP0), then **S1.2a**, **S1.2b** and **S1.3** as soon as MT0 merges (three at once is the limit).
 3. **Merge PR 108** (EX1, done), and **STG1** once MT0 is in, since the owner must run it.
 
 ## In-flight work, audited against the architecture (2026-12-21)
@@ -135,7 +137,7 @@ Branches were read with `git log` and `git diff` only; nothing was run.
 Answered on 2026-12-21 (D162): AMA is not renamed, `is_legacy` stays in AMA, the deprecated Hub
 repositories are left in place. Still open:
 
-1. Running `minetl stage` from the owner's own connection for the GSQ report files and the MINOCC database zip, which refuse datacentre addresses (STG1).
+1. Supplying a copy of the MINOCC database zip if S1.2b's first three steps all fail (a plain request is refused from the owner's machine too), and running `minetl stage` for the GSQ report files (STG1).
 2. Putting the Hugging Face write token, and later `ANTHROPIC_API_KEY`, into the macOS Keychain under the service `minetl`. The first is needed before S1.5; the second can wait, since testing uses the `session` adapter (D161).
 3. The optional `TROVE_API_KEY`, and pinning the status Discussion.
 
@@ -147,8 +149,9 @@ repositories are left in place. Still open:
 | Naming rule, estate, links | D95, D113, D153 | architecture 3 | MT0, S1.3 | shared bucket and dataset id unverified |
 | Hub as the public store; all inclusive | D94, D107, D109, D114 | architecture 3 | S1.5 | none |
 | Scheduled Jobs | D92, D121 | architecture 6 | S1.5 | reach of each host measured in S1.5 |
-| CocoIndex as the engine | D96, D116 | architecture 4 | PP0, S1.2 | PR 107's result not read here |
-| Robust sources, one at a time | D93, D97, D122, D123 | SPEC-PIPELINE 3, 5, 15.1 | S1.2, slices | none |
+| CocoIndex as the engine | D96, D116 | architecture 4 | PP0, S1.2a | PR 107's result not read here |
+| Robust sources, one at a time | D93, D97, D122, D123 | SPEC-PIPELINE 3, 5, 15.1 | S1.2a, slices | none |
+| The full MINOCC database, with the service, harmonised | D163 | SPEC-PIPELINE 15.1 | S1.2b, S1.2c, S1.4 | how the zip is obtained is not yet known; `mdbtools` in a Job image unverified; `work_extent` is in the service too, so the fixture checks `Text`, `Biblio` and `Company reports` |
 | Discover, triage, streams; routines; research levels; score, target, level; funnel | D130 to D136 | SPEC-PIPELINE 11.10 to 11.15, as facets | EN1 to EN8 | those sections use the older names |
 | Bulk upfront, efficient | D131, D141 | architecture 9 | DS1 | R1 by target, not every site |
 | Exemplars, procedural first | D134, D160 | SPEC-PIPELINE 11.12, 11.12a | EX1, STG1, GT1 | report text not yet read by any rule, so model cost per site is unmeasured |
