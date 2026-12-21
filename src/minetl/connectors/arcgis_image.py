@@ -90,6 +90,15 @@ def window_bbox(window: Window, wkid: int) -> tuple[tuple[float, float, float, f
     return (x - half, y - half, x + half, y + half), size
 
 
+class ViewOptions(BaseModel):
+    """Decimated elevation views on a fixed grid of the service's projection, for every site (`minetl capture-views`)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    cell: float = 5.0  # projected units a pixel (Web Mercator: about 4.5 m of ground in Queensland)
+    tile_px: int = 384  # pixels a tile side; tiles are keyed by their grid index, so a tile is fetched once
+
+
 class ArcgisImageOptions(BaseModel):
     """The keys of `options:` this kind reads. Any other key is refused."""
 
@@ -99,6 +108,7 @@ class ArcgisImageOptions(BaseModel):
     window_m: float = 900.0  # ground a side; 900 m keeps 0.5 m cells under a service's 2,048-pixel height limit
     lidar_max_res_m: float = 2.0  # a catalogue item at this cell or finer is LiDAR; coarser is a marked fallback
     catalogue: str = "items"  # `none`: the service answers no catalogue query, so coverage is decided by an export
+    views: ViewOptions | None = None  # set when the service also serves the per-site elevation views
 
 
 @connector("arcgis_image")
@@ -178,8 +188,15 @@ class ArcgisImageConnector:
         return sorted(items, key=lambda i: (-(i.capture_end_ms or 0), i.object_id))
 
     def export(self, window: Window, item: ImageItem | None = None) -> Export:
+        bbox, size = window_bbox(window, self.info().wkid)
+        return self.export_box(bbox, size, item)
+
+    def export_box(
+        self, bbox: tuple[float, float, float, float], size: int, item: ImageItem | None = None
+    ) -> Export:
+        """One square box in the service's projection, `size` pixels a side, sampled nearest-neighbour: at a cell
+        coarser than the native one this is a decimated view (every pixel a native sample, none averaged)."""
         info = self.info()
-        bbox, size = window_bbox(window, info.wkid)
         if size > min(info.max_width, info.max_height):
             raise ChangedShapeError(
                 f"a {size}-pixel window exceeds the service's {info.max_width}x{info.max_height} limit"

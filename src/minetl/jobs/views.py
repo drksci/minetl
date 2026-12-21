@@ -1,0 +1,239 @@
+"""Decimated elevation views for every site: the surface of each site's 3D scene (`minetl capture-views`).
+
+For any `arcgis_image` source whose entry sets `options.views`. Where `minetl capture` keeps native windows around a
+few study points (D124), this covers every site of the registry cheaply: the service's projection is cut into a fixed
+grid of square tiles (`views.tile_px` pixels of `views.cell` projected units), and each tile that some site's view
+window touches is exported once, sampled nearest-neighbour (every pixel a native sample, none averaged). Tiles are
+keyed by grid index, so neighbouring sites share them and a rerun fetches only tiles it does not hold yet.
+
+Output: `imagery/elevation_tiles.parquet`, one row a tile, the elevations as little-endian int16 decimetres,
+north-up, row-major, -32768 where the service has no data (0.1 m is far finer than a view's cell). While a run is going it appends part files beside the table
+(`imagery/elevation_tiles.parts/`) and folds them in at the end, so an interrupted run keeps what it fetched.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, cast
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+from pyproj import Transformer
+
+from minetl.connectors import registry
+from minetl.connectors.arcgis_image import ArcgisImageConnector, ArcgisImageOptions, ViewOptions
+from minetl.connectors.ports import ConnectorContext
+from minetl.core.errors import MinetlError
+from minetl.core.http import HttpClient
+from minetl.core.objects import ObjectStore
+from minetl.sources.catalogue import load_entry, load_source_infos
+
+TABLE = "imagery/elevation_tiles"
+NO_DATA_ENOUGH = 0.999
+NODATA_DM = -32768
+TILE_SCHEMA = pa.schema(
+    [
+        pa.field("source_id", pa.string()),
+        pa.field("wkid", pa.int32()),
+        pa.field("cell", pa.float64()),
+        pa.field("tile_px", pa.int32()),
+        pa.field("tx", pa.int64()),
+        pa.field("ty", pa.int64()),
+        pa.field("status", pa.string()),  # ok | no_data
+        pa.field("nodata_share", pa.float64()),
+        pa.field("elev_min_m", pa.float64()),
+        pa.field("elev_max_m", pa.float64()),
+        pa.field("elev_dm", pa.binary()),  # int16 LE decimetres, north-up, row-major, NODATA_DM; null when no_data
+        pa.field("licence", pa.string()),
+        pa.field("commercial_use", pa.bool_()),
+    ]
+)
+
+TileKey = tuple[int, int]
+
+
+@dataclass(frozen=True)
+class ViewsResult:
+    source_id: str
+    sites: int
+    tiles_needed: int
+    tiles_fetched: int
+    tiles_held: int
+    no_data: int
+
+
+def tile_span(view: ViewOptions) -> float:
+    return view.cell * view.tile_px
+
+
+def tiles_for(x: float, y: float, half: float, view: ViewOptions) -> list[TileKey]:
+    """The grid tiles a square of `half` projected units each way around (x, y) touches."""
+    span = tile_span(view)
+    xs = range(math.floor((x - half) / span), math.floor((x + half) / span) + 1)
+    ys = range(math.floor((y - half) / span), math.floor((y + half) / span) + 1)
+    return [(tx, ty) for tx in xs for ty in ys]
+
+
+def needed_tiles(
+    points: Iterable[tuple[str, float, float]], wkid: int, view: ViewOptions, window_px: int, first: Sequence[str] = ()
+) -> list[TileKey]:
+    """Every tile a site's window touches, in a stable order: the tiles of `first` sites, then by grid index."""
+    to_xy = Transformer.from_crs(4326, wkid, always_xy=True)
+    half = window_px / 2 * view.cell
+    wanted = set(first)
+    early: dict[TileKey, None] = {}
+    rest: set[TileKey] = set()
+    for site_id, lon, lat in points:
+        x, y = cast("tuple[float, float]", to_xy.transform(lon, lat))
+        for key in tiles_for(x, y, half, view):
+            if site_id in wanted:
+                early[key] = None
+            else:
+                rest.add(key)
+    return list(early) + sorted(rest - set(early))
+
+
+def _decode(tiff: bytes, nodata: float | None) -> np.ndarray:
+    from rasterio.io import MemoryFile
+
+    with MemoryFile(tiff) as mem, mem.open() as src:
+        band = src.read(1).astype("float32")
+        nd = src.nodata if src.nodata is not None else nodata
+    if nd is not None:
+        band[band == nd] = np.nan
+    band[~np.isfinite(band)] = np.nan
+    return band
+
+
+def encode_dm(band: np.ndarray) -> bytes:
+    dm = np.where(np.isfinite(band), np.round(np.nan_to_num(band) * 10), NODATA_DM)
+    return np.clip(dm, NODATA_DM, 32767).astype("<i2").tobytes()
+
+
+def decode_dm(data: bytes, size: int) -> np.ndarray:
+    """Metres as float32, NaN where no data."""
+    dm = np.frombuffer(data, dtype="<i2").reshape(size, size)
+    out = dm.astype("float32") / 10
+    out[dm == NODATA_DM] = np.nan
+    return out
+
+
+def _held(root: Path, source_id: str, view: ViewOptions) -> set[TileKey]:
+    keys: set[TileKey] = set()
+    for path in [root / f"{TABLE}.parquet", *sorted((root / f"{TABLE}.parts").glob("*.parquet"))]:
+        if not path.exists():
+            continue
+        t = pq.read_table(path, columns=["source_id", "cell", "tile_px", "tx", "ty"])  # pyright: ignore[reportUnknownMemberType]
+        for r in t.to_pylist():
+            if r["source_id"] == source_id and r["cell"] == view.cell and r["tile_px"] == view.tile_px:
+                keys.add((int(r["tx"]), int(r["ty"])))
+    return keys
+
+
+def compact(root: Path) -> int:
+    """Fold the part files into the table (a tile is one row: a later part's row wins). Returns the row count."""
+    main = root / f"{TABLE}.parquet"
+    parts = sorted((root / f"{TABLE}.parts").glob("*.parquet"))
+    if not parts:
+        return pq.read_metadata(main).num_rows if main.exists() else 0  # pyright: ignore[reportUnknownMemberType]
+    tables = ([pq.read_table(main)] if main.exists() else []) + [pq.read_table(p) for p in parts]  # pyright: ignore[reportUnknownMemberType]
+    merged = pa.concat_tables([t.cast(TILE_SCHEMA) for t in tables])
+    rows: dict[tuple[Any, ...], int] = {}
+    keys = zip(*(merged[c].to_pylist() for c in ("source_id", "cell", "tile_px", "tx", "ty")), strict=True)
+    for i, key in enumerate(keys):
+        rows[key] = i
+    order = [rows[k] for k in sorted(rows)]
+    out = merged.take(pa.array(order)).replace_schema_metadata({"minetl.table": TABLE})
+    tmp = main.with_suffix(".parquet.tmp")
+    main.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(out, tmp, compression="zstd", compression_level=6, row_group_size=256, version="2.6")
+    tmp.replace(main)
+    for p in parts:
+        p.unlink()
+    (root / f"{TABLE}.parts").rmdir()
+    return out.num_rows
+
+
+def capture_views(
+    *,
+    root: Path,
+    catalog_dir: Path,
+    source_id: str,
+    http: HttpClient,
+    staging: ObjectStore,
+    window_px: int = 128,
+    first: Sequence[str] = (),
+    limit: int | None = None,
+    flush_every: int = 200,
+    log: Callable[[str], None] = lambda _m: None,
+) -> ViewsResult:
+    entry = load_entry(catalog_dir, source_id)
+    if entry.kind != "arcgis_image":
+        raise MinetlError(f"{source_id}: views need kind arcgis_image")
+    view = ArcgisImageOptions.model_validate(entry.options).views
+    if view is None:
+        raise MinetlError(f"{source_id}: the entry sets no options.views")
+    sites_path = root / "registry" / "sites.parquet"
+    if not sites_path.exists():
+        raise MinetlError(f"no registry at {sites_path}: views are cut around the registry's sites")
+    sites = pq.read_table(sites_path, columns=["site_id", "lon", "lat"]).to_pylist()  # pyright: ignore[reportUnknownMemberType]
+    points = [(str(r["site_id"]), float(r["lon"]), float(r["lat"])) for r in sites if r["lon"] is not None]
+    connector = cast("ArcgisImageConnector", registry.build(entry.spec, ConnectorContext(http=http, staging=staging)))
+    info = connector.info()
+    licence = load_source_infos(catalog_dir)[source_id].licence or "unknown"
+    commercial = not licence.upper().startswith("CC-BY-NC")
+    order = needed_tiles(points, info.wkid, view, window_px, first)
+    held = _held(root, source_id, view)
+    todo = [k for k in order if k not in held]
+    if limit is not None:
+        todo = todo[:limit]
+    log(f"{source_id}: sites={len(points)} tiles_needed={len(order)} held={len(held)} to_fetch={len(todo)}")
+    parts_dir = root / f"{TABLE}.parts"
+    parts_dir.mkdir(parents=True, exist_ok=True)
+    seq = len(list(parts_dir.glob("*.parquet")))
+    batch: list[dict[str, Any]] = []
+    fetched = no_data = 0
+    span = tile_span(view)
+
+    def flush() -> None:
+        nonlocal seq, batch
+        if batch:
+            pq.write_table(pa.Table.from_pylist(batch, schema=TILE_SCHEMA), parts_dir / f"{seq:06d}.parquet")  # pyright: ignore[reportUnknownMemberType]
+            seq, batch = seq + 1, []
+
+    for n, (tx, ty) in enumerate(todo, 1):
+        box = (tx * span, ty * span, (tx + 1) * span, (ty + 1) * span)
+        band = _decode(connector.export_box(box, view.tile_px).tiff, info.nodata)
+        valid = band[np.isfinite(band)]
+        share = 1.0 - valid.size / band.size
+        ok = share < NO_DATA_ENOUGH
+        no_data += 0 if ok else 1
+        fetched += 1
+        batch.append(
+            {
+                "source_id": source_id,
+                "wkid": info.wkid,
+                "cell": view.cell,
+                "tile_px": view.tile_px,
+                "tx": tx,
+                "ty": ty,
+                "status": "ok" if ok else "no_data",
+                "nodata_share": share,
+                "elev_min_m": float(valid.min()) if ok else None,
+                "elev_max_m": float(valid.max()) if ok else None,
+                "elev_dm": encode_dm(band) if ok else None,
+                "licence": licence,
+                "commercial_use": commercial,
+            }
+        )
+        if len(batch) >= flush_every:
+            flush()
+            log(f"{source_id}: {n}/{len(todo)} tiles, no_data={no_data}")
+    flush()
+    rows = compact(root)
+    log(f"{source_id}: table rows={rows}")
+    return ViewsResult(source_id, len(points), len(order), fetched, len(held), no_data)

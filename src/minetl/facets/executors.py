@@ -24,6 +24,7 @@ BUILTIN_MODULES = (  # generic executors, never named after one source: a source
     "minetl.facets.gis.near",
     "minetl.facets.gis.nearest",
     "minetl.facets.terrain.summary",
+    "minetl.facets.terrain.scene",
     "minetl.facets.gis.match",
     "minetl.facets.derive.union",
     "minetl.facets.discovery.link",

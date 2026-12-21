@@ -110,6 +110,17 @@ sources are unverified (`catalog/enrich/sources/au.yaml`, `stream: maps`); the f
 | CART4 place sites: a `gis` facet attributing each site to a field, district, parish and the sheets that cover it, `derived`, with the boundary edition; document links of field scope use `link_level` `field` or `region` (D160) | **site cards list their field, district and sheets** | CART1, CART2, S1.4, EN1 | M | Sonnet 5.5; Opus reviews the containment rules | designed | the exemplar sites land in the expected fields; a site on a boundary is flagged; a rerun changes nothing |
 | CART5 point users to sheets: sheet list and a link per sheet on the site card and the map sheet pages of the minetl page | a visitor finds the right sheet for a site | CART4, S1.6 | S | Sonnet 5.5 | designed | links resolve; a sheet with no public scan says so |
 
+## Site scene stream (design in [minetl/FACETS.md](minetl/FACETS.md), "The site scene"; schema `minetl.site_scene/1`)
+
+The procedural scene (`terrain/site_scene`) is built for every site with a position from recorded data and named rules. These items add selective
+enhancements in the same schema (basis `model:<id>`), each written to `derived/terrain/site_scene_enhanced` and merged by the facet.
+
+| Item | Delivers, visibly | Depends on | Size | Who | Status | Acceptance |
+|---|---|---|---|---|---|---|
+| SC1 statewide scene run: elevation tiles for every site (`capture-views`, 14,467 tiles at 5 m), then the facet for all sites, in the edition chain | every site page with a position shows its 3D scene | the tile capture | M | Opus 5.5 | in progress (tiles capturing on the iMac) | every site with a position has a scene; a rerun with no input change writes nothing |
+| SC2 digitised plans: level plans and longitudinal sections read from documents (dossier stream; Vulcan's CR 15690 first) as levels, drives, crosscuts, winzes, rises and stopes with `path`, `level`, `rl_m` and evidence | Vulcan's levels as named, RL-labelled drives in 3D | SC1, the dossier extraction | L | Opus designs, Sonnet implements | designed | each digitised element cites its document and page; georeferencing residuals recorded; recorded openings win over digitised positions |
+| SC3 orebody, on demand: a model of the lode from orientation, work extent, production and documents, with a confidence, basis `model:orebody/<version>`; run only when a page asks for it | the lode as a modelled body, labelled as a model | SC1, SC2 | L | Opus 5.5 | designed | the model never replaces a recorded value; a site with no orientation gets none |
+
 ## Field-guide stream (design in `drksci/prospect` `docs/GUIDES.md`; mock and gap table at `drksci.com/dossier/prospect/mock-palmer-river-goldfield-guide`)
 
 What a consumer needs to build a long-form guide to a field: the area's access, geology, water and terrain as

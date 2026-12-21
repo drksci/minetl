@@ -1,0 +1,47 @@
+# A rough, procedural 3D scene of every site's workings, from recorded data only (no model): a decimated elevation
+# window (`minetl capture-views`) and the recorded openings, outlines and work extents in local metres on it. Every
+# element names the basis of each value (recorded | rule:<name>); FACETS.md "Procedural first". What has no position is
+# itemised in `unplaced` with its reason. A selective enhancement (digitised plans, document readings, a model) writes
+# `derived/terrain/site_scene_enhanced/site_scene_enhanced.parquet` (site_id, elements, unplaced, rules as JSON in this
+# schema, basis model:<id>); its elements replace the procedural ones of the same id or are added.
+id: site_scene
+group: terrain
+version: "2"
+title: 3D scene of each site's workings on a decimated elevation window
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: all_sites, table: registry/sites}
+  - {name: tiles, table: imagery/elevation_tiles}
+  - {name: openings, table: harmonised/au_qld_mineopenings/features}
+  - {name: opening_links, table: harmonised/au_qld_mineopenings/links}
+  - {name: workings_points, table: harmonised/au_qld_am_ugw/features}
+  - {name: outlines, table: harmonised/au_qld_am_ugo/features}
+  - {name: workings, source: au_qld_minocc_db, part: workings}
+  - {name: orient, source: au_qld_minocc_db, part: orebodyorient}
+  - {name: enhanced, table: derived/terrain/site_scene_enhanced/site_scene_enhanced, optional: true}
+  - {name: entries, catalogue: "sources/*.yaml"}
+executors:
+  - kind: library
+    name: site_scene
+    params:
+      subject: sites
+      all_sites: all_sites
+      tiles: tiles
+      terrain_source: au_qld_dem_latest
+      entries: entries
+      features: [openings, workings_points, outlines]
+      unplaced: {features: openings, links: opening_links}
+      flags:
+        binding: workings
+        key: SITE_NO
+        columns: {SHAFTS: shaft, ADIT: adit, INCLINED: incline, DECLINE: decline, OPEN_CUT: open_cut, UNDERGROUND_WORKINGS: underground, PITS: pit}
+      orientation: {binding: orient, key: SITE_NO, type: Structural Type, dip: DIP, dip_azimuth: Dip Azimuth, strike: STRIKE, orebody: OREBODY ORIENTATION, workings: ALIGNMENT OF MINE WORKINGS}
+      enhancements: enhanced
+      window_px: 128
+      coarse_px: 32
+      main_radius_m: 150
+      defaults: {shaft_depth_m: 10, adit_length_m: 20, decline_dip_deg: 8, incline_dip_deg: 60, lode_extent_m: 50}
+outputs:
+  table: site_scene
+  key: [site_id]
+  columns: {site_id: string, scene: string, heightmap: binary, elements: int, recorded: int, derived: int, terrain_source: string}

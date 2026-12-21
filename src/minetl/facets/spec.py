@@ -29,6 +29,7 @@ _TYPES: dict[str, pa.DataType] = {
     "float": pa.float64(),
     "bool": pa.bool_(),
     "list_string": pa.list_(pa.string()),
+    "binary": pa.binary(),  # an encoded payload, e.g. a site scene's heightmap PNG
 }
 STAMP_COLUMNS = ("facet", "facet_version", "inputs_id", "origin", "executor", "model", "adapter")
 
@@ -53,6 +54,7 @@ class Binding(BaseModel):
         None  # a glob under the catalogue folder (the ontology's vocabularies): hashed, read as files
     )
     confidence: float = Field(default=1.0, ge=0.0, le=1.0)
+    optional: bool = False  # a table that may not exist yet (an enhancement written on demand): read as empty
 
     @model_validator(mode="after")
     def _one_kind(self) -> Binding:
@@ -82,7 +84,7 @@ class Outputs(BaseModel):
 
     table: str
     key: tuple[str, ...]  # an earlier executor's row wins over a later one's for the same key
-    columns: dict[str, str]  # name -> string | int | float | bool | list_string
+    columns: dict[str, str]  # name -> string | int | float | bool | list_string | binary
     layer: str = "derived"
 
     @model_validator(mode="after")
