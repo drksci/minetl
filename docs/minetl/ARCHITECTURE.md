@@ -177,8 +177,23 @@ each repository is tagged with the edition id. A consumer (the Worker pointer, t
 Hub webhook on `drksci/minetl` and reads `editions/current.json` (`edition`, `content_id`, `commits`). A run that
 changes nothing publishes nothing and fires nothing.
 
-Facets are not yet a stage of this Job: their outputs have no place in the edition layout (the `derived` role, D151).
-That is the next piece, and it adds a stage to `jobs/minetl_ingest.py`; it needs no change to the runtimes above.
+After harmonising, the Job runs every procedural facet the catalogue declares, over every site, on the shared runner
+(`jobs/facet_stage.py`; `facets: true` in `publish.yaml`). A facet is planned unless one of its executors is `infer`
+(AI facets run only as on-demand requests), it reads a table the Job does not build, or a source it reads has no
+extractor; whatever depends on an unplanned facet is unplanned, and the log says why. The sources the planned facets
+read are extracted too, so they flow in with the facets. Each output is published as the table
+`urn:minetl:table:derived/<group>/<facet>` in the third dataset, `drksci/minetl-derived`, at `facets/<group>/<facet>/`
+(`publish/layout.py`, with the schema of its columns in the edition manifest like any table). The gate asks every source
+a derived table rests on whether it may be redistributed.
+
+`derive/site_profile` (`rule:site_profile`, `facets/derive/profile.py`) turns the harmonised statements into one row a
+site: alternative names, whether production or a resource is recorded, working types and realms (with origin and
+confidence), first and last worked year, deposit types, styles and forms, ore minerals, host lithology, unit and age,
+and mineralisation age. Each is a rule of `catalog/ontology/derivations.yaml` named in the facet file, so a new column is
+YAML. A flag is true or unknown, never false. `registry/sources` (id, title, publisher, licence, attribution) is built
+from the catalogue each run. Not yet derivable from what the sources say: a site kind, a discovery year, a size basis,
+whether the location was field checked, the location method, and web links from documents (the GSQ source has no
+extractor).
 
 Each Job owns its paths, holds the one lease while it publishes, and makes no upstream request that
 ingestion could have made for it: facets and modelling read harmonised data only. (D142)

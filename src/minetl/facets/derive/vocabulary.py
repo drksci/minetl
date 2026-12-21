@@ -41,7 +41,7 @@ def vocabulary(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                 (
                     vocab,
                     str(term),
-                    s.get("label"),
+                    s.get("label") or s.get("name"),
                     s.get("description"),
                     None if parent is None else str(parent),
                     str(body.get("version", "")),

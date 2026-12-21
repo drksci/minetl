@@ -12,7 +12,7 @@ executors:
     name: project
     params:
       records: records
-      columns: {place_id: ref_no, name: place_name, feature_class: type, lga: lga_name, lon: geometry_x, lat: geometry_y, gazetted_date: gazetted_date}
+      columns: {place_id: ref_no, name: place_name, feature_class: type, lga: lga_name, lon: longitude_dd, lat: latitude_dd, gazetted_date: gazetted_date}
       value_maps: {feature_class: {POPL: town, SUB: suburb, LOCB: locality, LOCU: locality, NBHD: neighbourhood}}
       constants: {state: Queensland, source_id: au_qld_place_names}
       types: {lon: float, lat: float}

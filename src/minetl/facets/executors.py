@@ -16,6 +16,7 @@ from minetl.facets.ports import Executor, ExecutorFn
 _REGISTRY: dict[tuple[str, str], Executor] = {}
 BUILTIN_MODULES = (  # generic executors, never named after one source: a source or facet is configuration
     "minetl.facets.derive.dimensions",
+    "minetl.facets.derive.profile",
     "minetl.facets.derive.vocabulary",
     "minetl.facets.derive.fill",
     "minetl.facets.derive.project",

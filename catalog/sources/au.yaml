@@ -1404,6 +1404,9 @@ au_nat_states:
   role: enrichment
   kind: arcgis
   options: {page_size: 4}
+  admission:
+    min_in_bbox: 0.89
+    min_in_bbox_reason: "one of the ten features (Other Territories, with the external territories) lies outside the national box"
   url: https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/STE/MapServer/0
   native_id: state_code_2021
   crs: EPSG:4326
@@ -1455,7 +1458,7 @@ au_qld_wikidata_places:
     format: sparql_json
     query_params:
       format: json
-      query: "SELECT ?item ?itemLabel ?coord ?pop WHERE { ?item wdt:P1082 ?pop . ?item wdt:P625 ?coord . ?item wdt:P17 wd:Q408 . ?item wdt:P131 ?adm . ?adm wdt:P131* wd:Q36074 . SERVICE wikibase:label { bd:serviceParam wikibase:language 'en'. } }"
+      query: "SELECT ?item (SAMPLE(?label) AS ?itemLabel) (SAMPLE(?point) AS ?coord) (MAX(?population) AS ?pop) WHERE { ?item wdt:P1082 ?population . ?item wdt:P625 ?point . ?item wdt:P17 wd:Q408 . ?item wdt:P131 ?adm . ?adm wdt:P131* wd:Q36074 . ?item rdfs:label ?label . FILTER(LANG(?label) = 'en') } GROUP BY ?item"
   cadence: monthly
   licence: CC0-1.0
   licence_url: https://creativecommons.org/publicdomain/zero/1.0/

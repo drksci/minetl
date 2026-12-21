@@ -5,6 +5,7 @@ schema_version: 1
 datasets:
   registry: drksci/minetl
   sources: drksci/minetl-sources
+  derived: drksci/minetl-derived
 # Private operational bucket (state, lease, caches, run records, staged inputs). Not a dataset.
 ops_bucket: drksci/minetl-ops
 # The scheduled Job that publishes editions (built in S1.5).
@@ -13,6 +14,7 @@ job: minetl-ingest
 kinds:
   registry: materialised
   sources: raw
+  derived: materialised
 # There is no licence override list: the gate reads `redistribute` only (D109 withdrew D93's overrides).
 # What the Job runs. Both Queensland MINOCC distributions are one register (D163); no other source is in the edition
 # until it has a connector and a mapping that declares its harmoniser (S1.4b is dropped).
@@ -26,6 +28,7 @@ sources:
   - au_qld_am_program
   - au_qld_abandonedmines
 hold_row_drop: 0.10
+facets: true
 cards:
   registry:
     title: minetl registry
@@ -37,3 +40,9 @@ cards:
     about: >-
       Each source exactly as its publisher served it (source/), and the same values stated in minetl's schema,
       one row per value with its provenance (harmonised/).
+  derived:
+    title: minetl derived
+    about: >-
+      What minetl works out from the sources and the registry, one folder a facet: the places near each site, its
+      state, local government area and mining district, the nearest watercourse, and the dimensions in the work extent
+      text. Each row carries the edition of its inputs.

@@ -32,6 +32,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
+import pyarrow as pa
 import pyarrow.parquet as pq
 import yaml
 
@@ -44,6 +45,7 @@ from minetl.core.ids import Kind, Urn, source_id_to_path
 from minetl.core.objects import ObjectStore
 from minetl.core.paths import staged_path
 from minetl.core.status import Outcome, RunRecord, SourceState, SourceStatus
+from minetl.jobs.facet_stage import FacetPlan, plan_facets
 from minetl.jobs.harmonise import catalogue_digest, run_harmonise
 from minetl.jobs.release import ReleaseOutcome, ReleaseRequest, TableInput, release_edition
 from minetl.policy.gate import RedistributeGate
@@ -92,14 +94,15 @@ Extractor = Callable[[IngestContext, list[SourceEntry]], list[SourceStatus]]
 Harmoniser = Callable[[IngestContext, Sequence[str]], tuple[Outcome, str | None]]
 
 
-def _arcgis(ctx: IngestContext, entries: list[SourceEntry]) -> list[SourceStatus]:
+def _registry(ctx: IngestContext, entries: list[SourceEntry]) -> list[SourceStatus]:
+    """Sources a connector of the registry reads (arcgis, file formats of `connectors/file.py`)."""
     from minetl.connectors.arcgis import ArcgisOptions
     from minetl.connectors.arcgis_staged import acquire
     from minetl.sources.extract import run_extract
 
     # A source with pinned copies has them staged first, checked by hash (the access ladder's last rung, D83).
     for entry in entries:
-        staged = ArcgisOptions.model_validate(entry.options).staged
+        staged = ArcgisOptions.model_validate(entry.options).staged if entry.kind == "arcgis" else None
         if staged is not None and ctx.evidence is not None:
             acquire(staged.product, staged.pins, ctx.evidence, ctx.ops, origin_root=ctx.evidence_root)
     # A run of some sources never touches the others' files: `run_extract` keeps one CocoIndex state per source.
@@ -141,7 +144,12 @@ def obtain_staged(ctx: IngestContext, product: str, sha256: str) -> StagedFile:
 def _file(ctx: IngestContext, entries: list[SourceEntry]) -> list[SourceStatus]:
     """`file` sources: one decoder per `options.format` (`FILE_FORMATS`); the pinned copy is the ladder rung used."""
     statuses: list[SourceStatus] = []
-    for entry in entries:
+    other = [
+        e for e in entries if str(_raw(ctx.catalog, e.source_id).get("options", {}).get("format")) not in FILE_FORMATS
+    ]
+    if other:
+        statuses += _registry(ctx, other)
+    for entry in (e for e in entries if e not in other):
         if ctx.limit:
             statuses.append(
                 SourceStatus(
@@ -154,10 +162,7 @@ def _file(ctx: IngestContext, entries: list[SourceEntry]) -> list[SourceStatus]:
             )
             continue
         options = cast("dict[str, Any]", _raw(ctx.catalog, entry.source_id).get("options") or {})
-        decoder = FILE_FORMATS.get(str(options.get("format")))
-        if decoder is None:
-            raise ChangedShapeError(f"{entry.source_id}: no decoder for file format {options.get('format')!r}")
-        statuses += decoder(ctx, entry, options)
+        statuses += FILE_FORMATS[str(options["format"])](ctx, entry, options)
     return statuses
 
 
@@ -212,7 +217,7 @@ def _raw(catalog: Path, source_id: str) -> dict[str, Any]:
     raise ChangedShapeError(f"no catalogue entry for {source_id}")
 
 
-EXTRACTORS: dict[str, Extractor] = {"arcgis": _arcgis, "file": _file}
+EXTRACTORS: dict[str, Extractor] = {"arcgis": _registry, "file": _file}
 
 
 def _minocc(ctx: IngestContext, source_ids: Sequence[str]) -> tuple[Outcome, str | None]:
@@ -252,13 +257,16 @@ def _slug(name: str) -> str:
     return name.replace("_", "-")
 
 
-def tables_of(home: Path, config: PublishConfig, infos: Mapping[str, Any]) -> list[TableInput]:
+def tables_of(
+    home: Path, config: PublishConfig, infos: Mapping[str, Any], plan: FacetPlan | None = None
+) -> list[TableInput]:
     """Every Parquet file the steps left, addressed by the layout convention and nothing else:
 
     `source/<id>/data.parquet`            -> `sources/<path>/source`            (one table)
     `source/<id>/<table>.parquet`         -> `sources/<path>/source/<table>`    (a database's tables)
     `harmonised/<id>/statements.parquet`  -> `sources/<path>/harmonised`
     `registry/<name>.parquet`, `ids/<name>.parquet` -> `registry/<name>`, built from every configured source
+    `derived/<group>/<facet>/<table>.parquet` -> `derived/<group>/<facet>`, for each planned facet that wrote one
     """
     out: list[TableInput] = []
     ids = tuple(config.sources)
@@ -294,6 +302,37 @@ def tables_of(home: Path, config: PublishConfig, infos: Mapping[str, Any]) -> li
     for folder in ("registry", "ids"):
         for f in sorted((home / folder).glob("*.parquet")):
             add(f"registry/{_slug(f.stem)}", f"registry/{_slug(f.stem)}", f, ids)
+    if infos:
+        sources = [infos[s] for s in sorted(ids) if s in infos]
+        buf = io.BytesIO()
+        pq.write_table(  # pyright: ignore[reportUnknownMemberType]
+            pa.table(
+                {
+                    "source_id": [i.source_id for i in sources],
+                    "title": [i.title for i in sources],
+                    "publisher": [i.publisher for i in sources],
+                    "licence": [i.licence for i in sources],
+                    "licence_url": [i.licence_url for i in sources],
+                    "attribution": [i.attribution for i in sources],
+                }
+            ),
+            buf,
+        )
+        urn = Urn.parse("urn:minetl:table:registry/sources")
+        out.append(
+            TableInput(
+                table=urn,
+                path="registry/sources/part-00000.parquet",
+                data=buf.getvalue(),
+                schema_version=SCHEMA_VERSION,
+                source_ids=ids,
+            )
+        )
+    for fid, spec in (plan.specs if plan else {}).items():
+        file = home / spec.output_path
+        if file.is_file():
+            name = f"{_slug(spec.group)}/{_slug(spec.id)}"
+            add(f"derived/{name}", f"facets/{name}", file, plan.sources_of(fid, ids))  # pyright: ignore[reportOptionalMemberAccess]
     return out
 
 
@@ -351,11 +390,34 @@ class IngestResult:
     notes: tuple[str, ...]
 
 
-def _outcome(statuses: Sequence[SourceStatus], harmonise_failed: bool) -> Outcome:
+def _outcome(statuses: Sequence[SourceStatus], harmonise_failed: bool, facet_failed: bool = False) -> Outcome:
     bad = [s for s in statuses if s.state in (SourceState.FAILED, SourceState.QUARANTINED)]
     if harmonise_failed or (bad and len(bad) * 2 > len(statuses)):
         return Outcome.FAILED
-    return Outcome.DEGRADED if bad else Outcome.OK
+    return Outcome.DEGRADED if bad or facet_failed else Outcome.OK
+
+
+def _facets(ctx: IngestContext, plan: FacetPlan, notes: list[str], log: Callable[[str], None]) -> bool:
+    """Every planned facet over every site, on the shared runner; True when any did not end well."""
+    from minetl.core.status import FacetState
+    from minetl.facets.runner import Scope, run_facets
+
+    record = run_facets(
+        root=ctx.home,
+        catalog_dir=ctx.catalog,
+        facet_ids=set(plan.facet_ids),
+        scope=Scope(),
+        ai=None,
+        now=ctx.now,
+        full_reprocess=ctx.full_reprocess,
+    )
+    failed = False
+    for s in record.statuses:
+        log(f"facet {s.facet}: {s.state.value} rows={s.rows} seconds={s.seconds} {s.reason}".rstrip())
+        if s.state in (FacetState.FAILED, FacetState.PENDING, FacetState.SKIPPED):
+            failed = True
+            notes.append(f"facet {s.facet} {s.state.value}: {s.reason}")
+    return failed
 
 
 def run_ingest(ctx: IngestContext, *, log: Callable[[str], None] = lambda _: None) -> IngestResult:
@@ -373,8 +435,15 @@ def run_ingest(ctx: IngestContext, *, log: Callable[[str], None] = lambda _: Non
         missing = [s for s in ctx.config.sources if s not in infos]
         if missing:
             raise ChangedShapeError(f"publish.yaml names sources the catalogue lacks: {missing}")
+        plan = plan_facets(ctx.catalog, EXTRACTORS.keys()) if ctx.config.facets and not sampled else None
+        for fid, why in plan.skipped.items() if plan else ():
+            log(f"facet {fid}: not planned ({why})")
+        wanted_ids = [*ctx.config.sources, *(plan.extra_sources(ctx.config.sources) if plan else ())]
+        missing = [s for s in wanted_ids if s not in infos]
+        if missing:
+            raise ChangedShapeError(f"facets read sources the catalogue lacks: {missing}")
         by_kind: dict[str, list[SourceEntry]] = {}
-        for sid in ctx.config.sources:
+        for sid in wanted_ids:
             entry = load_entry(ctx.catalog, sid)
             if entry.kind not in EXTRACTORS:
                 raise ChangedShapeError(f"{sid}: no extractor for connector kind {entry.kind!r}")
@@ -409,10 +478,13 @@ def run_ingest(ctx: IngestContext, *, log: Callable[[str], None] = lambda _: Non
                 harmonise_failed = True
                 notes.append(f"harmonise {name} failed: {error}")
 
-        outcome = _outcome(statuses, harmonise_failed)
+        facet_failed = False
+        if plan and not harmonise_failed:
+            facet_failed = _facets(ctx, plan, notes, log)
+        outcome = _outcome(statuses, harmonise_failed, facet_failed)
         release: ReleaseOutcome | None = None
         if outcome is not Outcome.FAILED and not sampled:
-            release, held_reason = _release(ctx, infos, statuses, stamp, log)
+            release, held_reason = _release(ctx, plan, infos, statuses, stamp, log)
             if held_reason:
                 outcome = Outcome.HELD
                 notes.append(f"held: {held_reason}")
@@ -462,13 +534,14 @@ def _announce(ctx: IngestContext, outcome: Outcome, release: ReleaseOutcome | No
 
 def _release(
     ctx: IngestContext,
+    plan: FacetPlan | None,
     infos: Mapping[str, Any],
     statuses: Sequence[SourceStatus],
     stamp: str,
     log: Callable[[str], None],
 ) -> tuple[ReleaseOutcome, str | None]:
     config = ctx.config
-    tables = tables_of(ctx.home, config, infos)
+    tables = tables_of(ctx.home, config, infos, plan)
     publisher = EditionPublisher(ctx.repos)
     state = publisher.state()
     current_rows: dict[str, int] = {}
@@ -476,7 +549,7 @@ def _release(
         for f in state.current.files:
             current_rows[str(f.table)] = current_rows.get(str(f.table), 0) + (f.rows or 0)
     held_reason = hold_reason(tables, current_rows, config.hold_row_drop)
-    wanted = {s: infos[s] for s in config.sources}
+    wanted = {s: infos[s] for s in (*config.sources, *(plan.extra_sources(config.sources) if plan else ()))}
     request = ReleaseRequest(
         tables=tables,
         sources=wanted,
