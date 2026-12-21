@@ -1,13 +1,13 @@
 # Backlog: minetl
 
 One prioritised list for the data product described in [minetl/ARCHITECTURE.md](minetl/ARCHITECTURE.md)
-(decisions D91 to D160); names are in [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md). Briefs are in [DELEGATION.md](DELEGATION.md); detail of each part is in
+(decisions D91 to D162); names are in [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md). Briefs are in [DELEGATION.md](DELEGATION.md); detail of each part is in
 [SPEC-PIPELINE.md](SPEC-PIPELINE.md). [ROADMAP.md](../ROADMAP.md) stays the board for AMA and points here.
 
 **Scope (D153).** minetl only. No item changes the AMA site, the explorer or `data/` in this repository.
 
-**AMA integration:** how AMA comes to read minetl's editions, and whether AMA's own layer names and
-`is_legacy` change, is a later, separate design. Out of scope for now; no items.
+**AMA is deprecated (D162).** No further development; its site keeps serving as it is. Possible reuse of
+AMA's site or explorer as a consumer of minetl: undecided, no design, no items.
 
 **Reading the tables.** Work is taken from the top; at most three items in progress (D59). Size: S a
 day or less, M two to four days, L a week or more. Status: `done`, `in progress`, `ready`,
@@ -36,7 +36,7 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 | Item | Delivers, visibly | Depends on | Size | Who | Status | Acceptance |
 |---|---|---|---|---|---|---|
 | PP0 CocoIndex behaviour tests | which extraction branch applies | none | S | Sonnet 5.5 | done (PR 107, open): merge it | six behaviours pass or are recorded |
-| MT0 package skeleton: `src/minetl/` with `core/` (including `to_urn` and `from_urn` with the round-trip test), the import-graph test, `catalog/minetl/publish.yaml` with the ids, the naming test, pytest markers and suite time | nothing visible; the frame every other item fills | none | S | Sonnet 5.5 | **ready** | `fast` tier runs in seconds; `ama` untouched (no file under `src/ama`, `data/`, `site/` in the diff) |
+| MT0 package skeleton: `src/minetl/` with `core/` (including `to_urn` and `from_urn` with the round-trip test), the import-graph test, `catalog/minetl/publish.yaml` with the ids, the naming test, pytest markers and suite time | nothing visible; the frame every other item fills | none | S | Sonnet 5.5 | **ready** | `fast` tier runs in seconds; no import from `ama` (the import-graph test); no file under `src/ama`, `data/`, `site/` in the diff |
 | S1.2 `arcgis` connector, HTTP service, extraction component, admission checks, status row | a status row for `au_qld_minocc` | MT0, PP0 | M | Sonnet 5.5; Opus decides the 4.2 branch from PP0 | ready when MT0 merges | a fake failing each check is quarantined, last good kept |
 | S1.3 store port with local and Hub adapters, gate, editions with `held`, **card data, generated cards and changelog** (architecture section 12) | a scratch dataset on the Hub with its card | MT0 | M | Sonnet 5.5; Opus reviews the gate | ready when MT0 merges | fake-Hub tests; gate tests; card bytes identical for identical inputs |
 | S1.4 registry from published sources; `ids/aliases.parquet`; edition checks; no `is_legacy` column | registry tables | S1.2 | M | Sonnet 5.5; Opus reviews identity | designed | equals AMA's registry for the source; an unaliased retirement fails |
@@ -68,7 +68,7 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 |---|---|---|---|---|---|---|
 | EX1 the experiment and the exemplar set | a table per source: yield, precision, size, licence; 15 exemplars | none | M | Opus; Sonnet 5.5 assisted | **done** (PR 108, open): merge it | figures measured on hand-checked samples; folded in as D160 |
 | STG1 stage the GSQ report files for the exemplars and the MINOCC database zip from the owner's connection into `minetl-ops/staged/` (`minetl stage`) | key links to reports for every exemplar | MT0; the owner runs it | S | Sonnet 5.5 writes the command; the owner runs it | designed | hashes recorded; nothing fetched outside its terms |
-| EN1 the facet runner and schema, budget meter, AI port, search port; facet cards on minetl | the workings and depth facets end to end on one exemplar | EX1, M-A | M | Sonnet 5.5; Opus designs the runner's contract | designed | a second run does nothing; a DAG test; an unused binding fails |
+| EN1 the facet runner and schema, budget meter, AI port with the `session` and `batch` adapters (D161), search port; facet cards on minetl | the workings and depth facets end to end on one exemplar | EX1, M-A | M | Sonnet 5.5; Opus designs the runner's contract | designed | a second run does nothing; a DAG test; an unused binding fails; the same requests file answered by either adapter imports identically |
 | DS1 discovery facets, by `api` and `rule`, in the measured order (D160): heritage register; abandoned-mines layers; accident and lease CSVs; report catalogue slim index; MINOCC database key links; tenements; Wikidata by SPARQL. Every link with `link_level` | **Vulcan's three reports found with no model**; field-level reports shown as context | EN1, STG1 | M | Sonnet 5.5; Opus reads each host's terms | designed | link precision at least 90% at confidence 0.6 or more on 100 links; footprint never a site link |
 | ES2 with IM1: imagery to `minetl-imagery`, both LiDAR services at native resolution | **Vulcan's shafts visible** | S1.5 | L | Sonnet 5.5; Opus designs resampling and selection | designed | both services recorded; bytes per site |
 | SC1 the funnel: score, target, level, triggers | each exemplar's funnel choice | EN1, ES2 | M | Sonnet 5.5; Opus sets the criteria | designed | a changed input re-runs one site |
@@ -108,12 +108,12 @@ Branches were read with `git log` and `git diff` only; nothing was run.
 
 | Work | State found | Verdict | The change |
 |---|---|---|---|
-| `claude/pp1-rename-layers` (PP1) | local branch with no commit yet; work in its worktree | **stop, do not merge** | it renames AMA's layers in `src/ama` and `data/`, which D153 leaves as they are, and minetl has the new names from birth. Keep only what applies to MT0: the ids file, the naming test, the pytest markers and durations. Whether AMA is renamed at all is the owner's call |
+| `claude/pp1-rename-layers` (PP1) | local branch with no commit yet; work in its worktree | **stop, do not merge** | stopped for good (D162): AMA is deprecated and not renamed. Keep only what applies to MT0: the ids file, the naming test, the pytest markers |
 | PR 107 `claude/pp0-cocoindex-tests` | one commit, `tests/test_cocoindex_assumptions.py` | **keep, merge** | independent of the package; its result picks S1.2's branch. Move the file under minetl's tests when MT0 lands |
 | `claude/hf-store` (`295ee70`, WIP) | `catalog/publish.yaml`, `src/ama/publish.py`, `src/ama/job.py`, `tests/hub_fake.py` | **adapt into S1.3 and S1.5** | port, do not merge: `publish.py` becomes `minetl/publish/` (store port, Hub adapter, cards, gate in `policy/`); `hub_fake.py` is kept as is; ids become `drksci/minetl*`, Job `minetl-ingest`, bucket `minetl-ops`; drop `ama-restricted`; its `LAYOUT` of gold, silver, bronze becomes the layer names; keep the licence overrides |
 | `claude/sources-robust` (`915a488`, WIP, unverified) | `acquire/client.py`, `acquire/staged.py`, a rewrite of `fetch.py`, 546 lines of tests | **adapt into S1.2 and slice 5; drop the `fetch.py` rewrite** | `client.py` becomes `minetl/services/http.py`; `staged.py` becomes the `hub_staged` connector; the changes to AMA's `fetch.py` are not merged (AMA stays as it is), their logic goes into minetl's connectors; tests are thinned to the fast tier |
 | `claude/exp-irvinebank-yield` (EX1), PR 108 | four research files, landed | **keep, merge** | folded in as D160: link levels, method order, first executors, harvest order, GT1 thresholds, staging from the owner's connection |
-| LG1 | designed | **fold into S1.4, drop as an item** | minetl never has `is_legacy`; removal from AMA's explorer and data waits for the owner |
+| LG1 | designed | **fold into S1.4, drop as an item** | minetl never has `is_legacy`; it stays in AMA (D162) |
 | S1.1 | was "in progress" | **replaced by MT0** | no rename of AMA |
 | Slice 20, PP9, the site build from the Hub | designed | **drop from minetl** | AMA integration |
 | NM1 bucket move | designed | **adapt** | create `drksci/minetl`; copy by hash; leave `ama-evidence` |
@@ -125,19 +125,18 @@ Branches were read with `git log` and `git diff` only; nothing was run.
 
 ## Decisions only the owner can make
 
-1. Whether AMA's own layers are still renamed (PP1), now that minetl carries the new names.
-2. Whether `is_legacy` is removed from AMA's explorer and data now, or with the integration.
-3. Whether `drksci/ama-slice-test` and `drksci/ama-evidence` are deleted once nothing reads them.
-4. Confirming minetl stays in this repository as a package (the recommendation), not its own repository.
-5. Running `minetl stage` from the owner's own connection for the GSQ report files and the MINOCC database zip, which refuse datacentre addresses (STG1).
-6. Putting the Hugging Face write token and `ANTHROPIC_API_KEY` into the macOS Keychain under the service `minetl` before S1.5; the bootstrap passes them to the Jobs.
-7. The optional `TROVE_API_KEY`, and pinning the status Discussion.
+Answered on 2026-12-21 (D162): AMA is not renamed, `is_legacy` stays in AMA, the deprecated Hub
+repositories are left in place. Still open:
+
+1. Running `minetl stage` from the owner's own connection for the GSQ report files and the MINOCC database zip, which refuse datacentre addresses (STG1).
+2. Putting the Hugging Face write token, and later `ANTHROPIC_API_KEY`, into the macOS Keychain under the service `minetl`. The first is needed before S1.5; the second can wait, since testing uses the `session` adapter (D161).
+3. The optional `TROVE_API_KEY`, and pinning the status Discussion.
 
 ## Completeness: every owner request of the design thread
 
 | Request | Decisions | Where | Items | Gap |
 |---|---|---|---|---|
-| Layer names | D91 | architecture 2 | MT0 | AMA's own rename parked (owner) |
+| Layer names | D91 | architecture 2 | MT0 | none; AMA is not renamed (D162) |
 | Naming rule, estate, links | D95, D113, D153 | architecture 3 | MT0, S1.3 | shared bucket and dataset id unverified |
 | Hub as the public store; all inclusive | D94, D107, D109, D114 | architecture 3 | S1.5 | none |
 | Scheduled Jobs | D92, D121 | architecture 6 | S1.5 | reach of each host measured in S1.5 |
@@ -156,11 +155,12 @@ Branches were read with `git log` and `git diff` only; nothing was run.
 | Modular, patterns, value test, DI | D143, D146, D151 | architecture 4, 5 | MT0, EN1 | none |
 | Claude SDK workflows | D145 | architecture 7 | EN1 | models chosen in EX1 |
 | Professional engineering, fast tests | D147 | architecture 10 | MT0 | slow-test list of AMA's suite not made |
-| No legacy flag | D148 | architecture 14 | S1.4 | AMA side waits for the owner |
+| No legacy flag | D148, D162 | architecture 14 | S1.4 | none; the flag stays in deprecated AMA |
 | Raw and materialised | D149 | architecture 2 | S1.3 | none |
 | Local deploy | D150 | architecture 6 | S1.6 | page lags when the machine is off |
 | Facets, against Quinten | D151 | architecture 4; SPEC-PIPELINE 24 | EN1 | none |
-| minetl, its page, its own estate | D152, D153 | architecture 1, 3, 11 | all | AMA integration undesigned |
+| minetl, its page, its own estate; AMA deprecated | D152, D153, D162 | architecture 1, 3, 11 | all | reuse of AMA's site as a consumer undecided |
+| Inference in a session before the key is set | D161 | architecture 7 | EN1 | none |
 | Economical models | D154 | this file | every item | none |
 | One coherent architecture, enterprise grade | D155 | architecture, all | n/a | SPEC-PIPELINE not rewritten; a banner lists where it is overridden |
 | Dynamic pages from a Worker reading the Hub | D157 | architecture 11 | S1.6 | webhook, rate and sub-request limits unverified |

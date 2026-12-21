@@ -16,12 +16,13 @@ can read from Hugging Face. It is run by scheduled Jobs, and it has one site,
 (D152, D153, D157)
 
 **What it is not.** It is not the AMA site, the explorer, or the Parquet in this repository's
-`data/`. Those stay exactly as they are and are not changed by anything here. (D153)
+`data/`. **AMA is deprecated** (owner, 2026-12-21: "leave AMA, it is deprecated"): it gets no
+further development, its site keeps serving as it is, and minetl is the product. (D153, D162)
 
 **The boundary with AMA.** The only interface is the published edition: `editions/current.json` in
 `drksci/minetl` names an immutable set of files with their schemas and hashes. Site identifiers keep
-the form of SPEC-IDS, so a later reader can join on them. How AMA comes to read minetl is a separate
-design, not started. Until then data flows one way, once: minetl imports AMA's committed tables for
+the form of SPEC-IDS, so a later reader can join on them. Whether AMA's site or explorer is later
+reused as a consumer of minetl is undecided and not designed. Until then data flows one way, once: minetl imports AMA's committed tables for
 the sources it has not yet migrated (D123).
 
 ```mermaid
@@ -135,18 +136,19 @@ catalog/minetl/   publish.yaml, checks.yaml, facets/*.yaml, budgets.yaml
 `core` imports nothing of ours. `connectors`, `checks`, `policy`, `publish`, `services` import `core`.
 `sources`, `registry`, `facets` import those. `jobs` compose and are imported by nothing. Ports are
 passed in by constructor and wired once per Job; tests pass fakes. An import-graph test enforces
-this. `minetl` may import from `ama` only the pure modules listed in `minetl/core/_reuse.py`
-(identifiers, the value model, schemas, transforms, mappings); `ama` never imports `minetl`. The
-shared `catalog/sources`, `catalog/ontology` and `catalog/mappings` are read by both.
+this. **`minetl` imports nothing from `ama`** (D162, replacing the reuse list of D155 as first
+written): AMA is deprecated, so each pure module minetl needs (identifiers, the value model,
+schemas, transforms) is copied into `minetl/core` or `minetl/sources` by the slice that first needs
+it, with its tests, and owned there from then on. `catalog/sources`, `catalog/ontology` and
+`catalog/mappings` are minetl's to maintain; AMA's code goes on reading its own committed data.
 
 **Why here and not a new repository.** The ingestion logic that works is in `src/ama`, and the
 sources, ontology and mappings are this repository's catalogue; a new repository would copy all
 three and then drift. This repository is private and cloud sessions were refused access through the
-GitHub App, so a second private repository doubles that problem. A package boundary with a tested
-import rule gives the independence that matters, which is that nothing in AMA changes and nothing
-in minetl depends on AMA's site. **The path out**, if minetl is ever published as its own
-repository: move `src/minetl` and `catalog/minetl`, vendor the modules in `_reuse.py`, and copy the
-shared catalogue; the import rule keeps that a mechanical step.
+GitHub App, so a second private repository doubles that problem. With AMA deprecated the package
+still belongs here: the catalogue and the history are here, and a zero-import rule gives the
+independence that matters. **The path out**, if minetl is ever given its own repository: move
+`src/minetl`, `catalog/` and `apps/minetl`; with no import from `ama` that is a mechanical step.
 
 ## 6. Jobs and schedules (D92, D121, D140, D142, D150)
 
@@ -167,6 +169,23 @@ batches and prompt caching for bulk steps; a code-controlled workflow with the w
 fetch tools for assisted research; Managed Agents with a session budget for deep research. Every
 call is inside a facet's `infer` executor, so it inherits the facet's memo key, budget, eval samples
 and stamps. Output is `inferred`, with confidence, and is never promoted. Ingestion calls no model.
+
+**Two adapters behind the port, one contract** (D161). The contract is the Message Batches shape:
+the runner writes `runs/<run>/ai/requests.jsonl`, one request a line with a `custom_id` (URN, input
+hash, prompt version), the system prompt, the input and the output JSON schema, and reads
+`responses.jsonl`, each line validated against its schema.
+
+| Adapter | Who answers | Use |
+|---|---|---|
+| `batch` | the Message Batches API | production, once `ANTHROPIC_API_KEY` is set |
+| `session` | a Claude Code agent session (Sonnet tier) reading the requests file and writing the responses file | testing now, before the key is set: evals, follow-ups to the experiment, the first exemplar runs |
+
+Session answers are imported as `inferred`, with `model` recorded as the session's model and
+`adapter: session`, and memoise exactly as API answers do, so nothing is asked twice and moving to
+`batch` is a change of configuration. Two guards: a task's eval is scored per adapter and model, and
+a value is published only where that eval passes; and search facets run in a session (using the
+session's own web search) are flagged and **not used for published values** until the API adapter
+has rerun them.
 
 ## 8. Quality attributes
 
@@ -419,11 +438,12 @@ default with separate caps for deep research (D133); web search USD 10 per 1,000
 | D94, D113 (`drksci/ama*` ids) and D153 | ids are `drksci/minetl*`; the rule of D113 stands; `ama-evidence` and `ama-slice-test` deprecated, kept |
 | D106, D115 (a Job deploys to Cloudflare) and D150 | deploy is local; D115 superseded; D117's rules on what deploys stay |
 | D122, D123 slice 20 and the site build reading the Hub, and D153 | not part of minetl; deferred to the AMA integration design. The one-time import of unmigrated sources stays |
-| D91 (rename AMA's layers, task PP1) and D153 (AMA stays as it is) | minetl uses `source`, `harmonised`, `registry`, `derived` from birth. Renaming AMA's own code and `data/` is not needed for minetl and is parked; **the owner decides** whether it still happens |
-| D3, D148 (`is_legacy`) and D153 | minetl never has the flag. Removing it from AMA's explorer and data is parked with the integration; **the owner decides** if it should happen sooner |
+| D91 (rename AMA's layers, task PP1) and D153, D162 | minetl uses `source`, `harmonised`, `registry`, `derived` from birth. AMA is deprecated and is not renamed: PP1 is stopped and does not resume (owner, 2026-12-21) |
+| D3, D148 (`is_legacy`) and D153, D162 | minetl never has the flag. It stays in AMA as it is (owner, 2026-12-21) |
 | D143 (ten abstractions; modules of `src/ama` moved slice by slice) and D151, D155 | seven abstractions; minetl is a new package born in its layout; no AMA module is moved |
 | D143 ("no framework, no DI") and D146 | a value test; constructor injection is the default |
 | D153 ("the package and CLI keep the name `ama`") and D155 | superseded the same day: the package and CLI are `minetl` |
+| D155 (minetl imports listed pure modules from `ama`) and D162 (AMA deprecated) | minetl imports nothing from `ama`; needed modules are copied in, slice by slice |
 | D131 (R1 search for every site) and D141 | R1 by target and budget; R0 for every site |
 | SPEC.md rule 4, D15 (no model in the scheduled path) and D112, D120, D125, D145 | ingestion calls no model; enrichment's model work is automated, `inferred`, gated by evals and caps, never promoted |
 | SPEC.md 12 (facets cut) and D151 | the facet returns as files in git with procedural executors first |

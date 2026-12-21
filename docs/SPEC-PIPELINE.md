@@ -20,7 +20,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D160 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D162 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -1881,6 +1881,10 @@ through an official Anthropic SDK, never hand-written HTTP. Three tiers, matched
 | 1. Bulk cognitive steps | classifying parts into streams and vocabulary terms (11.13, 12.3); extracting workings, depths and dates from text (11.14); value proposals (12.5); the vocabulary proposer (12.4) | the Messages API with **structured outputs** (`client.messages.parse`, schemas generated from our Pydantic and ontology types); **Message Batches** for anything not needed within the run; **prompt caching** of the stable system prompt and ontology | one request, one validated answer; batches are asynchronous and half the price, which suits a Job; the ontology is a long stable prefix, which is what caching is for |
 | 2. Assisted research, R2 | a workflow per site whose steps our code controls | the Messages API with the server tools `web_search_20260318` and `web_fetch_20260318` (allow and block lists per routine from `routines.yaml`), our own tools for registry and catalogue lookups, the SDK's tool runner, and a task budget | the loop is short and its order is ours; no hosted agent is needed |
 | 3. Deep research, R3, and other multi-step agentic work | a sourced brief for a site or group; "is this dossier complete" | **Claude Managed Agents**: Anthropic hosts the loop and the sandbox; an **outcome** with a rubric ("dossier complete": every category searched or explained, every fact cited); multi-agent workflows for the fan-out across sources; a **session budget** as a hard dollar cap | a Job with 2 vCPUs is a poor place to host an agent loop and its tools; the session budget is the per-site cap D133 asks for; the rubric is the acceptance, graded by a separate grader |
+
+**Before the API key is set (D161)** the same port has a `session` adapter with the Batch contract:
+requests written as JSONL, answered by a Claude Code session, imported as `inferred` with
+`adapter: session`. The architecture's section 7 has the contract and its two guards.
 
 **The choice for tier 3, and its fallback.** Managed Agents is chosen. It is in beta, bills session
 running time on top of tokens, and keeps session history until it is deleted; our inputs are public

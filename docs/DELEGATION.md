@@ -867,6 +867,13 @@ eligible site count, and the distribution of sites touched per day over a replay
 SILO, are reported; a dry day makes no model run and no publish; a deploy is started only when a badge
 value changed.
 
+**The `session` adapter (D161), in EN1.** `services/claude.py` has two adapters with one contract:
+`runs/<run>/ai/requests.jsonl` out, `responses.jsonl` in, each response validated against its schema.
+`batch` calls the API; `session` waits for a Claude Code session (Sonnet tier) to write the responses
+file. Imported answers carry `adapter` and `model`. Done when: the same requests file answered by either
+adapter imports identically; a rerun asks nothing; search answers from a session are flagged and excluded
+from published tables.
+
 **The AI layer (D145).** Any task that calls a model reads SPEC-PIPELINE section 11.20 and the claude-api
 skill or the SDK documentation first, and guesses no SDK name. The call goes through `services/claude.py`;
 the task, its prompt, its schema (from our Pydantic types) and its eval live in `enrich/ai/<task>/`. Done
@@ -904,7 +911,7 @@ request and stops; a `held` edition is refused; no Cloudflare secret exists on H
 **Architecture and location (D155).** Read `docs/minetl/ARCHITECTURE.md` before any brief below; it governs.
 Code goes in `src/minetl/` and `catalog/minetl/`; wherever a brief names `src/ama/…` as a file to create
 or change, the file is created under `src/minetl/` instead and `src/ama` is not edited. `minetl` imports
-from `ama` only what `minetl/core/_reuse.py` lists. S1.1 is replaced by **MT0**: the package skeleton,
+nothing from `ama`, which is deprecated (D162): a slice copies the pure module it needs into minetl, with its tests. S1.1 is replaced by **MT0**: the package skeleton,
 `core/`, the import-graph test, `catalog/minetl/publish.yaml` with the ids, the naming test, pytest
 markers and the suite time; done when the diff touches nothing under `src/ama`, `data/` or `site/`.
 `claude/hf-store` and `claude/sources-robust` are ported by S1.3, S1.5, S1.2 and slice 5 as BACKLOG.md's
