@@ -76,7 +76,7 @@ class DocumentFacetRunner:
 
     def _write(self, derived: ObjectStore, facet: str, rows: list[dict[str, Any]]) -> Result:
         path = facet_table("documents", facet)
-        derived.put(path, parquet_bytes(pa.Table.from_pylist(rows), {}))
+        derived.put(path, parquet_bytes(pa.Table.from_pylist(rows), {}), overwrite=True)
         return Result(
             urn=Urn.parse(f"urn:minetl:facet:documents/{facet.replace('_', '-')}"),
             role="rows",

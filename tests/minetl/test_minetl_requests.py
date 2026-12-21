@@ -12,7 +12,7 @@ import pyarrow as pa
 import pytest
 
 from minetl.core.arrow import parquet_bytes, read_parquet_bytes
-from minetl.core.errors import HeldError, NotAcceptableError, RefusedError, TransientError
+from minetl.core.errors import HeldError, NotAcceptableError, RefusedError, StoreConflictError, TransientError
 from minetl.core.ids import Urn
 from minetl.core.paths import DERIVED, OPS, ORIGINALS, SOURCES
 from minetl.core.results import Result
@@ -216,7 +216,7 @@ def test_ledger_parts_are_append_only(tmp_path: Path) -> None:
     clash = UsageLedger(store, PRICES, run_id="r", now=lambda: NOW)
     with usage_scope(clash):
         emit("http.request", 1, "request")
-    with pytest.raises(FileExistsError):
+    with pytest.raises(StoreConflictError):
         clash.flush()
 
 

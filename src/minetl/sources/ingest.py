@@ -115,7 +115,7 @@ def ingest(
         path = source_table(source_id, name)
         stored = sources.get(path)
         final = upsert(read_parquet_bytes(stored) if stored else None, table, CKAN_TABLES[name])
-        sources.put(path, parquet_bytes(final, {}))
+        sources.put(path, parquet_bytes(final, {}), overwrite=True)
         rows[name] = final.num_rows
     after = http.stats()
     return IngestSummary(

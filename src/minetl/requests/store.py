@@ -24,7 +24,7 @@ class ObjectRequestStore:
         return None if data is None else Request.model_validate_json(data)
 
     def put(self, request: Request) -> None:
-        self._objects.put(request_path(request.urn), canonical_json(request))
+        self._objects.put(request_path(request.urn), canonical_json(request), overwrite=True)
 
     def all(self) -> Iterator[Request]:
         for path in self._objects.list(REQUESTS_PREFIX):
