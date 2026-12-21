@@ -45,8 +45,8 @@ export function landing(d: Loaded): Safe {
 </header>
 <section aria-labelledby="h-lineage">
   <h2 id="h-lineage">From agency to registry</h2>
-  <div class="scroll" tabindex="0" role="region" aria-label="Lineage diagram, scrolls sideways on narrow screens">${lineageSvg(m)}</div>
-  <p class="legend">Raw is what the agency served, byte for byte. Harmonised is the same records expressed in one ontology. Outlines: solid green live, amber in progress, dashed planned.</p>
+  <div class="scroll">${lineageSvg(m)}</div>
+  <p class="legend">Raw is what the agency served, byte for byte. Harmonised is the same records expressed in one ontology. Outlines: teal is live, amber in progress, dashed planned; each stage also says so in words.</p>
 </section>
 <section aria-labelledby="h-sources">
   <h2 id="h-sources">Sources <small>${m.sources.length} catalogued</small></h2>
@@ -58,7 +58,7 @@ export function landing(d: Loaded): Safe {
   <ul class="links">
     <li><a href="${HF_ORG_URL}">drksci on Hugging Face</a></li>
     <li><a href="https://huggingface.co/datasets/${HF_REPO}">drksci/minetl (registry)</a></li>
-    <li><a href="${BASE}/datasets/minetl-sources">minetl-sources (raw)</a></li>
+    <li><a href="${BASE}/datasets/sources">minetl-sources (raw)</a></li>
   </ul>
 </section>`
 }

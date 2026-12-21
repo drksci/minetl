@@ -43,7 +43,7 @@
     },
     {
       "id": "au_qld_minocc_db",
-      "urn": "urn:minetl:source:au/qld/minocc_db",
+      "urn": "urn:minetl:source:au/qld/minocc-db",
       "name": "Queensland mineral occurrence database, April 2017 release (sites absent from the live layer)",
       "jurisdiction": "QLD",
       "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
@@ -238,7 +238,7 @@
     },
     {
       "id": "au_qld_am_ugw",
-      "urn": "urn:minetl:source:au/qld/am_ugw",
+      "urn": "urn:minetl:source:au/qld/am-ugw",
       "name": "Queensland Abandoned Mines, underground workings (layer 63)",
       "jurisdiction": "QLD",
       "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
@@ -253,7 +253,7 @@
   "datasets": [
     {
       "repo": "drksci/minetl-sources",
-      "urn": "urn:minetl:dataset:minetl-sources",
+      "urn": "urn:minetl:dataset:sources",
       "kind": "raw",
       "status": "planned",
       "edition": null,
@@ -261,7 +261,7 @@
     },
     {
       "repo": "drksci/minetl",
-      "urn": "urn:minetl:dataset:minetl",
+      "urn": "urn:minetl:dataset:registry",
       "kind": "materialised",
       "status": "planned",
       "edition": null,

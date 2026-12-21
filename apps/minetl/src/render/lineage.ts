@@ -1,12 +1,14 @@
 // The lineage diagram, drawn from the manifest: publishers -> raw -> harmonised -> registry -> enrichment.
 // Colours come from CSS classes over the --ds-* tokens, so light and dark follow prefers-color-scheme.
 import type { Manifest, Status } from '../manifest'
-import { html, type Safe } from './html'
+import { html, raw, type Safe } from './html'
 import { STATUS } from './status'
 
 interface Node { title: string; sub: string; status: Status | null; count?: string }
 
-const W = 176, H = 92, GAP = 36, PAD = 12
+const W = 176, H = 104, GAP = 36, PAD = 12
+
+type Orientation = 'h' | 'v'
 
 function nodes(m: Manifest): Node[] {
   const dataset = (kind: 'raw' | 'materialised') => m.datasets.find((d) => d.kind === kind)?.status ?? 'planned'
@@ -20,26 +22,35 @@ function nodes(m: Manifest): Node[] {
   ]
 }
 
-export function lineageSvg(m: Manifest): Safe {
-  const ns = nodes(m)
-  const width = PAD * 2 + ns.length * W + (ns.length - 1) * GAP
-  const height = H + PAD * 2
-  const desc = ns.map((n) => `${n.title}${n.status ? ` (${STATUS[n.status].label.toLowerCase()})` : ''}`).join(', then ')
+/** One drawing, two orientations: left to right on wide screens, top to bottom on narrow ones (CSS shows one). */
+function drawing(ns: Node[], o: Orientation): Safe {
+  const step = (o === 'h' ? W : H) + GAP
+  const width = o === 'h' ? PAD * 2 + ns.length * W + (ns.length - 1) * GAP : PAD * 2 + W
+  const height = o === 'h' ? PAD * 2 + H : PAD * 2 + ns.length * H + (ns.length - 1) * GAP
   const boxes = ns.map((n, i) => {
-    const x = PAD + i * (W + GAP)
-    const arrow = i < ns.length - 1
-      ? html`<path class="edge" d="M${x + W + 4} ${PAD + H / 2} H${x + W + GAP - 6}" /><path class="edge-head" d="M${x + W + GAP - 12} ${PAD + H / 2 - 5} L${x + W + GAP - 4} ${PAD + H / 2} L${x + W + GAP - 12} ${PAD + H / 2 + 5}" />`
-      : ''
+    const x = PAD + (o === 'h' ? i * step : 0)
+    const y = PAD + (o === 'v' ? i * step : 0)
+    let arrow: Safe | '' = ''
+    if (i < ns.length - 1) {
+      arrow = o === 'h'
+        ? html`<path class="edge" d="M${x + W + 4} ${y + H / 2} H${x + W + GAP - 5}" /><path class="edge" d="M${x + W + GAP - 11} ${y + H / 2 - 5} L${x + W + GAP - 4} ${y + H / 2} L${x + W + GAP - 11} ${y + H / 2 + 5}" />`
+        : html`<path class="edge" d="M${x + W / 2} ${y + H + 4} V${y + H + GAP - 5}" /><path class="edge" d="M${x + W / 2 - 5} ${y + H + GAP - 11} L${x + W / 2} ${y + H + GAP - 4} L${x + W / 2 + 5} ${y + H + GAP - 11}" />`
+    }
     return html`<g class="node ${n.status ? `n-${n.status}` : 'n-source'}">
-      <rect x="${x}" y="${PAD}" width="${W}" height="${H}" rx="6" />
-      <text class="t-title" x="${x + 14}" y="${PAD + 28}">${n.title}</text>
-      <text class="t-sub" x="${x + 14}" y="${PAD + 48}">${n.sub}</text>
-      <text class="t-meta" x="${x + 14}" y="${PAD + 74}">${n.status ? `${STATUS[n.status].glyph} ` : ''}${n.count ?? ''}${n.status ? ` · ${STATUS[n.status].label.toLowerCase()}` : ''}</text>
+      <rect x="${x}" y="${y}" width="${W}" height="${H}" rx="6" />
+      <text class="t-title" x="${x + 14}" y="${y + 28}">${n.title}</text>
+      <text class="t-sub" x="${x + 14}" y="${y + 47}">${n.sub}</text>
+      <text class="t-meta" x="${x + 14}" y="${y + 72}">${n.count ?? ''}</text>
+      ${n.status ? html`<text class="t-meta" x="${x + 14}" y="${y + 91}">${STATUS[n.status].glyph} ${STATUS[n.status].label.toLowerCase()}</text>` : ''}
     </g>${arrow}`
   })
-  return html`<svg class="lineage" role="img" aria-labelledby="lin-t lin-d" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-    <title id="lin-t">How minetl data flows</title>
-    <desc id="lin-d">${desc}. Each stage is a separate Hugging Face repository except the publishers, who are the upstream agencies.</desc>
-    ${boxes}
-  </svg>`
+  const hidden = o === 'h' ? '' : ' aria-hidden="true"'
+  return html`<svg class="lineage lineage-${o}"${raw(hidden)} viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">${boxes}</svg>`
+}
+
+export function lineageSvg(m: Manifest): Safe {
+  const ns = nodes(m)
+  const desc = ns.map((n) => `${n.title}${n.status ? ` (${STATUS[n.status].label.toLowerCase()})` : ''}`).join(', then ')
+  // role=img on a wrapper so the two drawings read as one image; the vertical copy is hidden from assistive tech.
+  return html`<figure class="lineage-fig" role="img" aria-label="How minetl data flows: ${desc}. Each stage after the publishers is a separate Hugging Face repository or table.">${drawing(ns, 'h')}${drawing(ns, 'v')}</figure>`
 }

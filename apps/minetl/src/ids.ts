@@ -1,45 +1,68 @@
-// Identifiers and permalinks. PROVISIONAL: the whole scheme lives in this module so it can change in one place.
-//   URN        urn:minetl:<kind>:<hierarchical-id>      e.g. urn:minetl:source:au/qld/minocc
-//   permalink  /dossier/minetl/<kinds>/<hierarchical-id>  e.g. /dossier/minetl/sources/au/qld/minocc
+// Identifiers and permalinks, per docs/minetl/IDENTIFIERS.md (D158) on claude/pipeline-design. The whole scheme lives here.
+//   URN        urn:minetl:<kind>:<id>[@<edition>]        e.g. urn:minetl:source:au/qld/minocc
+//   permalink  /dossier/minetl/<kinds>/<id>[@<edition>]  e.g. /dossier/minetl/sources/au/qld/minocc
+// <id> is lower-case segments of [a-z0-9-] joined by "/". Hyphens, never underscores. Editions are <date>.<n>.
 export const BASE = '/dossier/minetl'
 
-export const KINDS = ['source', 'dataset'] as const
-export type Kind = (typeof KINDS)[number]
+/** Singular kind -> the plural path segment of its permalink. */
+const PLURAL = {
+  dataset: 'datasets', source: 'sources', table: 'tables', edition: 'editions', facet: 'facets', vocabulary: 'vocabularies',
+  term: 'terms', run: 'runs', job: 'jobs', site: 'sites', original: 'originals', report: 'reports',
+} as const
+export type Kind = keyof typeof PLURAL
+export const KINDS = Object.keys(PLURAL) as Kind[]
 
-/** Path segment for each kind in permalinks. */
-const PLURAL: Record<Kind, string> = { source: 'sources', dataset: 'datasets' }
-
-const SEGMENT = /^[a-z0-9][a-z0-9_.-]*$/
-const SOURCE_ID = /^([a-z]{2})_([a-z0-9]+)_(.+)$/
+const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const EDITION = /^\d{4}-\d{2}-\d{2}\.[1-9]\d*$/
+const MACHINE_SOURCE = /^([a-z]{2})_([a-z0-9]+)_([a-z0-9_]+)$/
 
 export class IdError extends Error {}
 
-const isKind = (s: string): s is Kind => (KINDS as readonly string[]).includes(s)
+/** A parsed name: `path` is the <id>; `edition` is the optional @<edition> pin. */
+export interface Ref { kind: Kind; path: string; edition?: string }
 
-function assertPath(path: string): string {
-  if (!path.split('/').every((seg) => SEGMENT.test(seg))) throw new IdError(`bad identifier path: ${JSON.stringify(path)}`)
+const isKind = (s: string): s is Kind => (KINDS as string[]).includes(s)
+
+export function isEdition(s: string): boolean { return EDITION.test(s) }
+
+function assertPath(kind: Kind, path: string): string {
+  // An edition's id is its date.number; every other id is hyphenated segments.
+  const ok = kind === 'edition' ? isEdition(path) : path.split('/').every((seg) => SEGMENT.test(seg))
+  if (!ok) throw new IdError(`bad ${kind} id: ${JSON.stringify(path)}`)
   return path
 }
 
-/** au_qld_minocc -> au/qld/minocc: split on the first two underscores; the rest keeps its own (au_qld_minocc_db -> au/qld/minocc_db). */
-export function sourcePath(sourceId: string): string {
-  const m = SOURCE_ID.exec(sourceId)
-  if (!m) throw new IdError(`source id is not <country>_<region>_<dataset>: ${JSON.stringify(sourceId)}`)
-  return assertPath(m.slice(1).join('/'))
+function assertEdition(edition: string | undefined): string | undefined {
+  if (edition !== undefined && !isEdition(edition)) throw new IdError(`bad edition: ${JSON.stringify(edition)}`)
+  return edition
 }
 
-export const makeUrn = (kind: Kind, path: string): string => `urn:minetl:${kind}:${assertPath(path)}`
-export const sourceUrn = (sourceId: string): string => makeUrn('source', sourcePath(sourceId))
+/** au_qld_minocc_db -> au/qld/minocc-db: the first two "_" become "/", any later "_" becomes "-". Total on valid machine ids. */
+export function sourcePath(machineId: string): string {
+  const m = MACHINE_SOURCE.exec(machineId)
+  if (!m) throw new IdError(`source id is not <country>_<region>_<dataset>: ${JSON.stringify(machineId)}`)
+  return assertPath('source', `${m[1]}/${m[2]}/${(m[3] as string).replaceAll('_', '-')}`)
+}
 
-export interface Ref { kind: Kind; path: string }
+/** Reverse of sourcePath for the catalogue's machine ids (which never contain "-"): au/qld/minocc-db -> au_qld_minocc_db. */
+export function sourceMachineId(path: string): string {
+  return assertPath('source', path).replaceAll('/', '_').replaceAll('-', '_')
+}
+
+export function makeUrn(ref: Ref): string {
+  const pin = assertEdition(ref.edition)
+  return `urn:minetl:${ref.kind}:${assertPath(ref.kind, ref.path)}${pin ? `@${pin}` : ''}`
+}
+export const sourceUrn = (machineId: string): string => makeUrn({ kind: 'source', path: sourcePath(machineId) })
 
 export function parseUrn(urn: string): Ref {
-  const m = /^urn:minetl:([a-z]+):(.+)$/.exec(urn)
+  const m = /^urn:minetl:([a-z]+):([^@]+)(?:@(.+))?$/.exec(urn)
   if (!m || !m[1] || !m[2] || !isKind(m[1])) throw new IdError(`not a minetl URN: ${JSON.stringify(urn)}`)
-  return { kind: m[1], path: assertPath(m[2]) }
+  const edition = assertEdition(m[3])
+  return { kind: m[1], path: assertPath(m[1], m[2]), ...(edition ? { edition } : {}) }
 }
 
-export const permalink = (ref: Ref): string => `${BASE}/${PLURAL[ref.kind]}/${ref.path}`
+export const permalink = (ref: Ref): string => `${BASE}/${PLURAL[ref.kind]}/${ref.path}${ref.edition ? `@${ref.edition}` : ''}`
 export const permalinkOfUrn = (urn: string): string => permalink(parseUrn(urn))
 
 /** The inverse of permalink(), for a path below BASE (`/sources/au/qld/minocc`); null when it is not an entity path. */
@@ -47,9 +70,17 @@ export function refFromPath(rest: string): Ref | null {
   const [, plural, ...tail] = rest.split('/')
   const kind = KINDS.find((k) => PLURAL[k] === plural)
   if (!kind || tail.length === 0) return null
+  const [path, edition, ...extra] = tail.join('/').split('@')
+  if (extra.length || path === undefined) return null
   try {
-    return { kind, path: assertPath(tail.join('/')) }
+    return { kind, path: assertPath(kind, path), ...(assertEdition(edition) ? { edition } : {}) }
   } catch {
     return null
   }
+}
+
+/** Where the Job writes the precomputed JSON card of a thing, in the dataset repo (D157). Unversioned: read at the current commit. */
+export function cardPath(urn: string): string {
+  const { kind, path } = parseUrn(urn)
+  return `cards/${makeUrn({ kind, path })}.json`
 }

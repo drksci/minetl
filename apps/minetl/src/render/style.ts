@@ -26,8 +26,11 @@ a:focus-visible{outline:var(--ds-line-bold) solid var(--ds-pen-blue);outline-off
 section{padding:var(--ds-space-5) 0 0}
 h2{font-size:var(--ds-step-2);letter-spacing:var(--ds-tracking-tight);margin:0 0 var(--ds-space-3);line-height:1.1}
 h2 small{font-size:var(--ds-step--1);color:var(--ds-color-mute);font-weight:400;letter-spacing:0;margin-left:var(--ds-space-2)}
-.scroll{overflow-x:auto;border:var(--ds-line-hair) solid var(--ds-color-hair);border-radius:8px;background:var(--ds-color-raised);padding:var(--ds-space-2)}
-svg.lineage{display:block;max-width:100%;height:auto;min-width:760px;margin:0 auto}
+.scroll{border:var(--ds-line-hair) solid var(--ds-color-hair);border-radius:8px;background:var(--ds-color-raised);padding:var(--ds-space-2)}
+figure.lineage-fig{margin:0}
+svg.lineage{display:block;max-width:100%;height:auto;margin:0 auto}
+svg.lineage-v{display:none;width:min(100%,22rem)}
+@media (max-width:640px){svg.lineage-h{display:none}svg.lineage-v{display:block}}
 .node rect{fill:var(--ds-color-sunken);stroke:var(--ds-color-ink);stroke-width:1.5}
 .node.n-planned rect,.node.n-source rect{stroke:var(--ds-color-mute);stroke-dasharray:5 4}
 .node.n-source rect{stroke-dasharray:none}

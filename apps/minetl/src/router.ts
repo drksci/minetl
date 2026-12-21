@@ -1,4 +1,4 @@
-import { load, type Deps } from './data'
+import { load, loadCard, type Deps } from './data'
 import type { Env } from './env'
 import { BASE, IdError, makeUrn, parseUrn, permalink, refFromPath } from './ids'
 import { page, CSS_PATH } from './render/layout'
@@ -65,9 +65,10 @@ export async function route(req: Request, env: Env, deps: Deps): Promise<Respons
   const ref = refFromPath(rest)
   if (ref?.kind === 'source') {
     const d = await load(deps)
-    const s = d.manifest.sources.find((x) => x.urn === makeUrn('source', ref.path))
+    // A versioned permalink is served only when it names the edition this source is at; older editions need edition manifests (not built yet).
+    const s = d.manifest.sources.find((x) => x.urn === makeUrn({ kind: 'source', path: ref.path }) && (!ref.edition || x.edition === ref.edition))
     const opts = { title: s ? `${s.name} · minetl` : 'Not found · minetl', description: s ? `${s.name}, published by ${s.publisher}: status in minetl.` : 'Not found', canonical: path, build }
-    return s ? htmlResponse(req, page(opts, d, sourcePage(s, d))) : htmlResponse(req, page(opts, d, notFoundPage()), 404)
+    return s ? htmlResponse(req, page(opts, d, sourcePage(s, d, await loadCard(deps, d, s.urn)))) : htmlResponse(req, page(opts, d, notFoundPage()), 404)
   }
   return render('Not found · minetl', 'Not found', path, () => null)
 }

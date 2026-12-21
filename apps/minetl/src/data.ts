@@ -1,5 +1,7 @@
 // Where the page data comes from: the current Hugging Face manifest, else the last one cached, else the bundled preview.
-import { fetchManifestJson, fetchSha, HfNotFound, type Fetch } from './hf'
+import { parseCard, type Card } from './card'
+import { fetchCardJson, fetchManifestJson, fetchSha, HfNotFound, type Fetch } from './hf'
+import { cardPath } from './ids'
 import { parseManifest, SNAPSHOT, type Manifest } from './manifest'
 import type { Store } from './store'
 
@@ -84,5 +86,21 @@ export async function load(deps: Deps): Promise<Loaded> {
   } catch (e) {
     // Manifest unreachable or invalid at this sha: say so, and show preview data rather than nothing.
     return { ...preview(`The published manifest could not be used (${e instanceof Error ? e.message : 'unknown error'}).`), staleSince: staleSince ?? iso(deps.now()) }
+  }
+}
+
+/** The card for a URN at the loaded commit, cached by sha like the manifest. Null when there is none, or no commit (preview), or it is unusable. */
+export async function loadCard(deps: Deps, loaded: Loaded, urn: string): Promise<Card | null> {
+  if (loaded.origin !== 'hf' || loaded.sha === null) return null
+  const key = `card/${loaded.sha}/${urn}`
+  try {
+    const cached = await deps.store.get(key)
+    if (cached) return cached === 'null' ? null : (JSON.parse(cached) as Card)
+    const json = await fetchCardJson(deps.fetch, loaded.sha, cardPath(urn))
+    const card = json === null ? null : parseCard(json, urn)
+    await deps.store.put(key, JSON.stringify(card), MANIFEST_KEEP_S)
+    return card
+  } catch {
+    return null // a missing or broken card never breaks the page; it just has no card section
   }
 }

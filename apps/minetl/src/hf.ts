@@ -36,3 +36,13 @@ export async function fetchSha(fetcher: Fetch, repo = HF_REPO): Promise<string> 
 
 export const fetchManifestJson = (fetcher: Fetch, sha: string, repo = HF_REPO): Promise<unknown> =>
   getJson(fetcher, `https://huggingface.co/datasets/${repo}/resolve/${sha}/${MANIFEST_PATH}`)
+
+/** The precomputed JSON card of a thing at a commit (D157: the Worker reads JSON and images, never Parquet). Null when there is none yet. */
+export async function fetchCardJson(fetcher: Fetch, sha: string, path: string, repo = HF_REPO): Promise<unknown | null> {
+  try {
+    return await getJson(fetcher, `https://huggingface.co/datasets/${repo}/resolve/${sha}/${path}`)
+  } catch (e) {
+    if (e instanceof HfNotFound) return null
+    throw e
+  }
+}

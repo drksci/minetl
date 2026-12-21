@@ -17,15 +17,16 @@ OUT = ROOT / "apps" / "minetl" / "src" / "generated"
 # Source ids with a pipeline slice under way (docs/BACKLOG.md); everything else is catalogued, not yet migrated.
 IN_PROGRESS = {"au_qld_minocc"}
 JURISDICTION = {"AU-ACT": "ACT", "AU-NSW": "NSW", "AU-NT": "NT", "AU-QLD": "QLD", "AU-SA": "SA", "AU-TAS": "TAS", "AU-VIC": "VIC", "AU-WA": "WA"}
-ID_RE = re.compile(r"^([a-z]{2})_([a-z0-9]+)_(.+)$")
+ID_RE = re.compile(r"^([a-z]{2})_([a-z0-9]+)_([a-z0-9_]+)$")
 
 
 def urn_path(source_id: str) -> str:
-    """au_qld_minocc -> au/qld/minocc (split on the first two underscores). Mirrors src/ids.ts."""
+    """au_qld_minocc_db -> au/qld/minocc-db (first two "_" become "/", later ones "-"; IDENTIFIERS.md). Mirrors src/ids.ts."""
     m = ID_RE.match(source_id)
     if not m:
         raise ValueError(f"source id {source_id!r} is not <country>_<region>_<dataset>")
-    return "/".join(m.groups())
+    country, region, dataset = m.groups()
+    return f"{country}/{region}/{dataset.replace('_', '-')}"
 
 
 def sources() -> list[dict]:
@@ -55,8 +56,8 @@ def main() -> None:
         "generated_at": None,
         "sources": sources(),
         "datasets": [
-            {"repo": "drksci/minetl-sources", "urn": "urn:minetl:dataset:minetl-sources", "kind": "raw", "status": "planned", "edition": None, "updated": None},
-            {"repo": "drksci/minetl", "urn": "urn:minetl:dataset:minetl", "kind": "materialised", "status": "planned", "edition": None, "updated": None},
+            {"repo": "drksci/minetl-sources", "urn": "urn:minetl:dataset:sources", "kind": "raw", "status": "planned", "edition": None, "updated": None},
+            {"repo": "drksci/minetl", "urn": "urn:minetl:dataset:registry", "kind": "materialised", "status": "planned", "edition": None, "updated": None},
         ],
     }
     (OUT / "snapshot.json").write_text(json.dumps(snapshot, indent=2) + "\n")

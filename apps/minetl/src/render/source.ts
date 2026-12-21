@@ -1,4 +1,5 @@
 import { BASE } from '../ids'
+import type { Card } from '../card'
 import type { Loaded } from '../data'
 import type { SourceEntry } from '../manifest'
 import { html, type Safe } from './html'
@@ -6,7 +7,7 @@ import { chip } from './status'
 
 const fact = (k: string, v: Safe | string | number | null) => html`<dt>${k}</dt><dd>${v ?? '—'}</dd>`
 
-export function sourcePage(s: SourceEntry, d: Loaded): Safe {
+export function sourcePage(s: SourceEntry, d: Loaded, card: Card | null): Safe {
   const live = s.status === 'live'
   return html`
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${BASE}">minetl</a> / sources / <span class="mono">${s.urn.replace('urn:minetl:source:', '')}</span></nav>
@@ -28,6 +29,7 @@ export function sourcePage(s: SourceEntry, d: Loaded): Safe {
     ${fact('Updated', s.updated)}
   </dl>
 </section>
+${card ? html`<section aria-labelledby="h-card"><h2 id="h-card">Card</h2>${card.summary ? html`<p>${card.summary}</p>` : ''}<dl class="facts">${card.facts.map((f) => fact(f.label, f.value))}</dl></section>` : ''}
 <section>
   <p class="note">${live ? 'This source is live.' : s.status === 'in_progress' ? 'This source is being migrated to the new pipeline. Its full card (schema, edition history, quality checks) appears here when it goes live.' : 'This source is catalogued but not yet migrated to the new pipeline. Its full card appears here when it goes live.'}${d.origin === 'preview' ? ' Shown from the bundled catalogue.' : ''}</p>
 </section>`

@@ -1,5 +1,6 @@
 // The status manifest published at manifest/status.json in the Hugging Face dataset drksci/minetl. PROVISIONAL schema.
 import snapshotJson from './generated/snapshot.json'
+import { IdError, isEdition, parseUrn, type Kind } from './ids'
 
 export const STATUSES = ['planned', 'in_progress', 'live', 'failed'] as const
 export type Status = (typeof STATUSES)[number]
@@ -50,6 +51,18 @@ class Check {
   str(key: string): string { const v = this.o[key]; if (typeof v !== 'string' || v === '') this.fail(key, 'non-empty string'); return String(v) }
   strOrNull(key: string): string | null { const v = this.o[key]; if (v === null || v === undefined) return null; if (typeof v !== 'string') this.fail(key, 'string or null'); return String(v) }
   intOrNull(key: string): number | null { const v = this.o[key]; if (v === null || v === undefined) return null; if (!Number.isInteger(v) || (v as number) < 0) this.fail(key, 'integer >= 0 or null'); return v as number }
+  /** A URN of the given kind. */
+  urn(key: string, kind: Kind): string {
+    const v = this.str(key)
+    try { if (parseUrn(v).kind !== kind) this.fail(key, `a ${kind} URN`) } catch (e) { if (!(e instanceof IdError)) throw e; this.fail(key, `a ${kind} URN`) }
+    return v
+  }
+  /** An edition id (<date>.<n>) or null. */
+  editionOrNull(key: string): string | null {
+    const v = this.strOrNull(key)
+    if (v !== null && !isEdition(v)) this.fail(key, 'an edition id <date>.<n> or null')
+    return v
+  }
   oneOf<T extends string>(key: string, allowed: readonly T[]): T { const v = this.o[key]; if (!allowed.includes(v as T)) this.fail(key, allowed.join('|')); return v as T }
 }
 
@@ -67,16 +80,16 @@ export function parseManifest(input: unknown): Manifest {
   const sources = list(input.sources, 'sources', problems).map((o, i): SourceEntry => {
     const c = new Check(`sources[${i}]`, o, problems)
     return {
-      id: c.str('id'), urn: c.str('urn'), name: c.str('name'), jurisdiction: c.str('jurisdiction'), publisher: c.str('publisher'),
+      id: c.str('id'), urn: c.urn('urn', 'source'), name: c.str('name'), jurisdiction: c.str('jurisdiction'), publisher: c.str('publisher'),
       kind: c.str('kind'), licence: c.str('licence'), status: c.oneOf('status', STATUSES),
-      edition: c.strOrNull('edition'), rows: c.intOrNull('rows'), updated: c.strOrNull('updated'),
+      edition: c.editionOrNull('edition'), rows: c.intOrNull('rows'), updated: c.strOrNull('updated'),
     }
   })
   const datasets = list(input.datasets, 'datasets', problems).map((o, i): DatasetEntry => {
     const c = new Check(`datasets[${i}]`, o, problems)
     return {
-      repo: c.str('repo'), urn: c.str('urn'), kind: c.oneOf('kind', ['raw', 'materialised'] as const), status: c.oneOf('status', STATUSES),
-      edition: c.strOrNull('edition'), updated: c.strOrNull('updated'),
+      repo: c.str('repo'), urn: c.urn('urn', 'dataset'), kind: c.oneOf('kind', ['raw', 'materialised'] as const), status: c.oneOf('status', STATUSES),
+      edition: c.editionOrNull('edition'), updated: c.strOrNull('updated'),
     }
   })
   if (problems.length) throw new ManifestError(problems)
