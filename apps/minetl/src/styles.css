@@ -2,8 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
-/* drksci colour tokens (site/tokens.css), mapped onto shadcn's variables below; the only theme customisation (D164). */
-@import "../../../site/tokens.css";
+/* drksci colour tokens (tokens.css), mapped onto shadcn's variables below; the only theme customisation. */
+@import "./tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
