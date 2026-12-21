@@ -36,6 +36,7 @@ def run(kind: str, name: str, tmp_path: Path, inputs: dict[str, pa.Table], **par
 
 SITES = pa.Table.from_pydict({
     "site_id": ["A", "B", "C", "D"],
+    "site_namespace": ["ns", "ns", "ns", "ns"],
     "site_key": ["001", "2", "3", "4"],
     "name": ["VULCAN TIN", "VULCAN", "GREAT SOUTHERN TIN", "UNNAMED 084722"],
     "lon": [145.196, 150.0, 145.21, 145.3],
@@ -89,7 +90,8 @@ def test_link_by_key_joins_on_the_publishers_number(tmp_path: Path) -> None:
     )
     rows = run(
         "rule", "link_by_key", tmp_path, {"sites": SITES, "records": records},
-        records="records", source_id="s", record_kind="report", record_id="ref", key_column="SITE_NO", title="{cite}",
+        records="records", source_id="s", record_kind="report", record_id="ref", key_column="SITE_NO", namespace="ns",
+        title="{cite}",
     )  # fmt: skip
     assert [(r["site_id"], r["link_method"], r["link_level"], r["confidence"]) for r in rows] == [
         ("A", "key", "site", 1.0)
@@ -187,6 +189,7 @@ def test_dimensions_uses_the_one_parser_and_keeps_the_qualifier(tmp_path: Path) 
             "dimensions",
             tmp_path,
             {"sites": SITES, "texts": texts},
+            namespace="ns",
             key_column="site_no",
             text_column="work_extent",
         )
@@ -296,10 +299,12 @@ def test_unknown_executor_names_are_refused() -> None:
 
 def test_site_profile_collects_statements_per_site(tmp_path: Path) -> None:
     sites = pa.table({"site_id": ["a", "b"], "site_key": ["1", "2"], "name": ["Alpha", "Beta"]})
+    # site a has two records: its own (ns 1) and another source's (other 9), joined by the registry
+    members = pa.table({"site_id": ["a", "a", "b"], "namespace": ["ns", "other", "ns"], "key": ["1", "9", "2"]})
 
-    def statement(key: str, attribute: str, **kw: object) -> dict[str, object]:
+    def statement(key: str, attribute: str, ns: str = "ns", **kw: object) -> dict[str, object]:
         base: dict[str, object] = {
-            "site_key": key, "attribute": attribute, "source_table": "T", "of_term": None, "v_text": None,
+            "site_namespace": ns, "site_key": key, "attribute": attribute, "source_table": "T", "of_term": None, "v_text": None,
             "v_term_code": None, "v_num": None, "v_start": None, "v_end": None, "origin": "source", "confidence": 1.0,
         }  # fmt: skip
         return base | kw
@@ -307,7 +312,8 @@ def test_site_profile_collects_statements_per_site(tmp_path: Path) -> None:
     rows = [
         statement("1", "name", v_text="Alpha"),
         statement("1", "name", v_text="Old Alpha"),
-        statement("1", "working_presence", of_term="working_type:SHAFT", v_term_code="PRESENT"),
+        statement("9", "working_presence", "other", of_term="working_type:SHAFT", v_term_code="PRESENT"),
+        statement("2", "working_presence", "other", of_term="working_type:PIT", v_term_code="PRESENT"),
         statement("1", "working_presence", of_term="working_type:ADIT", v_term_code="ABSENT"),
         statement("2", "activity_period", v_start="1902-01-01", v_end="1911"),
         statement("2", "activity_period", v_start="1895", v_end=None),
@@ -325,8 +331,9 @@ def test_site_profile_collects_statements_per_site(tmp_path: Path) -> None:
         "rule",
         "site_profile",
         tmp_path,
-        {"sites": sites, "stmts": stmts},
+        {"sites": sites, "members": members, "stmts": stmts},
         sites="sites",
+        members="members",
         statements=["stmts"],
         columns=columns,
     )
@@ -334,4 +341,5 @@ def test_site_profile_collects_statements_per_site(tmp_path: Path) -> None:
     assert got["a"]["alt_names"] == ["Old Alpha"] and got["a"]["working_type_codes"] == ["SHAFT"]
     assert got["a"]["working_type_codes__origin"] == "source" and got["a"]["working_type_codes__confidence"] == 1.0
     assert got["b"]["first_year"] == 1895 and got["b"]["last_year"] == 1911
+    assert got["b"]["working_type_codes"] is None  # key 2 of namespace `other` is no record of b
     assert got["b"]["has_production"] is None  # an amount of zero is not production, and absence is unknown, not false

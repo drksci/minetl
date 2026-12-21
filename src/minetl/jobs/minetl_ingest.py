@@ -1,8 +1,8 @@
 """`minetl-ingest` (S1.5): extract -> harmonise -> checks -> gate -> publish, one edition per run.
 
 The Job is generic. What it runs comes from `catalog/minetl/publish.yaml` (`sources`, `harmonise`) and the catalogue
-entries' `kind`; the connectors and harmonisers it dispatches to are two registries below, so a new source is a
-catalogue entry plus a line in the config, and a new connector or harmoniser is one function added to a registry.
+entries' `kind`; the connectors it dispatches to are a registry below, and every source with a mapping is harmonised
+by the one interpreter, so a new source is a catalogue entry, a mapping and a line in the config.
 It reuses, and does not reimplement: `sources.extract.run_extract` and `connectors.access.run_access` (extraction),
 `jobs.harmonise.run_harmonise`, `jobs.release.release_edition` (gate, manifest, cards, publish), `publish.edition`
 (conditional commits, held branches, tags), and `services.ops` (lease, state sync) over `huggingface_hub`'s buckets.
@@ -46,7 +46,7 @@ from minetl.core.objects import ObjectStore
 from minetl.core.paths import staged_path
 from minetl.core.status import Outcome, RunRecord, SourceState, SourceStatus
 from minetl.jobs.facet_stage import FacetPlan, plan_facets
-from minetl.jobs.harmonise import catalogue_digest, run_harmonise
+from minetl.jobs.harmonise import catalogue_digest, is_harmonised, run_harmonise
 from minetl.jobs.release import ReleaseOutcome, ReleaseRequest, TableInput, release_edition
 from minetl.policy.gate import RedistributeGate
 from minetl.publish.blobs import HubResults
@@ -91,11 +91,10 @@ class IngestContext:
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# registries: one function per connector kind and per harmoniser
+# registries: one function per connector kind
 
 
 Extractor = Callable[[IngestContext, list[SourceEntry]], list[SourceStatus]]
-Harmoniser = Callable[[IngestContext, Sequence[str]], tuple[Outcome, str | None]]
 
 
 def _registry(ctx: IngestContext, entries: list[SourceEntry]) -> list[SourceStatus]:
@@ -224,33 +223,17 @@ def _raw(catalog: Path, source_id: str) -> dict[str, Any]:
 EXTRACTORS: dict[str, Extractor] = {"arcgis": _registry, "wfs": _registry, "file": _file}
 
 
-def _minocc(ctx: IngestContext, source_ids: Sequence[str]) -> tuple[Outcome, str | None]:
-    result = run_harmonise(out_dir=ctx.home, catalog_dir=ctx.catalog, now=ctx.now, full_reprocess=ctx.full_reprocess)
-    return result.outcome, result.error or next((f.message for f in result.findings if f.level.value == "fail"), None)
-
-
-# By the name a source's mapping declares (`harmoniser:` at the top of its mapping file); the function
-# receives the ids of every configured source that declares it. A new harmoniser is one function added here.
-def _features(ctx: IngestContext, source_ids: Sequence[str]) -> tuple[Outcome, str | None]:
-    from minetl.jobs.features import run_features
-
-    run_features(ctx.home, ctx.catalog, list(source_ids))
-    return Outcome.OK, None
-
-
-# In running order: the features link to the registry the register harmoniser builds.
-HARMONISERS: dict[str, Harmoniser] = {"minocc": _minocc, "features": _features}
-
-
-def harmoniser_of(catalog: Path, source_id: str) -> str | None:
-    """The harmoniser a source's mapping declares (the entry's `mapping`, else a file named for the source)."""
-    mapping = str(_raw(catalog, source_id).get("mapping") or source_id)
-    path = catalog / "mappings" / (mapping if mapping.endswith(".yaml") else f"{mapping}.yaml")
-    if not path.is_file():
-        return None
-    data = cast("object", yaml.safe_load(path.read_text()))
-    name = cast("dict[str, Any]", data).get("harmoniser") if isinstance(data, dict) else None
-    return str(name) if name else None
+def harmonise_sources(ctx: IngestContext, log: Callable[[str], None]) -> list[str]:
+    """The configured sources that are harmonised (a mapping) and hold source tables; one with none yet is logged."""
+    out: list[str] = []
+    for sid in ctx.config.sources:
+        if not is_harmonised(ctx.catalog, sid):
+            continue
+        if not any((ctx.home / "source" / sid).glob("*.parquet")):
+            log(f"harmonise {sid}: no source tables yet, left out")
+            continue
+        out.append(sid)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -473,25 +456,20 @@ def run_ingest(ctx: IngestContext, *, log: Callable[[str], None] = lambda _: Non
             )
 
         harmonise_failed = False
-        groups: dict[str, list[str]] = {}
-        for sid in ctx.config.sources:
-            name = harmoniser_of(ctx.catalog, sid)
-            if name is None:
-                raise ChangedShapeError(f"{sid}: its mapping declares no `harmoniser:`")
-            if name not in HARMONISERS:
-                raise ChangedShapeError(f"{sid}: no harmoniser named {name!r}")
-            groups.setdefault(name, []).append(sid)
+        ids = harmonise_sources(ctx, log)
         usable = {s.source_id for s in statuses if s.state in (SourceState.OK, SourceState.UNCHANGED)}
-        for name in (n for n in HARMONISERS if n in groups):
-            ids = groups[name]
-            if sampled and not set(ids) <= usable:
-                log(f"harmonise {name}: skipped (a source it needs was not sampled)")
-                continue
-            outcome, error = HARMONISERS[name](ctx, ids)
-            log(f"harmonise {name}: {outcome.value}" + (f" ({error})" if error else ""))
-            if outcome is Outcome.FAILED:
+        if sampled and not set(ids) <= usable:
+            log("harmonise: skipped (a source it needs was not sampled)")
+        elif ids:
+            result = run_harmonise(
+                out_dir=ctx.home, catalog_dir=ctx.catalog, source_ids=ids, now=ctx.now,
+                full_reprocess=ctx.full_reprocess, log=log,
+            )  # fmt: skip
+            error = result.error or next((f.message for f in result.findings if f.level.value == "fail"), None)
+            log(f"harmonise: {result.outcome.value}" + (f" ({error})" if error else ""))
+            if result.outcome is Outcome.FAILED:
                 harmonise_failed = True
-                notes.append(f"harmonise {name} failed: {error}")
+                notes.append(f"harmonise failed: {error}")
 
         facet_failed = False
         if plan and not harmonise_failed:

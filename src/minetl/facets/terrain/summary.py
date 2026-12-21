@@ -25,14 +25,17 @@ def _cell(row: Mapping[str, Any]) -> float | None:
 def terrain_summary(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     p = ctx.params
     key_column = str(p.get("subject_key", "site_key"))
+    namespace = str(p["namespace"])  # captured points are named by keys of one namespace
     by_point: dict[str, list[dict[str, Any]]] = {}
     for row in inputs[str(p["products"])].to_pylist():
         if row["status"] == "ok":
             by_point.setdefault(str(row["point"]), []).append(row)
     out: list[dict[str, Any]] = []
-    for site_id, key in zip(
-        inputs[str(p["subject"])]["site_id"].to_pylist(), inputs[str(p["subject"])][key_column].to_pylist(), strict=True
-    ):
+    subject = inputs[str(p["subject"])]
+    spaces = subject["site_namespace"].to_pylist()
+    for site_id, key, ns in zip(subject["site_id"].to_pylist(), subject[key_column].to_pylist(), spaces, strict=True):
+        if ns != namespace:
+            continue
         rows = by_point.get(str(key).rsplit(":", 1)[-1])
         if not rows:
             continue

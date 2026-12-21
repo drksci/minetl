@@ -1,0 +1,33 @@
+# curie_map:
+#   wabft: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_wa_wabmines.working_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_wa_wabmines.working_type.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: WA Abandoned Mines Inventory SITE_SUB_T (sub type)
+# object_source: amaterm:working_type
+# comment: "192,523 features; SITE_SUB_T is filled on every row (FEATURE_TY, the finer type, is blank on 124,680 and is kept as text). 'Shallow workings' (99,093 rows) are the extremely shallow diggings of the goldfields. The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of working_type (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+wabft:shallow-workings	Shallow workings	skos:closeMatch	amaterm:working_type/surface_unspecified	SURFACE_UNSPECIFIED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=99093
+wabft:shaft	Shaft	skos:exactMatch	amaterm:working_type/shaft	SHAFT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=36616
+wabft:costean-trench	Costean/Trench	skos:exactMatch	amaterm:working_type/costean	COSTEAN	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=16841
+wabft:dump-unspecified	Dump (unspecified)	skos:closeMatch	amaterm:working_type/dump	DUMP	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=7170
+wabft:dump-waste	Dump (waste)	skos:exactMatch	amaterm:working_type/dump	DUMP	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=2567
+wabft:stope	Stope	skos:closeMatch	amaterm:working_type/open_stope	OPEN_STOPE	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=2308; the finer FEATURE_TY says Open Stope
+wabft:dam	Dam	skos:exactMatch	amaterm:working_type/dam	DAM	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1544
+wabft:openpit	Openpit	skos:exactMatch	amaterm:working_type/open_pit	OPEN_PIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1186
+wabft:tailings-storage-facility	Tailings storage facility	skos:exactMatch	amaterm:working_type/tailings	TAILINGS	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1014
+wabft:headframe-winder	Headframe/Winder	skos:exactMatch	amaterm:working_type/headframe	HEADFRAME	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=318
+wabft:adit	Adit	skos:exactMatch	amaterm:working_type/adit	ADIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=283
+wabft:processing-plant	Processing Plant	skos:exactMatch	amaterm:working_type/plant	PLANT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=267
+wabft:drillhole	Drillhole	skos:exactMatch	amaterm:working_type/drillhole	DRILLHOLE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=175
+wabft:heap-leach-pad	Heap leach pad	skos:exactMatch	amaterm:working_type/leach_pad	LEACH_PAD	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=141
+wabft:decline	Decline	skos:exactMatch	amaterm:working_type/decline	DECLINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=17
+wabft:building	Building	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=2352
+wabft:town-village-camp	Town/Village/Camp	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=160
+wabft:well	Well	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=44
+wabft:other	Other	skos:closeMatch	amaterm:working_type/other	OTHER	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=2353
+wabft:unspecified	Unspecified	skos:closeMatch	amaterm:working_type/unknown	UNKNOWN	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=18074

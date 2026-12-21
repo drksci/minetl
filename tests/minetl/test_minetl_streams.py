@@ -152,8 +152,14 @@ def test_terrain_summary_folds_windows_to_one_row_a_site() -> None:
             "slope_max_deg": [40.0, 20.0, None],
         }
     )
-    sites = pa.table({"site_id": ["s7", "s9"], "site_key": ["au_qld_minocc:7", "au_qld_minocc:9"]})
-    params = {"subject": "sites", "products": "products", "subject_key": "site_key"}
+    sites = pa.table(
+        {
+            "site_id": ["s7", "s9", "s10"],
+            "site_namespace": ["au_qld_minocc", "au_qld_minocc", "au_nt_modat"],
+            "site_key": ["au_qld_minocc:7", "au_qld_minocc:9", "7"],
+        }
+    )
+    params = {"subject": "sites", "products": "products", "subject_key": "site_key", "namespace": "au_qld_minocc"}
     ctx = RunContext(facet="terrain/x", catalog_dir=CATALOG, now=datetime.now(UTC), params=params)
     (row,) = terrain_summary(ctx, {"sites": sites, "products": products}).to_pylist()
     assert (row["site_id"], row["surfaces"], row["lidar_epochs"], row["finest_cell_m"], row["relief_m"]) == (

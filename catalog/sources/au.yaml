@@ -123,7 +123,6 @@ au_qld_minocc_db:
   url: https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip
   native_id: SITE_NO
   native_id_normalise: int_text   # "036271" and 36271 are one site (the format-2 namespace rule)
-  mapping: au_qld_minocc_db.format1.yaml   # catalog/mappings/au_qld_minocc_db.yaml is the product's format-2 mapping
   buckets: 1
   crs: EPSG:4283
   cadence: weekly
@@ -246,6 +245,8 @@ au_nat_mineview:
     min_in_bbox: 0.96
     min_in_bbox_reason: "91 of 2,553 rows are mines outside Australia; their country is left null"
   native_id: identifier
+  identity:
+    match: {within_m: 1000, copied_within_m: 10, reason: "GA compiles the states' own records: a GA record joins the nearest state site with the same normalised name within 1 km, or any state site within 10 m, and never bridges two"}
   buckets: 2
   crs: EPSG:4283
   cadence: weekly
@@ -293,6 +294,8 @@ au_nat_deposits:
   url: https://services.ga.gov.au/gis/earthresource/ows
   options: {type_name: "ama:MineralDeposits", page_size: 2000, sort_by: ENO}
   native_id: ENO
+  identity:
+    match: {within_m: 1000, copied_within_m: 10, reason: "GA compiles the states' own records: a GA record joins the nearest state site with the same normalised name within 1 km, or any state site within 10 m, and never bridges two"}
   buckets: 2
   crs: EPSG:4283
   cadence: weekly
@@ -319,6 +322,8 @@ au_nat_occurrences:
     min_in_bbox: 0.96
     min_in_bbox_reason: "600 of 17,399 occurrences lie outside Australia's box (offshore territories and overseas projects); their country is left null"
   native_id: identifier
+  identity:
+    match: {within_m: 1000, copied_within_m: 10, reason: "GA compiles the states' own records: a GA record joins the nearest state site with the same normalised name within 1 km, or any state site within 10 m, and never bridges two"}
   status_available: false              # the layer gives an occurrence type, not an operating status
   buckets: 4
   crs: EPSG:4283
@@ -365,6 +370,8 @@ au_vic_mineralp:
   url: https://opendata.maps.vic.gov.au/geoserver/wfs
   options: {type_name: "open-data-platform:mineralp", page_size: 5000, sort_by: mineralid}
   native_id: mineralid
+  identity:
+    match: {within_m: 1000, reason: "the 1993 Minerals of Victoria map points compile MINSITE: 171 of 620 share a normalised name with a MINSITE record within 1 km"}
   buckets: 1
   crs: EPSG:7844
   cadence: weekly
@@ -1396,52 +1403,6 @@ au_qld_wikidata_mines:
   licence_statement_url: https://www.wikidata.org/wiki/Wikidata:Licensing
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
-au_qld_lga:
-  title: "Queensland local government area boundaries"
-  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
-  country: AU
-  admin1: AU-QLD
-  priority: 50
-  role: enrichment
-  kind: arcgis
-  options: {page_size: 100}
-  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/FeatureServer/11
-  native_id: lga_code
-  crs: EPSG:4326
-  edition: "2026-12-07"   # the CKAN record's metadata_modified; the layer carries only a copyright year
-  cadence: monthly
-  licence: CC-BY-4.0
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
-  redistribute: true
-  licence_evidence: confirmed
-  licence_statement: "data.qld.gov.au 'Local government area boundaries - Queensland' lists Creative Commons Attribution 4.0."
-  licence_statement_url: https://www.data.qld.gov.au/
-  licence_checked: 2026-12-22
-  licence_conditions: [attribution]
-au_qld_localities:
-  title: "Queensland locality boundaries"
-  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
-  country: AU
-  admin1: AU-QLD
-  priority: 50
-  role: enrichment
-  kind: arcgis
-  options: {page_size: 100}
-  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/FeatureServer/26
-  native_id: loc_code
-  crs: EPSG:4326
-  edition: "2026-12-13"
-  cadence: monthly
-  licence: CC-BY-4.0
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
-  redistribute: true
-  licence_evidence: confirmed
-  licence_statement: "data.qld.gov.au 'Locality boundaries - Queensland' lists Creative Commons Attribution 4.0."
-  licence_statement_url: https://www.data.qld.gov.au/
-  licence_checked: 2026-12-22
-  licence_conditions: [attribution]
 au_qld_mining_districts:
   title: "Queensland mining districts"
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
@@ -1478,6 +1439,53 @@ au_nat_states:
     min_in_bbox_reason: "one of the ten features (Other Territories, with the external territories) lies outside the national box"
   url: https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/STE/MapServer/0
   native_id: state_code_2021
+  crs: EPSG:4326
+  edition: "ASGS Edition 3 (2021)"
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© Commonwealth of Australia (Australian Bureau of Statistics) 2021"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "ABS: unless otherwise noted, content is licensed under Creative Commons Attribution 4.0 International."
+  licence_statement_url: https://www.abs.gov.au/website-privacy-copyright-and-disclaimer
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_nat_lga:
+  title: "ABS ASGS 2021 local government areas"
+  publisher: Australian Bureau of Statistics
+  country: AU
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  options: {page_size: 500, max_allowable_offset: 0.0001}
+  admission:
+    min_in_bbox: 0.95
+    min_in_bbox_reason: "19 of 566 areas (no usual address, migratory and offshore) have no geometry and 3 more are external territories outside the national box: 96% are inside"
+  url: https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/LGA/MapServer/0
+  native_id: lga_code_2021
+  crs: EPSG:4326
+  edition: "ASGS Edition 3 (2021)"
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© Commonwealth of Australia (Australian Bureau of Statistics) 2021"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "ABS: unless otherwise noted, content is licensed under Creative Commons Attribution 4.0 International."
+  licence_statement_url: https://www.abs.gov.au/website-privacy-copyright-and-disclaimer
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_nat_localities:
+  title: "ABS ASGS 2021 suburbs and localities"
+  publisher: Australian Bureau of Statistics
+  country: AU
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  options: {page_size: 500, max_allowable_offset: 0.0001}
+  url: https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/SAL/MapServer/0
+  native_id: sal_code_2021
   crs: EPSG:4326
   edition: "ASGS Edition 3 (2021)"
   cadence: monthly

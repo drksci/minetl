@@ -1,0 +1,29 @@
+# curie_map:
+#   vicfm: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_vic_former_mining.working_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_vic_former_mining.working_type.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: VIC former mining and quarrying features feattype
+# object_source: amaterm:working_type
+# comment: "258,524 rows over 16 feature types. 'Unknown' is the publisher's own word for a feature it could not type. The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of working_type (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+vicfm:shaft	Shaft	skos:exactMatch	amaterm:working_type/shaft	SHAFT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=145733
+vicfm:surface-workings	Surface workings	skos:closeMatch	amaterm:working_type/surface_unspecified	SURFACE_UNSPECIFIED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=72552
+vicfm:unknown	Unknown	skos:exactMatch	amaterm:working_type/unknown	UNKNOWN	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=31578
+vicfm:adit	Adit	skos:exactMatch	amaterm:working_type/adit	ADIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=3192
+vicfm:open-stope	Open stope	skos:exactMatch	amaterm:working_type/open_stope	OPEN_STOPE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1471
+vicfm:equipment	Equipment	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=1015
+vicfm:quarry	Quarry	skos:exactMatch	amaterm:working_type/quarry	QUARRY	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=857
+vicfm:pit	Pit	skos:exactMatch	amaterm:working_type/pit	PIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=855
+vicfm:tailings	Tailings	skos:exactMatch	amaterm:working_type/tailings	TAILINGS	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=346
+vicfm:mullock-heap	Mullock heap	skos:exactMatch	amaterm:working_type/mullock	MULLOCK	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=342
+vicfm:dam	Dam	skos:exactMatch	amaterm:working_type/dam	DAM	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=205
+vicfm:alluvial-workings	Alluvial workings	skos:exactMatch	amaterm:working_type/alluvial	ALLUVIAL	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=201
+vicfm:buildings-and-structures	Buildings and structures	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=120
+vicfm:tunnel	Tunnel	skos:exactMatch	amaterm:working_type/tunnel	TUNNEL	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=30
+vicfm:residual-chemicals	Residual chemicals	sssom:NoTermFound	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:au-sites	contamination, not a working; rows=14
+vicfm:vat	Vat	skos:closeMatch	amaterm:working_type/tank	TANK	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=13

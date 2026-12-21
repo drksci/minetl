@@ -57,7 +57,8 @@ def _table(source_id: str) -> pa.Table:
 
 def test_the_set_covers_every_non_queensland_source_of_the_catalogue() -> None:
     ids = {k for k in _yaml(CATALOG / "sources" / "au.yaml") if k.startswith("au_") and not k.startswith("au_qld_")}
-    wanted = ids - {"au_nat_geofabric_streams", "au_nat_geofabric_catchments", "au_nat_states"}
+    boundaries = {"au_nat_geofabric_streams", "au_nat_geofabric_catchments", "au_nat_states", "au_nat_lga"}
+    wanted = ids - boundaries - {"au_nat_localities"}
     assert wanted <= set(SOURCES), sorted(wanted - set(SOURCES))
 
 
@@ -87,19 +88,27 @@ def test_the_entry_builds_its_connector_and_the_sample_decodes(source_id: str) -
 
 @pytest.mark.parametrize("source_id", SOURCES)
 def test_the_mapping_reads_columns_the_source_has_and_maps_every_status_word_to_the_ontology(source_id: str) -> None:
+    from datetime import UTC, datetime
+
+    from minetl.jobs.harmonise import mapping_path
+    from minetl.sources.crosswalk import Vocabularies
+    from minetl.sources.harmonise import harmonise
+
     entry = load_entry(CATALOG, source_id)
-    mapping = _yaml(CATALOG / "mappings" / f"{entry.mapping or source_id}.yaml")
+    mapping = _yaml(mapping_path(CATALOG, entry))
+    assert mapping.get("format") == 2
     table = _table(source_id)
-    for name, spec in cast("dict[str, dict[str, Any]]", mapping["fields"]).items():
-        sources = spec["from"] if isinstance(spec["from"], list) else [spec["from"]]
-        assert set(sources) <= set(table.column_names), f"{name} reads {sources}"
-    terms = set(_yaml(CATALOG / "ontology" / "site_status.yaml")["terms"])
-    maps = cast("dict[str, dict[str, Any]]", mapping.get("maps") or {})
-    for word, code in (maps.get("status") or {}).items():
-        assert code in terms, f"status {word!r} maps to {code!r}, which is not a site_status term"
-    status = cast("dict[str, Any] | None", mapping["fields"].get("status"))
-    if status is not None:
-        unmapped = {
-            v for v in table[status["from"]].to_pylist() if v is not None and v.strip() and v not in maps["status"]
-        }
-        assert not unmapped, f"unmapped status words in the sample: {sorted(unmapped)}"
+    names = cast("dict[str, Any]", mapping["tables"])
+    name = "data" if "data" in names else entry.mapping_table("data")
+    result = harmonise(
+        {name: table}, mapping, source_id=source_id, retrieved_at=datetime(2026, 12, 22, tzinfo=UTC),
+        vocabs=Vocabularies(CATALOG),
+    )  # fmt: skip
+    for cov in result.coverage:
+        absent = sorted(c for c, d in cov.columns.items() if d == "absent")
+        assert not absent, f"{cov.table} maps columns the source lacks: {absent}"
+    sites = result.statements.num_rows > 0
+    features = result.features is not None and result.features.features.num_rows == table.num_rows
+    assert sites or features, "every row is a site record or a feature"
+    status = {k: dict(v) for k, v in result.drift.items() if "status" in k}
+    assert not status, f"unmapped status words in the sample: {status}"

@@ -6,7 +6,7 @@
 # schema, basis model:<id>); its elements replace the procedural ones of the same id or are added.
 id: site_scene
 group: terrain
-version: "2"
+version: "3"
 title: 3D scene of each site's workings on a decimated elevation window
 inputs:
   - {name: sites, table: registry/sites}
@@ -28,6 +28,7 @@ executors:
       all_sites: all_sites
       tiles: tiles
       terrain_source: au_qld_dem_latest
+      namespace: au_qld_minocc   # the key space of `flags` and `orientation` (MINOCC site numbers)
       entries: entries
       features: [openings, workings_points, outlines]
       unplaced: {features: openings, links: opening_links}

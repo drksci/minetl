@@ -1,26 +1,27 @@
-# Source -> silver mapping for au_nsw_mineview (Geological Survey of NSW, erl:MineView).
-# Profiled 2026-12-13: 13,811 rows, one per `identifier` (a URI), 157 rows without geometry.
-# The layer has no commodity field (commodities live on erl:MineralOccurrenceView, not ingested).
-source_id: au_nsw_mineview
+# Mapping, format 2, for au_nsw_mineview: Geological Survey of NSW MineView (erl:MineView), a register of mine sites.
+# Profiled 2026-12-13: 13,811 rows, one per `identifier` (a URI whose tail is the number); 157 rows have no geometry.
+# The layer has no commodity field (commodities live on the MinOcc layer, au_nsw_minocc). The extraction writes one table, `data`.
+# Identity: `specification_uri` ends in the number of the same site's record in au_nsw_minocc (13,810 of 13,811), a key
+# the publisher states, so the two records are declared one site (`same_as`).
+format: 2
+product: au_nsw_mineview
 mapping_version: 1
-fields:
-  name:                   {from: name, confidence: 1.0, pinned: false}
-  status_raw:             {from: status, confidence: 1.0, pinned: false}
-  status:                 {from: status, op: map, map: status, confidence: 0.9, pinned: false}
-  lon:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-  lat:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-constants:
-  coord_crs_src: EPSG:4283
-maps:
-  # Status counts: closed 6,028; null 3,123; operating intermittently 2,798; identified
-  # prospect 923; operating continuously 475; never worked 336; pending approval 81;
-  # care and maintenance 47. A null status is left unmapped and becomes UNKNOWN (22.6%).
-  # "closed" does not say abandoned, so CLOSED. "pending approval" is a proposed mine.
-  status:
-    closed: CLOSED
-    operating intermittently: INTERMITTENT
-    operating continuously: OPERATING
-    identified prospect: UNDEVELOPED
-    never worked: UNDEVELOPED
-    pending approval: UNDEVELOPED
-    care and maintenance: CARE_MAINTENANCE
+jurisdiction: au-nsw
+crosswalks:
+  status: au_nsw_mineview.status
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    # every row is a MineView record (a mine, in any state, including identified prospects and never-worked mines)
+    row: {kind: site, namespace: au_nsw_mineview, key_template: "{identifier tail}", constants: {site_kind: MINE}}
+    columns:
+      feature_id: {exclude: {reason: system_id}}
+      identifier: {key: native_id}
+      name: {map: name}
+      status:
+        - {map: status_raw}
+        - {map: status, crosswalk: status}
+      specification_uri: {relate: {kind: site, relation: same_as, namespace: au_nsw_minocc, key: "{specification_uri tail}"}}
+      geometry_wkb: {map: position, geometry: true, accuracy_m: positionalAccuracy, accuracy_null_values: [0], crs: "EPSG:4283"}   # positionalAccuracy: metres, text

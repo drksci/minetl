@@ -1,0 +1,17 @@
+# curie_map:
+#   vicms: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_vic_minsite.site_kind.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_vic_minsite.site_kind.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: VIC MINSITE mine_type
+# object_source: amaterm:site_kind
+# comment: "18,794 rows. The layer has no status field. 'Production Centre' is the layer's record of a worked place (shaft, adit, pit, plant). The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of site_kind (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+vicms:production-centre	Production Centre	skos:closeMatch	amaterm:site_kind/mine	MINE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=17116
+vicms:extractive-ind-interest-area	Extractive Ind. Interest Area	skos:exactMatch	amaterm:site_kind/area	AREA	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=907
+vicms:occurrence	Occurrence	skos:exactMatch	amaterm:site_kind/occurrence	OCCURRENCE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=632
+vicms:resource-area	Resource Area	skos:exactMatch	amaterm:site_kind/area	AREA	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=139

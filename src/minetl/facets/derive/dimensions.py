@@ -14,7 +14,7 @@ import pyarrow as pa
 
 from minetl.core.measure import dimension
 from minetl.facets.executors import executor
-from minetl.facets.linkrows import int_text
+from minetl.facets.linkrows import int_text, sites_by_key
 from minetl.facets.ports import RunContext
 
 
@@ -23,11 +23,7 @@ def dimensions(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     p = ctx.params
     axes = cast("list[str]", p.get("axes") or ["depth", "length", "width"])
     max_valid = cast("dict[str, float]", p.get("max_valid") or {})
-    by_key: dict[str, list[str]] = {}
-    for sid, key in zip(inputs["sites"]["site_id"].to_pylist(), inputs["sites"]["site_key"].to_pylist(), strict=True):
-        k = int_text(key)
-        if k:
-            by_key.setdefault(k, []).append(str(sid))
+    by_key = sites_by_key(inputs["sites"], str(p["namespace"]))
     texts = inputs["texts"]
     cols: dict[str, list[Any]] = {"site_id": [], "source_text": []}
     for a in axes:

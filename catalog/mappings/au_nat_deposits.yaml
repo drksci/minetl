@@ -1,45 +1,34 @@
-# Source -> silver mapping for au_nat_deposits (Geoscience Australia OZMIN mineral deposits,
-# ama:MineralDeposits). Profiled 2026-12-13: 4,324 rows, one per ENO. STATE counts: WA 2,058; QLD 936;
-# NSW 481; VIC 220; NT 201; SA 187; TAS 111; blank 128; IOT 1 (Indian Ocean Territories, not a
-# first-level region of catalog/countries.yaml, so null); ACT 1. STATE becomes `admin1_reported`:
-# carried in silver, used only to place a site in a region at gold assembly, never by the resolver.
-source_id: au_nat_deposits
+# Mapping, format 2, for au_nat_deposits: Geoscience Australia OZMIN mineral deposits (MineralDeposits), a compilation.
+# Profiled 2026-12-13: 4,318 rows, one per ENO. STATE counts: WA 2,054; QLD 936; NSW 481; VIC 220; NT 200; SA 187; TAS 110;
+# ACT 1; IOT 1; blank 128. The ENO is the same number as the occurrence layer's identifier tail (4,318 of 4,318), so the
+# records share the namespace au_nat_eno with au_nat_mineview and au_nat_occurrences and join by key.
+format: 2
+product: au_nat_deposits
 mapping_version: 1
-fields:
-  name:                   {from: DEPOSIT_NAME, confidence: 1.0, pinned: false}
-  alt_names:              {from: SYNONYMS, op: split, sep: ";", confidence: 0.8, pinned: false}
-  status_raw:             {from: OPERATING_STATUS, confidence: 1.0, pinned: false}
-  status:                 {from: OPERATING_STATUS, op: map, map: status, confidence: 0.8, pinned: false}
-  site_class_raw:         {from: DEPOSIT_TYPE, confidence: 1.0, pinned: false}
-  commodities_raw:        {from: COMMODITY_NAMES, confidence: 1.0, pinned: false}
-  commodity_codes:        {from: COMMODITY_CODES, op: codes, sep: ",", confidence: 0.8, pinned: false}  # "Fe, (FeOre)" -> FE
-  lon:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
-  lat:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
-  coord_accuracy_m:       {from: ACCURACY_M, op: float, confidence: 0.9, pinned: false}
-  admin1_reported:        {from: STATE, op: lookup, map: admin1, confidence: 0.9, pinned: false}
-constants:
-  coord_crs_src: EPSG:4283
-maps:
-  # "historic mine" is a mine that no longer operates; the source does not say abandoned, so CLOSED.
-  status:
-    mineral deposit: UNDEVELOPED
-    historic mine: CLOSED
-    operating mine: OPERATING
-    care and maintenance: CARE_MAINTENANCE
-    closed: CLOSED
-    scoping: UNDEVELOPED
-    pre-feasibility: UNDEVELOPED
-    feasibility: UNDEVELOPED
-    definitive feasibility: UNDEVELOPED
-    bankable feasibility: UNDEVELOPED
-    under development: UNDEVELOPED
-  admin1:   # `lookup`: a value without an entry (blank, or a territory outside countries.yaml) is null
-    WA: AU-WA
-    QLD: AU-QLD
-    NSW: AU-NSW
-    VIC: AU-VIC
-    NT: AU-NT
-    SA: AU-SA
-    TAS: AU-TAS
-    ACT: AU-ACT
-    IOT: null
+jurisdiction: au
+crosswalks:
+  status: au_nat_deposits.status
+  site_kind: au_nat_deposits.site_kind
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: site, namespace: au_nat_eno, key: [ENO]}
+    columns:
+      feature_id: {exclude: {reason: system_id}}
+      ENO: {key: native_id}
+      DEPOSIT_NAME: {map: name}
+      SYNONYMS: {map: alt_names, split: ";"}
+      STATE: {map: state_raw}   # carried as published; a site's region is placed from its position, never by the resolver
+      OPERATING_STATUS:
+        - {map: status_raw}
+        - {map: status, crosswalk: status}
+        - {map: site_kind, crosswalk: site_kind}
+      COMMODITY_NAMES:
+        - {map: commodities_raw}
+        - {map: commodity, term: {by_name: commodity}, split: '[,]\s*\(?|\)(?=\s*(?:,|$))'}   # "Iron ore, (Iron)", "Gold, (Silver, Copper)": a word in parentheses is a second commodity the publisher names
+      COMMODITY_CODES: {exclude: {reason: duplicate, note: "the codes of COMMODITY_NAMES"}}
+      LONG_GDA94: {exclude: {reason: duplicate, note: "geometry_wkb holds the position"}}
+      LAT_GDA94: {exclude: {reason: duplicate, note: "geometry_wkb holds the position"}}
+      geometry_wkb: {map: position, geometry: true, accuracy_m: ACCURACY_M, accuracy_null_values: [0], crs: "EPSG:4283"}

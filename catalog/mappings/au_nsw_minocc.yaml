@@ -1,13 +1,29 @@
-# Source -> silver mapping for au_nsw_minocc (Geological Survey of NSW, mo:MinOccView, the MinView mineral occurrences).
-# Profiled 2026-12-22 on a sample. The layer states an occurrence type (a class of site), not an operating status, so no
-# `status` is mapped; `name` is the publisher's own text (often its feature id, e.g. "er.mineraloccurrence.101000").
-source_id: au_nsw_minocc
+# Mapping, format 2, for au_nsw_minocc: Geological Survey of NSW MinOcc (mo:MinOccView), the MinView mineral occurrences.
+# Profiled 2026-12-22: 30,689 rows, one per `identifier` (a URI whose tail is the number): 16,877 occurrences and 13,812
+# deposits. The layer states an occurrence type (a class of site), not an operating status, so no status is mapped.
+# `name` is the feature id on all 30,689 rows ("er.mineraloccurrence.101000"), not a name: it is kept as published under
+# `source_feature_name` and states no site name (a name would conflict with the MineView record's real name for the same site).
+# 13,810 of the deposits are the same sites as au_nsw_mineview's records (declared there by `same_as`).
+format: 2
+product: au_nsw_minocc
 mapping_version: 1
-fields:
-  name:                   {from: name, confidence: 1.0, pinned: false}
-  site_class_raw:         {from: earthResourceType, confidence: 1.0, pinned: false}
-  commodities_raw:        {from: commodity, confidence: 1.0, pinned: false}
-  lon:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-  lat:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-constants:
-  coord_crs_src: EPSG:4283
+jurisdiction: au-nsw
+crosswalks:
+  site_kind: au_nsw_minocc.site_kind
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " ", "urn:ogc:def:nil:OGC::unknown", "http://www.opengis.net/def/nil/OGC/0/unknown"]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: site, namespace: au_nsw_minocc, key_template: "{identifier tail}"}
+    columns:
+      feature_id: {exclude: {reason: system_id}}
+      identifier: {key: native_id}
+      name: {map: source_feature_name}
+      earthResourceType:
+        - {map: site_class_raw}
+        - {map: site_kind, crosswalk: site_kind}
+      commodity:
+        - {map: commodities_raw}
+        - {map: commodity, term: {by_name: commodity}, split: ","}   # "lead,silver,zinc"; 3,433 rows state the nil value (unknown)
+      geometry_wkb: {map: position, geometry: true, accuracy_m: positionalAccuracy, accuracy_null_values: [0], crs: "EPSG:4283"}   # "100 metres"

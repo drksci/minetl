@@ -1,9 +1,14 @@
-"""Harmonise: a source's `source/` tables, read through its mapping, become statements in our ontology (D149, D163).
+"""Harmonise: a source's tables, read through its format-2 mapping, become statements and features (D149, D163).
 
-Two interpreters, one per mapping format, writing the same statement table (`statements.py`):
+One interpreter for every source (PLATFORM 3.3). A mapping (`catalog/mappings/<stem>.yaml`) has `tables:`, each with a
+`row:` kind and a disposition for its columns; `harmonise` reads every table the source holds through it:
 
-* **format 1** (`catalog/mappings/au_qld_minocc.yaml`): one flat table, `fields:` with `from`, `op`, `map`, `sep`.
-* **format 2** (`catalog/mappings/au_qld_minocc_db.yaml`): `tables:` with a disposition for every column.
+* rows **about a site** (`row: {kind: site}`, and any row whose `subject` is a site: activities, measures, links,
+  statements) become statements (`statements.py`), the subject being `(namespace, key)`: the row's namespace and its key, `int_text`.
+  A `site` row is a record of the site in that source; which records are one site is the registry's to say
+  (`registry/sites.py`), from the keys (`relate: {kind: site, relation: same_as}`) and the catalogue's rules.
+* rows **of a feature** (`kind: working`, `kind: place`, and `statements` about a working) become feature rows and the
+  links they state (`features.py`), resolved against the registry by the harmonise job.
 
 Nothing here reads the network or a clock. A value the mapping cannot place is not guessed: an unmapped publisher word
 is counted as drift (`Result.drift`), a value a rule does not handle is counted as unhandled, and a column or table
@@ -14,12 +19,12 @@ statements, in the same order.
 from __future__ import annotations
 
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportUnknownParameterType=false, reportUnknownLambdaType=false, reportMissingTypeStubs=false
-# (pyarrow ships partial types)
+# (pyarrow and shapely ship partial types)
 import re
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import datetime
 from decimal import Decimal
 from typing import Any, cast
 
@@ -28,20 +33,30 @@ import pyarrow as pa
 from minetl.core import rules
 from minetl.core.keys import int_text
 from minetl.core.measure import DIMENSIONS_V1, dimension
-from minetl.sources.crosswalk import Match, Vocabularies
+from minetl.sources.crosswalk import Vocabularies
+from minetl.sources.features import FeatureResult, feature_point, harmonise_features, table_spec
 from minetl.sources.statements import StatementBuilder
+from minetl.sources.values import (
+    Tracker,
+    as_day,
+    as_float,
+    as_text,
+    as_year,
+    first_number,
+    is_null,
+    parts,
+    term,
+)
 
 Row = dict[str, Any]
 Spec = dict[str, Any]
 
-# Rules and columns the format-2 interpreter does not execute yet. The table or column is listed as deferred.
+# Rules and columns the interpreter does not execute yet. The table or column is listed as deferred.
 DEFERRED_TABLE_RULES = frozenset(
     {"production_date_v1", "ore_amount_v1", "production_items_v1", "resource_ore_v1", "resource_items_v1"}
 )
 DEFERRED_COLUMN_RULES = frozenset({"size_band_v2", "size_band_v1"})
-DISPOSITIONS = ("harmonised", "excluded", "part_of", "key", "deferred", "absent")
-
-SERVICE_TABLE = "data"  # the service's one table (`source/<id>/data.parquet`)
+DISPOSITIONS = ("harmonised", "excluded", "part_of", "key", "deferred", "absent", "unlisted")
 SITE_STATUS = "site_status"
 
 
@@ -60,270 +75,65 @@ class Result:
     coverage: list[TableCoverage]
     drift: dict[str, Counter[str]]  # crosswalk or vocabulary -> publisher value -> rows with no term
     unhandled: dict[str, Counter[str]]  # rule -> value -> rows the rule did not handle
+    features: FeatureResult | None = None  # the source's feature rows and the links they state, when it has any
+
+
+def about_sites(spec: Spec) -> bool:
+    """True when a table's rows say something about a site (statements): a record of the site (`kind: site`), or a row
+    whose subject is one (activities, measures, links, statements). False when its rows are features."""
+    row = cast("Spec", spec.get("row") or {})
+    return row.get("kind") == "site" or cast("Spec", row.get("subject") or {}).get("kind") == "site"
+
+
+def site_tables(mapping: Spec) -> tuple[str, ...]:
+    """The tables whose rows are records of a site in the source (`row: {kind: site}`)."""
+    names = cast("dict[str, Spec]", mapping.get("tables") or {})
+    return tuple(n for n in names if cast("Spec", table_spec(mapping, n).get("row") or {}).get("kind") == "site")
+
+
+def site_namespaces(mapping: Spec, source_id: str) -> tuple[str, ...]:
+    """The namespaces the mapping's site tables list records in."""
+    out: list[str] = []
+    for n in site_tables(mapping):
+        ns = str(cast("Spec", table_spec(mapping, n)["row"]).get("namespace") or source_id)
+        if ns not in out:
+            out.append(ns)
+    return tuple(out)
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# cell helpers
-
-
-def clean(value: object) -> object | None:
-    """None for a null, an empty string or one space (`null_values: ["", " "]`); strings are trimmed."""
-    if value is None:
-        return None
-    if isinstance(value, str):
-        text = value.strip()
-        return text or None
-    return value
-
-
-def as_text(value: object) -> str | None:
-    v = clean(value)
-    if v is None:
-        return None
-    if isinstance(v, float) and v.is_integer():
-        return str(int(v))
-    if isinstance(v, datetime):
-        return v.date().isoformat()
-    return str(v)
-
-
-def as_float(value: object) -> float | None:
-    v = clean(value)
-    if v is None:
-        return None
-    if isinstance(v, bool):
-        return None
-    if isinstance(v, int | float | Decimal):
-        return float(v)
-    try:
-        return float(str(v))
-    except ValueError:
-        return None
-
-
-def as_year(value: object) -> str | None:
-    n = as_float(value)
-    return None if n is None else str(int(n))
-
-
-def as_day(value: object) -> str | None:
-    v = clean(value)
-    if isinstance(v, datetime):
-        return v.date().isoformat()
-    if isinstance(v, date):
-        return v.isoformat()
-    return None if v is None else str(v)[:10]
-
-
-def _rows(table: pa.Table) -> list[Row]:
-    return table.to_pylist()
-
-
-class Tracker:
-    """Where the interpreters count what they could not place."""
-
-    def __init__(self) -> None:
-        self.drift: dict[str, Counter[str]] = {}
-        self.unhandled: dict[str, Counter[str]] = {}
-
-    def note_drift(self, where: str, value: object) -> None:
-        self.drift.setdefault(where, Counter())[str(value)] += 1
-
-    def note_unhandled(self, rule: str, value: object) -> None:
-        self.unhandled.setdefault(rule, Counter())[str(value)[:60]] += 1
-
-
-def _term(
-    vocabs: Vocabularies, tracker: Tracker, stem: str | None, vocab: str | None, value: object
-) -> tuple[Match | None, str | None]:
-    """The term the publisher's `value` stands for: through a crosswalk when there is one, else by the vocabulary."""
-    text = as_text(value)
-    if text is None:
-        return None, None
-    if stem:
-        m = vocabs.crosswalk(stem).lookup(text, vocabs)
-        if m is None:
-            tracker.note_drift(stem, text)
-        return m, text
-    if vocab:
-        code = vocabs.get(vocab).code(text)
-        if code is None:
-            tracker.note_drift(vocab, text)
-            return None, text
-        return Match(vocab, code, "exact", 1.0), text
-    return None, text
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# format 1: the live service
-
-
-def harmonise_service(
-    table: pa.Table,
-    mapping: Spec,
-    *,
-    source_id: str,
-    native_id: str,
-    retrieved_at: datetime,
-    vocabs: Vocabularies,
-) -> Result:
-    """One flat table, `fields:` of the format-1 mapping. Every field is read from the row; none is overwritten."""
-    mapping_version = int(mapping.get("mapping_version", 1))
-    builder = StatementBuilder(source_id, mapping_version, retrieved_at)
-    tracker = Tracker()
-    fields = cast("dict[str, Spec]", mapping["fields"])
-    maps = cast("dict[str, dict[str, str]]", mapping.get("maps") or {})
-    crs = str(cast("dict[str, Any]", mapping.get("constants") or {}).get("coord_crs_src", "EPSG:4283"))
-    coverage = TableCoverage(SERVICE_TABLE)
-    for i, row in enumerate(_rows(table)):
-        coverage.rows += 1
-        key = int_text(row.get(native_id))
-        if key is None:
-            continue
-
-        def emit(
-            attribute: str, column: str, vtype: str, conf: float, i: int = i, key: str = key, **values: Any
-        ) -> None:
-            builder.emit(
-                site_key=key,
-                table=SERVICE_TABLE,
-                row=i,
-                column=column,
-                attribute=attribute,
-                value_type=vtype,
-                confidence=conf,
-                **values,
-            )
-
-        for name, spec in fields.items():
-            column = str(spec["from"])
-            op = spec.get("op")
-            conf = float(spec.get("confidence", 1.0))
-            raw = clean(row.get(column))
-            if raw is None or name in ("lon", "lat", "coord_accuracy_m"):
-                continue
-            if op is None:
-                emit(name, column, "text", conf, text=as_text(raw))
-            elif op == "map":
-                code = maps.get(str(spec["map"]), {}).get(str(raw))
-                vocab = SITE_STATUS if name == "status" else name
-                own = vocabs.get(vocab).code(code) if code else None
-                if own is None:
-                    tracker.note_drift(f"{source_id}.maps.{spec['map']}", raw)
-                else:
-                    emit(
-                        name,
-                        column,
-                        "term",
-                        conf,
-                        term_vocab=vocab,
-                        term_code=own,
-                        term_match="mapped",
-                        text=as_text(raw),
-                    )
-            elif op == "codes":
-                sep = str(spec.get("sep", ";"))
-                seen: set[str] = set()
-                for part in rules.commodity_list(as_text(raw), sep):
-                    if part.code in seen:
-                        continue
-                    seen.add(part.code)
-                    m = vocabs.crosswalk("au_qld_minocc.commodity_code").lookup(part.code, vocabs)
-                    if m is None or m.code is None:
-                        tracker.note_drift("au_qld_minocc.commodity_code", part.code)
-                        continue
-                    emit(
-                        "commodity",
-                        column,
-                        "term",
-                        conf,
-                        emit_key=part.code,
-                        term_vocab=m.vocabulary,
-                        term_code=m.code,
-                        term_match=m.predicate,
-                        text=part.token,
-                    )
-            elif op == "upper":
-                text = (as_text(raw) or "").upper()
-                m = vocabs.crosswalk("au_qld_minocc.commodity_code").lookup(text, vocabs)
-                if m is None or m.code is None:
-                    tracker.note_drift("au_qld_minocc.commodity_code", text)
-                else:
-                    emit(
-                        "primary_commodity_code",
-                        column,
-                        "term",
-                        conf,
-                        term_vocab=m.vocabulary,
-                        term_code=m.code,
-                        term_match=m.predicate,
-                        text=as_text(raw),
-                    )
-            elif op == "parse":
-                dim = dimension(as_text(raw), str(spec["select"]), cast("float | None", spec.get("max_valid")))
-                if dim is None:
-                    continue
-                factor = float(cast("dict[str, float]", spec.get("qualifiers") or {}).get(dim.qualifier or "", 1.0))
-                emit(
-                    name,
-                    column,
-                    "number",
-                    conf * factor,
-                    origin="derived",
-                    rule="dimensions_v1",
-                    rule_version=DIMENSIONS_V1,
-                    basis=f"rule dimensions_v1 on {column}",
-                    num=dim.metres,
-                    num_min=dim.value_min,
-                    num_max=dim.value_max,
-                    unit="m",
-                    qualifier=dim.qualifier,
-                )
-            else:
-                tracker.note_unhandled(f"format1.op.{op}", name)
-        lon, lat = as_float(row.get(str(fields["lon"]["from"]))), as_float(row.get(str(fields["lat"]["from"])))
-        if lon is not None and lat is not None:
-            accuracy = as_float(row.get(str(fields["coord_accuracy_m"]["from"])))
-            emit(
-                "position",
-                str(fields["lat"]["from"]),
-                "position",
-                float(fields["lat"].get("confidence", 1.0)),
-                lon=lon,
-                lat=lat,
-                accuracy_m=accuracy,
-                crs=crs,
-            )
-    for spec in fields.values():
-        column = str(spec["from"])
-        coverage.columns[column] = "harmonised" if column in table.column_names else "absent"
-    coverage.statements = len(builder)
-    return Result(builder.table(), [coverage], tracker.drift, tracker.unhandled)
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# format 2: the database
+# the statement half: rows about a site
 
 
 def _template(text: str, row: Row, value: object) -> str | None:
-    """`field-{FIELD_ID}`, `{REFERENCE lower, no space}`, `cr{CR number int}`, `{value}`; None when a part is empty."""
+    """`field-{FIELD_ID}`, `{REFERENCE lower, no space}`, `cr{CR number int}`, `{identifier tail}`, `{value}`; None when
+    a part is empty. `int` keeps every digit; `tail` the digits at the end (the number of a URI)."""
     missing = False
 
     def sub(m: re.Match[str]) -> str:
         nonlocal missing
         name, _, mods = m.group(1).partition(" lower, no space")
-        name, int_mod = (name[:-4], True) if name.endswith(" int") else (name, False)
+        mode = ""
+        for suffix in (" int", " tail"):
+            if name.endswith(suffix):
+                name, mode = name[: -len(suffix)], suffix.strip()
         v = value if name == "value" else row.get(name)
         t = as_text(v)
         if t is None:
             missing = True
             return ""
-        if int_mod:
+        if mode == "int":
             digits = re.sub(r"\D", "", t)
             if not digits:
                 missing = True
                 return ""
             return str(int(digits))
+        if mode == "tail":
+            found = re.search(r"(\d+)\D*$", t)
+            if not found:
+                missing = True
+                return ""
+            return str(int(found.group(1)))
         if mods is not None and m.group(1).endswith(" lower, no space"):
             return t.lower().replace(" ", "")
         return t
@@ -339,22 +149,34 @@ def _name_key(text: str) -> str:
 _TENURE = re.compile(r"\s*([A-Z]+)\s*(\d+)\s*")
 
 
-class Format2:
-    """The interpreter of one format-2 mapping over the exported tables."""
+def _lines(line: Any) -> list[Spec]:
+    """A column's specs: one, or a list when one publisher column states several things."""
+    if isinstance(line, list):
+        return [cast("Spec", x) for x in cast("list[Any]", line) if isinstance(x, dict)]
+    return [cast("Spec", line)] if isinstance(line, dict) else []
 
-    def __init__(self, mapping: Spec, source_id: str, retrieved_at: datetime, vocabs: Vocabularies) -> None:
+
+class Format2:
+    """The interpreter of one format-2 mapping over the tables of one source: the rows about a site."""
+
+    def __init__(
+        self, mapping: Spec, source_id: str, retrieved_at: datetime, vocabs: Vocabularies, crs: str | None = None
+    ) -> None:
         self.mapping = mapping
         self.source_id = source_id
         self.vocabs = vocabs
         self.builder = StatementBuilder(source_id, int(mapping.get("mapping_version", 1)), retrieved_at)
         self.tracker = Tracker()
         self.crosswalks = cast("dict[str, str]", mapping.get("crosswalks") or {})
+        defaults = cast("Spec", mapping.get("defaults") or {})
+        self.crs = str(defaults.get("crs") or crs or "EPSG:4283")
+        self.null_values = [v for v in cast("list[Any]", defaults.get("null_values") or []) if str(v).strip()]
         self.coverage: list[TableCoverage] = []
 
     # -- helpers ------------------------------------------------------------------------------------------------
 
     def xw(self, local: str) -> str:
-        return self.crosswalks[local]
+        return self.crosswalks.get(local, local)
 
     def term_statement(
         self,
@@ -369,7 +191,6 @@ class Format2:
         emit_key: str | None = None,
         of_term: str | None = None,
         source_coded: bool = False,
-        origin: str = "source",
         note: str | None = None,
     ) -> None:
         text = as_text(value)
@@ -407,7 +228,7 @@ class Format2:
                 text=text,
             )
             return
-        m, _ = _term(self.vocabs, self.tracker, self.xw(local) if local else None, vocab, text)
+        m, _ = term(self.vocabs, self.tracker, self.xw(local) if local else None, vocab, text)
         if m is None or m.code is None:
             return  # drift is counted; a statement with no term would not be a value of the vocabulary
         ctx.emit(
@@ -429,12 +250,13 @@ class Format2:
     def run_table(self, name: str, spec: Spec, table: pa.Table) -> None:
         cov = TableCoverage(name, rows=table.num_rows)
         self.coverage.append(cov)
-        columns = cast("dict[str, Any]", spec["columns"])
+        columns = cast("dict[str, Any]", spec.get("columns") or {})
         deferred = sorted(
             {
                 str(s.get("rule"))
-                for s in columns.values()
-                if isinstance(s, dict) and s.get("rule") in DEFERRED_TABLE_RULES
+                for line in columns.values()
+                for s in _lines(line)
+                if s.get("rule") in DEFERRED_TABLE_RULES
             }
         )
         if deferred:
@@ -444,30 +266,41 @@ class Format2:
             return
         present = set(table.column_names)
         rowspec = cast("Spec", spec["row"])
-        sitecol = next(
-            (
-                c
-                for c, s in columns.items()
-                if isinstance(s, dict) and cast("Spec", s).get("key") in ("subject", "native_id")
-            ),
-            "SITE_NO",
+        subject = cast("Spec", rowspec.get("subject") or {})
+        namespace = str(
+            (rowspec.get("namespace") if rowspec.get("kind") == "site" else subject.get("namespace"))
+            or rowspec.get("namespace")
+            or self.source_id
         )
-        rows = _rows(table)
-        grouped = bool(rowspec.get("group_by"))
+        keycol = next(
+            (c for c, line in columns.items() for s in _lines(line) if s.get("key") in ("subject", "native_id")),
+            None,
+        )
+        if keycol is None:
+            keycol = str(cast("list[str]", rowspec.get("key") or ["SITE_NO"])[0])
+        rows: list[Row] = table.to_pylist()
         for col, line in columns.items():
             cov.columns[col] = self._disposition(line, col in present)
-        if grouped:
-            self._text_groups(name, spec, rows, sitecol, cov)
+        for col in table.column_names:
+            cov.columns.setdefault(col, "unlisted")
+        if rowspec.get("group_by"):
+            self._text_groups(name, spec, rows, keycol, namespace, cov)
         else:
+            constants = cast("Spec", rowspec.get("constants") or {})
+            key_template = cast("str | None", rowspec.get("key_template"))
             for i, row in enumerate(rows):
-                key = int_text(row.get(sitecol))
+                # `key_template: "{identifier tail}"`: the number at the end of a URI the publisher keys its rows by
+                key = int_text(_template(key_template, row, None) if key_template else row.get(keycol))
                 if key is None:
                     continue
-                ctx = _Ctx(self, name, i, key, row, rowspec)
+                ctx = _Ctx(self, name, i, namespace, key, row, rowspec)
                 for col, line in columns.items():
-                    if col in present and isinstance(line, dict):
-                        self._column(ctx, col, cast("Spec", line), cov)
+                    if col in present:
+                        for s in _lines(line):
+                            self._column(ctx, col, s, cov)
                 self._position(ctx, columns)
+                for attribute, code in constants.items():
+                    self._constant(ctx, str(attribute), code)
                 entity = cast("Spec", spec.get("entity") or {})
                 if entity.get("kind") == "tenure":
                     self._tenure(ctx, columns)
@@ -477,9 +310,10 @@ class Format2:
     def _disposition(line: Any, present: bool) -> str:
         if not present:
             return "absent"
-        if isinstance(line, list):
+        specs = _lines(line)
+        if len(specs) != 1:
             return "harmonised"
-        spec = cast("Spec", line)
+        spec = specs[0]
         if "exclude" in spec:
             return "excluded"
         if "part_of" in spec:
@@ -490,32 +324,56 @@ class Format2:
             return "deferred"
         return "harmonised"
 
+    def _constant(self, ctx: _Ctx, attribute: str, code: object) -> None:
+        """`row: {constants: {site_kind: MINE}}`: a term every row of the table states, by the mapping's reading."""
+        own = self.vocabs.get(attribute).code(str(code))
+        if own is None:
+            self.tracker.note_drift(f"{attribute}.constant", code)
+            return
+        ctx.emit(
+            "(table)",
+            attribute,
+            "term",
+            basis=f"every row of table {ctx.table}",
+            term_vocab=attribute,
+            term_code=own,
+            term_match="constant",
+        )
+
     def _position(self, ctx: _Ctx, columns: dict[str, Any]) -> None:
         for col, line in columns.items():
-            if isinstance(line, dict) and cast("Spec", line).get("map") == "position":
-                spec = cast("Spec", line)
-                lat, lon = as_float(ctx.row.get(col)), as_float(ctx.row.get(str(spec["lon"])))
-                if lat is None or lon is None:
-                    return
-                ctx.emit(
-                    col,
-                    "position",
-                    "position",
-                    lon=lon,
-                    lat=lat,
-                    accuracy_m=as_float(ctx.row.get(str(spec.get("accuracy_m")))),
-                    crs=str(spec.get("crs", "EPSG:4283")),
+            for spec in _lines(line):
+                if spec.get("map") != "position":
+                    continue
+                if spec.get("geometry"):
+                    point = feature_point(ctx.row.get(col))
+                    if point is None:
+                        return
+                    lon, lat = point
+                else:
+                    lat, lon = as_float(ctx.row.get(col)), as_float(ctx.row.get(str(spec["lon"])))
+                    if lat is None or lon is None:
+                        return
+                accuracy = spec.get("accuracy_m")
+                acc = (
+                    float(accuracy)
+                    if isinstance(accuracy, int | float)
+                    else first_number(ctx.row.get(str(accuracy)))
+                    if accuracy
+                    else None
                 )
+                if acc is not None and is_null(acc, cast("list[Any]", spec.get("accuracy_null_values") or [])):
+                    acc = None
+                ctx.emit(
+                    col, "position", "position", lon=lon, lat=lat, accuracy_m=acc, crs=str(spec.get("crs") or self.crs)
+                )
+                return
 
     def _tenure(self, ctx: _Ctx, columns: dict[str, Any]) -> None:
         """A link row: the title is its type (through the crosswalk) and its number."""
-        kind_col = next(
-            c for c, s in columns.items() if isinstance(s, dict) and cast("Spec", s).get("crosswalk") == "tenure_type"
-        )
+        kind_col = next(c for c, line in columns.items() for s in _lines(line) if s.get("crosswalk") == "tenure_type")
         number_col = next(
-            c
-            for c, s in columns.items()
-            if c != kind_col and isinstance(s, dict) and cast("Spec", s).get("key") == "part"
+            c for c, line in columns.items() for s in _lines(line) if c != kind_col and s.get("key") == "part"
         )
         text, number = as_text(ctx.row.get(kind_col)), as_text(ctx.row.get(number_col))
         if text is None or number is None:
@@ -538,9 +396,13 @@ class Format2:
     # -- one column ---------------------------------------------------------------------------------------------
 
     def _column(self, ctx: _Ctx, col: str, spec: Spec, cov: TableCoverage) -> None:
-        if cov.columns.get(col) in ("excluded", "part_of", "key", "deferred"):
+        if cov.columns.get(col) in ("excluded", "part_of", "key", "deferred") or "exclude" in spec or "part_of" in spec:
             return
         value = ctx.row.get(col)
+        if is_null(value, [*self.null_values, *cast("list[Any]", spec.get("null_values") or [])]):
+            return
+        if spec.get("case") == "upper" and isinstance(value, str):
+            value = value.upper()  # a publisher that writes its codes in mixed case ("Sn" for the crosswalk's SN)
         if "text" in spec:
             self._text(ctx, col, cast("Spec", spec["text"]), value)
         elif "relate" in spec:
@@ -604,7 +466,10 @@ class Format2:
         attribute = str(target)
         if attribute == "position":
             return  # read as a whole, with its other columns, by `_position`
-        if "period" in spec and attribute == "record_updated":
+        split = cast("str | None", spec.get("split"))
+        if attribute == "working_presence":
+            self._presence(ctx, col, spec, value)
+        elif "period" in spec and attribute == "record_updated":
             ctx.emit(col, attribute, "period", start=as_day(value), end=as_day(value), precision="day")
         elif "period" in spec:
             p = cast("Spec", spec["period"])
@@ -612,7 +477,7 @@ class Format2:
                 start, end = as_year(ctx.row.get(str(p["from"]))), as_year(ctx.row.get(str(p["to"])))
                 if start or end:
                     ctx.emit(col, "activity_period", "period", start=start, end=end, precision="year")
-            else:  # a geological age: labels and millions of years
+            elif "from_label" in p:  # a geological age: labels and millions of years
                 label = " to ".join(
                     x
                     for x in (as_text(ctx.row.get(str(p["from_label"]))), as_text(ctx.row.get(str(p["to_label"]))))
@@ -627,13 +492,34 @@ class Format2:
                     start=as_text(ctx.row.get(str(p["from_ma"]))),
                     end=as_text(ctx.row.get(str(p["to_ma"]))),
                 )
+            else:  # a date the row states
+                day = as_day(value)
+                ctx.emit(col, attribute, "period", start=day, end=day, precision=str(p.get("precision") or "day"))
         elif "crosswalk" in spec:
             vocab = {"status": SITE_STATUS}.get(attribute, attribute)
-            self.term_statement(ctx, col, attribute, value, local=str(spec["crosswalk"]), vocab=vocab)
+            for part in parts(value, split):
+                self.term_statement(
+                    ctx,
+                    col,
+                    attribute,
+                    part,
+                    local=str(spec["crosswalk"]),
+                    vocab=vocab,
+                    emit_key=part if split else None,
+                )
         elif "term" in spec:
             t = cast("Spec", spec["term"])
             if t.get("by_name"):
-                self.term_statement(ctx, col, attribute, value, vocab=str(t["by_name"]), by_name=True)
+                for part in parts(value, split or cast("str | None", t.get("split"))):
+                    self.term_statement(
+                        ctx,
+                        col,
+                        attribute,
+                        part,
+                        vocab=str(t["by_name"]),
+                        by_name=True,
+                        emit_key=part if split else None,
+                    )
             else:
                 of = ctx.of_term(t)
                 self.term_statement(
@@ -646,6 +532,9 @@ class Format2:
                     of_term=of,
                     emit_key=spec.get("emit_key"),
                 )
+        elif split:
+            for part in parts(value, split):
+                ctx.emit(col, attribute, "text", emit_key=part, text=part)
         elif ("unit" in spec or "unit_from" in spec) and as_float(value) is not None:  # an amount, or a measured angle
             unit = spec.get("unit") or as_text(ctx.row.get(str(spec.get("unit_from"))))
             of = ctx.of_term(cast("Spec", spec.get("of_term") or {}))
@@ -657,11 +546,33 @@ class Format2:
                 of_term=of,
                 num=as_float(value),
                 unit=unit,
+                confidence=float(spec.get("confidence", 1.0)),
             )
         elif isinstance(value, int | float | Decimal) and not isinstance(value, bool):
             ctx.emit(col, attribute, "number", num=float(value))
         else:
             ctx.emit(col, attribute, "text", text=as_text(value))
+
+    def _presence(self, ctx: _Ctx, col: str, spec: Spec, value: object) -> None:
+        """`{map: working_presence, crosswalk: working_type}`: each word the publisher wrote names a kind of
+        working that is present at the site (the same statement the database's working flags give)."""
+        stem = self.xw(str(spec["crosswalk"]))
+        for part in parts(value, cast("str | None", spec.get("split"))):
+            m, _ = term(self.vocabs, self.tracker, stem, None, part)
+            if m is None or m.code is None:
+                continue
+            ctx.emit(
+                col,
+                "working_presence",
+                "term",
+                emit_key=m.code,
+                of_term=f"{m.vocabulary}:{m.code}",
+                confidence=m.confidence,
+                term_vocab="working_presence",
+                term_code="PRESENT",
+                term_match=m.predicate,
+                text=part,
+            )
 
     def _rule_multi(self, ctx: _Ctx, col: str, targets: list[str], spec: Spec, value: object) -> None:
         rule = spec.get("rule")
@@ -721,13 +632,14 @@ class Format2:
         elif rule == "commodity_list_v1":
             sep = None if spec.get("sep") == "whitespace" else str(spec.get("sep", ";"))
             seen: set[str] = set()
+            stem = self.xw(str(spec["crosswalk"]))
             for part in rules.commodity_list(text, sep):
                 if part.code in seen:
                     continue
                 seen.add(part.code)
-                m = self.vocabs.crosswalk(self.xw(str(spec["crosswalk"]))).lookup(part.code, self.vocabs)
+                m = self.vocabs.crosswalk(stem).lookup(part.code, self.vocabs)
                 if m is None or m.code is None:
-                    self.tracker.note_drift(self.xw(str(spec["crosswalk"])), part.code)
+                    self.tracker.note_drift(stem, part.code)
                     continue
                 ctx.emit(
                     col,
@@ -753,7 +665,10 @@ class Format2:
         relation = str(rel.get("relation", "related"))
         key: str | None
         of: str | None = None
-        if kind == "place":
+        if kind == "site":  # another record of the same site, by a key both sources state (`relation: same_as`)
+            found = _template(str(rel.get("key") or "{value}"), ctx.row, value)
+            key = None if found is None else f"{rel.get('namespace') or self.source_id}:{int_text(found)}"
+        elif kind == "place":
             key = _template(str(rel["key"]), ctx.row, value)
             of = str(rel.get("place_kind"))
         elif kind == "document" and rel.get("key_rule") == "doc_ref_v1":
@@ -781,17 +696,19 @@ class Format2:
         if key:
             ctx.emit(col, relation, "ref", of_term=of, ref_kind=kind, ref_key=key, text=text)
 
-    # -- the grouped Text table -----------------------------------------------------------------------------------
+    # -- a grouped text table -------------------------------------------------------------------------------------
 
-    def _text_groups(self, name: str, spec: Spec, rows: list[Row], sitecol: str, cov: TableCoverage) -> None:
+    def _text_groups(
+        self, name: str, spec: Spec, rows: list[Row], keycol: str, namespace: str, cov: TableCoverage
+    ) -> None:
         columns = cast("dict[str, Any]", spec["columns"])
-        group_col = next(c for c, s in columns.items() if isinstance(s, dict) and cast("Spec", s).get("key") == "group")
-        text_col = next(c for c, s in columns.items() if isinstance(s, dict) and "text" in cast("Spec", s))
+        group_col = next(c for c, line in columns.items() for s in _lines(line) if s.get("key") == "group")
+        text_col = next(c for c, line in columns.items() for s in _lines(line) if "text" in s)
         attribute = str(cast("Spec", cast("Spec", columns[text_col])["text"]).get("attribute", "text"))
         stem = self.xw(str(cast("Spec", columns[group_col])["crosswalk"]))
         groups: dict[tuple[str, str], list[tuple[int, str | None]]] = {}
         for i, row in enumerate(rows):
-            key, kind = int_text(row.get(sitecol)), as_text(row.get(group_col))
+            key, kind = int_text(row.get(keycol)), as_text(row.get(group_col))
             if key is None or kind is None:
                 continue
             groups.setdefault((key, kind), []).append((i, as_text(row.get(text_col))))
@@ -804,6 +721,7 @@ class Format2:
                 self.tracker.note_drift(stem, kind)
             code = f"text_kind:{m.code}" if m and m.code else None
             self.builder.emit(
+                site_namespace=namespace,
                 site_key=key,
                 table=name,
                 row=chunks[0][0],
@@ -825,8 +743,8 @@ class Format2:
 class _Ctx:
     """One row being read: how its statements are stamped."""
 
-    def __init__(self, f: Format2, table: str, index: int, key: str, row: Row, rowspec: Spec) -> None:
-        self.f, self.table, self.index, self.key, self.row = f, table, index, key, row
+    def __init__(self, f: Format2, table: str, index: int, namespace: str, key: str, row: Row, rowspec: Spec) -> None:
+        self.f, self.table, self.index, self.namespace, self.key, self.row = f, table, index, namespace, key, row
         self.activity = rowspec.get("activity_type")
 
     def of_term(self, spec: Spec) -> str | None:
@@ -843,6 +761,7 @@ class _Ctx:
             kw["emit_key"] = str(self.index)
             kw.setdefault("of_term", f"activity:{self.activity}")
         self.f.builder.emit(
+            site_namespace=self.namespace,
             site_key=self.key,
             table=self.table,
             row=self.index,
@@ -853,23 +772,50 @@ class _Ctx:
         )
 
 
-def harmonise_database(
-    tables: dict[str, pa.Table],
+# ---------------------------------------------------------------------------------------------------------------
+# one source
+
+
+def harmonise(
+    tables: Mapping[str, pa.Table],
     mapping: Spec,
     *,
     source_id: str,
     retrieved_at: datetime,
     vocabs: Vocabularies,
+    crs: str | None = None,
     progress: Callable[[str], None] | None = None,
 ) -> Result:
-    """Every table of the mapping that was exported; a table the mapping names and the export lacks is a failure."""
-    f = Format2(mapping, source_id, retrieved_at, vocabs)
-    specs = cast("dict[str, Spec]", mapping["tables"])
-    missing = sorted(set(specs) - set(tables))
-    if missing:
+    """Every table of the source through its mapping. `tables` maps a mapping table name to the source table.
+
+    A source table the mapping does not name is an error (nothing is read without a meaning); a mapping table the source
+    lacks is an error when the mapping says it is `complete` (one product, every table exported), and otherwise the
+    table belongs to another source of the same product.
+    """
+    names = list(cast("dict[str, Any]", mapping.get("tables") or {}))
+    unnamed = sorted(set(tables) - set(names))
+    if unnamed:
+        raise KeyError(f"{source_id}: the mapping names no table {unnamed}")
+    missing = sorted(set(names) - set(tables))
+    if missing and mapping.get("complete"):
         raise KeyError(f"the export lacks tables the mapping names: {missing}")
-    for name, spec in specs.items():
+    f = Format2(mapping, source_id, retrieved_at, vocabs, crs)
+    feature_layers: dict[str, pa.Table] = {}
+    for name in names:
+        if name not in tables:
+            continue
+        spec = table_spec(mapping, name)
         if progress:
             progress(name)
-        f.run_table(name, spec, tables[name])
-    return Result(f.builder.table(), f.coverage, f.tracker.drift, f.tracker.unhandled)
+        if about_sites(spec):
+            f.run_table(name, spec, tables[name])
+        else:
+            feature_layers[name] = tables[name]
+    features = harmonise_features(mapping, source_id, feature_layers, vocabs) if feature_layers else None
+    drift = dict(f.tracker.drift)
+    if features is not None:
+        for where, words in features.drift.items():
+            drift.setdefault(where, Counter()).update(words)
+        for name, n in sorted(features.rows.items()):
+            f.coverage.append(TableCoverage(name, rows=n, columns=dict(features.columns.get(name, {}))))
+    return Result(f.builder.table(), f.coverage, drift, f.tracker.unhandled, features)

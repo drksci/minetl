@@ -27,8 +27,9 @@ def read_source(out_dir: Path, source_id: str) -> dict[str, pa.Table]:
 def run_identity(out_dir: Path, catalog_dir: Path, source_id: str) -> dict[str, Any]:
     """Write `identity/<source_id>/sites.parquet` and `links.parquet`; return the counts (aggregates only)."""
     rules = load_entry(catalog_dir, source_id).identity
-    if rules is None:
-        raise ChangedShapeError(f"{source_id} declares no `identity:` in its catalogue entry")
+    if rules is None or rules.key is None:
+        raise ChangedShapeError(f"{source_id} declares no `identity.key` in its catalogue entry")
+    key = rules.key
     tables = read_source(out_dir, source_id)
     if not tables:
         raise ChangedShapeError(f"no source/{source_id} under {out_dir}: extract it first")
@@ -38,9 +39,9 @@ def run_identity(out_dir: Path, catalog_dir: Path, source_id: str) -> dict[str, 
         held = read_source(out_dir, peer.source)
         if held:
             peers[peer.source] = held
-            columns[peer.source] = peer.column or rules.key
-    sites = site_identity(tables, oid=rules.object_id, column=rules.key)
-    links = shared_keys(source_id, tables, peers, column=rules.key, peer_columns=columns)
+            columns[peer.source] = peer.column or key
+    sites = site_identity(tables, oid=rules.object_id, column=key)
+    links = shared_keys(source_id, tables, peers, column=key, peer_columns=columns)
     folder = out_dir / "identity" / source_id
     folder.mkdir(parents=True, exist_ok=True)
     meta = {"minetl.source_id": source_id, "minetl.key": rules.key}

@@ -1,31 +1,36 @@
-# Source -> silver mapping for au_qld_minocc (QLD Mines and mineral occurrences, layer 12).
-# Profiled 2026-12-13: 21,380 rows, one per site_no.
-source_id: au_qld_minocc
-harmoniser: minocc   # the harmoniser the ingest Job runs for this source (jobs/ingest.py HARMONISERS)
-mapping_version: 1
-fields:
-  name:                   {from: occur_name, confidence: 1.0, pinned: false}
-  status_raw:             {from: mine_status, confidence: 1.0, pinned: false}
-  status:                 {from: mine_status, op: map, map: status, confidence: 0.9, pinned: false}
-  working_type_raw:       {from: exposure_type, confidence: 1.0, pinned: false}
-  commodities_raw:        {from: all_commodities, confidence: 1.0, pinned: false}
-  commodity_codes:        {from: all_commodities, op: codes, sep: ";", confidence: 0.9, pinned: false}  # "Au(vs);Ag(vs)" -> AG, AU
-  primary_commodity_code: {from: main_commodity_code, op: upper, confidence: 0.9, pinned: false}
-  lon:                    {from: longitude, op: float, confidence: 1.0, pinned: false}
-  lat:                    {from: latitude, op: float, confidence: 1.0, pinned: false}
-  coord_accuracy_m:       {from: loc_accuracy, op: float, confidence: 0.8, pinned: false}  # assumed metres; unit not stated on the layer
-  description:            {from: work_extent_comments, confidence: 0.8, pinned: false}
-  # work_extent: "12 LONG, 3 WIDE AND >5 DEEP". Derived by dimensions_v1 (no unit means metres: the rule's reliability).
-  # `confidence` is the source text's; `qualifiers` multiply it for a bound, an approximation or a range (hypotheses, like reliabilities).
-  depth_m:                {from: work_extent, op: parse, rule: dimensions_v1, select: depth, max_valid: 2500, confidence: 1.0, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}, pinned: false}
-  length_m:               {from: work_extent, op: parse, rule: dimensions_v1, select: length, max_valid: 20000, confidence: 1.0, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}, pinned: false}
-  width_m:                {from: work_extent, op: parse, rule: dimensions_v1, select: width, max_valid: 5000, confidence: 1.0, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}, pinned: false}
-constants:
-  coord_crs_src: EPSG:4283
-maps:
-  # "ABANDONED MINE" is the source's own word, so ABANDONED. Occurrences were never mines.
-  status:
-    ABANDONED MINE: ABANDONED
-    OPERATING MINE: OPERATING
-    CARE AND MAINTENANCE: CARE_MAINTENANCE
-    MINERAL OCCURRENCE: UNDEVELOPED
+# Mapping, format 2 (docs/SPEC-MODEL.md section 6), for au_qld_minocc: Queensland Mines and mineral occurrences,
+# MiningResources layer 12. Profiled 2026-12-13: 21,380 rows, one per site_no. The extraction writes one table, `data`.
+format: 2
+product: au_qld_minocc
+mapping_version: 2
+jurisdiction: au-qld
+crosswalks:
+  mine_status: au_qld_minocc.mine_status
+  site_kind: au_qld_minocc.site_kind
+  commodity_code: au_qld_minocc.commodity_code
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: site, namespace: au_qld_minocc, key: [site_no]}
+    columns:
+      site_no: {key: native_id}
+      objectid: {exclude: {reason: system_id}}
+      occur_name: {map: name}
+      mine_status:
+        - {map: status_raw}
+        - {map: status, crosswalk: mine_status}     # "ABANDONED MINE" is the source's own word, so ABANDONED; occurrences were never mines
+        - {map: site_kind, crosswalk: site_kind}    # the status says which rows are mines and which occurrences
+      exposure_type: {map: working_type_raw}
+      all_commodities:
+        - {map: commodities_raw}
+        - {map: [commodity_codes, commodity], rule: commodity_list_v1, sep: ";", crosswalk: commodity_code}   # "Au(vs);Ag(vs)" -> AG, AU
+      main_commodity_code: {map: primary_commodity_code, crosswalk: commodity_code, case: upper}
+      latitude: {map: position, lon: longitude, accuracy_m: loc_accuracy, crs: "EPSG:4283", represents: SITE_CENTRE}   # loc_accuracy assumed metres; the layer does not state the unit
+      longitude: {part_of: latitude}
+      loc_accuracy: {part_of: latitude}
+      work_extent_comments: {text: {attribute: description}}
+      # work_extent: "12 LONG, 3 WIDE AND >5 DEEP". dimensions_v1 reads it (no unit means metres); the qualifiers multiply
+      # the confidence for a bound, an approximation or a range.
+      work_extent: {text: {kind: WORK_EXTENT, facets: [{mode: rule, rule: dimensions_v1, attributes: [depth_m, length_m, width_m], max_valid: {depth_m: 2500, length_m: 20000, width_m: 5000}, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}}]}}

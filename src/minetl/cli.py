@@ -77,13 +77,20 @@ def harmonise(
         Path, typer.Option(help="Local root holding source/ and runs/; harmonised/, registry/, ids/ go under it.")
     ] = Path(".minetl"),
     catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+    sources: Annotated[
+        list[str] | None, typer.Argument(help="Source ids; default: every harmonised source in publish.yaml.")
+    ] = None,
     refresh: Annotated[bool, typer.Option(help="Rebuild even when nothing changed.")] = False,
 ) -> None:
-    """Harmonise the two Queensland MINOCC distributions into statements and the registry. Publishes nothing."""
+    """Harmonise sources into statements, features and the registry. Publishes nothing."""
     from minetl.core.status import Level
-    from minetl.jobs.harmonise import run_harmonise
+    from minetl.jobs.harmonise import is_harmonised, run_harmonise
+    from minetl.publish.config import load_config
 
-    result = run_harmonise(out_dir=out, catalog_dir=catalog, full_reprocess=refresh)
+    configured = load_config(catalog / "minetl" / "publish.yaml").sources
+    ids = sources or [s for s in configured if is_harmonised(catalog, s)]
+    ids = [s for s in ids if any((out / "source" / s).glob("*.parquet"))]
+    result = run_harmonise(out_dir=out, catalog_dir=catalog, source_ids=ids, full_reprocess=refresh, log=typer.echo)
     for f in result.findings:
         if f.level is not Level.PASS:
             typer.echo(f"{f.level.value}: {f.check.id}: {f.message}")
@@ -126,22 +133,6 @@ def stage_evidence(
             raise ChangedShapeError(f"{source_id} has no `options.staged` pins")
         fetched = acquire(staged.product, staged.pins, origin, staging, origin_root=fetch.evidence_root)
         typer.echo(f"{source_id}: {len(staged.pins)} layers pinned, {fetched} files staged")
-
-
-@app.command("harmonise-features")
-def harmonise_features_command(
-    sources: Annotated[list[str], typer.Argument(help="Feature source ids, e.g. au_qld_am.")],
-    out: Annotated[Path, typer.Option(help="Local root holding source/ (and registry/ for site links).")] = Path(
-        ".minetl"
-    ),
-    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
-) -> None:
-    """Express feature sources through their mappings and link them. Publishes nothing."""
-    from minetl.jobs.features import run_features
-
-    for r in run_features(out, catalog, sources):
-        links = ", ".join(f"{k}={n}" for k, n in sorted(r.links.items())) or "none"
-        typer.echo(f"{r.source_id}: rows={r.rows} links[{links}] drift={sum(r.drift.values())} wrote={r.written}")
 
 
 # -- ingest, fetch, requests, ledger (PLATFORM 4: no command per source or dataset)

@@ -86,7 +86,7 @@ def _tiles() -> pa.Table:
 
 
 def _sites(**extra: object) -> pa.Table:
-    row = {"site_id": "AMA-TEST000001", "site_key": "1", "name": "TEST MINE", "lon": LON, "lat": LAT,
+    row = {"site_id": "AMA-TEST000001", "site_namespace": "ns", "site_key": "1", "name": "TEST MINE", "lon": LON, "lat": LAT,
            "depth_m": 80.0, "length_m": 120.0, "width_m": None, "coord_accuracy_m": 50.0}  # fmt: skip
     row.update(extra)
     return pa.Table.from_pylist([row])
@@ -119,7 +119,7 @@ def _flags(**f: bool) -> pa.Table:
 
 def _run(sites: pa.Table, features: pa.Table, flags: pa.Table) -> list[dict]:
     params = {
-        "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": "dem",
+        "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": "dem", "namespace": "ns",
         "flags": {"binding": "flags", "key": "SITE_NO", "columns": {"SHAFTS": "shaft", "ADIT": "adit", "OPEN_CUT": "open_cut"}},
         "window_px": 64, "coarse_px": 16, "main_radius_m": 150,
         "defaults": {"shaft_depth_m": 10, "adit_length_m": 20, "decline_dip_deg": 8, "incline_dip_deg": 60},

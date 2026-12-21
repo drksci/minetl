@@ -318,18 +318,23 @@ class SceneBuilder:
         self.features = Features(inputs[str(b)] for b in cast("list[str]", p.get("features") or []))
         self.sites = inputs[str(p["subject"])]
         self.all_sites = inputs[str(p.get("all_sites", p["subject"]))]
+        self.namespace = str(p["namespace"])  # the key space of `flags` and `orientation`: a site of another has none
         self.flags = self._flags(inputs)
         self.unplaced = self._unplaced(inputs)
         self.orient = self._orient(inputs)
         self.enhanced = self._enhanced(inputs)
         self.to_merc = Transformer.from_crs(4326, self.tiles.wkid or 3857, always_xy=True)
         site_rows = self.all_sites.select(
-            ["site_id", "site_key", "name", "lon", "lat", "depth_m", "length_m", "width_m"]
+            ["site_id", "site_namespace", "site_key", "name", "lon", "lat", "depth_m", "length_m", "width_m"]
         ).to_pylist()
         self.site_grid: dict[tuple[int, int], list[dict[str, Any]]] = {}
         for r in site_rows:
             if r["lon"] is not None and r["lat"] is not None:
                 self.site_grid.setdefault((math.floor(r["lon"] * 100), math.floor(r["lat"] * 100)), []).append(r)
+
+    def _key(self, site: Mapping[str, Any]) -> str:
+        """The site's key in the namespace the flag and orientation tables are keyed in; "" for a site of another."""
+        return str(site.get("site_key")) if site.get("site_namespace") == self.namespace else ""
 
     def _flags(self, inputs: Mapping[str, pa.Table]) -> dict[str, set[str]]:
         spec = cast("dict[str, Any] | None", self.p.get("flags"))
@@ -345,7 +350,7 @@ class SceneBuilder:
         return out
 
     def _unplaced(self, inputs: Mapping[str, pa.Table]) -> dict[str, list[dict[str, Any]]]:
-        """Openings linked to a site but published without a position, per site key: itemised, never placed."""
+        """Openings linked to a site but published without a position, per site id: itemised, never placed."""
         spec = cast("dict[str, str] | None", self.p.get("unplaced"))
         if not spec:
             return {}
@@ -358,12 +363,12 @@ class SceneBuilder:
             if not r["geometry_wkb"]
         }
         out: dict[str, list[dict[str, Any]]] = {}
-        for link in inputs[spec["links"]].select(["feature_uid", "target_key"]).to_pylist():
+        for link in inputs[spec["links"]].select(["feature_uid", "target_id"]).to_pylist():
             r = rows.get(link["feature_uid"])
-            if r is None or link["target_key"] is None:
+            if r is None or link["target_id"] is None:
                 continue
             entry = self.refs.get(str(r["source_id"]))
-            out.setdefault(str(link["target_key"]), []).append(
+            out.setdefault(str(link["target_id"]), []).append(
                 {
                     "kind": KINDS.get(str(r.get("working_type") or ""), "opening"),
                     "raw": r.get("working_type_raw"),
@@ -576,7 +581,7 @@ class SceneBuilder:
             self._sites_near(lon, lat, deg), key=lambda s: (s["site_id"] != site["site_id"], str(s["site_id"]))
         )
         claimed: set[int] = set()
-        unplaced: list[dict[str, Any]] = [dict(u) for u in self.unplaced.get(str(site.get("site_key")), [])]
+        unplaced: list[dict[str, Any]] = [dict(u) for u in self.unplaced.get(str(site["site_id"]), [])]
         for s in sites_here:
             se, sn = place(float(s["lon"]), float(s["lat"]))
             if not f.inside(se, sn):
@@ -595,7 +600,7 @@ class SceneBuilder:
                     "subject": is_subject,
                 }
             )
-            flags = self.flags.get(str(s.get("site_key")), set())
+            flags = self.flags.get(self._key(s), set())
             radius = self.radius_m
             for dim, kinds, value in (("depth", DOWN, depth), ("length", ALONG, length)):
                 if value is None:
@@ -680,12 +685,12 @@ class SceneBuilder:
                 principal["placed"] = True
 
         # the recorded orientation of the subject's orebody, as a plane through the site's position (a model of the lode)
-        ori = self.orient.get(str(site.get("site_key")), {})
+        ori = self.orient.get(self._key(site), {})
         if me is not None and ori.get("orebody"):
             lode = self._lode(ori["orebody"], me, place, f)
             if lode:
                 elements.append(lode)
-        aligned = {str(s["site_id"]): self.orient.get(str(s.get("site_key")), {}).get("workings") for s in sites_here}
+        aligned = {str(s["site_id"]): self.orient.get(self._key(s), {}).get("workings") for s in sites_here}
 
         for el in elements:  # what is still unknown gets a marked default
             b = el["basis"]

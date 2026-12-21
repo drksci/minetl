@@ -14,9 +14,17 @@ import pyarrow as pa
 import yaml
 
 from minetl.core.arrow import parquet_bytes, read_parquet
-from minetl.jobs.features import run_features
 from minetl.sources.crosswalk import Vocabularies
-from minetl.sources.features import TargetIndex, harmonise_features, join_index, resolve_links
+from minetl.sources.features import (
+    LINK_SCHEMA,
+    SiteGrid,
+    SitePoint,
+    TargetIndex,
+    harmonise_features,
+    join_index,
+    resolve_links,
+)
+from minetl.sources.harmonise import harmonise
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "catalog"
@@ -136,21 +144,40 @@ def test_the_same_rows_give_the_same_bytes_and_nothing_names_the_run() -> None:
     assert parquet_bytes(a.links, {}) == parquet_bytes(b.links, {})
 
 
-def test_the_job_writes_features_and_links_for_each_source_and_resolves_sites(tmp_path: Path) -> None:
-    root = tmp_path / "root"
-    for table, source in (("45", "au_qld_mineopenings"), ("65", "au_qld_am"), ("75", "au_qld_am")):
-        (root / "source" / source).mkdir(parents=True, exist_ok=True)
-        (root / "source" / source / f"{table if source == 'au_qld_am' else 'data'}.parquet").write_bytes(
-            parquet_bytes(layer(table), {})
-        )
-    (root / "registry").mkdir()
-    (root / "registry" / "sites.parquet").write_bytes(
-        parquet_bytes(pa.Table.from_pylist([{"site_key": k} for k in SITES]), {})
+def test_the_interpreter_sends_feature_layers_here_and_states_nothing_about_sites() -> None:
+    from datetime import UTC, datetime
+
+    result = harmonise(
+        {"45": layer("45")},
+        MAPPING,
+        source_id="au_qld_mineopenings",
+        retrieved_at=datetime(2026, 12, 22, tzinfo=UTC),
+        vocabs=Vocabularies(CATALOG),
     )
-    reports = run_features(root, CATALOG, ["au_qld_mineopenings", "au_qld_am"])
-    by = {r.source_id: r for r in reports}
-    assert by["au_qld_mineopenings"].links["site/resolved"] >= 23
-    assert (root / "harmonised" / "au_qld_mineopenings" / "features.parquet").is_file()
-    assert (root / "harmonised" / "au_qld_am" / "links.parquet").is_file()
-    again = run_features(root, CATALOG, ["au_qld_mineopenings", "au_qld_am"])
-    assert all(r.written == [] for r in again), "unchanged files are not rewritten"
+    assert result.statements.num_rows == 0
+    assert result.features is not None and result.features.features.num_rows == layer("45").num_rows
+    assert next(c for c in result.coverage if c.table == "45").rows == layer("45").num_rows
+
+
+def test_a_feature_no_key_links_is_linked_to_the_nearest_site_within_the_rule() -> None:
+    import shapely
+
+    features = pa.Table.from_pylist(
+        [
+            {"feature_uid": "x:1", "source_id": "x", "source_table": "t", "source_row": 1,
+             "geometry_wkb": shapely.to_wkb(shapely.Point(144.0, -37.0))},
+            {"feature_uid": "x:2", "source_id": "x", "source_table": "t", "source_row": 2,
+             "geometry_wkb": shapely.to_wkb(shapely.Point(145.0, -37.0))},
+        ]
+    )  # fmt: skip
+    sites = SiteGrid([SitePoint("AMA-A", 144.001, -37.0, "st"), SitePoint("AMA-B", 144.0, -37.003, "st")])
+    empty = pa.Table.from_pylist([], schema=LINK_SCHEMA)
+    links = rows(resolve_links(empty, TargetIndex(), features=features, nearest={"t": {"within_m": 500}}, sites=sites))
+    assert [(r["feature_uid"], r["target_id"], r["link_method"]) for r in links] == [("x:1", "AMA-A", "nearest")]
+    assert 80 < links[0]["distance_m"] < 100  # 0.001 degrees of longitude at 37 S
+
+
+def test_a_geometry_column_is_present_when_the_connector_wrote_geometry_wkb() -> None:
+    columns = run(["45"]).columns["45"]
+    shapes = [c for c, s in MAPPING["tables"]["45"]["columns"].items() if isinstance(s, dict) and s.get("geometry")]
+    assert shapes and all(columns[c] == "harmonised" for c in shapes)

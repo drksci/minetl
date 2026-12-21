@@ -3,7 +3,7 @@
 # document facet's business.
 id: company_report_links
 group: discovery
-version: "1"
+version: "2"
 title: MINOCC database company report numbers linked to sites
 inputs:
   - {name: sites, table: registry/sites}
@@ -17,5 +17,6 @@ executors:
       record_kind: company_report
       record_id: REFERENCE
       key_column: SITE_NO
+      namespace: au_qld_minocc   # MINOCC site numbers: only sites anchored in them
       title: "Company report {REFERENCE}"
 outputs: {table: links, key: [site_id, record_id], columns_from: links}

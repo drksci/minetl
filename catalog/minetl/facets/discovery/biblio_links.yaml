@@ -2,7 +2,7 @@
 # site, so the link is by key at level site, confidence 1. This precedes any title or footprint method (D160).
 id: biblio_links
 group: discovery
-version: "1"
+version: "2"
 title: MINOCC database bibliography references linked to sites
 inputs:
   - {name: sites, table: registry/sites}
@@ -16,5 +16,6 @@ executors:
       record_kind: reference
       record_id: REFERENCE
       key_column: SITE_NO
+      namespace: au_qld_minocc   # MINOCC site numbers: only sites anchored in them
       title: "{TITLE} ({AUTHOR} {YEAR})"
 outputs: {table: links, key: [site_id, record_id], columns_from: links}

@@ -176,8 +176,8 @@ dedicated clone to origin/main first. A Hub Job runs the code bundle, which has 
 applies the same check before it uploads one.
 
 The Job reads the catalogue (`catalog/minetl/publish.yaml` lists the sources; each source's connector `kind` picks its
-extractor and its mapping picks its harmoniser), so a source added to the catalogue flows in on the next run with
-no change to the Job. **The edition event:** a publish is complete when `editions/current.json` in the datasets
+extractor, and every source with a format-2 mapping goes through the one interpreter and the registry, HARMONISE.md),
+so a source added to the catalogue flows in on the next run with no change to the Job. **The edition event:** a publish is complete when `editions/current.json` in the datasets
 repository `drksci/minetl` moves; it moves last, after both dataset repositories hold the edition's files, and
 each repository is tagged with the edition id. A consumer (the Worker pointer, the prospect atlas rebuild) hangs off a
 Hub webhook on `drksci/minetl` and reads `editions/current.json` (`edition`, `content_id`, `commits`). A run that

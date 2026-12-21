@@ -1,18 +1,34 @@
-# Source -> silver mapping for au_act_minocc (ACT rows of Geoscience Australia's national
-# mineral occurrences compilation, ama:MineralOccurrences with STATE='ACT').
-# Profiled 2026-12-13: 76 rows, one per ENO. CLASS is a site class, not a status, so every
-# site is UNKNOWN (`status_available: false`). 31 are open-cut quarries, 10 alluvial/placer; working_type is left to the ontology step (A1.4).
-source_id: au_act_minocc
+# Mapping, format 2, for au_act_minocc: the ACT rows of Geoscience Australia's national mineral occurrences compilation
+# (MineralOccurrences, STATE = 'ACT'). Profiled 2026-12-13: 76 rows, one per ENO. CLASS is a site class, not a status, so no
+# status is mapped (31 are open-cut quarries, 10 alluvial or placer mines). Its ENOs are not in the other GA layers' key
+# space (0 of 76 are among their keys), so it keeps its own namespace.
+format: 2
+product: au_act_minocc
 mapping_version: 1
-fields:
-  name:                   {from: OCCURRENCE_NAME, confidence: 1.0, pinned: false}
-  site_class_raw:         {from: CLASS, confidence: 1.0, pinned: false}
-  working_type_raw:       {from: CLASS, confidence: 1.0, pinned: false}
-  commodities_raw:        {from: COMMODITY_NAMES, confidence: 1.0, pinned: false}
-  commodity_codes:        {from: COMMODITY_CODES, op: codes, sep: ",", confidence: 0.8, pinned: false}
-  lon:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
-  lat:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
-  coord_accuracy_m:       {from: ACCURACY_M, op: float, confidence: 0.8, pinned: false}
-  description:            {from: SOURCE, confidence: 0.6, pinned: false}
-constants:
-  coord_crs_src: EPSG:4283
+jurisdiction: au-act
+crosswalks:
+  site_kind: au_act_minocc.site_kind
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: site, namespace: au_act_minocc, key: [ENO]}
+    columns:
+      feature_id: {exclude: {reason: system_id}}
+      ENO: {key: native_id}
+      OTHER_ID: {exclude: {reason: other_key, note: "the territory's own number; 76 distinct, not used by another layer"}}
+      OCCURRENCE_NAME: {map: name}
+      PROJECT: {exclude: {reason: duplicate, note: "the same words as CLASS on every row"}}
+      CLASS:
+        - {map: site_class_raw}
+        - {map: site_kind, crosswalk: site_kind}
+      STATE: {exclude: {reason: constant, note: "ACT on every row"}}
+      COMMODITY_NAMES:
+        - {map: commodities_raw}
+        - {map: commodity, term: {by_name: commodity}, split: ","}
+      COMMODITY_CODES: {exclude: {reason: duplicate, note: "the codes of COMMODITY_NAMES"}}
+      LONG_GDA94: {exclude: {reason: duplicate, note: "geometry_wkb holds the position"}}
+      LAT_GDA94: {exclude: {reason: duplicate, note: "geometry_wkb holds the position"}}
+      SOURCE: {map: source_reference}
+      geometry_wkb: {map: position, geometry: true, accuracy_m: ACCURACY_M, accuracy_null_values: [0], crs: "EPSG:4283"}

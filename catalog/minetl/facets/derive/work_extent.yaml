@@ -2,7 +2,7 @@
 # text's qualifier. Derived values sit beside the publisher's; the registry's own columns are never overwritten.
 id: work_extent
 group: derive
-version: "1"
+version: "2"
 title: Dimensions from the work extent text
 inputs:
   - {name: sites, table: registry/sites}
@@ -10,7 +10,7 @@ inputs:
 executors:
   - kind: rule
     name: dimensions
-    params: {key_column: site_no, text_column: work_extent, axes: [depth, length, width], max_valid: {depth: 3000, length: 20000, width: 5000}}
+    params: {namespace: au_qld_minocc, key_column: site_no, text_column: work_extent, axes: [depth, length, width], max_valid: {depth: 3000, length: 20000, width: 5000}}
 outputs:
   table: dimensions
   key: [site_id]

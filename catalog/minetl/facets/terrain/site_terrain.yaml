@@ -2,7 +2,7 @@
 # relief, steepest slope), derived from `minetl capture` (D124). Sites without a captured window have no row.
 id: site_terrain
 group: terrain
-version: "2"
+version: "3"
 title: Terrain summary of each site from native LiDAR and DEM windows
 inputs:
   - {name: sites, table: registry/sites}
@@ -10,7 +10,7 @@ inputs:
 executors:
   - kind: library
     name: terrain_summary
-    params: {subject: sites, products: products, subject_key: site_key}
+    params: {subject: sites, products: products, subject_key: site_key, namespace: au_qld_minocc}
 outputs:
   table: site_terrain
   key: [site_id]

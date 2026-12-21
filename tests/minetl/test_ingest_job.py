@@ -16,6 +16,7 @@ from hub_fake import Add, Delete, FakeHub
 from minetl.core.errors import ChangedShapeError
 from minetl.core.status import Outcome, SourceState, SourceStatus
 from minetl.jobs import minetl_ingest as ingest
+from minetl.jobs.harmonise import HarmoniseOutcome
 from minetl.jobs.minetl_ingest import IngestContext, run_ingest, tables_of
 from minetl.publish.config import CardText, PublishConfig
 from minetl.publish.ops import LeaseHeldError, lease
@@ -60,14 +61,15 @@ def fakes(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
             for e in entries
         ]
 
-    def harmonise(ctx: IngestContext, source_ids: Sequence[str]) -> tuple[Outcome, str | None]:
-        write(ctx.home / "harmonised" / "au_qld_minocc" / "statements.parquet", Rows.n * 3)
-        write(ctx.home / "registry" / "sites.parquet", Rows.n)
-        write(ctx.home / "ids" / "aliases.parquet", 2)
-        return Outcome.OK, None
+    def harmonise(*, out_dir: Path, source_ids: Sequence[str], **_: Any) -> HarmoniseOutcome:
+        assert list(source_ids) == ["au_qld_minocc"]
+        write(out_dir / "harmonised" / "au_qld_minocc" / "statements.parquet", Rows.n * 3)
+        write(out_dir / "registry" / "sites.parquet", Rows.n)
+        write(out_dir / "ids" / "aliases.parquet", 2)
+        return HarmoniseOutcome(Outcome.OK, [], {}, 0.0, None)
 
     monkeypatch.setitem(ingest.EXTRACTORS, "arcgis", extract)
-    monkeypatch.setitem(ingest.HARMONISERS, "minocc", harmonise)
+    monkeypatch.setattr(ingest, "run_harmonise", harmonise)
     Rows.n = 10
     yield
 
@@ -159,8 +161,7 @@ def test_the_job_declares_every_configured_source_of_a_kind(tmp_path: Path, monk
     monkeypatch.setitem(ingest.EXTRACTORS, "file", spy)
     ctx = context(tmp_path, FakeHub())
     ctx.config = config
-    with pytest.raises(ChangedShapeError):  # au_nt_modat declares no harmoniser: refused after extraction
-        run_ingest(ctx)
+    run_ingest(ctx)
     assert sorted(map(tuple, seen)) == [("au_nt_modat",), ("au_qld_minocc",)]
 
 

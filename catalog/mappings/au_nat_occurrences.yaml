@@ -1,16 +1,30 @@
-# Source -> silver mapping for au_nat_occurrences (Geoscience Australia EarthResourceML-Lite
-# mineral occurrences, erl:MineralOccurrenceView). Profiled 2026-12-13: 17,399 rows, one per
-# identifier. The layer has NO operating status, so every site is UNKNOWN (`status_available:
-# false`). mineralOccurrenceType (mineralized zone / deposit / project) is the site class.
-# The commodity column holds names ("Phosphate, Phosphorus oxide"), kept as names.
-source_id: au_nat_occurrences
+# Mapping, format 2, for au_nat_occurrences: Geoscience Australia EarthResourceML-Lite mineral occurrences
+# (erl:MineralOccurrenceView), a compilation. Profiled 2026-12-13: 17,458 rows, one per `identifier` (a URI whose tail is
+# the number). The layer has NO operating status. mineralOccurrenceType (mineralized zone 11,017; deposit 6,086; project
+# 355) is the site class. The publisher's GML names its columns past the third differently from what they hold
+# (`observationMethod` holds the type URI, `source` the accuracy text), so only name, type, commodity and the identifiers are read.
+# Identity: the same key space as au_nat_mineview and au_nat_deposits, namespace au_nat_eno (every MineView and every
+# deposit number is among this layer's identifier tails).
+format: 2
+product: au_nat_occurrences
 mapping_version: 1
-fields:
-  name:                   {from: name, confidence: 1.0, pinned: false}
-  site_class_raw:         {from: mineralOccurrenceType, confidence: 1.0, pinned: false}
-  commodities_raw:        {from: commodity, confidence: 1.0, pinned: false}
-  commodity_codes:        {from: commodity, op: split, sep: ",", confidence: 0.7, pinned: false}  # names, upper-cased by the transform
-  lon:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
-  lat:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
-constants:
-  coord_crs_src: EPSG:4283
+jurisdiction: au
+crosswalks:
+  site_kind: au_nat_occurrences.site_kind
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: site, namespace: au_nat_eno, key_template: "{identifier tail}"}
+    columns:
+      feature_id: {exclude: {reason: system_id}}
+      identifier: {key: native_id}
+      name: {map: name}
+      mineralOccurrenceType:
+        - {map: site_class_raw}
+        - {map: site_kind, crosswalk: site_kind}
+      commodity:
+        - {map: commodities_raw}
+        - {map: commodity, term: {by_name: commodity}, split: '[,]\s*\(?|\)(?=\s*(?:,|$))'}
+      geometry_wkb: {map: position, geometry: true, crs: "EPSG:4283"}

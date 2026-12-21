@@ -29,9 +29,9 @@ class HarmoniseInputs:
     sites: pa.Table
     conflicts: pa.Table
     aliases: pa.Table
+    members: pa.Table  # registry/site_members: which records are one site, and why
     status_codes: frozenset[str]  # the codes of the site_status vocabulary
-    service_keys: frozenset[str]  # every occurrence number the service lists
-    database_keys: frozenset[str]  # every occurrence number of the database's Location table
+    listed: frozenset[str]  # every record a source's site tables list, `<source_id>:<namespace>:<key>`
     retired_unaliased: list[str] = field(default_factory=lambda: [])
     drift: dict[str, Counter[str]] = field(default_factory=lambda: {})
     absent_columns: dict[str, list[str]] = field(default_factory=lambda: {})  # source -> mapped columns not in the data
@@ -78,10 +78,11 @@ def _provenance(i: HarmoniseInputs) -> tuple[Level, str]:
 
 
 def _one_record_per_site(i: HarmoniseInputs) -> tuple[Level, str]:
-    keys, ids = i.sites["site_key"].to_pylist(), i.sites["site_id"].to_pylist()
+    keys = list(zip(i.sites["site_namespace"].to_pylist(), i.sites["site_key"].to_pylist(), strict=True))
+    ids = i.sites["site_id"].to_pylist()
     dup_keys, dup_ids = len(keys) - len(set(keys)), len(ids) - len(set(ids))
     if dup_keys or dup_ids:
-        return Level.FAIL, f"{dup_keys} repeated occurrence numbers, {dup_ids} repeated site ids"
+        return Level.FAIL, f"{dup_keys} repeated anchor keys, {dup_ids} repeated site ids"
     return Level.PASS, ""
 
 
@@ -116,38 +117,52 @@ def _disagreements_kept(i: HarmoniseInputs) -> tuple[Level, str]:
 
 
 def _no_orphan_statements(i: HarmoniseInputs) -> tuple[Level, str]:
-    known = set(i.sites["site_key"].to_pylist())
-    n = sum(1 for k in i.statements["site_key"].to_pylist() if k not in known)
-    return (
-        (Level.WARN, f"{n} statements belong to an occurrence number no distribution lists") if n else (Level.PASS, "")
+    known = set(i.members["member_uid"].to_pylist())
+    n = sum(
+        1
+        for ns, k in zip(i.statements["site_namespace"].to_pylist(), i.statements["site_key"].to_pylist(), strict=True)
+        if f"{ns}:{k}" not in known
     )
+    return (Level.WARN, f"{n} statements name a record no source lists") if n else (Level.PASS, "")
+
+
+BASES = frozenset({"anchor", "key", "same_as", "position_name", "position"})
+
+
+def _joins_recorded(i: HarmoniseInputs) -> tuple[Level, str]:
+    """Every record of a site says why it is there: one anchor per site, a known basis, a position join its distance."""
+    rows = i.members.select(["site_id", "basis", "distance_m", "linked_to", "anchor"]).to_pylist()
+    anchors = Counter(r["site_id"] for r in rows if r["anchor"])
+    problems = [
+        f"{sum(1 for n in anchors.values() if n != 1)} sites without exactly one anchor",
+        f"{sum(1 for r in rows if r['basis'] not in BASES)} with an unknown basis",
+        f"{sum(1 for r in rows if not r['anchor'] and r['linked_to'] is None)} joins that name no record",
+        f"{sum(1 for r in rows if str(r['basis']).startswith('position') and r['distance_m'] is None)} position joins "
+        "without a distance",
+    ]
+    missing = len(set(i.sites["site_id"].to_pylist()) - set(anchors))
+    problems.append(f"{missing} sites with no anchor record")
+    bad = [p for p in problems if not p.startswith("0 ")]
+    return (Level.FAIL, "; ".join(bad)) if bad else (Level.PASS, "")
 
 
 def _register_complete(i: HarmoniseInputs) -> tuple[Level, str]:
-    have = set(i.sites["site_key"].to_pylist())
-    missing = (i.service_keys | i.database_keys) - have
-    extra = have - (i.service_keys | i.database_keys)
-    if missing or extra:
-        return Level.FAIL, f"{len(missing)} listed sites missing from the registry, {len(extra)} not listed anywhere"
-    return Level.PASS, ""
-
-
-def _database_only_present(i: HarmoniseInputs) -> tuple[Level, str]:
-    only = i.database_keys - i.service_keys
-    flagged = {
-        str(k)
-        for k, svc, db in zip(
-            i.sites["site_key"].to_pylist(),
-            i.sites["in_service"].to_pylist(),
-            i.sites["in_database"].to_pylist(),
-            strict=True,
-        )
-        if db and not svc
+    """Every record a source lists is in exactly one site, and every site holds a listed record."""
+    held = Counter(
+        f"{s}:{u}"
+        for s, u in zip(i.members["source_id"].to_pylist(), i.members["member_uid"].to_pylist(), strict=True)
+        if s is not None
+    )
+    missing = i.listed - set(held)
+    twice = sum(1 for n in held.values() if n > 1)
+    listed_sites = {
+        site for site, s in zip(i.members["site_id"].to_pylist(), i.members["source_id"].to_pylist(), strict=True) if s
     }
-    if frozenset(flagged) != only:
+    empty = len(set(i.sites["site_id"].to_pylist()) - listed_sites)
+    if missing or twice or empty:
         return (
             Level.FAIL,
-            f"{len(only - flagged)} database-only sites are not marked in the registry, {len(flagged - only)} wrongly",
+            f"{len(missing)} listed records in no site, {twice} in more than one, {empty} sites with no listed record",
         )
     return Level.PASS, ""
 
@@ -194,7 +209,7 @@ HARMONISE_CHECKS: tuple[tuple[Urn, Rule], ...] = (
     _check("disagreements-kept", _disagreements_kept),
     _check("no-orphan-statements", _no_orphan_statements),
     _check("register-complete", _register_complete),
-    _check("database-only-present", _database_only_present),
+    _check("joins-recorded", _joins_recorded),
     _check("retirement-aliased", _retirement_aliased),
     _check("unmapped-values", _unmapped_values),
     _check("mapping-columns-present", _mapping_columns_present),

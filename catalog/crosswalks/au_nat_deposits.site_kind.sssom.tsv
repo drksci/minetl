@@ -1,0 +1,24 @@
+# curie_map:
+#   gadk: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_nat_deposits.site_kind.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_nat_deposits.site_kind.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: GA OZMIN deposits OPERATING_STATUS (the record's own class)
+# object_source: amaterm:site_kind
+# comment: "The deposits layer states a stage, which also says what the record is: a mineral deposit, a mine in any state, or a project at a feasibility stage (a defined body not yet mined, DEPOSIT at 0.7). The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of site_kind (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+gadk:mineral-deposit	mineral deposit	skos:exactMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=2259
+gadk:historic-mine	historic mine	skos:exactMatch	amaterm:site_kind/mine	MINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1128
+gadk:operating-mine	operating mine	skos:exactMatch	amaterm:site_kind/mine	MINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=559
+gadk:care-and-maintenance	care and maintenance	skos:exactMatch	amaterm:site_kind/mine	MINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=152
+gadk:closed	closed	skos:exactMatch	amaterm:site_kind/mine	MINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=54
+gadk:scoping	scoping	skos:closeMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=32
+gadk:pre-feasibility	pre-feasibility	skos:closeMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=34
+gadk:feasibility	feasibility	skos:closeMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=32
+gadk:definitive-feasibility	definitive feasibility	skos:closeMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=30
+gadk:bankable-feasibility	bankable feasibility	skos:closeMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=10
+gadk:under-development	under development	skos:closeMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=28

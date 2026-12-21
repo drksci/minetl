@@ -1,0 +1,11 @@
+# curie_map:
+#   qldstat: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_qld_minocc.mine_status.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+# The kind of record each MINOCC status word implies: a mine in any state, or a mineral occurrence.
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+qldstat:abandoned-mine	ABANDONED MINE	skos:exactMatch	amaterm:site_kind/mine	MINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+qldstat:operating-mine	OPERATING MINE	skos:exactMatch	amaterm:site_kind/mine	MINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+qldstat:care-and-maintenance	CARE AND MAINTENANCE	skos:exactMatch	amaterm:site_kind/mine	MINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+qldstat:mineral-occurrence	MINERAL OCCURRENCE	skos:exactMatch	amaterm:site_kind/occurrence	OCCURRENCE	semapv:ManualMappingCuration	1.00	minetl:au-sites	

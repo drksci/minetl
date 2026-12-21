@@ -1,0 +1,123 @@
+# curie_map:
+#   wacom: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_wa_minedex.commodity_code.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_wa_minedex.commodity_code.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: WA MINEDEX site_commo (WA's own commodity codes, one per comma-separated part)
+# object_source: amaterm:commodity
+# comment: "48,601 sites state commodities. A code that is a symbol or a name of a commodity term (Au, Cu, Fe ...) is a lexical match; WA's own codes (Gvl, Sd, Dmd, HM ...) were read against the code's meaning and MINEDEX's own commodity group (target_com), and listed only where the meaning is clear (exact where the term is the commodity, close where it is the term the commodity folds under, e.g. Mag magnetite under Iron). The other 196 codes (3,212 of 17,116 parts: Power, H2O, UN, Cyfi, Chert, Ba ...) are drift: counted, never guessed. The engine matches the value, trimmed, against subject_label exactly (case kept)."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+wacom:au	Au	skos:exactMatch	amaterm:commodity/au	AU	semapv:LexicalMatching	1.00	minetl:au-sites	rows=25096; the code is the term's symbol or a name of it
+wacom:ag	Ag	skos:exactMatch	amaterm:commodity/ag	AG	semapv:LexicalMatching	1.00	minetl:au-sites	rows=10733; the code is the term's symbol or a name of it
+wacom:cu	Cu	skos:exactMatch	amaterm:commodity/cu	CU	semapv:LexicalMatching	1.00	minetl:au-sites	rows=4179; the code is the term's symbol or a name of it
+wacom:fe	Fe	skos:exactMatch	amaterm:commodity/fe	FE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=3246; the code is the term's symbol or a name of it
+wacom:gvl	Gvl	skos:exactMatch	amaterm:commodity/gravel	GRAVEL	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=2276
+wacom:ni	Ni	skos:exactMatch	amaterm:commodity/ni	NI	semapv:LexicalMatching	1.00	minetl:au-sites	rows=2144; the code is the term's symbol or a name of it
+wacom:sd	Sd	skos:exactMatch	amaterm:commodity/sand	SAND	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1795
+wacom:pb	Pb	skos:exactMatch	amaterm:commodity/pb	PB	semapv:LexicalMatching	1.00	minetl:au-sites	rows=1639; the code is the term's symbol or a name of it
+wacom:zn	Zn	skos:exactMatch	amaterm:commodity/zn	ZN	semapv:LexicalMatching	1.00	minetl:au-sites	rows=1358; the code is the term's symbol or a name of it
+wacom:dmd	Dmd	skos:exactMatch	amaterm:commodity/diam	DIAM	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1356
+wacom:co	Co	skos:exactMatch	amaterm:commodity/co	CO	semapv:LexicalMatching	1.00	minetl:au-sites	rows=1012; the code is the term's symbol or a name of it
+wacom:mn	Mn	skos:exactMatch	amaterm:commodity/mn	MN	semapv:LexicalMatching	1.00	minetl:au-sites	rows=910; the code is the term's symbol or a name of it
+wacom:hm	HM	skos:exactMatch	amaterm:commodity/hms	HMS	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=861
+wacom:ta	Ta	skos:exactMatch	amaterm:commodity/ta	TA	semapv:LexicalMatching	1.00	minetl:au-sites	rows=700; the code is the term's symbol or a name of it
+wacom:lst	Lst	skos:closeMatch	amaterm:commodity/lime	LIME	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=663
+wacom:ilm	Ilm	skos:exactMatch	amaterm:commodity/ilmenite	ILMENITE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=662
+wacom:sn	Sn	skos:exactMatch	amaterm:commodity/sn	SN	semapv:LexicalMatching	1.00	minetl:au-sites	rows=650; the code is the term's symbol or a name of it
+wacom:li	Li	skos:exactMatch	amaterm:commodity/li	LI	semapv:LexicalMatching	1.00	minetl:au-sites	rows=630; the code is the term's symbol or a name of it
+wacom:zrn	Zrn	skos:exactMatch	amaterm:commodity/zr	ZR	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=624
+wacom:mag	Mag	skos:closeMatch	amaterm:commodity/fe	FE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=615
+wacom:agg	Agg	skos:closeMatch	amaterm:commodity/stone	STONE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=582
+wacom:u	U	skos:exactMatch	amaterm:commodity/u	U	semapv:LexicalMatching	1.00	minetl:au-sites	rows=543; the code is the term's symbol or a name of it
+wacom:ree	REE	skos:exactMatch	amaterm:commodity/ree	REE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=416; the code is the term's symbol or a name of it
+wacom:gp	Gp	skos:exactMatch	amaterm:commodity/gyps	GYPS	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=415
+wacom:w	W	skos:exactMatch	amaterm:commodity/w	W	semapv:LexicalMatching	1.00	minetl:au-sites	rows=405; the code is the term's symbol or a name of it
+wacom:leu	Leu	skos:closeMatch	amaterm:commodity/ti	TI	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=384
+wacom:pge	PGE	skos:exactMatch	amaterm:commodity/pge	PGE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=318; the code is the term's symbol or a name of it
+wacom:rt	Rt	skos:exactMatch	amaterm:commodity/rutile	RUTILE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=298
+wacom:dst	Dst	skos:closeMatch	amaterm:commodity/dimstone	DIMSTONE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=279
+wacom:coal	Coal	skos:exactMatch	amaterm:commodity/coal	COAL	semapv:LexicalMatching	1.00	minetl:au-sites	rows=256; the code is the term's symbol or a name of it
+wacom:lsd	Lsd	skos:closeMatch	amaterm:commodity/lime	LIME	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=251
+wacom:pd	Pd	skos:exactMatch	amaterm:commodity/pd	PD	semapv:LexicalMatching	1.00	minetl:au-sites	rows=249; the code is the term's symbol or a name of it
+wacom:kln	Kln	skos:exactMatch	amaterm:commodity/kaol	KAOL	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=243
+wacom:v	V	skos:exactMatch	amaterm:commodity/v	V	semapv:LexicalMatching	1.00	minetl:au-sites	rows=236; the code is the term's symbol or a name of it
+wacom:cr	Cr	skos:exactMatch	amaterm:commodity/cr	CR	semapv:LexicalMatching	1.00	minetl:au-sites	rows=230; the code is the term's symbol or a name of it
+wacom:pt	Pt	skos:exactMatch	amaterm:commodity/pt	PT	semapv:LexicalMatching	1.00	minetl:au-sites	rows=227; the code is the term's symbol or a name of it
+wacom:bx	Bx	skos:exactMatch	amaterm:commodity/baux	BAUX	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=224
+wacom:gran	Gran	skos:closeMatch	amaterm:commodity/stone	STONE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=212
+wacom:mnz	Mnz	skos:closeMatch	amaterm:commodity/ree	REE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=196
+wacom:sno2	SnO2	skos:closeMatch	amaterm:commodity/sn	SN	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=189
+wacom:sisd	Sisd	skos:closeMatch	amaterm:commodity/silica	SILICA	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=178
+wacom:nb	Nb	skos:exactMatch	amaterm:commodity/nb	NB	semapv:LexicalMatching	1.00	minetl:au-sites	rows=175; the code is the term's symbol or a name of it
+wacom:brt	Brt	skos:exactMatch	amaterm:commodity/barite	BARITE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=168
+wacom:k2so4	K2SO4	skos:closeMatch	amaterm:commodity/potash	POTASH	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=142
+wacom:ti	Ti	skos:exactMatch	amaterm:commodity/ti	TI	semapv:LexicalMatching	1.00	minetl:au-sites	rows=137; the code is the term's symbol or a name of it
+wacom:mo	Mo	skos:exactMatch	amaterm:commodity/mo	MO	semapv:LexicalMatching	1.00	minetl:au-sites	rows=136; the code is the term's symbol or a name of it
+wacom:gr	Gr	skos:exactMatch	amaterm:commodity/gr	GR	semapv:LexicalMatching	1.00	minetl:au-sites	rows=135; the code is the term's symbol or a name of it
+wacom:salt	Salt	skos:exactMatch	amaterm:commodity/salt	SALT	semapv:LexicalMatching	1.00	minetl:au-sites	rows=133; the code is the term's symbol or a name of it
+wacom:grt	Grt	skos:exactMatch	amaterm:commodity/garnet	GARNET	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=125
+wacom:sb	Sb	skos:exactMatch	amaterm:commodity/sb	SB	semapv:LexicalMatching	1.00	minetl:au-sites	rows=111; the code is the term's symbol or a name of it
+wacom:phos	Phos	skos:exactMatch	amaterm:commodity/phos	PHOS	semapv:LexicalMatching	1.00	minetl:au-sites	rows=111; the code is the term's symbol or a name of it
+wacom:mgco3	MgCO3	skos:closeMatch	amaterm:commodity/magnesite	MAGNESITE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=108
+wacom:aggc	Aggc	skos:closeMatch	amaterm:commodity/stone	STONE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=106
+wacom:asbs	Asbs	skos:exactMatch	amaterm:commodity/asbestos	ASBESTOS	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=104
+wacom:tlc	Tlc	skos:exactMatch	amaterm:commodity/talc	TALC	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=99
+wacom:fl	Fl	skos:exactMatch	amaterm:commodity/fluor	FLUOR	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=93
+wacom:clay	Clay	skos:exactMatch	amaterm:commodity/clay	CLAY	semapv:LexicalMatching	1.00	minetl:au-sites	rows=78; the code is the term's symbol or a name of it
+wacom:marb	Marb	skos:closeMatch	amaterm:commodity/dimstone	DIMSTONE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=78
+wacom:mica	Mica	skos:exactMatch	amaterm:commodity/mica	MICA	semapv:LexicalMatching	1.00	minetl:au-sites	rows=76; the code is the term's symbol or a name of it
+wacom:dol	Dol	skos:exactMatch	amaterm:commodity/dolo	DOLO	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=76
+wacom:asbr	Asbr	skos:exactMatch	amaterm:commodity/asbestos	ASBESTOS	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=76
+wacom:as	As	skos:exactMatch	amaterm:commodity/as	AS	semapv:LexicalMatching	1.00	minetl:au-sites	rows=66; the code is the term's symbol or a name of it
+wacom:qtz	Qtz	skos:exactMatch	amaterm:commodity/qtz	QTZ	semapv:LexicalMatching	1.00	minetl:au-sites	rows=61; the code is the term's symbol or a name of it
+wacom:feore	FeOre	skos:closeMatch	amaterm:commodity/fe	FE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=61
+wacom:bi	Bi	skos:exactMatch	amaterm:commodity/bi	BI	semapv:LexicalMatching	1.00	minetl:au-sites	rows=60; the code is the term's symbol or a name of it
+wacom:rb	Rb	skos:exactMatch	amaterm:commodity/rb	RB	semapv:LexicalMatching	1.00	minetl:au-sites	rows=58; the code is the term's symbol or a name of it
+wacom:bas	Bas	skos:closeMatch	amaterm:commodity/stone	STONE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=58
+wacom:naturalgas	NaturalGas	skos:exactMatch	amaterm:commodity/gas	GAS	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=56
+wacom:y	Y	skos:exactMatch	amaterm:commodity/y	Y	semapv:LexicalMatching	1.00	minetl:au-sites	rows=53; the code is the term's symbol or a name of it
+wacom:aggm	Aggm	skos:closeMatch	amaterm:commodity/stone	STONE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=53
+wacom:nd	Nd	skos:exactMatch	amaterm:commodity/nd	ND	semapv:LexicalMatching	1.00	minetl:au-sites	rows=48; the code is the term's symbol or a name of it
+wacom:pr	Pr	skos:exactMatch	amaterm:commodity/pr	PR	semapv:LexicalMatching	1.00	minetl:au-sites	rows=47; the code is the term's symbol or a name of it
+wacom:diat	Diat	skos:exactMatch	amaterm:commodity/diato	DIATO	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=47
+wacom:bent	Bent	skos:exactMatch	amaterm:commodity/bent	BENT	semapv:LexicalMatching	1.00	minetl:au-sites	rows=47; the code is the term's symbol or a name of it
+wacom:hem	Hem	skos:closeMatch	amaterm:commodity/fe	FE	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=43
+wacom:sc	Sc	skos:exactMatch	amaterm:commodity/sc	SC	semapv:LexicalMatching	1.00	minetl:au-sites	rows=42; the code is the term's symbol or a name of it
+wacom:lignite	Lignite	skos:closeMatch	amaterm:commodity/coal	COAL	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=40
+wacom:dy	Dy	skos:exactMatch	amaterm:commodity/dy	DY	semapv:LexicalMatching	1.00	minetl:au-sites	rows=39; the code is the term's symbol or a name of it
+wacom:ga	Ga	skos:exactMatch	amaterm:commodity/ga	GA	semapv:LexicalMatching	1.00	minetl:au-sites	rows=36; the code is the term's symbol or a name of it
+wacom:clay-white	Clay-white	skos:closeMatch	amaterm:commodity/clay	CLAY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=32
+wacom:shale	Shale	skos:exactMatch	amaterm:commodity/clay	CLAY	semapv:LexicalMatching	1.00	minetl:au-sites	rows=30; the code is the term's symbol or a name of it
+wacom:th	Th	skos:exactMatch	amaterm:commodity/th	TH	semapv:LexicalMatching	1.00	minetl:au-sites	rows=26; the code is the term's symbol or a name of it
+wacom:ochre	Ochre	skos:exactMatch	amaterm:commodity/ochre	OCHRE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=26; the code is the term's symbol or a name of it
+wacom:crude-oil	Crude oil	skos:exactMatch	amaterm:commodity/oil	OIL	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=26
+wacom:soil	Soil	skos:exactMatch	amaterm:commodity/stone	STONE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=24; the code is the term's symbol or a name of it
+wacom:zr	Zr	skos:exactMatch	amaterm:commodity/zr	ZR	semapv:LexicalMatching	1.00	minetl:au-sites	rows=21; the code is the term's symbol or a name of it
+wacom:eu	Eu	skos:exactMatch	amaterm:commodity/eu	EU	semapv:LexicalMatching	1.00	minetl:au-sites	rows=20; the code is the term's symbol or a name of it
+wacom:la	La	skos:exactMatch	amaterm:commodity/la	LA	semapv:LexicalMatching	1.00	minetl:au-sites	rows=14; the code is the term's symbol or a name of it
+wacom:be	Be	skos:exactMatch	amaterm:commodity/be	BE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=13; the code is the term's symbol or a name of it
+wacom:ce	Ce	skos:exactMatch	amaterm:commodity/ce	CE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=12; the code is the term's symbol or a name of it
+wacom:al	Al	skos:exactMatch	amaterm:commodity/al	AL	semapv:LexicalMatching	1.00	minetl:au-sites	rows=12; the code is the term's symbol or a name of it
+wacom:te	Te	skos:exactMatch	amaterm:commodity/te	TE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=11; the code is the term's symbol or a name of it
+wacom:mg	Mg	skos:exactMatch	amaterm:commodity/mg	MG	semapv:LexicalMatching	1.00	minetl:au-sites	rows=11; the code is the term's symbol or a name of it
+wacom:vrm	Vrm	skos:exactMatch	amaterm:commodity/verm	VERM	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=10
+wacom:peat	Peat	skos:exactMatch	amaterm:commodity/other	OTHER	semapv:LexicalMatching	1.00	minetl:au-sites	rows=9; the code is the term's symbol or a name of it
+wacom:gems	Gems	skos:exactMatch	amaterm:commodity/gems	GEMS	semapv:LexicalMatching	1.00	minetl:au-sites	rows=7; the code is the term's symbol or a name of it
+wacom:tb	Tb	skos:exactMatch	amaterm:commodity/tb	TB	semapv:LexicalMatching	1.00	minetl:au-sites	rows=6; the code is the term's symbol or a name of it
+wacom:hg	Hg	skos:exactMatch	amaterm:commodity/hg	HG	semapv:LexicalMatching	1.00	minetl:au-sites	rows=6; the code is the term's symbol or a name of it
+wacom:gd	Gd	skos:exactMatch	amaterm:commodity/gd	GD	semapv:LexicalMatching	1.00	minetl:au-sites	rows=5; the code is the term's symbol or a name of it
+wacom:rh	Rh	skos:exactMatch	amaterm:commodity/rh	RH	semapv:LexicalMatching	1.00	minetl:au-sites	rows=5; the code is the term's symbol or a name of it
+wacom:sm	Sm	skos:exactMatch	amaterm:commodity/sm	SM	semapv:LexicalMatching	1.00	minetl:au-sites	rows=4; the code is the term's symbol or a name of it
+wacom:ir	Ir	skos:exactMatch	amaterm:commodity/ir	IR	semapv:LexicalMatching	1.00	minetl:au-sites	rows=3; the code is the term's symbol or a name of it
+wacom:er	Er	skos:exactMatch	amaterm:commodity/er	ER	semapv:LexicalMatching	1.00	minetl:au-sites	rows=2; the code is the term's symbol or a name of it
+wacom:ho	Ho	skos:exactMatch	amaterm:commodity/ho	HO	semapv:LexicalMatching	1.00	minetl:au-sites	rows=2; the code is the term's symbol or a name of it
+wacom:tm	Tm	skos:exactMatch	amaterm:commodity/tm	TM	semapv:LexicalMatching	1.00	minetl:au-sites	rows=2; the code is the term's symbol or a name of it
+wacom:yb	Yb	skos:exactMatch	amaterm:commodity/yb	YB	semapv:LexicalMatching	1.00	minetl:au-sites	rows=2; the code is the term's symbol or a name of it
+wacom:lu	Lu	skos:exactMatch	amaterm:commodity/lu	LU	semapv:LexicalMatching	1.00	minetl:au-sites	rows=2; the code is the term's symbol or a name of it
+wacom:slate	Slate	skos:exactMatch	amaterm:commodity/dimstone	DIMSTONE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=2; the code is the term's symbol or a name of it
+wacom:cd	Cd	skos:exactMatch	amaterm:commodity/cd	CD	semapv:LexicalMatching	1.00	minetl:au-sites	rows=2; the code is the term's symbol or a name of it
+wacom:se	Se	skos:exactMatch	amaterm:commodity/se	SE	semapv:LexicalMatching	1.00	minetl:au-sites	rows=1; the code is the term's symbol or a name of it
+wacom:os	Os	skos:exactMatch	amaterm:commodity/os	OS	semapv:LexicalMatching	1.00	minetl:au-sites	rows=1; the code is the term's symbol or a name of it

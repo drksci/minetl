@@ -1,31 +1,34 @@
-# Source -> silver mapping for au_tas_minocc (Tasmania, MRT All Mineral Occurrences, layer 0).
-# Profiled 2026-12-13: 8,301 rows, 8,298 distinct DEPOSIT_ID.
-source_id: au_tas_minocc
+# Mapping, format 2, for au_tas_minocc: Tasmania, Mineral Resources Tasmania "All Mineral Occurrences" (layer 0).
+# Profiled 2026-12-13: 8,301 rows, 8,298 distinct DEPOSIT_ID (three ids are on two rows each: one site, both rows kept).
+# The extraction writes one table, `data`.
+format: 2
+product: au_tas_minocc
 mapping_version: 1
-fields:
-  name:                   {from: DEPOSIT_NAME, null_values: [Unnamed], confidence: 1.0, pinned: false}  # 3,439 rows say "Unnamed"
-  alt_names:              {from: ALIAS, op: split, sep: ",", confidence: 0.8, pinned: false}
-  status_raw:             {from: OPERATIONAL_STATUS, confidence: 1.0, pinned: false}
-  status:                 {from: OPERATIONAL_STATUS, op: map, map: status, confidence: 0.8, pinned: false}
-  site_class_raw:         {from: DEPOSIT_TYPE, confidence: 1.0, pinned: false}
-  working_type_raw:       {from: TYPE, confidence: 1.0, pinned: false}
-  commodities_raw:        {from: COMMODITIES, confidence: 1.0, pinned: false}
-  commodity_codes:        {from: COMMODITIES, op: split, sep: ",", confidence: 0.7, pinned: false}  # names, not codes; upper-cased by the transform
-  lon:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
-  lat:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
-  coord_accuracy_m:       {from: LOCATION_ACCURACY, op: float, confidence: 0.8, pinned: false}  # assumed metres; unit not stated on the layer
-  description:            {from: DESCRIPTION, confidence: 0.9, pinned: false}
-constants:
-  coord_crs_src: EPSG:4283
-maps:
-  # "Abandoned" is the source's own word. Prospects and mineralised areas were never mines.
-  status:
-    Abandoned: ABANDONED
-    Fully Operating: OPERATING
-    Occasionally Operating: INTERMITTENT
-    Non-operating: CLOSED
-    Prospect: UNDEVELOPED
-    Mineralised area: UNDEVELOPED
-    Mineral occurrence: UNDEVELOPED
-    New area: UNDEVELOPED
-    Unknown: UNKNOWN
+jurisdiction: au-tas
+crosswalks:
+  status: au_tas_minocc.status
+  site_kind: au_tas_minocc.site_kind
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: site, namespace: au_tas_minocc, key: [DEPOSIT_ID]}
+    columns:
+      GID: {exclude: {reason: system_id}}
+      DEPOSIT_ID: {key: native_id}
+      DEPOSIT_NAME: {map: name, null_values: [Unnamed]}   # 3,439 rows say "Unnamed"
+      ALIAS: {map: alt_names, split: ","}
+      OPERATIONAL_STATUS:
+        - {map: status_raw}
+        - {map: status, crosswalk: status}
+      DEPOSIT_TYPE:
+        - {map: site_class_raw}
+        - {map: site_kind, crosswalk: site_kind}
+      TYPE: {map: working_type_raw}
+      COMMODITIES:
+        - {map: commodities_raw}
+        - {map: commodity, term: {by_name: commodity}, split: ","}
+      DESCRIPTION: {text: {attribute: description}}
+      LOCALITY: {map: locality}
+      geometry_wkb: {map: position, geometry: true, accuracy_m: LOCATION_ACCURACY, accuracy_null_values: [-999, 0], crs: "EPSG:4283"}   # assumed metres; the layer does not state the unit

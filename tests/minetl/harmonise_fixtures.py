@@ -1,6 +1,6 @@
 """Small tables in the shape of the two MINOCC distributions, for the harmonise tests.
 
-The service table has the columns the format-1 mapping reads. The database tables are built from the real format-2
+The service table has the columns its mapping reads. The database tables are built from the real format-2
 mapping's own column lists, so every mapped column exists and a test names only the values it cares about.
 """
 

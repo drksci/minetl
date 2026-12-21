@@ -26,7 +26,12 @@ CONFIDENCE = "confidence"
 
 def _bindings(p: Mapping[str, Any]) -> list[str]:
     cols = cast("list[dict[str, Any]]", p["columns"])
-    return [str(p["sites"]), *cast("list[str]", p["statements"]), *(str(c["keys"]) for c in cols if "keys" in c)]
+    return [
+        str(p["sites"]),
+        str(p["members"]),
+        *cast("list[str]", p["statements"]),
+        *(str(c["keys"]) for c in cols if "keys" in c),
+    ]
 
 
 def _year(value: object) -> int | None:
@@ -62,15 +67,20 @@ def _value(row: Mapping[str, Any], take: str) -> object:
 def site_profile(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     p = ctx.params
     sites = inputs[str(p["sites"])]
-    by_key: dict[str, list[str]] = {}
-    names: dict[str, str | None] = {}
-    for sid, key, name in zip(
-        sites["site_id"].to_pylist(), sites["site_key"].to_pylist(), sites["name"].to_pylist(), strict=True
+    names: dict[str, str | None] = dict(
+        zip(map(str, sites["site_id"].to_pylist()), sites["name"].to_pylist(), strict=True)
+    )
+    # every record of every site, by (namespace, key): a statement names its record, the registry says whose it is
+    members = inputs[str(p["members"])]
+    by_key: dict[tuple[str, str], list[str]] = {}
+    for sid, ns, key in zip(
+        members["site_id"].to_pylist(), members["namespace"].to_pylist(), members["key"].to_pylist(), strict=True
     ):
         k = int_text(key)
-        if k:
-            by_key.setdefault(k, []).append(str(sid))
-        names[str(sid)] = name
+        if k and str(sid) in names:
+            held = by_key.setdefault((str(ns), k), [])
+            if str(sid) not in held:
+                held.append(str(sid))
     statements = [inputs[n] for n in cast("list[str]", p["statements"])]
     result: dict[str, dict[str, Any]] = {}
     columns = cast("list[dict[str, Any]]", p["columns"])
@@ -81,13 +91,14 @@ def site_profile(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     for column in columns:
         name = str(column["name"])
         agg = str(column["agg"])
-        if "keys" in column:  # a flag from the presence of a site number in a source table
+        if "keys" in column:  # a flag from the presence of a site's key in a source table of that key's namespace
             table = inputs[str(column["keys"])]
+            namespace = str(column["namespace"])
             for key in {int_text(k) for k in table[str(column["key_column"])].to_pylist()} - {None}:
-                for sid in by_key.get(cast("str", key), []):
+                for sid in by_key.get((namespace, cast("str", key)), []):
                     put(sid, name, True)
             continue
-        collected: dict[str, list[tuple[object, float, str]]] = {}
+        collected: dict[tuple[str, str], list[tuple[object, float, str]]] = {}
         required = column.get("term_code")
         for row in _rows(statements, column):
             if required and row.get("v_term_code") != required:
@@ -96,7 +107,7 @@ def site_profile(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
             key = int_text(row.get("site_key"))
             if value is None or not key:
                 continue
-            collected.setdefault(key, []).append(
+            collected.setdefault((str(row.get("site_namespace")), key), []).append(
                 (value, float(row.get(CONFIDENCE) or 0.0), str(row.get("origin") or ""))
             )
         lookup = column.get("lookup")
