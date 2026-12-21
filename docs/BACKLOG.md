@@ -1,7 +1,7 @@
 # Backlog: the pipeline, the estate, enrichment and modelling
 
 One prioritised list for everything designed in [SPEC-PIPELINE.md](SPEC-PIPELINE.md) (decisions D91
-to D147). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
+to D148). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
 section 15.1 and the enrichment order in 15.3. [ROADMAP.md](../ROADMAP.md) stays the board for the
 whole project and points here for this work.
 
@@ -32,6 +32,7 @@ progress.** Nothing else has started.
 |---|---|---|---|---|---|---|---|
 | 1 | S1.0 (PP0) CocoIndex behaviour tests | a test file and which branch of 4.2 applies | none | S | Sonnet medium | done (PR 107, open) | six behaviours pass or are recorded as failing |
 | 2 | S1.1 (PP1, NM1 names) layer names; `catalog/publish.yaml` ids by the naming rule; `core/` | nothing visible; names are right everywhere | none | M | Sonnet medium | in progress | full suite once; data files pure renames; naming test passes |
+| 2a | LG1 remove `is_legacy` and its kin; status is the one lifecycle field (D148) | **the map shows every site, coloured by status**; no legacy toggle | 2 | S | Sonnet medium | ready when 2 merges | no flag in data, catalogue, site or tests; one `points/all.json`; contract asserts the column absent |
 | 3 | S1.2 (PP2, PP3) `arcgis` connector, HTTP client, extraction component, admission checks, status | a status row for the source | 1, 2 | M | Opus high designs; Sonnet medium | ready when 2 merges | a fake failing each check is quarantined, last good kept |
 | 4 | S1.3 (PP5, ES1) publisher, gate, editions with `held`, cards, collection | a scratch dataset on the Hub with its card | 2 | M | Sonnet medium; gate by Opus | ready when 2 merges | fake-Hub tests; gate tests; owned paths only |
 | 5 | S1.4 registry from published sources; `ids/aliases.parquet`; edition checks | registry tables; an alias on a forced merge | 3 | M | Sonnet medium; lead reviews | designed | registry equals today's for the source; unaliased retirement fails |
@@ -117,6 +118,7 @@ progress.** Nothing else has started.
 
 ## Ready to start now
 
+0. **LG1**, the legacy flag removed, as soon as S1.1 merges and before S1.5 publishes.
 1. **S1.2**, the `arcgis` connector and the extraction component, as soon as S1.1 merges (S1.0 is done).
 2. **S1.3**, publisher, gate, editions and cards, beside S1.2.
 3. **EX1**, the experiment, which needs no slice: only the research pull request.
@@ -159,5 +161,6 @@ progress.** Nothing else has started.
 | Claude SDK for all cognitive work | D145 | 11.20 | 23, 29 to 35 | models per task are chosen in item 22 |
 | Frameworks and DI by a value test | D146 | 22, 22.6 | each item | none |
 | Professional engineering, fast tests | D147 | 23 | 2 (durations and markers), then every item | the list of slow tests waits for item 2's run |
+| No legacy flag; status from the ontology | D148 | 15.1 | 2a | SPEC.md still names `is_legacy` until LG1 edits it |
 | Efficient and pragmatic | D141 | 21 | deferrals: 21, 32, 37, 54 | changed-shard upload on deploy not designed |
 | Specified and backlogged | D144 | 15, this file | all | OS1's OpenSpec tree is not generated from this file |

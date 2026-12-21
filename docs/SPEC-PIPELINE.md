@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D147 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D148 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -2293,6 +2293,13 @@ Each step is one pull request, reversible, with its verification. Briefs are in
 The prioritised order of every task, with what each delivers, is [BACKLOG.md](BACKLOG.md) (D144).
 
 ### 15.1 Delivery in slices, one source at a time (D122)
+
+**Before the first public edition: no legacy flag (D148, task LG1).** Every site is shown, and the
+only lifecycle field is `status` from the `site_status` vocabulary. `is_legacy`, `LEGACY_STATUS`,
+the Legacy attribute and its derivation, the `legacy` key in `site_status.yaml`, `points/legacy.json`
+and the explorer's legacy facet and default are removed; the default map is all sites coloured by
+status. LG1 runs after S1.1 and before S1.5 publishes, so the flag never appears on the Hub. Where
+this document or SPEC.md still says `is_legacy`, D148 governs.
 
 The owner wants delivery one source at a time. So the plan is cut vertically: each slice takes one
 source through every stage to a published, scheduled, deployed result, and is finished before the

@@ -875,6 +875,18 @@ tier stays under about 30 seconds; the pull request records the suite time. S1.1
 `pytest --durations=20` from its full run and marks or slims every test over about 5 seconds, without
 changing what `tests/test_data_contract.py` asserts.
 
+**LG1, remove the legacy flag (D148).** Sonnet medium; small. After S1.1, before S1.5. Files:
+`src/ama/schema.py`, `gold.py`, `explore.py`, `sitepages.py`, `model/engine.py`, `model/compat.py`;
+`catalog/ontology/site_status.yaml`, `attributes.yaml`, `derivations.yaml`; `catalog/model/attributes.yaml`,
+`kinds.yaml`; the four mappings that use `legacy_source_id` or `legacy_mapping` (renamed `former_*`);
+`site/*.js` (ui, smart, state, app, engine.worker, pages, facets, map); the About page; `docs/SPEC.md`
+where it names the flag; tests `test_data_contract.py` (lines 137 to 138 and 197 only: an owner-directed
+contract change, stated in the pull request), `test_explore.py`, `test_gold.py`, `test_ontology.py`,
+`test_values.py`, `test_measure.py`, `test_model_compat.py`. Done when: `grep -ri legacy src catalog site`
+finds nothing but prose about history; one `points/all.json`; the default map shows every site coloured
+by status; status is a facet; the data contract asserts the column is absent; `has_production`,
+`has_resource` and `is_anchor` are untouched.
+
 **Module layout.** Where a brief names an older path, SPEC-PIPELINE section 22.2 governs, and 22.5 says
 which slice moves which of today's modules. Every task adds `tests/test_architecture.py` cases for the
 packages it creates. A new source, routine, stream or product is a catalogue entry and one module.
