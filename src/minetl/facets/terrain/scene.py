@@ -21,6 +21,7 @@ Pure in its inputs; the elevation tiles are read through a small cache, the subj
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import math
 import struct
@@ -757,6 +758,13 @@ class SceneBuilder:
         return scene
 
 
+class _NoModel:
+    """Stands in for the AI port on a procedural run: any use is an error, never a silent call."""
+
+    def __getattr__(self, name: str) -> Any:
+        raise RuntimeError(f"terrain/site_scene is procedural: the AI port ({name}) is used only on an on-demand request")
+
+
 def _principal(items: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The working a site is best drawn by: its deepest shaft, else its longest adit, else its open cut."""
     for kind, size in (("shaft", "depth_m"), ("adit", "length_m"), ("open_cut", None), ("pit", None)):
@@ -795,6 +803,11 @@ def _angle(a: float, b: float) -> float:
     ],
 )
 def site_scene(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
+    # Procedural only (owner, 2026-12-22): the statewide run and the edition chain draw recorded values and named rules,
+    # with no model call. Model elements come only through the enhancements table, written by an on-demand request
+    # (the deep dossier of the top list); the AI port is withheld unless this run is one (`params.on_demand`).
+    if not ctx.params.get("on_demand"):
+        ctx = dataclasses.replace(ctx, ai=_NoModel())
     builder = SceneBuilder(ctx, inputs)
     rows: list[dict[str, Any]] = []
     for site in builder.order():
