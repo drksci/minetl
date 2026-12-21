@@ -11,10 +11,13 @@ datasets:
 # file once added stays. Served at /dossier/minetl/data/v1/blobs/<sha256>.<ext> (docs/minetl/DELIVERY.md).
 blobs: drksci/minetl-documents
 # Request outputs the Job reads before its facets and materialises at the table's root path, newest row a site first
-# (jobs/results_stage.py). Kept in the blob store under results/ (publish/layout.py), never in the private ops bucket.
+# (publish/results.py). Kept in the blob store under results/ (publish/layout.py), never in the private ops bucket.
 results:
   store: blobs
   tables: [derived/terrain/site-scene-enhanced, derived/dossier/site-dossier]
+  # Of those, the ones published in the edition as materialised (no planned facet writes them): one dataset each in
+  # `derived`, left out while no request has output.
+  publish: [derived/dossier/site-dossier]
 # Private operational bucket (state, lease, caches, run records, staged inputs). Not a dataset.
 ops_bucket: drksci/minetl-ops
 # The scheduled Job that publishes editions (built in S1.5).

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal, cast
 
 import yaml
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
 from minetl.core.errors import EditionError
 
@@ -25,6 +25,13 @@ class ResultsConfig(BaseModel):
 
     store: Literal["blobs"]  # the store they are kept in: the blob store, never the private ops bucket
     tables: tuple[str, ...]  # derived table ids (`derived/<group>/<facet>`), request-only
+    publish: tuple[str, ...] = ()  # those of `tables` that are themselves edition tables, as materialised
+
+    @model_validator(mode="after")
+    def _published_are_read(self) -> ResultsConfig:
+        if unread := sorted(set(self.publish) - set(self.tables)):
+            raise ValueError(f"results.publish names tables that results.tables does not: {', '.join(unread)}")
+        return self
 
 
 class PublishConfig(BaseModel):

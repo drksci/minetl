@@ -18,7 +18,7 @@ from minetl.core.status import Outcome, SourceState, SourceStatus
 from minetl.jobs import minetl_ingest as ingest
 from minetl.jobs.harmonise import HarmoniseOutcome
 from minetl.jobs.minetl_ingest import IngestContext, run_ingest, tables_of
-from minetl.publish.config import CardText, PublishConfig
+from minetl.publish.config import CardText, PublishConfig, ResultsConfig
 from minetl.publish.ops import LeaseHeldError, lease
 from minetl.publish.stores import LocalObjectStore
 from minetl.services.hf import HfRepo
@@ -129,6 +129,26 @@ def test_lease_refuses_a_second_holder_and_frees_after_expiry(tmp_path: Path) ->
     ops.put("lease/j.json", b'{"owner": "a", "taken": "x", "expires": "2026-12-22T01:00:00+00:00"}', overwrite=True)
     with lease(ops, "j", owner="b", now=lambda: T0):  # a's lease expired: taken over
         pass
+
+
+def test_a_published_result_table_is_an_edition_table_only_when_materialised(tmp_path: Path) -> None:
+    scene, dossier = "derived/terrain/site-scene-enhanced", "derived/dossier/site-dossier"
+    results = ResultsConfig(store="blobs", tables=(scene, dossier), publish=(dossier,))
+    config = CONFIG.model_copy(update={"results": results})
+    assert tables_of(tmp_path, config, {}) == []
+    write(tmp_path / "derived" / "terrain" / "site_scene_enhanced" / "site_scene_enhanced.parquet", 2)
+    write(tmp_path / "derived" / "dossier" / "site_dossier" / "site_dossier.parquet", 2)
+    [found] = tables_of(tmp_path, config, {})
+    assert (str(found.table), found.path) == (
+        f"urn:minetl:table:{dossier}",
+        "facets/dossier/site-dossier/part-00000.parquet",
+    )
+    assert found.source_ids == CONFIG.sources
+
+
+def test_a_published_result_table_must_be_one_the_job_reads() -> None:
+    with pytest.raises(ValueError, match="derived/dossier/site-dossier"):
+        ResultsConfig(store="blobs", tables=(), publish=("derived/dossier/site-dossier",))
 
 
 def test_a_database_gives_one_table_per_file(tmp_path: Path) -> None:
