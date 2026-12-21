@@ -1,8 +1,9 @@
 cff-version: 1.2.0
-message: "If you use this dataset, please cite it and attribute the upstream publishers listed in docs/LICENCES.md."
-title: "Abandoned Mines Atlas (AMA)"
+message: "If you use this dataset, please cite it and attribute the upstream publishers recorded in catalog/sources/*.yaml."
+title: "minetl: open government mine-site data"
 type: dataset
 authors:
   - name: "drksci"
-repository-code: "https://github.com/drksci/ama"
-license: MIT
+repository-code: "https://github.com/drksci/minetl"
+url: "https://huggingface.co/datasets/drksci/minetl"
+license: CC-BY-4.0
