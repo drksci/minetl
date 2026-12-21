@@ -775,6 +775,10 @@ Cost: no LLM calls. One CI run took about one minute of runner time for one sour
 
 ## 12. What was kept from Quinten, and what was cut
 
+> **Proposed amendment (2026-12-21, D151, not built):** the facet returns as a declared unit in
+> `catalog/facets/`, files in git with procedural executors first, without what made it fail in Quinten.
+> See [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 24.
+
 Kept: per-source configuration and naming (`au_<state>_<dataset>`); checksum change
 detection; a per-source ontology, now the manifest schema plus the mapping file;
 confidence on every mapping line; provenance on every record; raw values kept beside

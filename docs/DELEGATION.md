@@ -525,7 +525,7 @@ S1.6; S1.7.
 | S1.4b | One-time import of the other eighteen sources' harmonised files, marked `stale: not yet migrated` (D123) | PP7 | S1.3, S1.4 | Sonnet medium; lead reviews |
 | S1.4c | Derived values on the registry build; fill-rate report (D125) | VF1 first part | S1.4 | Sonnet medium; Opus reviews the rules |
 | S1.5 | The Job, lease, state by lineage, `ops`, bootstrap, bundle on push; first public edition; weekly schedule; badge, Discussion | PP6, PP7, PP8 | S1.3, S1.4 | Sonnet medium; lead runs the first edition |
-| S1.6 | Deploy Job to Cloudflare, preview then production; the site build reads the edition; token scope checked and narrowed | PP8, PP9 (site build) | S1.5 | Sonnet medium |
+| S1.6 | `ama deploy` with local `wrangler` on the owner's machine (D150), preview then production; the site build reads the edition | PP8, PP9 (site build) | S1.5 | Sonnet medium |
 | S1.6b | Irvinebank test and first report page (D129) | TS1 first part | S1.5 | Sonnet medium; Opus high designs the page |
 | S1.7 | Slice acceptance | n/a | S1.6, S1.6b | lead |
 
@@ -886,6 +886,19 @@ contract change, stated in the pull request), `test_explore.py`, `test_gold.py`,
 finds nothing but prose about history; one `points/all.json`; the default map shows every site coloured
 by status; status is a facet; the data contract asserts the column is absent; `has_production`,
 `has_resource` and `is_anchor` are untouched.
+
+**Deploy is local (D150).** Wherever a brief below names the deploy Job, `src/ama/deploy_job.py`, a Job
+image with Node, or `bootstrap.yml` copying `CLOUDFLARE_API_TOKEN`: none of that is built. S1.6 builds
+`ama deploy` (`src/ama/jobs/deploy.py`, run locally): conditional read of `editions/current.json`, D117's
+rules, download, page build, `apps/web` build, pinned `wrangler deploy`; plus a launchd plist or a
+self-hosted runner workflow that calls it. Done when: a new edition is deployed to preview and compared
+with the git-built site, then to production; a second run with no new edition makes one conditional
+request and stops; a `held` edition is refused; no Cloudflare secret exists on Hugging Face.
+
+**Facets (D151).** Read SPEC-PIPELINE section 24. EN1 builds `src/ama/facets/runner.py` and the schema of
+`catalog/facets/*.yaml` (a Pydantic model), with the two worked facets, a DAG test and the rename of the
+explorer's `facet:` key to `filter`. Every later task that the briefs call a routine, stream, derivation
+or product delivers a facet file and its executor module. A binding the runner never uses fails a test.
 
 **Module layout.** Where a brief names an older path, SPEC-PIPELINE section 22.2 governs, and 22.5 says
 which slice moves which of today's modules. Every task adds `tests/test_architecture.py` cases for the

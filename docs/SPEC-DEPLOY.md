@@ -121,6 +121,11 @@ routes). What that showed:
 
 ## 4. Deploy workflow and secrets
 
+> **Proposed successor (2026-12-21, D150, not built):** once data lives on the Hub, production deploys are
+> made by `ama deploy` on the owner's machine with the `wrangler` login already there, reading the latest
+> Hub edition; by hand, a launchd timer or the self-hosted runner. No Cloudflare credential is held on
+> Hugging Face. See [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 14.
+
 `.github/workflows/deploy.yml`: on push to `main` it builds and runs `wrangler deploy --env ""`
 (the `workers.dev` Worker `drksci-ama-dossier`); on a pull request from this repository it builds and runs
 `wrangler versions upload --env ""` (Version URL, needs preview URLs enabled, see below);

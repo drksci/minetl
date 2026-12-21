@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D149 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D151 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -585,7 +585,7 @@ name is `drksci/ama`. A reader who knows that name can guess every other.
 | Bucket, public | `drksci/ama`, the same name as the entry point; what it holds is a top-level prefix, never another bucket | public | `hf://buckets/drksci/ama/originals/<product>/<sha256>.<ext>` |
 | Bucket, operations | `drksci/ama-ops`; prefixes `code/`, `state/`, `staged/`, `quarantine/`, `runs/`, `cache/` | private, the only private thing | `hf://buckets/drksci/ama-ops/code/<git sha>.tar.gz` |
 | Collection | `drksci/ama` | public | lists every dataset and the public bucket |
-| Job | `ama-<verb>` | n/a | `ama-ingest`, `ama-enrich`, `ama-deploy` |
+| Job | `ama-<verb>` | n/a | `ama-ingest`, `ama-enrich`, `ama-weather` (the site is deployed from the owner's machine, D150, not by a Job) |
 | Folder in a dataset | `<table>/<country>/<admin1>.parquet` by place, `<table>/<source_id>/…` by source; lower case, `snake_case`, the table's name equal to its viewer config; never `key=value` | | `sites/AU/AU-QLD.parquet`, `harmonised/au_sa_mindep/bucket-00.parquet` |
 | Binary file in a dataset | `files/<aa>/<sha256>.<ext>` | | section 6.2 |
 | Local layer (`catalog/storage.yaml`) | the same word as the remote folder or prefix it mirrors | | `raw`, `originals`, `source`, `harmonised`, `registry` |
@@ -848,7 +848,7 @@ enrichment editions between deploys are batched into the next one.
 | Attempts | 1. A retry of the whole Job repeats every request; the run's own retry pass is the retry | R that `attempts` exists |
 | Image | `python:3.12` with `uv` installed at start | I: any public image is accepted |
 | Secret | `HF_TOKEN`: fine-grained, write to the `drksci/ama*` repositories and buckets | R that Jobs take secrets |
-| Secrets (deploy Job only) | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`: the values already held as GitHub Actions secrets, copied into the deploy Job's secrets by the bootstrap workflow (D115). No GitHub token anywhere in a Job | R that Jobs take secrets; the copy step is I |
+| Cloudflare credentials | **none on Hugging Face** (D150, replacing D115): the site is deployed by `wrangler` already signed in on the owner's machine | D |
 | Namespace | `drksci` | n/a |
 
 Jobs need a positive credit balance [R]; the owner reports the account is funded.
@@ -874,8 +874,8 @@ order. Each step writes one line to the log and one entry to the run record.
 9. **Publish** (section 7.2).
 10. **Save state**, only if step 9 published to `main`.
 11. **Record and report** (section 8.4).
-12. **Deploy.** If step 9 published a new edition (`ok` or `degraded`), start the `ama-deploy` Job with
-    the edition id (`run_job`; section 14). A `failed` run deploys nothing.
+12. **Deploy.** Not done by the Job (D150). The Job moves the `latest` pointer; `ama deploy` on the
+    owner's machine sees the new edition and deploys it (section 14).
 
 Time budget: 20 minutes a source by default (`max_minutes`), 90 minutes for extraction as a whole,
 inside the 2-hour timeout.
@@ -929,7 +929,7 @@ schedule. Its minutes are metered (a few per run).
 | Job | Flavor | When | Section |
 |---|---|---|---|
 | `ama-ingest` | `cpu-basic` | weekly | this one |
-| `ama-deploy` | `cpu-basic`; an image with Python and Node | started by `ama-ingest` or `ama-enrich` after an edition that changes what the site shows; also by hand | 14 |
+| (deploy) | not a Job: `ama deploy` on the owner's machine (D150) | by hand, or by a launchd timer or the self-hosted runner when `editions/current.json` changes | 14 |
 | `ama-enrich` | `cpu-basic` | after an edition, and nightly for backfill while a budget remains | 11 |
 | `ama-enrich-browser` | `cpu-basic`, an image with Chromium | on demand, for link-only connectors that need a browser and whose terms allow one | 11.7 |
 | `ama-ocr` | a GPU flavor chosen by task H4 | on demand, under a budget | 11.5 |
@@ -2248,6 +2248,20 @@ dossier.
 
 ## 14. Consumers, and what stays in git
 
+> **Deploy is local (D150, 2026-12-21), replacing the `ama-deploy` Job described below.** The owner:
+> "why do we need CF to deploy? just use local wrangler if needed". The site is deployed by
+> `ama deploy` on the owner's machine: it reads `editions/current.json` on the Hub with a conditional
+> request, and if the edition is new and deployable by D117's rules (`ok`, or `degraded` within its
+> limits; never `held` or `failed`; at most one a day), it downloads the edition, runs the page
+> build, builds `apps/web` and runs the pinned `wrangler deploy` with the login that machine already
+> has. It is run by hand, or by a launchd timer or the existing self-hosted runner. **No Cloudflare
+> credential leaves that machine**: nothing is copied into Hugging Face secrets, the bootstrap step
+> that did so is removed, and the owner action to narrow the token goes with it. **The trade-off:**
+> a deploy happens only when that machine is on, so the site may lag an edition by hours or days;
+> the data editions on the Hub stay fully cloud-scheduled and are never late for that reason. The
+> status badge shows the edition the site was built from beside the latest one. Where the text
+> below says the deploy Job, read `ama deploy`.
+
 | Consumer | Reads | How it is pinned |
 |---|---|---|
 | Site build (`deploy.yml`, `ama.pages`) | registry tables and app files | the edition id passed as the workflow's input by the Job, or `editions/current.json` when run by hand. The build downloads that edition (`snapshot_download` at the manifest's commits) into `data/`, proceeds as now, and writes the edition id and date into the built site (`config.json`, and the footer line of section 8.4). The Worker never reads the Hub at run time (D33 stands) |
@@ -2353,7 +2367,7 @@ the anchor source of the Vulcan exemplar.
 | S1.4b | The one-time import: today's harmonised files for the other eighteen sources, published to `ama-sources` as they are and marked `stale: not yet migrated` in the status table and on the cards (D123) | PP7 | S1.3, S1.4 | every imported file's hash equals git's; the registry built from one live and eighteen imported sources equals today's registry for those eighteen sources' sites; `tests/test_data_contract.py` passes on the scratch edition |
 | S1.4c | Derived values on the registry build: the registered rules, the parsing of depth and length from remarks, and the fill-rate report (D125; the first part of VF1) | VF1 | S1.4 | every rule has tests and a version; `status/fill_rates.parquet` published; no `source` value overwritten |
 | S1.5 | The Job: entry point, lease, state archive by lineage, `ops`, the bootstrap workflow, the bundle uploaded on push to `main`; first public edition; the weekly schedule; badge and Discussion | PP6, PP7, PP8 | S1.3, S1.4 | reach test from a Job; a local double run with the fake Hub does nothing the second time; the viewer API reports every config valid; round trip of every table |
-| S1.6 | The deploy Job to Cloudflare, with the token's scope checked and narrowed first; the site build reads the edition | PP8, PP9 (the site build's part), D115, D117 | S1.5 | the Hub edition built and deployed by the Job to the preview environment, compared with the site built from git, then to production; measured minutes in the handoff; no secret in a log |
+| S1.6 | `ama deploy` from the owner's machine with local `wrangler` (D150); the site build reads the edition | PP8, PP9 (the site build's part), D115, D117 | S1.5 | the Hub edition built and deployed by the Job to the preview environment, compared with the site built from git, then to production; measured minutes in the handoff; no secret in a log |
 | S1.6b | The Irvinebank test set: the edition test over `tests/fixtures/irvinebank/expected.yaml` and the first report page on the preview site (D129; the first part of TS1) | TS1 | S1.5 | the report shows the three sites from this source, with everything not yet expected listed as missing and why; linked from the status table |
 | S1.7 | Slice acceptance (the lead) | n/a | S1.6 | two consecutive scheduled runs, the second publishing nothing if the source is unchanged; a forced source failure publishes status only and keeps the last edition; a forced registry fall ends `held`; cost in COSTS.md |
 
@@ -2530,7 +2544,7 @@ None.
   Until then newspapers are `not_searched`.
 - Pin the "Pipeline status" Discussion once the Job has opened it (pinning through the API was not
   checked).
-- Recommended, not required: replace the Cloudflare token with one limited to what a Worker deploy
+- Withdrawn by D150 (no Cloudflare credential is used outside the owner's machine). Was: replace the Cloudflare token with one limited to what a Worker deploy
   needs before the bootstrap copies it into the Job's secrets (section 14).
 
 ## 18. What was verified, and what was not
@@ -2643,7 +2657,7 @@ sites.** Seven habits carry it, and every Job is checked against them below.
 | `ama-ingest`, extraction | sources whose probe or content hash changed; weak-probe sources are fetched but rebuild nothing downstream if the hash is the same | 4.2; a run with no change publishes no edition (2.3) |
 | `ama-ingest`, build, registry, derived values | changed buckets; changed sites | memo keys; the registry is rebuilt whole today and that is measured before PP10 is considered |
 | Publishing | files whose hash differs | 7.2 |
-| `ama-deploy` | editions that change what the site shows; at most one a day | D117; uploading only changed shards is not designed and is noted for PP8 to measure |
+| `ama deploy` (local, D150) | editions that change what the site shows; at most one a day; a conditional request when nothing is new | D117; uploading only changed shards is not designed and is noted for PP8 to measure |
 | Harvest (R0) | catalogue pages that changed | whole-catalogue harvest with a probe, never a query per site |
 | Linking | changed index rows and changed registry regions | set-based in DuckDB per system and region |
 | Research R1 | **sites whose target is R1 or above, in score order, within the query budget** | see the correction below |
@@ -2694,6 +2708,10 @@ thing is listed (22.4, 22.6, and the component table of 11.17). Where no benefit
 plain form is used. An abstract layer with one implementation and no second in sight fails the test.
 
 ### 22.1 Core abstractions
+
+> **Amended by D151 (section 24):** Stage component, Routine, Stream processor and Modelling product
+> become one abstraction, the **Facet**; seven remain. The table below is kept as the record of what
+> was folded.
 
 Ten, each with one interface. Every implementation is a plug-in registered from the catalogue.
 
@@ -2859,3 +2877,178 @@ not run for it, so no test is named here. S1.1's pull request carries the durati
 markings. `tests/test_data_contract.py` is marked `slow` if it is slow, and nothing else about it
 changes: its assertions and meaning are untouched (AGENTS.md rule 4).
 
+## 24. Facets: one unit for everything that computes from the data (D151)
+
+The owner asked for the architecture and model to be thought through against prior art, namely
+Quinten's facets. Read for this section, in `drksci-labs-quinten`: `packages/database/src/schema/facets.ts`,
+`packages/database/src/ontology/quintology/facet-types.ts` and `facet-extension.ts`,
+`docs/HIERARCHICAL_ONTOLOGY.md` and `packages/ai/EVOLUTIONARY_LOOP.md` [T: read, not run].
+
+### 24.1 What Quinten's facet was, and what AMA re-grew
+
+A Quinten facet was one versioned, declarative unit: an input schema; bindings of those inputs to
+each source's columns, with confidence, origin and review status; dependencies on other facets; an
+executor (`llm`, `gis`, `api`, `mapping`, `custom`); an output schema writing ontology attributes or
+new features; samples and validation rules; estimated and actual cost; and presentation (map layer,
+filters, detail panel section, API, views). SPEC.md section 12 cut "the facet system", for a good
+reason at the time: the definitions lived in Postgres, the default executor was a model, and the
+bindings were generated by an agent and never executed.
+
+Since then AMA has grown the same idea back in eight pieces, each with its own file format and
+runner: extraction facets (SPEC-INGEST 7.3, SPEC-MODEL 6.7), derivations (12.5), discovery
+routines (11.11), stream processors (11.14), the funnel's stages (11.15), modelling products
+(11.16), weather conditions (11.18), and the attribute `facet:` key that drives the explorer's
+controls (SPEC-UOD 8). Each declares inputs, a method, outputs with provenance, a version, a cost
+and a place on the page. That is one abstraction written eight times.
+
+**Verdict: it holds up, and it is adopted**, with Quinten's failures designed out.
+
+### 24.2 The facet
+
+A **facet** is a YAML file in `catalog/facets/` that declares one capability: what it reads, how it
+computes, what it writes, how it is checked, what it may cost, and how its result is shown. A generic
+runner compiles each facet into a memoised CocoIndex component (D116). The explorer's control, today
+called `facet:`, is renamed **filter**.
+
+| Field | Meaning |
+|---|---|
+| `id`, `version` | the version is part of the memo key and of every output's stamp |
+| `subject` | the kind it runs for (`site`, `working`, `document_part`, `catchment`, `group`), with an optional `when` condition |
+| `inputs` | ontology attributes and tables it reads; `bindings` per source where a source needs its own column or pattern, each with a confidence |
+| `depends_on` | other facets; together they form a directed acyclic graph that the runner orders and a test checks |
+| `executor` | `rule`, `gis`, `library`, `api` or `infer`, tried in that order where several are listed: procedural first (D134) |
+| `outputs` | ontology attributes, or new features and relations, with provenance and confidence (D77); never a `source` value |
+| `samples` | labelled cases, from the exemplar fixtures; the eval that gates a change (D145) |
+| `budget`, `stage` | the cap (D133) and where in the funnel it may run (D136): `always`, `stage1`, `stage2`, `on_target`, `on_request` |
+| `presentation` | filter control, map layer, card fields, dossier section, published table |
+
+A facet reads raw or materialised data and writes **materialised** data only (D149). Code for an
+executor is one plug-in module named by the facet; the YAML holds no code.
+
+**Kept from Quinten:** the unit; bindings with confidence; samples; estimated and actual cost;
+presentation declared with processing; conditional application (`when`, its "specialised facets").
+**Not taken:** definitions in a database (files in git, reviewed); a model as the default executor
+(`infer` is last); agent-generated bindings that never run (a binding is used by the runner or a
+test fails); embeddings on facets; Postgres.
+
+### 24.3 Two worked examples
+
+```yaml
+# catalog/facets/workings_from_documents.yaml
+id: workings_from_documents
+version: 1
+subject: document_part
+when: stream in [PLANS, WORKINGS, GEOLOGY]
+inputs:
+  tables: [document_parts, part_text]
+  attributes: [site.name, site.alt_names, group.members]
+depends_on: [part_text, part_stream]            # triage facets
+executor:
+  - rule:  {module: enrich.streams.workings.patterns}     # "No. 2 shaft, 180 ft", "adit driven 240 ft"
+  - infer: {task: workings_extract, model: from_catalogue, batch: true}   # only parts the rules left unread
+outputs:
+  features:
+    kind: working
+    attributes: [working_type, name, depth_m, length_m, bearing_deg, dip_deg, year]
+    relation: {site-working: by name and group, document-working: evidence}
+  provenance: {rule: derived, infer: inferred}
+  confidence: per row
+samples: tests/fixtures/irvinebank/expected.yaml#workings    # Governor Norman, Great Southern, Vulcan
+budget: {level: R0, usd_per_site: 0.05}
+stage: on_target
+presentation:
+  dossier_section: workings
+  map_layer: {kind: working, style: by working_type}
+  card_fields: [working_count, deepest_m]
+  table: ama-derived/workings_from_documents
+```
+
+```yaml
+# catalog/facets/depth_backfill.yaml
+id: depth_backfill
+version: 1
+subject: site
+when: depth_m is null
+inputs:
+  attributes: [working.depth_m, working.working_type, site.max_depth_text, site.mine_type]
+  bindings:
+    au_qld_minocc: {max_depth_text: {column: mine_comments, confidence: 0.6}}
+depends_on: [workings_from_documents]
+executor:
+  - rule: {derivation: depth_from_deepest_working_v1}      # max of related shafts' depth
+  - rule: {derivation: depth_from_text_v1, units: pint}    # "worked to 300 ft" -> 91.4 m
+outputs:
+  attributes: {depth_m__derived: float, depth_m__inferred: float}
+  provenance: derived
+  confidence: by rule
+samples: tests/fixtures/derivations/depth.yaml
+budget: {level: R0, usd_per_site: 0}
+stage: always
+presentation:
+  filter: {attribute: depth_m, control: range, shows: derived by default}
+  card_fields: [depth_m]
+  fill_rate: true
+```
+
+### 24.4 Every existing piece, as a facet
+
+| Today | Becomes | Executor |
+|---|---|---|
+| Extraction facets (SPEC-INGEST 7.3, SPEC-MODEL 6.7) | facets with `subject` a source row | `rule` |
+| Derivations (`derivations.yaml`, 12.5): depth, length, type, era, `has_production`, `has_resource` | one facet each or one per attribute | `rule` |
+| Inferred values (EN9) | the `infer` step of the same facet | `infer` |
+| Discovery routines (11.11): `gsq_report_search`, `qdex_reference_follow`, `tenement_history`, company reports, web search | facets whose output is `candidates` | `api`, `rule` |
+| Triage: publisher text, parts, classification to stream (11.13) | facets on `document` and `document_part` | `library`, `rule`, then `infer` |
+| Streams (11.14): workings and plans, geology, production, tenure, history, hazards, environment, imagery, other | one facet or a few per stream; the stream is the facet's `dossier_section` | `rule`, `infer` |
+| Funnel stage 1 and stage 2, score, target (11.15) | facets on `site`; the target is an attribute other facets' `stage` reads | `rule`, `gis` |
+| Imagery indicators: relief, sky-view, LiDAR windows (11.9) | facets | `gis`, `library` |
+| Modelling products L0 to L4, paleo-surface (11.16) | facets with `subject` site or group, outputs as assets | `library` |
+| Terrain, hydrology, prospecting (SPEC-ANALYSIS, SPEC-PROSPECTING) | facets | `gis`, `library` |
+| Weather conditions (11.18) | facets on `catchment` then `site`; `stage` is the rain threshold | `library`, `rule` |
+| Vocabulary proposer (12.4) | a facet on `term` | `rule`, then `infer` |
+| Attribute `facet:` key (SPEC-UOD 8) | `presentation.filter` on the facet or attribute; the key is renamed `filter` | n/a |
+
+**Not facets.** Connectors and sources (they write raw), acquisition of originals (it writes raw),
+the registry's resolution of identity (one fixed algorithm, not a plug-in), publishing, the gate and
+checks. A facet never fetches an original itself; it asks for one through a candidate.
+
+### 24.5 What it simplifies
+
+- D143's ten abstractions become seven: **Connector, Source, Facet, Store, Job, Gate, Check**.
+  Stage component, Routine, Stream processor and Modelling product are all Facet.
+- One file format, one runner, one registry and one test harness in place of
+  `routines.yaml`, `streams.yaml`, `products.yaml`, `derivations.yaml` and the extraction facet
+  syntax. Those names survive only as values of a facet's `group`.
+- One place for budgets, memo keys, stamps, evals and run records, since the runner applies them.
+- The page is generated from `presentation`: a new facet brings its own filter, layer, card field
+  and dossier section, and nothing in `site/` is edited.
+- The package layout of 22.2 loses a level: `enrich/discover`, `enrich/streams` and `modelling`
+  become `facets/<group>/` holding executor modules; `facets/runner.py` is the generic runner.
+
+**What it costs, and the guard.** A single abstraction invites forcing things into it. The test of
+D146 applies: something is a facet only if it has declared inputs and outputs in the ontology and
+can be memoised per subject. The runner is built in EN1 with two facets, the two above, and the
+others are moved to it as their tasks come up; nothing already built is rewritten for its own sake.
+The names of 11.10 to 11.18 stay as the description of what the facets do.
+
+### 24.6 Quinten's feature hierarchy beside SPEC-MODEL
+
+Quinten planned a base `Feature` (id, source, name, alternate names, metadata) with typed kinds
+inheriting from it (mineral occurrence, mine site, mine shaft, tenement, drill hole, sample point,
+geological unit, structural feature), and facets attached universally, by type, or by condition.
+
+SPEC-MODEL covers the same ground differently and more fully: nine kinds (`site`, `working`,
+`activity`, `measure`, `party`, `tenure`, `document`, `place`, `term`), a statement table that gives
+every kind the same common fields with provenance and validity in place of inheritance, and typed
+relations between kinds. Groups are sites of type `MINE_GROUP` with `part_of` relations (D127).
+Quinten had no activities, measures, parties, documents or relations with evidence; AMA has.
+
+Still missing, or worth deciding:
+
+| Gap | Position |
+|---|---|
+| Drill holes, sample points, geological units, structures: cut in SPEC.md 12, now arriving as environmental sources (D142) | they stay harmonised datasets in `ama-environment`, not model kinds, until a facet needs a relation to one (a drill hole inside a site's model at L3). Then the kind is added with that facet. Decided at EV4 and MD6 |
+| A `catchment` subject, used by weather and hydrology | not a kind today; added as a `place` kind (`place_kind: catchment`) by EV2 |
+| Facets by condition | covered by `when` |
+| A group as a first-class kind | not needed: a site type with relations does it, and a facet takes `subject: group` by that type |
+| Attributes declared per kind, as Quinten's typed kinds had | SPEC-MODEL section 4 has them (`entity:` on each attribute); nothing to add |

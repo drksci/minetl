@@ -1,7 +1,7 @@
 # Backlog: the pipeline, the estate, enrichment and modelling
 
 One prioritised list for everything designed in [SPEC-PIPELINE.md](SPEC-PIPELINE.md) (decisions D91
-to D149). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
+to D151). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
 section 15.1 and the enrichment order in 15.3. [ROADMAP.md](../ROADMAP.md) stays the board for the
 whole project and points here for this work.
 
@@ -39,7 +39,7 @@ progress.** Nothing else has started.
 | 6 | S1.4b one-time import of the other eighteen sources | all nineteen sources in the edition, eighteen marked "not yet migrated" | 4, 5 | S | Sonnet medium | designed | hashes equal git's; data contract passes on a scratch edition |
 | 7 | S1.4c (VF1 first part) derived values and fill rates | fill-rate table in the status | 5 | M | Sonnet medium; Opus reviews rules | designed | rules tested and versioned; no source value overwritten |
 | 8 | S1.5 (PP6, PP7, PP8) the Job, lease, state, bootstrap, bundle on push; first public edition; weekly schedule; badge, Discussion | **the public dataset `drksci/ama`** with its viewer, badge and status | 4, 5, 6 | L | Sonnet medium; lead runs the first edition | designed | reach test; every config valid in the viewer; a second run does nothing |
-| 9 | S1.6 (PP8, PP9 site build) deploy Job to Cloudflare; token narrowed | **drksci.com built from the Hub edition**, with the edition id on the page | 8 | M | Sonnet medium | designed | preview equals the git-built site; measured minutes; no secret in logs |
+| 9 | S1.6 (PP8, PP9 site build) `ama deploy` with local `wrangler` (D150) | **drksci.com built from the Hub edition**, with the edition id on the page | 8 | M | Sonnet medium | designed | preview equals the git-built site; no new edition means one conditional request; no Cloudflare secret on the Hub |
 | 10 | S1.6b (TS1 first part) Irvinebank test and report page | **the first test report** on the preview site, linked from the status table | 8 | M | Sonnet medium; Opus designs the page | designed | three sites shown; everything not yet due listed as missing with its task |
 | 11 | S1.7 slice acceptance | two clean scheduled runs | 9, 10 | S | lead | designed | forced failure keeps last good; forced registry fall is `held`; cost in COSTS.md |
 
@@ -63,7 +63,7 @@ progress.** Nothing else has started.
 | # | Item | You will see | Depends on | Size | Tier | Status | Acceptance |
 |---|---|---|---|---|---|---|---|
 | 22 | EX1 the experiment and the exemplar set | a table per source: yield, precision, size, licence | research PR `claude/exp-irvinebank-yield` | M | lead; Sonnet medium assists | designed (can start once the research PR lands; needs no slice) | every figure marked measured or estimated; harvest order set |
-| 23 | EN1 framework: shapes, routine registry, budgets, search provider | a toy routine and stream end to end on one exemplar | 22, M-A | M | Opus high designs; Sonnet medium | designed | second run does nothing |
+| 23 | EN1 framework: the facet runner and schema (D151), budgets, AI layer, search provider | the workings and depth-backfill facets end to end on one exemplar | 22, M-A | M | Opus high designs; Sonnet medium | designed | second run does nothing |
 | 24 | DS1.a `gsq_report_search`, DS1.b `qdex_reference_follow` | **Vulcan's three reports found with no model**, in the report | 23 | M | Sonnet medium; lead reads terms | designed | yield and precision on the exemplars |
 | 25 | DS1.c `qld_abandoned_mines_layers`, DS1.d `tenement_history`, DS1.e `heritage_register`, DS1.f `ozmin_references` | a report section per routine | 23, 16 | M | Sonnet medium | designed | same |
 | 26 | ES2 imagery to `ama-imagery`; IM1 both LiDAR services at native resolution | **Vulcan's shafts visible** in the detail view | 8 | L | Opus high designs; Sonnet medium | designed | both services tried and recorded; bytes per site |
@@ -152,7 +152,8 @@ progress.** Nothing else has started.
 | Ontology automation | D112, D120 | 12.4 | 19, 37 | none |
 | Trove, link-only | D104, D108 | 11.7 | 33 | needs the optional `TROVE_API_KEY` from the owner |
 | Status badge and Discussion | D105 | 8.4 | 8 | whether the owner is notified of own-token comments is unverified |
-| Automatic deploy through Cloudflare | D106, D115, D117 | 7.5, 14 | 9 | build and upload inside a Job is unmeasured; the token's scope must be narrowed first |
+| Deploy from the owner's machine | D150, D117 | 14 | 9 | the site lags an edition while that machine is off (accepted) |
+| Facets as the one unit, weighed against Quinten | D151 | 24 | 23, then every enrichment and modelling item | sections 11.10 to 11.18 still use the older names; drill holes and structures are not model kinds yet |
 | 3D, paleo-surface, modelling | D137, D138 | 11.16 | 46 to 50 | none |
 | Adopt, not build | D139 | 11.17 | each modelling item | GitHub commit activity not checked; gauge services' terms unread |
 | Weather, not every site every day | D140, D141 | 11.18 | 38 to 40 | sites-per-day is an estimate until item 40 measures it |
