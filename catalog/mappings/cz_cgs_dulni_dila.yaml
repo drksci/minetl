@@ -1,0 +1,125 @@
+# Mapping STUB for cz_cgs_dulni_dila (catalog/sources/cz.yaml). Not executable: no harmonise code reads
+# minetl mappings yet. Slice S4 turns it into a real mapping in the format minetl adopts.
+# Every source field has a disposition and every value of the coded fields has a target, with an English
+# gloss. Values and counts: attribute-only statistics queries on the ArcGIS layer, 30,966 rows [T 2026-12-21].
+# Glosses are ours, from Czech mining usage; a Czech-reading reviewer checks them in S4 (marked [gloss]).
+#
+# `to:` an attribute of catalog/ontology/attributes.yaml, `unmapped` (kept in source/ only), or
+# `proposed:<name>` (catalog/ontology/proposed/global-sources.yaml).
+source_id: cz_cgs_dulni_dila
+status: stub
+entity: feature
+defaults: {lang: cs}
+fields:
+  objectid:           {to: unmapped, why: "system id"}
+  id_dd:              {to: native_id, note: "integer, publisher's register number of the working"}
+  id_sdd:             {to: unmapped, why: "id in the notified-workings subset; filled on 3,184 rows; kept as an alias key"}
+  cislo_oznameni:     {to: proposed:external_ref, note: "notification number (číslo oznámení) under the mining act"}
+  nazev_dila:         {to: proposed:feature_name, note: "name of the working (název díla), Czech with diacritics, filled on every row; keep original and folded form, F2"}
+  kategorie_dila:     {to: legal_category, op: map, map: kategorie_dila, also: [working_status], note: "a legal category under the mining act, not a physical condition: F10"}
+  druh_dila:          {to: feature_type, op: map, map: druh_dila, also: [feature_type_raw]}
+  profil_dila:        {to: proposed:opening_profile, op: map, map: profil_dila}
+  rozmery_usti:       {to: proposed:opening_dimensions, note: "collar size as text: '9' (one dimension, 9,951 rows) or '9x9' (two, 4,064 rows); unit not stated, metres assumed [U]"}
+  hloubka_delka_dila: {to: [depth_m, length_m], op: "by druh_dila: vertical types (Jáma, Šachtice, Komín, Vrt) to depth_m; inclined or horizontal (Štola, Úpadnice) to length_m; others to proposed:extent_m", note: "one field meaning depth or length by type: F11. Filled on 20,512 rows"}
+  ukonceni_provozu:   {to: proposed:end_of_operation, op: map, map: ukonceni_provozu, note: "an open-ended period, not a year: F8"}
+  oznameno_rok:       {to: proposed:observed_on, note: "year the working was notified to the register"}
+  surovina:           {to: commodity_codes, op: map, map: surovina, also: [commodities_raw]}
+  spravce:            {to: proposed:party, note: "custodian (správce) with company number (IČ). 'Není znám' = not known, 'Neexistuje' = none exists, 'Nerelevantní' = not relevant. Some custodians are sole traders named as people: withheld from public views by the personal-data rule, as WA owners are (SPEC-INGEST 14)"}
+  y_sour:             {to: unmapped, why: "S-JTSK Y, west-east, positive (434,367 to 897,556) = -x of the EPSG:5514 geometry; used only by the axis check, F1"}
+  x_sour:             {to: unmapped, why: "S-JTSK X, south-north, positive (938,353 to 1,218,001) = -y of the geometry; filled on 30,911 rows; axis check only, F1"}
+  z_sour:             {to: proposed:elevation_m, null_values: [0], note: "collar elevation; vertical datum presumably Bpv (Baltic, after adjustment) [U]; filled on 25,348 rows; range 0 to 9,130 m, so 0 is null and values above about 1,610 m are deprecated with a reason, F19"}
+  katastr_nazev:      {to: proposed:place_path, note: "cadastral territory (katastrální území) name: a place below the municipality"}
+  katastr_cislo:      {to: proposed:place_path, note: "its national code: the key to join the place"}
+  okres_nazev:        {to: proposed:place_path, note: "district (okres)"}
+  kraj_nazev:         {to: admin1, op: "lookup Czech region name to ISO 3166-2 (CZ-10 to CZ-80); 14 regions, every row filled"}
+  mapa_zm50:          {to: unmapped, why: "1:50,000 map sheet number; derivable from position"}
+  cis_podd_uzemi:     {to: proposed:within_area, note: "number of the undermined area (cz_cgs_poddolovana_uzemi.id_sur_pod); filled on 20,526 rows: a publisher join, F12"}
+  sidlo_obu:          {to: proposed:party, note: "seat of the regional mining authority (obvodní báňský úřad): role regulator"}
+  signatury:          {to: proposed:document_refs, note: "Geofond archive signatures of reports about the working; filled on 15,549 rows. The document index for discovery facets"}
+  datum_zmen:         {to: proposed:record_modified, note: "date the record last changed; filled on 16,630 rows"}
+  shape:              {to: position, note: "point in EPSG:5514"}
+constants:
+  country: CZ
+  coord_crs_src: EPSG:5514
+maps:
+  druh_dila:   # kind of working -> working_type
+    "Vrt":       {term: DRILLHOLE, match: exact, gloss: borehole, n: 9890}
+    "Jáma":      {term: SHAFT, match: exact, gloss: "shaft (a main, hoisting-size shaft)", n: 9238}
+    "Štola":     {term: ADIT, match: exact, gloss: adit, n: 4448}
+    "Jiné":      {term: OTHER, match: exact, gloss: other, n: 3422}
+    "Šachtice":  {term: proposed:SHALLOW_SHAFT, match: exact, gloss: "small shallow shaft, usually exploratory, without hoisting gear", n: 1589}
+    "Komín":     {term: RAISE, match: close, gloss: "raise (literally chimney), here one holed through to surface", n: 947}
+    "Propad":    {term: SUBSIDENCE, match: exact, gloss: "collapse, crown hole", n: 603}
+    "Úpadnice":  {term: INCLINE, match: close, gloss: "inclined drift driven down from surface (often coal)", n: 452}
+    "Pinka":     {term: proposed:PINGE, match: exact, gloss: "pinge: surface depression over an old collapsed shaft or shallow working (German Pinge)", n: 232}
+    "Dobývka":   {term: OPEN_STOPE, match: close, gloss: "old extraction cavity open to surface", n: 143}
+  kategorie_dila:   # register category -> legal_category, and working_status where it follows
+    "Neurčeno":                       {legal_category: UNDETERMINED, working_status: UNKNOWN, gloss: "not determined", n: 11035}
+    "Opuštěné důlní dílo":            {legal_category: ABANDONED_WORKING, working_status: ABANDONED, gloss: "abandoned mine working (a legal successor exists or the state is liable)", n: 10624}
+    "Důlní dílo provozované":         {legal_category: OPERATED_WORKING, working_status: ACTIVE, gloss: "operated mine working", n: 4923}
+    "Staré důlní dílo":               {legal_category: OLD_WORKING, working_status: ABANDONED, gloss: "old mine working: no owner or legal successor exists or is known (mining act)", n: 2015}
+    "Opuštěné průzkumné důlní dílo":  {legal_category: ABANDONED_EXPLORATION_WORKING, working_status: ABANDONED, purpose: exploration, gloss: "abandoned exploration working", n: 1596}
+    "Není důlní dílo":                {legal_category: NOT_A_WORKING, working_status: OTHER, gloss: "not a mine working (registered, then found not to be one): keep, exclude from default views", n: 756}
+    "Dosud neurčeno":                 {legal_category: UNDETERMINED, working_status: UNKNOWN, gloss: "not yet determined", n: 17}
+  profil_dila:   # cross-section of the opening -> proposed:opening_profile
+    "Kruhový":     {term: CIRCULAR, gloss: circular, n: 11843}
+    "Nezjištěný":  {term: UNKNOWN, gloss: "not determined", n: 7964}
+    "Obdélníkový": {term: RECTANGULAR, gloss: rectangular, n: 3854}
+    "Jiný":        {term: OTHER, gloss: other, n: 1613}
+    "Neuveden":    {term: UNKNOWN, gloss: "not stated", n: 997}
+    "Oválný":      {term: OVAL, gloss: oval, n: 644}
+    "Čtvercový":   {term: SQUARE, gloss: square, n: 609}
+  ukonceni_provozu:   # end of operation -> proposed:end_of_operation (a bounded period) and mining_era by derivation
+    "do 16. století":  {to_year: 1600, precision: century, gloss: "by the end of the 16th century", n: 537}
+    "do 18. století":  {to_year: 1800, precision: century, gloss: "by the end of the 18th century", n: 959}
+    "do 19. století":  {to_year: 1900, precision: century, gloss: "by the end of the 19th century", n: 4847}
+    "před r. 1945":    {to_year: 1945, precision: bound, gloss: "before 1945", n: 3392}
+    "po r. 1945":      {from_year: 1945, precision: bound, gloss: "after 1945", n: 5186}
+    "před i po 1945":  {from_year: null, to_year: null, spans: 1945, precision: bound, gloss: "both before and after 1945", n: 249}
+    "neznámé":         {unknown: true, gloss: unknown, n: 4576}
+  surovina:   # commodity, Czech register names -> commodity codes (catalog/ontology/commodity.yaml)
+    "Radioaktivní suroviny":         {codes: [U], match: broad, gloss: "radioactive raw materials (uranium)", n: 11930}
+    "Polymetalické rudy":            {codes: [proposed:POLYMETALLIC], match: exact, gloss: "polymetallic ores (Pb-Zn-Ag-Cu)", n: 3636}
+    "Uhlí černé":                    {codes: [COAL], coal_rank: proposed:BLACK, gloss: "black (hard) coal", n: 3177}
+    "Uhlí hnědé":                    {codes: [COAL], coal_rank: proposed:BROWN, gloss: "brown coal", n: 2780}
+    "Železné rudy":                  {codes: [FE], gloss: "iron ores", n: 2236}
+    "Zlatonosná ruda":               {codes: [AU], gloss: "gold-bearing ore", n: 1344}
+    "Cín-wolframová ruda":           {codes: [SN, W], gloss: "tin-tungsten ore", n: 897}
+    "Niklová ruda":                  {codes: [NI], gloss: "nickel ore", n: 887}
+    "Grafit":                        {codes: [GR], gloss: graphite, n: 550}
+    "Živcové suroviny":              {codes: [FLSP], gloss: "feldspar raw materials", n: 523}
+    "Lignit":                        {codes: [COAL], coal_rank: proposed:LIGNITE, gloss: lignite, n: 321}
+    "Měděná ruda":                   {codes: [CU], gloss: "copper ore", n: 318}
+    "Jíly":                          {codes: [CLAY], gloss: clays, n: 295}
+    "Fluorit-barytová surovina":     {codes: [FLUOR, BARITE], gloss: "fluorite-baryte raw material", n: 261}
+    "Kámen pro hrubou a ušlechtilou kamenickou výrobu": {codes: [DIMSTONE], gloss: "stone for rough and fine masonry (dimension stone)", n: 251}
+    "Ropa":                          {codes: [OIL], gloss: "crude oil", n: 237}
+    "Kaolin":                        {codes: [KAOL], gloss: kaolin, n: 122}
+    "Vápenec":                       {codes: [LIME], gloss: limestone, n: 118}
+    "Bituminózní břidlice (jílovec)": {codes: [SHALE], gloss: "bituminous shale (claystone)", n: 116}
+    "Pyrit":                         {codes: [proposed:PYRITE], gloss: pyrite, n: 101}
+    "Stavební kámen":                {codes: [STONE], gloss: "building stone (aggregate)", n: 67}
+    "neuvedeno":                     {codes: [UNKNOWN], gloss: "not stated", n: 48}
+    "Křemenné suroviny":             {codes: [QTZ], gloss: "quartz raw materials", n: 44}
+    "Antimonová ruda":               {codes: [SB], gloss: "antimony ore", n: 44}
+    "Písky sklářské a slévárenské":  {codes: [SILICA], gloss: "glass and foundry sands", n: 32}
+    "Dolomit":                       {codes: [DOLO], gloss: dolomite, n: 27}
+    "Manganová ruda":                {codes: [MN], gloss: "manganese ore", n: 21}
+    "Wolframová ruda":               {codes: [W], gloss: "tungsten ore", n: 19}
+    "Štěrkopísky":                   {codes: [SAND, GRAVEL], gloss: "sand-gravels", n: 16}
+    "Slída":                         {codes: [MICA], gloss: mica, n: 15}
+    "surovina neznámá":              {codes: [UNKNOWN], gloss: "commodity unknown", n: 15}
+    "Neuvedeno":                     {codes: [UNKNOWN], gloss: "not stated (capitalised variant)", n: 14}
+    "Sádrovec":                      {codes: [GYPS], gloss: gypsum, n: 14}
+    "Cihlářská surovina":            {codes: [CLAY], match: broad, gloss: "brick-making raw material", n: 11}
+    "Rtuťnatá ruda":                 {codes: [HG], gloss: "mercury ore", n: 8}
+    "Polodrahokamy":                 {codes: [GEMS], match: broad, gloss: "semi-precious stones", n: 8}
+    "Azbestová hornina":             {codes: [ASBESTOS], gloss: "asbestos rock", n: 5}
+    "Lithiová ruda":                 {codes: [LI], gloss: "lithium ore", n: 5}
+    "Křemenná surovina pro speciální skla": {codes: [QTZ], gloss: "quartz for special glass", n: 3}
+    "Diatomity":                     {codes: [DIATO], gloss: diatomite, n: 3}
+    "Magnezit":                      {codes: [MAGNESITE], gloss: magnesite, n: 3}
+    "Minerální barviva":             {codes: [OCHRE], match: broad, gloss: "mineral pigments", n: 2}
+    "Hliníkové suroviny":            {codes: [AL], match: broad, gloss: "aluminium raw materials", n: 2}
+    "Náhrady živců":                 {codes: [FLSP], match: close, gloss: "feldspar substitutes", n: 1}
+    "Zemní plyn":                    {codes: [GAS], gloss: "natural gas", n: 1}
