@@ -12,12 +12,14 @@ Needs the `hub` dependency group (`uv sync --group hub`).
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import sys
 
 from .. import config
 
 LOCAL = config.ROOT / "evidence"
+DEFAULT_BUCKET = "drksci/ama-evidence"  # override with AMA_EVIDENCE_BUCKET
 CHUNK = 100  # files per call (Hub guidance: under 100 files per commit)
 
 
@@ -52,6 +54,40 @@ def pull(bucket: str, prefixes: list[str], root: pathlib.Path = LOCAL) -> int:
     for i in range(0, len(files), CHUNK):
         download_bucket_files(bucket, files=files[i: i + CHUNK])
     return len(files)
+
+
+def pull_paths(bucket: str, paths: list[str], root: pathlib.Path = LOCAL) -> int:
+    """Download exactly these object paths (relative to the bucket root) that are not already under `root`.
+    A path the bucket does not hold is an error. Returns how many were downloaded."""
+    from huggingface_hub import download_bucket_files
+    files = []
+    for path in sorted(set(paths)):
+        dest = root / path
+        if not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            files.append((path, str(dest)))
+    for i in range(0, len(files), CHUNK):
+        download_bucket_files(bucket, files=files[i: i + CHUNK], raise_on_missing_files=True)
+    return len(files)
+
+
+def bucket_id() -> str:
+    """The evidence bucket: `AMA_EVIDENCE_BUCKET`, else the project's bucket."""
+    return os.environ.get("AMA_EVIDENCE_BUCKET") or DEFAULT_BUCKET
+
+
+def token_available() -> tuple[bool, str]:
+    """(True, "") when `huggingface_hub` is installed and a token is configured (HF_TOKEN or a saved login);
+    otherwise (False, why). The token itself is never read into this program's output."""
+    try:
+        from huggingface_hub import get_token
+    except ImportError:
+        return False, "huggingface_hub is not installed (uv sync --group hub)"
+    try:
+        ok = bool(get_token())
+    except Exception as e:  # noqa: BLE001 - an OIDC exchange that fails is reported, not raised
+        return False, f"no usable Hugging Face token ({type(e).__name__})"
+    return (True, "") if ok else (False, "no Hugging Face token (set HF_TOKEN)")
 
 
 def held_paths(bucket: str) -> list[str]:
