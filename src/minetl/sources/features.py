@@ -27,7 +27,7 @@ from __future__ import annotations
 # (pyarrow ships partial types)
 import re
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, cast
 
@@ -40,7 +40,7 @@ from minetl.sources.harmonise import Tracker, _term, as_text, as_year, clean  # 
 
 Spec = dict[str, Any]
 LINK_METHODS = {"ref": "key"}  # the mapping's `link_rule` to the method recorded: a publisher's own identifier
-GEOMETRY_COLUMNS = ("geometry_x", "geometry_y", "geometry_wkb")
+GEOMETRY_COLUMNS = ("geometry_wkb",)
 LEAD = ("feature_uid", "source_id", "source_table", "source_row", "native_id", "row_kind", "namespace", "subject_key")
 LINK_SCHEMA = pa.schema(
     [
@@ -66,7 +66,7 @@ class TargetIndex:
     def __init__(self) -> None:
         self._keys: dict[tuple[str, str], dict[str, int]] = {}
 
-    def add(self, kind: str, namespace: str, keys: list[str | None]) -> None:
+    def add(self, kind: str, namespace: str, keys: Sequence[str | None]) -> None:
         held = self._keys.setdefault((kind, namespace), {})
         for key in keys:
             if key is not None:
@@ -128,6 +128,7 @@ def harmonise_features(
 ) -> FeatureResult:
     """`layers` maps a mapping table name to the source table that holds its rows."""
     defaults = cast("Spec", mapping.get("defaults") or {})
+    crosswalks = cast("dict[str, str]", mapping.get("crosswalks") or {})  # a local name to a crosswalk's file stem
     zero_is_null = set(cast("list[str]", defaults.get("zero_is_null") or []))
     tracker = Tracker()
     namespace_of = {
@@ -146,22 +147,20 @@ def harmonise_features(
         namespace = cast("str", row_spec.get("namespace") or source_id)
         columns = cast("dict[str, Spec]", spec.get("columns") or {})
         table = layers[name]
-        rows = cast("list[dict[str, Any]]", table.to_pylist())
+        rows: list[dict[str, Any]] = table.to_pylist()
         geometry_present = [c for c in GEOMETRY_COLUMNS if c in table.column_names]
         oid = _object_id(table, columns)
         result.rows[name] += len(rows)
         represents = next(
-            (cast("Spec", c).get("represents") for c in columns.values() if isinstance(c, dict) and c.get("geometry")),
+            (c.get("represents") for c in columns.values() if c.get("geometry")),
             None,
         )
         for row in rows:
             native = next(
-                (as_text(row.get(c)) for c, s in columns.items() if cast("Spec", s).get("key") == "native_id"),
+                (as_text(row.get(c)) for c, s in columns.items() if s.get("key") == "native_id"),
                 None,
             )
-            subject = next(
-                (as_text(row.get(c)) for c, s in columns.items() if cast("Spec", s).get("key") == "subject"), None
-            )
+            subject = next((as_text(row.get(c)) for c, s in columns.items() if s.get("key") == "subject"), None)
             if native is None and row_spec.get("key"):
                 native = as_text(row.get(cast("list[str]", row_spec["key"])[0]))
             row_id = oid(row)
@@ -184,9 +183,9 @@ def harmonise_features(
                 value = clean(row.get(column))
                 if column in zero_is_null and value in (0, 0.0):
                     value = None
-                _column(record, column, cspec, value, vocabs, tracker)
+                _column(record, column, cspec, value, vocabs, tracker, crosswalks)
                 if "relate" in cspec:
-                    _relate(links, result, record, row, column, cast("Spec", cspec["relate"]))
+                    _relate(links, result, record, row, column, cast("Spec", cspec["relate"]), value)
             if kind == "statements":
                 _subject_link(links, record, row_spec, mapping, namespace_of)
             out.append(record)
@@ -201,14 +200,20 @@ def harmonise_features(
 
 def _object_id(table: pa.Table, columns: Mapping[str, Spec]) -> Any:
     named = next(
-        (c for c, s in columns.items() if cast("Spec", s).get("exclude", {}).get("reason") == "system_id"), None
+        (c for c, s in columns.items() if cast("Spec", s.get("exclude") or {}).get("reason") == "system_id"), None
     )
     column = named if named in table.column_names else "objectid"
     return lambda row: row.get(column)
 
 
 def _column(
-    record: dict[str, Any], column: str, spec: Spec, value: object, vocabs: Vocabularies, tracker: Tracker
+    record: dict[str, Any],
+    column: str,
+    spec: Spec,
+    value: object,
+    vocabs: Vocabularies,
+    tracker: Tracker,
+    crosswalks: Mapping[str, str],
 ) -> None:
     targets = _targets(spec)
     if not targets or spec.get("geometry"):
@@ -216,7 +221,7 @@ def _column(
     first, rest = targets[0], targets[1:]
     term = cast("Spec", spec.get("term") or {})
     if (stem := spec.get("crosswalk")) is not None:
-        match, raw = _term(vocabs, tracker, cast("str", stem), None, value)
+        match, raw = _term(vocabs, tracker, crosswalks.get(cast("str", stem), cast("str", stem)), None, value)
         record[first] = match.code if match else None
         record[f"{first}_raw"] = raw
         record[f"{first}_match"] = match.predicate if match else ("unmapped" if raw is not None else None)
@@ -239,8 +244,9 @@ def _relate(
     row: Mapping[str, Any],
     column: str,
     rel: Spec,
+    value: object,
 ) -> None:
-    value = clean(row.get(column))
+    """`value` is the cell after the mapping's nulls (`null_values`, `zero_is_null`)."""
     relation = cast("str", rel["relation"])
     if value is None or value in cast("list[Any]", rel.get("null_values") or []):
         result.unlinked[relation] += 1
@@ -323,14 +329,12 @@ def _features_table(rows: list[dict[str, Any]]) -> pa.Table:
     order = [*LEAD, *names]
     arrays: list[pa.Array] = []
     for column in order:
-        values = [r.get(column) for r in rows]
+        values: list[object] = [r.get(column) for r in rows]
         arrays.append(pa.array(values, type=_type(column, values)))
     return pa.Table.from_arrays(arrays, names=order)
 
 
 def _type(column: str, values: list[object]) -> pa.DataType:
-    if column in ("geometry_x", "geometry_y"):
-        return pa.float64()
     if column == "geometry_wkb":
         return pa.binary()
     if column == "source_row":
@@ -352,13 +356,15 @@ def join_index(mapping: Spec, features: pa.Table, index: TargetIndex) -> None:
         mapped = _targets(cast("Spec", cast("Spec", spec.get("columns") or {}).get(column) or {}))
         if not namespace or not mapped or mapped[0] not in features.column_names:
             continue
-        here = features.filter(pc.equal(features["source_table"], name))  # pyright: ignore[reportAttributeAccessIssue]
-        index.add("working", f"{namespace}.{column}", cast("list[str | None]", here[mapped[0]].to_pylist()))
+        if index.holds("working", f"{namespace}.{column}"):
+            continue  # another join already named this column
+        here = features.filter(pc.field("source_table") == name)
+        index.add("working", f"{namespace}.{column}", here[mapped[0]].to_pylist())
 
 
 def resolve_links(links: pa.Table, index: TargetIndex) -> pa.Table:
     """The links with `status` set from what `index` holds; a kind nothing is held for stays `unchecked`."""
-    rows = cast("list[dict[str, Any]]", links.to_pylist())
+    rows: list[dict[str, Any]] = links.to_pylist()
     for row in rows:
         kind, namespace, key = row["target_kind"], row["target_namespace"], row["target_key"]
         if key is None or not index.holds(kind, namespace):

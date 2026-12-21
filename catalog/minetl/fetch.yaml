@@ -1,0 +1,4 @@
+# How bytes arrive (PLATFORM 3.2, D83). Every connector fetches through the one HTTP client; the last rung of the access
+# ladder is a pinned copy in the staging store, by SHA-256 (`options.staged` in a source entry).
+# Where pinned copies captured before minetl existed are read from, once, to be staged. Read-only; never written.
+evidence_bucket: drksci/ama-evidence

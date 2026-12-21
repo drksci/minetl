@@ -23,7 +23,7 @@ def _catalog(root: Path) -> Path:
     (root / "sources").mkdir(parents=True)
     (root / "sources" / "au.yaml").write_text(
         f"{SOURCE}:\n  kind: arcgis\n  url: {LAYER_URL}\n  country: AU\n  native_id: site_no\n"
-        "  page_size: 2\n  crs: 'EPSG:4283'\n  cadence: weekly\n"
+        "  options: {page_size: 2}\n  crs: 'EPSG:4283'\n  cadence: weekly\n"
     )
     (root / "countries.yaml").write_text("AU:\n  bbox: [96.0, -55.0, 168.0, -8.0]\n")
     return root
@@ -71,7 +71,7 @@ def test_first_run_writes_the_source_layer_and_a_run_record(world: World) -> Non
     record = world.run()
     status = _only(record)
     assert (record.outcome, status.state, status.rows, status.reported_rows) == (Outcome.OK, SourceState.OK, 6, 6)
-    assert status.fields == 11  # nine attributes, geometry_x and geometry_y
+    assert status.fields == 10  # nine attributes and the geometry
     assert world.fake.page_calls == [(0, 2), (2, 2), (4, 2)]
     table = pq.read_table(world.parquet)  # pyright: ignore[reportUnknownMemberType]
     oids = cast("list[int]", table["objectid"].to_pylist())

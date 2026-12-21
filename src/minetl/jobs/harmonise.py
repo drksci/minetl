@@ -36,7 +36,7 @@ import yaml
 from cocoindex.connectors import localfs
 
 from minetl.checks.harmonise import HarmoniseInputs, run_harmonise_checks
-from minetl.core.arrow import distinct_strings, parquet_metadata, read_parquet, where_equal
+from minetl.core.arrow import distinct_strings, parquet_bytes, parquet_metadata, read_parquet, where_equal
 from minetl.core.errors import ChangedShapeError, QuarantinedError
 from minetl.core.ids import Kind, Urn
 from minetl.core.status import Finding, Level, Outcome
@@ -50,7 +50,7 @@ from minetl.sources.harmonise import (
     harmonise_database,
     harmonise_service,
 )
-from minetl.sources.statements import STATEMENT_SCHEMA, parquet_bytes
+from minetl.sources.statements import STATEMENT_ROW_GROUP, STATEMENT_SCHEMA
 
 HARMONISE_VERSION = 1  # bump on any behaviour change here or in the interpreters: it is part of every memo key
 SERVICE = "au_qld_minocc"
@@ -226,7 +226,7 @@ def harmonise_source(
             result = harmonise_database(tables, mapping, source_id=source_id, retrieved_at=retrieved_at, vocabs=vocabs)
             for cov in result.coverage:
                 _absent_from_table(cov, tables[cov.table], mapping)
-    data = parquet_bytes(result.statements, _metadata(source_id, mapping_digest))
+    data = parquet_bytes(result.statements, _metadata(source_id, mapping_digest), row_group_size=STATEMENT_ROW_GROUP)
     coverage = _coverage_json(result)
     stale = cache.parent
     cache.mkdir(parents=True, exist_ok=True)
@@ -281,7 +281,9 @@ def _quarantine(services: Services, files: dict[str, bytes], findings: list[Find
 
 def _table_bytes(table: pa.Table, source: str) -> bytes:
     return parquet_bytes(
-        table, {"minetl.layer": "registry", "minetl.harmonise_version": str(HARMONISE_VERSION), "minetl.for": source}
+        table,
+        {"minetl.layer": "registry", "minetl.harmonise_version": str(HARMONISE_VERSION), "minetl.for": source},
+        row_group_size=STATEMENT_ROW_GROUP,
     )
 
 

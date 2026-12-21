@@ -1,12 +1,11 @@
-"""ArcGIS query pages to the `source/` table, and the table to deterministic Parquet bytes.
+"""ArcGIS query pages to the `source/` table (the `decode` of the `arcgis` connector).
 
 The `source/` layer keeps what the publisher served: every attribute under its own name, typed from the
 layer's own field list, nothing renamed, mapped or dropped. Two things are not "as served" and both are
 lossless: a date arrives as milliseconds since the epoch and is stored as a UTC timestamp of the same
-instant, and a point's `x` and `y` become the columns `geometry_x` and `geometry_y`. A polygon layer's geometry
-becomes one WKB column, `geometry_wkb` (Esri rings regrouped into polygons and holes by their winding, no repair,
-no simplification, no reprojection beyond what the request asked for). A row the server gave no geometry for
-(a gappy layer) has nulls there, never a guessed position.
+instant, and geometry becomes the one column `geometry_wkb` whatever its type (a point as WKB; Esri rings regrouped
+into polygons and holes by their winding; no repair, no simplification, no reprojection beyond what the request
+asked for). A row the server gave no geometry for (a gappy layer) has null there, never a guessed position.
 
 Rows are sorted by object id, the schema comes from the layer's metadata and not from the data, and the file
 carries no clock, so identical input gives identical bytes (checked by hash in the tests and on the live run).
@@ -18,21 +17,17 @@ from __future__ import annotations
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
 # (shapely and pyarrow ship partial types)
 import base64
-import io
 import json
 from collections.abc import Callable, Iterable
 from typing import Any, cast
 
 import pyarrow as pa
-import pyarrow.parquet as pq
 import shapely
-from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry import MultiPolygon, Point, Polygon
 
-from minetl.connectors.arcgis import LayerField, LayerInfo
+from minetl.connectors.arcgis_layer import LayerField, LayerInfo
 from minetl.core.errors import ChangedShapeError
 
-GEOMETRY_X = "geometry_x"
-GEOMETRY_Y = "geometry_y"
 GEOMETRY_WKB = "geometry_wkb"
 POINT = "esriGeometryPoint"
 POLYGON = "esriGeometryPolygon"
@@ -69,9 +64,7 @@ def arrow_schema(layer: LayerInfo) -> pa.Schema:
         if field.type not in _ARROW:
             raise ChangedShapeError(f"field {field.name} has type {field.type}, which the arcgis table does not read")
         columns.append(pa.field(field.name, _ARROW[field.type]))
-    if layer.geometry_type == POINT:
-        columns += [pa.field(GEOMETRY_X, pa.float64()), pa.field(GEOMETRY_Y, pa.float64())]
-    elif layer.geometry_type == POLYGON:
+    if layer.geometry_type is not None:
         columns.append(pa.field(GEOMETRY_WKB, pa.binary()))
     return pa.schema(columns)
 
@@ -92,6 +85,13 @@ def _number(value: object) -> float | None:
     return None
 
 
+def _wkb(geometry_type: str | None, geometry: dict[str, Any]) -> bytes | None:
+    if geometry_type == POINT:
+        x, y = _number(geometry.get("x")), _number(geometry.get("y"))
+        return None if x is None or y is None else bytes(shapely.to_wkb(Point(x, y), byte_order=1))
+    return polygon_wkb(geometry.get("rings"))
+
+
 def polygon_wkb(rings: object) -> bytes | None:
     """The WKB of an Esri polygon (`rings`): clockwise rings are shells, counter-clockwise rings are holes, each hole
     goes to the shell that contains it. None when the server gave no rings. The shapes are kept as published, so an
@@ -105,7 +105,10 @@ def polygon_wkb(rings: object) -> bytes | None:
         if len(coords) < 4:
             raise ChangedShapeError("a polygon ring has fewer than four points")
         line = shapely.LinearRing(coords)
-        (holes if line.is_ccw else shells).append(line if line.is_ccw else Polygon(line))
+        if line.is_ccw:
+            holes.append(line)
+        else:
+            shells.append(Polygon(line))
     if not shells:
         raise ChangedShapeError("a polygon has holes and no outer ring")
     parts = [(shell, []) for shell in shells]
@@ -115,7 +118,7 @@ def polygon_wkb(rings: object) -> bytes | None:
         parts[home][1].append(hole)
     polygons = [Polygon(shell.exterior, inner) for shell, inner in parts]
     shape = polygons[0] if len(polygons) == 1 else MultiPolygon(polygons)
-    return bytes(shapely.to_wkb(shape))
+    return bytes(shapely.to_wkb(shape, byte_order=1))
 
 
 def build_table(layer: LayerInfo, bodies: Iterable[bytes], geometry_bodies: Iterable[bytes] = ()) -> pa.Table:
@@ -157,31 +160,9 @@ def build_table(layer: LayerInfo, bodies: Iterable[bytes], geometry_bodies: Iter
         for field in fields:
             value = attributes.get(field.name)
             columns[field.name].append(base64.b64decode(value) if field.type == _BLOB and value is not None else value)
-        if GEOMETRY_X in columns:
-            columns[GEOMETRY_X].append(_number(geometry.get("x")))
-            columns[GEOMETRY_Y].append(_number(geometry.get("y")))
         if GEOMETRY_WKB in columns:
-            columns[GEOMETRY_WKB].append(polygon_wkb(geometry.get("rings")))
+            columns[GEOMETRY_WKB].append(_wkb(layer.geometry_type, geometry))
     try:
         return pa.Table.from_arrays([pa.array(columns[f.name], type=f.type) for f in schema], schema=schema)
     except (pa.ArrowInvalid, pa.ArrowTypeError, OverflowError) as exc:
         raise ChangedShapeError(f"a value does not fit its declared column type: {exc}") from None
-
-
-def parquet_bytes(table: pa.Table, metadata: dict[str, str]) -> bytes:
-    """Deterministic Parquet: fixed codec, row-group size and version, no clock, schema metadata sorted."""
-    table = table.replace_schema_metadata({k: metadata[k] for k in sorted(metadata)})
-    sink = io.BytesIO()
-    pq.write_table(  # pyright: ignore[reportUnknownMemberType]
-        table,
-        sink,
-        compression="zstd",
-        compression_level=9,
-        row_group_size=50_000,
-        version="2.6",
-        data_page_version="2.0",
-        use_dictionary=True,
-        write_statistics=True,
-        store_schema=True,  # keeps the key-value metadata and the UTC timestamps; the blob is deterministic,
-    )
-    return sink.getvalue()

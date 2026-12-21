@@ -7,14 +7,14 @@ it was read makes the Hub answer 412, which becomes `StoreConflictError`: never 
 from __future__ import annotations
 
 import tempfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
 from huggingface_hub import CommitOperationAdd, CommitOperationDelete
 from huggingface_hub.errors import EntryNotFoundError, HfHubHTTPError, RevisionNotFoundError
 
-from minetl.core.errors import StoreConflictError, TransientError, UpstreamError
+from minetl.core.errors import StoreConflictError, TransientError
 from minetl.core.remote import Refs, RemoteFile
 
 MAIN = "main"
@@ -131,19 +131,45 @@ class HfRepo:
 
 
 class HfBucket:
-    """One Hugging Face bucket as a `connectors.ports.BucketReader`. `api` is a `huggingface_hub.HfApi` or a double."""
+    """One Hugging Face bucket as a `core.objects.ObjectStore`. `api` is a `huggingface_hub.HfApi` or a double."""
 
     def __init__(self, api: Any, bucket_id: str) -> None:
         self._api = api
         self.bucket_id = bucket_id
 
-    def download(self, path: str, dest: Path) -> None:
+    def get(self, path: str) -> bytes | None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "file"
+            try:
+                self._api.download_bucket_files(self.bucket_id, [(path, dest)], raise_on_missing_files=True)
+            except EntryNotFoundError:
+                return None
+            except HfHubHTTPError as exc:
+                raise _hub_error(self.bucket_id, "a download", exc) from exc
+            return dest.read_bytes() if dest.is_file() else None
+
+    def exists(self, path: str) -> bool:
+        return any(True for _ in self._api.get_bucket_paths_info(self.bucket_id, [path]))
+
+    def put(self, path: str, data: bytes, *, overwrite: bool = False) -> None:
+        if not overwrite:
+            held = self.get(path)
+            if held == data:
+                return
+            if held is not None:
+                raise StoreConflictError(f"{self.bucket_id}/{path} already holds different bytes")
         try:
-            self._api.download_bucket_files(self.bucket_id, [(path, dest)], raise_on_missing_files=True)
-        except EntryNotFoundError as exc:
-            raise UpstreamError(f"{self.bucket_id} has no file {path}", status=404) from exc
+            self._api.batch_bucket_files(self.bucket_id, add=[(data, path)])
         except HfHubHTTPError as exc:
-            status = getattr(exc.response, "status_code", None)
-            if status is not None and (status >= 500 or status == 429):
-                raise TransientError(f"{self.bucket_id}: Hub answered {status} to a download") from exc
-            raise
+            raise _hub_error(self.bucket_id, "an upload", exc) from exc
+
+    def list(self, prefix: str = "") -> Iterator[str]:
+        found = self._api.list_bucket_tree(self.bucket_id, prefix=prefix or None, recursive=True)
+        yield from sorted(f.path for f in found if hasattr(f, "size"))
+
+
+def _hub_error(bucket: str, what: str, exc: HfHubHTTPError) -> Exception:
+    status = getattr(exc.response, "status_code", None)
+    if status is not None and (status >= 500 or status == 429):
+        return TransientError(f"{bucket}: Hub answered {status} to {what}")
+    return exc

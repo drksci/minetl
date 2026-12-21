@@ -4,13 +4,12 @@ Writes, for every source named, `harmonised/<source_id>/features.parquet` and `h
 (`sources/features.py`). Which mapping a source uses is its catalogue entry's `mapping`; where a link's site is looked
 up is `catalog/minetl/targets.yaml`. Nothing here names a source: a new feature source is an entry and a mapping.
 
-Deterministic and idempotent: the same inputs give the same bytes, and a file whose bytes are unchanged is not rewritten.
+Deterministic and idempotent: the same inputs give the same bytes, and an unchanged file is not rewritten.
 """
 
 from __future__ import annotations
 
 import hashlib
-import json
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,13 +18,12 @@ from typing import Any, cast
 import pyarrow as pa
 import yaml
 
-from minetl.core.arrow import distinct_strings, read_parquet
+from minetl.core.arrow import distinct_strings, parquet_bytes, read_parquet
 from minetl.core.errors import ChangedShapeError
 from minetl.sources.catalogue import SourceEntry, load_entry
 from minetl.sources.crosswalk import Vocabularies
-from minetl.sources.extract import last_good
+from minetl.sources.extract import source_dir
 from minetl.sources.features import TargetIndex, harmonise_features, join_index, resolve_links
-from minetl.sources.statements import parquet_bytes
 
 FEATURES_VERSION = 1  # bump when the same inputs would give different files
 
@@ -77,7 +75,10 @@ def run_features(out_dir: Path, catalog_dir: Path, source_ids: list[str]) -> lis
         if entry.mapping is None:
             raise ChangedShapeError(f"{source_id} names no mapping")
         mapping = mappings.setdefault(entry.mapping, _yaml(catalog_dir / "mappings" / f"{entry.mapping}.yaml"))
-        layers = {m: read_parquet(last_good(out_dir, source_id, t)) for t, m in entry.mapping_tables.items()}
+        files = sorted(source_dir(out_dir, source_id).glob("*.parquet"))
+        if not files:
+            raise ChangedShapeError(f"{source_id} has no source tables; extract it first")
+        layers = {entry.mapping_table(f.stem): read_parquet(f) for f in files}
         result = harmonise_features(mapping, source_id, layers, vocabs)
         for kind in ("place", "working"):
             keys = [
@@ -96,7 +97,9 @@ def run_features(out_dir: Path, catalog_dir: Path, source_ids: list[str]) -> lis
     reports: list[SourceReport] = []
     for source_id, (features, links, report) in done.items():
         links = resolve_links(links, index)
-        mapping_sha = hashlib.sha256(json.dumps(mappings[entries[source_id].mapping or ""], sort_keys=True).encode())
+        mapping_sha = hashlib.sha256(
+            yaml.safe_dump(mappings[entries[source_id].mapping or ""], sort_keys=False).encode()
+        )
         meta = {
             "minetl.source_id": source_id,
             "minetl.features_version": str(FEATURES_VERSION),

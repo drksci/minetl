@@ -2,7 +2,7 @@
 
 A statement is never edited and never overwritten by another: two sources that disagree give two statements.
 Exactly one value family is filled, as `value_type` says. Columns are fixed and typed, so the same input gives the
-same bytes (`parquet_bytes`).
+same bytes (`core.arrow.parquet_bytes`).
 
 | value_type | filled columns                                        |
 |------------|-------------------------------------------------------|
@@ -17,14 +17,14 @@ same bytes (`parquet_bytes`).
 from __future__ import annotations
 
 import hashlib
-import io
 from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from typing import Any
 
 import pyarrow as pa
-import pyarrow.parquet as pq
+
+STATEMENT_ROW_GROUP = 100_000
 
 STATEMENT_SCHEMA = pa.schema(
     [
@@ -137,25 +137,6 @@ class StatementBuilder:
 
     def table(self) -> pa.Table:
         return pa.Table.from_pydict(self._cols, schema=STATEMENT_SCHEMA)
-
-
-def parquet_bytes(table: pa.Table, metadata: dict[str, str]) -> bytes:
-    """Deterministic Parquet: fixed codec, row-group size and version, no clock, metadata sorted."""
-    table = table.replace_schema_metadata({k: metadata[k] for k in sorted(metadata)})
-    sink = io.BytesIO()
-    pq.write_table(  # pyright: ignore[reportUnknownMemberType]
-        table,
-        sink,
-        compression="zstd",
-        compression_level=9,
-        row_group_size=100_000,
-        version="2.6",
-        data_page_version="2.0",
-        use_dictionary=True,
-        write_statistics=True,
-        store_schema=True,
-    )
-    return sink.getvalue()
 
 
 def concat(tables: Iterable[pa.Table]) -> pa.Table:

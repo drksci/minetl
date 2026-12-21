@@ -3,6 +3,7 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import pyarrow as pa
@@ -42,3 +43,22 @@ def strings_or_none(table: pa.Table, column: str) -> list[str | None]:
 
 def distinct_strings(table: pa.Table, column: str) -> frozenset[str]:
     return frozenset(strings(table, column))
+
+
+def parquet_bytes(table: pa.Table, metadata: dict[str, str], *, row_group_size: int = 50_000) -> bytes:
+    """Deterministic Parquet: fixed codec, row-group size and version, no clock, schema metadata sorted."""
+    table = table.replace_schema_metadata({k: metadata[k] for k in sorted(metadata)})
+    sink = io.BytesIO()
+    pq.write_table(
+        table,
+        sink,
+        compression="zstd",
+        compression_level=9,
+        row_group_size=row_group_size,
+        version="2.6",
+        data_page_version="2.0",
+        use_dictionary=True,
+        write_statistics=True,
+        store_schema=True,  # keeps the key-value metadata and the UTC timestamps; the blob is deterministic
+    )
+    return sink.getvalue()

@@ -7,18 +7,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fakes import LAYER_URL, FakeArcgis, recorded_features, transient
+from fakes import FakeArcgis, make_connector, recorded_features, transient
 
-from minetl.connectors.arcgis import ArcgisConfig, ArcgisConnector, LayerInfo
+from minetl.connectors.arcgis_layer import LayerInfo
 from minetl.connectors.pagecache import DirPageCache
 from minetl.core.errors import ChangedShapeError, RefusedError, TransientError
 
-
-def connector(fake: FakeArcgis, **kw: Any) -> ArcgisConnector:
-    config = ArcgisConfig(
-        url=LAYER_URL, page_size=kw.pop("page_size", 2), min_page_size=kw.pop("min_page_size", 1), out_sr=4283
-    )
-    return ArcgisConnector(config, fake, log=lambda _m: None, **kw)
+connector = make_connector
 
 
 def test_pages_come_in_offset_order_as_served() -> None:
@@ -75,7 +70,7 @@ def test_the_probe_is_a_conditional_request_when_an_etag_is_known() -> None:
     fake = FakeArcgis()
     first = connector(fake)
     first.probe()
-    second = connector(fake, known_etag=first.etag, known_digest=first.digest)
+    second = connector(fake, known_etag=first.state["etags"]["data"], known_digest=first.state["digests"]["data"])
     again = second.probe()
     assert fake.not_modified == 1, "the second probe must have been answered 304"
     assert again.fingerprint == first.probe().fingerprint

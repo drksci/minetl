@@ -19,9 +19,9 @@ from harmonise_fixtures import (
     service_table,
 )
 
+from minetl.core.arrow import parquet_bytes
 from minetl.sources.crosswalk import Vocabularies
 from minetl.sources.harmonise import Result, harmonise_database, harmonise_service
-from minetl.sources.statements import parquet_bytes
 
 VOCABS = Vocabularies(CATALOG)
 Rows = list[dict[str, Any]]

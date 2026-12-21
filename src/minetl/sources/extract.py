@@ -35,27 +35,21 @@ import shapely
 from cocoindex.connectors import localfs
 
 from minetl.checks.admission import AdmissionInputs, breaches, code_of, run_admission
-from minetl.connectors.arcgis import ArcgisConfig, ArcgisConnector
-from minetl.connectors.hub_staged import HubStagedConnector
+from minetl.connectors import registry
 from minetl.connectors.pagecache import DirPageCache
-from minetl.connectors.ports import LayerReader, Probe
+from minetl.connectors.ports import Connector, ConnectorContext, Probe
+from minetl.core.arrow import parquet_bytes
 from minetl.core.errors import ChangedShapeError, MinetlError, QuarantinedError, RefusedError, TransientError
 from minetl.core.http import HostStats, HttpClient
 from minetl.core.ids import Kind, Urn
+from minetl.core.objects import ObjectStore
 from minetl.core.status import Level, Outcome, RunRecord, SourceState, SourceStatus
-from minetl.sources.arcgis_table import (
-    GEOMETRY_WKB,
-    GEOMETRY_X,
-    GEOMETRY_Y,
-    arrow_schema,
-    build_table,
-    parquet_bytes,
-)
+from minetl.publish.stores import LocalObjectStore
 from minetl.sources.catalogue import BBox, SourceEntry, country_bbox, load_entry
 
-EXTRACT_VERSION = 2  # bump on any behaviour change here: `version=` replaces source fingerprinting (PIPELINE 4.1)
+EXTRACT_VERSION = 3  # bump on any behaviour change here: `version=` replaces source fingerprinting (PIPELINE 4.1)
 SOURCE_LAYER = "source"
-SUPPORTED_KINDS = frozenset({"arcgis", "arcgis_gappy", "hub_staged"})
+GEOMETRY = "geometry_wkb"
 JOB = Urn(kind=Kind.JOB, id="ingest")
 
 
@@ -64,6 +58,7 @@ class Services:
     """Everything outside the component, passed in once (ports and adapters; tests pass fakes)."""
 
     http: HttpClient
+    staging: ObjectStore  # pinned copies of inputs (D83); a local directory under `out_dir` unless given
     out_dir: Path
     catalog_dir: Path
     run_id: str
@@ -124,46 +119,25 @@ def content_sha256(files: Mapping[str, str]) -> str:
     return hashlib.sha256("".join(f"{t} {files[t]}\n" for t in sorted(files)).encode()).hexdigest()
 
 
-def existing_hashes(out_dir: Path, entry: SourceEntry) -> dict[str, str] | None:
-    """The hashes of the source's last good files, or None when any is missing."""
-    paths = {t: last_good(out_dir, entry.source_id, t) for t in entry.table_names}
-    return None if not all(p.exists() for p in paths.values()) else {t: file_sha256(p) for t, p in paths.items()}
+def existing_hashes(out_dir: Path, source_id: str) -> dict[str, str] | None:
+    """The hashes of the source's last good files by table, or None when there are none."""
+    files = sorted(source_dir(out_dir, source_id).glob("*.parquet"))
+    return {f.stem: file_sha256(f) for f in files} or None
 
 
-def build_readers(
-    entry: SourceEntry, http: HttpClient, root: Path, prev: dict[str, Any] | None
-) -> dict[str, LayerReader]:
-    """One reader for each table of the source, by the entry's connector kind."""
-    known_etag = cast("dict[str, str | None]", prev.get("etags") or {}) if prev else {}
-    known_digest = cast("dict[str, str | None]", prev.get("digests") or {}) if prev else {}
-    if entry.kind == "hub_staged":
-        if entry.product is None or not entry.tables:
-            raise ChangedShapeError(f"{entry.source_id}: a hub_staged source names its `product` and `tables`")
-        missing = [t for t in entry.tables if t not in entry.pins]
-        if missing:
-            raise ChangedShapeError(f"{entry.source_id}: no pin for layers {', '.join(missing)}")
-        return {t: HubStagedConnector(root, entry.product, t, entry.pins[t]) for t in entry.tables}
-    config = ArcgisConfig(
-        url=entry.url,
-        page_size=entry.page_size,
-        out_sr=entry.epsg,
-        gappy=entry.kind == "arcgis_gappy",
-        geometry_window=entry.geometry_window,
-    )
-    return {
-        "data": ArcgisConnector(config, http, known_etag=known_etag.get("data"), known_digest=known_digest.get("data"))
-    }
+def build_connector(entry: SourceEntry, services: Services, known: Mapping[str, Any]) -> Connector:
+    return registry.build(entry.spec, ConnectorContext(http=services.http, staging=services.staging, known=known))
 
 
 class SourceProbe:
-    """Memo key = identity (entry, version); memo state = freshness. Holds the readers the fetch then reuses."""
+    """Memo key = identity (entry, version); memo state = freshness. Holds the connector the fetch then reuses."""
 
     def __init__(self, entry: SourceEntry, services: Services) -> None:
-        if entry.kind not in SUPPORTED_KINDS:
+        if entry.kind not in registry.kinds():
             raise ChangedShapeError(f"{entry.source_id}: connector kind {entry.kind!r} is not built yet")
         self.entry = entry
         self.services = services
-        self.readers: dict[str, LayerReader] = {}
+        self.connector: Connector | None = None
         self.fingerprint: str | None = None
         self._observed: tuple[Probe, str] | None = None
         self.started = time.monotonic()
@@ -182,8 +156,7 @@ class SourceProbe:
         state = {
             "fingerprint": probe.fingerprint,
             "period": period,
-            "etags": {t: r.etag for t, r in self.readers.items()},
-            "digests": {t: r.digest for t, r in self.readers.items()},
+            "connector": dict(self.connector.state) if self.connector else {},
         }
         fresh = (
             prev is not None
@@ -191,15 +164,9 @@ class SourceProbe:
             and (probe.strong or prev.get("period") == period)
         )
         if fresh:
-            files = existing_hashes(self.services.out_dir, self.entry)
-            rows = (
-                sum(
-                    pq.ParquetFile(last_good(self.services.out_dir, self.entry.source_id, t)).metadata.num_rows
-                    for t in self.entry.table_names
-                )
-                if files
-                else None
-            )
+            files = existing_hashes(self.services.out_dir, self.entry.source_id)
+            folder = source_dir(self.services.out_dir, self.entry.source_id)
+            rows = sum(pq.ParquetFile(f).metadata.num_rows for f in folder.glob("*.parquet")) if files else None
             self.services.record(
                 self.status(
                     SourceState.UNCHANGED,
@@ -212,7 +179,7 @@ class SourceProbe:
         return coco.MemoStateOutcome(state=state, memo_valid=fresh)
 
     def observe(self, prev: dict[str, Any] | None = None) -> tuple[Probe, str]:
-        """Probe once per run: the memo state and the fetch share the answer (and the readers' cached layers)."""
+        """Probe once per run: the memo state and the fetch share the answer (and the connector's cached layers)."""
         if self._observed is None:
             self._observed = self._probe(prev)
         return self._observed
@@ -220,17 +187,10 @@ class SourceProbe:
     def _probe(self, prev: dict[str, Any] | None) -> tuple[Probe, str]:
         self.started = time.monotonic()
         self.stats0 = _totals(self.services.http.stats())
-        self.readers = build_readers(self.entry, self.services.http, self.services.out_dir, prev)
-        probes = {t: r.probe() for t, r in self.readers.items()}
-        only = next(iter(probes.values())) if len(probes) == 1 else None
-        modified = [p.modified_at for p in probes.values() if p.modified_at is not None]
-        probe = Probe(
-            fingerprint=only.fingerprint
-            if only
-            else ";".join(f"{t}={p.fingerprint}" for t, p in sorted(probes.items())),
-            modified_at=max(modified) if modified else None,
-            strong=all(p.strong for p in probes.values()),
+        self.connector = build_connector(
+            self.entry, self.services, cast("dict[str, Any]", (prev or {}).get("connector") or {})
         )
+        probe = self.connector.probe()
         self.fingerprint = probe.fingerprint
         return probe, cadence_period(self.entry.cadence, self.services.now())
 
@@ -270,18 +230,14 @@ def _previous(path: Path) -> tuple[int | None, dict[str, str] | None]:
 def _positions(table: pa.Table) -> list[tuple[float, float] | None] | None:
     """One (lon, lat) for each row: a point's own, or an outline's centre; None for a row with no geometry. The whole
     list is None when the table has no geometry column."""
-    if GEOMETRY_X in table.column_names:
-        xs = cast("list[float | None]", table[GEOMETRY_X].to_pylist())
-        ys = cast("list[float | None]", table[GEOMETRY_Y].to_pylist())
-        return [(x, y) if x is not None and y is not None else None for x, y in zip(xs, ys, strict=True)]
-    if GEOMETRY_WKB in table.column_names:
-        wkb = cast("list[bytes | None]", table[GEOMETRY_WKB].to_pylist())
-        out: list[tuple[float, float] | None] = []
-        for blob in wkb:
-            centre = shapely.centroid(shapely.from_wkb(blob)) if blob is not None else None
-            out.append((float(centre.x), float(centre.y)) if centre is not None else None)
-        return out
-    return None
+    if GEOMETRY not in table.column_names:
+        return None
+    wkb = cast("list[bytes | None]", table[GEOMETRY].to_pylist())
+    out: list[tuple[float, float] | None] = []
+    for blob in wkb:
+        centre = shapely.centroid(shapely.from_wkb(blob)) if blob is not None else None
+        out.append((float(centre.x), float(centre.y)) if centre is not None else None)
+    return out
 
 
 def _in_box_share(positions: list[tuple[float, float] | None], box: BBox) -> float | None:
@@ -297,32 +253,26 @@ def _native_values(table: pa.Table, native_id: str) -> list[object]:
 
 
 def fetch_and_check(probe: SourceProbe) -> Candidate:
-    """Blocking: page every layer, build the tables, run the admission checks on the whole. Runs in a worker thread."""
+    """Blocking: fetch every page, decode the tables, run the admission checks on the whole. Runs in a worker thread."""
     services, entry = probe.services, probe.entry
     probe.observe()  # the memo state normally has; on a first run CocoIndex may run the function first
+    connector = probe.connector
+    if connector is None:
+        raise AssertionError("observe() builds the connector")
     key = hashlib.sha256((probe.fingerprint or "").encode()).hexdigest()[:12]
     box = country_bbox(services.catalog_dir, entry.country)
-    multi = len(entry.table_names) > 1
-    built: dict[str, pa.Table] = {}
-    caches: list[DirPageCache] = []
-    reported: int | None = 0
-    fields = 0
+    reported = connector.count()
+    cache = DirPageCache(services.out_dir / "_partial" / entry.source_id / key)
+    connector.cache = cache
+    built = dict(connector.decode(list(connector.pages())))
+    multi = len(built) > 1
     columns: dict[str, str] = {}
     previous_columns: dict[str, str] | None = {}
     previous_rows: int | None = 0
     without_native = duplicates = no_geometry = 0
     positions: list[tuple[float, float] | None] = []
     native_keys: list[tuple[str, object]] = []
-    scope = (lambda _name: "") if entry.native_id_scope == "source" else (lambda name: name)
-    for name, reader in probe.readers.items():
-        layer = reader.layer()
-        count = reader.count()
-        reported = None if reported is None or count is None else reported + count
-        cache = DirPageCache(services.out_dir / "_partial" / entry.source_id / name / key)
-        reader.cache = cache
-        caches.append(cache)
-        table = build_table(layer, [p.body for p in reader.pages()], [p.body for p in reader.geometry_pages()])
-        built[name] = table
+    for name, table in built.items():
         was_rows, was_columns = _previous(last_good(services.out_dir, entry.source_id, name))
         previous_rows = None if previous_rows is None or was_rows is None else previous_rows + was_rows
         prefix = f"{name}." if multi else ""
@@ -333,9 +283,11 @@ def fetch_and_check(probe: SourceProbe) -> Candidate:
             )
         native = _native_values(table, entry.native_id)
         without_native += table.num_rows if not native else sum(v is None for v in native)
-        native_keys += [(scope(name), v) for v in native if v is not None]
-        duplicates += table.num_rows - len(set(cast("list[int]", table[layer.object_id_field].to_pylist())))
-        fields += len(arrow_schema(layer))
+        scope = "" if entry.admission.native_id_unique == "source" else name
+        native_keys += [(scope, v) for v in native if v is not None]
+        row_key = connector.row_key(name)
+        if row_key is not None and row_key in table.column_names:
+            duplicates += table.num_rows - len(set(cast("list[object]", table[row_key].to_pylist())))
         rows_at = _positions(table)
         if rows_at is not None:
             positions += rows_at
@@ -354,9 +306,9 @@ def fetch_and_check(probe: SourceProbe) -> Candidate:
         in_bbox_share=_in_box_share(positions, box) if box else None,
         columns=columns,
         previous_columns=previous_columns,
-        max_row_drop=entry.max_row_drop,
-        min_in_bbox=entry.min_in_bbox,
-        count_mismatch_reason=entry.count_mismatch_reason,
+        max_row_drop=entry.admission.max_row_drop,
+        min_in_bbox=entry.admission.min_in_bbox,
+        count_mismatch_reason=entry.admission.count_mismatch_reason,
     )
     findings = run_admission(inputs)
     failed = breaches(findings)
@@ -365,7 +317,7 @@ def fetch_and_check(probe: SourceProbe) -> Candidate:
         "rows": total_rows,
         "rows_previous": previous_rows,
         "reported_rows": reported,
-        "fields": fields,
+        "fields": len(columns),
         "new_fields": new_fields,
         "findings": tuple(f for f in findings if f.level is not Level.PASS),
     }
@@ -394,8 +346,7 @@ def fetch_and_check(probe: SourceProbe) -> Candidate:
             None,
         )
     changed = not all(p.exists() for p in existing.values()) or any(file_sha256(existing[t]) != shas[t] for t in shas)
-    for cache in caches:
-        cache.clear()
+    cache.clear()
     state = SourceState.OK if changed else SourceState.UNCHANGED
     detail = "" if changed else "fetched, identical to the last good files"
     return Candidate(probe.status(state, detail=detail, content_sha256=sha, changed=changed, **common), data)
@@ -459,13 +410,21 @@ def run_extract(
     catalog_dir: Path,
     source_ids: list[str],
     http: HttpClient,
+    staging: ObjectStore | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     full_reprocess: bool = False,
 ) -> RunRecord:
     """Extract the named sources into `<out_dir>/source/<id>/`, write `<out_dir>/runs/<run>.json`, return the record."""
     started = now()
     stamp = started.strftime("%Y-%m-%dt%H%M%Sz")
-    services = Services(http=http, out_dir=out_dir, catalog_dir=catalog_dir, run_id=stamp, now=now)
+    services = Services(
+        http=http,
+        staging=staging or LocalObjectStore(out_dir),
+        out_dir=out_dir,
+        catalog_dir=catalog_dir,
+        run_id=stamp,
+        now=now,
+    )
     probes = [SourceProbe(load_entry(catalog_dir, source_id), services) for source_id in source_ids]
 
     builder = coco.EnvironmentBuilder()
