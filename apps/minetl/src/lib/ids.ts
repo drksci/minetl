@@ -84,3 +84,51 @@ export function cardPath(urn: string): string {
   const { kind, path } = parseUrn(urn)
   return `cards/${makeUrn({ kind, path })}.json`
 }
+
+// ---- Page slugs (owner, 2026-12-22: "URLs after the dossier should be flat, SEO'd slugs"). D158's hierarchical
+// permalinks stay the URN-shaped names; the pages themselves live at one flat, lowercase, hyphenated slug each,
+// derived here and nowhere else: /dossier/minetl/<slug>. The URN stays the canonical identifier of the thing.
+
+/** Lower case, ASCII, words joined by single hyphens. */
+export function slugify(s: string): string {
+  return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+}
+
+/** Names the slug may use instead of codes: a country's English name for its ISO code. */
+export interface SlugNames {
+  countryName?: (code: string) => string | undefined
+}
+
+/**
+ * The page slug of a URN, before collisions are resolved (src/lib/slugs.ts appends the kind on a collision):
+ *   source      urn:minetl:source:au/qld/minocc-db                  -> australia-qld-minocc-db
+ *   vocabulary  urn:minetl:vocabulary:site-status                   -> ontology-site-status
+ *   table       urn:minetl:table:sources/au/qld/minocc/harmonised   -> table-australia-qld-minocc-harmonised
+ *               urn:minetl:table:registry/sites                     -> table-registry-sites
+ *   dataset     urn:minetl:dataset:registry | sources               -> dataset-minetl | dataset-minetl-sources
+ *   other kinds                                                     -> <kind>-<id with "/" as "-">
+ * An edition pin is not part of the slug.
+ */
+export function slugOf(urn: string, names: SlugNames = {}): string {
+  const ref = parseUrn(urn)
+  const parts = ref.path.split('/')
+  const country = (code: string) => slugify(names.countryName?.(code.toUpperCase()) ?? code)
+  switch (ref.kind) {
+    case 'source':
+      return slugify([country(parts[0] ?? ''), ...parts.slice(1)].join('-'))
+    case 'vocabulary':
+      return `ontology-${slugify(ref.path)}`
+    case 'table': {
+      const [dataset, ...rest] = parts
+      if (dataset === 'sources' && rest.length >= 4) {
+        const source = slugOf(makeUrn({ kind: 'source', path: rest.slice(0, 3).join('/') }), names)
+        return `table-${source}-${slugify(rest.slice(3).join('-'))}`
+      }
+      return `table-${slugify(ref.path)}`
+    }
+    case 'dataset':
+      return `dataset-${ref.path === 'registry' ? 'minetl' : `minetl-${slugify(ref.path)}`}`
+    default:
+      return `${ref.kind}-${slugify(ref.path)}`
+  }
+}
