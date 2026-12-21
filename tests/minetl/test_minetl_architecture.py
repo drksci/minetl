@@ -9,9 +9,10 @@ SRC = Path(__file__).resolve().parents[2] / "src" / "minetl"
 RANK = {
     "core": 0,
     "services": 1,  # shared infrastructure (HTTP client, staging, AI client) that adapters use
-    "connectors": 2, "checks": 2, "policy": 2, "publish": 2, "cards": 2,
+    "connectors": 2, "checks": 2, "policy": 2, "publish": 2, "cards": 2, "usage": 2,
     "sources": 3, "registry": 3, "facets": 3,
-    "jobs": 4,
+    "requests": 4,
+    "jobs": 5,
 }  # fmt: skip
 
 

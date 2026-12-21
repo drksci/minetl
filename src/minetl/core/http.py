@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import NamedTuple, Protocol
+
+from pydantic import BaseModel, ConfigDict
 
 
 class Validators(NamedTuple):
@@ -26,12 +28,27 @@ class HostStats(NamedTuple):
     not_modified: int = 0
 
 
+class FetchConfig(BaseModel):
+    """`catalog/minetl/fetch.yaml`: politeness, caps and the access ladder (D83) the one client applies to every
+    request."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    evidence_bucket: str | None = None  # where pinned copies from before minetl are read from, once, to be staged
+    max_bytes: int = 268_435_456
+    max_files_per_document: int = 20
+    default_interval_s: float = 1.0
+    host_interval_s: dict[str, float] = {}
+    ladder: tuple[str, ...] = ("plain", "alternate_url", "browser", "pinned")
+
+
 class HttpClient(Protocol):
     """The shared polite client (`services/http.py`): one request at a time per host with a pause,
     retries with backoff on transient failures, conditional requests, counts per host.
 
     Errors, once its retries are spent: `TransientError` (timeouts, 408/425/429/5xx, resets),
-    `RefusedError` (401, 403, 451: the access ladder, D83), `UpstreamError` (any other status).
+    `RefusedError` (401, 403, 451: after the access ladder of D83 has been climbed, with `alternates` as rung two),
+    `UpstreamError` (any other status). `max_bytes` caps a body (413). `post` sends a body once, without the ladder.
     A caller that can change the request (a pager that halves its page) asks for fewer `retries`.
     """
 
@@ -42,6 +59,10 @@ class HttpClient(Protocol):
         *,
         validators: Validators | None = None,
         retries: int | None = None,
+        max_bytes: int | None = None,
+        alternates: Sequence[str] = (),
     ) -> HttpResponse: ...
+
+    def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> HttpResponse: ...
 
     def stats(self) -> Mapping[str, HostStats]: ...

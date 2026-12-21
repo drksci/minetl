@@ -1,0 +1,26 @@
+# Documents to sites (D160). Methods in order: key (the publisher's own reference), title phrase, name with area, footprint.
+# A title phrase is a precise link (`site`, or `group` when the name is shared); a footprint never gives a site link and is
+# ignored over `footprint_max_km2`. Only `site` and `group` links say a document is *about* a site; enrichment facets read
+# this table and do not re-derive links.
+id: link_documents
+group: documents
+version: "1"
+subject: site
+inputs:
+  - {name: documents, table: documents, per_source: true}
+  - {name: sites, table: registry/sites}
+  - {name: key_links, table: key_links, optional: true}      # MINOCC `Biblio` and `Company reports`, once the database is staged
+executors:
+  - kind: rule
+    name: link
+    params:
+      stopwords: [mine, mines, mining, tin, gold, copper, silver, lead, zinc, coal, 'no', north, south, east, west, old, new, the, and, of, prospect, field, lease, leases, workings, shaft, shafts]
+      min_phrase_chars: 6
+      confidence: {key: 0.98, title_phrase_site: 0.9, title_phrase_group: 0.5, title_phrase_field: 0.7, name_area: 0.55, footprint_small: 0.4, footprint_large: 0.25}
+      footprint_small_km2: 100
+      footprint_max_km2: 1000
+outputs:
+  table: document_links
+  key: [document_urn, site_id]
+  columns: {method: string, link_level: string, confidence: float, evidence: string}
+budget: {level: null}

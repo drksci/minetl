@@ -39,8 +39,11 @@ class Kind(StrEnum):
     ORIGINAL = "original"
     REPORT = "report"
     CHECK = "check"
+    DOCUMENT = "document"
+    REQUEST = "request"
 
 
+SITE_PREFIX = "AMA-"
 _DOTTED_KINDS = frozenset({Kind.EDITION, Kind.RUN})
 
 
@@ -77,6 +80,9 @@ class Urn(BaseModel):
     kind: Kind
     id: str
     edition: str | None = None
+
+    def __hash__(self) -> int:  # explicit: a frozen model is hashable at runtime, but the type checkers do not see it
+        return hash((self.kind, self.id, self.edition))
 
     @model_validator(mode="before")
     @classmethod
@@ -149,6 +155,10 @@ def to_urn(kind: Kind, machine_id: str, *, group: str | None = None, edition: st
             raise IdError(f"machine id must be [a-z0-9_], got {machine_id!r}")
         name = machine_id.replace("_", "-")
         ident = f"{group.replace('_', '-')}/{name}" if group is not None else name
+    elif kind is Kind.SITE:
+        if not machine_id.startswith(SITE_PREFIX):
+            raise IdError(f"a site id starts with {SITE_PREFIX!r}, got {machine_id!r}")
+        ident = machine_id.removeprefix(SITE_PREFIX).lower()
     else:
         raise IdError(f"no machine-id rule for kind {kind.value!r} yet; add it with its first user")
     return Urn(kind=kind, id=ident, edition=edition)
@@ -165,6 +175,8 @@ def from_urn(urn: Urn) -> MachineRef:
         if not name or "/" in name:
             raise IdError(f"facet id must be <group>/<facet>, got {urn.id!r}")
         return MachineRef(urn.kind, name.replace("-", "_"), group.replace("-", "_"))
+    if urn.kind is Kind.SITE:
+        return MachineRef(urn.kind, f"{SITE_PREFIX}{urn.id.upper()}")
     raise IdError(f"no machine-id rule for kind {urn.kind.value!r} yet")
 
 
@@ -213,3 +225,17 @@ def slug(urn: Urn, country_names: Mapping[str, str] | None = None) -> str | None
             return None
         case _:
             return f"{urn.kind.value}-{slugify(path)}"
+
+
+def document_urn(source_id: str, native_id: str, file_id: str | None = None) -> Urn:
+    """`urn:minetl:document:<country>/<scope>/<dataset>/<native-id>[/<file-id>]`: a catalogue record, or one of its
+    files."""
+    tail = slugify(native_id) + (f"/{slugify(file_id)}" if file_id else "")
+    return Urn(kind=Kind.DOCUMENT, id=f"{source_id_to_path(source_id)}/{tail}")
+
+
+def source_of_document(urn: Urn) -> str:
+    """The machine id of the source whose catalogue lists a document."""
+    if urn.kind is not Kind.DOCUMENT:
+        raise IdError(f"{urn} is not a document")
+    return path_to_source_id("/".join(urn.id.split("/")[:3]))
