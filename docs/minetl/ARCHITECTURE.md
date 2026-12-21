@@ -186,6 +186,15 @@ read are extracted too, so they flow in with the facets. Each output is publishe
 (`publish/layout.py`, with the schema of its columns in the edition manifest like any table). The gate asks every source
 a derived table rests on whether it may be redistributed.
 
+`derive/site_profile` (`rule:site_profile`, `facets/derive/profile.py`) turns the harmonised statements into one row a
+site: alternative names, whether production or a resource is recorded, working types and realms (with origin and
+confidence), first and last worked year, deposit types, styles and forms, ore minerals, host lithology, unit and age,
+and mineralisation age. Each is a rule of `catalog/ontology/derivations.yaml` named in the facet file, so a new column is
+YAML. A flag is true or unknown, never false. `registry/sources` (id, title, publisher, licence, attribution) is built
+from the catalogue each run. Not yet derivable from what the sources say: a site kind, a discovery year, a size basis,
+whether the location was field checked, the location method, and web links from documents (the GSQ source has no
+extractor).
+
 Each Job owns its paths, holds the one lease while it publishes, and makes no upstream request that
 ingestion could have made for it: facets and modelling read harmonised data only. (D142)
 

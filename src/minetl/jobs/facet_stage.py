@@ -55,7 +55,8 @@ class FacetPlan:
                     out.update(registry_sources)
                 elif b.facet:
                     stack.append(b.facet)
-        return tuple(sorted(out))
+        # A facet that reads no source (the vocabulary) is minetl's own: it rests on what the registry rests on.
+        return tuple(sorted(out or registry_sources))
 
 
 def _blocker(spec: FacetSpec, catalog: Path, extractable: Collection[str]) -> str | None:
