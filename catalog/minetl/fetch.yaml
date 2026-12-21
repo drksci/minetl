@@ -13,3 +13,4 @@ host_interval_s:
 # the access ladder (D83), in order, per host: plain; another official URL of the same file; a real headless browser (the
 # site's own check runs; never a CAPTCHA, a login or credentials); a pinned copy supplied by the owner.
 ladder: [plain, alternate_url, browser, pinned]
+evidence_root: ""   # the bucket holds <product>/<table>/<sha>.<suffix>, not staged/<product>/...

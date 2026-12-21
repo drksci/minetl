@@ -34,7 +34,7 @@ def catalog(tmp: Path) -> Path:
     (root / "sources").mkdir()
     (root / "sources" / "au.yaml").write_text(
         f"{SERVICE}:\n  kind: arcgis\n  url: http://x\n  country: AU\n  native_id: site_no\n  priority: 20\n"
-        f"{DATABASE}:\n  kind: staged\n  url: http://y\n  country: AU\n  native_id: SITE_NO\n  priority: 22\n"
+        f"{DATABASE}:\n  kind: file\n  url: http://y\n  country: AU\n  native_id: SITE_NO\n  priority: 22\n"
     )
     return root
 

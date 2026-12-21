@@ -1,6 +1,7 @@
 # Source -> silver mapping for au_qld_minocc (QLD Mines and mineral occurrences, layer 12).
 # Profiled 2026-12-13: 21,380 rows, one per site_no.
 source_id: au_qld_minocc
+harmoniser: minocc   # the harmoniser the ingest Job runs for this source (jobs/ingest.py HARMONISERS)
 mapping_version: 1
 fields:
   name:                   {from: occur_name, confidence: 1.0, pinned: false}

@@ -89,6 +89,7 @@ class RunRecord(BaseModel):
     edition: Urn | None = None
     sources: dict[str, Outcome] = Field(default_factory=dict)
     statuses: tuple[SourceStatus, ...] = ()
+    sampled: int | None = None  # rows per table when the run read only a sample: such a run is never published
 
 
 class FacetState(StrEnum):

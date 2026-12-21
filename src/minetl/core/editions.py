@@ -110,6 +110,7 @@ class EditionManifest(BaseModel):
     content_id: str = ""
     ontology_version: str = ""
     policy_sha256: str = ""
+    cards_version: str = ""  # the card generator's version: a changed README or card layout is a new edition
     libraries: dict[str, str] = Field(default_factory=dict)
     run: Urn | None = None
     sources: dict[str, str] = Field(default_factory=dict)  # machine id -> catalogue entry hash
@@ -145,6 +146,39 @@ class EditionManifest(BaseModel):
     @property
     def rows(self) -> int:
         return sum(f.rows or 0 for f in self.files)
+
+
+class EditionPointer(BaseModel):
+    """`editions/current.json`: the one mutable file, a few hundred bytes (DELIVERY DL2). It names the edition, the
+    commit of every repository that carries it, and the hash of the immutable manifest `editions/<id>.json`, which
+    lists every file with its path, size and sha256. A reader fetches the pointer, then the manifest by that hash."""
+
+    model_config = ConfigDict(frozen=True)
+
+    edition: str
+    created_at: datetime
+    data_version: str
+    content_id: str
+    manifest_sha256: str
+    commits: dict[str, str]  # repo id -> commit sha
+
+    @field_validator("edition")
+    @classmethod
+    def _edition_id(cls, value: str) -> str:
+        if not EDITION_RE.match(value):
+            raise ValueError("edition id must be <yyyy-mm-dd>.<n>")
+        return value
+
+
+def pointer_of(manifest: EditionManifest, manifest_sha256: str) -> EditionPointer:
+    return EditionPointer(
+        edition=manifest.edition,
+        created_at=manifest.created_at,
+        data_version=manifest.data_version,
+        content_id=manifest.content_id,
+        manifest_sha256=manifest_sha256,
+        commits=dict(manifest.commits),
+    )
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -259,6 +293,7 @@ def content_id(
     ontology_version: str,
     policy_sha256: str,
     withheld: Iterable[Urn] = (),
+    cards_version: str = "",
 ) -> str:
     """The identity of what an edition says, apart from when and by which code it was built. Two builds
     with the same content id publish nothing the second time (the Job's idempotence rule)."""
@@ -269,6 +304,7 @@ def content_id(
             "catalogue": catalogue_version,
             "ontology": ontology_version,
             "policy": policy_sha256,
+            "cards": cards_version,
             "withheld": sorted(str(u) for u in withheld),
         }
     )
@@ -285,6 +321,7 @@ def assemble_manifest(
     ontology_version: str,
     code_version: str,
     policy_sha256: str,
+    cards_version: str = "",
     libraries: Mapping[str, str] | None = None,
     run: Urn | None = None,
     withheld: Iterable[Urn] = (),
@@ -304,6 +341,7 @@ def assemble_manifest(
         ontology_version=ontology_version,
         code_version=code_version,
         policy_sha256=policy_sha256,
+        cards_version=cards_version,
         libraries=dict(sorted((libraries or {}).items())),
         run=run,
         sources=dict(sorted(sources.items())),
@@ -316,6 +354,7 @@ def assemble_manifest(
             ontology_version=ontology_version,
             policy_sha256=policy_sha256,
             withheld=held_tables,
+            cards_version=cards_version,
         ),
     )
     diff = diff_editions(previous, draft)

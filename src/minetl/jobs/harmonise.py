@@ -71,7 +71,11 @@ class Services:
 
 
 SERVICES = coco.ContextKey[Services]("minetl_harmonise_services")
-OUT_ROOT = coco.ContextKey[Path]("minetl_harmonise_out")
+# One target per output folder, never the whole root: extraction declares `source/` in the same root, and CocoIndex
+# refuses two targets whose directories overlap (a file reached through both is managed twice).
+OUTPUT_FOLDERS = ("harmonised", "registry", "ids")
+OUT_DIRS = {f: coco.ContextKey[Path](f"minetl_harmonise_out_{f}") for f in OUTPUT_FOLDERS}
+Targets = dict[str, localfs.DirTarget]
 
 
 def file_sha256(path: Path) -> str:
@@ -288,17 +292,17 @@ def _table_bytes(table: pa.Table, source: str) -> bytes:
 
 
 @coco.fn(memo=True, version=HARMONISE_VERSION)
-async def harmonise_all(job: HarmoniseJob, target: localfs.DirTarget) -> None:
+async def harmonise_all(job: HarmoniseJob, targets: Targets) -> None:
     services = coco.use_context(SERVICES)
     services.ran = True
     try:
-        _harmonise_all(services, job, target)
+        _harmonise_all(services, job, targets)
     except Exception as exc:
         services.error = f"{type(exc).__name__}: {exc}"
         raise
 
 
-def _harmonise_all(services: Services, job: HarmoniseJob, target: localfs.DirTarget) -> None:
+def _harmonise_all(services: Services, job: HarmoniseJob, targets: Targets) -> None:
     out = services.out_dir
     vocabs = Vocabularies(services.catalog_dir)
     started = time.monotonic()
@@ -370,7 +374,8 @@ def _harmonise_all(services: Services, job: HarmoniseJob, target: localfs.DirTar
         _quarantine(services, files, findings)
         raise QuarantinedError("; ".join(f"{f.check.id}: {f.message}" for f in failed))
     for name, data in files.items():
-        target.declare_file(filename=Path(name), content=data, create_parent_dirs=True)
+        folder, _, rest = name.partition("/")
+        targets[folder].declare_file(filename=Path(rest), content=data, create_parent_dirs=True)
 
 
 def _keys(statements: pa.Table, r: RegisterSource) -> frozenset[str]:
@@ -381,8 +386,8 @@ def _keys(statements: pa.Table, r: RegisterSource) -> frozenset[str]:
 
 @coco.fn
 async def harmonise_main(job: HarmoniseJob) -> None:
-    target = await localfs.mount_dir_target(OUT_ROOT)
-    await coco.mount(coco.component_subpath("harmonise"), harmonise_all, job, target)
+    targets = {f: await localfs.mount_dir_target(OUT_DIRS[f]) for f in OUTPUT_FOLDERS}
+    await coco.mount(coco.component_subpath("harmonise"), harmonise_all, job, targets)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -439,7 +444,8 @@ def run_harmonise(
 
     builder = coco.EnvironmentBuilder()
     builder.provide(SERVICES, services)
-    builder.provide(OUT_ROOT, out_dir)
+    for f in OUTPUT_FOLDERS:
+        builder.provide(OUT_DIRS[f], out_dir / f)
     state_db = out_dir / "state" / "harmonise"
     state_db.mkdir(parents=True, exist_ok=True)
     env = coco.Environment(

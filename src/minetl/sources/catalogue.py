@@ -90,6 +90,8 @@ class FetchConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     evidence_bucket: str
+    # Where the pinned files sit in the evidence bucket: it keeps `<product>/<table>/<sha>.<suffix>` at its top level.
+    evidence_root: str = "staged/"
 
 
 def load_fetch_config(catalog_dir: Path) -> FetchConfig:

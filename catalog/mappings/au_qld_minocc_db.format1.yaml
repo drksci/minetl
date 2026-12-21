@@ -5,6 +5,7 @@
 # code, so primary_commodity_code is left unknown here (the canonical layer crosswalks the name); "All Commodities" is
 # space-separated codes ("PB CU AG").
 source_id: au_qld_minocc_db
+harmoniser: minocc   # the harmoniser the ingest Job runs for this source (jobs/ingest.py HARMONISERS)
 mapping_version: 1
 fields:
   name:                   {from: Mine Name, confidence: 1.0, pinned: false}

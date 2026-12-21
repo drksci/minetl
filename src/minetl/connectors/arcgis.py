@@ -29,6 +29,7 @@ Behaviour of a live layer:
 
 from __future__ import annotations
 
+import itertools
 import sys
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from datetime import UTC, datetime
@@ -404,13 +405,16 @@ class ArcgisConnector:
         counts = [layer.count() for layer in self._layers.values()]
         return None if any(c is None for c in counts) else sum(cast("list[int]", counts))
 
+    # A cap on the pages read from each layer: set only by a sampled run (`registry.Sampled`), never by a catalogue.
+    max_pages: int | None = None
+
     def pages(self) -> Iterator[Page]:
         index = 0
         for name, layer in self._layers.items():
-            for body in layer.pages():
+            for body in itertools.islice(layer.pages(), self.max_pages):
                 yield Page(index=index, body=body, media_type=JSON, table=name)
                 index += 1
-            for body in layer.geometry_pages():
+            for body in itertools.islice(layer.geometry_pages(), self.max_pages):
                 yield Page(index=index, body=body, media_type=JSON, table=name, part="geometry")
                 index += 1
 

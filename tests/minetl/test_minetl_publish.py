@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import re
@@ -25,7 +26,7 @@ from minetl.core.status import Destination
 from minetl.jobs.release import ReleaseRequest, TableInput, release_edition
 from minetl.policy.gate import RedistributeGate, narrowest
 from minetl.policy.ports import Gate, GateItem
-from minetl.publish.config import PublishConfig, load_config
+from minetl.publish.config import CardText, PublishConfig, load_config
 from minetl.publish.edition import EditionPublisher
 from minetl.publish.layout import store_location, table_location
 from minetl.publish.staging import StagedFile, from_parquet
@@ -72,6 +73,11 @@ CONFIG = PublishConfig(
     ops_bucket="drksci/minetl-ops",
     job="minetl-ingest",
     kinds={"registry": "materialised", "sources": "raw"},
+    sources=("au_qld_minocc",),
+    cards={
+        "registry": CardText(title="minetl registry", about="One record a site."),
+        "sources": CardText(title="minetl sources", about="As served."),
+    },
 )
 CARDS = {"registry": ("minetl registry", "One record a site."), "sources": ("minetl sources", "As served.")}
 
@@ -227,6 +233,10 @@ def test_first_edition_layout_tags_and_pointer() -> None:
         "harmonised/au_qld_minocc/part-00000.parquet",
         README,
         CHANGELOG,
+        "assets/lineage.svg",
+        "badge/edition.json",
+        "badge/rows.json",
+        "badge/version.json",
     }
     assert {
         "registry/sites/part-00000.parquet",
@@ -237,8 +247,10 @@ def test_first_edition_layout_tags_and_pointer() -> None:
         "editions/2026-12-22.1.json",
     } <= set(reg)
     assert card_path(Urn.parse("urn:minetl:dataset:registry")) in reg
-    assert reg[CURRENT] == reg["editions/2026-12-22.1.json"]
     pointer = json.loads(reg[CURRENT])
+    assert len(reg[CURRENT]) < 1000  # DL2: the pointer stays small; the manifest it names is immutable
+    assert pointer["manifest_sha256"] == hashlib.sha256(reg["editions/2026-12-22.1.json"]).hexdigest()
+    assert json.loads(reg["editions/2026-12-22.1.json"])["commits"] == pointer["commits"]
     assert (
         pointer["data_version"] == "1.0.0" and pointer["commits"][SOURCES_ID] == hub.repos[SOURCES_ID].branches["main"]
     )
@@ -408,7 +420,7 @@ def test_card_bytes_are_identical_for_identical_inputs() -> None:
     first, second = generate(inputs), generate(inputs.model_copy(deep=True))
     assert first == second
     readme = first["registry"][README].decode()
-    assert readme.startswith("---\n") and "license: other" in readme and "```mermaid" in readme
+    assert readme.startswith("---\n") and "license: other" in readme and "assets/lineage.svg" in readme
     assert "registry/sites/*.parquet" in readme and "| confirmed |" in readme
     assert "drksci.com/dossier/minetl/editions/" not in readme  # only run links are pages; none here
     assert re.search(r"Edition \| `2026-12-22.1`", readme)

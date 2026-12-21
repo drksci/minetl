@@ -43,6 +43,18 @@ class Location(NamedTuple):
     folder: str  # a repository path, no trailing slash
 
 
+def _split_sources(rest: str) -> tuple[str, str, str, str, str | None]:
+    """`<country>/<region>/<dataset>/<layer>[/<table>]` -> (country, region, dataset, layer, table or None).
+    A source of several tables of its own (a database) gives each one a table segment, so each is one viewer
+    config; a source of one table has none."""
+    parts = rest.split("/")
+    if len(parts) not in (4, 5) or parts[3] not in _SOURCE_LAYERS:
+        raise EditionError(
+            f"a sources table is sources/<country>/<region>/<dataset>/<layer>[/<table>], got sources/{rest!r}"
+        )
+    return parts[0], parts[1], parts[2], parts[3], parts[4] if len(parts) == 5 else None
+
+
 def table_location(urn: Urn) -> Location:
     """The repository and folder of a table URN."""
     if urn.kind is not Kind.TABLE:
@@ -53,10 +65,10 @@ def table_location(urn: Urn) -> Location:
     if dataset == "registry":
         return Location("registry", f"registry/{rest}")
     if dataset == "sources":
-        *source_path, layer = rest.split("/")
-        if layer not in _SOURCE_LAYERS or len(source_path) != 3:
-            raise EditionError(f"a sources table is sources/<country>/<region>/<dataset>/<layer>, got {urn.id!r}")
-        return Location("sources", f"{layer}/{path_to_source_id('/'.join(source_path))}")
+        *source_path, layer, table = _split_sources(rest)
+        return Location(
+            "sources", f"{layer}/{path_to_source_id('/'.join(source_path))}" + (f"/{table}" if table else "")
+        )
     raise EditionError(f"no layout for dataset {dataset!r} yet; add it with its first table")
 
 
@@ -65,9 +77,12 @@ def table_urn_of_folder(dataset: str, folder: str) -> Urn | None:
     if dataset == "registry" and folder.startswith("registry/") and len(folder) > len("registry/"):
         return Urn.parse(f"urn:minetl:table:registry/{folder[len('registry/') :]}")
     if dataset == "sources":
-        layer, _, machine = folder.partition("/")
-        if layer in _SOURCE_LAYERS and machine and "/" not in machine:
-            return Urn.parse(f"urn:minetl:table:sources/{source_id_to_path(machine)}/{layer}")
+        layer, _, rest = folder.partition("/")
+        machine, _, table = rest.partition("/")
+        if layer in _SOURCE_LAYERS and machine and "/" not in table:
+            return Urn.parse(
+                f"urn:minetl:table:sources/{source_id_to_path(machine)}/{layer}" + (f"/{table}" if table else "")
+            )
     return None
 
 
@@ -91,3 +106,12 @@ def edition_path(edition: str) -> str:
 def is_managed(path: str) -> bool:
     """Files a publish may delete: everything but git's own and the edition manifests (immutable)."""
     return not (path == ".gitattributes" or path.startswith("editions/"))
+
+
+# -- the private ops bucket (keys, not repository paths) -------------------------------------------------------------
+
+HOME_PREFIX = "home"  # the Job's working root, restored at the start of a run and saved at its end
+
+
+def lease_key(job: str) -> str:
+    return f"lease/{job}.json"

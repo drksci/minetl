@@ -1,0 +1,453 @@
+{
+  "$defs": {
+    "ColumnEntry": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "title": "ColumnEntry",
+      "type": "object"
+    },
+    "EditionDiff": {
+      "properties": {
+        "catalogue_version": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Catalogue Version"
+        },
+        "ontology_version": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ontology Version"
+        },
+        "policy_changed": {
+          "default": false,
+          "title": "Policy Changed",
+          "type": "boolean"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Previous"
+        },
+        "sources_added": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources Added",
+          "type": "array"
+        },
+        "sources_changed": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources Changed",
+          "type": "array"
+        },
+        "sources_removed": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources Removed",
+          "type": "array"
+        },
+        "tables": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TableChange"
+          },
+          "title": "Tables",
+          "type": "array"
+        },
+        "withheld_added": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Urn"
+          },
+          "title": "Withheld Added",
+          "type": "array"
+        },
+        "withheld_removed": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Urn"
+          },
+          "title": "Withheld Removed",
+          "type": "array"
+        }
+      },
+      "title": "EditionDiff",
+      "type": "object"
+    },
+    "FileEntry": {
+      "description": "One data file of a table, in one repository. Generated files (cards, README) are not listed.",
+      "properties": {
+        "columns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ColumnEntry"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "repo": {
+          "title": "Repo",
+          "type": "string"
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rows"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size": {
+          "default": 0,
+          "title": "Size",
+          "type": "integer"
+        },
+        "table": {
+          "$ref": "#/$defs/Urn"
+        }
+      },
+      "required": [
+        "table",
+        "repo",
+        "path",
+        "sha256",
+        "schema_version"
+      ],
+      "title": "FileEntry",
+      "type": "object"
+    },
+    "Kind": {
+      "enum": [
+        "dataset",
+        "source",
+        "table",
+        "edition",
+        "facet",
+        "vocabulary",
+        "term",
+        "run",
+        "job",
+        "site",
+        "original",
+        "report",
+        "check"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "TableChange": {
+      "description": "How one table differs from the previous edition. Row counts are net; a row-level diff needs the\ntables themselves and is left to the registry slice (S1.4).",
+      "properties": {
+        "change": {
+          "enum": [
+            "added",
+            "removed",
+            "changed"
+          ],
+          "title": "Change",
+          "type": "string"
+        },
+        "columns_added": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns Added",
+          "type": "array"
+        },
+        "columns_removed": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns Removed",
+          "type": "array"
+        },
+        "columns_retyped": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns Retyped",
+          "type": "array"
+        },
+        "rows_after": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rows After"
+        },
+        "rows_before": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rows Before"
+        },
+        "table": {
+          "$ref": "#/$defs/Urn"
+        }
+      },
+      "required": [
+        "table",
+        "change"
+      ],
+      "title": "TableChange",
+      "type": "object"
+    },
+    "Urn": {
+      "description": "A validated name. Without `edition` it means \"the current one\"; with it, an immutable thing.",
+      "properties": {
+        "edition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edition"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "title": "Urn",
+      "type": "object"
+    }
+  },
+  "description": "Everything a reader needs to rebuild what was published, pinned by hash and version.",
+  "properties": {
+    "cards_version": {
+      "default": "",
+      "title": "Cards Version",
+      "type": "string"
+    },
+    "catalogue_version": {
+      "title": "Catalogue Version",
+      "type": "string"
+    },
+    "changes": {
+      "$ref": "#/$defs/EditionDiff"
+    },
+    "code_version": {
+      "title": "Code Version",
+      "type": "string"
+    },
+    "commits": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Commits",
+      "type": "object"
+    },
+    "content_id": {
+      "default": "",
+      "title": "Content Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "data_version": {
+      "default": "1.0.0",
+      "title": "Data Version",
+      "type": "string"
+    },
+    "edition": {
+      "title": "Edition",
+      "type": "string"
+    },
+    "files": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FileEntry"
+      },
+      "title": "Files",
+      "type": "array"
+    },
+    "held": {
+      "default": false,
+      "title": "Held",
+      "type": "boolean"
+    },
+    "held_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Held Reason"
+    },
+    "layout_version": {
+      "default": 1,
+      "title": "Layout Version",
+      "type": "integer"
+    },
+    "libraries": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Libraries",
+      "type": "object"
+    },
+    "ontology_version": {
+      "default": "",
+      "title": "Ontology Version",
+      "type": "string"
+    },
+    "policy_sha256": {
+      "default": "",
+      "title": "Policy Sha256",
+      "type": "string"
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous"
+    },
+    "run": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Urn"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "sources": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Sources",
+      "type": "object"
+    },
+    "withheld": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Urn"
+      },
+      "title": "Withheld",
+      "type": "array"
+    }
+  },
+  "required": [
+    "edition",
+    "created_at",
+    "catalogue_version",
+    "code_version"
+  ],
+  "title": "EditionManifest",
+  "type": "object"
+}

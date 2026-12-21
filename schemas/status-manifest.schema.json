@@ -1,0 +1,226 @@
+{
+  "$defs": {
+    "StatusDataset": {
+      "properties": {
+        "edition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Edition"
+        },
+        "kind": {
+          "enum": [
+            "raw",
+            "materialised"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "repo": {
+          "title": "Repo",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "in_progress",
+            "live",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "updated": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Updated"
+        },
+        "urn": {
+          "title": "Urn",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repo",
+        "urn",
+        "kind",
+        "status",
+        "edition",
+        "updated"
+      ],
+      "title": "StatusDataset",
+      "type": "object"
+    },
+    "StatusSource": {
+      "properties": {
+        "admin1": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Admin1"
+        },
+        "admin1_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Admin1 Name"
+        },
+        "country": {
+          "title": "Country",
+          "type": "string"
+        },
+        "country_name": {
+          "title": "Country Name",
+          "type": "string"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Edition"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "licence": {
+          "title": "Licence",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "publisher": {
+          "title": "Publisher",
+          "type": "string"
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rows"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "in_progress",
+            "live",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "updated": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Updated"
+        },
+        "urn": {
+          "title": "Urn",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "urn",
+        "name",
+        "country",
+        "country_name",
+        "admin1",
+        "admin1_name",
+        "publisher",
+        "kind",
+        "licence",
+        "status",
+        "edition",
+        "rows",
+        "updated"
+      ],
+      "title": "StatusSource",
+      "type": "object"
+    }
+  },
+  "description": "`manifest/status.json`: the contract of the Worker's `parseManifest` (apps/minetl/src/lib/manifest.ts).",
+  "properties": {
+    "datasets": {
+      "items": {
+        "$ref": "#/$defs/StatusDataset"
+      },
+      "title": "Datasets",
+      "type": "array"
+    },
+    "generated_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Generated At"
+    },
+    "product": {
+      "const": "minetl",
+      "title": "Product",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/StatusSource"
+      },
+      "title": "Sources",
+      "type": "array"
+    }
+  },
+  "required": [
+    "product",
+    "generated_at",
+    "sources",
+    "datasets"
+  ],
+  "title": "StatusManifest",
+  "type": "object"
+}

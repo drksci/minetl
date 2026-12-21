@@ -60,8 +60,11 @@ def content_sha256(data: bytes, suffix: str) -> str:
     return h.hexdigest()
 
 
-def acquire(product: str, pins: dict[str, LayerPin], origin: ObjectStore, staging: ObjectStore) -> int:
-    """Stage every pinned file that `staging` lacks from `origin` (same paths), checked by hash; returns how many.
+def acquire(
+    product: str, pins: dict[str, LayerPin], origin: ObjectStore, staging: ObjectStore, *, origin_root: str = "staged/"
+) -> int:
+    """Stage every pinned file that `staging` lacks from `origin`, checked by hash; returns how many. The origin holds
+    the same files under `origin_root` instead of `staged/` (the evidence bucket keeps them at its top level).
     Nothing in `origin` changes."""
     fetched = 0
     for table, pin in sorted(pins.items()):
@@ -69,7 +72,7 @@ def acquire(product: str, pins: dict[str, LayerPin], origin: ObjectStore, stagin
             path = staged_path(product, table, sha, suffix)
             if staging.exists(path):
                 continue
-            data = origin.get(path)
+            data = origin.get(origin_root + path.removeprefix("staged/"))
             if data is None:
                 raise UpstreamError(f"the origin has no file {path}", status=404)
             if (got := content_sha256(data, suffix)) != sha:
