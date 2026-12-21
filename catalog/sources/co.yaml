@@ -1,0 +1,32 @@
+# primary mine-site sources for CO (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+co_sgc_depositos:
+  title: "Colombian Geological Survey mineral data (SIMCO / SGC)"
+  publisher: "Servicio Geologico Colombiano"
+  country: CO
+  url: https://www.sgc.gov.co/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: false
+  note: "Mineral occurrences, geologic maps; datos abiertos SGC; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+co_anm_anna:
+  title: "AnnA Mineria (mining cadastre)"
+  publisher: "Agencia Nacional de Mineria"
+  country: CO
+  url: https://annamineria.anm.gov.co/
+  kind: arcgis
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mining titles and applications; serves as tenure too"

@@ -1,0 +1,32 @@
+# primary mine-site sources for AR (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+ar_segemar_sigam:
+  title: "SIGAM mining and geologic data"
+  publisher: "SEGEMAR"
+  country: AR
+  url: https://sigam.segemar.gov.ar/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Geoscience portal with mineral deposit layers"
+ar_segemar_geoservices:
+  title: "SEGEMAR WMS/WFS services"
+  publisher: "SEGEMAR"
+  country: AR
+  url: https://sigam.segemar.gov.ar/geoserver/web/
+  kind: ogc_api
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: false
+  note: "GeoServer instance; layers incl. mineral occurrences; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"

@@ -1,0 +1,762 @@
+# enrichment subsources (documents, plans, imagery, terrain, tenure, history, hazards) for US (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+us_usgs_3dep:
+  title: "USGS 3D Elevation Program (3DEP)"
+  publisher: "U.S. Geological Survey"
+  country: US
+  url: https://www.usgs.gov/3d-elevation-program
+  kind: cog
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Lidar-derived DEMs; best lidar source for AML terrain"
+us_usgs_3dep_lidar_aws:
+  title: "USGS 3DEP lidar point clouds on AWS"
+  publisher: "U.S. Geological Survey"
+  country: US
+  url: https://registry.opendata.aws/usgs-lidar/
+  kind: other
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "EPT point clouds, open bucket"
+us_usgs_tnm:
+  title: "The National Map download service"
+  publisher: "U.S. Geological Survey"
+  country: US
+  url: https://apps.nationalmap.gov/downloader/
+  kind: api
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "TNM Access API for DEMs, imagery, hydrography"
+us_usgs_topo:
+  title: "USGS Historical Topographic Map Collection"
+  publisher: "U.S. Geological Survey"
+  country: US
+  url: https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past
+  kind: cog
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Scanned GeoPDF/GeoTIFF historic topo maps showing mines"
+us_usgs_earthexplorer:
+  title: "USGS EarthExplorer historical aerial photography"
+  publisher: "U.S. Geological Survey"
+  country: US
+  url: https://earthexplorer.usgs.gov/
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Single-frame aerial photos; downloads may need login so only metadata search is planned"
+us_usgs_pubs:
+  title: "USGS Publications Warehouse"
+  publisher: "U.S. Geological Survey"
+  country: US
+  url: https://pubs.usgs.gov/
+  kind: api
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Reports, bulletins and mineral deposit studies; has a search API"
+us_usgs_ngmdb:
+  title: "National Geologic Map Database"
+  publisher: "U.S. Geological Survey"
+  country: US
+  url: https://ngmdb.usgs.gov/ngmdb/ngmdb_home.html
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Catalogue of geologic maps"
+us_usgs_minyearbook:
+  title: "USGS Minerals Yearbook"
+  publisher: "USGS National Minerals Information Center"
+  country: US
+  url: https://www.usgs.gov/centers/national-minerals-information-center
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Historic production statistics (incl. Bureau of Mines archive)"
+us_nara_catalog:
+  title: "National Archives Catalog"
+  publisher: "U.S. National Archives and Records Administration"
+  country: US
+  url: https://catalog.archives.gov/
+  kind: api
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Bureau of Mines, GLO, aerial photography records; API needs key, so plan HTML only"
+us_loc_chronam:
+  title: "Chronicling America historic newspapers"
+  publisher: "Library of Congress"
+  country: US
+  url: https://chroniclingamerica.loc.gov/
+  kind: api
+  licence: "No known copyright restrictions (varies by item)"
+  licence_url: https://www.loc.gov/legal/
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "OCR newspaper text 1736-1963 for mine events; API/bulk OCR available; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+us_loc_api:
+  title: "Library of Congress loc.gov API"
+  publisher: "Library of Congress"
+  country: US
+  url: https://www.loc.gov/apis/
+  kind: api
+  licence: "Varies by item"
+  licence_url: https://www.loc.gov/legal/
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Photos, maps (Sanborn) and manuscripts"
+us_loc_haer:
+  title: "HABS/HAER/HALS documentation (mining sites)"
+  publisher: "Library of Congress"
+  country: US
+  url: https://www.loc.gov/collections/historic-american-buildings-landscapes-and-engineering-records/
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: false
+  note: "Measured drawings and photos of historic mine/mill structures; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+us_loc_sanborn:
+  title: "Sanborn Fire Insurance Maps"
+  publisher: "Library of Congress"
+  country: US
+  url: https://www.loc.gov/collections/sanborn-maps/
+  kind: html
+  licence: "Varies by item"
+  licence_url: https://www.loc.gov/legal/
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: false
+  note: "Town maps of mining towns; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+us_msha_data:
+  title: "MSHA data and reports"
+  publisher: "Mine Safety and Health Administration"
+  country: US
+  url: https://www.msha.gov/data-and-reports
+  kind: csv
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: false
+  note: "Mine data, accidents, injuries; bulk pipe-delimited files; not verified: plain request returned HTTP 202"
+us_msha_mdrs:
+  title: "MSHA Mine Data Retrieval System"
+  publisher: "Mine Safety and Health Administration"
+  country: US
+  url: https://www.msha.gov/mine-data-retrieval-system
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: false
+  note: "Per-mine records and inspection history; not verified: plain request returned HTTP 202"
+us_blm_glo:
+  title: "BLM General Land Office Records"
+  publisher: "Bureau of Land Management"
+  country: US
+  url: https://glorecords.blm.gov/
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: false
+  note: "Land patents, survey plats and field notes; mineral patents; not verified: plain request failed (curl exit 60: no response, DNS or TLS)"
+us_blm_mlrs:
+  title: "BLM Mineral and Land Records System (mining claims)"
+  publisher: "Bureau of Land Management"
+  country: US
+  url: https://mlrs.blm.gov/
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: false
+  note: "Mining claims; reports by public query; bulk via BLM geospatial hub; not verified: plain request failed (curl exit 60: no response, DNS or TLS)"
+us_blm_geo:
+  title: "BLM National Data (MLRS claims geospatial)"
+  publisher: "Bureau of Land Management"
+  country: US
+  url: https://gbp-blm-egis.hub.arcgis.com/
+  kind: arcgis
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Open data hub with claim and land status layers"
+us_usda_naip:
+  title: "USDA NAIP aerial imagery"
+  publisher: "USDA Farm Service Agency"
+  country: US
+  url: https://naip-usdaonline.hub.arcgis.com/
+  kind: cog
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "1 m aerial imagery, also on AWS Open Data"
+us_usfs_edw:
+  title: "USFS Enterprise Data Warehouse (abandoned mine and tenure layers)"
+  publisher: "USDA Forest Service"
+  country: US
+  url: https://data.fs.usda.gov/geodata/
+  kind: arcgis
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Abandoned mine and facility layers for National Forests"
+us_epa_superfund:
+  title: "EPA Superfund sites and FRS"
+  publisher: "U.S. Environmental Protection Agency"
+  country: US
+  url: https://www.epa.gov/superfund
+  kind: api
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Contaminated mine sites; geospatial downloads and ECHO API"
+us_nps_nrhp:
+  title: "National Register of Historic Places database"
+  publisher: "National Park Service"
+  country: US
+  url: https://www.nps.gov/subjects/nationalregister/database-research.htm
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Heritage-listed mining districts and structures"
+us_nps_aml:
+  title: "NPS Abandoned Mineral Lands program"
+  publisher: "National Park Service"
+  country: US
+  url: https://www.nps.gov/subjects/abandonedminelands/index.htm
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: false
+  note: "AML in national parks; not verified: plain request returned HTTP 404"
+us_noaa_charts:
+  title: "NOAA Historical Map and Chart Collection"
+  publisher: "NOAA"
+  country: US
+  url: https://historicalcharts.noaa.gov/
+  kind: html
+  licence: "Public domain (US Government work)"
+  licence_url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Coastal and harbour charts (limited mine relevance)"
+us_ia_archive:
+  title: "Internet Archive texts (mining reports)"
+  publisher: "Internet Archive"
+  country: US
+  url: https://archive.org/
+  kind: api
+  licence: "Varies by item"
+  licence_url: https://archive.org/about/terms.php
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Scanned state mine inspector reports; check per item"
+  link_only: true
+us_hathitrust:
+  title: "HathiTrust Digital Library"
+  publisher: "HathiTrust"
+  country: US
+  url: https://www.hathitrust.org/
+  kind: api
+  licence: "Varies by item"
+  licence_url: https://www.hathitrust.org/copyright
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  note: "Annual mine inspector reports; public-domain items only; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+us_rumsey:
+  title: "David Rumsey Map Collection"
+  publisher: "Cartography Associates"
+  country: US
+  url: https://www.davidrumsey.com/
+  kind: html
+  licence: "CC BY-NC-SA 3.0"
+  licence_url: https://creativecommons.org/licenses/by-nc-sa/3.0/
+  redistribute: no
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Historic maps; non-commercial terms"
+  link_only: true
+us_wa_lidar:
+  title: "Washington DNR Lidar Portal"
+  publisher: "Washington DNR"
+  country: US
+  admin1: US-WA
+  url: https://lidarportal.dnr.wa.gov/
+  kind: cog
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "State lidar archive"
+us_or_lidar:
+  title: "Oregon Lidar (DOGAMI)"
+  publisher: "Oregon DOGAMI"
+  country: US
+  admin1: US-OR
+  url: https://www.oregongeology.org/lidar/
+  kind: cog
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Lidar Data Viewer and downloads"
+us_ak_elevation:
+  title: "Alaska elevation data portal (Alaska Mapping Executive Committee)"
+  publisher: "Alaska Division of Geological and Geophysical Surveys"
+  country: US
+  admin1: US-AK
+  url: https://elevation.alaska.gov/
+  kind: cog
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Statewide IfSAR and lidar"
+us_az_repository:
+  title: "Arizona Geological Survey Document Repository"
+  publisher: "Arizona Geological Survey"
+  country: US
+  admin1: US-AZ
+  url: https://repository.azgs.az.gov/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  note: "Includes Arizona Dept. of Mines and Mineral Resources mine files; not verified: plain request failed (curl exit 60: no response, DNS or TLS)"
+us_ak_gmc:
+  title: "Alaska Geologic Data Index (AGDI)"
+  publisher: "Alaska DGGS"
+  country: US
+  admin1: US-AK
+  url: https://maps.dggs.alaska.gov/agdi/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Index of reports, assessment data and geologic materials"
+us_ky_minemaps:
+  title: "Kentucky Mine Mapping Information System"
+  publisher: "Kentucky Energy and Environment Cabinet"
+  country: US
+  admin1: US-KY
+  url: https://minemaps.ky.gov/
+  kind: arcgis
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Scanned underground mine maps"
+us_pa_minemaps:
+  title: "Pennsylvania mine map atlas"
+  publisher: "Pennsylvania DEP"
+  country: US
+  admin1: US-PA
+  url: https://www.pa.gov/agencies/dep
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Underground mine map repository; confirm public access route"
+us_wv_minemaps:
+  title: "West Virginia mine map repository"
+  publisher: "WV DEP / WV GIS Technical Center"
+  country: US
+  admin1: US-WV
+  url: https://tagis.dep.wv.gov/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Scanned mine maps"
+us_co_hn:
+  title: "Colorado Historic Newspapers Collection"
+  publisher: "Colorado State Library"
+  country: US
+  admin1: US-CO
+  url: https://www.coloradohistoricnewspapers.org/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Mining-camp newspapers; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  link_only: true
+us_ca_cdnc:
+  title: "California Digital Newspaper Collection"
+  publisher: "UC Riverside"
+  country: US
+  admin1: US-CA
+  url: https://cdnc.ucr.edu/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Gold-rush era newspapers; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  link_only: true
+us_ut_news:
+  title: "Utah Digital Newspapers"
+  publisher: "University of Utah"
+  country: US
+  admin1: US-UT
+  url: https://newspapers.lib.utah.edu/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Mining district coverage; not verified: plain request failed (curl exit 35: no response, DNS or TLS)"
+  link_only: true
+us_mt_news:
+  title: "Montana Newspapers"
+  publisher: "Montana Historical Society"
+  country: US
+  admin1: US-MT
+  url: https://montananewspapers.org/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Butte and mining-town papers; not verified: plain request failed (curl exit 6: no response, DNS or TLS)"
+  link_only: true
+us_wa_news:
+  title: "Washington Digital Newspapers"
+  publisher: "Washington State Library"
+  country: US
+  admin1: US-WA
+  url: https://washingtondigitalnewspapers.org/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Local mining coverage; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  link_only: true
+us_or_news:
+  title: "Historic Oregon Newspapers"
+  publisher: "University of Oregon"
+  country: US
+  admin1: US-OR
+  url: https://oregonnews.uoregon.edu/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Local mining coverage"
+  link_only: true
+us_az_memory:
+  title: "Arizona Memory Project"
+  publisher: "Arizona State Library, Archives and Public Records"
+  country: US
+  admin1: US-AZ
+  url: https://azmemory.azlibrary.gov/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Digitised newspapers and mine documents; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  link_only: true
+us_tx_portal:
+  title: "Portal to Texas History"
+  publisher: "University of North Texas"
+  country: US
+  admin1: US-TX
+  url: https://texashistory.unt.edu/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Newspapers and maps"
+  link_only: true
+us_ny_news:
+  title: "NYS Historic Newspapers"
+  publisher: "NYS Historic Newspapers"
+  country: US
+  admin1: US-NY
+  url: https://nyshistoricnewspapers.org/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Adirondack iron mining coverage; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  link_only: true
+us_il_idnc:
+  title: "Illinois Digital Newspaper Collections"
+  publisher: "University of Illinois"
+  country: US
+  admin1: US-IL
+  url: https://idnc.library.illinois.edu/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Coal mining coverage; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  link_only: true

@@ -1,0 +1,413 @@
+# primary mine-site sources for CA (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+ca_nrcan_mineral_deposits:
+  title: "Canadian mineral deposits and mine locations (NRCan)"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://open.canada.ca/data/en/dataset?q=mineral+deposits
+  kind: html
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Federal open data records for mines, deposits and mineral occurrences; confirm exact dataset; not verified: plain request returned HTTP 400"
+ca_nrcan_gsc_geoscan_gis:
+  title: "GSC geoscience data repository"
+  publisher: "Geological Survey of Canada"
+  country: CA
+  url: https://gdr.agg.nrcan.gc.ca/gdrdap/dap/search-eng.php
+  kind: html
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Geoscience Data Repository incl. mineral occurrence compilations; not verified: plain request returned HTTP 301"
+ca_naml_nami:
+  title: "National Orphaned/Abandoned Mines Initiative inventory"
+  publisher: "NOAMI / Natural Resources Canada"
+  country: CA
+  url: https://www.abandoned-mines.org/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Orphaned and abandoned mines coordination; inventory publications; not verified: plain request returned HTTP 301"
+ca_fcsi:
+  title: "Federal Contaminated Sites Inventory"
+  publisher: "Treasury Board of Canada Secretariat"
+  country: CA
+  url: https://www.tbs-sct.canada.ca/fcsi-rscf/home-accueil-eng.aspx
+  kind: csv
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Federal contaminated sites incl. northern abandoned mines; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+ca_bc_minfile:
+  title: "BC MINFILE mineral occurrence database"
+  publisher: "BC Geological Survey"
+  country: CA
+  admin1: CA-BC
+  url: https://minfile.gov.bc.ca/
+  kind: html
+  licence: "Open Government Licence - British Columbia"
+  licence_url: https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mineral occurrences, mines and prospects; licence per BC Data Catalogue default, confirm per dataset"
+ca_bc_mapplace:
+  title: "BC MapPlace GIS services"
+  publisher: "BC Geological Survey"
+  country: CA
+  admin1: CA-BC
+  url: https://www.mtonline.gov.bc.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "MapPlace mineral titles viewer (landing); data services via BC Data Catalogue"
+ca_bc_dc_minfile:
+  title: "BC Data Catalogue: MINFILE Mineral Occurrences"
+  publisher: "Government of British Columbia"
+  country: CA
+  admin1: CA-BC
+  url: https://catalogue.data.gov.bc.ca/
+  kind: api
+  licence: "Open Government Licence - British Columbia"
+  licence_url: https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "BC Data Catalogue (CKAN API); search MINFILE and abandoned mines datasets"
+ca_on_mdi:
+  title: "Ontario Mineral Deposit Inventory (MDI)"
+  publisher: "Ontario Geological Survey"
+  country: CA
+  admin1: CA-ON
+  url: https://www.geologyontario.mndm.gov.on.ca/
+  kind: html
+  licence: "Open Government Licence - Ontario"
+  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "MDI mineral deposits and occurrences; also via Ontario GeoHub; not verified: plain request failed (curl exit 60: no response, DNS or TLS)"
+ca_on_amis:
+  title: "Ontario Abandoned Mines Information System (AMIS)"
+  publisher: "Ontario Ministry of Mines"
+  country: CA
+  admin1: CA-ON
+  url: https://www.ontario.ca/page/abandoned-mines
+  kind: html
+  licence: "Open Government Licence - Ontario"
+  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Abandoned mine hazard inventory; not verified: plain request returned HTTP 404"
+ca_on_geohub:
+  title: "Ontario GeoHub (mining layers)"
+  publisher: "Land Information Ontario"
+  country: CA
+  admin1: CA-ON
+  url: https://geohub.lio.gov.on.ca/
+  kind: arcgis
+  licence: "Open Government Licence - Ontario"
+  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "ArcGIS Hub open data incl. mines and mineral resources"
+ca_qc_sigeom:
+  title: "Quebec SIGEOM (mineral occurrences, mines)"
+  publisher: "Ministere de l'Energie et des Ressources naturelles du Quebec"
+  country: CA
+  admin1: CA-QC
+  url: https://sigeom.mines.gouv.qc.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: fr
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Gisements, indices and mine data; also on Donnees Quebec"
+ca_qc_donnees:
+  title: "Donnees Quebec: mining datasets"
+  publisher: "Gouvernement du Quebec"
+  country: CA
+  admin1: CA-QC
+  url: https://www.donneesquebec.ca/recherche/dataset?q=mines
+  kind: api
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: fr
+  role: primary
+  status: planned
+  verified: false
+  note: "CKAN portal; most datasets CC-BY-4.0, confirm per dataset; not verified: plain request returned HTTP 202"
+ca_qc_sites_miniers:
+  title: "Quebec abandoned mine sites inventory (sites miniers abandonnes)"
+  publisher: "Ministere de l'Energie et des Ressources naturelles du Quebec"
+  country: CA
+  admin1: CA-QC
+  url: https://mern.gouv.qc.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: fr
+  role: primary
+  status: planned
+  verified: false
+  note: "Restoration programme inventory; not verified: plain request failed (curl exit 6: no response, DNS or TLS)"
+ca_yt_minfile:
+  title: "Yukon MINFILE"
+  publisher: "Yukon Geological Survey"
+  country: CA
+  admin1: CA-YT
+  url: https://data.geology.gov.yk.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Mineral occurrence database, assessment reports; downloads at Yukon Geological Survey; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+ca_yt_aml:
+  title: "Yukon abandoned mine sites"
+  publisher: "Government of Yukon"
+  country: CA
+  admin1: CA-YT
+  url: https://yukon.ca/en/abandoned-mines
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Abandoned mine inventory; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+ca_nt_normin:
+  title: "NWT mineral occurrence database (NORMIN)"
+  publisher: "NWT Geological Survey"
+  country: CA
+  admin1: CA-NT
+  url: https://www.nwtgeoscience.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mineral showings, mines and exploration data"
+ca_nt_aml:
+  title: "NWT contaminated sites and abandoned mines"
+  publisher: "Government of the Northwest Territories"
+  country: CA
+  admin1: CA-NT
+  url: https://www.gov.nt.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Northern Contaminated Sites Program inventory"
+ca_nu_cngo:
+  title: "Nunavut mineral showings and geoscience data"
+  publisher: "Canada-Nunavut Geoscience Office"
+  country: CA
+  admin1: CA-NU
+  url: https://cngo.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mineral occurrences and publications"
+ca_mb_mineral_deposits:
+  title: "Manitoba mineral deposits database"
+  publisher: "Manitoba Geological Survey"
+  country: CA
+  admin1: CA-MB
+  url: https://www.manitoba.ca/iem/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mineral Deposit and Occurrence database, MapGallery"
+ca_sk_smdi:
+  title: "Saskatchewan Mineral Deposit Index (SMDI)"
+  publisher: "Saskatchewan Geological Survey"
+  country: CA
+  admin1: CA-SK
+  url: https://geohub.saskatchewan.ca/
+  kind: arcgis
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mineral deposit index; also on geohub"
+ca_ab_ags:
+  title: "Alberta Geological Survey mineral data"
+  publisher: "Alberta Energy Regulator / AGS"
+  country: CA
+  admin1: CA-AB
+  url: https://ags.aer.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mineral occurrences and abandoned coal mine data"
+ca_ab_coal_mines:
+  title: "Alberta Coal Mine Atlas / abandoned coal mines"
+  publisher: "Alberta Geological Survey"
+  country: CA
+  admin1: CA-AB
+  url: https://ags.aer.ca/publications
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Historic underground coal mine records"
+ca_nb_geo:
+  title: "New Brunswick mineral occurrence database"
+  publisher: "NB Department of Natural Resources and Energy Development"
+  country: CA
+  admin1: CA-NB
+  url: https://www2.gnb.ca/content/gnb/en/departments/erd/geological_surveys.html
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Mineral occurrence database and geoscience publications; not verified: plain request returned HTTP 404"
+ca_ns_mines:
+  title: "Nova Scotia mineral occurrences and abandoned mine openings"
+  publisher: "Nova Scotia Department of Natural Resources and Renewables"
+  country: CA
+  admin1: CA-NS
+  url: https://novascotia.ca/natr/meb/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Abandoned Mine Openings database; Nova Scotia data portal"
+ca_ns_opendata:
+  title: "Nova Scotia Open Data (mining)"
+  publisher: "Province of Nova Scotia"
+  country: CA
+  admin1: CA-NS
+  url: https://data.novascotia.ca/
+  kind: api
+  licence: "Open Government Licence - Nova Scotia"
+  licence_url: https://novascotia.ca/opendata/licence.asp
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Socrata portal; search abandoned mine openings and mineral occurrences"
+ca_nl_atlas:
+  title: "Newfoundland and Labrador Geoscience Atlas (mineral occurrences)"
+  publisher: "Geological Survey of Newfoundland and Labrador"
+  country: CA
+  admin1: CA-NL
+  url: https://gis.geosurv.gov.nl.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mineral Occurrence Database System (MODS)"

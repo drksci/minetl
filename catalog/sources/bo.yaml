@@ -1,0 +1,17 @@
+# primary mine-site sources for BO (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+bo_sergeotecmin:
+  title: "SERGEOTECMIN geology and mining"
+  publisher: "SERGEOTECMIN"
+  country: BO
+  url: https://www.sergeotecmin.gob.bo/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: false
+  note: "Geological survey and mining technical service; not verified: plain request failed (curl exit 6: no response, DNS or TLS)"

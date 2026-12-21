@@ -1,0 +1,17 @@
+# primary mine-site sources for VE (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+ve_ingeomin:
+  title: "Venezuela mining and geology portal"
+  publisher: "Instituto Nacional de Geologia y Mineria"
+  country: VE
+  url: https://www.ingeomin.gob.ve/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: false
+  note: "Possibly unreachable; included for completeness; not verified: plain request failed (curl exit 6: no response, DNS or TLS)"
