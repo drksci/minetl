@@ -7,6 +7,8 @@ own. Repeated XML elements become a list of strings. Typing and meaning are the 
 
 from __future__ import annotations
 
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
+# (shapely and pyarrow ship partial types)
 import csv
 import io
 import json
@@ -14,8 +16,65 @@ import xml.etree.ElementTree as ET
 from typing import Any, cast
 
 import pyarrow as pa
+import shapely
+from pydantic import BaseModel, ConfigDict
+from pyproj import Transformer
 
 from minetl.core.errors import ChangedShapeError
+
+
+class Position(BaseModel):
+    """Where a csv row's point is: `lon` and `lat` columns, or the `easting`, `northing` and `zone` of a grid
+    (the zone added to `epsg_base`, 28300 for MGA94, is the grid's EPSG code)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    lon: str | None = None
+    lat: str | None = None
+    easting: str | None = None
+    northing: str | None = None
+    zone: str | None = None
+    epsg_base: int | None = None
+
+
+def _number(value: object) -> float | None:
+    try:
+        return float(str(value)) if value is not None else None
+    except ValueError:
+        return None
+
+
+def point_column(table: pa.Table, position: Position, crs: str | None) -> pa.Array:
+    """`geometry_wkb` for a csv table: a point per row, null where a coordinate is missing or not a number."""
+    p = position
+
+    def column(name: str) -> list[object]:
+        return cast("list[object]", table[name].to_pylist())
+
+    if p.lon and p.lat:
+        xs, ys = [_number(v) for v in column(p.lon)], [_number(v) for v in column(p.lat)]
+    elif p.easting and p.northing and p.zone and p.epsg_base and crs and crs.startswith("EPSG:"):
+        east, north, zone = column(p.easting), column(p.northing), column(p.zone)
+        xs, ys = [None] * table.num_rows, [None] * table.num_rows
+        transformers: dict[int, Transformer] = {}
+        for i in range(table.num_rows):
+            e, n, z = _number(east[i]), _number(north[i]), _number(zone[i])
+            if e is None or n is None or z is None:
+                continue
+            code = p.epsg_base + int(z)
+            tr = transformers.setdefault(code, Transformer.from_crs(code, int(crs[5:]), always_xy=True))
+            xs[i], ys[i] = tr.transform(e, n)
+    else:
+        raise ChangedShapeError(
+            "options.position needs lon and lat, or easting, northing, zone and epsg_base with a crs"
+        )
+    return pa.array(
+        [
+            None if x is None or y is None else bytes(shapely.to_wkb(shapely.Point(x, y), byte_order=1))
+            for x, y in zip(xs, ys, strict=True)
+        ],
+        type=pa.binary(),
+    )
 
 
 def _table(columns: dict[str, list[Any]], lists: set[str]) -> pa.Table:

@@ -1,0 +1,293 @@
+{
+"type":"FeatureCollection",
+"features":[
+{
+"type":"Feature",
+"id":"MineralOccurrences.654635",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.3633,
+-35.0997
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654635,
+"OTHER_ID":"124602",
+"OCCURRENCE_NAME":"Brooks Creek",
+"PROJECT":"Alluvial/Placer Mine",
+"CLASS":"Alluvial/Placer Mine",
+"STATE":"ACT",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"LONG_GDA94":149.363298,
+"LAT_GDA94":-35.099743,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 scale geological map sheet 8727., 1992, Bureau of Mineral Resources, Australia"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654636",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.3907,
+-35.4012
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654636,
+"OTHER_ID":"124605",
+"OCCURRENCE_NAME":"Unnamed",
+"PROJECT":"Alluvial/Placer Mine",
+"CLASS":"Alluvial/Placer Mine",
+"STATE":"ACT",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"LONG_GDA94":149.390702,
+"LAT_GDA94":-35.401243,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 scale geological map sheet 8727., 1992, Bureau of Mineral Resources, Australia"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654638",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.025,
+-35.0852
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654638,
+"OTHER_ID":"124591",
+"OCCURRENCE_NAME":"Unnamed",
+"PROJECT":"Open Cut Quarry",
+"CLASS":"Open Cut Quarry",
+"STATE":"ACT",
+"COMMODITY_CODES":"Cmat",
+"COMMODITY_NAMES":"Construction materials",
+"LONG_GDA94":149.025003,
+"LAT_GDA94":-35.085246,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 scale geological map sheet 8727., 1992, Bureau of Mineral Resources, Australia"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654639",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.0281,
+-35.0892
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654639,
+"OTHER_ID":"124592",
+"OCCURRENCE_NAME":"Unnamed",
+"PROJECT":"Open Cut Quarry",
+"CLASS":"Open Cut Quarry",
+"STATE":"ACT",
+"COMMODITY_CODES":"Cmat",
+"COMMODITY_NAMES":"Construction materials",
+"LONG_GDA94":149.028103,
+"LAT_GDA94":-35.089246,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 scale geological map sheet 8727., 1992, Bureau of Mineral Resources, Australia"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654650",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.3118,
+-35.1847
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654650,
+"OTHER_ID":"110852",
+"OCCURRENCE_NAME":"Lone Hand Mine",
+"PROJECT":"Mine",
+"CLASS":"Mine",
+"STATE":"ACT",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"LONG_GDA94":149.3118,
+"LAT_GDA94":-35.184743,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 Geological Map - First Edition, 1992, Bureau of Mineral Resources, Geology and Geophysics"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654651",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.3146,
+-35.1726
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654651,
+"OTHER_ID":"110853",
+"OCCURRENCE_NAME":"Coolgardie Mine",
+"PROJECT":"Mine",
+"CLASS":"Mine",
+"STATE":"ACT",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"LONG_GDA94":149.3146,
+"LAT_GDA94":-35.172643,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 Geological Map - First Edition, 1992, Bureau of Mineral Resources, Geology and Geophysics"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654657",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.1031,
+-35.0417
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654657,
+"OTHER_ID":"110841",
+"OCCURRENCE_NAME":"Glenesk Gossan",
+"PROJECT":"Occurrence/Anomaly",
+"CLASS":"Occurrence/Anomaly",
+"STATE":"ACT",
+"COMMODITY_CODES":"Zn, Cu, Fe, Pb",
+"COMMODITY_NAMES":"Zinc, Copper, Iron, Lead",
+"LONG_GDA94":149.103101,
+"LAT_GDA94":-35.041745,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 Geological Map - First Edition, 1992, Bureau of Mineral Resources, Geology and Geophysics"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654658",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.1679,
+-35.2357
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654658,
+"OTHER_ID":"110843",
+"OCCURRENCE_NAME":"Unnamed",
+"PROJECT":"Occurrence/Anomaly",
+"CLASS":"Occurrence/Anomaly",
+"STATE":"ACT",
+"COMMODITY_CODES":"Mn",
+"COMMODITY_NAMES":"Manganese",
+"LONG_GDA94":149.167903,
+"LAT_GDA94":-35.235745,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 Geological Map - First Edition, 1992, Bureau of Mineral Resources, Geology and Geophysics"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654661",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.2639,
+-35.1868
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654661,
+"OTHER_ID":"110846",
+"OCCURRENCE_NAME":"Goorooyarro Gold Prospect",
+"PROJECT":"Prospect",
+"CLASS":"Prospect",
+"STATE":"ACT",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"LONG_GDA94":149.263901,
+"LAT_GDA94":-35.186844,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 Geological Map - First Edition, 1992, Bureau of Mineral Resources, Geology and Geophysics"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654662",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.2941,
+-35.2003
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654662,
+"OTHER_ID":"110848",
+"OCCURRENCE_NAME":"Cartwrights Claim",
+"PROJECT":"Prospect",
+"CLASS":"Prospect",
+"STATE":"ACT",
+"COMMODITY_CODES":"Au",
+"COMMODITY_NAMES":"Gold",
+"LONG_GDA94":149.2941,
+"LAT_GDA94":-35.200343,
+"ACCURACY_M":100,
+"SOURCE":"Canberra 1:100 000 Geological Map - First Edition, 1992, Bureau of Mineral Resources, Geology and Geophysics"
+}
+},
+{
+"type":"Feature",
+"id":"MineralOccurrences.654710",
+"geometry":{
+"type":"Point",
+"coordinates":[
+148.9512,
+-35.3284
+]
+},
+"geometry_name":"OCCURRENCE_LOCATION",
+"properties":{
+"ENO":654710,
+"OTHER_ID":"6701",
+"OCCURRENCE_NAME":"Paddys River",
+"PROJECT":"Deposit",
+"CLASS":"Deposit",
+"STATE":"ACT",
+"COMMODITY_CODES":"Fe",
+"COMMODITY_NAMES":"Iron",
+"LONG_GDA94":148.951208,
+"LAT_GDA94":-35.328447,
+"ACCURACY_M":999,
+"SOURCE":"Identified Resources Database as at 8/9/92, 1992, Identified Resources Bureau of Resource Science"
+}
+}
+],
+"numberMatched":11,
+"numberReturned":11
+}

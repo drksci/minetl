@@ -11,8 +11,8 @@ fields:
   working_type_raw:       {from: TYPE, confidence: 1.0, pinned: false}
   commodities_raw:        {from: COMMODITIES, confidence: 1.0, pinned: false}
   commodity_codes:        {from: COMMODITIES, op: split, sep: ",", confidence: 0.7, pinned: false}  # names, not codes; upper-cased by the transform
-  lon:                    {from: _lon, op: float, confidence: 1.0, pinned: false}
-  lat:                    {from: _lat, op: float, confidence: 1.0, pinned: false}
+  lon:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
+  lat:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
   coord_accuracy_m:       {from: LOCATION_ACCURACY, op: float, confidence: 0.8, pinned: false}  # assumed metres; unit not stated on the layer
   description:            {from: DESCRIPTION, confidence: 0.9, pinned: false}
 constants:

@@ -64,6 +64,9 @@ class FetchConfig(BaseModel):
     hosts: dict[str, HostRule] = {}
     runtimes: dict[str, Runtime] = {}
     ladder: tuple[str, ...] = ("plain", "alternate_url", "browser", "pinned")
+    host_ca: dict[
+        str, str
+    ] = {}  # host -> PEM file of the intermediate it does not send (D70); trusted for that host only
 
 
 class HttpClient(Protocol):

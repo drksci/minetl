@@ -311,6 +311,7 @@ def fetch_and_check(probe: SourceProbe) -> Candidate:
         max_row_drop=entry.admission.max_row_drop,
         min_in_bbox=entry.admission.min_in_bbox,
         count_mismatch_reason=entry.admission.count_mismatch_reason,
+        repeated_native_ids_reason=entry.admission.repeated_native_ids_reason,
     )
     findings = run_admission(inputs)
     failed = breaches(findings)

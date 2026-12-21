@@ -1,0 +1,13 @@
+# Source -> silver mapping for au_nsw_minocc (Geological Survey of NSW, mo:MinOccView, the MinView mineral occurrences).
+# Profiled 2026-12-22 on a sample. The layer states an occurrence type (a class of site), not an operating status, so no
+# `status` is mapped; `name` is the publisher's own text (often its feature id, e.g. "er.mineraloccurrence.101000").
+source_id: au_nsw_minocc
+mapping_version: 1
+fields:
+  name:                   {from: name, confidence: 1.0, pinned: false}
+  site_class_raw:         {from: earthResourceType, confidence: 1.0, pinned: false}
+  commodities_raw:        {from: commodity, confidence: 1.0, pinned: false}
+  lon:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
+  lat:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
+constants:
+  coord_crs_src: EPSG:4283

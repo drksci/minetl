@@ -1,5 +1,0 @@
-# Extra intermediate certificates, per host, used to complete a chain the server does not send.
-# A file listed under a host is trusted ONLY for connections to that exact host name.
-# Verification is never switched off. Decision D70.
-geology.data.nt.gov.au:
-  - digicert-g5-tls-rsa4096-sha384-2021-ca1.pem

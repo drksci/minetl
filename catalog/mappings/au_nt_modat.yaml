@@ -1,6 +1,6 @@
 # Source -> silver mapping for au_nt_modat (NT MODAT mineral occurrences CSV).
-# Profiled 2026-12-13: 3,461 rows, one per MODAT_ID. _lon/_lat are the geometry computed by the
-# csv_zip fetcher from MGA94 easting/northing/zone (pyproj).
+# Profiled 2026-12-13: 3,461 rows, one per MODAT_ID. lon and lat are read from `geometry_wkb`, which the `file` connector computes
+# from MGA94 easting/northing/zone (pyproj).
 source_id: au_nt_modat
 mapping_version: 1
 fields:
@@ -14,8 +14,8 @@ fields:
   # "Iron ore" -> IRON. COM_MINOR (comma-separated names, 1,000 rows) is not included: a mapping
   # `from` list takes the first non-null field and cannot union two fields.
   commodity_codes:        {from: COM_MAJOR, op: codes, sep: ",", confidence: 0.6, pinned: false}
-  lon:                    {from: _lon, confidence: 1.0, pinned: false}
-  lat:                    {from: _lat, confidence: 1.0, pinned: false}
+  lon:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
+  lat:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
   description:            {from: COMMENTS1, confidence: 0.8, pinned: false}
 constants:
   coord_crs_src: EPSG:4283

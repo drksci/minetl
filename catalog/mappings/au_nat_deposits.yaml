@@ -13,8 +13,8 @@ fields:
   site_class_raw:         {from: DEPOSIT_TYPE, confidence: 1.0, pinned: false}
   commodities_raw:        {from: COMMODITY_NAMES, confidence: 1.0, pinned: false}
   commodity_codes:        {from: COMMODITY_CODES, op: codes, sep: ",", confidence: 0.8, pinned: false}  # "Fe, (FeOre)" -> FE
-  lon:                    {from: _lon, op: float, confidence: 1.0, pinned: false}
-  lat:                    {from: _lat, op: float, confidence: 1.0, pinned: false}
+  lon:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
+  lat:                    {from: geometry_wkb, op: float, confidence: 1.0, pinned: false}
   coord_accuracy_m:       {from: ACCURACY_M, op: float, confidence: 0.9, pinned: false}
   admin1_reported:        {from: STATE, op: lookup, map: admin1, confidence: 0.9, pinned: false}
 constants:

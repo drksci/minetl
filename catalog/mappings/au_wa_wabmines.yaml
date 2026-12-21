@@ -27,8 +27,8 @@ fields:
   remediation_status: {from: FEATURE_GR, op: map, map: remediation_status, confidence: 0.9, pinned: false}
   depth_min_m:        {from: DEPTH, op: lookup, map: depth_min_m, confidence: 1.0, pinned: false}
   depth_max_m:        {from: DEPTH, op: lookup, map: depth_max_m, confidence: 1.0, pinned: false}
-  lon:                {from: _lon, confidence: 1.0, pinned: false}
-  lat:                {from: _lat, confidence: 1.0, pinned: false}
+  lon:                {from: geometry_wkb, confidence: 1.0, pinned: false}
+  lat:                {from: geometry_wkb, confidence: 1.0, pinned: false}
 constants:
   coord_crs_src: EPSG:7844
 maps:

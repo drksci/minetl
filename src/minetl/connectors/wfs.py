@@ -1,0 +1,252 @@
+"""The `wfs` connector kind: OGC WFS 2.0 feature types read as GeoJSON pages (PLATFORM 3.2).
+
+One kind for every GeoServer-style service that answers `GetFeature` with `outputFormat=application/json`. The catalogue
+entry's `options:` say how:
+
+    type_name         the feature type (`prefix:name`); required
+    page_size         features a page (`count`); a page that keeps failing is retried at half the size
+    sort_by           a property that orders pages (`sortBy`), so `startIndex` paging is stable; the service's own
+                      feature id order when absent
+    cql_filter        a CQL filter, for a layer that mixes jurisdictions or kinds of feature
+
+Behaviour:
+
+- `probe()`: `resultType=hits` gives `numberMatched`; the fingerprint is that count, which is weak (a count can stay
+  equal while rows change), so a weekly source is fetched once a week regardless (PIPELINE 4.2).
+- `pages()`: `startIndex` paging in order, every body exactly as served (GeoJSON). The geometry is asked for in the
+  catalogue's `crs`. A service that answers an `ExceptionReport` with status 200 is a failed page, never data.
+- `decode()`: one table, `data`. Every property is a column under its own name; a feature's id (not a property) is
+  `feature_id`, which the service guarantees unique. Column types come from the values served, since an
+  app-schema service gives `DescribeFeatureType` no field list: all integers is `int64`, integers and decimals is
+  `float64`, booleans `bool`, text (dates included, as served) `string`, an object or list its JSON text, and a
+  column that is null throughout `string`. Two kinds of value in one column is a changed shape. Geometry is the one
+  column `geometry_wkb`, as published (no repair, no reprojection). Rows are sorted by `feature_id`.
+"""
+
+from __future__ import annotations
+
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false
+# (shapely and pyarrow ship partial types)
+import json
+import re
+import sys
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from typing import Any, cast
+
+import pyarrow as pa
+import shapely
+from pydantic import BaseModel, ConfigDict
+from shapely.geometry import shape
+
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.registry import connector
+from minetl.core.errors import ChangedShapeError, TransientError
+
+DATA = "data"
+JSON = "application/json"
+FEATURE_ID = "feature_id"
+GEOMETRY_WKB = "geometry_wkb"
+_MATCHED = re.compile(rb'numberMatched="(\d+)"')
+
+
+def _stderr(message: str) -> None:
+    print(message, file=sys.stderr)
+
+
+class WfsOptions(BaseModel):
+    """The keys of `options:` this kind reads. Any other key is refused."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    type_name: str
+    page_size: int = 2000
+    min_page_size: int = 100
+    sort_by: str | None = None
+    cql_filter: str | None = None
+
+
+def _collection(body: bytes) -> dict[str, Any]:
+    """The page as a GeoJSON feature collection; an XML exception report or any other body is refused."""
+    if body.lstrip()[:1] != b"{":
+        raise ChangedShapeError(f"a WFS page is not JSON: {body[:200]!r}")
+    try:
+        page = cast("dict[str, Any]", json.loads(body))
+    except ValueError as exc:
+        raise TransientError(f"a WFS page is cut short: {exc}") from None  # a body the server stopped sending
+    if page.get("type") != "FeatureCollection" or not isinstance(page.get("features"), list):
+        raise ChangedShapeError("a WFS page is not a GeoJSON FeatureCollection")
+    return page
+
+
+@connector("wfs")
+class WfsConnector:
+    """Implements `connectors.ports.Connector` for one feature type."""
+
+    Options = WfsOptions
+
+    def __init__(
+        self,
+        spec: ConnectorSpec,
+        options: WfsOptions,
+        context: ConnectorContext,
+        *,
+        log: Callable[[str], None] | None = None,
+    ) -> None:
+        self._spec, self._options, self._http = spec, options, context.http
+        self._log = log or _stderr
+        self._size = options.page_size
+        self._count: int | None = None
+        self.cache: PageCache | None = None
+
+    @property
+    def state(self) -> Mapping[str, Any]:
+        return {}
+
+    def row_key(self, table: str) -> str | None:
+        return FEATURE_ID
+
+    # -- requests ---------------------------------------------------------------------------------------------------
+
+    def _params(self, request_type: str | None = None) -> dict[str, str | int]:
+        o = self._options
+        params: dict[str, str | int] = {
+            "service": "WFS",
+            "version": "2.0.0",
+            "request": "GetFeature",
+            "typeNames": o.type_name,
+        }
+        if request_type is not None:
+            params["resultType"] = request_type
+        else:
+            params["outputFormat"] = JSON
+            if self._spec.crs:
+                params["srsName"] = self._spec.crs
+            if o.sort_by:
+                params["sortBy"] = o.sort_by
+        if o.cql_filter:
+            params["cql_filter"] = o.cql_filter
+        return params
+
+    def probe(self) -> Probe:
+        return Probe(fingerprint=f"type={self._options.type_name};count={self.count()}", strong=False)
+
+    def count(self) -> int | None:
+        if self._count is None:
+            body = self._http.get(self._spec.url, self._params("hits")).body
+            found = _MATCHED.search(body[:4096])
+            if found is None:
+                raise ChangedShapeError(f"resultType=hits gave no numberMatched: {body[:200]!r}")
+            self._count = int(found.group(1))
+        return self._count
+
+    def pages(self) -> Iterator[Page]:
+        start, index = 0, 0
+        while True:
+            key = f"start-{start:09d}"
+            body = self.cache.get(key) if self.cache else None
+            if body is None:
+                body = self._fetch(start)
+                if self.cache:
+                    self.cache.put(key, body)
+            page = _collection(body)
+            features = cast("list[object]", page["features"])
+            yield Page(index=index, body=body, media_type=JSON)
+            index += 1
+            start += len(features)
+            matched = page.get("numberMatched")
+            if not features or (isinstance(matched, int) and start >= matched):
+                return
+
+    def _fetch(self, start: int) -> bytes:
+        """One page, retried; a transient failure halves the page size and tries again."""
+        while True:
+            params = {**self._params(), "startIndex": start, "count": self._size}
+            try:
+                body = self._http.get(self._spec.url, params, retries=2).body
+                _collection(body)  # an exception report or a cut-short body is raised here, so it can be halved
+                return body
+            except TransientError as exc:
+                if self._size // 2 < self._options.min_page_size:
+                    raise
+                self._size //= 2
+                self._log(f"  page at {start} failed ({exc}); trying {self._size} features a page")
+
+    # -- decoding ---------------------------------------------------------------------------------------------------
+
+    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
+        features: list[dict[str, Any]] = []
+        for page in pages:
+            features.extend(cast("list[dict[str, Any]]", _collection(page.body)["features"]))
+        return {DATA: build_table(features)}
+
+
+def _kind(values: Sequence[object]) -> str:
+    kinds = {
+        "bool"
+        if isinstance(v, bool)
+        else "int"
+        if isinstance(v, int)
+        else "float"
+        if isinstance(v, float)
+        else "text"
+        if isinstance(v, str)
+        else "json"
+        for v in values
+        if v is not None
+    }
+    if not kinds:
+        return "text"
+    if kinds == {"int", "float"}:
+        return "float"
+    if len(kinds) > 1:
+        raise ChangedShapeError(f"a column holds {sorted(kinds)} values")
+    return next(iter(kinds))
+
+
+def build_table(features: list[dict[str, Any]]) -> pa.Table:
+    """The features as one table: feature id, every property, and `geometry_wkb` when any feature has geometry."""
+    ids: list[str] = []
+    for f in features:
+        fid = f.get("id")
+        if not isinstance(fid, str):
+            raise ChangedShapeError("a WFS feature has no string id")
+        ids.append(fid)
+    if len(set(ids)) != len(ids):
+        raise ChangedShapeError("a WFS feature id is served twice")
+    order = sorted(range(len(features)), key=ids.__getitem__)
+    names: list[str] = []
+    for f in features:
+        for name in cast("dict[str, Any]", f.get("properties") or {}):
+            if name not in names:
+                names.append(name)
+    if FEATURE_ID in names or GEOMETRY_WKB in names:
+        raise ChangedShapeError(f"a property is named {FEATURE_ID} or {GEOMETRY_WKB}")
+    arrays: list[pa.Array] = [pa.array([ids[i] for i in order], type=pa.string())]
+    fields: list[pa.Field[Any]] = [pa.field(FEATURE_ID, pa.string())]
+    for name in names:
+        values = [cast("dict[str, Any]", features[i].get("properties") or {}).get(name) for i in order]
+        kind = _kind(values)
+        if kind == "json":
+            values = [None if v is None else json.dumps(v, sort_keys=True, separators=(",", ":")) for v in values]
+        elif kind == "text":
+            values = [None if v is None else str(v) for v in values]
+        dtype = {"bool": pa.bool_(), "int": pa.int64(), "float": pa.float64()}.get(kind, pa.string())
+        try:
+            arrays.append(pa.array(values, type=dtype))
+        except (pa.ArrowInvalid, pa.ArrowTypeError, OverflowError) as exc:
+            raise ChangedShapeError(f"column {name!r} does not fit {dtype}: {exc}") from None
+        fields.append(pa.field(name, dtype))
+    geometries = [features[i].get("geometry") for i in order]
+    if any(g is not None for g in geometries):
+        arrays.append(pa.array([_wkb(g) for g in geometries], type=pa.binary()))
+        fields.append(pa.field(GEOMETRY_WKB, pa.binary()))
+    return pa.Table.from_arrays(arrays, schema=pa.schema(fields))
+
+
+def _wkb(geometry: object) -> bytes | None:
+    if not isinstance(geometry, dict):
+        return None
+    try:
+        return bytes(shapely.to_wkb(shape(cast("dict[str, Any]", geometry)), byte_order=1))
+    except (ValueError, KeyError, TypeError) as exc:
+        raise ChangedShapeError(f"a WFS geometry cannot be read: {exc}") from None

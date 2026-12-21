@@ -1,0 +1,351 @@
+{
+"type":"FeatureCollection",
+"features":[
+{
+"type":"Feature",
+"id":"mineralp.604",
+"geometry":{
+"type":"Point",
+"coordinates":[
+141.475123,
+-38.341576
+]
+},
+"geometry_name":"geom",
+"properties":{
+"mineralid":"1",
+"name":"PORTLAND",
+"commod":"LS",
+"commdsc":"Limestone",
+"commgrp":"Limestone",
+"commod1":"LS",
+"commdsc1":"Limestone",
+"commty1":"IND",
+"commtyd1":"Industrial Minerals",
+"rescla":"MAJ",
+"resclad":"Major Deposit",
+"rescladf":"a major deposit with significant production and/or reserve/resource",
+"mapno":7121,
+"datum":"GDA94",
+"zone":54,
+"easting":541520,
+"northing":5756177,
+"locacc":1,
+"locaccd":"within 100m of stated position",
+"gedisno":"2561",
+"gppkg":0,
+"gapkg":0,
+"gtpkg":0
+},
+"bbox":[
+141.475123,
+-38.341576,
+141.475123,
+-38.341576
+]
+},
+{
+"type":"Feature",
+"id":"mineralp.317",
+"geometry":{
+"type":"Point",
+"coordinates":[
+141.413658,
+-35.272311
+]
+},
+"geometry_name":"geom",
+"properties":{
+"mineralid":"10",
+"name":"COWANGIE (SOUTH)",
+"commod":"GYP",
+"commdsc":"Gypsum",
+"commgrp":"Gypsum",
+"commod1":"GYP",
+"commdsc1":"Gypsum",
+"commty1":"IND",
+"commtyd1":"Industrial Minerals",
+"rescla":"MIN",
+"resclad":"Minor Deposit",
+"rescladf":"a minor deposit with little production and/or resource",
+"mapno":7127,
+"datum":"GDA94",
+"zone":54,
+"easting":537621,
+"northing":6096678,
+"locacc":1,
+"locaccd":"within 100m of stated position",
+"gedisno":"2220",
+"gppkg":0,
+"gapkg":0,
+"gtpkg":0
+},
+"bbox":[
+141.413658,
+-35.272311,
+141.413658,
+-35.272311
+]
+},
+{
+"type":"Feature",
+"id":"mineralp.582",
+"geometry":{
+"type":"Point",
+"coordinates":[
+142.587248,
+-37.3828
+]
+},
+"geometry_name":"geom",
+"properties":{
+"mineralid":"100",
+"name":"NEILDS GULLY (MAFEKING)",
+"commod":"\"Cu,Mo\"",
+"commdsc":"\"Copper, Molybdenum\"",
+"commgrp":"\"Copper,Lead,Zinc,Silver\"",
+"commod1":"Cu",
+"commdsc1":"Copper",
+"commty1":"MET",
+"commtyd1":"Metals",
+"rescla":"OCC",
+"resclad":"Occurrence",
+"rescladf":"an occurrence of ore with no known production or resource",
+"mapno":7423,
+"datum":"GDA94",
+"zone":54,
+"easting":640520,
+"northing":5861478,
+"locacc":2,
+"locaccd":"within 1km of stated position",
+"gedisno":"1519 1437 33",
+"gppkg":0,
+"gapkg":0,
+"gtpkg":0
+},
+"bbox":[
+142.587248,
+-37.3828,
+142.587248,
+-37.3828
+]
+},
+{
+"type":"Feature",
+"id":"mineralp.419",
+"geometry":{
+"type":"Point",
+"coordinates":[
+142.867879,
+-37.312908
+]
+},
+"geometry_name":"geom",
+"properties":{
+"mineralid":"105",
+"name":"MT ARARAT",
+"commod":"\"Cu,Ag\"",
+"commdsc":"\"Copper, Silver\"",
+"commgrp":"\"Copper,Lead,Zinc,Silver\"",
+"commod1":"Cu",
+"commdsc1":"Copper",
+"commty1":"MET",
+"commtyd1":"Metals",
+"rescla":"MIN",
+"resclad":"Minor Deposit",
+"rescladf":"a minor deposit with little production and/or resource",
+"mapno":7423,
+"datum":"GDA94",
+"zone":54,
+"easting":665520,
+"northing":5868778,
+"locacc":1,
+"locaccd":"within 100m of stated position",
+"gedisno":"287",
+"gppkg":0,
+"gapkg":0,
+"gtpkg":0
+},
+"bbox":[
+142.867879,
+-37.312908,
+142.867879,
+-37.312908
+]
+},
+{
+"type":"Feature",
+"id":"mineralp.39",
+"geometry":{
+"type":"Point",
+"coordinates":[
+142.917653,
+-37.495066
+]
+},
+"geometry_name":"geom",
+"properties":{
+"mineralid":"106",
+"name":"HELENDOITE",
+"commod":"Cu",
+"commdsc":"Copper",
+"commgrp":"\"Copper,Lead,Zinc,Silver\"",
+"commod1":"Cu",
+"commdsc1":"Copper",
+"commty1":"MET",
+"commtyd1":"Metals",
+"rescla":"OCC",
+"resclad":"Occurrence",
+"rescladf":"an occurrence of ore with no known production or resource",
+"mapno":7423,
+"datum":"GDA94",
+"zone":54,
+"easting":669520,
+"northing":5848477,
+"locacc":1,
+"locaccd":"within 100m of stated position",
+"gedisno":"2548",
+"gppkg":0,
+"gapkg":0,
+"gtpkg":0
+},
+"bbox":[
+142.917653,
+-37.495066,
+142.917653,
+-37.495066
+]
+},
+{
+"type":"Feature",
+"id":"mineralp.583",
+"geometry":{
+"type":"Point",
+"coordinates":[
+142.987266,
+-36.839565
+]
+},
+"geometry_name":"geom",
+"properties":{
+"mineralid":"110",
+"name":"KINGSTON",
+"commod":"Au",
+"commdsc":"Gold",
+"commgrp":"Gold",
+"commod1":"Au",
+"commdsc1":"Gold",
+"commty1":"MET",
+"commtyd1":"Metals",
+"rescla":"MAJ",
+"resclad":"Major Deposit",
+"rescladf":"a major deposit with significant production and/or reserve/resource",
+"mapno":7424,
+"datum":"GDA94",
+"zone":54,
+"easting":677199,
+"northing":5921081,
+"locacc":3,
+"locaccd":"approximate position only",
+"gedisno":"1398 3148",
+"gppkg":0,
+"gapkg":0,
+"gtpkg":0
+},
+"bbox":[
+142.987266,
+-36.839565,
+142.987266,
+-36.839565
+]
+},
+{
+"type":"Feature",
+"id":"mineralp.147",
+"geometry":{
+"type":"Point",
+"coordinates":[
+143.49461,
+-37.668118
+]
+},
+"geometry_name":"geom",
+"properties":{
+"mineralid":"167",
+"name":"PITTONG",
+"commod":"\"Bi,Mo,Ag,W\"",
+"commdsc":"\"Bismuth, Molybdenum, Silver, Tungsten\"",
+"commgrp":"\"Molybdenum,Tungsten,Bismuth\"",
+"commod1":"Bi",
+"commdsc1":"Bismuth",
+"commty1":"MET",
+"commtyd1":"Metals",
+"rescla":"OCC/MIN",
+"resclad":" ",
+"rescladf":" ",
+"mapno":7622,
+"datum":"GDA94",
+"zone":54,
+"easting":720021,
+"northing":5828077,
+"locacc":2,
+"locaccd":"within 1km of stated position",
+"gedisno":"1499 1500 1501",
+"gppkg":0,
+"gapkg":0,
+"gtpkg":0
+},
+"bbox":[
+143.49461,
+-37.668118,
+143.49461,
+-37.668118
+]
+},
+{
+"type":"Feature",
+"id":"mineralp.449",
+"geometry":{
+"type":"Point",
+"coordinates":[
+141.49355,
+-37.507799
+]
+},
+"geometry_name":"geom",
+"properties":{
+"mineralid":"742",
+"name":"COREA CREEK",
+"commod":"WO-S",
+"commdsc":"Wollostonite - (skarn only)",
+"commgrp":"Wollostonite",
+"commod1":"WO-S",
+"commdsc1":"Wollostonite - (skarn only)",
+"commty1":"IND",
+"commtyd1":"Industrial Minerals",
+"rescla":" ",
+"resclad":" ",
+"rescladf":" ",
+"mapno":7122,
+"datum":"GDA94",
+"zone":54,
+"easting":543620,
+"northing":5848678,
+"locacc":2,
+"locaccd":"within 1km of stated position",
+"gedisno":"22644",
+"gppkg":0,
+"gapkg":0,
+"gtpkg":0
+},
+"bbox":[
+141.49355,
+-37.507799,
+141.49355,
+-37.507799
+]
+}
+],
+"numberMatched":8,
+"numberReturned":8
+}

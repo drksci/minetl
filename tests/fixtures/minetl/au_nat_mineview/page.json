@@ -1,0 +1,513 @@
+{
+"type":"FeatureCollection",
+"features":[
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1031473",
+"geometry":{
+"type":"Point",
+"coordinates":[
+122.7417,
+-28.78
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1031473",
+"name":"Burtville East",
+"status":"scoping",
+"commodity":"Gold",
+"owner":"Panther Metals Ltd",
+"startDate":"2025-10-02",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"0 metres",
+"source":"https://www.panthermetals.com.au/",
+"status_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1031473"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1032348",
+"geometry":{
+"type":"Point",
+"coordinates":[
+149.2925,
+-33.314
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1032348",
+"name":"Williams Lode",
+"status":"closed",
+"commodity":"Copper",
+"observationMethod":"1:25 000 map",
+"positionalAccuracy":"100 metres",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/closed",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/copper",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1032348"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1032399",
+"geometry":{
+"type":"Point",
+"coordinates":[
+121.0309,
+-29.7136
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1032399",
+"name":"Link Zone",
+"status":"definitive feasibility",
+"commodity":"Gold",
+"owner":"Brightstar Resources Ltd",
+"startDate":"2025-06-30",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"10 metres",
+"source":"https://www.brightstarresources.com.au/",
+"status_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1032399"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1032402",
+"geometry":{
+"type":"Point",
+"coordinates":[
+116.6188,
+-30.9696
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1032402",
+"name":"Caravel Gold-Silver",
+"status":"definitive feasibility",
+"commodity":"Gold, Silver",
+"owner":"Caravel Minerals Limited",
+"startDate":"2026-11-30",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"5 metres",
+"source":"http://www.caravelminerals.com.au/",
+"status_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1032402"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1041847",
+"geometry":{
+"type":"Point",
+"coordinates":[
+122.2609,
+-21.3997
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1041847",
+"name":"Rizzo",
+"status":"pre-feasibility",
+"commodity":"Gold, Silver, Copper, Cobalt",
+"owner":"Antipa Minerals Limited",
+"startDate":"2026-11-30",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"10 metres",
+"source":"http://www.antipaminerals.com.au/",
+"status_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1041847"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1081699",
+"geometry":{
+"type":"Point",
+"coordinates":[
+121.7694,
+-31.3598
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1081699",
+"name":"Lady Herial",
+"status":"operating mine",
+"commodity":"Gold",
+"owner":"Lunnon Metals Ltd",
+"startDate":"2026-01-31",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"10 metres",
+"source":"https://lunnonmetals.com.au/",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/operating",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1081699"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1083061",
+"geometry":{
+"type":"Point",
+"coordinates":[
+121.9364,
+-28.9889
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1083061",
+"name":"Redcastle Reef",
+"status":"scoping",
+"commodity":"Gold",
+"owner":"Redcastle Resources LTD",
+"startDate":"2025-08-01",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"10 metres",
+"source":"https://redcastle.net.au/",
+"status_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1083061"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1083136",
+"geometry":{
+"type":"Point",
+"coordinates":[
+120.6622,
+-30.4947
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1083136",
+"name":"Lady Ida",
+"status":"pre-feasibility",
+"commodity":"Gold",
+"owner":"Beacon Minerals Limited, Ora Banda Mining Ltd, Lamerton Pty Ltd, Geoda Pty Ltd",
+"startDate":"2025-02-24",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"1000 metres",
+"source":"http://www.beaconminerals.com/, http://www.orabandamining.com.au, https://minedex.dmirs.wa.gov.au/Web/owners/details/15d9da9a-f1c4-40a0-afac-759e26a967bb, https://minedex.dmirs.wa.gov.au/Web/owners/details/c91d6866-d928-428c-b147-c72fa2496c04",
+"status_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1083136"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1083529",
+"geometry":{
+"type":"Point",
+"coordinates":[
+145.8691,
+-31.5539
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1083529",
+"name":"Cobar Basin Operations",
+"status":"operating mine",
+"commodity":"Copper, Gold, Zinc, Lead, Silver",
+"owner":"Aurelia Metals Limited",
+"observationMethod":"satellite image, Google",
+"positionalAccuracy":"3000 metres",
+"source":"http://www.aureliametals.com",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/operating",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/copper",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1083529"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1086257",
+"geometry":{
+"type":"Point",
+"coordinates":[
+117.2306,
+-29.6605
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1086257",
+"name":"Greater Mummaloo",
+"status":"care and maintenance",
+"commodity":"Iron ore, Magnetite, Iron",
+"owner":"Capricorn Metals Ltd, Top Iron Pty Ltd",
+"startDate":"2015-11-13",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"1000 metres",
+"source":"http://capmetals.com.au/, http://www.topiron.com.au/",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/care-and-maintenance",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/iron-ore",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1086257"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1086286",
+"geometry":{
+"type":"Point",
+"coordinates":[
+119.5498,
+-31.5095
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1086286",
+"name":"Windmills",
+"status":"care and maintenance",
+"commodity":"Gold",
+"owner":"Shandong Tianye Real Estate, Barto Gold Mining",
+"startDate":"2024-09-01",
+"observationMethod":"satellite image",
+"positionalAccuracy":"100 metres",
+"source":"http://www.sdtianye.com, https://www.bartogold.com.au/",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/care-and-maintenance",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1086286"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1100713",
+"geometry":{
+"type":"Point",
+"coordinates":[
+119.7068,
+-24.4082
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1100713",
+"name":"Butcherbird",
+"status":"feasibility",
+"commodity":"Manganese",
+"startDate":"2024-01-23",
+"observationMethod":"other method",
+"positionalAccuracy":"1000 metres",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/feasibility",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/manganese",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1100713"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1112546",
+"geometry":{
+"type":"Point",
+"coordinates":[
+140.7398,
+-20.9634
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1112546",
+"name":"Shamrock",
+"status":"historic mine",
+"commodity":"Gold",
+"owner":"Tombola Gold Ltd, AuKing Mining Ltd",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"30 metres",
+"source":"https://tombolagold.com/, https://www.aukingmining.com/site/content/",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/historic",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1112546"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1112548",
+"geometry":{
+"type":"Point",
+"coordinates":[
+140.7393,
+-20.9645
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1112548",
+"name":"Falcon",
+"status":"historic mine",
+"commodity":"Gold",
+"owner":"Tombola Gold Ltd, AuKing Mining Ltd",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"30 metres",
+"source":"https://tombolagold.com/, https://www.aukingmining.com/site/content/",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/historic",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1112548"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1135246",
+"geometry":{
+"type":"Point",
+"coordinates":[
+138.9356,
+-35.0084
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1135246",
+"name":"Brukunga",
+"status":"closed",
+"commodity":"Sulphur",
+"observationMethod":"satellite image, Google",
+"positionalAccuracy":"10 metres",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/closed",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/sulphur",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1135246"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.1138794",
+"geometry":{
+"type":"Point",
+"coordinates":[
+118.4346,
+-20.8635
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/1138794",
+"name":"Hemi Project",
+"status":"feasibility",
+"commodity":"Gold",
+"owner":"Northern Star Resources Limited, De Grey Mining Limited",
+"startDate":"2023-10-09",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":" metres",
+"source":"http://www.degreymining.com.au/, http://www.nsrltd.com/",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/feasibility",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/1138794"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.333311",
+"geometry":{
+"type":"Point",
+"coordinates":[
+136.33,
+-19.8971
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/333311",
+"name":"Wonarah",
+"status":"under development",
+"commodity":"Phosphate, (Phosphorus oxide)",
+"observationMethod":"method unknown",
+"positionalAccuracy":"2000 metres",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/under-development",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/phosphate-rock",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/333311"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.333708",
+"geometry":{
+"type":"Point",
+"coordinates":[
+121.2546,
+-30.3269
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/333708",
+"name":"Eureka - Bardoc",
+"status":"under development",
+"commodity":"Gold",
+"owner":"Javelin Minerals Limited, Delta Lithium Ltd",
+"startDate":"2025-09-01",
+"observationMethod":"method unknown",
+"positionalAccuracy":"2000 metres",
+"source":"http://www.javelinminerals.com.au, https://deltalithium.com.au/",
+"status_uri":"http://resource.geosciml.org/classifier/cgi/mine-status/under-development",
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/gold",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/333708"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.333913",
+"geometry":{
+"type":"Point",
+"coordinates":[
+144.9555,
+-19.0254
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/333913",
+"name":"Lucknow",
+"status":"bankable feasibility",
+"commodity":"Nickel, Cobalt, Scandium",
+"owner":"Australian Mines Ltd",
+"startDate":"2019-06-13",
+"observationMethod":"method unknown",
+"positionalAccuracy":"100 metres",
+"source":"https://australianmines.com.au/",
+"status_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/nickel",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/333913"
+}
+},
+{
+"type":"Feature",
+"id":"ga.erl.mineview.334935",
+"geometry":{
+"type":"Point",
+"coordinates":[
+145.5848,
+-42.0637
+]
+},
+"properties":{
+"@featureType":"MineView",
+"identifier":"http://pid.geoscience.gov.au/id/feature/ga/erl/mineview/334935",
+"name":"Prince Lyell",
+"status":"bankable feasibility",
+"commodity":"Copper, Silver, Gold",
+"owner":"Vedanta Resources PLC, Sibanye Stillwater",
+"startDate":"2026-07-01",
+"observationMethod":"State or NT agency supplied location, method unknown",
+"positionalAccuracy":"500 metres",
+"source":"http://www.vedantaresources.com/, https://www.sibanyestillwater.com/",
+"status_uri":null,
+"representativeCommodity_uri":"http://resource.geosciml.org/classifier/cgi/commodity-code/copper",
+"specification_uri":"http://pid.geoscience.gov.au/id/feature/ga/er/mine/334935"
+}
+}
+],
+"numberMatched":20,
+"numberReturned":20
+}

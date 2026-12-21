@@ -30,3 +30,7 @@ runtimes:
 # site's own check runs; never a CAPTCHA, a login or credentials); a pinned copy supplied by the owner.
 ladder: [plain, alternate_url, browser, pinned]
 evidence_root: ""   # the bucket holds <product>/<table>/<sha>.<suffix> at its top level, not staged/<product>/...
+# D70: hosts whose server does not send its intermediate certificate. The file (in catalog/certs/) is trusted for that host only;
+# verification is never switched off.
+host_ca:
+  geology.data.nt.gov.au: digicert-g5-tls-rsa4096-sha384-2021-ca1.pem

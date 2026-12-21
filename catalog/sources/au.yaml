@@ -10,8 +10,9 @@ au_sa_mindep:
   priority: 10
   kind: wfs
   url: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs
-  options: {page_size: 2000}
-  type_name: mines_and_mineral_deposits:all_mines_and_mineral_deposits
+  options: {type_name: "mines_and_mineral_deposits:all_mines_and_mineral_deposits", page_size: 2000, sort_by: mineral_deposit_no}
+  admission:
+    repeated_native_ids_reason: "the publisher serves some deposits twice with identical attributes (found 2026-12-22: OBAN, deposit 1042, on feature ids .48 and .49); kept as published, the registry holds one site for the key"
   native_id: mineral_deposit_no
   buckets: 8
   crs: EPSG:7844
@@ -141,11 +142,13 @@ au_nt_modat:
   country: AU
   admin1: AU-NT
   priority: 30
-  kind: csv_zip
+  kind: file
   url: https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip
-  member: MINERALOCCURRENCES.csv
-  encoding: utf-8-sig
-  coords: {easting: EASTING, northing: NORTHING, zone: ZONE_MGA, epsg_base: 28300, to_epsg: 4283}  # MGA94 zone NN = EPSG:283NN
+  options:
+    format: csv
+    archive: zip
+    member: MINERALOCCURRENCES.csv
+    position: {easting: EASTING, northing: NORTHING, zone: ZONE_MGA, epsg_base: 28300}   # MGA94 zone NN = EPSG:283NN
   native_id: MODAT_ID
   buckets: 2
   crs: EPSG:4283
@@ -167,10 +170,10 @@ au_wa_minedex:
   priority: 50
   kind: arcgis
   url: https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0
-  options: {page_size: 5000}
+  options: {page_size: 5000, order_by: oid}
   native_id: site_code
   buckets: 32
-  crs: EPSG:4283
+  crs: EPSG:7844
   cadence: weekly
   licence: CC-BY-4.0
   licence_url: https://creativecommons.org/licenses/by/4.0/
@@ -189,8 +192,7 @@ au_vic_minsite:
   priority: 60
   kind: wfs
   url: https://opendata.maps.vic.gov.au/geoserver/wfs
-  options: {page_size: 5000}
-  type_name: open-data-platform:minsite
+  options: {type_name: "open-data-platform:minsite", page_size: 5000, sort_by: siteid}
   native_id: siteid
   buckets: 8
   crs: EPSG:7844
@@ -213,15 +215,11 @@ au_nsw_mineview:
   priority: 40
   kind: wfs
   url: https://gs.geoscience.nsw.gov.au/geoserver/ows
-  options: {page_size: 2000}
+  options: {type_name: "erl:MineView", page_size: 2000, sort_by: identifier}
   admission:
     min_in_bbox: 0.98
     min_in_bbox_reason: "157 of 13,811 rows have no geometry in the source"
-  type_name: erl:MineView
   native_id: identifier
-  native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
-  min_named: 0.84
-  min_named_reason: "2,074 of 13,811 rows have no name in the source"
   buckets: 8
   crs: EPSG:4283
   cadence: weekly
@@ -243,13 +241,11 @@ au_nat_mineview:
   derived_from: [au_sa_mindep, au_qld_minocc, au_nt_modat, au_nsw_mineview, au_wa_minedex, au_vic_minsite, au_tas_minocc, au_act_minocc, au_vic_mineralp]   # compiled from the state surveys' own records: counts once with a state record that names the same value (SPEC-UOD 4.3)
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
-  options: {page_size: 2000}
+  options: {type_name: "erl:MineView", page_size: 2000, sort_by: identifier}
   admission:
     min_in_bbox: 0.96
     min_in_bbox_reason: "91 of 2,553 rows are mines outside Australia; their country is left null"
-  type_name: erl:MineView
   native_id: identifier
-  native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
   buckets: 2
   crs: EPSG:4283
   cadence: weekly
@@ -270,21 +266,19 @@ au_tas_minocc:
   priority: 100
   kind: arcgis
   url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0
-  options: {page_size: 2000}
+  options: {page_size: 2000, order_by: GID}
   native_id: DEPOSIT_ID
   buckets: 4
-  crs: EPSG:28355
-  min_named: 0.58
-  min_named_reason: "3,439 of 8,298 sites are recorded as 'Unnamed' by the publisher (mostly gravel pits and alluvial workings); the mapping nulls the placeholder rather than storing it as a name"
+  crs: EPSG:4283  # asked of the server: it holds MGA55 (EPSG:28355); the country box check needs degrees
   cadence: weekly
   licence: CC-BY-3.0-AU
   licence_url: https://creativecommons.org/licenses/by/3.0/au/
   attribution: "Mineral Resources Tasmania, Department of State Growth"
   redistribute: true
-  licence_evidence: inferred          # confirmed = publisher's own statement read; inferred = not
-  licence_statement: "NOT CONFIRMED. The service metadata says only copyrightText 'Mineral Resources Tasmania' and the data.gov.au record says licence 'notspecified'. Mineral Resources Tasmania is reported to release its own material under CC BY 3.0 AU, but its site (mrt.tas.gov.au) answers a bot challenge and the statement could not be read. The licence gate therefore keeps this source out of public publication until the owner confirms it."
-  licence_statement_url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0
-  licence_checked: 2026-12-13
+  licence_evidence: confirmed          # confirmed = publisher's own statement read; inferred = not
+  licence_statement: "The publisher's own service metadata (the Mineral_Occurrences MapServer's ISO 19115 metadata, served at .../MapServer/info/metadata) names the licence 'Mineral Resources Tasmania Creative Commons Attribution 3.0 Australia Licence'. The data.gov.au record lists the licence as 'notspecified', and mrt.tas.gov.au answers a bot challenge; the service metadata is the evidence."
+  licence_statement_url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/info/metadata
+  licence_checked: 2026-12-22
   licence_conditions: [attribution]   # of: attribution, share-alike, non-commercial, no-derivatives
 au_nat_deposits:
   title: Geoscience Australia OZMIN Mineral Deposits
@@ -295,8 +289,7 @@ au_nat_deposits:
   derived_from: [au_sa_mindep, au_qld_minocc, au_nt_modat, au_nsw_mineview, au_wa_minedex, au_vic_minsite, au_tas_minocc, au_act_minocc, au_vic_mineralp]   # compiled from the state surveys' own records: counts once with a state record that names the same value (SPEC-UOD 4.3)
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
-  options: {page_size: 2000}
-  type_name: ama:MineralDeposits
+  options: {type_name: "ama:MineralDeposits", page_size: 2000, sort_by: ENO}
   native_id: ENO
   buckets: 2
   crs: EPSG:4283
@@ -319,13 +312,11 @@ au_nat_occurrences:
   derived_from: [au_sa_mindep, au_qld_minocc, au_nt_modat, au_nsw_mineview, au_wa_minedex, au_vic_minsite, au_tas_minocc, au_act_minocc, au_vic_mineralp]   # compiled from the state surveys' own records: counts once with a state record that names the same value (SPEC-UOD 4.3)
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
-  options: {page_size: 2000}
+  options: {type_name: "erl:MineralOccurrenceView", page_size: 2000, sort_by: identifier}
   admission:
     min_in_bbox: 0.96
     min_in_bbox_reason: "600 of 17,399 occurrences lie outside Australia's box (offshore territories and overseas projects); their country is left null"
-  type_name: erl:MineralOccurrenceView
   native_id: identifier
-  native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
   status_available: false              # the layer gives an occurrence type, not an operating status
   buckets: 4
   crs: EPSG:4283
@@ -347,9 +338,7 @@ au_act_minocc:
   priority: 140
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
-  options: {page_size: 2000}
-  type_name: ama:MineralOccurrences
-  cql_filter: "STATE='ACT'"
+  options: {type_name: "ama:MineralOccurrences", page_size: 2000, sort_by: ENO, cql_filter: "STATE='ACT'"}
   status_available: false              # CLASS is a site class, not an operating status
   native_id: ENO
   buckets: 1
@@ -372,8 +361,7 @@ au_vic_mineralp:
   priority: 150
   kind: wfs
   url: https://opendata.maps.vic.gov.au/geoserver/wfs
-  options: {page_size: 5000}
-  type_name: open-data-platform:mineralp
+  options: {type_name: "open-data-platform:mineralp", page_size: 5000, sort_by: mineralid}
   native_id: mineralid
   buckets: 1
   crs: EPSG:7844
@@ -398,11 +386,13 @@ au_wa_wabmines:
   admin1: AU-WA
   entity: feature
   priority: 160
-  kind: csv_zip
+  kind: file
   url: https://dasc.dmirs.wa.gov.au/download/File/4011
-  member: ABM_AbandonedMines_GDA2020_DB/DATABASES/CSV/wabmines_GDA2020.csv
-  encoding: utf-8-sig
-  coords: {lon: LONGITUDE, lat: LATITUDE}
+  options:
+    format: csv
+    archive: zip
+    member: ABM_AbandonedMines_GDA2020_DB/DATABASES/CSV/wabmines_GDA2020.csv
+    position: {lon: LONGITUDE, lat: LATITUDE}
   native_id: SITE_CODE
   buckets: 128
   crs: EPSG:7844
@@ -425,8 +415,7 @@ au_vic_shafts:
   priority: 170
   kind: wfs
   url: https://opendata.maps.vic.gov.au/geoserver/wfs
-  options: {page_size: 5000}
-  type_name: open-data-platform:shaft
+  options: {type_name: "open-data-platform:shaft", page_size: 5000, sort_by: id}
   native_id: id
   buckets: 16
   crs: EPSG:7844
@@ -442,6 +431,52 @@ au_vic_shafts:
   licence_conditions: [attribution]
   redact_emails: true               # a free-text field names a private individual's e-mail address (SPEC section 13: no personal details)
   site_ref_source: au_vic_minsite   # `site_native_ref` is a native id of this site source (SPEC section 9)
+au_vic_former_mining:
+  title: Victoria Former Mining and Quarrying Features on Crown Land (FMQF)
+  publisher: Department of Energy, Environment and Climate Action (Victoria)
+  country: AU
+  admin1: AU-VIC
+  entity: feature
+  priority: 175
+  kind: wfs
+  url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  options: {type_name: "open-data-platform:former_mining_features_crown", page_size: 2000, sort_by: fdsetkeyv}
+  native_id: feature_id
+  buckets: 8
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The Victorian data catalogue record fmqf-features-on-crown-land (Former Mines and Quarries Project, 2022 to 2025; its WFS resource is FORMER_MINING_FEATURES_CROWN, open-data-platform:former_mining_features_crown) lists Creative Commons Attribution (license_id cc-by). The WFS capabilities carry no licence text; the attribution wording is the Victorian convention of its sibling mining records."
+  licence_statement_url: https://discover.data.vic.gov.au/dataset/fmqf-features-on-crown-land
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+  site_ref_source: au_vic_minsite
+au_nsw_minocc:
+  title: NSW Mineral Occurrences (Geological Survey of NSW MinView, MinOccView)
+  publisher: Geological Survey of NSW
+  country: AU
+  admin1: AU-NSW
+  priority: 41
+  kind: wfs
+  url: https://gs.geoscience.nsw.gov.au/geoserver/ows
+  options: {type_name: "mo:MinOccView", page_size: 2000, sort_by: identifier}
+  native_id: identifier
+  buckets: 16
+  crs: EPSG:4283
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Geological Survey of NSW"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own WFS GetCapabilities (service metadata, the same service as au_nsw_mineview) gives AccessConstraints 'CC-BY-4.0 International Attribution' and Fees NONE, rechecked 2026-12-22. No attribution wording beyond naming the Geological Survey of NSW was found."
+  licence_statement_url: https://gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
 au_qld_mineopenings:
   mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, mine openings
