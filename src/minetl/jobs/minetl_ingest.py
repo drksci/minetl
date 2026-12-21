@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import platform
 import socket
 import time
@@ -77,6 +78,8 @@ class IngestContext:
     # Rows per table for a local check. A sampled run touches neither the ops bucket nor the Hub, skips what cannot be
     # sampled (a downloaded file), and says so in its record; it can never produce an edition.
     limit: int | None = None
+    # Posts to the datasets repository's status thread: (previous (thread, outcome), outcome, line) -> (thread, posted).
+    announce: Callable[[tuple[int, str] | None, str, str], tuple[int, bool]] | None = None
     publish: bool = True  # False: a dry run, which touches neither the ops bucket nor the Hub
     owner: str = field(default_factory=lambda: f"{socket.gethostname()}-{int(time.time())}")
 
@@ -433,9 +436,28 @@ def run_ingest(ctx: IngestContext, *, log: Callable[[str], None] = lambda _: Non
         if not sampled:
             sent = save_home(ctx.ops, ctx.home)
             log(f"saved the working root: {sent} files sent")
+            _announce(ctx, outcome, release, notes)
         log(f"saved working root; run {outcome.value}")
     published = bool(release and release.published and not release.published.held)
     return IngestResult(outcome, release.edition if release else None, published, record, release, tuple(notes))
+
+
+ANNOUNCED = "state/announced.json"
+
+
+def _announce(ctx: IngestContext, outcome: Outcome, release: ReleaseOutcome | None, notes: Sequence[str]) -> None:
+    """Say so in the status thread when the outcome differs from the last one announced (a repeat is silence)."""
+    if ctx.announce is None:
+        return
+    raw = ctx.ops.get(ANNOUNCED)
+    previous = None
+    if raw is not None:
+        saved = json.loads(raw)
+        previous = (int(saved["thread"]), str(saved["outcome"]))
+    edition = f" Edition {release.edition}." if release and release.published else ""
+    line = f"minetl-ingest {outcome.value}.{edition} " + "; ".join(notes)
+    thread, _ = ctx.announce(previous, outcome.value, line.strip())
+    ctx.ops.put(ANNOUNCED, json.dumps({"thread": thread, "outcome": outcome.value}).encode(), overwrite=True)
 
 
 def _release(

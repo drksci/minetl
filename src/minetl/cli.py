@@ -426,6 +426,9 @@ def ingest(
         evidence_root=fetch.evidence_root,
         full_reprocess=refresh,
         limit=limit,
+        announce=lambda previous, outcome, line: hf.announce(
+            api, config.datasets["registry"], previous=previous, outcome=outcome, line=line
+        ),
         publish=publish,
         owner=f"{socket.gethostname()}-{datetime.now(UTC):%Y%m%dT%H%M%S}",
     )

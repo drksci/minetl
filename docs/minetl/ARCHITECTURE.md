@@ -158,6 +158,28 @@ state is recoverable from the tag `ama-final`. (D162, D166)
 | `minetl-weather` | conditions for eligible sites in catchments over a rain threshold | daily | `cpu-basic` |
 | `minetl deploy` (not a Job) | deploys the Worker with local `wrangler` | **only when the Worker's code changes**; never per edition (D157) | the owner's machine |
 
+### 6.1 Where a Job runs, and the edition event
+
+A Job is one command, `minetl job <name>` (today `minetl job ingest`), and it runs the same wherever it is started:
+a Hugging Face Job (`scripts/minetl-bootstrap.sh run|schedule`, once the token has `job.write`), the owner's
+self-hosted runner (`.github/workflows/minetl-ingest.yml`, `runs-on: [self-hosted, macOS, ama]`, weekly and on
+`workflow_dispatch`; the only workflow, no metered minutes), or a laptop. It takes `HF_TOKEN` from the environment
+and nothing else is specific to a runtime. The Job needs `mdbtools` and PROJ on `PATH` (the runner keeps them in a
+micromamba environment). Local runs on a developer machine are sampled (`--limit N`, rows a table): a sampled run
+is marked `.sampled` in its directory and in its run record, touches neither the ops bucket nor the Hub, and can
+never produce an edition. `--no-publish` is the dry run of a full read.
+
+The Job reads the catalogue (`catalog/minetl/publish.yaml` lists the sources; each source's connector `kind` picks its
+extractor and its mapping picks its harmoniser), so a source added to the catalogue flows in on the next run with
+no change to the Job. **The edition event:** a publish is complete when `editions/current.json` in the datasets
+repository `drksci/minetl` moves; it moves last, after both dataset repositories hold the edition's files, and
+each repository is tagged with the edition id. A consumer (the Worker pointer, the prospect atlas rebuild) hangs off a
+Hub webhook on `drksci/minetl` and reads `editions/current.json` (`edition`, `content_id`, `commits`). A run that
+changes nothing publishes nothing and fires nothing.
+
+Facets are not yet a stage of this Job: their outputs have no place in the edition layout (the `derived` role, D151).
+That is the next piece, and it adds a stage to `jobs/minetl_ingest.py`; it needs no change to the runtimes above.
+
 Each Job owns its paths, holds the one lease while it publishes, and makes no upstream request that
 ingestion could have made for it: facets and modelling read harmonised data only. (D142)
 

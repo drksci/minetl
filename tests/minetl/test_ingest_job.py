@@ -172,3 +172,18 @@ def test_a_sampled_run_touches_neither_the_ops_store_nor_the_hub(tmp_path: Path)
     assert out.record.sampled == 5 and not out.published and out.release is None
     assert not (tmp_path / "ops").exists()  # no lease, no state saved
     assert all(hub.commit_count(r) == 0 for r in CONFIG.datasets.values())
+
+
+def test_the_status_thread_is_told_once_per_change_of_outcome(tmp_path: Path) -> None:
+    seen: list[tuple[tuple[int, str] | None, str]] = []
+
+    def announce(previous: tuple[int, str] | None, outcome: str, line: str) -> tuple[int, bool]:
+        seen.append((previous, outcome))
+        return 7, previous is None or previous[1] != outcome
+
+    hub = FakeHub()
+    ctx = context(tmp_path, hub)
+    ctx.announce = announce
+    run_ingest(ctx)
+    run_ingest(ctx)
+    assert seen == [(None, "ok"), ((7, "ok"), "ok")]  # the second run is told what the first said
