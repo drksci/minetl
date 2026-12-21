@@ -1,0 +1,26 @@
+# Mapping, format 2: au_qld_mining_regions, a reference layer read as places (D142). Columns not named stay in source/ only.
+format: 2
+product: au_qld_mining_regions
+mapping_version: 1
+jurisdiction: au-qld
+tables:
+  '5':
+    disposition: map
+    row:
+      kind: place
+      key:
+      - region
+      place_kind: MINING_REGION
+      constants:
+        link_level: region
+    columns:
+      objectid:
+        exclude:
+          reason: system_id
+      region:
+        map: place_name
+        key: native_id
+      geometry_wkb:
+        map: place_geometry
+        geometry: true
+        represents: OUTLINE

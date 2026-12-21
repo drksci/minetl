@@ -1,0 +1,49 @@
+# The map sheets, mining region and drainage areas each site lies in, derived (D151 `gis`). A drainage basin, catchment
+# or mining region is a region-level fact (D160): it says where the site is, never that a document about it is about the site.
+id: site_map_areas
+group: geo
+version: "1"
+title: Map sheets, mining region, drainage basin and catchment of each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: sheet250, source: au_qld_sheets_250k}
+  - {name: sheet100, source: au_qld_sheets_100k}
+  - {name: region, source: au_qld_mining_regions}
+  - {name: basin, source: au_qld_drainage_basins}
+  - {name: subbasin, source: au_qld_drainage_subbasins}
+  - {name: catchment, source: au_nat_geofabric_catchments}
+executors:
+  - kind: gis
+    name: areas_of
+    params:
+      layers:
+        - {binding: sheet250, name_column: name, code_column: map_no, name_out: sheet_250k, code_out: sheet_250k_no, edition_out: sheet_250k_edition, edition: "2026-12-22"}
+        - {binding: sheet100, name_column: name, code_column: map_no, name_out: sheet_100k, code_out: sheet_100k_no, edition_out: sheet_100k_edition, edition: "2026-12-22"}
+        - {binding: region, name_column: region, name_out: mining_region, edition_out: mining_region_edition, edition: "2026-12-22"}
+        - {binding: basin, name_column: basin_name, code_column: basin_number, name_out: drainage_basin, code_out: drainage_basin_no, edition_out: drainage_basin_edition, edition: "2026-12-22"}
+        - {binding: subbasin, name_column: sub_name, code_column: sub_number, name_out: drainage_subbasin, code_out: drainage_subbasin_no, edition_out: drainage_subbasin_edition, edition: "2026-12-22"}
+        - {binding: catchment, name_column: Name, code_column: HydroID, name_out: catchment, code_out: catchment_id, edition_out: catchment_edition, edition: "2026-12-22"}
+outputs:
+  table: site_map_areas
+  key: [site_id]
+  columns:
+    site_id: string
+    sheet_250k: string
+    sheet_250k_no: string
+    sheet_250k_edition: string
+    sheet_100k: string
+    sheet_100k_no: string
+    sheet_100k_edition: string
+    mining_region: string
+    mining_region_edition: string
+    drainage_basin: string
+    drainage_basin_no: string
+    drainage_basin_edition: string
+    drainage_subbasin: string
+    drainage_subbasin_no: string
+    drainage_subbasin_edition: string
+    catchment: string
+    catchment_id: string
+    catchment_edition: string
+presentation:
+  filter: [sheet_250k, mining_region, drainage_basin, catchment]

@@ -1,0 +1,30 @@
+# Mapping, format 2: au_qld_stream_order, a reference layer read as places (D142). Columns not named stay in source/ only.
+format: 2
+product: au_qld_stream_order
+mapping_version: 1
+jurisdiction: au-qld
+tables:
+  '37':
+    disposition: map
+    row:
+      kind: place
+      key:
+      - objectid
+      place_kind: WATERCOURSE
+    columns:
+      objectid:
+        exclude:
+          reason: system_id
+        key: native_id
+      name:
+        map: place_name
+      stream_order:
+        map: stream_order
+      feature_type:
+        map: feature_type
+      function:
+        map: function
+      geometry_wkb:
+        map: place_geometry
+        geometry: true
+        represents: LINE

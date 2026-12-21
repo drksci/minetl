@@ -1,0 +1,30 @@
+# Mapping, format 2: au_qld_sheets_100k, a reference layer read as places (D142). Columns not named stay in source/ only.
+format: 2
+product: au_qld_sheets_100k
+mapping_version: 1
+jurisdiction: au-qld
+tables:
+  '20':
+    disposition: map
+    row:
+      kind: place
+      key:
+      - map_no
+      place_kind: MAP_SHEET
+      constants:
+        scale_denominator: '100000'
+        series: topographic_and_geological_sheet_grid
+    columns:
+      objectid_1:
+        exclude:
+          reason: system_id
+      name:
+        map: place_name
+      zone:
+        map: zone
+      geometry_wkb:
+        map: place_geometry
+        geometry: true
+        represents: OUTLINE
+      map_no:
+        key: native_id

@@ -1,0 +1,34 @@
+# Mapping, format 2: au_qld_county_maps, a reference layer read as places (D142). Columns not named stay in source/ only.
+format: 2
+product: au_qld_county_maps
+mapping_version: 1
+jurisdiction: au-qld
+tables:
+  '302':
+    disposition: map
+    row:
+      kind: place
+      key:
+      - objectid
+      place_kind: COUNTY_MAP
+    columns:
+      objectid:
+        exclude:
+          reason: system_id
+        key: native_id
+      title:
+        map: place_name
+      publication_date:
+        map: publication_date
+      mapping_series:
+        map: mapping_series
+      map_scale:
+        map: map_scale
+      download_link:
+        map: download_link
+      conditions_of_use:
+        map: conditions_of_use
+      geometry_wkb:
+        map: place_geometry
+        geometry: true
+        represents: OUTLINE

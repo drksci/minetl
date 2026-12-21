@@ -511,3 +511,55 @@ au_qld_parish_maps:
   verified: false
   verify_note: "unverified: candidate named from general knowledge of the publisher on 2026-12-22; no request was made; the dataset, its URL and its licence are to be found by the D83 ladder"
   note: "Digitised parish and county maps, link-only until licence is read (CART3). Related: au_qld_state_archives, au_nla_catalogue (maps via Trove)."
+au_qld_silo_monthly_rain:
+  title: SILO gridded monthly rainfall, one Cloud-Optimised GeoTIFF a month (open data bucket)
+  publisher: Queensland Department of Environment, Science and Innovation (SILO, Long Paddock)
+  country: AU
+  admin1: AU-QLD
+  url: "https://s3-ap-southeast-2.amazonaws.com/silo-open-data/Official/monthly/monthly_rain/{yyyy}/{yyyymm}.monthly_rain.tif"
+  kind: file
+  licence: CC-BY-4.0
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: monthly
+  language: en
+  role: enrichment
+  stream: rainfall
+  status: planned
+  verified: true
+  verified_on: 2026-12-22
+  note: "A plain request for 2026/202611 answered 200; the bucket also holds daily grids (Official/daily/daily_rain/<yyyy>/<yyyymmdd>.daily_rain.tif, ~450 KB each) back to 1889. Licence: data.qld.gov.au record silo-climate-database lists CC-BY-4.0 (read 2026-12-22). Needs the `file` connector kind (PLATFORM 3.2) with options.format geotiff."
+au_qld_silo_stations:
+  title: SILO station list (rainfall gauges used by the Patched Point Dataset)
+  publisher: Queensland Department of Environment, Science and Innovation (SILO, Long Paddock)
+  country: AU
+  admin1: AU-QLD
+  url: "https://siloapi.longpaddock.qld.gov.au/stations"
+  kind: api
+  licence: CC-BY-4.0
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: monthly
+  language: en
+  role: enrichment
+  stream: rainfall
+  status: planned
+  verified: false
+  verify_note: "A plain request returned an empty answer: the API wants a free `apikey` (an email address). A credential, so not worked around (AGENTS rule 6); the owner can supply one, or the Bureau's station list (terms forbid scraping) is not used."
+au_qld_historic_mining_fields:
+  title: Historic goldfield and mineral field boundaries (Palmer, Hodgkinson, Etheridge, Herberton and others)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  url: "https://www.data.qld.gov.au/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: carto
+  status: gap
+  verified: true
+  verified_on: 2026-12-22
+  note: "No open polygon layer exists: CKAN (goldfield, mineral field, historic mining fields, gold and mineral field) returns only scanned mine maps and reports, and no spatial-gis service layer is named for a goldfield or mineral field (163 services scanned). The open boundaries are the ten mining districts (au_qld_mining_districts) and three mining regions. A site's `field` link therefore comes from a facet over document titles (D160), not from a polygon."

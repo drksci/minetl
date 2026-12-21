@@ -10,6 +10,8 @@ One kind for every ArcGIS server and every shape of one. The catalogue entry's `
                                          `geometry_window` object ids; a failing window is probed at five single
                                          rows and, if all fail, taken as failing whole, else bisected. A row the
                                          server will not give geometry for stays without one, never given a position
+    envelopes: [[lon0, lat0, lon1, lat1]]  only features touching a box (a study area), read by object id in
+                                         chunks, so a feature in two boxes is fetched once and the count is exact
     staged: {product, pins}              the layers are read from pinned copies in the staging store, not the
                                          server (the access ladder's last rung, D83): see `arcgis_staged.py`
 
@@ -44,6 +46,7 @@ from minetl.core.errors import ChangedShapeError, TransientError
 from minetl.core.http import HttpClient, Validators
 
 DATA = "data"
+ID_CHUNK = 100  # object ids a request names when a study area is read (200 seven-digit ids made a URL a host refused)
 
 
 def _stderr(message: str) -> None:
@@ -63,6 +66,7 @@ class ArcgisOptions(BaseModel):
     layers: tuple[str, ...] = ()
     where: str = "1=1"  # a filter, for a layer that mixes kinds of feature (a gazetteer of every place name)
     staged: StagedOptions | None = None
+    envelopes: tuple[tuple[float, float, float, float], ...] = ()  # lon/lat boxes: only features that touch one
 
 
 class LiveLayer:
@@ -126,7 +130,9 @@ class LiveLayer:
         return Probe(fingerprint=f"layer={self.digest};count={count}", modified_at=modified, strong=edit is not None)
 
     def count(self) -> int | None:
-        if self._count is None:
+        if self._count is None and self._options.envelopes:
+            self._count = len(self.object_ids())
+        elif self._count is None:
             reply = self._http.get(
                 f"{self._url}/query", {"where": self._options.where, "returnCountOnly": "true", "f": "json"}
             )
@@ -140,6 +146,8 @@ class LiveLayer:
 
     def pages(self) -> Iterator[bytes]:
         """Every row with its attributes (and its geometry, unless the layer is gappy: see `geometry_pages`)."""
+        if self._options.envelopes:
+            return self._id_pages()
         return self._keyset_pages() if self._options.gappy else self._offset_pages()
 
     def _offset_pages(self) -> Iterator[bytes]:
@@ -171,6 +179,15 @@ class LiveLayer:
                 return
             last = last_id
 
+    def _id_pages(self) -> Iterator[bytes]:
+        """A study area is read by object id, in chunks, so a feature in two boxes is fetched once."""
+        ids = self.object_ids()
+        for start in range(0, len(ids), ID_CHUNK):
+            params = self._query("1=1", order=self.layer().object_id_field)
+            del params["where"]
+            params["objectIds"] = ",".join(str(i) for i in ids[start : start + ID_CHUNK])
+            yield self._cached(f"ids-{start:09d}", params)
+
     def geometry_pages(self) -> Iterator[bytes]:
         """Gappy layers only: the geometry of every row the server will give it for, over windows of object ids.
 
@@ -185,15 +202,25 @@ class LiveLayer:
             yield from self._cover(ids[start : start + step])
 
     def object_ids(self) -> list[int]:
-        """Every object id of the layer, sorted, in one request."""
+        """Every object id the source reads, sorted: one request, or one for each envelope of a study area."""
         if self._ids is None:
-            reply = self._http.get(
-                f"{self._url}/query", {"where": self._options.where, "returnIdsOnly": "true", "f": "json"}
-            )
-            ids = arcgis_json(reply.body).get("objectIds")
-            if not isinstance(ids, list) or not all(isinstance(i, int) for i in cast("list[object]", ids)):
-                raise ChangedShapeError("returnIdsOnly gave no list of integer `objectIds`")
-            self._ids = sorted(cast("list[int]", ids))
+            found: set[int] = set()
+            for envelope in self._options.envelopes or (None,):
+                params: dict[str, str | int] = {"where": self._options.where, "returnIdsOnly": "true", "f": "json"}
+                if envelope is not None:
+                    params |= {
+                        "geometry": ",".join(f"{v:.6f}" for v in envelope),
+                        "geometryType": "esriGeometryEnvelope",
+                        "inSR": 4326,
+                        "spatialRel": "esriSpatialRelIntersects",
+                    }
+                ids = arcgis_json(self._http.get(f"{self._url}/query", params).body).get("objectIds")
+                if ids is not None and not (
+                    isinstance(ids, list) and all(isinstance(i, int) for i in cast("list[object]", ids))
+                ):
+                    raise ChangedShapeError("returnIdsOnly gave no list of integer `objectIds`")
+                found |= set(cast("list[int]", ids or []))
+            self._ids = sorted(found)
         return self._ids
 
     def _cover(self, ids: list[int]) -> Iterator[bytes]:

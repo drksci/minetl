@@ -324,3 +324,27 @@ def facets(
     typer.echo(f"run {record.outcome.value}")
     if record.outcome.value == "failed":
         raise typer.Exit(1)
+
+
+@app.command("capture")
+def capture(
+    sources: Annotated[
+        list[str], typer.Argument(help="Raster source ids (kind `arcgis_image`) to capture around their study area.")
+    ],
+    out: Annotated[Path, typer.Option(help="Local root for originals/, imagery/ and source/.")] = Path(".minetl"),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+) -> None:
+    """Capture each raster source's windows at native resolution, with derivatives. Publishes nothing."""
+    from minetl.jobs.capture import capture_windows
+    from minetl.publish.stores import LocalObjectStore
+    from minetl.services.http import Client
+
+    http = Client()
+    for source_id in sources:
+        r = capture_windows(
+            out_dir=out, catalog_dir=catalog, source_id=source_id, http=http, staging=LocalObjectStore(out)
+        )
+        typer.echo(
+            f"{r.source_id}: points={r.points} surfaces={r.surfaces} no_coverage_or_data={r.no_coverage} "
+            f"requests={r.requests} raw_bytes={r.raw_bytes} product_bytes={r.product_bytes}"
+        )

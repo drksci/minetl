@@ -1,0 +1,33 @@
+# Mapping, format 2: au_nat_geofabric_streams, a reference layer read as places (D142). Columns not named stay in source/ only.
+format: 2
+product: au_nat_geofabric_streams
+mapping_version: 1
+jurisdiction: au
+tables:
+  '7':
+    disposition: map
+    row:
+      kind: place
+      key:
+      - HydroID
+      place_kind: STREAM_SEGMENT
+    columns:
+      OBJECTID:
+        exclude:
+          reason: system_id
+      Name:
+        map: place_name
+      Hierarchy:
+        map: hierarchy
+      Perennial:
+        map: perennial
+      AusHydroID:
+        map: aus_hydro_id
+      NextDownID:
+        map: next_down_id
+      geometry_wkb:
+        map: place_geometry
+        geometry: true
+        represents: LINE
+      HydroID:
+        key: native_id

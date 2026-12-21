@@ -790,6 +790,425 @@ au_qld_slq_catalogue:
   licence_statement: "Per-dataset license_id and isopen on data.qld.gov.au; the SLQ catalogue search (onesearch.slq.qld.gov.au) is disallowed by robots.txt and is not read."
   licence_statement_url: https://www.data.qld.gov.au/organization/state-library-queensland
   licence_checked: 2026-12-22
+
+au_qld_sheets_250k:
+  title: Queensland 1:250,000 map sheet key map (topographic and geological series share it)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: carto
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/FeatureServer/22
+  options:
+    page_size: 1000
+  native_id: map_no
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_sheets_250k
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-map-sheet-key-maps-series lists Creative Commons Attribution 4.0 (Queensland map sheet key maps series), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-map-sheet-key-maps-series"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_sheets_100k:
+  title: Queensland 1:100,000 map sheet key map (topographic and geological series share it)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: carto
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/FeatureServer/20
+  options:
+    page_size: 100
+    order_by: objectid_1   # this layer's own object id field  # 1,000 polygons a page exceeds the server's own limit (HTTP 400)
+  native_id: map_no
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_sheets_100k
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-map-sheet-key-maps-series lists Creative Commons Attribution 4.0 (Queensland map sheet key maps series), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-map-sheet-key-maps-series"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_mining_regions:
+  title: Queensland mining regions
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: carto
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/MiningAdministrativeAreas/MapServer/5
+  options:
+    page_size: 1000
+  native_id: region
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_mining_regions
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-mining-and-exploration-administration-series lists Creative Commons Attribution 4.0 (Queensland mining and exploration administration series), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-mining-and-exploration-administration-series"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_mining_blocks_index:
+  title: Queensland block identification map index (mining blocks)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: carto
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/MiningAdministrativeAreas/MapServer/1
+  options:
+    page_size: 1000
+  native_id: code
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_mining_blocks_index
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-mining-and-exploration-administration-series lists Creative Commons Attribution 4.0 (Queensland mining and exploration administration series), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-mining-and-exploration-administration-series"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_parish_maps:
+  title: Queensland historical parish map extents
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: carto
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Imagery/HistoricalPrintedMapExtents/MapServer/301
+  options:
+    page_size: 1000
+  native_id: objectid
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_parish_maps
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record historical-topographic-map-series-queensland lists Creative Commons Attribution 4.0 (Historical topographic map series, Queensland), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/historical-topographic-map-series-queensland"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_county_maps:
+  title: Queensland historical county map extents
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: carto
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Imagery/HistoricalPrintedMapExtents/MapServer/302
+  options:
+    page_size: 1000
+  native_id: objectid
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_county_maps
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record historical-topographic-map-series-queensland lists Creative Commons Attribution 4.0 (Historical topographic map series, Queensland), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/historical-topographic-map-series-queensland"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_drainage_basins:
+  title: Queensland drainage basins
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: hydrology
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/InlandWaters/DrainageBasins/MapServer/1
+  options:
+    page_size: 10   # each polygon is megabytes: a larger page fails on the server
+    min_page_size: 1
+  native_id: objectid
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_drainage_basins
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record drainage-basins-queensland lists Creative Commons Attribution 4.0 (Drainage basins, Queensland), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/drainage-basins-queensland"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_drainage_subbasins:
+  title: Queensland drainage sub-basins
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: hydrology
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/InlandWaters/DrainageBasins/MapServer/2
+  options:
+    page_size: 10
+    min_page_size: 1
+  native_id: objectid
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_drainage_subbasins
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record drainage-basin-sub-areas-queensland lists Creative Commons Attribution 4.0 (Drainage basin sub areas, Queensland), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/drainage-basin-sub-areas-queensland"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_stream_order:
+  title: Queensland watercourse lines with stream order, inside the exemplar study area
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: hydrology
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/InlandWaters/WaterCoursesAndBodies/MapServer/37
+  options:
+    page_size: 1000
+    study_area: qld-exemplars
+  native_id: objectid
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_stream_order
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-watercourse-and-water-area-web-map-service-json lists Creative Commons Attribution 4.0 (Queensland watercourse and water area web map service), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-watercourse-and-water-area-web-map-service-json"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_gauges_open:
+  title: Queensland open surface-water gauging stations
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: hydrology
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/InlandWaters/GroundAndSurfaceWaterMonitoring/MapServer/13
+  options:
+    page_size: 1000
+  native_id: identifier
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_gauges_open
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record water-monitoring-network-surface-water-quantity-open-gauging-stations-queensland lists Creative Commons Attribution 4.0 (Water monitoring network, open gauging stations), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/water-monitoring-network-surface-water-quantity-open-gauging-stations-queensland"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_gauges_closed:
+  title: Queensland closed surface-water gauging stations
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: hydrology
+  priority: 400
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/InlandWaters/GroundAndSurfaceWaterMonitoring/MapServer/14
+  options:
+    page_size: 1000
+  native_id: identifier
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_gauges_closed
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record water-monitoring-network-surface-water-quantity-closed-gauging-stations-queensland lists Creative Commons Attribution 4.0 (Water monitoring network, closed gauging stations), read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/water-monitoring-network-surface-water-quantity-closed-gauging-stations-queensland"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_nat_geofabric_streams:
+  title: Geofabric surface hydrology network streams (AHGF), inside the exemplar study area
+  publisher: Bureau of Meteorology (Australian Hydrological Geospatial Fabric)
+  country: AU
+  role: reference
+  stream: hydrology
+  priority: 400
+  kind: arcgis
+  url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/Geofabric_Surface_Hydrology_Network/FeatureServer/7
+  options:
+    page_size: 1000
+    study_area: qld-exemplars
+  native_id: HydroID
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_nat_geofabric_streams
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© Commonwealth of Australia (Bureau of Meteorology) 2022, Australian Hydrological Geospatial Fabric"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The Bureau's Geofabric download page states 'Creative Commons Attribution 4.0 International Licence', read 2026-12-22 (also recorded in docs/research/terrain-imagery.md)."
+  licence_statement_url: "https://www.bom.gov.au/water/geofabric/download.shtml"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_nat_geofabric_catchments:
+  title: Geofabric reporting catchments, contracted (AHGF), inside the exemplar study area
+  publisher: Bureau of Meteorology (Australian Hydrological Geospatial Fabric)
+  country: AU
+  role: reference
+  stream: hydrology
+  priority: 400
+  kind: arcgis
+  url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/Geofabric_Hydrology_Reporting_Catchments/FeatureServer/5
+  options:
+    page_size: 1000
+    study_area: qld-exemplars
+  native_id: HydroID
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_nat_geofabric_catchments
+  licence: "CC-BY-4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  attribution: "© Commonwealth of Australia (Bureau of Meteorology) 2022, Australian Hydrological Geospatial Fabric"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The Bureau's Geofabric download page states 'Creative Commons Attribution 4.0 International Licence', read 2026-12-22 (also recorded in docs/research/terrain-imagery.md)."
+  licence_statement_url: "https://www.bom.gov.au/water/geofabric/download.shtml"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]
+
+au_qld_dem_latest:
+  title: Queensland Elevation DEM, latest and finest surface (QldDem image service, 0.5 m)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: terrain
+  priority: 410
+  kind: arcgis_image
+  url: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/QldDem/ImageServer
+  options:
+    study_area: qld-exemplars
+    window_m: 900  # 0.5 m cells on Web Mercator stay under the service's 2,048-pixel height limit
+    catalogue: none  # the service answers no catalogue query; coverage is decided by exporting a window (D124)
+  crs: EPSG:3857
+  cadence: monthly
+  licence: "CC-BY-NC-4.0"
+  licence_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+  attribution: "Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development); © Commonwealth of Australia (Geoscience Australia)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "The service's own metadata (.../Elevation/QldDem/ImageServer/info/metadata) states: 'The use of this service and elevation data contained is available publicly under CC BY-NC (Creative Commons Attribution-NonCommercial)', read 2026-12-22. Public under D107: rows are labelled non-commercial."
+  licence_statement_url: "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/QldDem/ImageServer/info/metadata"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution, non-commercial]
+
+au_qld_dem_timeseries:
+  title: Queensland Elevation DEM Public Time Series (every dated surface, 1 m and 0.5 m LiDAR DTMs, image service)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: terrain
+  priority: 411
+  kind: arcgis_image
+  url: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/DEM_TimeSeries_AllUsers/ImageServer
+  options:
+    study_area: qld-exemplars
+    window_m: 900  # 0.5 m cells on Web Mercator stay under the service's 2,048-pixel height limit
+    lidar_max_res_m: 2
+  crs: EPSG:3857
+  cadence: monthly
+  licence: "CC-BY-NC-4.0"
+  licence_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+  attribution: "Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development); © Commonwealth of Australia (Geoscience Australia)"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-elevation-dem-public-time-series-service lists CC-BY-NC-4.0, read 2026-12-22; the service's metadata states the same. Public under D107: rows are labelled non-commercial."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-elevation-dem-public-time-series-service"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution, non-commercial]
+
+au_qld_lidar_project_extents:
+  title: Queensland LiDAR project extents (which survey covers where, with year and resolution)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  role: reference
+  stream: terrain
+  priority: 412
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Elevation/ElevationProjectExtents/MapServer/200
+  options:
+    page_size: 100
+  native_id: objectid
+  crs: EPSG:4283
+  cadence: monthly
+  mapping: au_qld_lidar_project_extents
+  licence: "CC-BY-3.0"
+  licence_url: "https://creativecommons.org/licenses/by/3.0/au/"
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "data.qld.gov.au record queensland-elevation-data-extents lists Creative Commons Attribution 3.0, read 2026-12-22."
+  licence_statement_url: "https://www.data.qld.gov.au/dataset/queensland-elevation-data-extents"
+  licence_checked: "2026-12-22"
   licence_conditions: [attribution]
 
 # --- Queensland enrichment sources (EN1/DS1/GEO1): ingested like any source, joined to sites by facets (D160) ---
