@@ -3,7 +3,7 @@
 # plan_feature.yaml. No model: rows no rule was sure of carry needs_model, for an on-demand model pass.
 id: document_figures
 group: dossier
-version: "1"
+version: "2"
 title: Figures in the fetched documents, by rule and OCR
 inputs:
   - {name: files, table: blobs/derived/dossier/fetched_files}
@@ -47,7 +47,7 @@ executors:
         GRID_COORDINATES: '\b\d{3}\s?\d{3}\s*(m\s*)?[en]\b|\b(amg|mga|gda|agd)\b|\b[en]\s*\d{4,7}\b'
         REDUCED_LEVELS: '\br\.?\s?l\.?\s*\d|\breduced level\b|\belev(ation)?\.?\s*\d'
         LEVEL_LABELS: '\b\d{2,4}\s*(ft|'')\s*level\b|\bno\.?\s*\d+\s*level\b|\blevel\s*\d'
-        SHAFT_LABEL: '\b[a-z]+[''’]?s?\s+(shaft|adit|tunnel|winze)\b'
+        SHAFT_LABEL: '\b(?!(?:the|a|an|main|new|old|this|that|of|in|and|no|to|from|deep|vertical|inclined|underlie|engine|working)\b)[a-z]{3,}[''’]?s?\s+(shaft|adit|tunnel|winze)\b'
         LEGEND: '\b(legend|reference)\b'
         TITLE_BLOCK: '\b(drawn|traced|checked|dwg|drawing no|plan no)\b'
 outputs:

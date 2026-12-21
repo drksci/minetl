@@ -1,0 +1,23 @@
+# Each digitised plan and section placed on the ground by a least-squares fit of its ties (facets/dossier/placement.py):
+# a similarity or rigid fit with each tie's residual and the RMS for plans with two or more ties, one tie and the
+# drawing's north otherwise, sections by a tie and the line's bearing. Plans placed first can tie later ones. What
+# cannot be placed is kept with the reason. A rule over the model's digitising: nothing here is the model's guess.
+id: plan_placement
+group: dossier
+version: "1"
+title: Digitised plans placed on the ground, with fit residuals
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: plans, facet: dossier/plan_digitise}
+  - {name: surface, facet: dossier/surface_reading}
+  - {name: openings, source: au_qld_mineopenings}
+depends_on: [dossier/plan_digitise, dossier/surface_reading]
+executors:
+  - kind: rule
+    name: plan_placement
+    params: {plans: plans, surface: surface, openings: openings}
+outputs:
+  table: dossier_placement
+  key: [site_id, plan_id, element_id]
+  columns: {site_id: string, plan_id: string, element_id: string, kind: string, name: string, level: string, path: string, method: string, n_ties: int, rms_m: float, residuals: string, scale_check: float, confidence: float, placed: bool, reason: string, evidence: string}
+budget: {level: null}

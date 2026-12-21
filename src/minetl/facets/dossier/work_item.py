@@ -40,6 +40,7 @@ from minetl.facets.dossier.pages import MAX_PX, render_pages
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
 from minetl.facets.runner_errors import FacetPendingError
+from minetl.facets.spec import STAMP_COLUMNS
 from minetl.services.claude import AiRequest, Attachment
 
 BASE_COLUMNS = (
@@ -334,13 +335,15 @@ def work_item(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
             "site": {k: v for k, v in site.items() if site_columns is None or k in site_columns},
         }
         if per != "sites":
-            given["item"] = row
+            given["item"] = {k: v for k, v in row.items() if k not in STAMP_COLUMNS}
         for name, c in contexts.items():
             match = cast("Mapping[str, str]", c.get("match") or {"site_id": "site_id"})
             cols = cast("list[str] | None", c.get("columns"))
             got = [r for r in ctx_rows[name] if _matches(r, item, match) and _where(r, c.get("where") or {})]
             got = got[: int(c.get("max_rows") or 400)]
-            given[name] = [{k: v for k, v in r.items() if cols is None or k in cols} for r in got]
+            given[name] = [
+                {k: v for k, v in r.items() if (cols is None or k in cols) and k not in STAMP_COLUMNS} for r in got
+            ]
         text = (prompt.get("preamble") or "") + json.dumps(given, sort_keys=True, ensure_ascii=False, default=str)
         attachments: list[Attachment] = []
         if att_spec and att_spec.get("kind") == "raster":

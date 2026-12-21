@@ -4,19 +4,20 @@
 # them to the scene, where a model element replaces a procedural one by id.
 id: workings_synthesis
 group: dossier
-version: "1"
+version: "2"
 title: Workings in 3D from documents, plans and ground evidence
 inputs:
   - {name: sites, table: registry/sites}
   - {name: prompt, catalogue: minetl/prompts/dossier/workings_synthesis.yaml}
   - {name: digest, facet: dossier/document_digest}
   - {name: plans, facet: dossier/plan_digitise}
+  - {name: placed, facet: dossier/plan_placement}
   - {name: surface, facet: dossier/surface_reading}
   - {name: workings, source: au_qld_minocc_db, part: workings}
   - {name: orient, source: au_qld_minocc_db, part: orebodyorient}
   - {name: text, source: au_qld_minocc_db, part: text}
   - {name: openings, source: au_qld_mineopenings}
-depends_on: [dossier/document_digest, dossier/plan_digitise, dossier/surface_reading]
+depends_on: [dossier/document_digest, dossier/plan_digitise, dossier/plan_placement, dossier/surface_reading]
 executors:
   - kind: infer
     name: work_item
@@ -26,6 +27,7 @@ executors:
       context:
         facts: {binding: digest, columns: [item_id, payload]}
         plans: {binding: plans, columns: [item_id, payload]}
+        placed: {binding: placed, columns: [plan_id, element_id, kind, name, level, path, method, n_ties, rms_m, residuals, scale_check, confidence, placed, reason]}
         ground: {binding: surface, columns: [payload]}
         record_workings: {binding: workings, match: {SITE_NO: site_key}}
         record_orientation: {binding: orient, match: {SITE_NO: site_key}}

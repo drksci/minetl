@@ -98,11 +98,13 @@ the validated answer with `basis: model:<id>`, the prompt version and `review_st
 | Digest (summary, key facts with page and quotation, plans listed) | `dossier/document_digest` | infer | on request |
 | Plans and sections digitised into workings geometry | `dossier/plan_digitise` | infer, pictures | on request |
 | Ground features from open imagery and LiDAR (MK6-shaped marks) | `dossier/surface_reading` | infer, chips | on request |
+| Plans placed on the ground (least-squares fit of each plan's ties: residuals, RMS, scale check; plans chain through placed elements) | `dossier/plan_placement` | rule | with the plans |
 | Workings in 3D (site-scene elements, conflicts reconciled, estimates with their working) | `dossier/workings_synthesis` | infer | on request |
 | History with sentence-level citations | `dossier/history` | infer | on request |
 | Tenure and access (record status, accuracy, tenure rows) | `dossier/site_dossier` | rule | any site, procedural |
 | Hazards and condition (cited facts from the digests, fixed notice) | `dossier/site_dossier` | rule over infer | with the digests |
 | Plan sheets: one unstyled semantic SVG (plan, each level, long and cross section, A1) | stage `figures` (`requests/converters/plan_sheet.py`) | rule | with the workings |
+| Scene enhancements (the workings as `derived/terrain/site_scene_enhanced` rows for the next edition's `terrain/site_scene`) | stage `scene` of `dossier.build` | rule | with the workings |
 | The dossier document (`minetl.site_dossier/1`) | `dossier/site_dossier` | rule | any site that has a section |
 
 **Who may run it.** Facets of group `dossier` are request-only (`facets/spec.py` `REQUEST_GROUPS`): a run of all

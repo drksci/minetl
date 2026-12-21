@@ -56,6 +56,11 @@ FIGURE_SCHEMA = pa.schema(
         ("file_urn", pa.string()),
         ("page", pa.int64()),
         ("plan_ids", pa.list_(pa.string())),
+        ("markup", pa.string()),  # imagery only: the ground marks as data (JSON, `markup_of`), never drawn in the image
+        ("thumb_sha256", pa.string()),  # a WebP about 480 px wide, for galleries
+        ("thumb_store", pa.string()),
+        ("display_sha256", pa.string()),  # a WebP about 1600 px wide, for the lightbox
+        ("display_store", pa.string()),
         ("scale", pa.string()),
         ("source_id", pa.string()),
         ("licence", pa.string()),
@@ -99,6 +104,7 @@ class DossierBuildHandler:
         read_root: Callable[[str], pa.Table | None] | None = None,
         read_file: Callable[[str], bytes | None] | None = None,
         licence_of: Callable[[str], tuple[str | None, str | None]] | None = None,
+        write_root: Callable[[str, bytes], None] | None = None,
         version: str = "1",
     ) -> None:
         self._runner = runner
@@ -118,6 +124,7 @@ class DossierBuildHandler:
         self._read_root: Callable[[str], pa.Table | None] = read_root or no_root
         self._read_file: Callable[[str], bytes | None] = read_file or no_file
         self._licence_of: Callable[[str], tuple[str | None, str | None]] = licence_of or no_licence
+        self._write_root = write_root
         self._names: dict[str, dict[str, str]] = {}
         self.version = version
 
@@ -159,6 +166,10 @@ class DossierBuildHandler:
             if stage.get("figures"):
                 results += self._figures(spec, ctx, cast("Mapping[str, Any]", stage["figures"]))
                 continue
+            if stage.get("scene"):
+                self._scene(spec, cast("Mapping[str, Any]", stage["scene"]))
+                if not stage.get("facets"):
+                    continue
             facets = [facet_urn(f) for f in cast("list[str]", stage["facets"])]
             results += self._runner.run_facets(facets, spec.targets, None, ctx, spec.params)  # holds when pending
         return HandlerResult(
@@ -166,6 +177,35 @@ class DossierBuildHandler:
             inputs=tuple((t, None) for t in spec.targets),
             message=f"{len(stages)} stage(s) done",
         )
+
+    def _scene(self, spec: RequestSpec, how: Mapping[str, Any]) -> None:
+        """The reconstructed workings as the site scene's enhancements (`terrain/site_scene` merges them by element
+        id): one row a site of `how.table` (site_id, elements, unplaced, rules as JSON), these sites' rows replaced."""
+        if self._write_root is None:
+            raise HeldError("dossier.build: nothing writes the scene enhancements here", reason="not_wired")
+        table = self._read(str(how["from"]), spec.targets)
+        sites = {from_urn(t).machine_id for t in spec.targets}
+        rows: dict[str, dict[str, Any]] = {}
+        for r in table.to_pylist() if table is not None else []:
+            if str(r["site_id"]) not in sites:
+                continue
+            payload = cast("dict[str, Any]", json.loads(str(r["payload"])))
+            basis = str(r.get("basis") or "model")
+            rules = {basis: str(how.get("rule") or "workings reconstructed from documents, plans and ground evidence")}
+            rules |= {f"rule:{k}": str(v) for k, v in cast("Mapping[str, Any]", how.get("rules") or {}).items()}
+            rows[str(r["site_id"])] = {
+                "site_id": str(r["site_id"]),
+                "elements": json.dumps(payload.get("elements") or [], ensure_ascii=False),
+                "unplaced": json.dumps(payload.get("unplaced") or [], ensure_ascii=False),
+                "rules": json.dumps(rules, ensure_ascii=False),
+                "basis": basis,
+                "prompt_version": str(r.get("prompt_version") or ""),
+            }
+        old = self._read_root(str(how["table"]))
+        kept = [r for r in (old.to_pylist() if old is not None else []) if str(r["site_id"]) not in rows]
+        merged = sorted([*kept, *rows.values()], key=lambda r: str(r["site_id"]))
+        if merged:
+            self._write_root(f"{how['table']}.parquet", parquet_bytes(pa.Table.from_pylist(merged), {}))
 
     def _fetch(self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any]) -> list[Result]:
         """Fetch what the triage kept and write the fetch index the reading facets bind."""
@@ -237,7 +277,8 @@ class DossierBuildHandler:
 
     # -- figures -------------------------------------------------------------------------------------------------------
 
-    def _store_figure(self, ctx: Context, png: bytes, source_id: str) -> tuple[Result, str]:
+    def _store_figure(self, ctx: Context, png: bytes, source_id: str) -> tuple[Result, str, dict[str, str]]:
+        """The figure, and its WebP thumbnail and display size beside it (same destination, content-addressed)."""
         item = GateItem(urn=to_urn(Kind.SOURCE, source_id))
         destination = ctx.gate.destination(item)
         if destination is Destination.LINK_ONLY:
@@ -245,7 +286,14 @@ class DossierBuildHandler:
         result = ctx.artifacts.put(
             png, product=FIGURE_PRODUCT, media_type="image/png", ext="png", destination=destination
         )
-        return result, destination.value
+        sizes: dict[str, str] = {}
+        for name, width in VARIANTS.items():
+            webp = _webp(png, width)
+            v = ctx.artifacts.put(
+                webp, product=FIGURE_PRODUCT, media_type="image/webp", ext="webp", destination=destination
+            )
+            sizes[f"{name}_sha256"], sizes[f"{name}_store"] = str(v.sha256), str(v.store)
+        return result, destination.value, sizes
 
     def _figures(self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any]) -> list[Result]:
         from minetl.facets.dossier.chips import Point, render_chips
@@ -288,7 +336,7 @@ class DossierBuildHandler:
             png = _crop(pages[0].png, cast("list[float] | None", fig.get("crop")))
             source_id = source_of_document(Urn.parse(file_urn))
             licence, attribution = self._licence_of(source_id)
-            result, dest = self._store_figure(ctx, png, source_id)
+            result, dest, sizes = self._store_figure(ctx, png, source_id)
             results.append(result)
             w, h = _size(png)
             rows.append({"site_id": site_id, "figure_urn": str(result.urn), "sha256": result.sha256,
@@ -297,7 +345,7 @@ class DossierBuildHandler:
                          "document_urn": str(f["document_urn"]), "file_urn": file_urn, "page": page,
                          "plan_ids": fig["plan_ids"], "scale": fig.get("scale"), "source_id": source_id,
                          "licence": licence, "attribution": attribution, "width": w, "height": h,
-                         "destination": dest})  # fmt: skip
+                         "destination": dest, **sizes})  # fmt: skip
         rows += self._imagery_figures(spec, ctx, how, sites, results, Point, render_chips)
         if how.get("sheets"):
             rows += self._sheets(spec, ctx, cast("Mapping[str, Any]", how["sheets"]), sites, results)
@@ -386,10 +434,7 @@ class DossierBuildHandler:
                 continue
             payload = cast("dict[str, Any]", json.loads(str(row["payload"])))
             lon, lat = float(site["lon"]), float(site["lat"])
-            marks = [point(lon, lat, "recorded position", subject=True)]
-            for a in cast("list[dict[str, Any]]", payload.get("annotations") or []):
-                dlon = float(a["x_m"]) / (111_320 * math.cos(math.radians(lat)))
-                marks.append(point(lon + dlon, lat + float(a["y_m"]) / 110_540, f"{a['id']} {a['class']}"))
+            notes = cast("list[dict[str, Any]]", payload.get("annotations") or [])
             match_col = str(spec_i.get("match") or "point")
             rows_p = expand_paths(products.to_pylist(), spec_i.get("paths"))
             chosen = [p for p in rows_p if str(p.get(match_col)) == str(site["site_key"]) and not p.get("fallback")
@@ -398,22 +443,81 @@ class DossierBuildHandler:
                 data = self._read_file(str(prod["path"]))
                 if data is None:
                     continue
-                for chip in render(data, lon, lat, [float(spec_i.get("window_m") or 250)], marks):
+                for chip in render(data, lon, lat, [float(spec_i.get("window_m") or 250)], []):  # clean: no marks
                     licence, attribution = self._licence_of(str(prod["source_id"]))
-                    result, dest = self._store_figure(ctx, chip.png, str(prod["source_id"]))
+                    result, dest, sizes = self._store_figure(ctx, chip.png, str(prod["source_id"]))
                     results.append(result)
                     w, h = _size(chip.png)
+                    markup = markup_of(notes, lon, lat, w, h, chip.metres_per_px, str(row.get("basis") or "model"))
                     caption = (f"{prod.get('product')} from {prod['source_id']} ({prod.get('item_name') or ''} "
                                f"{prod.get('epoch_year') or ''}), {int(chip.window_m)} m square, north up, centred on "
-                               "the "
-                               "recorded position; marks from the ground reading")  # fmt: skip
+                               "the recorded position")  # fmt: skip
                     rows.append({"site_id": row["site_id"], "figure_urn": str(result.urn), "sha256": result.sha256,
                                  "store": result.store, "kind": "imagery", "caption": caption, "document_urn": None,
                                  "file_urn": None, "page": None, "plan_ids": [],
                                  "scale": f"{chip.metres_per_px:.2f} m a pixel",
                                  "source_id": prod["source_id"], "licence": licence, "attribution": attribution,
-                                 "width": w, "height": h, "destination": dest})  # fmt: skip
+                                 "width": w, "height": h, "destination": dest, "markup": json.dumps(markup),
+                                 **sizes})  # fmt: skip
         return rows
+
+
+def markup_of(
+    notes: Sequence[Mapping[str, Any]], lon: float, lat: float, w: int, h: int, mpp: float, basis: str
+) -> dict[str, Any]:
+    """The ground marks of a reading as data over a clean, north-up image centred on the site: each feature's
+    geometry in image pixels (x right, y down, from the top left) and in lon/lat, with kind, short label, confidence,
+    basis and a one-line note. A consumer draws it (a crisp overlay at any size); nothing is drawn into the image."""
+    k = 111_320 * math.cos(math.radians(lat))
+
+    def px(x: float, y: float) -> list[float]:
+        return [round(w / 2 + x / mpp, 1), round(h / 2 - y / mpp, 1)]
+
+    def ll(x: float, y: float) -> list[float]:
+        return [round(lon + x / k, 7), round(lat + y / 110_540, 7)]
+
+    feats: list[dict[str, Any]] = [{"id": "site", "kind": "recorded_position", "label": "Recorded position",
+                                    "confidence": None, "basis": "recorded", "note": "the site's recorded position",
+                                    "geometry_px": {"type": "Point", "coordinates": px(0, 0)},
+                                    "geometry": {"type": "Point", "coordinates": ll(0, 0)}}]  # fmt: skip
+    for a in notes:
+        x, y = float(a["x_m"]), float(a["y_m"])
+        ring: list[tuple[float, float]] = [(float(p[0]), float(p[1])) for p in a.get("outline") or []]
+        if not ring and a.get("length_m") and a.get("width_m"):
+            b = math.radians(float(a.get("azimuth_deg") or 0))
+            hl, hw = float(a["length_m"]) / 2, float(a["width_m"]) / 2
+            ux, uy, vx, vy = math.sin(b), math.cos(b), math.cos(b), -math.sin(b)  # along the bearing, across it
+            ring = [(x + su * hl * ux + sv * hw * vx, y + su * hl * uy + sv * hw * vy)
+                    for su, sv in ((1, 1), (1, -1), (-1, -1), (-1, 1))]  # fmt: skip
+        if ring:
+            closed = [*ring, ring[0]]
+            gpx = {"type": "Polygon", "coordinates": [[px(*q) for q in closed]]}
+            gll = {"type": "Polygon", "coordinates": [[ll(*q) for q in closed]]}
+        else:
+            gpx, gll = {"type": "Point", "coordinates": px(x, y)}, {"type": "Point", "coordinates": ll(x, y)}
+        kind = str(a.get("class") or "feature")
+        reason = str(a.get("reason") or "")
+        feats.append({"id": str(a["id"]), "kind": kind, "label": f"{a['id']} {kind.replace('_', ' ')}",
+                      "confidence": a.get("confidence"), "basis": basis,
+                      "note": reason.split(". ")[0].rstrip(".")[:160],
+                      "geometry_px": gpx, "geometry": gll})  # fmt: skip
+    return {"schema": "minetl.image_markup/1", "width_px": w, "height_px": h, "metres_per_px": round(mpp, 4),
+            "centre": [lon, lat], "north_up": True, "features": feats}  # fmt: skip
+
+
+VARIANTS = {"thumb": 480, "display": 1600}  # WebP widths beside each figure (never wider than the original)
+
+
+def _webp(png: bytes, width: int) -> bytes:
+    from PIL import Image
+
+    with Image.open(io.BytesIO(png)) as im:
+        rgb = im.convert("RGB")
+        if rgb.width > width:
+            rgb = rgb.resize((width, max(1, round(rgb.height * width / rgb.width))), Image.Resampling.LANCZOS)
+        out = io.BytesIO()
+        rgb.save(out, format="WEBP", quality=82, method=6)
+        return out.getvalue()
 
 
 def _size(png: bytes) -> tuple[int, int]:

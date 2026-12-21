@@ -109,6 +109,14 @@ class LocalFacetRunner:
         path = self._root / output_file(specs[facet], self.scope(subjects))
         return pq.read_table(path) if path.exists() else None  # pyright: ignore[reportUnknownMemberType]
 
+    def write_root(self, path: str, data: bytes) -> None:
+        """A layer file under the root, such as a request's output that the next edition reads."""
+        target = self._root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_suffix(target.suffix + ".tmp")
+        tmp.write_bytes(data)
+        tmp.replace(target)
+
     def read_root(self, name: str) -> pa.Table | None:
         """A layer table under the root (`registry/sites`, `imagery/terrain_products`)."""
         path = self._root / f"{name}.parquet"

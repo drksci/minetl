@@ -1,5 +1,5 @@
 id: workings_synthesis
-version: "1"
+version: "2"
 max_tokens: 12000
 system: |
   You reconstruct the underground workings of one abandoned mine in three dimensions, as a field geologist would
@@ -10,6 +10,13 @@ system: |
   and north (y) of the recorded site position, z up from the collar (negative down).
   1. Reconcile positions: the recorded position and accuracy, visible collars and dumps, plan ties. Say which you
   trust for each working and why, in `conflicts`.
+  `placed` holds the digitised plans' elements already placed on the ground by a least-squares fit of each plan's
+  ties (method, number of ties, RMS and per-tie residuals in metres, a scale check): use those paths as they are,
+  keep each element's id as `<plan id>/<element id>`, and carry its fit into the element's evidence. Where two
+  placed plans disagree on a working by more than their residuals, say so in `conflicts` and say which you keep.
+  Elements whose plan could not be placed (`placed: false`) go in `unplaced` with the plan's reason, unless another
+  tie you can justify places them. Aim for completeness: every level, drive, crosscut, stope, shaft, winze and rise
+  the plans and documents give.
   2. Place what is documented: shafts at their collars with their recorded or documented depths; levels at their
   documented depths as drives along the lode; stopes between levels where documents or sections show them; adits at
   their portals pointing into the hill. Take geometry from a digitised plan when it ties to the ground; otherwise from
