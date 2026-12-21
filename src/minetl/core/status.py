@@ -43,7 +43,7 @@ class Finding(BaseModel):
 
 
 class SourceState(StrEnum):
-    """How one source ended in a run (SPEC-PIPELINE 5.3)."""
+    """How one source ended in a run (PIPELINE 5.3)."""
 
     OK = "ok"  # fetched and changed
     UNCHANGED = "unchanged"  # the probe was fresh, or the fetch was identical

@@ -1,4 +1,4 @@
-"""The one HTTP client for every connector: polite, retrying, honest about errors (SPEC-PIPELINE 3.3, D83 rung 1).
+"""The one HTTP client for every connector: polite, retrying, honest about errors (PIPELINE 3.3, D83 rung 1).
 
 Ported from AMA's `acquire/client.py` (branch `claude/sources-robust`, 915a488) and owned here. What it does,
 so a connector does not have to:

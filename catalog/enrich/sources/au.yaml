@@ -1,5 +1,6 @@
 # Enrichment subsources (planned): catalog/enrich/sources/<iso2>.yaml; xx = global.
-# role: enrichment; stream is one of documents|plans|imagery|terrain|tenure|history|hazards.
+# role: enrichment; stream is one of documents|plans|imagery|terrain|tenure|history|hazards|maps.
+# maps = the cartographic stream (docs/minetl/ARCHITECTURE.md section 4.1): map sheet indexes, field and district boundaries, historic parish maps.
 # verified: true only after a plain request succeeded on 2026-12-21. link_only: true = terms forbid copying.
 
 au_qld_qdex_reports:
@@ -478,3 +479,87 @@ au_nla_catalogue:
   verified: true
   verified_on: 2026-12-21
   note: Mining maps and plans; also reached via Trove.
+au_ga_topo_map_index:
+  title: Geoscience Australia topographic map series index (1:250,000 and 1:100,000 sheets)
+  publisher: Geoscience Australia
+  country: AU
+  url: "https://www.ga.gov.au/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: maps
+  status: planned
+  verified: false
+  verify_note: "unverified: candidate named from general knowledge of the publisher on 2026-12-22; no request was made; the dataset, its URL and its licence are to be found by the D83 ladder"
+  note: "Sheet index grids of the national topographic series (CART1). Found through au_ga_portal."
+au_qld_geol_map_index:
+  title: Queensland geological map sheet indexes (1:100,000 and 1:250,000)
+  publisher: Geological Survey of Queensland
+  country: AU
+  admin1: AU-QLD
+  url: "https://geoscience.data.qld.gov.au/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: maps
+  status: planned
+  verified: false
+  verify_note: "unverified: candidate named from general knowledge of the publisher on 2026-12-22; no request was made; the dataset, its URL and its licence are to be found by the D83 ladder"
+  note: "Geological sheet index and sheet scans (CART1). Related: au_qld_qdex_reports and au_qld_data_portal list GSQ products."
+au_qld_mining_fields:
+  title: Queensland mining fields, goldfields and mineral fields with proclamations
+  publisher: Queensland Government (Department of Resources) and the Queensland Government Gazette
+  country: AU
+  admin1: AU-QLD
+  url: "https://www.data.qld.gov.au/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: maps
+  status: planned
+  verified: false
+  verify_note: "unverified: candidate named from general knowledge of the publisher on 2026-12-22; no request was made; the dataset, its URL and its licence are to be found by the D83 ladder"
+  note: "Field boundaries with proclamation and gazette dates (CART2). Candidate layers via au_qld_data_portal and au_qld_spatial_catalogue; historic proclamations in the Gazette. Used for link_level field (D160)."
+au_qld_mining_districts:
+  title: Queensland gazetted mining districts
+  publisher: Queensland Government (Department of Resources)
+  country: AU
+  admin1: AU-QLD
+  url: "https://www.data.qld.gov.au/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: maps
+  status: planned
+  verified: false
+  verify_note: "unverified: candidate named from general knowledge of the publisher on 2026-12-22; no request was made; the dataset, its URL and its licence are to be found by the D83 ladder"
+  note: "Gazetted mining district boundaries (CART2). Candidate via au_qld_data_portal and au_qld_spatial_catalogue."
+au_qld_parish_maps:
+  title: Queensland historic parish and county maps
+  publisher: State Library of Queensland and Queensland State Archives
+  country: AU
+  admin1: AU-QLD
+  url: "https://www.slq.qld.gov.au/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: maps
+  status: planned
+  verified: false
+  verify_note: "unverified: candidate named from general knowledge of the publisher on 2026-12-22; no request was made; the dataset, its URL and its licence are to be found by the D83 ladder"
+  note: "Digitised parish and county maps, link-only until licence is read (CART3). Related: au_qld_state_archives, au_nla_catalogue (maps via Trove)."

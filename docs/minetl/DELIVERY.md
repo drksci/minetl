@@ -3,7 +3,7 @@
 **Status:** design, 2026-12-22. Not built. Part of [ARCHITECTURE.md](ARCHITECTURE.md); it extends
 section 11 (the Worker that reads the Hub) into a delivery layer that every consumer shares: the
 minetl page, `prospect` (the atlas, repository `drksci/prospect`), `stope` (map and chat, designed in
-`drksci/prospect` `docs/STOPE.md`, not built) and outside users. Names follow
+`drksci/prospect`, not built) and outside users. Names follow
 [IDENTIFIERS.md](IDENTIFIERS.md). Marks: [T] tested or read from the source on the date given,
 [R] read in documentation on 2026-12-22, [U] not verified.
 
@@ -16,9 +16,11 @@ generic / separate from other dossiers, functioning as more of a data layer".
 1. **minetl is the data layer and stays generic.** Nothing in minetl knows about prospect or stope.
    Whatever minetl adds for delivery (shards, tiles, indexes, a data service, an enrichment request
    interface) is keyed by URN and useful to any consumer.
-2. **Product derivations live in the product.** SEO slugs, themed collections, town proximity pages
-   and suggested links are computed by prospect's own build from a published edition, published to
-   prospect's own dataset, and served through the same delivery layer as files.
+2. **Presentation lives in the product; supporting data lives in minetl** (PLATFORM.md invariant 6).
+   Which pages exist, their slugs, wording, themed collections and suggested links are computed by
+   prospect's own build from a published edition, published to prospect's own dataset, and served
+   through the same delivery layer as files. The data under them (places, distances, boundaries,
+   indexes) is published by minetl.
 3. **Jobs compute, the edge serves.** A Worker reads JSON, images and byte ranges. It never parses
    Parquet and never scans a table (D157). Every number a page shows was computed by a Job.
 4. **Everything is addressed by commit.** A file fetched from the Hub is named by repository,
@@ -44,7 +46,7 @@ requests against a public dataset on the same day.
 | Workers Free: CPU | 10 ms per HTTP request and per Cron Trigger; waiting on `fetch`, KV or D1 does not count; "each isolate has some built-in flexibility" for an infrequent overrun | same | [R] |
 | Workers Free: other | 128 MB memory; 50 external subrequests and 1,000 subrequests to Cloudflare services per request; 6 simultaneous outgoing connections; 5 Cron Triggers per account; 100 Workers; Worker size 64 MiB | same; changelog 2026-02-11 | [R] |
 | Static Assets | 20,000 files per Worker version and 25 MiB a file on Free; requests to static assets are free and unlimited, **unless Workers Cache is enabled on that Worker** | `workers/platform/limits`, `workers/static-assets/billing-and-limitations`, `workers/cache` | [R] |
-| Workers Cache (`cache.enabled` in the Wrangler file) | a read-through cache in front of the Worker, tiered across Cloudflare's network; honours `Cache-Control`, `CDN-Cache-Control` and `Cache-Tag`; `stale-while-revalidate` works with `max-age` but not with `s-maxage`; a hit does not run the Worker and uses no CPU, **but is counted as a request**; with it enabled, static asset requests and service-binding calls are counted too; `ctx.cache.purge()` and `ctx.cache.invalidate()` by tag or path prefix, at the Free purge rate limits; the Worker version is part of the cache key unless `cross_version_cache` is set; needs Wrangler 4.69 or later (4.107 for `cross_version_cache`) | `workers/cache/*` | [R]; the documentation states no plan restriction, and AMA's `apps/web/wrangler.jsonc` already sets it |
+| Workers Cache (`cache.enabled` in the Wrangler file) | a read-through cache in front of the Worker, tiered across Cloudflare's network; honours `Cache-Control`, `CDN-Cache-Control` and `Cache-Tag`; `stale-while-revalidate` works with `max-age` but not with `s-maxage`; a hit does not run the Worker and uses no CPU, **but is counted as a request**; with it enabled, static asset requests and service-binding calls are counted too; `ctx.cache.purge()` and `ctx.cache.invalidate()` by tag or path prefix, at the Free purge rate limits; the Worker version is part of the cache key unless `cross_version_cache` is set; needs Wrangler 4.69 or later (4.107 for `cross_version_cache`) | `workers/cache/*` | [R]; the documentation states no plan restriction, and AMA's Worker set it (tag `ama-final`) |
 | Cache API (`caches.default`) | local to one data centre, not tiered, no request collapsing; 512 MB an object; 50 calls a request on Free, sharing the subrequest quota; the Worker runs on every request | `workers/platform/limits`, `workers/reference/how-the-cache-works` | [R] |
 | KV Free | 100,000 reads, 1,000 writes, 1,000 deletes and 1,000 lists a day; 1 GB; one write a second to the same key | `kv/platform/limits` | [R] |
 | R2 Free | 10 GB-month; 1 million Class A and 10 million Class B operations a month; no egress charge | `r2/pricing` | [R] |
@@ -198,7 +200,7 @@ account nothing. The data service publishes the sha-pinned Hub URL for each such
 | Parsed manifests and the last few parsed shards | isolate memory (an LRU of 8, as AMA's handler) | sha, path | the isolate's life |
 | A rendered minetl page | Workers Cache | path and commit (D157) | immutable per commit |
 | A search or nearby answer (later) | Workers Cache | route, normalised query (sorted keys, folded case, rounded coordinates), edition | immutable per edition |
-| An enrichment request (section 9) | the request record itself | hash of subject URN, facet ids and versions, target level and input hash | idempotent for good: the same request is the same record |
+| A request (section 9) | the request record itself | hash of kind, targets, params, handler version and input edition | idempotent for good: the same request is the same record |
 | A facet's result | the published edition; CocoIndex's memo (architecture 4) | input hash, facet version, model | until an input or the version changes |
 | Model calls inside facets | the Batch contract's `custom_id` (URN, input hash, prompt version, D161) | | nothing is asked twice |
 | Upstream documents, imagery and LiDAR | the raw layer and the originals bucket, by sha256 (D149) | content hash | for good; fetched once |
@@ -263,39 +265,29 @@ a **generic, authenticated request interface**: a consumer may ask for what the 
 ask for, inside a budget the owner sets. It is proposed here and built late (OD1), so nothing in
 slice 1 waits on it.
 
-**The request.**
-
-```
-POST /dossier/minetl/data/v1/requests
-{ "subjects": ["urn:minetl:site:av7mt7wmsc"],
-  "facets":   ["urn:minetl:facet:workings/workings-from-documents"],   // or a target level
-  "level":    "R2",
-  "max_cost_usd": 0.50,
-  "dry_run":  true }
-```
-
-| Field of the answer | Meaning |
-|---|---|
-| `request` | `urn:minetl:request:<hash>`: the hash of subjects, facet ids and versions, level and the subjects' input hash. The same request from anyone is the same record |
-| `state` | `known` (already at that level: read the edition), `estimated` (a dry run), `queued`, `running`, `done`, `partial`, `refused` (budget, licence, gate or eval), `failed` |
-| `estimate` | cost and latency class before anything runs: **instant** (already enriched), **minutes** (R1, R2, procedural stage-2 evidence), **long** (R3, tens of minutes or more) |
-| `progress` | facet by facet: started, finished, cost so far |
-| `result` | the edition that carries the values, and the URNs to read |
+**The request** is the one request mechanism of [PLATFORM.md](PLATFORM.md) section 3.6: a `kind`
+(the handler), `targets` (URNs), `params`, `budget_usd` and `dry_run`. Enrichment is the kind
+`facet.run`; a document, a rendition or a backfill is another kind through the same route. The
+record is `urn:minetl:request:<hash>`, the same for anyone who asks the same thing. A dry run
+answers with an estimate (cost; latency `instant`, `minutes` or `long`; `known` when the result
+already exists). States: `queued`, `running`, `succeeded`, `failed`, `held` (budget, licence or
+approval: it waits for a person), `cancelled`. The record carries progress, usage and the URNs of
+its results.
 
 **How it runs.** The Worker writes the record to `minetl-ops/requests/<hash>.json` (the request file
 D132 already names) with a token that can write only that path, and starts `minetl-enrich` for it
 through the Hub's Jobs API [U: the call and its permissions]. The Job runs the named facets through
 the ordinary runner: memoised, budgeted, evaluated, gated. Values come out `derived` or `inferred`
 with provenance and confidence, in a new edition (`<date>.<n>`), and the webhook moves the pointer.
-A value whose eval does not pass, or that the gate withholds, is not published; the request ends
-`partial` and says why. Nothing is ever returned to the requester that is not also published.
+A value whose eval does not pass, or that the gate withholds, is not published; the request's
+results say which and why. Nothing is ever returned to the requester that is not also published.
 
 **Reading progress.** `GET /requests/<hash>` (cached 5 s) and `GET /requests/<hash>/events` as
 server-sent events fed by the Job's run record, so a chat can show "being researched now".
 
 **Who may ask, and how much.** A bearer token per consumer, held as that consumer's Worker secret.
 Per consumer: requests a minute, and a monthly on-demand budget in `catalog/minetl/budgets.yaml`
-(D133 already separates the on-demand budget). A request over what is left is `refused` with the
+(D133 already separates the on-demand budget). A request over what is left is `held` with the
 figure. No anonymous requests. A human in the consumer's interface confirms any request whose
 estimate is not zero; that rule is the consumer's to enforce and the budget is minetl's.
 
@@ -310,7 +302,7 @@ the consumer.
 | `/search`, `/nearby`, `/sites/<id>` over the precomputed indexes | with DL3 | no engine; shards only |
 | OGC API Features Core (API2, D159) | only if a consumer needs it | served from the grid and card shards |
 | A query engine: the registry in D1, loaded per edition, indexed for facet, bounding-box and ordered queries | when stope is approved, after a spike | D1's CPU is not the Worker's; the binding limit is 5 million rows read a day, so every query must be indexed and capped. Loading 136,376 rows with indexes exceeds 100,000 rows written a day, so the first load is a `wrangler d1 import` from the owner's machine or spread over days [U] |
-| A generic MCP server at `/dossier/minetl/mcp` (`createMcpHandler`, stateless) exposing search, filter, aggregate, nearby and site detail as tools | with the query engine | generic tools only; map control and trip logic belong to stope |
+| `/query` and `/aggregate` over the query engine, described by an OpenAPI document at `/dossier/minetl/data/v1/openapi.json` | with the query engine | plain HTTP for any consumer. minetl serves no MCP: stope's own MCP server wraps these endpoints as its tools (D167) |
 
 ## 11. Decisions proposed by this document
 

@@ -2,19 +2,18 @@ Data licence
 
 This repository contains two kinds of data.
 
-1. Upstream data (everything under data/bronze, and the values copied from it into
-   data/silver and data/gold). It remains the work of its publishers and is used under
-   each publisher's licence. Every row carries its source id and licence id. The
-   publishers, licences, required attributions and the evidence for each licence
-   reading are listed in docs/LICENCES.md. Where an upstream licence is stricter than
-   the licence in (2), the upstream licence governs that data.
+1. Upstream data (the source layer and the values copied from it into the harmonised and registry
+   tables). It remains the work of its publishers and is used under each publisher's licence. Every
+   record carries its source id and licence id. The publishers, licences, required attributions and
+   the evidence for each licence reading are recorded in catalog/sources/*.yaml. Where an upstream
+   licence is stricter than the licence in (2), the upstream licence governs that data.
 
 2. Our own contribution: the schemas, the source-to-schema mappings in catalog/, the
-   entity resolution that links records across sources (data/gold/site_members), the
+   entity resolution that links records across sources, the
    identifiers, derived analysis products and the documentation. This contribution is
    licensed under the Creative Commons Attribution 4.0 International licence
    (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ .
-   Suggested attribution: "Abandoned Mines Atlas (AMA), drksci".
+   Suggested attribution: "minetl, drksci".
 
 Code is licensed separately under the MIT licence; see LICENSE.
 

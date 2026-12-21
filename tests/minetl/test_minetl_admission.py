@@ -1,4 +1,4 @@
-"""Admission checks: each fires on its own breach and on nothing else (SPEC-PIPELINE 5.2)."""
+"""Admission checks: each fires on its own breach and on nothing else (PIPELINE 5.2)."""
 
 from __future__ import annotations
 

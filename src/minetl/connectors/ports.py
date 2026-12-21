@@ -12,7 +12,7 @@ class Probe(BaseModel):
 
     `strong` is true when the fingerprint changes whenever the data does (an edit date); a weak
     fingerprint (a count, a metadata etag) can stay equal while rows change, so a weak source is
-    still fetched once per cadence period (SPEC-PIPELINE 4.2).
+    still fetched once per cadence period (PIPELINE 4.2).
     """
 
     model_config = ConfigDict(frozen=True)

@@ -1,8 +1,10 @@
 # minetl: architecture
 
-**Status:** design, 2026-12-21. Not built. This is the single description of minetl. Where
-[SPEC-PIPELINE.md](../SPEC-PIPELINE.md) differs, this document governs; SPEC-PIPELINE is the detailed
-reference for the parts this document names. Names and permalinks are in
+**Status:** design, 2026-12-21; slice 1 is built. This is the single description of minetl. Where
+[PIPELINE.md](PIPELINE.md) differs, this document governs; PIPELINE is the detailed
+reference for the parts this document names. **How minetl is extended (the ports, the catalogue
+formats, the layer ranks, the only steps for adding anything) is [PLATFORM.md](PLATFORM.md), which
+governs for those.** Delivery to consumers is [DELIVERY.md](DELIVERY.md). Names and permalinks are in
 [IDENTIFIERS.md](IDENTIFIERS.md). Decisions are in [DECISIONS.md](../DECISIONS.md); the
 order of work is [BACKLOG.md](../BACKLOG.md). Marks: [T] tested or read from the source on the date
 given, [R] read in documentation, [U] not verified.
@@ -15,17 +17,14 @@ can read from Hugging Face. It is run by scheduled Jobs, and it has one site,
 `drksci.com/dossier/minetl`, a Worker that shows its status and what it holds by reading the Hub.
 (D152, D153, D157)
 
-**What it is not.** It is not the AMA site, the explorer, or the Parquet in this repository's
-`data/`. **AMA is deprecated** (owner, 2026-12-21: "leave AMA, it is deprecated"): it gets no
+**What it is not.** It is not the AMA site or explorer. **AMA is deprecated and removed** (owner, 2026-12-21: "leave AMA, it is deprecated"): it gets no
 further development, its site keeps serving as it is, and minetl is the product. The repository is
 `drksci/minetl` (renamed from `drksci/ama` on 2026-12-21; GitHub redirects the old URLs), and AMA's
 last state is the annotated tag `ama-final`. (D153, D162)
 
-**The boundary with AMA.** The only interface is the published edition: `editions/current.json` in
+**The boundary with AMA.** None. The only interface of minetl is the published edition: `editions/current.json` in
 `drksci/minetl` names an immutable set of files with their schemas and hashes. Site identifiers keep
-the form of SPEC-IDS, so a later reader can join on them. Whether AMA's site or explorer is later
-reused as a consumer of minetl is undecided and not designed. Until then data flows one way, once: minetl imports AMA's committed tables for
-the sources it has not yet migrated (D123).
+the form of IDENTIFIERS.md. Whether AMA's site or explorer is later reused as a consumer of minetl is undecided and not designed.
 
 ```mermaid
 flowchart LR
@@ -36,8 +35,6 @@ flowchart LR
   M -->|editions| hub[(Hugging Face: datasets and buckets)]
   hub --> readers[Readers: people, DuckDB, the dataset viewer]
   hub -->|read on request, cached by commit| page[drksci.com/dossier/minetl: a Cloudflare Worker]
-  ama[AMA site, explorer, data/ in git] -.one-time import of unmigrated sources.-> M
-  hub -.later, separate design.-> ama
   claude[Claude API] <-->|inferred values only| M
 ```
 
@@ -88,23 +85,15 @@ One naming rule: the product's name is the root, a plural noun says what is insi
 Everything is public except operational state; sensitivity (D31) and a publisher's licence can still
 withhold a file or make a row link-only, and that is the gate's decision alone. (D107, D109, D114)
 
-## 4. Abstractions (D143, D146, D151)
+## 4. Abstractions (D143, D146, D151, D168)
 
-Seven, each with one contract. Nothing else is a concept in the code, the catalogue or the page.
-
-| Abstraction | Contract | Invariants | Errors | Version |
-|---|---|---|---|---|
-| **Source** | a catalogue entry: publisher, licence, cadence, connector kind, mapping | every row traces to one source and one retrieval | a source fails alone; its last good data is kept | the entry's hash is in the edition |
-| **Connector** | `probe()`, `count()`, `pages()` for one protocol | reads only; never writes outside its raw path; polite by the shared client | typed: transient (retried), refused (access ladder, D83), changed shape (quarantine) | per kind |
-| **Facet** | a declared computation: subject, inputs, dependencies, executors, outputs, samples, budget, presentation | pure in its inputs; writes materialised only; never a `source` value; memoised on input hash, version and model | no output on failure, with a reason row; never a partial write | `version` in the file, stamped on every row |
-| **Store** | read, write, list, hash by URN (IDENTIFIERS.md) | content-addressed; a writer owns its paths; one lease per edition | conflict is an error, never a merge | layout version in the manifest |
-| **Check** | `run(inputs) -> findings` at admission, schema or edition level | read-only | a finding is `pass`, `warn` or `fail`; fail quarantines or holds | versioned with the catalogue |
-| **Gate** | `destination(item) -> public, withheld, link_only` | the only place licence and sensitivity decide; it only narrows | unknown licence means withheld | policy file hash in the edition |
-| **Job** | an entry point that composes the above, takes the lease, publishes one edition and writes one run record | idempotent: a rerun with no change publishes nothing | outcome `ok`, `degraded`, `held` or `failed` | code bundle hash in the edition |
+The abstractions, their ports, declaration formats and invariants are the twelve extension points of
+[PLATFORM.md](PLATFORM.md) section 3, with the Gate, the Jobs and the registry as its fixed parts.
+Nothing else is a concept in the code, the catalogue or the page.
 
 **Facets are the one unit of computation** (D151). Discovery routines, document triage, streams,
 value derivation and inference, the staged funnel, modelling products and weather conditions are all
-facets, grouped by a `group` field; SPEC-PIPELINE sections 11.10 to 11.18 describe what each group
+facets, grouped by a `group` field; PIPELINE sections 11.10 to 11.18 describe what each group
 does. Executors are tried in the order `rule`, `gis`, `library`, `api`, `infer`: procedural first,
 a model last. (D134) The exemplar experiment measured where rules suffice: a model is needed for five
 cases only, and every document link carries a level (site, group, field, region). (D160)
@@ -118,49 +107,47 @@ web service and as a downloadable Access database; both are ingested, joined on 
 number, and each value keeps its source, so a disagreement is visible, not resolved by overwriting.
 This is slice 1. (D163)
 
-**Adding things.** A new source, connector or facet is a catalogue file and one module. If it needs
-an edit to `core/` or to another plug-in, the design is wrong and the pull request says so.
+**Adding things** follows the checklists of PLATFORM.md section 4, and only those.
+
+### 4.1 The cartographic stream (D166)
+
+Historic map sheets and index grids are sources like any other: topographic and geological sheet
+indexes (1:250,000 and 1:100,000), mining-field, goldfield and mineral-field boundaries with their
+proclamations, historic parish and county maps, and gazetted mining districts. Each is ingested raw
+and harmonised through the normal connector and mapping route, keeps its licence and gate, and
+arrives as its own slice. They add no new abstraction.
+
+- **Ontology.** `catalog/ontology/place_kind.yaml` already has the terms `MAP_SHEET`, `MINING_FIELD` and
+  `MINING_DISTRICT`. The slice that first ingests each adds the harmonised table columns they need
+  (sheet number and scale, series and edition, field or district name, proclamation date and gazette
+  reference) in the registry and ontology, not as a side table.
+- **Use 1, place sites.** A boundary source lets a `gis` facet attribute each site to a field or district by
+  containment; links to documents about a whole field carry `link_level` `field` or `region` (D160),
+  so a field-level report is never shown as about one site. A boundary dated after the site is
+  recorded with its proclamation date, and the attribution says which edition placed it.
+- **Use 2, point to sheets.** The sheet index lets a site card list the topographic and geological
+  sheets that cover it (by containment of the point), with a link to the publisher's sheet and, where the
+  licence allows, a scan. A sheet is a place and a pointer, never a copy of the map unless the gate allows it.
+- **Candidates for Queensland** are in `catalog/enrich/sources/au.yaml` under `stream: maps`; those the
+  survey already lists (`au_qld_spatial_catalogue`, `au_qld_data_portal`, `au_qld_state_archives`,
+  `au_nla_catalogue`, `au_ga_portal`) are referenced, the rest are planned entries marked unverified.
+  Items are CART1 to CART5 in BACKLOG.md.
 
 ## 5. Code (D155)
 
-minetl is a second package in this repository, `src/minetl/`, with its own catalogue folder.
+minetl is the package `src/minetl/`, the Worker `apps/minetl/` and the catalogue `catalog/`. The
+packages, their ranks and the import rule are PLATFORM.md section 2; an import-graph test enforces
+them. Ports are passed in by constructor and wired once per Job; tests pass fakes.
 
-```
-src/minetl/
-  core/        ids, value model, schemas, editions, config, budget meter, run record
-  connectors/  one module per protocol
-  sources/     catalogue loading, mappings, harmonise
-  registry/    identity resolution, aliases
-  facets/      runner.py and <group>/ executor modules
-  checks/      policy/      publish/ (store port; local and hub adapters; cards; status)
-  services/    http, hf, claude, search: the only code that talks to the outside
-  jobs/        ingest, enrich, weather, deploy: one composition root each
-  cards/       the one template contract: card data from a manifest; README rendering
-apps/minetl/   the Worker for /dossier/minetl (TypeScript): renders pages from card data on the Hub
-catalog/minetl/   publish.yaml, checks.yaml, facets/*.yaml, budgets.yaml
-```
+**Why this repository.** The sources, ontology and mappings are this repository's catalogue and
+its history is here; a new repository would copy them and then drift. This repository is private and
+cloud sessions were refused access through the GitHub App, so a second private repository doubles
+that problem. **The path out**, if minetl is ever given its own repository: move `src/minetl`,
+`catalog/` and `apps/minetl`; nothing else lives here, so that is a mechanical step.
 
-`core` imports nothing of ours. `connectors`, `checks`, `policy`, `publish`, `services` import `core`.
-`sources`, `registry`, `facets` import those. `jobs` compose and are imported by nothing. Ports are
-passed in by constructor and wired once per Job; tests pass fakes. An import-graph test enforces
-this. **`minetl` imports nothing from `ama`** (D162, replacing the reuse list of D155 as first
-written): AMA is deprecated, so each pure module minetl needs (identifiers, the value model,
-schemas, transforms) is copied into `minetl/core` or `minetl/sources` by the slice that first needs
-it, with its tests, and owned there from then on. `catalog/sources`, `catalog/ontology` and
-`catalog/mappings` are minetl's to maintain; AMA's code goes on reading its own committed data.
-
-**Why this repository.** The ingestion logic that works is in `src/ama`, and the
-sources, ontology and mappings are this repository's catalogue; a new repository would copy all
-three and then drift. This repository is private and cloud sessions were refused access through the
-GitHub App, so a second private repository doubles that problem. With AMA deprecated the package
-still belongs here: the catalogue and the history are here, and a zero-import rule gives the
-independence that matters. **The path out**, if minetl is ever given its own repository: move
-`src/minetl`, `catalog/` and `apps/minetl`; with no import from `ama` that is a mechanical step.
-
-**Removing AMA's code.** `src/ama`, `site/`, `apps/web` and AMA's documents are removed step by
-step, each piece when minetl has replaced what it needs from it; never in one sweep, and never
-before the data that S1.4b imports has been migrated source by source. Whatever is removed stays
-recoverable from `ama-final`. (D162)
+**Removed AMA.** `src/ama`, `site/`, `apps/web`, AMA's workflows, `data/` and AMA's documents were removed in one
+pull request (RM1, D166); each source arrives through its own connector slice, so nothing is imported. The removed
+state is recoverable from the tag `ama-final`. (D162, D166)
 
 ## 6. Jobs and schedules (D92, D121, D140, D142, D150)
 
@@ -205,14 +192,14 @@ has rerun them.
 |---|---|
 | Lineage and reproducibility | every materialised row carries its source record or facet version, `inputs_id` and provenance; an edition pins raw hashes, catalogue version and code bundle; rebuilding from them gives the same files (checked by hash in a `slow` test) |
 | Idempotence and recovery | memoised components; content-addressed writes; the pointer moves last; a failed run leaves the last good edition current; a source failure degrades one source; anomalies hold an edition instead of publishing it (D97, D117) |
-| Observability | one run record per Job run (outcome, per-source status, counts, durations, cost) in `status/`; fill rates; a badge and a pinned Discussion comment on change of outcome; the page shows all of it. No metrics service |
-| Security and secrets | two secrets, held only as Job secrets: a Hugging Face write token and the Claude API key. The Worker holds one, a webhook secret, and reads the Hub without a token. No Cloudflare credential off the owner's machine (D150). No secret in the bundle, logs or run records (a test greps for them). Read paths need no token |
+| Observability | one run record per Job run (outcome, per-source status, counts, durations, cost) in `status/`; fill rates; a badge and a pinned Discussion comment on change of outcome; the page shows all of it. Traces and usage are OpenTelemetry spans and ledger events written as Parquet to `minetl-ops` (PLATFORM.md 3.9). No metrics service |
+| Security and secrets | two secrets, held only as Job secrets: a Hugging Face write token and the Claude API key. The Worker holds a webhook secret and a read-only Hub token used only as its rate-limit identity (DELIVERY.md section 5). No Cloudflare credential off the owner's machine (D150). No secret in the bundle, logs or run records (a test greps for them). Read paths need no token |
 | Licensing and compliance | licence and evidence per source in the catalogue; the gate decides per item; `commercial_use` per row where a feed is non-commercial (D119); robots.txt and terms read before any automated use, never a CAPTCHA or login (D83); attribution generated on every card |
-| Cost governance | a budget meter checked before every metered call; caps per level, run and month (D133); estimates before a run; actual cost in the run record and in COSTS.md; work proportional to change (D141) |
+| Cost governance | one usage ledger, priced from one price book; a budget authorised from it before every metered call; caps per level, run, month and consumer (D133; PLATFORM.md 3.9); estimates before a run; work proportional to change (D141) |
 | Versioning and deprecation | editions are immutable and dated; schema changes are additive within a major schema version; a column or table is removed only after one edition that marks it deprecated on its card; ids are never reused and retirements leave an alias (D118) |
 | Freshness (targets, proposed) | registers: an edition within 8 days of the last; a source older than two cadences shows `stale`; weather: conditions by 24 hours after the rainfall file updates. Misses show on the status page; nothing pages anyone |
 | Change management | every change is a pull request with its design stated, a review against this document and a `/code-review`; catalogue and prompt changes pass their evals; the `fast` test tier under about 30 seconds gates every change (D147) |
-| Replaceability | Hugging Face, Cloudflare, the Claude API, the search provider and CocoIndex's state store are each behind one adapter in `services/` or `publish/` |
+| Replaceability | Hugging Face, Cloudflare, the Claude API, the search provider and CocoIndex's state store are each behind one adapter of one port (PLATFORM.md) |
 
 ### 8.1 Secrets, and where each lives
 
@@ -271,12 +258,9 @@ reads what that page needs from Hugging Face, renders, and caches.
 the card data, computed by the Job; that keeps a request far inside the free plan's CPU limit and
 makes the card on the Hub and the page here two renderings of the same fields (section 12).
 
-**Caching.** Rendered pages and fetched files are stored with the Cache API under a key that
-includes the repository commit, so an entry is immutable. The lookup of the current commit is cached
-for five minutes, with stale-while-revalidate. A Hub webhook on each repository calls
-`/dossier/minetl/hooks/hub`, checked against a secret, which refreshes the current commit, so a new
-edition shows within seconds. Free plan only: Workers and the Cache API; KV only if the Cache API
-proves not to hold the current-commit entry reliably [U].
+**Caching, the pointer and the webhook** are DELIVERY.md sections 5 and 6: Workers Cache for files
+and rendered pages keyed by commit, the current-edition pointer in KV, moved by the Hub webhook with
+a cron backstop.
 
 **When the Hub is down** the Worker serves the last render it has, with a "stale since" banner.
 
@@ -284,8 +268,7 @@ proves not to hold the current-commit entry reliably [U].
 a deploy, so D117's limit of one a day no longer applies to this site; D117's `held` still does,
 because a held edition never becomes current.
 
-**Not verified:** the Hub's webhook payload and secret header; anonymous rate limits of the Hub API
-from a Worker; the free plan's limit on sub-requests per request.
+**Not verified:** DELIVERY.md section 2 lists what DL0 measures.
 
 ### 11.1 A service interface over the data (D159)
 
@@ -392,7 +375,7 @@ from the raw data in [minetl-sources](https://huggingface.co/datasets/drksci/min
 | Edition | `2027-01-04.1` · `urn:minetl:edition:2027-01-04.1` (run record: status/runs/…json) |
 | Data version | 1.0.0 |
 | Code | `minetl@4c1e2ab` · catalogue `9d02…` · ontology `0.14` · CocoIndex 1.4.0 |
-| Sources | 1 live, 18 imported and not yet migrated, 0 failed |
+| Sources | 1 live, 0 failed |
 
 ## What changed
 **1.0.0, 2027-01-04.** First edition. `au_qld_minocc` live; eighteen sources imported once.
@@ -449,7 +432,7 @@ default with separate caps for deep research (D133); web search USD 10 per 1,000
 |---|---|
 | D94, D113 (`drksci/ama*` ids) and D153 | ids are `drksci/minetl*`; the rule of D113 stands; `ama-evidence` and `ama-slice-test` deprecated, kept |
 | D106, D115 (a Job deploys to Cloudflare) and D150 | deploy is local; D115 superseded; D117's rules on what deploys stay |
-| D122, D123 slice 20 and the site build reading the Hub, and D153 | not part of minetl; deferred to the AMA integration design. The one-time import of unmigrated sources stays |
+| D122, D123 slice 20 and the site build reading the Hub, and D153 | not part of minetl; deferred to the AMA integration design. |
 | D91 (rename AMA's layers, task PP1) and D153, D162 | minetl uses `source`, `harmonised`, `registry`, `derived` from birth. AMA is deprecated and is not renamed: PP1 is stopped and does not resume (owner, 2026-12-21) |
 | D3, D148 (`is_legacy`) and D153, D162 | minetl never has the flag. It stays in AMA as it is (owner, 2026-12-21) |
 | D143 (ten abstractions; modules of `src/ama` moved slice by slice) and D151, D155 | seven abstractions; minetl is a new package born in its layout; no AMA module is moved |
@@ -459,7 +442,7 @@ default with separate caps for deep research (D133); web search USD 10 per 1,000
 | D131 (R1 search for every site) and D141 | R1 by target and budget; R0 for every site |
 | SPEC.md rule 4, D15 (no model in the scheduled path) and D112, D120, D125, D145 | ingestion calls no model; enrichment's model work is automated, `inferred`, gated by evals and caps, never promoted |
 | SPEC.md 12 (facets cut) and D151 | the facet returns as files in git with procedural executors first |
-| SPEC-WATER (its weather port fetches upstream) and D142 | weather and gauges are ingested as sources; the model reads harmonised data |
+| WATER (its weather port fetches upstream) and D142 | weather and gauges are ingested as sources; the model reads harmonised data |
 | D63, D69 (one hyphenated URL segment) and D152 | `/dossier/minetl` is an exception for this product |
 | D152 as first written (three products, redirects) and its narrowing | minetl only; the rest is out of scope, with no design |
 | D141 (Croissant and link checks deferred) and D156 (cards carry Croissant) | the Hub's generated Croissant is linked from the first card; our validation of it stays a later item |
