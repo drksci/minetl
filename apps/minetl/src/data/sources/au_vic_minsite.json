@@ -34,6 +34,7 @@
   "rows": [
    {
     "target": "name",
+    "label": "name",
     "from": "mine_name",
     "op": "copy",
     "detail": null,
@@ -44,6 +45,7 @@
    },
    {
     "target": "status_raw",
+    "label": "status raw",
     "from": "av_symbol",
     "op": "copy",
     "detail": null,
@@ -54,6 +56,7 @@
    },
    {
     "target": "status",
+    "label": "status",
     "from": "av_symbol",
     "op": "map",
     "detail": "map status",
@@ -64,6 +67,7 @@
    },
    {
     "target": "site_class_raw",
+    "label": "site class raw",
     "from": "mine_type",
     "op": "copy",
     "detail": null,
@@ -74,6 +78,7 @@
    },
    {
     "target": "working_type_raw",
+    "label": "working type raw",
     "from": "miningmeth",
     "op": "copy",
     "detail": null,
@@ -84,6 +89,7 @@
    },
    {
     "target": "commodities_raw",
+    "label": "commodities raw",
     "from": "pri_comm",
     "op": "copy",
     "detail": null,
@@ -94,6 +100,7 @@
    },
    {
     "target": "depth_m",
+    "label": "depth m",
     "from": "depth",
     "op": "float",
     "detail": "null -999, 0",
@@ -107,6 +114,7 @@
    },
    {
     "target": "length_m",
+    "label": "length m",
     "from": "minedleng",
     "op": "float",
     "detail": "null -999, 0",
@@ -120,6 +128,7 @@
    },
    {
     "target": "lon",
+    "label": "lon",
     "from": "_lon",
     "op": "copy",
     "detail": null,
@@ -130,6 +139,7 @@
    },
    {
     "target": "lat",
+    "label": "lat",
     "from": "_lat",
     "op": "copy",
     "detail": null,
@@ -140,6 +150,7 @@
    },
    {
     "target": "coord_crs_src",
+    "label": "coord crs src",
     "from": null,
     "op": "constant",
     "detail": "EPSG:7844",
@@ -183,5 +194,7 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "harmonised": null,
+ "map": null
 }

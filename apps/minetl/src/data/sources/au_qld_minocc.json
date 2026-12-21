@@ -34,6 +34,7 @@
   "rows": [
    {
     "target": "name",
+    "label": "name",
     "from": "occur_name",
     "op": "copy",
     "detail": null,
@@ -44,6 +45,7 @@
    },
    {
     "target": "status_raw",
+    "label": "status raw",
     "from": "mine_status",
     "op": "copy",
     "detail": null,
@@ -54,6 +56,7 @@
    },
    {
     "target": "status",
+    "label": "status",
     "from": "mine_status",
     "op": "map",
     "detail": "map status",
@@ -64,6 +67,7 @@
    },
    {
     "target": "working_type_raw",
+    "label": "working type raw",
     "from": "exposure_type",
     "op": "copy",
     "detail": null,
@@ -74,6 +78,7 @@
    },
    {
     "target": "commodities_raw",
+    "label": "commodities raw",
     "from": "all_commodities",
     "op": "copy",
     "detail": null,
@@ -84,6 +89,7 @@
    },
    {
     "target": "commodity_codes",
+    "label": "commodity codes",
     "from": "all_commodities",
     "op": "codes",
     "detail": "split on ';'",
@@ -94,6 +100,7 @@
    },
    {
     "target": "primary_commodity_code",
+    "label": "primary commodity code",
     "from": "main_commodity_code",
     "op": "upper",
     "detail": null,
@@ -104,6 +111,7 @@
    },
    {
     "target": "lon",
+    "label": "lon",
     "from": "longitude",
     "op": "float",
     "detail": null,
@@ -114,6 +122,7 @@
    },
    {
     "target": "lat",
+    "label": "lat",
     "from": "latitude",
     "op": "float",
     "detail": null,
@@ -124,6 +133,7 @@
    },
    {
     "target": "coord_accuracy_m",
+    "label": "coord accuracy m",
     "from": "loc_accuracy",
     "op": "float",
     "detail": null,
@@ -134,6 +144,7 @@
    },
    {
     "target": "description",
+    "label": "description",
     "from": "work_extent_comments",
     "op": "copy",
     "detail": null,
@@ -144,6 +155,7 @@
    },
    {
     "target": "depth_m",
+    "label": "depth m",
     "from": "work_extent",
     "op": "parse",
     "detail": "rule dimensions_v1 (depth)",
@@ -157,6 +169,7 @@
    },
    {
     "target": "length_m",
+    "label": "length m",
     "from": "work_extent",
     "op": "parse",
     "detail": "rule dimensions_v1 (length)",
@@ -170,6 +183,7 @@
    },
    {
     "target": "width_m",
+    "label": "width m",
     "from": "work_extent",
     "op": "parse",
     "detail": "rule dimensions_v1 (width)",
@@ -183,6 +197,7 @@
    },
    {
     "target": "coord_crs_src",
+    "label": "coord crs src",
     "from": null,
     "op": "constant",
     "detail": "EPSG:4283",
@@ -348,47 +363,245 @@
   "fields": [
    {
     "from": "occur_name",
-    "target": "name"
+    "target": "name",
+    "label": "name"
    },
    {
     "from": "mine_status",
-    "target": "status"
+    "target": "status",
+    "label": "status"
    },
    {
     "from": "all_commodities",
-    "target": "commodity_codes"
+    "target": "commodity_codes",
+    "label": "commodity codes"
    },
    {
     "from": "main_commodity_code",
-    "target": "primary_commodity_code"
+    "target": "primary_commodity_code",
+    "label": "primary commodity code"
    },
    {
     "from": "longitude",
-    "target": "lon"
+    "target": "lon",
+    "label": "lon"
    },
    {
     "from": "latitude",
-    "target": "lat"
+    "target": "lat",
+    "label": "lat"
    },
    {
     "from": "loc_accuracy",
-    "target": "coord_accuracy_m"
+    "target": "coord_accuracy_m",
+    "label": "coord accuracy m"
    },
    {
     "from": "work_extent_comments",
-    "target": "description"
+    "target": "description",
+    "label": "description"
+   },
+   {
+    "from": "work_extent",
+    "target": "depth_m",
+    "label": "depth m"
+   },
+   {
+    "from": "work_extent",
+    "target": "length_m",
+    "label": "length m"
    }
   ],
   "records": [
    {
-    "native_id": null,
+    "native_id": "585734",
     "values": [
      {
-      "raw": "GREENWOOD",
+      "raw": "CONNOLLY SOUTH",
       "harmonised": null
      },
      {
-      "raw": "OPERATING MINE",
+      "raw": "ABANDONED MINE",
+      "harmonised": null
+     },
+     {
+      "raw": "Au(vs)",
+      "harmonised": null
+     },
+     {
+      "raw": "Au",
+      "harmonised": null
+     },
+     {
+      "raw": 146.832828,
+      "harmonised": null
+     },
+     {
+      "raw": -20.223155,
+      "harmonised": null
+     },
+     {
+      "raw": 10,
+      "harmonised": null
+     },
+     {
+      "raw": "Zone of workings trends north-east",
+      "harmonised": null
+     },
+     {
+      "raw": "300 M LONG X 75 M WIDE X >2 M DEEP",
+      "harmonised": null
+     },
+     {
+      "raw": "300 M LONG X 75 M WIDE X >2 M DEEP",
+      "harmonised": null
+     }
+    ]
+   },
+   {
+    "native_id": "489337",
+    "values": [
+     {
+      "raw": "UNNAMED 621294",
+      "harmonised": null
+     },
+     {
+      "raw": "ABANDONED MINE",
+      "harmonised": null
+     },
+     {
+      "raw": "Au(vs)",
+      "harmonised": null
+     },
+     {
+      "raw": "Au",
+      "harmonised": null
+     },
+     {
+      "raw": 150.676305,
+      "harmonised": null
+     },
+     {
+      "raw": -23.22615,
+      "harmonised": null
+     },
+     {
+      "raw": 50,
+      "harmonised": null
+     },
+     {
+      "raw": "2 SHAFTS AND PIT AT EASTERN END, OPEN CUT AT WESTERN END APPROXIMATELY 35M FROM SHAFTS.",
+      "harmonised": null
+     },
+     {
+      "raw": "70M LONG X 10M WIDE X >8M DEEP.",
+      "harmonised": null
+     },
+     {
+      "raw": "70M LONG X 10M WIDE X >8M DEEP.",
+      "harmonised": null
+     }
+    ]
+   },
+   {
+    "native_id": "586364",
+    "values": [
+     {
+      "raw": "UNNAMED 772510",
+      "harmonised": null
+     },
+     {
+      "raw": "MINERAL OCCURRENCE",
+      "harmonised": null
+     },
+     {
+      "raw": "Au(vs);Cu(vs)",
+      "harmonised": null
+     },
+     {
+      "raw": "Au",
+      "harmonised": null
+     },
+     {
+      "raw": 146.780959,
+      "harmonised": null
+     },
+     {
+      "raw": -20.339222,
+      "harmonised": null
+     },
+     {
+      "raw": 100,
+      "harmonised": null
+     },
+     {
+      "raw": "3 pits on a steep slope cut into hill possibly a collapsed adit.",
+      "harmonised": null
+     },
+     {
+      "raw": "20 M LONG X 4 M WIDE X 2 M DEEP",
+      "harmonised": null
+     },
+     {
+      "raw": "20 M LONG X 4 M WIDE X 2 M DEEP",
+      "harmonised": null
+     }
+    ]
+   },
+   {
+    "native_id": "39282",
+    "values": [
+     {
+      "raw": "UNNAMED 301762",
+      "harmonised": null
+     },
+     {
+      "raw": "ABANDONED MINE",
+      "harmonised": null
+     },
+     {
+      "raw": "Au(vs)",
+      "harmonised": null
+     },
+     {
+      "raw": "Au",
+      "harmonised": null
+     },
+     {
+      "raw": 146.331864,
+      "harmonised": null
+     },
+     {
+      "raw": -20.109465,
+      "harmonised": null
+     },
+     {
+      "raw": 10,
+      "harmonised": null
+     },
+     {
+      "raw": "Several pits and mounds, area has been disturbed.",
+      "harmonised": null
+     },
+     {
+      "raw": "87M LONG",
+      "harmonised": null
+     },
+     {
+      "raw": "87M LONG",
+      "harmonised": null
+     }
+    ]
+   },
+   {
+    "native_id": "486737",
+    "values": [
+     {
+      "raw": "MUD ISLAND CORALLINE LIMESTONE",
+      "harmonised": null
+     },
+     {
+      "raw": "ABANDONED MINE",
       "harmonised": null
      },
      {
@@ -400,171 +613,8321 @@
       "harmonised": null
      },
      {
-      "raw": 140.996747,
+      "raw": 153.252242,
       "harmonised": null
      },
      {
-      "raw": -20.667257,
+      "raw": -27.322981,
       "harmonised": null
      },
      {
-      "raw": 30,
+      "raw": 50,
       "harmonised": null
      },
      {
-      "raw": "A series of pits and open cuts occur throughout the lease areas.",
-      "harmonised": null
-     }
-    ]
-   },
-   {
-    "native_id": null,
-    "values": [
-     {
-      "raw": "DUCIE-WENLOCK",
+      "raw": "DREDGING OF CORALLINE LIMESTON, OF OUTER PERIMETER OF FRINGING REEF",
       "harmonised": null
      },
      {
-      "raw": "OPERATING MINE",
+      "raw": "3000M LONG X 3000M WIDE X 7.5M DEEP",
       "harmonised": null
      },
      {
-      "raw": "Bx(l)",
-      "harmonised": null
-     },
-     {
-      "raw": "Bx",
-      "harmonised": null
-     },
-     {
-      "raw": 142.091124,
-      "harmonised": null
-     },
-     {
-      "raw": -12.224591,
-      "harmonised": null
-     },
-     {
-      "raw": 200,
-      "harmonised": null
-     },
-     {
-      "raw": "Resource included in Weipa resource",
-      "harmonised": null
-     }
-    ]
-   },
-   {
-    "native_id": null,
-    "values": [
-     {
-      "raw": "SKARDON RIVER",
-      "harmonised": null
-     },
-     {
-      "raw": "CARE AND MAINTENANCE",
-      "harmonised": null
-     },
-     {
-      "raw": "Kao(m);Bx(s)",
-      "harmonised": null
-     },
-     {
-      "raw": "Kao",
-      "harmonised": null
-     },
-     {
-      "raw": 141.986313,
-      "harmonised": null
-     },
-     {
-      "raw": -11.878688,
-      "harmonised": null
-     },
-     {
-      "raw": 300,
-      "harmonised": null
-     },
-     {
-      "raw": "Operations cancelled to produce 150 000t per annum of high quality kaolin.",
-      "harmonised": null
-     }
-    ]
-   },
-   {
-    "native_id": null,
-    "values": [
-     {
-      "raw": "LINEDALE",
-      "harmonised": null
-     },
-     {
-      "raw": "ABANDONED MINE",
-      "harmonised": null
-     },
-     {
-      "raw": "Lst(vs);Lime(vs)",
-      "harmonised": null
-     },
-     {
-      "raw": "Lst",
-      "harmonised": null
-     },
-     {
-      "raw": 144.513952,
-      "harmonised": null
-     },
-     {
-      "raw": -17.147119,
-      "harmonised": null
-     },
-     {
-      "raw": 100,
-      "harmonised": null
-     },
-     {
-      "raw": "Operations moved to this deposit from the Birthday lease. Limited production for agricultural applications.",
-      "harmonised": null
-     }
-    ]
-   },
-   {
-    "native_id": null,
-    "values": [
-     {
-      "raw": "OOTANN",
-      "harmonised": null
-     },
-     {
-      "raw": "OPERATING MINE",
-      "harmonised": null
-     },
-     {
-      "raw": "Lst(l);Lime(s);Aggreg(unk);Rm(unk)",
-      "harmonised": null
-     },
-     {
-      "raw": "Lst",
-      "harmonised": null
-     },
-     {
-      "raw": 144.641843,
-      "harmonised": null
-     },
-     {
-      "raw": -17.43503,
-      "harmonised": null
-     },
-     {
-      "raw": 10,
-      "harmonised": null
-     },
-     {
-      "raw": "Both burnt lime and pulverised lime produced.",
+      "raw": "3000M LONG X 3000M WIDE X 7.5M DEEP",
       "harmonised": null
      }
     ]
    }
+  ]
+ },
+ "harmonised": {
+  "from": "service",
+  "sites": 21380,
+  "rows": 21380,
+  "statements": 212455,
+  "records": [
+   {
+    "key": "494083",
+    "name": "MONAKOFF",
+    "steps": [
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodities_raw",
+      "label": "commodities raw",
+      "value": "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "AU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "U",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "AG",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CO",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "FE",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "PB",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "ZN",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "MO",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(s);Au(s);U(s);Ag(vs);Co(vs);Mt(vs);Pb(vs);Zn(vs);Mo(vs);Bi(vs)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "BI",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "exposure_type"
+      ],
+      "raw": [
+       "OPEN CUT"
+      ],
+      "attribute": "working_type_raw",
+      "label": "working type raw",
+      "value": "OPEN CUT",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column exposure_type"
+     },
+     {
+      "from": [
+       "latitude"
+      ],
+      "raw": [
+       -20.625018
+      ],
+      "attribute": "position",
+      "label": "position",
+      "value": "-20.62502, 140.68855 (±30.0 m)",
+      "type": "position",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column latitude"
+     },
+     {
+      "from": [
+       "main_commodity_code"
+      ],
+      "raw": [
+       "Cu"
+      ],
+      "attribute": "primary_commodity_code",
+      "label": "primary commodity code",
+      "value": "CU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column main_commodity_code"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "CARE AND MAINTENANCE"
+      ],
+      "attribute": "status",
+      "label": "status",
+      "value": "CARE_MAINTENANCE",
+      "type": "term",
+      "vocabulary": "site_status",
+      "match": "mapped",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "CARE AND MAINTENANCE"
+      ],
+      "attribute": "status_raw",
+      "label": "status raw",
+      "value": "CARE AND MAINTENANCE",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "occur_name"
+      ],
+      "raw": [
+       "MONAKOFF"
+      ],
+      "attribute": "name",
+      "label": "name",
+      "value": "MONAKOFF",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column occur_name"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "450M LONG X 30M WIDE X 28M DEEP"
+      ],
+      "attribute": "depth_m",
+      "label": "depth m",
+      "value": "28.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "450M LONG X 30M WIDE X 28M DEEP"
+      ],
+      "attribute": "length_m",
+      "label": "length m",
+      "value": "450.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "450M LONG X 30M WIDE X 28M DEEP"
+      ],
+      "attribute": "width_m",
+      "label": "width m",
+      "value": "30.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent_comments"
+      ],
+      "raw": [
+       "Old workings were obliterated by the excavation of a large open cut in 1997."
+      ],
+      "attribute": "description",
+      "label": "description",
+      "value": "Old workings were obliterated by the excavation of a large open cut in 1997.",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 0.8,
+      "rule": null,
+      "basis": "column work_extent_comments"
+     }
+    ],
+    "unused": [
+     "contact",
+     "date_current",
+     "date_recorded",
+     "deposit_size",
+     "easting",
+     "explore_status",
+     "geometry_x",
+     "geometry_y",
+     "group_code",
+     "group_name",
+     "loc_accuracy",
+     "loc_method",
+     "longitude",
+     "main_commodity",
+     "main_occur_size",
+     "main_occur_size_def",
+     "northing",
+     "objectid",
+     "sheet_100_name",
+     "sheet_100_no",
+     "site_locality",
+     "site_no",
+     "site_type",
+     "zone"
+    ]
+   },
+   {
+    "key": "41031",
+    "name": "MOUNT BIGGENDEN",
+    "steps": [
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodities_raw",
+      "label": "commodities raw",
+      "value": "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "FE",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "AU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "BI",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "LIME",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "AG",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CO",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "MO",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Mt(m);Au(s);Bi(s);Lst(vs);Ag(vs);Cu(vs);Co(vs);Mo(vs);Aggreg(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "STONE",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "exposure_type"
+      ],
+      "raw": [
+       "MINE"
+      ],
+      "attribute": "working_type_raw",
+      "label": "working type raw",
+      "value": "MINE",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column exposure_type"
+     },
+     {
+      "from": [
+       "latitude"
+      ],
+      "raw": [
+       -25.537481
+      ],
+      "attribute": "position",
+      "label": "position",
+      "value": "-25.53748, 151.97864 (±10.0 m)",
+      "type": "position",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column latitude"
+     },
+     {
+      "from": [
+       "main_commodity_code"
+      ],
+      "raw": [
+       "Mt"
+      ],
+      "attribute": "primary_commodity_code",
+      "label": "primary commodity code",
+      "value": "FE",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column main_commodity_code"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "OPERATING MINE"
+      ],
+      "attribute": "status",
+      "label": "status",
+      "value": "OPERATING",
+      "type": "term",
+      "vocabulary": "site_status",
+      "match": "mapped",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "OPERATING MINE"
+      ],
+      "attribute": "status_raw",
+      "label": "status raw",
+      "value": "OPERATING MINE",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "occur_name"
+      ],
+      "raw": [
+       "MOUNT BIGGENDEN"
+      ],
+      "attribute": "name",
+      "label": "name",
+      "value": "MOUNT BIGGENDEN",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column occur_name"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "300M LONG X 150M WIDE X 160M DEEP"
+      ],
+      "attribute": "depth_m",
+      "label": "depth m",
+      "value": "160.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "300M LONG X 150M WIDE X 160M DEEP"
+      ],
+      "attribute": "length_m",
+      "label": "length m",
+      "value": "300.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "300M LONG X 150M WIDE X 160M DEEP"
+      ],
+      "attribute": "width_m",
+      "label": "width m",
+      "value": "150.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent_comments"
+      ],
+      "raw": [
+       "Open cut. Underground workings on 9 levels."
+      ],
+      "attribute": "description",
+      "label": "description",
+      "value": "Open cut. Underground workings on 9 levels.",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 0.8,
+      "rule": null,
+      "basis": "column work_extent_comments"
+     }
+    ],
+    "unused": [
+     "contact",
+     "date_current",
+     "date_recorded",
+     "deposit_size",
+     "easting",
+     "geometry_x",
+     "geometry_y",
+     "group_code",
+     "group_name",
+     "loc_accuracy",
+     "loc_method",
+     "longitude",
+     "main_commodity",
+     "main_occur_size",
+     "main_occur_size_def",
+     "northing",
+     "objectid",
+     "sheet_100_name",
+     "sheet_100_no",
+     "site_locality",
+     "site_no",
+     "site_type",
+     "zone"
+    ]
+   },
+   {
+    "key": "532909",
+    "name": "WILGAR PROSPECT",
+    "steps": [
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodities_raw",
+      "label": "commodities raw",
+      "value": "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "AU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "AG",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "MO",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CO",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "U",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "PB",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "ZN",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "TE",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "REE",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "Y",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Cu(vs);Au(vs);Ag(vs);Mo(vs);Co(vs);U(vs);Pb(vs);Zn(vs);Te(unk);Ree(unk);Y(unk);Se(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "SE",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "exposure_type"
+      ],
+      "raw": [
+       "PROSPECT"
+      ],
+      "attribute": "working_type_raw",
+      "label": "working type raw",
+      "value": "PROSPECT",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column exposure_type"
+     },
+     {
+      "from": [
+       "latitude"
+      ],
+      "raw": [
+       -20.655581
+      ],
+      "attribute": "position",
+      "label": "position",
+      "value": "-20.65558, 140.35124 (±50.0 m)",
+      "type": "position",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column latitude"
+     },
+     {
+      "from": [
+       "main_commodity_code"
+      ],
+      "raw": [
+       "Cu"
+      ],
+      "attribute": "primary_commodity_code",
+      "label": "primary commodity code",
+      "value": "CU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column main_commodity_code"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "MINERAL OCCURRENCE"
+      ],
+      "attribute": "status",
+      "label": "status",
+      "value": "UNDEVELOPED",
+      "type": "term",
+      "vocabulary": "site_status",
+      "match": "mapped",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "MINERAL OCCURRENCE"
+      ],
+      "attribute": "status_raw",
+      "label": "status raw",
+      "value": "MINERAL OCCURRENCE",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "occur_name"
+      ],
+      "raw": [
+       "WILGAR PROSPECT"
+      ],
+      "attribute": "name",
+      "label": "name",
+      "value": "WILGAR PROSPECT",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column occur_name"
+     }
+    ],
+    "unused": [
+     "contact",
+     "date_current",
+     "date_recorded",
+     "deposit_size",
+     "easting",
+     "explore_status",
+     "geometry_x",
+     "geometry_y",
+     "loc_accuracy",
+     "loc_method",
+     "longitude",
+     "main_commodity",
+     "main_occur_size",
+     "main_occur_size_def",
+     "northing",
+     "objectid",
+     "sheet_100_name",
+     "sheet_100_no",
+     "site_locality",
+     "site_no",
+     "site_type",
+     "zone"
+    ]
+   },
+   {
+    "key": "45327",
+    "name": "MOUNT ISA SILVER-LEAD",
+    "steps": [
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)"
+      ],
+      "attribute": "commodities_raw",
+      "label": "commodities raw",
+      "value": "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "AG",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "ZN",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "PB",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CD",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "SB",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CO",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Ag(g);Zn(g);Pb(g);Cu(s);Cd(s);Sb(s);Co(s);S(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "SULPHUR",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "exposure_type"
+      ],
+      "raw": [
+       "MINE"
+      ],
+      "attribute": "working_type_raw",
+      "label": "working type raw",
+      "value": "MINE",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column exposure_type"
+     },
+     {
+      "from": [
+       "latitude"
+      ],
+      "raw": [
+       -20.724705
+      ],
+      "attribute": "position",
+      "label": "position",
+      "value": "-20.72471, 139.47803 (±100.0 m)",
+      "type": "position",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column latitude"
+     },
+     {
+      "from": [
+       "main_commodity_code"
+      ],
+      "raw": [
+       "Ag"
+      ],
+      "attribute": "primary_commodity_code",
+      "label": "primary commodity code",
+      "value": "AG",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column main_commodity_code"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "OPERATING MINE"
+      ],
+      "attribute": "status",
+      "label": "status",
+      "value": "OPERATING",
+      "type": "term",
+      "vocabulary": "site_status",
+      "match": "mapped",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "OPERATING MINE"
+      ],
+      "attribute": "status_raw",
+      "label": "status raw",
+      "value": "OPERATING MINE",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "occur_name"
+      ],
+      "raw": [
+       "MOUNT ISA SILVER-LEAD"
+      ],
+      "attribute": "name",
+      "label": "name",
+      "value": "MOUNT ISA SILVER-LEAD",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column occur_name"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "1500M LONG X 600M WIDE X 1000M DEEP."
+      ],
+      "attribute": "depth_m",
+      "label": "depth m",
+      "value": "1000.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "1500M LONG X 600M WIDE X 1000M DEEP."
+      ],
+      "attribute": "length_m",
+      "label": "length m",
+      "value": "1500.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "1500M LONG X 600M WIDE X 1000M DEEP."
+      ],
+      "attribute": "width_m",
+      "label": "width m",
+      "value": "600.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     }
+    ],
+    "unused": [
+     "contact",
+     "date_current",
+     "date_recorded",
+     "deposit_size",
+     "easting",
+     "geometry_x",
+     "geometry_y",
+     "group_code",
+     "group_name",
+     "loc_accuracy",
+     "loc_method",
+     "longitude",
+     "main_commodity",
+     "main_occur_size",
+     "main_occur_size_def",
+     "northing",
+     "objectid",
+     "sheet_100_name",
+     "sheet_100_no",
+     "site_locality",
+     "site_no",
+     "site_type",
+     "zone"
+    ]
+   },
+   {
+    "key": "41048",
+    "name": "MOUNT SHAMROCK",
+    "steps": [
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Au(s);Ag(vs);Bi(vs);Cu(vs);Zn(vs);Mo(vs);Te(unk)"
+      ],
+      "attribute": "commodities_raw",
+      "label": "commodities raw",
+      "value": "Au(s);Ag(vs);Bi(vs);Cu(vs);Zn(vs);Mo(vs);Te(unk)",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Au(s);Ag(vs);Bi(vs);Cu(vs);Zn(vs);Mo(vs);Te(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "AU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Au(s);Ag(vs);Bi(vs);Cu(vs);Zn(vs);Mo(vs);Te(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "AG",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Au(s);Ag(vs);Bi(vs);Cu(vs);Zn(vs);Mo(vs);Te(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "BI",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Au(s);Ag(vs);Bi(vs);Cu(vs);Zn(vs);Mo(vs);Te(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "CU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Au(s);Ag(vs);Bi(vs);Cu(vs);Zn(vs);Mo(vs);Te(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "ZN",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Au(s);Ag(vs);Bi(vs);Cu(vs);Zn(vs);Mo(vs);Te(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "MO",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "all_commodities"
+      ],
+      "raw": [
+       "Au(s);Ag(vs);Bi(vs);Cu(vs);Zn(vs);Mo(vs);Te(unk)"
+      ],
+      "attribute": "commodity",
+      "label": "commodity",
+      "value": "TE",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column all_commodities"
+     },
+     {
+      "from": [
+       "exposure_type"
+      ],
+      "raw": [
+       "MINE"
+      ],
+      "attribute": "working_type_raw",
+      "label": "working type raw",
+      "value": "MINE",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column exposure_type"
+     },
+     {
+      "from": [
+       "latitude"
+      ],
+      "raw": [
+       -25.432958
+      ],
+      "attribute": "position",
+      "label": "position",
+      "value": "-25.43296, 151.92607 (±10.0 m)",
+      "type": "position",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column latitude"
+     },
+     {
+      "from": [
+       "main_commodity_code"
+      ],
+      "raw": [
+       "Au"
+      ],
+      "attribute": "primary_commodity_code",
+      "label": "primary commodity code",
+      "value": "AU",
+      "type": "term",
+      "vocabulary": "commodity",
+      "match": "exact",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column main_commodity_code"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "ABANDONED MINE"
+      ],
+      "attribute": "status",
+      "label": "status",
+      "value": "ABANDONED",
+      "type": "term",
+      "vocabulary": "site_status",
+      "match": "mapped",
+      "origin": "source",
+      "confidence": 0.9,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "mine_status"
+      ],
+      "raw": [
+       "ABANDONED MINE"
+      ],
+      "attribute": "status_raw",
+      "label": "status raw",
+      "value": "ABANDONED MINE",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column mine_status"
+     },
+     {
+      "from": [
+       "occur_name"
+      ],
+      "raw": [
+       "MOUNT SHAMROCK"
+      ],
+      "attribute": "name",
+      "label": "name",
+      "value": "MOUNT SHAMROCK",
+      "type": "text",
+      "vocabulary": null,
+      "match": null,
+      "origin": "source",
+      "confidence": 1,
+      "rule": null,
+      "basis": "column occur_name"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "100M LONG X 30M WIDE X 137M DEEP"
+      ],
+      "attribute": "depth_m",
+      "label": "depth m",
+      "value": "137.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "100M LONG X 30M WIDE X 137M DEEP"
+      ],
+      "attribute": "length_m",
+      "label": "length m",
+      "value": "100.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     },
+     {
+      "from": [
+       "work_extent"
+      ],
+      "raw": [
+       "100M LONG X 30M WIDE X 137M DEEP"
+      ],
+      "attribute": "width_m",
+      "label": "width m",
+      "value": "30.0 m",
+      "type": "number",
+      "vocabulary": null,
+      "match": null,
+      "origin": "derived",
+      "confidence": 1,
+      "rule": "dimensions_v1",
+      "basis": "rule dimensions_v1 on work_extent"
+     }
+    ],
+    "unused": [
+     "contact",
+     "date_current",
+     "date_recorded",
+     "deposit_size",
+     "easting",
+     "explore_status",
+     "geometry_x",
+     "geometry_y",
+     "group_code",
+     "group_name",
+     "loc_accuracy",
+     "loc_method",
+     "longitude",
+     "main_commodity",
+     "main_occur_size",
+     "main_occur_size_def",
+     "northing",
+     "objectid",
+     "sheet_100_name",
+     "sheet_100_no",
+     "site_locality",
+     "site_no",
+     "site_type",
+     "zone"
+    ]
+   }
+  ],
+  "coverage": [
+   {
+    "attribute": "name",
+    "label": "name",
+    "sites": 21380,
+    "derived": 0
+   },
+   {
+    "attribute": "position",
+    "label": "position",
+    "sites": 21380,
+    "derived": 0
+   },
+   {
+    "attribute": "status_raw",
+    "label": "status raw",
+    "sites": 21378,
+    "derived": 0
+   },
+   {
+    "attribute": "status",
+    "label": "status",
+    "sites": 21378,
+    "derived": 0
+   },
+   {
+    "attribute": "working_type_raw",
+    "label": "working type raw",
+    "sites": 21378,
+    "derived": 0
+   },
+   {
+    "attribute": "primary_commodity_code",
+    "label": "primary commodity code",
+    "sites": 21377,
+    "derived": 0
+   },
+   {
+    "attribute": "commodity",
+    "label": "commodity",
+    "sites": 21377,
+    "derived": 0
+   },
+   {
+    "attribute": "commodities_raw",
+    "label": "commodities raw",
+    "sites": 21377,
+    "derived": 0
+   },
+   {
+    "attribute": "depth_m",
+    "label": "depth m",
+    "sites": 10340,
+    "derived": 10340
+   },
+   {
+    "attribute": "length_m",
+    "label": "length m",
+    "sites": 10115,
+    "derived": 10115
+   },
+   {
+    "attribute": "width_m",
+    "label": "width m",
+    "sites": 9377,
+    "derived": 9377
+   },
+   {
+    "attribute": "description",
+    "label": "description",
+    "sites": 1205,
+    "derived": 0
+   }
+  ],
+  "rules": [
+   {
+    "id": "dimensions_v1",
+    "statements": 29832,
+    "confidence": 0.983,
+    "examples": [
+     {
+      "from": "work_extent",
+      "raw": "30M LONG X 16M WIDE X 3.5M DEEP",
+      "basis": "rule dimensions_v1 on work_extent",
+      "attribute": "depth_m",
+      "value": "3.5 m",
+      "confidence": 1
+     },
+     {
+      "from": "work_extent",
+      "raw": "~15 LONG, ~2.0 WIDE AND ~1.5 DEEP",
+      "basis": "rule dimensions_v1 on work_extent",
+      "attribute": "width_m",
+      "value": "approx 2.0 m",
+      "confidence": 0.9
+     },
+     {
+      "from": "work_extent",
+      "raw": "55M LONGX 5M WIDEX >10M DEEP",
+      "basis": "rule dimensions_v1 on work_extent",
+      "attribute": "depth_m",
+      "value": "at_least 10.0 m",
+      "confidence": 0.9
+     }
+    ]
+   }
+  ],
+  "unmapped": []
+ },
+ "map": {
+  "width": 640,
+  "height": 440,
+  "land": [
+   "M460,-80L459,-79L458,-80L457,-81L456,-82L455,-85L455,-86L455,-88L455,-89L454,-92L453,-95L448,-101L447,-103L445,-104L444,-105L442,-105L441,-105L439,-106L437,-108L433,-111L431,-112L430,-114L423,-118L421,-119L419,-119L417,-119L419,-120L419,-121L419,-123L422,-120L425,-118L426,-117L428,-117L431,-115L433,-114L435,-113L438,-111L442,-109L443,-109L445,-106L448,-104L449,-103L461,-93L463,-90L463,-88L463,-87L462,-86L462,-84L461,-82ZM440,-89L441,-89L444,-91L445,-89L447,-89L449,-88L448,-85L449,-84L449,-83L449,-81L448,-79L446,-76L446,-76L445,-76L442,-75L441,-74L441,-73L443,-71L444,-68L443,-66L441,-65L439,-64L435,-65L432,-65L431,-64L431,-63L431,-62L430,-61L428,-59L426,-57L424,-56L423,-56L420,-55L418,-55L417,-54L416,-53L414,-52L412,-51L411,-51L406,-50L400,-50L398,-50L396,-50L395,-51L393,-53L391,-54L388,-54L386,-53L385,-54L379,-58L378,-59L376,-59L374,-60L372,-61L370,-62L370,-65L372,-66L375,-66L376,-66L377,-66L378,-66L379,-65L383,-66L386,-65L388,-64L390,-64L392,-64L395,-65L396,-65L399,-65L402,-67L403,-73L403,-75L404,-75L405,-75L406,-74L405,-73L404,-72L404,-69L405,-67L406,-65L408,-65L410,-66L413,-66L415,-65L417,-65L418,-66L419,-67L420,-67L421,-67L422,-69L423,-71L425,-73L428,-76L429,-77L431,-77L433,-77L435,-78L435,-80L435,-82L433,-88L433,-89L433,-90L433,-91L436,-91L438,-91L439,-90ZM228,5L228,5L228,1L228,-3L228,-7L228,-11L228,-15L228,-19L228,-23L228,-27L228,-31L228,-35L228,-38L226,-40L225,-41L226,-44L227,-47L228,-49L228,-51L228,-55L228,-59L228,-63L228,-67L228,-71L228,-75L228,-79L228,-83L228,-86L228,-90L228,-94L228,-98L228,-102L228,-106L228,-110L228,-114L228,-118L228,-120L228,-122L228,-122L228,-122L230,-122L232,-121L241,-117L244,-116L245,-115L246,-115L247,-115L252,-113L258,-110L265,-108L267,-108L269,-107L274,-107L277,-106L280,-103L282,-102L284,-101L287,-99L288,-99L289,-98L291,-98L293,-99L295,-99L296,-98L296,-98L297,-97L298,-95L301,-94L303,-93L304,-91L306,-89L307,-88L310,-87L312,-87L321,-79L321,-78L321,-72L320,-68L322,-66L325,-66L329,-65L333,-63L345,-57L347,-57L349,-57L352,-57L353,-57L354,-55L355,-55L357,-53L359,-51L359,-50L360,-50L360,-49L361,-45L361,-43L360,-42L358,-42L351,-41L347,-42L344,-40L343,-39L344,-38L346,-33L348,-29L349,-27L352,-26L353,-24L355,-23L358,-19L360,-18L363,-17L366,-15L367,-14L368,-10L368,-8L368,-7L369,-6L372,-4L373,-3L374,2L375,4L377,5L379,5L385,3L386,3L387,3L388,4L388,6L387,9L387,11L388,13L391,14L392,14L398,15L400,15L402,16L403,16L402,17L401,18L400,18L398,19L398,20L399,21L400,23L401,23L402,24L404,24L407,25L408,26L410,26L413,27L416,27L419,27L416,29L415,29L411,28L411,29L412,31L414,32L415,33L415,33L412,35L411,35L409,35L405,35L403,34L402,33L402,32L399,30L398,29L396,29L394,29L390,28L382,27L380,27L378,26L376,26L375,26L372,26L371,26L369,25L367,25L366,25L365,25L362,24L359,24L357,23L356,22L355,21L354,18L352,16L350,14L346,11L345,10L343,8L343,6L344,4L343,5L342,4L339,3L337,2L335,-2L334,-4L331,-8L330,-10L329,-12L328,-13L327,-14L327,-15L326,-15L321,-17L321,-18L320,-18L317,-18L315,-18L311,-20L309,-20L307,-20L305,-21L304,-21L303,-22L303,-24L301,-24L299,-24L298,-25L296,-25L295,-25L295,-23L294,-23L293,-23L293,-23L291,-22L291,-21L289,-22L286,-23L284,-23L283,-24L282,-26L281,-27L280,-27L281,-26L285,-18L284,-18L283,-18L284,-16L283,-16L282,-16L280,-17L278,-17L277,-17L277,-16L278,-15L279,-13L276,-12L272,-12L269,-11L265,-11L263,-11L261,-12L259,-11L258,-11L256,-11L255,-12L255,-13L254,-14L253,-13L251,-13L254,-13L254,-12L255,-11L257,-10L259,-10L263,-10L267,-8L268,-8L269,-8L271,-6L273,-4L274,-2L274,-1L274,1L274,2L271,3L268,5L264,7L260,9L258,9L256,7L255,7L253,6L252,6L247,7L242,7L240,7L238,6L236,6L234,6L232,7L231,7ZM364,-59L364,-59L363,-60L361,-61L360,-63L360,-65L360,-66L361,-66L365,-63L365,-63L365,-61ZM325,-81L324,-80L323,-81L323,-82L323,-83L324,-84L325,-84L326,-84L326,-82ZM454,-112L454,-110L453,-111L452,-112L452,-113L454,-113ZM443,-115L443,-114L442,-114L441,-116L441,-117L441,-117L443,-116ZM398,-142L398,-142L397,-142L396,-142L394,-144L394,-145L394,-146L395,-146L397,-145ZM424,23L424,23L426,21L427,21L428,22L426,26L425,26L421,24L421,22L420,22L419,20L418,18L418,17L418,17L419,19L423,21L423,22ZM409,12L409,13L408,13L405,10L405,8L407,7L409,8L410,10L410,11ZM424,-2L424,-1L423,-3L424,-4L424,-5L424,-6L422,-7L423,-8L424,-8L424,-9L424,-7L425,-6ZM486,49L485,50L485,50L483,51L481,50L481,49L481,49L482,49L482,48L485,49ZM278,-7L277,-7L274,-9L273,-10L277,-9L278,-9L278,-8ZM348,-67L347,-67L345,-69L345,-69L345,-70L347,-72L348,-71L349,-68ZM346,-134L352,-133L353,-133L353,-134L353,-134L353,-133L353,-133L352,-132L351,-132L350,-132L348,-130L347,-130L346,-130L343,-130L339,-131L339,-130L337,-130L336,-130L336,-130L335,-131L335,-131L337,-132L337,-133L338,-134L340,-134L342,-135ZM411,-121L407,-121L406,-121L405,-122L403,-124L402,-124L402,-124L405,-126L407,-126L411,-125L411,-124L411,-123L411,-121ZM413,10L416,11L417,11L418,11L420,13L420,14L420,15L420,16L419,17L419,16L418,16L416,16L414,15L411,15L412,14L412,13L411,11L411,10L411,10L412,10ZM454,2L455,2L457,2L458,3L459,4L460,4L461,5L461,5L460,6L460,6L460,7L459,7L458,7L456,6L455,6L455,5L454,4L451,3L453,2ZM471,52L474,53L475,54L474,54L471,55L471,54L468,53L468,52L466,52L467,51L465,50L465,49L465,49L467,49ZM278,-4L279,-4L276,-5L273,-7L272,-7L271,-9L273,-8L275,-7ZM361,-128L361,-127L359,-127L359,-128L360,-128L360,-129L361,-129ZM441,-118L440,-118L440,-119L440,-120L441,-119L442,-118ZM420,34L420,35L418,35L418,34L418,33L419,33ZM474,-93L473,-92L472,-93L473,-94L474,-94ZM518,-43L518,-41L517,-40L517,-41L515,-40L514,-40L513,-39L511,-39L510,-40L508,-41L506,-42L505,-44L504,-46L504,-48L503,-50L500,-51L500,-52L498,-54L497,-55L495,-56L495,-57L494,-59L494,-61L495,-65L494,-67L495,-67L496,-66L497,-65L499,-65L501,-63L503,-60L503,-59L504,-59L506,-57L507,-56L509,-53L510,-52L511,-52L512,-52L514,-50L515,-48L517,-47L517,-45ZM493,-67L492,-67L491,-69L491,-71L491,-72L491,-73L492,-75L492,-75L493,-74L493,-73L494,-71L494,-68Z",
+   "M-616,-201L-612,-195L-610,-195L-608,-192L-607,-191L-608,-190L-608,-185L-609,-183L-612,-184L-612,-185L-613,-189L-616,-191L-617,-191L-618,-193L-619,-196L-624,-200L-620,-200L-619,-201L-618,-202L-618,-202ZM-583,-138L-585,-138L-589,-140L-590,-141L-590,-143L-594,-148L-594,-149L-593,-154L-589,-155L-588,-154L-587,-152L-585,-148L-584,-146L-584,-146L-584,-145L-584,-145L-582,-142L-581,-141L-581,-139ZM-244,-5L-247,-1L-246,0L-245,1L-249,1L-251,1L-252,1L-256,0L-259,-1L-259,-1L-259,-2L-258,-2L-256,-2L-255,-2L-255,-5L-256,-8L-252,-11L-251,-12L-249,-13L-244,-11L-243,-11L-243,-10L-242,-9ZM-267,-14L-265,-13L-263,-10L-262,-9L-263,-8L-265,-7L-270,-5L-270,-4L-271,-2L-272,-1L-272,-1L-272,0L-273,0L-274,-1L-273,-2L-273,-3L-274,-5L-275,-6L-277,-7L-279,-8L-281,-9L-284,-9L-284,-10L-286,-12L-286,-13L-286,-14L-286,-15L-286,-15L-283,-14L-279,-13L-277,-13L-276,-13L-273,-16L-272,-16L-269,-15ZM-450,-140L-449,-139L-448,-138L-447,-136L-447,-130L-443,-125L-435,-123L-436,-122L-437,-121L-437,-120L-439,-116L-439,-115L-438,-114L-438,-113L-439,-113L-440,-113L-441,-114L-442,-114L-443,-115L-444,-115L-446,-116L-448,-117L-451,-118L-452,-119L-452,-121L-452,-124L-452,-125L-453,-126L-454,-128L-455,-130L-456,-131L-458,-132L-459,-132L-463,-131L-464,-131L-465,-132L-467,-133L-467,-134L-466,-135L-464,-136L-463,-137L-462,-139L-463,-139L-463,-140L-462,-141L-461,-142L-459,-143L-458,-141L-457,-140L-456,-139L-455,-140L-456,-143L-454,-143L-452,-143L-451,-143L-450,-142ZM-117,-84L-117,-80L-117,-79L-118,-80L-119,-81L-119,-80L-119,-80L-120,-80L-121,-79L-121,-77L-121,-76L-121,-73L-121,-72L-120,-72L-120,-72L-118,-71L-117,-70L-117,-69L-119,-68L-120,-67L-121,-68L-122,-68L-122,-67L-123,-66L-123,-65L-124,-63L-125,-62L-126,-63L-127,-62L-128,-62L-129,-65L-129,-66L-128,-67L-128,-68L-127,-69L-126,-70L-125,-71L-125,-72L-125,-74L-125,-75L-124,-76L-124,-79L-124,-83L-122,-86L-120,-87L-119,-87L-120,-86ZM-128,-70L-128,-69L-129,-68L-130,-68L-131,-68L-133,-69L-133,-68L-134,-68L-135,-69L-134,-73L-133,-74L-133,-75L-134,-78L-133,-80L-130,-81L-128,-83L-127,-83L-126,-82L-126,-77L-128,-73ZM-406,-244L-408,-243L-410,-244L-408,-246L-408,-246L-407,-246L-407,-246L-410,-247L-411,-248L-412,-250L-412,-251L-408,-254L-407,-254L-407,-253L-404,-250L-404,-248L-404,-247ZM-408,-114L-408,-112L-409,-111L-410,-110L-411,-110L-412,-110L-412,-111L-413,-112L-415,-113L-415,-112L-415,-111L-418,-110L-419,-110L-419,-112L-420,-113L-420,-115L-420,-115L-420,-116L-419,-117L-420,-118L-419,-119L-418,-123L-415,-123L-414,-123L-410,-122L-408,-120L-406,-118ZM119,-160L123,-159L125,-159L126,-158L128,-159L129,-158L132,-155L134,-153L137,-152L138,-151L137,-150L134,-149L133,-149L131,-150L129,-150L128,-151L128,-153L126,-157L124,-155L122,-157L121,-157L121,-157L120,-158L119,-159ZM121,-142L129,-141L131,-141L135,-140L139,-139L145,-139L147,-138L148,-138L145,-137L143,-136L140,-136L137,-136L136,-136L135,-136L132,-137L129,-138L121,-140L121,-141ZM31,-172L34,-172L35,-172L40,-170L40,-169L40,-168L41,-167L39,-165L38,-165L38,-166L36,-166L34,-165L33,-166L32,-167L30,-168L28,-171L27,-171L27,-170L28,-169L30,-167L30,-167L31,-167L32,-166L32,-164L29,-164L28,-165L28,-167L27,-166L26,-165L25,-165L24,-167L21,-167L19,-168L20,-169L20,-170L22,-171L23,-171L24,-171L25,-171L26,-172L29,-172ZM-15,-212L-18,-212L-19,-213L-20,-217L-18,-220L-15,-222L-13,-223L-12,-223L-11,-220L-12,-216L-13,-213ZM-21,-140L-22,-139L-23,-139L-26,-140L-29,-140L-32,-139L-35,-140L-36,-141L-36,-142L-35,-144L-32,-146L-31,-147L-29,-146L-26,-145L-23,-143L-21,-141ZM-62,-125L-62,-125L-63,-126L-64,-129L-65,-129L-65,-132L-65,-133L-64,-134L-63,-134L-63,-133L-63,-130L-62,-127ZM-62,-138L-56,-137L-57,-136L-64,-135L-66,-136L-73,-135L-74,-135L-74,-136L-75,-137L-74,-137L-72,-138L-68,-137ZM-83,-139L-81,-139L-80,-139L-80,-140L-79,-140L-78,-139L-78,-138L-77,-138L-76,-138L-76,-137L-76,-136L-80,-136L-82,-135L-85,-136L-89,-134L-91,-134L-93,-134L-95,-136L-94,-140L-93,-140L-92,-141L-89,-141ZM40,-17L40,-17L38,-17L36,-17L37,-18L36,-19L37,-21L37,-23L38,-23L38,-24L39,-27L40,-28L41,-28L42,-30L43,-30L44,-32L45,-32L44,-33L45,-34L47,-34L48,-34L48,-33L47,-31L48,-28L46,-24L45,-23L44,-22L43,-21L42,-19L41,-18L41,-17ZM-47,-23L-47,-22L-47,-22L-49,-22L-52,-21L-53,-19L-54,-18L-57,-18L-59,-19L-61,-19L-62,-19L-64,-19L-66,-17L-67,-17L-66,-19L-66,-20L-63,-23L-61,-23L-59,-23L-56,-23L-54,-25L-51,-25L-49,-23ZM-90,-14L-90,-13L-88,-14L-87,-14L-84,-14L-81,-13L-80,-13L-80,-10L-80,-10L-93,-8L-94,-9L-95,-9L-93,-11L-94,-12L-93,-13L-92,-14ZM34,-147L34,-146L31,-147L30,-148L29,-150L29,-151L28,-152L28,-153L28,-154L32,-155L33,-155L35,-155L36,-154L35,-149ZM-635,-274L-633,-274L-628,-275L-626,-275L-623,-274L-621,-274L-616,-274L-615,-274L-614,-274L-614,-273L-611,-270L-607,-267L-606,-265L-606,-263L-605,-262L-601,-258L-600,-256L-601,-254L-600,-252L-595,-250L-593,-249L-592,-248L-592,-247L-591,-245L-589,-244L-583,-242L-576,-237L-572,-234L-569,-230L-567,-229L-566,-227L-564,-224L-561,-220L-560,-219L-559,-218L-558,-216L-557,-215L-555,-214L-554,-214L-551,-211L-550,-210L-550,-212L-551,-214L-551,-215L-551,-216L-550,-217L-549,-217L-547,-216L-543,-213L-542,-211L-541,-209L-540,-207L-538,-205L-536,-205L-534,-205L-532,-204L-528,-200L-526,-199L-525,-197L-524,-195L-524,-192L-523,-192L-521,-189L-519,-188L-517,-187L-512,-186L-510,-185L-508,-184L-507,-182L-509,-181L-513,-178L-517,-177L-513,-177L-511,-178L-509,-179L-507,-180L-503,-182L-502,-182L-501,-182L-499,-182L-498,-180L-496,-178L-494,-176L-493,-173L-495,-172L-497,-171L-500,-169L-501,-168L-500,-167L-501,-165L-499,-164L-499,-163L-500,-162L-500,-161L-498,-158L-498,-157L-495,-155L-491,-153L-488,-153L-486,-152L-484,-152L-482,-152L-482,-152L-481,-148L-481,-146L-480,-141L-479,-140L-479,-137L-478,-135L-476,-134L-474,-133L-473,-132L-473,-130L-473,-129L-474,-128L-476,-126L-477,-125L-477,-123L-477,-122L-476,-122L-475,-123L-472,-126L-472,-126L-471,-126L-469,-127L-464,-127L-462,-126L-460,-125L-459,-124L-453,-116L-450,-112L-450,-111L-449,-110L-450,-109L-453,-106L-453,-106L-454,-102L-453,-100L-453,-99L-452,-98L-452,-97L-454,-92L-454,-92L-453,-84L-453,-82L-453,-79L-453,-75L-454,-62L-454,-61L-455,-59L-457,-59L-458,-60L-459,-61L-459,-62L-460,-62L-463,-65L-464,-64L-468,-61L-468,-61L-470,-61L-471,-62L-477,-65L-477,-64L-477,-63L-476,-59L-476,-58L-477,-58L-478,-58L-480,-60L-482,-62L-485,-65L-486,-66L-488,-68L-493,-74L-494,-75L-501,-79L-502,-80L-504,-82L-506,-83L-510,-86L-518,-92L-521,-95L-524,-101L-526,-103L-532,-107L-535,-110L-536,-111L-539,-116L-540,-118L-542,-120L-544,-121L-545,-122L-549,-127L-550,-129L-550,-131L-550,-135L-557,-147L-559,-151L-561,-156L-561,-157L-565,-162L-567,-163L-568,-165L-570,-166L-572,-172L-573,-173L-575,-174L-580,-177L-582,-178L-583,-179L-584,-181L-585,-186L-588,-192L-590,-201L-592,-205L-594,-209L-595,-209L-604,-215L-606,-216L-607,-216L-610,-217L-612,-218L-612,-221L-613,-224L-613,-226L-614,-228L-618,-230L-619,-232L-620,-234L-621,-236L-626,-242L-627,-243L-629,-244L-634,-246L-636,-247L-638,-250L-640,-252L-645,-255L-653,-263L-654,-265L-655,-267L-656,-269L-660,-275L-660,-276L-659,-278L-659,-279L-660,-280L-659,-281L-658,-281L-656,-282L-654,-282L-652,-281L-650,-281L-648,-280L-644,-276L-642,-275L-640,-275ZM-125,-5L-128,-4L-130,-3L-131,-3L-132,-2L-134,-2L-137,-3L-139,-2L-143,0L-145,0L-147,1L-148,0L-148,-1L-150,-1L-152,-1L-153,1L-156,1L-157,1L-158,1L-159,1L-160,1L-164,0L-168,-1L-173,-1L-177,-2L-179,-1L-181,0L-181,-1L-182,-2L-183,-3L-183,-5L-183,-6L-182,-7L-182,-8L-182,-9L-181,-8L-180,-8L-177,-9L-175,-11L-172,-12L-171,-12L-170,-12L-169,-12L-167,-12L-165,-11L-165,-11L-162,-10L-160,-10L-157,-9L-154,-7L-152,-6L-151,-6L-150,-5L-149,-6L-148,-7L-146,-7L-145,-7L-143,-7L-142,-7L-141,-8L-140,-8L-139,-7L-135,-5L-134,-5L-132,-5L-131,-6L-131,-7L-130,-8L-130,-8L-129,-9L-126,-10L-124,-11L-123,-13L-126,-13L-125,-14L-124,-15L-123,-15L-121,-14L-121,-10L-122,-10L-122,-9L-123,-9L-125,-7L-124,-6L-124,-5ZM-179,10L-178,11L-175,13L-174,13L-174,15L-173,15L-172,16L-170,15L-169,16L-168,17L-167,19L-166,21L-164,22L-163,23L-164,25L-166,27L-167,27L-168,27L-171,28L-171,28L-174,27L-176,26L-178,25L-179,23L-180,22L-183,21L-187,18L-189,18L-190,18L-192,18L-197,17L-198,16L-198,15L-199,14L-199,13L-199,12L-198,11L-195,10L-193,10L-190,10L-187,10L-183,10L-182,10L-180,9L-180,9ZM-213,-11L-212,-10L-211,-10L-210,-11L-208,-12L-207,-12L-206,-11L-205,-11L-204,-9L-204,-9L-203,-10L-202,-11L-201,-11L-200,-11L-199,-10L-198,-8L-198,-6L-197,-5L-197,-5L-196,-4L-196,-3L-197,-3L-198,-2L-199,-2L-200,-3L-200,-3L-202,-3L-203,-2L-203,-2L-202,-1L-202,-1L-202,0L-202,0L-204,-1L-205,-1L-209,0L-210,0L-210,-1L-210,-3L-211,-4L-213,-1L-214,0L-215,0L-216,0L-221,1L-222,1L-223,1L-227,3L-230,3L-231,3L-232,3L-233,3L-234,4L-236,5L-238,4L-240,4L-241,3L-242,2L-242,1L-241,-1L-241,-4L-241,-5L-241,-6L-239,-7L-238,-7L-236,-8L-234,-10L-233,-10L-230,-8L-229,-8L-226,-8L-225,-8L-225,-6L-224,-6L-223,-5L-222,-3L-220,-3L-219,-3L-216,-4L-214,-4L-213,-5L-215,-6L-216,-8L-217,-8L-218,-8L-218,-8L-221,-10L-222,-11L-223,-13L-223,-14L-220,-15L-219,-15L-216,-14L-215,-14L-214,-12ZM-84,-192L-88,-188L-89,-187L-90,-185L-92,-183L-93,-182L-94,-181L-96,-180L-97,-180L-100,-180L-106,-178L-109,-178L-111,-178L-115,-179L-116,-179L-117,-181L-119,-182L-121,-182L-123,-182L-135,-182L-139,-182L-143,-181L-146,-181L-148,-182L-150,-182L-151,-182L-159,-181L-161,-181L-166,-182L-168,-183L-170,-182L-172,-181L-173,-180L-175,-178L-177,-176L-178,-173L-178,-171L-179,-169L-179,-167L-179,-164L-178,-162L-177,-160L-174,-156L-174,-155L-171,-154L-169,-152L-167,-148L-166,-146L-165,-146L-164,-146L-161,-146L-159,-145L-157,-146L-156,-149L-154,-151L-151,-154L-150,-156L-149,-156L-147,-156L-147,-155L-145,-155L-143,-154L-141,-154L-139,-156L-138,-156L-137,-157L-135,-158L-130,-158L-128,-158L-123,-158L-123,-158L-124,-159L-124,-160L-123,-160L-121,-161L-118,-161L-115,-161L-114,-160L-113,-159L-113,-157L-113,-154L-114,-153L-115,-153L-117,-153L-118,-155L-120,-156L-123,-155L-124,-154L-125,-154L-126,-152L-128,-150L-130,-146L-134,-143L-135,-142L-137,-142L-143,-140L-145,-138L-146,-136L-147,-136L-149,-136L-150,-136L-152,-137L-153,-136L-153,-135L-152,-134L-150,-133L-149,-131L-148,-130L-146,-130L-145,-129L-143,-127L-141,-123L-140,-121L-139,-119L-135,-116L-134,-115L-135,-114L-134,-113L-133,-112L-133,-110L-134,-109L-134,-107L-135,-104L-135,-103L-135,-102L-135,-101L-134,-101L-133,-100L-132,-100L-130,-98L-129,-97L-129,-96L-129,-95L-128,-94L-127,-93L-126,-93L-125,-93L-125,-94L-124,-94L-123,-93L-123,-92L-123,-90L-123,-88L-123,-87L-124,-87L-126,-88L-126,-88L-126,-87L-127,-87L-128,-87L-131,-87L-136,-85L-138,-84L-139,-83L-139,-82L-139,-79L-140,-79L-142,-78L-145,-79L-147,-80L-148,-80L-150,-82L-150,-84L-149,-89L-149,-90L-148,-91L-148,-92L-148,-93L-149,-95L-152,-95L-154,-96L-161,-103L-162,-104L-162,-105L-162,-106L-159,-110L-159,-111L-158,-114L-158,-117L-159,-119L-160,-121L-162,-121L-164,-121L-166,-121L-169,-119L-173,-117L-174,-115L-174,-113L-173,-111L-172,-109L-172,-108L-171,-101L-171,-100L-172,-98L-172,-93L-172,-87L-171,-83L-171,-81L-173,-76L-174,-74L-174,-73L-172,-68L-171,-66L-171,-64L-173,-65L-174,-65L-175,-64L-178,-64L-180,-64L-181,-64L-183,-62L-184,-62L-185,-62L-188,-63L-190,-65L-191,-67L-192,-69L-191,-71L-190,-74L-188,-78L-189,-80L-188,-83L-187,-85L-187,-87L-186,-94L-187,-95L-189,-99L-189,-100L-189,-101L-189,-102L-189,-103L-189,-104L-190,-105L-192,-105L-194,-105L-199,-104L-200,-105L-201,-107L-202,-109L-202,-111L-202,-113L-201,-116L-202,-117L-203,-119L-203,-120L-202,-120L-201,-121L-200,-121L-199,-122L-197,-124L-196,-126L-196,-129L-195,-131L-194,-133L-192,-135L-192,-137L-193,-140L-192,-142L-192,-143L-192,-145L-192,-148L-189,-155L-186,-158L-185,-159L-183,-158L-182,-156L-182,-157L-182,-159L-184,-163L-185,-171L-184,-171L-183,-171L-182,-172L-182,-173L-183,-176L-183,-177L-181,-181L-179,-183L-178,-183L-178,-186L-177,-187L-176,-187L-175,-189L-174,-191L-173,-191L-173,-192L-172,-190L-171,-189L-169,-188L-167,-189L-167,-190L-166,-191L-165,-192L-164,-193L-164,-195L-162,-197L-161,-197L-160,-198L-159,-198L-158,-198L-156,-197L-154,-197L-153,-197L-152,-197L-151,-196L-151,-195L-150,-194L-149,-193L-148,-193L-143,-194L-138,-192L-132,-192L-130,-192L-128,-191L-125,-189L-124,-189L-123,-189L-122,-190L-121,-191L-120,-191L-116,-190L-105,-189L-103,-189L-96,-192L-94,-195L-91,-196L-90,-198L-90,-199L-89,-200L-87,-200L-86,-201L-85,-203L-83,-205L-82,-205L-80,-205L-79,-204L-78,-202L-78,-201L-79,-200L-80,-199L-82,-195L-83,-193ZM-424,-56L-422,-54L-420,-52L-418,-52L-416,-52L-414,-51L-412,-51L-409,-50L-408,-50L-407,-51L-406,-51L-405,-50L-404,-48L-402,-47L-401,-46L-400,-42L-399,-40L-397,-40L-394,-40L-392,-40L-387,-39L-385,-39L-383,-40L-381,-39L-376,-38L-374,-38L-372,-38L-369,-38L-368,-38L-367,-38L-366,-37L-365,-37L-363,-38L-362,-40L-361,-42L-360,-45L-359,-46L-359,-47L-358,-47L-357,-48L-354,-47L-354,-47L-351,-43L-350,-43L-347,-42L-346,-42L-344,-43L-343,-43L-341,-42L-340,-41L-339,-41L-334,-40L-333,-38L-332,-38L-328,-38L-326,-38L-324,-38L-323,-35L-322,-33L-322,-32L-320,-31L-319,-30L-319,-28L-319,-26L-315,-24L-310,-22L-305,-22L-300,-23L-298,-23L-295,-24L-294,-24L-288,-21L-287,-21L-287,-19L-287,-17L-288,-12L-288,-10L-288,-9L-287,-6L-286,-5L-284,-3L-284,-3L-284,-2L-287,-2L-288,-3L-289,-4L-290,-5L-292,-5L-297,-6L-301,-7L-310,-11L-312,-11L-315,-11L-317,-10L-319,-9L-321,-9L-323,-9L-327,-10L-332,-11L-344,-11L-347,-12L-353,-12L-357,-13L-361,-14L-372,-19L-376,-20L-387,-23L-389,-23L-393,-23L-395,-23L-397,-23L-401,-23L-402,-22L-403,-21L-405,-21L-408,-21L-413,-22L-416,-23L-418,-24L-420,-25L-421,-26L-426,-27L-430,-28L-438,-28L-440,-29L-442,-29L-443,-30L-443,-32L-442,-33L-441,-34L-440,-35L-447,-38L-452,-39L-454,-39L-456,-39L-458,-39L-461,-39L-462,-40L-463,-40L-464,-40L-465,-40L-465,-41L-465,-42L-463,-43L-463,-43L-462,-41L-462,-41L-461,-41L-461,-41L-459,-43L-458,-44L-457,-47L-456,-46L-455,-47L-455,-47L-453,-54L-452,-56L-450,-57L-449,-58L-447,-57L-444,-56L-442,-56L-440,-55L-437,-55L-435,-54L-434,-54L-433,-54L-431,-56L-430,-58L-428,-57L-425,-56ZM-380,-212L-382,-209L-382,-208L-381,-207L-380,-207L-380,-204L-378,-202L-377,-200L-375,-200L-374,-198L-373,-197L-372,-196L-371,-196L-367,-192L-365,-191L-364,-190L-363,-189L-361,-189L-355,-192L-354,-192L-352,-193L-348,-193L-344,-192L-343,-192L-342,-192L-340,-192L-339,-192L-338,-192L-336,-194L-333,-195L-332,-197L-331,-198L-331,-200L-329,-201L-328,-202L-325,-203L-316,-203L-315,-202L-315,-201L-315,-201L-315,-200L-314,-200L-312,-200L-308,-198L-306,-198L-305,-198L-303,-196L-302,-197L-300,-198L-299,-199L-297,-200L-295,-201L-293,-201L-290,-201L-288,-202L-286,-201L-285,-201L-284,-202L-283,-204L-283,-205L-282,-208L-282,-208L-281,-209L-280,-209L-280,-210L-279,-211L-280,-212L-280,-212L-281,-214L-281,-215L-280,-216L-279,-216L-277,-218L-274,-220L-273,-221L-273,-221L-273,-222L-274,-223L-275,-224L-275,-225L-275,-225L-274,-226L-274,-227L-274,-228L-274,-229L-272,-230L-271,-231L-270,-231L-269,-231L-267,-231L-266,-233L-266,-234L-267,-235L-266,-237L-266,-238L-265,-239L-265,-240L-265,-243L-265,-245L-265,-249L-265,-250L-264,-252L-263,-254L-261,-255L-260,-257L-259,-257L-259,-257L-256,-256L-254,-257L-252,-257L-250,-257L-250,-256L-249,-256L-247,-257L-246,-257L-245,-257L-244,-257L-243,-257L-240,-257L-235,-257L-232,-256L-229,-254L-227,-253L-226,-253L-226,-253L-228,-253L-228,-252L-226,-250L-226,-249L-225,-248L-223,-246L-223,-246L-222,-245L-222,-244L-223,-243L-225,-243L-226,-244L-227,-245L-228,-244L-229,-243L-232,-243L-234,-243L-236,-243L-235,-243L-234,-242L-231,-239L-230,-238L-231,-235L-230,-234L-229,-234L-227,-233L-226,-233L-225,-232L-225,-231L-225,-230L-226,-229L-225,-229L-224,-228L-224,-228L-225,-227L-224,-227L-223,-226L-222,-226L-222,-224L-220,-222L-217,-219L-217,-217L-217,-216L-217,-215L-219,-214L-220,-213L-220,-212L-222,-212L-221,-211L-221,-211L-219,-209L-216,-205L-215,-204L-209,-200L-206,-198L-201,-194L-199,-193L-199,-191L-201,-190L-203,-189L-208,-188L-212,-189L-214,-189L-216,-190L-218,-193L-220,-194L-219,-192L-218,-191L-219,-190L-219,-189L-221,-188L-222,-187L-223,-187L-227,-179L-227,-177L-228,-169L-228,-166L-227,-162L-226,-159L-226,-158L-226,-158L-227,-157L-230,-156L-233,-155L-234,-153L-236,-151L-237,-149L-239,-149L-240,-149L-241,-150L-242,-151L-242,-152L-243,-151L-243,-150L-242,-149L-242,-148L-242,-147L-243,-146L-245,-145L-246,-144L-246,-142L-247,-141L-247,-141L-250,-139L-251,-139L-251,-138L-250,-138L-248,-138L-248,-136L-248,-135L-248,-133L-251,-131L-250,-131L-249,-130L-246,-130L-246,-128L-246,-126L-246,-124L-248,-123L-249,-124L-250,-124L-251,-123L-251,-122L-249,-122L-249,-120L-250,-118L-250,-116L-251,-115L-252,-115L-253,-116L-254,-115L-253,-114L-252,-112L-253,-111L-253,-111L-254,-110L-256,-108L-256,-106L-257,-104L-258,-103L-271,-97L-282,-92L-283,-92L-283,-93L-284,-101L-285,-105L-285,-107L-287,-105L-288,-105L-289,-106L-290,-106L-290,-107L-289,-110L-290,-108L-291,-107L-292,-107L-293,-108L-293,-109L-294,-109L-296,-107L-299,-105L-301,-105L-303,-106L-302,-108L-303,-109L-303,-110L-304,-111L-305,-111L-307,-110L-308,-110L-308,-109L-314,-116L-315,-111L-320,-108L-323,-106L-326,-107L-329,-108L-332,-107L-335,-104L-336,-104L-337,-104L-338,-104L-337,-106L-337,-108L-338,-113L-338,-114L-339,-115L-340,-116L-341,-116L-342,-115L-344,-115L-346,-116L-349,-115L-353,-113L-355,-113L-356,-113L-357,-114L-357,-115L-356,-116L-357,-115L-359,-114L-359,-114L-360,-114L-362,-116L-366,-116L-366,-115L-367,-115L-368,-115L-369,-116L-369,-120L-371,-129L-371,-134L-372,-135L-374,-136L-374,-139L-373,-141L-372,-143L-373,-145L-373,-148L-374,-150L-375,-151L-377,-153L-379,-154L-384,-156L-386,-155L-387,-156L-387,-157L-387,-158L-386,-159L-385,-160L-385,-160L-387,-161L-389,-163L-390,-164L-390,-165L-390,-167L-389,-169L-389,-170L-389,-172L-387,-173L-388,-174L-388,-174L-389,-175L-390,-176L-391,-177L-393,-179L-394,-183L-394,-188L-394,-190L-393,-194L-392,-196L-391,-196L-390,-197L-391,-197L-391,-197L-392,-197L-391,-200L-391,-201L-389,-204L-387,-206L-386,-208L-385,-210ZM-29,-189L-28,-188L-26,-189L-26,-189L-25,-191L-25,-193L-23,-194L-22,-194L-21,-195L-21,-196L-21,-198L-20,-200L-16,-202L-14,-203L-11,-203L-10,-202L-11,-201L-10,-199L-10,-194L-11,-193L-14,-191L-17,-190L-18,-189L-19,-188L-19,-187L-16,-185L-12,-183L-11,-182L-11,-181L-11,-179L-10,-179L-8,-178L-7,-178L-7,-177L-14,-179L-15,-180L-18,-180L-20,-180L-22,-181L-24,-182L-25,-181L-26,-180L-26,-178L-26,-176L-26,-175L-26,-173L-24,-168L-22,-163L-19,-158L-17,-157L-16,-155L-19,-156L-19,-157L-23,-159L-24,-160L-26,-164L-27,-165L-29,-167L-30,-168L-30,-169L-30,-171L-30,-173L-30,-175L-30,-178L-30,-179L-31,-180L-33,-182L-33,-184L-33,-186L-32,-187L-32,-188L-32,-189L-33,-190L-35,-195L-35,-197L-33,-201L-33,-203L-33,-204L-32,-205L-31,-208L-29,-211L-26,-214L-25,-215L-23,-215L-23,-214L-23,-214L-26,-210L-26,-209L-26,-208L-25,-207L-24,-205L-24,-203L-23,-201L-24,-198L-24,-197L-26,-195L-31,-192L-31,-191L-31,-191L-30,-190ZM10,-117L14,-115L17,-114L21,-115L22,-114L26,-112L27,-110L27,-108L28,-107L29,-106L30,-106L31,-104L31,-103L30,-98L26,-100L22,-102L20,-103L15,-105L14,-106L14,-107L12,-108L8,-108L6,-108L5,-108L5,-107L5,-106L4,-105L2,-106L-1,-107L-3,-107L-5,-108L-6,-108L-5,-109L-5,-110L-6,-110L-7,-110L-8,-109L-9,-108L-11,-107L-12,-106L-14,-106L-15,-106L-16,-106L-19,-110L-20,-110L-20,-111L-21,-111L-22,-111L-23,-110L-23,-108L-23,-108L-25,-106L-26,-104L-26,-105L-25,-107L-25,-108L-26,-109L-26,-110L-22,-116L-20,-117L-13,-117L-9,-117L-6,-117L-5,-118L-3,-117L-3,-116L-2,-115L-1,-116L1,-116L3,-118L4,-118L5,-118L6,-118L7,-118ZM-46,-113L-43,-111L-42,-110L-42,-109L-41,-108L-40,-108L-39,-107L-39,-105L-39,-102L-40,-102L-42,-101L-44,-99L-46,-99L-47,-99L-48,-98L-49,-98L-52,-99L-55,-100L-59,-103L-59,-103L-60,-104L-62,-106L-62,-107L-62,-111L-62,-112L-61,-112L-59,-111L-57,-112L-52,-113L-47,-113ZM-84,2L-84,3L-83,4L-83,4L-80,3L-80,3L-79,4L-79,5L-80,6L-83,7L-83,7L-83,8L-83,9L-82,9L-81,10L-81,13L-82,14L-83,16L-85,18L-88,21L-90,22L-92,24L-93,25L-95,26L-98,26L-102,28L-104,29L-106,29L-108,29L-109,28L-109,27L-108,26L-108,25L-107,24L-109,23L-109,22L-109,19L-108,17L-107,15L-104,12L-102,10L-101,9L-101,10L-100,11L-99,11L-99,11L-96,11L-95,11L-94,10L-94,9L-93,7L-93,6L-90,6L-89,5L-88,4L-84,2ZM107,-62L107,-61L107,-59L107,-58L106,-57L107,-55L107,-54L107,-53L107,-52L106,-50L106,-50L105,-49L105,-49L101,-49L99,-51L98,-52L97,-53L96,-54L95,-55L95,-56L97,-56L98,-56L98,-56L99,-59L97,-61L96,-62L97,-62L99,-62L101,-65L102,-65L102,-67L103,-67L104,-67L105,-66L105,-65L105,-64L106,-64ZM103,-47L102,-46L102,-44L100,-43L99,-40L99,-39L96,-38L94,-40L94,-41L94,-47L95,-47L96,-47L96,-47L95,-48L94,-51L95,-52L96,-52L97,-51L99,-50L100,-48ZM180,-11L176,-9L170,-9L167,-9L164,-9L163,-9L164,-12L167,-18L170,-24L171,-25L174,-27L176,-28L180,-29L185,-29L185,-28L187,-26L189,-25L189,-23L187,-19L185,-16L182,-13ZM228,-122L228,-122L228,-120L228,-118L228,-114L228,-110L228,-106L228,-102L228,-98L228,-94L228,-90L228,-86L228,-83L228,-79L228,-75L228,-71L228,-67L228,-63L228,-59L228,-55L228,-51L228,-49L227,-47L226,-44L225,-41L226,-40L228,-38L228,-35L228,-31L228,-27L228,-23L228,-19L228,-15L228,-11L228,-7L228,-3L228,1L228,5L228,5L227,4L224,2L222,0L220,-3L218,-5L211,-11L209,-13L208,-14L209,-14L209,-15L211,-18L209,-16L207,-15L205,-15L202,-14L199,-13L197,-13L195,-14L195,-15L194,-16L194,-17L193,-15L191,-14L188,-12L187,-12L187,-13L186,-14L187,-15L187,-16L188,-19L189,-20L190,-23L191,-24L191,-25L190,-26L189,-26L188,-27L187,-29L186,-30L185,-31L184,-32L185,-32L187,-32L188,-32L190,-32L191,-32L193,-33L192,-32L190,-32L186,-34L184,-35L182,-38L182,-38L183,-39L187,-39L186,-40L184,-42L183,-44L182,-45L180,-47L178,-49L177,-54L176,-57L176,-58L177,-59L175,-59L174,-60L175,-61L177,-62L175,-62L173,-62L172,-61L172,-62L171,-62L171,-63L171,-65L171,-66L170,-67L168,-68L168,-69L167,-69L166,-69L165,-70L156,-75L156,-76L155,-76L154,-76L153,-76L152,-77L151,-77L150,-77L149,-77L148,-77L143,-79L139,-81L135,-82L133,-83L131,-85L126,-86L120,-86L119,-86L117,-86L115,-86L107,-91L106,-93L106,-95L106,-96L110,-96L107,-96L106,-96L104,-95L103,-95L101,-96L100,-97L97,-96L96,-97L96,-98L95,-99L94,-99L93,-98L92,-98L91,-99L91,-100L90,-101L89,-102L87,-103L86,-105L86,-108L86,-109L88,-111L89,-113L88,-113L87,-113L86,-112L86,-111L86,-107L85,-106L83,-106L83,-104L83,-102L81,-100L81,-99L81,-98L81,-97L78,-94L77,-93L75,-94L72,-93L71,-94L70,-95L70,-96L69,-98L68,-101L70,-104L70,-106L68,-109L64,-112L60,-115L59,-115L56,-116L55,-116L54,-117L53,-118L55,-119L58,-120L60,-120L65,-120L66,-119L68,-118L71,-121L74,-124L75,-125L77,-125L78,-125L81,-124L83,-123L85,-123L86,-122L87,-122L87,-123L88,-125L89,-126L90,-126L91,-126L90,-128L88,-128L89,-129L90,-130L91,-131L91,-132L87,-130L82,-129L80,-129L77,-130L72,-128L70,-128L66,-129L63,-129L61,-129L60,-129L58,-130L56,-132L55,-133L54,-134L54,-135L52,-139L52,-142L50,-142L48,-143L40,-145L39,-145L38,-144L36,-144L35,-144L34,-145L34,-146L35,-148L36,-148L37,-149L38,-150L39,-153L39,-154L39,-155L39,-156L40,-156L43,-157L50,-159L51,-160L53,-161L54,-162L55,-163L56,-164L61,-166L63,-166L66,-166L70,-164L74,-163L78,-160L82,-158L87,-158L89,-158L92,-158L93,-158L94,-156L94,-155L94,-153L95,-151L96,-149L97,-147L97,-146L97,-144L97,-143L95,-141L94,-139L95,-137L95,-134L95,-132L95,-130L96,-128L99,-122L101,-118L102,-120L102,-122L102,-123L103,-124L105,-123L105,-122L105,-120L106,-116L107,-115L109,-116L109,-115L109,-112L110,-110L110,-109L112,-108L114,-108L117,-107L119,-107L121,-108L123,-109L124,-111L128,-114L130,-116L131,-119L131,-119L136,-122L136,-123L137,-125L138,-127L139,-128L143,-129L147,-130L152,-132L154,-133L154,-134L153,-136L153,-137L154,-138L158,-140L162,-142L166,-144L168,-144L170,-142L172,-141L183,-138L184,-137L186,-135L188,-134L190,-134L192,-133L194,-132L199,-130L205,-127L206,-127L212,-127L213,-126L214,-126L214,-126L221,-125L222,-125L223,-124L223,-122ZM187,-9L186,-9L181,-10L181,-10L181,-11L182,-12L183,-13L185,-13L185,-13L187,-10ZM-534,-213L-533,-211L-533,-210L-533,-209L-534,-207L-536,-206L-538,-206L-538,-207L-540,-209L-540,-212L-539,-213L-537,-212L-535,-214ZM-520,-192L-521,-191L-522,-192L-523,-193L-523,-195L-524,-197L-524,-199L-523,-200L-523,-200L-521,-199L-520,-197L-520,-196L-519,-195L-520,-193ZM-519,-201L-518,-198L-520,-199L-521,-200L-523,-201L-525,-201L-527,-202L-528,-203L-528,-203L-528,-204L-527,-204L-519,-202ZM-508,-187L-509,-186L-509,-187L-513,-188L-514,-188L-518,-189L-519,-189L-519,-190L-519,-191L-519,-192L-518,-194L-517,-194L-516,-193L-514,-192L-513,-191L-510,-190L-509,-189ZM-505,-189L-506,-189L-507,-189L-508,-190L-509,-191L-511,-192L-513,-192L-514,-193L-514,-193L-514,-195L-513,-195L-509,-193L-507,-192ZM-503,-183L-505,-183L-506,-183L-506,-185L-505,-186L-504,-186L-503,-184ZM-500,-185L-500,-185L-502,-188L-502,-189L-501,-189L-500,-188L-500,-188L-499,-186ZM-489,-195L-488,-195L-487,-195L-487,-194L-487,-194L-488,-192L-490,-192L-491,-193L-491,-193L-490,-194L-490,-195L-489,-195ZM-478,-196L-478,-195L-477,-194L-477,-193L-477,-191L-478,-189L-478,-189L-480,-189L-480,-190L-480,-190L-480,-191L-481,-191L-480,-192L-481,-193L-484,-192L-484,-192L-485,-193L-484,-194L-482,-195L-481,-196L-480,-195ZM-474,-169L-474,-169L-473,-170L-472,-168L-471,-168L-470,-167L-471,-167L-471,-166L-472,-166L-476,-168L-478,-168L-480,-168L-481,-169L-480,-170L-479,-173L-477,-172L-477,-171L-477,-171L-476,-170ZM-480,-166L-478,-164L-478,-163L-479,-162L-480,-161L-480,-161L-481,-161L-482,-160L-483,-162L-484,-163L-483,-165L-483,-165L-483,-165L-482,-165ZM-494,-166L-497,-165L-500,-166L-499,-167L-498,-168L-497,-168L-495,-167L-494,-166ZM-379,-150L-382,-148L-383,-148L-384,-148L-384,-152L-383,-153L-380,-153L-379,-153L-378,-152L-378,-151L-378,-150ZM-298,-34L-299,-34L-302,-34L-304,-33L-306,-32L-311,-32L-312,-32L-312,-32L-312,-32L-314,-32L-319,-34L-320,-35L-319,-36L-317,-38L-314,-39L-296,-39L-294,-37L-294,-37L-298,-35ZM111,-151L110,-150L109,-151L108,-152L108,-153L110,-154L111,-153L111,-152L112,-152ZM-39,-163L-40,-162L-41,-162L-41,-164L-41,-167L-40,-167L-38,-167L-38,-166L-38,-165ZM-32,-166L-30,-163L-32,-161L-31,-159L-28,-159L-27,-158L-27,-158L-26,-157L-27,-156L-29,-155L-30,-156L-31,-157L-31,-158L-34,-157L-34,-157L-35,-158L-34,-160L-36,-161L-38,-163L-38,-164L-37,-165L-37,-166L-36,-166L-35,-165L-34,-166L-33,-167ZM72,-58L70,-56L71,-60L72,-62L73,-63L75,-69L76,-69L76,-69L75,-64L72,-61ZM69,-59L68,-57L67,-58L67,-58L66,-59L67,-61L66,-64L67,-64L67,-63L68,-62L69,-60ZM-19,-101L-19,-100L-20,-100L-21,-100L-21,-101L-21,-101L-22,-101L-23,-100L-24,-99L-25,-100L-25,-101L-25,-101L-24,-103L-22,-103L-19,-104L-18,-104L-18,-103L-18,-103L-19,-102ZM-47,-251L-48,-250L-49,-250L-49,-251L-48,-253L-47,-255L-48,-256L-49,-257L-49,-258L-48,-261L-47,-261L-46,-259L-46,-257L-45,-256L-46,-254ZM-69,-239L-70,-239L-72,-240L-72,-241L-72,-242L-73,-243L-73,-244L-73,-245L-72,-244L-71,-242L-70,-240ZM32,-11L30,-10L31,-12L35,-15L36,-14L38,-14L35,-13L32,-12ZM12,-18L11,-16L9,-16L7,-18L7,-20L7,-21L8,-21L11,-20L12,-19ZM-27,-15L-24,-14L-22,-14L-22,-13L-24,-12L-27,-13L-28,-14ZM22,-140L22,-139L23,-137L23,-136L22,-136L22,-135L23,-134L22,-134L21,-134L20,-133L20,-133L17,-132L17,-133L13,-134L10,-136L10,-136L15,-138L17,-139L19,-139L21,-140ZM-521,-66L-523,-66L-526,-68L-526,-69L-525,-70L-524,-70L-521,-68L-520,-68ZM-559,-111L-558,-108L-560,-110L-560,-111L-560,-112L-562,-113L-563,-115L-563,-118L-563,-118L-562,-118L-558,-114L-558,-114L-558,-112L-558,-112ZM-563,-119L-564,-118L-567,-118L-567,-119L-567,-121L-568,-122L-568,-122L-567,-123L-567,-124L-563,-120ZM-570,-127L-570,-127L-573,-128L-575,-129L-576,-131L-575,-131L-575,-133L-575,-133L-574,-133L-573,-132L-572,-130L-570,-128ZM-597,-162L-598,-161L-600,-162L-599,-163L-599,-165L-598,-166L-597,-168L-599,-172L-598,-173L-598,-172L-596,-169L-595,-167L-596,-165ZM-635,-218L-637,-218L-638,-218L-639,-220L-644,-223L-646,-223L-647,-224L-648,-224L-650,-226L-650,-227L-649,-228L-648,-229L-646,-229L-645,-226L-643,-226L-642,-225L-641,-224L-636,-221L-636,-220L-636,-219ZM-140,-67L-141,-66L-143,-69L-144,-70L-144,-71L-143,-72L-143,-73L-143,-74L-142,-74L-141,-74L-140,-73L-140,-72L-139,-71ZM-117,-150L-116,-149L-117,-148L-116,-146L-114,-148L-112,-148L-111,-148L-111,-148L-110,-147L-111,-144L-112,-143L-114,-143L-115,-144L-116,-145L-116,-142L-117,-141L-118,-141L-118,-142L-119,-142L-117,-144L-118,-147L-119,-146L-121,-143L-123,-142L-124,-142L-125,-145L-124,-148L-123,-150L-121,-149L-118,-150ZM-143,-165L-142,-164L-143,-163L-143,-163L-145,-163L-146,-163L-147,-162L-147,-162L-147,-163L-145,-165L-144,-164ZM-169,-50L-170,-47L-170,-48L-170,-51L-171,-52L-170,-54L-170,-58L-170,-60L-169,-58L-168,-57ZM-269,-37L-270,-37L-272,-37L-272,-38L-271,-39L-269,-40L-268,-40L-267,-39L-266,-38L-265,-38L-268,-38ZM-251,-97L-255,-94L-256,-95L-255,-98L-256,-101L-256,-102L-255,-105L-254,-108L-252,-109L-251,-109L-252,-107L-251,-106L-251,-105L-251,-104L-251,-100L-250,-99L-251,-98ZM-122,40L-124,40L-124,40L-124,38L-124,37L-120,36L-118,35L-116,33L-114,32L-114,32L-114,32L-114,34L-113,35L-113,35L-115,36L-117,38L-121,40ZM-96,-10L-97,-9L-98,-7L-99,-6L-100,-6L-101,-8L-103,-8L-102,-10L-101,-11L-100,-11L-100,-10L-99,-10L-97,-13L-96,-13L-96,-13L-96,-12ZM-103,-11L-106,-11L-107,-9L-109,-9L-109,-7L-110,-7L-110,-7L-110,-6L-110,-6L-111,-6L-113,-6L-113,-5L-115,-6L-116,-6L-116,-6L-115,-8L-112,-10L-112,-11L-113,-11L-113,-11L-113,-11L-112,-12L-111,-12L-110,-11L-109,-11L-106,-13L-105,-13L-104,-12ZM-115,-10L-115,-9L-120,-9L-120,-10L-119,-11L-118,-12L-117,-12L-114,-12ZM106,-45L105,-45L105,-47L106,-47L106,-46ZM-501,-193L-500,-192L-502,-192L-503,-193L-502,-194L-501,-194L-501,-193ZM-493,-188L-493,-187L-494,-189L-494,-189L-494,-190L-493,-189ZM-485,-189L-486,-188L-487,-190L-487,-190L-487,-191L-487,-191L-486,-190L-485,-190ZM-476,-174L-476,-173L-477,-174L-477,-174L-478,-174L-480,-177L-479,-177L-477,-174ZM-445,-234L-445,-232L-446,-233L-447,-235L-446,-235L-445,-235ZM-455,-228L-456,-228L-456,-229L-456,-229L-456,-230L-457,-231L-457,-232L-456,-231L-455,-231L-455,-231L-454,-230L-454,-230L-454,-229ZM-395,-229L-396,-228L-397,-228L-395,-231L-395,-231ZM-393,-141L-396,-140L-396,-142L-395,-143L-393,-142ZM-422,-116L-423,-116L-423,-116L-423,-117L-423,-117L-422,-117L-422,-117ZM-433,-114L-434,-114L-435,-114L-436,-115L-436,-115L-436,-116L-435,-116L-433,-116ZM-287,-34L-288,-33L-289,-33L-290,-34L-289,-35L-289,-35L-288,-35ZM-320,-60L-321,-59L-323,-59L-323,-60L-322,-61L-321,-61L-320,-61ZM-465,-43L-466,-43L-467,-43L-468,-44L-466,-45L-466,-46L-465,-46L-465,-45ZM-619,-213L-619,-212L-621,-214L-623,-215L-622,-216L-620,-215L-619,-215L-619,-214ZM-657,-285L-657,-285L-658,-285L-660,-287L-659,-287L-658,-287L-657,-287L-657,-286ZM-109,-139L-111,-139L-112,-140L-112,-143L-111,-143L-110,-143L-110,-142L-110,-142L-109,-141ZM-116,-93L-118,-90L-119,-90L-121,-92L-121,-94L-122,-94L-120,-95L-117,-95L-116,-94ZM-105,-135L-104,-134L-105,-134L-106,-135L-106,-136ZM-118,-137L-119,-136L-120,-136L-119,-137L-119,-138L-118,-138ZM-189,-2L-190,-2L-191,-2L-191,-4L-191,-5L-190,-6L-190,-8L-190,-8L-189,-8L-189,-8L-189,-7L-188,-7L-188,-7L-188,-6L-188,-5L-189,-5L-190,-4ZM-197,-12L-198,-12L-198,-13L-198,-14L-197,-14L-197,-14L-196,-13L-196,-13L-196,-12ZM-264,-2L-265,-1L-266,-2L-267,-3L-266,-4L-265,-4L-264,-3ZM-225,-253L-223,-253L-220,-254L-219,-252L-219,-251L-223,-250L-225,-252ZM-225,-236L-225,-235L-226,-237L-227,-238L-227,-239L-225,-239L-224,-239ZM-101,-56L-101,-55L-101,-57L-102,-57L-102,-58L-101,-58ZM-109,-70L-109,-68L-110,-68L-110,-69L-110,-70L-110,-70L-110,-71ZM-164,-34L-166,-34L-167,-34L-167,-36L-165,-35L-164,-35ZM-226,-10L-227,-10L-228,-10L-227,-11L-228,-12L-228,-13L-227,-14L-224,-14L-224,-13ZM-248,-105L-249,-102L-250,-104L-249,-106L-248,-106ZM-36,-188L-37,-187L-37,-187L-38,-188L-38,-189L-37,-189L-37,-189ZM100,-131L99,-131L99,-132L99,-133L100,-133L100,-133L100,-133ZM84,-90L85,-89L83,-90L79,-92L79,-93L82,-91ZM32,-157L32,-156L31,-156L23,-155L23,-155L24,-156L24,-156L25,-156L25,-156L26,-157L26,-156L27,-157L29,-157L31,-157L30,-158ZM27,-162L26,-162L24,-163L25,-164L26,-164L26,-164L27,-164L28,-164L28,-163ZM6,-169L5,-169L5,-170L3,-171L1,-173L6,-170ZM-35,-172L-35,-172L-35,-173L-36,-173L-35,-175L-35,-175L-35,-174ZM-35,-185L-36,-185L-36,-185L-36,-186L-36,-187L-35,-187L-35,-187L-35,-186ZM-38,-157L-38,-157L-40,-157L-40,-158L-39,-160L-38,-160L-38,-158ZM-10,-104L-10,-103L-10,-103L-11,-103L-12,-103L-13,-104L-12,-105L-11,-104L-11,-104ZM-13,-103L-16,-102L-16,-104L-15,-104L-14,-104ZM-49,-248L-49,-247L-50,-249L-50,-251L-49,-250L-48,-248ZM-46,-246L-47,-245L-47,-246L-48,-246L-48,-247L-47,-247L-46,-246L-46,-246ZM-74,-224L-74,-223L-75,-226L-75,-227L-74,-226L-74,-226L-74,-225ZM53,-32L53,-32L52,-32L51,-33L50,-33L49,-34L49,-34L52,-34ZM-11,-33L-12,-32L-13,-33L-14,-34L-13,-35L-12,-35L-11,-35L-11,-34L-11,-34ZM-35,-24L-36,-24L-36,-25L-36,-26L-34,-26L-34,-25L-34,-25ZM-113,28L-115,29L-115,28L-113,26L-112,25L-111,26L-111,26L-113,27ZM-143,34L-144,34L-146,34L-146,33L-144,32L-143,31L-141,31L-140,31L-141,33ZM108,-47L108,-47L108,-48L108,-49L109,-50L109,-50ZM105,-41L105,-41L105,-42L105,-42L105,-43L106,-44L107,-44L106,-43ZM-24,-115L-25,-114L-27,-114L-27,-114L-25,-115ZM-32,-108L-31,-107L-33,-108L-34,-109L-33,-109L-33,-109ZM-121,-6L-122,-5L-123,-5L-123,-6L-122,-7L-121,-8L-119,-8L-118,-8L-118,-8L-120,-7Z",
+   "M984,145L981,148L980,149L979,151L977,153L976,155L976,157L978,155L981,153L982,152L983,152L983,153L982,154L982,155L983,157L981,157L979,157L976,158L974,158L973,158L972,158L972,157L971,156L971,156L969,156L966,158L965,160L964,160L963,160L961,161L959,162L958,160L958,159L957,158L955,158L955,157L956,156L956,155L957,154L958,155L959,155L960,155L961,155L962,153L964,152L967,151L969,150L971,150L972,150L974,148L976,147L977,146L979,146L980,146L981,146L984,145ZM951,170L951,171L951,171L952,171L953,173L956,174L957,175L957,176L957,177L957,179L957,181L958,184L957,185L955,185L954,185L954,185L952,185L950,186L949,188L947,188L945,188L943,188L941,187L938,186L935,185L934,185L932,184L931,182L931,181L931,180L932,179L933,179L933,178L934,178L934,177L934,177L934,176L934,175L936,173L938,171L942,170L944,170L948,169L949,168L950,169ZM-5996,158L-5994,156L-5993,156L-5993,157L-5994,159L-5996,161L-5996,161ZM984,161L983,162L982,161L983,160L984,158L984,159ZM955,202L955,203L952,204L952,203L951,203L950,204L949,205L949,205L949,205L946,206L945,205L946,205L947,204L947,204L949,203L950,202L951,202L952,202L954,202ZM-5976,182L-5977,182L-5977,182L-5978,182L-5978,181L-5978,181L-5977,181ZM-5972,187L-5972,188L-5973,187L-5974,187L-5973,186L-5972,186ZM-5962,181L-5963,182L-5964,181L-5964,180L-5963,180L-5962,181ZM-5976,168L-5976,168L-5977,168L-5976,167L-5976,166L-5977,166L-5977,165L-5977,165L-5976,166L-5975,166L-5975,167L-5975,167ZM-5968,206L-5968,206L-5968,206L-5969,206L-5969,206L-5969,205L-5968,205L-5968,205L-5968,205L-5968,205L-5968,206L-5968,206L-5968,206ZM-5992,202L-5992,202L-5992,202L-5993,202L-5993,202L-5993,202L-5993,203L-5993,203L-5994,203L-5994,202L-5993,202L-5993,202L-5993,201ZM931,165L930,165L930,164L931,163L931,163L932,163L931,164ZM973,170L972,170L972,167L973,167L973,168L974,168ZM972,185L972,185L970,183L970,182L970,182L971,181L971,182L972,184ZM962,177L961,177L960,176L961,175L962,175L962,176ZM-5996,152L-5996,152L-5995,151L-5994,151L-5995,152L-5995,152L-5996,153L-5996,153L-5996,152ZM984,153L984,153L984,153L984,153L984,152L984,152L984,153ZM-5996,145L-5995,144L-5995,144L-5995,145L-5996,145ZM928,72L928,72L926,72L926,72L927,72L927,71L928,72L929,72ZM880,259L880,259L879,259L879,258L880,258L880,258ZM-5971,237L-5971,237L-5971,237L-5971,237L-5971,237L-5971,237L-5971,237L-5971,237L-5971,237L-5971,237Z",
+   "M270,61L270,63L269,65L269,66L269,68L271,69L272,70L272,72L275,75L275,77L276,79L277,84L277,88L278,91L278,97L278,99L279,101L281,105L281,109L283,110L285,111L288,110L290,108L292,107L295,106L298,109L299,112L304,115L307,118L309,119L311,121L311,122L311,124L311,126L311,128L311,131L312,136L313,139L315,143L314,147L314,148L314,150L315,153L316,155L318,157L320,160L322,160L323,160L323,164L326,170L327,175L326,182L325,186L326,188L329,193L331,194L331,196L331,200L332,202L334,204L336,206L338,207L341,208L344,208L346,210L347,211L350,211L351,211L353,211L354,212L354,213L356,216L359,219L361,219L362,221L364,221L365,221L367,223L371,225L374,226L375,226L379,229L380,231L381,233L379,234L378,233L377,235L379,239L382,241L384,243L387,247L388,249L389,250L390,254L392,256L392,260L393,266L395,270L396,272L397,274L398,274L399,273L401,276L402,277L403,276L401,271L402,269L403,269L404,268L405,271L407,273L410,275L413,277L414,277L414,275L414,273L415,273L416,274L417,277L418,284L418,290L419,296L421,297L422,299L424,301L425,303L427,303L432,307L433,308L435,308L438,310L439,311L442,318L444,320L447,322L448,323L450,324L451,326L451,328L452,330L454,333L457,334L459,338L459,343L460,346L461,347L463,348L464,349L462,356L464,371L463,376L465,380L468,388L469,391L470,395L472,399L472,405L473,408L472,412L470,417L468,422L467,427L466,435L465,438L464,441L461,450L461,454L462,458L461,462L460,465L460,470L457,478L452,484L452,489L451,491L450,493L448,496L446,497L446,499L444,499L444,499L445,500L445,500L441,502L438,504L435,508L434,511L432,513L431,514L431,515L430,518L429,519L428,519L428,522L428,525L427,528L427,529L426,528L425,529L424,529L426,530L426,530L424,533L421,536L421,538L419,541L419,547L418,550L418,553L418,553L418,553L417,553L416,554L416,555L416,556L417,556L416,556L416,557L415,557L414,558L410,567L408,569L406,573L406,576L405,580L404,586L404,590L402,594L402,597L402,603L402,607L402,609L402,612L401,614L399,614L397,616L394,619L393,620L389,620L382,620L369,621L366,622L361,624L357,627L352,631L342,642L333,643L332,643L331,642L329,643L329,645L331,646L332,647L333,645L334,646L334,649L334,652L334,653L333,654L332,653L331,652L330,649L328,647L326,646L325,647L324,648L322,644L321,642L319,641L317,641L316,640L313,638L314,637L315,635L316,635L316,633L315,631L313,631L311,631L310,632L309,635L305,638L303,636L300,634L301,634L304,634L306,632L307,630L308,627L307,625L305,624L304,623L297,627L295,628L294,629L296,629L298,629L299,630L297,632L295,633L293,634L288,637L283,642L280,644L277,646L273,644L271,644L268,641L264,640L259,636L256,635L254,634L251,635L246,632L242,632L240,635L238,635L236,634L232,629L228,627L221,626L216,623L213,616L206,609L204,607L204,604L204,602L204,598L206,595L206,593L203,586L200,579L198,577L194,572L190,569L189,567L189,567L191,567L191,566L193,565L194,567L195,567L195,564L196,563L195,562L195,562L193,561L191,562L190,563L188,564L187,566L185,566L184,566L180,568L177,568L174,567L175,564L176,563L178,561L180,553L179,547L178,545L175,540L174,536L172,533L171,535L170,537L168,540L167,546L164,556L161,556L159,556L156,557L153,558L151,558L150,559L148,559L151,551L153,551L155,551L156,551L158,551L159,547L160,543L160,541L159,538L160,535L160,533L163,526L166,522L169,519L168,517L167,513L167,511L168,510L170,508L168,501L167,499L166,496L166,499L166,502L164,506L161,508L159,511L157,516L155,521L153,522L151,523L149,523L146,525L143,527L141,529L140,530L134,539L131,542L130,544L129,545L129,546L130,547L131,551L131,552L130,552L127,550L126,550L124,551L121,547L120,546L118,544L116,543L115,543L114,543L114,542L115,541L116,541L117,542L119,543L120,543L120,543L119,538L118,534L117,533L116,528L115,527L113,524L110,521L109,516L108,514L106,512L104,510L98,510L96,506L94,500L95,500L97,500L97,498L97,496L91,492L88,489L86,488L84,487L81,487L77,487L68,482L66,482L60,483L58,483L48,476L42,473L40,472L37,472L35,472L33,473L30,474L17,473L6,475L-1,475L-6,476L-13,480L-23,485L-30,487L-37,489L-42,490L-48,490L-60,489L-64,490L-71,495L-73,496L-77,497L-87,503L-91,505L-94,505L-97,506L-99,509L-102,516L-104,520L-108,525L-111,527L-114,527L-117,529L-120,527L-122,527L-125,527L-137,529L-139,526L-141,526L-146,526L-152,525L-163,526L-169,527L-171,528L-175,528L-182,529L-184,530L-186,532L-190,538L-194,540L-197,540L-201,541L-208,547L-215,552L-218,553L-221,554L-224,555L-226,555L-235,554L-240,553L-247,553L-252,550L-257,548L-262,542L-265,539L-271,536L-272,536L-274,537L-276,535L-276,533L-277,530L-277,525L-276,518L-274,519L-273,521L-269,521L-266,518L-264,515L-263,511L-263,506L-264,498L-263,497L-262,496L-262,492L-262,480L-262,476L-267,467L-270,459L-273,456L-275,450L-276,443L-277,439L-277,432L-277,427L-277,425L-279,419L-283,413L-284,410L-284,408L-285,405L-289,400L-292,395L-293,393L-294,383L-295,379L-301,368L-308,359L-310,355L-311,354L-311,354L-310,354L-309,355L-309,355L-308,354L-308,353L-308,352L-307,352L-307,354L-304,359L-304,362L-301,363L-300,362L-299,361L-298,357L-300,355L-301,355L-303,352L-305,348L-307,344L-307,342L-306,341L-304,342L-303,344L-301,346L-301,350L-302,351L-301,352L-301,353L-300,353L-299,352L-298,350L-298,351L-297,355L-296,357L-294,358L-292,357L-291,356L-292,353L-291,349L-291,347L-296,340L-299,332L-302,328L-304,322L-305,320L-307,316L-307,313L-307,310L-305,304L-304,301L-300,295L-300,292L-300,290L-299,286L-299,284L-300,282L-302,278L-299,272L-296,264L-295,263L-293,261L-293,263L-294,269L-292,272L-293,275L-291,275L-290,274L-288,272L-287,270L-284,264L-282,261L-279,259L-273,257L-267,254L-265,252L-261,249L-259,247L-256,245L-245,238L-243,237L-240,237L-237,237L-235,237L-232,238L-229,238L-224,237L-221,235L-216,232L-214,231L-209,230L-203,229L-196,223L-192,224L-187,224L-184,223L-175,222L-171,220L-162,217L-160,215L-156,213L-153,209L-150,205L-148,201L-148,199L-146,196L-145,193L-144,192L-140,190L-135,186L-134,185L-133,183L-134,182L-136,182L-137,177L-137,173L-138,171L-137,168L-135,165L-134,163L-132,162L-130,161L-129,159L-126,158L-125,156L-124,153L-123,151L-121,151L-120,156L-118,159L-116,163L-114,168L-112,170L-111,172L-110,173L-110,172L-110,171L-109,167L-110,164L-109,163L-109,162L-108,163L-106,164L-105,165L-105,165L-105,162L-104,160L-104,159L-106,159L-106,158L-108,157L-109,155L-111,153L-111,152L-111,151L-110,151L-109,150L-108,149L-109,146L-108,146L-107,146L-104,150L-103,149L-102,148L-101,147L-99,148L-98,149L-96,150L-93,150L-91,150L-88,150L-87,150L-87,149L-89,149L-90,149L-93,149L-94,148L-94,146L-94,145L-93,144L-92,144L-90,144L-90,142L-90,141L-89,139L-89,138L-90,138L-92,141L-93,139L-94,137L-94,134L-93,132L-92,131L-91,132L-89,130L-88,129L-88,128L-88,127L-87,127L-83,130L-82,131L-81,131L-81,129L-81,128L-82,128L-84,128L-84,127L-84,127L-85,125L-84,124L-83,124L-82,123L-82,122L-81,122L-81,122L-78,123L-76,124L-75,124L-75,124L-75,122L-77,121L-78,119L-79,118L-79,116L-77,115L-77,113L-76,113L-74,113L-72,112L-71,111L-71,109L-71,107L-70,107L-69,108L-69,109L-69,111L-69,112L-69,112L-68,112L-68,111L-66,111L-66,112L-66,114L-65,114L-64,112L-62,112L-62,109L-62,107L-62,106L-61,105L-61,104L-61,103L-62,101L-60,101L-59,102L-58,104L-58,105L-57,104L-57,103L-55,102L-53,103L-52,105L-50,104L-48,101L-48,99L-48,98L-45,97L-43,97L-41,99L-38,100L-35,102L-33,104L-30,106L-29,108L-26,111L-20,116L-20,117L-21,118L-22,120L-22,124L-23,128L-22,128L-21,126L-20,127L-19,128L-19,127L-20,126L-21,124L-21,123L-20,122L-18,121L-17,120L-16,119L-16,118L-15,118L-13,117L-12,117L-3,119L-1,122L-1,124L0,125L0,123L0,120L1,119L3,120L4,120L6,123L7,124L8,125L8,124L8,122L7,120L8,119L10,119L12,118L11,118L10,118L8,116L7,115L9,113L9,113L7,113L5,112L3,110L4,106L7,103L9,101L9,100L10,98L11,96L11,95L12,93L14,92L16,91L17,91L19,89L20,88L17,85L18,83L18,81L21,79L23,76L24,75L26,75L27,75L27,72L27,70L28,70L29,70L30,72L32,73L32,72L32,71L32,69L33,69L35,69L35,67L35,66L35,66L38,65L39,64L40,63L40,64L41,66L43,67L48,67L51,67L53,67L55,68L57,66L58,66L61,67L62,68L62,65L63,65L65,64L67,65L67,64L66,63L66,61L66,59L66,57L67,55L63,52L59,51L56,52L55,52L52,49L50,48L50,48L53,46L54,46L56,48L57,48L57,48L58,47L59,46L60,47L64,49L67,52L68,51L70,50L72,50L73,51L75,54L77,56L80,57L82,57L83,58L86,58L91,59L95,61L97,62L99,62L100,63L103,63L106,62L108,63L109,64L112,66L116,66L119,64L122,63L125,61L127,60L129,58L130,58L128,60L128,61L129,61L129,62L127,63L125,65L125,66L126,67L127,66L128,65L130,65L131,66L132,68L133,70L135,71L136,71L137,68L137,66L136,65L136,65L140,61L142,61L143,65L145,66L147,66L149,67L149,69L142,78L141,78L142,80L143,82L140,86L139,87L138,85L137,85L136,85L134,85L130,88L130,94L131,98L130,100L129,105L127,106L126,107L122,113L121,115L120,117L120,119L121,120L122,122L128,125L131,127L135,130L136,132L137,133L140,135L142,136L143,136L144,135L144,135L145,136L145,137L144,138L145,139L146,140L149,140L151,139L152,141L154,142L156,143L161,145L164,147L168,151L171,154L175,156L180,158L182,158L186,159L189,160L191,162L192,164L192,166L194,169L198,170L203,173L207,175L208,175L209,176L213,176L219,175L221,173L225,171L226,166L227,162L232,155L234,151L235,146L236,143L236,140L237,134L239,126L240,123L240,119L238,111L239,108L240,105L238,102L237,100L237,98L238,93L239,90L241,87L240,81L242,78L243,77L245,77L246,78L246,77L245,75L245,74L245,73L243,73L243,72L241,72L241,69L244,64L245,61L246,62L247,63L247,61L247,60L248,55L250,48L251,41L254,40L255,38L256,36L258,36L259,37L258,39L258,40L261,42L263,44L263,46L264,48L264,51L264,55L264,58L266,60L267,60L268,60ZM462,345L462,345L461,344L460,340L461,338L462,336L462,335L462,333L464,330L465,329L465,327L464,325L464,324L464,323L465,323L466,323L466,323L467,327L468,328L468,330L463,339L462,343ZM199,153L198,155L197,155L196,156L195,156L194,156L192,157L192,156L192,155L194,153L195,151L198,151L201,150L201,150L203,152L200,153ZM145,98L146,99L147,99L148,97L148,97L148,97L149,98L147,100L147,100L146,101L146,103L146,104L146,105L148,106L149,105L150,105L149,107L148,108L146,107L144,107L140,106L138,106L138,106L139,105L139,104L139,102L139,99L141,98L142,96L144,95L145,95L145,96ZM24,56L25,56L26,57L26,57L27,58L25,59L21,57L17,58L16,58L16,58L16,56L17,56L19,55L18,53L18,52L20,49L20,49L21,49L22,50L22,52L23,54ZM27,50L29,50L32,48L34,49L35,49L37,47L38,47L39,46L40,47L43,48L43,50L44,50L45,51L43,52L43,54L42,54L40,56L33,60L27,57L25,54L23,51L23,48L22,46L22,46L23,46L23,46L25,48L26,48ZM-311,351L-312,352L-316,345L-317,341L-316,340L-315,340L-313,346L-312,347L-312,349L-312,349ZM162,570L167,571L169,570L171,571L172,573L171,574L170,574L167,573L164,574L163,575L162,577L159,578L158,577L155,576L153,578L151,577L149,578L146,577L143,575L142,574L142,572L143,571L152,569L157,567L161,567L162,568L163,568L162,570ZM315,634L312,636L311,635L311,634L311,633L314,633ZM312,637L312,638L313,639L311,638L308,638L310,637L311,637ZM384,229L384,230L383,230L382,229L383,227L383,228L384,229ZM382,227L382,227L381,226L381,226L382,225L383,224L382,226ZM425,296L425,297L426,297L427,297L426,299L427,300L428,301L427,302L427,302L426,302L423,297L423,296ZM413,272L412,272L412,271L412,271L412,269L413,270L413,271ZM401,269L401,270L400,268L400,267L401,266L401,268ZM471,381L470,387L469,387L468,386L468,383L469,380L471,381ZM469,378L469,379L468,377L468,375L468,373L469,372L470,372L469,376ZM253,36L251,37L250,37L250,36L250,35L251,34ZM254,26L253,27L252,27L251,26L252,25L253,25ZM251,25L250,26L249,25L250,23L251,24ZM330,187L331,189L332,191L331,192L331,192L330,192L329,190L327,188L327,188L329,188L330,187L330,187ZM143,50L141,51L141,50L142,49L144,46L144,46L145,45L145,44L145,43L146,42L146,46ZM138,54L135,56L136,54L140,52L140,51L140,52L138,54ZM152,137L152,138L150,137L150,136L149,136L150,135L150,135L151,134L152,135L152,137ZM148,134L148,134L148,133L148,132L148,134ZM143,134L141,134L141,134L141,133L141,133L143,132L143,133ZM198,164L197,165L197,164L198,163L199,162L200,163L200,164ZM136,98L135,98L134,98L134,97L134,97L134,96L135,95L136,96L136,98ZM65,48L65,48L63,45L64,44L63,43L64,43L65,42L65,42L65,44L66,45ZM-78,113L-80,115L-80,114L-80,112L-79,111L-78,111L-78,113ZM-90,130L-91,130L-91,130L-91,129L-92,129L-92,128L-91,127L-91,127L-91,128L-90,129ZM-267,240L-269,241L-270,241L-270,240L-269,239L-268,237L-267,238ZM306,695L309,695L310,695L311,695L312,696L314,697L315,697L316,697L317,698L319,699L320,700L321,701L322,701L327,704L331,705L336,704L338,704L339,703L340,704L341,705L341,703L342,702L343,701L344,700L346,700L349,700L350,700L351,699L352,700L353,701L354,700L356,697L356,697L360,697L361,697L363,695L364,695L368,697L370,699L369,704L369,705L370,707L370,710L369,713L369,715L370,717L369,722L370,725L370,727L370,728L370,728L370,729L370,731L370,732L370,733L369,733L369,732L369,731L369,730L369,729L367,728L368,728L368,727L368,726L367,727L367,728L367,729L366,729L365,731L364,733L364,736L364,738L363,740L362,742L362,744L362,748L363,752L363,757L363,758L361,758L360,759L358,756L357,753L358,752L359,753L360,752L360,752L360,751L358,749L356,749L355,750L355,752L355,753L353,754L352,750L350,747L350,749L351,751L351,752L351,753L350,754L349,755L349,756L349,759L348,760L344,757L344,758L344,759L346,760L345,761L345,763L344,766L342,769L341,769L339,769L336,766L333,767L329,766L326,767L325,765L325,764L325,763L327,762L329,762L329,761L328,761L327,761L325,760L323,761L321,759L319,755L317,753L317,752L316,752L315,751L311,741L310,738L309,733L313,735L314,737L315,739L316,737L316,736L313,732L312,731L312,730L311,731L310,732L311,729L310,727L307,722L304,717L301,711L301,711L301,709L300,706L299,703L299,700L300,695L300,692L302,693ZM285,678L284,678L284,677L284,675L283,673L284,671L284,668L284,668L285,666L285,665L286,665L288,666L289,670L288,672L289,674L288,676L287,677ZM364,669L367,674L369,674L370,675L369,677L369,678L370,679L370,680L370,679L368,681L366,682L365,681L365,680L364,679L362,675L362,674L361,673L360,673L359,672L361,671L363,668ZM351,763L350,766L349,766L347,766L346,764L346,764L348,764L348,764L348,763L349,763L349,762L350,760L350,760L351,762ZM366,745L365,745L364,745L364,744L364,743L365,742L367,743L367,744L366,744ZM353,759L352,759L351,759L351,758L350,757L351,757L351,756L351,755L352,756ZM301,688L301,690L300,687L301,687L301,686L302,686ZM370,683L372,684L373,686L372,687L371,688L370,686L368,687L366,687L364,685L364,685L365,684L368,684ZM368,688L367,690L366,689L366,688L368,688L368,688ZM575,1100L574,1101L574,1100L575,1093L576,1092L576,1096Z"
+  ],
+  "points": [
+   [
+    436,
+    354
+   ],
+   [
+    292,
+    143
+   ],
+   [
+    277,
+    192
+   ],
+   [
+    299,
+    147
+   ],
+   [
+    208,
+    235
+   ],
+   [
+    273,
+    76
+   ],
+   [
+    274,
+    97
+   ],
+   [
+    311,
+    136
+   ],
+   [
+    209,
+    231
+   ],
+   [
+    307,
+    171
+   ],
+   [
+    442,
+    402
+   ],
+   [
+    273,
+    219
+   ],
+   [
+    447,
+    349
+   ],
+   [
+    336,
+    218
+   ],
+   [
+    436,
+    412
+   ],
+   [
+    274,
+    217
+   ],
+   [
+    319,
+    160
+   ],
+   [
+    432,
+    309
+   ],
+   [
+    205,
+    249
+   ],
+   [
+    469,
+    396
+   ],
+   [
+    409,
+    301
+   ],
+   [
+    439,
+    406
+   ],
+   [
+    211,
+    226
+   ],
+   [
+    311,
+    172
+   ],
+   [
+    310,
+    168
+   ],
+   [
+    301,
+    209
+   ],
+   [
+    174,
+    172
+   ],
+   [
+    434,
+    332
+   ],
+   [
+    372,
+    246
+   ],
+   [
+    254,
+    34
+   ],
+   [
+    205,
+    234
+   ],
+   [
+    372,
+    234
+   ],
+   [
+    300,
+    225
+   ],
+   [
+    291,
+    172
+   ],
+   [
+    332,
+    229
+   ],
+   [
+    203,
+    225
+   ],
+   [
+    306,
+    160
+   ],
+   [
+    298,
+    169
+   ],
+   [
+    292,
+    168
+   ],
+   [
+    332,
+    228
+   ],
+   [
+    330,
+    225
+   ],
+   [
+    426,
+    319
+   ],
+   [
+    435,
+    412
+   ],
+   [
+    172,
+    179
+   ],
+   [
+    401,
+    285
+   ],
+   [
+    212,
+    235
+   ],
+   [
+    331,
+    228
+   ],
+   [
+    437,
+    407
+   ],
+   [
+    421,
+    340
+   ],
+   [
+    312,
+    170
+   ],
+   [
+    309,
+    171
+   ],
+   [
+    416,
+    344
+   ],
+   [
+    306,
+    161
+   ],
+   [
+    306,
+    165
+   ],
+   [
+    406,
+    291
+   ],
+   [
+    214,
+    244
+   ],
+   [
+    434,
+    333
+   ],
+   [
+    293,
+    175
+   ],
+   [
+    311,
+    169
+   ],
+   [
+    272,
+    220
+   ],
+   [
+    444,
+    402
+   ],
+   [
+    308,
+    173
+   ],
+   [
+    311,
+    139
+   ],
+   [
+    304,
+    179
+   ],
+   [
+    341,
+    230
+   ],
+   [
+    285,
+    355
+   ],
+   [
+    209,
+    241
+   ],
+   [
+    295,
+    185
+   ],
+   [
+    328,
+    199
+   ],
+   [
+    292,
+    141
+   ],
+   [
+    283,
+    206
+   ],
+   [
+    428,
+    408
+   ],
+   [
+    309,
+    213
+   ],
+   [
+    291,
+    154
+   ],
+   [
+    449,
+    369
+   ],
+   [
+    285,
+    171
+   ],
+   [
+    299,
+    109
+   ],
+   [
+    275,
+    192
+   ],
+   [
+    426,
+    317
+   ],
+   [
+    220,
+    238
+   ],
+   [
+    374,
+    252
+   ],
+   [
+    364,
+    236
+   ],
+   [
+    280,
+    208
+   ],
+   [
+    406,
+    292
+   ],
+   [
+    427,
+    412
+   ],
+   [
+    298,
+    381
+   ],
+   [
+    417,
+    302
+   ],
+   [
+    266,
+    83
+   ],
+   [
+    311,
+    175
+   ],
+   [
+    257,
+    192
+   ],
+   [
+    342,
+    225
+   ],
+   [
+    312,
+    197
+   ],
+   [
+    293,
+    203
+   ],
+   [
+    355,
+    223
+   ],
+   [
+    423,
+    349
+   ],
+   [
+    254,
+    185
+   ],
+   [
+    277,
+    206
+   ],
+   [
+    197,
+    212
+   ],
+   [
+    427,
+    307
+   ],
+   [
+    308,
+    176
+   ],
+   [
+    272,
+    107
+   ],
+   [
+    334,
+    234
+   ],
+   [
+    254,
+    184
+   ],
+   [
+    310,
+    170
+   ],
+   [
+    313,
+    170
+   ],
+   [
+    305,
+    158
+   ],
+   [
+    331,
+    225
+   ],
+   [
+    319,
+    174
+   ],
+   [
+    205,
+    219
+   ],
+   [
+    309,
+    176
+   ],
+   [
+    278,
+    188
+   ],
+   [
+    303,
+    209
+   ],
+   [
+    440,
+    338
+   ],
+   [
+    446,
+    346
+   ],
+   [
+    308,
+    166
+   ],
+   [
+    303,
+    168
+   ],
+   [
+    204,
+    250
+   ],
+   [
+    279,
+    210
+   ],
+   [
+    295,
+    167
+   ],
+   [
+    347,
+    242
+   ],
+   [
+    306,
+    172
+   ],
+   [
+    290,
+    164
+   ],
+   [
+    285,
+    180
+   ],
+   [
+    269,
+    191
+   ],
+   [
+    310,
+    175
+   ],
+   [
+    289,
+    142
+   ],
+   [
+    305,
+    173
+   ],
+   [
+    335,
+    227
+   ],
+   [
+    361,
+    284
+   ],
+   [
+    305,
+    172
+   ],
+   [
+    412,
+    299
+   ],
+   [
+    461,
+    362
+   ],
+   [
+    330,
+    228
+   ],
+   [
+    309,
+    174
+   ],
+   [
+    253,
+    186
+   ],
+   [
+    291,
+    164
+   ],
+   [
+    310,
+    138
+   ],
+   [
+    280,
+    196
+   ],
+   [
+    287,
+    215
+   ],
+   [
+    218,
+    257
+   ],
+   [
+    280,
+    209
+   ],
+   [
+    251,
+    185
+   ],
+   [
+    252,
+    187
+   ],
+   [
+    304,
+    159
+   ],
+   [
+    257,
+    193
+   ],
+   [
+    266,
+    357
+   ],
+   [
+    251,
+    186
+   ],
+   [
+    298,
+    172
+   ],
+   [
+    410,
+    298
+   ],
+   [
+    213,
+    235
+   ],
+   [
+    217,
+    238
+   ],
+   [
+    320,
+    165
+   ],
+   [
+    197,
+    213
+   ],
+   [
+    273,
+    109
+   ],
+   [
+    284,
+    179
+   ],
+   [
+    310,
+    174
+   ],
+   [
+    207,
+    245
+   ],
+   [
+    436,
+    395
+   ],
+   [
+    309,
+    165
+   ],
+   [
+    305,
+    159
+   ],
+   [
+    325,
+    202
+   ],
+   [
+    201,
+    246
+   ],
+   [
+    297,
+    143
+   ],
+   [
+    204,
+    249
+   ],
+   [
+    306,
+    176
+   ],
+   [
+    307,
+    120
+   ],
+   [
+    292,
+    173
+   ],
+   [
+    311,
+    234
+   ],
+   [
+    333,
+    228
+   ],
+   [
+    189,
+    205
+   ],
+   [
+    363,
+    277
+   ],
+   [
+    271,
+    101
+   ],
+   [
+    342,
+    228
+   ],
+   [
+    199,
+    241
+   ],
+   [
+    257,
+    191
+   ],
+   [
+    279,
+    191
+   ],
+   [
+    310,
+    144
+   ],
+   [
+    411,
+    304
+   ],
+   [
+    452,
+    355
+   ],
+   [
+    288,
+    163
+   ],
+   [
+    279,
+    198
+   ],
+   [
+    311,
+    212
+   ],
+   [
+    357,
+    284
+   ],
+   [
+    293,
+    150
+   ],
+   [
+    299,
+    165
+   ],
+   [
+    274,
+    219
+   ],
+   [
+    185,
+    235
+   ],
+   [
+    276,
+    206
+   ],
+   [
+    295,
+    173
+   ],
+   [
+    305,
+    171
+   ],
+   [
+    276,
+    196
+   ],
+   [
+    306,
+    211
+   ],
+   [
+    439,
+    324
+   ],
+   [
+    384,
+    229
+   ],
+   [
+    280,
+    194
+   ],
+   [
+    332,
+    226
+   ],
+   [
+    378,
+    242
+   ],
+   [
+    324,
+    206
+   ],
+   [
+    277,
+    128
+   ],
+   [
+    317,
+    228
+   ],
+   [
+    256,
+    187
+   ],
+   [
+    439,
+    343
+   ],
+   [
+    224,
+    242
+   ],
+   [
+    293,
+    143
+   ],
+   [
+    223,
+    242
+   ],
+   [
+    330,
+    226
+   ],
+   [
+    415,
+    308
+   ],
+   [
+    291,
+    151
+   ],
+   [
+    205,
+    235
+   ],
+   [
+    287,
+    213
+   ],
+   [
+    358,
+    296
+   ],
+   [
+    421,
+    321
+   ],
+   [
+    445,
+    351
+   ],
+   [
+    281,
+    202
+   ],
+   [
+    357,
+    283
+   ],
+   [
+    297,
+    165
+   ],
+   [
+    205,
+    253
+   ],
+   [
+    311,
+    173
+   ],
+   [
+    359,
+    295
+   ],
+   [
+    299,
+    181
+   ],
+   [
+    282,
+    207
+   ],
+   [
+    337,
+    222
+   ],
+   [
+    305,
+    201
+   ],
+   [
+    433,
+    331
+   ],
+   [
+    206,
+    232
+   ],
+   [
+    275,
+    194
+   ],
+   [
+    205,
+    227
+   ],
+   [
+    331,
+    227
+   ],
+   [
+    305,
+    203
+   ],
+   [
+    173,
+    171
+   ],
+   [
+    375,
+    236
+   ],
+   [
+    312,
+    137
+   ],
+   [
+    181,
+    196
+   ],
+   [
+    212,
+    230
+   ],
+   [
+    306,
+    171
+   ],
+   [
+    341,
+    224
+   ],
+   [
+    217,
+    239
+   ],
+   [
+    329,
+    229
+   ],
+   [
+    222,
+    240
+   ],
+   [
+    277,
+    132
+   ],
+   [
+    460,
+    397
+   ],
+   [
+    311,
+    138
+   ],
+   [
+    434,
+    411
+   ],
+   [
+    332,
+    231
+   ],
+   [
+    193,
+    219
+   ],
+   [
+    454,
+    366
+   ],
+   [
+    205,
+    240
+   ],
+   [
+    436,
+    410
+   ],
+   [
+    213,
+    241
+   ],
+   [
+    412,
+    320
+   ],
+   [
+    307,
+    173
+   ],
+   [
+    282,
+    205
+   ],
+   [
+    217,
+    240
+   ],
+   [
+    443,
+    335
+   ],
+   [
+    253,
+    25
+   ],
+   [
+    319,
+    209
+   ],
+   [
+    311,
+    137
+   ],
+   [
+    439,
+    320
+   ],
+   [
+    439,
+    337
+   ],
+   [
+    210,
+    221
+   ],
+   [
+    434,
+    331
+   ],
+   [
+    310,
+    173
+   ],
+   [
+    307,
+    210
+   ],
+   [
+    186,
+    203
+   ],
+   [
+    433,
+    346
+   ],
+   [
+    336,
+    227
+   ],
+   [
+    319,
+    163
+   ],
+   [
+    356,
+    278
+   ],
+   [
+    309,
+    169
+   ],
+   [
+    270,
+    193
+   ],
+   [
+    211,
+    235
+   ],
+   [
+    357,
+    295
+   ],
+   [
+    306,
+    163
+   ],
+   [
+    465,
+    396
+   ],
+   [
+    332,
+    236
+   ],
+   [
+    275,
+    217
+   ],
+   [
+    224,
+    244
+   ],
+   [
+    204,
+    229
+   ],
+   [
+    189,
+    199
+   ],
+   [
+    298,
+    181
+   ],
+   [
+    310,
+    137
+   ],
+   [
+    304,
+    175
+   ],
+   [
+    368,
+    225
+   ],
+   [
+    302,
+    147
+   ],
+   [
+    292,
+    171
+   ],
+   [
+    272,
+    130
+   ],
+   [
+    205,
+    252
+   ],
+   [
+    212,
+    237
+   ],
+   [
+    448,
+    345
+   ],
+   [
+    373,
+    265
+   ],
+   [
+    424,
+    307
+   ],
+   [
+    279,
+    192
+   ],
+   [
+    290,
+    209
+   ],
+   [
+    291,
+    140
+   ],
+   [
+    282,
+    203
+   ],
+   [
+    299,
+    213
+   ],
+   [
+    454,
+    354
+   ],
+   [
+    253,
+    185
+   ],
+   [
+    315,
+    214
+   ],
+   [
+    253,
+    188
+   ],
+   [
+    205,
+    248
+   ],
+   [
+    437,
+    395
+   ],
+   [
+    304,
+    230
+   ],
+   [
+    201,
+    220
+   ],
+   [
+    400,
+    285
+   ],
+   [
+    302,
+    169
+   ],
+   [
+    283,
+    354
+   ],
+   [
+    206,
+    247
+   ],
+   [
+    308,
+    174
+   ],
+   [
+    343,
+    227
+   ],
+   [
+    190,
+    219
+   ],
+   [
+    367,
+    289
+   ],
+   [
+    279,
+    185
+   ],
+   [
+    348,
+    232
+   ],
+   [
+    444,
+    352
+   ],
+   [
+    316,
+    211
+   ],
+   [
+    343,
+    225
+   ],
+   [
+    178,
+    195
+   ],
+   [
+    253,
+    35
+   ],
+   [
+    254,
+    186
+   ],
+   [
+    451,
+    354
+   ],
+   [
+    207,
+    254
+   ],
+   [
+    330,
+    210
+   ],
+   [
+    283,
+    205
+   ],
+   [
+    289,
+    182
+   ],
+   [
+    217,
+    245
+   ],
+   [
+    327,
+    174
+   ],
+   [
+    321,
+    203
+   ],
+   [
+    304,
+    173
+   ],
+   [
+    292,
+    159
+   ],
+   [
+    340,
+    229
+   ],
+   [
+    417,
+    301
+   ],
+   [
+    206,
+    250
+   ],
+   [
+    301,
+    204
+   ],
+   [
+    206,
+    252
+   ],
+   [
+    413,
+    298
+   ],
+   [
+    303,
+    158
+   ],
+   [
+    312,
+    143
+   ],
+   [
+    282,
+    204
+   ],
+   [
+    313,
+    157
+   ],
+   [
+    208,
+    240
+   ],
+   [
+    384,
+    258
+   ],
+   [
+    312,
+    136
+   ],
+   [
+    214,
+    243
+   ],
+   [
+    218,
+    260
+   ],
+   [
+    353,
+    281
+   ],
+   [
+    417,
+    305
+   ],
+   [
+    190,
+    206
+   ],
+   [
+    212,
+    228
+   ],
+   [
+    308,
+    172
+   ],
+   [
+    316,
+    187
+   ],
+   [
+    422,
+    324
+   ],
+   [
+    306,
+    175
+   ],
+   [
+    277,
+    193
+   ],
+   [
+    214,
+    240
+   ],
+   [
+    244,
+    272
+   ],
+   [
+    419,
+    305
+   ],
+   [
+    299,
+    171
+   ],
+   [
+    289,
+    190
+   ],
+   [
+    276,
+    89
+   ],
+   [
+    290,
+    341
+   ],
+   [
+    209,
+    219
+   ],
+   [
+    292,
+    142
+   ],
+   [
+    200,
+    241
+   ],
+   [
+    329,
+    226
+   ],
+   [
+    207,
+    247
+   ],
+   [
+    198,
+    240
+   ],
+   [
+    333,
+    208
+   ],
+   [
+    335,
+    226
+   ],
+   [
+    408,
+    335
+   ],
+   [
+    216,
+    249
+   ],
+   [
+    208,
+    236
+   ],
+   [
+    300,
+    142
+   ],
+   [
+    310,
+    172
+   ],
+   [
+    301,
+    144
+   ],
+   [
+    440,
+    337
+   ],
+   [
+    209,
+    245
+   ],
+   [
+    443,
+    336
+   ],
+   [
+    331,
+    203
+   ],
+   [
+    320,
+    171
+   ],
+   [
+    266,
+    91
+   ],
+   [
+    267,
+    208
+   ],
+   [
+    348,
+    240
+   ],
+   [
+    343,
+    223
+   ],
+   [
+    276,
+    190
+   ],
+   [
+    205,
+    233
+   ],
+   [
+    455,
+    354
+   ],
+   [
+    277,
+    189
+   ],
+   [
+    223,
+    243
+   ],
+   [
+    310,
+    169
+   ],
+   [
+    192,
+    234
+   ],
+   [
+    429,
+    405
+   ],
+   [
+    200,
+    237
+   ],
+   [
+    303,
+    170
+   ],
+   [
+    455,
+    358
+   ],
+   [
+    298,
+    179
+   ],
+   [
+    217,
+    244
+   ],
+   [
+    458,
+    375
+   ],
+   [
+    372,
+    236
+   ],
+   [
+    218,
+    259
+   ],
+   [
+    222,
+    238
+   ],
+   [
+    318,
+    231
+   ],
+   [
+    264,
+    363
+   ],
+   [
+    300,
+    198
+   ],
+   [
+    293,
+    151
+   ],
+   [
+    300,
+    202
+   ],
+   [
+    304,
+    141
+   ],
+   [
+    215,
+    242
+   ],
+   [
+    370,
+    230
+   ],
+   [
+    310,
+    207
+   ],
+   [
+    212,
+    232
+   ],
+   [
+    291,
+    168
+   ],
+   [
+    362,
+    276
+   ],
+   [
+    435,
+    365
+   ],
+   [
+    307,
+    216
+   ],
+   [
+    278,
+    190
+   ],
+   [
+    441,
+    408
+   ],
+   [
+    280,
+    190
+   ],
+   [
+    208,
+    243
+   ],
+   [
+    325,
+    181
+   ],
+   [
+    285,
+    182
+   ],
+   [
+    326,
+    202
+   ],
+   [
+    215,
+    256
+   ],
+   [
+    198,
+    238
+   ],
+   [
+    276,
+    189
+   ],
+   [
+    320,
+    174
+   ],
+   [
+    429,
+    314
+   ],
+   [
+    312,
+    180
+   ],
+   [
+    324,
+    201
+   ],
+   [
+    428,
+    404
+   ],
+   [
+    206,
+    248
+   ],
+   [
+    272,
+    108
+   ],
+   [
+    347,
+    239
+   ],
+   [
+    209,
+    243
+   ],
+   [
+    322,
+    204
+   ],
+   [
+    429,
+    308
+   ],
+   [
+    378,
+    239
+   ],
+   [
+    303,
+    174
+   ],
+   [
+    259,
+    312
+   ],
+   [
+    223,
+    244
+   ],
+   [
+    434,
+    365
+   ],
+   [
+    330,
+    212
+   ],
+   [
+    459,
+    382
+   ],
+   [
+    218,
+    253
+   ],
+   [
+    255,
+    100
+   ],
+   [
+    219,
+    238
+   ],
+   [
+    453,
+    364
+   ],
+   [
+    427,
+    318
+   ],
+   [
+    446,
+    351
+   ],
+   [
+    452,
+    365
+   ],
+   [
+    314,
+    154
+   ],
+   [
+    307,
+    209
+   ],
+   [
+    307,
+    211
+   ],
+   [
+    197,
+    239
+   ],
+   [
+    319,
+    204
+   ],
+   [
+    440,
+    333
+   ],
+   [
+    378,
+    233
+   ],
+   [
+    298,
+    171
+   ],
+   [
+    428,
+    349
+   ],
+   [
+    211,
+    233
+   ],
+   [
+    289,
+    202
+   ],
+   [
+    334,
+    228
+   ],
+   [
+    413,
+    321
+   ],
+   [
+    418,
+    303
+   ],
+   [
+    427,
+    308
+   ],
+   [
+    217,
+    252
+   ],
+   [
+    439,
+    351
+   ],
+   [
+    352,
+    244
+   ],
+   [
+    418,
+    316
+   ],
+   [
+    454,
+    353
+   ],
+   [
+    441,
+    340
+   ],
+   [
+    173,
+    178
+   ],
+   [
+    305,
+    170
+   ],
+   [
+    303,
+    154
+   ],
+   [
+    424,
+    337
+   ],
+   [
+    439,
+    338
+   ],
+   [
+    271,
+    102
+   ],
+   [
+    287,
+    196
+   ],
+   [
+    314,
+    145
+   ],
+   [
+    273,
+    188
+   ],
+   [
+    350,
+    271
+   ],
+   [
+    253,
+    321
+   ],
+   [
+    349,
+    244
+   ],
+   [
+    328,
+    228
+   ],
+   [
+    348,
+    234
+   ],
+   [
+    273,
+    220
+   ],
+   [
+    459,
+    370
+   ],
+   [
+    357,
+    296
+   ],
+   [
+    375,
+    264
+   ],
+   [
+    419,
+    303
+   ],
+   [
+    213,
+    219
+   ],
+   [
+    454,
+    355
+   ],
+   [
+    296,
+    165
+   ],
+   [
+    332,
+    225
+   ],
+   [
+    210,
+    232
+   ],
+   [
+    289,
+    211
+   ],
+   [
+    321,
+    205
+   ],
+   [
+    310,
+    186
+   ],
+   [
+    436,
+    341
+   ],
+   [
+    331,
+    226
+   ],
+   [
+    256,
+    190
+   ],
+   [
+    212,
+    229
+   ],
+   [
+    439,
+    323
+   ],
+   [
+    294,
+    167
+   ],
+   [
+    356,
+    279
+   ],
+   [
+    445,
+    352
+   ],
+   [
+    289,
+    163
+   ],
+   [
+    336,
+    226
+   ],
+   [
+    286,
+    188
+   ],
+   [
+    290,
+    163
+   ],
+   [
+    300,
+    117
+   ],
+   [
+    304,
+    140
+   ],
+   [
+    254,
+    187
+   ],
+   [
+    315,
+    213
+   ],
+   [
+    274,
+    74
+   ],
+   [
+    353,
+    280
+   ],
+   [
+    255,
+    187
+   ],
+   [
+    305,
+    151
+   ],
+   [
+    218,
+    249
+   ],
+   [
+    323,
+    205
+   ],
+   [
+    426,
+    340
+   ],
+   [
+    181,
+    197
+   ],
+   [
+    196,
+    231
+   ],
+   [
+    435,
+    329
+   ],
+   [
+    272,
+    193
+   ],
+   [
+    297,
+    166
+   ],
+   [
+    302,
+    170
+   ],
+   [
+    210,
+    243
+   ],
+   [
+    209,
+    218
+   ],
+   [
+    336,
+    228
+   ],
+   [
+    308,
+    170
+   ],
+   [
+    281,
+    204
+   ],
+   [
+    303,
+    159
+   ],
+   [
+    370,
+    254
+   ],
+   [
+    306,
+    173
+   ],
+   [
+    425,
+    319
+   ],
+   [
+    207,
+    231
+   ],
+   [
+    301,
+    143
+   ],
+   [
+    369,
+    236
+   ],
+   [
+    448,
+    325
+   ],
+   [
+    410,
+    299
+   ],
+   [
+    307,
+    164
+   ],
+   [
+    313,
+    169
+   ],
+   [
+    354,
+    280
+   ],
+   [
+    298,
+    147
+   ],
+   [
+    285,
+    166
+   ],
+   [
+    358,
+    295
+   ],
+   [
+    355,
+    277
+   ],
+   [
+    434,
+    395
+   ],
+   [
+    446,
+    352
+   ],
+   [
+    450,
+    351
+   ],
+   [
+    182,
+    198
+   ],
+   [
+    205,
+    247
+   ],
+   [
+    440,
+    405
+   ],
+   [
+    424,
+    313
+   ],
+   [
+    262,
+    361
+   ],
+   [
+    355,
+    283
+   ],
+   [
+    212,
+    238
+   ],
+   [
+    218,
+    255
+   ],
+   [
+    216,
+    244
+   ],
+   [
+    276,
+    188
+   ],
+   [
+    425,
+    305
+   ],
+   [
+    371,
+    232
+   ],
+   [
+    218,
+    251
+   ],
+   [
+    436,
+    352
+   ],
+   [
+    311,
+    170
+   ],
+   [
+    300,
+    150
+   ],
+   [
+    221,
+    241
+   ],
+   [
+    330,
+    230
+   ],
+   [
+    180,
+    197
+   ],
+   [
+    274,
+    96
+   ],
+   [
+    310,
+    151
+   ],
+   [
+    212,
+    243
+   ],
+   [
+    290,
+    332
+   ],
+   [
+    292,
+    176
+   ],
+   [
+    309,
+    173
+   ],
+   [
+    329,
+    230
+   ],
+   [
+    292,
+    139
+   ],
+   [
+    329,
+    231
+   ],
+   [
+    198,
+    241
+   ],
+   [
+    310,
+    139
+   ],
+   [
+    374,
+    264
+   ],
+   [
+    248,
+    90
+   ],
+   [
+    309,
+    175
+   ],
+   [
+    250,
+    25
+   ],
+   [
+    340,
+    232
+   ],
+   [
+    428,
+    312
+   ],
+   [
+    252,
+    186
+   ],
+   [
+    299,
+    393
+   ],
+   [
+    421,
+    313
+   ],
+   [
+    198,
+    230
+   ],
+   [
+    405,
+    291
+   ],
+   [
+    389,
+    273
+   ],
+   [
+    340,
+    225
+   ],
+   [
+    175,
+    188
+   ],
+   [
+    453,
+    342
+   ],
+   [
+    312,
+    174
+   ],
+   [
+    292,
+    140
+   ],
+   [
+    332,
+    217
+   ],
+   [
+    254,
+    24
+   ],
+   [
+    330,
+    224
+   ],
+   [
+    295,
+    146
+   ],
+   [
+    318,
+    229
+   ],
+   [
+    244,
+    73
+   ],
+   [
+    440,
+    336
+   ],
+   [
+    433,
+    400
+   ],
+   [
+    255,
+    183
+   ],
+   [
+    304,
+    157
+   ],
+   [
+    419,
+    317
+   ],
+   [
+    305,
+    332
+   ],
+   [
+    330,
+    229
+   ],
+   [
+    305,
+    174
+   ],
+   [
+    350,
+    242
+   ],
+   [
+    210,
+    229
+   ],
+   [
+    342,
+    227
+   ],
+   [
+    370,
+    237
+   ],
+   [
+    315,
+    187
+   ],
+   [
+    409,
+    299
+   ],
+   [
+    212,
+    231
+   ],
+   [
+    437,
+    411
+   ],
+   [
+    381,
+    260
+   ],
+   [
+    198,
+    212
+   ],
+   [
+    339,
+    222
+   ],
+   [
+    436,
+    411
+   ],
+   [
+    295,
+    178
+   ],
+   [
+    371,
+    248
+   ],
+   [
+    433,
+    398
+   ],
+   [
+    436,
+    330
+   ],
+   [
+    345,
+    263
+   ],
+   [
+    318,
+    201
+   ],
+   [
+    466,
+    397
+   ],
+   [
+    448,
+    381
+   ],
+   [
+    302,
+    171
+   ],
+   [
+    309,
+    182
+   ],
+   [
+    345,
+    244
+   ],
+   [
+    451,
+    362
+   ],
+   [
+    200,
+    230
+   ],
+   [
+    311,
+    174
+   ],
+   [
+    186,
+    200
+   ],
+   [
+    436,
+    329
+   ],
+   [
+    347,
+    265
+   ],
+   [
+    449,
+    354
+   ],
+   [
+    458,
+    359
+   ],
+   [
+    440,
+    344
+   ],
+   [
+    334,
+    224
+   ],
+   [
+    322,
+    205
+   ],
+   [
+    428,
+    412
+   ],
+   [
+    348,
+    248
+   ],
+   [
+    307,
+    143
+   ],
+   [
+    352,
+    243
+   ],
+   [
+    341,
+    228
+   ],
+   [
+    312,
+    152
+   ],
+   [
+    433,
+    327
+   ],
+   [
+    342,
+    246
+   ],
+   [
+    294,
+    173
+   ],
+   [
+    335,
+    224
+   ],
+   [
+    437,
+    410
+   ],
+   [
+    294,
+    171
+   ],
+   [
+    435,
+    396
+   ],
+   [
+    296,
+    170
+   ],
+   [
+    444,
+    366
+   ],
+   [
+    307,
+    161
+   ],
+   [
+    218,
+    250
+   ],
+   [
+    288,
+    142
+   ],
+   [
+    330,
+    227
+   ],
+   [
+    425,
+    304
+   ],
+   [
+    320,
+    205
+   ],
+   [
+    334,
+    227
+   ],
+   [
+    451,
+    358
+   ],
+   [
+    337,
+    223
+   ],
+   [
+    427,
+    319
+   ],
+   [
+    408,
+    334
+   ],
+   [
+    334,
+    235
+   ],
+   [
+    298,
+    170
+   ],
+   [
+    354,
+    283
+   ],
+   [
+    291,
+    165
+   ],
+   [
+    287,
+    141
+   ],
+   [
+    223,
+    245
+   ],
+   [
+    421,
+    339
+   ],
+   [
+    209,
+    221
+   ],
+   [
+    436,
+    365
+   ],
+   [
+    416,
+    291
+   ],
+   [
+    404,
+    304
+   ],
+   [
+    309,
+    167
+   ],
+   [
+    452,
+    381
+   ],
+   [
+    210,
+    237
+   ],
+   [
+    364,
+    229
+   ],
+   [
+    302,
+    219
+   ],
+   [
+    194,
+    227
+   ],
+   [
+    343,
+    224
+   ],
+   [
+    440,
+    332
+   ],
+   [
+    305,
+    202
+   ],
+   [
+    348,
+    243
+   ],
+   [
+    209,
+    239
+   ],
+   [
+    291,
+    141
+   ],
+   [
+    282,
+    189
+   ],
+   [
+    465,
+    395
+   ],
+   [
+    384,
+    249
+   ],
+   [
+    346,
+    241
+   ],
+   [
+    304,
+    207
+   ],
+   [
+    284,
+    190
+   ],
+   [
+    240,
+    84
+   ],
+   [
+    284,
+    181
+   ],
+   [
+    437,
+    368
+   ],
+   [
+    466,
+    372
+   ],
+   [
+    340,
+    230
+   ],
+   [
+    418,
+    301
+   ],
+   [
+    302,
+    114
+   ],
+   [
+    298,
+    165
+   ],
+   [
+    272,
+    219
+   ],
+   [
+    311,
+    168
+   ],
+   [
+    296,
+    109
+   ],
+   [
+    298,
+    393
+   ],
+   [
+    298,
+    142
+   ],
+   [
+    329,
+    227
+   ],
+   [
+    331,
+    229
+   ],
+   [
+    426,
+    307
+   ],
+   [
+    459,
+    381
+   ],
+   [
+    289,
+    198
+   ],
+   [
+    279,
+    194
+   ],
+   [
+    358,
+    225
+   ],
+   [
+    454,
+    334
+   ],
+   [
+    266,
+    85
+   ],
+   [
+    430,
+    340
+   ],
+   [
+    426,
+    346
+   ],
+   [
+    435,
+    410
+   ],
+   [
+    412,
+    290
+   ],
+   [
+    437,
+    334
+   ],
+   [
+    436,
+    318
+   ],
+   [
+    469,
+    383
+   ],
+   [
+    422,
+    340
+   ],
+   [
+    345,
+    243
+   ],
+   [
+    339,
+    225
+   ],
+   [
+    341,
+    231
+   ],
+   [
+    312,
+    138
+   ],
+   [
+    304,
+    160
+   ],
+   [
+    443,
+    383
+   ],
+   [
+    310,
+    171
+   ],
+   [
+    252,
+    184
+   ],
+   [
+    467,
+    376
+   ],
+   [
+    310,
+    162
+   ],
+   [
+    333,
+    217
+   ],
+   [
+    329,
+    204
+   ],
+   [
+    248,
+    270
+   ],
+   [
+    306,
+    119
+   ],
+   [
+    255,
+    184
+   ],
+   [
+    330,
+    211
+   ],
+   [
+    266,
+    84
+   ],
+   [
+    220,
+    248
+   ],
+   [
+    285,
+    188
+   ],
+   [
+    310,
+    156
+   ],
+   [
+    278,
+    195
+   ],
+   [
+    273,
+    131
+   ],
+   [
+    289,
+    167
+   ],
+   [
+    416,
+    307
+   ],
+   [
+    346,
+    265
+   ],
+   [
+    217,
+    243
+   ],
+   [
+    338,
+    225
+   ],
+   [
+    304,
+    171
+   ],
+   [
+    293,
+    182
+   ],
+   [
+    207,
+    236
+   ],
+   [
+    417,
+    332
+   ],
+   [
+    298,
+    146
+   ],
+   [
+    211,
+    241
+   ],
+   [
+    428,
+    405
+   ],
+   [
+    290,
+    166
+   ],
+   [
+    348,
+    259
+   ],
+   [
+    311,
+    122
+   ],
+   [
+    297,
+    167
+   ],
+   [
+    311,
+    208
+   ],
+   [
+    439,
+    413
+   ],
+   [
+    457,
+    356
+   ],
+   [
+    347,
+    234
+   ],
+   [
+    295,
+    148
+   ],
+   [
+    273,
+    199
+   ],
+   [
+    399,
+    284
+   ],
+   [
+    274,
+    188
+   ],
+   [
+    308,
+    175
+   ],
+   [
+    278,
+    183
+   ],
+   [
+    298,
+    155
+   ],
+   [
+    200,
+    222
+   ],
+   [
+    355,
+    285
+   ],
+   [
+    308,
+    160
+   ],
+   [
+    314,
+    170
+   ],
+   [
+    295,
+    174
+   ],
+   [
+    253,
+    187
+   ],
+   [
+    461,
+    379
+   ],
+   [
+    312,
+    153
+   ],
+   [
+    314,
+    153
+   ],
+   [
+    294,
+    172
+   ],
+   [
+    341,
+    229
+   ],
+   [
+    404,
+    277
+   ],
+   [
+    343,
+    221
+   ],
+   [
+    211,
+    236
+   ],
+   [
+    436,
+    400
+   ],
+   [
+    375,
+    231
+   ],
+   [
+    261,
+    353
+   ],
+   [
+    355,
+    276
+   ],
+   [
+    289,
+    173
+   ],
+   [
+    415,
+    293
+   ],
+   [
+    219,
+    245
+   ],
+   [
+    383,
+    267
+   ],
+   [
+    372,
+    233
+   ],
+   [
+    327,
+    230
+   ],
+   [
+    419,
+    322
+   ],
+   [
+    406,
+    274
+   ],
+   [
+    318,
+    200
+   ],
+   [
+    207,
+    244
+   ],
+   [
+    244,
+    230
+   ],
+   [
+    328,
+    227
+   ],
+   [
+    198,
+    233
+   ],
+   [
+    403,
+    311
+   ],
+   [
+    288,
+    191
+   ],
+   [
+    411,
+    303
+   ],
+   [
+    451,
+    328
+   ],
+   [
+    342,
+    205
+   ],
+   [
+    426,
+    410
+   ],
+   [
+    253,
+    184
+   ],
+   [
+    305,
+    147
+   ],
+   [
+    206,
+    234
+   ],
+   [
+    272,
+    102
+   ],
+   [
+    205,
+    250
+   ],
+   [
+    315,
+    164
+   ],
+   [
+    198,
+    209
+   ],
+   [
+    440,
+    327
+   ],
+   [
+    274,
+    195
+   ],
+   [
+    215,
+    237
+   ],
+   [
+    323,
+    224
+   ],
+   [
+    456,
+    384
+   ],
+   [
+    191,
+    337
+   ],
+   [
+    402,
+    293
+   ],
+   [
+    373,
+    247
+   ],
+   [
+    356,
+    283
+   ],
+   [
+    278,
+    206
+   ],
+   [
+    446,
+    376
+   ],
+   [
+    268,
+    89
+   ],
+   [
+    459,
+    356
+   ],
+   [
+    294,
+    143
+   ],
+   [
+    306,
+    159
+   ],
+   [
+    387,
+    264
+   ],
+   [
+    320,
+    186
+   ],
+   [
+    445,
+    329
+   ],
+   [
+    424,
+    320
+   ],
+   [
+    277,
+    200
+   ],
+   [
+    442,
+    408
+   ],
+   [
+    466,
+    393
+   ],
+   [
+    351,
+    246
+   ],
+   [
+    208,
+    220
+   ],
+   [
+    419,
+    345
+   ],
+   [
+    404,
+    290
+   ],
+   [
+    445,
+    375
+   ],
+   [
+    276,
+    98
+   ],
+   [
+    350,
+    272
+   ],
+   [
+    429,
+    413
+   ],
+   [
+    283,
+    202
+   ],
+   [
+    279,
+    199
+   ],
+   [
+    315,
+    154
+   ],
+   [
+    200,
+    221
+   ],
+   [
+    288,
+    192
+   ],
+   [
+    419,
+    311
+   ],
+   [
+    447,
+    345
+   ],
+   [
+    281,
+    223
+   ],
+   [
+    352,
+    284
+   ],
+   [
+    425,
+    318
+   ],
+   [
+    453,
+    365
+   ],
+   [
+    338,
+    222
+   ],
+   [
+    447,
+    353
+   ],
+   [
+    216,
+    247
+   ],
+   [
+    459,
+    393
+   ],
+   [
+    344,
+    248
+   ],
+   [
+    365,
+    230
+   ],
+   [
+    423,
+    345
+   ],
+   [
+    321,
+    202
+   ],
+   [
+    274,
+    218
+   ],
+   [
+    255,
+    182
+   ],
+   [
+    444,
+    371
+   ],
+   [
+    277,
+    190
+   ],
+   [
+    210,
+    210
+   ],
+   [
+    209,
+    228
+   ],
+   [
+    455,
+    364
+   ],
+   [
+    210,
+    236
+   ],
+   [
+    435,
+    398
+   ],
+   [
+    297,
+    212
+   ],
+   [
+    255,
+    188
+   ],
+   [
+    304,
+    169
+   ],
+   [
+    281,
+    183
+   ],
+   [
+    444,
+    341
+   ],
+   [
+    342,
+    226
+   ],
+   [
+    299,
+    167
+   ],
+   [
+    291,
+    179
+   ],
+   [
+    320,
+    163
+   ],
+   [
+    219,
+    250
+   ],
+   [
+    209,
+    242
+   ],
+   [
+    447,
+    327
+   ],
+   [
+    439,
+    410
+   ],
+   [
+    268,
+    125
+   ],
+   [
+    319,
+    229
+   ],
+   [
+    225,
+    244
+   ],
+   [
+    226,
+    243
+   ],
+   [
+    294,
+    134
+   ],
+   [
+    462,
+    374
+   ],
+   [
+    354,
+    279
+   ],
+   [
+    430,
+    317
+   ],
+   [
+    286,
+    196
+   ],
+   [
+    192,
+    201
+   ],
+   [
+    418,
+    345
+   ],
+   [
+    279,
+    196
+   ],
+   [
+    344,
+    251
+   ],
+   [
+    322,
+    169
+   ],
+   [
+    294,
+    152
+   ],
+   [
+    339,
+    212
+   ],
+   [
+    308,
+    167
+   ],
+   [
+    311,
+    171
+   ],
+   [
+    204,
+    240
+   ],
+   [
+    421,
+    347
+   ],
+   [
+    293,
+    146
+   ],
+   [
+    451,
+    393
+   ],
+   [
+    310,
+    164
+   ],
+   [
+    420,
+    346
+   ],
+   [
+    405,
+    299
+   ],
+   [
+    461,
+    393
+   ],
+   [
+    277,
+    188
+   ],
+   [
+    320,
+    168
+   ],
+   [
+    244,
+    262
+   ],
+   [
+    270,
+    92
+   ],
+   [
+    312,
+    171
+   ],
+   [
+    279,
+    203
+   ],
+   [
+    208,
+    254
+   ],
+   [
+    204,
+    267
+   ],
+   [
+    331,
+    221
+   ],
+   [
+    206,
+    253
+   ],
+   [
+    363,
+    283
+   ],
+   [
+    416,
+    313
+   ],
+   [
+    297,
+    154
+   ],
+   [
+    279,
+    208
+   ],
+   [
+    342,
+    247
+   ],
+   [
+    197,
+    246
+   ],
+   [
+    344,
+    245
+   ],
+   [
+    327,
+    231
+   ],
+   [
+    209,
+    222
+   ],
+   [
+    445,
+    373
+   ],
+   [
+    303,
+    149
+   ],
+   [
+    441,
+    339
+   ],
+   [
+    304,
+    199
+   ],
+   [
+    334,
+    219
+   ],
+   [
+    416,
+    289
+   ],
+   [
+    438,
+    338
+   ],
+   [
+    309,
+    170
+   ],
+   [
+    311,
+    207
+   ],
+   [
+    442,
+    320
+   ],
+   [
+    292,
+    146
+   ],
+   [
+    444,
+    383
+   ],
+   [
+    297,
+    142
+   ],
+   [
+    210,
+    239
+   ],
+   [
+    324,
+    173
+   ],
+   [
+    272,
+    90
+   ],
+   [
+    436,
+    345
+   ],
+   [
+    442,
+    401
+   ],
+   [
+    371,
+    247
+   ],
+   [
+    311,
+    144
+   ],
+   [
+    461,
+    366
+   ],
+   [
+    290,
+    173
+   ],
+   [
+    210,
+    240
+   ],
+   [
+    191,
+    223
+   ],
+   [
+    301,
+    212
+   ],
+   [
+    212,
+    240
+   ],
+   [
+    443,
+    368
+   ],
+   [
+    325,
+    203
+   ],
+   [
+    275,
+    184
+   ],
+   [
+    373,
+    237
+   ],
+   [
+    360,
+    234
+   ],
+   [
+    453,
+    357
+   ],
+   [
+    303,
+    214
+   ],
+   [
+    457,
+    385
+   ],
+   [
+    344,
+    224
+   ],
+   [
+    443,
+    409
+   ],
+   [
+    259,
+    199
+   ],
+   [
+    346,
+    275
+   ],
+   [
+    292,
+    144
+   ],
+   [
+    324,
+    182
+   ],
+   [
+    467,
+    395
+   ],
+   [
+    355,
+    236
+   ],
+   [
+    420,
+    340
+   ],
+   [
+    175,
+    170
+   ],
+   [
+    446,
+    347
+   ],
+   [
+    320,
+    230
+   ],
+   [
+    338,
+    231
+   ],
+   [
+    416,
+    294
+   ],
+   [
+    403,
+    356
+   ],
+   [
+    392,
+    259
+   ],
+   [
+    268,
+    197
+   ],
+   [
+    405,
+    300
+   ],
+   [
+    224,
+    243
+   ],
+   [
+    172,
+    195
+   ],
+   [
+    260,
+    325
+   ],
+   [
+    296,
+    174
+   ],
+   [
+    337,
+    228
+   ],
+   [
+    209,
+    226
+   ],
+   [
+    442,
+    324
+   ],
+   [
+    400,
+    279
+   ],
+   [
+    304,
+    198
+   ],
+   [
+    198,
+    232
+   ],
+   [
+    200,
+    234
+   ],
+   [
+    287,
+    212
+   ],
+   [
+    373,
+    264
+   ],
+   [
+    324,
+    202
+   ],
+   [
+    195,
+    225
+   ],
+   [
+    329,
+    203
+   ],
+   [
+    212,
+    226
+   ],
+   [
+    208,
+    241
+   ],
+   [
+    419,
+    324
+   ],
+   [
+    437,
+    365
+   ],
+   [
+    206,
+    262
+   ],
+   [
+    313,
+    143
+   ],
+   [
+    278,
+    194
+   ],
+   [
+    415,
+    292
+   ],
+   [
+    447,
+    344
+   ],
+   [
+    288,
+    199
+   ],
+   [
+    392,
+    258
+   ],
+   [
+    256,
+    37
+   ],
+   [
+    443,
+    408
+   ],
+   [
+    437,
+    402
+   ],
+   [
+    184,
+    201
+   ],
+   [
+    267,
+    86
+   ],
+   [
+    340,
+    233
+   ],
+   [
+    455,
+    383
+   ],
+   [
+    309,
+    162
+   ],
+   [
+    241,
+    278
+   ],
+   [
+    313,
+    234
+   ],
+   [
+    221,
+    258
+   ],
+   [
+    337,
+    226
+   ],
+   [
+    464,
+    391
+   ],
+   [
+    198,
+    234
+   ],
+   [
+    409,
+    335
+   ],
+   [
+    455,
+    355
+   ],
+   [
+    280,
+    200
+   ],
+   [
+    389,
+    252
+   ],
+   [
+    400,
+    286
+   ],
+   [
+    338,
+    221
+   ],
+   [
+    374,
+    265
+   ],
+   [
+    362,
+    285
+   ],
+   [
+    275,
+    190
+   ],
+   [
+    320,
+    164
+   ],
+   [
+    263,
+    294
+   ],
+   [
+    371,
+    233
+   ],
+   [
+    308,
+    171
+   ],
+   [
+    207,
+    219
+   ],
+   [
+    259,
+    301
+   ],
+   [
+    310,
+    140
+   ],
+   [
+    413,
+    296
+   ],
+   [
+    284,
+    199
+   ],
+   [
+    200,
+    224
+   ],
+   [
+    438,
+    405
+   ],
+   [
+    314,
+    195
+   ],
+   [
+    181,
+    199
+   ],
+   [
+    317,
+    323
+   ],
+   [
+    350,
+    243
+   ],
+   [
+    357,
+    282
+   ],
+   [
+    288,
+    179
+   ],
+   [
+    183,
+    202
+   ],
+   [
+    338,
+    227
+   ],
+   [
+    208,
+    238
+   ],
+   [
+    425,
+    325
+   ],
+   [
+    457,
+    357
+   ],
+   [
+    311,
+    135
+   ],
+   [
+    428,
+    317
+   ],
+   [
+    291,
+    163
+   ],
+   [
+    214,
+    233
+   ],
+   [
+    222,
+    249
+   ],
+   [
+    335,
+    219
+   ],
+   [
+    208,
+    232
+   ],
+   [
+    208,
+    228
+   ],
+   [
+    310,
+    230
+   ],
+   [
+    455,
+    352
+   ],
+   [
+    377,
+    258
+   ],
+   [
+    220,
+    239
+   ],
+   [
+    218,
+    238
+   ],
+   [
+    191,
+    218
+   ],
+   [
+    447,
+    355
+   ],
+   [
+    218,
+    258
+   ],
+   [
+    308,
+    210
+   ],
+   [
+    308,
+    169
+   ],
+   [
+    306,
+    166
+   ],
+   [
+    363,
+    415
+   ],
+   [
+    307,
+    165
+   ],
+   [
+    216,
+    258
+   ],
+   [
+    454,
+    340
+   ],
+   [
+    292,
+    181
+   ],
+   [
+    214,
+    246
+   ],
+   [
+    220,
+    242
+   ],
+   [
+    403,
+    340
+   ],
+   [
+    316,
+    181
+   ],
+   [
+    283,
+    204
+   ],
+   [
+    438,
+    325
+   ],
+   [
+    286,
+    183
+   ],
+   [
+    451,
+    340
+   ],
+   [
+    323,
+    202
+   ],
+   [
+    431,
+    416
+   ],
+   [
+    454,
+    352
+   ],
+   [
+    469,
+    374
+   ],
+   [
+    304,
+    149
+   ],
+   [
+    447,
+    354
+   ],
+   [
+    460,
+    382
+   ],
+   [
+    275,
+    188
+   ],
+   [
+    280,
+    186
+   ],
+   [
+    213,
+    216
+   ],
+   [
+    412,
+    298
+   ],
+   [
+    343,
+    226
+   ],
+   [
+    215,
+    238
+   ],
+   [
+    327,
+    201
+   ],
+   [
+    209,
+    238
+   ],
+   [
+    277,
+    195
+   ],
+   [
+    440,
+    363
+   ],
+   [
+    281,
+    360
+   ],
+   [
+    307,
+    175
+   ],
+   [
+    212,
+    297
+   ],
+   [
+    422,
+    341
+   ],
+   [
+    187,
+    199
+   ],
+   [
+    443,
+    375
+   ],
+   [
+    273,
+    110
+   ],
+   [
+    292,
+    147
+   ],
+   [
+    273,
+    187
+   ],
+   [
+    448,
+    360
+   ],
+   [
+    272,
+    109
+   ],
+   [
+    226,
+    254
+   ],
+   [
+    298,
+    163
+   ],
+   [
+    207,
+    227
+   ],
+   [
+    360,
+    295
+   ],
+   [
+    208,
+    219
+   ],
+   [
+    433,
+    332
+   ],
+   [
+    277,
+    196
+   ],
+   [
+    222,
+    242
+   ],
+   [
+    446,
+    353
+   ],
+   [
+    334,
+    225
+   ],
+   [
+    449,
+    365
+   ],
+   [
+    275,
+    219
+   ],
+   [
+    320,
+    211
+   ],
+   [
+    437,
+    341
+   ],
+   [
+    255,
+    190
+   ],
+   [
+    447,
+    330
+   ],
+   [
+    464,
+    371
+   ],
+   [
+    455,
+    382
+   ],
+   [
+    219,
+    246
+   ],
+   [
+    176,
+    172
+   ],
+   [
+    323,
+    201
+   ],
+   [
+    336,
+    225
+   ],
+   [
+    435,
+    362
+   ],
+   [
+    349,
+    243
+   ],
+   [
+    299,
+    145
+   ],
+   [
+    300,
+    141
+   ],
+   [
+    440,
+    312
+   ],
+   [
+    177,
+    194
+   ],
+   [
+    455,
+    353
+   ],
+   [
+    247,
+    61
+   ],
+   [
+    223,
+    237
+   ],
+   [
+    286,
+    178
+   ],
+   [
+    277,
+    202
+   ],
+   [
+    385,
+    284
+   ],
+   [
+    439,
+    322
+   ],
+   [
+    304,
+    151
+   ],
+   [
+    434,
+    324
+   ],
+   [
+    321,
+    204
+   ],
+   [
+    329,
+    225
+   ],
+   [
+    294,
+    164
+   ],
+   [
+    315,
+    165
+   ],
+   [
+    425,
+    351
+   ],
+   [
+    210,
+    223
+   ],
+   [
+    356,
+    282
+   ],
+   [
+    269,
+    70
+   ],
+   [
+    453,
+    361
+   ],
+   [
+    208,
+    242
+   ],
+   [
+    413,
+    300
+   ],
+   [
+    322,
+    173
+   ],
+   [
+    438,
+    363
+   ],
+   [
+    312,
+    226
+   ],
+   [
+    309,
+    195
+   ],
+   [
+    413,
+    324
+   ],
+   [
+    279,
+    186
+   ],
+   [
+    320,
+    172
+   ],
+   [
+    304,
+    164
+   ],
+   [
+    418,
+    319
+   ],
+   [
+    316,
+    199
+   ],
+   [
+    453,
+    350
+   ],
+   [
+    267,
+    91
+   ],
+   [
+    445,
+    379
+   ],
+   [
+    285,
+    205
+   ],
+   [
+    290,
+    167
+   ],
+   [
+    227,
+    242
+   ],
+   [
+    279,
+    195
+   ],
+   [
+    381,
+    246
+   ],
+   [
+    216,
+    239
+   ],
+   [
+    302,
+    143
+   ],
+   [
+    427,
+    322
+   ],
+   [
+    206,
+    251
+   ],
+   [
+    209,
+    244
+   ],
+   [
+    239,
+    277
+   ],
+   [
+    295,
+    164
+   ],
+   [
+    368,
+    235
+   ],
+   [
+    288,
+    186
+   ],
+   [
+    263,
+    296
+   ],
+   [
+    171,
+    180
+   ],
+   [
+    290,
+    151
+   ],
+   [
+    201,
+    249
+   ],
+   [
+    345,
+    210
+   ],
+   [
+    313,
+    229
+   ],
+   [
+    368,
+    236
+   ],
+   [
+    295,
+    165
+   ],
+   [
+    292,
+    177
+   ],
+   [
+    268,
+    67
+   ],
+   [
+    296,
+    382
+   ],
+   [
+    305,
+    143
+   ],
+   [
+    309,
+    196
+   ],
+   [
+    321,
+    216
+   ],
+   [
+    281,
+    199
+   ],
+   [
+    303,
+    228
+   ],
+   [
+    428,
+    321
+   ],
+   [
+    407,
+    300
+   ],
+   [
+    219,
+    252
+   ],
+   [
+    210,
+    242
+   ],
+   [
+    368,
+    224
+   ],
+   [
+    212,
+    236
+   ],
+   [
+    424,
+    336
+   ],
+   [
+    298,
+    186
+   ],
+   [
+    415,
+    303
+   ],
+   [
+    433,
+    328
+   ],
+   [
+    309,
+    231
+   ],
+   [
+    440,
+    330
+   ],
+   [
+    370,
+    253
+   ],
+   [
+    250,
+    301
+   ],
+   [
+    199,
+    231
+   ],
+   [
+    449,
+    368
+   ],
+   [
+    209,
+    220
+   ],
+   [
+    314,
+    203
+   ],
+   [
+    301,
+    203
+   ],
+   [
+    461,
+    383
+   ],
+   [
+    453,
+    346
+   ],
+   [
+    440,
+    331
+   ],
+   [
+    360,
+    263
+   ],
+   [
+    313,
+    175
+   ],
+   [
+    439,
+    364
+   ],
+   [
+    262,
+    291
+   ],
+   [
+    213,
+    230
+   ],
+   [
+    303,
+    208
+   ],
+   [
+    354,
+    253
+   ],
+   [
+    288,
+    139
+   ],
+   [
+    266,
+    90
+   ],
+   [
+    322,
+    203
+   ],
+   [
+    298,
+    380
+   ],
+   [
+    455,
+    369
+   ],
+   [
+    424,
+    303
+   ],
+   [
+    351,
+    284
+   ],
+   [
+    409,
+    300
+   ],
+   [
+    461,
+    357
+   ],
+   [
+    299,
+    156
+   ],
+   [
+    456,
+    365
+   ],
+   [
+    298,
+    177
+   ],
+   [
+    371,
+    230
+   ],
+   [
+    456,
+    363
+   ],
+   [
+    302,
+    156
+   ],
+   [
+    307,
+    176
+   ],
+   [
+    422,
+    321
+   ],
+   [
+    298,
+    166
+   ],
+   [
+    195,
+    259
+   ],
+   [
+    267,
+    78
+   ],
+   [
+    292,
+    170
+   ],
+   [
+    263,
+    367
+   ],
+   [
+    182,
+    199
+   ],
+   [
+    327,
+    229
+   ],
+   [
+    355,
+    278
+   ],
+   [
+    416,
+    292
+   ],
+   [
+    298,
+    323
+   ],
+   [
+    199,
+    234
+   ],
+   [
+    217,
+    242
+   ],
+   [
+    209,
+    240
+   ],
+   [
+    286,
+    195
+   ],
+   [
+    293,
+    142
+   ],
+   [
+    350,
+    241
+   ],
+   [
+    456,
+    355
+   ],
+   [
+    277,
+    194
+   ],
+   [
+    316,
+    201
+   ],
+   [
+    278,
+    191
+   ],
+   [
+    198,
+    242
+   ],
+   [
+    307,
+    138
+   ],
+   [
+    447,
+    376
+   ],
+   [
+    293,
+    140
+   ],
+   [
+    267,
+    82
+   ],
+   [
+    327,
+    208
+   ],
+   [
+    209,
+    227
+   ],
+   [
+    343,
+    228
+   ],
+   [
+    320,
+    162
+   ],
+   [
+    319,
+    201
+   ],
+   [
+    181,
+    198
+   ],
+   [
+    293,
+    177
+   ],
+   [
+    215,
+    236
+   ],
+   [
+    354,
+    281
+   ],
+   [
+    278,
+    203
+   ],
+   [
+    206,
+    245
+   ],
+   [
+    293,
+    178
+   ],
+   [
+    293,
+    179
+   ],
+   [
+    268,
+    360
+   ],
+   [
+    296,
+    157
+   ],
+   [
+    356,
+    281
+   ],
+   [
+    218,
+    241
+   ],
+   [
+    207,
+    234
+   ],
+   [
+    192,
+    222
+   ],
+   [
+    212,
+    233
+   ],
+   [
+    211,
+    230
+   ],
+   [
+    213,
+    240
+   ],
+   [
+    326,
+    232
+   ],
+   [
+    412,
+    300
+   ],
+   [
+    319,
+    227
+   ],
+   [
+    293,
+    152
+   ],
+   [
+    205,
+    241
+   ],
+   [
+    341,
+    238
+   ],
+   [
+    208,
+    258
+   ],
+   [
+    190,
+    205
+   ],
+   [
+    292,
+    153
+   ],
+   [
+    433,
+    324
+   ],
+   [
+    312,
+    173
+   ],
+   [
+    428,
+    413
+   ],
+   [
+    306,
+    177
+   ],
+   [
+    463,
+    359
+   ],
+   [
+    206,
+    223
+   ],
+   [
+    352,
+    283
+   ],
+   [
+    320,
+    204
+   ],
+   [
+    287,
+    165
+   ],
+   [
+    352,
+    282
+   ],
+   [
+    293,
+    147
+   ],
+   [
+    268,
+    100
+   ],
+   [
+    337,
+    232
+   ],
+   [
+    426,
+    341
+   ],
+   [
+    294,
+    141
+   ],
+   [
+    273,
+    217
+   ],
+   [
+    212,
+    227
+   ],
+   [
+    443,
+    380
+   ],
+   [
+    420,
+    320
+   ],
+   [
+    460,
+    361
+   ],
+   [
+    309,
+    184
+   ],
+   [
+    288,
+    198
+   ],
+   [
+    423,
+    301
+   ],
+   [
+    301,
+    112
+   ],
+   [
+    304,
+    174
+   ],
+   [
+    307,
+    166
+   ],
+   [
+    319,
+    211
+   ],
+   [
+    304,
+    229
+   ],
+   [
+    416,
+    328
+   ],
+   [
+    295,
+    147
+   ],
+   [
+    191,
+    219
+   ],
+   [
+    226,
+    246
+   ],
+   [
+    353,
+    282
+   ],
+   [
+    440,
+    408
+   ],
+   [
+    286,
+    354
+   ],
+   [
+    312,
+    172
+   ],
+   [
+    210,
+    231
+   ],
+   [
+    436,
+    402
+   ],
+   [
+    272,
+    200
+   ],
+   [
+    457,
+    373
+   ],
+   [
+    439,
+    357
+   ],
+   [
+    310,
+    154
+   ],
+   [
+    293,
+    144
+   ],
+   [
+    362,
+    415
+   ],
+   [
+    297,
+    158
+   ],
+   [
+    283,
+    171
+   ],
+   [
+    321,
+    212
+   ],
+   [
+    295,
+    204
+   ],
+   [
+    298,
+    145
+   ],
+   [
+    217,
+    253
+   ],
+   [
+    360,
+    262
+   ],
+   [
+    342,
+    245
+   ],
+   [
+    198,
+    239
+   ],
+   [
+    285,
+    186
+   ],
+   [
+    291,
+    161
+   ],
+   [
+    273,
+    101
+   ],
+   [
+    308,
+    209
+   ],
+   [
+    221,
+    242
+   ],
+   [
+    294,
+    178
+   ],
+   [
+    213,
+    242
+   ],
+   [
+    440,
+    399
+   ],
+   [
+    214,
+    217
+   ],
+   [
+    320,
+    227
+   ],
+   [
+    281,
+    207
+   ],
+   [
+    217,
+    232
+   ],
+   [
+    409,
+    322
+   ],
+   [
+    309,
+    161
+   ],
+   [
+    206,
+    238
+   ],
+   [
+    386,
+    260
+   ],
+   [
+    389,
+    300
+   ],
+   [
+    466,
+    395
+   ],
+   [
+    279,
+    209
+   ],
+   [
+    327,
+    232
+   ],
+   [
+    275,
+    193
+   ],
+   [
+    320,
+    210
+   ],
+   [
+    308,
+    215
+   ],
+   [
+    399,
+    287
+   ],
+   [
+    293,
+    154
+   ],
+   [
+    312,
+    234
+   ],
+   [
+    198,
+    237
+   ],
+   [
+    438,
+    365
+   ],
+   [
+    293,
+    164
+   ],
+   [
+    334,
+    231
+   ],
+   [
+    353,
+    219
+   ],
+   [
+    446,
+    356
+   ],
+   [
+    206,
+    229
+   ],
+   [
+    303,
+    197
+   ],
+   [
+    327,
+    203
+   ],
+   [
+    314,
+    206
+   ],
+   [
+    287,
+    173
+   ],
+   [
+    228,
+    237
+   ],
+   [
+    320,
+    166
+   ],
+   [
+    294,
+    175
+   ],
+   [
+    278,
+    189
+   ],
+   [
+    244,
+    232
+   ],
+   [
+    295,
+    205
+   ],
+   [
+    196,
+    217
+   ],
+   [
+    416,
+    300
+   ],
+   [
+    382,
+    250
+   ],
+   [
+    442,
+    366
+   ],
+   [
+    298,
+    148
+   ],
+   [
+    380,
+    261
+   ],
+   [
+    292,
+    174
+   ],
+   [
+    443,
+    376
+   ],
+   [
+    262,
+    299
+   ],
+   [
+    207,
+    220
+   ],
+   [
+    408,
+    304
+   ],
+   [
+    365,
+    307
+   ],
+   [
+    306,
+    133
+   ],
+   [
+    296,
+    142
+   ],
+   [
+    207,
+    239
+   ],
+   [
+    313,
+    151
+   ],
+   [
+    302,
+    144
+   ],
+   [
+    204,
+    228
+   ],
+   [
+    226,
+    241
+   ],
+   [
+    465,
+    389
+   ],
+   [
+    446,
+    361
+   ],
+   [
+    173,
+    176
+   ],
+   [
+    361,
+    261
+   ],
+   [
+    305,
+    164
+   ],
+   [
+    243,
+    82
+   ],
+   [
+    377,
+    249
+   ],
+   [
+    372,
+    237
+   ],
+   [
+    206,
+    257
+   ],
+   [
+    301,
+    201
+   ],
+   [
+    214,
+    228
+   ],
+   [
+    191,
+    220
+   ],
+   [
+    295,
+    162
+   ],
+   [
+    319,
+    161
+   ],
+   [
+    294,
+    148
+   ],
+   [
+    210,
+    244
+   ],
+   [
+    463,
+    392
+   ],
+   [
+    352,
+    246
+   ],
+   [
+    332,
+    227
+   ],
+   [
+    197,
+    244
+   ],
+   [
+    300,
+    213
+   ],
+   [
+    221,
+    240
+   ],
+   [
+    365,
+    415
+   ],
+   [
+    417,
+    311
+   ],
+   [
+    183,
+    203
+   ],
+   [
+    260,
+    200
+   ],
+   [
+    313,
+    226
+   ],
+   [
+    205,
+    214
+   ],
+   [
+    211,
+    237
+   ],
+   [
+    291,
+    148
+   ],
+   [
+    300,
+    143
+   ],
+   [
+    331,
+    237
+   ],
+   [
+    291,
+    176
+   ],
+   [
+    373,
+    236
+   ],
+   [
+    180,
+    199
+   ],
+   [
+    424,
+    319
+   ],
+   [
+    341,
+    226
+   ],
+   [
+    348,
+    236
+   ],
+   [
+    307,
+    212
+   ],
+   [
+    198,
+    243
+   ],
+   [
+    422,
+    345
+   ],
+   [
+    436,
+    407
+   ],
+   [
+    341,
+    218
+   ],
+   [
+    320,
+    167
+   ],
+   [
+    298,
+    214
+   ],
+   [
+    186,
+    199
+   ],
+   [
+    364,
+    306
+   ],
+   [
+    171,
+    165
+   ],
+   [
+    208,
+    249
+   ],
+   [
+    304,
+    145
+   ],
+   [
+    308,
+    208
+   ],
+   [
+    427,
+    321
+   ],
+   [
+    335,
+    209
+   ],
+   [
+    208,
+    239
+   ],
+   [
+    465,
+    397
+   ],
+   [
+    418,
+    304
+   ],
+   [
+    432,
+    401
+   ],
+   [
+    379,
+    241
+   ],
+   [
+    290,
+    168
+   ],
+   [
+    287,
+    185
+   ],
+   [
+    336,
+    223
+   ],
+   [
+    320,
+    228
+   ],
+   [
+    298,
+    200
+   ],
+   [
+    437,
+    351
+   ],
+   [
+    207,
+    223
+   ],
+   [
+    188,
+    217
+   ],
+   [
+    440,
+    340
+   ],
+   [
+    351,
+    270
+   ],
+   [
+    290,
+    178
+   ],
+   [
+    407,
+    321
+   ],
+   [
+    203,
+    250
+   ],
+   [
+    205,
+    238
+   ],
+   [
+    313,
+    198
+   ],
+   [
+    184,
+    203
+   ],
+   [
+    308,
+    232
+   ],
+   [
+    303,
+    157
+   ],
+   [
+    441,
+    397
+   ],
+   [
+    291,
+    147
+   ],
+   [
+    438,
+    411
+   ],
+   [
+    207,
+    256
+   ],
+   [
+    329,
+    228
+   ],
+   [
+    411,
+    297
+   ],
+   [
+    414,
+    315
+   ],
+   [
+    208,
+    231
+   ],
+   [
+    452,
+    366
+   ],
+   [
+    216,
+    237
+   ],
+   [
+    297,
+    381
+   ],
+   [
+    277,
+    129
+   ],
+   [
+    314,
+    169
+   ],
+   [
+    441,
+    381
+   ],
+   [
+    309,
+    172
+   ],
+   [
+    216,
+    242
+   ],
+   [
+    446,
+    328
+   ],
+   [
+    354,
+    300
+   ],
+   [
+    440,
+    357
+   ],
+   [
+    289,
+    201
+   ],
+   [
+    459,
+    377
+   ],
+   [
+    301,
+    211
+   ],
+   [
+    294,
+    176
+   ],
+   [
+    351,
+    245
+   ],
+   [
+    303,
+    169
+   ],
+   [
+    192,
+    229
+   ],
+   [
+    339,
+    216
+   ],
+   [
+    290,
+    190
+   ],
+   [
+    411,
+    299
+   ],
+   [
+    349,
+    245
+   ],
+   [
+    287,
+    163
+   ],
+   [
+    203,
+    239
+   ],
+   [
+    424,
+    356
+   ],
+   [
+    306,
+    151
+   ],
+   [
+    441,
+    316
+   ],
+   [
+    223,
+    241
+   ],
+   [
+    278,
+    186
+   ],
+   [
+    216,
+    238
+   ],
+   [
+    345,
+    248
+   ],
+   [
+    423,
+    302
+   ],
+   [
+    214,
+    237
+   ],
+   [
+    418,
+    346
+   ],
+   [
+    445,
+    353
+   ],
+   [
+    285,
+    172
+   ],
+   [
+    309,
+    232
+   ],
+   [
+    293,
+    176
+   ],
+   [
+    324,
+    224
+   ],
+   [
+    306,
+    174
+   ],
+   [
+    444,
+    367
+   ],
+   [
+    457,
+    386
+   ],
+   [
+    351,
+    253
+   ],
+   [
+    450,
+    352
+   ],
+   [
+    453,
+    358
+   ],
+   [
+    304,
+    163
+   ],
+   [
+    312,
+    175
+   ],
+   [
+    281,
+    196
+   ],
+   [
+    290,
+    142
+   ],
+   [
+    328,
+    229
+   ],
+   [
+    285,
+    176
+   ],
+   [
+    193,
+    204
+   ],
+   [
+    430,
+    413
+   ],
+   [
+    332,
+    238
+   ],
+   [
+    468,
+    389
+   ],
+   [
+    238,
+    313
+   ],
+   [
+    216,
+    256
+   ],
+   [
+    304,
+    172
+   ]
   ]
  }
 }

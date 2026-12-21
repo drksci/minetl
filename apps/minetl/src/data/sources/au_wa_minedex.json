@@ -34,6 +34,7 @@
   "rows": [
    {
     "target": "name",
+    "label": "name",
     "from": "site_title",
     "op": "copy",
     "detail": null,
@@ -44,6 +45,7 @@
    },
    {
     "target": "status_raw",
+    "label": "status raw",
     "from": "site_stage",
     "op": "copy",
     "detail": null,
@@ -54,6 +56,7 @@
    },
    {
     "target": "status",
+    "label": "status",
     "from": "site_stage",
     "op": "map",
     "detail": "map status",
@@ -64,6 +67,7 @@
    },
    {
     "target": "site_class_raw",
+    "label": "site class raw",
     "from": "site_type_",
     "op": "copy",
     "detail": null,
@@ -74,6 +78,7 @@
    },
    {
     "target": "working_type_raw",
+    "label": "working type raw",
     "from": "site_sub_t",
     "op": "copy",
     "detail": null,
@@ -84,6 +89,7 @@
    },
    {
     "target": "commodities_raw",
+    "label": "commodities raw",
     "from": "site_commo",
     "op": "copy",
     "detail": null,
@@ -94,6 +100,7 @@
    },
    {
     "target": "commodity_codes",
+    "label": "commodity codes",
     "from": "site_commo",
     "op": "split",
     "detail": "split on ','",
@@ -104,6 +111,7 @@
    },
    {
     "target": "lon",
+    "label": "lon",
     "from": "_lon",
     "op": "copy",
     "detail": null,
@@ -114,6 +122,7 @@
    },
    {
     "target": "lat",
+    "label": "lat",
     "from": "_lat",
     "op": "copy",
     "detail": null,
@@ -124,6 +133,7 @@
    },
    {
     "target": "coord_crs_src",
+    "label": "coord crs src",
     "from": null,
     "op": "constant",
     "detail": "EPSG:4283",
@@ -167,5 +177,7 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "harmonised": null,
+ "map": null
 }

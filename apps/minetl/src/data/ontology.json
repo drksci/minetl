@@ -3510,6 +3510,40 @@
    ]
   },
   {
+   "id": "legal_category",
+   "urn_id": "legal-category",
+   "label": "Legal category",
+   "description": "The category a register gives a working or site under its country's law; not its physical state",
+   "version": 1,
+   "terms": 6,
+   "codes": [
+    {
+     "code": "OPERATED_WORKING",
+     "label": "Operated working"
+    },
+    {
+     "code": "ABANDONED_WORKING",
+     "label": "Abandoned working"
+    },
+    {
+     "code": "ABANDONED_EXPLORATION_WORKING",
+     "label": "Abandoned exploration working"
+    },
+    {
+     "code": "OLD_WORKING",
+     "label": "Old working"
+    },
+    {
+     "code": "NOT_A_WORKING",
+     "label": "Not a working"
+    },
+    {
+     "code": "UNDETERMINED",
+     "label": "Undetermined"
+    }
+   ]
+  },
+  {
    "id": "location_method",
    "urn_id": "location-method",
    "label": "Location method",

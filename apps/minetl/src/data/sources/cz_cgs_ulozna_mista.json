@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cz_cgs_ulozna_mista",
+  "path": "cz/cgs/ulozna-mista",
+  "urn": "urn:minetl:source:cz/cgs/ulozna-mista",
+  "name": "Úložná místa těžebního odpadu (mining waste deposition sites, IUM)",
+  "publisher": "Česká geologická služba (Czech Geological Survey)",
+  "country": "CZ",
+  "country_name": "Czechia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://mapy.geology.cz/arcgis/rest/services/Odpady/IUM/MapServer/0",
+  "cadence": "weekly",
+  "crs": "EPSG:5514",
+  "native_id": "id_rum",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "(CC BY 4.0) Czech Geological Survey",
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": "This layer's WFS capabilities leave AccessConstraints empty. ČGS's copyright page releases 'all datasets' under CC BY 4.0. Confirm before S-slice.",
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cz/cgs/ulozna-mista/source",
+  "sources/cz/cgs/ulozna-mista/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

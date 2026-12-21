@@ -1,40 +1,27 @@
 import type { ReactNode } from 'react'
-import { Fragment } from 'react'
-import { Link } from '@tanstack/react-router'
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
+import { Crumbs, type Crumb } from '@/components/crumbs'
+import { KindTag } from '@/components/element-card'
+import type { ElementKind } from '@/lib/kinds'
 
-export interface Crumb {
-  label: string
-  to?: string
-  hash?: string
-}
-
-/** Breadcrumbs, a title, the thing's URN, and a line of facts. */
-export function PageHeader({ crumbs, title, urn, children, aside }: { crumbs: Crumb[]; title: string; urn?: string; children?: ReactNode; aside?: ReactNode }) {
+/** The top of every detail page: plain crumbs, the kind, a plain title, what it is, then its facts. The URN, the
+ * permanent technical name, sits small and quiet under the title. */
+export function PageHeader({ kind, eyebrow, crumbs, title, urn, children, aside }: {
+  kind: ElementKind
+  eyebrow?: ReactNode
+  crumbs: Crumb[]
+  title: string
+  urn?: string
+  children?: ReactNode
+  aside?: ReactNode
+}) {
   return (
-    <header className="flex flex-col gap-4">
-      <Breadcrumb>
-        <BreadcrumbList>
-          {crumbs.map((c, i) => (
-            <Fragment key={c.label}>
-              {i > 0 ? <BreadcrumbSeparator /> : null}
-              <BreadcrumbItem>
-                {c.to ? (
-                  <BreadcrumbLink asChild>
-                    <Link to={c.to} hash={c.hash}>{c.label}</Link>
-                  </BreadcrumbLink>
-                ) : (
-                  <BreadcrumbPage>{c.label}</BreadcrumbPage>
-                )}
-              </BreadcrumbItem>
-            </Fragment>
-          ))}
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{title}</h1>
-          {urn ? <p className="font-mono text-sm break-all text-muted-foreground">{urn}</p> : null}
+    <header className="flex flex-col gap-6">
+      <Crumbs items={crumbs} />
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="flex min-w-0 flex-col gap-3">
+          <KindTag kind={kind}>{eyebrow}</KindTag>
+          <h1 className="text-4xl font-semibold tracking-tight text-balance md:text-5xl">{title}</h1>
+          {urn ? <p className="font-mono text-xs break-all text-muted-foreground/80" title="Permanent name">{urn}</p> : null}
         </div>
         {aside}
       </div>

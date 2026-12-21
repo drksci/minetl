@@ -34,6 +34,7 @@
   "rows": [
    {
     "target": "name",
+    "label": "name",
     "from": "DEPOSIT_NAME",
     "op": "copy",
     "detail": "null Unnamed",
@@ -44,6 +45,7 @@
    },
    {
     "target": "alt_names",
+    "label": "alt names",
     "from": "ALIAS",
     "op": "split",
     "detail": "split on ','",
@@ -54,6 +56,7 @@
    },
    {
     "target": "status_raw",
+    "label": "status raw",
     "from": "OPERATIONAL_STATUS",
     "op": "copy",
     "detail": null,
@@ -64,6 +67,7 @@
    },
    {
     "target": "status",
+    "label": "status",
     "from": "OPERATIONAL_STATUS",
     "op": "map",
     "detail": "map status",
@@ -74,6 +78,7 @@
    },
    {
     "target": "site_class_raw",
+    "label": "site class raw",
     "from": "DEPOSIT_TYPE",
     "op": "copy",
     "detail": null,
@@ -84,6 +89,7 @@
    },
    {
     "target": "working_type_raw",
+    "label": "working type raw",
     "from": "TYPE",
     "op": "copy",
     "detail": null,
@@ -94,6 +100,7 @@
    },
    {
     "target": "commodities_raw",
+    "label": "commodities raw",
     "from": "COMMODITIES",
     "op": "copy",
     "detail": null,
@@ -104,6 +111,7 @@
    },
    {
     "target": "commodity_codes",
+    "label": "commodity codes",
     "from": "COMMODITIES",
     "op": "split",
     "detail": "split on ','",
@@ -114,6 +122,7 @@
    },
    {
     "target": "lon",
+    "label": "lon",
     "from": "_lon",
     "op": "float",
     "detail": null,
@@ -124,6 +133,7 @@
    },
    {
     "target": "lat",
+    "label": "lat",
     "from": "_lat",
     "op": "float",
     "detail": null,
@@ -134,6 +144,7 @@
    },
    {
     "target": "coord_accuracy_m",
+    "label": "coord accuracy m",
     "from": "LOCATION_ACCURACY",
     "op": "float",
     "detail": null,
@@ -144,6 +155,7 @@
    },
    {
     "target": "description",
+    "label": "description",
     "from": "DESCRIPTION",
     "op": "copy",
     "detail": null,
@@ -154,6 +166,7 @@
    },
    {
     "target": "coord_crs_src",
+    "label": "coord crs src",
     "from": null,
     "op": "constant",
     "detail": "EPSG:4283",
@@ -197,5 +210,7 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "harmonised": null,
+ "map": null
 }

@@ -182,6 +182,8 @@ export interface TableDoc extends TableRow {
 
 export interface MappingRow {
   target: string
+  /** The attribute's plain name. */
+  label: string | null
   from: string | string[] | null
   op: string
   detail: string | null
@@ -217,8 +219,11 @@ export interface SourceDoc {
   cel: Json[]
   tables: string[]
   rows: { raw: number | null; harmonised: number | null }
+  /** A sample of the source's sites, projected at build (scripts/postprocess.ts). */
+  map: { width: number; height: number; land: string[]; points: number[][] } | null
+  harmonised: Harmonised | null
   sample: {
-    fields: { from: string; target: string }[]
+    fields: { from: string; target: string; label: string }[]
     records: { native_id: string; values: { raw: Json; harmonised: Json }[] }[]
   } | null
 }
@@ -240,4 +245,33 @@ export type Page =
 export interface TermDoc {
   term: Term
   vocabulary: Pick<Vocabulary, 'urn_id' | 'label' | 'description' | 'used_by'> & { terms: number }
+}
+
+/** One value minetl stated about a site, traced to the publisher's columns. */
+export interface Step {
+  from: string[]
+  raw: Json[]
+  attribute: string
+  label: string
+  value: string | null
+  type: 'text' | 'number' | 'term' | 'position' | 'period' | 'ref'
+  vocabulary: string | null
+  match: string | null
+  origin: 'source' | 'derived'
+  confidence: number | null
+  rule: string | null
+  basis: string | null
+}
+
+/** minetl's harmonised output for a source, as the source page shows it (scripts/build_snapshot.py). */
+export interface Harmonised {
+  /** "job": the harmonise job's files; "service": minetl's harmonise_service run over the extracted file. */
+  from: 'job' | 'service'
+  sites: number
+  rows: number | null
+  statements: number
+  records: { key: string; name: string | null; steps: Step[]; unused: string[] }[]
+  coverage: { attribute: string; label: string; sites: number; derived: number }[]
+  rules: { id: string; statements: number; confidence: number; examples: { from: string | null; raw: Json; basis: string | null; attribute: string; value: string | null; confidence: number | null }[] }[]
+  unmapped: { field: string; values: number; rows: number; most_common: Record<string, number> }[]
 }

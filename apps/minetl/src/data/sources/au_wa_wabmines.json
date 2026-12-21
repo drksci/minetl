@@ -34,6 +34,7 @@
   "rows": [
    {
     "target": "feature_type_raw",
+    "label": "feature type raw",
     "from": [
      "FEATURE_TY",
      "SITE_SUB_T"
@@ -47,6 +48,7 @@
    },
    {
     "target": "feature_type",
+    "label": "feature type",
     "from": [
      "FEATURE_TY",
      "SITE_SUB_T"
@@ -60,6 +62,7 @@
    },
    {
     "target": "condition_raw",
+    "label": "condition raw",
     "from": "CONDITION",
     "op": "copy",
     "detail": null,
@@ -70,6 +73,7 @@
    },
    {
     "target": "hazard_raw",
+    "label": "hazard raw",
     "from": [
      "EDGE_STABI",
      "DEPTH"
@@ -83,6 +87,7 @@
    },
    {
     "target": "remediation_status",
+    "label": "remediation status",
     "from": "FEATURE_GR",
     "op": "map",
     "detail": "map remediation_status",
@@ -93,6 +98,7 @@
    },
    {
     "target": "depth_min_m",
+    "label": "depth min m",
     "from": "DEPTH",
     "op": "lookup",
     "detail": "map depth_min_m",
@@ -103,6 +109,7 @@
    },
    {
     "target": "depth_max_m",
+    "label": "depth max m",
     "from": "DEPTH",
     "op": "lookup",
     "detail": "map depth_max_m",
@@ -113,6 +120,7 @@
    },
    {
     "target": "lon",
+    "label": "lon",
     "from": "_lon",
     "op": "copy",
     "detail": null,
@@ -123,6 +131,7 @@
    },
    {
     "target": "lat",
+    "label": "lat",
     "from": "_lat",
     "op": "copy",
     "detail": null,
@@ -133,6 +142,7 @@
    },
    {
     "target": "coord_crs_src",
+    "label": "coord crs src",
     "from": null,
     "op": "constant",
     "detail": "EPSG:7844",
@@ -168,5 +178,7 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "harmonised": null,
+ "map": null
 }

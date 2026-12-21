@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cz_cgs_poddolovana_uzemi",
+  "path": "cz/cgs/poddolovana-uzemi",
+  "urn": "urn:minetl:source:cz/cgs/poddolovana-uzemi",
+  "name": "Poddolovaná území (undermined areas)",
+  "publisher": "Česká geologická služba (Czech Geological Survey)",
+  "country": "CZ",
+  "country_name": "Czechia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://mapy.geology.cz/arcgis/rest/services/Dulni_Dila/poddolovana_uzemi/MapServer/1",
+  "cadence": "weekly",
+  "crs": "EPSG:5514",
+  "native_id": "id_sur_pod",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "(CC BY 4.0) Czech Geological Survey",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "WFS capabilities: AccessConstraints 'CC BY 4.0'. ČGS copyright page, INSPIRE dataset licence (as cz_cgs_dulni_dila).",
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cz/cgs/poddolovana-uzemi/source",
+  "sources/cz/cgs/poddolovana-uzemi/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

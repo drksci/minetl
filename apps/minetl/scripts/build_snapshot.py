@@ -37,6 +37,7 @@ RAW = ROOT / ".minetl" / "source"
 # Source ids with a pipeline slice under way (docs/minetl/BACKLOG.md; D163: both Queensland MINOCC distributions).
 IN_PROGRESS = {"au_qld_minocc", "au_qld_minocc_db"}
 SAMPLE_ROWS = 5
+MAP_POINTS = 3000  # site positions sampled for a source page's map
 ID_RE = re.compile(r"^([a-z]{2})_([a-z0-9]+)_([a-z0-9_]+)$")
 
 
@@ -258,6 +259,8 @@ def ontology(vocabs: list[dict]) -> dict:
 
 # ---------------------------------------------------------------------------------------------- tables
 MODEL_IDS = {(a["entity"], a["id"]) for a in MODEL["attributes"]}
+# Plain names of the site attributes, for a reader: the label the model gives, else the id in words.
+SITE_LABEL = {a["id"]: a.get("label") or a["id"].replace("_", " ") for a in MODEL["attributes"] if a.get("entity", "site") == "site"}
 POSITION_PART = {"lon": ("number", "longitude"), "lat": ("number", "latitude"), "coord_accuracy_m": ("number", "accuracy, m")}
 
 
@@ -314,12 +317,12 @@ def mapping_rows(m: dict) -> list[dict]:
         if f.get("min_valid") is not None or f.get("max_valid") is not None:
             rng = [f.get("min_valid"), f.get("max_valid")]
         rows.append({
-            "target": target, "from": plain(src), "op": op, "detail": "; ".join(detail) or None,
+            "target": target, "label": SITE_LABEL.get(target, target.replace("_", " ")), "from": plain(src), "op": op, "detail": "; ".join(detail) or None,
             "confidence": f.get("confidence"), "pinned": bool(f.get("pinned")), "range": rng,
             "map_size": len((m.get("maps") or {}).get(f.get("map"), {}) or {}) if f.get("map") else None,
         })
     for target, value in (m.get("constants") or {}).items():
-        rows.append({"target": target, "from": None, "op": "constant", "detail": str(value), "confidence": 1.0, "pinned": False, "range": None, "map_size": None})
+        rows.append({"target": target, "label": SITE_LABEL.get(target, target.replace("_", " ")), "from": None, "op": "constant", "detail": str(value), "confidence": 1.0, "pinned": False, "range": None, "map_size": None})
     return rows
 
 
@@ -346,7 +349,7 @@ def crosswalks(sid: str) -> list[dict]:
     return out
 
 
-def samples(sid: str, mapping: list[dict]) -> dict | None:
+def samples(sid: str, mapping: list[dict], key: str | None) -> dict | None:
     """Up to five records of minetl's extraction: the publisher's value of each single-column mapped field, with the
     attribute it maps to. The harmonised value is null until minetl writes a harmonised table."""
     raw = RAW / sid / "data.parquet"
@@ -355,17 +358,134 @@ def samples(sid: str, mapping: list[dict]) -> dict | None:
     con = duckdb.connect()
     cols = set(con.sql(f"select * from read_parquet('{raw}')").columns)
     # Skip the verbatim *_raw copies: they repeat the publisher's value.
-    pairs = [(r["from"], r["target"]) for r in mapping if isinstance(r["from"], str) and r["from"] in cols and not r["target"].endswith("_raw")][:8]
+    pairs = [(r["from"], r["target"]) for r in mapping if isinstance(r["from"], str) and r["from"] in cols and not r["target"].endswith("_raw")][:10]
     if not pairs:
         return None
-    key = next((c for c in ("_native_id", "native_id") if c in cols), None)
+    key = key if key in cols else None
     sel = ", ".join(f'"{f}"' for f, _ in pairs)
     filled = " + ".join(f'(case when "{f}" is null then 0 else 1 end)' for f, _ in pairs)
-    order = f'{filled} desc' + (f', hash(cast("{key}" as varchar))' if key else '')
-    q = f"select {(f'cast(\"{key}\" as varchar)' if key else 'null')}, {sel} from read_parquet('{raw}') order by {order} limit {SAMPLE_ROWS}"
+    order = f"{filled} desc" + (f', hash(cast("{key}" as varchar))' if key else "")
+    ident = f'cast("{key}" as varchar)' if key else "null"
+    q = f"select {ident}, {sel} from read_parquet('{raw}') order by {order} limit {SAMPLE_ROWS}"
     records = [{"native_id": None if row[0] is None else str(row[0]), "values": [{"raw": plain(v), "harmonised": None} for v in row[1:]]}
                for row in con.execute(q).fetchall()]
-    return {"fields": [{"from": f, "target": t} for f, t in pairs], "records": records}
+    return {"fields": [{"from": f, "target": t, "label": SITE_LABEL.get(t, t.replace("_", " "))} for f, t in pairs], "records": records}
+
+
+# ---------------------------------------------------------------------------------------------- harmonised
+def statements(sid: str):
+    """minetl's statements for a source: the job's output when it ran (`uv run minetl harmonise`), else, for the
+    service distribution, minetl's own harmonise_service over the extracted file (the registry needs both distributions,
+    so the job cannot run without the database). None when neither exists."""
+    done = ROOT / ".minetl" / "harmonised" / sid / "statements.parquet"
+    if done.is_file():
+        import pyarrow.parquet as pq
+        return pq.read_table(done), json.loads((done.parent / "coverage.json").read_text()), "job"
+    raw = RAW / sid / "data.parquet"
+    if sid != "au_qld_minocc" or not raw.is_file():
+        return None
+    from minetl.jobs.harmonise import _coverage_json, retrieval_time
+    from minetl.sources.catalogue import load_entry
+    from minetl.sources.crosswalk import Vocabularies
+    from minetl.sources.harmonise import harmonise_service
+    from minetl.core.arrow import read_parquet
+    entry = load_entry(CAT, sid)
+    result = harmonise_service(read_parquet(raw), load(CAT / "mappings" / f"{sid}.yaml"), source_id=sid, native_id=entry.native_id,
+                               retrieved_at=retrieval_time(ROOT / ".minetl", sid, [raw]), vocabs=Vocabularies(CAT))
+    return result.statements, json.loads(_coverage_json(result)), "service"
+
+
+def show_value(r: dict) -> str | None:
+    """A statement's value in plain text."""
+    t = r["value_type"]
+    if t == "text":
+        return r["v_text"]
+    if t == "number":
+        if r["v_num"] is None and r["v_num_min"] is not None:
+            v = f"{plain(r['v_num_min'])} to {plain(r['v_num_max'])}"
+        else:
+            v = str(plain(r["v_num"]))
+        return " ".join(x for x in (r["v_qualifier"], v, r["v_unit"]) if x)
+    if t == "term":
+        return r["v_term_code"]
+    if t == "position":
+        acc = f" (±{plain(r['v_accuracy_m'])} m)" if r["v_accuracy_m"] is not None else ""
+        return f"{r['v_lat']:.5f}, {r['v_lon']:.5f}{acc}"
+    if t == "period":
+        return " to ".join(x for x in (r["v_start"], r["v_end"]) if x) or None
+    if t == "ref":
+        return f"{r['v_ref_kind']} {r['v_ref_key']}"
+    return None
+
+
+def harmonised_view(sid: str, raw_rows: int | None) -> dict | None:
+    """What a source page shows of minetl's harmonised output: real records traced field by field, coverage per
+    attribute, worked examples per rule, and the publisher's values that found no term."""
+    got = statements(sid)
+    if got is None:
+        return None
+    table, coverage, how = got
+    con = duckdb.connect()
+    con.register("st", table)
+    raw = RAW / sid / "data.parquet"
+    sites = con.execute("select count(distinct site_key) from st").fetchone()[0]
+    # Five records with the most statements, the same five every build.
+    keys = [k for (k,) in con.execute("select site_key from st group by site_key order by count(*) desc, hash(site_key) limit 5").fetchall()]
+    cols = [d[0] for d in con.execute("select * from st limit 0").description]
+    raw_cols = set(con.sql(f"select * from read_parquet('{raw}')").columns) if raw.is_file() else set()
+    records = []
+    for k in keys:
+        rows = [dict(zip(cols, r)) for r in con.execute("select * from st where site_key = ? order by source_row, source_column, attribute", [k]).fetchall()]
+        row_no = rows[0]["source_row"] if rows else None
+        raw_vals = {}
+        if raw.is_file() and row_no is not None:
+            one = con.execute(f"select * from (select row_number() over () - 1 as _r, * from read_parquet('{raw}')) where _r = ?", [row_no]).fetchone()
+            names = ["_r"] + [c for c in con.sql(f"select * from read_parquet('{raw}')").columns]
+            raw_vals = {n: plain(v) for n, v in zip(names, one or [])}
+        steps = []
+        for r in rows:
+            src_cols = [c.strip() for c in (r["source_column"] or "").split(",") if c.strip()]
+            steps.append({
+                "from": src_cols, "raw": [raw_vals.get(c) for c in src_cols],
+                "attribute": r["attribute"], "label": SITE_LABEL.get(r["attribute"], r["attribute"].replace("_", " ")),
+                "value": show_value(r), "type": r["value_type"], "vocabulary": r["v_term_vocab"], "match": r["v_term_match"],
+                "origin": r["origin"], "confidence": plain(r["confidence"]), "rule": r["rule"], "basis": r["basis"],
+            })
+        used = {c for st in steps for c in st["from"]}
+        records.append({"key": k, "name": next((st["value"] for st in steps if st["attribute"] == "name"), None), "steps": steps,
+                        "unused": sorted(c for c in raw_cols if c not in used and not c.startswith("_") and raw_vals.get(c) is not None)})
+    attr_cov = [{"attribute": a, "label": SITE_LABEL.get(a, a.replace("_", " ")), "sites": n, "derived": d}
+                for a, n, d in con.execute("select attribute, count(distinct site_key), count(distinct site_key) filter (where origin = 'derived') from st group by attribute order by 2 desc").fetchall()]
+    import pyarrow.parquet as pq
+    raw_tbl = pq.read_table(raw) if raw.is_file() else None
+    rules = []
+    for rule, n, conf in con.execute("select rule, count(*), avg(confidence) from st where rule is not null group by rule order by 2 desc").fetchall():
+        ex = con.execute("select * from st where rule = ? order by hash(statement_id) limit 3", [rule]).fetchall()
+        examples = []
+        for e in ex:
+            r = dict(zip(cols, e))
+            col = (r["source_column"] or "").split(",")[0].strip()
+            raw_in = plain(raw_tbl.column(col)[r["source_row"]].as_py()) if raw_tbl is not None and col in raw_tbl.column_names and r["source_row"] is not None else None
+            examples.append({"from": r["source_column"], "raw": raw_in, "basis": r["basis"], "attribute": r["attribute"], "value": show_value(r), "confidence": plain(r["confidence"])})
+        rules.append({"id": rule, "statements": n, "confidence": round(conf or 0, 3), "examples": examples})
+    unmapped = [{"field": f, "values": v["values"], "rows": v["rows"], "most_common": v["most_common"]} for f, v in (coverage.get("unmapped") or {}).items()]
+    return {"from": how, "sites": sites, "rows": raw_rows, "statements": table.num_rows, "records": records,
+            "coverage": attr_cov, "rules": rules, "unmapped": unmapped}
+
+
+def positions(sid: str) -> list[list[float]] | None:
+    """A repeatable sample of the source's site positions (longitude, latitude), for its map; None without a position."""
+    raw = RAW / sid / "data.parquet"
+    if not raw.is_file():
+        return None
+    con = duckdb.connect()
+    cols = set(con.sql(f"select * from read_parquet('{raw}')").columns)
+    xy = next(((x, y) for x, y in (("geometry_x", "geometry_y"), ("longitude", "latitude"), ("lon", "lat")) if x in cols and y in cols), None)
+    if not xy:
+        return None
+    q = (f'select round("{xy[0]}", 3), round("{xy[1]}", 3) from read_parquet(\'{raw}\') '
+         f'where "{xy[0]}" between -180 and 180 and "{xy[1]}" between -90 and 90 using sample reservoir({MAP_POINTS} rows) repeatable (1)')
+    return [[x, y] for x, y in con.execute(q).fetchall()]
 
 
 def main() -> None:
@@ -428,7 +548,7 @@ def main() -> None:
         raw_file = RAW / sid / "data.parquet"
         raw_cols, raw_rows = parquet_schema(str(raw_file)) if raw_file.is_file() else ([], None)
         har_rows = None
-        sample = samples(sid, mrows)
+        sample = samples(sid, mrows, e.get("native_id"))
 
         overview = {
             "id": sid, "path": path, "urn": f"urn:minetl:source:{path}", "name": e.get("title") or sid, "publisher": e.get("publisher") or "",
@@ -479,6 +599,8 @@ def main() -> None:
             "tables": [f"sources/{path}/source", f"sources/{path}/harmonised"],
             "rows": {"raw": raw_rows, "harmonised": har_rows},
             "sample": sample,
+            "positions": positions(sid),
+            "harmonised": harmonised_view(sid, raw_rows),
         })
 
     datasets = [
@@ -503,7 +625,7 @@ def main() -> None:
     print(f"sources {len(src_rows)} ({sum(s['has_sample'] for s in src_rows)} with samples), tables {len(tables)}, "
           f"vocabularies {len(vocabs)} ({sum(len(v['terms']) for v in vocabs)} terms), entities {len(onto['entities'])}, "
           f"attributes {sum(len(e['attributes']) for e in onto['entities'])}, relations {len(onto['relations'])}; "
-          f"{len(UNNAMED)} codes without an English name, {len(SKIPPED)} ids skipped (not <country>_<region>_<dataset>)")
+          f"{len(SKIPPED)} ids skipped (not <country>_<region>_<dataset>)")
 
 
 if __name__ == "__main__":

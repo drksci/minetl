@@ -53,6 +53,17 @@ export const getPage = createServerFn({ method: 'GET' })
     }
   })
 
+/** The sources being built, as the index shows them: a card with a map each. */
+export const getFeatured = createServerFn({ method: 'GET' }).handler(async () => {
+  const active = catalog.sources.filter((s) => s.status === 'live' || s.status === 'in_progress')
+  const docs = await Promise.all(active.map((s) => pick(sources, 'sources', s.id)))
+  return active.map((s, i) => {
+    const d = docs[i]
+    return { id: s.id, urn: s.urn, name: s.name, publisher: s.publisher, where: [s.admin1_name, s.country_name].filter(Boolean).join(', '), status: s.status,
+      sites: d?.harmonised?.sites ?? d?.rows.raw ?? null, mapped: d?.mapping.rows.length ?? 0, map: d?.map ?? null }
+  })
+})
+
 /** What the index needs of the ontology, without the attribute detail. */
 export const getOntologySummary = createServerFn({ method: 'GET' }).handler(async () => ({
   entities: ontology.entities.map((e) => ({ id: e.id, label: e.label, attributes: e.attributes.length })),

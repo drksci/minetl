@@ -36,6 +36,7 @@
   "rows": [
    {
     "target": "name",
+    "label": "name",
     "from": "Mine Name",
     "op": "copy",
     "detail": null,
@@ -46,6 +47,7 @@
    },
    {
     "target": "status_raw",
+    "label": "status raw",
     "from": "Mine Status",
     "op": "copy",
     "detail": null,
@@ -56,6 +58,7 @@
    },
    {
     "target": "status",
+    "label": "status",
     "from": "Mine Status",
     "op": "map",
     "detail": "map status",
@@ -66,6 +69,7 @@
    },
    {
     "target": "commodities_raw",
+    "label": "commodities raw",
     "from": "All Commodities",
     "op": "copy",
     "detail": null,
@@ -76,6 +80,7 @@
    },
    {
     "target": "commodity_codes",
+    "label": "commodity codes",
     "from": "All Commodities",
     "op": "codes",
     "detail": "split on ' '",
@@ -86,6 +91,7 @@
    },
    {
     "target": "lon",
+    "label": "lon",
     "from": "long94",
     "op": "float",
     "detail": null,
@@ -96,6 +102,7 @@
    },
    {
     "target": "lat",
+    "label": "lat",
     "from": "LAT94",
     "op": "float",
     "detail": null,
@@ -106,6 +113,7 @@
    },
    {
     "target": "coord_accuracy_m",
+    "label": "coord accuracy m",
     "from": "Location Accuracy (m)",
     "op": "float",
     "detail": null,
@@ -116,6 +124,7 @@
    },
    {
     "target": "description",
+    "label": "description",
     "from": "WORK_EXTENT_COMMENTS",
     "op": "copy",
     "detail": null,
@@ -126,6 +135,7 @@
    },
    {
     "target": "depth_m",
+    "label": "depth m",
     "from": "WORK_EXTENT",
     "op": "parse",
     "detail": "rule dimensions_v1 (depth)",
@@ -139,6 +149,7 @@
    },
    {
     "target": "length_m",
+    "label": "length m",
     "from": "WORK_EXTENT",
     "op": "parse",
     "detail": "rule dimensions_v1 (length)",
@@ -152,6 +163,7 @@
    },
    {
     "target": "width_m",
+    "label": "width m",
     "from": "WORK_EXTENT",
     "op": "parse",
     "detail": "rule dimensions_v1 (width)",
@@ -165,6 +177,7 @@
    },
    {
     "target": "coord_crs_src",
+    "label": "coord crs src",
     "from": null,
     "op": "constant",
     "detail": "EPSG:4283",
@@ -348,5 +361,7 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "harmonised": null,
+ "map": null
 }

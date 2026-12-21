@@ -87,7 +87,8 @@ export function TablePage({ t }: { t: TableDoc }) {
   return (
     <PageShell>
       <PageHeader
-        crumbs={[{ label: 'minetl', to: '/dossier/minetl' }, { label: 'Datasets', to: '/dossier/minetl', hash: 'datasets' }, { label: t.id }]}
+        kind="table"
+        crumbs={[{ label: 'Datasets', hash: 'datasets' }, { label: t.dataset === 'registry' ? 'Registry' : 'Sources', slug: datasetPage(t.dataset) }, { label: t.title }]}
         title={t.title}
         urn={t.urn}
       >

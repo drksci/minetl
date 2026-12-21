@@ -1,182 +1,192 @@
+import type { ReactNode } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { page, vocabularyPage } from '@/lib/links'
 import { ArrowRightIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ElementCard, Figures } from '@/components/element-card'
+import { Explain } from '@/components/glossary'
 import { Lineage, type Stage } from '@/components/lineage'
+import { SiteMap, WorldMap } from '@/components/maps'
 import { PageShell, Section } from '@/components/section'
 import { CountrySummary, SourcesTable } from '@/components/sources-table'
 import { StatusLabel } from '@/components/status'
-import { getCatalog, getOntologySummary } from '@/lib/content.functions'
+import { getCatalog, getFeatured, getOntologySummary } from '@/lib/content.functions'
 import { FAMILIES, familyOf } from '@/lib/families'
+import { KIND } from '@/lib/kinds'
+import { page } from '@/lib/links'
 
 export const Route = createFileRoute('/dossier/minetl/')({
   loader: async () => {
-    const [catalog, ontology] = await Promise.all([getCatalog(), getOntologySummary()])
-    return { catalog, ontology }
+    const [catalog, ontology, featured] = await Promise.all([getCatalog(), getOntologySummary(), getFeatured()])
+    return { catalog, ontology, featured }
   },
+  head: () => ({
+    links: [{ rel: 'canonical', href: 'https://drksci.com/dossier/minetl' }],
+    scripts: [{
+      type: 'application/ld+json',
+      children: JSON.stringify({
+        '@context': 'https://schema.org', '@type': 'DataCatalog', name: 'minetl', url: 'https://drksci.com/dossier/minetl',
+        description: 'Open government mine-site data from around the world, harmonised into one model and free on Hugging Face.',
+        creator: { '@type': 'Organization', name: 'drksci', url: 'https://drksci.com' },
+        dataset: [
+          { '@type': 'Dataset', name: 'drksci/minetl', url: 'https://drksci.com/dossier/minetl/dataset-minetl' },
+          { '@type': 'Dataset', name: 'drksci/minetl-sources', url: 'https://drksci.com/dossier/minetl/dataset-minetl-sources' },
+        ],
+      }),
+    }],
+  }),
   component: Index,
 })
 
 const fmt = (n: number) => n.toLocaleString('en')
 
 function Index() {
-  const { catalog, ontology } = Route.useLoaderData()
+  const { catalog, ontology, featured } = Route.useLoaderData()
   const c = catalog.counts
-  const active = catalog.sources.filter((s) => s.status === 'in_progress' || s.status === 'live')
-  const countries = new Set(catalog.sources.map((s) => s.country)).size
-  const byStatus = (statuses: string[]) => catalog.sources.filter((s) => statuses.includes(s.status)).length
-  const sourceLedger = [[byStatus(['live']), 'live'], [byStatus(['in_progress']), 'in progress'], [byStatus(['failed']), 'failed'], [byStatus(['planned']), 'planned']]
-    .filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(' · ') + ' sources'
+  const counts: Record<string, number> = {}
+  for (const s of catalog.sources) counts[s.country] = (counts[s.country] ?? 0) + 1
+  const countries = Object.keys(counts).filter((k) => k !== 'XX' && k !== 'EU').length
+  const sites = featured.reduce((n, f) => Math.max(n, f.sites ?? 0), 0)
+  const active = new Set(featured.map((f) => f.urn.split(':')[3]?.split('/')[0]?.toUpperCase() ?? ''))
   const stages: Stage[] = [
     { phase: 'Extract', name: 'Publishers', what: 'Government agencies serving mine-site data over ArcGIS, WFS and file downloads.', where: 'catalog/sources', status: 'live', ledger: `${fmt(c.publishers ?? 0)} publishers · ${fmt(c.sources ?? 0)} sources` },
-    { phase: 'Extract', name: 'Raw', what: 'Each source exactly as served, every column kept, addressed by hash.', where: 'drksci/minetl-sources · source/', status: active.length ? 'in_progress' : 'planned', ledger: sourceLedger },
-    { phase: 'Transform', name: 'Harmonised', what: 'The same records through the ontology, each value with provenance and confidence.', where: 'drksci/minetl-sources · harmonised/', status: active.length ? 'in_progress' : 'planned', ledger: `${c.attributes} attributes · ${c.vocabularies} vocabularies` },
-    { phase: 'Load', name: 'Registry', what: 'One record per site across sources, with stable ids and aliases.', where: 'drksci/minetl · registry/', status: 'planned', ledger: 'after slice 1 passes its gate' },
+    { phase: 'Extract', name: 'As published', what: 'Each source exactly as served, every column kept, addressed by hash.', where: 'drksci/minetl-sources · source/', status: featured.length ? 'in_progress' : 'planned' },
+    { phase: 'Transform', name: 'Harmonised', what: 'The same records in the model, each value with its provenance and confidence.', where: 'drksci/minetl-sources · harmonised/', status: featured.length ? 'in_progress' : 'planned', ledger: sites ? `${fmt(sites)} sites` : undefined },
+    { phase: 'Load', name: 'Registry', what: 'One record per site across sources, with stable ids and aliases.', where: 'drksci/minetl · registry/', status: 'planned' },
     { phase: 'Load', name: 'Enrichment', what: 'Documents, plans and imagery linked to sites, every inferred value marked.', where: 'drksci/minetl-documents, -imagery', status: 'planned' },
   ]
-  const shownTables = catalog.tables.filter((t) => t.dataset === 'registry' || active.some((s) => s.id === t.source))
-  const sourceTables = catalog.tables.filter((t) => t.dataset === 'sources').length
 
   return (
     <PageShell>
-      <section className="flex flex-col gap-10 pt-4 md:pt-10">
-        <div className="flex max-w-3xl flex-col gap-5">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance md:text-5xl">
-            Open government mine-site data, kept as published and expressed through one ontology.
-          </h1>
-          <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
-            minetl fetches what mining agencies publish, keeps every original, and maps each record onto one model of sites, workings, tenements, parties and documents. The tables are published on Hugging Face.
+      <section className="flex flex-col gap-12 pt-6 md:pt-14">
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
+          <span className="text-sm font-medium text-muted-foreground">Open data · drksci</span>
+          <h1 className="text-5xl font-semibold tracking-tight text-balance md:text-7xl">Every mine site, from the governments that record them.</h1>
+          <p className="max-w-2xl text-lg text-pretty text-muted-foreground md:text-xl">
+            minetl gathers mine-site records from geological surveys and mining agencies worldwide, translates them into one model, and publishes them free on Hugging Face.
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild>
-              <Link to="/dossier/minetl" hash="sources">Browse sources</Link>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg">
+              <Link to="/dossier/minetl" hash="sources">Browse the sources</Link>
             </Button>
-            <Button asChild variant="outline">
-              <Link to="/dossier/minetl/ontology">Explore the ontology <ArrowRightIcon data-icon="inline-end" /></Link>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/dossier/minetl/ontology">See the model <ArrowRightIcon data-icon="inline-end" /></Link>
             </Button>
           </div>
         </div>
-        <dl className="grid grid-cols-1 gap-6 border-t pt-6 sm:grid-cols-3">
-          <Figure value={fmt(c.sources ?? 0)} label="sources catalogued" note={`from ${fmt(c.publishers ?? 0)} publishers in ${countries} ${countries === 1 ? 'country' : 'countries'}`} />
-          <Figure value={fmt(active.length)} label="in progress" note={active.map((s) => s.name.replace(/\s*\(.*\)$/, '')).filter((v, i, a) => a.indexOf(v) === i).join(' · ') || 'none yet'} />
-          <Figure value={fmt(c.attributes ?? 0)} label="attributes in the ontology" note={`${c.entities} entities, ${c.vocabularies} vocabularies, ${fmt(c.terms ?? 0)} terms`} />
-        </dl>
+        <WorldMap counts={counts} active={active} className="animate-in fade-in duration-1000" />
+        <Figures
+          className="mx-auto w-full max-w-4xl text-center [&_dd]:text-4xl md:[&_dd]:text-5xl"
+          items={[
+            { value: fmt(c.sources ?? 0), label: 'sources catalogued' },
+            { value: fmt(countries), label: 'countries' },
+            { value: fmt(c.publishers ?? 0), label: 'publishers' },
+            { value: sites ? fmt(sites) : '—', label: 'sites translated so far' },
+          ]}
+        />
       </section>
 
-      <Section id="sources" title="Sources" lead="Every source in the catalogue, by country and region. Work under way comes first; the rest is planned." aside={<div className="w-full md:w-80"><CountrySummary sources={catalog.sources} /></div>}>
+      <Section id="how" title="How it works" lead="Three steps, each kept and published, so anyone can check the work.">
+        <div className="grid gap-4 md:grid-cols-3">
+          <Step n={1} kind="source" title="Collect" text="Fetch each source exactly as the government publishes it, and keep every original." />
+          <Step n={2} kind="ontology" title="Translate" text={<>Map every record into one <Explain term="ontology">model</Explain>, noting where each value came from.</>} />
+          <Step n={3} kind="dataset" title="Publish" text={<>Release free, versioned <Explain term="edition">editions</Explain> on Hugging Face, one record per site.</>} />
+        </div>
+        <Accordion type="single" collapsible className="rounded-xl border px-4">
+          <AccordionItem value="pipeline" className="border-b-0">
+            <AccordionTrigger>The pipeline in detail</AccordionTrigger>
+            <AccordionContent>
+              <Lineage stages={stages} />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </Section>
+
+      {featured.length ? (
+        <Section id="now" title="Being built now" lead="The first sources minetl reads end to end. Each page shows a real record, translated step by step.">
+          <div className="grid gap-4 md:grid-cols-2">
+            {featured.map((f) => (
+              <ElementCard
+                key={f.id}
+                kind="source"
+                eyebrow={`Source · ${f.where}`}
+                title={f.name}
+                what={`Published by ${f.publisher}.`}
+                visual={f.map ? <SiteMap map={f.map} label={`Map of ${f.name}`} /> : null}
+                figures={[
+                  { value: f.sites ? fmt(f.sites) : '—', label: 'sites' },
+                  { value: f.mapped || '—', label: 'fields mapped' },
+                  { value: <StatusLabel status={f.status} className="text-base font-medium" />, label: 'status' },
+                ]}
+                slug={page(f.urn)}
+                action="Open the source"
+              />
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
+      <Section id="sources" title={`${fmt(c.sources ?? 0)} sources in ${countries} countries`} lead="Every source in the catalogue. Filter by country, status or licence; work under way comes first.">
+        <CountrySummary sources={catalog.sources} />
         <SourcesTable sources={catalog.sources} />
       </Section>
 
-      <Section id="lineage" title="From publisher to registry" lead="Extract, transform, load: five stores, each rebuilt from the one before it.">
-        <Lineage stages={stages} />
-      </Section>
-
-      <Section
-        id="ontology"
-        title="Ontology"
-        lead={`One model for every source: ${c.entities} entities with ${c.attributes} attributes, ${c.relations} relations and ${c.vocabularies} controlled vocabularies. Every value says whether the publisher stated it, a rule read it from their text, or it was estimated.`}
-        aside={
-          <Button asChild variant="outline">
-            <Link to="/dossier/minetl/ontology">Open the ontology <ArrowRightIcon data-icon="inline-end" /></Link>
-          </Button>
-        }
-      >
-        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      <Section id="model" title="One model for every mine" lead={`${c.entities} kinds of thing, ${c.attributes} fields and ${c.vocabularies} word lists, so a site in Queensland and a site in Nevada read the same.`}
+        aside={<Button asChild variant="outline"><Link to="/dossier/minetl/ontology">Explore the model <ArrowRightIcon data-icon="inline-end" /></Link></Button>}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FAMILIES.map((f) => (
-            <div key={f.id} className="flex flex-col gap-2 border-t-2 pt-3" style={{ borderColor: f.color }}>
-              <h3 className="text-sm font-semibold">{f.label}</h3>
-              <ul className="flex flex-col gap-1 text-sm">
-                {ontology.entities.filter((e) => familyOf(e.id).id === f.id).map((e) => (
-                  <li key={e.id} className="flex justify-between gap-2">
-                    <Link to="/dossier/minetl/ontology" hash={e.id} className="underline-offset-4 hover:underline">{e.label}</Link>
-                    <span className="tabular-nums text-muted-foreground">{e.attributes} attributes</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <Card key={f.id} style={{ borderTop: `3px solid ${f.color}` }}>
+              <CardHeader>
+                <CardTitle className="text-base">{f.label}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="flex flex-col gap-1.5 text-sm">
+                  {ontology.entities.filter((e) => familyOf(e.id).id === f.id).map((e) => (
+                    <li key={e.id} className="flex justify-between gap-2">
+                      <Link to="/dossier/minetl/ontology" hash={e.id} className="font-medium underline-offset-4 hover:underline">{e.label}</Link>
+                      <span className="tabular-nums text-muted-foreground">{e.attributes} fields</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
           ))}
         </div>
-        <div className="flex flex-col gap-3">
-          <h3 className="text-sm font-semibold">Vocabularies</h3>
-          <ul className="columns-2 gap-x-8 text-sm sm:columns-3 lg:columns-4">
-            {ontology.vocabularies.map((v) => (
-              <li key={v.id} className="flex justify-between gap-2 py-0.5 break-inside-avoid">
-                <Link to="/dossier/minetl/$slug" params={{ slug: vocabularyPage(v.urn_id) }} className="truncate underline-offset-4 hover:underline">{v.label}</Link>
-                <span className="tabular-nums text-muted-foreground">{v.terms}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
       </Section>
 
-      <Section id="datasets" title="Datasets and tables" lead="Raw tables hold what was served; materialised tables are rebuilt from raw through the ontology. Nothing is published until slice 1 passes its gate.">
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Dataset</TableHead>
-                <TableHead>Kind</TableHead>
-                <TableHead className="max-md:hidden">Holds</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {catalog.datasets.map((d) => (
-                <TableRow key={d.repo}>
-                  <TableCell className="whitespace-normal">
-                    <Link to="/dossier/minetl/$slug" params={{ slug: page(d.urn) }} className="font-mono text-sm underline-offset-4 hover:underline">{d.repo}</Link>
-                  </TableCell>
-                  <TableCell><Badge variant={d.kind === 'raw' ? 'outline' : 'secondary'}>{d.kind}</Badge></TableCell>
-                  <TableCell className="max-w-md whitespace-normal text-muted-foreground max-md:hidden">{d.holds}</TableCell>
-                  <TableCell><StatusLabel status={d.status} /></TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+      <Section id="datasets" title="Get the data" lead={<>Two datasets on Hugging Face, free to use. The first <Explain term="edition">edition</Explain> is being prepared.</>}>
+        <div className="grid gap-4 md:grid-cols-2">
+          {catalog.datasets.map((d) => (
+            <ElementCard
+              key={d.repo}
+              kind="dataset"
+              eyebrow={d.kind === 'raw' ? 'Dataset · every source' : 'Dataset · one record per site'}
+              title={d.repo}
+              what={d.kind === 'raw' ? 'Each source as published, and the same records translated into the model.' : 'The registry: one record per mine site across all sources, with permanent ids.'}
+              figures={[{ value: <StatusLabel status={d.status} className="text-base font-medium" />, label: 'status' }, { value: fmt(catalog.tables.filter((t) => `urn:minetl:dataset:${t.dataset}` === d.urn).length), label: 'tables' }]}
+              slug={page(d.urn)}
+              action="See what it holds"
+            />
+          ))}
         </div>
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Table</TableHead>
-                <TableHead>Kind</TableHead>
-                <TableHead className="text-right max-sm:hidden">Columns</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shownTables.map((t) => (
-                <TableRow key={t.id}>
-                  <TableCell className="whitespace-normal">
-                    <Link to="/dossier/minetl/$slug" params={{ slug: page(t.urn) }} className="font-mono text-sm break-all underline-offset-4 hover:underline">{t.id}</Link>
-                  </TableCell>
-                  <TableCell><Badge variant={t.kind === 'raw' ? 'outline' : 'secondary'}>{t.kind}</Badge></TableCell>
-                  <TableCell className="text-right tabular-nums max-sm:hidden">{t.columns}</TableCell>
-                  <TableCell><StatusLabel status={t.status} /></TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Each source has a raw table, <code className="font-mono">sources/…/source</code>, and one or more materialised ones, <code className="font-mono">sources/…/harmonised</code>: {sourceTables} in all, listed on each source's page.
-        </p>
       </Section>
     </PageShell>
   )
 }
 
-function Figure({ value, label, note }: { value: string; label: string; note: string }) {
+function Step({ n, kind, title, text }: { n: number; kind: keyof typeof KIND; title: string; text: ReactNode }) {
+  const { icon: Icon, color } = KIND[kind]
   return (
-    <div className="flex flex-col gap-1">
-      <dt className="sr-only">{label}</dt>
-      <dd className="flex items-baseline gap-2">
-        <span className="text-3xl font-semibold tabular-nums tracking-tight">{value}</span>
-        <span className="text-sm">{label}</span>
-      </dd>
-      <dd className="text-sm text-muted-foreground">{note}</dd>
-    </div>
+    <Card>
+      <CardHeader className="gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-xl text-white" style={{ background: color }}><Icon className="size-5" aria-hidden /></span>
+          <span className="text-sm font-medium text-muted-foreground">Step {n}</span>
+        </div>
+        <CardTitle className="text-xl">{title}</CardTitle>
+        <CardDescription className="text-base text-pretty">{text}</CardDescription>
+      </CardHeader>
+    </Card>
   )
 }

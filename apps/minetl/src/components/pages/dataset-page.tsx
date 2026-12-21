@@ -38,7 +38,8 @@ export function DatasetPage({ d }: { d: DatasetDoc }) {
   return (
     <PageShell>
       <PageHeader
-        crumbs={[{ label: 'minetl', to: '/dossier/minetl' }, { label: 'Datasets', to: '/dossier/minetl', hash: 'datasets' }, { label: d.repo }]}
+        kind="dataset"
+        crumbs={[{ label: 'Datasets', hash: 'datasets' }, { label: d.title }]}
         title={d.title}
         urn={d.urn}
         aside={

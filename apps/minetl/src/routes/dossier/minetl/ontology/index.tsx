@@ -25,14 +25,14 @@ function OntologyPage() {
   const attributes = o.entities.reduce((n, e) => n + e.attributes.length, 0)
   return (
     <PageShell>
-      <PageHeader crumbs={[{ label: 'minetl', to: '/dossier/minetl' }, { label: 'Ontology' }]} title="Ontology">
-        <p className="max-w-3xl text-lg text-muted-foreground">
-          The universe of discourse every source is mapped onto: what a mine site is, what can be said about it, and the controlled words for saying it. Each value records how it was known: {Object.entries(o.provenance).map(([k, v], i, all) => <span key={k}>{i ? (i === all.length - 1 ? ' or ' : ', ') : ''}<span className="font-mono text-foreground">{k}</span> ({v})</span>)}.
+      <PageHeader kind="ontology" eyebrow="The model" crumbs={[{ label: 'Model' }]} title="One model for every mine site">
+        <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
+          Every source, whoever publishes it, is mapped onto the same {o.entities.length} entities and {attributes} fields. Explore how they connect.
         </p>
-        <Facts items={[['Entities', o.entities.length], ['Attributes', attributes], ['Relations', o.relations.length], ['Vocabularies', o.vocabularies.length], ['Checks and rules', o.checks.length + o.rules.length]]} />
+        <Facts items={[['Entities', o.entities.length], ['Fields', attributes], ['Relations', o.relations.length], ['Vocabularies', o.vocabularies.length]]} />
       </PageHeader>
 
-      <section className="flex flex-col gap-4" aria-label="Graph">
+      <section className="flex flex-col gap-4" aria-label="Diagram">
         <ToggleGroup
           type="multiple"
           variant="outline"
@@ -49,7 +49,7 @@ function OntologyPage() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <div className="h-[34rem] overflow-hidden rounded-lg border bg-muted/30 md:h-[40rem]">
+        <div className="h-[36rem] overflow-hidden rounded-xl border bg-muted/30 shadow-sm md:h-[46rem]">
           <ClientOnly fallback={<GraphPlaceholder />}>
             <Suspense fallback={<GraphPlaceholder />}>
               <OntologyGraph ontology={o} families={families} />
@@ -58,7 +58,7 @@ function OntologyPage() {
         </div>
       </section>
 
-      <Section id="reference" title="Reference" lead="Every attribute of every entity: its type, how many values it may have, its vocabulary or unit, the checks and rules that apply, and the provenance it may carry.">
+      <Section id="reference" title="Every field, in full" lead={<>Each field with its type, how many values it takes, its vocabulary or unit and the checks that apply. Every value records how it was known: {Object.entries(o.provenance).map(([k, v], i, all) => <span key={k}>{i ? (i === all.length - 1 ? ' or ' : ', ') : ''}<span className="font-mono text-foreground">{k}</span> ({v})</span>)}.</>}>
         <OntologyReference ontology={o} families={families} />
       </Section>
 
@@ -110,7 +110,7 @@ function GraphPlaceholder() {
   return (
     <div className="flex size-full flex-col items-center justify-center gap-3 p-6 text-sm text-muted-foreground">
       <Skeleton className="h-16 w-64" />
-      <span>The graph needs JavaScript; the reference below has everything it shows.</span>
+      <span>The diagram needs JavaScript; every field is listed in full below.</span>
     </div>
   )
 }

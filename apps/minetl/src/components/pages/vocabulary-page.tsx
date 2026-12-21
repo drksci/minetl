@@ -50,7 +50,7 @@ export function VocabularyPage({ v }: { v: Vocabulary }) {
   const groups = new Set(v.terms.map((t) => t.group).filter(Boolean))
   return (
     <PageShell>
-      <PageHeader crumbs={[{ label: 'minetl', to: '/dossier/minetl' }, { label: 'Ontology', to: '/dossier/minetl/ontology' }, { label: v.label }]} title={v.label} urn={`urn:minetl:vocabulary:${v.urn_id}`}>
+      <PageHeader kind="vocabulary" crumbs={[{ label: 'Model', ontology: true }, { label: v.label }]} title={v.label} urn={`urn:minetl:vocabulary:${v.urn_id}`}>
         {v.description ? <p className="max-w-2xl text-lg text-muted-foreground">{v.description}</p> : null}
         <Facts
           items={[

@@ -12,7 +12,9 @@ export function TermPage({ doc: { term, vocabulary } }: { doc: TermDoc }) {
   return (
     <PageShell>
       <PageHeader
-        crumbs={[{ label: 'minetl', to: '/dossier/minetl' }, { label: 'Ontology', to: '/dossier/minetl/ontology' }, { label: vocabulary.label, to: `/dossier/minetl/${vocabularySlug}` }, { label: term.label }]}
+        kind="term"
+        eyebrow={`Term · ${vocabulary.label}`}
+        crumbs={[{ label: 'Model', ontology: true }, { label: vocabulary.label, slug: vocabularySlug }, { label: term.label }]}
         title={term.label}
         urn={urn}
       >

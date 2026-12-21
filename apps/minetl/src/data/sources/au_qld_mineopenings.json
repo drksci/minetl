@@ -34,6 +34,7 @@
   "rows": [
    {
     "target": "site_native_ref",
+    "label": "site native ref",
     "from": "minocc_id",
     "op": "copy",
     "detail": "null 0",
@@ -44,6 +45,7 @@
    },
    {
     "target": "feature_type_raw",
+    "label": "feature type raw",
     "from": "feature_type",
     "op": "copy",
     "detail": null,
@@ -54,6 +56,7 @@
    },
    {
     "target": "feature_type",
+    "label": "feature type",
     "from": "feature_type",
     "op": "map",
     "detail": "map feature_type",
@@ -64,6 +67,7 @@
    },
    {
     "target": "condition_raw",
+    "label": "condition raw",
     "from": "rem_status",
     "op": "copy",
     "detail": null,
@@ -74,6 +78,7 @@
    },
    {
     "target": "remediation_status",
+    "label": "remediation status",
     "from": "rem_status",
     "op": "map",
     "detail": "map remediation_status",
@@ -84,6 +89,7 @@
    },
    {
     "target": "lon",
+    "label": "lon",
     "from": "_lon",
     "op": "copy",
     "detail": null,
@@ -94,6 +100,7 @@
    },
    {
     "target": "lat",
+    "label": "lat",
     "from": "_lat",
     "op": "copy",
     "detail": null,
@@ -104,6 +111,7 @@
    },
    {
     "target": "coord_crs_src",
+    "label": "coord crs src",
     "from": null,
     "op": "constant",
     "detail": "EPSG:4283",
@@ -137,5 +145,7 @@
   "raw": null,
   "harmonised": null
  },
- "sample": null
+ "sample": null,
+ "harmonised": null,
+ "map": null
 }

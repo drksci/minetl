@@ -38,7 +38,7 @@ export const DatabaseSchemaNodeBody = ({
 }: DatabaseSchemaNodeBodyProps) => {
   return (
     <BaseNodeContent className="p-0">
-      <table className="border-spacing-10 overflow-visible">
+      <table className="w-full border-spacing-10 overflow-visible">
         <TableBody>{children}</TableBody>
       </table>
     </BaseNodeContent>
