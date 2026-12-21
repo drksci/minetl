@@ -1,0 +1,36 @@
+# Source catalogue for CH - enrichment sources (status: planned; surveyed 2026-12-21).
+# id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
+# verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
+# link_only: true entries must not be copied or redistributed; terms forbid or are unread.
+ch_alti3d:
+  title: "swissALTI3D"
+  publisher: "swisstopo"
+  country: CH
+  url: https://www.swisstopo.admin.ch/de/geodata/height/alti3d.html
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Open terrain model."
+ch_e_newspaperarchives:
+  title: "e-newspaperarchives.ch"
+  publisher: "Swiss National Library"
+  country: CH
+  url: https://www.e-newspaperarchives.ch/
+  kind: other
+  licence: "unknown"
+  redistribute: no
+  cadence: irregular
+  language: de
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Link only. Not verified: plain request returned 403; access ladder (D83) not yet tried."
+  link_only: true

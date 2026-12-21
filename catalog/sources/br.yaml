@@ -1,0 +1,49 @@
+# primary mine-site sources for BR (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+br_sgb_geosgb:
+  title: "GeoSGB geological and mineral data"
+  publisher: "Servico Geologico do Brasil (SGB/CPRM)"
+  country: BR
+  url: https://geosgb.sgb.gov.br/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: pt
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mineral occurrences (GEOBANK), geology, services"
+br_sgb_rigeo:
+  title: "RIGeo geoscience repository"
+  publisher: "Servico Geologico do Brasil"
+  country: BR
+  url: https://rigeo.sgb.gov.br/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: pt
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Repository of reports and datasets"
+br_anm_sigmine:
+  title: "SIGMINE mining rights geodata"
+  publisher: "Agencia Nacional de Mineracao"
+  country: BR
+  url: https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacoes-geograficas-da-mineracao-sigmine
+  kind: html
+  licence: "CC-BY-4.0 (dados.gov.br default; confirm)"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  redistribute: unclear
+  cadence: unknown
+  language: pt
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mining titles; also applies as tenure source"

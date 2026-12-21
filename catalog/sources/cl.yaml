@@ -1,0 +1,46 @@
+# primary mine-site sources for CL (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+cl_sernageomin_faenas:
+  title: "Catastro de depositos de relaves y faenas mineras abandonadas y paralizadas"
+  publisher: "SERNAGEOMIN"
+  country: CL
+  url: https://www.sernageomin.cl/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Tailings and abandoned/paralysed mine inventory; public data page"
+cl_sernageomin_ide:
+  title: "Sernageomin geoportal / IDE Chile"
+  publisher: "SERNAGEOMIN"
+  country: CL
+  url: https://geoportal.sernageomin.cl/
+  kind: arcgis
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: false
+  note: "Geoportal with mining layers; not verified: plain request failed (curl exit 6: no response, DNS or TLS)"
+cl_sernageomin_pasivos:
+  title: "Chile mining environmental liabilities (pasivos ambientales)"
+  publisher: "SERNAGEOMIN"
+  country: CL
+  url: https://www.sernageomin.cl/pasivos-ambientales-mineros/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: false
+  note: "Inventory of abandoned mine sites; not verified: plain request returned HTTP 404"

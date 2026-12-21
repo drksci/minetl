@@ -1,0 +1,19 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+kg_geology_data:
+  title: Kyrgyz geology agency
+  publisher: State Agency of Geology
+  country: KG
+  url: "https://geology.kg/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: ru
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: Landing page only; no dataset URL located.

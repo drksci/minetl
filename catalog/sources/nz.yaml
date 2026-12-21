@@ -1,0 +1,64 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+nz_gns_germ:
+  title: Geological Resource Map of New Zealand (GERM)
+  publisher: GNS Science
+  country: NZ
+  url: "https://catalogue.data.govt.nz/dataset/new-zealand-geological-resource-map-germ"
+  kind: arcgis
+  licence: "GNS Science terms (personal, non-exclusive licence)"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Inventory of mineral, aggregate, coal and other occurrences. Terms read via search only; likely restrictive, confirm at the GNS page."
+nz_gns_data_portal:
+  title: GNS Science data portal
+  publisher: GNS Science
+  country: NZ
+  url: "https://data.gns.cri.nz/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Entry point for GERM, QMap and other geological layers."
+nz_nzpam_permits:
+  title: "NZP&M permits and minerals data (geodata portal)"
+  publisher: "New Zealand Petroleum & Minerals"
+  country: NZ
+  url: "https://geodata.nzpam.govt.nz/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Permit boundaries and mining activity layers; terms to be read.
+nz_doc_abandoned_mines:
+  title: DOC open data (historic and abandoned mine features on conservation land)
+  publisher: Department of Conservation
+  country: NZ
+  url: "https://data-doc.opendata.arcgis.com/"
+  kind: arcgis
+  licence: "CC-BY-4.0 (DOC open data, to confirm per layer)"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Search the hub for mine and historic-place layers.

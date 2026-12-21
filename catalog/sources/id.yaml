@@ -1,0 +1,34 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+id_esdm_geoportal:
+  title: ESDM One Map / Geoportal (mining business areas)
+  publisher: Ministry of Energy and Mineral Resources
+  country: ID
+  url: "https://geoportal.esdm.go.id/"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mining permit and geology layers.
+id_modi_minerba:
+  title: MODI Minerba (mining permit information)
+  publisher: Ministry of Energy and Mineral Resources
+  country: ID
+  url: "https://modi.esdm.go.id/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: id
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Permit register, some coordinates."

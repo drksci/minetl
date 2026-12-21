@@ -1,0 +1,50 @@
+# enrichment subsources (documents, plans, imagery, terrain, tenure, history, hazards) for BR (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+br_hemeroteca:
+  title: "Hemeroteca Digital Brasileira"
+  publisher: "Fundacao Biblioteca Nacional"
+  country: BR
+  url: https://bndigital.bn.gov.br/hemeroteca-digital/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: pt
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Historic newspapers, Minas Gerais gold mining coverage; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  link_only: true
+br_inpe_topodata:
+  title: "TOPODATA DEM"
+  publisher: "INPE"
+  country: BR
+  url: http://www.dsr.inpe.br/topodata/
+  kind: cog
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: pt
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: false
+  note: "30 m SRTM-based national DEM; not verified: plain request failed (curl exit 6: no response, DNS or TLS)"
+br_anm_sigmine_t:
+  title: "SIGMINE tenure polygons"
+  publisher: "Agencia Nacional de Mineracao"
+  country: BR
+  url: https://dados.gov.br/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: pt
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "See br_anm_sigmine primary; duplicate for tenure stream"

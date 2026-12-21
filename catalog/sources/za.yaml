@@ -1,0 +1,50 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+za_cgs_mineral_resources:
+  title: RSA mineral resources (metallogenic commodity points and mineral lines)
+  publisher: Council for Geoscience
+  country: ZA
+  url: "https://maps.geoscience.org.za/hosting/rest/services"
+  kind: arcgis
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "ArcGIS service RSA_MINERAL_RESOURCE_V2_MIL1 seen in search results (layers 5 and 6); data requests via data@geoscience.org.za."
+za_sanbi_active_abandoned_mines:
+  title: Active and abandoned mines 2012 (SANBI BGIS)
+  publisher: SANBI (data from Council for Geoscience)
+  country: ZA
+  url: "https://bgismaps.sanbi.org/server/rest/services/BGIS_Projects/2012ActiveAndAbandonedMines/MapServer"
+  kind: arcgis
+  size: "8,176 records"
+  licence: unknown
+  redistribute: unclear
+  cadence: one-off (2012)
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: "About 8,176 mineral records per the service description; copyright Council for Geoscience; service Abandoned mines are the target of this atlas."
+za_dmre_samad:
+  title: DMRE SAMAD abandoned mines
+  publisher: Department of Mineral Resources and Energy
+  country: ZA
+  url: "https://www.dmre.gov.za/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Ownerless/derelict mines inventory is reported by DMRE; no machine-readable source found.

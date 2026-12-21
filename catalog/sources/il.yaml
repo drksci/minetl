@@ -1,0 +1,19 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+il_gsi_data:
+  title: Geological Survey of Israel
+  publisher: Geological Survey of Israel
+  country: IL
+  url: "https://www.gsi.gov.il/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Quarry and mineral data.

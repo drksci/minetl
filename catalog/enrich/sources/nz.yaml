@@ -1,0 +1,133 @@
+# Enrichment subsources (planned): catalog/enrich/sources/<iso2>.yaml; xx = global.
+# role: enrichment; stream is one of documents|plans|imagery|terrain|tenure|history|hazards.
+# verified: true only after a plain request succeeded on 2026-12-21. link_only: true = terms forbid copying.
+
+nz_linz_data_service:
+  title: "LINZ Data Service (elevation, aerial imagery, historic survey index)"
+  publisher: Land Information New Zealand
+  country: NZ
+  url: "https://data.linz.govt.nz/"
+  kind: api
+  licence: CC-BY-4.0
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Lidar-derived DEMs, aerial imagery (also on AWS open data) and historic aerial photo survey index."
+nz_retrolens:
+  title: Retrolens historical aerial photography
+  publisher: LINZ / Land Information NZ with Crown Aerial Surveys
+  country: NZ
+  url: "https://retrolens.nz/"
+  kind: html
+  licence: CC-BY-4.0 (to confirm per image)
+  redistribute: unclear
+  cadence: one-off
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Scanned 1936-2005 aerial photos; mine-site timeline value high. Check licence on the site.
+nz_paperspast:
+  title: Papers Past historic newspapers
+  publisher: National Library of New Zealand
+  country: NZ
+  url: "https://paperspast.natlib.govt.nz/"
+  kind: html
+  licence: Per title (see site)
+  redistribute: unclear
+  cadence: one-off
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Newspapers to 1989; API via DigitalNZ. Mining-era coverage excellent.
+nz_natlib:
+  title: National Library NZ / DigitalNZ
+  publisher: National Library of New Zealand
+  country: NZ
+  url: "https://natlib.govt.nz/"
+  kind: api
+  licence: Per item
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mining reports (AJHR appendices), plans and photographs."
+nz_archives:
+  title: Archives New Zealand
+  publisher: Archives NZ
+  country: NZ
+  url: "https://www.archives.govt.nz/"
+  kind: html
+  licence: Per item
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mines Department plans and files.
+nz_heritage_list:
+  title: Heritage New Zealand List
+  publisher: Heritage New Zealand Pouhere Taonga
+  country: NZ
+  url: "https://www.heritage.org.nz/the-list"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Listed mining sites.
+nz_gns_geology:
+  title: GNS QMap / geology data
+  publisher: GNS Science
+  country: NZ
+  url: "https://data.gns.cri.nz/geology/"
+  kind: arcgis
+  licence: CC-BY-4.0 (to confirm)
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Geology and hazard overlays.
+nz_doc_arcgis:
+  title: DOC open data hub
+  publisher: Department of Conservation
+  country: NZ
+  url: "https://doc-deptconservation.opendata.arcgis.com/"
+  kind: arcgis
+  licence: CC-BY-4.0 (to confirm)
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Conservation land boundaries for mine tenure context.

@@ -1,0 +1,34 @@
+# Source catalogue for LV - primary sources (status: planned; surveyed 2026-12-21).
+# id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
+# verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
+# link_only: true entries must not be copied or redistributed; terms forbid or are unread.
+lv_lvgmc:
+  title: "Latvian Environment, Geology and Meteorology Centre"
+  publisher: "LVGMC"
+  country: LV
+  url: https://www.lvgmc.lv/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: lv
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Geological data."
+lv_data_gov:
+  title: "data.gov.lv"
+  publisher: "Latvian government"
+  country: LV
+  url: https://data.gov.lv/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: lv
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Search for datasets."

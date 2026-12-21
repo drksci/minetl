@@ -1,0 +1,50 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+in_gsi_bhukosh:
+  title: Bhukosh GSI geoscientific data portal
+  publisher: Geological Survey of India
+  country: IN
+  url: "https://bhukosh.gsi.gov.in/"
+  kind: html
+  licence: GSI Data Dissemination Policy 2019 (Annexure III licence)
+  redistribute: no
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: "Registration and terms acceptance needed to download; never log in, so link only."
+  link_only: true
+in_gsi_nggp:
+  title: Geological Survey of India
+  publisher: Geological Survey of India
+  country: IN
+  url: "https://www.gsi.gov.in/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mineral occurrence maps; see Bhukosh.
+in_ibm_data:
+  title: Indian Bureau of Mines
+  publisher: Indian Bureau of Mines
+  country: IN
+  url: "https://ibm.gov.in/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mining lease and mine register data (Indian Minerals Yearbook); machine-readable layer not found.

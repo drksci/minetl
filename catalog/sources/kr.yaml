@@ -1,0 +1,49 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+kr_kigam_data:
+  title: KIGAM geoscience data
+  publisher: Korea Institute of Geoscience and Mineral Resources
+  country: KR
+  url: "https://www.kigam.re.kr/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: ko
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mineral deposit and abandoned mine data held by KIGAM.
+kr_mireco_abandoned_mines:
+  title: MIRECO abandoned mine data
+  publisher: Korea Mine Rehabilitation and Mineral Resources Corporation
+  country: KR
+  url: "https://www.mireco.or.kr/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: ko
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Abandoned mine inventory Likely also on data.go.kr.
+kr_data_go_kr:
+  title: data.go.kr public data portal (mine datasets)
+  publisher: Government of Korea
+  country: KR
+  url: "https://www.data.go.kr/"
+  kind: api
+  licence: KOGL / per dataset
+  redistribute: unclear
+  cadence: continuous
+  language: ko
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Search for 폐광산 (abandoned mine) datasets.

@@ -1,0 +1,51 @@
+# enrichment subsources (documents, plans, imagery, terrain, tenure, history, hazards) for MX (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+mx_inegi_cem:
+  title: "Continuo de Elevaciones Mexicano"
+  publisher: "INEGI"
+  country: MX
+  url: https://www.inegi.org.mx/temas/relieve/continental/
+  kind: cog
+  licence: "Libre uso de datos INEGI"
+  licence_url: https://www.inegi.org.mx/inegi/terminos.html
+  redistribute: yes
+  cadence: unknown
+  language: es
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "National DEM 15 m"
+mx_sgm_catalog:
+  title: "Mexico Servicio Geologico Mexicano publication catalogue"
+  publisher: "Servicio Geologico Mexicano"
+  country: MX
+  url: https://www.sgm.gob.mx/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Technical reports and monographs"
+mx_economia_cmin:
+  title: "Mexico mining cadastre (Catastro Minero / SIAM)"
+  publisher: "Secretaria de Economia"
+  country: MX
+  url: https://www.gob.mx/economia
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: false
+  note: "Mining concessions public registry; not verified: plain request returned HTTP 404"
