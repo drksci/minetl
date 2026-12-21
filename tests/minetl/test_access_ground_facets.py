@@ -138,7 +138,7 @@ def site_land() -> pa.Table:
     )
     heritage = pa.Table.from_pydict(
         {"site_id": ["designated", "bush"], "record_id": ["600123", "600124"], "title": ["A Mine Heritage Place", "Weak"],
-         "url": ["https://example.org/h/600123", None], "source_id": ["au_qld_heritage_register"] * 2, "link_level": ["site", "region"]}
+         "url": ["https://example.org/h/600123", None], "source_id": ["au_qld_heritage_register"] * 2, "link_level": ["field", "region"]}
     )  # fmt: skip
     inputs = {
         "sites": sites, "tenements": boxes, "protected": protected, "fossicking_areas": areas, "designated": designated,
@@ -177,7 +177,7 @@ def test_site_land_rows_name_the_layer_class_status_and_snapshot() -> None:
     assert not [r for r in rows if r["site_id"] in ("bush", "unlocated") and r["layer"] != "heritage_place"]
     heritage = [r for r in rows if r["layer"] == "heritage_place"]
     assert [(r["site_id"], r["area_id"], r["status"]) for r in heritage] == [("designated", "600123", "listed")], (
-        "a region-level link is not published"
+        "a region-level link is not published; a field-level one is"
     )
 
 

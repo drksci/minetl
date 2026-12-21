@@ -2,7 +2,7 @@
 # that covers it, one row each, with the source and the date of its snapshot. Nothing is decided here (`site_access`
 # decides). A tenement holder is published only when it is a company (a holder that could name a person is null); a
 # heritage place has no position in the register, so it appears only where `discovery/heritage_links` names it for the
-# site, and nothing is drawn.
+# site (a match by name or title, not by position), and nothing is drawn.
 id: site_land
 group: access
 version: "1"
@@ -22,7 +22,7 @@ executors:
     params:
       records: heritage
       columns: {site_id: site_id, area_id: record_id, name: title, url: url, source_id: source_id}
-      drop_when: {link_level: [group, field, region]}
+      drop_when: {link_level: [region]}  # a field-level link is a name or title match, not a position
       constants: {layer: heritage_place, class: heritage_register, status: listed, holder: null, date_from: null, date_to: null, retrieved: "2026-12-22"}
   - kind: gis
     name: overlay

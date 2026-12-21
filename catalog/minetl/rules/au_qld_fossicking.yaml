@@ -55,7 +55,7 @@ rules:
   - id: heritage_place
     cite: "Fossicking Regulation 2019 (Qld) s 10(1)(f)"
     when: {heritage: {exists: true}}
-    sentence: "A Queensland Heritage Register place is linked to this site ({heritage_names}). A fossicker must not interfere with a site of cultural heritage significance (Regulation s 10(1)(f))."
+    sentence: "A Queensland Heritage Register place matching this site by name or title is linked to it ({heritage_names}); the register gives no position. A fossicker must not interfere with a site of cultural heritage significance (Regulation s 10(1)(f))."
   - id: land_not_decided
     cite: "Fossicking Act 1994 (Qld) s 26(1), s 27(1)(a)"
     when: {deciding: {exists: false}}
