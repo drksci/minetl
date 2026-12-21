@@ -1400,7 +1400,6 @@ au_nat_states:
   title: "ABS ASGS 2021 states and territories"
   publisher: Australian Bureau of Statistics
   country: AU
-  admin1: AU
   priority: 50
   role: enrichment
   kind: arcgis
