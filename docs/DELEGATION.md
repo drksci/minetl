@@ -7,6 +7,12 @@ The lead reviews at each gate against the acceptance tests before the next task 
 
 ## Tiers
 
+> **Rule from 2026-12-21 (D154), over the tables below.** Implementation tasks default to **Sonnet 5.5**.
+> **Haiku 5.5** does mechanical bulk edits. **Opus 5.5 orchestrates**: briefs, integration, review and
+> cross-cutting judgement; it takes a coding task only when the task is cross-cutting or a Sonnet attempt
+> failed. Fable only for design passes the owner asks for. Where a row or a brief below gives plain coding
+> to Opus or Fable, read Sonnet 5.5 with an Opus-written brief and an Opus review.
+
 | Tier | Use for | Why |
 |---|---|---|
 | Sonnet | Work with a worked example to copy and tests that decide pass/fail: fetch kinds, new sources, UI screens, workflows | The contract tests catch most mistakes; the remaining risk is judgement on status maps, which the gate reviews |
@@ -895,6 +901,16 @@ self-hosted runner workflow that calls it. Done when: a new edition is deployed 
 with the git-built site, then to production; a second run with no new edition makes one conditional
 request and stops; a `held` edition is refused; no Cloudflare secret exists on Hugging Face.
 
+**Architecture and location (D155).** Read `docs/minetl/ARCHITECTURE.md` before any brief below; it governs.
+Code goes in `src/minetl/` and `catalog/minetl/`; wherever a brief names `src/ama/…` as a file to create
+or change, the file is created under `src/minetl/` instead and `src/ama` is not edited. `minetl` imports
+from `ama` only what `minetl/core/_reuse.py` lists. S1.1 is replaced by **MT0**: the package skeleton,
+`core/`, the import-graph test, `catalog/minetl/publish.yaml` with the ids, the naming test, pytest
+markers and the suite time; done when the diff touches nothing under `src/ama`, `data/` or `site/`.
+`claude/hf-store` and `claude/sources-robust` are ported by S1.3, S1.5, S1.2 and slice 5 as BACKLOG.md's
+audit says, not merged. Cards (S1.3, S1.6): the architecture's section 12 (D156): generated, with build
+block, data version, changelog and deterministic SVG visuals.
+
 **Scope: minetl only (D153).** Every brief below builds the independent data product `drksci/minetl`.
 Where a brief says to switch the AMA site build to a Hub edition, to remove `data/` from git, to move or
 rename the bucket `ama-evidence`, or to change the existing explorer or `site/`: that part is **not
@@ -902,11 +918,16 @@ done**; it waits for the integration design. `ama-evidence` and `ama-slice-test`
 the four staged Queensland sources still read from `ama-evidence` until `minetl-ops/staged` replaces it.
 LG1 applies to minetl's published tables, not to the existing explorer or committed data.
 
-**MN1, the minetl page (D152).** Read SPEC-DEPLOY section 8. With S1.6; Sonnet medium; small. The build
-script takes `--base`; a static `/dossier/minetl` generated from the edition's manifests: status of every
-source, dataset cards for `drksci/minetl` and `minetl-sources`, table cards for `au_qld_minocc`; its own Worker
-and route, deployed by `ama deploy minetl` with local `wrangler`; the Hub cards link to it. Nothing else
-on minetl yet. The explorer and the existing `/dossier-ama…` pages are not touched.
+**S1.6 with MN1, the minetl Worker (D152, D157, D158).** Read `docs/minetl/ARCHITECTURE.md` sections 11 and
+12 and `docs/minetl/IDENTIFIERS.md`. Sonnet 5.5; Opus reviews caching and the webhook. `apps/minetl/`: one
+Worker, `drksci-minetl`, route `drksci.com/dossier/minetl*`. It resolves a permalink to a URN, reads the
+current commit, the edition manifest and `cards/<urn>.json` from the Hub, renders, and caches by commit;
+JSON and images only, never Parquet. Five-minute lookup of the current commit, stale-while-revalidate,
+`/hooks/hub` checked against a secret, `/urn/<urn>` answering 301. Slice 1 pages: status, the two dataset
+cards, the table cards of `au_qld_minocc`. Deployed with local `wrangler`, on code change only. Done when:
+a contract test holds the page and the README to the same card-data fields; a new edition appears with no
+deploy; with the Hub unreachable the last render is served with a stale banner; it runs on the free plan.
+The existing explorer and `/dossier-ama…` pages are not touched.
 
 **Facets (D151).** Read SPEC-PIPELINE section 24. EN1 builds `src/ama/facets/runner.py` and the schema of
 `catalog/facets/*.yaml` (a Pydantic model), with the two worked facets, a DAG test and the rename of the

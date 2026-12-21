@@ -205,9 +205,10 @@ Share and old `#/site/` links to the site page; the data section); **slice 3 bui
 
 ## Backlog: specified, parked, not started
 
-The pipeline, estate, enrichment and modelling work designed on 2026-12-21 has its own prioritised
-backlog, in milestones M-A to M-F: [docs/BACKLOG.md](docs/BACKLOG.md) (D144). It replaces the rows H2,
-Q1, DS, IM1 to IM4, T9, T10 and T11 below where they overlap.
+**minetl**, the independent data product designed on 2026-12-21 (pipeline, Hugging Face estate, enrichment,
+modelling), has its own architecture and backlog: [docs/minetl/ARCHITECTURE.md](docs/minetl/ARCHITECTURE.md)
+and [docs/BACKLOG.md](docs/BACKLOG.md) (D153, D155). It does not change AMA; where the rows H2, Q1, DS, IM1 to
+IM4, T9, T10 and T11 below overlap, minetl does that work for its own estate.
 
 
 | Item | Tasks | Note |

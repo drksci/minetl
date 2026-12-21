@@ -278,36 +278,20 @@ application configuration.
 4. On the preview URL a `Range` request for a Parquet file returns 206.
 5. Screenshots at 1280 and 390 px in both themes, compared by eye with a drksci page.
 
-## 8. minetl: the data product's page at `drksci.com/dossier/minetl` (D152, 2026-12-21; proposed, not built)
+## 8. minetl: the data product's site at `drksci.com/dossier/minetl` (D152, D157, D158; proposed, not built)
 
-The owner: "the data product (everything in HF) goes under drksci.com/dossier/minetl, and we just
-show status and dataset / table cards there, facets etc."; then, narrowing: "leave drksci/minetl and
-minetl-sources datasets for now -- we're just working on this independent data layer / product, so only
-/dossier/minetl".
+Specified in [minetl/ARCHITECTURE.md](minetl/ARCHITECTURE.md) section 11 and
+[minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md); this section only records what concerns deployment.
 
-**minetl** is the product name of the pipeline and the Hugging Face estate, and the path of its
-page. It is not a repository name: the ids stay `drksci/minetl` and `drksci/minetl-sources` (D113).
+- One Worker, `drksci-minetl`, in `apps/minetl/`, on the route `drksci.com/dossier/minetl*` [U: not
+  dry-run]. It renders pages on request from Hugging Face and caches by repository commit; it holds
+  no data and is on the free plan.
+- Deployed with local `wrangler` from the owner's machine, only when its code changes. Its one
+  secret, the webhook secret, is set with `wrangler secret put` on that machine.
+- Routes are the permalinks of IDENTIFIERS.md: `/dossier/minetl/<kind, plural>/<id>[@<edition>]`,
+  the resolver `/urn/<urn>`, the webhook `/hooks/hub`, and later `/api`.
+- The nested path is an exception, for this product, to D63 and D69.
 
-| Route | Page | Built by |
-|---|---|---|
-| `/dossier/minetl` | status: latest edition, each source, each Job, badges | **MN1, with slice 1** |
-| `/dossier/minetl/datasets/<repo>` | a card per repository and bucket, raw or materialised (D149), with its Hub link | **MN1** for `drksci/minetl` and `minetl-sources`; each other with its repository |
-| `/dossier/minetl/tables/<repo>/<table>` | a table card: schema, rows, licence, kind, edition | **MN1** for `au_qld_minocc`; each other with its slice |
-| `/dossier/minetl/sources/<source_id>` | publisher, licence, cadence, status history | with each slice |
-| `/dossier/minetl/facets/<facet_id>` | a facet card (D151) | EN1 and each facet's task |
-| `/dossier/minetl/ontology/<vocabulary>` | vocabularies and attributes | ON1 |
-| `/dossier/minetl/licences`, `/costs`, `/progress` | licences, COSTS.md, the backlog | when a reader asks for them |
-
-**Mechanics.** A static-assets Worker of its own, the existing build script with the base path as a
-parameter (`--base /dossier/minetl`), pages generated from the edition's manifests and the catalogue
-at build, deployed on its own route by `ama deploy minetl` with local `wrangler` (D150). Route
-pattern `drksci.com/dossier/minetl*`, following the finding of 2026-12-14 that an exact route does
-not match a URL with a query string [U: not dry-run]. Every Hub card says "part of minetl" and links
-here; this page links to every repository and bucket.
-
-The nested path is an exception, for this one product, to D63 and D69's single hyphenated segment;
-it is the owner's own wording.
-
-**Out of scope for now (owner, 2026-12-21):** moving the explorer to `/dossier/stope` and the
-index and site pages to `/dossier/mines`, and any redirect of `/dossier-ama…` URLs. No design and no
+**Out of scope for now (owner, 2026-12-21):** moving the explorer to `/dossier/stope` and the index
+and site pages to `/dossier/mines`, and any redirect of `/dossier-ama…` URLs. No design and no
 backlog items. The existing explorer and pages stay where they are, untouched.

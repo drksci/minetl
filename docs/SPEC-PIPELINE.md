@@ -1,5 +1,18 @@
 # Pipeline, storage and enrichment
 
+> **Read [minetl/ARCHITECTURE.md](minetl/ARCHITECTURE.md) first (D155).** It is the single description of
+> minetl and it governs. This document is the detailed reference, written as the design grew, and is
+> overridden in these respects: (1) code lives in `src/minetl/` and `catalog/minetl/`, not in a reshaped
+> `src/ama/`; section 22.5's module moves and task S1.1 (PP1) do not happen; (2) nothing changes the AMA
+> site, explorer or `data/`: slice 20, PP9 and the site build from a Hub edition are not part of minetl;
+> (3) the site is the minetl page, deployed locally (section 14's note), and there is no deploy Job;
+> (4) routines, streams, derivations, the funnel and modelling products of sections 11 and 12 are facets
+> (section 24), and the abstractions are the seven of the architecture, not the ten of 22.1; (5) `is_legacy`
+> never exists in minetl, and LG1 is part of S1.4; (6) who implements what follows D154, whatever a
+> section says; (7) cards follow the architecture's section 12; (8) the site is a Worker reading the Hub on request (D157), so
+> nothing here about building or deploying a site per edition applies; (9) names, edition ids and store
+> addresses follow [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md) (D158), not `ama://` or timestamped edition ids. The order of work is BACKLOG.md.
+
 **Status:** design, 2026-12-21. Not built. Proposed successor to the pipeline and storage parts of
 [SPEC.md](SPEC.md) (sections 1 to 5, 8, 8.1, 11), to [SPEC-HF.md](SPEC-HF.md) sections 1, 2, 4 to 7,
 and to the scheduling parts of [SPEC-INGEST.md](SPEC-INGEST.md) section 12. Section 19 lists exactly
@@ -7,7 +20,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D153 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D159 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
