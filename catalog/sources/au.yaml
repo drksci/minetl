@@ -1404,6 +1404,9 @@ au_nat_states:
   role: enrichment
   kind: arcgis
   options: {page_size: 4}
+  admission:
+    min_in_bbox: 0.89
+    min_in_bbox_reason: "one of the ten features (Other Territories, with the external territories) lies outside the national box"
   url: https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/STE/MapServer/0
   native_id: state_code_2021
   crs: EPSG:4326
