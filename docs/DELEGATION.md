@@ -447,8 +447,8 @@ green; the handoff lists what ran, the counts, gold sizes, and anything that dis
 
 ## Pipeline, estate and enrichment (SPEC-PIPELINE): briefs
 
-Proposed by the pipeline design of 2026-12-21 (draft pull request `claude/pipeline-design`); awaiting the lead's review. The owner's answers of 2026-12-21 (D105 to D112) are folded in; three
-narrower questions remain in SPEC-PIPELINE section 17. Supersedes H1, H2, H3 and the L5 row
+Proposed by the pipeline design of 2026-12-21 (draft pull request `claude/pipeline-design`); awaiting the lead's review. The owner's answers of 2026-12-21 (D105 to D115) are folded in; no question
+is open. Supersedes H1, H2, H3 and the L5 row
 above. Model tiers are suggestions for the lead to set.
 
 Common to every brief: read `AGENTS.md`, `docs/SPEC-PIPELINE.md` and the sections named; branch
@@ -461,7 +461,8 @@ and take from, not to merge whole.
 
 Groups that can run at the same time (files are disjoint within a group): PP0 and PP1; then PP2 and PP5;
 then PP3, PP4 and ES1; then PP6; PP7; PP8; PP9; PP10. After PP7 and ES1: ES2, ES3 and EN1; after EN1: EN2,
-EN5, EN6 (needs ES3) and EN7; EN3 after EN2; EN4 after EN3; EN8 last. ON1 after PP3 and PP5, beside PP6; ES3
+EN5, EN6 (needs ES3) and EN7; EN3 after EN2; EN4 after EN3; EN8 last. NM1 after PP1, beside PP2 (it touches `acquire/` and the storage layer names, not the connectors); ON1
+after PP3 and PP5, beside PP6; ES3
 after ON1; ON2 after ON1 and EN6.
 
 | Id | One line | Depends on | Model |
@@ -474,11 +475,12 @@ after ON1; ON2 after ON1 and EN6.
 | PP5 | Publisher, gate, editions | PP1 | Sonnet medium; gate reviewed by Opus |
 | PP6 | Job entry point, state archive, `ops` commands, bootstrap workflow | PP3, PP5 | Sonnet medium |
 | PP7 | First public edition, verified | PP4, PP6, ES1 | lead runs; Sonnet medium assists |
-| PP8 | Schedule the Job; badge, status Discussion, automatic deploy | PP7; the owner's GitHub token | Sonnet medium |
+| PP8 | Schedule the Job; badge, status Discussion, the deploy Job | PP7 | Sonnet medium |
+| NM1 | The naming rule applied: `evidence` becomes `originals` in the public bucket `drksci/ama`; e-mail redaction dropped | PP1 | Sonnet medium; lead reviews |
 | PP9 | The site builds from the edition the Job names; `data/` leaves git; `sync.yml` retired | PP8 run twice | Sonnet medium; lead reviews |
 | PP10 | Registry resolution as one memoised component | PP9 | Sonnet medium |
 | ES1 | Estate standard: one card template, collection, Croissant and link checks | PP5 | Sonnet medium |
-| ES2 | Imagery out of git into `ama-rasters`, public and labelled | ES1 | Sonnet medium |
+| ES2 | Imagery out of git into `ama-imagery`, public and labelled | ES1 | Sonnet medium |
 | ES3 | Proposed vocabularies through the automated acceptance checks, then published | ON1 | Sonnet medium |
 | EN1 | Enrichment framework: app, budget, link-table shape, `site_items`, `dossiers` | PP7, ES1 | Opus high designs; Sonnet medium builds |
 | EN2 | Document indexes and linking, Queensland first; text coverage measured first | EN1 | Sonnet medium; lead reviews licences |
@@ -586,24 +588,51 @@ row count and sha256; `tests/test_data_contract.py` passes on a directory downlo
 viewer API reports every config valid; the cards render; and the reach test's result per host is in the
 handoff. A host that refuses the Job is recorded and goes to the owner then (D110); no workaround is built.
 
-### PP8. Schedule, status, automatic deploy (Sonnet, medium)
+### PP8. Schedule, status, the deploy Job (Sonnet, medium)
 
-Read SPEC-PIPELINE sections 8.4 and 14, D105 and D106. Needs the owner's fine-grained GitHub token
-(`drksci/ama` only, Actions: write) as the Job secret `GH_DEPLOY_TOKEN`. Files: `src/ama/job.py` (status
-files, badge, Discussion comment, the deploy call), `src/ama/hub/status.py` (new), `catalog/publish.yaml`
-(schedule), `.github/workflows/deploy.yml` (an `edition` input; the edition id written into the built
-site), `docs/COSTS.md`. Check the `workflow_dispatch` REST call and the Hub's Discussion calls against
-current documentation first. Done when: two consecutive scheduled runs have published or correctly
-published nothing; a run with a source forced to fail ends `degraded`, publishes the rest, comments on
-the "Pipeline status" Discussion and still deploys; a run forced to `failed` publishes only status, turns
-the badge red and starts no deploy; the handoff says whether the owner was in fact notified of the
-Discussion comment (if not, that goes back to the owner); the token appears in no log; the measured
-minutes and cost of each run are in `docs/COSTS.md`.
+Read SPEC-PIPELINE sections 8.4, 8.5 and 14, D105, D106 and D115. No GitHub token is used anywhere in a
+Job. Files: `src/ama/job.py` (status files, badge, Discussion comment, starting the deploy Job),
+`src/ama/deploy_job.py` (new: download bundle and edition, `ama.pages`, build `apps/web`, Worker deploy),
+`src/ama/hub/status.py` (new), `src/ama/ops.py` (`deploy <edition>`; the bundle gains `apps/web/`, `site/`
+and the Node lockfile), `catalog/publish.yaml` (schedule, the deploy Job's image and timeout),
+`.github/workflows/bootstrap.yml` (copies `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from Actions
+secrets into the deploy Job's secrets), `.github/workflows/deploy.yml` (reads `editions/current.json`;
+writes the edition id into the built site), `docs/COSTS.md`. Check `run_job` from inside a Job, the
+Hub's Discussion calls and the Worker deploy command against current documentation first; choose an
+image with Python and Node and pin it by digest. Done when: two consecutive scheduled runs have
+published or correctly published nothing; a run with a source forced to fail ends `degraded`, publishes
+the rest, comments on the "Pipeline status" Discussion and the deploy Job puts the new edition on the
+preview environment, then production; a run forced to `failed` publishes only status, turns the badge
+red and starts no deploy; a site built by the deploy Job and one built by `deploy.yml` from the same
+edition and commit are identical by a hash of the build output; the handoff gives the deploy Job's
+measured minutes, and says whether the owner was in fact notified of the Discussion comment; no secret
+appears in any log; costs are in `docs/COSTS.md`.
+
+### NM1. The naming rule applied (Sonnet, medium; lead reviews)
+
+Read D113 and SPEC-PIPELINE sections 2.1 and 6.1 (the rule's table is the specification; every other
+task creates its repositories, prefixes and Jobs by it). Two pull requests. **First, names and the
+redaction rule:** `catalog/storage.yaml` (layer `evidence` to `originals`), `src/ama/acquire/evidence.py`
+to `originals.py` and every use, `ama://evidence` to `ama://originals`, `.github/workflows/evidence.yml`
+to `originals.yml`, `catalog/publish.yaml` (repository and bucket ids, read from one place and never
+written in code), the documents; remove `redact_emails` from `fetch.py` (or its connector successor),
+from `catalog/sources/au.yaml` and from SPEC.md section 4, and `redacted_values` from the manifest.
+`licence_evidence` is not renamed. Add one test that every repository, bucket and Job id in
+`catalog/publish.yaml` matches a pattern of the rule. **Second, the bucket:** check first whether the Hub
+accepts a bucket with the id of an existing dataset, on a scratch pair `drksci/ama-test-names` (dataset
+and bucket), and delete both. If it does: `move_bucket("drksci/ama-evidence", "drksci/ama")`, copy
+every object from `raw/…` to `originals/…` inside the bucket, verify by listing old and new paths and
+comparing hash for every object, remove the old paths, make the bucket public. If it does not: the
+bucket is `drksci/ama-originals`, objects at its root, and the pull request says so and corrects
+section 6.1. Done when: object counts and hashes before and after are equal and reported;
+`au_vic_shafts` is rebuilt without redaction and the pull request states the one-time change (rows,
+fields and count of values affected, as aggregates); no test or document names an old id except the
+decision log and briefs of finished tasks.
 
 ### PP9. Consumers off git (Sonnet, medium; lead reviews)
 
-Read SPEC-PIPELINE section 14 and D106. No pin is committed: the build takes the edition id from the
-workflow's input, or from `editions/current.json` when run by hand. Files: `src/ama/pages.py` and the site build's data loading, `.github/workflows/deploy.yml`, `.github/workflows/ci.yml`, removal of
+Read SPEC-PIPELINE section 14 and D106. No pin is committed: `deploy.yml` (code changes) and the deploy Job (data changes, PP8) both build from
+`editions/current.json` or a named edition. Files: `src/ama/pages.py` and the site build's data loading, `.github/workflows/deploy.yml`, `.github/workflows/ci.yml`, removal of
 `.github/workflows/sync.yml` and `src/ama/fetch.py`, `git rm` of the data directories that leave git,
 `.gitignore`, `tests/fixtures/`. Done when: the site built from a named edition is byte-identical to
 the site built from the last git copy of the data, compared by a hash of `apps/web/public/`; the test
@@ -630,7 +659,7 @@ generated Croissant of `drksci/ama` has been read and what it says about licence
 and each of the three link forms of section 6.4 has been opened for one real `ama_id`, with the one that
 works written into the spec in place of "unverified".
 
-### ES2. Imagery to `ama-rasters` (Sonnet, medium)
+### ES2. Imagery to `ama-imagery` (Sonnet, medium)
 
 Read SPEC-IMAGERY section 4, SPEC-PIPELINE sections 6, 9 and 11.3, and D107: the repository is public,
 non-commercial items included.
@@ -677,8 +706,8 @@ Depends on EN2. Files: `src/ama/enrich/document.py`, `src/ama/enrich/text.py`, t
 under the gate and a byte budget; text by the order of section 11.5; the usability test; `pages`. Files
 that only a non-cloud address can fetch are queued for the evidence workflow, not fetched from the Job.
 Done when: Vulcan's three reports have `pages` rows with `text_origin` and the test's result; the run
-record gives bytes and requests per document; every item carries its licence class and evidence, and files of class `OPEN_FILE` are not copied to a
-public repository while question B of SPEC-PIPELINE section 17 is open.
+record gives bytes and requests per document; every item carries its licence class and evidence; report files with no stated licence are published
+with `licence: not stated` (D114).
 
 ### EN4. Our OCR (Opus designs the evaluation; Sonnet builds)
 

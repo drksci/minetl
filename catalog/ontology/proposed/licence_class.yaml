@@ -21,9 +21,9 @@ terms:
     note: public and labelled per row and on the card (owner, 2026-12-21; D107)
   OPEN_FILE:
     label: Released on open file, no licence stated
-    description: Statutory reports released by a regulator without an open licence (D55)
-    copy_public: false
-    note: open question B of docs/SPEC-PIPELINE.md section 17
+    description: Statutory reports released by a regulator without an open licence; the licence field reads `not stated`
+    copy_public: true
+    note: published like everything else (owner, 2026-12-21; D114, superseding D55)
   LINK_ONLY:
     label: Link only
     description: Only our own catalogue fields and the publisher's permalink are stored; never the text or the image

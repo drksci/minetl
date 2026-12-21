@@ -14,6 +14,12 @@ slice of section 9.
 
 ## 1. Repositories
 
+> **Proposed successor (2026-12-21, not built):** the names below are replaced by one naming rule
+> ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 6.1, D113): `ama-rasters` becomes `ama-imagery`,
+> `ama-work` becomes `ama-ops`, the evidence bucket becomes the public bucket `drksci/ama` (prefix
+> `originals/`), and `ama-restricted` is not created.
+
+
 All under the Hugging Face **user account `drksci`** (owner decision, D52; no
 organisation). Everything is created **private** and a
 repository is made public only when every source in it passes the licence gate

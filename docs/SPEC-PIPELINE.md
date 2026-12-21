@@ -4,9 +4,9 @@
 [SPEC.md](SPEC.md) (sections 1 to 5, 8, 8.1, 11), to [SPEC-HF.md](SPEC-HF.md) sections 1, 2, 4 to 7,
 and to the scheduling parts of [SPEC-INGEST.md](SPEC-INGEST.md) section 12. Section 19 lists exactly
 what it replaces. Until the tasks of section 15 merge, those documents describe what runs.
-The owner answered the first eight open questions on 2026-12-21; the answers are D105 to D112 and are
-folded in below (section 17 lists them).
-Decisions are D91 to D112 in [DECISIONS.md](DECISIONS.md); tasks are PP, ES, EN and ON in
+The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
+are folded in below (section 17 lists them). None is open.
+Decisions are D91 to D115 in [DECISIONS.md](DECISIONS.md); tasks are PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -20,15 +20,17 @@ served), `source` (those rows as a table, nothing changed), `harmonised` (one ca
 and links collated per site into a dossier). The words bronze, silver and gold are retired (D91).
 
 **Where data lives.** Hugging Face is the storage of record now (D94). Every dataset repository is public (D107): the gate refuses only a source marked
-`redistribute: false`, and there is none (D109). One bucket stays private, `drksci/ama-work`, which is
+`redistribute: false`, and there is none (D109). The originals as retrieved are public too, in the bucket `drksci/ama` under `originals/` (until now
+the private bucket `ama-evidence`; D113). One bucket stays private, `drksci/ama-ops`, which is
 operational (the code bundle of a private GitHub repository, CocoIndex state, caches) and not a
 dataset. Git keeps code, the catalogue, mappings, vocabularies and test fixtures. Every repository follows
 one standard: layout, generated card, configs, keys (section 6).
 
 **How it runs.** A Hugging Face scheduled Job on CPU Basic, weekly, about one cent a run (D92). The code
-arrives as a bundle in a private bucket, so the Job never reads the private GitHub repository. It
-holds two secrets: a Hugging Face token, and a GitHub token that can do one thing, start the site's
-deploy workflow (D106). A successful edition goes live with no person in the loop.
+arrives as a bundle in a private bucket, so the Job never reads the private GitHub repository. A
+successful edition goes live with no person in the loop: the ingestion Job starts a second Job that
+builds the site from the bundle and deploys it to Cloudflare (D115). The Jobs hold a Hugging Face
+token and the Cloudflare credentials, and no GitHub token.
 
 **What CocoIndex does.** More than today. Extraction becomes a memoised CocoIndex component per
 source, with a freshness probe as its memo state; source and harmonised Parquet stay one component
@@ -58,9 +60,8 @@ edition, consumers off git; then the estate standard and enrichment. Fourteen pi
 files (section 15).
 
 **Owner's answers.** The eight questions first put to the owner were answered on 2026-12-21 (D105 to
-D112). Three narrower ones follow from the answers (section 17): what "everything public" means for
-evidence that holds e-mail addresses and names, and for report files with no stated licence; and
-whether automatic deploys may depend on the home runner. No Trove search was made: its `robots.txt`
+D112), and the three that followed from those answers the same day (D113 to D115): one naming rule for the estate, with the originals public and unredacted; report
+files with no stated licence published; and the Job deploying the site itself. No Trove search was made: its `robots.txt`
 disallows the browser route, and the API with a key is the route adopted (D108).
 
 ## 1. Architecture
@@ -95,10 +96,10 @@ data/registry/sites/<country>/<admin1>.parquet, site_members, features        �
 │ per site: imagery, link-only searches → site_items, dossiers                  │
 └───────────────┬───────────────────────────────────────────────────────────────┘
                 ▼
-drksci/ama-documents · ama-plans · ama-rasters · ama-derived  (+ dossiers, site_items in drksci/ama)
+drksci/ama-documents · ama-plans · ama-imagery · ama-derived  (+ dossiers, site_items in drksci/ama)
                 │
                 ▼
-site build (GitHub Actions, started by the Job) builds from the edition the Job names
+site build and Worker deploy, in a Job the ingestion Job starts, from the edition it names (D115)
 ```
 
 Design rules. They replace the seven of SPEC.md section 1 where they differ.
@@ -137,6 +138,12 @@ Design rules. They replace the seven of SPEC.md section 1 where they differ.
 layer is always a path or a config name (`data/source/…`, `source_<id>`), the entry is always an id.
 Four published tables have a column called `source`; that column is theirs and nothing in the layout
 may overwrite it (section 6.2).
+
+**Originals.** The layer and bucket called "evidence" (every original as retrieved, addressed by hash)
+become the layer `originals`, kept under `originals/` in the public bucket `drksci/ama`
+(`ama://originals/…`; D113, task NM1; the naming rule is in section 6.1). Where this document still
+says "evidence" for that store, it means the originals; `licence_evidence` is a different thing and
+keeps its name.
 
 Module names follow: `gold.py` becomes `registry.py`; `GOLD = "ama://gold"` becomes
 `ama://registry`; `config.silver_dir` becomes `config.harmonised_dir`. The word "stage" in
@@ -194,8 +201,8 @@ CONNECTORS: dict[str, Connector]      # replaces fetch.FETCHERS
 ```
 
 `RunContext` carries the HTTP client, the per-source budget and a checkpoint directory. `Record` is
-today's fetcher record, unchanged, so mappings and `transform.py` do not move. The fetcher contract of
-SPEC.md section 4 stands word for word.
+today's fetcher record, unchanged, so mappings and `transform.py` do not move. The fetcher contract of SPEC.md section 4 stands word for word, with one key withdrawn:
+`redact_emails` (D113). Published data carries what the publisher published.
 
 ### 3.2 Kinds
 
@@ -373,7 +380,7 @@ container is ephemeral, so:
 
 | What | Where | Rule |
 |---|---|---|
-| `raw/`, `.cocoindex/ingest/` | one archive `state/ingest/<edition>.tar.zst` in the private bucket `drksci/ama-work`, with `state/ingest/current.json` (edition, code commit, `PIPELINE_VERSION`, `EXTRACT_VERSION`, archive sha256) | saved **only after** an edition is published to `main`, and for that edition |
+| `raw/`, `.cocoindex/ingest/` | one archive `state/ingest/<edition>.tar.zst` in the private bucket `drksci/ama-ops`, with `state/ingest/current.json` (edition, code commit, `PIPELINE_VERSION`, `EXTRACT_VERSION`, archive sha256) | saved **only after** an edition is published to `main`, and for that edition |
 | `data/source`, `data/harmonised*`, `data/registry`, manifests | the edition itself, by `snapshot_download` at its commits | every file's hash is checked against the manifest |
 | restore | all three together or none | the archive is used only if its edition equals `editions/current.json` and its versions equal the code's; otherwise the run is cold |
 
@@ -501,19 +508,56 @@ public storage is "best-effort" and its private storage allowance is 100 GB [R],
 viewer on a private repository needs a paid plan [R]. So public is both the owner's preference and
 the cheaper side.
 
+**The naming rule (D113; it replaces the names of D40 and SPEC-HF section 1).** The project's root
+name is `drksci/ama`. A reader who knows that name can guess every other.
+
+| Kind | Name pattern | Visibility | Examples |
+|---|---|---|---|
+| Dataset, the entry point | `drksci/ama` | public | the registry; `hf://datasets/drksci/ama` |
+| Dataset, any other | `drksci/ama-<noun>`: one plain word, plural where the word has a plural, for what the repository holds | public | `ama-sources`, `ama-documents`, `ama-plans`, `ama-imagery`, `ama-derived`, `ama-publications` |
+| Bucket, public | `drksci/ama`, the same name as the entry point; what it holds is a top-level prefix, never another bucket | public | `hf://buckets/drksci/ama/originals/<product>/<sha256>.<ext>` |
+| Bucket, operations | `drksci/ama-ops`; prefixes `code/`, `state/`, `staged/`, `quarantine/`, `runs/`, `cache/` | private, the only private thing | `hf://buckets/drksci/ama-ops/code/<git sha>.tar.gz` |
+| Collection | `drksci/ama` | public | lists every dataset and the public bucket |
+| Job | `ama-<verb>` | n/a | `ama-ingest`, `ama-enrich`, `ama-deploy` |
+| Folder in a dataset | `<table>/<country>/<admin1>.parquet` by place, `<table>/<source_id>/…` by source; lower case, `snake_case`, the table's name equal to its viewer config; never `key=value` | | `sites/AU/AU-QLD.parquet`, `harmonised/au_sa_mindep/bucket-00.parquet` |
+| Binary file in a dataset | `files/<aa>/<sha256>.<ext>` | | section 6.2 |
+| Local layer (`catalog/storage.yaml`) | the same word as the remote folder or prefix it mirrors | | `raw`, `originals`, `source`, `harmonised`, `registry` |
+| Scratch | `drksci/ama-test-<purpose>`, deleted when the test is done | private | replaces the form of `ama-slice-test` |
+
+Three rules behind the table. Hierarchy lives in folders and prefixes, not in more repository names:
+a new kind of thing gets a repository only when it has its own readers, licence mix or size (the
+test SPEC-HF section 1 already used). No name carries a layer's old metaphor, a version, a date or a
+visibility word. A name is never reused for something else; a renamed repository keeps the Hub's
+redirect [I].
+
+Changes from the names used until now: the bucket `ama-evidence` becomes `drksci/ama` with its objects
+under `originals/` (the layout below that prefix is SPEC-INGEST 4.5's, unchanged:
+`originals/<product>/<sha256>.<ext>` and `originals/<product>/<table>/<sha256>.ndjson.zst`);
+`ama-work` becomes `ama-ops`; `ama-rasters` becomes `ama-imagery`, the word a reader would look for,
+with terrain products inside it and said so on the card; `ama-restricted` is not created (D107).
+
+**A bucket and a dataset with the same id.** Not verified. The Hub's documentation read this session
+gives buckets their own address space (`https://huggingface.co/buckets/<owner>/<name>`,
+`/api/buckets/<owner>/<name>`, `hf://buckets/…`) [R] and says nothing on whether a bucket may share an
+id with a dataset [U]; models, datasets and Spaces may share one across types. `huggingface_hub` 2.7.0
+has `move_bucket(from_id, to_id)` [R, the installed library; not run], so the existing bucket can be
+renamed and not copied. NM1's first step is that rename. If the Hub refuses the shared id, the bucket
+is `drksci/ama-originals` (the dataset pattern applied to the bucket: one plain plural noun) and its
+objects sit at its root with no `originals/` prefix; nothing else in this document changes.
+
 | Repository | Kind | Holds | Visibility | State |
 |---|---|---|---|---|
 | `drksci/ama` | dataset | the registry: `sites`, `site_members`, `features`, `sources`, `ontology`, `site_items`, `dossiers`; app files; `status/`; `editions/` | public | **create now** (PP5), first data at PP7 |
 | `drksci/ama-sources` | dataset | `source` (one config per source), `harmonised`, `harmonised_features`, `harmonised_full`, `manifests` | public | **create now** (PP5), first data at PP7 |
-| `drksci/ama-rasters` | dataset | imagery chips, aerial frames, terrain products, with index tables | public; non-commercial items labelled per row and on the card (D107) | create with its card when ES2 starts (data exists today under `data/imagery`) |
+| `drksci/ama-imagery` | dataset | imagery chips, aerial frames, terrain products, with index tables | public; non-commercial items labelled per row and on the card (D107) | create with its card when ES2 starts (data exists today under `data/imagery`) |
 | `drksci/ama-documents` | dataset | `documents`, `document_sites`, `pages`, `page_previews`, files | public | create with its card when EN2 starts (the index lands first) |
 | `drksci/ama-plans` | dataset | figures and their tables (SPEC-MAPS-DATASET) | public | create when PL2 has its first figure |
 | `drksci/ama-derived` | dataset | analysis and model outputs keyed to sites | public | create when its first table exists |
 | `drksci/ama-publications` | dataset | map sheets, guides, card images | public | create with the first publication |
 | `drksci/ama-restricted` | dataset | n/a | n/a | **not created** (D107). If a source is ever marked `redistribute: false` it is simply not published; where it would then be kept is decided at that time |
-| `drksci/ama-evidence` | bucket | originals, content-addressed, immutable | public by D107; **stays private until question A of section 17 is answered** | **exists**, private |
-| `drksci/ama-work` | bucket | code bundles, state archives, staged tables, quarantine, run records | **private**: operational, not a dataset (the one exception of D107) | **create now** (PP5) |
-| `drksci/ama-slice-test` | dataset | the fixture of 2026-12-13 | private | **exists**; delete after PP7 passes |
+| `drksci/ama` | bucket | `originals/`: every original as retrieved, content-addressed, immutable, unredacted | public (D113) | **exists** as the private bucket `drksci/ama-evidence`; renamed, re-prefixed and made public at NM1 |
+| `drksci/ama-ops` | bucket | code bundles, state archives, staged tables, quarantine, run records | **private**: operational, not a dataset (the one exception of D107) | **create now** (PP5) |
+| `drksci/ama-slice-test` | dataset | the fixture of 2026-12-13 (named before the rule) | private | **exists**; delete after PP7 passes |
 
 A repository that does not exist yet is named in the others' cards without a link, and gains one
 when it is created; the cards are generated from one file, so this is a one-line change.
@@ -695,7 +739,7 @@ the next run sees the files already there and writes only the manifest.
 | Attempts | 1. A retry of the whole Job repeats every request; the run's own retry pass is the retry | R that `attempts` exists |
 | Image | `python:3.12` with `uv` installed at start | I: any public image is accepted |
 | Secret | `HF_TOKEN`: fine-grained, write to the `drksci/ama*` repositories and buckets | R that Jobs take secrets |
-| Secret | `GH_DEPLOY_TOKEN`: a fine-grained GitHub token for `drksci/ama` only, permission Actions: write and nothing else. It can start a workflow; it cannot read code. Used in one step (D106) | I: GitHub's `workflow_dispatch` REST call with such a token was not re-read this session |
+| Secrets (deploy Job only) | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`: the values already held as GitHub Actions secrets, copied into the deploy Job's secrets by the bootstrap workflow (D115). No GitHub token anywhere in a Job | R that Jobs take secrets; the copy step is I |
 | Namespace | `drksci` | n/a |
 
 Jobs need a positive credit balance [R]; the owner reports the account is funded.
@@ -706,7 +750,7 @@ Jobs need a positive credit balance [R]; the owner reports the account is funded
 order. Each step writes one line to the log and one entry to the run record.
 
 1. **Boot.** A one-line container command downloads `code/current.json` and the bundle it names from
-   `drksci/ama-work`, verifies the sha256, unpacks, and runs `uv sync --frozen`.
+   `drksci/ama-ops`, verifies the sha256, unpacks, and runs `uv sync --frozen`.
 2. **Preflight.** Token valid and scoped; PROJ data directory set from `pyproj.datadir` and one
    transform checked against a known answer (the Northern Territory failure); the pinned certificate
    of D70 present and more than 30 days from expiry; free disk; DuckDB and pyarrow versions equal
@@ -721,16 +765,15 @@ order. Each step writes one line to the log and one entry to the run record.
 9. **Publish** (section 7.2).
 10. **Save state**, only if step 9 published to `main`.
 11. **Record and report** (section 8.4).
-12. **Deploy.** If step 9 published a new edition (`ok` or `degraded`), call GitHub's `workflow_dispatch`
-    for `deploy.yml` with the edition id as input (section 14). A `failed` run deploys nothing.
+12. **Deploy.** If step 9 published a new edition (`ok` or `degraded`), start the `ama-deploy` Job with
+    the edition id (`run_job`; section 14). A `failed` run deploys nothing.
 
 Time budget: 20 minutes a source by default (`max_minutes`), 90 minutes for extraction as a whole,
 inside the 2-hour timeout.
 
 ### 8.3 Code delivery, and the bootstrap
 
-The GitHub repository is private and the Job cannot read it (its GitHub token can only start a
-workflow, D106). `python -m ama.ops push-code`
+The GitHub repository is private and the Job cannot read it; no Job holds a GitHub token (D115). `python -m ama.ops push-code`
 builds a tarball of `src/`, `catalog/`, `pyproject.toml`, `uv.lock` and the stage manifests at a
 clean commit, uploads it as `code/<git sha>.tar.gz`, and points `code/current.json` at it. It is run
 by a person with a Hugging Face login (the owner now has one locally) or by the bootstrap workflow.
@@ -773,6 +816,7 @@ schedule. Its minutes are metered (a few per run).
 | Job | Flavor | When | Section |
 |---|---|---|---|
 | `ama-ingest` | `cpu-basic` | weekly | this one |
+| `ama-deploy` | `cpu-basic`; an image with Python and Node | started by `ama-ingest` or `ama-enrich` after an edition that changes what the site shows; also by hand | 14 |
 | `ama-enrich` | `cpu-basic` | after an edition, and nightly for backfill while a budget remains | 11 |
 | `ama-enrich-browser` | `cpu-basic`, an image with Chromium | on demand, for link-only connectors that need a browser and whose terms allow one | 11.7 |
 | `ama-ocr` | a GPU flavor chosen by task H4 | on demand, under a budget | 11.5 |
@@ -789,7 +833,7 @@ publisher for every file and by enrichment for every item. It only narrows. As d
 | a source with `redistribute: false` | **withheld**: fetched and processed if useful, never published anywhere. None exists today |
 | a document, figure or image whose licence allows redistribution, including non-commercial and share-alike terms | **public**, labelled with its `licence_class` on every row and file and called out on the card |
 | a link-only item (terms allow discovery, not copying) | never copied: our catalogue fields and the permalink are published |
-| a report file with no licence stated (class `OPEN_FILE`, D55) | **question B of section 17**; until answered, the index row is public and the file is not copied to a public repository |
+| a report file with no licence stated (class `OPEN_FILE`) | **public** (D114, superseding D55): copied and published like everything else, with `licence: not stated` on the row and shown on the card and the dossier |
 
 **Evidence is shown, not gated.** `licence_evidence` (`confirmed` or `inferred`) is carried per source
 into the published `sources` table, the card's licence section and the attribution line, where an
@@ -799,11 +843,12 @@ and D93's mechanism is withdrawn.
 
 **Non-commercial material** (Queensland's aerial photographs and 1 m LiDAR, CC BY-NC 4.0) is public
 (D107). Each row and file carries `licence_class: OPEN_NON_COMMERCIAL` and the licence; the card of
-`drksci/ama-rasters` says in its licence section, before the table, that part of the repository may
+`drksci/ama-imagery` says in its licence section, before the table, that part of the repository may
 not be used commercially and how to filter it out.
 
 Tests: the publisher refuses every file of a source with `redistribute: false` before any network
-call; an item of class `LINK_ONLY` never has bytes in any repository; every published row has a
+call; an item of class `LINK_ONLY` never has bytes in any repository (Trove is the case today: its
+`robots.txt` forbids automated search of the site and its content is not ours to hold); every published row has a
 non-null `licence`, `licence_class` and `licence_evidence`; a card generated for a repository holding
 non-commercial items contains the call-out.
 
@@ -890,7 +935,7 @@ writes the published Parquet tables from them. CocoIndex has no Parquet target [
 | | `pages` | `document_id, page` | text, `text_origin`, quality measures, stamps; **the same shape whichever path produced the text** |
 | | `page_previews` | `document_id, page` | small JPEG, open documents only |
 | `ama-plans` | `figures`, `figure_sites`, … | `figure_id` | SPEC-MAPS-DATASET section 2, with the classification columns |
-| `ama-rasters` | `imagery_chips`, `aerial_frames`, `terrain_products`, `artifact_sites` | `artifact_id` | SPEC-IMAGERY section 4; `artifact_sites` is new and has the link columns |
+| `ama-imagery` | `imagery_chips`, `aerial_frames`, `terrain_products`, `artifact_sites` | `artifact_id` | SPEC-IMAGERY section 4; `artifact_sites` is new and has the link columns |
 | `ama` | `links` | `link_id` | link-only items: title, publication, date, page, system, permalink, query, rank; never text or images |
 | | `site_items` | `ama_id, item_kind, item_id` | the collated view (11.8) |
 | | `dossiers` | `ama_id` | one row per site (11.8) |
@@ -1014,7 +1059,7 @@ linked to a site, across every repository.
 | the link columns of 11.3 | relation, method, confidence, provenance, basis, review status |
 | the classification columns of 12 | genre, subject, commodity, era, quality tier, licence class |
 | `source_id` or `system`, `licence`, `attribution`, `retrieved_at_edition` | provenance |
-| `access` | `held` (bytes in a public repository), `withheld` (not copied: question B of section 17), `link` (permalink only) |
+| `access` | `held` (bytes in a public repository) or `link` (permalink only) |
 | `url` | for `link` items, the publisher's permalink; otherwise null (the key resolves it) |
 
 `dossiers` has one row per site: for each category of section 13.2, the count of items, the highest
@@ -1235,22 +1280,37 @@ the rules, to show the shape; none is pipeline output.
 | Enrichment | a registry edition | the edition id it was started with |
 | People and other programs | `hf://datasets/drksci/ama@edition-<id>/…` | the tag |
 
-**A successful edition goes live by itself (D106).** After publishing, the Job moves
-`editions/current.json` (the `latest` pointer) and calls GitHub's `workflow_dispatch` for `deploy.yml`
-with the edition id. There is no pin committed to git and no pull request: `catalog/edition.json` of
-the first draft of this design is dropped (D100 is superseded in that part). A `failed` run publishes
-nothing and deploys nothing. A `degraded` run deploys: the stale sources are named on the site.
+**A successful edition goes live by itself (D106, as amended by D115).** After publishing, the
+ingestion Job moves `editions/current.json` (the `latest` pointer) and starts the `ama-deploy` Job
+with the edition id. That Job downloads the same code bundle, downloads the edition, runs
+`python -m ama.pages`, builds `apps/web` with Node, and runs the Worker deploy against Cloudflare,
+writing the edition id and date into the built site. There is no pin committed to git, no pull
+request, no GitHub token in any Job and no dependence on the owner's self-hosted runner for a data
+deploy. A `failed` run publishes nothing and deploys nothing. A `degraded` run deploys: the stale
+sources are named on the site.
 
-What this changes from the first draft, stated plainly: the Job now holds a GitHub token, which the
-owner's earlier direction ruled out. The token is fine-grained, for one repository, with Actions:
-write only, so it can start a workflow and cannot read code; the code still reaches the Job by the
-bundle. And the public site now changes with no person looking first. The guards are the edition
-checks, the acceptance run on the published edition (section 10), and rollback: `ops rollback <id>`
-followed by a manual run of `deploy.yml`.
+It is a separate Job, not a step of ingestion, so that a slow or failed deploy cannot turn a published
+edition into a failed run, and so that its timeout is its own: `deploy.yml` allows 120 minutes today
+because about 4,900 shards (600 MB) are written and uploaded (D87). The deploy Job's timeout is set to
+3 hours and its measured time is recorded in the first run's handoff.
 
-`deploy.yml` runs today on the owner's self-hosted runner. An automatic deploy therefore waits until
-that machine is on, which is question C of section 17. `deploy.yml` loses its `data/gold/**` and
-`data/imagery/**` path triggers, which can no longer fire (finding 7).
+**Code changes still deploy through `deploy.yml`**, on a push to `main`, as now. Two things follow
+and are handled in PP8: both paths must build from the same edition (`deploy.yml` reads
+`editions/current.json`), and the bundle the deploy Job uses must include `apps/web/`, `site/` and the
+Node lockfile, so a site change reaches data deploys only when a new bundle is pushed. The deploy Job
+records the bundle's commit in the built site beside the edition id, so a page says exactly which code
+and which data made it.
+
+What this means, stated plainly: the public site changes with no person looking first, and the
+Cloudflare credentials now also live in Hugging Face Job secrets. DECISIONS.md already notes that the
+existing Cloudflare token reportedly carries more permission than a deploy needs (it includes R2).
+Copying it widens where that token lives; a token limited to Workers Scripts edit and Workers Routes
+edit on the one zone would be the better one to copy. That is a recommendation, not a blocker. The
+guards on the content are the edition checks, the acceptance run on the published edition (section 10)
+and rollback: `ops rollback <id>` followed by `ops deploy <id>`.
+
+`deploy.yml` loses its `data/gold/**` and `data/imagery/**` path triggers, which can no longer fire
+(finding 7).
 
 **In git after the migration:** code, `catalog/` (sources, mappings, ontology, crosswalks, pins,
 `publish.yaml`, `enrich.yaml`), `docs/`, tests and `tests/fixtures/` (the Palmer River slice and small
@@ -1281,11 +1341,12 @@ Each step is one pull request, reversible, with its verification. Briefs are in
 | PP5 | Publisher, gate, cards, editions | PP1 | fake-Hub tests: idempotence, stale parent, the gate tests of section 9; a real private scratch repository | delete the scratch repository |
 | PP6 | Job entry point, state archive, `ops`, bootstrap workflow | PP3, PP5 | a local run in an empty directory with the fake Hub, twice: the second does nothing | revert |
 | PP7 | First public edition | PP4, PP6, ES1 | reach test from a Job; round trip of every table; the data contract on the published edition; the viewer API reports every config valid | make the repositories private or delete them |
-| PP8 | Schedule the Job; badge, Discussion, deploy trigger | PP7; the owner's GitHub token | two consecutive scheduled runs, one with a source forced to fail; the site rebuilt by the Job's call | suspend the scheduled Job |
+| PP8 | Schedule the Job; badge, Discussion, the deploy Job | PP7 | two consecutive scheduled runs, one with a source forced to fail; the site deployed to Cloudflare by the deploy Job | suspend the scheduled Job |
+| NM1 | The naming rule applied: `evidence` becomes `originals` in the public bucket `drksci/ama`; e-mail redaction dropped | PP1 | every object present under `originals/` with its hash before the old paths are removed; `au_vic_shafts` rebuilt with a stated one-time change | rename the bucket back; restore the `redact_emails` key |
 | PP9 | Consumers off git; `data/` leaves git; `sync.yml` retired | PP8 has run twice | the site built from a pinned edition equals the site built from git | revert: the last git copy of `data/` is one revert away |
 | PP10 | Registry as one memoised component | PP9 | identical registry bytes | revert |
 | ES1 | Estate standard: card template, collection, Croissant and link checks | PP5 | the cards of two repositories differ only in data | revert |
-| ES2 | Imagery to `ama-rasters`, public and labelled | ES1 | the site's imagery section built from the repository equals today's | revert; `data/imagery` stays until verified |
+| ES2 | Imagery to `ama-imagery`, public and labelled | ES1 | the site's imagery section built from the repository equals today's | revert; `data/imagery` stays until verified |
 | ES3 | Vocabularies accepted by the automated checks and published | ON1 | `ontology` config lists them | move the files back |
 | EN1 to EN8 | Enrichment | PP7, ES1 | the Vulcan acceptance of section 13.4 | each writes only its own tables |
 | ON1 | Deterministic ontology and mapping proposer in the weekly Job; the names-only fields table | PP3, PP5 | on recorded history: quarantines it would have resolved, and how many a person agrees with | switch it off: quarantine as before |
@@ -1302,6 +1363,7 @@ built site.
 | Item | Estimate | Basis |
 |---|---|---|
 | Ingestion Job | about $0.01 a run, $0.50 a year | weekly; under an hour at $0.01 an hour [R]; sources fetched in 10 to 53 s each from a home connection (the owner's figures) |
+| Deploy Job | about $0.02 to $0.03 a run | up to 3 hours at $0.01 an hour [R]; `deploy.yml` allows 120 minutes today |
 | Enrichment Job, CPU | $0.24 a day if it ran around the clock | $0.01 an hour [R]; it will not run that much |
 | OCR Job | unknown until EN2 measures the pages that need it and H4 picks a model | T4 small is $0.40 an hour, L4 $0.80 [R] |
 | Public storage | no charge; "best-effort" on a free account | [R] |
@@ -1321,40 +1383,33 @@ request only marks which of its rows are superseded.
 |---|---|---|---|
 | 1 | How should a failure reach the owner? | a status badge on the registry's card and a line on site pages and dossiers, from `status/latest.json`; a comment on one pinned "Pipeline status" Discussion on a degraded or failed run | D105 |
 | 2 | Should a new edition reach the site by itself? | yes, fully automatic: the Job publishes, moves the pointer and starts `deploy.yml` with a narrowly scoped GitHub token; no pin in git | D106 |
-| 3 | May non-commercial imagery be public? | yes: every dataset repository is public, non-commercial items labelled per row and on the card; `ama-restricted` is not created; only the operational bucket `ama-work` is private | D107 |
+| 3 | May non-commercial imagery be public? | yes: every dataset repository is public, non-commercial items labelled per row and on the card; `ama-restricted` is not created; only the operational bucket `ama-ops` is private | D107 |
 | 4 | Trove | link-only through the official API behind `TROVE_API_KEY`; skipped cleanly with a status note when no key is set; nothing else waits for it | D108 |
 | 5 | South Australia and Tasmania in the first public edition | yes, and more generally: the gate no longer reads licence evidence; every `redistribute: true` source is public, with inferred licences flagged | D109 |
 | 6 | A host that refuses Hugging Face's network | deferred: PP7 records reachability per host; decided when it happens | D110 |
 | 7 | Low-confidence links | shown, by confidence band, one rule for page, dossier and card | D111 |
 | 8 | Names-only table of mining fields | yes; and vocabulary and mapping evolution is automatic, reviewed after the fact | D112 |
 
+### Resolved in a second round (owner, 2026-12-21)
+
+| # | Question | Answer adopted | Decision |
+|---|---|---|---|
+| A | Evidence in public: as it is, redacted, or in part? | public as it is, unredacted ("no need to strip since it's all public data"); the e-mail redaction of published data is dropped too. The name "evidence" goes: one naming rule for the whole estate (section 6.1), under which the originals sit in the public bucket `drksci/ama` at `originals/` and the private bucket is `drksci/ama-ops` | D113 |
+| B | Report files with no stated licence | "everything public means everything": copied and published, with `licence: not stated` shown on the card and the dossier; no link-only fallback. Trove stays link-only through its API | D114 |
+| C | Automatic deploys and the home runner | the Job deploys the site itself, directly to Cloudflare, with the existing Cloudflare credentials copied into its secrets; no GitHub token in the Job; code changes still deploy through `deploy.yml` | D115 |
+
 ### Open
 
-A. **Evidence in public.** D107 makes the evidence bucket public. It holds the publishers' originals
-   before any of our processing, which includes e-mail addresses that the pipeline deliberately
-   removes from one source (`redact_emails` on `au_vic_shafts`, SPEC.md section 13) and, in staged
-   products, persons' names and withheld text (catalog/storage.yaml). Publishing the bucket as it is
-   would publish what the pipeline redacts. Three ways forward: public as it is; public after the same
-   redaction is applied to evidence; or public only for products with no such fields. The bucket stays
-   private until this is answered. (D82 also said raw is "always private"; D107 supersedes that once
-   this is settled.)
-B. **Report files with no stated licence.** D55 keeps company report files private until the
-   publishers' position is known; only Queensland states a licence for them. Does "everything public"
-   cover those files too? Until answered, their index rows are public and the files are not copied to
-   a public repository.
-C. **Automatic deploys and the home runner.** `deploy.yml` runs on the self-hosted runner. A fully
-   automatic deploy then depends on that machine being on when the Job finishes. Accept that (the
-   deploy waits in the queue), or move `deploy.yml` to a hosted runner, whose minutes are metered
-   (its timeout is 120 minutes today)?
+None.
 
 ### Owner actions
 
-- Create the fine-grained GitHub token (repository `drksci/ama` only; Actions: write) and give it to
-  the bootstrap as the Job secret `GH_DEPLOY_TOKEN` (D106).
-- Register a Trove API key and set `TROVE_API_KEY` as a secret of the enrichment Job (D108). Until
-  then newspapers are `not_searched`.
+- Optional: register a Trove API key and set `TROVE_API_KEY` as a secret of the enrichment Job (D108).
+  Until then newspapers are `not_searched`.
 - Pin the "Pipeline status" Discussion once the Job has opened it (pinning through the API was not
   checked).
+- Recommended, not required: replace the Cloudflare token with one limited to what a Worker deploy
+  needs before the bootstrap copies it into the Job's secrets (section 14).
 
 ## 18. What was verified, and what was not
 
@@ -1380,7 +1435,9 @@ code changed.
 | Hub collections API; whether the Hub emails on a failed Job; bucket pricing; the Playwright image | U |
 | shields.io can read a badge file through the Hub's `resolve` redirect | U; ES1 |
 | The Hub notifies a repository's owner of a Discussion comment made with the owner's own token | U, and doubtful; PP8 |
-| GitHub `workflow_dispatch` with a fine-grained token limited to Actions: write | I; not re-read this session |
+| A Worker deploy (Node, the app build, the upload of about 4,900 shards) runs inside a Hugging Face Job within its timeout; a Job can start another Job with the token it holds | U; PP8 |
+| A bucket and a dataset may share the id `drksci/ama` | U; NM1's first step, with `drksci/ama-originals` as the fallback |
+| `move_bucket` renames a bucket in place and objects can be re-prefixed by the batch call's `copyFile` | R that both exist (the library, the bucket documentation); not run |
 | Trove API terms | not read; read before EN5 writes the connector |
 | The Jobs network reaches every source host | U; PP7 |
 | The `sources-robust` and `hf-store` branches work | U; their authors stopped before testing against real services |

@@ -130,6 +130,10 @@ is not) and opens one "re-pin" issue when it changes. A scheduled sync therefore
 
 ### 4.5 Evidence store and manifest
 
+> **Proposed successor (2026-12-21, not built):** the store becomes the layer **originals**, under `originals/` in the
+> public bucket `drksci/ama`, unredacted (D113; [SPEC-PIPELINE.md](SPEC-PIPELINE.md) sections 2.1 and 6.1). Its content addressing and manifest below stand.
+
+
 Evidence is content-addressed: `raw/<product>/<sha256>.<ext>` for originals,
 `raw/<product>/<table>/<sha256>.ndjson.zst` for service dumps (canonical JSON, sorted by the
 publisher's key, hashed over **all** pages; Quinten hashed only the first). It lives in a private
