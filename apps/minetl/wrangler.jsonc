@@ -1,13 +1,17 @@
 {
-  // drksci.com/dossier/minetl: the minetl landing and source pages, rendered at request time from Hugging Face.
+  // drksci.com/dossier/minetl: TanStack Start on one Worker with static assets (D157, D164).
   // Default deploy = the workers.dev Worker `drksci-minetl`; it never touches drksci.com.
-  // Deploy through the npm scripts: they pass BUILD_COMMIT (shown in the page footer) as a var.
+  // The Vite plugin picks the environment at build time: `npm run deploy:production`
+  // (CLOUDFLARE_ENV=production vite build && wrangler deploy). `wrangler deploy --env production`
+  // against a default build would deploy the workers.dev Worker instead.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "drksci-minetl",
   "compatibility_date": "2026-10-06",
-  "main": "./src/index.ts",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./src/server.ts",
+  "assets": { "binding": "ASSETS", "not_found_handling": "none" },
   "preview_urls": true,
-  // Secret (not here): HF_WEBHOOK_SECRET, set with `wrangler secret put HF_WEBHOOK_SECRET`. Unset => the hook returns 503.
+  // Secret (not here): HF_WEBHOOK_SECRET, `wrangler secret put HF_WEBHOOK_SECRET`. Unset => the hook answers 503.
   "env": {
     // Worker `drksci-minetl-production`; `routes` is not inherited. Rollback: remove the route.
     "production": {

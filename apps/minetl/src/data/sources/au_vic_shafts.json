@@ -1,0 +1,170 @@
+{
+ "overview": {
+  "id": "au_vic_shafts",
+  "path": "au/vic/shafts",
+  "urn": "urn:minetl:source:au/vic/shafts",
+  "name": "Victoria Historical Mining Activity (shafts)",
+  "publisher": "Department of Energy, Environment and Climate Action (Victoria), Geological Survey of Victoria",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-VIC",
+  "admin1_name": "Victoria",
+  "role": "primary",
+  "protocol": "wfs",
+  "url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
+  "cadence": "weekly",
+  "crs": "EPSG:7844",
+  "native_id": "id",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "The Victorian data catalogue record historical-mining-activity (Mine Shaft Locations; its resources include the SHAFT WFS layer open-data-platform:shaft) lists Creative Commons Attribution 4.0 International (license_id cc-by).",
+  "status": "planned",
+  "priority": 170
+ },
+ "mapping": {
+  "files": [
+   "catalog/mappings/au_vic_shafts.yaml"
+  ],
+  "version": [
+   1
+  ],
+  "rows": [
+   {
+    "target": "site_native_ref",
+    "from": "siteid_ms",
+    "op": "copy",
+    "detail": "null 0",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "condition_raw",
+    "from": "recl_meth",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "remediation_status",
+    "from": "recl_meth",
+    "op": "map",
+    "detail": "map remediation_status",
+    "confidence": 0.8,
+    "pinned": false,
+    "range": null,
+    "map_size": 52
+   },
+   {
+    "target": "depth_m",
+    "from": "depth_m",
+    "op": "float",
+    "detail": "null 0",
+    "confidence": 0.8,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "depth_min_m",
+    "from": "depth_m",
+    "op": "float",
+    "detail": "null 0",
+    "confidence": 0.8,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "depth_max_m",
+    "from": "depth_m",
+    "op": "float",
+    "detail": "null 0",
+    "confidence": 0.8,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lon",
+    "from": "_lon",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lat",
+    "from": "_lat",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_crs_src",
+    "from": null,
+    "op": "constant",
+    "detail": "EPSG:7844",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "feature_type",
+    "from": null,
+    "op": "constant",
+    "detail": "SHAFT",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "feature_type_raw",
+    "from": null,
+    "op": "constant",
+    "detail": "shaft",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   }
+  ],
+  "maps": {
+   "remediation_status": 52
+  }
+ },
+ "yaml": [
+  {
+   "file": "catalog/mappings/au_vic_shafts.yaml",
+   "text": "# Source -> silver-features mapping for au_vic_shafts (VIC Historical Mining Activity, shaft locations).\n# Profiled 2026-12-13: 29,246 points, `id` unique, all with a position (datum GDA94, zones 54 and 55;\n# the WFS serves EPSG:7844 degrees). Every row is a shaft (constant feature_type SHAFT). The layer says a\n# shaft \"may be recorded multiple times with a different source\": rows are kept as the source gives them.\n#\n# remediation_status comes from `recl_meth` (reclamation method), free text. 27,078 rows are blank:\n# UNKNOWN (a blank is not \"not remediated\"). The 52 distinct non-blank values were each read and\n# classified by hand (2,168 rows): REMEDIATED only where the text says the shaft was filled, capped,\n# covered or grated (a permanent treatment); NOT_REMEDIATED where it says open, or records only a fence,\n# barrier, gate or tape, or a treatment still \"to be\" done. Where a text says both, the shaft that is\n# still open decides. Mixed, so confidence 0.8. A value not listed is reported as drift.\n#\n# site_native_ref is `siteid_ms`, a MINSITE site id (0 means none: 1,901 rows, every one a au_vic_minsite\n# native id). depth_m is `depth_m` with 0 read as not recorded (6,139 rows have a depth over 0).\n# `locn_desc`, `source`, `sourcecomm` and `comments` stay in bronze only: they name people.\nsource_id: au_vic_shafts\nmapping_version: 1\nfields:\n  site_native_ref:    {from: siteid_ms, null_values: [0], confidence: 1.0, pinned: false}\n  condition_raw:      {from: recl_meth, confidence: 1.0, pinned: false}\n  remediation_status: {from: recl_meth, op: map, map: remediation_status, confidence: 0.8, pinned: false}\n  depth_m:            {from: depth_m, op: float, null_values: [0], confidence: 0.8, pinned: false}\n  depth_min_m:        {from: depth_m, op: float, null_values: [0], confidence: 0.8, pinned: false}\n  depth_max_m:        {from: depth_m, op: float, null_values: [0], confidence: 0.8, pinned: false}\n  lon:                {from: _lon, confidence: 1.0, pinned: false}\n  lat:                {from: _lat, confidence: 1.0, pinned: false}\nconstants:\n  coord_crs_src: EPSG:7844\n  feature_type: SHAFT\n  feature_type_raw: shaft\nmaps:\n  remediation_status:\n    \"Filled with mullock\": REMEDIATED\n    \"Concrete cover\": REMEDIATED\n    \"capped with a reinforced concrete slab or filled if not too deep\": REMEDIATED\n    \"filled shaft\": REMEDIATED\n    \"metal grids to be installed and safety fences\": NOT_REMEDIATED\n    \"temporary barrier constructed, grate to be put over\": NOT_REMEDIATED\n    \"Fence intact\": NOT_REMEDIATED\n    \"Concrete cap in 3 sections\": REMEDIATED\n    \"5 shafts: 3 grated, 2 backfilled works completed 26/6/06\": REMEDIATED\n    \"temp measure - safety tape\": NOT_REMEDIATED\n    \"Hole has been filled in.\": REMEDIATED\n    \"bulldozed\": REMEDIATED\n    \"backfilled\": REMEDIATED\n    \"Deep open shafts on edge of track  22 deep open shafts recorded along line of medium scale lead workings wich cross Miles Track.\": NOT_REMEDIATED\n    \"2 shafts: 1 grated, 1 backfilled works completed 2/6/06\": REMEDIATED\n    \"Deep open shaft on edge of track  Sporadically worked line of reef.  Deep oen shaft beside track; 5m deep open shaft to west\": NOT_REMEDIATED\n    \"Open stope and shaft close to track, evidence of rubbish-dumping Isolated workings at south end of line of reef; 4m deep open shaft and 6m+ deep open stope\": NOT_REMEDIATED\n    \"filled 10m3 fill\": REMEDIATED\n    \"New Moon Mine shaft surrounded by chain mesh fencing\": NOT_REMEDIATED\n    \"Open with temporary fence.  Mandalay to cap.\": NOT_REMEDIATED\n    \"Sink Hole on Crown land filled with Crushed Rock and covered with clay as advised by Bob Styles (mining engineer)\": REMEDIATED\n    \"Grates placed over 2 shafts 39251.0\": REMEDIATED\n    \"all grated works completed 1/6/06\": REMEDIATED\n    \"Open & fenced\": NOT_REMEDIATED\n    \"one capped, other has temporary barrier around it\": NOT_REMEDIATED\n    \"Deep open shafts on edge of track  14 deep open shafts recorded along line of medium scale lead workings which cross Miles Track\": NOT_REMEDIATED\n    \"fenced\": NOT_REMEDIATED\n    \"Deep open shaft/stope close to track Deep open shaft in line of reef workings beside unnamed track, a short distance from White Horse Track.  >10m depth.  Recent 1.5m subsidence on nearby shaft.\": NOT_REMEDIATED\n    \"After getting approval from David Bannear we filled in the shaft and fenced of the area works completed 15/02/2011\": REMEDIATED\n    \"Deep open shaft on edge of track, little mullock Open shaft on edge of Dog Leg Track, >10m, collar timbered, little mullock around\": NOT_REMEDIATED\n    \"locked gate\": NOT_REMEDIATED\n    \"Deep open shafts on edge of track  3 open shafts recorded. Line of small scale lead workings cross Miles Track.\": NOT_REMEDIATED\n    \"Cap covered with soil\": REMEDIATED\n    \"The shaft was treated on 23 April 2012 by DSE crew placing and securing a grate over the hole.\": REMEDIATED\n    \"Deep open stope newly-opened, no mullock around Stope recently opened, >10m depth, timbering visible\": NOT_REMEDIATED\n    \"Deep open Shaft 60 ft deep\": NOT_REMEDIATED\n    \"filled in\": REMEDIATED\n    \"Whipstick Rd - Eaglehawk capped shaft\": REMEDIATED\n    \"Open shafts in accessible location close to private property Intensive workings along lead with 3 open shafts recorded, 3-8m depth.  More will probably exist to the south\": NOT_REMEDIATED\n    \"Fence intact.\": NOT_REMEDIATED\n    \"Filled with cars and dirt according to landholder in 2017\": REMEDIATED\n    \"Deep open shafts and stopes close to track 36 deep open shafts in N-S line of reef workings; 2 deep open stopes\": NOT_REMEDIATED\n    \"newly opened shaft\": NOT_REMEDIATED\n    \"Temp. barrier mesh weakening - broken - fixed with zip-ties\": NOT_REMEDIATED\n    \"concrete cap organised by DELWP in 2016\": REMEDIATED\n    \"Open & unfenced\": NOT_REMEDIATED\n    \"The Fence has been fixed temporally  for the moment\": NOT_REMEDIATED\n    \"Collapsed portion of tunnel backfilled 39252.0\": REMEDIATED\n    \"fenced with South Costerfield shaft which is open.\": NOT_REMEDIATED\n    \"Deep open shaft beside track, between camping & picnic areas Deep open shaft >10m beside track; open shaft 4m deep to west.\": NOT_REMEDIATED\n    \"Intact grate\": REMEDIATED\n    \"BREACH in Fencing. Hole created at base by lifting base of chain mesh up and attaching it 3 ft off ground.\": NOT_REMEDIATED\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># Source -> silver-features mapping for au_vic_shafts (VIC Historical Mining Activity, shaft locations).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Profiled 2026-12-13: 29,246 points, `id` unique, all with a position (datum GDA94, zones 54 and 55;</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># the WFS serves EPSG:7844 degrees). Every row is a shaft (constant feature_type SHAFT). The layer says a</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># shaft \"may be recorded multiple times with a different source\": rows are kept as the source gives them.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">#</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># remediation_status comes from `recl_meth` (reclamation method), free text. 27,078 rows are blank:</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># UNKNOWN (a blank is not \"not remediated\"). The 52 distinct non-blank values were each read and</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># classified by hand (2,168 rows): REMEDIATED only where the text says the shaft was filled, capped,</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># covered or grated (a permanent treatment); NOT_REMEDIATED where it says open, or records only a fence,</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># barrier, gate or tape, or a treatment still \"to be\" done. Where a text says both, the shaft that is</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># still open decides. Mixed, so confidence 0.8. A value not listed is reported as drift.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">#</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># site_native_ref is `siteid_ms`, a MINSITE site id (0 means none: 1,901 rows, every one a au_vic_minsite</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># native id). depth_m is `depth_m` with 0 read as not recorded (6,139 rows have a depth over 0).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># `locn_desc`, `source`, `sourcecomm` and `comments` stay in bronze only: they name people.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_vic_shafts</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  site_native_ref</span><span style=\"color:#24292E\">:    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">siteid_ms</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">null_values</span><span style=\"color:#24292E\">: [</span><span style=\"color:#005CC5\">0</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  condition_raw</span><span style=\"color:#24292E\">:      {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">recl_meth</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  remediation_status</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">recl_meth</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">remediation_status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  depth_m</span><span style=\"color:#24292E\">:            {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">depth_m</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">null_values</span><span style=\"color:#24292E\">: [</span><span style=\"color:#005CC5\">0</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  depth_min_m</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">depth_m</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">null_values</span><span style=\"color:#24292E\">: [</span><span style=\"color:#005CC5\">0</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  depth_max_m</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">depth_m</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">null_values</span><span style=\"color:#24292E\">: [</span><span style=\"color:#005CC5\">0</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lon</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lon</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lat</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lat</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">constants</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_crs_src</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">EPSG:7844</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SHAFT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type_raw</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">shaft</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">maps</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  remediation_status</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Filled with mullock\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Concrete cover\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"capped with a reinforced concrete slab or filled if not too deep\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"filled shaft\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"metal grids to be installed and safety fences\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"temporary barrier constructed, grate to be put over\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Fence intact\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Concrete cap in 3 sections\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"5 shafts: 3 grated, 2 backfilled works completed 26/6/06\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"temp measure - safety tape\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Hole has been filled in.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"bulldozed\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"backfilled\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open shafts on edge of track  22 deep open shafts recorded along line of medium scale lead workings wich cross Miles Track.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"2 shafts: 1 grated, 1 backfilled works completed 2/6/06\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open shaft on edge of track  Sporadically worked line of reef.  Deep oen shaft beside track; 5m deep open shaft to west\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Open stope and shaft close to track, evidence of rubbish-dumping Isolated workings at south end of line of reef; 4m deep open shaft and 6m+ deep open stope\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"filled 10m3 fill\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"New Moon Mine shaft surrounded by chain mesh fencing\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Open with temporary fence.  Mandalay to cap.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Sink Hole on Crown land filled with Crushed Rock and covered with clay as advised by Bob Styles (mining engineer)\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Grates placed over 2 shafts 39251.0\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"all grated works completed 1/6/06\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Open &#x26; fenced\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"one capped, other has temporary barrier around it\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open shafts on edge of track  14 deep open shafts recorded along line of medium scale lead workings which cross Miles Track\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"fenced\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open shaft/stope close to track Deep open shaft in line of reef workings beside unnamed track, a short distance from White Horse Track.  >10m depth.  Recent 1.5m subsidence on nearby shaft.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"After getting approval from David Bannear we filled in the shaft and fenced of the area works completed 15/02/2011\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open shaft on edge of track, little mullock Open shaft on edge of Dog Leg Track, >10m, collar timbered, little mullock around\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"locked gate\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open shafts on edge of track  3 open shafts recorded. Line of small scale lead workings cross Miles Track.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Cap covered with soil\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"The shaft was treated on 23 April 2012 by DSE crew placing and securing a grate over the hole.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open stope newly-opened, no mullock around Stope recently opened, >10m depth, timbering visible\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open Shaft 60 ft deep\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"filled in\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Whipstick Rd - Eaglehawk capped shaft\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Open shafts in accessible location close to private property Intensive workings along lead with 3 open shafts recorded, 3-8m depth.  More will probably exist to the south\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Fence intact.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Filled with cars and dirt according to landholder in 2017\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open shafts and stopes close to track 36 deep open shafts in N-S line of reef workings; 2 deep open stopes\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"newly opened shaft\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Temp. barrier mesh weakening - broken - fixed with zip-ties\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"concrete cap organised by DELWP in 2016\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Open &#x26; unfenced\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"The Fence has been fixed temporally  for the moment\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Collapsed portion of tunnel backfilled 39252.0\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"fenced with South Costerfield shaft which is open.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Deep open shaft beside track, between camping &#x26; picnic areas Deep open shaft >10m beside track; open shaft 4m deep to west.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"Intact grate\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"BREACH in Fencing. Hole created at base by lifting base of chain mesh up and attaching it 3 ft off ground.\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/vic/shafts/source",
+  "sources/au/vic/shafts/harmonised"
+ ],
+ "rows": {
+  "raw": 29246,
+  "harmonised": null
+ },
+ "sample": null
+}

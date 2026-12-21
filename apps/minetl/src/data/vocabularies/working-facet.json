@@ -1,0 +1,173 @@
+{
+ "id": "working_facet",
+ "urn_id": "working-facet",
+ "label": "Working type facet",
+ "description": "Kinds of working the index pages drill down by, each a group of near-synonym working types",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "SHAFT",
+   "label": "Shafts",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "shafts",
+    "one": "shaft",
+    "measure": "depth",
+    "members": [
+     "SHAFT",
+     "PRODUCTION_SHAFT",
+     "SERVICE_SHAFT",
+     "VENTILATION_SHAFT",
+     "EMERGENCY_SHAFT",
+     "WINZE",
+     "RAISE"
+    ]
+   }
+  },
+  {
+   "code": "DECLINE",
+   "label": "Declines and inclines",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "declines-and-inclines",
+    "one": "decline or incline",
+    "measure": "depth",
+    "members": [
+     "DECLINE",
+     "INCLINE"
+    ]
+   }
+  },
+  {
+   "code": "ADIT",
+   "label": "Adits and tunnels",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "adits-and-tunnels",
+    "one": "adit or tunnel",
+    "measure": "length",
+    "members": [
+     "ADIT",
+     "PORTAL",
+     "TUNNEL",
+     "DRIVE",
+     "CROSSCUT"
+    ]
+   }
+  },
+  {
+   "code": "STOPE",
+   "label": "Stopes",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "stopes",
+    "members": [
+     "STOPE",
+     "OPEN_STOPE",
+     "CUT_AND_FILL_STOPE",
+     "SHRINKAGE_STOPE",
+     "LONGHOLE_STOPE",
+     "SUBLEVEL_STOPE"
+    ]
+   }
+  },
+  {
+   "code": "OPEN_CUT",
+   "label": "Open cuts",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "open-cuts",
+    "members": [
+     "OPEN_CUT",
+     "OPEN_PIT"
+    ]
+   }
+  },
+  {
+   "code": "PIT",
+   "label": "Pits",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "pits",
+    "members": [
+     "PIT",
+     "BORROW_PIT"
+    ]
+   }
+  },
+  {
+   "code": "TRENCH",
+   "label": "Trenches and costeans",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "trenches-and-costeans",
+    "members": [
+     "TRENCH",
+     "COSTEAN"
+    ]
+   }
+  },
+  {
+   "code": "ALLUVIAL",
+   "label": "Alluvial workings",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "alluvial-workings",
+    "members": [
+     "ALLUVIAL",
+     "DIGGINGS"
+    ]
+   }
+  },
+  {
+   "code": "QUARRY",
+   "label": "Quarries",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "quarries",
+    "members": [
+     "QUARRY"
+    ]
+   }
+  },
+  {
+   "code": "DUMP",
+   "label": "Dumps and tailings",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "dumps-and-tailings",
+    "members": [
+     "DUMP",
+     "MULLOCK",
+     "STOCKPILE",
+     "TAILINGS",
+     "LEACH_PAD"
+    ]
+   }
+  },
+  {
+   "code": "SUBSIDENCE",
+   "label": "Subsidence",
+   "description": null,
+   "group": null,
+   "extra": {
+    "slug": "subsidence",
+    "members": [
+     "SUBSIDENCE"
+    ]
+   }
+  }
+ ],
+ "used_by": []
+}

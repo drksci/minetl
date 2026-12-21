@@ -1,0 +1,97 @@
+{
+ "id": "ore_type",
+ "urn_id": "ore-type",
+ "label": "Ore type",
+ "description": "The class of material an activity worked, as sources state it",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "HARD_ROCK",
+   "label": "Hard rock ore (reef)",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OXIDE",
+   "label": "Oxide ore",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SULPHIDE",
+   "label": "Sulphide ore",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ALLUVIAL",
+   "label": "Alluvium",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SOIL_REGOLITH",
+   "label": "Soil or regolith",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SANDS",
+   "label": "Marine or dune sands",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "TAILINGS",
+   "label": "Tailings",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "DUMP",
+   "label": "Dump",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "WATER",
+   "label": "Water",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OIL",
+   "label": "Oil",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNSPECIFIED",
+   "label": "Not specified",
+   "description": "The source records production without a material class",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "activity.ore_type"
+ ]
+}

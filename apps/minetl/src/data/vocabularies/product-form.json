@@ -1,0 +1,174 @@
+{
+ "id": "product_form",
+ "urn_id": "product-form",
+ "label": "Product form",
+ "description": "The form in which a produced commodity was recorded",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "BULLION",
+   "label": "Bullion",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "FINE",
+   "label": "Fine (refined content)",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "METAL",
+   "label": "Metal",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MATTE",
+   "label": "Matte",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "CONCENTRATE",
+   "label": "Concentrate",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UPGRADED_CONCENTRATE",
+   "label": "Upgraded concentrate",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ALLUVIAL_CONCENTRATE",
+   "label": "Alluvial concentrate",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ORE",
+   "label": "Ore",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ALLUVIAL_ORE",
+   "label": "Alluvial ore",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "BENEFICIATED_ORE",
+   "label": "Beneficiated ore",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "METALLURGICAL_ORE",
+   "label": "Metallurgical ore",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "HAND_SORTED",
+   "label": "Hand sorted",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PRECIPITATE",
+   "label": "Precipitate",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PLATE",
+   "label": "Plate",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ROUGH_GEMSTONE",
+   "label": "Rough gemstone",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SPECIMEN",
+   "label": "Specimen",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "CRUSHED_ROCK",
+   "label": "Crushed rock",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "DIMENSION_STONE",
+   "label": "Dimension stone",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "AGGREGATE",
+   "label": "Aggregate or decorative aggregate",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ABRASIVE",
+   "label": "Abrasive",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "CRUDE_PETROLEUM",
+   "label": "Crude petroleum",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "activity.product_form"
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "id": "occurrence_status",
+ "urn_id": "occurrence-status",
+ "label": "Occurrence Status",
+ "description": "Status of a mineral occurrence or mine",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "ACTIVE",
+   "label": "Active",
+   "description": "Currently operating",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "INACTIVE",
+   "label": "Inactive",
+   "description": "Not currently operating but may resume",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "HISTORIC",
+   "label": "Historic",
+   "description": "Historical occurrence, no longer operating",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ABANDONED",
+   "label": "Abandoned",
+   "description": "Permanently closed",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PROSPECT",
+   "label": "Prospect",
+   "description": "Under exploration, not yet developed",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "CARE_MAINTENANCE",
+   "label": "Care & Maintenance",
+   "description": "Temporarily suspended operations",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "REHABILITATED",
+   "label": "Rehabilitated",
+   "description": "Site has been rehabilitated",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "DEVELOPMENT",
+   "label": "Development",
+   "description": "Under development, not yet producing",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": "Other status not listed",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": "Status not determined",
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": []
+}

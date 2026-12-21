@@ -1,0 +1,165 @@
+{
+ "id": "mining_method",
+ "urn_id": "mining-method",
+ "label": "Mining Method",
+ "description": "Primary extraction method used",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "OPEN_PIT",
+   "label": "Open Pit",
+   "description": "Surface mining with open pit",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OPEN_CUT",
+   "label": "Open Cut",
+   "description": "Surface mining with open cut",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "STRIP",
+   "label": "Strip Mining",
+   "description": "Surface strip mining",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "QUARRY",
+   "label": "Quarry",
+   "description": "Quarry extraction",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "DREDGE",
+   "label": "Dredge",
+   "description": "Dredge mining",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ALLUVIAL",
+   "label": "Alluvial",
+   "description": "Alluvial/placer mining",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "HYDRAULIC",
+   "label": "Hydraulic",
+   "description": "Hydraulic mining",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNDERGROUND",
+   "label": "Underground",
+   "description": "General underground mining",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SHAFT",
+   "label": "Shaft",
+   "description": "Vertical shaft access",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ADIT",
+   "label": "Adit",
+   "description": "Horizontal tunnel access",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "DECLINE",
+   "label": "Decline",
+   "description": "Sloped tunnel access",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ROOM_AND_PILLAR",
+   "label": "Room and Pillar",
+   "description": "Room and pillar method",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "LONGWALL",
+   "label": "Longwall",
+   "description": "Longwall mining",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "CUT_AND_FILL",
+   "label": "Cut and Fill",
+   "description": "Cut and fill stoping",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SUBLEVEL_STOPING",
+   "label": "Sublevel Stoping",
+   "description": "Sublevel stoping",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "BLOCK_CAVING",
+   "label": "Block Caving",
+   "description": "Block cave mining",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SHRINKAGE",
+   "label": "Shrinkage Stoping",
+   "description": "Shrinkage stope method",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "IN_SITU",
+   "label": "In-Situ",
+   "description": "In-situ recovery/leaching",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SOLUTION",
+   "label": "Solution Mining",
+   "description": "Solution mining/ISR",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "COMBINATION",
+   "label": "Combination",
+   "description": "Multiple methods combined",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": "Other method not listed",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": "Mining method not determined",
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": []
+}

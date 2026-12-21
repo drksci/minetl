@@ -1,33 +1,44 @@
-"""Generate the bundled preview data for the minetl Worker.
+"""Generate the data the minetl site bundles until Hugging Face editions exist.
 
-Reads catalog/sources/*.yaml (one file per country) and site/tokens.css; writes apps/minetl/src/generated/{snapshot.json,tokens.ts}.
-The snapshot has the same shape as manifest/status.json in the Hugging Face dataset `drksci/minetl`
-(apps/minetl/src/manifest.ts), so the Worker renders it through the same code path. Run: `uv run python apps/minetl/scripts/build_snapshot.py`.
+Reads the catalogue (catalog/sources, catalog/mappings, catalog/crosswalks, catalog/ontology, catalog/model,
+catalog/models, catalog/countries.yaml), the proposed mappings under docs/ontology-proposed, and this
+repository's Parquet under data/ (bronze = raw as served, silver = harmonised) for row counts and samples.
+Writes apps/minetl/src/data/:
+
+  snapshot.json            the status manifest, same shape as manifest/status.json on the Hub (src/lib/manifest.ts)
+  catalog.json             sources, tables, datasets and headline counts for the index
+  ontology.json            entities, attributes, relations, vocabularies (without terms), checks and rules
+  vocabularies/<id>.json   one vocabulary with its terms
+  tables/<key>.json        one table's schema
+  sources/<id>.json        one source: overview, mapping, crosswalk provenance, rules, sample records
+
+Run from the repository root: `uv run python apps/minetl/scripts/build_snapshot.py`; then
+`node apps/minetl/scripts/highlight.mjs` adds the highlighted YAML. Prints aggregates only.
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
+import shutil
+from collections import Counter
 from pathlib import Path
 
+import duckdb
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / "apps" / "minetl" / "src" / "generated"
-# Source ids with a pipeline slice under way (docs/BACKLOG.md); everything else is catalogued, not yet migrated.
-IN_PROGRESS = {"au_qld_minocc"}
-# English short names of the ISO 3166 codes the catalogue uses (3166-1 for `country`, 3166-2 for `admin1`).
-# The page groups and labels sources by these, so a code missing here fails the build instead of rendering a bare code.
-ISO_3166_NAMES = {
-    "AU": "Australia",
-    "AU-ACT": "Australian Capital Territory", "AU-NSW": "New South Wales", "AU-NT": "Northern Territory",
-    "AU-QLD": "Queensland", "AU-SA": "South Australia", "AU-TAS": "Tasmania", "AU-VIC": "Victoria", "AU-WA": "Western Australia",
-}
+OUT = ROOT / "apps" / "minetl" / "src" / "data"
+CAT = ROOT / "catalog"
+
+# Source ids with a pipeline slice under way (docs/minetl/BACKLOG.md; D163: both Queensland MINOCC distributions).
+IN_PROGRESS = {"au_qld_minocc", "au_qld_minocc_db"}
+SAMPLE_ROWS = 5
 ID_RE = re.compile(r"^([a-z]{2})_([a-z0-9]+)_([a-z0-9_]+)$")
 
 
 def urn_path(source_id: str) -> str:
-    """au_qld_minocc_db -> au/qld/minocc-db (first two "_" become "/", later ones "-"; IDENTIFIERS.md). Mirrors src/ids.ts."""
+    """au_qld_minocc_db -> au/qld/minocc-db (IDENTIFIERS.md section 2). Mirrors src/lib/ids.ts."""
     m = ID_RE.match(source_id)
     if not m:
         raise ValueError(f"source id {source_id!r} is not <country>_<region>_<dataset>")
@@ -35,53 +46,456 @@ def urn_path(source_id: str) -> str:
     return f"{country}/{region}/{dataset.replace('_', '-')}"
 
 
-def iso_name(code: str) -> str:
-    if code not in ISO_3166_NAMES:
-        raise KeyError(f"no English name for ISO 3166 code {code!r}: add it to ISO_3166_NAMES")
-    return ISO_3166_NAMES[code]
+def table_key(table_id: str) -> str:
+    """A table URN id as a file name: sources/au/qld/minocc/harmonised -> sources~au~qld~minocc~harmonised."""
+    return table_id.replace("/", "~")
 
 
-def sources() -> list[dict]:
-    rows = []
-    for path in sorted((ROOT / "catalog" / "sources").glob("*.yaml")):
-        for sid, e in yaml.safe_load(path.read_text()).items():
-            rows.append({
-                "id": sid,
-                "urn": f"urn:minetl:source:{urn_path(sid)}",
-                "name": e["title"],
-                "country": e["country"],
-                "country_name": iso_name(e["country"]),
-                "admin1": e.get("admin1"),
-                "admin1_name": iso_name(e["admin1"]) if e.get("admin1") else None,
-                "publisher": e["publisher"],
-                "kind": e["kind"],
-                "licence": e["licence"],
-                "status": "in_progress" if sid in IN_PROGRESS else "planned",
-                "edition": None,
-                "rows": None,
-                "updated": None,
+def load(path: Path):
+    return yaml.safe_load(path.read_text())
+
+
+def write(rel: str, value) -> None:
+    p = OUT / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(value, indent=1, ensure_ascii=False, default=str) + "\n")
+
+
+def plain(v):
+    """A YAML or Parquet value as JSON: dates and other objects become strings."""
+    if isinstance(v, dict):
+        return {str(k): plain(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [plain(x) for x in v]
+    if v is None or isinstance(v, (bool, int, float, str)):
+        return v
+    return str(v)
+
+
+# ---------------------------------------------------------------------------------------------- jurisdictions
+COUNTRIES = load(CAT / "countries.yaml")
+
+
+def country_name(code: str, entry: dict) -> str:
+    """catalog/countries.yaml first, then the source entry's own `country_name`, then the bare code (counted, printed)."""
+    name = (COUNTRIES.get(code) or {}).get("name") or entry.get("country_name")
+    if not name:
+        UNNAMED.add(code)
+    return name or code
+
+
+def admin1_name(country: str, code: str | None, entry: dict) -> str | None:
+    if not code:
+        return None
+    name = ((COUNTRIES.get(country) or {}).get("admin1") or {}).get(code) or entry.get("admin1_name")
+    if not name:
+        UNNAMED.add(code)
+    return name or code
+
+
+UNNAMED: set[str] = set()
+SKIPPED: list[str] = []
+
+
+def catalogue_sources() -> dict[str, dict]:
+    """Every source the catalogue lists, generically: catalog/sources/*.yaml (one file per country) are `primary`;
+    enrichment sources, wherever the catalogue keeps them (catalog/enrich/sources/*.yaml or catalog/sources/enrich/*.yaml),
+    are `enrichment`. A file may say `role:` per entry; that wins."""
+    out: dict[str, dict] = {}
+    groups = [("primary", sorted((CAT / "sources").glob("*.yaml"))),
+              ("enrichment", sorted((CAT / "enrich" / "sources").glob("*.yaml")) + sorted((CAT / "sources" / "enrich").glob("*.yaml")))]
+    for role, files in groups:
+        for p in files:
+            for sid, e in (load(p) or {}).items():
+                if not isinstance(e, dict):
+                    continue
+                out[sid] = {"role": role} | e
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- ontology
+VOCAB_FILES = sorted(p for p in (CAT / "ontology").glob("*.yaml") if p.stem not in {"attributes", "derivations"})
+PHYS = load(CAT / "ontology" / "attributes.yaml")          # physical columns of silver (harmonised) and gold (registry)
+MODEL = load(CAT / "model" / "attributes.yaml")            # the ontology's attributes, per entity
+KINDS = load(CAT / "model" / "kinds.yaml")
+RULES = load(CAT / "model" / "rules.yaml")
+DERIV = load(CAT / "ontology" / "derivations.yaml")
+SCALES = load(CAT / "models" / "scales.yaml")
+PROVENANCE = PHYS.get("provenance_labels") or {}
+
+ENTITY_LABEL = {"working": "Feature", "tenure": "Tenement"}
+
+
+def vocab_urn_id(vid: str) -> str:
+    return vid.replace("_", "-")
+
+
+def vocabularies() -> list[dict]:
+    out = []
+    for p in VOCAB_FILES:
+        v = load(p)
+        terms = []
+        for code, t in (v.get("terms") or {}).items():
+            t = t or {}
+            label = t.get("label") or t.get("name") or str(code)
+            group = t.get("group") or t.get("category")
+            extra = {k: plain(x) for k, x in t.items() if k not in {"label", "name", "description", "group", "category"}}
+            terms.append({"code": str(code), "label": str(label), "description": t.get("description"), "group": plain(group), "extra": extra})
+        out.append({
+            "id": v.get("name") or p.stem,
+            "urn_id": vocab_urn_id(v.get("name") or p.stem),
+            "label": v.get("label") or p.stem,
+            "description": v.get("description"),
+            "version": plain(v.get("version")),
+            "group": plain(v.get("group")) if isinstance(v.get("group"), dict) else None,
+            "terms": terms,
+        })
+    return out
+
+
+def checks_by_attribute() -> dict[str, list[str]]:
+    """Checks name the attribute they apply to in free text (`applies_to: depth_m (site)`); attributes also list theirs."""
+    by: dict[str, list[str]] = {}
+    for c in RULES.get("checks") or []:
+        head = str(c.get("applies_to", "")).split(" ")[0].rstrip(",")
+        by.setdefault(head, []).append(c["id"])
+    return by
+
+
+def allowed_provenance(a: dict) -> list[str]:
+    """D77 value model: a statement is `source` when a publisher states it, `derived` when a rule reads it from the
+    publisher's text, `inferred` when estimated (D145). Core and key columns are identity, not statements."""
+    if a.get("role") == "key" or a.get("storage") in {"core", "record"}:
+        return ["source"] if a.get("role") != "key" else []
+    if a.get("storage") == "view":
+        return ["derived"]
+    codes = ["source", "derived"]
+    if a.get("storage") == "statement":
+        codes.append("inferred")
+    return codes
+
+
+def ontology(vocabs: list[dict]) -> dict:
+    vocab_ids = {v["id"] for v in vocabs}
+    by_check = checks_by_attribute()
+    rules_by_output: dict[str, list[str]] = {}
+    for r in (RULES.get("rules") or []) + (DERIV.get("rules") or []):
+        outs = r.get("output") or []
+        for o in outs if isinstance(outs, list) else [outs]:
+            rules_by_output.setdefault(str(o).split(" ")[0], []).append(r["id"])
+    entities = []
+    for eid, e in KINDS["entity_kinds"].items():
+        if eid == "term":
+            continue
+        attrs = []
+        for a in MODEL["attributes"]:
+            if a["entity"] != eid:
+                continue
+            vocab = a.get("vocabulary")
+            checks = sorted(set((a.get("checks") or []) + by_check.get(a["id"], [])))
+            derivs = sorted(set(([a["derivation"]] if a.get("derivation") else []) + rules_by_output.get(a["id"], [])))
+            attrs.append({
+                "id": a["id"],
+                "type": a.get("value_type") or ("key" if a.get("role") == "key" else a.get("storage")),
+                "storage": a.get("storage"),
+                "role": a.get("role"),
+                "required": a.get("role") == "key",
+                "cardinality": a.get("cardinality") or ("one" if a.get("storage") == "core" else None),
+                "vocabulary": vocab if vocab in vocab_ids else None,
+                "vocabulary_note": vocab if vocab and vocab not in vocab_ids else None,
+                "per_term": a.get("per_term"),
+                "unit": plain(a.get("unit")),
+                "facet_edges": plain((a.get("facet") or {}).get("edges")),
+                "checks": checks,
+                "rules": derivs,
+                "provenance": allowed_provenance(a),
+                "standard": a.get("standard"),
+                "relation": a.get("relation"),
+                "note": a.get("note"),
             })
+        entities.append({
+            "id": eid,
+            "label": ENTITY_LABEL.get(eid, eid.capitalize()),
+            "id_kind": e.get("id_kind"),
+            "identity": e.get("identity"),
+            "standard": e.get("standard") or [],
+            "attributes": attrs,
+        })
+    relations = []
+    for rid, r in KINDS["relation_kinds"].items():
+        roles = r.get("roles")
+        relations.append({
+            "id": rid, "from": r["from"], "to": r["to"],
+            "roles": roles if isinstance(roles, list) else [],
+            "roles_vocabulary": roles if isinstance(roles, str) else None,
+            "period": bool(r.get("period")),
+        })
+    checks = [{"id": c["id"], "applies_to": c.get("applies_to"), "rule": c.get("rule"), "on_fail": plain(c.get("on_fail"))} for c in RULES.get("checks") or []]
+    rules = [{"id": r["id"], "kind": r.get("kind", "derivation"), "output": plain(r.get("output")), "inputs": plain(r.get("inputs") or []),
+              "reliability": r.get("reliability"), "rule": r.get("rule")} for r in (DERIV.get("rules") or []) + (RULES.get("rules") or [])]
+    return {
+        "entities": entities,
+        "relations": relations,
+        "vocabularies": [{k: v[k] for k in ("id", "urn_id", "label", "description", "version")} | {"terms": len(v["terms"])} for v in vocabs],
+        "checks": checks,
+        "rules": rules,
+        "provenance": PROVENANCE,
+        "scales": [{"id": k, "label": s.get("label"), "question": s.get("question"), "model": s.get("model")} for k, s in (SCALES.get("scales") or {}).items()],
+    }
+
+
+# ---------------------------------------------------------------------------------------------- tables
+def phys_columns(layer: str) -> list[dict]:
+    """The columns of a harmonised (silver) or registry (gold) table, from catalog/ontology/attributes.yaml."""
+    out = []
+    for a in PHYS["attributes"]:
+        if layer not in (a.get("tables") or []):
+            continue
+        cols = a.get("columns") or [a["id"]]
+        for c in cols:
+            out.append({
+                "name": c, "attribute": a["id"], "entity": a.get("entity"), "label": a.get("label"),
+                "type": a.get("type"), "role": a.get("role", "attribute"),
+                "vocabulary": a.get("vocabulary"), "unit": plain(a.get("unit")),
+                "unknown_value": a.get("unknown_value"),
+                "companions": a.get("role", "attribute") == "attribute" and c == cols[0],
+                "survivorship": a.get("survivorship") if layer == "gold" else None,
+                "facet_edges": plain((a.get("facet") or {}).get("edges")),
+            })
+    return out
+
+
+def parquet_schema(glob: str) -> tuple[list[tuple[str, str]], int]:
+    con = duckdb.connect()
+    rel = con.sql(f"select * from read_parquet('{glob}', union_by_name=true)")
+    cols = list(zip(rel.columns, [str(t) for t in rel.types]))
+    rows = con.execute(f"select count(*) from read_parquet('{glob}', union_by_name=true)").fetchall()[0][0]
+    return cols, rows
+
+
+# ---------------------------------------------------------------------------------------------- sources
+def mapping_files(sid: str) -> list[Path]:
+    return sorted(p for p in (CAT / "mappings").glob(f"{sid}*.yaml") if p.stem == sid or p.stem.startswith(sid + "."))
+
+
+def mapping_rows(m: dict) -> list[dict]:
+    rows = []
+    for target, f in (m.get("fields") or {}).items():
+        f = f or {}
+        src = f.get("from")
+        op = f.get("op") or "copy"
+        detail = []
+        if f.get("map"):
+            detail.append(f"map {f['map']}")
+        if f.get("rule"):
+            detail.append(f"rule {f['rule']}" + (f" ({f['select']})" if f.get("select") else ""))
+        if f.get("sep"):
+            detail.append(f"split on {f['sep']!r}")
+        if f.get("null_values"):
+            detail.append("null " + ", ".join(map(str, f["null_values"])))
+        rng = None
+        if f.get("min_valid") is not None or f.get("max_valid") is not None:
+            rng = [f.get("min_valid"), f.get("max_valid")]
+        rows.append({
+            "target": target, "from": plain(src), "op": op, "detail": "; ".join(detail) or None,
+            "confidence": f.get("confidence"), "pinned": bool(f.get("pinned")), "range": rng,
+            "map_size": len((m.get("maps") or {}).get(f.get("map"), {}) or {}) if f.get("map") else None,
+        })
+    for target, value in (m.get("constants") or {}).items():
+        rows.append({"target": target, "from": None, "op": "constant", "detail": str(value), "confidence": 1.0, "pinned": False, "range": None, "map_size": None})
     return rows
 
 
+def crosswalks(sid: str) -> list[dict]:
+    out = []
+    for p in sorted((CAT / "crosswalks").glob(f"{sid}.*.sssom.tsv")):
+        meta: dict[str, str] = {}
+        lines = p.read_text().splitlines()
+        body = [ln for ln in lines if not ln.startswith("#")]
+        for ln in lines:
+            if ln.startswith("# ") and ":" in ln and not ln.startswith("#   "):
+                k, _, v = ln[2:].partition(":")
+                meta[k.strip()] = v.strip().strip('"')
+        rows = list(csv.DictReader(body, delimiter="\t"))
+        out.append({
+            "file": f"catalog/crosswalks/{p.name}",
+            "field": p.name[len(sid) + 1:].removesuffix(".sssom.tsv"),
+            "object": meta.get("object_source"),
+            "rows": len(rows),
+            "justification": dict(Counter(r.get("mapping_justification", "") for r in rows)),
+            "authors": dict(Counter(r.get("author_id", "") for r in rows)),
+            "no_term": sum(1 for r in rows if "NoTermFound" in (r.get("object_id") or "")),
+        })
+    return out
+
+
+def samples(sid: str, mapping: list[dict], silver_cols: set[str]) -> dict | None:
+    """Up to five records: the publisher's value beside the harmonised one, for each single-column mapped field."""
+    bronze, silver = ROOT / "data" / "bronze" / sid, ROOT / "data" / "silver" / sid
+    if not (bronze.is_dir() and silver.is_dir()):
+        return None
+    # Skip the verbatim *_raw copies: they repeat the publisher's value and show no transformation.
+    pairs = [(r["from"], r["target"]) for r in mapping if isinstance(r["from"], str) and r["target"] in silver_cols and not r["target"].endswith("_raw")]
+    if not pairs:
+        return None
+    con = duckdb.connect()
+    bcols = set(con.sql(f"select * from read_parquet('{bronze}/*.parquet', union_by_name=true)").columns)
+    pairs = [(f, t) for f, t in pairs if f in bcols][:8]
+    if not pairs:
+        return None
+    sel = ", ".join([f'b."{f}" as "raw__{i}"' for i, (f, _) in enumerate(pairs)] + [f's."{t}" as "har__{i}"' for i, (_, t) in enumerate(pairs)])
+    filled = " + ".join(f'(case when s."{t}" is null then 0 else 1 end)' for _, t in pairs)
+    q = (f"select s.native_id, {sel} from read_parquet('{silver}/*.parquet', union_by_name=true) s "
+         f"join read_parquet('{bronze}/*.parquet', union_by_name=true) b on cast(b._native_id as varchar) = cast(s.native_id as varchar) "
+         f"order by {filled} desc, hash(cast(s.native_id as varchar)) limit {SAMPLE_ROWS}")
+    rows = con.execute(q).fetchall()
+    records = []
+    for row in rows:
+        vals = row[1:]
+        n = len(pairs)
+        records.append({"native_id": str(row[0]), "values": [{"raw": plain(vals[i]), "harmonised": plain(vals[n + i])} for i in range(n)]})
+    return {"fields": [{"from": f, "target": t} for f, t in pairs], "records": records}
+
+
 def main() -> None:
+    if OUT.exists():
+        for sub in ("vocabularies", "tables", "sources"):
+            shutil.rmtree(OUT / sub, ignore_errors=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    snapshot = {
-        "product": "minetl",
-        "generated_at": None,
-        "sources": sources(),
-        "datasets": [
-            {"repo": "drksci/minetl-sources", "urn": "urn:minetl:dataset:sources", "kind": "raw", "status": "planned", "edition": None, "updated": None},
-            {"repo": "drksci/minetl", "urn": "urn:minetl:dataset:registry", "kind": "materialised", "status": "planned", "edition": None, "updated": None},
-        ],
-    }
-    (OUT / "snapshot.json").write_text(json.dumps(snapshot, indent=2) + "\n")
-    css = (ROOT / "site" / "tokens.css").read_text()
-    (OUT / "tokens.ts").write_text(
-        "// Generated by scripts/build_snapshot.py from site/tokens.css. Do not edit.\n"
-        f"export const TOKENS_CSS = {json.dumps(css)}\n"
-    )
-    print(f"snapshot: {len(snapshot['sources'])} sources, tokens.css {len(css)} bytes")
+
+    vocabs = vocabularies()
+    onto = ontology(vocabs)
+    vocab_by_id = {v["id"]: v for v in vocabs}
+    used_by: dict[str, list[str]] = {}
+    for e in onto["entities"]:
+        for a in e["attributes"]:
+            if a["vocabulary"]:
+                used_by.setdefault(a["vocabulary"], []).append(f"{e['id']}.{a['id']}")
+    for v in vocabs:
+        write(f"vocabularies/{v['urn_id']}.json", v | {"used_by": used_by.get(v["id"], [])})
+    write("ontology.json", onto)
+
+    def enum_of(vocab: str | None) -> list[dict] | None:
+        v = vocab_by_id.get(vocab or "")
+        return [{"code": t["code"], "label": t["label"]} for t in v["terms"]] if v else None
+
+    sources_yaml = catalogue_sources()
+
+    silver_cols = {c["name"] for c in phys_columns("silver")}
+    tables, src_rows, manifest_sources = [], [], []
+    checks_by_attr = checks_by_attribute()
+
+    def table_entry(tid: str, dataset: str, layer: str, kind: str, status: str, source: str | None, columns: list[dict], rows: int | None, title: str, about: str) -> None:
+        entry = {"id": tid, "urn": f"urn:minetl:table:{tid}", "dataset": dataset, "layer": layer, "kind": kind, "status": status,
+                 "source": source, "title": title, "columns": len(columns), "local_rows": rows}
+        tables.append(entry)
+        write(f"tables/{table_key(tid)}.json", entry | {"about": about, "column_list": columns})
+
+    # Registry (front door), planned until slice 1 publishes.
+    reg_cols = []
+    for c in phys_columns("gold"):
+        reg_cols.append(c | {"enum": enum_of(c["vocabulary"]), "checks": checks_by_attr.get(c["attribute"], []), "range": None,
+                             "provenance": ["source", "derived", "inferred"] if c["companions"] else []})
+    table_entry("registry/sites", "registry", "registry", "materialised", "planned", None, reg_cols, None, "Sites",
+                "One row per resolved mine site across every source: identity, aliases and the surviving value of each attribute.")
+
+    for sid, e in sources_yaml.items():
+        try:
+            path = urn_path(sid)
+        except ValueError:
+            SKIPPED.append(sid)
+            continue
+        country, admin1 = str(e.get("country") or sid[:2]).upper(), e.get("admin1")
+        status = e.get("status") if e.get("status") in {"planned", "in_progress", "live", "failed"} else ("in_progress" if sid in IN_PROGRESS else "planned")
+        mfiles = mapping_files(sid)
+        mdocs = [load(p) for p in mfiles]
+        mrows = [r for m in mdocs for r in mapping_rows(m)]
+        proposed = ROOT / "docs" / "ontology-proposed" / "mappings" / f"{sid}.yaml"
+        proposed_attr = ROOT / "docs" / "attributes-proposed" / "mappings" / f"{sid}.yaml"
+        mapped_targets = {r["target"] for r in mrows}
+        applying = [r for r in onto["rules"] if any(str(i) in mapped_targets for i in (r["inputs"] if isinstance(r["inputs"], list) else [r["inputs"]]))
+                    or any(str(f.get("rule")) == r["id"] for m in mdocs for f in (m.get("fields") or {}).values() if isinstance(f, dict))]
+        bronze = ROOT / "data" / "bronze" / sid
+        silver = ROOT / "data" / "silver" / sid
+        raw_cols, raw_rows = parquet_schema(f"{bronze}/*.parquet") if bronze.is_dir() else ([], None)
+        _, har_rows = parquet_schema(f"{silver}/*.parquet") if silver.is_dir() else ([], None)
+        sample = samples(sid, mrows, silver_cols)
+
+        overview = {
+            "id": sid, "path": path, "urn": f"urn:minetl:source:{path}", "name": e.get("title") or sid, "publisher": e.get("publisher") or "",
+            "country": country, "country_name": country_name(country, e), "admin1": admin1, "admin1_name": admin1_name(country, admin1, e),
+            "role": e.get("role", "primary"), "protocol": e.get("kind"), "url": e.get("url"), "cadence": e.get("cadence"), "crs": e.get("crs"), "native_id": e.get("native_id"),
+            "licence": e.get("licence") or "unknown", "licence_url": e.get("licence_url"), "attribution": e.get("attribution"),
+            "redistribute": e.get("redistribute"), "licence_evidence": e.get("licence_evidence"), "licence_statement": e.get("licence_statement"),
+            "status": status, "priority": e.get("priority"),
+        }
+        src_rows.append(overview | {"mapped_fields": len(mrows), "has_sample": sample is not None})
+        manifest_sources.append({
+            "id": sid, "urn": overview["urn"], "name": overview["name"], "country": country, "country_name": overview["country_name"],
+            "admin1": admin1, "admin1_name": overview["admin1_name"], "publisher": overview["publisher"], "kind": overview["protocol"] or "unknown",
+            "licence": overview["licence"], "status": status, "edition": None, "rows": None, "updated": None,
+        })
+
+        raw_columns = []
+        by_from = {}
+        for r in mrows:
+            for f in (r["from"] if isinstance(r["from"], list) else [r["from"]]):
+                if isinstance(f, str):
+                    by_from.setdefault(f, []).append(r["target"])
+        for name, typ in raw_cols:
+            raw_columns.append({"name": name, "type": typ.lower(), "role": "meta" if name.startswith("_") else "raw", "maps_to": by_from.get(name, [])})
+        table_entry(f"sources/{path}/source", "sources", "source", "raw", status, sid, raw_columns, raw_rows, f"{overview['name']}: as served",
+                    "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).")
+        ranges = {r["target"]: r["range"] for r in mrows if r["range"]}
+        har_columns = []
+        for c in phys_columns("silver"):
+            if c["role"] == "attribute" and c["attribute"] not in mapped_targets and c["name"] not in mapped_targets and not c.get("vocabulary") and c["attribute"] not in {"country", "admin1", "position"}:
+                mapped = False
+            else:
+                mapped = True
+            har_columns.append(c | {"enum": enum_of(c["vocabulary"]), "checks": checks_by_attr.get(c["attribute"], []),
+                                    "range": ranges.get(c["name"]) or ranges.get(c["attribute"]),
+                                    "provenance": ["source", "derived", "inferred"] if c["companions"] else [], "mapped": mapped})
+        table_entry(f"sources/{path}/harmonised", "sources", "harmonised", "materialised", status, sid, har_columns, har_rows, f"{overview['name']}: harmonised",
+                    "The same records expressed through the ontology: one row per source record, each value with its provenance, confidence and basis.")
+
+        write(f"sources/{sid}.json", {
+            "overview": overview,
+            "mapping": {"files": [f"catalog/mappings/{p.name}" for p in mfiles], "version": [m.get("mapping_version") for m in mdocs], "rows": mrows,
+                        "maps": {k: len(v or {}) for m in mdocs for k, v in (m.get("maps") or {}).items()}},
+            "yaml": [{"file": f"catalog/mappings/{p.name}", "text": p.read_text()} for p in mfiles],
+            "proposed": [{"file": str(q.relative_to(ROOT)), "text": q.read_text()} for q in (proposed, proposed_attr) if q.exists()],
+            "crosswalks": crosswalks(sid),
+            "rules": list({r["id"]: r for r in applying}.values()),
+            "cel": [],  # no mapping uses CEL today; only catalog/models/scales.yaml does, and it is AMA's
+            "tables": [f"sources/{path}/source", f"sources/{path}/harmonised"],
+            "rows": {"raw": raw_rows, "harmonised": har_rows},
+            "sample": sample,
+        })
+
+    datasets = [
+        {"repo": "drksci/minetl-sources", "urn": "urn:minetl:dataset:sources", "kind": "raw", "status": "planned", "edition": None, "updated": None},
+        {"repo": "drksci/minetl", "urn": "urn:minetl:dataset:registry", "kind": "materialised", "status": "planned", "edition": None, "updated": None},
+    ]
+    write("snapshot.json", {"product": "minetl", "generated_at": None, "sources": manifest_sources, "datasets": datasets})
+    jur = Counter((s["country"], s["admin1"]) for s in src_rows)
+    write("catalog.json", {
+        "sources": src_rows,
+        "tables": tables,
+        "datasets": [d | {"title": "Sources" if d["kind"] == "raw" else "Registry",
+                          "holds": "each source as served (source/) and in the ontology (harmonised/)" if d["kind"] == "raw" else "one record per site, ids and aliases, status, edition manifests"} for d in datasets],
+        "counts": {
+            "sources": len(src_rows), "countries": len({s["country"] for s in src_rows}), "jurisdictions": len(jur),
+            "publishers": len({s["publisher"] for s in src_rows}), "in_progress": sum(s["status"] == "in_progress" for s in src_rows),
+            "entities": len(onto["entities"]), "attributes": sum(len(e["attributes"]) for e in onto["entities"]),
+            "relations": len(onto["relations"]), "vocabularies": len(vocabs), "terms": sum(len(v["terms"]) for v in vocabs),
+            "checks": len(onto["checks"]), "rules": len(onto["rules"]), "tables": len(tables),
+        },
+    })
+    print(f"sources {len(src_rows)} ({sum(s['has_sample'] for s in src_rows)} with samples), tables {len(tables)}, "
+          f"vocabularies {len(vocabs)} ({sum(len(v['terms']) for v in vocabs)} terms), entities {len(onto['entities'])}, "
+          f"attributes {sum(len(e['attributes']) for e in onto['entities'])}, relations {len(onto['relations'])}; "
+          f"{len(UNNAMED)} codes without an English name, {len(SKIPPED)} ids skipped (not <country>_<region>_<dataset>)")
 
 
 if __name__ == "__main__":

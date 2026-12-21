@@ -1,26 +1,29 @@
-// Screenshots of the landing and one source page at desktop (1280) and mobile (390), light and dark.
-//   NODE_PATH=<dir with node_modules/playwright> node scripts/screenshots.mjs <base-url> <out-dir>
-// Needs a Chromium Playwright can launch (AMA_BROWSER_CHANNEL=chrome uses the installed Chrome).
-import { createRequire } from 'node:module'
-import { mkdirSync } from 'node:fs'
-const { chromium } = createRequire(import.meta.url)('playwright')
+// Screenshots of the key pages at 1280 and 390 px wide (full page), for review and for the pull request.
+// Usage: node scripts/screenshots.mjs [base URL, default http://localhost:4317] [names...]
+import { chromium } from 'playwright'
 
-const [base, out] = process.argv.slice(2)
-if (!base || !out) { console.error('usage: screenshots.mjs <base-url> <out-dir>'); process.exit(2) }
-mkdirSync(out, { recursive: true })
-const pages = { landing: '/dossier/minetl', source: '/dossier/minetl/sources/au/qld/minocc' }
-const sizes = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } }
-
-const launch = { headless: true, ...(process.env.AMA_BROWSER_CHANNEL ? { channel: process.env.AMA_BROWSER_CHANNEL } : {}) }
-const browser = await chromium.launch(launch)
-try {
-  for (const [pname, path] of Object.entries(pages)) for (const [sname, viewport] of Object.entries(sizes)) for (const scheme of ['light', 'dark']) {
-    const ctx = await browser.newContext({ viewport, colorScheme: scheme, deviceScaleFactor: 1 })
-    const page = await ctx.newPage()
-    await page.goto(base + path, { waitUntil: 'load' })
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-    await page.screenshot({ path: `${out}/${pname}-${sname}-${scheme}.png`, fullPage: true })
-    console.log(`${pname} ${sname} ${scheme}: horizontal overflow ${overflow}px`)
-    await ctx.close()
+const base = process.argv[2] ?? 'http://localhost:4317'
+const only = process.argv.slice(3)
+const PAGES = {
+  index: '/dossier/minetl',
+  ontology: '/dossier/minetl/ontology',
+  vocabulary: '/dossier/minetl/vocabularies/site-status',
+  table: '/dossier/minetl/tables/sources/au/qld/minocc/harmonised',
+  source: '/dossier/minetl/sources/au/qld/minocc',
+}
+const out = new URL('../docs/screenshots/', import.meta.url)
+// A local Chromium already on this machine may be used instead of the one this Playwright version pins: PW_CHROMIUM=<path>.
+const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {})
+for (const width of [1280, 390]) {
+  const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 900 }, deviceScaleFactor: 1 })
+  for (const [name, path] of Object.entries(PAGES)) {
+    if (only.length && !only.includes(name)) continue
+    const res = await page.goto(base + path, { waitUntil: 'networkidle' })
+    await page.waitForTimeout(name === 'ontology' ? 1500 : 300)
+    const file = new URL(`${name}-${width}.png`, out)
+    await page.screenshot({ path: file.pathname, fullPage: true })
+    console.log(res?.status(), name, width, file.pathname)
   }
-} finally { await browser.close() }
+  await page.close()
+}
+await browser.close()

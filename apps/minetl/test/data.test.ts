@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { load, refreshSha, SHA_TTL_MS } from '../src/data'
+import { load, refreshSha, SHA_TTL_MS } from '../src/lib/data'
 import { fakeHf, makeDeps, MANIFEST, SHA, SHA2 } from './helpers'
 
 describe('caching by sha', () => {

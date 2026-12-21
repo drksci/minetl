@@ -1,0 +1,222 @@
+// Shapes of the JSON that scripts/build_snapshot.py writes to src/data/. Precomputed at build; the Worker only reads them.
+import type { Status } from './manifest'
+
+/** Any JSON value: what the build writes and a server function may return. */
+export type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
+
+export type Role = 'primary' | 'enrichment'
+
+export interface SourceRow {
+  id: string
+  path: string
+  urn: string
+  name: string
+  publisher: string
+  country: string
+  country_name: string
+  admin1: string | null
+  admin1_name: string | null
+  role: Role
+  protocol: string | null
+  url: string | null
+  cadence: string | null
+  crs: string | null
+  native_id: string | null
+  licence: string
+  licence_url: string | null
+  attribution: string | null
+  redistribute: boolean | null
+  licence_evidence: string | null
+  licence_statement: string | null
+  status: Status
+  priority: number | null
+  mapped_fields?: number
+  has_sample?: boolean
+}
+
+export interface TableRow {
+  id: string
+  urn: string
+  dataset: 'registry' | 'sources'
+  layer: 'source' | 'harmonised' | 'registry'
+  kind: 'raw' | 'materialised'
+  status: Status
+  source: string | null
+  title: string
+  columns: number
+  local_rows: number | null
+}
+
+export interface DatasetRow {
+  repo: string
+  urn: string
+  kind: 'raw' | 'materialised'
+  status: Status
+  title: string
+  holds: string
+}
+
+export interface Catalog {
+  sources: SourceRow[]
+  tables: TableRow[]
+  datasets: DatasetRow[]
+  counts: Record<string, number>
+}
+
+export interface Attribute {
+  id: string
+  type: string | null
+  storage: string | null
+  role: string | null
+  required: boolean
+  cardinality: 'one' | 'many' | null
+  vocabulary: string | null
+  vocabulary_note: string | null
+  per_term: string | null
+  unit: string | null
+  facet_edges: number[] | null
+  checks: string[]
+  rules: string[]
+  provenance: string[]
+  standard: string | null
+  relation: string | null
+  note: string | null
+}
+
+export interface Entity {
+  id: string
+  label: string
+  id_kind: string | null
+  identity: string | null
+  standard: string[]
+  attributes: Attribute[]
+}
+
+export interface Relation {
+  id: string
+  from: string
+  to: string
+  roles: string[]
+  roles_vocabulary: string | null
+  period: boolean
+}
+
+export interface VocabularySummary {
+  id: string
+  urn_id: string
+  label: string
+  description: string | null
+  version: string | number | null
+  terms: number
+}
+
+export interface Rule {
+  id: string
+  kind: string
+  output: string | string[]
+  inputs: string[] | string
+  reliability: number | null
+  rule: string | null
+}
+
+export interface Check {
+  id: string
+  applies_to: string | null
+  rule: string | null
+  on_fail: Record<string, Json> | null
+}
+
+export interface Ontology {
+  entities: Entity[]
+  relations: Relation[]
+  vocabularies: VocabularySummary[]
+  checks: Check[]
+  rules: Rule[]
+  provenance: Record<string, string>
+}
+
+export interface Term {
+  code: string
+  label: string
+  description: string | null
+  group: string | null
+  extra: Record<string, Json>
+}
+
+export interface Vocabulary extends Omit<VocabularySummary, 'terms'> {
+  group: { label?: string; description?: string } | null
+  terms: Term[]
+  used_by: string[]
+}
+
+export interface EnumValue {
+  code: string
+  label: string
+}
+
+export interface Column {
+  name: string
+  type: string | null
+  role: string
+  attribute?: string
+  entity?: string
+  label?: string | null
+  vocabulary?: string | null
+  unit?: string | null
+  unknown_value?: string | null
+  companions?: boolean
+  enum?: EnumValue[] | null
+  checks?: string[]
+  range?: [number | null, number | null] | null
+  provenance?: string[]
+  mapped?: boolean
+  maps_to?: string[]
+}
+
+export interface TableDoc extends TableRow {
+  about: string
+  column_list: Column[]
+}
+
+export interface MappingRow {
+  target: string
+  from: string | string[] | null
+  op: string
+  detail: string | null
+  confidence: number | null
+  pinned: boolean
+  range: [number | null, number | null] | null
+  map_size: number | null
+}
+
+export interface YamlFile {
+  file: string
+  text: string
+  html?: string
+}
+
+export interface Crosswalk {
+  file: string
+  field: string
+  object: string | null
+  rows: number
+  justification: Record<string, number>
+  authors: Record<string, number>
+  no_term: number
+}
+
+export interface SourceDoc {
+  overview: SourceRow
+  mapping: { files: string[]; version: (string | number | null)[]; rows: MappingRow[]; maps: Record<string, number> }
+  yaml: YamlFile[]
+  proposed: YamlFile[]
+  crosswalks: Crosswalk[]
+  rules: Rule[]
+  cel: Json[]
+  tables: string[]
+  rows: { raw: number | null; harmonised: number | null }
+  sample: {
+    fields: { from: string; target: string }[]
+    records: { native_id: string; values: { raw: Json; harmonised: Json }[] }[]
+  } | null
+}

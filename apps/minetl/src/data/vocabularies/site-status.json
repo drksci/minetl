@@ -1,0 +1,100 @@
+{
+ "id": "site_status",
+ "urn_id": "site-status",
+ "label": "Site status",
+ "description": "Lifecycle status of a mine site or occurrence, harmonised across sources",
+ "version": 2,
+ "group": {
+  "label": "Disused",
+  "description": "Closed, abandoned or rehabilitated; not operating and not expected to restart"
+ },
+ "terms": [
+  {
+   "code": "OPERATING",
+   "label": "Operating",
+   "description": "Producing now",
+   "group": null,
+   "extra": {
+    "quinten": "ACTIVE"
+   }
+  },
+  {
+   "code": "INTERMITTENT",
+   "label": "Intermittent",
+   "description": "Worked seasonally or on and off",
+   "group": null,
+   "extra": {
+    "quinten": "INACTIVE"
+   }
+  },
+  {
+   "code": "CARE_MAINTENANCE",
+   "label": "Mothballed",
+   "description": "Not operating, kept under care and maintenance by an operator; may restart",
+   "group": null,
+   "extra": {
+    "quinten": "CARE_MAINTENANCE"
+   }
+  },
+  {
+   "code": "CLOSED",
+   "label": "Closed",
+   "description": "Ceased, shut or historic; no remediation information",
+   "group": null,
+   "extra": {
+    "quinten": "HISTORIC",
+    "legacy": true
+   }
+  },
+  {
+   "code": "ABANDONED",
+   "label": "Abandoned",
+   "description": "The source explicitly says abandoned",
+   "group": null,
+   "extra": {
+    "quinten": "ABANDONED",
+    "legacy": true
+   }
+  },
+  {
+   "code": "REHABILITATED",
+   "label": "Rehabilitated",
+   "description": "Closed and remediated",
+   "group": null,
+   "extra": {
+    "quinten": "REHABILITATED",
+    "legacy": true
+   }
+  },
+  {
+   "code": "UNDEVELOPED",
+   "label": "Undeveloped",
+   "description": "Occurrence, prospect or project never worked",
+   "group": null,
+   "extra": {
+    "quinten": "PROSPECT"
+   }
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": "A status outside the list",
+   "group": null,
+   "extra": {
+    "quinten": "OTHER"
+   }
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": "The source gives no status",
+   "group": null,
+   "extra": {
+    "quinten": "UNKNOWN"
+   }
+  }
+ ],
+ "used_by": [
+  "site.status"
+ ]
+}

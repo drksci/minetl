@@ -1,0 +1,97 @@
+{
+ "id": "document_type",
+ "urn_id": "document-type",
+ "label": "Document type",
+ "description": "What a document is; INSPIRE MR cites sources as DocumentCitation",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "COMPANY_REPORT",
+   "label": "Company report",
+   "description": "A statutory exploration or mining report lodged with the regulator (QLD CR numbers)",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SURVEY_PUBLICATION",
+   "label": "Geological survey publication",
+   "description": "Records, bulletins, reports, memoirs of a geological survey",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "GOVERNMENT_REPORT",
+   "label": "Other government report",
+   "description": "Annual reports of mines departments, wardens' reports",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "JOURNAL_ARTICLE",
+   "label": "Journal article",
+   "description": "Including government mining journals",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "BOOK",
+   "label": "Book or monograph",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "THESIS",
+   "label": "Thesis",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MAP",
+   "label": "Map",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PLAN",
+   "label": "Mine plan or section",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "WEB_PAGE",
+   "label": "Web page",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "DATASET",
+   "label": "Dataset",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "document.document_type"
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "id": "working_realm",
+ "urn_id": "working-realm",
+ "label": "Working realm",
+ "description": "Underground, surface, infrastructure or exploration",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "UNDERGROUND",
+   "label": "Underground",
+   "description": "Shafts, adits, declines, drives, stopes and other underground workings",
+   "group": null,
+   "extra": {
+    "order": 1
+   }
+  },
+  {
+   "code": "SURFACE",
+   "label": "Surface workings",
+   "description": "Open cuts, pits, quarries, trenches, costeans, alluvial workings, dumps and tailings",
+   "group": null,
+   "extra": {
+    "order": 2
+   }
+  },
+  {
+   "code": "INFRASTRUCTURE",
+   "label": "Infrastructure",
+   "description": "Plant, dams, ponds, camps and other facilities",
+   "group": null,
+   "extra": {
+    "order": 3
+   }
+  },
+  {
+   "code": "EXPLORATION",
+   "label": "Exploration",
+   "description": "Drill sites and drillholes",
+   "group": null,
+   "extra": {
+    "order": 4
+   }
+  },
+  {
+   "code": "OTHER",
+   "label": "Other or unknown",
+   "description": "A working of another or unknown type",
+   "group": null,
+   "extra": {
+    "order": 5
+   }
+  }
+ ],
+ "used_by": [
+  "site.working_realms"
+ ]
+}

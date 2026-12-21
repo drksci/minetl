@@ -1,0 +1,263 @@
+{
+ "overview": {
+  "id": "au_nsw_mineview",
+  "path": "au/nsw/mineview",
+  "urn": "urn:minetl:source:au/nsw/mineview",
+  "name": "NSW Mines (Geological Survey of NSW MineView)",
+  "publisher": "Geological Survey of NSW",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-NSW",
+  "admin1_name": "New South Wales",
+  "role": "primary",
+  "protocol": "wfs",
+  "url": "https://gs.geoscience.nsw.gov.au/geoserver/ows",
+  "cadence": "weekly",
+  "crs": "EPSG:4283",
+  "native_id": "identifier",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Geological Survey of NSW",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "The publisher's own WFS GetCapabilities (service metadata) gives AccessConstraints 'CC-BY-4.0 International Attribution' and Fees NONE. No attribution wording beyond naming the Geological Survey of NSW was found; no separate catalogue record for this layer was located.",
+  "status": "planned",
+  "priority": 40
+ },
+ "mapping": {
+  "files": [
+   "catalog/mappings/au_nsw_mineview.yaml"
+  ],
+  "version": [
+   1
+  ],
+  "rows": [
+   {
+    "target": "name",
+    "from": "name",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status_raw",
+    "from": "status",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status",
+    "from": "status",
+    "op": "map",
+    "detail": "map status",
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": 7
+   },
+   {
+    "target": "lon",
+    "from": "_lon",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lat",
+    "from": "_lat",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_crs_src",
+    "from": null,
+    "op": "constant",
+    "detail": "EPSG:4283",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   }
+  ],
+  "maps": {
+   "status": 7
+  }
+ },
+ "yaml": [
+  {
+   "file": "catalog/mappings/au_nsw_mineview.yaml",
+   "text": "# Source -> silver mapping for au_nsw_mineview (Geological Survey of NSW, erl:MineView).\n# Profiled 2026-12-13: 13,811 rows, one per `identifier` (a URI), 157 rows without geometry.\n# The layer has no commodity field (commodities live on erl:MineralOccurrenceView, not ingested).\nsource_id: au_nsw_mineview\nmapping_version: 1\nfields:\n  name:                   {from: name, confidence: 1.0, pinned: false}\n  status_raw:             {from: status, confidence: 1.0, pinned: false}\n  status:                 {from: status, op: map, map: status, confidence: 0.9, pinned: false}\n  lon:                    {from: _lon, confidence: 1.0, pinned: false}\n  lat:                    {from: _lat, confidence: 1.0, pinned: false}\nconstants:\n  coord_crs_src: EPSG:4283\nmaps:\n  # Status counts: closed 6,028; null 3,123; operating intermittently 2,798; identified\n  # prospect 923; operating continuously 475; never worked 336; pending approval 81;\n  # care and maintenance 47. A null status is left unmapped and becomes UNKNOWN (22.6%).\n  # \"closed\" does not say abandoned, so CLOSED. \"pending approval\" is a proposed mine.\n  status:\n    closed: CLOSED\n    operating intermittently: INTERMITTENT\n    operating continuously: OPERATING\n    identified prospect: UNDEVELOPED\n    never worked: UNDEVELOPED\n    pending approval: UNDEVELOPED\n    care and maintenance: CARE_MAINTENANCE\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># Source -> silver mapping for au_nsw_mineview (Geological Survey of NSW, erl:MineView).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Profiled 2026-12-13: 13,811 rows, one per `identifier` (a URI), 157 rows without geometry.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># The layer has no commodity field (commodities live on erl:MineralOccurrenceView, not ingested).</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_nsw_mineview</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  name</span><span style=\"color:#24292E\">:                   {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">name</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status_raw</span><span style=\"color:#24292E\">:             {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:                 {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lon</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lon</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lat</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lat</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">constants</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_crs_src</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">EPSG:4283</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">maps</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # Status counts: closed 6,028; null 3,123; operating intermittently 2,798; identified</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # prospect 923; operating continuously 475; never worked 336; pending approval 81;</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # care and maintenance 47. A null status is left unmapped and becomes UNKNOWN (22.6%).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # \"closed\" does not say abandoned, so CLOSED. \"pending approval\" is a proposed mine.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    closed</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CLOSED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    operating intermittently</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">INTERMITTENT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    operating continuously</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPERATING</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    identified prospect</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    never worked</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pending approval</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    care and maintenance</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CARE_MAINTENANCE</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "proposed": [
+  {
+   "file": "docs/ontology-proposed/mappings/au_nsw_mineview.yaml",
+   "text": "# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step\n# named in SPEC-ONTOLOGY section 9 copies it into catalog/.\n# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of\n# catalog/mappings/au_nsw_mineview.yaml. Counts in comments are silver rows at commit 4a27aa0.\nsource_id: au_nsw_mineview\nfields_add: {}\nharmonise:\n  site_kind:\n    vocabulary: site_kind\n    vocabulary_version: 2\n    confidence: 0.7\n    pinned: false\n    rules:   # first match wins; every distinct combination of these columns must match one rule\n      - {when: {status_raw: [closed, operating intermittently, operating continuously, care and maintenance]}, then: MINE}   # 9,348\n      - {when: {status_raw: [pending approval]}, then: DEPOSIT}   # 81; judgement J5: pending approval implies a defined resource\n      - {when: {status_raw: [identified prospect, never worked]}, then: PROSPECT}   # 1,259; judgement J5: never worked read as explored, not mined\n      - {when: {status_raw: [~]}, then: UNKNOWN}   # 3,123; judgement J5: blank status; the layer also holds prospects, so not assumed a mine\n  commodity:\n    vocabulary: commodity\n    vocabulary_version: 2\n    from: commodity_codes\n    names: false   # true: a token not in `map` is looked up in the commodity names and aliases\n    confidence: 0.8\n    pinned: false\n    map: {}   # the source has no commodity field\n  working_type: ~   # the source has no field that names a working type\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># named in SPEC-ONTOLOGY section 9 copies it into catalog/.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># catalog/mappings/au_nsw_mineview.yaml. Counts in comments are silver rows at commit 4a27aa0.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_nsw_mineview</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields_add</span><span style=\"color:#24292E\">: {}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">harmonise</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  site_kind</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">site_kind</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.7</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    rules</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># first match wins; every distinct combination of these columns must match one rule</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">closed</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">operating intermittently</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">operating continuously</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">care and maintenance</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MINE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 9,348</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">pending approval</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DEPOSIT</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 81; judgement J5: pending approval implies a defined resource</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">identified prospect</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">never worked</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PROSPECT</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 1,259; judgement J5: never worked read as explored, not mined</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#005CC5\">~</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 3,123; judgement J5: blank status; the layer also holds prospects, so not assumed a mine</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodity</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity_codes</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    names</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#6A737D\">   # true: a token not in `map` is looked up in the commodity names and aliases</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    map</span><span style=\"color:#24292E\">: {}   </span><span style=\"color:#6A737D\"># the source has no commodity field</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  working_type</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # the source has no field that names a working type</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "crosswalks": [],
+ "rules": [
+  {
+   "id": "is_legacy_from_status",
+   "kind": "derivation",
+   "output": "is_legacy",
+   "inputs": [
+    "status"
+   ],
+   "reliability": 1,
+   "rule": "true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown"
+  }
+ ],
+ "cel": [],
+ "tables": [
+  "sources/au/nsw/mineview/source",
+  "sources/au/nsw/mineview/harmonised"
+ ],
+ "rows": {
+  "raw": 13811,
+  "harmonised": 13811
+ },
+ "sample": {
+  "fields": [
+   {
+    "from": "name",
+    "target": "name"
+   },
+   {
+    "from": "status",
+    "target": "status"
+   },
+   {
+    "from": "_lon",
+    "target": "lon"
+   },
+   {
+    "from": "_lat",
+    "target": "lat"
+   }
+  ],
+  "records": [
+   {
+    "native_id": "151445",
+    "values": [
+     {
+      "raw": "Lady Elsie Reef",
+      "harmonised": "Lady Elsie Reef"
+     },
+     {
+      "raw": "closed",
+      "harmonised": "CLOSED"
+     },
+     {
+      "raw": 153.03,
+      "harmonised": 153.03
+     },
+     {
+      "raw": -30.225,
+      "harmonised": -30.225
+     }
+    ]
+   },
+   {
+    "native_id": "156949",
+    "values": [
+     {
+      "raw": "BMI Inverell quarry",
+      "harmonised": "BMI Inverell quarry"
+     },
+     {
+      "raw": "closed",
+      "harmonised": "CLOSED"
+     },
+     {
+      "raw": 151.161,
+      "harmonised": 151.161
+     },
+     {
+      "raw": -29.8042,
+      "harmonised": -29.8042
+     }
+    ]
+   },
+   {
+    "native_id": "152161",
+    "values": [
+     {
+      "raw": "Homeward Bound Mine",
+      "harmonised": "Homeward Bound Mine"
+     },
+     {
+      "raw": "closed",
+      "harmonised": "CLOSED"
+     },
+     {
+      "raw": 151.842,
+      "harmonised": 151.842
+     },
+     {
+      "raw": -32.0097,
+      "harmonised": -32.0097
+     }
+    ]
+   },
+   {
+    "native_id": "182027",
+    "values": [
+     {
+      "raw": "Daydream",
+      "harmonised": "Daydream"
+     },
+     {
+      "raw": null,
+      "harmonised": "UNKNOWN"
+     },
+     {
+      "raw": 141.351,
+      "harmonised": 141.351
+     },
+     {
+      "raw": -31.8144,
+      "harmonised": -31.8144
+     }
+    ]
+   },
+   {
+    "native_id": "204324",
+    "values": [
+     {
+      "raw": "Lockyersleigh",
+      "harmonised": "Lockyersleigh"
+     },
+     {
+      "raw": "closed",
+      "harmonised": "CLOSED"
+     },
+     {
+      "raw": 149.938,
+      "harmonised": 149.938
+     },
+     {
+      "raw": -34.6658,
+      "harmonised": -34.6658
+     }
+    ]
+   }
+  ]
+ }
+}

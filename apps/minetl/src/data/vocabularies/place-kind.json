@@ -1,0 +1,76 @@
+{
+ "id": "place_kind",
+ "urn_id": "place-kind",
+ "label": "Place kind",
+ "description": "Kinds of node in the geography",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "COUNTRY",
+   "label": "Country",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ADMIN1",
+   "label": "First-level region",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ADMIN2",
+   "label": "Second-level region",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MINING_FIELD",
+   "label": "Mining field or goldfield",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MINING_DISTRICT",
+   "label": "Mining district",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MAP_SHEET",
+   "label": "Map sheet",
+   "description": "A topographic or geological map sheet used as an index",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "DRAINAGE",
+   "label": "Stream or drainage",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PROGRAM_SITE",
+   "label": "Program site",
+   "description": "A remediation program's site (QLD Abandoned Mines program)",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "place.place_kind"
+ ]
+}

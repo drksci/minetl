@@ -1,0 +1,105 @@
+{
+ "id": "sources/au/qld/am/source",
+ "urn": "urn:minetl:table:sources/au/qld/am/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_qld_am",
+ "title": "Queensland Abandoned Mines, features (layers 65 to 110): as served",
+ "columns": 13,
+ "local_rows": 3090,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [
+  {
+   "name": "_source_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_native_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_lon",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lon"
+   ]
+  },
+  {
+   "name": "_lat",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lat"
+   ]
+  },
+  {
+   "name": "_layer",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "ams_id",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "ftr_rehab",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "condition_raw",
+    "remediation_status"
+   ]
+  },
+  {
+   "name": "ftr_sub",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "feature_type_raw",
+    "feature_type"
+   ]
+  },
+  {
+   "name": "minocc_id",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": [
+    "site_native_ref"
+   ]
+  },
+  {
+   "name": "objectid",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "pr_method",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "program_site_id",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "rehab_yr",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  }
+ ]
+}

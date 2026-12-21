@@ -1,0 +1,83 @@
+{
+ "id": "period_type",
+ "urn_id": "period-type",
+ "label": "Period type",
+ "description": "What the time of an activity or measure means; decides whether amounts may be summed",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "INTERVAL",
+   "label": "Stated interval",
+   "description": "A from and to date or year as the source gives them",
+   "group": null,
+   "extra": {
+    "summable": true
+   }
+  },
+  {
+   "code": "CALENDAR_YEAR",
+   "label": "Calendar year",
+   "description": "1 January to 31 December",
+   "group": null,
+   "extra": {
+    "summable": true
+   }
+  },
+  {
+   "code": "FINANCIAL_YEAR",
+   "label": "Financial year",
+   "description": "1 July to 30 June (Australian reporting year)",
+   "group": null,
+   "extra": {
+    "summable": true
+   }
+  },
+  {
+   "code": "UNDATED",
+   "label": "Undated",
+   "description": "An amount with no period stated; summable with other undated rows of the same record set only",
+   "group": null,
+   "extra": {
+    "summable": true
+   }
+  },
+  {
+   "code": "CUMULATIVE",
+   "label": "Cumulative to a date",
+   "description": "A running total to the stated end; never added to intervals",
+   "group": null,
+   "extra": {
+    "summable": false
+   }
+  },
+  {
+   "code": "SUMMARY_TOTAL",
+   "label": "Publisher's total of other rows",
+   "description": "A total the publisher computed from rows also landed (e.g. QLD Total_Ores_Prod); used to check, never summed",
+   "group": null,
+   "extra": {
+    "summable": false
+   }
+  },
+  {
+   "code": "AS_AT",
+   "label": "As at a date",
+   "description": "A state at one date: an estimate, a holding, a status",
+   "group": null,
+   "extra": {
+    "summable": false
+   }
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {
+    "summable": false
+   }
+  }
+ ],
+ "used_by": []
+}

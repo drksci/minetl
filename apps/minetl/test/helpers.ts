@@ -1,6 +1,6 @@
-import type { Deps } from '../src/data'
-import type { Fetch } from '../src/hf'
-import { MemoryStore } from '../src/store'
+import type { Deps } from '../src/lib/data'
+import type { Fetch } from '../src/lib/hf'
+import { MemoryStore } from '../src/lib/store'
 
 export const SHA = 'a'.repeat(40)
 export const SHA2 = 'b'.repeat(40)

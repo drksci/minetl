@@ -1,0 +1,450 @@
+{
+ "overview": {
+  "id": "au_tas_minocc",
+  "path": "au/tas/minocc",
+  "urn": "urn:minetl:source:au/tas/minocc",
+  "name": "Tasmania Mineral Occurrences (Mineral Resources Tasmania)",
+  "publisher": "Mineral Resources Tasmania, Department of State Growth (Tasmania)",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-TAS",
+  "admin1_name": "Tasmania",
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0",
+  "cadence": "weekly",
+  "crs": "EPSG:28355",
+  "native_id": "DEPOSIT_ID",
+  "licence": "CC-BY-3.0-AU",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/au/",
+  "attribution": "Mineral Resources Tasmania, Department of State Growth",
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": "NOT CONFIRMED. The service metadata says only copyrightText 'Mineral Resources Tasmania' and the data.gov.au record says licence 'notspecified'. Mineral Resources Tasmania is reported to release its own material under CC BY 3.0 AU, but its site (mrt.tas.gov.au) answers a bot challenge and the statement could not be read. The licence gate therefore keeps this source out of public publication until the owner confirms it.",
+  "status": "planned",
+  "priority": 100
+ },
+ "mapping": {
+  "files": [
+   "catalog/mappings/au_tas_minocc.yaml"
+  ],
+  "version": [
+   1
+  ],
+  "rows": [
+   {
+    "target": "name",
+    "from": "DEPOSIT_NAME",
+    "op": "copy",
+    "detail": "null Unnamed",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "alt_names",
+    "from": "ALIAS",
+    "op": "split",
+    "detail": "split on ','",
+    "confidence": 0.8,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status_raw",
+    "from": "OPERATIONAL_STATUS",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status",
+    "from": "OPERATIONAL_STATUS",
+    "op": "map",
+    "detail": "map status",
+    "confidence": 0.8,
+    "pinned": false,
+    "range": null,
+    "map_size": 9
+   },
+   {
+    "target": "site_class_raw",
+    "from": "DEPOSIT_TYPE",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "working_type_raw",
+    "from": "TYPE",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "commodities_raw",
+    "from": "COMMODITIES",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "commodity_codes",
+    "from": "COMMODITIES",
+    "op": "split",
+    "detail": "split on ','",
+    "confidence": 0.7,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lon",
+    "from": "_lon",
+    "op": "float",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lat",
+    "from": "_lat",
+    "op": "float",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_accuracy_m",
+    "from": "LOCATION_ACCURACY",
+    "op": "float",
+    "detail": null,
+    "confidence": 0.8,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "description",
+    "from": "DESCRIPTION",
+    "op": "copy",
+    "detail": null,
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_crs_src",
+    "from": null,
+    "op": "constant",
+    "detail": "EPSG:4283",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   }
+  ],
+  "maps": {
+   "status": 9
+  }
+ },
+ "yaml": [
+  {
+   "file": "catalog/mappings/au_tas_minocc.yaml",
+   "text": "# Source -> silver mapping for au_tas_minocc (Tasmania, MRT All Mineral Occurrences, layer 0).\n# Profiled 2026-12-13: 8,301 rows, 8,298 distinct DEPOSIT_ID.\nsource_id: au_tas_minocc\nmapping_version: 1\nfields:\n  name:                   {from: DEPOSIT_NAME, null_values: [Unnamed], confidence: 1.0, pinned: false}  # 3,439 rows say \"Unnamed\"\n  alt_names:              {from: ALIAS, op: split, sep: \",\", confidence: 0.8, pinned: false}\n  status_raw:             {from: OPERATIONAL_STATUS, confidence: 1.0, pinned: false}\n  status:                 {from: OPERATIONAL_STATUS, op: map, map: status, confidence: 0.8, pinned: false}\n  site_class_raw:         {from: DEPOSIT_TYPE, confidence: 1.0, pinned: false}\n  working_type_raw:       {from: TYPE, confidence: 1.0, pinned: false}\n  commodities_raw:        {from: COMMODITIES, confidence: 1.0, pinned: false}\n  commodity_codes:        {from: COMMODITIES, op: split, sep: \",\", confidence: 0.7, pinned: false}  # names, not codes; upper-cased by the transform\n  lon:                    {from: _lon, op: float, confidence: 1.0, pinned: false}\n  lat:                    {from: _lat, op: float, confidence: 1.0, pinned: false}\n  coord_accuracy_m:       {from: LOCATION_ACCURACY, op: float, confidence: 0.8, pinned: false}  # assumed metres; unit not stated on the layer\n  description:            {from: DESCRIPTION, confidence: 0.9, pinned: false}\nconstants:\n  coord_crs_src: EPSG:4283\nmaps:\n  # \"Abandoned\" is the source's own word. Prospects and mineralised areas were never mines.\n  status:\n    Abandoned: ABANDONED\n    Fully Operating: OPERATING\n    Occasionally Operating: INTERMITTENT\n    Non-operating: CLOSED\n    Prospect: UNDEVELOPED\n    Mineralised area: UNDEVELOPED\n    Mineral occurrence: UNDEVELOPED\n    New area: UNDEVELOPED\n    Unknown: UNKNOWN\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># Source -> silver mapping for au_tas_minocc (Tasmania, MRT All Mineral Occurrences, layer 0).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Profiled 2026-12-13: 8,301 rows, 8,298 distinct DEPOSIT_ID.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_tas_minocc</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  name</span><span style=\"color:#24292E\">:                   {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DEPOSIT_NAME</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">null_values</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Unnamed</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}  </span><span style=\"color:#6A737D\"># 3,439 rows say \"Unnamed\"</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  alt_names</span><span style=\"color:#24292E\">:              {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ALIAS</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">split</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">sep</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\",\"</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status_raw</span><span style=\"color:#24292E\">:             {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPERATIONAL_STATUS</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:                 {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPERATIONAL_STATUS</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  site_class_raw</span><span style=\"color:#24292E\">:         {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DEPOSIT_TYPE</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  working_type_raw</span><span style=\"color:#24292E\">:       {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TYPE</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodities_raw</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">COMMODITIES</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodity_codes</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">COMMODITIES</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">split</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">sep</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\",\"</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.7</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}  </span><span style=\"color:#6A737D\"># names, not codes; upper-cased by the transform</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lon</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lon</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lat</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lat</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_accuracy_m</span><span style=\"color:#24292E\">:       {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">LOCATION_ACCURACY</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}  </span><span style=\"color:#6A737D\"># assumed metres; unit not stated on the layer</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  description</span><span style=\"color:#24292E\">:            {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DESCRIPTION</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">constants</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_crs_src</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">EPSG:4283</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">maps</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # \"Abandoned\" is the source's own word. Prospects and mineralised areas were never mines.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Abandoned</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ABANDONED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Fully Operating</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPERATING</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Occasionally Operating</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">INTERMITTENT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Non-operating</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CLOSED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Prospect</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Mineralised area</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Mineral occurrence</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    New area</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Unknown</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "proposed": [
+  {
+   "file": "docs/ontology-proposed/mappings/au_tas_minocc.yaml",
+   "text": "# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step\n# named in SPEC-ONTOLOGY section 9 copies it into catalog/.\n# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of\n# catalog/mappings/au_tas_minocc.yaml. Counts in comments are silver rows at commit 4a27aa0.\nsource_id: au_tas_minocc\nfields_add:\n  size_class_raw: {from: DEPOSIT_SIZE, confidence: 1.0, pinned: false}\nharmonise:\n  site_kind:\n    vocabulary: site_kind\n    vocabulary_version: 2\n    confidence: 0.8\n    pinned: false\n    rules:   # first match wins; every distinct combination of these columns must match one rule\n      - {when: {site_class_raw: [Tailings]}, then: INFRASTRUCTURE}   # 12\n      - {when: {site_class_raw: [Mineral Field]}, then: AREA}   # 74\n      - {when: {site_class_raw: [Area of alluvial workings]}, then: WORKINGS}   # 745\n      - {when: {status_raw: [Abandoned, Non-operating, Fully Operating, Occasionally Operating]}, then: MINE}   # 5,372\n      - {when: {status_raw: [Prospect, New area]}, then: PROSPECT}   # 1,145\n      - {when: {status_raw: [Mineral occurrence, Mineralised area]}, then: OCCURRENCE}   # 488\n      - {when: {site_class_raw: [Mineral Occurrence]}, then: OCCURRENCE}   # 44\n      - {when: {site_class_raw: [Mine or Prospect], status_raw: [Unknown, ~]}, then: UNKNOWN}   # 418\n  commodity:\n    vocabulary: commodity\n    vocabulary_version: 2\n    from: commodity_codes\n    names: true   # true: a token not in `map` is looked up in the commodity names and aliases\n    confidence: 0.8\n    pinned: false\n    map: {}\n    # 76 distinct tokens resolve through names and aliases; each is listed with its count in\n    # docs/ontology-proposed/commodity-tokens.md\n  size_class:\n    vocabulary: size_class\n    vocabulary_version: 1\n    from: size_class_raw\n    basis: deposit\n    confidence: 0.7   # the ladder across sources is a reviewed judgement (SPEC-INTEREST section 2)\n    pinned: false\n    map:   # every distinct value: 1 to 5, or ~ (the source says the size is not known)\n      'Very large: greater than 10 000 000 t': 5   # 102\n      'Large: 1 000 000 t - 10 000 000 t': 4   # 152\n      'Medium: 10 000 t - 1 000 000 t': 3   # 1,179\n      'Small: 100 t - 10 000 t': 2   # 700\n      'Very small: less than 100 tonnes or m^3': 1   # 324\n      Not determined: ~   # 5,483\n  working_type:\n    vocabulary: working_type\n    vocabulary_version: 2\n    from: site_class_raw\n    confidence: 0.8\n    pinned: false\n    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)\n      Mine or Prospect: ~   # 6,959\n      Area of alluvial workings: ALLUVIAL   # 745\n      Mineral Occurrence: ~   # 508\n      Mineral Field: ~   # 74\n      Tailings: TAILINGS   # 12\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># named in SPEC-ONTOLOGY section 9 copies it into catalog/.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># catalog/mappings/au_tas_minocc.yaml. Counts in comments are silver rows at commit 4a27aa0.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_tas_minocc</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields_add</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  size_class_raw</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DEPOSIT_SIZE</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">harmonise</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  site_kind</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">site_kind</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    rules</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># first match wins; every distinct combination of these columns must match one rule</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">site_class_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Tailings</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">INFRASTRUCTURE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 12</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">site_class_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Mineral Field</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">AREA</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 74</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">site_class_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Area of alluvial workings</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">WORKINGS</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 745</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Abandoned</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">Non-operating</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">Fully Operating</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">Occasionally Operating</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MINE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 5,372</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Prospect</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">New area</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PROSPECT</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 1,145</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Mineral occurrence</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">Mineralised area</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OCCURRENCE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 488</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">site_class_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Mineral Occurrence</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OCCURRENCE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 44</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">site_class_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Mine or Prospect</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">Unknown</span><span style=\"color:#24292E\">, </span><span style=\"color:#005CC5\">~</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 418</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodity</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity_codes</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    names</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">true</span><span style=\"color:#6A737D\">   # true: a token not in `map` is looked up in the commodity names and aliases</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    map</span><span style=\"color:#24292E\">: {}</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # 76 distinct tokens resolve through names and aliases; each is listed with its count in</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # docs/ontology-proposed/commodity-tokens.md</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  size_class</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">size_class</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">size_class_raw</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">deposit</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.7</span><span style=\"color:#6A737D\">   # the ladder across sources is a reviewed judgement (SPEC-INTEREST section 2)</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    map</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># every distinct value: 1 to 5, or ~ (the source says the size is not known)</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">      'Very large: greater than 10 000 000 t'</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">5</span><span style=\"color:#6A737D\">   # 102</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">      'Large: 1 000 000 t - 10 000 000 t'</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">4</span><span style=\"color:#6A737D\">   # 152</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">      'Medium: 10 000 t - 1 000 000 t'</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">3</span><span style=\"color:#6A737D\">   # 1,179</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">      'Small: 100 t - 10 000 t'</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span><span style=\"color:#6A737D\">   # 700</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">      'Very small: less than 100 tonnes or m^3'</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span><span style=\"color:#6A737D\">   # 324</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      Not determined</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 5,483</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  working_type</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">working_type</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">site_class_raw</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    map</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      Mine or Prospect</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 6,959</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      Area of alluvial workings</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ALLUVIAL</span><span style=\"color:#6A737D\">   # 745</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      Mineral Occurrence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 508</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      Mineral Field</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 74</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      Tailings</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TAILINGS</span><span style=\"color:#6A737D\">   # 12</span></span>\n<span class=\"line\"></span></code></pre>"
+  },
+  {
+   "file": "docs/attributes-proposed/mappings/au_tas_minocc.yaml",
+   "text": "# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the\n# `attributes:` block into catalog/mappings/au_tas_minocc.yaml as a new top-level key (existing lines untouched).\n# Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).\nsource_id: au_tas_minocc\nattributes:\n  mapping_version: 1\n  facts:\n    - {attribute: DETAIL_URL, from: DETAILS, op: text, basis: FIELD, confidence: 1.0, pinned: false, step: A1.8d}\n    - {attribute: REFERENCE, from: REPORT_REFERENCES, op: split, sep: \",\", qualifier: MRT_REFERENCE, basis: FIELD, confidence: 1.0, pinned: false, step: A1.8d}\n    - {attribute: RESOURCE_RECORDED, from: RESOURCES, op: flag, true_values: [Y], basis: FIELD, confidence: 0.8, pinned: false, step: A1.8d}\n    # STATUS_DATE is the date the status was recorded (J17): not a mining date.\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># `attributes:` block into catalog/mappings/au_tas_minocc.yaml as a new top-level key (existing lines untouched).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_tas_minocc</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">attributes</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  facts</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">    - {</span><span style=\"color:#22863A\">attribute</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DETAIL_URL</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DETAILS</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">text</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FIELD</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">step</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">A1.8d</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">    - {</span><span style=\"color:#22863A\">attribute</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REFERENCE</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REPORT_REFERENCES</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">split</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">sep</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\",\"</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">qualifier</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MRT_REFERENCE</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FIELD</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">step</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">A1.8d</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">    - {</span><span style=\"color:#22863A\">attribute</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">RESOURCE_RECORDED</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">RESOURCES</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">flag</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">true_values</span><span style=\"color:#24292E\">: [</span><span style=\"color:#005CC5\">Y</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FIELD</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">step</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">A1.8d</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # STATUS_DATE is the date the status was recorded (J17): not a mining date.</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "crosswalks": [],
+ "rules": [
+  {
+   "id": "is_legacy_from_status",
+   "kind": "derivation",
+   "output": "is_legacy",
+   "inputs": [
+    "status"
+   ],
+   "reliability": 1,
+   "rule": "true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown"
+  }
+ ],
+ "cel": [],
+ "tables": [
+  "sources/au/tas/minocc/source",
+  "sources/au/tas/minocc/harmonised"
+ ],
+ "rows": {
+  "raw": 8301,
+  "harmonised": 8298
+ },
+ "sample": {
+  "fields": [
+   {
+    "from": "DEPOSIT_NAME",
+    "target": "name"
+   },
+   {
+    "from": "ALIAS",
+    "target": "alt_names"
+   },
+   {
+    "from": "OPERATIONAL_STATUS",
+    "target": "status"
+   },
+   {
+    "from": "COMMODITIES",
+    "target": "commodity_codes"
+   },
+   {
+    "from": "_lon",
+    "target": "lon"
+   },
+   {
+    "from": "_lat",
+    "target": "lat"
+   },
+   {
+    "from": "LOCATION_ACCURACY",
+    "target": "coord_accuracy_m"
+   },
+   {
+    "from": "DESCRIPTION",
+    "target": "description"
+   }
+  ],
+  "records": [
+   {
+    "native_id": "2474",
+    "values": [
+     {
+      "raw": "Ben Lomond Alluvial Workings",
+      "harmonised": "Ben Lomond Alluvial Workings"
+     },
+     {
+      "raw": null,
+      "harmonised": []
+     },
+     {
+      "raw": "Abandoned",
+      "harmonised": "ABANDONED"
+     },
+     {
+      "raw": "Tin",
+      "harmonised": [
+       "TIN"
+      ]
+     },
+     {
+      "raw": 147.65851199400004,
+      "harmonised": 147.65851199400004
+     },
+     {
+      "raw": -41.67548425599995,
+      "harmonised": -41.67548425599995
+     },
+     {
+      "raw": 50,
+      "harmonised": 50
+     },
+     {
+      "raw": "400 x 30 x 2 metres deep alluvial workings",
+      "harmonised": "400 x 30 x 2 metres deep alluvial workings"
+     }
+    ]
+   },
+   {
+    "native_id": "22",
+    "values": [
+     {
+      "raw": "Fosters",
+      "harmonised": "Fosters"
+     },
+     {
+      "raw": "Fosters Marshes",
+      "harmonised": [
+       "Fosters Marshes"
+      ]
+     },
+     {
+      "raw": null,
+      "harmonised": "UNKNOWN"
+     },
+     {
+      "raw": "Tin, Gems, Sapphire, Heavy Minerals",
+      "harmonised": [
+       "GEMS",
+       "HEAVY MINERALS",
+       "SAPPHIRE",
+       "TIN"
+      ]
+     },
+     {
+      "raw": 147.92716453000003,
+      "harmonised": 147.92716453000003
+     },
+     {
+      "raw": -40.88419944699996,
+      "harmonised": -40.88419944699996
+     },
+     {
+      "raw": 100,
+      "harmonised": 100
+     },
+     {
+      "raw": "tin bearing reworked terrestrial and marine sediments",
+      "harmonised": "tin bearing reworked terrestrial and marine sediments"
+     }
+    ]
+   },
+   {
+    "native_id": "11933",
+    "values": [
+     {
+      "raw": "Pearns Quarry",
+      "harmonised": "Pearns Quarry"
+     },
+     {
+      "raw": null,
+      "harmonised": []
+     },
+     {
+      "raw": "New area",
+      "harmonised": "UNDEVELOPED"
+     },
+     {
+      "raw": "Gravel - aggregate",
+      "harmonised": [
+       "GRAVEL - AGGREGATE"
+      ]
+     },
+     {
+      "raw": 146.88138679700012,
+      "harmonised": 146.88138679700012
+     },
+     {
+      "raw": -41.58147229499997,
+      "harmonised": -41.58147229499997
+     },
+     {
+      "raw": 200,
+      "harmonised": 200
+     },
+     {
+      "raw": "Excavation to be used for water storage and irrigation",
+      "harmonised": "Excavation to be used for water storage and irrigation"
+     }
+    ]
+   },
+   {
+    "native_id": "2500",
+    "values": [
+     {
+      "raw": "Wallis Prospect",
+      "harmonised": "Wallis Prospect"
+     },
+     {
+      "raw": null,
+      "harmonised": []
+     },
+     {
+      "raw": "Abandoned",
+      "harmonised": "ABANDONED"
+     },
+     {
+      "raw": "Gold",
+      "harmonised": [
+       "GOLD"
+      ]
+     },
+     {
+      "raw": 147.80260647900002,
+      "harmonised": 147.80260647900002
+     },
+     {
+      "raw": -41.52450819499995,
+      "harmonised": -41.52450819499995
+     },
+     {
+      "raw": 50,
+      "harmonised": 50
+     },
+     {
+      "raw": "a shallow pit and three bulldozed scrapes",
+      "harmonised": "a shallow pit and three bulldozed scrapes"
+     }
+    ]
+   },
+   {
+    "native_id": "4042",
+    "values": [
+     {
+      "raw": "South Lune Road",
+      "harmonised": "South Lune Road"
+     },
+     {
+      "raw": null,
+      "harmonised": []
+     },
+     {
+      "raw": "Prospect",
+      "harmonised": "UNDEVELOPED"
+     },
+     {
+      "raw": "Silica, Silicon",
+      "harmonised": [
+       "SILICA",
+       "SILICON"
+      ]
+     },
+     {
+      "raw": 146.86054147000004,
+      "harmonised": 146.86054147000004
+     },
+     {
+      "raw": -43.43035762599993,
+      "harmonised": -43.43035762599993
+     },
+     {
+      "raw": 500,
+      "harmonised": 500
+     },
+     {
+      "raw": "A sandy quartz-gravel, probably of Quaternary age covers the plain and low hills.",
+      "harmonised": "A sandy quartz-gravel, probably of Quaternary age covers the plain and low hills."
+     }
+    ]
+   }
+  ]
+ }
+}

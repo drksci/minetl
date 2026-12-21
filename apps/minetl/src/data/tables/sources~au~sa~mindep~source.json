@@ -1,0 +1,341 @@
+{
+ "id": "sources/au/sa/mindep/source",
+ "urn": "urn:minetl:table:sources/au/sa/mindep/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_sa_mindep",
+ "title": "SA Mines and Mineral Deposits (SARIG MINDEP): as served",
+ "columns": 49,
+ "local_rows": 8841,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [
+  {
+   "name": "_source_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_native_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_lon",
+   "type": "double",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_lat",
+   "type": "double",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "commodity_species_code",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "cox_and_singer_class",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "db_deposit_doc_image",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "db_deposit_file",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "db_deposit_image",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "db_excavation_image",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "db_production",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "has_production"
+   ]
+  },
+  {
+   "name": "db_resource_reserve",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "has_resource"
+   ]
+  },
+  {
+   "name": "dep_map_symbol",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "deposit_commodities",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "commodities_raw"
+   ]
+  },
+  {
+   "name": "deposit_commodity_codes",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "commodity_codes"
+   ]
+  },
+  {
+   "name": "deposit_name",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "name"
+   ]
+  },
+  {
+   "name": "deposit_synonyms",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "alt_names"
+   ]
+  },
+  {
+   "name": "discovery_year",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": [
+    "discovery_year"
+   ]
+  },
+  {
+   "name": "easting",
+   "type": "double",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "geochem_association",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "geological_province",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "horiz_accuracy",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": [
+    "coord_accuracy_m"
+   ]
+  },
+  {
+   "name": "host_lithology",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "host_lithology_code",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "host_map_symbol",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "host_strat_name",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "latitude",
+   "type": "double",
+   "role": "raw",
+   "maps_to": [
+    "lat"
+   ]
+  },
+  {
+   "name": "local_ore_control",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "local_ore_control_comments",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "longitude",
+   "type": "double",
+   "role": "raw",
+   "maps_to": [
+    "lon"
+   ]
+  },
+  {
+   "name": "main_reference",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "major_commodity_code",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "primary_commodity_code"
+   ]
+  },
+  {
+   "name": "mindep_class_code",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "site_class_raw"
+   ]
+  },
+  {
+   "name": "mineral_deposit_no",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "northing",
+   "type": "double",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "operation_type",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "working_type_raw",
+    "working_type"
+   ]
+  },
+  {
+   "name": "ore_lithology",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "ore_lithology_code",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "ore_map_symbol",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "ore_strat_name",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "regional_ore_control",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "site_comments",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "size_type_value",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "source_centre",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "source_map_title",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "status_type_value",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "status_raw",
+    "status"
+   ]
+  },
+  {
+   "name": "summary_description",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "description"
+   ]
+  },
+  {
+   "name": "svy_method_horiz",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "zone",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  }
+ ]
+}

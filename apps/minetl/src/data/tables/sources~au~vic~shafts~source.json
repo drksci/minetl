@@ -1,0 +1,172 @@
+{
+ "id": "sources/au/vic/shafts/source",
+ "urn": "urn:minetl:table:sources/au/vic/shafts/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_vic_shafts",
+ "title": "Victoria Historical Mining Activity (shafts): as served",
+ "columns": 24,
+ "local_rows": 29246,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [
+  {
+   "name": "_source_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_native_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_lon",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lon"
+   ]
+  },
+  {
+   "name": "_lat",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lat"
+   ]
+  },
+  {
+   "name": "collar_ft",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "collar_m",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "comments",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "datum",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "depth_m",
+   "type": "double",
+   "role": "raw",
+   "maps_to": [
+    "depth_m",
+    "depth_min_m",
+    "depth_max_m"
+   ]
+  },
+  {
+   "name": "easting",
+   "type": "double",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "id",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "labelstr",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "locacc",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "locn_desc",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "name",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "northing",
+   "type": "double",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "recl_meth",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "condition_raw",
+    "remediation_status"
+   ]
+  },
+  {
+   "name": "reef",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "shaftid",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "siteid_ms",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": [
+    "site_native_ref"
+   ]
+  },
+  {
+   "name": "source",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "sourcecomm",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "vincent_no",
+   "type": "double",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "zone",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  }
+ ]
+}

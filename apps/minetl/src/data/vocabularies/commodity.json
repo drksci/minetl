@@ -1,0 +1,1137 @@
+{
+ "id": "commodity",
+ "urn_id": "commodity",
+ "label": "Commodity",
+ "description": "Commodities by symbol, with a category and a group",
+ "version": 2,
+ "group": null,
+ "terms": [
+  {
+   "code": "AU",
+   "label": "Gold",
+   "description": null,
+   "group": "PRECIOUS",
+   "extra": {}
+  },
+  {
+   "code": "AG",
+   "label": "Silver",
+   "description": null,
+   "group": "PRECIOUS",
+   "extra": {}
+  },
+  {
+   "code": "PT",
+   "label": "Platinum",
+   "description": null,
+   "group": "PRECIOUS",
+   "extra": {}
+  },
+  {
+   "code": "PD",
+   "label": "Palladium",
+   "description": null,
+   "group": "PRECIOUS",
+   "extra": {}
+  },
+  {
+   "code": "RH",
+   "label": "Rhodium",
+   "description": null,
+   "group": "PRECIOUS",
+   "extra": {}
+  },
+  {
+   "code": "IR",
+   "label": "Iridium",
+   "description": null,
+   "group": "PRECIOUS",
+   "extra": {}
+  },
+  {
+   "code": "RU",
+   "label": "Ruthenium",
+   "description": null,
+   "group": "PRECIOUS",
+   "extra": {}
+  },
+  {
+   "code": "OS",
+   "label": "Osmium",
+   "description": null,
+   "group": "PRECIOUS",
+   "extra": {}
+  },
+  {
+   "code": "CU",
+   "label": "Copper",
+   "description": null,
+   "group": "BASE",
+   "extra": {}
+  },
+  {
+   "code": "ZN",
+   "label": "Zinc",
+   "description": null,
+   "group": "BASE",
+   "extra": {}
+  },
+  {
+   "code": "PB",
+   "label": "Lead",
+   "description": null,
+   "group": "BASE",
+   "extra": {
+    "aliases": [
+     "CROCOITE"
+    ]
+   }
+  },
+  {
+   "code": "SN",
+   "label": "Tin",
+   "description": null,
+   "group": "BASE",
+   "extra": {
+    "aliases": [
+     "TIN OXIDE/CASSITERITE"
+    ]
+   }
+  },
+  {
+   "code": "NI",
+   "label": "Nickel",
+   "description": null,
+   "group": "BASE",
+   "extra": {}
+  },
+  {
+   "code": "AL",
+   "label": "Aluminium",
+   "description": null,
+   "group": "BASE",
+   "extra": {
+    "aliases": [
+     "ALUMINA",
+     "HIGH PURITY ALUMINA"
+    ]
+   }
+  },
+  {
+   "code": "FE",
+   "label": "Iron",
+   "description": null,
+   "group": "FERROUS",
+   "extra": {
+    "aliases": [
+     "HEMATITE",
+     "IRON ORE",
+     "IRON OXIDE",
+     "IRONSTONE",
+     "LIMONITE",
+     "MAGNETITE",
+     "MAGNETITE - INDUSTRIAL",
+     "MICACEOUS HEMATITE",
+     "TITANOMAGNETITE"
+    ]
+   }
+  },
+  {
+   "code": "MN",
+   "label": "Manganese",
+   "description": null,
+   "group": "FERROUS",
+   "extra": {
+    "aliases": [
+     "MANGANESE ORE",
+     "MANGANESE OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "CR",
+   "label": "Chromium",
+   "description": null,
+   "group": "FERROUS",
+   "extra": {
+    "aliases": [
+     "CHROMITE",
+     "CHROMIUM OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "W",
+   "label": "Tungsten",
+   "description": null,
+   "group": "FERROUS",
+   "extra": {
+    "aliases": [
+     "TUNGSTEN TRIOXIDE (WOLFRAMITE",
+     "TUNGSTEN TRIOXIDE (WOLFRAMITE)",
+     "TUNGSTEN TRIOXIDE (WOLFRAMITE))"
+    ]
+   }
+  },
+  {
+   "code": "MO",
+   "label": "Molybdenum",
+   "description": null,
+   "group": "FERROUS",
+   "extra": {
+    "aliases": [
+     "MOLYBDENITE",
+     "MOLYBDENITE CONCENTRATE",
+     "MOLYBDENUM TRIOXIDE"
+    ]
+   }
+  },
+  {
+   "code": "SB",
+   "label": "Antimony",
+   "description": null,
+   "group": "BASE",
+   "extra": {}
+  },
+  {
+   "code": "BI",
+   "label": "Bismuth",
+   "description": null,
+   "group": "BASE",
+   "extra": {}
+  },
+  {
+   "code": "CD",
+   "label": "Cadmium",
+   "description": null,
+   "group": "BASE",
+   "extra": {}
+  },
+  {
+   "code": "GA",
+   "label": "Gallium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "GALLIUM OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "GE",
+   "label": "Germanium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "IN",
+   "label": "Indium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "TE",
+   "label": "Tellurium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "SE",
+   "label": "Selenium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "LI",
+   "label": "Lithium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "LITHIUM OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "CO",
+   "label": "Cobalt",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "GR",
+   "label": "Graphite",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "GRAPHITE - FLAKE",
+     "GRAPHITE - VEIN"
+    ]
+   }
+  },
+  {
+   "code": "V",
+   "label": "Vanadium",
+   "description": null,
+   "group": "FERROUS",
+   "extra": {
+    "aliases": [
+     "VANADIUM OXIDE",
+     "VANADIUM PENTOXIDE"
+    ]
+   }
+  },
+  {
+   "code": "REE",
+   "label": "Rare Earth Elements",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "ALLANITE",
+     "MONAZITE",
+     "RARE EARTH OXIDES",
+     "RARE EARTHS",
+     "REE",
+     "TOTAL RARE EARTH OXIDES",
+     "XENOTIME"
+    ]
+   }
+  },
+  {
+   "code": "SC",
+   "label": "Scandium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "Y",
+   "label": "Yttrium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "YTTRIUM OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "LA",
+   "label": "Lanthanum",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "CE",
+   "label": "Cerium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "PR",
+   "label": "Praseodymium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "PRASEODYMIUM(III) OXIDE",
+     "PRASEODYMIUM(III) OXIDE)"
+    ]
+   }
+  },
+  {
+   "code": "ND",
+   "label": "Neodymium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "NEODYMIUM(III) OXIDE",
+     "NEODYMIUM(III) OXIDE)"
+    ]
+   }
+  },
+  {
+   "code": "SM",
+   "label": "Samarium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "EU",
+   "label": "Europium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "EUROPIUM(III) OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "GD",
+   "label": "Gadolinium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "TB",
+   "label": "Terbium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "TERBIUM(III"
+    ]
+   }
+  },
+  {
+   "code": "DY",
+   "label": "Dysprosium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "(DYSPROSIUM(III) OXIDE",
+     "DYSPROSIUM(III) OXIDE",
+     "DYSPROSIUM(III) OXIDE)"
+    ]
+   }
+  },
+  {
+   "code": "HO",
+   "label": "Holmium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "ER",
+   "label": "Erbium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "TM",
+   "label": "Thulium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "YB",
+   "label": "Ytterbium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "LU",
+   "label": "Lutetium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "KAOL",
+   "label": "Kaolin",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "HALLOYSITE",
+     "KAOLIN / KAOLINITE",
+     "KAOLINISED GRANITE",
+     "KAOLINITE"
+    ]
+   }
+  },
+  {
+   "code": "TALC",
+   "label": "Talc",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "PYROPHYLLITE",
+     "TALC (STEATITE"
+    ]
+   }
+  },
+  {
+   "code": "MICA",
+   "label": "Mica",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {}
+  },
+  {
+   "code": "FLSP",
+   "label": "Feldspar",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "ALBITE",
+     "ANORTHOCLASE"
+    ]
+   }
+  },
+  {
+   "code": "QTZ",
+   "label": "Quartz",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "HIGH PURITY QUARTZ",
+     "LUMP SILICA",
+     "QUARTZ (LUMP FORM)",
+     "QUARTZ - UNDIFFERENTIATED"
+    ]
+   }
+  },
+  {
+   "code": "BAUX",
+   "label": "Bauxite",
+   "description": null,
+   "group": "BASE",
+   "extra": {}
+  },
+  {
+   "code": "PHOS",
+   "label": "Phosphate",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "APATITE",
+     "PHOSPHATE ROCK",
+     "PHOSPHATE ROCK (PHOSPHORITE",
+     "PHOSPHORUS",
+     "PHOSPHORUS OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "SALT",
+   "label": "Salt",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "BRINE SALT"
+    ]
+   }
+  },
+  {
+   "code": "GYPS",
+   "label": "Gypsum",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {}
+  },
+  {
+   "code": "LIME",
+   "label": "Limestone",
+   "description": null,
+   "group": "CONSTRUCTION",
+   "extra": {
+    "aliases": [
+     "AGRICULTURAL LIME",
+     "CALCITE",
+     "LIME",
+     "LIME SAND",
+     "LIME SANDS",
+     "SHELL GRIT"
+    ]
+   }
+  },
+  {
+   "code": "DOLO",
+   "label": "Dolomite",
+   "description": null,
+   "group": "CONSTRUCTION",
+   "extra": {}
+  },
+  {
+   "code": "SAND",
+   "label": "Sand",
+   "description": null,
+   "group": "CONSTRUCTION",
+   "extra": {}
+  },
+  {
+   "code": "GRAVEL",
+   "label": "Gravel",
+   "description": null,
+   "group": "CONSTRUCTION",
+   "extra": {
+    "aliases": [
+     "GRAVEL - AGGREGATE"
+    ]
+   }
+  },
+  {
+   "code": "CLAY",
+   "label": "Clay",
+   "description": null,
+   "group": "CONSTRUCTION",
+   "extra": {
+    "aliases": [
+     "BRICK CLAY",
+     "POTTERY CLAY",
+     "SHALE"
+    ]
+   }
+  },
+  {
+   "code": "BENT",
+   "label": "Bentonite",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {}
+  },
+  {
+   "code": "PERLITE",
+   "label": "Perlite",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {}
+  },
+  {
+   "code": "VERM",
+   "label": "Vermiculite",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {}
+  },
+  {
+   "code": "DIATO",
+   "label": "Diatomite",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {}
+  },
+  {
+   "code": "FLUOR",
+   "label": "Fluorite",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "FLOURITE",
+     "FLUORINE"
+    ]
+   }
+  },
+  {
+   "code": "BARITE",
+   "label": "Barite",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "BARIUM"
+    ]
+   }
+  },
+  {
+   "code": "MAGNESITE",
+   "label": "Magnesite",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "MAGNESIA (MAGNESIUM OXIDE",
+     "MAGNESIA (MAGNESIUM OXIDE)",
+     "MAGNESIA (MAGNESIUM OXIDE))",
+     "MAGNESIUM OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "POTASH",
+   "label": "Potash",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "POTASSIUM",
+     "POTASSIUM SULFATE"
+    ]
+   }
+  },
+  {
+   "code": "SULPHUR",
+   "label": "Sulphur",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "PYRITE",
+     "SULPHUR AS PYRITE"
+    ]
+   }
+  },
+  {
+   "code": "SILICA",
+   "label": "Silica Sand",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "HIGH PURITY SILICA",
+     "SILICA",
+     "SILICON"
+    ]
+   }
+  },
+  {
+   "code": "COAL",
+   "label": "Coal",
+   "description": null,
+   "group": "ENERGY",
+   "extra": {
+    "aliases": [
+     "BLACK COAL",
+     "BROWN COAL",
+     "COAL - BLACK",
+     "COAL - BROWN",
+     "COAL - UNDIFFERENTIATED",
+     "COAL -BLACK",
+     "COAL -BROWN",
+     "COAL -GENERAL",
+     "COAL -LIGNITE"
+    ]
+   }
+  },
+  {
+   "code": "U",
+   "label": "Uranium",
+   "description": null,
+   "group": "ENERGY",
+   "extra": {
+    "aliases": [
+     "URANIUM OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "TH",
+   "label": "Thorium",
+   "description": null,
+   "group": "ENERGY",
+   "extra": {
+    "aliases": [
+     "THORIUM OXIDE"
+    ]
+   }
+  },
+  {
+   "code": "OIL",
+   "label": "Oil/Petroleum",
+   "description": null,
+   "group": "ENERGY",
+   "extra": {
+    "aliases": [
+     "BITUMEN",
+     "OIL",
+     "PETROLEUM"
+    ]
+   }
+  },
+  {
+   "code": "GAS",
+   "label": "Natural Gas",
+   "description": null,
+   "group": "ENERGY",
+   "extra": {
+    "aliases": [
+     "GAS"
+    ]
+   }
+  },
+  {
+   "code": "SHALE",
+   "label": "Oil Shale",
+   "description": null,
+   "group": "ENERGY",
+   "extra": {}
+  },
+  {
+   "code": "GEMS",
+   "label": "Gemstones",
+   "description": null,
+   "group": "GEMSTONES",
+   "extra": {
+    "aliases": [
+     "AGATE",
+     "AMAZONITE",
+     "AMETHYST",
+     "AQUAMARINE",
+     "AZURITE",
+     "CHALCEDONY",
+     "CHIASTOLITE",
+     "CHRYSOPRASE",
+     "CITRINE",
+     "EPIDOTE",
+     "GEMS",
+     "GEMSTONE",
+     "JASPER",
+     "PERIDOT",
+     "PETRIFIED WOOD",
+     "PREHNITE",
+     "RHODONITE",
+     "SCHOLZITE",
+     "THUNDER EGG",
+     "TOPAZ",
+     "TOURMALINE",
+     "TURQUOISE",
+     "ZIRCON-GEM"
+    ]
+   }
+  },
+  {
+   "code": "OPAL",
+   "label": "Opal",
+   "description": null,
+   "group": "GEMSTONES",
+   "extra": {
+    "aliases": [
+     "OPALISED WOOD"
+    ]
+   }
+  },
+  {
+   "code": "SAPH",
+   "label": "Sapphire",
+   "description": null,
+   "group": "GEMSTONES",
+   "extra": {
+    "aliases": [
+     "CORUNDUM - SAPPHIRE"
+    ]
+   }
+  },
+  {
+   "code": "RUBY",
+   "label": "Ruby",
+   "description": null,
+   "group": "GEMSTONES",
+   "extra": {
+    "aliases": [
+     "CORUNDUM - RUBY"
+    ]
+   }
+  },
+  {
+   "code": "EMER",
+   "label": "Emerald",
+   "description": null,
+   "group": "GEMSTONES",
+   "extra": {}
+  },
+  {
+   "code": "DIAM",
+   "label": "Diamond",
+   "description": null,
+   "group": "GEMSTONES",
+   "extra": {
+    "aliases": [
+     "DIAMOND - GEM AND CHEAP GEM",
+     "DIAMOND - INDUSTRIAL",
+     "DIAMOND - UNDIFFERENTIATED",
+     "DIAMONDS"
+    ]
+   }
+  },
+  {
+   "code": "ZR",
+   "label": "Zircon",
+   "description": null,
+   "group": "MINERAL_SANDS",
+   "extra": {
+    "aliases": [
+     "ZIRCONIA",
+     "ZIRCONIUM"
+    ]
+   }
+  },
+  {
+   "code": "TI",
+   "label": "Titanium",
+   "description": null,
+   "group": "MINERAL_SANDS",
+   "extra": {
+    "aliases": [
+     "LEUCOXENE",
+     "TITANIUM DIOXIDE"
+    ]
+   }
+  },
+  {
+   "code": "ILMENITE",
+   "label": "Ilmenite",
+   "description": null,
+   "group": "MINERAL_SANDS",
+   "extra": {}
+  },
+  {
+   "code": "RUTILE",
+   "label": "Rutile",
+   "description": null,
+   "group": "MINERAL_SANDS",
+   "extra": {}
+  },
+  {
+   "code": "NB",
+   "label": "Niobium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "NIOBIUM / COLUMBIUM",
+     "NIOBIUM PENTOXIDE"
+    ]
+   }
+  },
+  {
+   "code": "TA",
+   "label": "Tantalum",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "TANTALUM PENTOXIDE"
+    ]
+   }
+  },
+  {
+   "code": "AS",
+   "label": "Arsenic",
+   "description": null,
+   "group": "BASE",
+   "extra": {}
+  },
+  {
+   "code": "HG",
+   "label": "Mercury",
+   "description": null,
+   "group": "BASE",
+   "extra": {}
+  },
+  {
+   "code": "ASBESTOS",
+   "label": "Asbestos",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {
+    "aliases": [
+     "ASBESTOS - CROCIDOLITE"
+    ]
+   }
+  },
+  {
+   "code": "BE",
+   "label": "Beryllium",
+   "description": null,
+   "group": "TECH",
+   "extra": {
+    "aliases": [
+     "BERYL"
+    ]
+   }
+  },
+  {
+   "code": "MG",
+   "label": "Magnesium",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {}
+  },
+  {
+   "code": "RE",
+   "label": "Rhenium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": null,
+   "group": "OTHER",
+   "extra": {
+    "aliases": [
+     "ALUNITE",
+     "ANDALUSITE",
+     "ATTAPULGITE",
+     "CARPHOSIDERITE",
+     "CELESTITE",
+     "CESIUM",
+     "CORUNDUM",
+     "CORUNDUM - UNDIFFERENTIATED",
+     "EPSOMITE",
+     "EVAPORITES",
+     "GEOTHERMAL ENERGY",
+     "HAFNIUM",
+     "HAFNIUM OXIDE",
+     "KYANITE",
+     "PALYGORSKITE",
+     "PEAT",
+     "POZZOLAN (VOLCANIC ASH",
+     "RADIUM",
+     "SILLIMANITE",
+     "STRONTIUM",
+     "TRONA",
+     "WOLLASTONITE",
+     "WOLLOSTONITE",
+     "ZEOLITE"
+    ]
+   }
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": "OTHER",
+   "extra": {}
+  },
+  {
+   "code": "PGE",
+   "label": "Platinum-group elements",
+   "description": null,
+   "group": "PRECIOUS",
+   "extra": {
+    "aliases": [
+     "OSMIRIDIUM",
+     "OSMIUM-IRIDIUM",
+     "PLATINOIDS",
+     "PLATINUM GROUP ELEMENTS",
+     "PLATINUM GROUP METAL",
+     "PLATINUM GROUP METALS"
+    ]
+   }
+  },
+  {
+   "code": "HMS",
+   "label": "Heavy mineral sands",
+   "description": null,
+   "group": "MINERAL_SANDS",
+   "extra": {
+    "aliases": [
+     "HEAVY",
+     "HEAVY MINERAL SAND",
+     "HEAVY MINERALS",
+     "MINERAL SANDS"
+    ]
+   }
+  },
+  {
+   "code": "DIMSTONE",
+   "label": "Dimension stone",
+   "description": null,
+   "group": "CONSTRUCTION",
+   "extra": {
+    "aliases": [
+     "BUILDING STONE",
+     "DIMENSION",
+     "MARBLE",
+     "ORNAMENTAL STONE",
+     "SLATE"
+    ]
+   }
+  },
+  {
+   "code": "STONE",
+   "label": "Construction stone and aggregate",
+   "description": null,
+   "group": "CONSTRUCTION",
+   "extra": {
+    "aliases": [
+     "AGGREGATE",
+     "AGGREGATE - CRUSHED ROCK",
+     "AMPHIBOLITE",
+     "BASALT",
+     "CALCRETE",
+     "CONSTRUCTION MATERIAL",
+     "CONSTRUCTION MATERIALS",
+     "DOLERITE",
+     "GABBRO",
+     "GNEISS",
+     "GRANITE",
+     "HORNFELS",
+     "IRONSTONE - CONSTRUCTION MATERIALS",
+     "METASILTSTONE",
+     "NORITE",
+     "PEGMATITE",
+     "QUARRY ROCK",
+     "QUARTZITE",
+     "RHYODACITE",
+     "RHYOLITE",
+     "ROCK (UNSPECIFIED)",
+     "SANDSTONE",
+     "SCHIST",
+     "SCORIA",
+     "SEDIMENTARY ROCK",
+     "SILTSTONE",
+     "SOIL",
+     "TRACHYTE",
+     "TUFF"
+    ]
+   }
+  },
+  {
+   "code": "GARNET",
+   "label": "Garnet",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {}
+  },
+  {
+   "code": "JADE",
+   "label": "Jade",
+   "description": null,
+   "group": "GEMSTONES",
+   "extra": {
+    "aliases": [
+     "NEPHRITE"
+    ]
+   }
+  },
+  {
+   "code": "OCHRE",
+   "label": "Ochre",
+   "description": null,
+   "group": "INDUSTRIAL",
+   "extra": {}
+  },
+  {
+   "code": "RB",
+   "label": "Rubidium",
+   "description": null,
+   "group": "TECH",
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "site.commodity",
+  "site.primary_commodity",
+  "working.commodity",
+  "place.commodity"
+ ]
+}

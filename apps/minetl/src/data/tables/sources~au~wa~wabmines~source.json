@@ -1,0 +1,371 @@
+{
+ "id": "sources/au/wa/wabmines/source",
+ "urn": "urn:minetl:table:sources/au/wa/wabmines/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_wa_wabmines",
+ "title": "Western Australia Abandoned Mines Inventory (WABMINES): as served",
+ "columns": 56,
+ "local_rows": 192523,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [
+  {
+   "name": "_source_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_native_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_lon",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lon"
+   ]
+  },
+  {
+   "name": "_lat",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lat"
+   ]
+  },
+  {
+   "name": "AZIMUTH",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "BASE_CONDI",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "BUND",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "BUND_MAX",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "BUND_MIN",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "COMMODITIE",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "COMMODITY_",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "CONDITION",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "condition_raw"
+   ]
+  },
+  {
+   "name": "DEPTH",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "hazard_raw",
+    "depth_min_m",
+    "depth_max_m"
+   ]
+  },
+  {
+   "name": "DIP",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "DISPERSI00",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "DISPERSION",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "DUMP_MATER",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "DUMP_OTHER",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "EASTING",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "EDGE_STABI",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "hazard_raw"
+   ]
+  },
+  {
+   "name": "EXCAVATION",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "EXTRACT_DA",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "FEATURE_GR",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "remediation_status"
+   ]
+  },
+  {
+   "name": "FEATURE_TY",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "feature_type_raw",
+    "feature_type"
+   ]
+  },
+  {
+   "name": "FENCES",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "HEADFRAME",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "HEIGHT",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "LATITUDE",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "LENGTH",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "LONGITUDE",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "MF_SHAPE",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "MGA_ZONE",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "NORTHING",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "OBSERVATIO",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "OPEN_CUT_O",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "ORIGINATOR",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "POINT_CONF",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "RAMP",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "REVEGETATI",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "SIGNS",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "SITE_CODE",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "SITE_CONFI",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "SITE_SUB_T",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "feature_type_raw",
+    "feature_type"
+   ]
+  },
+  {
+   "name": "SITE_TYPE",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "STRIKE",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "TARGET_COM",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "UG_ACCESS",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "UG_SEAL_CO",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "UG_SEAL_TY",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "UG_TIMBERS",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "VISIBILITY",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "VISUAL_IMP",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "WABMINES_N",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "WATER_COND",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "WEB_LINK",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "WIDTH",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  }
+ ]
+}

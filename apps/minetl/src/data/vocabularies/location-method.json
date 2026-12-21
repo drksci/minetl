@@ -1,0 +1,104 @@
+{
+ "id": "location_method",
+ "urn_id": "location-method",
+ "label": "Location method",
+ "description": "How a recorded position was obtained",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "GPS",
+   "label": "GPS observation",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "FIELD_INSPECTION",
+   "label": "Field inspection",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "AIR_PHOTO",
+   "label": "Air photo interpretation",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SATELLITE_IMAGE",
+   "label": "Digitised from satellite imagery",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "TOPOGRAPHIC_MAP",
+   "label": "Topographic map",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "GEOLOGICAL_MAP",
+   "label": "Geological map",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "LEASE_PLAN",
+   "label": "Lease plan or lease file",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "TENURE_SYSTEM",
+   "label": "Tenure location system",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PUBLISHED_REPORT",
+   "label": "Published report",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNPUBLISHED_REPORT",
+   "label": "Unpublished report",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ADJUSTED",
+   "label": "Adjusted by validation",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "site.location_method"
+ ]
+}

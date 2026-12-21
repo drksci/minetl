@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ManifestError, parseManifest, SNAPSHOT } from '../src/manifest'
-import { sourceUrn } from '../src/ids'
+import { ManifestError, parseManifest, SNAPSHOT } from '../src/lib/manifest'
+import { sourceUrn } from '../src/lib/ids'
 import { MANIFEST } from './helpers'
 
 describe('manifest', () => {
@@ -22,6 +22,6 @@ describe('manifest', () => {
   it('bundled snapshot covers the catalogue, urns agree with ids.ts, only minocc in progress', () => {
     expect(SNAPSHOT.sources).toHaveLength(19)
     for (const s of SNAPSHOT.sources) expect(s.urn).toBe(sourceUrn(s.id))
-    expect(SNAPSHOT.sources.filter((s) => s.status === 'in_progress').map((s) => s.id)).toEqual(['au_qld_minocc'])
+    expect(SNAPSHOT.sources.filter((s) => s.status === 'in_progress').map((s) => s.id)).toEqual(['au_qld_minocc', 'au_qld_minocc_db'])
   })
 })

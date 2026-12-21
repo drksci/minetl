@@ -1,0 +1,585 @@
+{
+ "overview": {
+  "id": "au_qld_minocc",
+  "path": "au/qld/minocc",
+  "urn": "urn:minetl:source:au/qld/minocc",
+  "name": "Queensland Mines and Mineral Occurrences (MINOCC)",
+  "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-QLD",
+  "admin1_name": "Queensland",
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12",
+  "cadence": "weekly",
+  "crs": "EPSG:4283",
+  "native_id": "site_no",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "data.qld.gov.au record queensland-coal-petroleum-mineral-occurrence-series lists Creative Commons Attribution 4.0.",
+  "status": "in_progress",
+  "priority": 20
+ },
+ "mapping": {
+  "files": [
+   "catalog/mappings/au_qld_minocc.yaml"
+  ],
+  "version": [
+   1
+  ],
+  "rows": [
+   {
+    "target": "name",
+    "from": "occur_name",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status_raw",
+    "from": "mine_status",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status",
+    "from": "mine_status",
+    "op": "map",
+    "detail": "map status",
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": 4
+   },
+   {
+    "target": "working_type_raw",
+    "from": "exposure_type",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "commodities_raw",
+    "from": "all_commodities",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "commodity_codes",
+    "from": "all_commodities",
+    "op": "codes",
+    "detail": "split on ';'",
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "primary_commodity_code",
+    "from": "main_commodity_code",
+    "op": "upper",
+    "detail": null,
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lon",
+    "from": "longitude",
+    "op": "float",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lat",
+    "from": "latitude",
+    "op": "float",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_accuracy_m",
+    "from": "loc_accuracy",
+    "op": "float",
+    "detail": null,
+    "confidence": 0.8,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "description",
+    "from": "work_extent_comments",
+    "op": "copy",
+    "detail": null,
+    "confidence": 0.8,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "depth_m",
+    "from": "work_extent",
+    "op": "parse",
+    "detail": "rule dimensions_v1 (depth)",
+    "confidence": 1,
+    "pinned": false,
+    "range": [
+     null,
+     2500
+    ],
+    "map_size": null
+   },
+   {
+    "target": "length_m",
+    "from": "work_extent",
+    "op": "parse",
+    "detail": "rule dimensions_v1 (length)",
+    "confidence": 1,
+    "pinned": false,
+    "range": [
+     null,
+     20000
+    ],
+    "map_size": null
+   },
+   {
+    "target": "width_m",
+    "from": "work_extent",
+    "op": "parse",
+    "detail": "rule dimensions_v1 (width)",
+    "confidence": 1,
+    "pinned": false,
+    "range": [
+     null,
+     5000
+    ],
+    "map_size": null
+   },
+   {
+    "target": "coord_crs_src",
+    "from": null,
+    "op": "constant",
+    "detail": "EPSG:4283",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   }
+  ],
+  "maps": {
+   "status": 4
+  }
+ },
+ "yaml": [
+  {
+   "file": "catalog/mappings/au_qld_minocc.yaml",
+   "text": "# Source -> silver mapping for au_qld_minocc (QLD Mines and mineral occurrences, layer 12).\n# Profiled 2026-12-13: 21,380 rows, one per site_no.\nsource_id: au_qld_minocc\nmapping_version: 1\nfields:\n  name:                   {from: occur_name, confidence: 1.0, pinned: false}\n  status_raw:             {from: mine_status, confidence: 1.0, pinned: false}\n  status:                 {from: mine_status, op: map, map: status, confidence: 0.9, pinned: false}\n  working_type_raw:       {from: exposure_type, confidence: 1.0, pinned: false}\n  commodities_raw:        {from: all_commodities, confidence: 1.0, pinned: false}\n  commodity_codes:        {from: all_commodities, op: codes, sep: \";\", confidence: 0.9, pinned: false}  # \"Au(vs);Ag(vs)\" -> AG, AU\n  primary_commodity_code: {from: main_commodity_code, op: upper, confidence: 0.9, pinned: false}\n  lon:                    {from: longitude, op: float, confidence: 1.0, pinned: false}\n  lat:                    {from: latitude, op: float, confidence: 1.0, pinned: false}\n  coord_accuracy_m:       {from: loc_accuracy, op: float, confidence: 0.8, pinned: false}  # assumed metres; unit not stated on the layer\n  description:            {from: work_extent_comments, confidence: 0.8, pinned: false}\n  # work_extent: \"12 LONG, 3 WIDE AND >5 DEEP\". Derived by dimensions_v1 (no unit means metres: the rule's reliability).\n  # `confidence` is the source text's; `qualifiers` multiply it for a bound, an approximation or a range (hypotheses, like reliabilities).\n  depth_m:                {from: work_extent, op: parse, rule: dimensions_v1, select: depth, max_valid: 2500, confidence: 1.0, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}, pinned: false}\n  length_m:               {from: work_extent, op: parse, rule: dimensions_v1, select: length, max_valid: 20000, confidence: 1.0, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}, pinned: false}\n  width_m:                {from: work_extent, op: parse, rule: dimensions_v1, select: width, max_valid: 5000, confidence: 1.0, qualifiers: {at_least: 0.9, at_most: 0.9, approx: 0.9, range: 0.9}, pinned: false}\nconstants:\n  coord_crs_src: EPSG:4283\nmaps:\n  # \"ABANDONED MINE\" is the source's own word, so ABANDONED. Occurrences were never mines.\n  status:\n    ABANDONED MINE: ABANDONED\n    OPERATING MINE: OPERATING\n    CARE AND MAINTENANCE: CARE_MAINTENANCE\n    MINERAL OCCURRENCE: UNDEVELOPED\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># Source -> silver mapping for au_qld_minocc (QLD Mines and mineral occurrences, layer 12).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Profiled 2026-12-13: 21,380 rows, one per site_no.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_qld_minocc</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  name</span><span style=\"color:#24292E\">:                   {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">occur_name</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status_raw</span><span style=\"color:#24292E\">:             {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">mine_status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:                 {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">mine_status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  working_type_raw</span><span style=\"color:#24292E\">:       {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">exposure_type</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodities_raw</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">all_commodities</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodity_codes</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">all_commodities</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">codes</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">sep</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\";\"</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}  </span><span style=\"color:#6A737D\"># \"Au(vs);Ag(vs)\" -> AG, AU</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  primary_commodity_code</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">main_commodity_code</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">upper</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lon</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">longitude</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lat</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">latitude</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_accuracy_m</span><span style=\"color:#24292E\">:       {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">loc_accuracy</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}  </span><span style=\"color:#6A737D\"># assumed metres; unit not stated on the layer</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  description</span><span style=\"color:#24292E\">:            {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">work_extent_comments</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # work_extent: \"12 LONG, 3 WIDE AND >5 DEEP\". Derived by dimensions_v1 (no unit means metres: the rule's reliability).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # `confidence` is the source text's; `qualifiers` multiply it for a bound, an approximation or a range (hypotheses, like reliabilities).</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  depth_m</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">work_extent</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">parse</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">rule</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">dimensions_v1</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">select</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">depth</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">max_valid</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2500</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">qualifiers</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">at_least</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">at_most</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">approx</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">range</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">}, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  length_m</span><span style=\"color:#24292E\">:               {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">work_extent</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">parse</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">rule</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">dimensions_v1</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">select</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">length</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">max_valid</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">20000</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">qualifiers</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">at_least</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">at_most</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">approx</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">range</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">}, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  width_m</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">work_extent</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">parse</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">rule</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">dimensions_v1</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">select</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">width</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">max_valid</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">5000</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">qualifiers</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">at_least</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">at_most</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">approx</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">range</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">}, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">constants</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_crs_src</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">EPSG:4283</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">maps</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # \"ABANDONED MINE\" is the source's own word, so ABANDONED. Occurrences were never mines.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    ABANDONED MINE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ABANDONED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    OPERATING MINE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPERATING</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    CARE AND MAINTENANCE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CARE_MAINTENANCE</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    MINERAL OCCURRENCE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "proposed": [
+  {
+   "file": "docs/ontology-proposed/mappings/au_qld_minocc.yaml",
+   "text": "# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step\n# named in SPEC-ONTOLOGY section 9 copies it into catalog/.\n# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of\n# catalog/mappings/au_qld_minocc.yaml. Counts in comments are silver rows at commit 4a27aa0.\nsource_id: au_qld_minocc\nfields_add:\n  size_class_raw: {from: deposit_size, confidence: 1.0, pinned: false}\nharmonise:\n  site_kind:\n    vocabulary: site_kind\n    vocabulary_version: 2\n    confidence: 0.8\n    pinned: false\n    rules:   # first match wins; every distinct combination of these columns must match one rule\n      - {when: {working_type_raw: [PROCESSING PLANT (OPERATIONAL OR ABANDONED)], status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE]}, then: TREATMENT}   # 5\n      - {when: {working_type_raw: [MINE DUMP, MINE TAILINGS, DAM], status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE]}, then: INFRASTRUCTURE}   # 51\n      - {when: {working_type_raw: [QUARRY, GRAVEL SCRAPE], status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE, ~]}, then: QUARRY}   # 412\n      - {when: {working_type_raw: [PIT, PITS, ALLUVIAL WORKINGS, COSTEAN, TRENCH, EXCAVATION (UNSPECIFIED), STREAM/CREEK/RIVER, GULLY/WASHOUT, BEACH, SHORELINE/COASTLINE, COASTLINE], status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE]}, then: WORKINGS}   # 685\n      - {when: {status_raw: [ABANDONED MINE, OPERATING MINE, CARE AND MAINTENANCE]}, then: MINE}   # 15,017\n      - {when: {working_type_raw: [PROSPECT, PIT, PITS, COSTEAN, TRENCH, EXCAVATION (UNSPECIFIED), ALLUVIAL WORKINGS, GRAVEL SCRAPE], status_raw: [MINERAL OCCURRENCE]}, then: PROSPECT}   # 1,613\n      - {when: {status_raw: [MINERAL OCCURRENCE, ~]}, then: OCCURRENCE}   # 3,597\n  commodity:\n    vocabulary: commodity\n    vocabulary_version: 2\n    from: commodity_codes\n    names: false   # true: a token not in `map` is looked up in the commodity names and aliases\n    confidence: 0.8\n    pinned: false\n    map:   # every distinct token: term, list of terms, or ~ (not a commodity, ignored)\n      AU: AU   # 10,058\n      CU: CU   # 5,487\n      SN: SN   # 3,648\n      AG: AG   # 3,038\n      PB: PB   # 1,680\n      W: W   # 1,142\n      ZN: ZN   # 948\n      OP: OPAL   # 601\n      MO: MO   # 484\n      U: U   # 406\n      LST: LIME   # 352\n      SB: SB   # 340\n      SAPP: SAPH   # 256\n      BI: BI   # 212\n      MN: MN   # 207\n      FL: FLUOR   # 190\n      QR: STONE   # 187\n      CO: CO   # 151\n      FE: FE   # 121\n      ZIR: ZR   # 117\n      BLST: DIMSTONE   # 115\n      BX: BAUX   # 108\n      MT: FE   # 101\n      GV: GRAVEL   # 100\n      NI: NI   # 93\n      IM: ILMENITE   # 83\n      AS: AS   # 80\n      RUT: RUTILE   # 72\n      BKCY: CLAY   # 71\n      HG: HG   # 70\n      KAO: KAOL   # 69\n      SD: SAND   # 62\n      MARB: DIMSTONE   # 58\n      ELIM: LIME   # 50\n      SIO: SILICA   # 48\n      SIS: SILICA   # 46\n      CHR: CR   # 41\n      PHR: PHOS   # 38\n      MZ: REE   # 34\n      SST: STONE   # 34\n      GR: STONE   # 31\n      V: V   # 28\n      PT: PT   # 27\n      BER: BE   # 26\n      MI: MICA   # 26\n      DIAT: DIATO   # 25\n      OSH: SHALE   # 24\n      CY: CLAY   # 22\n      TA: TA   # 21\n      TPZ: GEMS   # 21\n      BAR: BARITE   # 18\n      MS: MAGNESITE   # 18\n      IN: IN   # 17\n      REE: REE   # 17\n      BENT: BENT   # 16\n      LIME: LIME   # 16\n      AME: GEMS   # 15\n      GN: GARNET   # 15\n      GT: GR   # 15\n      GYP: GYPS   # 15\n      SF: SILICA   # 15\n      ST: DIMSTONE   # 15\n      AGGREG: STONE   # 13\n      Q: QTZ   # 12\n      PD: PD   # 11\n      RHEN: RE   # 11\n      SIL: QTZ   # 11\n      FS: FLSP   # 10\n      CHRY: GEMS   # 9\n      DMD: DIAM   # 9\n      TE: TE   # 9\n      WOL: OTHER   # 9\n      AE: GEMS   # 8\n      CHDY: GEMS   # 8\n      SC: SC   # 8\n      TH: TH   # 8\n      THEG: GEMS   # 8\n      Y: Y   # 8\n      FEST: FE   # 7\n      LI: LI   # 7\n      PERL: PERLITE   # 7\n      LCX: TI   # 6\n      NB: NB   # 6\n      TITMAG: FE   # 6\n      ZEOL: OTHER   # 6\n      AQUA: GEMS   # 5\n      ASB: ASBESTOS   # 5\n      CALC: LIME   # 5\n      CN: OTHER   # 5\n      JASP: GEMS   # 5\n      RHY: STONE   # 5\n      CD: CD   # 4\n      KY: OTHER   # 4\n      RHN: GEMS   # 4\n      SALT: SALT   # 4\n      AP: PHOS   # 3\n      CP: CLAY   # 3\n      ND: ND   # 3\n      OS: OS   # 3\n      PERD: GEMS   # 3\n      PY: SULPHUR   # 3\n      SP: GEMS   # 3\n      UNK: UNKNOWN   # 3\n      VE: VERM   # 3\n      ANDL: OTHER   # 2\n      BE: BE   # 2\n      DY: DY   # 2\n      GA: GA   # 2\n      GS: GEMS   # 2\n      LAN: LA   # 2\n      OPW: OPAL   # 2\n      PEAT: OTHER   # 2\n      PG: PGE   # 2\n      PW: GEMS   # 2\n      RM: OTHER   # 2\n      RUBY: RUBY   # 2\n      S: SULPHUR   # 2\n      SE: SE   # 2\n      SODA: OTHER   # 2\n      STAU: OTHER   # 2\n      TC: TALC   # 2\n      TI: TI   # 2\n      AL: AL   # 1\n      ALGIN: SHALE   # 1\n      AM: OTHER   # 1\n      ANOR: FLSP   # 1\n      ARAG: LIME   # 1\n      BR: OTHER   # 1\n      BTM: OIL   # 1\n      CE: CE   # 1\n      CHYC: GEMS   # 1\n      CORD: GEMS   # 1\n      DO: DOLO   # 1\n      HEM: FE   # 1\n      K: POTASH   # 1\n      LZL: GEMS   # 1\n      MOLY: MO   # 1\n      NACL: SALT   # 1\n      NEP: OTHER   # 1\n      OLN: GEMS   # 1\n      SODB: OTHER   # 1\n      SR: OTHER   # 1\n      TOU: GEMS   # 1\n      TQ: GEMS   # 1\n      ZR: ZR   # 1\n  size_class:\n    vocabulary: size_class\n    vocabulary_version: 1\n    from: size_class_raw\n    basis: deposit\n    confidence: 0.7   # the ladder across sources is a reviewed judgement (SPEC-INTEREST section 2)\n    pinned: false\n    map:   # every distinct value: 1 to 5, or ~ (the source says the size is not known)\n      GIANT: 5   # 8\n      LARGE: 4   # 171\n      MEDIUM: 3   # 330\n      SMALL: 2   # 722\n      VERY SMALL: 1   # 19,896\n  working_type:\n    vocabulary: working_type\n    vocabulary_version: 2\n    from: working_type_raw\n    confidence: 0.8\n    pinned: false\n    map:   # every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)\n      MINE: ~   # 14,899\n      OUTCROP: ~   # 3,243\n      PROSPECT: ~   # 1,184\n      PIT: PIT   # 424\n      QUARRY: QUARRY   # 417\n      PITS: PIT   # 336\n      ALLUVIAL WORKINGS: ALLUVIAL   # 255\n      OPEN CUT: OPEN_CUT   # 102\n      DRILL SITE: DRILLHOLE   # 79\n      COSTEAN: COSTEAN   # 72\n      STREAM/CREEK/RIVER: ~   # 69\n      TRENCH: TRENCH   # 56\n      MINE DUMP: DUMP   # 48\n      FLOAT: ~   # 42\n      EXCAVATION (UNSPECIFIED): SURFACE_UNSPECIFIED   # 24\n      RIDGE: ~   # 14\n      SHORELINE/COASTLINE: ~   # 12\n      SOIL: ~   # 11\n      BEACH: ~   # 10\n      GRAVEL SCRAPE: BORROW_PIT   # 9\n      GULLY/WASHOUT: ~   # 8\n      ISOLATED HILL: ~   # 7\n      ROAD/HIGHWAY CUTTING: ~   # 7\n      SUB-OUTCROP: ~   # 6\n      PROCESSING PLANT (OPERATIONAL OR ABANDONED): PLANT   # 5\n      COASTLINE: ~   # 4\n      ESCARPMENT: ~   # 4\n      MINE TAILINGS: TAILINGS   # 4\n      DAM: DAM   # 3\n      DIAMOND DRILLHOLE: DRILLHOLE   # 3\n      SCREE: ~   # 3\n      TRACK: ~   # 3\n      BLUFF: ~   # 2\n      BOULDER(S): ~   # 2\n      CAPPING: ~   # 2\n      GORGE: ~   # 2\n      RUBBLE: ~   # 2\n      CLIFF: ~   # 1\n      MESA: ~   # 1\n      PERCUSSION DRILLHOLE: DRILLHOLE   # 1\n      RAILWAY CUTTING: ~   # 1\n      REEF (ROCKS SUBMERGED AT HIGH TIDE): ~   # 1\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># named in SPEC-ONTOLOGY section 9 copies it into catalog/.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># catalog/mappings/au_qld_minocc.yaml. Counts in comments are silver rows at commit 4a27aa0.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_qld_minocc</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields_add</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  size_class_raw</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">deposit_size</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">harmonise</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  site_kind</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">site_kind</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    rules</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># first match wins; every distinct combination of these columns must match one rule</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">working_type_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">PROCESSING PLANT (OPERATIONAL OR ABANDONED)</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">ABANDONED MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">OPERATING MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">CARE AND MAINTENANCE</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TREATMENT</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 5</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">working_type_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">MINE DUMP</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">MINE TAILINGS</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">DAM</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">ABANDONED MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">OPERATING MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">CARE AND MAINTENANCE</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">INFRASTRUCTURE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 51</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">working_type_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">QUARRY</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">GRAVEL SCRAPE</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">ABANDONED MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">OPERATING MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">CARE AND MAINTENANCE</span><span style=\"color:#24292E\">, </span><span style=\"color:#005CC5\">~</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">QUARRY</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 412</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">working_type_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">PIT</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">PITS</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">ALLUVIAL WORKINGS</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">COSTEAN</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">TRENCH</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">EXCAVATION (UNSPECIFIED)</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">STREAM/CREEK/RIVER</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">GULLY/WASHOUT</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">BEACH</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">SHORELINE/COASTLINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">COASTLINE</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">ABANDONED MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">OPERATING MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">CARE AND MAINTENANCE</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">WORKINGS</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 685</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">ABANDONED MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">OPERATING MINE</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">CARE AND MAINTENANCE</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MINE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 15,017</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">working_type_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">PROSPECT</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">PIT</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">PITS</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">COSTEAN</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">TRENCH</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">EXCAVATION (UNSPECIFIED)</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">ALLUVIAL WORKINGS</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">GRAVEL SCRAPE</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">MINERAL OCCURRENCE</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PROSPECT</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 1,613</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">MINERAL OCCURRENCE</span><span style=\"color:#24292E\">, </span><span style=\"color:#005CC5\">~</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OCCURRENCE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 3,597</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodity</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity_codes</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    names</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#6A737D\">   # true: a token not in `map` is looked up in the commodity names and aliases</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    map</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># every distinct token: term, list of terms, or ~ (not a commodity, ignored)</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AU</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">AU</span><span style=\"color:#6A737D\">   # 10,058</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CU</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CU</span><span style=\"color:#6A737D\">   # 5,487</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SN</span><span style=\"color:#6A737D\">   # 3,648</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AG</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">AG</span><span style=\"color:#6A737D\">   # 3,038</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PB</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PB</span><span style=\"color:#6A737D\">   # 1,680</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      W</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">W</span><span style=\"color:#6A737D\">   # 1,142</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ZN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ZN</span><span style=\"color:#6A737D\">   # 948</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      OP</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPAL</span><span style=\"color:#6A737D\">   # 601</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MO</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MO</span><span style=\"color:#6A737D\">   # 484</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      U</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">U</span><span style=\"color:#6A737D\">   # 406</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      LST</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">LIME</span><span style=\"color:#6A737D\">   # 352</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SB</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SB</span><span style=\"color:#6A737D\">   # 340</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SAPP</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SAPH</span><span style=\"color:#6A737D\">   # 256</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BI</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">BI</span><span style=\"color:#6A737D\">   # 212</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MN</span><span style=\"color:#6A737D\">   # 207</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      FL</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FLUOR</span><span style=\"color:#6A737D\">   # 190</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      QR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">STONE</span><span style=\"color:#6A737D\">   # 187</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CO</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CO</span><span style=\"color:#6A737D\">   # 151</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      FE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FE</span><span style=\"color:#6A737D\">   # 121</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ZIR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ZR</span><span style=\"color:#6A737D\">   # 117</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BLST</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DIMSTONE</span><span style=\"color:#6A737D\">   # 115</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BX</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">BAUX</span><span style=\"color:#6A737D\">   # 108</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FE</span><span style=\"color:#6A737D\">   # 101</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GV</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GRAVEL</span><span style=\"color:#6A737D\">   # 100</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      NI</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NI</span><span style=\"color:#6A737D\">   # 93</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      IM</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ILMENITE</span><span style=\"color:#6A737D\">   # 83</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AS</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">AS</span><span style=\"color:#6A737D\">   # 80</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      RUT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">RUTILE</span><span style=\"color:#6A737D\">   # 72</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BKCY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CLAY</span><span style=\"color:#6A737D\">   # 71</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      HG</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">HG</span><span style=\"color:#6A737D\">   # 70</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      KAO</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">KAOL</span><span style=\"color:#6A737D\">   # 69</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SD</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SAND</span><span style=\"color:#6A737D\">   # 62</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MARB</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DIMSTONE</span><span style=\"color:#6A737D\">   # 58</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ELIM</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">LIME</span><span style=\"color:#6A737D\">   # 50</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SIO</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SILICA</span><span style=\"color:#6A737D\">   # 48</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SIS</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SILICA</span><span style=\"color:#6A737D\">   # 46</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CHR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CR</span><span style=\"color:#6A737D\">   # 41</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PHR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PHOS</span><span style=\"color:#6A737D\">   # 38</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MZ</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REE</span><span style=\"color:#6A737D\">   # 34</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SST</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">STONE</span><span style=\"color:#6A737D\">   # 34</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">STONE</span><span style=\"color:#6A737D\">   # 31</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      V</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">V</span><span style=\"color:#6A737D\">   # 28</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PT</span><span style=\"color:#6A737D\">   # 27</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BER</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">BE</span><span style=\"color:#6A737D\">   # 26</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MI</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MICA</span><span style=\"color:#6A737D\">   # 26</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      DIAT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DIATO</span><span style=\"color:#6A737D\">   # 25</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      OSH</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SHALE</span><span style=\"color:#6A737D\">   # 24</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CLAY</span><span style=\"color:#6A737D\">   # 22</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TA</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TA</span><span style=\"color:#6A737D\">   # 21</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TPZ</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 21</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BAR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">BARITE</span><span style=\"color:#6A737D\">   # 18</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MS</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MAGNESITE</span><span style=\"color:#6A737D\">   # 18</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      IN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">IN</span><span style=\"color:#6A737D\">   # 17</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      REE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REE</span><span style=\"color:#6A737D\">   # 17</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BENT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">BENT</span><span style=\"color:#6A737D\">   # 16</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      LIME</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">LIME</span><span style=\"color:#6A737D\">   # 16</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AME</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 15</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GARNET</span><span style=\"color:#6A737D\">   # 15</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GR</span><span style=\"color:#6A737D\">   # 15</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GYP</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GYPS</span><span style=\"color:#6A737D\">   # 15</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SF</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SILICA</span><span style=\"color:#6A737D\">   # 15</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ST</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DIMSTONE</span><span style=\"color:#6A737D\">   # 15</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AGGREG</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">STONE</span><span style=\"color:#6A737D\">   # 13</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      Q</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">QTZ</span><span style=\"color:#6A737D\">   # 12</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PD</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PD</span><span style=\"color:#6A737D\">   # 11</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      RHEN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">RE</span><span style=\"color:#6A737D\">   # 11</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SIL</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">QTZ</span><span style=\"color:#6A737D\">   # 11</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      FS</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FLSP</span><span style=\"color:#6A737D\">   # 10</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CHRY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 9</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      DMD</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DIAM</span><span style=\"color:#6A737D\">   # 9</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TE</span><span style=\"color:#6A737D\">   # 9</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      WOL</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 9</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CHDY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SC</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SC</span><span style=\"color:#6A737D\">   # 8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TH</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TH</span><span style=\"color:#6A737D\">   # 8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      THEG</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 8</span></span>\n<span class=\"line\"><span style=\"color:#005CC5\">      Y</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">Y</span><span style=\"color:#6A737D\">   # 8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      FEST</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FE</span><span style=\"color:#6A737D\">   # 7</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      LI</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">LI</span><span style=\"color:#6A737D\">   # 7</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PERL</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PERLITE</span><span style=\"color:#6A737D\">   # 7</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      LCX</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TI</span><span style=\"color:#6A737D\">   # 6</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      NB</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NB</span><span style=\"color:#6A737D\">   # 6</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TITMAG</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FE</span><span style=\"color:#6A737D\">   # 6</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ZEOL</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 6</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AQUA</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ASB</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ASBESTOS</span><span style=\"color:#6A737D\">   # 5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CALC</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">LIME</span><span style=\"color:#6A737D\">   # 5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      JASP</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      RHY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">STONE</span><span style=\"color:#6A737D\">   # 5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CD</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CD</span><span style=\"color:#6A737D\">   # 4</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      KY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 4</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      RHN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 4</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SALT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SALT</span><span style=\"color:#6A737D\">   # 4</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AP</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PHOS</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CP</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CLAY</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ND</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ND</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      OS</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OS</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PERD</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SULPHUR</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SP</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      UNK</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      VE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">VERM</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ANDL</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">BE</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      DY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DY</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GA</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GA</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GS</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      LAN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">LA</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      OPW</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPAL</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PEAT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PG</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PGE</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PW</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      RM</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      RUBY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">RUBY</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      S</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SULPHUR</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SE</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SODA</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      STAU</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TC</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TALC</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TI</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TI</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AL</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">AL</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ALGIN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SHALE</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      AM</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ANOR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FLSP</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ARAG</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">LIME</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BTM</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OIL</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CE</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CHYC</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CORD</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      DO</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DOLO</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      HEM</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FE</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      K</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">POTASH</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      LZL</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MOLY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MO</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      NACL</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SALT</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      NEP</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      OLN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SODB</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TOU</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TQ</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">GEMS</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ZR</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ZR</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  size_class</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">size_class</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">size_class_raw</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">deposit</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.7</span><span style=\"color:#6A737D\">   # the ladder across sources is a reviewed judgement (SPEC-INTEREST section 2)</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    map</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># every distinct value: 1 to 5, or ~ (the source says the size is not known)</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GIANT</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">5</span><span style=\"color:#6A737D\">   # 8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      LARGE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">4</span><span style=\"color:#6A737D\">   # 171</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MEDIUM</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">3</span><span style=\"color:#6A737D\">   # 330</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SMALL</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span><span style=\"color:#6A737D\">   # 722</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      VERY SMALL</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span><span style=\"color:#6A737D\">   # 19,896</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  working_type</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">working_type</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">working_type_raw</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    map</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># every distinct value: term, list of terms, or ~ (not a working: a natural exposure, a target, unspecified)</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MINE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 14,899</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      OUTCROP</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 3,243</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PROSPECT</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 1,184</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PIT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PIT</span><span style=\"color:#6A737D\">   # 424</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      QUARRY</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">QUARRY</span><span style=\"color:#6A737D\">   # 417</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PITS</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PIT</span><span style=\"color:#6A737D\">   # 336</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ALLUVIAL WORKINGS</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ALLUVIAL</span><span style=\"color:#6A737D\">   # 255</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      OPEN CUT</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPEN_CUT</span><span style=\"color:#6A737D\">   # 102</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      DRILL SITE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DRILLHOLE</span><span style=\"color:#6A737D\">   # 79</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      COSTEAN</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">COSTEAN</span><span style=\"color:#6A737D\">   # 72</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      STREAM/CREEK/RIVER</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 69</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TRENCH</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TRENCH</span><span style=\"color:#6A737D\">   # 56</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MINE DUMP</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span><span style=\"color:#6A737D\">   # 48</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      FLOAT</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 42</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      EXCAVATION (UNSPECIFIED)</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SURFACE_UNSPECIFIED</span><span style=\"color:#6A737D\">   # 24</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      RIDGE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 14</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SHORELINE/COASTLINE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 12</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SOIL</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 11</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BEACH</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 10</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GRAVEL SCRAPE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">BORROW_PIT</span><span style=\"color:#6A737D\">   # 9</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GULLY/WASHOUT</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ISOLATED HILL</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 7</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ROAD/HIGHWAY CUTTING</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 7</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SUB-OUTCROP</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 6</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PROCESSING PLANT (OPERATIONAL OR ABANDONED)</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PLANT</span><span style=\"color:#6A737D\">   # 5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      COASTLINE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 4</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      ESCARPMENT</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 4</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MINE TAILINGS</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TAILINGS</span><span style=\"color:#6A737D\">   # 4</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      DAM</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DAM</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      DIAMOND DRILLHOLE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DRILLHOLE</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      SCREE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      TRACK</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 3</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BLUFF</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      BOULDER(S)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CAPPING</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      GORGE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      RUBBLE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      CLIFF</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      MESA</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      PERCUSSION DRILLHOLE</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DRILLHOLE</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      RAILWAY CUTTING</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      REEF (ROCKS SUBMERGED AT HIGH TIDE)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 1</span></span>\n<span class=\"line\"></span></code></pre>"
+  },
+  {
+   "file": "docs/attributes-proposed/mappings/au_qld_minocc.yaml",
+   "text": "# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the\n# `attributes:` block into catalog/mappings/au_qld_minocc.yaml as a new top-level key (existing lines untouched).\n# Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).\nsource_id: au_qld_minocc\nattributes:\n  mapping_version: 1\n  facts:\n    # work_extent: \"12 LONG, 3 WIDE AND >5 DEEP\", \"9M LONG X 2M WIDE X 4M DEEP\". Metres unless FT/FEET\n    # (about half the values give no unit; the layer's other dimensions are metres: confidence 0.8).\n    # max_valid: deepest Australian workings are about 2 km (Mount Isa); larger values are text slips\n    # (\"8 KM DEEP\") and are dropped and counted by the contract, never stored.\n    - {attribute: DEPTH,  from: work_extent, op: parse, rule: dimensions_v1, select: depth,  max_valid: 2500,  unit: m, basis: PARSED, confidence: 0.8, pinned: false, step: A1.8b}\n    - {attribute: LENGTH, from: work_extent, op: parse, rule: dimensions_v1, select: length, max_valid: 20000, unit: m, basis: PARSED, confidence: 0.8, pinned: false, step: A1.8b}\n    - {attribute: WIDTH,  from: work_extent, op: parse, rule: dimensions_v1, select: width,  max_valid: 5000,  unit: m, basis: PARSED, confidence: 0.8, pinned: false, step: A1.8b}\n    - {attribute: REMEDIATION, from: work_extent, op: parse, rule: contains_v1, pattern: \"\\\\bBACK ?FILL\", term: BACKFILLED, basis: PARSED, confidence: 0.9, pinned: false, step: A1.8b}\n    # date_current and date_recorded are record dates (SPEC-ONTOLOGY J17): not used.\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># `attributes:` block into catalog/mappings/au_qld_minocc.yaml as a new top-level key (existing lines untouched).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_qld_minocc</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">attributes</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  facts</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # work_extent: \"12 LONG, 3 WIDE AND >5 DEEP\", \"9M LONG X 2M WIDE X 4M DEEP\". Metres unless FT/FEET</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # (about half the values give no unit; the layer's other dimensions are metres: confidence 0.8).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # max_valid: deepest Australian workings are about 2 km (Mount Isa); larger values are text slips</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # (\"8 KM DEEP\") and are dropped and counted by the contract, never stored.</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">    - {</span><span style=\"color:#22863A\">attribute</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DEPTH</span><span style=\"color:#24292E\">,  </span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">work_extent</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">parse</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">rule</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">dimensions_v1</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">select</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">depth</span><span style=\"color:#24292E\">,  </span><span style=\"color:#22863A\">max_valid</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2500</span><span style=\"color:#24292E\">,  </span><span style=\"color:#22863A\">unit</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">m</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PARSED</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">step</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">A1.8b</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">    - {</span><span style=\"color:#22863A\">attribute</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">LENGTH</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">work_extent</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">parse</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">rule</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">dimensions_v1</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">select</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">length</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">max_valid</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">20000</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">unit</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">m</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PARSED</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">step</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">A1.8b</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">    - {</span><span style=\"color:#22863A\">attribute</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">WIDTH</span><span style=\"color:#24292E\">,  </span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">work_extent</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">parse</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">rule</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">dimensions_v1</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">select</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">width</span><span style=\"color:#24292E\">,  </span><span style=\"color:#22863A\">max_valid</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">5000</span><span style=\"color:#24292E\">,  </span><span style=\"color:#22863A\">unit</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">m</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PARSED</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">step</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">A1.8b</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">    - {</span><span style=\"color:#22863A\">attribute</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATION</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">work_extent</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">parse</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">rule</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">contains_v1</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pattern</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\"</span><span style=\"color:#005CC5\">\\\\</span><span style=\"color:#032F62\">bBACK ?FILL\"</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">term</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">BACKFILLED</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PARSED</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">step</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">A1.8b</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # date_current and date_recorded are record dates (SPEC-ONTOLOGY J17): not used.</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "crosswalks": [
+  {
+   "file": "catalog/crosswalks/au_qld_minocc.commodity_code.sssom.tsv",
+   "field": "commodity_code",
+   "object": "amaterm:commodity",
+   "rows": 145,
+   "justification": {
+    "semapv:ManualMappingCuration": 145
+   },
+   "authors": {
+    "ama:l3a-model": 145
+   },
+   "no_term": 0
+  },
+  {
+   "file": "catalog/crosswalks/au_qld_minocc.commodity_size.sssom.tsv",
+   "field": "commodity_size",
+   "object": "amaterm:size_class",
+   "rows": 7,
+   "justification": {
+    "semapv:ManualMappingCuration": 7
+   },
+   "authors": {
+    "ama:l3a-model": 7
+   },
+   "no_term": 1
+  },
+  {
+   "file": "catalog/crosswalks/au_qld_minocc.deposit_size.sssom.tsv",
+   "field": "deposit_size",
+   "object": "amaterm:size_class",
+   "rows": 6,
+   "justification": {
+    "semapv:ManualMappingCuration": 6
+   },
+   "authors": {
+    "ama:l3a-model": 6
+   },
+   "no_term": 0
+  },
+  {
+   "file": "catalog/crosswalks/au_qld_minocc.exploration_status.sssom.tsv",
+   "field": "exploration_status",
+   "object": "amaterm:exploration_status",
+   "rows": 3,
+   "justification": {
+    "semapv:ManualMappingCuration": 3
+   },
+   "authors": {
+    "ama:l3a-model": 3
+   },
+   "no_term": 0
+  },
+  {
+   "file": "catalog/crosswalks/au_qld_minocc.exposure_type.sssom.tsv",
+   "field": "exposure_type",
+   "object": "amaterm:working_type",
+   "rows": 42,
+   "justification": {
+    "semapv:ManualMappingCuration": 42
+   },
+   "authors": {
+    "ama:l3a-model": 42
+   },
+   "no_term": 26
+  },
+  {
+   "file": "catalog/crosswalks/au_qld_minocc.location_method.sssom.tsv",
+   "field": "location_method",
+   "object": "amaterm:location_method",
+   "rows": 20,
+   "justification": {
+    "semapv:ManualMappingCuration": 20
+   },
+   "authors": {
+    "ama:l3a-model": 20
+   },
+   "no_term": 0
+  },
+  {
+   "file": "catalog/crosswalks/au_qld_minocc.mine_status.sssom.tsv",
+   "field": "mine_status",
+   "object": "amaterm:site_status",
+   "rows": 4,
+   "justification": {
+    "semapv:ManualMappingCuration": 4
+   },
+   "authors": {
+    "ama:l3a-model": 4
+   },
+   "no_term": 0
+  }
+ ],
+ "rules": [
+  {
+   "id": "is_legacy_from_status",
+   "kind": "derivation",
+   "output": "is_legacy",
+   "inputs": [
+    "status"
+   ],
+   "reliability": 1,
+   "rule": "true when the surviving status is CLOSED, ABANDONED or REHABILITATED (schema.LEGACY_STATUS); false otherwise, with confidence 0 when the status is unknown"
+  },
+  {
+   "id": "dimensions_v1",
+   "kind": "extraction",
+   "output": null,
+   "inputs": [],
+   "reliability": null,
+   "rule": null
+  },
+  {
+   "id": "primary_commodity_v1",
+   "kind": "derivation",
+   "output": "primary_commodity",
+   "inputs": [
+    "primary_commodity_code",
+    "commodity"
+   ],
+   "reliability": 1,
+   "rule": "Fold the surviving primary_commodity_code to a commodity term (the term itself, else the term whose name equals the code, as sitepages does today). If that term is among the site's commodity terms, it is the primary commodity. Otherwise the first of the site's commodity terms ordered by (term name, term code). No commodity terms: null (unknown). Every renderer (title, prose, breadcrumbs, lists, cards) reads primary_commodity and nothing else, and lists the other commodities after it in (name, code) order."
+  }
+ ],
+ "cel": [],
+ "tables": [
+  "sources/au/qld/minocc/source",
+  "sources/au/qld/minocc/harmonised"
+ ],
+ "rows": {
+  "raw": 21380,
+  "harmonised": 21380
+ },
+ "sample": {
+  "fields": [
+   {
+    "from": "occur_name",
+    "target": "name"
+   },
+   {
+    "from": "mine_status",
+    "target": "status"
+   },
+   {
+    "from": "all_commodities",
+    "target": "commodity_codes"
+   },
+   {
+    "from": "main_commodity_code",
+    "target": "primary_commodity_code"
+   },
+   {
+    "from": "longitude",
+    "target": "lon"
+   },
+   {
+    "from": "latitude",
+    "target": "lat"
+   },
+   {
+    "from": "loc_accuracy",
+    "target": "coord_accuracy_m"
+   },
+   {
+    "from": "work_extent_comments",
+    "target": "description"
+   }
+  ],
+  "records": [
+   {
+    "native_id": "585734",
+    "values": [
+     {
+      "raw": "CONNOLLY SOUTH",
+      "harmonised": "CONNOLLY SOUTH"
+     },
+     {
+      "raw": "ABANDONED MINE",
+      "harmonised": "ABANDONED"
+     },
+     {
+      "raw": "Au(vs)",
+      "harmonised": [
+       "AU"
+      ]
+     },
+     {
+      "raw": "Au",
+      "harmonised": "AU"
+     },
+     {
+      "raw": 146.832828,
+      "harmonised": 146.832828
+     },
+     {
+      "raw": -20.223155,
+      "harmonised": -20.223155
+     },
+     {
+      "raw": 10,
+      "harmonised": 10
+     },
+     {
+      "raw": "Zone of workings trends north-east",
+      "harmonised": "Zone of workings trends north-east"
+     }
+    ]
+   },
+   {
+    "native_id": "489337",
+    "values": [
+     {
+      "raw": "UNNAMED 621294",
+      "harmonised": "UNNAMED 621294"
+     },
+     {
+      "raw": "ABANDONED MINE",
+      "harmonised": "ABANDONED"
+     },
+     {
+      "raw": "Au(vs)",
+      "harmonised": [
+       "AU"
+      ]
+     },
+     {
+      "raw": "Au",
+      "harmonised": "AU"
+     },
+     {
+      "raw": 150.676305,
+      "harmonised": 150.676305
+     },
+     {
+      "raw": -23.22615,
+      "harmonised": -23.22615
+     },
+     {
+      "raw": 50,
+      "harmonised": 50
+     },
+     {
+      "raw": "2 SHAFTS AND PIT AT EASTERN END, OPEN CUT AT WESTERN END APPROXIMATELY 35M FROM SHAFTS.",
+      "harmonised": "2 SHAFTS AND PIT AT EASTERN END, OPEN CUT AT WESTERN END APPROXIMATELY 35M FROM SHAFTS."
+     }
+    ]
+   },
+   {
+    "native_id": "586364",
+    "values": [
+     {
+      "raw": "UNNAMED 772510",
+      "harmonised": "UNNAMED 772510"
+     },
+     {
+      "raw": "MINERAL OCCURRENCE",
+      "harmonised": "UNDEVELOPED"
+     },
+     {
+      "raw": "Au(vs);Cu(vs)",
+      "harmonised": [
+       "AU",
+       "CU"
+      ]
+     },
+     {
+      "raw": "Au",
+      "harmonised": "AU"
+     },
+     {
+      "raw": 146.780959,
+      "harmonised": 146.780959
+     },
+     {
+      "raw": -20.339222,
+      "harmonised": -20.339222
+     },
+     {
+      "raw": 100,
+      "harmonised": 100
+     },
+     {
+      "raw": "3 pits on a steep slope cut into hill possibly a collapsed adit.",
+      "harmonised": "3 pits on a steep slope cut into hill possibly a collapsed adit."
+     }
+    ]
+   },
+   {
+    "native_id": "39282",
+    "values": [
+     {
+      "raw": "UNNAMED 301762",
+      "harmonised": "UNNAMED 301762"
+     },
+     {
+      "raw": "ABANDONED MINE",
+      "harmonised": "ABANDONED"
+     },
+     {
+      "raw": "Au(vs)",
+      "harmonised": [
+       "AU"
+      ]
+     },
+     {
+      "raw": "Au",
+      "harmonised": "AU"
+     },
+     {
+      "raw": 146.331864,
+      "harmonised": 146.331864
+     },
+     {
+      "raw": -20.109465,
+      "harmonised": -20.109465
+     },
+     {
+      "raw": 10,
+      "harmonised": 10
+     },
+     {
+      "raw": "Several pits and mounds, area has been disturbed.",
+      "harmonised": "Several pits and mounds, area has been disturbed."
+     }
+    ]
+   },
+   {
+    "native_id": "486737",
+    "values": [
+     {
+      "raw": "MUD ISLAND CORALLINE LIMESTONE",
+      "harmonised": "MUD ISLAND CORALLINE LIMESTONE"
+     },
+     {
+      "raw": "ABANDONED MINE",
+      "harmonised": "ABANDONED"
+     },
+     {
+      "raw": "Lst(m)",
+      "harmonised": [
+       "LST"
+      ]
+     },
+     {
+      "raw": "Lst",
+      "harmonised": "LST"
+     },
+     {
+      "raw": 153.252242,
+      "harmonised": 153.252242
+     },
+     {
+      "raw": -27.322981,
+      "harmonised": -27.322981
+     },
+     {
+      "raw": 50,
+      "harmonised": 50
+     },
+     {
+      "raw": "DREDGING OF CORALLINE LIMESTON, OF OUTER PERIMETER OF FRINGING REEF",
+      "harmonised": "DREDGING OF CORALLINE LIMESTON, OF OUTER PERIMETER OF FRINGING REEF"
+     }
+    ]
+   }
+  ]
+ }
+}

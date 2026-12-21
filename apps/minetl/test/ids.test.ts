@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cardPath, IdError, makeUrn, parseUrn, permalink, permalinkOfUrn, refFromPath, sourceMachineId, sourcePath, sourceUrn } from '../src/ids'
-import { SNAPSHOT } from '../src/manifest'
+import { cardPath, IdError, makeUrn, parseUrn, permalink, permalinkOfUrn, refFromPath, sourceMachineId, sourcePath, sourceUrn } from '../src/lib/ids'
+import { SNAPSHOT } from '../src/lib/manifest'
 
 describe('ids', () => {
   it('derives the source path: first two underscores become slashes, later ones hyphens', () => {

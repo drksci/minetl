@@ -1,0 +1,76 @@
+{
+ "id": "sources/au/qld/am-ugw/source",
+ "urn": "urn:minetl:table:sources/au/qld/am-ugw/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_qld_am_ugw",
+ "title": "Queensland Abandoned Mines, underground workings (layer 63): as served",
+ "columns": 9,
+ "local_rows": 8345,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [
+  {
+   "name": "_source_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_native_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_lon",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lon"
+   ]
+  },
+  {
+   "name": "_lat",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lat"
+   ]
+  },
+  {
+   "name": "ftr_name",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "ftr_sub",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "feature_type_raw",
+    "feature_type"
+   ]
+  },
+  {
+   "name": "mine_seam",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "objectid",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "rehab_yr",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  }
+ ]
+}

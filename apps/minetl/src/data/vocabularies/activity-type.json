@@ -1,0 +1,62 @@
+{
+ "id": "activity_type",
+ "urn_id": "activity-type",
+ "label": "Activity type",
+ "description": "Kinds of activity at a site; INSPIRE MR MiningActivity.activityType is the spine where it has a term",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "PRODUCTION",
+   "label": "Production",
+   "description": "Material won or product recovered over a period",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MINING_PERIOD",
+   "label": "Mining period",
+   "description": "A period in which the site was worked, with no amount (QLD MineHist)",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "EXPLORATION",
+   "label": "Exploration",
+   "description": "Exploration by a party over a period (INSPIRE ExplorationActivity)",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PROCESSING",
+   "label": "Processing",
+   "description": "Treatment of ore or tailings",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "REHABILITATION",
+   "label": "Rehabilitation",
+   "description": "Remediation works on the site or a working",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "activity.activity_type"
+ ]
+}

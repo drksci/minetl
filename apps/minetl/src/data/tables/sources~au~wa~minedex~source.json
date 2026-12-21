@@ -1,0 +1,169 @@
+{
+ "id": "sources/au/wa/minedex/source",
+ "urn": "urn:minetl:table:sources/au/wa/minedex/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_wa_minedex",
+ "title": "WA MINEDEX mines and mineral deposits: as served",
+ "columns": 23,
+ "local_rows": 48589,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [
+  {
+   "name": "_source_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_native_id",
+   "type": "varchar",
+   "role": "meta",
+   "maps_to": []
+  },
+  {
+   "name": "_lon",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lon"
+   ]
+  },
+  {
+   "name": "_lat",
+   "type": "double",
+   "role": "meta",
+   "maps_to": [
+    "lat"
+   ]
+  },
+  {
+   "name": "commodity",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "confidenti",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "extract_da",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "gid",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "latitude",
+   "type": "double",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "longitude",
+   "type": "double",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "oid",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "point_conf",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "proj_code",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "proj_title",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "short_name",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "site_code",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "site_commo",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "commodities_raw",
+    "commodity_codes"
+   ]
+  },
+  {
+   "name": "site_stage",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "status_raw",
+    "status"
+   ]
+  },
+  {
+   "name": "site_sub_t",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "working_type_raw"
+   ]
+  },
+  {
+   "name": "site_title",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "name"
+   ]
+  },
+  {
+   "name": "site_type_",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "site_class_raw"
+   ]
+  },
+  {
+   "name": "target_com",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "web_link",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  }
+ ]
+}

@@ -1,0 +1,131 @@
+{
+ "id": "mining_era",
+ "urn_id": "mining-era",
+ "label": "Mining Era",
+ "description": "Historical era of mining activity",
+ "version": 2,
+ "group": null,
+ "terms": [
+  {
+   "code": "PREHISTORIC",
+   "label": "Prehistoric",
+   "description": "Pre-recorded history mining",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ANCIENT",
+   "label": "Ancient",
+   "description": "Ancient civilizations (before 500 CE)",
+   "group": null,
+   "extra": {
+    "from_year": null,
+    "to_year": 500
+   }
+  },
+  {
+   "code": "MEDIEVAL",
+   "label": "Medieval",
+   "description": "Medieval period (500-1500 CE)",
+   "group": null,
+   "extra": {
+    "from_year": 500,
+    "to_year": 1500
+   }
+  },
+  {
+   "code": "PRE_INDUSTRIAL",
+   "label": "Pre-Industrial",
+   "description": "Before industrial revolution",
+   "group": null,
+   "extra": {
+    "from_year": 1500,
+    "to_year": 1750
+   }
+  },
+  {
+   "code": "EARLY_INDUSTRIAL",
+   "label": "Early Industrial",
+   "description": "Early industrial period (1750-1850)",
+   "group": null,
+   "extra": {
+    "from_year": 1750,
+    "to_year": 1850
+   }
+  },
+  {
+   "code": "MID_INDUSTRIAL",
+   "label": "Mid Industrial",
+   "description": "Mid industrial (1850-1900)",
+   "group": null,
+   "extra": {
+    "from_year": 1850,
+    "to_year": 1900
+   }
+  },
+  {
+   "code": "LATE_INDUSTRIAL",
+   "label": "Late Industrial",
+   "description": "Late industrial (1900-1950)",
+   "group": null,
+   "extra": {
+    "from_year": 1900,
+    "to_year": 1945
+   }
+  },
+  {
+   "code": "POST_WAR",
+   "label": "Post-War",
+   "description": "Post-WWII era (1945-1980)",
+   "group": null,
+   "extra": {
+    "from_year": 1945,
+    "to_year": 1980
+   }
+  },
+  {
+   "code": "MODERN",
+   "label": "Modern",
+   "description": "Modern era (1980-2010)",
+   "group": null,
+   "extra": {
+    "from_year": 1980,
+    "to_year": 2010
+   }
+  },
+  {
+   "code": "CONTEMPORARY",
+   "label": "Contemporary",
+   "description": "Contemporary (2010-present)",
+   "group": null,
+   "extra": {
+    "from_year": 2010,
+    "to_year": null
+   }
+  },
+  {
+   "code": "MIXED",
+   "label": "Mixed",
+   "description": "Multiple eras of activity",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": "Other era not listed",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": "Era not determined",
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "site.era"
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "id": "working_category",
+ "urn_id": "working-category",
+ "label": "Working Category",
+ "description": "High-level category of mine working",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "UNDERGROUND_ACCESS",
+   "label": "Underground Access",
+   "description": "Vertical/inclined access to underground",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNDERGROUND_DEVELOPMENT",
+   "label": "Underground Development",
+   "description": "Horizontal underground development",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNDERGROUND_EXTRACTION",
+   "label": "Underground Extraction",
+   "description": "Extraction voids and stopes",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "VENTILATION_SERVICES",
+   "label": "Ventilation & Services",
+   "description": "Ventilation and service infrastructure",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SURFACE_WORKINGS",
+   "label": "Surface Workings",
+   "description": "Surface excavations and workings",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "INFRASTRUCTURE",
+   "label": "Infrastructure",
+   "description": "Surface infrastructure",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "EXPLORATION",
+   "label": "Exploration",
+   "description": "Exploration workings",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": "Other category not listed",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": "Category not determined",
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": []
+}

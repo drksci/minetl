@@ -1,0 +1,34 @@
+{
+ "id": "working_presence",
+ "urn_id": "working-presence",
+ "label": "Working presence",
+ "description": "Whether a source states that a site has a kind of working, independent of a count or a position",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "PRESENT",
+   "label": "Present",
+   "description": "The source states the working exists (a flag, or a count above zero)",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ABSENT",
+   "label": "Absent",
+   "description": "The source positively states none (a count of zero)",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": "The source is silent",
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "site.working_presence"
+ ]
+}
