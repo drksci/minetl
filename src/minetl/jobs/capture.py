@@ -109,6 +109,7 @@ def capture_windows(
     source_id: str,
     http: HttpClient,
     staging: ObjectStore,
+    area_name: str | None = None,
     points: dict[str, tuple[float, float]] | None = None,
 ) -> CaptureResult:
     entry = load_entry(catalog_dir, source_id)
@@ -117,7 +118,7 @@ def capture_windows(
     options = ArcgisImageOptions.model_validate(entry.options)
     if options.study_area is None:
         raise MinetlError(f"{source_id}: a capture needs options.study_area")
-    area = load_study_area(catalog_dir, options.study_area)
+    area = load_study_area(catalog_dir, area_name or options.study_area)  # a run may name another area than the entry
     sites = dict(sorted((points or area.points).items()))
     connector = cast("ArcgisImageConnector", registry.build(entry.spec, ConnectorContext(http=http, staging=staging)))
     info = connector.info()

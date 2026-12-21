@@ -371,6 +371,7 @@ def capture(
     ],
     out: Annotated[Path, typer.Option(help="Local root for originals/, imagery/ and source/.")] = Path(".minetl"),
     catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+    area: Annotated[str | None, typer.Option(help="A study area to capture instead of the entry's own.")] = None,
 ) -> None:
     """Capture each raster source's windows at native resolution, with derivatives. Publishes nothing."""
     from minetl.jobs.capture import capture_windows
@@ -380,7 +381,12 @@ def capture(
     http = Client()
     for source_id in sources:
         r = capture_windows(
-            out_dir=out, catalog_dir=catalog, source_id=source_id, http=http, staging=LocalObjectStore(out)
+            out_dir=out,
+            catalog_dir=catalog,
+            source_id=source_id,
+            http=http,
+            staging=LocalObjectStore(out),
+            area_name=area,
         )
         typer.echo(
             f"{r.source_id}: points={r.points} surfaces={r.surfaces} no_coverage_or_data={r.no_coverage} "
