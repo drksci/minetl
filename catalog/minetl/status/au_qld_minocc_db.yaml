@@ -1,0 +1,34 @@
+# Acquisition status of au_qld_minocc_db (S1.2b): each rung of D83's access ladder, in order, with its result.
+# Hand-kept until S1.5 writes status/sources.parquet; the fields below are the columns that row will carry.
+source_id: au_qld_minocc_db
+url: https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip
+checked: 2026-12-21
+obtained:
+  how: pinned copy (rung 1) read from the private bucket drksci/ama-evidence, object au_qld_minocc_db/<sha256>.zip
+  sha256: 6ad8fef2b4e8d0b41b2d6ade205c6a1b26f4e3531e43a3ee6e23aa78a780fe43   # recomputed after download: equal to the object's name
+  bytes: 44594759
+  staged_as: staged/au_qld_minocc_db/6ad8fef2b4e8d0b41b2d6ade205c6a1b26f4e3531e43a3ee6e23aa78a780fe43.zip   # key in minetl-ops, from S1.5
+  release: April 2017 (the database's own name, "MINOCC 2017.mdb", and the bundled "MINOCC_digital_data_Version_April_2017" guide)
+  published: 2020-07-12   # the portal's `modified` for the resource, from the AMA manifest; files inside the zip are dated 2020-07-13
+  first_fetched: 2026-12-14   # by AMA, at ladder step 5 (pin); the zip was first fetched on 2026-12-13 by step 3
+ladder:
+  - rung: 0
+    how: plain request
+    result: refused
+    detail: HTTP 403 to a 1 KB range request from this machine, 2026-12-21
+  - rung: 1
+    how: pinned copy in drksci/ama-evidence (D163 names it first)
+    result: obtained
+    detail: object present, 44,594,759 bytes; sha256 of the download equals its name and the AMA product manifest's pin
+  - rung: 2
+    how: another official distribution (data.qld.gov.au, GSQ open data portal)
+    result: not needed
+    detail: rung 1 succeeded; not tried this time
+  - rung: 3
+    how: headless browser (scripts/browser_fetch.mjs)
+    result: not needed
+    detail: rung 1 succeeded; AMA's record (D83) is that this rung once fetched the same 44,594,759 bytes
+  - rung: 4
+    how: owner-supplied copy
+    result: not needed
+    detail: if the pin is ever lost, the owner stages a copy with `shasum -a 256 <file>` and the connector's stage step
