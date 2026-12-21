@@ -1,0 +1,1299 @@
+# Pipeline, storage and enrichment
+
+**Status:** design, 2026-12-21. Not built. Proposed successor to the pipeline and storage parts of
+[SPEC.md](SPEC.md) (sections 1 to 5, 8, 8.1, 11), to [SPEC-HF.md](SPEC-HF.md) sections 1, 2, 4 to 7,
+and to the scheduling parts of [SPEC-INGEST.md](SPEC-INGEST.md) section 12. Section 19 lists exactly
+what it replaces. Until the tasks of section 15 merge, those documents describe what runs.
+Decisions are D91 to D104 in [DECISIONS.md](DECISIONS.md); tasks are PP, ES and EN in
+[DELEGATION.md](DELEGATION.md).
+
+Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
+documentation on 2026-12-21, **[I]** inferred, **[U]** unverified. Section 18 collects them.
+
+## 0. One-page summary
+
+**What it is.** One pipeline with five stages and one name for each: `raw` (what the publisher
+served), `source` (those rows as a table, nothing changed), `harmonised` (one canonical schema),
+`registry` (resolved sites, their members and features), and `enrichment` (documents, plans, imagery
+and links collated per site into a dossier). The words bronze, silver and gold are retired (D91).
+
+**Where data lives.** Hugging Face is the storage of record now (D94). Public dataset repositories
+hold everything that passes the licence gate; one private repository holds what does not; two private
+buckets hold evidence and working state. Git keeps code, the catalogue, mappings, vocabularies, test
+fixtures and one small file that pins the edition the site is built from. Every repository follows
+one standard: layout, generated card, configs, keys (section 6).
+
+**How it runs.** A Hugging Face scheduled Job on CPU Basic, weekly, about one cent a run (D92). It
+needs one secret, a Hugging Face token, and no GitHub access: the code arrives as a bundle in a
+private bucket. GitHub Actions is used once, by hand, to bootstrap.
+
+**What CocoIndex does.** More than today. Extraction becomes a memoised CocoIndex component per
+source, with a freshness probe as its memo state; source and harmonised Parquet stay one component
+per bucket; enrichment is one component per document and per site. Three features carry the design:
+custom memo state, per-component error isolation, and `component_selector` (a partial run that does
+not delete what it did not run). Publishing to the Hub stays outside CocoIndex. CocoIndex state is
+not a disposable cache, whatever SPEC.md section 1 says: it decides deletions, so it is archived with
+`raw/` and restored only for the edition it was saved from (D96).
+
+**What happens when a source fails.** Nothing else stops. Each source is admitted or refused on its
+own: a refused or unreachable source keeps its last good data, and the edition is published with the
+rest. Thresholds are written down (section 5). Every edition carries a per-source status table, and
+a failed run still publishes its status.
+
+**Editions.** One id pins every repository: a commit and a tag in each, listed in a manifest written
+last to the registry. Rollback is one commit that moves a pointer. Publishing the same build twice
+makes no commit.
+
+**The product of enrichment** is a per-site dossier: every record, working, report, plan, image and
+outside link we can find for a site, each with its source, licence, retrieval date, link method and
+confidence, classified by the project's own vocabularies. The Vulcan tin mine at Irvinebank is the
+worked example and the acceptance test (section 13).
+
+**Order of work.** Rename, connectors, extraction in CocoIndex, publisher, Job, first public
+edition, consumers off git; then the estate standard and enrichment. Fourteen pipeline and estate
+tasks and eight enrichment tasks, most with disjoint files (section 15).
+
+**Not decided here.** Eight questions for the owner (section 17), among them how a failure reaches
+the owner, whether non-commercial imagery may be published, and how Trove is to be searched: its
+`robots.txt` disallows the route the owner asked for, so no Trove search was made.
+
+## 1. Architecture
+
+```
+catalog/sources/<cc>.yaml      what to fetch, how, under what licence
+        │
+        ▼
+┌─ app ama_extract (CocoIndex) ─────────────────────────────────────────────────┐
+│ one component per source: probe → connector → admission checks                │
+│ wfs · arcgis · arcgis_gappy · csv_zip · hub_staged                            │
+└───────────────┬───────────────────────────────────────────────────────────────┘
+                ▼
+raw/<source>/bucket-NN.ndjson  + manifests/<source>.json        local; archived in the work bucket
+                │
+┌─ app ama_build (CocoIndex) ───────────────────────────────────────────────────┐
+│ one memoised component per bucket                                             │
+└───────────────┬───────────────────────────────────────────────────────────────┘
+                ▼
+data/source/<source>/bucket-NN.parquet               rows as published        → drksci/ama-sources
+data/harmonised/<source>/bucket-NN.parquet           canonical schema         → drksci/ama-sources
+data/harmonised_features/<source>/bucket-NN.parquet  workings and hazards     → drksci/ama-sources
+                │  ama.registry  (DuckDB; whole-dataset resolution)
+                ▼
+data/registry/sites/<country>/<admin1>.parquet, site_members, features        → drksci/ama
+                │  ama.quality.checks   (the edition gate: publish or publish nothing)
+                ▼
+        ama.hub.publish  ── one commit per repository, manifest last, tags ──►  EDITION <id>
+                │
+┌─ app ama_enrich (CocoIndex; its own Job and state) ───────────────────────────┐
+│ document indexes → links → per document: file, text, figures                  │
+│ per site: imagery, link-only searches → site_items, dossiers                  │
+└───────────────┬───────────────────────────────────────────────────────────────┘
+                ▼
+drksci/ama-documents · ama-plans · ama-rasters · ama-derived  (+ dossiers, site_items in drksci/ama)
+                │
+                ▼
+site build (GitHub Actions, by hand) reads the edition pinned in catalog/edition.json
+```
+
+Design rules. They replace the seven of SPEC.md section 1 where they differ.
+
+1. **The Hub is the store; an edition is the unit.** Nothing reads `main` of a data repository. Every
+   reader names an edition, which resolves to commits.
+2. **Every data file is deterministic.** The same raw bytes, catalogue, mappings and code versions
+   give byte-identical Parquet. The clock appears only in manifests, status and run records (section
+   2.3 lists the fields).
+3. **CocoIndex state is part of the build, not a cache.** It travels with `raw/` and is tied to one
+   edition (section 4.4).
+4. **A source fails alone.** No source can stop another, and none can remove its own last good data
+   by failing.
+5. **One gate decides what is public.** Per source, per document, per item (section 9).
+6. **Every cross-repository reference is a key, never a path** (section 6.4).
+7. **No model in the ingestion path.** Enrichment may use one only in a named, budgeted, cached step
+   whose output is marked inferred (sections 11.6 and 12.3; D86 stands for mapping rules).
+8. Rules 5 to 7 of SPEC.md (nothing assumes a country; every row says where it came from; source
+   fidelity) stand unchanged.
+
+## 2. Stages
+
+### 2.1 Names
+
+| Old | New | Meaning | Local path | Schema constant |
+|---|---|---|---|---|
+| raw | `raw` | canonical JSON of what the publisher served, bucketed | `raw/<source>/bucket-NN.ndjson` | n/a |
+| bronze | `source` | those rows as Parquet, every field under its own name | `data/source/<source>/bucket-NN.parquet` | n/a (per source) |
+| silver | `harmonised` | one row per (source, native id) in the canonical schema | `data/harmonised/<source>/bucket-NN.parquet` | `schema.HARMONISED` |
+| silver (features) | `harmonised_features` | the same for `entity: feature` sources | `data/harmonised_features/<source>/bucket-NN.parquet` | `schema.HARMONISED_FEATURES` |
+| silver_full | `harmonised_full` | the compatibility table `registry` rebuilds from | `data/harmonised_full/<source>/` | unchanged |
+| gold | `registry` | resolved sites, members, features | `data/registry/sites/<country>/<admin1>.parquet`, `data/registry/site_members.parquet`, `data/registry/features/<country>/<admin1>.parquet` | `schema.REGISTRY_SITES`, `REGISTRY_MEMBERS`, `REGISTRY_FEATURES` |
+| (new) | `enrichment` | documents, pages, figures, imagery, links, dossiers | section 11 | section 11.3 |
+
+`source` is also the word for a catalogue entry (`source_id`). The two do not collide in practice: the
+layer is always a path or a config name (`data/source/…`, `source_<id>`), the entry is always an id.
+Four published tables have a column called `source`; that column is theirs and nothing in the layout
+may overwrite it (section 6.2).
+
+Module names follow: `gold.py` becomes `registry.py`; `GOLD = "ama://gold"` becomes
+`ama://registry`; `config.silver_dir` becomes `config.harmonised_dir`. The word "stage" in
+SPEC-INGEST ("stage and profile": lossless tables of a whole product) is unchanged and is not one of
+these layers; its tables are the input of the `hub_staged` connector (section 3.4).
+
+### 2.2 Contracts
+
+| Stage | Input | Output | Grain and sort | Contract | Owner |
+|---|---|---|---|---|---|
+| extract | the catalogue entry; the publisher | `raw/<source>/bucket-NN.ndjson`, `manifests/<source>.json` | source row; native id, then canonical JSON | the connector pages, retries and converts coordinates only; it never renames, drops, adds or cleans a field; rows fetched equal the service's own count or the entry gives a written reason; admission checks pass (section 5.2) | `ama_extract` |
+| build | one raw bucket, the manifest schema, the mapping, the attribute registry fingerprint | one `source` and one `harmonised` Parquet file per bucket | as SPEC.md section 3 | row counts equal the manifest; `site_uid` unique; every enum value mapped; provenance and licence on every row | `ama_build` |
+| registry | every `harmonised` file of gate-passing site sources, pins | sites, members, features, index and app files | `ama_id` | SPEC.md section 7 unchanged; `tests/test_data_contract.py` | `ama.registry` |
+| checks | all of the above | pass, or a list of errors | n/a | section 10 | `ama.quality.checks` |
+| publish | the local tree, the Hub's file list | commits, manifest, tags | n/a | section 7 | `ama.hub.publish` |
+| enrich | an edition of the registry; document systems; imagery services | item tables, link tables, dossiers | section 11.3 | every item has a key, a licence class, a link method and a confidence | `ama_enrich` |
+
+### 2.3 Determinism and idempotence
+
+- **Data files** (`source`, `harmonised`, `registry`, and every enrichment table) are byte-identical
+  for identical inputs. Only `transform.to_parquet` writes Parquet. No clock, randomness or unordered
+  iteration reaches them. This is SPEC.md rule 2 unchanged, and it was shown for the first source
+  (SPEC.md section 14) [T, that session].
+- **Fields that may hold a time**, and nothing else may: `fetched_at` and `last_failure` in a source
+  manifest (written only when content changes or a failure is recorded); everything in
+  `status/`, `editions/` and run records. These are excluded from byte comparison and are listed in
+  the edition manifest under `not_deterministic`.
+- **Extract is idempotent within a period.** A source is fetched at most once per cadence period
+  unless forced (section 4.2), so a second run on the same day makes no request beyond the probe.
+- **Publish is idempotent.** A file is uploaded only when its hash differs from the Hub's; a build
+  that changes nothing makes no commit [T, hf-slice run, SPEC-HF section 9].
+- **A run can be repeated after any failure.** Nothing is half-applied that the next run does not
+  repair: CocoIndex reconciles forward [R], and an edition does not exist until its manifest does.
+
+## 3. Connectors
+
+### 3.1 Interface
+
+One module per protocol under `src/ama/connectors/`. A connector is a class with three methods; the
+catalogue names it by `kind`.
+
+```python
+class Probe(NamedTuple):
+    token: str | None        # what the publisher says about freshness; None = no signal
+    strength: str            # "strong" | "weak" | "none"
+    reported_rows: int | None
+
+class Connector(Protocol):
+    kind: str
+    def probe(self, src: Source, ctx: RunContext) -> Probe: ...
+    def fetch(self, src: Source, ctx: RunContext) -> Iterator[Record]: ...     # {"geometry": [lon, lat] | None, "properties": {...}}
+    def reported_count(self, src: Source, ctx: RunContext) -> int | None: ...
+
+CONNECTORS: dict[str, Connector]      # replaces fetch.FETCHERS
+```
+
+`RunContext` carries the HTTP client, the per-source budget and a checkpoint directory. `Record` is
+today's fetcher record, unchanged, so mappings and `transform.py` do not move. The fetcher contract of
+SPEC.md section 4 stands word for word.
+
+### 3.2 Kinds
+
+| Kind | Used by | Probe | Strength | Fetch |
+|---|---|---|---|---|
+| `wfs` | SA, NSW, VIC (3), GA (4) | `numberMatched` from a `resultType=hits` request | weak: a count can stay equal while rows change | WFS 2.0 GeoJSON, `sortBy` the native id, `startIndex` paging; the page is halved on a timeout or 5xx and paging resumes from the last good offset |
+| `arcgis` | QLD MINOCC, WA MINEDEX, TAS | `returnCountOnly`, plus the layer's `editingInfo.lastEditDate` where the layer has one | strong with an edit date, weak without | `/query`, `orderByFields` the native id, `resultOffset` paging; same halving |
+| `arcgis_gappy` | QLD mine openings | as `arcgis` | as `arcgis` | attributes first, geometry in windows (`geometry_window`); today's behaviour |
+| `csv_zip` | NT MODAT, WA abandoned mines | `ETag` and `Last-Modified` by a conditional request | strong | one download, one CSV member, all values as strings |
+| `hub_staged` (was `staged`) | QLD coal, QLD database, QLD abandoned mines (2) | hash of the part-file hashes of the staged tables it reads, plus the entry's own keys | strong | reads staged tables; obtains them from the Hub when they are not on disk (section 3.4) |
+
+To add later, when a source needs one (SPEC.md section 8.1): `ogcapi`, `stac`, `file`.
+
+### 3.3 The HTTP client
+
+One client for every connector: `src/ama/connectors/http.py`, taken from the unmerged
+`claude/sources-robust` branch (`acquire/client.py`, 206 lines, with its tests) after review. What it
+does: one request at a time per host with a pause; retries with exponential backoff and jitter on
+408, 425, 429, 5xx, Cloudflare 52x, connection reset or refused, timeouts and a truncated or
+unparseable body; `Retry-After` honoured up to a cap; conditional requests; counts of requests, bytes
+and retries per host for the run record. TLS is always verified; the one exception is D70's pinned
+intermediate for one Northern Territory host. That branch is **unverified** (its author stopped
+mid-work); task PP2 runs its tests and reads it before anything is kept.
+
+CocoIndex has no HTTP retry helper [R], so this code stays ours. Its `RateLimiter` and
+`max_inflight_components` [R] set how many sources run at once: four, and never two on one host (the
+client's host lock enforces the second).
+
+### 3.4 Staged sources and the access ladder
+
+The four `staged` sources failed in every fresh environment because they read tables that exist only
+where `ama.stage` last ran. Fix:
+
+- `ama.stage` writes its part files, as now, and a new step copies them to the private work bucket
+  under `stage/<product>/<table>/<sha256>.parquet`. They stay private: staged tables hold persons'
+  names and withheld text (catalog/storage.yaml).
+- The committed stage manifest (`data/manifests/stage/<product>.json`) already lists each part's
+  hash. `hub_staged` takes a table as ready when every listed part is on disk with the right hash,
+  and otherwise downloads exactly the missing parts from the bucket. No Access reader, no browser and
+  no evidence download is needed in the Job.
+- If a part is in neither place the source is `failed` with reason `staged_unavailable`, and keeps
+  its last good data like any other failure.
+
+The access ladder of D83 is unchanged and stays **outside the scheduled Job**. Steps 3 and 4 need a
+browser, and a plain container has none; they also fail from cloud addresses for at least one host
+(the Queensland portal answers a WAF challenge, docs/qld-report-files.md). So landing evidence
+through the ladder is the `evidence.yml` workflow or a local run, as now; its output is pinned by
+hash (SPEC-INGEST 4.4); and the Job reads pins. A scheduled run therefore never depends on a browser
+step succeeding that day, which is what D83 already asks for.
+
+### 3.5 Sources today
+
+Nineteen catalogue entries, all built once (manifests of 2026-12-13 and 14). "Observed" is the owner's
+report in the brief, not a measurement of this session; this session made no request to any source.
+
+| Kind | Sources | Observed 2026-12-20 (scheduled run) | Observed 2026-12-21 (home connection) | Design response |
+|---|---|---|---|---|
+| `wfs` | au_sa_mindep | connection resets | not measured | backoff, page halving, last good kept |
+| `wfs` | au_vic_minsite, au_vic_mineralp, au_vic_shafts | HTTP 504, intermittent | fetched in 15 to 53 s | the same; retry pass at the end of the run |
+| `wfs` | au_nsw_mineview, au_nat_mineview, au_nat_deposits, au_nat_occurrences, au_act_minocc | not reported | fetched (four of five measured) | none needed |
+| `arcgis` | au_qld_minocc, au_wa_minedex, au_tas_minocc | not reported | TAS fetched; others not measured | none needed |
+| `arcgis_gappy` | au_qld_mineopenings | not reported | not measured | none needed |
+| `csv_zip` | au_nt_modat | pyproj could not find its PROJ data on the runner | fetched | preflight sets and tests the PROJ data directory (section 8.2) |
+| `csv_zip` | au_wa_wabmines | not reported | fetched | none needed |
+| `staged` | au_qld_coal, au_qld_minocc_db, au_qld_am, au_qld_am_ugw | "not staged here" | not measured | `hub_staged` (section 3.4) |
+
+Whether the Hugging Face Jobs network reaches every one of these hosts is **unverified**: cloud
+addresses are refused by some government hosts. Task PP7's first act is a reach test from a Job, one
+small request per host. A host that refuses the Job's address is an open question for the owner
+(section 17, question 6), not something to work around.
+
+## 4. CocoIndex
+
+Verified against the documentation of CocoIndex 1.4.0 [R]; the repository pins `cocoindex>=1.4,<2`.
+
+### 4.1 Apps
+
+Three apps, each a plain `coco.App`, run in order by `ama.job`. `ama_extract` and `ama_build` share
+one environment and database (`.cocoindex/ingest`); `ama_enrich` has its own (`.cocoindex/enrich`),
+because it runs in a different Job on a different rhythm and its state is far larger. Separate
+environments with their own `db_path` are documented [R]. The existing stage and model apps keep
+their own databases and are not changed here.
+
+Two apps and not one for extract and build, because CocoIndex writes target states after a
+component finishes [R]: a bucket component cannot read raw files that an extraction component in the
+same update has only declared.
+
+| App | Component path | Memoised on | Declares |
+|---|---|---|---|
+| `ama_extract` | `/extract/<source_id>` | the entry's connector keys (memo key) and the probe (memo state) | `raw/<source>/bucket-NN.ndjson`, `data/manifests/<source>.json` |
+| `ama_build` | `/build/<source_id>/<bucket>` | raw bucket content, `source_cfg` (schema, mapping, registry fingerprint, provenance), `PIPELINE_VERSION` | one `source` and one `harmonised` file |
+| `ama_enrich` | section 11.2 | section 11.2 | section 11.3 |
+
+`ama_build` is today's `pipeline.py` with new paths. Its rule stands: any behaviour change in
+`transform.py` or `process_bucket` bumps `PIPELINE_VERSION`, because `version=` replaces source
+fingerprinting and undecorated helpers are invisible [R]. The official skill's rule that every
+pipeline function carries `@coco.fn` [R] is adopted for new code; `transform.py` is left as it is
+under the version number, since decorating it would change every memo key at once.
+
+### 4.2 Extraction as a component
+
+```python
+class SourceProbe:
+    """Memo key = identity; memo state = freshness. The pattern of the docs' object-store example [R]."""
+    def __coco_memo_key__(self): return (self.source_id, self.connector_fingerprint)
+    async def __coco_memo_state__(self, prev):
+        new = await self.observe()           # Probe + the cadence period (ISO week or month)
+        return coco.MemoStateOutcome(state=new, memo_valid=self.still_fresh(prev, new))
+
+@coco.fn(memo=True, version=EXTRACT_VERSION)
+async def extract_source(probe: SourceProbe, raw: localfs.DirTarget, manifests: localfs.DirTarget) -> None: ...
+```
+
+`still_fresh(prev, new)` is true, and the source is not fetched, when:
+
+| Probe strength | Fresh when |
+|---|---|
+| strong | the token is unchanged (whatever the period) |
+| weak | the token is unchanged **and** the cadence period is the same as at the last successful fetch |
+| none | the cadence period is the same as at the last successful fetch |
+
+So a weekly WFS source is fetched once a week even if its count never moves, and a re-run the same
+day fetches nothing. A fetch whose content turns out identical declares identical bytes, CocoIndex
+writes nothing, and every bucket below is a memo hit. `--refresh <source>` forces a fetch with
+`full_reprocess=True` under a selector [R].
+
+The cadence period is a clock value. It lives in memo state, never in a data file, so rule 2 holds.
+
+The component fetches into memory (the largest source is 192,523 rows), runs the admission checks of
+section 5.2, and only then declares its files. If the fetch or a check raises, nothing is declared.
+
+**What this relies on, and the fallback.** The design assumes that when a component raises, the
+target states it declared in earlier runs are kept (its raw buckets stay on disk). The documentation
+says a failed child is logged, siblings continue, nothing is memoised and it is retried next update
+[R]; it does not say in so many words that earlier target states survive [I]. Task PP0 tests this
+before anything is built on it. If it does not hold, extraction keeps today's shape: plain Python
+that swaps `raw/<source>/` atomically after the checks (the `sources-robust` branch has this), and
+CocoIndex starts at `raw/`. Connectors, checks, status and everything downstream are the same in
+both cases; only `ama_extract` changes.
+
+Pages already received are kept in `raw/_partial/<source>/` for twelve hours so a retry resumes. That
+is a cache beside the component, not a target state, and losing it costs only requests.
+
+### 4.3 Deletion, partial runs and the selector
+
+CocoIndex treats declarations as the truth: a target state no longer declared is deleted, and so is
+the subtree of a component no longer mounted [R]. Today `app_main` skips a source whose `raw/` is
+missing, which under warm state would delete its Parquet, hence the guard that refuses to run. That
+guard is finding 4 of the earlier session: a built source with no `raw/` stops every later run.
+
+Replacement, using documented behaviour:
+
+- **Every app always mounts the full key set** of the catalogue. Nothing is skipped in `app_main`.
+- **A partial run is a selector.** `app.update(component_selector=[...])` runs the chosen components;
+  the rest are "not run, and not treated as gone: no target state changes" [R]. This is how
+  `--sources a b` works, how a source with no raw bucket yet is left alone in `ama_build`, and how
+  enrichment processes a budgeted slice (section 11.2).
+- **Removing a source is deliberate.** A source deleted from the catalogue is unmounted and its files
+  are removed. `ama.job` runs `app.update(preview=True)` first, which lists every action including
+  deletions without applying them [R], and refuses to continue if the preview deletes any file of a
+  source still in the catalogue, or any file of a removed source not named by `--allow-delete <source>`.
+- **Cold state.** With no database, CocoIndex has no record of files already on disk and will not
+  delete them [R]. A cold run rebuilds every source it can fetch; identical bytes overwrite identical
+  bytes. Files of a source that fails to fetch on a cold run are left as restored from the edition,
+  which is the last good data, and are adopted on that source's next successful run. Orphan buckets
+  can only arise if a source's `buckets` changes while state is cold; the publisher's delete list
+  (files in the repository that the build no longer has, restricted to sources that succeeded this
+  run) removes them.
+
+### 4.4 State across runs
+
+Open-source CocoIndex keeps state in an embedded LMDB database at a local path; the documentation
+says to keep it on storage that persists, and shared state in Postgres is a paid product [R]. A Job
+container is ephemeral, so:
+
+| What | Where | Rule |
+|---|---|---|
+| `raw/`, `.cocoindex/ingest/` | one archive `state/ingest/<edition>.tar.zst` in the private bucket `drksci/ama-work`, with `state/ingest/current.json` (edition, code commit, `PIPELINE_VERSION`, `EXTRACT_VERSION`, archive sha256) | saved **only after** an edition is published to `main`, and for that edition |
+| `data/source`, `data/harmonised*`, `data/registry`, manifests | the edition itself, by `snapshot_download` at its commits | every file's hash is checked against the manifest |
+| restore | all three together or none | the archive is used only if its edition equals `editions/current.json` and its versions equal the code's; otherwise the run is cold |
+
+Why outputs must be restored with the state: CocoIndex records what it wrote, and a file it believes
+exists is not rewritten [I, from the target-state model]. State without matching outputs would leave
+holes; outputs without state only cost a rebuild.
+
+The database is unpacked to the container's local disk, never opened on a mounted bucket: LMDB wants
+a local filesystem with working locks [I]. Whether a memo restored on another machine hits is assumed
+from SPEC.md section 5 (context keys keep absolute paths out of memo keys) and from the Actions cache
+having worked; PP0 tests it across two directories.
+
+The three most recent archives are kept. Losing all of them costs one cold run: about the time of a
+full fetch, and no data.
+
+### 4.5 Errors and statistics
+
+A failing `mount_each` child does not stop its siblings [R]. `ama.job` registers an exception
+handler, which receives the component's stable path [R], and turns each failure into a status row
+(section 5.3). After every update it reads `stats.total.num_errors`: the documented `UpdateStats`
+field is `num_errors`, though one example on the error-handling page prints `num_errored`; the
+repository's code uses the former and has run [T, SPEC.md section 14]. `coco.timeout` [R] bounds each
+source at its `max_minutes`.
+
+### 4.6 What stays outside CocoIndex, and why
+
+| Step | Why outside |
+|---|---|
+| Registry resolution | one whole-dataset DuckDB query with no per-item unit (D2 stands). Task PP10 wraps it in a single memoised component so an unchanged input skips it and CocoIndex removes stale region files; that is tidiness, not a dependency, and comes last |
+| Checks | they read, they declare nothing |
+| Publishing | CocoIndex's record of a target lives in its own database; sinks apply per component batch, so "exactly one commit per repository" cannot be promised; and whether a build is published at all is known only after the checks. Diffing against the Hub's file list needs no local state. The docs themselves say a memoised function is the simpler choice when change tracking is not needed [R]; here even that is not needed (finding 2 of the hf-store session, accepted) |
+| Evidence landing (`ama.sync`), the access ladder | needs a browser and a non-cloud address; pinned by hash |
+
+There is no CocoIndex connector for Hugging Face, Parquet, DuckDB or HTTP in 1.4.0; `localfs` is the
+only file target and S3 is source-only [R]. A custom Hub target (`TargetHandler`) was considered and
+not chosen, for the reasons in the table.
+
+### 4.7 CocoIndex features relied on
+
+| Feature | Used for | Mark |
+|---|---|---|
+| `@coco.fn(memo=True, version=N)`; `deps=` | every component; `deps` for the prompt and model id of model steps | R |
+| `__coco_memo_key__`, `__coco_memo_state__`, `MemoStateOutcome` | the freshness probe; per-document freshness | R |
+| `mount_each` over a keyed iterable; `component_subpath` | sources, buckets, documents, sites | R; in use today |
+| `localfs.mount_dir_target`, `declare_file`, `walk_dir` | every output file | R; in use today |
+| `ContextKey` in `lifespan` | directories, the HTTP client, the budget | R; in use today |
+| `app.update(component_selector=…)` | partial runs, budgeted slices, sources without raw | R |
+| `app.update(preview=True)` | the deletion guard | R |
+| `full_reprocess=True` under a selector | `--refresh` | R |
+| a failing child does not stop siblings; exception handler with `stable_path`; `UpdateStats` | isolation and the status table | R |
+| a failing component keeps the target states of its earlier runs | last known good for raw | **I**; PP0 tests it; fallback in 4.2 |
+| separate `Environment` with its own `db_path` | enrichment state apart from ingestion state | R |
+| `coco.timeout`, `max_inflight_components`, `RateLimiter` | per-source time limit; four sources at once | R |
+| state is local LMDB; restored state hits on another machine | the archive | R for the first half; **I** for the second; PP0 tests it |
+| `cocoindex show --target-states` | debugging what CocoIndex believes it owns | R |
+
+## 5. Failure policy and freshness
+
+### 5.1 Principles
+
+A run has three possible outcomes, decided after the checks:
+
+| Outcome | When | Published | Job exit |
+|---|---|---|---|
+| `ok` | every source is `ok` or `unchanged`; checks pass | an edition, if anything changed | 0 |
+| `degraded` | at least one source is `failed`, `quarantined` or past its freshness limit; checks pass | an edition with the remaining changes; the affected sources at their last good data | 0, and an alert |
+| `failed` | a check reports an error; or more than half the sources failed; or preflight, restore or publish failed | nothing but the status files | 1, and an alert |
+
+"More than half" is the signature of a fault on our side (network, environment, a bad release), and a
+run in that state should not look like a success with stale data.
+
+### 5.2 Admission checks
+
+Run inside `extract_source`, on the fetched records, before any file is declared. A source that
+fails one is **quarantined**: its candidate rows go to `quarantine/<source>/<run id>/` in the work
+bucket with a report, its last good raw stays, and the run continues.
+
+| Check | Threshold | On breach | Override |
+|---|---|---|---|
+| rows fetched equal the service's count | exact | quarantine (`count_mismatch`) | `count_mismatch_reason` in the catalogue (exists today) |
+| row count against the last good fetch | a fall of more than 10 % | quarantine (`row_drop`) | `max_row_drop` per source; `--allow-shrink <source>` for one run |
+| a native id on every row | all | quarantine (`missing_native_id`) | none |
+| fields the mapping reads | all present | quarantine (`schema_removed_field`) | fix the mapping |
+| type of a mapped field | unchanged, null aside | quarantine (`schema_retyped`) | fix the mapping |
+| values of every mapped enum field | all in the mapping's map | quarantine (`unmapped_values`, with the values) | add the mapping lines |
+| share of rows inside the country box | at least `min_in_bbox` (default 0.99) | quarantine (`out_of_bounds`) | `min_in_bbox` with a written reason (exists today) |
+| new fields the mapping does not read | any | admitted; noted in status as `new_fields` | none needed: `source` keeps every column |
+
+Today a schema change or an unmapped value anywhere sends the whole run to a branch and an issue
+(D7). Under this design it holds back that one source, the others are published, and the candidate
+is kept for whoever fixes the mapping. The 20 % row-drop error of `checks.py` becomes the 10 %
+admission check (the figure the `sources-robust` branch chose); the owner may prefer 20 (it is one
+constant).
+
+### 5.3 Source status
+
+One row per source per run, in `status/sources.parquet` of `drksci/ama` and as JSON beside it.
+
+| Column | Meaning |
+|---|---|
+| `source_id`, `connector_kind`, `edition`, `run_id` | identity |
+| `status` | `ok` (fetched, changed), `unchanged` (probe fresh, or fetched and identical), `failed` (could not be fetched), `quarantined` (fetched, refused), `skipped` (not selected) |
+| `reason_code`, `detail` | `timeout`, `http_5xx`, `connection_reset`, `tls`, `budget_exceeded`, `staged_unavailable`, `environment`, or a check's code; one line of detail, never a row of data |
+| `attempted_at`, `last_success_at`, `age_days` | times |
+| `max_age_days`, `stale` | section 5.4 |
+| `rows`, `rows_previous`, `reported_rows`, `content_sha256`, `changed` | what was fetched |
+| `requests`, `bytes`, `retries`, `seconds`, `access_step` | cost |
+| `new_fields` | fields seen that no mapping reads |
+
+### 5.4 Freshness
+
+Each source has `cadence` (weekly or monthly, in the catalogue today). Its limit is
+`max_age_days`, by default three periods: 21 days for weekly, 93 for monthly; a source may set its
+own. A source older than its limit is `stale`: the run is `degraded` and the alert names it. Nothing
+is ever unpublished for being stale; the dataset card and the site show each source's
+`last_success_at` instead. A source that is `failed` or `quarantined` in three consecutive runs is
+named in the alert as needing a person, whatever its age.
+
+## 6. The Hugging Face estate and its standard
+
+### 6.1 Repositories
+
+All under the user account `drksci` (D52). Public where the gate allows (D94): a free account's
+public storage is "best-effort" and its private storage allowance is 100 GB [R], and the dataset
+viewer on a private repository needs a paid plan [R]. So public is both the owner's preference and
+the cheaper side.
+
+| Repository | Kind | Holds | Visibility | State |
+|---|---|---|---|---|
+| `drksci/ama` | dataset | the registry: `sites`, `site_members`, `features`, `sources`, `ontology`, `site_items`, `dossiers`; app files; `status/`; `editions/` | public | **create now** (PP5), first data at PP7 |
+| `drksci/ama-sources` | dataset | `source` (one config per source), `harmonised`, `harmonised_features`, `harmonised_full`, `manifests` | public | **create now** (PP5), first data at PP7 |
+| `drksci/ama-rasters` | dataset | imagery chips, aerial frames, terrain products, with index tables | public for open items; see question 3 | create with its card when ES2 starts (data exists today under `data/imagery`) |
+| `drksci/ama-documents` | dataset | `documents`, `document_sites`, `pages`, `page_previews`, files | public | create with its card when EN2 starts (the index lands first) |
+| `drksci/ama-plans` | dataset | figures and their tables (SPEC-MAPS-DATASET) | public where terms allow | create when PL2 has its first figure |
+| `drksci/ama-derived` | dataset | analysis and model outputs keyed to sites | public | create when its first table exists |
+| `drksci/ama-publications` | dataset | map sheets, guides, card images | public | create with the first publication |
+| `drksci/ama-restricted` | dataset | the same layouts for whatever the gate refuses | **private, always** | create when the gate first routes something to it (nothing today, D93) |
+| `drksci/ama-evidence` | bucket | originals, content-addressed, immutable | private | **exists** |
+| `drksci/ama-work` | bucket | code bundles, state archives, staged tables, quarantine, run records | private | **create now** (PP5) |
+| `drksci/ama-slice-test` | dataset | the fixture of 2026-12-13 | private | **exists**; delete after PP7 passes |
+
+A repository that does not exist yet is named in the others' cards without a link, and gains one
+when it is created; the cards are generated from one file, so this is a one-line change.
+
+Why not create every repository empty today: an empty public dataset with a card is a broken promise
+to whoever finds it, and the collection would be mostly placeholders. Each is created one task before
+its first data.
+
+### 6.2 Layout standard
+
+1. **Plain folders, never `key=value`.** SPEC-HF section 2 asked for hive folders
+   (`country=AU/admin1=AU-QLD/`, `source=<id>/`). DuckDB 2.0.1 reads such a folder key as a column
+   that **overwrites** the file's own column of that name: registry sites with a null `admin1` read
+   back as `'_'`, and four tables (`au_nat_mineview`, `au_nat_occurrences`, `au_nsw_mineview`,
+   `au_vic_shafts`) have their own `source` column [T, hf-store session; not repeated here]. Every
+   key a reader needs is a column inside the file.
+2. **The repository path equals the local path** below the repository's root, so a pull is a copy
+   and a hash comparison needs no mapping. `drksci/ama` is rooted at `data/registry/`;
+   `drksci/ama-sources` at `data/`.
+3. **One folder per table**, named as its config. Files inside are `<country>/<admin1>.parquet` for
+   tables partitioned by place, `<source_id>/bucket-NN.parquet` for tables partitioned by source,
+   `part-NNNNN.parquet` otherwise.
+4. **Few, larger files.** Under 10,000 entries a folder and 100,000 files a repository (SPEC-HF
+   section 3). Binary files are content-addressed: `files/<aa>/<sha256>.<ext>`.
+5. **Reserved top-level names**, the same in every repository: `README.md`, `editions/` (registry
+   only), `status/` (registry only), `files/`, `app/` (registry only: files the explorer reads, not
+   tables).
+
+```
+drksci/ama                               drksci/ama-sources
+  README.md                                README.md
+  sites/AU/AU-QLD.parquet                  source/au_sa_mindep/bucket-00.parquet
+  sites/AU/_.parquet                       harmonised/au_sa_mindep/bucket-00.parquet
+  site_members/site_members.parquet        harmonised_features/au_vic_shafts/bucket-00.parquet
+  features/AU/AU-QLD.parquet               harmonised_full/au_qld_coal/part-00000.parquet
+  sources/sources.parquet                  manifests/manifests.parquet
+  ontology/terms.parquet                   manifests/au_sa_mindep.json
+  site_items/AU/AU-QLD.parquet
+  dossiers/AU/AU-QLD.parquet
+  app/index.json, app/points/*.json, …
+  status/sources.parquet, status/run.json
+  editions/<id>.json, editions/current.json
+```
+
+### 6.3 The card standard
+
+Every `README.md` is generated by `ama.hub.cards` from one template and `catalog/publish.yaml`. No
+card is edited by hand. The same sections, in the same order, in every repository:
+
+| # | Section | Content |
+|---|---|---|
+| | YAML header | `license: other` (several source licences; never one it does not have), `pretty_name`, `tags` (fixed set: `mining`, `geoscience`, `australia`, `abandoned-mines`, `open-government-data`, plus per-repository ones), `size_categories`, `configs` (one per table, each with `data_files` globs and the single split `train`) |
+| 1 | Summary | two sentences; the edition id and its date |
+| 2 | Tables | one row per config: grain, key, row count, what it is for |
+| 3 | Keys | the keys this repository mints and the ones it references (section 6.4) |
+| 4 | Vocabularies | the classification columns and the vocabulary each uses, linked to `ontology` in `drksci/ama` (section 12) |
+| 5 | Licence and attribution | one row per source or publisher: licence, evidence (`confirmed`, `inferred`, `owner override`), the exact attribution text, checked date; and the statement that upstream terms govern upstream data |
+| 6 | Provenance | how a row is traced to its source row; what is inferred and how it is marked |
+| 7 | Edition | id, commit, tag, pipeline versions; the per-source status table of this edition (registry) or a link to it |
+| 8 | How to load | DuckDB over `hf://datasets/<repo>@<tag>/…`; `datasets.load_dataset(<repo>, <config>, revision=<tag>)` |
+| 9 | Related datasets | one row per repository of the estate, with what joins to what and by which key; the collection link |
+| 10 | Known gaps and safety | sources stale or held back; the safety notice |
+
+`configs` with `data_files` globs is the Hub's documented manual configuration [R]. Whether
+`**` globs over `<country>/<admin1>.parquet` resolve as intended is checked by the viewer API in PP7
+(SPEC-HF section 8's test).
+
+**Croissant.** The Hub generates Croissant JSON-LD for a dataset from its viewer metadata at
+`https://huggingface.co/api/datasets/<repo>/croissant` [R]. Nothing is written by us; a public
+repository with valid configs gets one. Whether `license: other` and per-table descriptions come
+through in a useful form is **unverified**; ES1 reads the generated file for `drksci/ama` and records
+what it says. If it is poor, a hand-written `croissant.json` is not added: the card is the contract.
+
+**Collection.** One Hub collection `drksci/ama` lists the public repositories in the order of the
+table in 6.1. The site footer and the GitHub README link to the collection, not to single
+repositories. Creating and ordering a collection through `huggingface_hub` was not re-read this
+session [U]; ES1 checks the call.
+
+### 6.4 Keys and links
+
+| Key | Form | Minted by | Referenced from |
+|---|---|---|---|
+| `ama_id` | `AMA-` + 10 base32 | registry | every repository |
+| `site_uid` | `<source_id>:<native_id>` | harmonised | `site_members`, `source` tables |
+| `feature_uid` | `<source_id>:<native_id>` | harmonised features | `features`, `site_items` |
+| `source_id` | `au_qld_minocc` | catalogue | every table |
+| `document_id` | `ama://doc/<jurisdiction>/<system>/<upstream id>` (SPEC-IDS) | document connectors | documents, plans, `site_items` |
+| `figure_id` | `<document_id>/p<page>/fig<n>` | plans pipeline | plans, `site_items` |
+| `artifact_id` | `ama://artifact/sha256/<hex>` | whichever step writes the bytes | rasters, documents, plans |
+| `link_id` | `ama://link/<system>/<upstream id>` (new kind; SPEC-IDS gains a row) | link-only connectors | `site_items` |
+| `edition` | section 7.1 | publish | everything |
+
+A row never holds a path or a host of another repository. To find an item, a reader joins on the key
+within the same edition; the manifest says which commit of which repository that is.
+
+**Links a person can click.** Three forms exist in the Hub's documentation [R]; none was tested in
+this session, and the site uses one only after ES1 has opened it for a real key:
+
+| Form | Shape | Mark |
+|---|---|---|
+| Filter API | `https://datasets-server.huggingface.co/filter?dataset=drksci/ama&config=sites&split=train&where="ama_id"='AMA-…'` (JSON) | R |
+| SQL console share link | `https://huggingface.co/datasets/drksci/ama?sql_console=true&sql=<encoded query>` | R; how configs are named inside the query is unverified |
+| Embedded viewer | `https://huggingface.co/datasets/drksci/ama/embed/viewer` with subset, split and filter parameters | R that the parameters exist; their spelling not read |
+
+The "share a row" link (`…/viewer/<config>/<split>?p=<page>&row=<n>`) is positional and moves when
+rows are added, so it is not used. Filtering and search work on the first 5 GB of a dataset [R], far
+above the registry's size.
+
+## 7. Editions
+
+### 7.1 Identity
+
+`<date>-<digest>`: the UTC date the run started and the first ten hex characters of the sha256 over
+the sorted `(repository, path, file sha256)` of every data file in the edition. Two builds of the
+same content on the same day have the same id; the same content on another day is detected before
+any id is needed, because nothing changed and nothing is published.
+
+### 7.2 Publishing
+
+For each repository, in the order sources, registry, then the others:
+
+1. read the head commit once; list its files at that commit with `list_repo_tree`, which gives each
+   file's sha256 (LFS or Xet hash) [R, hf-store session];
+2. keep the staged files whose hash differs, and the deletions (files there that the build no longer
+   has, limited to sources that succeeded this run);
+3. the gate refuses any file a public repository may not hold (section 9);
+4. if anything remains, one `create_commit` with `parent_commit=<head>`. The Hub refuses it with
+   HTTP 412 if the branch moved [T, hf-slice run], and the run stops as `failed` having changed
+   nothing in that repository.
+
+Then, on the registry, a **second commit** that writes `editions/<id>.json`, `editions/current.json`
+and `status/`. Then `create_tag("edition-<id>")` in every repository the edition touches: on the
+registry at the manifest commit, elsewhere at the data commit.
+
+This is two commits on the registry for one edition, where SPEC-HF asked for exactly one per
+repository (finding 6). The manifest has to name the registry's own data commit, which cannot be
+known before that commit exists; two commits is the plain way. An edition exists when its manifest
+does. A run that dies between the data commits and the manifest leaves commits no reader resolves to;
+the next run sees the files already there and writes only the manifest.
+
+### 7.3 Manifest
+
+`editions/<id>.json` (schema version 1):
+
+| Field | Content |
+|---|---|
+| `edition`, `created_at`, `previous` | identity and the edition before |
+| `code` | git commit of the bundle, `PIPELINE_VERSION`, `EXTRACT_VERSION`, registry and enrichment versions, `uv.lock` sha256 |
+| `repositories` | for each: id, visibility, data commit, tag, and whether it changed in this edition. A repository an edition did not touch is listed with the commit and tag it last had, so **one edition id pins the whole estate** |
+| `tables` | for each config: repository, row count, files with sha256 and bytes |
+| `sources` | for each source: status, `content_sha256`, rows, `last_success_at`, gate decision and its basis |
+| `analyses` | every `analysis_id` whose output is in the edition (SPEC-VERSIONING) |
+| `not_deterministic` | the paths excluded from byte comparison (section 2.3) |
+| `changes` | rows added, removed and changed per table and per source against `previous`: the changelog, and the list of pages to regenerate |
+
+`editions/current.json` holds `{"edition": "<id>"}` and nothing else.
+
+### 7.4 Rollback and retention
+
+- **Roll back** by one commit on the registry that sets `editions/current.json` to an earlier
+  edition (`python -m ama.ops rollback <id>`). Tags are immutable and consumers resolve editions to
+  commits, so nothing else moves. The next run then sees `main` ahead of `current`; it restores from
+  `current`, builds, and publishes over `main` as a normal diff.
+- **Tags** of public editions are kept. History is squashed only past a few thousand commits (Hub
+  guidance, SPEC-INGEST section 12); at one or two commits a week that is decades away.
+- **State archives:** the last three. **Quarantine:** 90 days. **Run records:** all (kilobytes each).
+- A **DOI** is minted only on the owner's word, because it locks the repository (SPEC-HF section 5).
+
+## 8. Orchestration on Hugging Face Jobs
+
+### 8.1 The Job
+
+| Setting | Value | Mark |
+|---|---|---|
+| Kind | scheduled Job, `create_scheduled_job` | R |
+| Schedule | `17 18 * * 0` (UTC; Monday about 04:17 in Brisbane), as `sync.yml` today | n/a |
+| Flavor | `cpu-basic`: 2 vCPU, 16 GB, 50 GB disk, $0.01 an hour, billed by the minute | R |
+| Timeout | `2h`, set explicitly: the default is 30 minutes | R |
+| Attempts | 1. A retry of the whole Job repeats every request; the run's own retry pass is the retry | R that `attempts` exists |
+| Image | `python:3.12` with `uv` installed at start | I: any public image is accepted |
+| Secret | `HF_TOKEN`: fine-grained, write to the `drksci/ama*` repositories and buckets | R that Jobs take secrets |
+| Namespace | `drksci` | n/a |
+
+Jobs need a positive credit balance [R]; the owner reports the account is funded.
+
+### 8.2 Entry point
+
+`python -m ama.job run`, the shape of the unmerged `claude/hf-store` branch's `job.py`, in this
+order. Each step writes one line to the log and one entry to the run record.
+
+1. **Boot.** A one-line container command downloads `code/current.json` and the bundle it names from
+   `drksci/ama-work`, verifies the sha256, unpacks, and runs `uv sync --frozen`.
+2. **Preflight.** Token valid and scoped; PROJ data directory set from `pyproj.datadir` and one
+   transform checked against a known answer (the Northern Territory failure); the pinned certificate
+   of D70 present and more than 30 days from expiry; free disk; DuckDB and pyarrow versions equal
+   `uv.lock`. Any failure: run `failed`, nothing fetched.
+3. **Lease.** Write `locks/ingest.json` (run id, expiry) to the work bucket if none is live. The real
+   guard against two writers is `parent_commit`; the lease only saves a wasted run.
+4. **Restore** the edition and, if it matches, the state archive (section 4.4).
+5. **Extract** (`ama_extract`), then a retry pass for sources that failed for a transient reason.
+6. **Build** (`ama_build`), with the deletion preview first (section 4.3).
+7. **Registry**, licences, app files.
+8. **Checks** (section 10). An error ends the run as `failed`.
+9. **Publish** (section 7.2).
+10. **Save state**, only if step 9 published to `main`.
+11. **Record and alert** (section 8.4).
+
+Time budget: 20 minutes a source by default (`max_minutes`), 90 minutes for extraction as a whole,
+inside the 2-hour timeout.
+
+### 8.3 Code delivery, and the bootstrap
+
+The GitHub repository is private and the Job has no GitHub token. `python -m ama.ops push-code`
+builds a tarball of `src/`, `catalog/`, `pyproject.toml`, `uv.lock` and the stage manifests at a
+clean commit, uploads it as `code/<git sha>.tar.gz`, and points `code/current.json` at it. It is run
+by a person with a Hugging Face login (the owner now has one locally) or by the bootstrap workflow.
+The Job records the commit it ran in the edition manifest. Releasing new pipeline code is therefore
+an explicit act, not a side effect of merging.
+
+`bootstrap.yml` is one manual workflow on `ubuntu-latest` using the Actions secret
+`HUGGINGFACE_TOKEN`: create the repositories and the work bucket, push the code bundle, upload the
+staged tables, and create or replace the scheduled Job. It is run once, and again only to change the
+schedule. Its minutes are metered (a few per run).
+
+### 8.4 Run records, and how the owner learns of a failure
+
+- Every run, whatever its outcome, writes `runs/<run id>.json` to the work bucket: steps with
+  durations, per-source status, requests and bytes per host, what was published, cost estimate from
+  minutes, and the last 200 log lines of a failed step.
+- Every run commits `status/run.json` and `status/sources.parquet` to the registry, including a
+  `failed` run that publishes no data. The site's data page and the dataset card read them.
+- The Job exits non-zero only when `failed`, so the Jobs list shows it.
+- **Alert.** If the Job secret `AMA_ALERT_URL` is set, a `degraded` or `failed` run posts one JSON
+  message to it (outcome, the sources affected and why, the run record's path). Which service
+  receives it is the owner's choice (question 1). Without the secret there is no push: the status
+  files and the Jobs list are the only signal. Whether Hugging Face itself emails on a failed
+  scheduled Job is **unverified**.
+- **A missed run** raises nothing by itself. `python -m ama.ops status` prints the age of the
+  last run and of each source and exits non-zero past the limits; the site build runs it and fails
+  loudly on a registry more than 15 days old.
+
+### 8.5 Other Jobs
+
+| Job | Flavor | When | Section |
+|---|---|---|---|
+| `ama-ingest` | `cpu-basic` | weekly | this one |
+| `ama-enrich` | `cpu-basic` | after an edition, and nightly for backfill while a budget remains | 11 |
+| `ama-enrich-browser` | `cpu-basic`, an image with Chromium | on demand, for link-only connectors that need a browser and whose terms allow one | 11.7 |
+| `ama-ocr` | a GPU flavor chosen by task H4 | on demand, under a budget | 11.5 |
+
+## 9. The licence gate
+
+One function, `ama.hub.gate.destination(item) -> "public" | "restricted" | "link_only"`, called by the
+publisher for every file and by enrichment for every item. It only narrows.
+
+| Input | Public when |
+|---|---|
+| a source (catalogue entry) | `redistribute: true` **and** (`licence_evidence: confirmed` **or** an owner override names the source) |
+| a document, figure or image | its `licence_class` is `OPEN` (the proposed vocabulary, section 12), by the publisher's statement for that system or that record |
+| a link-only item | never copied: only our catalogue fields and the permalink are stored, and those are published |
+
+**Owner overrides (D93).** `catalog/publish.yaml` lists them, each with the source, the date, who
+decided, the decision number and the reason. An override lifts only the evidence condition, never
+`redistribute: false`. Two exist, both of 2026-12-21: `au_sa_mindep` and `au_tas_minocc`, whose
+licences are inferred. The published `sources` table carries `licence_evidence: inferred` and
+`gate_basis: owner_override (D93)` for them, so a reader sees exactly what was decided. Tests: the
+gate refuses each of the two when its override is removed; an override for a source with
+`redistribute: false` is rejected at load; an override without a date, a decider or a reason is
+rejected at load; a publish to a public repository of a source that fails the gate raises before any
+network call.
+
+**The registry mixes sources** (finding 5). A restricted source's rows cannot be in a public
+registry file. So the public registry is **built from gate-passing sources only**; if a restricted
+source exists, a second, full registry is built and published to `drksci/ama-restricted`. Today no
+source is restricted, so one build serves. One consequence to settle before a restricted source is
+ever added: `ama_id` is derived from a cluster's anchor, the member with the lowest priority number.
+A restricted source that outranks a public one would give the same site different ids in the two
+builds. The rule proposed: the public build is the one that mints ids, and a restricted source must
+take a priority number higher than every public source of its country. PP5 adds a test for it.
+
+**Cards.** `license: other`, then the per-source table of section 6.3, generated from the catalogue
+(`ama.licences` already produces the same content as `LICENCES.md` and `sources.json`).
+
+## 10. Data quality
+
+| Layer of defence | What | When | On failure |
+|---|---|---|---|
+| Admission | section 5.2 | per source, before raw is replaced | that source quarantined |
+| Schema contract | `schema.HARMONISED` and the registry schemas, exact column order and types; the generated attribute registry | in `ama_build` and `ama.registry` | component error: that source keeps its last good files; the run is `degraded` |
+| Edition checks (`ama.quality.checks`) | today's `checks.py` errors (unique `site_uid`, counts equal the manifest, enums, mapping reads only existing fields), plus the registry contract: every member has a harmonised row, `member_count` agrees, every located harmonised row is a member, files under 25 MB, the index lists exactly the files on disk | after the registry, before publish | run `failed`; nothing published |
+| Drift report | registry row count against the previous edition (a fall of more than 2 % with no source `failed` or `quarantined` is an error); retired `ama_id`s (any is reported; more than 0.5 % is an error unless `--allow-retire`) | with the edition checks | as stated |
+| Acceptance on the published edition | `tests/test_data_contract.py` run against a directory filled by `snapshot_download` of the edition | PP7 once; then by `python -m ama.ops verify <edition>` on demand and in the site build | the edition is not promoted to `catalog/edition.json` |
+
+`tests/test_data_contract.py` reads paths through `config.DATA`. PP1 changes only the layer names in
+it (`"bronze"` to `"source"`, `"silver"` to `"harmonised"`, `"gold"` to `"registry"`) and nothing
+else; no assertion is removed or loosened (AGENTS.md rule 4). Pointing it at a published edition
+needs no edit at all: `AMA_ROOT` already selects the tree.
+
+The 2 % and 0.5 % figures are proposals with no history behind them. PP3 reports what the last
+weeks' data would have triggered before they are fixed.
+
+## 11. Enrichment and the dossier
+
+### 11.1 What it is and when it runs
+
+Enrichment starts from a published registry edition. For each site it retrieves and collates what
+else exists: reports and their text, plans and sections, imagery and terrain, tenements, heritage and
+archive records, links to outside collections. It writes each kind to its standard repository, writes
+the links, and assembles one dossier per site.
+
+| Trigger | What is processed |
+|---|---|
+| after every registry edition | sites that are new or whose registry row changed (from the manifest's `changes`), and documents whose index row changed |
+| backfill, nightly while a budget remains | sites not yet enriched, in the order of the acquisition queue: interest tier, jurisdiction rank, score, `ama_id` (SPEC-RESOURCES section 5; SPEC-INTEREST) |
+| by hand | named sites: `python -m ama.enrich --sites AMA-AV7MT7WMSC` |
+
+Its output is published as part of an edition: an enrichment run publishes a new edition whose
+manifest carries the registry's commit unchanged and new commits for the repositories it wrote.
+
+### 11.2 Components
+
+`ama_enrich` is a CocoIndex app with its own environment. The pattern is the core pipeline's.
+
+| Component path | Unit | Memoised on | Does |
+|---|---|---|---|
+| `/index/<system>` | one document system (GSQ, WAMEX, GEMIS, …) | connector keys; probe as memo state | lands the system's index (every report's catalogue row) through the connector, with admission checks |
+| `/link/<system>/<admin1>` | one system in one region | hashes of the index and of the region's registry file; `LINK_VERSION` | set-based linking in DuckDB (section 11.4); declares `document_sites` rows |
+| `/document/<document_id>` | one document | index row hash; file sha256; `DOC_VERSION` | fetches the file to evidence if the gate and the budget allow; text (11.5); page triage; classification (12) |
+| `/site/<ama_id>` | one site | the site's registry row hash; the keys linked to it; connector versions | imagery and terrain capture (SPEC-IMAGERY); link-only searches (11.7); declares the site's `site_items` and dossier fragment |
+
+Three CocoIndex behaviours make this work:
+
+- **A budgeted slice is a selector, not a shorter list.** `app_main` always mounts every site and
+  every document. Each run passes `component_selector` the paths of the slice it can afford. The
+  rest are "not run, and not treated as gone" [R], so yesterday's output is not deleted because
+  today's budget did not reach it. Mounting a shorter list instead would delete it.
+- **A component that runs out of budget raises.** Nothing is memoised and it is retried next run
+  [R]. Work already written to evidence is content-addressed and is not fetched again.
+- **One item failing does not stop the others** [R]; failures become rows of an `enrich_status`
+  table of the same shape as section 5.3.
+
+Mounting 136,000 site components on every run, most of them unselected, has not been measured [U].
+If it is slow, sites are mounted under a `component_subpath` per region and tier and the selector
+names prefixes.
+
+Components declare small per-item files (`localfs`); a plain, deterministic compaction step then
+writes the published Parquet tables from them. CocoIndex has no Parquet target [R].
+
+### 11.3 Tables
+
+| Repository | Config | Key | Notes |
+|---|---|---|---|
+| `ama-documents` | `documents` | `document_id` | catalogue fields, licence fields, classification columns (12), `file_artifact_id` or null |
+| | `document_sites` | `document_id, ama_id` | link columns (11.4) |
+| | `pages` | `document_id, page` | text, `text_origin`, quality measures, stamps; **the same shape whichever path produced the text** |
+| | `page_previews` | `document_id, page` | small JPEG, open documents only |
+| `ama-plans` | `figures`, `figure_sites`, … | `figure_id` | SPEC-MAPS-DATASET section 2, with the classification columns |
+| `ama-rasters` | `imagery_chips`, `aerial_frames`, `terrain_products`, `artifact_sites` | `artifact_id` | SPEC-IMAGERY section 4; `artifact_sites` is new and has the link columns |
+| `ama` | `links` | `link_id` | link-only items: title, publication, date, page, system, permalink, query, rank; never text or images |
+| | `site_items` | `ama_id, item_kind, item_id` | the collated view (11.8) |
+| | `dossiers` | `ama_id` | one row per site (11.8) |
+
+Every link table has the same columns: `ama_id`, the item key, `relation`, `link_method`,
+`confidence`, `provenance` (`source`, `derived` or `inferred`, the value model's codes), `basis`
+(what matched, in a few words), `review_status`, `linked_in_edition`. Every item table has `source_id`
+or `system`, `licence`, `licence_class`, `licence_evidence`, `retrieved_at_edition` and the
+classification columns of section 12.
+
+`retrieved_at_edition` is an edition id, not a timestamp, so the tables stay deterministic; the
+edition's manifest has the date.
+
+### 11.4 Linking
+
+Deterministic, in this order; a later method never replaces a link an earlier one made.
+
+| Order | Method (`link_method`) | Example | Confidence ceiling |
+|---|---|---|---|
+| 1 | `SOURCE_KEY` | the Queensland database's `Company reports` and `Biblio` tables name the site number; Victoria's site-id field | 1.0 |
+| 2 | `TENURE` | a report's permit number equals a tenement over the site | 0.8 |
+| 3 | `COORDINATES` | the item states a position within tolerance | 0.9 |
+| 4 | `FOOTPRINT` | the site is inside the report's or the listing's polygon | 0.7, lowered as the polygon grows |
+| 5 | `NAME_PLACE` | the site's name and its locality or field both in the item's catalogue fields | 0.6 |
+| 6 | `TEXT_MENTION` | the name in the item's text with a place qualifier | 0.5 |
+| | `MODEL` | a budgeted model step (11.6) | 0.9, provenance `inferred` |
+| | `MANUAL` | a pin in `catalog/pins/` | 1.0 |
+
+A name alone never links: "Vulcan" names eight Queensland sites in the registry (section 13). Links
+below 0.5 are kept with `review_status: needs_review` and are not shown as fact (SPEC-MAPS-DATASET
+section 6). The ceilings are proposals; EN2 calibrates them on Queensland, where the key links give
+ground truth for the name and footprint methods.
+
+### 11.5 Document text: the publisher's first
+
+The owner's working assumption is that government portals mostly offer text already. The design uses
+it without relying on it.
+
+1. **Publisher text file.** If the record offers a separate text or OCR file, that is the text
+   (`text_origin: PUBLISHER_TEXT_FILE`, provenance `source`).
+2. **Publisher text layer.** Otherwise, if the PDF has an embedded text layer, extract it per page on
+   CPU (`PUBLISHER_TEXT_LAYER`, provenance `source`).
+3. **Usability test**, per page, cheap and deterministic, applied to whatever 1 or 2 gave: at least
+   200 characters on a page that is not mostly a figure; at least 60 % of tokens alphabetic and of
+   length 2 to 20; no more than 5 % replacement or control characters. The thresholds are in the
+   step's versioned config and are first guesses.
+4. **Our OCR** runs only on pages that fail the test or have no text at all, on a GPU Job, under a
+   budget, with the model task H4 selects (`OCR_OURS`, provenance `inferred`, model id and revision
+   on the row). A page waiting for it has `text_origin: NONE`.
+
+The `pages` table is the same shape in every case, and a page keeps the publisher's text beside ours
+if both exist (two rows distinguished by `text_origin`; the dossier prefers the publisher's when it
+passed the test).
+
+**What is known about coverage.** Not much, and it must be measured, not assumed:
+
+- Queensland: one sample of 60 reports from the catalogue API (one request, this session; ordered by
+  modification date, so not representative). 59 have files; 29 have a PDF; 24 have a separate
+  `.docx`, `.txt` or OCR-named resource; the 60 hold 9,256 TIFF and 1,807 JPEG page scans against 807
+  PDFs [T]. So a separate text file exists for about 40 % of that sample, and most pages are scans.
+  All three reports found for the Vulcan mine have a `.docx` [T]. No file was opened: the share of
+  PDFs with a usable text layer is unmeasured.
+- WAMEX, SARIG, GEMIS, DIGS, GSV, MRT: **unverified**. No request was made.
+
+The first step of task EN2 is that measurement: per system, 50 documents chosen at random across
+decades, reporting the share with a publisher text file, with a text layer, and passing the test.
+The OCR budget is set from its result.
+
+### 11.6 Where a model may run
+
+Not in ingestion. In enrichment, only in a step that is named in `catalog/enrich.yaml` with a model
+id and revision, a prompt version, a token or minute budget and a cap, and whose output is cached by
+a memoised function with `deps=` the prompt and model [R], so a rebuild never calls the model again.
+Three such steps are foreseen and none is on by default: OCR (11.5), classification of items the
+rules leave `unknown` (12.3), and link proposals for tier-1 sites. Output is always provenance
+`inferred`, capped at confidence 0.9 by the value model, and never replaces a `source` or `derived`
+value. This is D86's and D49's rule applied to enrichment.
+
+### 11.7 Link-only connectors
+
+For collections whose terms allow discovery but not copying (newspapers, archives, libraries,
+museums). A connector is declared in `catalog/enrich.yaml` with its `access` (`api`, `plain` or
+`browser`), a per-site request budget, a per-run cap and a pause; it issues the site's queries, keeps
+the catalogue fields named in section 11.3 and the permalink, scores relevance deterministically (the
+site's name, its locality and field, the date window of its working life), and stores nothing else.
+
+**Before a connector is written its host's `robots.txt` and terms are read and recorded in the
+catalogue entry.** A path the host disallows is not fetched by any means, and a browser is not a way
+round a rule that a plain request would break. This is D83's ladder with its limits, stated for
+enrichment.
+
+**Trove.** The owner asked for Trove's public web search to be automated with a browser, and to stop
+if `robots.txt` disallows it. It does: `https://trove.nla.gov.au/robots.txt`, read on 2026-12-21
+[T], has `Disallow: /api/search/*` for every user agent, and `Disallow: /` for `ClaudeBot`,
+`Claude-Web` and `Claude-SearchBot` among other named AI agents. So no Trove search was run, by
+browser or otherwise, no terms page was fetched, and `docs/research/vulcan-dossier-links.yaml`
+records the category as `not_run` with zero items. Whether the search page's own requests go to the
+disallowed path was not observed (that would have meant loading it) [I]. The route that remains is
+the National Library's API with a key, under its own terms, which have not been read here; that is
+question 4.
+
+**A browser image.** Where a host's terms do allow a browser, the connector runs in the
+`ama-enrich-browser` Job, whose image includes Chromium (Microsoft's Playwright Python image is the
+candidate; the tag is pinned by digest when the task is done) [U]. The ingestion Job and the main
+enrichment Job stay on the plain image. No stealth plugin, no CAPTCHA solving, no login, one page at
+a time.
+
+### 11.8 The dossier as data
+
+`site_items` is the one join a consumer needs: a long table in `drksci/ama` with one row per item
+linked to a site, across every repository.
+
+| Column | Meaning |
+|---|---|
+| `ama_id` | the site |
+| `item_kind` | `artifact_kind` vocabulary: `DOCUMENT`, `FIGURE`, `SATELLITE_CHIP`, `AERIAL_PHOTO`, `TERRAIN_PRODUCT`, `HERITAGE_LISTING`, `ARCHIVE_RECORD`, `TENEMENT_RECORD`, … |
+| `item_id` | the item's key (`document_id`, `figure_id`, `artifact_id`, `link_id`, `feature_uid`, `tenement_uid`, `ama_id` for a related site) |
+| `repository`, `config` | where the item's own row is, as names from `catalog/publish.yaml` (not a path) |
+| `title`, `date_from`, `date_to` | enough to list the item without a second read |
+| the link columns of 11.3 | relation, method, confidence, provenance, basis, review status |
+| the classification columns of 12 | genre, subject, commodity, era, quality tier, licence class |
+| `source_id` or `system`, `licence`, `attribution`, `retrieved_at_edition` | provenance |
+| `access` | `held` (bytes in a public repository), `restricted` (held privately), `link` (permalink only) |
+| `url` | for `link` items, the publisher's permalink; otherwise null (the key resolves it) |
+
+`dossiers` has one row per site: for each category of section 13.2, the count of items, the highest
+confidence, and `coverage` (`searched_found`, `searched_none`, `not_searched`, `not_applicable`, with
+the edition in which it was searched), so that an empty category says whether anyone looked. Also
+`dossier_hash` (over the site's `site_items` rows), which is what decides whether the site's page and
+card are regenerated (D80, D87).
+
+**Rendering.** The site page's payload (D87) gains one section per category, built from `site_items`
+in the fixed order of section 13.2: a table of items with title, date, type, source, licence and a
+link, grouped by `relation`, with held images shown and link-only items shown as links. Items with
+`review_status: needs_review` appear under a separate heading or not at all (question 7). The card
+(SPEC-CARDS) shows the counts. No wording is written per site.
+
+## 12. Classification
+
+### 12.1 The rule
+
+Every item row in every repository carries the same classification columns, each a term of a
+controlled vocabulary, each with the value model's companions (`__provenance`, `__confidence`,
+`__basis`; D77), and `UNKNOWN` or `NOT_APPLICABLE` stated, never null. No free-text tags.
+
+| Column | Vocabulary | Exists? |
+|---|---|---|
+| `artifact_kind` | `artifact_kind` | **proposed** |
+| `subject_kind` (with the key it points at) | `artifact_subject` | **proposed** |
+| `document_type` (genre) | `document_type` | exists; five terms **proposed** to add |
+| `figure_type` | `figure_type` | **proposed** (the list of SPEC-MAPS-DATASET) |
+| `quality_tier` | `quality_tier` | **proposed** (the tiers of SPEC-MAPS-DATASET) |
+| `commodities` | `commodity`, `commodity_group` | exists |
+| `era`, `date_from`, `date_to`, `period_type` | `mining_era`, `period_type` | exists |
+| `country`, `admin1`, `place_kind`, `place_id` | catalogue; `place_kind` | exists; a published table of fields and districts does not (question 8) |
+| `working_types` | `working_type`, `working_realm` | exists |
+| `licence_class` | `licence_class` | **proposed** |
+| `text_origin` (pages) | `text_origin` | **proposed** |
+| `relation`, `link_method` (link tables) | `link_relation`, `link_method` | **proposed** |
+
+The proposals are files in `catalog/ontology/proposed/`, in the format of the existing vocabularies.
+Nothing loads that folder, so they change no build and no test. Each becomes live by moving up one
+level in its own pull request after review (SPEC.md rule 4: what is proposed lands as a file a person
+approves). They are proposals: the term lists are the designer's reading of the specs named in each
+file, and the owner and the lead should expect to change them.
+
+### 12.2 Published
+
+The `ontology` config of `drksci/ama` (`ontology/terms.parquet`: vocabulary, term, label,
+description, version, and the vocabulary's own attributes) is the published form. Section 4 of every
+card lists the repository's classification columns with a link to it.
+
+### 12.3 Method
+
+In order; a later step fills only what an earlier one left `UNKNOWN`.
+
+1. **Publisher metadata through crosswalks.** A system's own type codes map to our terms by an SSSOM
+   file in `catalog/crosswalks/`, as the Queensland mappings already do (for example GSQ's
+   `georesource_report_type` and `earth_science_data_category`, both present on the records read this
+   session, to `document_type`). Provenance `source`.
+2. **Layer semantics.** An item from the abandoned-mines layer is a working; a chip from a Sentinel
+   collection is a `SATELLITE_CHIP`. Provenance `derived`, with the rule's name as basis.
+3. **Title and file-name rules.** Ordered regular expressions in `catalog/enrich/rules/`, each with a
+   confidence ("ANNUAL REPORT FOR PERIOD ENDING" gives `COMPANY_REPORT`; "Plate", "Plan of" give
+   `PLAN`). Provenance `derived`.
+4. **Inherited values.** A figure takes its document's commodity and era; an item linked to exactly
+   one site by `SOURCE_KEY` takes the site's commodity. Provenance `derived`, confidence multiplied by
+   the link's.
+5. **A model, where enabled** (11.6), for what is still `UNKNOWN`. Provenance `inferred`, the model's
+   id and revision on the row, never promoted without a pin.
+
+Each run reports, per column and per system, the share filled by each step and the share left
+`UNKNOWN`. That table is the measure of the rules and the case for or against switching the model on.
+
+## 13. Exemplar: Vulcan mine, Irvinebank
+
+The Vulcan tin mine, 0.9 km west of Irvinebank in north Queensland, is the worked example and the
+acceptance target for enrichment. What follows was read from the data in this repository (aggregates
+and ids only) and from three small requests; the notes are in
+[research/vulcan-dossier-links.yaml](research/vulcan-dossier-links.yaml).
+
+### 13.1 In the registry today
+
+| Fact | Value |
+|---|---|
+| `ama_id` | `AMA-AV7MT7WMSC`, name `VULCAN TIN`, status `ABANDONED` |
+| Position | 145.196235 E, 17.426785 S; locality "0.9 KM W OF IRVINEBANK." |
+| Members | `au_qld_minocc:37000` (anchor) and `au_nat_occurrences:337160` (matched by name and position, score 0.92) |
+| Commodities | tin first; bismuth, copper, lead, tungsten |
+| Depth | 453 m; production recorded; host unit Hodgkinson Formation |
+| Features linked to the site | 37: 13 shafts and 2 adits from the underground-workings layer, 12 shafts and 2 adits from the mine-openings layer, and 4 dumps, 3 pits and 1 shaft from the abandoned-mines layer |
+| Features within about 2 km | 223, of which 206 are shafts of the underground-workings layer |
+| Sites within about 2 km | 112 |
+| Same-name sites nearby | Vulcan West, Vulcan Hope?, Vulcan Hope Extended?, Little Vulcan, and a second "Vulcan" (`AMA-WOQWXEPM2Z`) about 330 m north that is not merged with this one |
+| Imagery | 2 satellite chips, 1 aerial photograph, 2 terrain views, already committed under `data/imagery/qld-tsv-cooktown` |
+
+Two things the dossier must handle, visible already: the two openings layers probably describe the
+same shafts (13 and 12, 2 and 2) and must not be added together; and the second "Vulcan" record is
+either a duplicate for the resolver or a related site, and the dossier should say which is unknown
+until it is settled.
+
+### 13.2 What a full dossier collates
+
+"Auto" means the scheduled pipeline can retrieve it with no person and no model. For Vulcan, **found**
+means checked in this session; **unverified** means believed to exist, not checked.
+
+| # | Category | Where it comes from | For Vulcan | Retrieval | Licence class | Linked by |
+|---|---|---|---|---|---|---|
+| 1 | Registry and source records | `sites`, `site_members`, `source` tables | **found**: 2 source rows | auto (ingestion) | OPEN | key |
+| 2 | Workings, openings, hazards | `features` (QLD abandoned mines, underground workings, mine openings) | **found**: 37 linked | auto (ingestion) | OPEN | publisher's site reference, then distance |
+| 3 | Production and history | the Queensland database's production, resources and text tables (staged) | unverified: `has_production` is true; the tables were not queried for site 37000 | auto once SPEC-MODEL's views are published | OPEN | key |
+| 4 | Geology and occurrence context | registry attributes; later, surface geology as a live resource (D46) | **found** in the registry row | auto | OPEN | key |
+| 5 | Tenements, past and present | a tenement source (SPEC.md section 9; not built) | unverified: report titles name ML 201821, ML 3845, ML 4018, EPM 14741, EPM 107 | auto when the source exists | OPEN (to confirm) | polygon, then number |
+| 6 | Company and survey reports | GSQ catalogue API | **found**: 3 by keyword (1 titled for the Vulcan prospect, 2 covering the field); all CC BY | index: auto. Files: not from a cloud address (WAF); needs the owner's connection or the publisher's answer | OPEN | key (not run), then tenure, footprint, name and place |
+| 7 | Report text | publisher's `.docx`, then text layer, then our OCR | **found**: all 3 offer a `.docx`; quality unmeasured | auto for publisher text; OCR is a budgeted GPU step | OPEN | follows the report |
+| 8 | Plans, sections, maps | figures detected in the reports (SPEC-MAPS-DATASET) | unverified: the three reports hold 12 TIFF and 26 JPEG pages, unopened | detection and OCR are GPU steps; georeferencing needs a person | OPEN for Queensland | follows the report; title block |
+| 9 | Satellite imagery | Digital Earth Australia | **found**: 2 chips | auto | OPEN | position |
+| 10 | Aerial photographs | Queensland Latest State Program | **found**: 1 | auto | OPEN_NON_COMMERCIAL (question 3) | position |
+| 11 | LiDAR terrain | Queensland 1 m, GA 5 m | **found**: 2 views | auto | OPEN_NON_COMMERCIAL for Queensland 1 m; OPEN for GA | position |
+| 12 | Heritage listings | Queensland Heritage Register (data.qld.gov.au, CC BY 4.0, XML and boundaries) | unverified: the datasets exist [T]; no entry was looked up | auto: a boundary join | OPEN | footprint, then name |
+| 13 | Newspapers | Trove | **not run**: `robots.txt` disallows it (section 11.7) | needs question 4 | LINK_ONLY | name and place, date window |
+| 14 | State archives | Queensland State Archives catalogue | unverified; terms unread | to be determined per host | LINK_ONLY | name and place |
+| 15 | Library and museum photographs | State Library of Queensland, museums | unverified; terms unread | to be determined per host | LINK_ONLY unless a record states an open licence | name and place |
+| 16 | Related sites | registry: same name family, same field, shared tenement, shared company | **found**: 5 by name; 112 within 2 km | auto | OPEN | derived |
+| 17 | Access, land tenure, safety | cadastre and protected areas as live resources (D46); hazard features from category 2 | unverified | auto where a registered resource exists | per resource | position |
+
+### 13.3 Vulcan's items, classified
+
+How the items found so far would be classified under section 12. The values are worked by hand from
+the rules, to show the shape; none is pipeline output.
+
+| Item | `artifact_kind` | `document_type` / `figure_type` | `subject_kind` | `relation` | `link_method` | Confidence | `licence_class` | Era, commodity |
+|---|---|---|---|---|---|---|---|---|
+| `au_qld_minocc:37000` | DATASET (a record) | n/a | SITE | SAME_AS | SOURCE_KEY | 1.0 | OPEN | SN |
+| 13 shafts, underground-workings layer | DATASET (records) | n/a | WORKING | PART_OF | SOURCE_KEY or COORDINATES | per row | OPEN | `working_type` SHAFT |
+| report cr015690, "Report on the Vulcan tin prospect, Irvinebank" | DOCUMENT | COMPANY_REPORT (title rule; publisher type code to be crosswalked) | SITE | ABOUT | NAME_PLACE now; SOURCE_KEY if the database names it | 0.6 now | OPEN | SN; era from the report's own period, UNKNOWN until read |
+| report cr065329, EPM 14741 annual report | DOCUMENT | COMPANY_REPORT | FIELD | COVERS | TENURE once tenements exist; TEXT_MENTION now | 0.5 | OPEN | UNKNOWN |
+| report cr000235, EPM 107 annual report 1958 | DOCUMENT | COMPANY_REPORT | FIELD | COVERS | TEXT_MENTION | 0.5 | OPEN | date 1958 |
+| pages of those reports | PAGE | n/a | follows the document | follows | follows | follows | OPEN | `text_origin` PUBLISHER_TEXT_FILE if the `.docx` passes the test |
+| satellite chip, earliest | SATELLITE_CHIP | n/a | SITE | DEPICTS | COORDINATES | 0.9 | OPEN | date of acquisition |
+| aerial photograph | AERIAL_PHOTO | n/a | SITE | DEPICTS | COORDINATES | 0.9 | OPEN_NON_COMMERCIAL | date of the frame |
+| hillshade, 1 m | TERRAIN_PRODUCT | n/a | SITE | DEPICTS | COORDINATES | 0.9 | OPEN_NON_COMMERCIAL | n/a |
+| Vulcan West (`AMA-XRG7YLSAXX`) | DATASET (a site) | n/a | SITE | NEAR | derived: name family and distance | 0.7 | OPEN | n/a |
+
+### 13.4 Acceptance
+
+"Build the Vulcan dossier end to end" is the done-when of the enrichment tasks:
+
+1. `python -m ama.enrich --sites AMA-AV7MT7WMSC` runs from a clean checkout against a published
+   edition and exits 0; a second run does no work (every component a memo hit) and makes no commit.
+2. The `dossiers` row for the site has a `coverage` value for all 17 categories, none of them null,
+   and `not_searched` only for categories whose source is not built, each with the reason.
+3. `site_items` for the site holds at least: the 2 member records, the 37 features counted once per
+   physical opening, the 3 reports, their pages with a `text_origin` each, the 5 imagery items, and
+   the 5 related sites; every row has a licence class, a link method, a confidence and no null
+   classification value.
+4. The Queensland database key join for site 37000 has run, and the number of reports it finds is
+   reported beside the 3 the keyword search found.
+5. Nothing with `licence_class` other than `OPEN` is in a public repository (the gate test).
+6. The site page renders the dossier from `site_items` alone, with link-only categories shown as
+   links or as "not searched".
+7. The numbers in section 13.1 are reproduced by the pipeline's own output, or the difference is
+   explained.
+
+## 14. Consumers, and what stays in git
+
+| Consumer | Reads | How it is pinned |
+|---|---|---|
+| Site build (`deploy.yml`, `ama.pages`) | registry tables and app files | `catalog/edition.json` in git: `{"edition": "<id>"}`. The build downloads that edition (`snapshot_download` at the manifest's commits) into `data/` and proceeds as now. The Worker never reads the Hub at run time (D33 stands) |
+| Tests | fixtures in git; an edition on demand | `tests/fixtures/`; `AMA_ROOT` for a downloaded edition |
+| Enrichment | a registry edition | the edition id it was started with |
+| People and other programs | `hf://datasets/drksci/ama@edition-<id>/…` | the tag |
+
+**Promoting an edition to the site** is a one-line pull request that changes `catalog/edition.json`,
+then a manual dispatch of `deploy.yml`. That keeps the choice of what the public site shows
+reviewable and reversible, and costs one click a week. `deploy.yml` loses its `data/gold/**` and
+`data/imagery/**` path triggers, which can no longer fire (finding 7). Whether promotion should be
+automatic is question 2.
+
+**In git after the migration:** code, `catalog/` (sources, mappings, ontology, crosswalks, pins,
+`publish.yaml`, `enrich.yaml`, `edition.json`), `docs/`, tests and `tests/fixtures/` (the Palmer
+River slice and small per-connector samples), workflows. `data/manifests/stage/`, `products/`,
+`relations/` and `ledger/` stay for now: they are written by the evidence workflow, which runs where
+it can commit, and `hub_staged` reads them from the bundle.
+
+**Leaving git:** `data/source`, `data/harmonised*`, `data/registry`, `data/manifests/<source>.json`,
+`data/pages`, `data/imagery`. About 170 MB in 1,200 files today [T, counted in this checkout].
+History is not rewritten.
+
+`docs/LICENCES.md` stays generated and committed, but by a person's pull request when the catalogue
+changes, not by the Job.
+
+## 15. Migration
+
+Each step is one pull request, reversible, with its verification. Briefs are in
+[DELEGATION.md](DELEGATION.md) under "Pipeline, estate and enrichment". Steps on one line of the
+"After" column can run in parallel.
+
+| Task | What | After | Verified by | To undo |
+|---|---|---|---|---|
+| PP0 | CocoIndex behaviour tests | none | five behaviours pass or fail, written down | delete the test file |
+| PP1 | Rename the layers | none | full test suite; the data contract with only names changed; no data byte differs | revert |
+| PP2 | Connectors and the HTTP client | PP1 | connector tests on recorded responses; one live source of each kind | revert |
+| PP3 | Extraction, admission checks, status | PP0, PP2 | a fake source failing each check is quarantined and its last good raw kept | revert; `fetch.py` still present until PP9 |
+| PP4 | `hub_staged` and staged tables in the bucket | PP2 | the four Queensland sources build in an empty directory | revert |
+| PP5 | Publisher, gate, cards, editions | PP1 | fake-Hub tests: idempotence, stale parent, gate, overrides; a real private scratch repository | delete the scratch repository |
+| PP6 | Job entry point, state archive, `ops`, bootstrap workflow | PP3, PP5 | a local run in an empty directory with the fake Hub, twice: the second does nothing | revert |
+| PP7 | First public edition | PP4, PP6, ES1; question 5 | reach test from a Job; round trip of every table; the data contract on the published edition; the viewer API reports every config valid | make the repositories private or delete them |
+| PP8 | Schedule the Job | PP7; question 1 | two consecutive scheduled runs, one with a source forced to fail | suspend the scheduled Job |
+| PP9 | Consumers off git; `data/` leaves git; `sync.yml` retired | PP8 has run twice | the site built from a pinned edition equals the site built from git | revert: the last git copy of `data/` is one revert away |
+| PP10 | Registry as one memoised component | PP9 | identical registry bytes | revert |
+| ES1 | Estate standard: card template, collection, Croissant and link checks | PP5 | the cards of two repositories differ only in data | revert |
+| ES2 | Imagery to `ama-rasters` | ES1; question 3 | the site's imagery section built from the repository equals today's | revert; `data/imagery` stays until verified |
+| ES3 | Vocabularies approved and published | owner's review | `ontology` config lists them | move the files back |
+| EN1 to EN8 | Enrichment | PP7, ES1 | the Vulcan acceptance of section 13.4 | each writes only its own tables |
+
+**The switch has no mirror period.** SPEC-HF section 6 wanted git to stay the source of truth while a
+mirror ran "for several syncs". The owner has decided the Hub is the store now (D94). The safety the
+mirror gave is kept another way: from PP7 to PP9, git still holds the last committed data and the
+site still builds from it; PP9 removes it only after two scheduled runs and a byte comparison of the
+built site.
+
+## 16. Costs
+
+| Item | Estimate | Basis |
+|---|---|---|
+| Ingestion Job | about $0.01 a run, $0.50 a year | weekly; under an hour at $0.01 an hour [R]; sources fetched in 10 to 53 s each from a home connection (the owner's figures) |
+| Enrichment Job, CPU | $0.24 a day if it ran around the clock | $0.01 an hour [R]; it will not run that much |
+| OCR Job | unknown until EN2 measures the pages that need it and H4 picks a model | T4 small is $0.40 an hour, L4 $0.80 [R] |
+| Public storage | no charge; "best-effort" on a free account | [R] |
+| Private storage | 100 GB included on a free account | [R]. Evidence is the item to watch: the Queensland report files alone would exceed it. Open-licensed files go to public repositories, which is one more reason for D94 |
+| Bucket pricing | **unverified** | the documentation points to a pricing page that was not read |
+| GitHub Actions | the bootstrap, a few minutes, once; the site build as now | |
+| Upstream servers | fewer requests than today: one probe for a fresh source, no fetch | section 4.2 |
+
+`docs/COSTS.md` gains these rows when the tasks that incur them merge (AGENTS.md rule 7); this pull
+request only marks which of its rows are superseded.
+
+## 17. Open questions for the owner
+
+1. **How should a failure reach you?** The Job cannot open a GitHub issue (no GitHub token, by your
+   decision). It can post to one URL. Which: an email relay, a Slack or Discord webhook, ntfy, or
+   nothing beyond the status page and the Jobs list?
+2. **Should a new edition go to the site by itself?** The design has a person change one line and
+   click once a week. Automatic promotion needs something that holds a GitHub token and listens for
+   the Hub's webhook (a Cloudflare Worker could), which is a small new moving part.
+3. **May Queensland's non-commercial imagery be published in a public repository?** You accepted the
+   CC BY-NC aerial photographs and 1 m LiDAR for analysis and for the site's pages (D89, D90). A
+   public Hub dataset redistributes the files themselves. The gate keeps non-commercial material
+   restricted "unless the owner decides otherwise" (D85). Until you say, those items go to the
+   private repository and the site keeps serving its own copies as now.
+4. **Trove.** Its `robots.txt` disallows the search path for every agent and the whole site for
+   Claude's agents, so the browser route you asked for was not taken. The alternatives: apply for a
+   Trove API key and use the API under its terms (which then need reading); or leave newspapers as
+   links a person adds by hand; or leave them out. Which?
+5. **Are you content for the first public edition to include South Australia and Tasmania** on the
+   override of D93 as recorded, with `licence_evidence: inferred` shown in the published table? This
+   is a confirmation of what you decided, asked once because publication cannot be fully undone.
+6. **If a government host refuses requests from Hugging Face's addresses** (not yet known; PP7 tests
+   it), what then: fetch that source from your connection by the evidence workflow and pin it, or
+   accept it as stale until the publisher answers?
+7. **Low-confidence links on a public page.** Show them under a "possibly related" heading, or hold
+   them back until reviewed?
+8. **Fields and districts.** Classifying by mining field (Herberton, Palmer River) needs a published
+   table of fields with boundaries. Queensland's database has field names; no boundary source has
+   been chosen. Is a names-only table acceptable to start?
+
+Not asked, because they are decided: layer names, the Hub as store, public repositories, the Job,
+the two overrides.
+
+## 18. What was verified, and what was not
+
+**Done in this session (2026-12-21).** Read the documents and code the brief names, and the two
+unmerged branches. Read CocoIndex's documentation (the full text and the skill) and the Hub's pages
+on storage limits, Jobs, buckets, the viewer, the SQL console, the filter API, Croissant and manual
+configuration. Queried the data in this checkout for the Vulcan site (aggregates and ids). Made four
+requests to outside hosts: two to the GSQ catalogue API, one to data.qld.gov.au's catalogue API, one
+for Trove's `robots.txt`, and none to any source of the pipeline.
+
+**Not done.** No pipeline run, no test run, no fetch of any source, no write to the Hub, no Job. No
+code changed.
+
+| Claim | Mark |
+|---|---|
+| CocoIndex behaviours in section 4.7 | R, except the two marked I |
+| Hive folder keys overwrite same-named columns in DuckDB 2.0.1 | T by the hf-store session; not repeated |
+| `create_commit` with a stale parent is refused with 412; a repeated publish makes no commit | T by the hf-slice run of 2026-12-13 |
+| `list_repo_tree` gives a sha256 for each file | reported by the hf-store session; not re-read |
+| Jobs: flavors and prices, default timeout, `attempts`, secrets, scheduled Jobs, bucket volumes writable | R |
+| Free account: public storage best-effort, private 100 GB; viewer on private repositories needs a paid plan | R |
+| Croissant endpoint; SQL console share link; filter API; embedded viewer parameters | R; none tested |
+| Hub collections API; whether the Hub emails on a failed Job; bucket pricing; the Playwright image | U |
+| The Jobs network reaches every source host | U; PP7 |
+| The `sources-robust` and `hf-store` branches work | U; their authors stopped before testing against real services |
+| Mounting 136,000 mostly unselected components is fast enough | U; EN1 |
+| Publisher text coverage outside one Queensland sample | U; EN2 |
+| Trove's terms of use | not read; `robots.txt` read |
+| Vulcan's heritage, archive, library, tenement and production items | U |
+
+## 19. What this document supersedes
+
+| Document | Sections | Replaced by |
+|---|---|---|
+| SPEC.md | 1 (architecture, rules 1 and 3), 2 (paths and commands that name layers), 3 (layer names and paths; "raw is cached in CI"), 5 (state as a disposable cache; the state guard), 8.1 (introduction by mirror then switch), 11 (`sync.yml`), 13 (the rule to mark a source blocked, already amended by D83) | sections 1 to 8 and 14 here |
+| SPEC.md | 4 (catalogue entry and fetcher contract), 6, 7, 9, 10, 12 | **not** replaced; section 4 gains `kind: hub_staged`, `max_row_drop`, `max_age_days`, `max_minutes` |
+| SPEC-HF.md | 1 (the table's states), 2 (hive partition folders; config paths), 4 (the orchestrator), 5 (one commit per repository), 6 (migration order), 7 (the gate's rule, extended by overrides) | sections 6 to 9 and 15 here |
+| SPEC-HF.md | 3 (large binaries), 8 (acceptance tests), 9 (what was run) | not replaced |
+| SPEC-INGEST.md | 12 (where things are stored; the edition lock), and "ACQUIRE is outside CocoIndex" in 3 as far as the registry sources go | sections 4, 6 and 7 here |
+| SPEC-INGEST.md | everything else, including the canonical model and the ladder | not replaced |
+| COSTS.md | the GitHub Actions row's `sync.yml` caching; the Hugging Face row's "no paid compute" | section 16 here |
+| DELEGATION.md | H1, H2, H3; the L5 row | PP5 to PP9, ES1 |

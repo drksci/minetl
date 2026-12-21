@@ -1,0 +1,37 @@
+# Licence class: PROPOSED, not loaded. See docs/SPEC-PIPELINE.md sections 9 and 12. Version 1.
+# The class is what the licence gate reads; the licence itself (SPDX id or the publisher's words) stays
+# beside it on every row. `copy_public` says whether the bytes may go to a public repository.
+name: licence_class
+label: Licence class
+description: What may be done with an item
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 12)
+terms:
+  OPEN:
+    label: Open, attribution at most
+    description: Public domain, CC0, CC BY and equivalents, with the publisher's statement read (or an owner override)
+    copy_public: true
+  OPEN_SHARE_ALIKE:
+    label: Open, share-alike
+    copy_public: false
+    note: restricted unless the owner decides otherwise (D85)
+  OPEN_NON_COMMERCIAL:
+    label: Open, non-commercial
+    copy_public: false
+    note: restricted unless the owner decides otherwise (D85, D89, D90)
+  OPEN_FILE:
+    label: Released on open file, no licence stated
+    description: Statutory reports released by a regulator without an open licence (D55)
+    copy_public: false
+  LINK_ONLY:
+    label: Link only
+    description: Only our own catalogue fields and the publisher's permalink are stored; never the text or the image
+    copy_public: false
+  RESTRICTED:
+    label: Restricted
+    description: Not redistributable, or the terms say so
+    copy_public: false
+  UNKNOWN:
+    label: Unknown
+    description: Terms not read; treated as restricted
+    copy_public: false

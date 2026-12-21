@@ -1,0 +1,35 @@
+# Figure type: PROPOSED, not loaded. Terms are the map_type list of docs/SPEC-MAPS-DATASET.md section 2,
+# plus PHOTOGRAPH and DIAGRAM for figures that are not maps. Version 1.
+name: figure_type
+label: Figure type
+description: What a figure cropped from a document shows
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 12)
+terms:
+  LEVEL_PLAN:
+    label: Level plan
+  LONGITUDINAL_SECTION:
+    label: Longitudinal section
+  CROSS_SECTION:
+    label: Cross section
+  SURFACE_PLAN:
+    label: Surface plan
+  LOCALITY_MAP:
+    label: Locality map
+  GEOLOGICAL_MAP:
+    label: Geological map
+  ASSAY_PLAN:
+    label: Assay plan
+  LEASE_PLAN:
+    label: Lease plan
+  PHOTOGRAPH:
+    label: Photograph
+  DIAGRAM:
+    label: Diagram or chart
+  OTHER:
+    label: Other
+  NOT_A_FIGURE:
+    label: Not a figure
+    description: Detected as a figure and rejected (the spec's `not_a_map`)
+  UNKNOWN:
+    label: Unknown

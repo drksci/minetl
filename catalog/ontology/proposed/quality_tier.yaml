@@ -1,0 +1,24 @@
+# Quality tier: PROPOSED, not loaded. Terms are the tiers of docs/SPEC-MAPS-DATASET.md section 2. Version 1.
+name: quality_tier
+label: Quality tier
+description: How usable a figure or scan is; decides which later steps it qualifies for
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 12)
+terms:
+  A:
+    label: Tier A
+    description: Legible at full size, drawn to a stated scale, with grid, coordinates or enough identifiable points
+  B:
+    label: Tier B
+    description: Legible and scaled, but no usable control
+  C:
+    label: Tier C
+    description: Readable in part, or no scale; search, linking and context only
+  D:
+    label: Tier D
+    description: Unusable; kept as a record that it exists
+  UNKNOWN:
+    label: Unknown
+  NOT_APPLICABLE:
+    label: Not applicable
+    description: The item is not something a tier describes (a catalogue link, a table)

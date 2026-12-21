@@ -118,7 +118,7 @@ A session that needs a design choice stops and asks the lead (D84).
 | L3b Model build | mapping engine, canonical tables, resolution on them, views that reproduce today's gold (6 to 9) | Sonnet medium | brief below; after L2 |
 | L4a The Australian catalogue | every Australian publisher's full product declared in the catalogue, discovered, and landed and staged locally to prove it (4, 10) | Sonnet medium | in review: draft pull request `claude/l4a-catalogue`; brief below |
 | L4 Compiler and the rest of Australia | mapping compiler; every product of L4a mapped (7.2) | Sonnet medium builds; Opus high reviews mappings | after L3b |
-| L5 Switch | the Hub as the only store, editions by lockfile, explorer and pages rebuilt (12) | Sonnet medium | after L4 |
+| L5 Switch | the Hub as the only store, editions by lockfile, explorer and pages rebuilt (12) | Sonnet medium | proposed to be replaced by PP5 to PP9 below (SPEC-PIPELINE section 15, D94), which do not wait for L4 |
 | L6 Knowledge layer | cards, Markdown twins, tools, document indexes (9, 10) | Opus high designs the card; Sonnet medium builds | after L5 |
 | L7 Abroad | one non-Australian product with no schema or code change | Sonnet medium | after L6 |
 
@@ -445,6 +445,255 @@ SPEC-MODEL 12 recomputed from the built views and put in the pull request beside
 no depth and its title and prose agree; reference records, `uv run pytest -q`, `uv run python -m ama.checks` and CI
 green; the handoff lists what ran, the counts, gold sizes, and anything that disagreed with SPEC-MODEL.
 
+## Pipeline, estate and enrichment (SPEC-PIPELINE): briefs
+
+Proposed by the pipeline design of 2026-12-21 (draft pull request `claude/pipeline-design`); awaiting the
+lead's review and the owner's answers in SPEC-PIPELINE section 17. Supersedes H1, H2, H3 and the L5 row
+above. Model tiers are suggestions for the lead to set.
+
+Common to every brief: read `AGENTS.md`, `docs/SPEC-PIPELINE.md` and the sections named; branch
+`claude/<id>-<slug>` from `main`; draft pull request into `main`; touch only the files named; check every
+CocoIndex and `huggingface_hub` call against current documentation before using it; print aggregates,
+never rows; `tests/test_data_contract.py` may change only where a brief says, and only in names; finish
+with a handoff saying what ran, with counts, and what did not. The unmerged branches
+`claude/hf-store` (295ee70) and `claude/sources-robust` (915a488) are **unverified** work to read, test
+and take from, not to merge whole.
+
+Groups that can run at the same time (files are disjoint within a group): PP0 and PP1; then PP2 and PP5;
+then PP3, PP4 and ES1; then PP6; PP7; PP8; PP9; PP10. After PP7 and ES1: ES2, ES3 and EN1; after EN1: EN2,
+EN5, EN6 (needs ES3) and EN7; EN3 after EN2; EN4 after EN3; EN8 last.
+
+| Id | One line | Depends on | Model |
+|---|---|---|---|
+| PP0 | CocoIndex behaviour tests: what the design assumes, proved or disproved | none | Sonnet medium |
+| PP1 | Rename the layers: paths, constants, modules, documents | none | Sonnet medium |
+| PP2 | Connectors per protocol and the one HTTP client | PP1 | Sonnet medium |
+| PP3 | Extraction as a CocoIndex component, admission checks, status table | PP0, PP2 | Opus high designs the component; Sonnet medium builds |
+| PP4 | `hub_staged`: staged tables in the work bucket, the four Queensland sources | PP2 | Sonnet medium |
+| PP5 | Publisher, gate with overrides, editions | PP1 | Sonnet medium; gate reviewed by Opus |
+| PP6 | Job entry point, state archive, `ops` commands, bootstrap workflow | PP3, PP5 | Sonnet medium |
+| PP7 | First public edition, verified | PP4, PP6, ES1; owner question 5 | lead runs; Sonnet medium assists |
+| PP8 | Schedule the Job; run records and alert | PP7; owner question 1 | Sonnet medium |
+| PP9 | Consumers read a pinned edition; `data/` leaves git; `sync.yml` retired | PP8 run twice | Sonnet medium; lead reviews |
+| PP10 | Registry resolution as one memoised component | PP9 | Sonnet medium |
+| ES1 | Estate standard: one card template, collection, Croissant and link checks | PP5 | Sonnet medium |
+| ES2 | Imagery out of git into `ama-rasters` | ES1; owner question 3 | Sonnet medium |
+| ES3 | Vocabularies reviewed, moved live, published | owner and lead review | lead; Haiku for the moves |
+| EN1 | Enrichment framework: app, budget, link-table shape, `site_items`, `dossiers` | PP7, ES1 | Opus high designs; Sonnet medium builds |
+| EN2 | Document indexes and linking, Queensland first; text coverage measured first | EN1 | Sonnet medium; lead reviews licences |
+| EN3 | Document files and the publisher's text | EN2 | Sonnet medium |
+| EN4 | Our OCR for pages with no usable text | EN3, H4 | Opus designs the evaluation; Sonnet builds |
+| EN5 | Link-only connectors: heritage register first; Trove per the owner's answer | EN1; owner question 4 | Sonnet medium; terms read by the lead |
+| EN6 | Classification: crosswalks, rules, the optional model step | EN1, ES3 | Sonnet medium; Opus reviews rules |
+| EN7 | Tenements, related sites, context | EN1 | Sonnet medium |
+| EN8 | Dossier assembly, card, site page; the Vulcan acceptance | EN2, EN3, EN5, EN6, EN7 | Opus high designs the page section; Sonnet medium builds |
+
+### PP0. CocoIndex behaviour tests (Sonnet, medium)
+
+Read SPEC-PIPELINE section 4. Files: `tests/test_cocoindex_assumptions.py` (new) only. With toy
+components over a temporary directory, no network, prove or disprove each: (1) a component that raises on
+its second run leaves the files it declared on its first run in place; (2) `component_selector` leaves the
+outputs of unselected components untouched, including one whose source item has gone; (3) a
+`__coco_memo_state__` that returns `memo_valid=True` skips the function and one that returns `False` runs
+it; (4) a database and outputs copied to another directory, with a `ContextKey` pointing at the new path,
+give memo hits and no rewrites; (5) `preview=True` lists a deletion and applies nothing. Done when: each
+of the five is a passing test or a failing one marked `xfail` with what CocoIndex actually did, and the
+handoff says which branch of SPEC-PIPELINE section 4.2 applies.
+
+### PP1. Rename the layers (Sonnet, medium)
+
+Read SPEC-PIPELINE section 2 and D91. Mechanical, no behaviour change. Files: `git mv` of
+`data/bronze` to `data/source`, `data/silver` to `data/harmonised`, `data/silver_features` to
+`data/harmonised_features`, `data/silver_full` to `data/harmonised_full`, `data/gold` to
+`data/registry`; `src/ama/gold.py` to `src/ama/registry.py`; in `src/ama/` every path, `ama://` layer
+name and constant (`SILVER` to `HARMONISED`, `SILVER_FEATURES` to `HARMONISED_FEATURES`, `GOLD_*` to
+`REGISTRY_*`, `config.silver_dir` to `config.harmonised_dir`); `catalog/storage.yaml`; `site/` and
+`apps/web/` where they name `data/gold`; workflows; tests (names only);
+`tests/test_data_contract.py` **layer-name strings only**; every document that names a layer. Do not
+rename `stage/`, the `status` enum, or anything in the commodity vocabulary. Done when: the full test
+suite and `ama.checks` pass, run once locally; `git diff --stat` shows data files as pure renames (100 %
+similarity); a grep for `bronze|silver|gold` in `src/`, `tests/`, `catalog/` and workflows returns only
+commodity and vocabulary uses, listed in the pull request.
+
+### PP2. Connectors and the HTTP client (Sonnet, medium)
+
+Read SPEC-PIPELINE section 3. Files: `src/ama/connectors/` (new: `__init__.py`, `base.py`, `http.py`,
+`wfs.py`, `arcgis.py`, `csv_zip.py`), `tests/test_connectors.py`, `tests/fixtures/connectors/` (recorded
+responses, small). Take `acquire/client.py` and the paging, page-halving, checkpoint and conditional-request
+code of `fetch.py` from `claude/sources-robust` after running its tests and reading it; say in the pull
+request what was kept, changed and dropped. `fetch.py` is left in place and made to call the connectors,
+so nothing downstream moves. Done when: each kind passes tests for paging, a mid-run 504 with resume, a
+truncated body, `Retry-After`, a count mismatch and a 304; and one live source of each kind
+(`au_act_minocc`, `au_tas_minocc`, `au_nt_modat`) fetches to the same `content_sha256` as its committed
+manifest or the difference is explained.
+
+### PP3. Extraction in CocoIndex, admission checks, status (Opus high designs; Sonnet medium builds)
+
+Read SPEC-PIPELINE sections 4 and 5, and PP0's handoff. Files: `src/ama/pipeline/` (new package:
+`extract.py`, `build.py` moved from `pipeline.py`, `probe.py`), `src/ama/quality/admission.py`,
+`src/ama/quality/status.py`, tests. Build `ama_extract` as section 4.2 says, or its fallback if PP0
+says so; the deletion preview and the selector of section 4.3; the admission checks and reason codes of
+5.2; the status table of 5.3; freshness of 5.4. Remove `_guard_state`. Catalogue keys added:
+`max_row_drop`, `max_age_days`, `max_minutes`. Done when: with fake connectors, a source failing each
+check is quarantined with the right code and its last good raw and Parquet are unchanged; a second run the
+same day makes probe requests only; a run with `--sources a` leaves every other source's files untouched;
+removing a source from a test catalogue is refused without `--allow-delete`; and the handoff reports what
+the 10 %, 2 % and 0.5 % thresholds would have done on the manifests' recorded history.
+
+### PP4. Staged sources from the Hub (Sonnet, medium)
+
+Read SPEC-PIPELINE section 3.4. Files: `src/ama/connectors/hub_staged.py`, `src/ama/stage/push.py` (new:
+copies part files to the work bucket by hash), `catalog/sources/au.yaml` (`kind: staged` to
+`kind: hub_staged` on four entries), tests with the fake Hub. Take from `acquire/staged.py` on
+`claude/sources-robust`. Done when: in an empty directory with only a token, the four Queensland sources
+build to the row counts of their committed manifests (407, 9, 3,090 and 8,345) without `mdbtools` or the
+evidence store; and with no token they fail with `staged_unavailable` and nothing else fails.
+
+### PP5. Publisher, gate and editions (Sonnet, medium; gate reviewed by Opus)
+
+Read SPEC-PIPELINE sections 6.2, 7 and 9, and SPEC-HF section 8. Files: `src/ama/hub/` (new:
+`publish.py`, `gate.py`, `editions.py`, `layout.py`), `catalog/publish.yaml`, `tests/hub_fake.py`,
+`tests/test_publish.py`, `tests/test_gate.py`. Take from `claude/hf-store` (`publish.py`,
+`publish.yaml`, `hub_fake.py`) after reading it; the fake must refuse a stale parent as the Hub does.
+Done when: fake-Hub tests pass for idempotence, stale parent, deletions limited to sources that
+succeeded, the manifest written last, the two-commit registry, rollback by pointer, the gate and each
+override test of section 9, and the priority rule of D99; and one publish of the Palmer River fixture to a
+private scratch repository round-trips by commit with DuckDB.
+
+### PP6. Job entry point, state, ops (Sonnet, medium)
+
+Read SPEC-PIPELINE sections 4.4 and 8. Files: `src/ama/job.py`, `src/ama/ops.py`, `src/ama/hub/state.py`,
+`.github/workflows/bootstrap.yml` (manual dispatch only, `ubuntu-latest`), tests. Take from `job.py` on
+`claude/hf-store`. Done when: a run in an empty directory against the fake Hub publishes an edition and
+saves state; a second run restores both and does nothing; a run whose state archive names another edition
+goes cold and still ends with identical bytes; preflight fails on a broken PROJ directory with reason
+`environment`; `ops push-code` refuses a dirty tree; the token appears in no log.
+
+### PP7. First public edition (lead runs; Sonnet medium assists)
+
+Needs the owner's answer to question 5. Files: none in the repository beyond a handoff and
+`docs/COSTS.md` rows. Run `bootstrap.yml`; from a Job, a reach test of one small request per source host;
+then one manual Job run. Done when: every table read back by `hf://…@<commit>` equals the local build in
+row count and sha256; `tests/test_data_contract.py` passes on a directory downloaded from the edition; the
+viewer API reports every config valid; the cards render; and the reach test's result per host is in the
+handoff. Any host that refuses the Job goes to the owner as question 6, not to a workaround.
+
+### PP8. Schedule, run records, alert (Sonnet, medium)
+
+Needs the owner's answer to question 1. Files: `src/ama/job.py` (alert), `catalog/publish.yaml`
+(schedule), `docs/COSTS.md`. Done when: two consecutive scheduled runs have published or correctly
+published nothing; one run with a source forced to fail ends `degraded`, publishes the rest and sends the
+alert; the measured minutes and cost of each run are in `docs/COSTS.md`.
+
+### PP9. Consumers off git (Sonnet, medium; lead reviews)
+
+Read SPEC-PIPELINE section 14. Files: `catalog/edition.json` (new), `src/ama/pages.py` and the site build's
+data loading, `.github/workflows/deploy.yml`, `.github/workflows/ci.yml`, removal of
+`.github/workflows/sync.yml` and `src/ama/fetch.py`, `git rm` of the data directories that leave git,
+`.gitignore`, `tests/fixtures/`. Done when: the site built from the pinned edition is byte-identical to
+the site built from the last git copy of the data, compared by a hash of `apps/web/public/`; the test
+suite passes with `data/` absent except fixtures; and the pull request states the one revert that
+restores the data.
+
+### PP10. Registry as one memoised component (Sonnet, medium)
+
+Read SPEC-PIPELINE section 4.6. Files: `src/ama/pipeline/resolve.py` (new), `src/ama/job.py`. One
+component memoised on the hashes of the harmonised files, the pins and a version; outputs declared through
+`localfs`. Done when: registry bytes are identical to PP9's; an unchanged input skips it; a region file
+that no longer has rows is removed by CocoIndex and by the publisher.
+
+### ES1. Estate standard (Sonnet, medium)
+
+Read SPEC-PIPELINE section 6. Files: `src/ama/hub/cards.py`, `src/ama/hub/templates/card.md.j2` or the
+equivalent, `catalog/publish.yaml` (the estate table with each repository's state), `tests/test_cards.py`,
+`README.md` (the collection link). Done when: the cards of `drksci/ama` and `drksci/ama-sources` are
+generated from one template and differ only in data; the "Related datasets" table names planned
+repositories without links; the collection exists and lists the public repositories in order; the
+generated Croissant of `drksci/ama` has been read and what it says about licence and tables is recorded;
+and each of the three link forms of section 6.4 has been opened for one real `ama_id`, with the one that
+works written into the spec in place of "unverified".
+
+### ES2. Imagery to `ama-rasters` (Sonnet, medium)
+
+Needs the owner's answer to question 3. Read SPEC-IMAGERY section 4 and SPEC-PIPELINE sections 6 and 11.3.
+Files: `src/ama/imagery/publish.py` (new), `catalog/publish.yaml`, tests. Move what is committed under
+`data/imagery` (667 files, 56.5 MB) into the tables of SPEC-IMAGERY with `artifact_sites`, through the
+gate. Done when: the site's imagery section built from the repository equals today's for the 100 selected
+sites; non-commercial items are where the owner's answer puts them; `data/imagery` is removed in a
+separate commit after that.
+
+### ES3. Vocabularies (lead; Haiku for the moves)
+
+Read SPEC-PIPELINE section 12 and `catalog/ontology/proposed/README.md`. One pull request per approved
+vocabulary: move the file to `catalog/ontology/`, add its term-count assertion to `tests/test_ontology.py`,
+and for `document_type` apply the additions and bump its version. Done when: every proposed file is live,
+changed, or deleted with the reason, and the `ontology` table of the next edition lists what is live.
+
+### EN1. Enrichment framework (Opus high designs; Sonnet medium builds)
+
+Read SPEC-PIPELINE section 11. Files: `src/ama/enrich/` (new: `app.py`, `budget.py`, `compact.py`,
+`tables.py`, `dossier.py`), `catalog/enrich.yaml`, tests. The app with its own environment; the selector
+for a budgeted slice; the link-table columns; `site_items` and `dossiers` built from what ingestion
+already has (members, features, related sites). Done when: with no connector at all, the Vulcan dossier
+row exists with categories 1, 2, 4 and 16 `searched_found` and the rest `not_searched` with reasons; a
+second run is all memo hits; a run with a budget of ten sites leaves the eleventh site's earlier output in
+place; and the time to mount all sites with ten selected is measured and reported.
+
+### EN2. Document indexes and linking (Sonnet, medium; licences read by the lead)
+
+Read SPEC-PIPELINE sections 11.4 and 11.5, SPEC-INGEST section 10, `docs/qld-report-files.md`. Files:
+`src/ama/enrich/connectors/gsq.py`, `src/ama/enrich/link.py`, tests, `docs/research/` (the measurement).
+**First step:** for each document system reachable by plain requests, 50 documents at random across
+decades: the share with a publisher text file, with a text layer, and passing the usability test; report
+before building anything else. Then the GSQ index in full, `documents`, and `document_sites` by key,
+tenure, footprint and name with place. Done when: the measurement is written up; for Queensland the key
+links are used as ground truth and the precision of the footprint and name methods against them is
+reported; Vulcan's reports are linked, with the count by key beside the 3 by keyword.
+
+### EN3. Document files and publisher text (Sonnet, medium)
+
+Depends on EN2. Files: `src/ama/enrich/document.py`, `src/ama/enrich/text.py`, tests. Files to evidence
+under the gate and a byte budget; text by the order of section 11.5; the usability test; `pages`. Files
+that only a non-cloud address can fetch are queued for the evidence workflow, not fetched from the Job.
+Done when: Vulcan's three reports have `pages` rows with `text_origin` and the test's result; the run
+record gives bytes and requests per document; nothing not `OPEN` is in a public repository.
+
+### EN4. Our OCR (Opus designs the evaluation; Sonnet builds)
+
+Depends on EN3 and H4. Files: `src/ama/enrich/ocr.py`, the Job definition, tests. Only pages with
+`text_origin: NONE`; a minute budget and a cap in `catalog/enrich.yaml`; model id and revision on every
+row. Done when: the estimate, the cap and the actual cost of the first batch are in the report, and a
+re-run calls the model for no page it has read.
+
+### EN5. Link-only connectors (Sonnet, medium; terms read by the lead)
+
+Read SPEC-PIPELINE section 11.7 and D104. Files: `src/ama/enrich/connectors/heritage_qld.py`, one file per
+further host, `catalog/enrich.yaml`, tests. For each host, `robots.txt` and terms are read and recorded in
+its catalogue entry before code is written. Queensland Heritage Register first (open data, a boundary
+join, not link-only in the strict sense). Trove only by the route the owner chooses in question 4. Done
+when: Vulcan's categories 12 to 15 are each `searched_found`, `searched_none`, or `not_searched` with the
+host's rule quoted.
+
+### EN6. Classification (Sonnet, medium; Opus reviews the rules)
+
+Depends on ES3. Read SPEC-PIPELINE section 12. Files: `src/ama/enrich/classify.py`,
+`catalog/crosswalks/` (one SSSOM file per system and field), `catalog/enrich/rules/`, tests. Done when:
+no item row has a null classification value; the per-column table of shares filled by each step and left
+`UNKNOWN` is in the report; the model step exists, is off, and its dry run prints an estimate.
+
+### EN7. Tenements, related sites, context (Sonnet, medium)
+
+Depends on T11 for tenements. Files: `src/ama/enrich/related.py`, tests. Related sites by name family,
+field, shared tenement and shared party; access and land context from registered live resources (D46).
+Done when: Vulcan's related sites include the five of SPEC-PIPELINE section 13.1 and the unmerged second
+"Vulcan" is reported to the resolver's review list.
+
+### EN8. Dossier, card and page: the Vulcan acceptance (Opus high designs the page section; Sonnet medium builds)
+
+Read SPEC-PIPELINE sections 11.8 and 13.4. Files: `src/ama/sitepayload.py`, `src/ama/sitepages.py`, the
+card generator, tests. Done when: every point of section 13.4 holds for `AMA-AV7MT7WMSC`, with the
+evidence in the pull request.
+
 ## Tasks
 
 Common to every brief: read `AGENTS.md` and `docs/SPEC.md` in full first, plus the
@@ -732,6 +981,8 @@ appears in no log.
 
 ### H1. Mirror to Hugging Face (Sonnet)
 
+> **Proposed successor (2026-12-21, not built):** replaced by tasks PP5 to PP9 and ES1 under "Pipeline, estate and enrichment" above ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 15). Kept for the record.
+
 Depends on: T7, C1. Read SPEC section 8.1 and `docs/research/huggingface.md`. Files:
 `src/ama/publish.py`, the dataset-card generator, tests, a step in `sync.yml` that runs
 only when the secret `HUGGINGFACE_TOKEN` is set. Publish with one `create_commit` against the expected
@@ -741,12 +992,16 @@ a notice. The dataset is created private.
 
 ### H2. Switch the canonical store to Hugging Face (Sonnet; reviewed by the lead)
 
+> **Proposed successor (2026-12-21, not built):** replaced by tasks PP5 to PP9 and ES1 under "Pipeline, estate and enrichment" above ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 15). Kept for the record.
+
 Depends on: H1 having run cleanly for several syncs, and the owner's go-ahead. Make
 Hugging Face the default base in `catalog/storage.yaml`, publish editions instead of
 committing data to `main`, reduce `data/` in git to fixtures, pin the edition in CI and
 in the site build.
 
 ### H3. Licence gate, dataset cards and edition manifest (Sonnet; gate reviewed by Opus)
+
+> **Proposed successor (2026-12-21, not built):** replaced by tasks PP5 to PP9 and ES1 under "Pipeline, estate and enrichment" above ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 15). Kept for the record.
 
 Depends on: H1, C1. The gate function and its adversarial test (SPEC-HF section 7);
 README dataset cards generated from the card schema with `configs` for every table;

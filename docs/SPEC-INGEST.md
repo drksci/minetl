@@ -463,6 +463,10 @@ checks, publish. Anyone can run one product locally against a folder with
 
 ## 12. Storage and editions
 
+> **Proposed successor (2026-12-21, not built):** repositories, layout, editions and the scheduled run are in
+> [SPEC-PIPELINE.md](SPEC-PIPELINE.md) sections 6 to 8; documents and their text in its section 11. The rest of
+> this document, including the canonical model and the access ladder, stands.
+
 | What | Where | Why |
 |---|---|---|
 | evidence | private Hugging Face storage bucket (mutable, unversioned, deduplicated; a documented product) | immutable objects need no history |

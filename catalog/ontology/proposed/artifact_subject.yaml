@@ -1,0 +1,29 @@
+# Artifact subject: PROPOSED, not loaded. See docs/SPEC-PIPELINE.md section 12. Version 1.
+name: artifact_subject
+label: Artifact subject
+description: The kind of thing an item is about; the key column that goes with it is named per term
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 12)
+terms:
+  SITE:
+    label: Site
+    key: ama_id
+  WORKING:
+    label: Working or feature
+    key: feature_uid
+  TENEMENT:
+    label: Tenement
+    key: tenement_uid
+  FIELD:
+    label: Mining field or district
+    description: A place of kind MINING_FIELD or MINING_DISTRICT (place_kind)
+    key: place_id
+  PARTY:
+    label: Company or person
+    key: party_id
+  REGION:
+    label: Region
+    description: A wider area with no single site (a map sheet, a shire)
+    key: place_id
+  UNKNOWN:
+    label: Unknown

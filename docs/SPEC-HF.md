@@ -1,5 +1,9 @@
 # Hugging Face dataset architecture
 
+> **Proposed successor (2026-12-21, not built):** [SPEC-PIPELINE.md](SPEC-PIPELINE.md) sections 6 to 9 and 15 propose to replace sections 1, 2
+> (partition folders and config paths), 4 (the orchestrator), 5 (one commit per repository), 6 (migration) and
+> 7 (the gate, extended by owner overrides) of this document. Sections 3, 8 and 9 stand.
+
 Status: designed, not built. Builds on SPEC.md section 8.1 and DECISIONS D33 (Hugging
 Face becomes the canonical data store) and replaces the single-repository picture there
 with the topology below (DECISIONS D40 to D43). Facts about the Hub are from
@@ -52,6 +56,11 @@ with dozens of configs); one repository per source (seven and growing, with iden
 schema for silver, and gold would still need its own).
 
 ## 2. Tables
+
+> **Proposed successor (2026-12-21, not built):** the `key=value` partition folders below are not used. DuckDB 2.0.1 reads a folder key as a
+> column that overwrites the same-named column in the file; layout and config paths are in
+> [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 6.2 (D95). The table and key definitions stand, with
+> `silver` and `bronze` renamed `harmonised` and `source` (D91).
 
 Every table is a **config** in its repository's README YAML (`configs:` with
 `data_files` globs), so the viewer shows one tab per table and
@@ -195,6 +204,9 @@ clear "restricted source" error, not a missing-file error.
 
 ## 4. Models and compute
 
+> **Proposed successor (2026-12-21, not built):** "The orchestrator stays GitHub Actions" no longer holds: ingestion and enrichment run as
+> Hugging Face Jobs ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 8; D92). The model rules 1 to 6 stand.
+
 The orchestrator stays GitHub Actions. Hugging Face runs a model only when a job needs
 a GPU; the Action submits the job, waits, and publishes the result table.
 
@@ -230,6 +242,9 @@ are recorded there, not here, because they date quickly. The rules that do not d
 
 ## 5. Editions and releases
 
+> **Proposed successor (2026-12-21, not built):** [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 7: two commits on the registry per edition, a
+> `current.json` pointer, rollback and retention (D98). Cards: its section 6.3.
+
 - An **edition** is one id (SPEC-VERSIONING) and, in each repository it touches, one
   commit and one immutable tag `edition-<id>`.
 - Publishing has no cross-repository transaction, so the commit point is a manifest:
@@ -250,6 +265,8 @@ are recorded there, not here, because they date quickly. The rules that do not d
 
 ## 6. Migration
 
+> **Proposed successor (2026-12-21, not built):** [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 15; there is no mirror period (D94).
+
 GitHub keeps code, specs, workflows, the catalogue, pins, small fixtures and the
 edition manifests. Order, each step reversible:
 
@@ -266,6 +283,9 @@ Step 4 happens only after the mirror has run cleanly for several syncs and the o
 agrees. History in git is not rewritten.
 
 ## 7. Security and the licence gate
+
+> **Proposed successor (2026-12-21, not built):** the gate gains recorded owner overrides and a rule for the registry
+> ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 9; D93, D99). The token guidance stands.
 
 **Viewer on private repositories needs a paid plan** (PRO, or a Team organisation).
 Without one, the viewer test of section 8 can only run on a public repository.
