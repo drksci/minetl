@@ -568,12 +568,12 @@ at all, only added to.
 A reader who wants the evidence goes to the first three rows; a reader who wants answers goes to
 the rest, and every materialised row says which raw objects and which catalogue version it came from.
 
-**The estate's own site: minetl (D152).** The pipeline and this estate are one product, named
-**minetl**, at `drksci.com/dossier/minetl`: status, dataset and table cards, facet cards, the
-ontology, sources, licences. Every card on the Hub says "part of minetl" and links there, and
-minetl links to every repository and bucket. Repository ids stay as the naming rule gives them. The
-explorer is `drksci.com/dossier/stope` and the reader `drksci.com/dossier/mines`; routes, redirects
-and what is built when are in SPEC-DEPLOY section 8. Slice 1 builds only a minimal minetl page.
+**The estate's own page: minetl (D152).** The pipeline and this estate are one product, named
+**minetl**, with its page at `drksci.com/dossier/minetl`: status, dataset and table cards, and later
+facet cards, the ontology, sources and licences. minetl is the product name and the site path only;
+repository ids stay `drksci/ama` and `drksci/ama-sources` as the naming rule gives them. Every card
+on the Hub says "part of minetl" and links there. Slice 1 builds a minimal page (SPEC-DEPLOY
+section 8). The explorer and the existing pages are untouched and out of scope for now.
 
 ### 6.1 Repositories
 

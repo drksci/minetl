@@ -5,11 +5,6 @@ working prototype and screenshots are in [ux/](ux/) once task UX0 lands. Prior a
 read in Quinten, latlng and the owner's Stope landing page
 ([research/ux-prior-art.md](research/ux-prior-art.md)).
 
-
-> **Proposed successor (2026-12-21, D152, not built):** the single-segment `/dossier-ama…` URLs are replaced by
-> three products under `drksci.com/dossier/`: `minetl` (the data product), `stope` (the explorer) and `mines`
-> (index and site pages). Routes and the redirect table are in [SPEC-DEPLOY.md](SPEC-DEPLOY.md) section 8.
-
 ## 1. What is wrong today
 
 Audited against four tasks:

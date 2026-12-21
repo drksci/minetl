@@ -10,10 +10,6 @@ Sites, datasets and models live under `/dossier-ama`; maps and books under
 
 ## 1. URLs
 
-> **Proposed successor (2026-12-21, D152, not built):** the single-segment `/dossier-ama…` URLs are replaced by
-> three products under `drksci.com/dossier/`: `minetl` (the data product), `stope` (the explorer) and `mines`
-> (index and site pages). Routes and the redirect table are in [SPEC-DEPLOY.md](SPEC-DEPLOY.md) section 8.
-
 **Every page is a single hyphenated segment at the root of drksci.com: the dossier name,
 a hyphen, then the page's slug. No slash after the dossier, no trailing slash, no nested
 paths** (owner, DECISIONS D69, which refines D63), in every dossier: `drksci.com/dossier-ama`,

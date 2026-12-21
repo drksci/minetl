@@ -54,8 +54,6 @@ progress.** Nothing else has started.
 | 15 | Slice 5 `au_qld_am` (hub_staged, PP4), NM1 bucket move, RD1 layers 62, 44, 60, 14, 25 | the originals bucket public as `drksci/ama`; new layers in the report | 14 | L | Sonnet medium; lead reviews | designed | object hashes equal before and after; layer counts of the fixture |
 | 16 | Slices 6 to 8 `au_qld_am_ugw`, `au_qld_coal`, `au_qld_minocc_db`; stage, model and views in the Job; RD1 cross-layer identity | `views/` built by the Job; Great Southern's nine openings counted once | 15 | L | Sonnet medium | designed | fixture's physical-opening counts |
 | 17 | GR1 mine groups | **a page for the Governor Norman group** listing its members' workings | 16 | M | Opus high designs; Sonnet medium | designed | three groups of the fixture, members with method and confidence |
-| 17a | RT1 explorer to `/dossier/stope`, with its redirects | the explorer at its new address; old links still work | 16 | S | Sonnet medium | designed | redirect rows tested in the fast tier; VIP paths covered by Access |
-| 17b | RT2 reader to `/dossier/mines`, site permalinks, sitemaps, the rest of the redirects | index and site pages at their new address | 17, 17a | M | Sonnet medium; lead reviews redirects | designed | every old URL one 301 hop; no `dossier-ama` outside the redirect table |
 | 18 | Slices 9 to 19, one source each | each source live in turn | 16 | L in all | Sonnet medium | designed | per slice: live equals imported or explained; two clean runs |
 | 19 | ON1 deterministic vocabulary and mapping proposer; names-only fields table | a proposal resolved without a person, in the status | 18 | M | Opus high designs checks; Sonnet medium | designed | replay on recorded history, with the share a person agrees with |
 | 20 | Slice 20 (PP9) `data/` out of git; `sync.yml`, `model.yml`, `fetch.py` retired | a smaller repository; nothing else changes | 18 | M | Sonnet medium; lead reviews | designed | site identical from the same data; suite passes without `data/` |
@@ -167,6 +165,6 @@ progress.** Nothing else has started.
 | Professional engineering, fast tests | D147 | 23 | 2 (durations and markers), then every item | the list of slow tests waits for item 2's run |
 | No legacy flag; status from the ontology | D148 | 15.1 | 2a | SPEC.md still names `is_legacy` until LG1 edits it |
 | Estate framed as raw and materialised | D149 | 6.0 | 4 (cards state the kind), 8 | the edition must record the catalogue version: checked in item 4 |
-| Three products: minetl, stope, mines | D152 | 6 (estate links); SPEC-DEPLOY 8 | 9a, 17a, 17b; minetl pages with 19, 23 | reverses D63 and D69 for AMA; Goldspur's URLs undecided; route patterns not dry-run |
+| minetl: the data product and its page | D152 | 6 (estate links); SPEC-DEPLOY 8 | 9a; pages added with 19, 23 and each slice | `/dossier/stope` and `/dossier/mines` are out of scope for now (owner, 2026-12-21); route pattern not dry-run |
 | Efficient and pragmatic | D141 | 21 | deferrals: 21, 32, 37, 54 | changed-shard upload on deploy not designed |
 | Specified and backlogged | D144 | 15, this file | all | OS1's OpenSpec tree is not generated from this file |
