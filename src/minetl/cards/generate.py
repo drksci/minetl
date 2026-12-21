@@ -33,7 +33,7 @@ from minetl.cards.model import (
 from minetl.core.canon import canonical_json
 from minetl.core.editions import EditionManifest, FileEntry, TableChange
 from minetl.core.errors import EditionError
-from minetl.core.ids import BASE_PATH, Kind, Urn, path_to_source_id, permalink, to_urn
+from minetl.core.ids import BASE_PATH, Kind, Urn, path_to_source_id, slug, to_urn
 from minetl.core.paths import CHANGELOG, README, STATUS, card_path
 from minetl.core.sourceinfo import SourceInfo
 
@@ -352,11 +352,12 @@ def _dataset_card(info: DatasetInfo, inputs: CardInputs, datasets: Mapping[str, 
 
 
 def page_url(urn: Urn) -> str:
-    """A page of the minetl site. Always under `/dossier/minetl`: `permalink` builds it from `BASE_PATH`."""
-    path = permalink(urn)
-    if not path.startswith(f"{BASE_PATH}/"):
-        raise EditionError(f"{path} is outside {BASE_PATH}")
-    return f"{SITE_ORIGIN}{path}"
+    """A page of the minetl site: `/dossier/minetl/<slug>` (IDENTIFIERS section 3). Datasets and runs only, which
+    need no country name."""
+    page = slug(urn)
+    if page is None:
+        raise EditionError(f"{urn} has no page")
+    return f"{SITE_ORIGIN}{BASE_PATH}/{page}"
 
 
 def to_urn_dataset(name: str) -> Urn:

@@ -2527,8 +2527,8 @@
     "derived": 0
    },
    {
-    "attribute": "status_raw",
-    "label": "status raw",
+    "attribute": "working_type_raw",
+    "label": "working type raw",
     "sites": 21378,
     "derived": 0
    },
@@ -2539,9 +2539,15 @@
     "derived": 0
    },
    {
-    "attribute": "working_type_raw",
-    "label": "working type raw",
+    "attribute": "status_raw",
+    "label": "status raw",
     "sites": 21378,
+    "derived": 0
+   },
+   {
+    "attribute": "commodities_raw",
+    "label": "commodities raw",
+    "sites": 21377,
     "derived": 0
    },
    {
@@ -2553,12 +2559,6 @@
    {
     "attribute": "commodity",
     "label": "commodity",
-    "sites": 21377,
-    "derived": 0
-   },
-   {
-    "attribute": "commodities_raw",
-    "label": "commodities raw",
     "sites": 21377,
     "derived": 0
    },

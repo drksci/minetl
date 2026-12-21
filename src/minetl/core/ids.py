@@ -7,6 +7,8 @@ form is derived by a total, reversible rule. See docs/minetl/IDENTIFIERS.md.
 from __future__ import annotations
 
 import re
+import unicodedata
+from collections.abc import Mapping
 from enum import StrEnum
 from typing import Any, NamedTuple
 
@@ -166,11 +168,48 @@ def from_urn(urn: Urn) -> MachineRef:
     raise IdError(f"no machine-id rule for kind {urn.kind.value!r} yet")
 
 
-_PLURAL = {Kind.VOCABULARY: "vocabularies"}
 BASE_PATH = "/dossier/minetl"
 
+# Page slugs (IDENTIFIERS.md section 3, D164). The site's src/lib/ids.ts `slug` is the same function; both are tested
+# against tests/fixtures/slugs.json. Country names come from catalog/countries.yaml (the caller passes them).
+SLUG_KIND_WORDS = ("dataset", "table", "ontology", "edition", "site", "facet", "check")
+RESERVED_SLUGS = ("ontology", "urn", "data", "hooks")
+_NOT_SLUG_RE = re.compile(r"[^a-z0-9]+")
 
-def permalink(urn: Urn) -> str:
-    """`/dossier/minetl/<kinds>/<id>[@<edition>]` (IDENTIFIERS section 3). Mirrors `permalink` in ids.ts."""
-    plural = _PLURAL.get(urn.kind, f"{urn.kind.value}s")
-    return f"{BASE_PATH}/{plural}/{urn.id}" + (f"@{urn.edition}" if urn.edition else "")
+
+def slugify(text: str) -> str:
+    """Lower case, `[a-z0-9-]`: `/`, `_`, `.` and anything else become single hyphens; accents are dropped."""
+    ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return _NOT_SLUG_RE.sub("-", ascii_text.lower()).strip("-")
+
+
+def slug(urn: Urn, country_names: Mapping[str, str] | None = None) -> str | None:
+    """The flat page slug of a URN; None for an original, which has no page. An edition pin is not part of it.
+
+    A source's country is written as its English short name from `country_names` (ISO code -> name)."""
+    path = urn.id
+
+    def source(p: str) -> str:
+        country, _, rest = p.partition("/")
+        names = country_names or {}
+        if country.upper() not in names:
+            raise IdError(f"no English name for country {country!r} (catalog/countries.yaml)")
+        return slugify(f"{names[country.upper()]}-{rest}")
+
+    match urn.kind:
+        case Kind.SOURCE:
+            return source(path)
+        case Kind.DATASET:
+            return "dataset-minetl" if path == "registry" else f"dataset-minetl-{slugify(path)}"
+        case Kind.TABLE:
+            dataset, _, rest = path.partition("/")
+            parts = rest.split("/")
+            if dataset == "sources" and len(parts) >= 4:
+                return f"table-{source('/'.join(parts[:3]))}-{slugify('-'.join(parts[3:]))}"
+            return f"table-{slugify(path)}"
+        case Kind.VOCABULARY | Kind.TERM:
+            return f"ontology-{slugify(path)}"
+        case Kind.ORIGINAL:
+            return None
+        case _:
+            return f"{urn.kind.value}-{slugify(path)}"

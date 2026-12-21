@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_qld_parish_maps",
+  "path": "au/qld/parish-maps",
+  "urn": "urn:minetl:source:au/qld/parish-maps",
+  "name": "Queensland historic parish and county maps",
+  "publisher": "State Library of Queensland and Queensland State Archives",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-QLD",
+  "admin1_name": "Queensland",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.slq.qld.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/qld/parish-maps/source",
+  "sources/au/qld/parish-maps/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

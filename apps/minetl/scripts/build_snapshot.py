@@ -8,6 +8,7 @@ Writes apps/minetl/src/data/:
 
   snapshot.json            the status manifest, same shape as manifest/status.json on the Hub (src/lib/manifest.ts)
   catalog.json             sources, tables, datasets and headline counts for the index
+  countries.json           ISO code -> English short name (catalog/countries.yaml), for page slugs
   ontology.json            entities, attributes, relations, vocabularies (without terms), checks and rules
   vocabularies/<id>.json   one vocabulary with its terms
   tables/<key>.json        one table's schema
@@ -28,6 +29,9 @@ from pathlib import Path
 import duckdb
 import yaml
 
+from minetl.core.errors import IdError
+from minetl.core.ids import source_id_to_path
+
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "apps" / "minetl" / "src" / "data"
 CAT = ROOT / "catalog"
@@ -38,16 +42,6 @@ RAW = ROOT / ".minetl" / "source"
 IN_PROGRESS = {"au_qld_minocc", "au_qld_minocc_db"}
 SAMPLE_ROWS = 5
 MAP_POINTS = 3000  # site positions sampled for a source page's map
-ID_RE = re.compile(r"^([a-z]{2})_([a-z0-9]+)_([a-z0-9_]+)$")
-
-
-def urn_path(source_id: str) -> str:
-    """au_qld_minocc_db -> au/qld/minocc-db (IDENTIFIERS.md section 2). Mirrors src/lib/ids.ts."""
-    m = ID_RE.match(source_id)
-    if not m:
-        raise ValueError(f"source id {source_id!r} is not <country>_<region>_<dataset>")
-    country, region, dataset = m.groups()
-    return f"{country}/{region}/{dataset.replace('_', '-')}"
 
 
 def table_key(table_id: str) -> str:
@@ -80,24 +74,19 @@ def plain(v):
 COUNTRIES = load(CAT / "countries.yaml")
 
 
-def country_name(code: str, entry: dict) -> str:
-    """catalog/countries.yaml first, then the source entry's own `country_name`, then the bare code (counted, printed)."""
-    name = (COUNTRIES.get(code) or {}).get("name") or entry.get("country_name")
+def country_name(code: str) -> str:
+    """The English short name from catalog/countries.yaml; the same name the page slugs use. A catalogued country
+    without one stops the build."""
+    name = (COUNTRIES.get(code) or {}).get("name")
     if not name:
-        UNNAMED.add(code)
-    return name or code
+        raise SystemExit(f"catalog/countries.yaml has no name for {code}")
+    return name
 
 
 def admin1_name(country: str, code: str | None, entry: dict) -> str | None:
     if not code:
         return None
-    name = ((COUNTRIES.get(country) or {}).get("admin1") or {}).get(code) or entry.get("admin1_name")
-    if not name:
-        UNNAMED.add(code)
-    return name or code
-
-
-UNNAMED: set[str] = set()
+    return ((COUNTRIES.get(country) or {}).get("admin1") or {}).get(code) or entry.get("admin1_name") or code
 SKIPPED: list[str] = []
 
 
@@ -531,8 +520,8 @@ def main() -> None:
 
     for sid, e in sources_yaml.items():
         try:
-            path = urn_path(sid)
-        except ValueError:
+            path = source_id_to_path(sid)
+        except IdError:
             SKIPPED.append(sid)
             continue
         country, admin1 = str(e.get("country") or sid[:2]).upper(), e.get("admin1")
@@ -552,7 +541,7 @@ def main() -> None:
 
         overview = {
             "id": sid, "path": path, "urn": f"urn:minetl:source:{path}", "name": e.get("title") or sid, "publisher": e.get("publisher") or "",
-            "country": country, "country_name": country_name(country, e), "admin1": admin1, "admin1_name": admin1_name(country, admin1, e),
+            "country": country, "country_name": country_name(country), "admin1": admin1, "admin1_name": admin1_name(country, admin1, e),
             "role": e.get("role", "primary"), "protocol": e.get("kind"), "url": e.get("url"), "cadence": e.get("cadence"), "crs": e.get("crs"), "native_id": e.get("native_id"),
             "licence": e.get("licence") or "unknown", "licence_url": e.get("licence_url"), "attribution": e.get("attribution"),
             "redistribute": e.get("redistribute"), "licence_evidence": e.get("licence_evidence"), "licence_statement": e.get("licence_statement"),
@@ -609,6 +598,7 @@ def main() -> None:
     ]
     write("snapshot.json", {"product": "minetl", "generated_at": None, "sources": manifest_sources, "datasets": datasets})
     jur = Counter((s["country"], s["admin1"]) for s in src_rows)
+    write("countries.json", {code: c["name"] for code, c in sorted(COUNTRIES.items())})
     write("catalog.json", {
         "sources": src_rows,
         "tables": tables,

@@ -3,9 +3,11 @@
 //   URN   urn:minetl:<kind>:<id>[@<edition>]   e.g. urn:minetl:source:au/qld/minocc
 //   page  /dossier/minetl/<slug>                e.g. /dossier/minetl/australia-qld-minocc
 // <id> is lower-case segments of [a-z0-9-] joined by "/". Hyphens, never underscores. Editions are <date>.<n>.
+import COUNTRIES from '../data/countries.json' with { type: 'json' }
+
 export const BASE = '/dossier/minetl'
 
-export const KINDS = ['dataset', 'source', 'table', 'edition', 'facet', 'vocabulary', 'term', 'run', 'job', 'site', 'original', 'report'] as const
+export const KINDS = ['dataset', 'source', 'table', 'edition', 'facet', 'vocabulary', 'term', 'run', 'job', 'site', 'original', 'report', 'check'] as const
 export type Kind = (typeof KINDS)[number]
 
 const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -60,25 +62,18 @@ export function cardPath(urn: string): string {
 }
 
 // ---- Page slugs (IDENTIFIERS.md section 3, D164). One function mints every slug from a URN; nothing stores one.
+// src/minetl/core/ids.py `slug` is the same function; both are tested against tests/fixtures/slugs.json.
 
 /** Lower case, [a-z0-9-]: "/", "_", "." and anything else become single hyphens. */
 export function slugify(s: string): string {
   return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
-/** The catalogue's code for sources that cover the world (catalog/sources/xx.yaml: "xx = global"). */
-const GLOBAL = 'XX'
-const REGIONS = new Intl.DisplayNames(['en'], { type: 'region' })
-
-/** A country's English short name, from its ISO 3166 code (CLDR, through Intl): AU -> Australia, CZ -> Czechia. */
+/** A country's English short name (catalog/countries.yaml, through src/data/countries.json): AU -> Australia. */
 export function countryName(code: string): string {
-  const c = code.toUpperCase()
-  if (c === GLOBAL) return 'Global'
-  try {
-    return REGIONS.of(c) ?? c
-  } catch {
-    return c
-  }
+  const name = (COUNTRIES as Record<string, string>)[code.toUpperCase()]
+  if (!name) throw new IdError(`no English name for country ${JSON.stringify(code)} (catalog/countries.yaml)`)
+  return name
 }
 
 /** The word every non-source slug leads with. A source slug never begins with one of these. */
@@ -126,6 +121,7 @@ export function slug(urn: string): string | null {
     case 'edition':
     case 'site':
     case 'facet':
+    case 'check':
       return `${kind}-${slugify(path)}`
   }
 }

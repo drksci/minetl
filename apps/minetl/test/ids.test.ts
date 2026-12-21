@@ -5,6 +5,7 @@ import { cardPath, IdError, makeUrn, parseUrn, slug, slugIndex, sourcePath, sour
 import { termAnchor } from '../src/lib/links'
 import type { Vocabulary } from '../src/lib/types'
 
+const FIXTURE = JSON.parse(readFileSync(new URL('../../../tests/fixtures/slugs.json', import.meta.url), 'utf8')) as { pairs: [string, string | null][] }
 const VOCAB_DIR = new URL('../src/data/vocabularies/', import.meta.url)
 const vocabularies = readdirSync(VOCAB_DIR).map((f) => JSON.parse(readFileSync(new URL(f, VOCAB_DIR), 'utf8')) as Vocabulary)
 import { SNAPSHOT } from '../src/lib/manifest'
@@ -30,20 +31,8 @@ describe('ids', () => {
     expect(parseUrn('urn:minetl:site:av7mt7wmsc@2026-12-21.1')).toEqual({ kind: 'site', path: 'av7mt7wmsc', edition: '2026-12-21.1' })
     expect(parseUrn('urn:minetl:original:sha256/9f2c')).toEqual({ kind: 'original', path: 'sha256/9f2c' })
   })
-  it('mints the flat page slugs of IDENTIFIERS.md section 3', () => {
-    expect(slug('urn:minetl:source:au/qld/minocc')).toBe('australia-qld-minocc')
-    expect(slug('urn:minetl:source:au/qld/minocc-db')).toBe('australia-qld-minocc-db')
-    expect(slug('urn:minetl:source:cz/cgs/dulni-dila')).toBe('czechia-cgs-dulni-dila')
-    expect(slug('urn:minetl:dataset:registry')).toBe('dataset-minetl')
-    expect(slug('urn:minetl:dataset:sources')).toBe('dataset-minetl-sources')
-    expect(slug('urn:minetl:table:registry/sites')).toBe('table-registry-sites')
-    expect(slug('urn:minetl:table:sources/au/qld/minocc/harmonised')).toBe('table-australia-qld-minocc-harmonised')
-    expect(slug('urn:minetl:vocabulary:site-status')).toBe('ontology-site-status')
-    expect(slug('urn:minetl:term:site-status/abandoned')).toBe('ontology-site-status-abandoned')
-    expect(slug('urn:minetl:edition:2026-12-21.1')).toBe('edition-2026-12-21-1')
-    expect(slug('urn:minetl:site:av7mt7wmsc')).toBe('site-av7mt7wmsc')
-    expect(slug('urn:minetl:source:au/qld/minocc@2026-12-21.1')).toBe('australia-qld-minocc')
-    expect(slug('urn:minetl:original:sha256/9f2c')).toBeNull()
+  it('mints the flat page slugs of IDENTIFIERS.md section 3, as the Python side does', () => {
+    for (const [urn, expected] of FIXTURE.pairs) expect(slug(urn), urn).toBe(expected)
   })
   it('refuses collisions, kind words at the start of a source slug, and reserved words', () => {
     expect(() => slugIndex([{ urn: 'urn:minetl:vocabulary:a' }, { urn: 'urn:minetl:term:a' }])).toThrow(IdError)
