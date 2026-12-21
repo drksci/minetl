@@ -5,6 +5,7 @@ import { resetBackoff } from '../src/data/hub'
 import { compareEditions, forgetPointers, pointer, refreshAll } from '../src/data/pointer'
 import { handle } from '../src/data/router'
 import { forgetHead } from '../src/data/routes/blob'
+import { forgetStatusHead } from '../src/data/routes/jobs'
 import { ROUTES } from '../src/data/table'
 import { fakeHub, makeDeps, publish, SHA, SHA2, SRC_SHA, SRC_SHA2, type HubState } from './helpers'
 
@@ -18,7 +19,7 @@ const pushed = (repo: string) => ({ event: { action: 'update', scope: 'repo.cont
 
 let state: HubState
 beforeEach(() => {
-  forgetPointers(); resetBackoff(); forgetHead()
+  forgetPointers(); resetBackoff(); forgetHead(); forgetStatusHead()
   state = { heads: {}, files: {} }
 })
 
@@ -132,6 +133,34 @@ describe('webhook', () => {
     expect(await (await handle(hook('s3', pushed('drksci/minetl'), 'id-1'), deps)).json()).toEqual({ ignored: 'repeated delivery' })
     expect((await handle(hook('s3', pushed('someone/else')), deps)).status).toBe(202)
     expect(hub.calls.length).toBe(n)
+  })
+})
+
+describe('/jobs', () => {
+  const STATUS_SHA = 'e'.repeat(40)
+  const said = { job: 'minetl-edition', outcome: 'ok', edition: '2026-12-21.1', reason: 'published', finished: '2026-12-21T01:00:00Z', trigger: 'a' }
+  const writeStatus = () => {
+    state.heads['drksci/minetl#status'] = STATUS_SHA
+    state.files[`drksci/minetl@${STATUS_SHA}`] = { 'status/jobs.json': said }
+  }
+
+  it('is 404 until a run has written a status, then serves it from the head of the status branch', async () => {
+    publish(state, '2026-12-21.1', SHA, SRC_SHA)
+    const { deps } = makeDeps(fakeHub(state).fetcher)
+    const none = await handle(get('/jobs'), deps)
+    expect(none.status).toBe(404); expect(none.headers.get('cache-control')).toBe('no-store')
+    writeStatus()
+    const res = await handle(get('/jobs'), deps)
+    expect(await res.json()).toEqual(said)
+    expect(res.headers.get('cache-control')).toContain('max-age=60')
+  })
+  it('a status commit and its webhook move no pointer', async () => {
+    publish(state, '2026-12-21.1', SHA, SRC_SHA)
+    const { deps, kv } = makeDeps(fakeHub(state).fetcher, { secret: 's3' })
+    await refreshAll(deps); const writes = kv.writes
+    writeStatus()
+    expect(await (await handle(hook('s3', pushed('drksci/minetl')), deps)).json()).toEqual({ moved: [] })
+    expect(kv.writes).toBe(writes)
   })
 })
 

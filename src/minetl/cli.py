@@ -621,6 +621,79 @@ def ingest(
         raise typer.Exit(1)
 
 
+StateOpt = Annotated[Path, typer.Option(help="Where the scheduler keeps what it has built.")]
+
+
+@job_app.command("due")
+def job_due(
+    state: StateOpt,
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+) -> None:
+    """Print why an edition run should start now (a: main moved, b: new request results, c: six hours passed), or
+    nothing. Run from the checkout that would be built."""
+    import os
+    import subprocess
+    from datetime import UTC, datetime
+
+    from huggingface_hub import HfApi
+
+    from minetl.jobs.edition_schedule import due
+    from minetl.publish.config import load_config
+    from minetl.services import hf
+
+    config = load_config(catalog / "minetl" / "publish.yaml")
+    main_sha, results = None, None
+    try:
+        out = subprocess.run(
+            ["git", "ls-remote", "origin", "refs/heads/main"], capture_output=True, text=True, check=True, timeout=60
+        ).stdout.split()
+        main_sha = out[0] if out else None
+    except (subprocess.SubprocessError, OSError) as exc:
+        typer.echo(f"cannot read origin/main: {type(exc).__name__}", err=True)
+    if config.blobs:
+        try:
+            results = hf.HfRepo(HfApi(token=os.environ.get("HF_TOKEN")), config.blobs).last_change("results")
+        except Exception as exc:  # the Hub is slow or down: the other triggers still work
+            typer.echo(f"cannot list request results: {type(exc).__name__}", err=True)
+    if trigger := due(state, main_sha=main_sha, results=results, now=datetime.now(UTC)):
+        typer.echo(trigger)
+
+
+@job_app.command("record-run")
+def job_record_run(
+    state: StateOpt,
+    log: Annotated[Path, typer.Option(help="The run's log.")],
+    exit_code: Annotated[int, typer.Option(help="What the run exited with.")],
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+) -> None:
+    """Record a scheduled edition run in the ops bucket, and the public status if it changed."""
+    import os
+    import subprocess
+    from datetime import UTC, datetime
+
+    from huggingface_hub import HfApi
+
+    from minetl.jobs.edition_schedule import record
+    from minetl.publish.config import load_config
+    from minetl.services import hf
+
+    token = os.environ.get("HF_TOKEN")
+    config = load_config(catalog / "minetl" / "publish.yaml")
+    api = HfApi(token=token)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=False).stdout.strip()
+    record(
+        state,
+        log=log,
+        exit_code=exit_code,
+        main_sha=head or None,
+        ops=hf.HfBucket(api, config.ops_bucket),
+        registry=hf.HfRepo(api, config.datasets["registry"]),
+        now=datetime.now(UTC),
+        secrets=(token or "",),
+        say=typer.echo,
+    )
+
+
 @app.command()
 def schemas(
     out: Annotated[Path, typer.Option(help="Where the JSON Schemas are written.")] = Path("schemas"),

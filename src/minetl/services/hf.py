@@ -12,7 +12,12 @@ from pathlib import Path
 from typing import Any, cast
 
 from huggingface_hub import CommitOperationAdd, CommitOperationDelete
-from huggingface_hub.errors import EntryNotFoundError, HfHubHTTPError, RevisionNotFoundError
+from huggingface_hub.errors import (
+    EntryNotFoundError,
+    HfHubHTTPError,
+    RepositoryNotFoundError,
+    RevisionNotFoundError,
+)
 
 from minetl.core.errors import StoreConflictError, TransientError
 from minetl.core.remote import Refs, RemoteFile
@@ -56,6 +61,15 @@ class HfRepo:
             return str(self._api.dataset_info(self.repo_id, revision=revision).sha)
         except RevisionNotFoundError:
             return None
+
+    def last_change(self, path: str) -> str | None:
+        """The newest commit on `main` that touched a folder's entries, in one listing; None when it is not there."""
+        try:
+            listing = self._api.list_repo_tree(self.repo_id, path, expand=True, repo_type="dataset")
+            commits = [f.last_commit for f in listing if f.last_commit is not None]
+        except (EntryNotFoundError, RepositoryNotFoundError):
+            return None
+        return str(max(commits, key=lambda c: c.date).oid) if commits else None
 
     def refs(self) -> Refs:
         found = self._api.list_repo_refs(self.repo_id, repo_type="dataset")

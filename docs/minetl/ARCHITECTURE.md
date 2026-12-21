@@ -153,27 +153,53 @@ state is recoverable from the tag `ama-final`. (D162, D166)
 
 | Job | Does | Schedule | Hardware |
 |---|---|---|---|
-| `minetl-ingest` | probe, extract, harmonise, registry, deterministic facets, checks, gate, publish | by cadence: weekly for registers; daily and yearly classes when environmental sources exist | `cpu-basic` |
+| `minetl-ingest` | probe, extract, harmonise, registry, deterministic facets, checks, gate, publish | on a merge to main, on new request results, and every six hours (6.1) | the owner's iMac; `cpu-basic` once on Hugging Face |
 | `minetl-enrich` | discovery, triage and inference facets, within budgets | after an ingest edition; on request | `cpu-basic`; GPU only for OCR |
 | `minetl-weather` | conditions for eligible sites in catchments over a rain threshold | daily | `cpu-basic` |
 | `minetl deploy` (not a Job) | deploys the Worker with local `wrangler` | **only when the Worker's code changes**; never per edition (D157) | the owner's machine |
 
 ### 6.1 Where a Job runs, and the edition event
 
-A Job is one command, `minetl job <name>` (today `minetl job ingest`), and it runs the same wherever it is started:
-a Hugging Face Job (`scripts/minetl-bootstrap.sh run|schedule`, once the token has `job.write`), the owner's
-self-hosted runner (`.github/workflows/minetl-ingest.yml`, `runs-on: [self-hosted, macOS, ama]`, weekly and on
-`workflow_dispatch`; the only workflow, no metered minutes), or a laptop. It takes `HF_TOKEN` from the environment
-and nothing else is specific to a runtime. The Job needs `mdbtools` and PROJ on `PATH` (the runner keeps them in a
-micromamba environment). Local runs on a developer machine are sampled (`--limit N`, rows a table): a sampled run
-is marked `.sampled` in its directory and in its run record, touches neither the ops bucket nor the Hub, and can
-never produce an edition. `--no-publish` is the dry run of a full read.
+A Job is one command, `minetl job <name>` (today `minetl job ingest`), and it runs the same wherever it is started.
+It takes `HF_TOKEN` from the environment and nothing else is specific to a runtime. The Job needs `mdbtools` and PROJ
+on `PATH` (the iMac keeps them in a micromamba environment). Local runs on a developer machine are sampled
+(`--limit N`, rows a table): a sampled run is marked `.sampled` in its directory and in its run record, touches neither
+the ops bucket nor the Hub, and can never produce an edition. `--no-publish` is the dry run of a full read.
 
 **Editions are built only from main** (lead, 2026-12-22). A publishing run from a git checkout refuses unless the
 checkout is the branch `main`, at `origin/main`, with no uncommitted changes (`jobs/source_tree.py`); a pull request's
-branch is never published, however urgent. The owner's iMac runs `scripts/minetl-edition.sh`, which moves its
-dedicated clone to origin/main first. A Hub Job runs the code bundle, which has no checkout; `scripts/minetl-bootstrap.sh bundle`
-applies the same check before it uploads one.
+branch is never published, however urgent. A Hub Job runs the code bundle, which has no checkout;
+`scripts/minetl-bootstrap.sh bundle` applies the same check before it uploads one.
+
+**Editions run only from the scheduled job on the owner's iMac**, which stands in for a scheduled Hugging Face Job
+(`scripts/minetl-bootstrap.sh run|schedule`) until the token has `job.write`. Nobody, agent or person, starts
+`minetl job ingest` by hand to publish: **to get an edition, merge to main or push request results** (`minetl
+results-push`). The rest is automatic: the edition, the Hub webhook that moves the pointer, the atlas Job, the pages.
+
+launchd (`ops/launchd/space.drksci.minetl-edition.plist`) runs `scripts/minetl-edition-cron.sh` from the dedicated
+clone `~/minetl-runs/minetl` every five minutes. It runs `scripts/minetl-edition.sh` (fast-forward the clone to
+origin/main, then the Job on `~/minetl-runs/home-edition`) when `minetl job due` names a trigger:
+
+| Trigger | When |
+|---|---|
+| `a` | origin/main is not the commit last built |
+| `b` | a newer commit under `results/` in `drksci/minetl-documents` than the one last built from |
+| `c` | six hours since the last run started (upstream sources move on their own) |
+
+A run that ends without the Job reporting an outcome (the clone could not be updated, publishing refused, the lease
+held, a crash) keeps its trigger and is tried again after an hour, or at once if main moves.
+
+- **Lock:** `~/minetl-runs/edition-state/lock`, a directory with the holder's pid; a dead holder's lock is cleared. A
+  publishing `minetl job ingest` already running on the machine also counts as busy. The Job's own lease in the ops
+  bucket stands behind both.
+- **State:** `~/minetl-runs/edition-state/state.json` (what was built). Deleting it costs one run.
+- **Logs:** `~/minetl-runs/logs/edition-<UTC stamp>.log`, first line naming the trigger; the newest 30 are kept.
+  `edition-launchd.log` beside them has one line a run and any scheduler error.
+- **Status:** `minetl job record-run` writes `jobs/minetl-edition/last.json` to the ops bucket, and for a non-zero exit
+  or a `failed` outcome also `jobs/minetl-edition/failures/<stamp>.json` with the last 40 log lines, credentials
+  removed. When the outcome, edition or reason changes it commits `status/jobs.json` to the **`status` branch** of
+  `drksci/minetl`, which the data service serves at `/jobs`. It is a branch because a commit on `main` would move the
+  registry pointer's sha and the next edition would delete the file.
 
 The Job reads the catalogue (`catalog/minetl/publish.yaml` lists the sources; each source's connector `kind` picks its
 extractor, and every source with a format-2 mapping goes through the one interpreter and the registry, HARMONISE.md),

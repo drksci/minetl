@@ -49,9 +49,9 @@ async function get(deps: DataDeps, url: string, headers: Record<string, string> 
   return res
 }
 
-/** The head commit of a dataset repository's default branch. */
-export async function headSha(deps: DataDeps, repo: string): Promise<string> {
-  const res = await get(deps, `${HUB}/api/datasets/${repo}/revision/main`, { accept: 'application/json' })
+/** The head commit of a branch of a dataset repository (`main` unless named). */
+export async function headSha(deps: DataDeps, repo: string, branch = 'main'): Promise<string> {
+  const res = await get(deps, `${HUB}/api/datasets/${repo}/revision/${branch}`, { accept: 'application/json' })
   const body = (await res.json().catch(() => null)) as { sha?: unknown } | null
   if (typeof body?.sha !== 'string' || !SHA.test(body.sha)) throw new Unavailable(`${repo}: the Hub named no head commit`)
   return body.sha
