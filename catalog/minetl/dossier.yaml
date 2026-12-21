@@ -3,19 +3,22 @@
 # the model sections run only on request, through the AI port (session or batch adapter, the same work items).
 # The sites a dossier may be built for (owner, 2026-12-22: "no inference for 3D sites by default, only our top list for
 # now"). A request for any other site is refused at validation. Remove the list to open the dossier to every site.
-sites: [  # owner, 2026-12-22: Vulcan; every good walk-in ("spelunkable") site within 250 km of Cairns, in rank order, with
-  # folded neighbours (Great Northern East, Old Bradlaugh); then seven beyond 250 km (Ravenswood, Charters Towers)
+sites: [  # owner, 2026-12-22: Vulcan, and the top 25 good walk-in sites within 250 km of Cairns in rank order, with
+  # the folded neighbours Great Northern East and Old Bradlaugh
   AMA-AV7MT7WMSC,
   AMA-V5GJFGVSVM, AMA-7PG6J4XSRC, AMA-DDSQGZF7TE, AMA-DUQHOBUS3Q, AMA-ALYKCK5LQU, AMA-OOASCNYN3M, AMA-IYX7WQ5GYR,
   AMA-Y22WUQNSR3, AMA-UJRRINHSHF, AMA-KDCNUEQVIU, AMA-QEEJ2NGHVO, AMA-S7L6GRDB6F, AMA-JPVM2MYNUO, AMA-MZTCIWFKOQ,
   AMA-WTHNMVXLMJ, AMA-YBDVN3Y5KX, AMA-YDSBLGZU52, AMA-MSGON57ZCB, AMA-QSJJGOWFVR, AMA-7JBUHTTXAL, AMA-CAKDE5E42W,
-  AMA-Y24YXK7I27, AMA-SPGWHRV76C, AMA-YBHNAMZ2GI, AMA-WK4JR4EB2O, AMA-FX2LF53N7M, AMA-5MJQIGUGFW, AMA-EEIMFBHLMU,
-  AMA-6O22RCRYJS, AMA-AZXMFXOVWQ, AMA-FCULP2CWDL, AMA-237YMRB3XB, AMA-D5ELFT2TNA, AMA-MXOU7EQJ2H, AMA-ARFZB3RV4R,
-  AMA-WJV4IZNEEY, AMA-KUOCRA4DZE, AMA-TCJKJFWKP4, AMA-L24W32Z5ST, AMA-OPTDMZFFAY, AMA-OEBX36DSYT, AMA-D6VKLWYY3V,
-  AMA-RM4C6GRPPG, AMA-3ER5BWHQAW, AMA-ACOQKDDVSS, AMA-KJJR3NAMZW, AMA-HUA5KHDJT2, AMA-JNXMEFSE2I, AMA-LTMOMOOOAM,
-  AMA-CIS2YTXGKI, AMA-QTFSPLPHAJ, AMA-FXI4M6CDBI, AMA-NRHCQDEVPQ, AMA-4LUEOJT6BN, AMA-IJDKL7TBUC, AMA-D2O7XZ7CU4,
-  AMA-ZTTNPJVJ3B, AMA-SGMILAYXQO, AMA-3W2YNHUW7Y, AMA-UGPV2KT7Y3, AMA-P7FRJ67JVC,
+  AMA-Y24YXK7I27, AMA-SPGWHRV76C, AMA-YBHNAMZ2GI, AMA-WK4JR4EB2O, AMA-FX2LF53N7M, AMA-5MJQIGUGFW,
 ]
+# Parked second batch (owner, 2026-12-22: "then we'll do the remainder if that goes well"): the other walk-in sites
+# within 250 km in rank order, then seven beyond (Ravenswood, Charters Towers). Their triage and captures are kept;
+# to run them, move these ids into `sites`.
+#   AMA-EEIMFBHLMU, AMA-6O22RCRYJS, AMA-AZXMFXOVWQ, AMA-FCULP2CWDL, AMA-237YMRB3XB, AMA-D5ELFT2TNA, AMA-MXOU7EQJ2H,
+#   AMA-ARFZB3RV4R, AMA-WJV4IZNEEY, AMA-KUOCRA4DZE, AMA-TCJKJFWKP4, AMA-L24W32Z5ST, AMA-OPTDMZFFAY, AMA-OEBX36DSYT,
+#   AMA-D6VKLWYY3V, AMA-RM4C6GRPPG, AMA-3ER5BWHQAW, AMA-ACOQKDDVSS, AMA-KJJR3NAMZW, AMA-HUA5KHDJT2, AMA-JNXMEFSE2I,
+#   AMA-LTMOMOOOAM, AMA-CIS2YTXGKI, AMA-QTFSPLPHAJ, AMA-FXI4M6CDBI, AMA-NRHCQDEVPQ, AMA-4LUEOJT6BN, AMA-IJDKL7TBUC,
+#   AMA-D2O7XZ7CU4, AMA-ZTTNPJVJ3B, AMA-SGMILAYXQO, AMA-3W2YNHUW7Y, AMA-UGPV2KT7Y3, AMA-P7FRJ67JVC,
 estimate_usd_per_site: 1.50     # about 250k input and 25k output tokens a site at Sonnet prices; recorded in COSTS.md
 stages:
   - id: triage
@@ -30,8 +33,10 @@ stages:
     facets: [dossier/surface_reading]
   - id: read
     facets: [dossier/document_digest]
-  - id: access  # walk-in access and the state of the workings, before the costly plans: a failing site is set aside
-    facets: [dossier/underground_access]
+  - id: access  # the recorded openings (published) and the private access assessment, before the costly plans
+    facets: [dossier/recorded_openings, dossier/access_assessment]
+  - id: private  # the private assessment to the ops bucket only (owner's summary); never published, never on a page
+    private: {from: dossier/access_assessment, path: dossier/private/access_assessment.parquet}
   - id: plans
     facets: [dossier/plan_digitise]
   - id: synthesis
