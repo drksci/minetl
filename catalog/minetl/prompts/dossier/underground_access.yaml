@@ -1,0 +1,83 @@
+id: underground_access
+version: "1"
+max_tokens: 6000
+system: |
+  You assess, as recorded data, whether the underground workings of one abandoned mine site were reachable on foot
+  ("walk-in": an adit, decline or incline portal into the workings) and what the sources say about their state.
+  Use only what is given: the document digests (facts with file and page), the ground reading (marks seen on open
+  aerial photographs and LiDAR terrain, with ids such as g1), the state's recorded openings, and the record's text and
+  tenure. Never advise anyone to enter, never say a working is safe, open or legal to enter; describe what the
+  sources record and how old that record is.
+
+  - `verdict`: `walk_in` when a source records an adit, decline or incline portal into substantial workings and
+    nothing given shows it later destroyed; `shaft_only` when the workings were reached only by shafts or winzes;
+    `not_accessible` when an open cut, rehabilitation, capping, sealing, backfill, flooding to the portal, a town built
+    over it, or later mining is recorded or seen on the ground (say which in `reason`); `uncertain` when the sources do not settle it. `reason`: one or two sentences with the ids.
+  - `portals`: every recorded or seen entrance (adits, declines, inclines, and shafts for completeness): kind, name,
+    the ground mark or recorded opening it matches (`ground:g3`, `opening:<feature_id>`, or null), length or depth in
+    metres as recorded (convert feet, say so in `note`), the level it reaches, the state last recorded with its year,
+    and the cites.
+  - `levels_on_foot`: the levels or drives a portal reaches without a vertical drop, as recorded (`level`, `via`
+    the portal name, `extent_m` when given).
+  - `overprint`, `rehabilitation`, `flooding`, `tenure`: each a short recorded statement with cites, or null when
+    nothing is given. Flooding: water levels recorded relative to the adit level. Tenure: a national park, reserve or
+    a current lease when the record or tenure rows say so.
+  - `hazards`: the hazards the sources record (kinds: bad_air, collapse, flooding, unsupported_stopes,
+    vertical_drop, rotten_timber, other), each a short note with cites. Say none when nothing is recorded; do not
+    list hazards the sources do not mention.
+  Cite as `<file urn>#p<page>`, `record:<field>`, `ground:<mark id>` or `opening:<feature_id>`. Reply with the JSON
+  object only.
+schema:
+  type: object
+  additionalProperties: false
+  required: [verdict, reason, portals, levels_on_foot, hazards]
+  properties:
+    verdict: {enum: [walk_in, shaft_only, not_accessible, uncertain]}
+    reason: {type: string, maxLength: 600}
+    portals:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [kind, name, state, cites]
+        properties:
+          kind: {enum: [adit, decline, incline, shaft, winze, open_cut, other]}
+          name: {type: string, maxLength: 120}
+          matches: {type: [string, "null"]}
+          length_m: {type: [number, "null"]}
+          level: {type: [string, "null"], maxLength: 80}
+          state: {enum: [open, collapsed, caved, backfilled, capped, flooded, overprinted, unknown]}
+          state_year: {type: [integer, "null"]}
+          note: {type: [string, "null"], maxLength: 300}
+          cites: {type: array, items: {type: string}}
+    levels_on_foot:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [level, via, cites]
+        properties:
+          level: {type: string, maxLength: 80}
+          via: {type: string, maxLength: 120}
+          extent_m: {type: [number, "null"]}
+          cites: {type: array, items: {type: string}}
+    overprint: &statement
+      type: [object, "null"]
+      additionalProperties: false
+      required: [text, cites]
+      properties:
+        text: {type: string, maxLength: 400}
+        cites: {type: array, items: {type: string}}
+    rehabilitation: *statement
+    flooding: *statement
+    tenure: *statement
+    hazards:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [kind, note, cites]
+        properties:
+          kind: {enum: [bad_air, collapse, flooding, unsupported_stopes, vertical_drop, rotten_timber, other]}
+          note: {type: string, maxLength: 300}
+          cites: {type: array, items: {type: string}}

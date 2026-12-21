@@ -1,0 +1,34 @@
+# Access underground, as recorded data: whether the workings were reached on foot (adit, decline or incline portals),
+# what reached each level, and what the sources and the ground say of their state (overprint, rehabilitation,
+# flooding, tenure, hazards). Read before the plans, so a site whose walk-in workings are gone can be set aside
+# before the costly reading. Never advice: the dossier's fixed notice stands over it.
+id: underground_access
+group: dossier
+version: "1"
+title: Access underground (portals, levels on foot, state and hazards) from documents and the ground
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: prompt, catalogue: minetl/prompts/dossier/underground_access.yaml}
+  - {name: digest, facet: dossier/document_digest}
+  - {name: surface, facet: dossier/surface_reading}
+  - {name: openings, source: au_qld_mineopenings}
+  - {name: text, source: au_qld_minocc_db, part: text}
+  - {name: tenure, source: au_qld_minocc_db, part: tenure}
+depends_on: [dossier/document_digest, dossier/surface_reading]
+executors:
+  - kind: infer
+    name: work_item
+    params:
+      prompt: prompt
+      site_columns: [site_id, name, status, depth_m, length_m, primary_commodity_code, size_class, lon, lat]
+      context:
+        digests: {binding: digest, columns: [item_id, payload]}
+        ground: {binding: surface, columns: [payload]}
+        record_openings: {binding: openings, match: {minocc_id: site_key}, columns: [feature_type, feature_id, mine_name, rem_status, direction, geometry]}
+        record_text: {binding: text, match: {SITE_NO: site_key}, columns: ["Type of Text", TEXT]}
+        record_tenure: {binding: tenure, match: {SITE_NO: site_key}}
+outputs:
+  table: dossier_underground_access
+  key: [site_id, item_id]
+  columns_from: dossier_section
+budget: {level: model}

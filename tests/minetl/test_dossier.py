@@ -349,6 +349,7 @@ def test_the_dossier_document_validates_and_leaves_out_experimental_readings() -
                     "surface": "surface",
                     "workings": "workings",
                     "history": "history",
+                    "underground": "underground",
                 },
                 record=["tenure"],
                 notice="n",
@@ -380,6 +381,23 @@ def test_the_dossier_document_validates_and_leaves_out_experimental_readings() -
                 "surface": section({"experimental": True, "annotations": []}),
                 "workings": workings,
                 "history": empty,
+                "underground": section(
+                    {
+                        "verdict": "walk_in",
+                        "reason": "r",
+                        "levels_on_foot": [],
+                        "hazards": [],
+                        "portals": [
+                            {
+                                "kind": "adit",
+                                "name": "No. 1 adit",
+                                "length_m": 180,
+                                "state": "unknown",
+                                "cites": ["urn:minetl:document:gsq/cr015690/1#p3"],
+                            }
+                        ],
+                    }  # fmt: skip
+                ),
                 "tenure": pa.Table.from_pydict({"SITE_NO": [37000], "TENURE": ["ML 3845"]}),
             },
         )
@@ -397,6 +415,8 @@ def test_the_dossier_document_validates_and_leaves_out_experimental_readings() -
     assert docs["items"][0] | {"year": 1986, "pages_fetched": 12, "kept": True} == docs["items"][0]
     assert docs["reasoning"] is not None and doc["method"]["steps"], "every model-read section and the whole say how"
     assert "figures" in types
+    under = next(s for s in doc["sections"] if s["type"] == "underground")
+    assert under["verdict"] == "walk_in" and under["portals"][0]["length_m"] == 180 and under["notice"] == "n"
 
 
 def test_plan_sheet_is_semantic_unstyled_and_deterministic() -> None:
