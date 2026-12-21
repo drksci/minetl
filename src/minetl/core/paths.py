@@ -11,6 +11,10 @@ README = "README.md"
 CHANGELOG = "CHANGELOG.md"
 STATUS = "manifest/status.json"  # in the registry; the file the Worker reads for the status page
 CURRENT = "editions/current.json"  # in the registry; moves last
+# The last scheduled run, on its own branch of the registry: a commit there moves neither `main` (so no pointer) nor
+# anything an edition publish lists or deletes.
+JOBS_STATUS_BRANCH = "status"
+JOBS_STATUS = "status/jobs.json"
 
 
 def card_path(urn: Urn) -> str:
@@ -72,6 +76,16 @@ REQUESTS_PREFIX = "requests/"
 REQUESTS_INDEX = "index/requests.parquet"
 LEDGER_PREFIX = "ledger/"
 TRACES_PREFIX = "traces/"
+
+
+def job_last(job: str) -> str:
+    """The record of a scheduled job's latest run, in ops."""
+    return f"jobs/{job}/last.json"
+
+
+def job_failure(job: str, stamp: str) -> str:
+    """The record of one failed run, with the end of its log, in ops."""
+    return f"jobs/{job}/failures/{stamp}.json"
 
 
 def fetched_path(urn: Urn) -> str:

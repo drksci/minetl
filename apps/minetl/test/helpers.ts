@@ -22,7 +22,7 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 
 /** A fake Hub: per repository a head commit and files per commit. `down` answers 503; `limited` answers 429. */
 export interface HubState {
-  heads: Record<string, string>
+  heads: Record<string, string> // "<repo>" -> head of main, "<repo>#<branch>" -> head of another branch
   files: Record<string, Record<string, unknown>> // "<repo>@<sha>" -> path -> JSON body or string
   down?: boolean
   limited?: boolean
@@ -34,8 +34,8 @@ export function fakeHub(state: HubState) {
     calls.push(url)
     if (state.down) return new Response('x', { status: 503 })
     if (state.limited) return new Response('x', { status: 429, headers: { 'retry-after': '30' } })
-    let m = /^https:\/\/huggingface\.co\/api\/datasets\/(.+)\/revision\/main$/.exec(url)
-    if (m) { const h = state.heads[m[1] as string]; return h ? json({ sha: h }) : new Response('no', { status: 404 }) }
+    let m = /^https:\/\/huggingface\.co\/api\/datasets\/(.+)\/revision\/([^/]+)$/.exec(url)
+    if (m) { const h = state.heads[m[2] === 'main' ? m[1] as string : `${m[1]}#${m[2]}`]; return h ? json({ sha: h }) : new Response('no', { status: 404 }) }
     m = /^https:\/\/huggingface\.co\/datasets\/(.+?\/[^/]+)\/resolve\/([0-9a-f]{40})\/(.+)$/.exec(url)
     if (m) {
       const body = state.files[`${m[1]}@${m[2]}`]?.[decodeURIComponent(m[3] as string).split('/').map(decodeURIComponent).join('/')]
