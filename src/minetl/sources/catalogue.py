@@ -35,9 +35,11 @@ class SourceEntry(BaseModel):
     country: str
     cadence: str = "weekly"  # weekly or monthly
     native_id: str
+    native_id_scope: str = "table"  # `source`: the key is unique across every layer; else within its layer
     priority: int = 100  # lower outranks when two sources state the same site
     page_size: int = 2000
     crs: str | None = None  # "EPSG:4283"
+    mapping: str | None = None  # the stem of `catalog/mappings/<stem>.yaml` that expresses the source's rows
     product: str | None = None  # `hub_staged`: the staged product the layers are filed under
     tables: tuple[str, ...] = ()  # the layers of a multi-layer source; empty for a source of one table, `data`
     pins: dict[str, LayerPin] = {}  # `hub_staged`: layer -> the hashes of its two staged files
@@ -47,6 +49,12 @@ class SourceEntry(BaseModel):
     min_in_bbox: float = 0.99
     count_mismatch_reason: str | None = None
     entry_sha256: str = ""
+
+    @property
+    def mapping_tables(self) -> dict[str, str]:
+        """Each of the source's tables to the mapping's table of the same rows: its layer id (the URL's last part)."""
+        layer = self.url.rstrip("/").rsplit("/", 1)[-1]
+        return {t: (t if self.tables else layer) for t in self.table_names}
 
     @property
     def table_names(self) -> tuple[str, ...]:

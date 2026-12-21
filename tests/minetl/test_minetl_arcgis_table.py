@@ -95,3 +95,30 @@ def test_a_polyline_layer_is_not_supported_yet() -> None:
     raw["geometryType"] = "esriGeometryPolyline"
     with pytest.raises(ChangedShapeError):
         build_table(LayerInfo.parse(json.dumps(raw).encode(), None), [page([])])
+
+
+def test_esri_rings_become_polygons_with_holes_by_their_winding() -> None:
+    from shapely import wkb
+
+    from minetl.sources.arcgis_table import polygon_wkb
+
+    shell = [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]]  # clockwise: a shell
+    hole = [[2, 2], [4, 2], [4, 4], [2, 4], [2, 2]]  # counter-clockwise: a hole
+    other = [[20, 0], [20, 5], [25, 5], [25, 0], [20, 0]]
+    one = wkb.loads(polygon_wkb([shell, hole]))
+    assert one.geom_type == "Polygon" and one.area == 96 and len(one.interiors) == 1
+    two = wkb.loads(polygon_wkb([shell, other, hole]))
+    assert two.geom_type == "MultiPolygon" and two.area == 96 + 25
+    assert polygon_wkb([]) is None and polygon_wkb(None) is None
+
+
+def test_a_polygon_layer_keeps_its_geometry_as_wkb_and_a_blob_as_bytes() -> None:
+    raw = copy.deepcopy(recorded_layer())
+    raw["geometryType"] = "esriGeometryPolygon"
+    raw["fields"].append({"name": "note", "type": "esriFieldTypeBlob"})
+    info = LayerInfo.parse(json.dumps(raw).encode(), None)
+    ring = [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]
+    feature = {"attributes": {"objectid": 1, "note": "aGk="}, "geometry": {"rings": [ring]}}
+    table = build_table(info, [json.dumps({"features": [feature]}).encode()])
+    assert table["geometry_wkb"][0].as_py() is not None and table["note"][0].as_py() == b"hi"
+    assert "geometry_x" not in table.column_names

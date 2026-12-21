@@ -107,3 +107,19 @@ def stage_evidence(
             raise ChangedShapeError(f"{source_id} is a {entry.kind} source, not hub_staged")
         fetched = acquire(out, entry.product, entry.pins, hub)
         typer.echo(f"{source_id}: {len(entry.pins)} layers pinned, {fetched} files staged")
+
+
+@app.command("harmonise-features")
+def harmonise_features_command(
+    sources: Annotated[list[str], typer.Argument(help="Feature source ids, e.g. au_qld_am.")],
+    out: Annotated[Path, typer.Option(help="Local root holding source/ (and registry/ for site links).")] = Path(
+        ".minetl"
+    ),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+) -> None:
+    """Express feature sources through their mappings and link them. Publishes nothing."""
+    from minetl.jobs.features import run_features
+
+    for r in run_features(out, catalog, sources):
+        links = ", ".join(f"{k}={n}" for k, n in sorted(r.links.items())) or "none"
+        typer.echo(f"{r.source_id}: rows={r.rows} links[{links}] drift={sum(r.drift.values())} wrote={r.written}")

@@ -38,12 +38,12 @@ templates:
     columns:
       objectid: {exclude: {reason: system_id}}
       ftr_sub: {map: working_type, crosswalk: feature_subtype}
-      program_site_id: {relate: {kind: place, namespace: au_qld_am_program, key: "{program_site_id}", relation: working_place}}
+      program_site_id: {relate: {kind: place, namespace: au_qld_am_program, key: "{program_site_id}", relation: working_place, link_rule: ref, link_level: group}}
       ams_id: {key: native_id}
       pr_method: {map: rehabilitation_method, term: {source_coded: true, fold_case: true}}
       ftr_rehab: {map: remediation_status, crosswalk: remediation}
       rehab_yr: {map: rehabilitation_year, period: {precision: year}, note: "0 means not recorded (zero_is_null)"}
-      minocc_id: {relate: {kind: site, namespace: au_qld_minocc, key: "{minocc_id}", relation: site_working, link_rule: ref}}
+      minocc_id: {relate: {kind: site, namespace: au_qld_minocc, key: "{minocc_id}", relation: site_working, link_rule: ref, link_level: site}}
       shape: {map: position, geometry: true, represents: OUTLINE}
 
 tables:
@@ -57,7 +57,7 @@ tables:
       feature_id: {map: working_ref, note: "the Shaft ID, e.g. 09/520; repeats on 2 pairs of distinct openings, so not a key"}
       mine_name: {map: working_name, name: {kind: preferred, lang: en}}       # 3,616 filled
       rem_status: {map: remediation_status, crosswalk: remediation}
-      minocc_id: {relate: {kind: site, namespace: au_qld_minocc, key: "{minocc_id}", relation: site_working, link_rule: ref, null_values: [0]}}
+      minocc_id: {relate: {kind: site, namespace: au_qld_minocc, key: "{minocc_id}", relation: site_working, link_rule: ref, link_level: site, null_values: [0]}}
       direction: {map: working_direction}                                     # 594 filled, free text
       commodity: {map: commodity, term: {by_name: commodity}}                 # gold 6,260; tin 1,451; coal 1,346 ...
       shape: {map: position, geometry: true, represents: COLLAR}

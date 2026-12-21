@@ -1,0 +1,4 @@
+# What a mapping's `relate` can be looked up in (sources/features.py). `site`: the register a site key belongs to, read
+# from the registry the harmonise job writes. Other targets (places, workings) are looked up in the features themselves.
+site:
+  au_qld_minocc: {file: registry/sites.parquet, column: site_key}

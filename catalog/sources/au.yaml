@@ -403,6 +403,7 @@ au_vic_shafts:
   redact_emails: true               # a free-text field names a private individual's e-mail address (SPEC section 13: no personal details)
   site_ref_source: au_vic_minsite   # `site_native_ref` is a native id of this site source (SPEC section 9)
 au_qld_mineopenings:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, mine openings
   publisher: Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development (Queensland)
   country: AU
@@ -430,6 +431,7 @@ au_qld_mineopenings:
   min_in_bbox_reason: "The service returns geometry for only 2,094 of 10,439 openings (objectid 1210 to 9554 fail with HTTP 400, found 2026-12-13). Queensland mineral occurrences (au_qld_minocc) is the primary record and holds the positions; this layer is a secondary source that enriches it, so an opening without its own position is located by its linked site through minocc_id (a derived position is a later value-model step, not stored here)."
   site_ref_source: au_qld_minocc    # `site_native_ref` is a native id of this site source (SPEC section 9)
 au_qld_am:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, features (layers 65 to 110)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
   country: AU
@@ -465,6 +467,7 @@ au_qld_am:
   licence_conditions: [attribution]
   site_ref_source: au_qld_minocc    # minocc_id
 au_qld_am_ugw:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, underground workings (layer 63)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
   country: AU
@@ -491,6 +494,7 @@ au_qld_am_ugw:
   licence_checked: 2026-12-14
   licence_conditions: [attribution]
 au_qld_am_ugo:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, underground workings outlines (layer 62)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
   country: AU
@@ -517,6 +521,7 @@ au_qld_am_ugo:
   licence_checked: 2026-12-14
   licence_conditions: [attribution]
 au_qld_am_program:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, program sites (layer 14)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
   country: AU
@@ -543,6 +548,7 @@ au_qld_am_program:
   licence_checked: 2026-12-14
   licence_conditions: [attribution]
 au_qld_abandonedmines:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, survey layers and urban remediation areas (layers 25, 44, 60)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
   country: AU
