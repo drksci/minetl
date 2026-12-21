@@ -52,6 +52,7 @@ from minetl.policy.gate import RedistributeGate
 from minetl.publish.blobs import HubResults
 from minetl.publish.config import PublishConfig
 from minetl.publish.edition import EditionPublisher
+from minetl.publish.layout import result_table_file, table_location
 from minetl.publish.ops import lease, restore_home, save_home
 from minetl.publish.ports import Repository
 from minetl.publish.results import materialise
@@ -253,7 +254,8 @@ def tables_of(
     `source/<id>/<table>.parquet`         -> `sources/<path>/source/<table>`    (a database's tables)
     `harmonised/<id>/statements.parquet`  -> `sources/<path>/harmonised`
     `registry/<name>.parquet`, `ids/<name>.parquet` -> `registry/<name>`, built from every configured source
-    `derived/<group>/<facet>/<table>.parquet` -> `derived/<group>/<facet>`, for each planned facet that wrote one
+    `derived/<group>/<facet>/<table>.parquet` -> `derived/<group>/<facet>`, for each planned facet that wrote one,
+    and for each request-result table of `results.publish` that was materialised (it rests on every published source)
     """
     out: list[TableInput] = []
     ids = tuple(config.sources)
@@ -320,6 +322,11 @@ def tables_of(
         if file.is_file():
             name = f"{_slug(spec.group)}/{_slug(spec.id)}"
             add(f"derived/{name}", f"facets/{name}", file, plan.sources_of(fid, ids))  # pyright: ignore[reportOptionalMemberAccess]
+    for table in config.results.publish if config.results else ():
+        urn = Urn.parse(f"urn:minetl:table:{table}")
+        file = home / result_table_file(urn)
+        if file.is_file():
+            add(table, table_location(urn).folder, file, ids)
     return out
 
 

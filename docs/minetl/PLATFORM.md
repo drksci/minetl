@@ -266,7 +266,11 @@ excludes `results/`, and the blob store is no edition dataset, so no edition pub
 The weekly Job declares the tables to read in `results:` of `catalog/minetl/publish.yaml`. Before the facets stage it reads
 every manifest of each table, keeps the newest row of each `site_id` across requests (by `created_at`), and writes the
 merge at the table's root path in its home, where the facet reads it as an optional input. The run notes say how many sites
-came from how many requests. Request outputs are never in an edition's tables until a facet that reads them runs.
+came from how many requests. Request outputs reach an edition's tables through a facet that reads them, or, for a table
+also listed in `results.publish`, as themselves: the Job publishes the merged file as `urn:minetl:table:<table>` in
+`drksci/minetl-derived`, resting on every published source, and publishes nothing for it while no request has output.
+Today that is `derived/dossier/site-dossier` (`facets/dossier/site-dossier/`, one row a site: `site_id`, `schema`
+`minetl.site_dossier/1`, `sections`, `document` as JSON text, and the runner's stamps), which the atlas reads.
 
 ### 3.9 Usage ledger and tracing
 
