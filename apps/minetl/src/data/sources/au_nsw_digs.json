@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_nsw_digs",
+  "path": "au/nsw/digs",
+  "urn": "urn:minetl:source:au/nsw/digs",
+  "name": "NSW DIGS (Digital Imaging of Geological System)",
+  "publisher": "Geological Survey of NSW",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-NSW",
+  "admin1_name": "New South Wales",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://search.geoscience.nsw.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/nsw/digs/source",
+  "sources/au/nsw/digs/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

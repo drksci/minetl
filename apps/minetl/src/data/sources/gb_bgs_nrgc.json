@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "gb_bgs_nrgc",
+  "path": "gb/bgs/nrgc",
+  "urn": "urn:minetl:source:gb/bgs/nrgc",
+  "name": "National Geological Records Centre (reports, mining records)",
+  "publisher": "British Geological Survey",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.bgs.ac.uk/geological-data/national-geological-records-centre/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/bgs/nrgc/source",
+  "sources/gb/bgs/nrgc/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

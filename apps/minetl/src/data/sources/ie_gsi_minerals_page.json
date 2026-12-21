@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ie_gsi_minerals_page",
+  "path": "ie/gsi/minerals-page",
+  "urn": "urn:minetl:source:ie/gsi/minerals-page",
+  "name": "GSI minerals data page",
+  "publisher": "Geological Survey Ireland",
+  "country": "IE",
+  "country_name": "Ireland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://gsi.ie/data-and-maps/minerals/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ie/gsi/minerals-page/source",
+  "sources/ie/gsi/minerals-page/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

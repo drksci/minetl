@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_ak_elevation",
+  "path": "us/ak/elevation",
+  "urn": "urn:minetl:source:us/ak/elevation",
+  "name": "Alaska elevation data portal (Alaska Mapping Executive Committee)",
+  "publisher": "Alaska Division of Geological and Geophysical Surveys",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-AK",
+  "admin1_name": "US-AK",
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://elevation.alaska.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ak/elevation/source",
+  "sources/us/ak/elevation/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

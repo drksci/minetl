@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_usgs_mcs",
+  "path": "xx/usgs/mcs",
+  "urn": "urn:minetl:source:xx/usgs/mcs",
+  "name": "USGS Mineral Commodity Summaries",
+  "publisher": "US Geological Survey",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries",
+  "cadence": "annual",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/usgs/mcs/source",
+  "sources/xx/usgs/mcs/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ar_segemar_geoservices",
+  "path": "ar/segemar/geoservices",
+  "urn": "urn:minetl:source:ar/segemar/geoservices",
+  "name": "SEGEMAR WMS/WFS services",
+  "publisher": "SEGEMAR",
+  "country": "AR",
+  "country_name": "Argentina",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "ogc_api",
+  "url": "https://sigam.segemar.gov.ar/geoserver/web/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ar/segemar/geoservices/source",
+  "sources/ar/segemar/geoservices/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

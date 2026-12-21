@@ -1,0 +1,14 @@
+{
+ "id": "sources/gb/cornish/mining/source",
+ "urn": "urn:minetl:table:sources/gb/cornish/mining/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "gb_cornish_mining",
+ "title": "Cornwall and West Devon Mining Landscape WHS: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

@@ -1,0 +1,83 @@
+{
+ "id": "legal_category",
+ "urn_id": "legal-category",
+ "label": "Legal category",
+ "description": "The category a register gives a working or site under its country's law; not its physical state",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "OPERATED_WORKING",
+   "label": "Operated working",
+   "description": "A working in use by an operator",
+   "group": null,
+   "extra": {
+    "labels": {
+     "en": "Operated working",
+     "cs": "Důlní dílo provozované"
+    }
+   }
+  },
+  {
+   "code": "ABANDONED_WORKING",
+   "label": "Abandoned working",
+   "description": "Abandoned, with an operator, legal successor or the state liable for it",
+   "group": null,
+   "extra": {
+    "labels": {
+     "en": "Abandoned working (successor liable)",
+     "cs": "Opuštěné důlní dílo"
+    }
+   }
+  },
+  {
+   "code": "ABANDONED_EXPLORATION_WORKING",
+   "label": "Abandoned exploration working",
+   "description": "Abandoned working made for exploration",
+   "group": null,
+   "extra": {
+    "labels": {
+     "en": "Abandoned exploration working",
+     "cs": "Opuštěné průzkumné důlní dílo"
+    }
+   }
+  },
+  {
+   "code": "OLD_WORKING",
+   "label": "Old working",
+   "description": "A working whose owner or legal successor does not exist or is not known",
+   "group": null,
+   "extra": {
+    "labels": {
+     "en": "Old working (no known owner)",
+     "cs": "Staré důlní dílo"
+    }
+   }
+  },
+  {
+   "code": "NOT_A_WORKING",
+   "label": "Not a working",
+   "description": "Registered, then found not to be a mine working; kept, excluded from default views",
+   "group": null,
+   "extra": {
+    "labels": {
+     "en": "Not a mine working",
+     "cs": "Není důlní dílo"
+    }
+   }
+  },
+  {
+   "code": "UNDETERMINED",
+   "label": "Undetermined",
+   "description": "The register has not determined the category",
+   "group": null,
+   "extra": {
+    "labels": {
+     "en": "Undetermined",
+     "cs": "Neurčeno"
+    }
+   }
+  }
+ ],
+ "used_by": []
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "at_gba_main",
+  "path": "at/gba/main",
+  "urn": "urn:minetl:source:at/gba/main",
+  "name": "Geologische Bundesanstalt (Austria)",
+  "publisher": "GBA",
+  "country": "AT",
+  "country_name": "Austria",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.geologie.ac.at/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/at/gba/main/source",
+  "sources/at/gba/main/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

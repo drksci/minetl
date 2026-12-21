@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_nt_gemis",
+  "path": "au/nt/gemis",
+  "urn": "urn:minetl:source:au/nt/gemis",
+  "name": "NT GEMIS (Geoscience Exploration and Mining Information System)",
+  "publisher": "Northern Territory Geological Survey",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-NT",
+  "admin1_name": "Northern Territory",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://geoscience.nt.gov.au/gemis/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/nt/gemis/source",
+  "sources/au/nt/gemis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

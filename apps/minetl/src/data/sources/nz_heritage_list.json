@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "nz_heritage_list",
+  "path": "nz/heritage/list",
+  "urn": "urn:minetl:source:nz/heritage/list",
+  "name": "Heritage New Zealand List",
+  "publisher": "Heritage New Zealand Pouhere Taonga",
+  "country": "NZ",
+  "country_name": "New Zealand",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.heritage.org.nz/the-list",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/nz/heritage/list/source",
+  "sources/nz/heritage/list/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

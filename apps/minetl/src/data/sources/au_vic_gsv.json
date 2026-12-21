@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_vic_gsv",
+  "path": "au/vic/gsv",
+  "urn": "urn:minetl:source:au/vic/gsv",
+  "name": "Geological Survey of Victoria catalogue",
+  "publisher": "Earth Resources Victoria",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-VIC",
+  "admin1_name": "Victoria",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://gsv.vic.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/vic/gsv/source",
+  "sources/au/vic/gsv/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

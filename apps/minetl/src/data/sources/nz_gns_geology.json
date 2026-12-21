@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "nz_gns_geology",
+  "path": "nz/gns/geology",
+  "urn": "urn:minetl:source:nz/gns/geology",
+  "name": "GNS QMap / geology data",
+  "publisher": "GNS Science",
+  "country": "NZ",
+  "country_name": "New Zealand",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://data.gns.cri.nz/geology/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 (to confirm)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/nz/gns/geology/source",
+  "sources/nz/gns/geology/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

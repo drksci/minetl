@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_oh_odnr_aml",
+  "path": "us/oh/odnr-aml",
+  "urn": "urn:minetl:source:us/oh/odnr-aml",
+  "name": "Ohio abandoned mine land inventory",
+  "publisher": "Ohio Department of Natural Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-OH",
+  "admin1_name": "US-OH",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://ohiodnr.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/oh/odnr-aml/source",
+  "sources/us/oh/odnr-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

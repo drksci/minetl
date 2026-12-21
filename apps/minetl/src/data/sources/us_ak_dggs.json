@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_ak_dggs",
+  "path": "us/ak/dggs",
+  "urn": "urn:minetl:source:us/ak/dggs",
+  "name": "Alaska DGGS mineral resources and mines",
+  "publisher": "Alaska Division of Geological and Geophysical Surveys",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-AK",
+  "admin1_name": "US-AK",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://dggs.alaska.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ak/dggs/source",
+  "sources/us/ak/dggs/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

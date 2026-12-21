@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_qc_donnees",
+  "path": "ca/qc/donnees",
+  "urn": "urn:minetl:source:ca/qc/donnees",
+  "name": "Donnees Quebec: mining datasets",
+  "publisher": "Gouvernement du Quebec",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-QC",
+  "admin1_name": "CA-QC",
+  "role": "primary",
+  "protocol": "api",
+  "url": "https://www.donneesquebec.ca/recherche/dataset?q=mines",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/qc/donnees/source",
+  "sources/ca/qc/donnees/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

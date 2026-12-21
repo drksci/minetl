@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_ab_lidar",
+  "path": "ca/ab/lidar",
+  "urn": "urn:minetl:source:ca/ab/lidar",
+  "name": "Alberta Open Data (lidar / mine records)",
+  "publisher": "Government of Alberta",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-AB",
+  "admin1_name": "CA-AB",
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://open.alberta.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Alberta",
+  "licence_url": "https://open.alberta.ca/licence",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/ab/lidar/source",
+  "sources/ca/ab/lidar/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

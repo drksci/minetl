@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "co_anm_anna",
+  "path": "co/anm/anna",
+  "urn": "urn:minetl:source:co/anm/anna",
+  "name": "AnnA Mineria (mining cadastre)",
+  "publisher": "Agencia Nacional de Mineria",
+  "country": "CO",
+  "country_name": "Colombia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://annamineria.anm.gov.co/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/co/anm/anna/source",
+  "sources/co/anm/anna/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

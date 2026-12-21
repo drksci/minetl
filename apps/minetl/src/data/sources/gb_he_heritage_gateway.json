@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "gb_he_heritage_gateway",
+  "path": "gb/he/heritage-gateway",
+  "urn": "urn:minetl:source:gb/he/heritage-gateway",
+  "name": "Heritage Gateway (English HERs and NRHE)",
+  "publisher": "Historic England and partners",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.heritagegateway.org.uk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/he/heritage-gateway/source",
+  "sources/gb/he/heritage-gateway/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_qld_heritage_register",
+  "path": "au/qld/heritage-register",
+  "urn": "urn:minetl:source:au/qld/heritage-register",
+  "name": "Queensland Heritage Register",
+  "publisher": "Department of Environment, Science and Innovation",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-QLD",
+  "admin1_name": "Queensland",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://apps.des.qld.gov.au/heritage-register/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/qld/heritage-register/source",
+  "sources/au/qld/heritage-register/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

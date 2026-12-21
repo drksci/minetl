@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "in_ibm_data",
+  "path": "in/ibm/data",
+  "urn": "urn:minetl:source:in/ibm/data",
+  "name": "Indian Bureau of Mines",
+  "publisher": "Indian Bureau of Mines",
+  "country": "IN",
+  "country_name": "India",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://ibm.gov.in/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/in/ibm/data/source",
+  "sources/in/ibm/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

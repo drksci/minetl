@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "be_wallonie_geoportail",
+  "path": "be/wallonie/geoportail",
+  "urn": "urn:minetl:source:be/wallonie/geoportail",
+  "name": "Geoportail Wallonie",
+  "publisher": "Service public de Wallonie",
+  "country": "BE",
+  "country_name": "Belgium",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://geoportail.wallonie.be/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/be/wallonie/geoportail/source",
+  "sources/be/wallonie/geoportail/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

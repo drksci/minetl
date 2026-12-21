@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "gb_sg_scotland_lidar",
+  "path": "gb/sg/scotland-lidar",
+  "urn": "urn:minetl:source:gb/sg/scotland-lidar",
+  "name": "Scottish Remote Sensing Portal LiDAR",
+  "publisher": "Scottish Government / Improvement Service",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://remotesensing.gov.scot/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "OGL-UK-3.0",
+  "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/sg/scotland-lidar/source",
+  "sources/gb/sg/scotland-lidar/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

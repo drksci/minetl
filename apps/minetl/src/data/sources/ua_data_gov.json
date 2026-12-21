@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ua_data_gov",
+  "path": "ua/data/gov",
+  "urn": "urn:minetl:source:ua/data/gov",
+  "name": "data.gov.ua",
+  "publisher": "Ukrainian government",
+  "country": "UA",
+  "country_name": "Ukraine",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://data.gov.ua/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ua/data/gov/source",
+  "sources/ua/data/gov/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

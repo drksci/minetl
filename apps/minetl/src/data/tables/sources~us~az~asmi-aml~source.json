@@ -1,0 +1,14 @@
+{
+ "id": "sources/us/az/asmi-aml/source",
+ "urn": "urn:minetl:table:sources/us/az/asmi-aml/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_az_asmi_aml",
+ "title": "Arizona abandoned mine inventory: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

@@ -1,0 +1,41 @@
+{
+ "id": "exploration_status",
+ "urn_id": "exploration-status",
+ "label": "Exploration status",
+ "description": "State of exploration at a prospect, separate from the mine's operating status",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "ACTIVE",
+   "label": "Active prospect",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "INACTIVE",
+   "label": "Inactive prospect",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ABANDONED",
+   "label": "Abandoned prospect",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "site.exploration_status"
+ ]
+}

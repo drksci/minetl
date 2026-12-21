@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_or_dogami",
+  "path": "us/or/dogami",
+  "urn": "urn:minetl:source:us/or/dogami",
+  "name": "Oregon DOGAMI mineral information layer (MILO)",
+  "publisher": "Oregon Department of Geology and Mineral Industries",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-OR",
+  "admin1_name": "US-OR",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.oregongeology.org/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/or/dogami/source",
+  "sources/us/or/dogami/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "fr_brgm_geoservices",
+  "path": "fr/brgm/geoservices",
+  "urn": "urn:minetl:source:fr/brgm/geoservices",
+  "name": "BRGM geoservices (WMS/WFS)",
+  "publisher": "BRGM",
+  "country": "FR",
+  "country_name": "France",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://geoservices.brgm.fr/geologie",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Licence Ouverte 2.0 (Etalab)",
+  "licence_url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fr/brgm/geoservices/source",
+  "sources/fr/brgm/geoservices/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

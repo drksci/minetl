@@ -1,0 +1,14 @@
+{
+ "id": "sources/gb/mra/abandoned-mines-catalogue/source",
+ "urn": "urn:minetl:table:sources/gb/mra/abandoned-mines-catalogue/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "gb_mra_abandoned_mines_catalogue",
+ "title": "Abandoned Mines Catalogue (index of abandonment plans): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

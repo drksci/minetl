@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "kr_kigam_data",
+  "path": "kr/kigam/data",
+  "urn": "urn:minetl:source:kr/kigam/data",
+  "name": "KIGAM geoscience data",
+  "publisher": "Korea Institute of Geoscience and Mineral Resources",
+  "country": "KR",
+  "country_name": "South Korea",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.kigam.re.kr/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/kr/kigam/data/source",
+  "sources/kr/kigam/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

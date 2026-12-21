@@ -1,5 +1,7 @@
-# Countries the atlas covers. Adding a country = an entry here, a file in catalog/sources/,
-# and mappings. Nothing in src/ama may assume a particular country.
+# Countries the catalogue covers, by ISO 3166-1 alpha-2 code (XX: sources that cover the world). `name` is the
+# English short name (CLDR), used on pages and in page slugs (IDENTIFIERS.md section 3), so it does not change once a
+# source of the country is published. Adding a country = an entry here and a file in catalog/sources/.
+# Nothing in src/minetl may assume a particular country.
 AU:
   name: Australia
   bbox: [96.0, -55.0, 168.0, -8.0]   # lon_min, lat_min, lon_max, lat_max; a sanity check, not a border
@@ -13,3 +15,159 @@ AU:
     AU-TAS: Tasmania
     AU-VIC: Victoria
     AU-WA: Western Australia
+AR:
+  name: Argentina
+AT:
+  name: Austria
+BE:
+  name: Belgium
+BG:
+  name: Bulgaria
+BO:
+  name: Bolivia
+BR:
+  name: Brazil
+BW:
+  name: Botswana
+CA:
+  name: Canada
+CD:
+  name: DR Congo
+CH:
+  name: Switzerland
+CL:
+  name: Chile
+CN:
+  name: China
+CO:
+  name: Colombia
+CZ:
+  name: Czechia
+DE:
+  name: Germany
+DK:
+  name: Denmark
+DO:
+  name: Dominican Republic
+EC:
+  name: Ecuador
+EE:
+  name: Estonia
+ES:
+  name: Spain
+EU:
+  name: European Union
+FI:
+  name: Finland
+FJ:
+  name: Fiji
+FR:
+  name: France
+GB:
+  name: United Kingdom
+GH:
+  name: Ghana
+GL:
+  name: Greenland
+GR:
+  name: Greece
+GY:
+  name: Guyana
+HU:
+  name: Hungary
+ID:
+  name: Indonesia
+IE:
+  name: Ireland
+IL:
+  name: Israel
+IN:
+  name: India
+IT:
+  name: Italy
+JM:
+  name: Jamaica
+JP:
+  name: Japan
+KE:
+  name: Kenya
+KG:
+  name: Kyrgyzstan
+KR:
+  name: South Korea
+KZ:
+  name: Kazakhstan
+LK:
+  name: Sri Lanka
+LT:
+  name: Lithuania
+LV:
+  name: Latvia
+MA:
+  name: Morocco
+ML:
+  name: Mali
+MN:
+  name: Mongolia
+MX:
+  name: Mexico
+MY:
+  name: Malaysia
+MZ:
+  name: Mozambique
+NA:
+  name: Namibia
+NG:
+  name: Nigeria
+NL:
+  name: Netherlands
+"NO":  # quoted: YAML 1.1 reads a bare NO as false
+  name: Norway
+NZ:
+  name: New Zealand
+PA:
+  name: Panama
+PE:
+  name: Peru
+PG:
+  name: Papua New Guinea
+PH:
+  name: Philippines
+PK:
+  name: Pakistan
+PL:
+  name: Poland
+PT:
+  name: Portugal
+RO:
+  name: Romania
+RS:
+  name: Serbia
+SA:
+  name: Saudi Arabia
+SE:
+  name: Sweden
+SK:
+  name: Slovakia
+TH:
+  name: Thailand
+TR:
+  name: Türkiye
+TZ:
+  name: Tanzania
+UA:
+  name: Ukraine
+US:
+  name: United States
+VE:
+  name: Venezuela
+VN:
+  name: Vietnam
+XX:
+  name: Global
+ZA:
+  name: South Africa
+ZM:
+  name: Zambia
+ZW:
+  name: Zimbabwe

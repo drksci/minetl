@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "bw_dgs_mineral_occurrences",
+  "path": "bw/dgs/mineral-occurrences",
+  "urn": "urn:minetl:source:bw/dgs/mineral-occurrences",
+  "name": "Botswana Department of Geological Survey mineral occurrences",
+  "publisher": "Department of Geological Survey",
+  "country": "BW",
+  "country_name": "Botswana",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.gov.bw/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/bw/dgs/mineral-occurrences/source",
+  "sources/bw/dgs/mineral-occurrences/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

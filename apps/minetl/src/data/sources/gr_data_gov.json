@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "gr_data_gov",
+  "path": "gr/data/gov",
+  "urn": "urn:minetl:source:gr/data/gov",
+  "name": "data.gov.gr",
+  "publisher": "Greek government",
+  "country": "GR",
+  "country_name": "Greece",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://data.gov.gr/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gr/data/gov/source",
+  "sources/gr/data/gov/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

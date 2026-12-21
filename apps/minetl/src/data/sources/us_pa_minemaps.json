@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_pa_minemaps",
+  "path": "us/pa/minemaps",
+  "urn": "urn:minetl:source:us/pa/minemaps",
+  "name": "Pennsylvania mine map atlas",
+  "publisher": "Pennsylvania DEP",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-PA",
+  "admin1_name": "US-PA",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.pa.gov/agencies/dep",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/pa/minemaps/source",
+  "sources/us/pa/minemaps/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_usgs_earthexplorer",
+  "path": "us/usgs/earthexplorer",
+  "urn": "urn:minetl:source:us/usgs/earthexplorer",
+  "name": "USGS EarthExplorer historical aerial photography",
+  "publisher": "U.S. Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://earthexplorer.usgs.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/usgs/earthexplorer/source",
+  "sources/us/usgs/earthexplorer/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

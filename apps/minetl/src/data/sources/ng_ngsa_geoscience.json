@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ng_ngsa_geoscience",
+  "path": "ng/ngsa/geoscience",
+  "urn": "urn:minetl:source:ng/ngsa/geoscience",
+  "name": "Nigerian Geological Survey Agency",
+  "publisher": "Nigerian Geological Survey Agency",
+  "country": "NG",
+  "country_name": "Nigeria",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://ngsa.gov.ng/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ng/ngsa/geoscience/source",
+  "sources/ng/ngsa/geoscience/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_mt_mbmg_abandoned",
+  "path": "us/mt/mbmg-abandoned",
+  "urn": "urn:minetl:source:us/mt/mbmg-abandoned",
+  "name": "Montana Abandoned and Inactive Mines Scoring System data",
+  "publisher": "Montana Bureau of Mines and Geology",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-MT",
+  "admin1_name": "US-MT",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mbmg.mtech.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/mt/mbmg-abandoned/source",
+  "sources/us/mt/mbmg-abandoned/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

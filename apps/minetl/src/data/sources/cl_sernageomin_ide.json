@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cl_sernageomin_ide",
+  "path": "cl/sernageomin/ide",
+  "urn": "urn:minetl:source:cl/sernageomin/ide",
+  "name": "Sernageomin geoportal / IDE Chile",
+  "publisher": "SERNAGEOMIN",
+  "country": "CL",
+  "country_name": "Chile",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://geoportal.sernageomin.cl/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cl/sernageomin/ide/source",
+  "sources/cl/sernageomin/ide/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

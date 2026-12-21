@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "in_gsi_bhukosh",
+  "path": "in/gsi/bhukosh",
+  "urn": "urn:minetl:source:in/gsi/bhukosh",
+  "name": "Bhukosh GSI geoscientific data portal",
+  "publisher": "Geological Survey of India",
+  "country": "IN",
+  "country_name": "India",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://bhukosh.gsi.gov.in/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "GSI Data Dissemination Policy 2019 (Annexure III licence)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/in/gsi/bhukosh/source",
+  "sources/in/gsi/bhukosh/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

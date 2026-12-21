@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_id_igs",
+  "path": "us/id/igs",
+  "urn": "urn:minetl:source:us/id/igs",
+  "name": "Idaho Geological Survey mineral data",
+  "publisher": "Idaho Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-ID",
+  "admin1_name": "US-ID",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.idahogeology.org/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/id/igs/source",
+  "sources/us/id/igs/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "no_ngu_minerals_page",
+  "path": "no/ngu/minerals-page",
+  "urn": "urn:minetl:source:no/ngu/minerals-page",
+  "name": "NGU maps and data for the mineral industry",
+  "publisher": "NGU",
+  "country": "NO",
+  "country_name": "Norway",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.ngu.no/en/maps-and-data-mineral-industry",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "NLOD-2.0",
+  "licence_url": "https://data.norge.no/nlod/en/2.0",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/no/ngu/minerals-page/source",
+  "sources/no/ngu/minerals-page/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

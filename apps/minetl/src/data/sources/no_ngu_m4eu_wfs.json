@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "no_ngu_m4eu_wfs",
+  "path": "no/ngu/m4eu-wfs",
+  "urn": "urn:minetl:source:no/ngu/m4eu-wfs",
+  "name": "NGU INSPIRE Mineral Resources WFS",
+  "publisher": "Geological Survey of Norway",
+  "country": "NO",
+  "country_name": "Norway",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "wfs",
+  "url": "https://geo.ngu.no/m4eu/services?SERVICE=WFS&Request=GetCapabilities",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "NLOD-2.0",
+  "licence_url": "https://data.norge.no/nlod/en/2.0",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/no/ngu/m4eu-wfs/source",
+  "sources/no/ngu/m4eu-wfs/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

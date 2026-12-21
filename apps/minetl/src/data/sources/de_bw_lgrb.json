@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_bw_lgrb",
+  "path": "de/bw/lgrb",
+  "urn": "urn:minetl:source:de/bw/lgrb",
+  "name": "LGRB Baden-Wuerttemberg (geology, raw materials, Altbergbau)",
+  "publisher": "Landesamt fuer Geologie, Rohstoffe und Bergbau",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-BW",
+  "admin1_name": "DE-BW",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://lgrb-bw.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/bw/lgrb/source",
+  "sources/de/bw/lgrb/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

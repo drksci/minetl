@@ -1,0 +1,67 @@
+{
+ "id": "remediation_status",
+ "urn_id": "remediation-status",
+ "label": "Remediation status",
+ "description": "Remediation of a working or site. `compat` is the value in the gold features table (schema.REMEDIATION_STATUS)",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "REMEDIATED",
+   "label": "Remediated",
+   "description": null,
+   "group": null,
+   "extra": {
+    "compat": "REMEDIATED"
+   }
+  },
+  {
+   "code": "PARTLY_REMEDIATED",
+   "label": "Partly remediated",
+   "description": null,
+   "group": null,
+   "extra": {
+    "compat": "REMEDIATED"
+   }
+  },
+  {
+   "code": "IN_PROGRESS",
+   "label": "Remediation in progress",
+   "description": null,
+   "group": null,
+   "extra": {
+    "compat": "NOT_REMEDIATED"
+   }
+  },
+  {
+   "code": "NOT_REMEDIATED",
+   "label": "Not remediated",
+   "description": null,
+   "group": null,
+   "extra": {
+    "compat": "NOT_REMEDIATED"
+   }
+  },
+  {
+   "code": "NOT_APPLICABLE",
+   "label": "Not applicable",
+   "description": null,
+   "group": null,
+   "extra": {
+    "compat": "UNKNOWN"
+   }
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {
+    "compat": "UNKNOWN"
+   }
+  }
+ ],
+ "used_by": [
+  "working.remediation_status"
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "id": "tenure_type",
+ "urn_id": "tenure-type",
+ "label": "Tenure type",
+ "description": "Kinds of mining and exploration title",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "MINING_LEASE",
+   "label": "Mining lease",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MINING_LEASE_APPLICATION",
+   "label": "Mining lease application",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MINING_CLAIM",
+   "label": "Mining claim",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "EXPLORATION_PERMIT",
+   "label": "Exploration permit",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MINERAL_DEVELOPMENT_LICENCE",
+   "label": "Mineral development licence",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "HISTORIC_LEASE",
+   "label": "Historic lease",
+   "description": "A lease of a superseded act: gold mining lease, mineral lease, dredging lease",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PROSPECTING_TITLE",
+   "label": "Prospecting title",
+   "description": "Prospecting area, prospecting permit",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "tenure.tenure_type"
+ ]
+}

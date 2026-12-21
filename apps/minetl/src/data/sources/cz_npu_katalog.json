@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cz_npu_katalog",
+  "path": "cz/npu/katalog",
+  "urn": "urn:minetl:source:cz/npu/katalog",
+  "name": "Pamatkovy katalog",
+  "publisher": "Narodni pamatkovy ustav",
+  "country": "CZ",
+  "country_name": "Czechia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://pamatkovykatalog.cz/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cz/npu/katalog/source",
+  "sources/cz/npu/katalog/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

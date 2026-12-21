@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cd_cami_cadastre",
+  "path": "cd/cami/cadastre",
+  "urn": "urn:minetl:source:cd/cami/cadastre",
+  "name": "DRC mining cadastre (CAMI)",
+  "publisher": "Cadastre Minier (CAMI)",
+  "country": "CD",
+  "country_name": "DR Congo",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://portals.flexicadastre.com/drc/en/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cd/cami/cadastre/source",
+  "sources/cd/cami/cadastre/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

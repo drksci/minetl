@@ -1,0 +1,67 @@
+{
+ "id": "geometry_represents",
+ "urn_id": "geometry-represents",
+ "label": "Geometry represents",
+ "description": "What a recorded geometry stands for",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "COLLAR",
+   "label": "Shaft collar or hole collar",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PORTAL",
+   "label": "Adit or decline portal",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "WORKINGS_CENTRE",
+   "label": "Centre of the workings",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SITE_CENTRE",
+   "label": "Centre of the site",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OUTLINE",
+   "label": "Outline of a feature",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "TENURE_CENTRE",
+   "label": "Centre of a tenure",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PLANT",
+   "label": "Processing plant",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNSPECIFIED",
+   "label": "Not specified",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": []
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_co_drms_mines",
+  "path": "us/co/drms-mines",
+  "urn": "urn:minetl:source:us/co/drms-mines",
+  "name": "Colorado DRMS mines and abandoned mine land inventory",
+  "publisher": "Colorado Division of Reclamation, Mining and Safety",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-CO",
+  "admin1_name": "US-CO",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://drms.colorado.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/co/drms-mines/source",
+  "sources/us/co/drms-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

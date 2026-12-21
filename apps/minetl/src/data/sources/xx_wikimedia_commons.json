@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_wikimedia_commons",
+  "path": "xx/wikimedia/commons",
+  "urn": "urn:minetl:source:xx/wikimedia/commons",
+  "name": "Wikimedia Commons API (mines categories)",
+  "publisher": "Wikimedia Foundation",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://commons.wikimedia.org/w/api.php",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Per file (CC / public domain)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/wikimedia/commons/source",
+  "sources/xx/wikimedia/commons/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

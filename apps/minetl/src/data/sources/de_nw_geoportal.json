@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_nw_geoportal",
+  "path": "de/nw/geoportal",
+  "urn": "urn:minetl:source:de/nw/geoportal",
+  "name": "Geoportal.NRW",
+  "publisher": "Land NRW",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-NW",
+  "admin1_name": "DE-NW",
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.geoportal.nrw/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/nw/geoportal/source",
+  "sources/de/nw/geoportal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

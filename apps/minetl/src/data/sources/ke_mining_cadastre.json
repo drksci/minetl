@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ke_mining_cadastre",
+  "path": "ke/mining/cadastre",
+  "urn": "urn:minetl:source:ke/mining/cadastre",
+  "name": "Kenya Mining Cadastre portal",
+  "publisher": "State Department for Mining",
+  "country": "KE",
+  "country_name": "Kenya",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://miningcadastre.go.ke/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ke/mining/cadastre/source",
+  "sources/ke/mining/cadastre/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

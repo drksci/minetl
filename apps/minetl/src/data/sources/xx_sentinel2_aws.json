@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_sentinel2_aws",
+  "path": "xx/sentinel2/aws",
+  "urn": "urn:minetl:source:xx/sentinel2/aws",
+  "name": "Sentinel-2 L2A COGs on AWS Open Data",
+  "publisher": "Element 84 / AWS / ESA",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://registry.opendata.aws/sentinel-2-l2a-cogs/",
+  "cadence": "daily",
+  "crs": null,
+  "native_id": null,
+  "licence": "Copernicus open licence",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/sentinel2/aws/source",
+  "sources/xx/sentinel2/aws/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

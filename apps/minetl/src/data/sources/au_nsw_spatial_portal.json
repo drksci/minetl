@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_nsw_spatial_portal",
+  "path": "au/nsw/spatial-portal",
+  "urn": "urn:minetl:source:au/nsw/spatial-portal",
+  "name": "NSW Spatial Collaboration Portal",
+  "publisher": "NSW Spatial Services",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-NSW",
+  "admin1_name": "New South Wales",
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://portal.spatial.nsw.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/nsw/spatial-portal/source",
+  "sources/au/nsw/spatial-portal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

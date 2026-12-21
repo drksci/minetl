@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "gb_bgs_ogc_services",
+  "path": "gb/bgs/ogc-services",
+  "urn": "urn:minetl:source:gb/bgs/ogc-services",
+  "name": "BGS web map and feature services",
+  "publisher": "British Geological Survey",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://map.bgs.ac.uk/arcgis/rest/services",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/bgs/ogc-services/source",
+  "sources/gb/bgs/ogc-services/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

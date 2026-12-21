@@ -1,0 +1,14 @@
+{
+ "id": "sources/us/ky/eec-aml/source",
+ "urn": "urn:minetl:table:sources/us/ky/eec-aml/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_ky_eec_aml",
+ "title": "Kentucky abandoned mine land program: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

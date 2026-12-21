@@ -1,0 +1,14 @@
+{
+ "id": "sources/au/ga/topo-map-index/source",
+ "urn": "urn:minetl:table:sources/au/ga/topo-map-index/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_ga_topo_map_index",
+ "title": "Geoscience Australia topographic map series index (1:250,000 and 1:100,000 sheets): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

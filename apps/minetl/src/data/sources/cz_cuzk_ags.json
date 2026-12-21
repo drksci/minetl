@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cz_cuzk_ags",
+  "path": "cz/cuzk/ags",
+  "urn": "urn:minetl:source:cz/cuzk/ags",
+  "name": "CUZK ArcGIS services",
+  "publisher": "CUZK",
+  "country": "CZ",
+  "country_name": "Czechia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://ags.cuzk.cz/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cz/cuzk/ags/source",
+  "sources/cz/cuzk/ags/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

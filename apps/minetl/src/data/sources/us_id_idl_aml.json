@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_id_idl_aml",
+  "path": "us/id/idl-aml",
+  "urn": "urn:minetl:source:us/id/idl-aml",
+  "name": "Idaho Department of Lands abandoned mine lands",
+  "publisher": "Idaho Department of Lands",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-ID",
+  "admin1_name": "US-ID",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.idl.idaho.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/id/idl-aml/source",
+  "sources/us/id/idl-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

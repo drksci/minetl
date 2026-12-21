@@ -1,0 +1,14 @@
+{
+ "id": "sources/us/mt/deq-aml/source",
+ "urn": "urn:minetl:table:sources/us/mt/deq-aml/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_mt_deq_aml",
+ "title": "Montana DEQ Abandoned Mine Lands: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

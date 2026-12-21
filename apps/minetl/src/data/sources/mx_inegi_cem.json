@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "mx_inegi_cem",
+  "path": "mx/inegi/cem",
+  "urn": "urn:minetl:source:mx/inegi/cem",
+  "name": "Continuo de Elevaciones Mexicano",
+  "publisher": "INEGI",
+  "country": "MX",
+  "country_name": "Mexico",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://www.inegi.org.mx/temas/relieve/continental/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Libre uso de datos INEGI",
+  "licence_url": "https://www.inegi.org.mx/inegi/terminos.html",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/mx/inegi/cem/source",
+  "sources/mx/inegi/cem/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

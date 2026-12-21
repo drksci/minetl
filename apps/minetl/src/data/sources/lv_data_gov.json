@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "lv_data_gov",
+  "path": "lv/data/gov",
+  "urn": "urn:minetl:source:lv/data/gov",
+  "name": "data.gov.lv",
+  "publisher": "Latvian government",
+  "country": "LV",
+  "country_name": "Latvia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://data.gov.lv/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/lv/data/gov/source",
+  "sources/lv/data/gov/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

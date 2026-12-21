@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_usgs_mrds",
+  "path": "us/usgs/mrds",
+  "urn": "urn:minetl:source:us/usgs/mrds",
+  "name": "Mineral Resources Data System (MRDS)",
+  "publisher": "U.S. Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "csv_zip",
+  "url": "https://mrdata.usgs.gov/mrds/mrds-csv.zip",
+  "cadence": "frozen",
+  "crs": "EPSG:4326",
+  "native_id": "dep_id",
+  "licence": "public-domain-us-gov",
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "attribution": "U.S. Geological Survey, Mineral Resources Data System, https://mrdata.usgs.gov/mrds/",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "mrds.met (FGDC): 'Access_Constraints: none', 'Use_Constraints: none'. WFS capabilities: Fees none, AccessConstraints none. A work of the US federal government.",
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/usgs/mrds/source",
+  "sources/us/usgs/mrds/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

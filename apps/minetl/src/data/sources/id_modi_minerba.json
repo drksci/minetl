@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "id_modi_minerba",
+  "path": "id/modi/minerba",
+  "urn": "urn:minetl:source:id/modi/minerba",
+  "name": "MODI Minerba (mining permit information)",
+  "publisher": "Ministry of Energy and Mineral Resources",
+  "country": "ID",
+  "country_name": "Indonesia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://modi.esdm.go.id/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/id/modi/minerba/source",
+  "sources/id/modi/minerba/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

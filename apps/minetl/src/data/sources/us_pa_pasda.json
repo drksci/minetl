@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_pa_pasda",
+  "path": "us/pa/pasda",
+  "urn": "urn:minetl:source:us/pa/pasda",
+  "name": "PASDA Pennsylvania spatial data (mining layers)",
+  "publisher": "Pennsylvania Spatial Data Access",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-PA",
+  "admin1_name": "US-PA",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.pasda.psu.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/pa/pasda/source",
+  "sources/us/pa/pasda/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

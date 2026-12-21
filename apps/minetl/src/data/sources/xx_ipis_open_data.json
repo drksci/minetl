@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_ipis_open_data",
+  "path": "xx/ipis/open-data",
+  "urn": "urn:minetl:source:xx/ipis/open-data",
+  "name": "IPIS open data (artisanal mining sites in DR Congo and neighbours)",
+  "publisher": "International Peace Information Service",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://ipisresearch.be/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/ipis/open-data/source",
+  "sources/xx/ipis/open-data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

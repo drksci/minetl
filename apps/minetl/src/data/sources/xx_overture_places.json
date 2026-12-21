@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_overture_places",
+  "path": "xx/overture/places",
+  "urn": "urn:minetl:source:xx/overture/places",
+  "name": "Overture Maps (places and land-use themes)",
+  "publisher": "Overture Maps Foundation",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://docs.overturemaps.org/",
+  "cadence": "monthly",
+  "crs": null,
+  "native_id": null,
+  "licence": "CDLA-Permissive-2.0 / ODbL by theme (see docs)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/overture/places/source",
+  "sources/xx/overture/places/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

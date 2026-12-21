@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_vic_historical_imagery",
+  "path": "au/vic/historical-imagery",
+  "urn": "urn:minetl:source:au/vic/historical-imagery",
+  "name": "Victorian historical aerial photography",
+  "publisher": "Victorian Government (DEECA)",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-VIC",
+  "admin1_name": "Victoria",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.land.vic.gov.au/maps-and-spatial/imagery/historical-aerial-photography",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/vic/historical-imagery/source",
+  "sources/au/vic/historical-imagery/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

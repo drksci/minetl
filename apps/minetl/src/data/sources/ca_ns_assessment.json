@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_ns_assessment",
+  "path": "ca/ns/assessment",
+  "urn": "urn:minetl:source:ca/ns/assessment",
+  "name": "Nova Scotia assessment reports (Library)",
+  "publisher": "Nova Scotia Department of Natural Resources and Renewables",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NS",
+  "admin1_name": "CA-NS",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://novascotia.ca/natr/meb/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/ns/assessment/source",
+  "sources/ca/ns/assessment/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,14 @@
+{
+ "id": "sources/de/bw/lgl/source",
+ "urn": "urn:minetl:table:sources/de/bw/lgl/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "de_bw_lgl",
+ "title": "Baden-Wuerttemberg LGL geobasis data: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

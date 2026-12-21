@@ -1,0 +1,14 @@
+{
+ "id": "sources/au/qld/heritage-register/source",
+ "urn": "urn:minetl:table:sources/au/qld/heritage-register/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "au_qld_heritage_register",
+ "title": "Queensland Heritage Register: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_bgs_world_minerals",
+  "path": "xx/bgs/world-minerals",
+  "urn": "urn:minetl:source:xx/bgs/world-minerals",
+  "name": "BGS World Mineral Statistics",
+  "publisher": "British Geological Survey",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/",
+  "cadence": "annual",
+  "crs": null,
+  "native_id": null,
+  "licence": "OGL-v3 (BGS statistics, confirm)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/bgs/world-minerals/source",
+  "sources/xx/bgs/world-minerals/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

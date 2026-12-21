@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_wv_dep_aml",
+  "path": "us/wv/dep-aml",
+  "urn": "urn:minetl:source:us/wv/dep-aml",
+  "name": "West Virginia DEP abandoned mine lands",
+  "publisher": "West Virginia Department of Environmental Protection",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-WV",
+  "admin1_name": "US-WV",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://dep.wv.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/wv/dep-aml/source",
+  "sources/us/wv/dep-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

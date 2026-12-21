@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_st_lagb",
+  "path": "de/st/lagb",
+  "urn": "urn:minetl:source:de/st/lagb",
+  "name": "LAGB Sachsen-Anhalt",
+  "publisher": "Landesamt fuer Geologie und Bergwesen",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-ST",
+  "admin1_name": "DE-ST",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://lagb.sachsen-anhalt.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/st/lagb/source",
+  "sources/de/st/lagb/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

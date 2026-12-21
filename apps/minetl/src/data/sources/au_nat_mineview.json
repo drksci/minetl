@@ -1,0 +1,150 @@
+{
+ "overview": {
+  "id": "au_nat_mineview",
+  "path": "au/nat/mineview",
+  "urn": "urn:minetl:source:au/nat/mineview",
+  "name": "Geoscience Australia Mineral Deposits and Mines (MineView, OZMIN)",
+  "publisher": "Geoscience Australia",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "wfs",
+  "url": "https://services.ga.gov.au/gis/earthresource/ows",
+  "cadence": "weekly",
+  "crs": "EPSG:4283",
+  "native_id": "identifier",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Copyright Commonwealth of Australia (Geoscience Australia) 2022",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "The publisher's own WFS GetCapabilities states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE.",
+  "status": "planned",
+  "priority": 90
+ },
+ "mapping": {
+  "files": [
+   "catalog/mappings/au_nat_mineview.yaml"
+  ],
+  "version": [
+   1
+  ],
+  "rows": [
+   {
+    "target": "name",
+    "label": "name",
+    "from": "name",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status_raw",
+    "label": "status raw",
+    "from": "status",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status",
+    "label": "status",
+    "from": "status",
+    "op": "map",
+    "detail": "map status",
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": 10
+   },
+   {
+    "target": "commodities_raw",
+    "label": "commodities raw",
+    "from": "commodity",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lon",
+    "label": "lon",
+    "from": "_lon",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lat",
+    "label": "lat",
+    "from": "_lat",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_crs_src",
+    "label": "coord crs src",
+    "from": null,
+    "op": "constant",
+    "detail": "EPSG:4283",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   }
+  ],
+  "maps": {
+   "status": 10
+  }
+ },
+ "yaml": [
+  {
+   "file": "catalog/mappings/au_nat_mineview.yaml",
+   "text": "# Source -> silver mapping for au_nat_mineview (Geoscience Australia MineView / OZMIN).\n# Profiled 2026-12-13: 2,553 rows, one per `identifier` (a URI); 91 sit outside the Australian\n# bounding box (overseas projects of Australian companies). Commodities are names, not codes.\nsource_id: au_nat_mineview\nmapping_version: 1\nfields:\n  name:                   {from: name, confidence: 1.0, pinned: false}\n  status_raw:             {from: status, confidence: 1.0, pinned: false}\n  status:                 {from: status, op: map, map: status, confidence: 0.9, pinned: false}\n  commodities_raw:        {from: commodity, confidence: 1.0, pinned: false}\n  lon:                    {from: _lon, confidence: 1.0, pinned: false}\n  lat:                    {from: _lat, confidence: 1.0, pinned: false}\nconstants:\n  coord_crs_src: EPSG:4283\nmaps:\n  # Counts: historic mine 1,283; operating mine 675; care and maintenance 203; closed 125;\n  # pre-feasibility 60; scoping 56; definitive feasibility 53; feasibility 47; under\n  # development 39; bankable feasibility 12. \"historic\" and \"closed\" do not say abandoned,\n  # so CLOSED. Feasibility stages and \"under development\" are not yet worked.\n  status:\n    historic mine: CLOSED\n    closed: CLOSED\n    operating mine: OPERATING\n    care and maintenance: CARE_MAINTENANCE\n    pre-feasibility: UNDEVELOPED\n    scoping: UNDEVELOPED\n    definitive feasibility: UNDEVELOPED\n    feasibility: UNDEVELOPED\n    bankable feasibility: UNDEVELOPED\n    under development: UNDEVELOPED\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># Source -> silver mapping for au_nat_mineview (Geoscience Australia MineView / OZMIN).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Profiled 2026-12-13: 2,553 rows, one per `identifier` (a URI); 91 sit outside the Australian</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># bounding box (overseas projects of Australian companies). Commodities are names, not codes.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_nat_mineview</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  name</span><span style=\"color:#24292E\">:                   {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">name</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status_raw</span><span style=\"color:#24292E\">:             {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:                 {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodities_raw</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lon</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lon</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lat</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lat</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">constants</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_crs_src</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">EPSG:4283</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">maps</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # Counts: historic mine 1,283; operating mine 675; care and maintenance 203; closed 125;</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # pre-feasibility 60; scoping 56; definitive feasibility 53; feasibility 47; under</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # development 39; bankable feasibility 12. \"historic\" and \"closed\" do not say abandoned,</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">  # so CLOSED. Feasibility stages and \"under development\" are not yet worked.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    historic mine</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CLOSED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    closed</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CLOSED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    operating mine</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPERATING</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    care and maintenance</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CARE_MAINTENANCE</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pre-feasibility</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    scoping</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    definitive feasibility</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    feasibility</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    bankable feasibility</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    under development</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNDEVELOPED</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "proposed": [
+  {
+   "file": "docs/ontology-proposed/mappings/au_nat_mineview.yaml",
+   "text": "# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step\n# named in SPEC-ONTOLOGY section 9 copies it into catalog/.\n# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of\n# catalog/mappings/au_nat_mineview.yaml. Counts in comments are silver rows at commit 4a27aa0.\nsource_id: au_nat_mineview\nfields_add: {}\nharmonise:\n  site_kind:\n    vocabulary: site_kind\n    vocabulary_version: 2\n    confidence: 0.8\n    pinned: false\n    rules:   # first match wins; every distinct combination of these columns must match one rule\n      - {when: {status_raw: [historic mine, operating mine, care and maintenance, closed]}, then: MINE}   # 2,286\n      - {when: {status_raw: [scoping, feasibility, pre-feasibility, definitive feasibility, bankable feasibility, under development]}, then: DEPOSIT}   # 267\n  commodity:\n    vocabulary: commodity\n    vocabulary_version: 2\n    from: commodities_raw\n    sep: ','\n    names: true   # true: a token not in `map` is looked up in the commodity names and aliases\n    confidence: 0.8\n    pinned: false\n    map:\n      IV) OXIDE: ~   # 1; not a commodity: the tail of \"Terbium(III,IV) oxide\" split on its comma\n    # 137 distinct tokens resolve through names and aliases; each is listed with its count in\n    # docs/ontology-proposed/commodity-tokens.md\n  working_type: ~   # the source has no field that names a working type\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># named in SPEC-ONTOLOGY section 9 copies it into catalog/.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># catalog/mappings/au_nat_mineview.yaml. Counts in comments are silver rows at commit 4a27aa0.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_nat_mineview</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields_add</span><span style=\"color:#24292E\">: {}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">harmonise</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  site_kind</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">site_kind</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    rules</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># first match wins; every distinct combination of these columns must match one rule</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">historic mine</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">operating mine</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">care and maintenance</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">closed</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">MINE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 2,286</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">status_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">scoping</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">feasibility</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">pre-feasibility</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">definitive feasibility</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">bankable feasibility</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">under development</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DEPOSIT</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 267</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodity</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodities_raw</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    sep</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">','</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    names</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">true</span><span style=\"color:#6A737D\">   # true: a token not in `map` is looked up in the commodity names and aliases</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    map</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      IV) OXIDE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 1; not a commodity: the tail of \"Terbium(III,IV) oxide\" split on its comma</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # 137 distinct tokens resolve through names and aliases; each is listed with its count in</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # docs/ontology-proposed/commodity-tokens.md</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  working_type</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # the source has no field that names a working type</span></span>\n<span class=\"line\"></span></code></pre>"
+  },
+  {
+   "file": "docs/attributes-proposed/mappings/au_nat_mineview.yaml",
+   "text": "# PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the\n# `attributes:` block into catalog/mappings/au_nat_mineview.yaml as a new top-level key (existing lines untouched).\n# Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).\nsource_id: au_nat_mineview\nattributes:\n  mapping_version: 1\n  facts:\n    - {attribute: OPERATOR,    from: owner,     op: text, qualifier: OWNER, basis: FIELD, confidence: 0.8, pinned: false, step: A1.8d}\n    # startDate / endDate are NOT opening and closure years: 591 of 675 operating mines and every\n    # feasibility-stage project carry a startDate, 754 of 1,069 values are 2010 or later, and only 42 of\n    # 1,283 historic mines have one. They read as the date the current status began. Left in bronze\n    # (SPEC-ATTRIBUTES judgement call 4) until GA's definition is read.\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># PROPOSED (SPEC-ATTRIBUTES capture list; values stored per SPEC-UOD). Not read by any code or test until the named step copies the</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># `attributes:` block into catalog/mappings/au_nat_mineview.yaml as a new top-level key (existing lines untouched).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Coverage of every line on the committed bronze: docs/SOURCE-ATTRIBUTES.md (scripts/source_attributes.py).</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_nat_mineview</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">attributes</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  facts</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">    - {</span><span style=\"color:#22863A\">attribute</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPERATOR</span><span style=\"color:#24292E\">,    </span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">owner</span><span style=\"color:#24292E\">,     </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">text</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">qualifier</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OWNER</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">basis</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FIELD</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">step</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">A1.8d</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # startDate / endDate are NOT opening and closure years: 591 of 675 operating mines and every</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # feasibility-stage project carry a startDate, 754 of 1,069 values are 2010 or later, and only 42 of</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # 1,283 historic mines have one. They read as the date the current status began. Left in bronze</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # (SPEC-ATTRIBUTES judgement call 4) until GA's definition is read.</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/nat/mineview/source",
+  "sources/au/nat/mineview/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_wv_tagis",
+  "path": "us/wv/tagis",
+  "urn": "urn:minetl:source:us/wv/tagis",
+  "name": "West Virginia TAGIS mining layers",
+  "publisher": "WV GIS Technical Center",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-WV",
+  "admin1_name": "US-WV",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://tagis.dep.wv.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/wv/tagis/source",
+  "sources/us/wv/tagis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

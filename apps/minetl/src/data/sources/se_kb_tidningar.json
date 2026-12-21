@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "se_kb_tidningar",
+  "path": "se/kb/tidningar",
+  "urn": "urn:minetl:source:se/kb/tidningar",
+  "name": "Svenska dagstidningar",
+  "publisher": "Kungliga biblioteket",
+  "country": "SE",
+  "country_name": "Sweden",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://tidningar.kb.se/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/se/kb/tidningar/source",
+  "sources/se/kb/tidningar/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,14 @@
+{
+ "id": "sources/ca/ns/elevation/source",
+ "urn": "urn:minetl:table:sources/ca/ns/elevation/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "ca_ns_elevation",
+ "title": "Nova Scotia LiDAR / DEM: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

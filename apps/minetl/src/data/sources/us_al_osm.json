@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_al_osm",
+  "path": "us/al/osm",
+  "urn": "urn:minetl:source:us/al/osm",
+  "name": "Alabama abandoned mine land data",
+  "publisher": "Alabama Department of Labor, Abandoned Mine Land Division",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-AL",
+  "admin1_name": "US-AL",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://labor.alabama.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/al/osm/source",
+  "sources/us/al/osm/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

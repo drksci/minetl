@@ -1,0 +1,23 @@
+{
+ "about": "URN -> page slug pairs of docs/minetl/IDENTIFIERS.md section 3. Read by tests/minetl/test_ids_slug.py (src/minetl/core/ids.py) and apps/minetl/test/ids.test.ts (apps/minetl/src/lib/ids.ts), so the two cannot drift. Country names come from catalog/countries.yaml. A null slug: the thing has no page.",
+ "pairs": [
+  ["urn:minetl:source:au/qld/minocc", "australia-qld-minocc"],
+  ["urn:minetl:source:au/qld/minocc-db", "australia-qld-minocc-db"],
+  ["urn:minetl:source:au/qld/minocc@2026-12-21.1", "australia-qld-minocc"],
+  ["urn:minetl:source:cz/cgs/dulni-dila", "czechia-cgs-dulni-dila"],
+  ["urn:minetl:source:us/usgs/usmin", "united-states-usgs-usmin"],
+  ["urn:minetl:source:xx/usgs/critical-minerals-global", "global-usgs-critical-minerals-global"],
+  ["urn:minetl:dataset:registry", "dataset-minetl"],
+  ["urn:minetl:dataset:sources", "dataset-minetl-sources"],
+  ["urn:minetl:table:registry/sites", "table-registry-sites"],
+  ["urn:minetl:table:sources/au/qld/minocc/harmonised", "table-australia-qld-minocc-harmonised"],
+  ["urn:minetl:table:sources/au/qld/minocc/source", "table-australia-qld-minocc-source"],
+  ["urn:minetl:vocabulary:site-status", "ontology-site-status"],
+  ["urn:minetl:term:site-status/abandoned", "ontology-site-status-abandoned"],
+  ["urn:minetl:edition:2026-12-21.1", "edition-2026-12-21-1"],
+  ["urn:minetl:site:av7mt7wmsc", "site-av7mt7wmsc"],
+  ["urn:minetl:facet:geo/nearest-towns", "facet-geo-nearest-towns"],
+  ["urn:minetl:check:registry/unique-site-uid", "check-registry-unique-site-uid"],
+  ["urn:minetl:original:sha256/9f2c", null]
+ ]
+}

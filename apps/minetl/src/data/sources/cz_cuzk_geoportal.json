@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cz_cuzk_geoportal",
+  "path": "cz/cuzk/geoportal",
+  "urn": "urn:minetl:source:cz/cuzk/geoportal",
+  "name": "CUZK Geoportal (DMR 5G LiDAR, ortho)",
+  "publisher": "CUZK",
+  "country": "CZ",
+  "country_name": "Czechia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://geoportal.cuzk.cz/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cz/cuzk/geoportal/source",
+  "sources/cz/cuzk/geoportal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

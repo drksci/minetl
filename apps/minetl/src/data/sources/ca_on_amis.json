@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_on_amis",
+  "path": "ca/on/amis",
+  "urn": "urn:minetl:source:ca/on/amis",
+  "name": "Ontario Abandoned Mines Information System (AMIS)",
+  "publisher": "Ontario Ministry of Mines",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-ON",
+  "admin1_name": "CA-ON",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.ontario.ca/page/abandoned-mines",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Ontario",
+  "licence_url": "https://www.ontario.ca/page/open-government-licence-ontario",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/on/amis/source",
+  "sources/ca/on/amis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

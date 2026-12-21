@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "pe_minem_pam",
+  "path": "pe/minem/pam",
+  "urn": "urn:minetl:source:pe/minem/pam",
+  "name": "Inventario de pasivos ambientales mineros",
+  "publisher": "Ministerio de Energia y Minas del Peru",
+  "country": "PE",
+  "country_name": "Peru",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.minem.gob.pe/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pe/minem/pam/source",
+  "sources/pe/minem/pam/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

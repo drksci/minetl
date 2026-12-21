@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_ut_dogm_aml",
+  "path": "us/ut/dogm-aml",
+  "urn": "urn:minetl:source:us/ut/dogm-aml",
+  "name": "Utah abandoned mine reclamation program",
+  "publisher": "Utah Division of Oil, Gas and Mining",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-UT",
+  "admin1_name": "US-UT",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://ogm.utah.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ut/dogm-aml/source",
+  "sources/us/ut/dogm-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

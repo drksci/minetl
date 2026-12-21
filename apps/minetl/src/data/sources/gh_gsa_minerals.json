@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "gh_gsa_minerals",
+  "path": "gh/gsa/minerals",
+  "urn": "urn:minetl:source:gh/gsa/minerals",
+  "name": "Ghana Geological Survey Authority minerals data",
+  "publisher": "Ghana Geological Survey Authority",
+  "country": "GH",
+  "country_name": "Ghana",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://gsd.gov.gh/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gh/gsa/minerals/source",
+  "sources/gh/gsa/minerals/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

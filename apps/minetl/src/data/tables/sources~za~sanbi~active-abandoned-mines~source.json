@@ -1,0 +1,14 @@
+{
+ "id": "sources/za/sanbi/active-abandoned-mines/source",
+ "urn": "urn:minetl:table:sources/za/sanbi/active-abandoned-mines/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "za_sanbi_active_abandoned_mines",
+ "title": "Active and abandoned mines 2012 (SANBI BGIS): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

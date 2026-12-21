@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_bw_landesarchiv",
+  "path": "de/bw/landesarchiv",
+  "urn": "urn:minetl:source:de/bw/landesarchiv",
+  "name": "Landesarchiv Baden-Wuerttemberg",
+  "publisher": "Landesarchiv Baden-Wuerttemberg",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.landesarchiv-bw.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/bw/landesarchiv/source",
+  "sources/de/bw/landesarchiv/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

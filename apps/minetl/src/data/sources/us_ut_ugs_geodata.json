@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_ut_ugs_geodata",
+  "path": "us/ut/ugs-geodata",
+  "urn": "urn:minetl:source:us/ut/ugs-geodata",
+  "name": "Utah Geological Survey mineral and mining data",
+  "publisher": "Utah Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-UT",
+  "admin1_name": "US-UT",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://geology.utah.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ut/ugs-geodata/source",
+  "sources/us/ut/ugs-geodata/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

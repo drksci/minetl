@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_osm_overpass",
+  "path": "xx/osm/overpass",
+  "urn": "urn:minetl:source:xx/osm/overpass",
+  "name": "Overpass API (OpenStreetMap query service)",
+  "publisher": "OpenStreetMap contributors",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "api",
+  "url": "https://overpass-api.de/api/interpreter",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "ODbL-1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/osm/overpass/source",
+  "sources/xx/osm/overpass/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

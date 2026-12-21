@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "jp_gsj_geonavi",
+  "path": "jp/gsj/geonavi",
+  "urn": "urn:minetl:source:jp/gsj/geonavi",
+  "name": "GSJ Geo-Navi",
+  "publisher": "Geological Survey of Japan",
+  "country": "JP",
+  "country_name": "Japan",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://gbank.gsj.jp/geonavi/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "GSJ terms",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/jp/gsj/geonavi/source",
+  "sources/jp/gsj/geonavi/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

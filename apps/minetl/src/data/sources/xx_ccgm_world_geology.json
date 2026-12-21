@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_ccgm_world_geology",
+  "path": "xx/ccgm/world-geology",
+  "urn": "urn:minetl:source:xx/ccgm/world-geology",
+  "name": "Commission for the Geological Map of the World (CGMW) maps",
+  "publisher": "CCGM-CGMW",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://ccgm.org/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/ccgm/world-geology/source",
+  "sources/xx/ccgm/world-geology/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

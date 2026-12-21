@@ -1,0 +1,14 @@
+{
+ "id": "sources/xx/usgs/critical-minerals-global/source",
+ "urn": "urn:minetl:table:sources/xx/usgs/critical-minerals-global/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "xx_usgs_critical_minerals_global",
+ "title": "Global distribution of selected mines, deposits and districts of critical minerals: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

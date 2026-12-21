@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_nla_catalogue",
+  "path": "au/nla/catalogue",
+  "urn": "urn:minetl:source:au/nla/catalogue",
+  "name": "National Library of Australia catalogue",
+  "publisher": "National Library of Australia",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.nla.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Per item",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/nla/catalogue/source",
+  "sources/au/nla/catalogue/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

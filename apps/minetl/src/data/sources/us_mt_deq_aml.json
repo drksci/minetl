@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_mt_deq_aml",
+  "path": "us/mt/deq-aml",
+  "urn": "urn:minetl:source:us/mt/deq-aml",
+  "name": "Montana DEQ Abandoned Mine Lands",
+  "publisher": "Montana Department of Environmental Quality",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-MT",
+  "admin1_name": "US-MT",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://deq.mt.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/mt/deq-aml/source",
+  "sources/us/mt/deq-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

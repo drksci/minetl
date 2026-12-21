@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_nu_reports",
+  "path": "ca/nu/reports",
+  "urn": "urn:minetl:source:ca/nu/reports",
+  "name": "Nunavut assessment reports (CNGO)",
+  "publisher": "Canada-Nunavut Geoscience Office",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NU",
+  "admin1_name": "CA-NU",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://cngo.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nu/reports/source",
+  "sources/ca/nu/reports/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

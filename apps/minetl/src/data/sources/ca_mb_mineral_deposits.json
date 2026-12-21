@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_mb_mineral_deposits",
+  "path": "ca/mb/mineral-deposits",
+  "urn": "urn:minetl:source:ca/mb/mineral-deposits",
+  "name": "Manitoba mineral deposits database",
+  "publisher": "Manitoba Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-MB",
+  "admin1_name": "CA-MB",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.manitoba.ca/iem/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/mb/mineral-deposits/source",
+  "sources/ca/mb/mineral-deposits/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

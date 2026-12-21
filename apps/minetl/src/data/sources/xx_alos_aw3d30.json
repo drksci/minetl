@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_alos_aw3d30",
+  "path": "xx/alos/aw3d30",
+  "urn": "urn:minetl:source:xx/alos/aw3d30",
+  "name": "ALOS World 3D 30 m (AW3D30)",
+  "publisher": "JAXA",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://www.eorc.jaxa.jp/ALOS/en/dataset/aw3d30/aw3d30_e.htm",
+  "cadence": "one-off",
+  "crs": null,
+  "native_id": null,
+  "licence": "JAXA terms (free with attribution)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/alos/aw3d30/source",
+  "sources/xx/alos/aw3d30/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

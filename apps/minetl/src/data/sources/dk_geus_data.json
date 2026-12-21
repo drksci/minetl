@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "dk_geus_data",
+  "path": "dk/geus/data",
+  "urn": "urn:minetl:source:dk/geus/data",
+  "name": "GEUS data portal",
+  "publisher": "Geological Survey of Denmark and Greenland",
+  "country": "DK",
+  "country_name": "Denmark",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://data.geus.dk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/dk/geus/data/source",
+  "sources/dk/geus/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

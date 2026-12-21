@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ie_osi_historic",
+  "path": "ie/osi/historic",
+  "urn": "urn:minetl:source:ie/osi/historic",
+  "name": "OSi historical maps (6 inch and 25 inch)",
+  "publisher": "Tailte Eireann / Ordnance Survey Ireland",
+  "country": "IE",
+  "country_name": "Ireland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.osi.ie/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ie/osi/historic/source",
+  "sources/ie/osi/historic/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

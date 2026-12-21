@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_ga_dea_stac",
+  "path": "au/ga/dea-stac",
+  "urn": "urn:minetl:source:au/ga/dea-stac",
+  "name": "Digital Earth Australia STAC",
+  "publisher": "Geoscience Australia",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://explorer.dea.ga.gov.au/stac",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/ga/dea-stac/source",
+  "sources/au/ga/dea-stac/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

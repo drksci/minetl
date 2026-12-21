@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_sk_smdi",
+  "path": "ca/sk/smdi",
+  "urn": "urn:minetl:source:ca/sk/smdi",
+  "name": "Saskatchewan Mineral Deposit Index (SMDI)",
+  "publisher": "Saskatchewan Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-SK",
+  "admin1_name": "CA-SK",
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://geohub.saskatchewan.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/sk/smdi/source",
+  "sources/ca/sk/smdi/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

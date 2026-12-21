@@ -1,0 +1,231 @@
+{
+ "id": "sources/au/qld/minocc/source",
+ "urn": "urn:minetl:table:sources/au/qld/minocc/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "in_progress",
+ "source": "au_qld_minocc",
+ "title": "Queensland Mines and Mineral Occurrences (MINOCC): as served",
+ "columns": 32,
+ "local_rows": 21380,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": [
+  {
+   "name": "objectid",
+   "type": "bigint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "site_no",
+   "type": "integer",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "occur_name",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "name"
+   ]
+  },
+  {
+   "name": "site_locality",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "loc_method",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "loc_accuracy",
+   "type": "integer",
+   "role": "raw",
+   "maps_to": [
+    "coord_accuracy_m"
+   ]
+  },
+  {
+   "name": "sheet_100_no",
+   "type": "smallint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "sheet_100_name",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "latitude",
+   "type": "double",
+   "role": "raw",
+   "maps_to": [
+    "lat"
+   ]
+  },
+  {
+   "name": "longitude",
+   "type": "double",
+   "role": "raw",
+   "maps_to": [
+    "lon"
+   ]
+  },
+  {
+   "name": "zone",
+   "type": "smallint",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "easting",
+   "type": "integer",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "northing",
+   "type": "integer",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "date_current",
+   "type": "timestamp with time zone",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "date_recorded",
+   "type": "timestamp with time zone",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "site_type",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "group_code",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "group_name",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "mine_status",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "status_raw",
+    "status"
+   ]
+  },
+  {
+   "name": "explore_status",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "exposure_type",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "working_type_raw"
+   ]
+  },
+  {
+   "name": "work_extent",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "depth_m",
+    "length_m",
+    "width_m"
+   ]
+  },
+  {
+   "name": "work_extent_comments",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "description"
+   ]
+  },
+  {
+   "name": "deposit_size",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "main_commodity",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "main_commodity_code",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "primary_commodity_code"
+   ]
+  },
+  {
+   "name": "main_occur_size",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "main_occur_size_def",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "all_commodities",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": [
+    "commodities_raw",
+    "commodity_codes"
+   ]
+  },
+  {
+   "name": "contact",
+   "type": "varchar",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "geometry_x",
+   "type": "double",
+   "role": "raw",
+   "maps_to": []
+  },
+  {
+   "name": "geometry_y",
+   "type": "double",
+   "role": "raw",
+   "maps_to": []
+  }
+ ]
+}

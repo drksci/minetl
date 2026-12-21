@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_qc_sites_miniers",
+  "path": "ca/qc/sites-miniers",
+  "urn": "urn:minetl:source:ca/qc/sites-miniers",
+  "name": "Quebec abandoned mine sites inventory (sites miniers abandonnes)",
+  "publisher": "Ministere de l'Energie et des Ressources naturelles du Quebec",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-QC",
+  "admin1_name": "CA-QC",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://mern.gouv.qc.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/qc/sites-miniers/source",
+  "sources/ca/qc/sites-miniers/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

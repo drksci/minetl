@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_sd_denr",
+  "path": "us/sd/denr",
+  "urn": "urn:minetl:source:us/sd/denr",
+  "name": "South Dakota abandoned mine data",
+  "publisher": "South Dakota Department of Agriculture and Natural Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-SD",
+  "admin1_name": "US-SD",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://danr.sd.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/sd/denr/source",
+  "sources/us/sd/denr/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

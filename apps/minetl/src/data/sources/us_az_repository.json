@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_az_repository",
+  "path": "us/az/repository",
+  "urn": "urn:minetl:source:us/az/repository",
+  "name": "Arizona Geological Survey Document Repository",
+  "publisher": "Arizona Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-AZ",
+  "admin1_name": "US-AZ",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://repository.azgs.az.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/az/repository/source",
+  "sources/us/az/repository/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

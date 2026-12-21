@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_ak_dnr_mining",
+  "path": "us/ak/dnr-mining",
+  "urn": "urn:minetl:source:us/ak/dnr-mining",
+  "name": "Alaska DNR Division of Mining, Land and Water",
+  "publisher": "Alaska Department of Natural Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-AK",
+  "admin1_name": "US-AK",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://dnr.alaska.gov/mlw/mining/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ak/dnr-mining/source",
+  "sources/us/ak/dnr-mining/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

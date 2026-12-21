@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_in_dnr_aml",
+  "path": "us/in/dnr-aml",
+  "urn": "urn:minetl:source:us/in/dnr-aml",
+  "name": "Indiana abandoned mine land data",
+  "publisher": "Indiana Department of Natural Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-IN",
+  "admin1_name": "US-IN",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.in.gov/dnr/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/in/dnr-aml/source",
+  "sources/us/in/dnr-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

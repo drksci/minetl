@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_maus_mining_polygons_v2",
+  "path": "xx/maus/mining-polygons-v2",
+  "urn": "urn:minetl:source:xx/maus/mining-polygons-v2",
+  "name": "Global-scale mining polygons (Version 2), Maus et al.",
+  "publisher": "IIASA / Vienna University of Economics and Business, via PANGAEA",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "zip",
+  "url": "https://doi.pangaea.de/10.1594/PANGAEA.942325",
+  "cadence": "one-off (2022)",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-SA-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/maus/mining-polygons-v2/source",
+  "sources/xx/maus/mining-polygons-v2/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

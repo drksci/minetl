@@ -1,0 +1,103 @@
+{
+ "id": "commodity_group",
+ "urn_id": "commodity-group",
+ "label": "Commodity group",
+ "description": "A small set of groups that every commodity belongs to",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "PRECIOUS",
+   "label": "Precious metals",
+   "description": "Gold, silver and the platinum-group metals",
+   "group": null,
+   "extra": {
+    "order": 1
+   }
+  },
+  {
+   "code": "BASE",
+   "label": "Base and minor metals",
+   "description": "Copper, lead, zinc, tin, nickel, aluminium and bauxite, and the by-product metals antimony, bismuth, cadmium, arsenic and mercury",
+   "group": null,
+   "extra": {
+    "order": 2
+   }
+  },
+  {
+   "code": "FERROUS",
+   "label": "Iron and alloy metals",
+   "description": "Iron, manganese, chromium, tungsten, molybdenum and vanadium",
+   "group": null,
+   "extra": {
+    "order": 3
+   }
+  },
+  {
+   "code": "TECH",
+   "label": "Battery, rare-earth and technology metals",
+   "description": "Lithium, cobalt, graphite, rubidium, the rare earths, scandium, yttrium, gallium, germanium, indium, tellurium, selenium, niobium, tantalum, beryllium and rhenium",
+   "group": null,
+   "extra": {
+    "order": 4
+   }
+  },
+  {
+   "code": "MINERAL_SANDS",
+   "label": "Mineral sands",
+   "description": "Heavy mineral sands and their products: ilmenite, rutile, leucoxene and titanium, zircon",
+   "group": null,
+   "extra": {
+    "order": 5
+   }
+  },
+  {
+   "code": "ENERGY",
+   "label": "Energy",
+   "description": "Coal, uranium, thorium, oil, gas and oil shale",
+   "group": null,
+   "extra": {
+    "order": 6
+   }
+  },
+  {
+   "code": "GEMSTONES",
+   "label": "Gemstones",
+   "description": "Diamond, opal, sapphire, ruby, emerald, jade and other gemstones",
+   "group": null,
+   "extra": {
+    "order": 7
+   }
+  },
+  {
+   "code": "INDUSTRIAL",
+   "label": "Industrial minerals",
+   "description": "Minerals used for their physical or chemical properties: kaolin, talc, mica, feldspar, quartz, phosphate, salt, gypsum, barite, magnesite, potash, silica sand, garnet, ochre and others",
+   "group": null,
+   "extra": {
+    "order": 8
+   }
+  },
+  {
+   "code": "CONSTRUCTION",
+   "label": "Construction materials",
+   "description": "Sand, gravel, limestone, dolomite, clay, crushed stone and dimension stone; a mine whose only group is this one is a quarry",
+   "group": null,
+   "extra": {
+    "order": 9
+   }
+  },
+  {
+   "code": "OTHER",
+   "label": "Other or unknown",
+   "description": "Commodities with no specific term, and sources that say the commodity is unknown",
+   "group": null,
+   "extra": {
+    "order": 10
+   }
+  }
+ ],
+ "used_by": [
+  "site.commodity_groups"
+ ]
+}

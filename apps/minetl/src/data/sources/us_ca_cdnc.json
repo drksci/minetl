@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_ca_cdnc",
+  "path": "us/ca/cdnc",
+  "urn": "urn:minetl:source:us/ca/cdnc",
+  "name": "California Digital Newspaper Collection",
+  "publisher": "UC Riverside",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-CA",
+  "admin1_name": "US-CA",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://cdnc.ucr.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ca/cdnc/source",
+  "sources/us/ca/cdnc/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

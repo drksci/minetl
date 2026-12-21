@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "kg_geology_data",
+  "path": "kg/geology/data",
+  "urn": "urn:minetl:source:kg/geology/data",
+  "name": "Kyrgyz geology agency",
+  "publisher": "State Agency of Geology",
+  "country": "KG",
+  "country_name": "Kyrgyzstan",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://geology.kg/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/kg/geology/data/source",
+  "sources/kg/geology/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

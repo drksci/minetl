@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_qld_mining_districts",
+  "path": "au/qld/mining-districts",
+  "urn": "urn:minetl:source:au/qld/mining-districts",
+  "name": "Queensland gazetted mining districts",
+  "publisher": "Queensland Government (Department of Resources)",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-QLD",
+  "admin1_name": "Queensland",
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://www.data.qld.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/qld/mining-districts/source",
+  "sources/au/qld/mining-districts/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

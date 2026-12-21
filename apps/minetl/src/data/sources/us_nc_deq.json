@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_nc_deq",
+  "path": "us/nc/deq",
+  "urn": "urn:minetl:source:us/nc/deq",
+  "name": "North Carolina abandoned mine data",
+  "publisher": "North Carolina DEQ, Energy, Mineral and Land Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-NC",
+  "admin1_name": "US-NC",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.deq.nc.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/nc/deq/source",
+  "sources/us/nc/deq/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

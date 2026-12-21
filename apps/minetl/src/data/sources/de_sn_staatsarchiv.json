@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_sn_staatsarchiv",
+  "path": "de/sn/staatsarchiv",
+  "urn": "urn:minetl:source:de/sn/staatsarchiv",
+  "name": "Saechsisches Staatsarchiv (Oberbergamt records)",
+  "publisher": "Saechsisches Staatsarchiv",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.archiv.sachsen.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/sn/staatsarchiv/source",
+  "sources/de/sn/staatsarchiv/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

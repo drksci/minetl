@@ -1,0 +1,4912 @@
+{
+ "entities": [
+  {
+   "id": "site",
+   "label": "Site",
+   "id_kind": "site",
+   "identity": "legacy",
+   "standard": [
+    "INSPIRE MR MineralOccurrence",
+    "INSPIRE MR Mine"
+   ],
+   "attributes": [
+    {
+     "id": "site_uid",
+     "type": "key",
+     "storage": "core",
+     "role": "key",
+     "required": true,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "source_id",
+     "type": "key",
+     "storage": "core",
+     "role": "key",
+     "required": true,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [],
+     "standard": null,
+     "relation": null,
+     "note": "the namespace column"
+    },
+    {
+     "id": "native_id",
+     "type": "key",
+     "storage": "core",
+     "role": "key",
+     "required": true,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "ama_id",
+     "type": "key",
+     "storage": "view",
+     "role": "key",
+     "required": true,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [],
+     "standard": null,
+     "relation": null,
+     "note": "gold only"
+    },
+    {
+     "id": "name",
+     "type": "name",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": "Mine.mineName (MineName.isPreferred = true)",
+     "relation": null,
+     "note": "core holds the preferred name; every name (preferred, former, alias) is also a name statement"
+    },
+    {
+     "id": "alt_names",
+     "type": "name",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "former_name_v1"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": "Mine.mineName (isPreferred = false)",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "status",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "site_status",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": "Mine.status (MineStatusValue)",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "status_raw",
+     "type": "record",
+     "storage": "record",
+     "role": "raw",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "the status statement's `original`"
+    },
+    {
+     "id": "site_class_raw",
+     "type": "record",
+     "storage": "record",
+     "role": "raw",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "working_type",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "today a free code (schema.WORKING_TYPE) from the exposure or class field; kept as is for the gold view; working_types (terms) is the harmonised successor"
+    },
+    {
+     "id": "working_type_raw",
+     "type": "record",
+     "storage": "record",
+     "role": "raw",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "commodities_raw",
+     "type": "record",
+     "storage": "record",
+     "role": "raw",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "commodity_codes",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded (the publisher's commodity code list)",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "commodity_list_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "term_source_code holds the code, upper-cased; commodity (below) holds the crosswalked term"
+    },
+    {
+     "id": "primary_commodity_code",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "Commodity.commodityImportance / commodityRank",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "position",
+     "type": "geometry",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "every recorded position is also a geometry statement; core holds the preferred one"
+    },
+    {
+     "id": "coord_crs_src",
+     "type": "core",
+     "storage": "core",
+     "role": "meta",
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "discovery_year",
+     "type": "time",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "has_production",
+     "type": "flag",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "has_production_from_activities_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "stated by a source flag, or derived (has_production_from_activities_v1) from linked PRODUCTION activities"
+    },
+    {
+     "id": "has_resource",
+     "type": "flag",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "has_resource_from_measures_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "silver only today; derived from linked measures when a source has them"
+    },
+    {
+     "id": "depth_m",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": "m",
+     "facet_edges": [
+      10,
+      30
+     ],
+     "checks": [
+      "depth_consistency_v1"
+     ],
+     "rules": [
+      "depth_phrase_v1",
+      "dimensions_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "EarthResourceDimension.depth",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "length_m",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": "m",
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "dimensions_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "EarthResourceDimension.length",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "width_m",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": "m",
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "dimensions_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "EarthResourceDimension.width",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "description",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "country",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "admin1",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "admin1_reported",
+     "type": "term",
+     "storage": "statement",
+     "role": "meta",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "licence",
+     "type": "core",
+     "storage": "core",
+     "role": "meta",
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "source_rows",
+     "type": "record",
+     "storage": "record",
+     "role": "meta",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "row_hash",
+     "type": "record",
+     "storage": "record",
+     "role": "meta",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "anchor_site_uid",
+     "type": "key",
+     "storage": "view",
+     "role": "key",
+     "required": true,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "member_count",
+     "type": "view",
+     "storage": "view",
+     "role": "meta",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "sources",
+     "type": "view",
+     "storage": "view",
+     "role": "meta",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "licences",
+     "type": "view",
+     "storage": "view",
+     "role": "meta",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "site_kind",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "site_kind",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": "MineralOccurrence.type (MineralOccurrenceTypeValue)",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "commodity",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "commodity",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [
+      "commodity_in_vocabulary_v1"
+     ],
+     "rules": [
+      "commodity_list_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "Commodity.commodity (CommodityCodeValue)",
+     "relation": null,
+     "note": "the crosswalked term of each commodity code; commodity_symbols in SPEC-ONTOLOGY 7 is this attribute's view column"
+    },
+    {
+     "id": "commodity_groups",
+     "type": "term",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "commodity_group",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "commodity_groups_v1"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "working_types",
+     "type": "term",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "working_type",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "working_types_v1"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "working_realms",
+     "type": "term",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "working_realm",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "working_types_v1"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "size_class",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "size_class",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "size_basis",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "era",
+     "type": "term",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": null,
+     "vocabulary": "mining_era",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "era_from_discovery_year",
+      "era_from_discovery_year_v1"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "primary_commodity",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "commodity",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "primary_commodity_v1"
+     ],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "the one commodity every title, sentence, breadcrumb and list uses (fault 1)"
+    },
+    {
+     "id": "commodity_size_class",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "size_class",
+     "vocabulary_note": null,
+     "per_term": "commodity",
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "commodity_list_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "Commodity.commodityImportance",
+     "relation": null,
+     "note": "QLD all_commodities suffix (vs, s, m, l, g, vl, unk)"
+    },
+    {
+     "id": "main_commodity_size",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": "t",
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "size_band_v1",
+      "size_band_v2"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "contained commodity size band the publisher uses for the main commodity, e.g. <0.5 t of gold; a range with qualifiers"
+    },
+    {
+     "id": "exploration_status",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "exploration_status",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "ExplorationActivity.explorationResult (referenced)",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "working_presence",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "working_presence",
+     "vocabulary_note": null,
+     "per_term": "working_type",
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "working_flag_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "per working type: PRESENT or ABSENT as stated"
+    },
+    {
+     "id": "working_count",
+     "type": "count",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": "working_type",
+     "unit": "1",
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "working_flag_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "per working type, when a number is stated"
+    },
+    {
+     "id": "first_worked_year",
+     "type": "time",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "worked_years_v1"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "last_worked_year",
+     "type": "time",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "worked_years_v1"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "production_total",
+     "type": "quantity",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": "commodity",
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "production_total_v1"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "sum per commodity and canonical unit over summable PRODUCTION activities; never stored"
+    },
+    {
+     "id": "exposure_type",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded, crosswalked to working_type",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "EarthResource.expression",
+     "relation": null,
+     "note": "how the site presents (MINE, OUTCROP, QUARRY ...); input to working_types_v1 and site_kind"
+    },
+    {
+     "id": "site_group",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "the publisher's grouping, e.g. QLD QMIN major mine, QMEX major exploration project, CRES coal mine with resources"
+    },
+    {
+     "id": "coal_layer",
+     "type": "record",
+     "storage": "record",
+     "role": "meta",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "which QLD coal layer the record came from (a status split of the same schema)"
+    },
+    {
+     "id": "locality",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "location_method",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "location_method",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "location_note_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "field_checked",
+     "type": "flag",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "location_note_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "record_updated",
+     "type": "time",
+     "storage": "statement",
+     "role": "meta",
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "the publisher's date current / data date of the record; never an era input (SPEC-ONTOLOGY J17)"
+    },
+    {
+     "id": "record_created",
+     "type": "time",
+     "storage": "statement",
+     "role": "meta",
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "in_current_release",
+     "type": "flag",
+     "storage": "statement",
+     "role": "meta",
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "in_current_release_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "false for a site present in an older release of the publisher's data and absent from the newest (9 QLD sites)"
+    },
+    {
+     "id": "host_unit",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded (stratigraphic unit name)",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "host_rock_split_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "host_age",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded (geological time name)",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "host_rock_split_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "host_lithology",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded (lithology)",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "host_rock_split_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "deposit_model",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "deposit_type",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "MineralDepositModel.mineralDepositGroup",
+     "relation": null,
+     "note": "the publisher's general model crosswalked to deposit_type; the publisher's code kept in term_source_code"
+    },
+    {
+     "id": "deposit_model_detail",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "MineralDepositModel.mineralDepositType",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "mineralisation_age",
+     "type": "time",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "geological time; t_label holds the period name, q-columns hold Ma bounds (q_min = to Ma, q_max = from Ma, unit Ma)"
+    },
+    {
+     "id": "ore_mineral",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded (mineral name)",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "ore_observation",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded (observation type: value)",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "EarthResource.form / expression / shape (by observation type)",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "deposit_form",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "EarthResource.form",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "deposit_expression",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "EarthResource.expression",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "alteration",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "orientation",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": "deg",
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "EarthResource.planarOrientation",
+     "relation": null,
+     "note": "emit keys dip, dip_azimuth, strike; of_term the structure type"
+    },
+    {
+     "id": "narrative",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "every narrative text with its text kind; facets in the mapping say what may be read out of it"
+    },
+    {
+     "id": "web_link",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "url_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "historic_tenure_ref",
+     "type": "relation",
+     "storage": "relation",
+     "role": null,
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "old_tenure_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived"
+     ],
+     "standard": null,
+     "relation": "site_tenure",
+     "note": "tenures named in old-tenure text (old_tenure_v1)"
+    },
+    {
+     "id": "document_count",
+     "type": "count",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "count of site_document relations",
+      "document_count_v1"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "working",
+   "label": "Feature",
+   "id_kind": "feature",
+   "identity": "legacy",
+   "standard": [
+    "INSPIRE MR MiningFeatureOccurrence"
+   ],
+   "attributes": [
+    {
+     "id": "feature_uid",
+     "type": "key",
+     "storage": "core",
+     "role": "key",
+     "required": true,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "feature_type",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": "schema.FEATURE_TYPE (compat of working_type)",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "compat column: compiled from working_type by working_type.compat_feature_type"
+    },
+    {
+     "id": "feature_type_raw",
+     "type": "record",
+     "storage": "record",
+     "role": "raw",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "condition_raw",
+     "type": "record",
+     "storage": "record",
+     "role": "raw",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "hazard_raw",
+     "type": "record",
+     "storage": "record",
+     "role": "raw",
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "remediation_status",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "remediation_status",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "the view writes the term's compat value"
+    },
+    {
+     "id": "depth_m",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": "m",
+     "facet_edges": null,
+     "checks": [
+      "depth_consistency_v1"
+     ],
+     "rules": [
+      "depth_phrase_v1",
+      "dimensions_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "depth_min_m and depth_max_m are q_si_min and q_si_max of the same statement"
+    },
+    {
+     "id": "position",
+     "type": "geometry",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "site_link",
+     "type": "relation",
+     "storage": "relation",
+     "role": null,
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "site_from_nearest_position"
+     ],
+     "provenance": [
+      "source",
+      "derived"
+     ],
+     "standard": null,
+     "relation": "site_working",
+     "note": null
+    },
+    {
+     "id": "working_type",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "working_type",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": "MiningFeatureOccurrence.specification",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "working_name",
+     "type": "name",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "working_direction",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "rehabilitation_year",
+     "type": "time",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "rehabilitation_method",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "commodity",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "commodity",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [
+      "commodity_in_vocabulary_v1"
+     ],
+     "rules": [
+      "commodity_list_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "working_ref",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "the publisher's own label for a working (QLD Shaft ID), not a key"
+    },
+    {
+     "id": "mine_seam",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "vent_position",
+     "type": "geometry",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "remediation_area",
+     "type": "geometry",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "tailings_containment",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "vent_construction",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "area_m2",
+     "type": "quantity",
+     "storage": "view",
+     "role": null,
+     "required": false,
+     "cardinality": null,
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": "m2",
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "geometry area in an equal-area projection"
+     ],
+     "provenance": [
+      "derived"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "activity",
+   "label": "Activity",
+   "id_kind": "activity",
+   "identity": "row",
+   "standard": [
+    "INSPIRE MR MiningActivity",
+    "INSPIRE MR ExplorationActivity"
+   ],
+   "attributes": [
+    {
+     "id": "activity_type",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "activity_type",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": "MiningActivity.activityType",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "period",
+     "type": "time",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": "MiningActivity.activityDuration",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "ore_type",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "ore_type",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "ore_amount",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": "t",
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "ore_amount_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "MiningActivity.oreProcessed",
+     "relation": null,
+     "note": "volumes (m3) keep unit m3 and have no q_si in t: no density is assumed"
+    },
+    {
+     "id": "commodity_amount",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": "commodity",
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "production_items_v1",
+      "resource_items_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "q_unit as stated (kg, t, AUD for gemstone value, kL); q_si in the canonical unit of the unit's dimension (kg for mass, L for volume, AUD for value)"
+    },
+    {
+     "id": "product_form",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "product_form",
+     "vocabulary_note": null,
+     "per_term": "commodity",
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "production_items_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "recovered_grade",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": "commodity",
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "production_items_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "g/t or % as stated; q_si in the canonical unit of the dimension (g/t for mass ratio)"
+    },
+    {
+     "id": "sequence",
+     "type": "count",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "the publisher's order of periods (QLD MineHist Sequence Number)"
+    },
+    {
+     "id": "mine_life_flag",
+     "type": "flag",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "QLD MINE_LIFE Y/N: whether the period is the whole life of the mine (meaning unconfirmed by the publisher)"
+    },
+    {
+     "id": "activity_name",
+     "type": "name",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "the name the publisher gives the deposit or mine for that period (QLD MineHist Deposit Name)"
+    },
+    {
+     "id": "activity_note",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "measure",
+   "label": "Measure",
+   "id_kind": "measure",
+   "identity": "row",
+   "standard": [
+    "INSPIRE MR OreMeasure (Resource",
+    "Reserve",
+    "Endowment)",
+    "INSPIRE MR CommodityMeasure"
+   ],
+   "attributes": [
+    {
+     "id": "category",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "measure_category",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "resource_ore_v1"
+     ],
+     "provenance": [
+      "source"
+     ],
+     "standard": "Resource.category (ResourceCategoryValue) / Reserve.category (ReserveCategoryValue)",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "reporting_code",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "reporting_code",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "reporting_code_from_year_v1"
+     ],
+     "provenance": [
+      "source"
+     ],
+     "standard": "OreMeasure.classificationMethodUsed",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "as_at_year",
+     "type": "time",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": "OreMeasure.date",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "ore_tonnage",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": "t",
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "resource_ore_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "OreMeasure.ore",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "commodity_amount",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": "commodity",
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "production_items_v1",
+      "resource_items_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "CommodityMeasure.commodityAmount",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "grade",
+     "type": "quantity",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": "commodity",
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "resource_items_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": "CommodityMeasure.grade",
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "size_class",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "size_class",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "party",
+   "label": "Party",
+   "id_kind": "party",
+   "identity": "key",
+   "standard": [],
+   "attributes": [
+    {
+     "id": "party_name",
+     "type": "name",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "party_kind",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "party_kind",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "party_kind_v1"
+     ],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "tenure",
+   "label": "Tenement",
+   "id_kind": "tenement",
+   "identity": "key",
+   "standard": [
+    "INSPIRE Area management/restriction zones (referenced only)"
+   ],
+   "attributes": [
+    {
+     "id": "tenure_type",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "tenure_type",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "tenure_number",
+     "type": "text",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "locality",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "document",
+   "label": "Document",
+   "id_kind": "doc",
+   "identity": "key",
+   "standard": [
+    "INSPIRE MR DocumentCitation (via sourceReference)"
+   ],
+   "attributes": [
+    {
+     "id": "title",
+     "type": "text",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "year",
+     "type": "time",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "authors",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "the author string as written; parties by author are a later split (no rule yet)"
+    },
+    {
+     "id": "citation_source",
+     "type": "text",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": "where it was published (QLD Biblio SOURCE)"
+    },
+    {
+     "id": "document_type",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "document_type",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [
+      "biblio_type_v1"
+     ],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "place",
+   "label": "Place",
+   "id_kind": "place",
+   "identity": "key",
+   "standard": [],
+   "attributes": [
+    {
+     "id": "place_geometry",
+     "type": "geometry",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "program_class",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "program_status",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": "source-coded",
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "commodity",
+     "type": "term",
+     "storage": "statement",
+     "role": null,
+     "required": false,
+     "cardinality": "many",
+     "vocabulary": "commodity",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [
+      "commodity_in_vocabulary_v1"
+     ],
+     "rules": [
+      "commodity_list_v1"
+     ],
+     "provenance": [
+      "source",
+      "derived",
+      "inferred"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "place_name",
+     "type": "name",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": null,
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    },
+    {
+     "id": "place_kind",
+     "type": "term",
+     "storage": "core",
+     "role": null,
+     "required": false,
+     "cardinality": "one",
+     "vocabulary": "place_kind",
+     "vocabulary_note": null,
+     "per_term": null,
+     "unit": null,
+     "facet_edges": null,
+     "checks": [],
+     "rules": [],
+     "provenance": [
+      "source"
+     ],
+     "standard": null,
+     "relation": null,
+     "note": null
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "id": "site_working",
+   "from": "site",
+   "to": "working",
+   "roles": [],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "site_activity",
+   "from": "site",
+   "to": "activity",
+   "roles": [],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "site_measure",
+   "from": "site",
+   "to": "measure",
+   "roles": [],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "site_party",
+   "from": "site",
+   "to": "party",
+   "roles": [],
+   "roles_vocabulary": "party_role",
+   "period": true
+  },
+  {
+   "id": "site_tenure",
+   "from": "site",
+   "to": "tenure",
+   "roles": [],
+   "roles_vocabulary": null,
+   "period": true
+  },
+  {
+   "id": "tenure_party",
+   "from": "tenure",
+   "to": "party",
+   "roles": [],
+   "roles_vocabulary": "party_role",
+   "period": true
+  },
+  {
+   "id": "activity_party",
+   "from": "activity",
+   "to": "party",
+   "roles": [],
+   "roles_vocabulary": "party_role",
+   "period": false
+  },
+  {
+   "id": "activity_tenure",
+   "from": "activity",
+   "to": "tenure",
+   "roles": [],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "site_document",
+   "from": "site",
+   "to": "document",
+   "roles": [
+    "cited_by",
+    "report_on",
+    "reference_for_measure",
+    "reference_for_model"
+   ],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "measure_document",
+   "from": "measure",
+   "to": "document",
+   "roles": [],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "document_party",
+   "from": "document",
+   "to": "party",
+   "roles": [],
+   "roles_vocabulary": "party_role",
+   "period": false
+  },
+  {
+   "id": "site_place",
+   "from": "site",
+   "to": "place",
+   "roles": [],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "working_place",
+   "from": "working",
+   "to": "place",
+   "roles": [],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "working_document",
+   "from": "working",
+   "to": "document",
+   "roles": [
+    "plan_of"
+   ],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "site_site",
+   "from": "site",
+   "to": "site",
+   "roles": [
+    "same_as",
+    "part_of",
+    "parent_of",
+    "duplicate_of",
+    "coal_counterpart_of"
+   ],
+   "roles_vocabulary": null,
+   "period": false
+  },
+  {
+   "id": "working_working",
+   "from": "working",
+   "to": "working",
+   "roles": [
+    "same_as",
+    "part_of",
+    "survey_of"
+   ],
+   "roles_vocabulary": null,
+   "period": false
+  }
+ ],
+ "vocabularies": [
+  {
+   "id": "activity_type",
+   "urn_id": "activity-type",
+   "label": "Activity type",
+   "description": "Kinds of activity at a site; INSPIRE MR MiningActivity.activityType is the spine where it has a term",
+   "version": 1,
+   "terms": 7,
+   "codes": [
+    {
+     "code": "PRODUCTION",
+     "label": "Production"
+    },
+    {
+     "code": "MINING_PERIOD",
+     "label": "Mining period"
+    },
+    {
+     "code": "EXPLORATION",
+     "label": "Exploration"
+    },
+    {
+     "code": "PROCESSING",
+     "label": "Processing"
+    },
+    {
+     "code": "REHABILITATION",
+     "label": "Rehabilitation"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
+  },
+  {
+   "id": "commodity",
+   "urn_id": "commodity",
+   "label": "Commodity",
+   "description": "Commodities by symbol, with a category and a group",
+   "version": 2,
+   "terms": 106,
+   "codes": [
+    {
+     "code": "AU",
+     "label": "Gold"
+    },
+    {
+     "code": "AG",
+     "label": "Silver"
+    },
+    {
+     "code": "PT",
+     "label": "Platinum"
+    },
+    {
+     "code": "PD",
+     "label": "Palladium"
+    },
+    {
+     "code": "RH",
+     "label": "Rhodium"
+    },
+    {
+     "code": "IR",
+     "label": "Iridium"
+    },
+    {
+     "code": "RU",
+     "label": "Ruthenium"
+    },
+    {
+     "code": "OS",
+     "label": "Osmium"
+    }
+   ]
+  },
+  {
+   "id": "commodity_group",
+   "urn_id": "commodity-group",
+   "label": "Commodity group",
+   "description": "A small set of groups that every commodity belongs to",
+   "version": 1,
+   "terms": 10,
+   "codes": [
+    {
+     "code": "PRECIOUS",
+     "label": "Precious metals"
+    },
+    {
+     "code": "BASE",
+     "label": "Base and minor metals"
+    },
+    {
+     "code": "FERROUS",
+     "label": "Iron and alloy metals"
+    },
+    {
+     "code": "TECH",
+     "label": "Battery, rare-earth and technology metals"
+    },
+    {
+     "code": "MINERAL_SANDS",
+     "label": "Mineral sands"
+    },
+    {
+     "code": "ENERGY",
+     "label": "Energy"
+    },
+    {
+     "code": "GEMSTONES",
+     "label": "Gemstones"
+    },
+    {
+     "code": "INDUSTRIAL",
+     "label": "Industrial minerals"
+    }
+   ]
+  },
+  {
+   "id": "deposit_type",
+   "urn_id": "deposit-type",
+   "label": "Deposit Type",
+   "description": "Geological classification of the mineral deposit",
+   "version": 1,
+   "terms": 31,
+   "codes": [
+    {
+     "code": "VEIN",
+     "label": "Vein"
+    },
+    {
+     "code": "STOCKWORK",
+     "label": "Stockwork"
+    },
+    {
+     "code": "EPITHERMAL",
+     "label": "Epithermal"
+    },
+    {
+     "code": "MESOTHERMAL",
+     "label": "Mesothermal"
+    },
+    {
+     "code": "HYPOTHERMAL",
+     "label": "Hypothermal"
+    },
+    {
+     "code": "OROGENIC",
+     "label": "Orogenic"
+    },
+    {
+     "code": "STRATABOUND",
+     "label": "Stratabound"
+    },
+    {
+     "code": "STRATIFORM",
+     "label": "Stratiform"
+    }
+   ]
+  },
+  {
+   "id": "document_type",
+   "urn_id": "document-type",
+   "label": "Document type",
+   "description": "What a document is; INSPIRE MR cites sources as DocumentCitation",
+   "version": 1,
+   "terms": 12,
+   "codes": [
+    {
+     "code": "COMPANY_REPORT",
+     "label": "Company report"
+    },
+    {
+     "code": "SURVEY_PUBLICATION",
+     "label": "Geological survey publication"
+    },
+    {
+     "code": "GOVERNMENT_REPORT",
+     "label": "Other government report"
+    },
+    {
+     "code": "JOURNAL_ARTICLE",
+     "label": "Journal article"
+    },
+    {
+     "code": "BOOK",
+     "label": "Book or monograph"
+    },
+    {
+     "code": "THESIS",
+     "label": "Thesis"
+    },
+    {
+     "code": "MAP",
+     "label": "Map"
+    },
+    {
+     "code": "PLAN",
+     "label": "Mine plan or section"
+    }
+   ]
+  },
+  {
+   "id": "exploration_status",
+   "urn_id": "exploration-status",
+   "label": "Exploration status",
+   "description": "State of exploration at a prospect, separate from the mine's operating status",
+   "version": 1,
+   "terms": 4,
+   "codes": [
+    {
+     "code": "ACTIVE",
+     "label": "Active prospect"
+    },
+    {
+     "code": "INACTIVE",
+     "label": "Inactive prospect"
+    },
+    {
+     "code": "ABANDONED",
+     "label": "Abandoned prospect"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
+  },
+  {
+   "id": "geometry_represents",
+   "urn_id": "geometry-represents",
+   "label": "Geometry represents",
+   "description": "What a recorded geometry stands for",
+   "version": 1,
+   "terms": 8,
+   "codes": [
+    {
+     "code": "COLLAR",
+     "label": "Shaft collar or hole collar"
+    },
+    {
+     "code": "PORTAL",
+     "label": "Adit or decline portal"
+    },
+    {
+     "code": "WORKINGS_CENTRE",
+     "label": "Centre of the workings"
+    },
+    {
+     "code": "SITE_CENTRE",
+     "label": "Centre of the site"
+    },
+    {
+     "code": "OUTLINE",
+     "label": "Outline of a feature"
+    },
+    {
+     "code": "TENURE_CENTRE",
+     "label": "Centre of a tenure"
+    },
+    {
+     "code": "PLANT",
+     "label": "Processing plant"
+    },
+    {
+     "code": "UNSPECIFIED",
+     "label": "Not specified"
+    }
+   ]
+  },
+  {
+   "id": "legal_category",
+   "urn_id": "legal-category",
+   "label": "Legal category",
+   "description": "The category a register gives a working or site under its country's law; not its physical state",
+   "version": 1,
+   "terms": 6,
+   "codes": [
+    {
+     "code": "OPERATED_WORKING",
+     "label": "Operated working"
+    },
+    {
+     "code": "ABANDONED_WORKING",
+     "label": "Abandoned working"
+    },
+    {
+     "code": "ABANDONED_EXPLORATION_WORKING",
+     "label": "Abandoned exploration working"
+    },
+    {
+     "code": "OLD_WORKING",
+     "label": "Old working"
+    },
+    {
+     "code": "NOT_A_WORKING",
+     "label": "Not a working"
+    },
+    {
+     "code": "UNDETERMINED",
+     "label": "Undetermined"
+    }
+   ]
+  },
+  {
+   "id": "location_method",
+   "urn_id": "location-method",
+   "label": "Location method",
+   "description": "How a recorded position was obtained",
+   "version": 1,
+   "terms": 13,
+   "codes": [
+    {
+     "code": "GPS",
+     "label": "GPS observation"
+    },
+    {
+     "code": "FIELD_INSPECTION",
+     "label": "Field inspection"
+    },
+    {
+     "code": "AIR_PHOTO",
+     "label": "Air photo interpretation"
+    },
+    {
+     "code": "SATELLITE_IMAGE",
+     "label": "Digitised from satellite imagery"
+    },
+    {
+     "code": "TOPOGRAPHIC_MAP",
+     "label": "Topographic map"
+    },
+    {
+     "code": "GEOLOGICAL_MAP",
+     "label": "Geological map"
+    },
+    {
+     "code": "LEASE_PLAN",
+     "label": "Lease plan or lease file"
+    },
+    {
+     "code": "TENURE_SYSTEM",
+     "label": "Tenure location system"
+    }
+   ]
+  },
+  {
+   "id": "measure_category",
+   "urn_id": "measure-category",
+   "label": "Measure category",
+   "description": "Category of a resource, reserve or endowment estimate. CRIRSCO template categories are the spine (CRIRSCO-UNFC bridging referenced, not copied); combined categories are kept as the source states them, never split",
+   "version": 1,
+   "terms": 13,
+   "codes": [
+    {
+     "code": "MEASURED_RESOURCE",
+     "label": "Measured mineral resource"
+    },
+    {
+     "code": "INDICATED_RESOURCE",
+     "label": "Indicated mineral resource"
+    },
+    {
+     "code": "INFERRED_RESOURCE",
+     "label": "Inferred mineral resource"
+    },
+    {
+     "code": "MEASURED_INDICATED_RESOURCE",
+     "label": "Measured and indicated mineral resource (combined)"
+    },
+    {
+     "code": "MEASURED_INDICATED_INFERRED_RESOURCE",
+     "label": "Measured, indicated and inferred mineral resource (combined)"
+    },
+    {
+     "code": "INDICATED_INFERRED_RESOURCE",
+     "label": "Indicated and inferred mineral resource (combined)"
+    },
+    {
+     "code": "PROVED_RESERVE",
+     "label": "Proved ore reserve"
+    },
+    {
+     "code": "PROBABLE_RESERVE",
+     "label": "Probable ore reserve"
+    }
+   ]
+  },
+  {
+   "id": "mining_era",
+   "urn_id": "mining-era",
+   "label": "Mining Era",
+   "description": "Historical era of mining activity",
+   "version": 2,
+   "terms": 13,
+   "codes": [
+    {
+     "code": "PREHISTORIC",
+     "label": "Prehistoric"
+    },
+    {
+     "code": "ANCIENT",
+     "label": "Ancient"
+    },
+    {
+     "code": "MEDIEVAL",
+     "label": "Medieval"
+    },
+    {
+     "code": "PRE_INDUSTRIAL",
+     "label": "Pre-Industrial"
+    },
+    {
+     "code": "EARLY_INDUSTRIAL",
+     "label": "Early Industrial"
+    },
+    {
+     "code": "MID_INDUSTRIAL",
+     "label": "Mid Industrial"
+    },
+    {
+     "code": "LATE_INDUSTRIAL",
+     "label": "Late Industrial"
+    },
+    {
+     "code": "POST_WAR",
+     "label": "Post-War"
+    }
+   ]
+  },
+  {
+   "id": "mining_method",
+   "urn_id": "mining-method",
+   "label": "Mining Method",
+   "description": "Primary extraction method used",
+   "version": 1,
+   "terms": 22,
+   "codes": [
+    {
+     "code": "OPEN_PIT",
+     "label": "Open Pit"
+    },
+    {
+     "code": "OPEN_CUT",
+     "label": "Open Cut"
+    },
+    {
+     "code": "STRIP",
+     "label": "Strip Mining"
+    },
+    {
+     "code": "QUARRY",
+     "label": "Quarry"
+    },
+    {
+     "code": "DREDGE",
+     "label": "Dredge"
+    },
+    {
+     "code": "ALLUVIAL",
+     "label": "Alluvial"
+    },
+    {
+     "code": "HYDRAULIC",
+     "label": "Hydraulic"
+    },
+    {
+     "code": "UNDERGROUND",
+     "label": "Underground"
+    }
+   ]
+  },
+  {
+   "id": "occurrence_status",
+   "urn_id": "occurrence-status",
+   "label": "Occurrence Status",
+   "description": "Status of a mineral occurrence or mine",
+   "version": 1,
+   "terms": 10,
+   "codes": [
+    {
+     "code": "ACTIVE",
+     "label": "Active"
+    },
+    {
+     "code": "INACTIVE",
+     "label": "Inactive"
+    },
+    {
+     "code": "HISTORIC",
+     "label": "Historic"
+    },
+    {
+     "code": "ABANDONED",
+     "label": "Abandoned"
+    },
+    {
+     "code": "PROSPECT",
+     "label": "Prospect"
+    },
+    {
+     "code": "CARE_MAINTENANCE",
+     "label": "Care & Maintenance"
+    },
+    {
+     "code": "REHABILITATED",
+     "label": "Rehabilitated"
+    },
+    {
+     "code": "DEVELOPMENT",
+     "label": "Development"
+    }
+   ]
+  },
+  {
+   "id": "ore_type",
+   "urn_id": "ore-type",
+   "label": "Ore type",
+   "description": "The class of material an activity worked, as sources state it",
+   "version": 1,
+   "terms": 12,
+   "codes": [
+    {
+     "code": "HARD_ROCK",
+     "label": "Hard rock ore (reef)"
+    },
+    {
+     "code": "OXIDE",
+     "label": "Oxide ore"
+    },
+    {
+     "code": "SULPHIDE",
+     "label": "Sulphide ore"
+    },
+    {
+     "code": "ALLUVIAL",
+     "label": "Alluvium"
+    },
+    {
+     "code": "SOIL_REGOLITH",
+     "label": "Soil or regolith"
+    },
+    {
+     "code": "SANDS",
+     "label": "Marine or dune sands"
+    },
+    {
+     "code": "TAILINGS",
+     "label": "Tailings"
+    },
+    {
+     "code": "DUMP",
+     "label": "Dump"
+    }
+   ]
+  },
+  {
+   "id": "party_kind",
+   "urn_id": "party-kind",
+   "label": "Party kind",
+   "description": "Whether a party is an organisation or a natural person; persons are withheld from public views by rule",
+   "version": 1,
+   "terms": 4,
+   "codes": [
+    {
+     "code": "ORGANISATION",
+     "label": "Organisation"
+    },
+    {
+     "code": "GOVERNMENT",
+     "label": "Government body"
+    },
+    {
+     "code": "PERSON",
+     "label": "Natural person"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
+  },
+  {
+   "id": "party_role",
+   "urn_id": "party-role",
+   "label": "Party role",
+   "description": "The role a party has towards a site, tenure or document over a period",
+   "version": 1,
+   "terms": 8,
+   "codes": [
+    {
+     "code": "OWNER",
+     "label": "Owner"
+    },
+    {
+     "code": "OPERATOR",
+     "label": "Operator"
+    },
+    {
+     "code": "EXPLORER",
+     "label": "Explorer"
+    },
+    {
+     "code": "TENURE_HOLDER",
+     "label": "Tenure holder"
+    },
+    {
+     "code": "AUTHOR",
+     "label": "Author"
+    },
+    {
+     "code": "PUBLISHER",
+     "label": "Publisher"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
+  },
+  {
+   "id": "period_type",
+   "urn_id": "period-type",
+   "label": "Period type",
+   "description": "What the time of an activity or measure means; decides whether amounts may be summed",
+   "version": 1,
+   "terms": 8,
+   "codes": [
+    {
+     "code": "INTERVAL",
+     "label": "Stated interval"
+    },
+    {
+     "code": "CALENDAR_YEAR",
+     "label": "Calendar year"
+    },
+    {
+     "code": "FINANCIAL_YEAR",
+     "label": "Financial year"
+    },
+    {
+     "code": "UNDATED",
+     "label": "Undated"
+    },
+    {
+     "code": "CUMULATIVE",
+     "label": "Cumulative to a date"
+    },
+    {
+     "code": "SUMMARY_TOTAL",
+     "label": "Publisher's total of other rows"
+    },
+    {
+     "code": "AS_AT",
+     "label": "As at a date"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
+  },
+  {
+   "id": "place_kind",
+   "urn_id": "place-kind",
+   "label": "Place kind",
+   "description": "Kinds of node in the geography",
+   "version": 1,
+   "terms": 9,
+   "codes": [
+    {
+     "code": "COUNTRY",
+     "label": "Country"
+    },
+    {
+     "code": "ADMIN1",
+     "label": "First-level region"
+    },
+    {
+     "code": "ADMIN2",
+     "label": "Second-level region"
+    },
+    {
+     "code": "MINING_FIELD",
+     "label": "Mining field or goldfield"
+    },
+    {
+     "code": "MINING_DISTRICT",
+     "label": "Mining district"
+    },
+    {
+     "code": "MAP_SHEET",
+     "label": "Map sheet"
+    },
+    {
+     "code": "DRAINAGE",
+     "label": "Stream or drainage"
+    },
+    {
+     "code": "PROGRAM_SITE",
+     "label": "Program site"
+    }
+   ]
+  },
+  {
+   "id": "product_form",
+   "urn_id": "product-form",
+   "label": "Product form",
+   "description": "The form in which a produced commodity was recorded",
+   "version": 1,
+   "terms": 23,
+   "codes": [
+    {
+     "code": "BULLION",
+     "label": "Bullion"
+    },
+    {
+     "code": "FINE",
+     "label": "Fine (refined content)"
+    },
+    {
+     "code": "METAL",
+     "label": "Metal"
+    },
+    {
+     "code": "MATTE",
+     "label": "Matte"
+    },
+    {
+     "code": "CONCENTRATE",
+     "label": "Concentrate"
+    },
+    {
+     "code": "UPGRADED_CONCENTRATE",
+     "label": "Upgraded concentrate"
+    },
+    {
+     "code": "ALLUVIAL_CONCENTRATE",
+     "label": "Alluvial concentrate"
+    },
+    {
+     "code": "ORE",
+     "label": "Ore"
+    }
+   ]
+  },
+  {
+   "id": "remediation_status",
+   "urn_id": "remediation-status",
+   "label": "Remediation status",
+   "description": "Remediation of a working or site. `compat` is the value in the gold features table (schema.REMEDIATION_STATUS)",
+   "version": 1,
+   "terms": 6,
+   "codes": [
+    {
+     "code": "REMEDIATED",
+     "label": "Remediated"
+    },
+    {
+     "code": "PARTLY_REMEDIATED",
+     "label": "Partly remediated"
+    },
+    {
+     "code": "IN_PROGRESS",
+     "label": "Remediation in progress"
+    },
+    {
+     "code": "NOT_REMEDIATED",
+     "label": "Not remediated"
+    },
+    {
+     "code": "NOT_APPLICABLE",
+     "label": "Not applicable"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
+  },
+  {
+   "id": "reporting_code",
+   "urn_id": "reporting-code",
+   "label": "Reporting code",
+   "description": "The code under which an estimate was reported; CRIRSCO family members and the pre-code state",
+   "version": 1,
+   "terms": 13,
+   "codes": [
+    {
+     "code": "JORC",
+     "label": "JORC Code (edition not stated)"
+    },
+    {
+     "code": "JORC_1989",
+     "label": "JORC Code 1989"
+    },
+    {
+     "code": "JORC_1996",
+     "label": "JORC Code 1996"
+    },
+    {
+     "code": "JORC_1999",
+     "label": "JORC Code 1999"
+    },
+    {
+     "code": "JORC_2004",
+     "label": "JORC Code 2004"
+    },
+    {
+     "code": "JORC_2012",
+     "label": "JORC Code 2012"
+    },
+    {
+     "code": "NI_43_101",
+     "label": "NI 43-101 / CIM"
+    },
+    {
+     "code": "SAMREC",
+     "label": "SAMREC"
+    }
+   ]
+  },
+  {
+   "id": "site_kind",
+   "urn_id": "site-kind",
+   "label": "Site kind",
+   "description": "The kind of record, independent of status",
+   "version": 2,
+   "terms": 11,
+   "codes": [
+    {
+     "code": "MINE",
+     "label": "Mine"
+    },
+    {
+     "code": "QUARRY",
+     "label": "Quarry"
+    },
+    {
+     "code": "WORKINGS",
+     "label": "Workings"
+    },
+    {
+     "code": "TREATMENT",
+     "label": "Treatment site"
+    },
+    {
+     "code": "DEPOSIT",
+     "label": "Deposit"
+    },
+    {
+     "code": "PROSPECT",
+     "label": "Prospect"
+    },
+    {
+     "code": "OCCURRENCE",
+     "label": "Occurrence"
+    },
+    {
+     "code": "AREA",
+     "label": "Area"
+    }
+   ]
+  },
+  {
+   "id": "site_status",
+   "urn_id": "site-status",
+   "label": "Site status",
+   "description": "Lifecycle status of a mine site or occurrence, harmonised across sources",
+   "version": 3,
+   "terms": 9,
+   "codes": [
+    {
+     "code": "OPERATING",
+     "label": "Operating"
+    },
+    {
+     "code": "INTERMITTENT",
+     "label": "Intermittent"
+    },
+    {
+     "code": "CARE_MAINTENANCE",
+     "label": "Mothballed"
+    },
+    {
+     "code": "CLOSED",
+     "label": "Closed"
+    },
+    {
+     "code": "ABANDONED",
+     "label": "Abandoned"
+    },
+    {
+     "code": "REHABILITATED",
+     "label": "Rehabilitated"
+    },
+    {
+     "code": "UNDEVELOPED",
+     "label": "Undeveloped"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    }
+   ]
+  },
+  {
+   "id": "size_class",
+   "urn_id": "size-class",
+   "label": "Size class",
+   "description": "Harmonised size or significance of a site",
+   "version": 1,
+   "terms": 5,
+   "codes": [
+    {
+     "code": "5",
+     "label": "World class"
+    },
+    {
+     "code": "4",
+     "label": "Major"
+    },
+    {
+     "code": "3",
+     "label": "Significant"
+    },
+    {
+     "code": "2",
+     "label": "Minor"
+    },
+    {
+     "code": "1",
+     "label": "Trivial"
+    }
+   ]
+  },
+  {
+   "id": "tenure_type",
+   "urn_id": "tenure-type",
+   "label": "Tenure type",
+   "description": "Kinds of mining and exploration title",
+   "version": 1,
+   "terms": 9,
+   "codes": [
+    {
+     "code": "MINING_LEASE",
+     "label": "Mining lease"
+    },
+    {
+     "code": "MINING_LEASE_APPLICATION",
+     "label": "Mining lease application"
+    },
+    {
+     "code": "MINING_CLAIM",
+     "label": "Mining claim"
+    },
+    {
+     "code": "EXPLORATION_PERMIT",
+     "label": "Exploration permit"
+    },
+    {
+     "code": "MINERAL_DEVELOPMENT_LICENCE",
+     "label": "Mineral development licence"
+    },
+    {
+     "code": "HISTORIC_LEASE",
+     "label": "Historic lease"
+    },
+    {
+     "code": "PROSPECTING_TITLE",
+     "label": "Prospecting title"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    }
+   ]
+  },
+  {
+   "id": "text_kind",
+   "urn_id": "text-kind",
+   "label": "Text kind",
+   "description": "What a narrative text is about; decides its extraction facets",
+   "version": 1,
+   "terms": 17,
+   "codes": [
+    {
+     "code": "REMARKS",
+     "label": "Remarks"
+    },
+    {
+     "code": "SUMMARY",
+     "label": "Summary"
+    },
+    {
+     "code": "HISTORY",
+     "label": "History"
+    },
+    {
+     "code": "WORKINGS",
+     "label": "Workings"
+    },
+    {
+     "code": "WORK_EXTENT",
+     "label": "Extent of workings"
+    },
+    {
+     "code": "LOCATION_NOTE",
+     "label": "Location note"
+    },
+    {
+     "code": "LOCALITY",
+     "label": "Locality"
+    },
+    {
+     "code": "TENURE_HISTORY",
+     "label": "Tenure history"
+    }
+   ]
+  },
+  {
+   "id": "working_category",
+   "urn_id": "working-category",
+   "label": "Working Category",
+   "description": "High-level category of mine working",
+   "version": 1,
+   "terms": 9,
+   "codes": [
+    {
+     "code": "UNDERGROUND_ACCESS",
+     "label": "Underground Access"
+    },
+    {
+     "code": "UNDERGROUND_DEVELOPMENT",
+     "label": "Underground Development"
+    },
+    {
+     "code": "UNDERGROUND_EXTRACTION",
+     "label": "Underground Extraction"
+    },
+    {
+     "code": "VENTILATION_SERVICES",
+     "label": "Ventilation & Services"
+    },
+    {
+     "code": "SURFACE_WORKINGS",
+     "label": "Surface Workings"
+    },
+    {
+     "code": "INFRASTRUCTURE",
+     "label": "Infrastructure"
+    },
+    {
+     "code": "EXPLORATION",
+     "label": "Exploration"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    }
+   ]
+  },
+  {
+   "id": "working_facet",
+   "urn_id": "working-facet",
+   "label": "Working type facet",
+   "description": "Kinds of working the index pages drill down by, each a group of near-synonym working types",
+   "version": 1,
+   "terms": 11,
+   "codes": [
+    {
+     "code": "SHAFT",
+     "label": "Shafts"
+    },
+    {
+     "code": "DECLINE",
+     "label": "Declines and inclines"
+    },
+    {
+     "code": "ADIT",
+     "label": "Adits and tunnels"
+    },
+    {
+     "code": "STOPE",
+     "label": "Stopes"
+    },
+    {
+     "code": "OPEN_CUT",
+     "label": "Open cuts"
+    },
+    {
+     "code": "PIT",
+     "label": "Pits"
+    },
+    {
+     "code": "TRENCH",
+     "label": "Trenches and costeans"
+    },
+    {
+     "code": "ALLUVIAL",
+     "label": "Alluvial workings"
+    }
+   ]
+  },
+  {
+   "id": "working_presence",
+   "urn_id": "working-presence",
+   "label": "Working presence",
+   "description": "Whether a source states that a site has a kind of working, independent of a count or a position",
+   "version": 1,
+   "terms": 3,
+   "codes": [
+    {
+     "code": "PRESENT",
+     "label": "Present"
+    },
+    {
+     "code": "ABSENT",
+     "label": "Absent"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
+  },
+  {
+   "id": "working_realm",
+   "urn_id": "working-realm",
+   "label": "Working realm",
+   "description": "Underground, surface, infrastructure or exploration",
+   "version": 1,
+   "terms": 5,
+   "codes": [
+    {
+     "code": "UNDERGROUND",
+     "label": "Underground"
+    },
+    {
+     "code": "SURFACE",
+     "label": "Surface workings"
+    },
+    {
+     "code": "INFRASTRUCTURE",
+     "label": "Infrastructure"
+    },
+    {
+     "code": "EXPLORATION",
+     "label": "Exploration"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other or unknown"
+    }
+   ]
+  },
+  {
+   "id": "working_status",
+   "urn_id": "working-status",
+   "label": "Working Status",
+   "description": "Current physical status/condition of the working",
+   "version": 1,
+   "terms": 16,
+   "codes": [
+    {
+     "code": "ACTIVE",
+     "label": "Active"
+    },
+    {
+     "code": "INACTIVE",
+     "label": "Inactive"
+    },
+    {
+     "code": "ABANDONED",
+     "label": "Abandoned"
+    },
+    {
+     "code": "COLLAPSED",
+     "label": "Collapsed"
+    },
+    {
+     "code": "FLOODED",
+     "label": "Flooded"
+    },
+    {
+     "code": "PARTIALLY_FLOODED",
+     "label": "Partially Flooded"
+    },
+    {
+     "code": "BACKFILLED",
+     "label": "Backfilled"
+    },
+    {
+     "code": "CAPPED",
+     "label": "Capped"
+    }
+   ]
+  },
+  {
+   "id": "working_type",
+   "urn_id": "working-type",
+   "label": "Working Type",
+   "description": "Specific type of mine working or feature",
+   "version": 2,
+   "terms": 89,
+   "codes": [
+    {
+     "code": "SHAFT",
+     "label": "Shaft"
+    },
+    {
+     "code": "PRODUCTION_SHAFT",
+     "label": "Production Shaft"
+    },
+    {
+     "code": "SERVICE_SHAFT",
+     "label": "Service Shaft"
+    },
+    {
+     "code": "VENTILATION_SHAFT",
+     "label": "Ventilation Shaft"
+    },
+    {
+     "code": "EMERGENCY_SHAFT",
+     "label": "Emergency Shaft"
+    },
+    {
+     "code": "WINZE",
+     "label": "Winze"
+    },
+    {
+     "code": "RAISE",
+     "label": "Raise"
+    },
+    {
+     "code": "DECLINE",
+     "label": "Decline"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "depth_consistency_v1",
+   "applies_to": "depth_m (site)",
+   "rule": "Fails when (a) depth_m >= 1500, or (b) depth_m >= 500 and depth_m > 10 x max(length_m, width_m) and max(length_m, width_m) >= 10 (the other dimensions describe an excavation, not a shaft collar); and no corroboration exists: another statement of depth_m on the same gold site from another product or member within +-25 %, or a linked working (rule ref) with a depth within +-25 %.",
+   "on_fail": {
+    "rank": "deprecated",
+    "reason": "check:depth_consistency_v1",
+    "confidence_factor": 0.2
+   }
+  },
+  {
+   "id": "totals_reconcile_v1",
+   "applies_to": "SUMMARY_TOTAL activities",
+   "rule": "for each site and commodity, the publisher's total equals the sum of its INTERVAL/UNDATED production items within 1 %; a failure is listed (never demotes either side)",
+   "on_fail": null
+  },
+  {
+   "id": "period_order_v1",
+   "applies_to": "activity period",
+   "rule": "t_to < t_from, or a year after the release year of the product (2017 for the 2017 database), fails",
+   "on_fail": {
+    "rank": "deprecated",
+    "reason": "check:period_order_v1",
+    "confidence_factor": 0.3,
+    "note": "the activity stays; its period statement is demoted and the view shows the period as unknown"
+   }
+  },
+  {
+   "id": "repeated_column_v1",
+   "applies_to": "columns excluded as repeated_from (mapping)",
+   "rule": "the excluded column equals the column it repeats on the joined parent row; the agreement rate is recorded in the ledger and a fall below the mapping's recorded rate is drift",
+   "on_fail": null
+  },
+  {
+   "id": "commodity_in_vocabulary_v1",
+   "applies_to": "commodity, commodity_amount (of_term)",
+   "rule": "a term not in the commodity vocabulary, or a code with no crosswalk row, fails (statement kept with term_match unmapped, rank normal, listed in the completeness report)",
+   "on_fail": null
+  },
+  {
+   "id": "subset_union_v1",
+   "applies_to": "QLD MiningResources layers 14 to 17",
+   "rule": "the union of the site numbers of layers 14, 15, 16 and 17 equals layer 12's site numbers less those with no mine_status",
+   "on_fail": null
+  }
+ ],
+ "rules": [
+  {
+   "id": "site_from_nearest_position",
+   "kind": "derivation",
+   "output": "site_link",
+   "inputs": [
+    "position"
+   ],
+   "reliability": 0.7,
+   "rule": "a feature with no site reference of its own links to the nearest gold site position within max_distance_m (ties to the smaller ama_id); confidence falls linearly with distance to (1 - falloff_at_max) of the reliability at max_distance_m"
+  },
+  {
+   "id": "dimensions_v1",
+   "kind": "extraction",
+   "output": [
+    "depth_m",
+    "length_m",
+    "width_m"
+   ],
+   "inputs": [
+    "work_extent"
+   ],
+   "reliability": 0.8,
+   "rule": "src/ama/measure.py parse_dimensions; the first value per axis (L, W, D or LONG, WIDE, DEEP) in the source's own text; no unit means metres, FT and KM are converted; \">\" is a lower bound, \"<\" an upper bound, \"~\" approximate (the note says which); a depth above max_valid is a text slip and is dropped"
+  },
+  {
+   "id": "has_production_from_activities_v1",
+   "kind": "derivation",
+   "output": "has_production",
+   "inputs": [
+    "site_activity relations"
+   ],
+   "reliability": 0.95,
+   "rule": "true when the site has a linked PRODUCTION activity with a commodity_amount or ore_amount above zero, or a SUMMARY_TOTAL with a total above zero; otherwise no statement (unknown; never false)"
+  },
+  {
+   "id": "commodity_list_v1",
+   "kind": "extraction",
+   "output": "commodity_codes",
+   "inputs": [],
+   "reliability": 1.0,
+   "rule": "Split on ';' (live layer) or whitespace (2017 database \"All Commodities\"). Each part: ^([A-Za-z0-9]+)(?:\\(([a-z]+)\\))?$. The code is today's `codes` op (leading letters, upper-cased) so commodity_codes stays byte-identical; the term comes from the crosswalk au_qld_minocc.commodity_code; the suffix through au_qld_minocc.commodity_size (vs 1, s 2, m 3, l 4, g 5, vl 5, unk unknown) is commodity_size_class with of_term = the commodity."
+  },
+  {
+   "id": "depth_phrase_v1",
+   "kind": "extraction",
+   "output": "depth_m",
+   "inputs": [],
+   "reliability": 0.6,
+   "rule": "(\\d+(?:\\.\\d+)?)\\s*(M|METRES?|METERS?|FT|FEET|')?\\s*(?:DEEP|IN DEPTH)\\b | \\bDEPTH OF\\s*(\\d+(?:\\.\\d+)?)\\s*(M|METRES?|FT|FEET)? ; no unit is metres; FT, FEET and ' are feet (x 0.3048); the greatest value in the text is the site's stated depth phrase; a value above 2500 m is a slip and dropped (as dimensions_v1). Applied only to texts of kind WORKINGS, HISTORY and REMARKS. Reliability 0.6 (narrative depths include drillhole and orebody depths)."
+  },
+  {
+   "id": "former_name_v1",
+   "kind": "derivation",
+   "output": "alt_names",
+   "inputs": [
+    "name statements of two releases of one publisher (overlap newer_release_wins",
+    "overlap_as former)"
+   ],
+   "reliability": 1.0,
+   "rule": "a preferred name of an older release that differs (name_fold_v1) from the newer release's preferred name of the same site is kept as a former name; the newer name stays the name"
+  },
+  {
+   "id": "has_resource_from_measures_v1",
+   "kind": "derivation",
+   "output": "has_resource",
+   "inputs": [
+    "site_measure relations"
+   ],
+   "reliability": 0.95,
+   "rule": "true when the site has a linked measure (a resource, reserve or historical estimate) with a category; otherwise no statement (unknown; never false)"
+  },
+  {
+   "id": "primary_commodity_v1",
+   "kind": "derivation",
+   "output": "primary_commodity",
+   "inputs": [
+    "primary_commodity_code",
+    "commodity"
+   ],
+   "reliability": 1.0,
+   "rule": "the surviving primary_commodity_code folded to a commodity term (the term itself, else the term whose name equals the code); if it is among the site's commodity terms it is the primary commodity, otherwise the first of the site's commodity terms by (term name, term code); no commodity terms gives unknown (catalog/model/rules.yaml)"
+  },
+  {
+   "id": "working_types_v1",
+   "kind": "derivation",
+   "output": [
+    "working_types",
+    "working_realms"
+   ],
+   "inputs": [
+    "working_presence",
+    "linked working entities"
+   ],
+   "reliability": 1.0,
+   "rule": "the sorted union of the of_term of every working_presence statement whose value is PRESENT and the working_type of every working linked by rule ref (not nearest); realms are the realm of each term in catalog/ontology/working_type.yaml"
+  },
+  {
+   "id": "worked_years_v1",
+   "kind": "derivation",
+   "output": [
+    "first_worked_year",
+    "last_worked_year"
+   ],
+   "inputs": [
+    "activities of type PRODUCTION or MINING_PERIOD"
+   ],
+   "reliability": 0.9,
+   "rule": "min(year(t_from)) and max(year(t_to), else year(t_from)) over the site's linked PRODUCTION and MINING_PERIOD activities whose rank is not deprecated; null when none"
+  },
+  {
+   "id": "commodity_groups_v1",
+   "kind": "derivation",
+   "output": "commodity_groups",
+   "inputs": [
+    "commodity"
+   ],
+   "reliability": 1.0,
+   "rule": "the sorted, distinct `group` of each of the site's commodity terms (catalog/ontology/commodity.yaml)"
+  },
+  {
+   "id": "era_from_discovery_year_v1",
+   "kind": "derivation",
+   "output": "era",
+   "inputs": [
+    "discovery_year"
+   ],
+   "reliability": 1.0,
+   "rule": "the mining_era term whose [from_year, to_year) holds the surviving discovery_year (catalog/ontology/mining_era.yaml); unknown when the year is unknown"
+  },
+  {
+   "id": "document_count_v1",
+   "kind": "derivation",
+   "output": "document_count",
+   "inputs": [
+    "site_document relations"
+   ],
+   "reliability": 1.0,
+   "rule": "the number of distinct documents related to the site (site_document relations of the canonical layer); unknown when none"
+  },
+  {
+   "id": "size_band_v1",
+   "kind": "extraction",
+   "output": "main_commodity_size",
+   "inputs": [],
+   "reliability": 1.0,
+   "rule": "On main_occur_size_def (live) or the band part of \"Main Commodity Size\" (2017; the leading size word removed): ^(?P<op><|>)?\\s*(?P<a>\\d[\\d ]*(?:\\.\\d+)?)\\s*(?:-\\s*(?P<b>\\d[\\d ]*(?:\\.\\d+)?))?\\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONNES)$ (spaces inside numbers are thousands separators). < gives q_max with qualifier lt; > q_min with gt; a-b a range."
+  },
+  {
+   "id": "size_band_v2",
+   "kind": "extraction",
+   "output": "main_commodity_size",
+   "inputs": [],
+   "reliability": 1.0,
+   "rule": "as size_band_v1, and the unit MILLION TONES (the publisher's spelling) reads as MILLION TONNES; the original text is kept in the statement (lead's decision 2026-12-14)"
+  },
+  {
+   "id": "location_note_v1",
+   "kind": "extraction",
+   "output": [
+    "location_method",
+    "field_checked"
+   ],
+   "inputs": [
+    "QLD Text kind LOCATION ACCURACY (MINOCC)"
+   ],
+   "reliability": 1.0,
+   "rule": "^\\s*(?P<method>[^/]+?)\\s*/\\s*(?P<acc>\\d+(?:\\.\\d+)?)\\s*(?P<u>M|KM)\\b\\.?\\s*$ gives a method text and an accuracy; method: GPS if it contains GPS; FIELD_INSPECTION if FIELD; AIR_PHOTO if AIR and PHOTO; LEASE_PLAN if LEASE or PLAN; TOPOGRAPHIC_MAP if MAP; PUBLISHED_REPORT if a citation (\\(\\d{4}[a-z]?\\) or CR\\s*\\d+; 'CR1234' with no space counts, 186 rows); else OTHER. \"NOT BEEN FIELD[- ]CHECKED\" gives field_checked = false. The accuracy here never replaces the layer's loc_accuracy (it is a note on the record, provenance derived)."
+  },
+  {
+   "id": "url_v1",
+   "kind": "extraction",
+   "output": "web_links",
+   "inputs": [],
+   "reliability": 1.0,
+   "rule": "^(?:https?://)?(?:www\\.)?[A-Za-z0-9\\-]+(?:\\.[A-Za-z0-9\\-]+)+(?:/\\S*)?$ on the trimmed text without a trailing '.'; normalised to lower-case host with https:// when no scheme. Links are recorded, never fetched by the pipeline."
+  },
+  {
+   "id": "host_rock_split_v1",
+   "kind": "extraction",
+   "output": [
+    "host_units",
+    "host_ages",
+    "host_lithology"
+   ],
+   "inputs": [
+    "QLD Host_Rock \"Host Rock 1..3\""
+   ],
+   "reliability": 1.0,
+   "rule": "Split on ';' into exactly three parts (stratigraphic unit; geological age; lithology), trim each; an empty part gives no statement; a value without exactly three parts is unhandled. Each part is a source-coded term (term_vocab au_qld_minocc_db.host_unit / host_age / host_lithology, term_code = the part upper-cased)."
+  },
+  {
+   "id": "in_current_release_v1",
+   "kind": "derivation",
+   "output": "in_current_release",
+   "inputs": [
+    "the site sets of two releases of one publisher"
+   ],
+   "reliability": 1.0,
+   "rule": "false for a site present in an older release of the publisher (the 2017 database) and absent from the newest (layer 12); no statement otherwise"
+  },
+  {
+   "id": "production_total_v1",
+   "kind": "derivation",
+   "output": "production_total",
+   "inputs": [
+    "commodity_amount of PRODUCTION activities"
+   ],
+   "reliability": 1.0,
+   "rule": "Per (site, commodity term, unit dimension): the sum of q_si over activities whose period_type is summable (period_type vocabulary). SUMMARY_TOTAL and CUMULATIVE activities are never added. Different product forms of one commodity (BULLION and FINE gold) are summed separately and the view shows each with its form: they are different measurements of the same metal and adding them double counts."
+  },
+  {
+   "id": "party_kind_v1",
+   "kind": "derivation",
+   "output": "party_kind",
+   "inputs": [
+    "party name"
+   ],
+   "reliability": 0.9,
+   "rule": "ORGANISATION when the upper-cased name matches \\b(PTY|LTD|LIMITED|CORP|CORPORATION|N\\.?L\\.?|INC|COMPANY|CO\\.?|MINING|MINES|MINERALS?|RESOURCES|SYNDICATE|GROUP|TRUST|HOLDINGS|AUSTRALIA|AUSTRALIAN|ENTERPRISES|EXPLORATION|METALS|GOLD|COPPER|ENERGY|INVESTMENTS|DEVELOPMENTS?|INDUSTRIES|PARTNERS|ASSOCIATES|SERVICES|QUARRIES|QUARRY|CEMENT|COAL|JV|J/V|VENTURE|BHP|CRA|WMC|MIM)\\b; GOVERNMENT when it matches \\b(STATE|COUNCIL|DEPARTMENT|SHIRE|QUEENSLAND GOVERNMENT|COMMONWEALTH)\\b; otherwise PERSON. PERSON and UNKNOWN parties are withheld from public views (name replaced by \"a private holder\"); the relation is kept."
+  },
+  {
+   "id": "name_key_v1",
+   "kind": "derivation",
+   "output": "party id key, place id key",
+   "inputs": [],
+   "reliability": null,
+   "rule": "NFKD, drop combining marks, casefold, replace every run of characters outside [a-z0-9] with '-', trim '-'; at most 64 characters (a longer key is cut to 55 and suffixed '-' + the first 8 hex of sha256 of the whole key)"
+  },
+  {
+   "id": "name_fold_v1",
+   "kind": "derivation",
+   "output": "n_folded (name statements)",
+   "inputs": [],
+   "reliability": null,
+   "rule": "Unicode NFKC, then casefold, then NFKD with combining marks removed, punctuation (Unicode category P*) to a space, whitespace collapsed. Kept beside, never instead of, today's resolver normalisation (gold.normalised_names), which stays the matching input until a resolution diff is reviewed (SPEC-MODEL 9)."
+  },
+  {
+   "id": "biblio_type_v1",
+   "kind": "derivation",
+   "output": "document_type",
+   "inputs": [
+    "citation_source"
+   ],
+   "reliability": 0.7,
+   "rule": "First match on the upper-cased citation source: THESIS (\\bTHESIS\\b|\\bUNIVERSITY\\b); MAP (\\bMAP\\b|1\\s*:\\s*\\d); JOURNAL_ARTICLE (JOURNAL|PROCEEDINGS|BULLETIN OF|ECONOMIC GEOLOGY|AUSIMM|TRANSACTIONS); SURVEY_PUBLICATION (GEOLOGICAL SURVEY|GEOLOGICAL RECORD|QUEENSLAND GOVERNMENT MINING|PUBLICATION|MEMOIR|RECORD\\b|BMR|BUREAU OF MINERAL|GEOSCIENCE AUSTRALIA|REPORT \\d|RECORDS?\\s+\\d{4}); GOVERNMENT_REPORT (ANNUAL REPORT|DEPARTMENT OF MINES|WARDEN|PARLIAMENT|LEGISLATIVE); COMPANY_REPORT (COMPANY REPORT|\\bCR\\s*\\d+|\\bPTY\\b|\\bLTD\\b|LIMITED|N\\.L\\.); BOOK (PRESS|PUBLISHERS?\\b|BOOK); else OTHER; no source: UNKNOWN. The Mining Journal matches JOURNAL first; that is intended (QGMJ articles are journal articles)."
+  },
+  {
+   "id": "doc_ref_v1",
+   "kind": "derivation",
+   "output": "document id from a reference code",
+   "inputs": [],
+   "reliability": null,
+   "rule": "'BR <n>' -> ama://doc/au-qld/minocc-br/br<n> (system minocc-br: the MINOCC bibliography); 'ERMS <n>' -> ama://doc/au-qld/erms/erms<n> (system erms; meaning of ERMS unverified, read as the survey's report management system); blank -> no relation; anything else -> unhandled."
+  },
+  {
+   "id": "tenure_ref_v1",
+   "kind": "derivation",
+   "output": "tenure id from a title reference",
+   "inputs": [],
+   "reliability": null,
+   "rule": "^\\s*([A-Z]+)\\s*(\\d+)\\s*$ -> ama://tenement/au-qld/minocc/<prefix lower>-<number>; prefix through tenure_prefix crosswalk; blank -> no relation."
+  },
+  {
+   "id": "production_items_v1",
+   "kind": "extraction",
+   "output": [
+    "commodity_amount",
+    "product_form",
+    "recovered_grade"
+   ],
+   "inputs": [
+    "QLD Production.PRODUCTION"
+   ],
+   "reliability": 0.95,
+   "rule": "Tokens: a number (\\d[\\d.,]*), a unit (KG|T|A\\$|KL|CM|M\\*3), a grade unit (G/T|%|G/M\\*3), or a word (\\S+). Grammar per item: [NUMBER UNIT] WORD+ [NUMBER GRADE_UNIT]; a NUMBER UNIT pair after words starts the next item; a NUMBER GRADE_UNIT pair after words is the current item's grade; any other number makes the whole value unparsed (kept as text, counted). An item's words split into commodity and product form: the longest product-form suffix from the QLD product-form crosswalk (catalog/crosswalks/au_qld_minocc_db.product_form.sssom.tsv); the rest is the commodity name, crosswalked by au_qld_minocc_db.production_commodity. Commas are thousands separators. One activity per item: emit key = item index (1-based). Units: KG -> kg, T -> t, KL -> kL, CM -> cm (carat-like gemstone count; kept, no q_si), A$ -> [AUD] (a value, not a mass), M*3 -> m3."
+  },
+  {
+   "id": "ore_amount_v1",
+   "kind": "extraction",
+   "output": "ore_amount",
+   "inputs": [],
+   "reliability": null,
+   "rule": "^\\s*(\\d[\\d.,]*)?\\s*(T|M\\*3|M\\*3/D|ML|TONNES)\\s*$ ; a missing number is no amount (the unit alone is a placeholder). T and TONNES -> t; M*3 -> m3; ML -> ML (megalitre); M*3/D (a rate) -> no statement, text kept."
+  },
+  {
+   "id": "production_date_v1",
+   "kind": "extraction",
+   "output": "activity period",
+   "inputs": [],
+   "reliability": null,
+   "rule": "Access DateTime. A date before 1900-01-01 is a placeholder, not a date (null): serial 0, printed by mdbtools as 1899-12-30 or 1900-01-00, and serial 1, 1899-12-31. A start on 07-01 and an end on 06-30 of the next year is a FINANCIAL_YEAR; 01-01 to 12-31 of one year a CALENDAR_YEAR; anything else an INTERVAL with day precision. No start and no end: UNDATED. Production has no genuine date before 1900 in this release (the earliest non-zero start is 1900)."
+  },
+  {
+   "id": "resource_ore_v1",
+   "kind": "extraction",
+   "output": [
+    "category",
+    "ore_tonnage"
+   ],
+   "inputs": [],
+   "reliability": null,
+   "rule": "^(?P<cat>(MEASURED|INDICATED|INFERRED|PROVED|PROBABLE)( - (MEASURED|INDICATED|INFERRED|PROVED|PROBABLE))* (MINERAL RESOURCE|ORE RESERVE))\\s*(?P<n>\\d[\\d.,]*)?\\s*(?P<u>T|M\\*3|MM\\*3|MT|T/VM)?\\s*$ ; category through the crosswalk au_qld_minocc_db.resource_category; T -> t, MT -> Mt (x 1e6 t), M*3 -> m3, MM*3 -> Mm3; T/VM (tonnes per vertical metre) -> no ore_tonnage, text kept."
+  },
+  {
+   "id": "resource_items_v1",
+   "kind": "extraction",
+   "output": [
+    "commodity_amount (measure)",
+    "grade"
+   ],
+   "inputs": [],
+   "reliability": null,
+   "rule": "Commodity Tonnage: items NUMBER UNIT WORD+ (units T, KG, BAROL (barrels, [bbl_us]), T/VM, M*3, CM, MT), commodity words crosswalked by au_qld_minocc_db.production_commodity. Commodity Grade: items NUMBER UNIT CODE (units %, G/T, G/M*3, KG/M*3, L/T, PPM, MG/L), CODE crosswalked by au_qld_minocc_db.grade_code (AU, CU, CST (cassiterite), U3O8, P2O5 ...). A grade value with no unit word (a bare code such as BX or LST: 94 rows) gives no grade. Grades and amounts pair by commodity term; an unpaired one is kept alone."
+  },
+  {
+   "id": "old_tenure_v1",
+   "kind": "extraction",
+   "output": "historic_tenure_ref (site_tenure relations to historic tenures)",
+   "inputs": [
+    "QLD Text kind OLD MINING TENURE INFORMATION"
+   ],
+   "reliability": null,
+   "rule": "\\b(?:OLD\\s+)?(GML|GMA|MLA|ML|MC|MF|GMH|MPL|ME|DL|AL|PA|EPM|MDL|TL|ATP)S?\\s*(?:NOS?\\.?\\s*)?((?:\\d+[A-Z]?)(?:\\s*(?:,|&|AND)\\s*\\d+[A-Z]?)*) ; each number in the list is one tenure (type prefix, number), keyed ama://tenement/au-qld/minocc-old/<prefix>-<number>; a leading WORD: (a field name, e.g. \"HERBERTON:\") is kept as the tenure's locality; a quoted lease name is the tenure's name. 'MLs' is the plural of ML (the trailing S? takes it)."
+  },
+  {
+   "id": "mining_field_v1",
+   "kind": "extraction",
+   "output": "site_place relation (place kind MINING_FIELD)",
+   "inputs": [],
+   "reliability": null,
+   "rule": "the whole text, trimmed, a trailing '.' removed, upper-cased; place key name_key_v1(text)"
+  },
+  {
+   "id": "text_join_v1",
+   "kind": "extraction",
+   "output": "one narrative per (site, text kind)",
+   "inputs": [],
+   "reliability": null,
+   "rule": "Rows of one (SITE_NO, Type of Text) are one text split into chunks of at most 255 characters. Concatenate in the staged row order (_ord, the publisher's export order), joining with one space; collapse whitespace. The narrative statement's evidence lists every contributing _row."
+  },
+  {
+   "id": "working_flag_v1",
+   "kind": "extraction",
+   "output": [
+    "working_presence",
+    "working_count"
+   ],
+   "inputs": [
+    "QLD Workings type columns"
+   ],
+   "reliability": null,
+   "rule": "Y -> working_presence PRESENT, no count; 0 -> ABSENT and working_count 0; a positive integer n -> PRESENT and working_count n; anything else -> no statement, counted as unhandled. of_term = the column's working_type through au_qld_minocc_db.working_column."
+  },
+  {
+   "id": "reporting_code_from_year_v1",
+   "kind": "derivation",
+   "output": "reporting_code (measure)",
+   "inputs": [
+    "as_at_year"
+   ],
+   "reliability": null,
+   "rule": "A QLD measure whose reference year is before 1989 (the first JORC Code) is PRE_CODE and its category is kept as the source states it with the qualifier historical; 1989 or later and no code stated is NOT_STATED; no year is UNKNOWN."
+  }
+ ],
+ "provenance": {
+  "source": "stated by the publisher",
+  "derived": "read from the publisher's text",
+  "inferred": "estimated"
+ },
+ "scales": [
+  {
+   "id": "workings",
+   "label": "Workings",
+   "question": "Is there something substantial to see: underground workings such as shafts, adits and declines, of reasonable depth and extent?",
+   "model": "workings_v0"
+  }
+ ]
+}

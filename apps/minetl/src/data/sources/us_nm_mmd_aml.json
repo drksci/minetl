@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_nm_mmd_aml",
+  "path": "us/nm/mmd-aml",
+  "urn": "urn:minetl:source:us/nm/mmd-aml",
+  "name": "New Mexico Abandoned Mine Land Program",
+  "publisher": "New Mexico Mining and Minerals Division",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-NM",
+  "admin1_name": "US-NM",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.emnrd.nm.gov/mmd/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/nm/mmd-aml/source",
+  "sources/us/nm/mmd-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

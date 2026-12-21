@@ -1,0 +1,135 @@
+{
+ "id": "measure_category",
+ "urn_id": "measure-category",
+ "label": "Measure category",
+ "description": "Category of a resource, reserve or endowment estimate. CRIRSCO template categories are the spine (CRIRSCO-UNFC bridging referenced, not copied); combined categories are kept as the source states them, never split",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "MEASURED_RESOURCE",
+   "label": "Measured mineral resource",
+   "description": null,
+   "group": "resource",
+   "extra": {
+    "crirsco": "Measured Mineral Resource"
+   }
+  },
+  {
+   "code": "INDICATED_RESOURCE",
+   "label": "Indicated mineral resource",
+   "description": null,
+   "group": "resource",
+   "extra": {
+    "crirsco": "Indicated Mineral Resource"
+   }
+  },
+  {
+   "code": "INFERRED_RESOURCE",
+   "label": "Inferred mineral resource",
+   "description": null,
+   "group": "resource",
+   "extra": {
+    "crirsco": "Inferred Mineral Resource"
+   }
+  },
+  {
+   "code": "MEASURED_INDICATED_RESOURCE",
+   "label": "Measured and indicated mineral resource (combined)",
+   "description": null,
+   "group": "resource",
+   "extra": {
+    "combines": [
+     "MEASURED_RESOURCE",
+     "INDICATED_RESOURCE"
+    ]
+   }
+  },
+  {
+   "code": "MEASURED_INDICATED_INFERRED_RESOURCE",
+   "label": "Measured, indicated and inferred mineral resource (combined)",
+   "description": null,
+   "group": "resource",
+   "extra": {
+    "combines": [
+     "MEASURED_RESOURCE",
+     "INDICATED_RESOURCE",
+     "INFERRED_RESOURCE"
+    ]
+   }
+  },
+  {
+   "code": "INDICATED_INFERRED_RESOURCE",
+   "label": "Indicated and inferred mineral resource (combined)",
+   "description": null,
+   "group": "resource",
+   "extra": {
+    "combines": [
+     "INDICATED_RESOURCE",
+     "INFERRED_RESOURCE"
+    ]
+   }
+  },
+  {
+   "code": "PROVED_RESERVE",
+   "label": "Proved ore reserve",
+   "description": null,
+   "group": "reserve",
+   "extra": {
+    "crirsco": "Proved Mineral Reserve"
+   }
+  },
+  {
+   "code": "PROBABLE_RESERVE",
+   "label": "Probable ore reserve",
+   "description": null,
+   "group": "reserve",
+   "extra": {
+    "crirsco": "Probable Mineral Reserve"
+   }
+  },
+  {
+   "code": "PROVED_PROBABLE_RESERVE",
+   "label": "Proved and probable ore reserve (combined)",
+   "description": null,
+   "group": "reserve",
+   "extra": {
+    "combines": [
+     "PROVED_RESERVE",
+     "PROBABLE_RESERVE"
+    ]
+   }
+  },
+  {
+   "code": "HISTORICAL_ESTIMATE",
+   "label": "Historical estimate",
+   "description": "An estimate made before or outside a reporting code; never forced into a CRIRSCO category",
+   "group": "other",
+   "extra": {}
+  },
+  {
+   "code": "ENDOWMENT",
+   "label": "Endowment",
+   "description": "Past production plus remaining resources (INSPIRE MR Endowment)",
+   "group": "other",
+   "extra": {}
+  },
+  {
+   "code": "UNCLASSIFIED",
+   "label": "Unclassified",
+   "description": "An estimate the source gives without a category",
+   "group": "other",
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": "other",
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "measure.category"
+ ]
+}

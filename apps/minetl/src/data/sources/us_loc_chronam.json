@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_loc_chronam",
+  "path": "us/loc/chronam",
+  "urn": "urn:minetl:source:us/loc/chronam",
+  "name": "Chronicling America historic newspapers",
+  "publisher": "Library of Congress",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://chroniclingamerica.loc.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "No known copyright restrictions (varies by item)",
+  "licence_url": "https://www.loc.gov/legal/",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/loc/chronam/source",
+  "sources/us/loc/chronam/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

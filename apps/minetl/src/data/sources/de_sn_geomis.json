@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_sn_geomis",
+  "path": "de/sn/geomis",
+  "urn": "urn:minetl:source:de/sn/geomis",
+  "name": "GeoMIS.Sachsen (geodata portal, LfULG)",
+  "publisher": "Saechsisches Landesamt fuer Umwelt, Landwirtschaft und Geologie",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-SN",
+  "admin1_name": "DE-SN",
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.geomis.sachsen.de",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/sn/geomis/source",
+  "sources/de/sn/geomis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

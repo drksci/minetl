@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_bb_lbgr",
+  "path": "de/bb/lbgr",
+  "urn": "urn:minetl:source:de/bb/lbgr",
+  "name": "LBGR Brandenburg (mining authority)",
+  "publisher": "Landesamt fuer Bergbau, Geologie und Rohstoffe",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-BB",
+  "admin1_name": "DE-BB",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://lbgr.brandenburg.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/bb/lbgr/source",
+  "sources/de/bb/lbgr/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

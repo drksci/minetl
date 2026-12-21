@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_qld_data_portal",
+  "path": "au/qld/data-portal",
+  "urn": "urn:minetl:source:au/qld/data-portal",
+  "name": "Queensland Government open data portal",
+  "publisher": "Queensland Government",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-QLD",
+  "admin1_name": "Queensland",
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://www.data.qld.gov.au/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 (typical for the portal; per dataset)",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/qld/data-portal/source",
+  "sources/au/qld/data-portal/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

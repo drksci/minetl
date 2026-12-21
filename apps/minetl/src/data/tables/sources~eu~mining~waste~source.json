@@ -1,0 +1,14 @@
+{
+ "id": "sources/eu/mining/waste/source",
+ "urn": "urn:minetl:table:sources/eu/mining/waste/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "eu_mining_waste",
+ "title": "Mining waste directive (2006/21/EC) inventories: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

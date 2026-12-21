@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_ab_coal_mines",
+  "path": "ca/ab/coal-mines",
+  "urn": "urn:minetl:source:ca/ab/coal-mines",
+  "name": "Alberta Coal Mine Atlas / abandoned coal mines",
+  "publisher": "Alberta Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-AB",
+  "admin1_name": "CA-AB",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://ags.aer.ca/publications",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/ab/coal-mines/source",
+  "sources/ca/ab/coal-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

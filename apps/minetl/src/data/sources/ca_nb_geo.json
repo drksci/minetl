@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_nb_geo",
+  "path": "ca/nb/geo",
+  "urn": "urn:minetl:source:ca/nb/geo",
+  "name": "New Brunswick mineral occurrence database",
+  "publisher": "NB Department of Natural Resources and Energy Development",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NB",
+  "admin1_name": "CA-NB",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www2.gnb.ca/content/gnb/en/departments/erd/geological_surveys.html",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nb/geo/source",
+  "sources/ca/nb/geo/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

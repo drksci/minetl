@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "es_bne_hemeroteca",
+  "path": "es/bne/hemeroteca",
+  "urn": "urn:minetl:source:es/bne/hemeroteca",
+  "name": "Hemeroteca Digital (historic press)",
+  "publisher": "Biblioteca Nacional de Espana",
+  "country": "ES",
+  "country_name": "Spain",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://hemerotecadigital.bne.es/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/es/bne/hemeroteca/source",
+  "sources/es/bne/hemeroteca/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

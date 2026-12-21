@@ -1,0 +1,14 @@
+{
+ "id": "sources/xx/ccgm/world-geology/source",
+ "urn": "urn:minetl:table:sources/xx/ccgm/world-geology/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "xx_ccgm_world_geology",
+ "title": "Commission for the Geological Map of the World (CGMW) maps: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

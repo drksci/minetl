@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_ni_nibis",
+  "path": "de/ni/nibis",
+  "urn": "urn:minetl:source:de/ni/nibis",
+  "name": "NIBIS (Lower Saxony soil and geoscience information)",
+  "publisher": "Landesamt fuer Bergbau, Energie und Geologie",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-NI",
+  "admin1_name": "DE-NI",
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://nibis.lbeg.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/ni/nibis/source",
+  "sources/de/ni/nibis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

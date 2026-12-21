@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ar_ign_mde",
+  "path": "ar/ign/mde",
+  "urn": "urn:minetl:source:ar/ign/mde",
+  "name": "Modelo Digital de Elevaciones (MDE-Ar)",
+  "publisher": "Instituto Geografico Nacional",
+  "country": "AR",
+  "country_name": "Argentina",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://www.ign.gob.ar/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ar/ign/mde/source",
+  "sources/ar/ign/mde/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

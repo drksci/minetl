@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_dcceew_heritage",
+  "path": "au/dcceew/heritage",
+  "urn": "urn:minetl:source:au/dcceew/heritage",
+  "name": "Australian Heritage Database",
+  "publisher": "Department of Climate Change, Energy, the Environment and Water",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.dcceew.gov.au/parks-heritage/heritage/ahdb",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/dcceew/heritage/source",
+  "sources/au/dcceew/heritage/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

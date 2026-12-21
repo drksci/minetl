@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_ky_eec_aml",
+  "path": "us/ky/eec-aml",
+  "urn": "urn:minetl:source:us/ky/eec-aml",
+  "name": "Kentucky abandoned mine land program",
+  "publisher": "Kentucky Energy and Environment Cabinet",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-KY",
+  "admin1_name": "US-KY",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://eec.ky.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ky/eec-aml/source",
+  "sources/us/ky/eec-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

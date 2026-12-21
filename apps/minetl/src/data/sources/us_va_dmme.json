@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_va_dmme",
+  "path": "us/va/dmme",
+  "urn": "urn:minetl:source:us/va/dmme",
+  "name": "Virginia abandoned mine land inventory",
+  "publisher": "Virginia Department of Energy",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-VA",
+  "admin1_name": "US-VA",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://energy.virginia.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/va/dmme/source",
+  "sources/us/va/dmme/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "fi_gtk_hakku",
+  "path": "fi/gtk/hakku",
+  "urn": "urn:minetl:source:fi/gtk/hakku",
+  "name": "Hakku (GTK data search)",
+  "publisher": "Geological Survey of Finland",
+  "country": "FI",
+  "country_name": "Finland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://hakku.gtk.fi/en/locations/search",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fi/gtk/hakku/source",
+  "sources/fi/gtk/hakku/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "vn_dgmv_geoscience",
+  "path": "vn/dgmv/geoscience",
+  "urn": "urn:minetl:source:vn/dgmv/geoscience",
+  "name": "Vietnam Department of Geology and Minerals",
+  "publisher": "DGMV",
+  "country": "VN",
+  "country_name": "Vietnam",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://dgm.gov.vn/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/vn/dgmv/geoscience/source",
+  "sources/vn/dgmv/geoscience/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

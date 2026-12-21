@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_on_mdi",
+  "path": "ca/on/mdi",
+  "urn": "urn:minetl:source:ca/on/mdi",
+  "name": "Ontario Mineral Deposit Inventory (MDI)",
+  "publisher": "Ontario Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-ON",
+  "admin1_name": "CA-ON",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.geologyontario.mndm.gov.on.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Ontario",
+  "licence_url": "https://www.ontario.ca/page/open-government-licence-ontario",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/on/mdi/source",
+  "sources/ca/on/mdi/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

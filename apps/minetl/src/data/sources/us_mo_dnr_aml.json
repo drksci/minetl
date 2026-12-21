@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_mo_dnr_aml",
+  "path": "us/mo/dnr-aml",
+  "urn": "urn:minetl:source:us/mo/dnr-aml",
+  "name": "Missouri abandoned mine land program",
+  "publisher": "Missouri Department of Natural Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-MO",
+  "admin1_name": "US-MO",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://dnr.mo.gov/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/mo/dnr-aml/source",
+  "sources/us/mo/dnr-aml/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,130 @@
+{
+ "id": "text_kind",
+ "urn_id": "text-kind",
+ "label": "Text kind",
+ "description": "What a narrative text is about; decides its extraction facets",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "REMARKS",
+   "label": "Remarks",
+   "description": "General narrative about the occurrence: geology, workings, history mixed",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SUMMARY",
+   "label": "Summary",
+   "description": "A summary or abstract of the site",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "HISTORY",
+   "label": "History",
+   "description": "Historical information about the site",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "WORKINGS",
+   "label": "Workings",
+   "description": "Comments on the mine workings",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "WORK_EXTENT",
+   "label": "Extent of workings",
+   "description": "Dimensions of the workings (QLD WORK_EXTENT)",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "LOCATION_NOTE",
+   "label": "Location note",
+   "description": "How the position was obtained and how accurate it is",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "LOCALITY",
+   "label": "Locality",
+   "description": "A description of where the site is relative to places",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "TENURE_HISTORY",
+   "label": "Tenure history",
+   "description": "Old leases and claims over the site",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OWNERSHIP",
+   "label": "Ownership",
+   "description": "Ownership details or history",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PLACE_NAME",
+   "label": "Place name",
+   "description": "A mining field, stream or drainage name",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SITE_CONDITIONS",
+   "label": "Site conditions",
+   "description": "Vegetation, topography, fauna and other conditions at the site",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "FIELD_RECORD",
+   "label": "Field record",
+   "description": "Sketches, photographs, notebooks, GPS settings, map details",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "DEVELOPMENT",
+   "label": "Development",
+   "description": "Proposed expansion or development potential",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SIGNIFICANCE",
+   "label": "Significance",
+   "description": "Geological, cultural or other significance of the site",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "WEB_LINK",
+   "label": "Web link",
+   "description": "An address on the web",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "COMMENT",
+   "label": "Comment",
+   "description": "Any other comment",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": []
+}

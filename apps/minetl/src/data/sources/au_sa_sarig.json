@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_sa_sarig",
+  "path": "au/sa/sarig",
+  "urn": "urn:minetl:source:au/sa/sarig",
+  "name": "SARIG (South Australian Resources Information Gateway)",
+  "publisher": "Geological Survey of South Australia",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-SA",
+  "admin1_name": "South Australia",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://map.sarig.sa.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/sa/sarig/source",
+  "sources/au/sa/sarig/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

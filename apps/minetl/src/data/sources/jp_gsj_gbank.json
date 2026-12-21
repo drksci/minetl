@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "jp_gsj_gbank",
+  "path": "jp/gsj/gbank",
+  "urn": "urn:minetl:source:jp/gsj/gbank",
+  "name": "GSJ G-Bank / Geo-Navi (mineral deposit database)",
+  "publisher": "Geological Survey of Japan, AIST",
+  "country": "JP",
+  "country_name": "Japan",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://gbank.gsj.jp/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "GSJ terms of use (CC-BY 4.0 compatible, to confirm)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/jp/gsj/gbank/source",
+  "sources/jp/gsj/gbank/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_wikidata_dump",
+  "path": "xx/wikidata/dump",
+  "urn": "urn:minetl:source:xx/wikidata/dump",
+  "name": "Wikidata entity dumps",
+  "publisher": "Wikimedia Foundation",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://dumps.wikimedia.org/wikidatawiki/entities/",
+  "cadence": "weekly",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/wikidata/dump/source",
+  "sources/xx/wikidata/dump/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

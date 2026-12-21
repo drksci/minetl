@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "it_catalogo_beni",
+  "path": "it/catalogo/beni",
+  "urn": "urn:minetl:source:it/catalogo/beni",
+  "name": "Catalogo generale dei beni culturali",
+  "publisher": "Ministero della Cultura",
+  "country": "IT",
+  "country_name": "Italy",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.catalogo.beniculturali.it/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/it/catalogo/beni/source",
+  "sources/it/catalogo/beni/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

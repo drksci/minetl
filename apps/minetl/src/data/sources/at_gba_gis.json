@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "at_gba_gis",
+  "path": "at/gba/gis",
+  "urn": "urn:minetl:source:at/gba/gis",
+  "name": "GBA GIS services",
+  "publisher": "GBA",
+  "country": "AT",
+  "country_name": "Austria",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://gis.geologie.ac.at/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/at/gba/gis/source",
+  "sources/at/gba/gis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

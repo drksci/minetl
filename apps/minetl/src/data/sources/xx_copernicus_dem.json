@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_copernicus_dem",
+  "path": "xx/copernicus/dem",
+  "urn": "urn:minetl:source:xx/copernicus/dem",
+  "name": "Copernicus DEM GLO-30 / GLO-90",
+  "publisher": "ESA / Copernicus (Airbus)",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",
+  "cadence": "one-off",
+  "crs": null,
+  "native_id": null,
+  "licence": "Copernicus DEM licence (free, attribution)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/copernicus/dem/source",
+  "sources/xx/copernicus/dem/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

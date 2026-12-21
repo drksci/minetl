@@ -1,0 +1,14 @@
+{
+ "id": "sources/jp/gsi/tiles/source",
+ "urn": "urn:minetl:table:sources/jp/gsi/tiles/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "jp_gsi_tiles",
+ "title": "GSI Japan map tiles (historical aerial photos, elevation): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

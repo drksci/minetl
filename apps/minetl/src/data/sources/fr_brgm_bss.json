@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "fr_brgm_bss",
+  "path": "fr/brgm/bss",
+  "urn": "urn:minetl:source:fr/brgm/bss",
+  "name": "Banque du sous-sol (BSS) via InfoTerre",
+  "publisher": "BRGM",
+  "country": "FR",
+  "country_name": "France",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://infoterre.brgm.fr/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Licence Ouverte 2.0 (Etalab)",
+  "licence_url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fr/brgm/bss/source",
+  "sources/fr/brgm/bss/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

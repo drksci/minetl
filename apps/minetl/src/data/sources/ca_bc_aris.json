@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_bc_aris",
+  "path": "ca/bc/aris",
+  "urn": "urn:minetl:source:ca/bc/aris",
+  "name": "BC Assessment Report Indexing System (ARIS)",
+  "publisher": "BC Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-BC",
+  "admin1_name": "CA-BC",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www2.gov.bc.ca/gov/content/industry/mineral-exploration-mining/british-columbia-geological-survey/assessmentreports",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - British Columbia",
+  "licence_url": "https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/bc/aris/source",
+  "sources/ca/bc/aris/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

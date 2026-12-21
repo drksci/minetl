@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cz_cuzk_archivni_mapy",
+  "path": "cz/cuzk/archivni-mapy",
+  "urn": "urn:minetl:source:cz/cuzk/archivni-mapy",
+  "name": "CUZK archival maps",
+  "publisher": "CUZK",
+  "country": "CZ",
+  "country_name": "Czechia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://archivnimapy.cuzk.cz/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cz/cuzk/archivni-mapy/source",
+  "sources/cz/cuzk/archivni-mapy/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,123 @@
+{
+ "id": "working_status",
+ "urn_id": "working-status",
+ "label": "Working Status",
+ "description": "Current physical status/condition of the working",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "ACTIVE",
+   "label": "Active",
+   "description": "Currently in active use",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "INACTIVE",
+   "label": "Inactive",
+   "description": "Not in use but maintained",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ABANDONED",
+   "label": "Abandoned",
+   "description": "Abandoned, not maintained",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "COLLAPSED",
+   "label": "Collapsed",
+   "description": "Collapsed or caved",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "FLOODED",
+   "label": "Flooded",
+   "description": "Flooded with water",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PARTIALLY_FLOODED",
+   "label": "Partially Flooded",
+   "description": "Partially flooded",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "BACKFILLED",
+   "label": "Backfilled",
+   "description": "Backfilled with material",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "CAPPED",
+   "label": "Capped",
+   "description": "Sealed with cap/cover",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "FENCED",
+   "label": "Fenced",
+   "description": "Fenced for safety",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "REHABILITATED",
+   "label": "Rehabilitated",
+   "description": "Rehabilitated and made safe",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ACCESSIBLE",
+   "label": "Accessible",
+   "description": "Physically accessible",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "INACCESSIBLE",
+   "label": "Inaccessible",
+   "description": "Not physically accessible",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNSTABLE",
+   "label": "Unstable",
+   "description": "Ground conditions unstable",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SUBSIDED",
+   "label": "Subsided",
+   "description": "Surface subsidence occurred",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": "Other status not listed",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": "Status not determined",
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": []
+}

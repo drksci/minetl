@@ -1,0 +1,67 @@
+{
+ "id": "party_role",
+ "urn_id": "party-role",
+ "label": "Party role",
+ "description": "The role a party has towards a site, tenure or document over a period",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "OWNER",
+   "label": "Owner",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OPERATOR",
+   "label": "Operator",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "EXPLORER",
+   "label": "Explorer",
+   "description": "Held exploration title or explored the site",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "TENURE_HOLDER",
+   "label": "Tenure holder",
+   "description": "Principal holder of a tenure",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "AUTHOR",
+   "label": "Author",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PUBLISHER",
+   "label": "Publisher",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": []
+}

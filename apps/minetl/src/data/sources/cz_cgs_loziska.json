@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cz_cgs_loziska",
+  "path": "cz/cgs/loziska",
+  "urn": "urn:minetl:source:cz/cgs/loziska",
+  "name": "Ložiska a zdroje (register of mineral deposits and resources)",
+  "publisher": "Česká geologická služba (Czech Geological Survey)",
+  "country": "CZ",
+  "country_name": "Czechia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://mapy.geology.cz/arcgis/rest/services/Suroviny/loziska_zdroje/MapServer/0",
+  "cadence": "weekly",
+  "crs": "EPSG:5514",
+  "native_id": "cis_loz",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "(CC BY 4.0) Czech Geological Survey",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "WFS capabilities: AccessConstraints 'CC BY 4.0'. ČGS copyright page, INSPIRE dataset licence.",
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cz/cgs/loziska/source",
+  "sources/cz/cgs/loziska/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

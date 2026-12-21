@@ -1,0 +1,14 @@
+{
+ "id": "sources/cz/cgs/dulni-dila/source",
+ "urn": "urn:minetl:table:sources/cz/cgs/dulni-dila/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "cz_cgs_dulni_dila",
+ "title": "Důlní díla (register of mine workings reaching the surface): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

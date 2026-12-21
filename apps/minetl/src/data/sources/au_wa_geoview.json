@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_wa_geoview",
+  "path": "au/wa/geoview",
+  "urn": "urn:minetl:source:au/wa/geoview",
+  "name": "GeoVIEW.WA",
+  "publisher": "Geological Survey of Western Australia",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-WA",
+  "admin1_name": "Western Australia",
+  "role": "enrichment",
+  "protocol": "arcgis",
+  "url": "https://geoview.dmirs.wa.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/wa/geoview/source",
+  "sources/au/wa/geoview/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

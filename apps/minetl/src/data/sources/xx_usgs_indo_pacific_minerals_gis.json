@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_usgs_indo_pacific_minerals_gis",
+  "path": "xx/usgs/indo-pacific-minerals-gis",
+  "urn": "urn:minetl:source:xx/usgs/indo-pacific-minerals-gis",
+  "name": "Compilation of geospatial data (GIS) for mineral industries and infrastructure of select Indo-Pacific countries",
+  "publisher": "US Geological Survey",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://www.usgs.gov/data/compilation-geospatial-data-gis-mineral-industries-select-countries-indo-pacific",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "Public domain (US Government work)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/usgs/indo-pacific-minerals-gis/source",
+  "sources/xx/usgs/indo-pacific-minerals-gis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

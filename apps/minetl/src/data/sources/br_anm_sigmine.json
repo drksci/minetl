@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "br_anm_sigmine",
+  "path": "br/anm/sigmine",
+  "urn": "urn:minetl:source:br/anm/sigmine",
+  "name": "SIGMINE mining rights geodata",
+  "publisher": "Agencia Nacional de Mineracao",
+  "country": "BR",
+  "country_name": "Brazil",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://dados.gov.br/dados/conjuntos-dados/sistema-de-informacoes-geograficas-da-mineracao-sigmine",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 (dados.gov.br default; confirm)",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/br/anm/sigmine/source",
+  "sources/br/anm/sigmine/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_co_dnr_gis",
+  "path": "us/co/dnr-gis",
+  "urn": "urn:minetl:source:us/co/dnr-gis",
+  "name": "Colorado DNR GIS services (mining layers)",
+  "publisher": "Colorado Department of Natural Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-CO",
+  "admin1_name": "US-CO",
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://dnrgis.state.co.us/arcgis/rest/services",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/co/dnr-gis/source",
+  "sources/us/co/dnr-gis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

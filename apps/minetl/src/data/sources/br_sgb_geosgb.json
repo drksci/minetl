@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "br_sgb_geosgb",
+  "path": "br/sgb/geosgb",
+  "urn": "urn:minetl:source:br/sgb/geosgb",
+  "name": "GeoSGB geological and mineral data",
+  "publisher": "Servico Geologico do Brasil (SGB/CPRM)",
+  "country": "BR",
+  "country_name": "Brazil",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://geosgb.sgb.gov.br/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/br/sgb/geosgb/source",
+  "sources/br/sgb/geosgb/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

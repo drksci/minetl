@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "nz_doc_abandoned_mines",
+  "path": "nz/doc/abandoned-mines",
+  "urn": "urn:minetl:source:nz/doc/abandoned-mines",
+  "name": "DOC open data (historic and abandoned mine features on conservation land)",
+  "publisher": "Department of Conservation",
+  "country": "NZ",
+  "country_name": "New Zealand",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://data-doc.opendata.arcgis.com/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 (DOC open data, to confirm per layer)",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/nz/doc/abandoned-mines/source",
+  "sources/nz/doc/abandoned-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

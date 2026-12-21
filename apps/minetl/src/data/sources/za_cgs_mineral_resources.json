@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "za_cgs_mineral_resources",
+  "path": "za/cgs/mineral-resources",
+  "urn": "urn:minetl:source:za/cgs/mineral-resources",
+  "name": "RSA mineral resources (metallogenic commodity points and mineral lines)",
+  "publisher": "Council for Geoscience",
+  "country": "ZA",
+  "country_name": "South Africa",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://maps.geoscience.org.za/hosting/rest/services",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/za/cgs/mineral-resources/source",
+  "sources/za/cgs/mineral-resources/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

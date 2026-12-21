@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "il_gsi_data",
+  "path": "il/gsi/data",
+  "urn": "urn:minetl:source:il/gsi/data",
+  "name": "Geological Survey of Israel",
+  "publisher": "Geological Survey of Israel",
+  "country": "IL",
+  "country_name": "Israel",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.gsi.gov.il/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/il/gsi/data/source",
+  "sources/il/gsi/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_yt_reports",
+  "path": "ca/yt/reports",
+  "urn": "urn:minetl:source:ca/yt/reports",
+  "name": "Yukon Geological Survey assessment reports and publications",
+  "publisher": "Yukon Geological Survey",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-YT",
+  "admin1_name": "CA-YT",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://data.geology.gov.yk.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/yt/reports/source",
+  "sources/ca/yt/reports/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

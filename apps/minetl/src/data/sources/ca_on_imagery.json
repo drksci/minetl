@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_on_imagery",
+  "path": "ca/on/imagery",
+  "urn": "urn:minetl:source:ca/on/imagery",
+  "name": "Ontario imagery and elevation (LIO)",
+  "publisher": "Land Information Ontario",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-ON",
+  "admin1_name": "CA-ON",
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://geohub.lio.gov.on.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Ontario",
+  "licence_url": "https://www.ontario.ca/page/open-government-licence-ontario",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/on/imagery/source",
+  "sources/ca/on/imagery/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

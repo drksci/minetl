@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_ab_ags",
+  "path": "ca/ab/ags",
+  "urn": "urn:minetl:source:ca/ab/ags",
+  "name": "Alberta Geological Survey mineral data",
+  "publisher": "Alberta Energy Regulator / AGS",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-AB",
+  "admin1_name": "CA-AB",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://ags.aer.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/ab/ags/source",
+  "sources/ca/ab/ags/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

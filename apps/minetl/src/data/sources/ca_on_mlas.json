@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_on_mlas",
+  "path": "ca/on/mlas",
+  "urn": "urn:minetl:source:ca/on/mlas",
+  "name": "Ontario Mining Lands Administration System",
+  "publisher": "Ontario Ministry of Mines",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-ON",
+  "admin1_name": "CA-ON",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.mlas.mndm.gov.on.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/on/mlas/source",
+  "sources/ca/on/mlas/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

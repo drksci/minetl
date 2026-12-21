@@ -1,0 +1,14 @@
+{
+ "id": "sources/de/ni/nibis/source",
+ "urn": "urn:minetl:table:sources/de/ni/nibis/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "de_ni_nibis",
+ "title": "NIBIS (Lower Saxony soil and geoscience information): as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "au_sa_state_records",
+  "path": "au/sa/state-records",
+  "urn": "urn:minetl:source:au/sa/state-records",
+  "name": "State Records of South Australia",
+  "publisher": "State Records of South Australia",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-SA",
+  "admin1_name": "South Australia",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://archives.sa.gov.au/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/sa/state-records/source",
+  "sources/au/sa/state-records/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

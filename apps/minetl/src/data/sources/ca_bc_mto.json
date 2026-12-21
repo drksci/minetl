@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_bc_mto",
+  "path": "ca/bc/mto",
+  "urn": "urn:minetl:source:ca/bc/mto",
+  "name": "BC Mineral Titles Online",
+  "publisher": "Government of British Columbia",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-BC",
+  "admin1_name": "CA-BC",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.mtonline.gov.bc.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/bc/mto/source",
+  "sources/ca/bc/mto/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

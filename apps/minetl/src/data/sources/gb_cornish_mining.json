@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "gb_cornish_mining",
+  "path": "gb/cornish/mining",
+  "urn": "urn:minetl:source:gb/cornish/mining",
+  "name": "Cornwall and West Devon Mining Landscape WHS",
+  "publisher": "Cornish Mining World Heritage Site",
+  "country": "GB",
+  "country_name": "United Kingdom",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://cornishmining.org.uk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": false,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/gb/cornish/mining/source",
+  "sources/gb/cornish/mining/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

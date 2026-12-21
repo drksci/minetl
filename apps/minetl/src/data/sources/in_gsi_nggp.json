@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "in_gsi_nggp",
+  "path": "in/gsi/nggp",
+  "urn": "urn:minetl:source:in/gsi/nggp",
+  "name": "Geological Survey of India",
+  "publisher": "Geological Survey of India",
+  "country": "IN",
+  "country_name": "India",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.gsi.gov.in/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/in/gsi/nggp/source",
+  "sources/in/gsi/nggp/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

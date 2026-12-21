@@ -1,0 +1,58 @@
+{
+  "name": "minetl-web",
+  "private": true,
+  "type": "module",
+  "description": "drksci.com/dossier/minetl: TanStack Start on one Cloudflare Worker, shadcn/ui on Tailwind v4 (D164).",
+  "scripts": {
+    "data": "cd ../.. && uv run python apps/minetl/scripts/build_snapshot.py && node apps/minetl/scripts/postprocess.ts",
+    "dev": "vite dev",
+    "build": "vite build",
+    "build:production": "CLOUDFLARE_ENV=production vite build",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "dryrun": "vite build && wrangler deploy --dry-run",
+    "deploy:production": "CLOUDFLARE_ENV=production vite build && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "@tanstack/react-table": "^8.21.3",
+    "@xyflow/react": "^13.1.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "elkjs": "^0.12.2",
+    "lucide-react": "^1.94.0",
+    "radix-ui": "^1.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shadcn": "^4.24.1",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.2",
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@vitejs/plugin-react": "6.3.1",
+    "d3-geo": "^3.1.2",
+    "i18n-iso-countries": "^7.14.0",
+    "playwright": "1.60",
+    "shiki": "^4.7.0",
+    "topojson-client": "^3.1.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.2",
+    "vitest": "4.1.12",
+    "world-atlas": "^2.0.2",
+    "wrangler": "4.173.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261201.1": true,
+    "workerd@1.20261208.1": true
+  }
+}

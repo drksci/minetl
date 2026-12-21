@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_bb_geobasis",
+  "path": "de/bb/geobasis",
+  "urn": "urn:minetl:source:de/bb/geobasis",
+  "name": "Geobasis Brandenburg open data (DGM, ortho)",
+  "publisher": "Landesvermessung und Geobasisinformation Brandenburg",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://geobasis-bb.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "DL-DE-BY-2.0",
+  "licence_url": "https://www.govdata.de/dl-de/by-2-0",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/bb/geobasis/source",
+  "sources/de/bb/geobasis/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

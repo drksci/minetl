@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_co_cgs_mines",
+  "path": "us/co/cgs-mines",
+  "urn": "urn:minetl:source:us/co/cgs-mines",
+  "name": "Colorado Geological Survey mineral and mine data",
+  "publisher": "Colorado Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-CO",
+  "admin1_name": "US-CO",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://coloradogeologicalsurvey.org/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/co/cgs-mines/source",
+  "sources/us/co/cgs-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

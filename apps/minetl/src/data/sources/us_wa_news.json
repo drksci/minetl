@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_wa_news",
+  "path": "us/wa/news",
+  "urn": "urn:minetl:source:us/wa/news",
+  "name": "Washington Digital Newspapers",
+  "publisher": "Washington State Library",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-WA",
+  "admin1_name": "US-WA",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://washingtondigitalnewspapers.org/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/wa/news/source",
+  "sources/us/wa/news/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

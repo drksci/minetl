@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_nrcan_napl",
+  "path": "ca/nrcan/napl",
+  "urn": "urn:minetl:source:ca/nrcan/napl",
+  "name": "National Air Photo Library",
+  "publisher": "Natural Resources Canada",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://natural-resources.canada.ca/maps-tools-and-publications/satellite-imagery-and-air-photos/air-photos/national-air-photo-library/9265",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nrcan/napl/source",
+  "sources/ca/nrcan/napl/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,167 @@
+{
+ "overview": {
+  "id": "au_nat_occurrences",
+  "path": "au/nat/occurrences",
+  "urn": "urn:minetl:source:au/nat/occurrences",
+  "name": "Geoscience Australia Mineral Occurrences (EarthResourceML-Lite)",
+  "publisher": "Geoscience Australia",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "wfs",
+  "url": "https://services.ga.gov.au/gis/earthresource/ows",
+  "cadence": "weekly",
+  "crs": "EPSG:4283",
+  "native_id": "identifier",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Copyright Commonwealth of Australia (Geoscience Australia) 2022",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "The publisher's own WFS GetCapabilities (service-wide AccessConstraints) states: 'Copyright Commonwealth of Australia (Geoscience Australia) 2022. This material is released free under the Creative Commons Attribution 4.0 International Licence.' Fees NONE.",
+  "status": "planned",
+  "priority": 120
+ },
+ "mapping": {
+  "files": [
+   "catalog/mappings/au_nat_occurrences.yaml"
+  ],
+  "version": [
+   1
+  ],
+  "rows": [
+   {
+    "target": "name",
+    "label": "name",
+    "from": "name",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status_raw",
+    "label": "status raw",
+    "from": "mineralOccurrenceType",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "status",
+    "label": "status",
+    "from": "mineralOccurrenceType",
+    "op": "map",
+    "detail": "map status",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": 3
+   },
+   {
+    "target": "site_class_raw",
+    "label": "site class raw",
+    "from": "mineralOccurrenceType",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "commodities_raw",
+    "label": "commodities raw",
+    "from": "commodity",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "commodity_codes",
+    "label": "commodity codes",
+    "from": "commodity",
+    "op": "split",
+    "detail": "split on ','",
+    "confidence": 0.7,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lon",
+    "label": "lon",
+    "from": "_lon",
+    "op": "float",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lat",
+    "label": "lat",
+    "from": "_lat",
+    "op": "float",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_crs_src",
+    "label": "coord crs src",
+    "from": null,
+    "op": "constant",
+    "detail": "EPSG:4283",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   }
+  ],
+  "maps": {
+   "status": 3
+  }
+ },
+ "yaml": [
+  {
+   "file": "catalog/mappings/au_nat_occurrences.yaml",
+   "text": "# Source -> silver mapping for au_nat_occurrences (Geoscience Australia EarthResourceML-Lite\n# mineral occurrences, erl:MineralOccurrenceView). Profiled 2026-12-13: 17,399 rows, one per\n# identifier. The layer has NO operating status, so every site is UNKNOWN (`status_available:\n# false`). mineralOccurrenceType (mineralized zone / deposit / project) is the site class.\n# The commodity column holds names (\"Phosphate, Phosphorus oxide\"), kept as names.\nsource_id: au_nat_occurrences\nmapping_version: 1\nfields:\n  name:                   {from: name, confidence: 1.0, pinned: false}\n  status_raw:             {from: mineralOccurrenceType, confidence: 1.0, pinned: false}\n  status:                 {from: mineralOccurrenceType, op: map, map: status, confidence: 1.0, pinned: false}\n  site_class_raw:         {from: mineralOccurrenceType, confidence: 1.0, pinned: false}\n  commodities_raw:        {from: commodity, confidence: 1.0, pinned: false}\n  commodity_codes:        {from: commodity, op: split, sep: \",\", confidence: 0.7, pinned: false}  # names, upper-cased by the transform\n  lon:                    {from: _lon, op: float, confidence: 1.0, pinned: false}\n  lat:                    {from: _lat, op: float, confidence: 1.0, pinned: false}\nconstants:\n  coord_crs_src: EPSG:4283\nmaps:\n  status:   # the source gives a site class, not a status: every value is UNKNOWN\n    mineralized zone: UNKNOWN\n    deposit: UNKNOWN\n    project: UNKNOWN\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># Source -> silver mapping for au_nat_occurrences (Geoscience Australia EarthResourceML-Lite</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># mineral occurrences, erl:MineralOccurrenceView). Profiled 2026-12-13: 17,399 rows, one per</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># identifier. The layer has NO operating status, so every site is UNKNOWN (`status_available:</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># false`). mineralOccurrenceType (mineralized zone / deposit / project) is the site class.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># The commodity column holds names (\"Phosphate, Phosphorus oxide\"), kept as names.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_nat_occurrences</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  name</span><span style=\"color:#24292E\">:                   {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">name</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status_raw</span><span style=\"color:#24292E\">:             {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">mineralOccurrenceType</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:                 {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">mineralOccurrenceType</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  site_class_raw</span><span style=\"color:#24292E\">:         {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">mineralOccurrenceType</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodities_raw</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodity_codes</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">split</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">sep</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\",\"</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.7</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}  </span><span style=\"color:#6A737D\"># names, upper-cased by the transform</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lon</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lon</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lat</span><span style=\"color:#24292E\">:                    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lat</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">float</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">constants</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_crs_src</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">EPSG:4283</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">maps</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  status</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># the source gives a site class, not a status: every value is UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    mineralized zone</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    deposit</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    project</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "proposed": [
+  {
+   "file": "docs/ontology-proposed/mappings/au_nat_occurrences.yaml",
+   "text": "# PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step\n# named in SPEC-ONTOLOGY section 9 copies it into catalog/.\n# The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of\n# catalog/mappings/au_nat_occurrences.yaml. Counts in comments are silver rows at commit 4a27aa0.\nsource_id: au_nat_occurrences\nfields_add: {}\nharmonise:\n  site_kind:\n    vocabulary: site_kind\n    vocabulary_version: 2\n    confidence: 0.7\n    pinned: false\n    rules:   # first match wins; every distinct combination of these columns must match one rule\n      - {when: {site_class_raw: [deposit]}, then: DEPOSIT}   # 6,062\n      - {when: {site_class_raw: [project]}, then: PROSPECT}   # 349; judgement J4: GA 'project' read as an explored target\n      - {when: {site_class_raw: [mineralized zone]}, then: OCCURRENCE}   # 10,988\n  commodity:\n    vocabulary: commodity\n    vocabulary_version: 2\n    from: commodity_codes\n    names: true   # true: a token not in `map` is looked up in the commodity names and aliases\n    confidence: 0.8\n    pinned: false\n    map:\n      IV) OXIDE: ~   # 18; not a commodity: the tail of \"Terbium(III,IV) oxide\" split on its comma\n    # 162 distinct tokens resolve through names and aliases; each is listed with its count in\n    # docs/ontology-proposed/commodity-tokens.md\n  working_type: ~   # the source has no field that names a working type\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># PROPOSED (A1.4 design, docs/SPEC-ONTOLOGY.md). Not read by any code or test until the build step</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># named in SPEC-ONTOLOGY section 9 copies it into catalog/.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># The builder copies `fields_add` into `fields:` and `harmonise:` as a new top-level key of</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># catalog/mappings/au_nat_occurrences.yaml. Counts in comments are silver rows at commit 4a27aa0.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_nat_occurrences</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields_add</span><span style=\"color:#24292E\">: {}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">harmonise</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  site_kind</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">site_kind</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.7</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    rules</span><span style=\"color:#24292E\">:   </span><span style=\"color:#6A737D\"># first match wins; every distinct combination of these columns must match one rule</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">site_class_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">deposit</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DEPOSIT</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 6,062</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">site_class_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">project</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PROSPECT</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 349; judgement J4: GA 'project' read as an explored target</span></span>\n<span class=\"line\"><span style=\"color:#24292E\">      - {</span><span style=\"color:#22863A\">when</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">site_class_raw</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">mineralized zone</span><span style=\"color:#24292E\">]}, </span><span style=\"color:#22863A\">then</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OCCURRENCE</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 10,988</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  commodity</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    vocabulary_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">commodity_codes</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    names</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">true</span><span style=\"color:#6A737D\">   # true: a token not in `map` is looked up in the commodity names and aliases</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.8</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    map</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">      IV) OXIDE</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # 18; not a commodity: the tail of \"Terbium(III,IV) oxide\" split on its comma</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # 162 distinct tokens resolve through names and aliases; each is listed with its count in</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">    # docs/ontology-proposed/commodity-tokens.md</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  working_type</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">~</span><span style=\"color:#6A737D\">   # the source has no field that names a working type</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/nat/occurrences/source",
+  "sources/au/nat/occurrences/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

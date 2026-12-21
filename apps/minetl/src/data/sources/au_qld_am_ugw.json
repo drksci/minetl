@@ -1,0 +1,129 @@
+{
+ "overview": {
+  "id": "au_qld_am_ugw",
+  "path": "au/qld/am-ugw",
+  "urn": "urn:minetl:source:au/qld/am-ugw",
+  "name": "Queensland Abandoned Mines, underground workings (layer 63)",
+  "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-QLD",
+  "admin1_name": "Queensland",
+  "role": "primary",
+  "protocol": "staged",
+  "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/63",
+  "cadence": "weekly",
+  "crs": "EPSG:7844",
+  "native_id": "objectid",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)",
+  "status": "planned",
+  "priority": 182
+ },
+ "mapping": {
+  "files": [
+   "catalog/mappings/au_qld_am_ugw.yaml"
+  ],
+  "version": [
+   1
+  ],
+  "rows": [
+   {
+    "target": "feature_type_raw",
+    "label": "feature type raw",
+    "from": "ftr_sub",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "feature_type",
+    "label": "feature type",
+    "from": "ftr_sub",
+    "op": "map",
+    "detail": "map feature_type",
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": 25
+   },
+   {
+    "target": "lon",
+    "label": "lon",
+    "from": "_lon",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lat",
+    "label": "lat",
+    "from": "_lat",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_crs_src",
+    "label": "coord crs src",
+    "from": null,
+    "op": "constant",
+    "detail": "EPSG:7844",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "remediation_status",
+    "label": "remediation status",
+    "from": null,
+    "op": "constant",
+    "detail": "UNKNOWN",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   }
+  ],
+  "maps": {
+   "feature_type": 25,
+   "remediation_status": 9
+  }
+ },
+ "yaml": [
+  {
+   "file": "catalog/mappings/au_qld_am_ugw.yaml",
+   "text": "# Format-1 mapping of the feature source au_qld_am_ugw: AbandonedMines layer 63, underground workings (8,345 points),\n# read from staged evidence (kind: staged). No site reference on the layer (format-2 link_rule nearest); no remediation field.\nsource_id: au_qld_am_ugw\nmapping_version: 1\nfields:\n  feature_type_raw:   {from: ftr_sub, confidence: 1.0, pinned: false}\n  feature_type:       {from: ftr_sub, op: map, map: feature_type, confidence: 0.9, pinned: false}\n  lon:                {from: _lon, confidence: 1.0, pinned: false}\n  lat:                {from: _lat, confidence: 1.0, pinned: false}\nconstants:\n  coord_crs_src: EPSG:7844   # the staged geometry is GDA2020 geographic (staged _crs)\n  remediation_status: UNKNOWN   # the layer has no remediation field\nmaps:\n  feature_type:\n    Open Cut - benched: OPEN_CUT\n    Open Cut - un-benched: OPEN_CUT\n    Strip mining: OPEN_CUT\n    mullock piles: DUMP\n    waste rock dumps: DUMP\n    ore dumps: DUMP              # STOCKPILE\n    soil stockpile: DUMP         # STOCKPILE\n    slags: DUMP\n    leach heaps: OTHER           # LEACH_PAD\n    core and sampling materials: OTHER\n    shallow pit: PIT\n    trench: COSTEAN\n    costean: COSTEAN\n    alluvial: OTHER\n    shaft: SHAFT\n    underlie: SHAFT              # INCLINE\n    decline: DECLINE\n    adit: ADIT\n    tunnel: ADIT\n    Tunnel: ADIT\n    subsidence area: SUBSIDENCE\n    Contained: TAILINGS\n    Uncontained: TAILINGS\n    Slimes (Contained): TAILINGS\n    Slimes (Uncontained): TAILINGS\n  remediation_status:\n    Remediated: REMEDIATED\n    Not Remediated: NOT_REMEDIATED\n    Unknown: UNKNOWN\n    None: NOT_REMEDIATED\n    Partial: REMEDIATED          # PARTLY_REMEDIATED\n    Full: REMEDIATED\n    In Progress: NOT_REMEDIATED  # IN_PROGRESS\n    N/A: UNKNOWN                 # NOT_APPLICABLE\n    \"0\": UNKNOWN\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># Format-1 mapping of the feature source au_qld_am_ugw: AbandonedMines layer 63, underground workings (8,345 points),</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># read from staged evidence (kind: staged). No site reference on the layer (format-2 link_rule nearest); no remediation field.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_qld_am_ugw</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type_raw</span><span style=\"color:#24292E\">:   {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ftr_sub</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type</span><span style=\"color:#24292E\">:       {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ftr_sub</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">feature_type</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lon</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lon</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lat</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lat</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">constants</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_crs_src</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">EPSG:7844</span><span style=\"color:#6A737D\">   # the staged geometry is GDA2020 geographic (staged _crs)</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  remediation_status</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span><span style=\"color:#6A737D\">   # the layer has no remediation field</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">maps</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Open Cut - benched</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPEN_CUT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Open Cut - un-benched</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPEN_CUT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Strip mining</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OPEN_CUT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    mullock piles</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    waste rock dumps</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    ore dumps</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span><span style=\"color:#6A737D\">              # STOCKPILE</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    soil stockpile</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span><span style=\"color:#6A737D\">         # STOCKPILE</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    slags</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    leach heaps</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span><span style=\"color:#6A737D\">           # LEACH_PAD</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    core and sampling materials</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    shallow pit</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PIT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    trench</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">COSTEAN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    costean</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">COSTEAN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    alluvial</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    shaft</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SHAFT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    underlie</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SHAFT</span><span style=\"color:#6A737D\">              # INCLINE</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    decline</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DECLINE</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    adit</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ADIT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    tunnel</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ADIT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Tunnel</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ADIT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    subsidence area</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SUBSIDENCE</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Contained</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TAILINGS</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Uncontained</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TAILINGS</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Slimes (Contained)</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TAILINGS</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Slimes (Uncontained)</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TAILINGS</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  remediation_status</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Remediated</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Not Remediated</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Unknown</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    None</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Partial</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span><span style=\"color:#6A737D\">          # PARTLY_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Full</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    In Progress</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span><span style=\"color:#6A737D\">  # IN_PROGRESS</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    N/A</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span><span style=\"color:#6A737D\">                 # NOT_APPLICABLE</span></span>\n<span class=\"line\"><span style=\"color:#032F62\">    \"0\"</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/qld/am-ugw/source",
+  "sources/au/qld/am-ugw/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

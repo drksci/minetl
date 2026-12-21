@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_ns_elevation",
+  "path": "ca/ns/elevation",
+  "urn": "urn:minetl:source:ca/ns/elevation",
+  "name": "Nova Scotia LiDAR / DEM",
+  "publisher": "Province of Nova Scotia",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NS",
+  "admin1_name": "CA-NS",
+  "role": "enrichment",
+  "protocol": "cog",
+  "url": "https://nsgi.novascotia.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/ns/elevation/source",
+  "sources/ca/ns/elevation/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

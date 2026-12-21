@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ml_cadastre_minier",
+  "path": "ml/cadastre/minier",
+  "urn": "urn:minetl:source:ml/cadastre/minier",
+  "name": "Mali cadastre minier",
+  "publisher": "Direction Nationale de la Géologie et des Mines",
+  "country": "ML",
+  "country_name": "Mali",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.cadastreminier.ml/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ml/cadastre/minier/source",
+  "sources/ml/cadastre/minier/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

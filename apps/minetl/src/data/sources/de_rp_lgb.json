@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_rp_lgb",
+  "path": "de/rp/lgb",
+  "urn": "urn:minetl:source:de/rp/lgb",
+  "name": "LGB Rheinland-Pfalz (geology and mining)",
+  "publisher": "Landesamt fuer Geologie und Bergbau",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-RP",
+  "admin1_name": "DE-RP",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.lgb-rlp.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/rp/lgb/source",
+  "sources/de/rp/lgb/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

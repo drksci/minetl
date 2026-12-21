@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "sk_data_gov",
+  "path": "sk/data/gov",
+  "urn": "urn:minetl:source:sk/data/gov",
+  "name": "data.gov.sk catalogue",
+  "publisher": "Slovak government",
+  "country": "SK",
+  "country_name": "Slovakia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "other",
+  "url": "https://data.gov.sk/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/sk/data/gov/source",
+  "sources/sk/data/gov/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "cn_cgs_geocloud",
+  "path": "cn/cgs/geocloud",
+  "urn": "urn:minetl:source:cn/cgs/geocloud",
+  "name": "China Geological Survey / GeoCloud",
+  "publisher": "China Geological Survey",
+  "country": "CN",
+  "country_name": "China",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.cgs.gov.cn/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/cn/cgs/geocloud/source",
+  "sources/cn/cgs/geocloud/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

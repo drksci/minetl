@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_tn_dep",
+  "path": "us/tn/dep",
+  "urn": "urn:minetl:source:us/tn/dep",
+  "name": "Tennessee mining and AML data",
+  "publisher": "Tennessee Department of Environment and Conservation",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-TN",
+  "admin1_name": "US-TN",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.tn.gov/environment",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/tn/dep/source",
+  "sources/us/tn/dep/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

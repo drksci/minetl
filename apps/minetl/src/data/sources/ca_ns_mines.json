@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_ns_mines",
+  "path": "ca/ns/mines",
+  "urn": "urn:minetl:source:ca/ns/mines",
+  "name": "Nova Scotia mineral occurrences and abandoned mine openings",
+  "publisher": "Nova Scotia Department of Natural Resources and Renewables",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NS",
+  "admin1_name": "CA-NS",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://novascotia.ca/natr/meb/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/ns/mines/source",
+  "sources/ca/ns/mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

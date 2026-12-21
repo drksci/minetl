@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_ns_opendata",
+  "path": "ca/ns/opendata",
+  "urn": "urn:minetl:source:ca/ns/opendata",
+  "name": "Nova Scotia Open Data (mining)",
+  "publisher": "Province of Nova Scotia",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": "CA-NS",
+  "admin1_name": "CA-NS",
+  "role": "primary",
+  "protocol": "api",
+  "url": "https://data.novascotia.ca/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Nova Scotia",
+  "licence_url": "https://novascotia.ca/opendata/licence.asp",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/ns/opendata/source",
+  "sources/ca/ns/opendata/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

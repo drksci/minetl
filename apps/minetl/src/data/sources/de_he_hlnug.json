@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "de_he_hlnug",
+  "path": "de/he/hlnug",
+  "urn": "urn:minetl:source:de/he/hlnug",
+  "name": "HLNUG Hessen (geology, Altbergbau)",
+  "publisher": "Hessisches Landesamt fuer Naturschutz, Umwelt und Geologie",
+  "country": "DE",
+  "country_name": "Germany",
+  "admin1": "DE-HE",
+  "admin1_name": "DE-HE",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.hlnug.de/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/de/he/hlnug/source",
+  "sources/de/he/hlnug/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "pg_mra_cadastre",
+  "path": "pg/mra/cadastre",
+  "urn": "urn:minetl:source:pg/mra/cadastre",
+  "name": "Papua New Guinea Mineral Resources Authority",
+  "publisher": "Mineral Resources Authority",
+  "country": "PG",
+  "country_name": "Papua New Guinea",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mra.gov.pg/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pg/mra/cadastre/source",
+  "sources/pg/mra/cadastre/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

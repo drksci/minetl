@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_co_hn",
+  "path": "us/co/hn",
+  "urn": "urn:minetl:source:us/co/hn",
+  "name": "Colorado Historic Newspapers Collection",
+  "publisher": "Colorado State Library",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-CO",
+  "admin1_name": "US-CO",
+  "role": "enrichment",
+  "protocol": "html",
+  "url": "https://www.coloradohistoricnewspapers.org/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/co/hn/source",
+  "sources/us/co/hn/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

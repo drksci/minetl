@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "zw_gsz_geoscience",
+  "path": "zw/gsz/geoscience",
+  "urn": "urn:minetl:source:zw/gsz/geoscience",
+  "name": "Zimbabwe Geological Survey / Ministry of Mines",
+  "publisher": "Ministry of Mines and Mining Development",
+  "country": "ZW",
+  "country_name": "Zimbabwe",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mines.gov.zw/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/zw/gsz/geoscience/source",
+  "sources/zw/gsz/geoscience/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

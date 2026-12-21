@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "fi_nls_maanmittauslaitos",
+  "path": "fi/nls/maanmittauslaitos",
+  "urn": "urn:minetl:source:fi/nls/maanmittauslaitos",
+  "name": "NLS Finland open data (laser DEM, historic maps)",
+  "publisher": "National Land Survey of Finland",
+  "country": "FI",
+  "country_name": "Finland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.maanmittauslaitos.fi/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": "inferred",
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/fi/nls/maanmittauslaitos/source",
+  "sources/fi/nls/maanmittauslaitos/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

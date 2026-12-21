@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_ok_ogs",
+  "path": "us/ok/ogs",
+  "urn": "urn:minetl:source:us/ok/ogs",
+  "name": "Oklahoma Geological Survey mineral and mine data",
+  "publisher": "Oklahoma Geological Survey",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-OK",
+  "admin1_name": "US-OK",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.ou.edu/ogs",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/ok/ogs/source",
+  "sources/us/ok/ogs/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

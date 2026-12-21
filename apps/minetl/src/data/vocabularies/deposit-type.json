@@ -1,0 +1,230 @@
+{
+ "id": "deposit_type",
+ "urn_id": "deposit-type",
+ "label": "Deposit Type",
+ "description": "Geological classification of the mineral deposit",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "VEIN",
+   "label": "Vein",
+   "description": "Hydrothermal vein deposit",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "STOCKWORK",
+   "label": "Stockwork",
+   "description": "Network of small veins",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "EPITHERMAL",
+   "label": "Epithermal",
+   "description": "Low temperature hydrothermal",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MESOTHERMAL",
+   "label": "Mesothermal",
+   "description": "Medium temperature hydrothermal",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "HYPOTHERMAL",
+   "label": "Hypothermal",
+   "description": "High temperature hydrothermal",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OROGENIC",
+   "label": "Orogenic",
+   "description": "Orogenic gold deposit",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "STRATABOUND",
+   "label": "Stratabound",
+   "description": "Deposit conformable to bedding",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "STRATIFORM",
+   "label": "Stratiform",
+   "description": "Layered parallel to bedding",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SEDEX",
+   "label": "SEDEX",
+   "description": "Sedimentary exhalative",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MVT",
+   "label": "MVT",
+   "description": "Mississippi Valley Type",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "BANDED_IRON",
+   "label": "Banded Iron Formation",
+   "description": "BIF-hosted iron ore",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PORPHYRY",
+   "label": "Porphyry",
+   "description": "Porphyry-related copper/gold/molybdenum",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SKARN",
+   "label": "Skarn",
+   "description": "Contact metamorphic deposit",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MAGMATIC",
+   "label": "Magmatic",
+   "description": "Magmatic segregation",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "INTRUSION_RELATED",
+   "label": "Intrusion Related",
+   "description": "Related to igneous intrusion",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PEGMATITE",
+   "label": "Pegmatite",
+   "description": "Coarse-grained igneous",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "GREISEN",
+   "label": "Greisen",
+   "description": "Greisen-associated deposit",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "MASSIVE_SULFIDE",
+   "label": "Massive Sulfide",
+   "description": "VMS type",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "VMS",
+   "label": "VMS",
+   "description": "Volcanogenic massive sulfide",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PLACER",
+   "label": "Placer",
+   "description": "Alluvial concentration",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ALLUVIAL",
+   "label": "Alluvial",
+   "description": "Alluvial/colluvial deposit",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "ELUVIAL",
+   "label": "Eluvial",
+   "description": "Residual concentration",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "LATERITE",
+   "label": "Laterite",
+   "description": "Weathering-related deposit",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SUPERGENE",
+   "label": "Supergene",
+   "description": "Secondary enrichment",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "DISSEMINATED",
+   "label": "Disseminated",
+   "description": "Fine-grained ore throughout rock",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "REPLACEMENT",
+   "label": "Replacement",
+   "description": "Replacement deposit",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "BRECCIA",
+   "label": "Breccia",
+   "description": "Breccia-hosted",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "IOCG",
+   "label": "IOCG",
+   "description": "Iron oxide copper gold",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "CARLIN",
+   "label": "Carlin",
+   "description": "Carlin-type gold",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": "Other deposit type not listed",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": "Deposit type not determined",
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "site.deposit_model"
+ ]
+}

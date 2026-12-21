@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "za_sanbi_active_abandoned_mines",
+  "path": "za/sanbi/active-abandoned-mines",
+  "urn": "urn:minetl:source:za/sanbi/active-abandoned-mines",
+  "name": "Active and abandoned mines 2012 (SANBI BGIS)",
+  "publisher": "SANBI (data from Council for Geoscience)",
+  "country": "ZA",
+  "country_name": "South Africa",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://bgismaps.sanbi.org/server/rest/services/BGIS_Projects/2012ActiveAndAbandonedMines/MapServer",
+  "cadence": "one-off (2012)",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/za/sanbi/active-abandoned-mines/source",
+  "sources/za/sanbi/active-abandoned-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

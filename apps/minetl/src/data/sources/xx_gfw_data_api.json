@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_gfw_data_api",
+  "path": "xx/gfw/data-api",
+  "urn": "urn:minetl:source:xx/gfw/data-api",
+  "name": "Global Forest Watch data API (mining-related layers)",
+  "publisher": "World Resources Institute",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "api",
+  "url": "https://data-api.globalforestwatch.org/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "CC-BY-4.0 for most datasets (per-dataset)",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/gfw/data-api/source",
+  "sources/xx/gfw/data-api/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

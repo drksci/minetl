@@ -1,0 +1,14 @@
+{
+ "id": "sources/us/wv/dep-aml/source",
+ "urn": "urn:minetl:table:sources/us/wv/dep-aml/source",
+ "dataset": "sources",
+ "layer": "source",
+ "kind": "raw",
+ "status": "planned",
+ "source": "us_wv_dep_aml",
+ "title": "West Virginia DEP abandoned mine lands: as served",
+ "columns": 0,
+ "local_rows": null,
+ "about": "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).",
+ "column_list": []
+}

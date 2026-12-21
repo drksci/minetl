@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "mn_mrpam_cadastre",
+  "path": "mn/mrpam/cadastre",
+  "urn": "urn:minetl:source:mn/mrpam/cadastre",
+  "name": "Mongolia Mineral Resources and Petroleum Authority",
+  "publisher": "MRPAM",
+  "country": "MN",
+  "country_name": "Mongolia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://mrpam.gov.mn/",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/mn/mrpam/cadastre/source",
+  "sources/mn/mrpam/cadastre/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

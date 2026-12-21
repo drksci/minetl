@@ -1,0 +1,112 @@
+{
+ "id": "site_kind",
+ "urn_id": "site-kind",
+ "label": "Site kind",
+ "description": "The kind of record, independent of status",
+ "version": 2,
+ "group": null,
+ "terms": [
+  {
+   "code": "MINE",
+   "label": "Mine",
+   "description": "A place where material was or is extracted",
+   "group": null,
+   "extra": {
+    "worked": true
+   }
+  },
+  {
+   "code": "QUARRY",
+   "label": "Quarry",
+   "description": "A mine or pit for construction materials: stone, gravel, sand, limestone, clay",
+   "group": null,
+   "extra": {
+    "worked": true
+   }
+  },
+  {
+   "code": "WORKINGS",
+   "label": "Workings",
+   "description": "Minor or informal extraction recorded as an area: diggings, alluvial and shallow workings, pits, dryblowing, scrapings",
+   "group": null,
+   "extra": {
+    "worked": true
+   }
+  },
+  {
+   "code": "TREATMENT",
+   "label": "Treatment site",
+   "description": "A mill, battery, smelter or processing site",
+   "group": null,
+   "extra": {
+    "worked": true
+   }
+  },
+  {
+   "code": "DEPOSIT",
+   "label": "Deposit",
+   "description": "A defined body of mineralisation with or without workings",
+   "group": null,
+   "extra": {
+    "worked": false
+   }
+  },
+  {
+   "code": "PROSPECT",
+   "label": "Prospect",
+   "description": "An explored target with no production",
+   "group": null,
+   "extra": {
+    "worked": false
+   }
+  },
+  {
+   "code": "OCCURRENCE",
+   "label": "Occurrence",
+   "description": "A recorded showing of mineralisation",
+   "group": null,
+   "extra": {
+    "worked": false
+   }
+  },
+  {
+   "code": "AREA",
+   "label": "Area",
+   "description": "A named field or area rather than a point site: mineral field, resource area, extractive interest area",
+   "group": null,
+   "extra": {
+    "worked": false
+   }
+  },
+  {
+   "code": "INFRASTRUCTURE",
+   "label": "Infrastructure",
+   "description": "Roads, dams, plant, dumps, tailings and other facilities recorded as rows",
+   "group": null,
+   "extra": {
+    "worked": false
+   }
+  },
+  {
+   "code": "OTHER",
+   "label": "Other",
+   "description": "Drillholes, targets, observations and anything else that is not a site",
+   "group": null,
+   "extra": {
+    "worked": false
+   }
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": "The source does not say",
+   "group": null,
+   "extra": {
+    "worked": false
+   }
+  }
+ ],
+ "used_by": [
+  "site.site_kind"
+ ]
+}

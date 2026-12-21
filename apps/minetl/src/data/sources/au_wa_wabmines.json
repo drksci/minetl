@@ -1,0 +1,184 @@
+{
+ "overview": {
+  "id": "au_wa_wabmines",
+  "path": "au/wa/wabmines",
+  "urn": "urn:minetl:source:au/wa/wabmines",
+  "name": "Western Australia Abandoned Mines Inventory (WABMINES)",
+  "publisher": "Department of Mines, Petroleum and Exploration (Western Australia), Geological Survey",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-WA",
+  "admin1_name": "Western Australia",
+  "role": "primary",
+  "protocol": "csv_zip",
+  "url": "https://dasc.dmirs.wa.gov.au/download/File/4011",
+  "cadence": "monthly",
+  "crs": "EPSG:7844",
+  "native_id": "SITE_CODE",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "© State of Western Australia (Department of Mines, Petroleum and Exploration) 2026",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "The publisher's data package (the download itself) carries DOCUMENTS/Licence_CCBY4.pdf: 'With the exception of the Western Australia's Coat of Arms of State and other logos, and where otherwise noted, these data are provided under a Creative Commons Attribution 4.0 International Licence', copyright State of Western Australia (Department of Mines, Petroleum and Exploration) 2026. The Western Australian data catalogue record 'abandoned-mines' lists license_id cc-by (Creative Commons Attribution 4.0).",
+  "status": "planned",
+  "priority": 160
+ },
+ "mapping": {
+  "files": [
+   "catalog/mappings/au_wa_wabmines.yaml"
+  ],
+  "version": [
+   1
+  ],
+  "rows": [
+   {
+    "target": "feature_type_raw",
+    "label": "feature type raw",
+    "from": [
+     "FEATURE_TY",
+     "SITE_SUB_T"
+    ],
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "feature_type",
+    "label": "feature type",
+    "from": [
+     "FEATURE_TY",
+     "SITE_SUB_T"
+    ],
+    "op": "map",
+    "detail": "map feature_type",
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": 30
+   },
+   {
+    "target": "condition_raw",
+    "label": "condition raw",
+    "from": "CONDITION",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "hazard_raw",
+    "label": "hazard raw",
+    "from": [
+     "EDGE_STABI",
+     "DEPTH"
+    ],
+    "op": "join",
+    "detail": "split on ' | '",
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "remediation_status",
+    "label": "remediation status",
+    "from": "FEATURE_GR",
+    "op": "map",
+    "detail": "map remediation_status",
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": 8
+   },
+   {
+    "target": "depth_min_m",
+    "label": "depth min m",
+    "from": "DEPTH",
+    "op": "lookup",
+    "detail": "map depth_min_m",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": 10
+   },
+   {
+    "target": "depth_max_m",
+    "label": "depth max m",
+    "from": "DEPTH",
+    "op": "lookup",
+    "detail": "map depth_max_m",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": 10
+   },
+   {
+    "target": "lon",
+    "label": "lon",
+    "from": "_lon",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lat",
+    "label": "lat",
+    "from": "_lat",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_crs_src",
+    "label": "coord crs src",
+    "from": null,
+    "op": "constant",
+    "detail": "EPSG:7844",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   }
+  ],
+  "maps": {
+   "feature_type": 30,
+   "remediation_status": 8,
+   "depth_min_m": 10,
+   "depth_max_m": 10
+  }
+ },
+ "yaml": [
+  {
+   "file": "catalog/mappings/au_wa_wabmines.yaml",
+   "text": "# Source -> silver-features mapping for au_wa_wabmines (WA Abandoned Mines Inventory, GDA2020 CSV).\n# Profiled 2026-12-13: 192,523 rows, SITE_CODE unique (one row per feature). All coordinates present,\n# all inside WA. SITE_CONFI and POINT_CONF are \"Public\" on every row (the publisher withholds\n# confidential sites from this release). The file has NO reference to a MINEDEX site row: SITE_CODE\n# is the feature's own code (0 of 192,523 equal a au_wa_minedex native id), so gold links by distance.\n#\n# feature_type: FEATURE_TY (the type, 124,680 rows blank) else SITE_SUB_T (the sub type). 30 distinct\n# values. A value with no fitting term of SPEC section 9's nine maps to OTHER and is reported, not\n# forced: \"Shallow workings\" (99,093 rows, the extremely shallow diggings of the goldfields) is the\n# largest. \"Rubbish Dump\" is domestic rubbish, not mine waste. Open stopes and decline portals have\n# no term of their own; \"Decline\" (17 rows) is DECLINE (the owner names declines explicitly).\n#\n# remediation_status: the inventory's FEATURE_GR (feature group). \"Rehabilitated\" is the only group that\n# says work was done (18,398 rows); no other group says anything about remediation, so the rest are\n# UNKNOWN, never NOT_REMEDIATED.\n#\n# hazard_raw joins EDGE_STABI (stability of the edges of a working) and DEPTH (a band of text such as\n# \"Deep (5-10 m)\"); there is no numeric depth, so depth_m is null; depth_min_m and depth_max_m are the bounds the band states (an open band such as \">20 m\" has no upper bound; the \"Discontinued dd/mm/yyyy\" bands, recorded by a method dropped on that date, state a range in the same way). The raw band stays in hazard_raw. ORIGINATOR (the recorder's name) is\n# not carried to silver. Numeric -9999 placeholders occur only in columns this mapping does not read.\nsource_id: au_wa_wabmines\nmapping_version: 1\nfields:\n  feature_type_raw:   {from: [FEATURE_TY, SITE_SUB_T], confidence: 1.0, pinned: false}\n  feature_type:       {from: [FEATURE_TY, SITE_SUB_T], op: map, map: feature_type, confidence: 0.9, pinned: false}\n  condition_raw:      {from: CONDITION, confidence: 1.0, pinned: false}\n  hazard_raw:         {from: [EDGE_STABI, DEPTH], op: join, sep: \" | \", confidence: 0.9, pinned: false}\n  remediation_status: {from: FEATURE_GR, op: map, map: remediation_status, confidence: 0.9, pinned: false}\n  depth_min_m:        {from: DEPTH, op: lookup, map: depth_min_m, confidence: 1.0, pinned: false}\n  depth_max_m:        {from: DEPTH, op: lookup, map: depth_max_m, confidence: 1.0, pinned: false}\n  lon:                {from: _lon, confidence: 1.0, pinned: false}\n  lat:                {from: _lat, confidence: 1.0, pinned: false}\nconstants:\n  coord_crs_src: EPSG:7844\nmaps:\n  feature_type:\n    Shaft: SHAFT\n    Multiple Shafts (set to inactive): SHAFT\n    Adit: ADIT\n    Pit/Quarry: PIT\n    Costean/Trench: COSTEAN\n    Subsidence: SUBSIDENCE\n    Waste Dump: DUMP\n    Rock and Soil Dump: DUMP\n    Ash Dump: DUMP\n    Top Soil Dump: DUMP\n    Ramp/Tramway Dump: DUMP\n    Dump (unspecified): DUMP\n    Tailings Dump: TAILINGS\n    Shallow workings: OTHER\n    Unspecified: OTHER\n    Rubbish Dump: OTHER\n    Open Stope: OTHER\n    Decline: DECLINE\n    Collapsed Drillhole: OTHER\n    Well: OTHER\n    Dam/Sump: OTHER\n    Leach Pad: OTHER\n    Building: OTHER\n    Machinery: OTHER\n    Chimney: OTHER\n    Battery/Mill: OTHER\n    Headframe/Winder: OTHER\n    Shaft Footings: OTHER\n    Town Remnant: OTHER\n    Other Infrastructure: OTHER\n  remediation_status:\n    Rehabilitated: REMEDIATED\n    Shallow Workings: UNKNOWN\n    Underground: UNKNOWN\n    Opencut: UNKNOWN\n    Dump: UNKNOWN\n    Collapsed Shaft: UNKNOWN\n    Infrastructure: UNKNOWN\n    Under Infrastructure: UNKNOWN\n  depth_min_m:\n    Extremely Shallow (0-0.5 m): 0\n    Very Shallow (0.5-1 m): 0.5\n    Moderately Shallow (1-2 m): 1\n    Moderately Deep (2-5 m): 2\n    Deep (5-10 m): 5\n    Very Deep (10-20 m): 10\n    Extremely Deep (>20 m): 20\n    Discontinued 31/08/2002; 0 to 2 m: 0\n    Discontinued 31/07/2002; >10 m: 10\n    Discontinued 28/02/2000; 0 to 5 m: 0\n  depth_max_m:\n    Extremely Shallow (0-0.5 m): 0.5\n    Very Shallow (0.5-1 m): 1\n    Moderately Shallow (1-2 m): 2\n    Moderately Deep (2-5 m): 5\n    Deep (5-10 m): 10\n    Very Deep (10-20 m): 20\n    Extremely Deep (>20 m): null\n    Discontinued 31/08/2002; 0 to 2 m: 2\n    Discontinued 31/07/2002; >10 m: null\n    Discontinued 28/02/2000; 0 to 5 m: 5\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># Source -> silver-features mapping for au_wa_wabmines (WA Abandoned Mines Inventory, GDA2020 CSV).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Profiled 2026-12-13: 192,523 rows, SITE_CODE unique (one row per feature). All coordinates present,</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># all inside WA. SITE_CONFI and POINT_CONF are \"Public\" on every row (the publisher withholds</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># confidential sites from this release). The file has NO reference to a MINEDEX site row: SITE_CODE</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># is the feature's own code (0 of 192,523 equal a au_wa_minedex native id), so gold links by distance.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">#</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># feature_type: FEATURE_TY (the type, 124,680 rows blank) else SITE_SUB_T (the sub type). 30 distinct</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># values. A value with no fitting term of SPEC section 9's nine maps to OTHER and is reported, not</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># forced: \"Shallow workings\" (99,093 rows, the extremely shallow diggings of the goldfields) is the</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># largest. \"Rubbish Dump\" is domestic rubbish, not mine waste. Open stopes and decline portals have</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># no term of their own; \"Decline\" (17 rows) is DECLINE (the owner names declines explicitly).</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">#</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># remediation_status: the inventory's FEATURE_GR (feature group). \"Rehabilitated\" is the only group that</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># says work was done (18,398 rows); no other group says anything about remediation, so the rest are</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># UNKNOWN, never NOT_REMEDIATED.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">#</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># hazard_raw joins EDGE_STABI (stability of the edges of a working) and DEPTH (a band of text such as</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># \"Deep (5-10 m)\"); there is no numeric depth, so depth_m is null; depth_min_m and depth_max_m are the bounds the band states (an open band such as \">20 m\" has no upper bound; the \"Discontinued dd/mm/yyyy\" bands, recorded by a method dropped on that date, state a range in the same way). The raw band stays in hazard_raw. ORIGINATOR (the recorder's name) is</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># not carried to silver. Numeric -9999 placeholders occur only in columns this mapping does not read.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_wa_wabmines</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type_raw</span><span style=\"color:#24292E\">:   {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">FEATURE_TY</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">SITE_SUB_T</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type</span><span style=\"color:#24292E\">:       {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">FEATURE_TY</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">SITE_SUB_T</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">feature_type</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  condition_raw</span><span style=\"color:#24292E\">:      {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">CONDITION</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  hazard_raw</span><span style=\"color:#24292E\">:         {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: [</span><span style=\"color:#032F62\">EDGE_STABI</span><span style=\"color:#24292E\">, </span><span style=\"color:#032F62\">DEPTH</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">join</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">sep</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">\" | \"</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  remediation_status</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">FEATURE_GR</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">remediation_status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  depth_min_m</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DEPTH</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">lookup</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">depth_min_m</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  depth_max_m</span><span style=\"color:#24292E\">:        {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DEPTH</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">lookup</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">depth_max_m</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lon</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lon</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lat</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lat</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">constants</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_crs_src</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">EPSG:7844</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">maps</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Shaft</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SHAFT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Multiple Shafts (set to inactive)</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SHAFT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Adit</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ADIT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Pit/Quarry</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">PIT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Costean/Trench</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">COSTEAN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Subsidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SUBSIDENCE</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Waste Dump</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Rock and Soil Dump</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Ash Dump</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Top Soil Dump</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Ramp/Tramway Dump</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Dump (unspecified)</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DUMP</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Tailings Dump</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">TAILINGS</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Shallow workings</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Unspecified</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Rubbish Dump</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Open Stope</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Decline</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">DECLINE</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Collapsed Drillhole</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Well</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Dam/Sump</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Leach Pad</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Building</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Machinery</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Chimney</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Battery/Mill</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Headframe/Winder</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Shaft Footings</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Town Remnant</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Other Infrastructure</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  remediation_status</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Rehabilitated</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Shallow Workings</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Underground</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Opencut</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Dump</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Collapsed Shaft</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Infrastructure</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Under Infrastructure</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  depth_min_m</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Extremely Shallow (0-0.5 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Very Shallow (0.5-1 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Moderately Shallow (1-2 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Moderately Deep (2-5 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Deep (5-10 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Very Deep (10-20 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">10</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Extremely Deep (>20 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">20</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Discontinued 31/08/2002; 0 to 2 m</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Discontinued 31/07/2002; >10 m</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">10</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Discontinued 28/02/2000; 0 to 5 m</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  depth_max_m</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Extremely Shallow (0-0.5 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Very Shallow (0.5-1 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Moderately Shallow (1-2 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Moderately Deep (2-5 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">5</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Deep (5-10 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">10</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Very Deep (10-20 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">20</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Extremely Deep (>20 m)</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">null</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Discontinued 31/08/2002; 0 to 2 m</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">2</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Discontinued 31/07/2002; >10 m</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">null</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Discontinued 28/02/2000; 0 to 5 m</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">5</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/wa/wabmines/source",
+  "sources/au/wa/wabmines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

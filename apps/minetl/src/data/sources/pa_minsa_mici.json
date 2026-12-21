@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "pa_minsa_mici",
+  "path": "pa/minsa/mici",
+  "urn": "urn:minetl:source:pa/minsa/mici",
+  "name": "Panama mining directorate",
+  "publisher": "Ministerio de Comercio e Industrias",
+  "country": "PA",
+  "country_name": "Panama",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.mici.gob.pa/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pa/minsa/mici/source",
+  "sources/pa/minsa/mici/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

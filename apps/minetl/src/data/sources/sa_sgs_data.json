@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "sa_sgs_data",
+  "path": "sa/sgs/data",
+  "urn": "urn:minetl:source:sa/sgs/data",
+  "name": "Saudi Geological Survey",
+  "publisher": "Saudi Geological Survey",
+  "country": "SA",
+  "country_name": "Saudi Arabia",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://sgs.org.sa/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/sa/sgs/data/source",
+  "sources/sa/sgs/data/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_nm_nmbgmr_mines",
+  "path": "us/nm/nmbgmr-mines",
+  "urn": "urn:minetl:source:us/nm/nmbgmr-mines",
+  "name": "New Mexico Mines Database",
+  "publisher": "New Mexico Bureau of Geology and Mineral Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-NM",
+  "admin1_name": "US-NM",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://geoinfo.nmt.edu/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/nm/nmbgmr-mines/source",
+  "sources/us/nm/nmbgmr-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

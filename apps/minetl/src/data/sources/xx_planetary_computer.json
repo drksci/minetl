@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_planetary_computer",
+  "path": "xx/planetary/computer",
+  "urn": "urn:minetl:source:xx/planetary/computer",
+  "name": "Microsoft Planetary Computer STAC",
+  "publisher": "Microsoft",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://planetarycomputer.microsoft.com/api/stac/v1",
+  "cadence": "continuous",
+  "crs": null,
+  "native_id": null,
+  "licence": "Per collection",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/planetary/computer/source",
+  "sources/xx/planetary/computer/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

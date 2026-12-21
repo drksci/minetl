@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "us_mn_dnr_mines",
+  "path": "us/mn/dnr-mines",
+  "urn": "urn:minetl:source:us/mn/dnr-mines",
+  "name": "Minnesota DNR mining and mineral data",
+  "publisher": "Minnesota Department of Natural Resources",
+  "country": "US",
+  "country_name": "United States",
+  "admin1": "US-MN",
+  "admin1_name": "US-MN",
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://www.dnr.state.mn.us/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/us/mn/dnr-mines/source",
+  "sources/us/mn/dnr-mines/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "eu_copernicus_dataspace",
+  "path": "eu/copernicus/dataspace",
+  "urn": "urn:minetl:source:eu/copernicus/dataspace",
+  "name": "Copernicus Data Space (Sentinel)",
+  "publisher": "ESA",
+  "country": "EU",
+  "country_name": "European Union",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "api",
+  "url": "https://dataspace.copernicus.eu/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/eu/copernicus/dataspace/source",
+  "sources/eu/copernicus/dataspace/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

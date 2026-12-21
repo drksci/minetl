@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "pl_geoportal_gugik",
+  "path": "pl/geoportal/gugik",
+  "urn": "urn:minetl:source:pl/geoportal/gugik",
+  "name": "Geoportal.gov.pl (LiDAR, ortho, historic maps)",
+  "publisher": "GUGiK",
+  "country": "PL",
+  "country_name": "Poland",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "enrichment",
+  "protocol": "other",
+  "url": "https://www.geoportal.gov.pl/",
+  "cadence": "irregular",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pl/geoportal/gugik/source",
+  "sources/pl/geoportal/gugik/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,151 @@
+{
+ "overview": {
+  "id": "au_qld_mineopenings",
+  "path": "au/qld/mineopenings",
+  "urn": "urn:minetl:source:au/qld/mineopenings",
+  "name": "Queensland Abandoned Mines, mine openings",
+  "publisher": "Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development (Queensland)",
+  "country": "AU",
+  "country_name": "Australia",
+  "admin1": "AU-QLD",
+  "admin1_name": "Queensland",
+  "role": "primary",
+  "protocol": "arcgis_gappy",
+  "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/45",
+  "cadence": "weekly",
+  "crs": "EPSG:4283",
+  "native_id": "objectid",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026",
+  "redistribute": true,
+  "licence_evidence": "confirmed",
+  "licence_statement": "The publisher's own metadata for the AbandonedMines MapServer (the service that holds layer 45, Mine openings), served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' Layer 45's own copyrightText reads '© State of Queensland (Department of Resources) 2023'. No data.qld.gov.au dataset record for this service exists (searched).",
+  "status": "planned",
+  "priority": 180
+ },
+ "mapping": {
+  "files": [
+   "catalog/mappings/au_qld_mineopenings.yaml"
+  ],
+  "version": [
+   1
+  ],
+  "rows": [
+   {
+    "target": "site_native_ref",
+    "label": "site native ref",
+    "from": "minocc_id",
+    "op": "copy",
+    "detail": "null 0",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "feature_type_raw",
+    "label": "feature type raw",
+    "from": "feature_type",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "feature_type",
+    "label": "feature type",
+    "from": "feature_type",
+    "op": "map",
+    "detail": "map feature_type",
+    "confidence": 0.9,
+    "pinned": false,
+    "range": null,
+    "map_size": 5
+   },
+   {
+    "target": "condition_raw",
+    "label": "condition raw",
+    "from": "rem_status",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "remediation_status",
+    "label": "remediation status",
+    "from": "rem_status",
+    "op": "map",
+    "detail": "map remediation_status",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": 3
+   },
+   {
+    "target": "lon",
+    "label": "lon",
+    "from": "_lon",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "lat",
+    "label": "lat",
+    "from": "_lat",
+    "op": "copy",
+    "detail": null,
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   },
+   {
+    "target": "coord_crs_src",
+    "label": "coord crs src",
+    "from": null,
+    "op": "constant",
+    "detail": "EPSG:4283",
+    "confidence": 1,
+    "pinned": false,
+    "range": null,
+    "map_size": null
+   }
+  ],
+  "maps": {
+   "feature_type": 5,
+   "remediation_status": 3
+  }
+ },
+ "yaml": [
+  {
+   "file": "catalog/mappings/au_qld_mineopenings.yaml",
+   "text": "# Source -> silver-features mapping for au_qld_mineopenings (AbandonedMines MapServer layer 45, \"Mine openings\").\n# Profiled 2026-12-13 (attributes for all rows; geometry only for objectid 1 to 1209 and 9555 to 10439, 2,094 rows):\n# 10,439 rows, native id objectid (feature_id repeats on two pairs of distinct openings: 9/418, SH20454) (the \"Shaft ID\", e.g. \"09/520\").\n#   feature_type: Vertical shaft 8,272; Unknown 1,057; Portal 804; Inclined shaft 279; Shallow working 27.\n#   rem_status:   Not Remediated 7,649; Remediated 2,749; Unknown 41.\n#   minocc_id (a au_qld_minocc site_no): 0 on 2,936 rows (none), null on 2,306, a site on 5,197 rows (1,539 distinct), of which 5,102 equal an au_qld_minocc site_no.\n# A portal is the mouth of an adit or decline: ADIT. \"Unknown\" and \"Shallow working\" have no term: OTHER.\nsource_id: au_qld_mineopenings\nmapping_version: 1\nfields:\n  site_native_ref:    {from: minocc_id, null_values: [0], confidence: 1.0, pinned: false}   # 5,102 of the 5,197 real values equal an au_qld_minocc site_no; 0 means none\n  feature_type_raw:   {from: feature_type, confidence: 1.0, pinned: false}\n  feature_type:       {from: feature_type, op: map, map: feature_type, confidence: 0.9, pinned: false}\n  condition_raw:      {from: rem_status, confidence: 1.0, pinned: false}\n  remediation_status: {from: rem_status, op: map, map: remediation_status, confidence: 1.0, pinned: false}\n  lon:                {from: _lon, confidence: 1.0, pinned: false}\n  lat:                {from: _lat, confidence: 1.0, pinned: false}\nconstants:\n  coord_crs_src: EPSG:4283\nmaps:\n  feature_type:\n    Vertical shaft: SHAFT\n    Inclined shaft: SHAFT\n    Portal: ADIT\n    Shallow working: OTHER\n    Unknown: OTHER\n  remediation_status:\n    Remediated: REMEDIATED\n    Not Remediated: NOT_REMEDIATED\n    Unknown: UNKNOWN\n",
+   "html": "<pre class=\"shiki github-light\" style=\"background-color:#fff;color:#24292e\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D\"># Source -> silver-features mapping for au_qld_mineopenings (AbandonedMines MapServer layer 45, \"Mine openings\").</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># Profiled 2026-12-13 (attributes for all rows; geometry only for objectid 1 to 1209 and 9555 to 10439, 2,094 rows):</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># 10,439 rows, native id objectid (feature_id repeats on two pairs of distinct openings: 9/418, SH20454) (the \"Shaft ID\", e.g. \"09/520\").</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">#   feature_type: Vertical shaft 8,272; Unknown 1,057; Portal 804; Inclined shaft 279; Shallow working 27.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">#   rem_status:   Not Remediated 7,649; Remediated 2,749; Unknown 41.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\">#   minocc_id (a au_qld_minocc site_no): 0 on 2,936 rows (none), null on 2,306, a site on 5,197 rows (1,539 distinct), of which 5,102 equal an au_qld_minocc site_no.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D\"># A portal is the mouth of an adit or decline: ADIT. \"Unknown\" and \"Shallow working\" have no term: OTHER.</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">source_id</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">au_qld_mineopenings</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">mapping_version</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">fields</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  site_native_ref</span><span style=\"color:#24292E\">:    {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">minocc_id</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">null_values</span><span style=\"color:#24292E\">: [</span><span style=\"color:#005CC5\">0</span><span style=\"color:#24292E\">], </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}   </span><span style=\"color:#6A737D\"># 5,102 of the 5,197 real values equal an au_qld_minocc site_no; 0 means none</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type_raw</span><span style=\"color:#24292E\">:   {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">feature_type</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type</span><span style=\"color:#24292E\">:       {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">feature_type</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">feature_type</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">0.9</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  condition_raw</span><span style=\"color:#24292E\">:      {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">rem_status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  remediation_status</span><span style=\"color:#24292E\">: {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">rem_status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">op</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">map</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">map</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">remediation_status</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lon</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lon</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  lat</span><span style=\"color:#24292E\">:                {</span><span style=\"color:#22863A\">from</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">_lat</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">confidence</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">1.0</span><span style=\"color:#24292E\">, </span><span style=\"color:#22863A\">pinned</span><span style=\"color:#24292E\">: </span><span style=\"color:#005CC5\">false</span><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">constants</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  coord_crs_src</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">EPSG:4283</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">maps</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  feature_type</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Vertical shaft</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SHAFT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Inclined shaft</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">SHAFT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Portal</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">ADIT</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Shallow working</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Unknown</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">OTHER</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">  remediation_status</span><span style=\"color:#24292E\">:</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Remediated</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Not Remediated</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">NOT_REMEDIATED</span></span>\n<span class=\"line\"><span style=\"color:#22863A\">    Unknown</span><span style=\"color:#24292E\">: </span><span style=\"color:#032F62\">UNKNOWN</span></span>\n<span class=\"line\"></span></code></pre>"
+  }
+ ],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/au/qld/mineopenings/source",
+  "sources/au/qld/mineopenings/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

@@ -1,0 +1,104 @@
+{
+ "id": "reporting_code",
+ "urn_id": "reporting-code",
+ "label": "Reporting code",
+ "description": "The code under which an estimate was reported; CRIRSCO family members and the pre-code state",
+ "version": 1,
+ "group": null,
+ "terms": [
+  {
+   "code": "JORC",
+   "label": "JORC Code (edition not stated)",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "JORC_1989",
+   "label": "JORC Code 1989",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "JORC_1996",
+   "label": "JORC Code 1996",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "JORC_1999",
+   "label": "JORC Code 1999",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "JORC_2004",
+   "label": "JORC Code 2004",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "JORC_2012",
+   "label": "JORC Code 2012",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "NI_43_101",
+   "label": "NI 43-101 / CIM",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SAMREC",
+   "label": "SAMREC",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PERC",
+   "label": "PERC",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "SK_1300",
+   "label": "S-K 1300",
+   "description": null,
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "PRE_CODE",
+   "label": "Before any reporting code",
+   "description": "Dated before the first JORC Code (1989) in Australia",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "NOT_STATED",
+   "label": "Not stated",
+   "description": "The source gives a category but not the code",
+   "group": null,
+   "extra": {}
+  },
+  {
+   "code": "UNKNOWN",
+   "label": "Unknown",
+   "description": null,
+   "group": null,
+   "extra": {}
+  }
+ ],
+ "used_by": [
+  "measure.reporting_code"
+ ]
+}

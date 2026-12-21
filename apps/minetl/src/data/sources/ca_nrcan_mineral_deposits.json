@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "ca_nrcan_mineral_deposits",
+  "path": "ca/nrcan/mineral-deposits",
+  "urn": "urn:minetl:source:ca/nrcan/mineral-deposits",
+  "name": "Canadian mineral deposits and mine locations (NRCan)",
+  "publisher": "Natural Resources Canada",
+  "country": "CA",
+  "country_name": "Canada",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "html",
+  "url": "https://open.canada.ca/data/en/dataset?q=mineral+deposits",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "Open Government Licence - Canada",
+  "licence_url": "https://open.canada.ca/en/open-government-licence-canada",
+  "attribution": null,
+  "redistribute": true,
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/ca/nrcan/mineral-deposits/source",
+  "sources/ca/nrcan/mineral-deposits/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

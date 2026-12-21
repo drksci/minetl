@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "pe_ingemmet_geocatmin",
+  "path": "pe/ingemmet/geocatmin",
+  "urn": "urn:minetl:source:pe/ingemmet/geocatmin",
+  "name": "GEOCATMIN mining cadastre and geology",
+  "publisher": "INGEMMET",
+  "country": "PE",
+  "country_name": "Peru",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "arcgis",
+  "url": "https://geocatmin.ingemmet.gob.pe/",
+  "cadence": "unknown",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/pe/ingemmet/geocatmin/source",
+  "sources/pe/ingemmet/geocatmin/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}

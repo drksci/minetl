@@ -1,0 +1,49 @@
+{
+ "overview": {
+  "id": "xx_gem_coal_mine_tracker",
+  "path": "xx/gem/coal-mine-tracker",
+  "urn": "urn:minetl:source:xx/gem/coal-mine-tracker",
+  "name": "Global Coal Mine Tracker",
+  "publisher": "Global Energy Monitor",
+  "country": "XX",
+  "country_name": "Global",
+  "admin1": null,
+  "admin1_name": null,
+  "role": "primary",
+  "protocol": "csv",
+  "url": "https://globalenergymonitor.org/projects/global-coal-mine-tracker/",
+  "cadence": "semi-annual",
+  "crs": null,
+  "native_id": null,
+  "licence": "unknown",
+  "licence_url": null,
+  "attribution": null,
+  "redistribute": "unclear",
+  "licence_evidence": null,
+  "licence_statement": null,
+  "status": "planned",
+  "priority": null
+ },
+ "mapping": {
+  "files": [],
+  "version": [],
+  "rows": [],
+  "maps": {}
+ },
+ "yaml": [],
+ "proposed": [],
+ "crosswalks": [],
+ "rules": [],
+ "cel": [],
+ "tables": [
+  "sources/xx/gem/coal-mine-tracker/source",
+  "sources/xx/gem/coal-mine-tracker/harmonised"
+ ],
+ "rows": {
+  "raw": null,
+  "harmonised": null
+ },
+ "sample": null,
+ "harmonised": null,
+ "map": null
+}
