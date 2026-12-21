@@ -32,6 +32,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
+import pyarrow as pa
 import pyarrow.parquet as pq
 import yaml
 
@@ -301,6 +302,32 @@ def tables_of(
     for folder in ("registry", "ids"):
         for f in sorted((home / folder).glob("*.parquet")):
             add(f"registry/{_slug(f.stem)}", f"registry/{_slug(f.stem)}", f, ids)
+    if infos:
+        sources = [infos[s] for s in sorted(ids) if s in infos]
+        buf = io.BytesIO()
+        pq.write_table(  # pyright: ignore[reportUnknownMemberType]
+            pa.table(
+                {
+                    "source_id": [i.source_id for i in sources],
+                    "title": [i.title for i in sources],
+                    "publisher": [i.publisher for i in sources],
+                    "licence": [i.licence for i in sources],
+                    "licence_url": [i.licence_url for i in sources],
+                    "attribution": [i.attribution for i in sources],
+                }
+            ),
+            buf,
+        )
+        urn = Urn.parse("urn:minetl:table:registry/sources")
+        out.append(
+            TableInput(
+                table=urn,
+                path="registry/sources/part-00000.parquet",
+                data=buf.getvalue(),
+                schema_version=SCHEMA_VERSION,
+                source_ids=ids,
+            )
+        )
     for fid, spec in (plan.specs if plan else {}).items():
         file = home / spec.output_path
         if file.is_file():

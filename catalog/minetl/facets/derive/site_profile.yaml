@@ -1,0 +1,59 @@
+# What the harmonised statements say about each site, taken together (catalog/ontology/derivations.yaml): one row a site
+# that has anything to say. Flags are true or unknown, never false. Working types and realms rest on the
+# `working_presence` statements of the MINOCC database (`working_types_v1`); years on its mining periods
+# (`worked_years_v1`); the rest are the values its tables state, collected.
+id: site_profile
+group: derive
+version: "1"
+title: Site profile
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: live, table: harmonised/au_qld_minocc/statements}
+  - {name: db, table: harmonised/au_qld_minocc_db/statements}
+  - {name: resources, source: au_qld_minocc_db, part: resources}
+executors:
+  - kind: rule
+    name: site_profile
+    params:
+      sites: sites
+      statements: [live, db]
+      columns:
+        - {name: alt_names, attributes: [name], agg: list, except_name: true}
+        - {name: has_production, attributes: [commodity_amount, ore_amount], take: v_num, agg: positive, where: {source_table: [Total_Ores_Prod, Total_Alluvial_Prod]}}
+        - {name: has_resource, keys: resources, key_column: SITE_NO, agg: present}
+        - {name: working_type_codes, attributes: [working_presence], take: of_term_code, term_code: PRESENT, agg: list, provenance: true}
+        - {name: working_realm_codes, attributes: [working_presence], take: of_term_code, term_code: PRESENT, agg: list, provenance: true, lookup: {vocabulary: working_type, field: realm}}
+        - {name: first_worked_year, attributes: [activity_period], take: v_start, agg: min_year, where: {source_table: [MineHist]}}
+        - {name: last_worked_year, attributes: [activity_period], take: v_end, agg: max_year, where: {source_table: [MineHist]}}
+        - {name: deposit_type_codes, attributes: [deposit_model_detail], take: v_term_code, agg: list}
+        - {name: deposit_style, attributes: [deposit_model], take: v_term_code, agg: list}
+        - {name: deposit_form, attributes: [deposit_form], agg: list}
+        - {name: ore_minerals, attributes: [ore_mineral], agg: list}
+        - {name: host_lithology, attributes: [host_lithology], agg: list}
+        - {name: host_unit, attributes: [host_unit], agg: list}
+        - {name: host_age, attributes: [host_age], agg: list}
+        - {name: mineralisation_age, attributes: [mineralisation_age], agg: list}
+outputs:
+  table: profile
+  key: [site_id]
+  columns:
+    site_id: string
+    alt_names: list_string
+    has_production: bool
+    has_resource: bool
+    working_type_codes: list_string
+    working_type_codes__origin: string
+    working_type_codes__confidence: float
+    working_realm_codes: list_string
+    working_realm_codes__origin: string
+    working_realm_codes__confidence: float
+    first_worked_year: int
+    last_worked_year: int
+    deposit_type_codes: list_string
+    deposit_style: list_string
+    deposit_form: list_string
+    ore_minerals: list_string
+    host_lithology: list_string
+    host_unit: list_string
+    host_age: list_string
+    mineralisation_age: list_string

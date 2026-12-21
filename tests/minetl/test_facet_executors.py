@@ -292,3 +292,46 @@ def test_unknown_executor_names_are_refused() -> None:
 
     with pytest.raises(MinetlError):
         lookup("rule", "no_such_executor")
+
+
+def test_site_profile_collects_statements_per_site(tmp_path: Path) -> None:
+    sites = pa.table({"site_id": ["a", "b"], "site_key": ["1", "2"], "name": ["Alpha", "Beta"]})
+
+    def statement(key: str, attribute: str, **kw: object) -> dict[str, object]:
+        base: dict[str, object] = {
+            "site_key": key, "attribute": attribute, "source_table": "T", "of_term": None, "v_text": None,
+            "v_term_code": None, "v_num": None, "v_start": None, "v_end": None, "origin": "source", "confidence": 1.0,
+        }  # fmt: skip
+        return base | kw
+
+    rows = [
+        statement("1", "name", v_text="Alpha"),
+        statement("1", "name", v_text="Old Alpha"),
+        statement("1", "working_presence", of_term="working_type:SHAFT", v_term_code="PRESENT"),
+        statement("1", "working_presence", of_term="working_type:ADIT", v_term_code="ABSENT"),
+        statement("2", "activity_period", v_start="1902-01-01", v_end="1911"),
+        statement("2", "activity_period", v_start="1895", v_end=None),
+        statement("2", "commodity_amount", v_num=0.0, source_table="Total_Ores_Prod"),
+    ]
+    stmts = pa.Table.from_pylist(rows)
+    columns = [
+        {"name": "alt_names", "attributes": ["name"], "agg": "list", "except_name": True},
+        {"name": "working_type_codes", "attributes": ["working_presence"], "take": "of_term_code", "term_code": "PRESENT", "agg": "list", "provenance": True},
+        {"name": "first_year", "attributes": ["activity_period"], "take": "v_start", "agg": "min_year"},
+        {"name": "last_year", "attributes": ["activity_period"], "take": "v_end", "agg": "max_year"},
+        {"name": "has_production", "attributes": ["commodity_amount"], "take": "v_num", "agg": "positive"},
+    ]  # fmt: skip
+    out = run(
+        "rule",
+        "site_profile",
+        tmp_path,
+        {"sites": sites, "stmts": stmts},
+        sites="sites",
+        statements=["stmts"],
+        columns=columns,
+    )
+    got = {r["site_id"]: r for r in out}
+    assert got["a"]["alt_names"] == ["Old Alpha"] and got["a"]["working_type_codes"] == ["SHAFT"]
+    assert got["a"]["working_type_codes__origin"] == "source" and got["a"]["working_type_codes__confidence"] == 1.0
+    assert got["b"]["first_year"] == 1895 and got["b"]["last_year"] == 1911
+    assert got["b"]["has_production"] is None  # an amount of zero is not production, and absence is unknown, not false

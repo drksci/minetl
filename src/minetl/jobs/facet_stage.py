@@ -17,6 +17,7 @@ from minetl.facets.spec import FacetSpec, load_facets
 from minetl.sources.catalogue import load_entry
 
 AI_EXECUTOR = "infer"
+BUILT = ("registry/", "harmonised/", "ids/")  # tables the Job builds before its facets run
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,7 @@ def _blocker(spec: FacetSpec, catalog: Path, extractable: Collection[str]) -> st
     if any(e.kind == AI_EXECUTOR for e in spec.executors):
         return "answered by on-demand requests, not the weekly Job"
     for b in spec.inputs:
-        if b.table and not b.table.startswith("registry/"):
+        if b.table and not b.table.startswith(BUILT):
             return f"reads {b.table}, which the Job does not build"
         if b.source:
             try:
