@@ -20,7 +20,7 @@ main() {
     pid=$(cat "$lock/pid" 2>/dev/null)
     if [ -z "$pid" ]; then
       [ -n "$(find "$lock" -maxdepth 0 -mmin +5)" ] || exit 0 # just taken, pid not yet written
-    elif /bin/ps -p "$pid" -o command= 2>/dev/null | grep -q minetl-edition-cron; then
+    elif /bin/ps -ww -p "$pid" -o command= 2>/dev/null | grep -q minetl-edition-cron; then
       exit 0
     fi
     rm -rf "$lock"
@@ -30,7 +30,7 @@ main() {
   trap 'rm -rf "$lock"' EXIT
 
   # a publishing Job someone else started (this home or another) uses the same clone and the same lease
-  if ps -axo command= | grep '[m]inetl job ingest' | grep -qvE -- '--no-publish|--limit'; then
+  if ps -axwwo command= | grep '[m]inetl job ingest' | grep -vE -- '--no-publish|--limit' >/dev/null; then
     exit 0
   fi
 
