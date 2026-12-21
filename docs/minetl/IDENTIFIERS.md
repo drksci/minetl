@@ -12,6 +12,10 @@ urn:minetl:<kind>:<id>[@<edition>]
 
 - `<kind>` is a singular noun from the table below.
 - `<id>` is hierarchical: lower-case segments of `[a-z0-9-]`, joined by `/`, most general first.
+  A segment is never empty and never starts or ends with `-`.
+- **One exception to the grammar:** an edition id, `<yyyy-mm-dd>.<n>`, contains one `.`. It may
+  appear as the id of an `edition`, as the last segment of a `run` id, and after `@`. Nowhere else
+  is `.` allowed, and `:` never appears inside an id.
 - `@<edition>` pins a version. Without it the name means "the current one". With it the thing named
   is immutable.
 
@@ -24,7 +28,7 @@ urn:minetl:<kind>:<id>[@<edition>]
 | `facet` | `<group>/<facet id>` | `urn:minetl:facet:workings/workings-from-documents` |
 | `vocabulary` | its id | `urn:minetl:vocabulary:site-status` |
 | `term` | `<vocabulary>/<code>` | `urn:minetl:term:site-status/abandoned` |
-| `run` | `<job>/<edition or timestamp>` | `urn:minetl:run:ingest/2026-12-21.1` |
+| `run` | `<job>/<edition>` for the run that published that edition; otherwise `<job>/<yyyy-mm-dd>t<hhmmss>z`, the UTC start time | `urn:minetl:run:ingest/2026-12-21.1`, `urn:minetl:run:ingest/2026-12-21t181700z` |
 | `job` | its verb | `urn:minetl:job:ingest` |
 | `site` | the site's identifier, lower case, without its prefix | `urn:minetl:site:av7mt7wmsc` |
 | `original` | `sha256/<hex>` | `urn:minetl:original:sha256/9f2c…` |
@@ -39,16 +43,26 @@ written `site-status`).
 Existing machine ids are kept. They stay the value in data columns, catalogue file names and Hub
 folders, because they are already in every row and every mapping.
 
-| Machine id | URN id | Rule, total and reversible |
-|---|---|---|
-| source `au_qld_minocc_db` | `au/qld/minocc-db` | the first two `_` become `/`; any later `_` becomes `-` |
-| vocabulary `site_status` | `site-status` | `_` becomes `-` |
-| term `ABANDONED` | `abandoned` | lower case |
-| site `AMA-AV7MT7WMSC` | `av7mt7wmsc` | prefix dropped, lower case |
-| facet `workings_from_documents` in group `workings` | `workings/workings-from-documents` | group, then `_` becomes `-` |
+| Kind | Machine id | URN id | `to_urn` | `from_urn` |
+|---|---|---|---|---|
+| source | `au_qld_minocc_db` | `au/qld/minocc-db` | the first two `_` become `/`; any later `_` becomes `-` | **by rule**: the first two `/` become `_`, every `-` becomes `_` |
+| vocabulary | `site_status` | `site-status` | `_` becomes `-` | **by rule** |
+| facet | `workings_from_documents`, group `workings` | `workings/workings-from-documents` | group, then `_` becomes `-` | **by rule** |
+| site | `AMA-AV7MT7WMSC` | `av7mt7wmsc` | the fixed prefix `AMA-` dropped, lower case | **by rule**: upper case, prefix restored. Site identifiers keep their `AMA-` form; they are not re-minted |
+| term | `ABANDONED`, `MINE_GROUP` | `abandoned`, `mine-group` | lower case, `_` becomes `-` | **by lookup** in the vocabulary's table, not by rule: codes are not all upper case, so case cannot be restored from the URN |
+| dataset, table, edition, run, job, report, original | the URN id is the id | | identity | identity |
 
-One function pair, `to_urn` and `from_urn` in `minetl/core/ids.py`, does this, with a test that every
-id in the catalogue survives the round trip. No id is migrated.
+`to_urn` is a rule for every kind. `from_urn` is a rule for every kind except `term`, which is a
+lookup. Tests in `minetl/core`: every id in the catalogue survives the round trip; no two codes of
+one vocabulary give the same URN.
+
+**What the catalogue may contain**, checked when it loads:
+
+- A source machine id has at least three parts separated by `_` (`<country>_<region>_<dataset>`). An
+  id with fewer is rejected. A national source uses the region part its id already has.
+- A machine id of a kind mapped by rule (source, vocabulary, facet) contains no `-`. One that does is
+  rejected, because the reverse rule could not tell it from `_`.
+- Machine ids are otherwise unchanged: nothing is migrated.
 
 ## 3. From a name to a place
 
