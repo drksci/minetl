@@ -482,7 +482,7 @@ after ON1; ON2 after ON1 and EN6.
 | ES1 | Estate standard: one card template, collection, Croissant and link checks | PP5 | Sonnet medium |
 | ES2 | Imagery out of git into `ama-imagery`, public and labelled | ES1 | Sonnet medium |
 | ES3 | Proposed vocabularies through the automated acceptance checks, then published | ON1 | Sonnet medium |
-| EN1 | Enrichment framework: app, budget, link-table shape, `site_items`, `dossiers` | PP7, ES1 | Opus high designs; Sonnet medium builds |
+| EN1 | Enrichment framework: app, budget, link-table shape, `site_items`, `site_dossiers` | PP7, ES1 | Opus high designs; Sonnet medium builds |
 | EN2 | Document indexes and linking, Queensland first; text coverage measured first | EN1 | Sonnet medium; lead reviews licences |
 | EN3 | Document files and the publisher's text | EN2 | Sonnet medium |
 | EN4 | Our OCR for pages with no usable text | EN3, H4 | Opus designs the evaluation; Sonnet builds |
@@ -493,6 +493,51 @@ after ON1; ON2 after ON1 and EN6.
 | ON1 | Deterministic vocabulary and mapping proposer in the weekly Job; names-only fields table | PP3, PP5 | Opus high designs the checks; Sonnet medium builds |
 | ON2 | Model-assisted proposer in the enrichment Job | ON1, EN6 | Sonnet medium; lead reviews prompt and budget |
 
+### Slices: how this work is delivered (D122)
+
+Delivery is one source at a time (owner, 2026-12-21). SPEC-PIPELINE section 15.1 has the slices and
+their order. A slice takes one source through every stage to a published, scheduled, deployed result
+and is accepted before the next starts. At most three tasks are in progress at once (D59). Briefs are
+written only for the next slice; the PP, NM, ES, EN and ON briefs below are the inventory a slice
+draws on, and a slice task builds only the part of them its source needs. CocoIndex is the default
+framework for every stage (D116).
+
+**Slice 1: `au_qld_minocc`.** Order: S1.1 while S1.0 finishes; S1.2 and S1.3 together; S1.4; S1.5;
+S1.6; S1.7.
+
+| # | Task | Draws on | Depends on | Tier |
+|---|---|---|---|---|
+| S1.0 | CocoIndex behaviour tests (six) | PP0 | none | Sonnet medium |
+| S1.1 | Layer names; `catalog/publish.yaml` ids by the naming rule, with a test | PP1, NM1 first part | none | Sonnet medium |
+| S1.2 | `arcgis` connector, HTTP client, extraction component with admission checks, quarantine, status, for this source | PP2, PP3 | S1.0, S1.1 | Opus high designs; Sonnet medium builds |
+| S1.3 | Publisher, gate, editions with `held`, cards for `drksci/ama` and `ama-sources`, collection | PP5, ES1 | S1.1 | Sonnet medium; gate reviewed by Opus |
+| S1.4 | Registry from the published sources; `ids/aliases.parquet`; edition checks | PP5, D118 | S1.2 | Sonnet medium; lead reviews |
+| S1.5 | The Job, lease, state by lineage, `ops`, bootstrap, bundle on push; first public edition; weekly schedule; badge, Discussion | PP6, PP7, PP8 | S1.3, S1.4 | Sonnet medium; lead runs the first edition |
+| S1.6 | Deploy Job to Cloudflare preview; token scope checked and narrowed | PP8 | S1.5 | Sonnet medium |
+| S1.7 | Slice acceptance | n/a | S1.6 | lead |
+
+Rules for every slice task. Build for the general case and switch on one source: the connector,
+component, publisher and Job take the list of published sources from `catalog/publish.yaml`, which
+holds one id after slice 1. Do not add the next source "while there". The other eighteen sources keep
+running through `sync.yml` and git, untouched, until their slice. `tests/test_data_contract.py`
+keeps running on git's data until the last slice. The Hub edition is deployed to the preview
+environment only; production builds from git until the production-switch slice.
+
+**S1.4 in full**, since no earlier brief covers it. Read SPEC-PIPELINE sections 7.5 and 10, D118,
+SPEC-IDS 2.5 and SPEC-PERMALINKS 1. Files: `src/ama/registry.py` (reads the list of published
+sources; reads the previous edition's `site_members`), `src/ama/ids.py` (the alias writer),
+`src/ama/quality/checks.py`, tests. Done when: for `au_qld_minocc` alone the sites, members and
+explorer files equal a build from today's data restricted to that source; a fixture in which two
+sites merge writes one alias row and passes; a fixture in which an id disappears with no alias or
+tombstone fails the edition; `ids/aliases.parquet` is append-only across two fixture editions.
+
+**S1.7, the acceptance.** Two consecutive scheduled runs, the second publishing no edition if the
+source did not change; a run with the source forced to fail publishes status only, keeps the last
+edition current and turns the badge red; a run with a forced fall in registry rows ends `held` on a
+`held/<edition>` revision and deploys nothing; the dataset viewer shows every config; the preview
+site shows the edition id; the month's cost is in `docs/COSTS.md`; and the pull request lists what
+slice 2 needs that slice 1 did not build.
+
 ### PP0. CocoIndex behaviour tests (Sonnet, medium)
 
 Read SPEC-PIPELINE section 4. Files: `tests/test_cocoindex_assumptions.py` (new) only. With toy
@@ -501,9 +546,11 @@ its second run leaves the files it declared on its first run in place; (2) `comp
 outputs of unselected components untouched, including one whose source item has gone; (3) a
 `__coco_memo_state__` that returns `memo_valid=True` skips the function and one that returns `False` runs
 it; (4) a database and outputs copied to another directory, with a `ContextKey` pointing at the new path,
-give memo hits and no rewrites; (5) `preview=True` lists a deletion and applies nothing. Done when: each
-of the five is a passing test or a failing one marked `xfail` with what CocoIndex actually did, and the
-handoff says which branch of SPEC-PIPELINE section 4.2 applies.
+give memo hits and no rewrites; (5) `preview=True` lists a deletion and applies nothing; (6) a state
+archive restored beside outputs downloaded again from elsewhere gives memo hits and no rewrites. Done when: each
+of the six is a passing test or a failing one marked `xfail` with what CocoIndex actually did, and the handoff says which branch of SPEC-PIPELINE section 4.2 applies. CocoIndex is the default (D116): a
+failing test is first met with a workaround inside CocoIndex, and plain Python is proposed only for the
+piece that cannot be made to hold.
 
 ### PP1. Rename the layers (Sonnet, medium)
 
@@ -514,7 +561,9 @@ Read SPEC-PIPELINE section 2 and D91. Mechanical, no behaviour change. Files: `g
 name and constant (`SILVER` to `HARMONISED`, `SILVER_FEATURES` to `HARMONISED_FEATURES`, `GOLD_*` to
 `REGISTRY_*`, `config.silver_dir` to `config.harmonised_dir`); `catalog/storage.yaml`; `site/` and
 `apps/web/` where they name `data/gold`; workflows; tests (names only);
-`tests/test_data_contract.py` **layer-name strings only**; every document that names a layer. Do not
+`tests/test_data_contract.py` **layer-name strings only** (this names-only edit is allowed: AGENTS.md
+rule 4 forbids editing it to pass, and the task brief of this design says it "may be adapted to renamed
+paths only, never weakened"; no assertion changes); every document that names a layer. Do not
 rename `stage/`, the `status` enum, or anything in the commodity vocabulary. Done when: the full test
 suite and `ama.checks` pass, run once locally; `git diff --stat` shows data files as pure renames (100 %
 similarity); a grep for `bronze|silver|gold` in `src/`, `tests/`, `catalog/` and workflows returns only
@@ -543,7 +592,7 @@ says so; the deletion preview and the selector of section 4.3; the admission che
 check is quarantined with the right code and its last good raw and Parquet are unchanged; a second run the
 same day makes probe requests only; a run with `--sources a` leaves every other source's files untouched;
 removing a source from a test catalogue is refused without `--allow-delete`; and the handoff reports what
-the 10 %, 2 % and 0.5 % thresholds would have done on the manifests' recorded history.
+the 10 % and 2 % thresholds and the alias rule (D118) would have done on the manifests' recorded history.
 
 ### PP4. Staged sources from the Hub (Sonnet, medium)
 
@@ -634,8 +683,10 @@ decision log and briefs of finished tasks.
 Read SPEC-PIPELINE section 14 and D106. No pin is committed: `deploy.yml` (code changes) and the deploy Job (data changes, PP8) both build from
 `editions/current.json` or a named edition. Files: `src/ama/pages.py` and the site build's data loading, `.github/workflows/deploy.yml`, `.github/workflows/ci.yml`, removal of
 `.github/workflows/sync.yml` and `src/ama/fetch.py`, `git rm` of the data directories that leave git,
-`.gitignore`, `tests/fixtures/`. Done when: the site built from a named edition is byte-identical to
-the site built from the last git copy of the data, compared by a hash of `apps/web/public/`; the test
+`.gitignore`, `tests/fixtures/`. Every reader in the table of SPEC-PIPELINE section 14 is moved (explorer paths unchanged, `views`, the
+pages manifest, `data/imagery`, `AMA_DATA`). Done when: an edition published from the commit whose `data/` is
+in git gives a site identical to the one built from that git copy, compared by a hash of `apps/web/public/`
+with the edition stamp left out; the test
 suite passes with `data/` absent except fixtures; and the pull request states the one revert that
 restores the data.
 
@@ -683,7 +734,7 @@ after the fact. Done when: every proposed file is live, or dropped with the fail
 
 Read SPEC-PIPELINE section 11. Files: `src/ama/enrich/` (new: `app.py`, `budget.py`, `compact.py`,
 `tables.py`, `dossier.py`), `catalog/enrich.yaml`, tests. The app with its own environment; the selector
-for a budgeted slice; the link-table columns; `site_items` and `dossiers` built from what ingestion
+for a budgeted slice; the link-table columns; `site_items` and `site_dossiers` built from what ingestion
 already has (members, features, related sites). Done when: with no connector at all, the Vulcan dossier
 row exists with categories 1, 2, 4 and 16 `searched_found` and the rest `not_searched` with reasons; a
 second run is all memo hits; a run with a budget of ten sites leaves the eleventh site's earlier output in
