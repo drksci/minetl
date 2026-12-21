@@ -1,0 +1,61 @@
+# Source catalogue for PT - primary sources (status: planned; surveyed 2026-12-21).
+# id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
+# verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
+# link_only: true entries must not be copied or redistributed; terms forbid or are unread.
+pt_lneg_main:
+  title: "LNEG (geological survey of Portugal)"
+  publisher: "Laboratorio Nacional de Energia e Geologia"
+  country: PT
+  url: https://www.lneg.pt/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: pt
+  role: primary
+  status: planned
+  verified: false
+  note: "Owner of abandoned-mine inventory; endpoint to find. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+pt_lneg_geoportal:
+  title: "LNEG geoportal"
+  publisher: "LNEG"
+  country: PT
+  url: https://geoportal.lneg.pt/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: pt
+  role: primary
+  status: planned
+  verified: false
+  note: "Geoportal incl. mineral occurrences and mine layers. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+pt_dgeg_siorminp:
+  title: "SIORMINP (mineral resources information system)"
+  publisher: "Direcao-Geral de Energia e Geologia"
+  country: PT
+  url: https://siorminp.dgeg.gov.pt/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: pt
+  role: primary
+  status: planned
+  verified: false
+  note: "Mining rights and sites for Portugal. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+pt_dados_gov:
+  title: "dados.gov.pt open data catalogue"
+  publisher: "AMA"
+  country: PT
+  url: https://dados.gov.pt/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: pt
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Look here for abandoned-mine datasets."

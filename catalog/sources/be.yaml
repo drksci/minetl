@@ -1,0 +1,63 @@
+# Source catalogue for BE - primary sources (status: planned; surveyed 2026-12-21).
+# id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
+# verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
+# link_only: true entries must not be copied or redistributed; terms forbid or are unread.
+be_dov:
+  title: "DOV Vlaanderen (subsurface database)"
+  publisher: "Departement Omgeving"
+  country: BE
+  url: https://www.dov.vlaanderen.be/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: nl
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Boreholes and Campine coal mining data."
+be_geopunt:
+  title: "Geopunt catalogue"
+  publisher: "Digitaal Vlaanderen"
+  country: BE
+  url: https://www.geopunt.be/catalogus
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: nl
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Search for mining datasets."
+be_wallonie_geoportail:
+  title: "Geoportail Wallonie"
+  publisher: "Service public de Wallonie"
+  country: BE
+  url: https://geoportail.wallonie.be/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: fr
+  role: primary
+  status: planned
+  verified: false
+  note: "Includes underground cavities and mining sites. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+be_geologie:
+  title: "Geological Survey of Belgium"
+  publisher: "RBINS"
+  country: BE
+  url: https://www.geologie.be/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: fr
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "National geological data."
