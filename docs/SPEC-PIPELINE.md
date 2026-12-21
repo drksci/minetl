@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D122 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D123 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -1483,25 +1483,36 @@ the anchor source of the Vulcan exemplar.
 | S1.2 | The `arcgis` connector, the HTTP client, and the extraction component for this source with admission checks, quarantine and status | PP2, PP3 | S1.0, S1.1 | recorded-response tests; one live run; a fake failing each check is quarantined with last good raw kept |
 | S1.3 | Publisher, gate (licence, sensitivity, `commercial_use`), editions with `held`, cards for `drksci/ama` and `ama-sources`, the collection | PP5, ES1 | S1.1 | fake-Hub tests: idempotence, stale parent, the gate tests, owned paths only; one scratch repository `drksci/ama-test-publish`, then deleted |
 | S1.4 | Registry from the published sources (one, here), `ids/aliases.parquet`, the edition checks with the alias rule | PP5, D118 | S1.2 | registry bytes for this source's sites equal a build from today's data restricted to it; a forced merge writes an alias; a forced retirement without one fails |
+| S1.4b | The one-time import: today's harmonised files for the other eighteen sources, published to `ama-sources` as they are and marked `stale: not yet migrated` in the status table and on the cards (D123) | PP7 | S1.3, S1.4 | every imported file's hash equals git's; the registry built from one live and eighteen imported sources equals today's registry for those eighteen sources' sites; `tests/test_data_contract.py` passes on the scratch edition |
 | S1.5 | The Job: entry point, lease, state archive by lineage, `ops`, the bootstrap workflow, the bundle uploaded on push to `main`; first public edition; the weekly schedule; badge and Discussion | PP6, PP7, PP8 | S1.3, S1.4 | reach test from a Job; a local double run with the fake Hub does nothing the second time; the viewer API reports every config valid; round trip of every table |
-| S1.6 | The deploy Job to Cloudflare, with the token's scope checked and narrowed first | PP8, D115, D117 | S1.5 | the Hub edition built and deployed to the preview environment by the Job; measured minutes in the handoff; no secret in a log |
+| S1.6 | The deploy Job to Cloudflare, with the token's scope checked and narrowed first; the site build reads the edition | PP8, PP9 (the site build's part), D115, D117 | S1.5 | the Hub edition built and deployed by the Job to the preview environment, compared with the site built from git, then to production; measured minutes in the handoff; no secret in a log |
 | S1.7 | Slice acceptance (the lead) | n/a | S1.6 | two consecutive scheduled runs, the second publishing nothing if the source is unchanged; a forced source failure publishes status only and keeps the last edition; a forced registry fall ends `held`; cost in COSTS.md |
 
-Run order under the limit of three: S1.1 with S1.0 finishing; then S1.2 and S1.3 together; then S1.4;
-then S1.5; then S1.6; then S1.7.
+Run order under the limit of three: S1.1 with S1.0 finishing; then S1.2 and S1.3 together; then S1.4
+and S1.4b; then S1.5; then S1.6; then S1.7.
 
-**What "live" means during the slices.** From slice 1 the Hub holds a real public edition, built by
-the scheduled Job and deployed by it to the **preview** environment. Production keeps building from
-git until the Hub registry holds every source the git one holds: a one-source registry on drksci.com
-would take eighteen sources off the public site. The switch of production (PP9) is the last
-ingestion slice. Two things are true only at that point and not before: `tests/test_data_contract.py`
-passes on a published edition (it expects every catalogued source; until then it runs on git's data
-as now, and the edition has the edition checks), and `data/` leaves git.
+**Slice 1 goes to production with a full registry (D123, the lead's decision).** A one-source
+registry on drksci.com would take eighteen sources off the public site. So slice 1 imports, once,
+today's harmonised files for the other eighteen sources from git into `ama-sources`, unchanged, and
+the registry is built from all nineteen: one live, eighteen imported.
 
-A different cut is possible and is the lead's to choose: import today's harmonised files for the
-eighteen other sources once, marked `stale: not yet migrated`, so that slice 1 can go to production
-with a full registry and each slice replaces one imported source with a live one. It reaches
-production sooner and costs one import step and a status value.
+- An imported source has the status `stale: not yet migrated` in `status/sources.parquet`, on the
+  cards and on the site, with the date of the git data it came from. It is not `degraded`: the run
+  is `ok`, and the freshness limit of section 5.4 does not apply to it.
+- The scheduled Job does not fetch an imported source. Its files are carried from edition to edition
+  by hash, and `sync.yml` stops writing it once the import is made, so there is one copy of the truth.
+- Each later slice replaces one imported source with its live pipeline. The slice is accepted when
+  the live source's harmonised table has been compared with the imported one (row counts, keys and
+  the fields that differ, as aggregates) and the registry's change is explained.
+- `tests/test_data_contract.py` runs on the published edition from slice 1 onward, because the
+  edition holds every catalogued source.
+- The import copies files that were built with e-mail redaction (`au_vic_shafts`); its own slice
+  rebuilds it without (D113). Staged Queensland sources are imported as harmonised files like the
+  rest; their staged tables move in their slices.
+
+What waits for the last slice is smaller than before: `data/` leaves git, and `sync.yml`, `model.yml`
+and `fetch.py` are retired. `views/` is imported with the registry tree at slice 1 and is built by the
+Job from slice 6.
 
 **Later slices.** Each adds one source through the same path and ends with its own acceptance: the
 source published, the registry rebuilt with it, two scheduled runs clean. The order proves each
@@ -1515,7 +1526,7 @@ connector kind early and then follows catalogue priority.
 | 5 | `au_qld_am` | staged | `hub_staged` and the staged tables in `drksci/ama-ops` (PP4); the originals bucket under its new name (NM1's second part) |
 | 6 to 8 | `au_qld_am_ugw`, `au_qld_coal`, `au_qld_minocc_db` | staged | stage, model and views in the Job; `views/` published (D121). Queensland is complete, which is what Vulcan needs |
 | 9 to 19 | `au_nsw_mineview`, `au_wa_minedex`, `au_vic_minsite`, `au_nat_mineview`, `au_tas_minocc`, `au_nat_deposits`, `au_nat_occurrences`, `au_act_minocc`, `au_vic_mineralp`, `au_wa_wabmines`, `au_vic_shafts` | wfs, arcgis, csv_zip | nothing new in kind; `au_vic_shafts` is rebuilt without redaction (D113) |
-| 20 | production switch | n/a | PP9: consumers off git, `sync.yml` and `model.yml` retired, ON1 switched on after its replay |
+| 20 | git retired as a data store | n/a | the rest of PP9: `data/` leaves git, `sync.yml`, `model.yml` and `fetch.py` retired; ON1 switched on after its replay. Production has read the Hub since slice 1 |
 
 Enrichment follows the last ingestion slice and is cut the same way, by site: Vulcan first (the
 acceptance of 13.4), then the tier-1 queue. ES2, ES3, EN1 to EN8, ON2 and PP10 are not started
@@ -1672,7 +1683,7 @@ owner's own words are quoted where there are any. Decisions are D116 to D122.
 | 5 | Licence handling: four things left | **Changed.** Question B covers Queensland's company reports: everything is public (D114 supersedes D55), and section 13 now classes the Vulcan reports, their text and figures `OPEN_FILE`, with the portal's CC BY label and D55's reading of its terms both recorded. The gate takes sensitivity per row and per site: D31 and SPEC-IMAGERY 5 rule 5 stand. SPEC-HF 8's gate test is replaced. On cost: the report files are public, so they do not count against the 100 GB private allowance | D114; 9, 13.2, 13.3, 19 |
 | 6 | Enrichment redefines tables the product specifications define, and its scope exceeds them | **Changed.** Enrichment is a collation layer. Each product keeps its own tables and the acquisition queue; `site_items` is a union over them. Imagery stays tiered and selected (D88 to D90). The ordering loop with interest is cut by reading a tier frozen at the start of a run. Tile, reach and daily products are not per-site work. The per-site product is the site dossier, table `site_dossiers`, so it does not collide with `catalog/dossiers.yaml` | D121; 11.3 |
 | 7 | CocoIndex extraction buys little and makes state load-bearing | **Not adopted**, on the owner's word: "cocoindex leverage helps keep the project / arch simple". CocoIndex is the default and the one framework. Sources with a weak probe are still fetched weekly, as the review says; they gain uniform isolation and error handling, and everything downstream of them is skipped when the fetched content is unchanged. The decision on extraction stays open until PP0 reports, and both branches are written out, with a workaround inside CocoIndex tried before any plain-Python piece. The review's extra test is added to PP0. State being load-bearing is accepted and bounded: losing it costs one cold run and no data | D116; 4, 4.2; the PP0 brief |
-| 8 | Process and bookkeeping | **Changed.** The plan is re-cut as vertical slices, one source at a time, on the owner's instruction: slice 1 is `au_qld_minocc` end to end. Three tasks in progress at most; briefs only for the next slice. Sections 11 to 13 stay in the document as design, and none of their tasks starts before the last ingestion slice. PP1's edit of `tests/test_data_contract.py` is names-only and is allowed by this design's task brief ("may be adapted to renamed paths only, never weakened"); the brief now says so. The `git mv` is kept: a rename at 100 % similarity adds no blob. Section 19 gains the omitted rows. The proposed vocabulary files are not loaded by anything; the checks that would make them live include the ontology tests that catch a missing `version` and a term in three vocabularies. The badge on site pages is written at build time; only the card's badge is read live | D122; 15.1, 19, 12.4 |
+| 8 | Process and bookkeeping | **Changed.** The plan is re-cut as vertical slices, one source at a time, on the owner's instruction: slice 1 is `au_qld_minocc` end to end, going to production with the other eighteen sources imported once as `stale: not yet migrated` (D123). Three tasks in progress at most; briefs only for the next slice. Sections 11 to 13 stay in the document as design, and none of their tasks starts before the last ingestion slice. PP1's edit of `tests/test_data_contract.py` is names-only and is allowed by this design's task brief ("may be adapted to renamed paths only, never weakened"); the brief now says so. The `git mv` is kept: a rename at 100 % similarity adds no blob. Section 19 gains the omitted rows. The proposed vocabulary files are not loaded by anything; the checks that would make them live include the ontology tests that catch a missing `version` and a term in three vocabularies. The badge on site pages is written at build time; only the card's badge is read live | D122; 15.1, 19, 12.4 |
 | 9 | No field says whether an item may be used in something sold | **Changed.** `commercial_use` (`allowed`, `not_allowed`, `unknown`) is derived from the licence class and carried on every item. Whether anything is sold under Goldspur is not decided by the owner, and nothing else changes now | D119; 9 |
 
 **The reviewer's questions for the owner**, as answered by the lead:

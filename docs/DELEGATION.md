@@ -502,7 +502,7 @@ written only for the next slice; the PP, NM, ES, EN and ON briefs below are the 
 draws on, and a slice task builds only the part of them its source needs. CocoIndex is the default
 framework for every stage (D116).
 
-**Slice 1: `au_qld_minocc`.** Order: S1.1 while S1.0 finishes; S1.2 and S1.3 together; S1.4; S1.5;
+**Slice 1: `au_qld_minocc`.** Order: S1.1 while S1.0 finishes; S1.2 and S1.3 together; S1.4 and S1.4b; S1.5;
 S1.6; S1.7.
 
 | # | Task | Draws on | Depends on | Tier |
@@ -512,16 +512,17 @@ S1.6; S1.7.
 | S1.2 | `arcgis` connector, HTTP client, extraction component with admission checks, quarantine, status, for this source | PP2, PP3 | S1.0, S1.1 | Opus high designs; Sonnet medium builds |
 | S1.3 | Publisher, gate, editions with `held`, cards for `drksci/ama` and `ama-sources`, collection | PP5, ES1 | S1.1 | Sonnet medium; gate reviewed by Opus |
 | S1.4 | Registry from the published sources; `ids/aliases.parquet`; edition checks | PP5, D118 | S1.2 | Sonnet medium; lead reviews |
+| S1.4b | One-time import of the other eighteen sources' harmonised files, marked `stale: not yet migrated` (D123) | PP7 | S1.3, S1.4 | Sonnet medium; lead reviews |
 | S1.5 | The Job, lease, state by lineage, `ops`, bootstrap, bundle on push; first public edition; weekly schedule; badge, Discussion | PP6, PP7, PP8 | S1.3, S1.4 | Sonnet medium; lead runs the first edition |
-| S1.6 | Deploy Job to Cloudflare preview; token scope checked and narrowed | PP8 | S1.5 | Sonnet medium |
+| S1.6 | Deploy Job to Cloudflare, preview then production; the site build reads the edition; token scope checked and narrowed | PP8, PP9 (site build) | S1.5 | Sonnet medium |
 | S1.7 | Slice acceptance | n/a | S1.6 | lead |
 
 Rules for every slice task. Build for the general case and switch on one source: the connector,
 component, publisher and Job take the list of published sources from `catalog/publish.yaml`, which
-holds one id after slice 1. Do not add the next source "while there". The other eighteen sources keep
-running through `sync.yml` and git, untouched, until their slice. `tests/test_data_contract.py`
-keeps running on git's data until the last slice. The Hub edition is deployed to the preview
-environment only; production builds from git until the production-switch slice.
+holds one id after slice 1. Do not add the next source "while there". The other eighteen
+sources are imported once (S1.4b) and are not fetched by the Job or by `sync.yml` until their slice replaces
+the import with the live pipeline. `tests/test_data_contract.py` runs on the published edition from slice 1
+onward. Production reads the Hub edition from slice 1; `data/` stays in git, frozen, until the last slice.
 
 **S1.4 in full**, since no earlier brief covers it. Read SPEC-PIPELINE sections 7.5 and 10, D118,
 SPEC-IDS 2.5 and SPEC-PERMALINKS 1. Files: `src/ama/registry.py` (reads the list of published
@@ -531,11 +532,22 @@ explorer files equal a build from today's data restricted to that source; a fixt
 sites merge writes one alias row and passes; a fixture in which an id disappears with no alias or
 tombstone fails the edition; `ids/aliases.parquet` is append-only across two fixture editions.
 
+**S1.4b in full.** Read SPEC-PIPELINE section 15.1 and D123. Files: `src/ama/ops.py` (`import-legacy`: reads
+the harmonised, harmonised-features and views files of the named sources from the working tree and stages
+them for the publisher), `catalog/publish.yaml` (per source: `live` or `imported`, with the git commit the
+import came from), `src/ama/hub/status.py` (the status value `stale: not yet migrated`, outside the freshness
+rule), the card template (the status shown beside the source), `.github/workflows/sync.yml` (stops writing
+imported sources), tests. Done when: every imported file's hash equals the file in git at the recorded
+commit; the registry built from one live and eighteen imported sources differs from today's only in sites
+with an `au_qld_minocc` member, and that difference is explained as aggregates; `tests/test_data_contract.py`
+passes on a scratch edition; an imported source is never fetched by the Job (a test); the import is
+idempotent.
+
 **S1.7, the acceptance.** Two consecutive scheduled runs, the second publishing no edition if the
 source did not change; a run with the source forced to fail publishes status only, keeps the last
 edition current and turns the badge red; a run with a forced fall in registry rows ends `held` on a
-`held/<edition>` revision and deploys nothing; the dataset viewer shows every config; the preview
-site shows the edition id; the month's cost is in `docs/COSTS.md`; and the pull request lists what
+`held/<edition>` revision and deploys nothing; the dataset viewer shows every config; production shows the edition id and names the eighteen imported sources as not yet migrated; the data
+contract passes on the published edition; the month's cost is in `docs/COSTS.md`; and the pull request lists what
 slice 2 needs that slice 1 did not build.
 
 ### PP0. CocoIndex behaviour tests (Sonnet, medium)
