@@ -310,7 +310,7 @@ the consumer.
 | `/search`, `/nearby`, `/sites/<id>` over the precomputed indexes | with DL3 | no engine; shards only |
 | OGC API Features Core (API2, D159) | only if a consumer needs it | served from the grid and card shards |
 | A query engine: the registry in D1, loaded per edition, indexed for facet, bounding-box and ordered queries | when stope is approved, after a spike | D1's CPU is not the Worker's; the binding limit is 5 million rows read a day, so every query must be indexed and capped. Loading 136,376 rows with indexes exceeds 100,000 rows written a day, so the first load is a `wrangler d1 import` from the owner's machine or spread over days [U] |
-| A generic MCP server at `/dossier/minetl/mcp` (`createMcpHandler`, stateless) exposing search, filter, aggregate, nearby and site detail as tools | with the query engine | generic tools only; map control and trip logic belong to stope |
+| `/query` and `/aggregate` over the query engine, described by an OpenAPI document at `/dossier/minetl/data/v1/openapi.json` | with the query engine | plain HTTP for any consumer. minetl serves no MCP: stope's own MCP server wraps these endpoints as its tools (D167) |
 
 ## 11. Decisions proposed by this document
 
