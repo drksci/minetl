@@ -37,7 +37,7 @@ class SourceEntry(BaseModel):
     priority: int = 100  # lower outranks when two sources state the same site
     page_size: int = 2000
     crs: str | None = None  # "EPSG:4283"
-    # admission overrides (SPEC-PIPELINE 5.2)
+    # admission overrides (PIPELINE 5.2)
     max_row_drop: float = 0.10
     min_in_bbox: float = 0.99
     count_mismatch_reason: str | None = None

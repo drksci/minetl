@@ -1,6 +1,6 @@
 # pyright: basic
 # CocoIndex ships untyped in places; strict mode would only report its gaps. The behaviour is what this file tests.
-"""PP0: what the pipeline redesign (docs/SPEC-PIPELINE.md section 4) assumes about CocoIndex, tested.
+"""PP0: what the pipeline redesign (docs/minetl/PIPELINE.md section 4) assumes about CocoIndex, tested.
 
 Toy components over a temporary directory, no network. Each test owns its Environment and
 db_path (CocoIndex allows one environment per path per process) and closes it at the end.
@@ -46,7 +46,7 @@ async def main_items() -> None:
 
 
 class Probe:
-    """Memo key = identity; memo state = freshness (the SourceProbe pattern of SPEC-PIPELINE 4.2)."""
+    """Memo key = identity; memo state = freshness (the SourceProbe pattern of PIPELINE 4.2)."""
 
     fresh = True  # what __coco_memo_state__ reports as memo_valid
     states: ClassVar[list[object]] = []

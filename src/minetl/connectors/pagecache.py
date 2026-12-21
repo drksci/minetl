@@ -1,4 +1,4 @@
-"""A directory of pages already received, so an interrupted fetch resumes (SPEC-PIPELINE 4.2).
+"""A directory of pages already received, so an interrupted fetch resumes (PIPELINE 4.2).
 
 A cache beside the component, not a target state. A page older than `max_age` is not used, and a page is
 written whole (to a temporary name, then renamed) so a crash never leaves half of one.

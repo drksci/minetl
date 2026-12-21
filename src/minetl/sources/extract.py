@@ -1,4 +1,4 @@
-"""Extraction of a source into the `source/` layer: a memoised CocoIndex component per source (D116, SPEC-PIPELINE 4.2).
+"""Extraction of a source into the `source/` layer: a memoised CocoIndex component per source (D116, PIPELINE 4.2).
 
 One component per source at `/extract/<source_id>`:
 
@@ -42,7 +42,7 @@ from minetl.core.status import Level, Outcome, RunRecord, SourceState, SourceSta
 from minetl.sources.arcgis_table import GEOMETRY_X, GEOMETRY_Y, arrow_schema, build_table, parquet_bytes
 from minetl.sources.catalogue import BBox, SourceEntry, country_bbox, load_entry
 
-EXTRACT_VERSION = 1  # bump on any behaviour change here: `version=` replaces source fingerprinting (SPEC-PIPELINE 4.1)
+EXTRACT_VERSION = 1  # bump on any behaviour change here: `version=` replaces source fingerprinting (PIPELINE 4.1)
 SOURCE_LAYER = "source"
 SUPPORTED_KINDS = frozenset({"arcgis"})
 JOB = Urn(kind=Kind.JOB, id="ingest")
