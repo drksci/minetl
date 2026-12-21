@@ -23,7 +23,7 @@ version: 1
 attributes:
   # ======================= site: existing (catalog/ontology/attributes.yaml), storage form now declared
   - {id: site_uid, entity: site, existing: true, storage: core, role: key}
-  - {id: source_id, entity: site, existing: true, storage: core, role: key, note: "the namespace column; equal to the former source id"}
+  - {id: source_id, entity: site, existing: true, storage: core, role: key, note: "the namespace column"}
   - {id: native_id, entity: site, existing: true, storage: core, role: key}
   - {id: ama_id, entity: site, existing: true, storage: view, role: key, note: gold only}
   - {id: name, entity: site, existing: true, storage: core, value_type: name, cardinality: one, survivorship: first_known, search: true, standard: "Mine.mineName (MineName.isPreferred = true)", note: "core holds the preferred name; every name (preferred, former, alias) is also a name statement"}

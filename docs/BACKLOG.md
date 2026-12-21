@@ -1,7 +1,7 @@
 # Backlog: minetl
 
 One prioritised list for the data product described in [minetl/ARCHITECTURE.md](minetl/ARCHITECTURE.md)
-(decisions D91 to D163); names are in [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md). Briefs are in [DELEGATION.md](DELEGATION.md); detail of each part is in
+(decisions D91 to D163); names are in [minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md). Delivery to consumers is in [minetl/DELIVERY.md](minetl/DELIVERY.md). Briefs are in [DELEGATION.md](DELEGATION.md); detail of each part is in
 [SPEC-PIPELINE.md](SPEC-PIPELINE.md). [ROADMAP.md](../ROADMAP.md) stays the board for AMA and points here.
 
 **Scope (D153).** minetl only. No item changes the AMA site, the explorer or `data/` in this repository.
@@ -64,6 +64,25 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 | API1 a FlatGeobuf beside each spatial GeoParquet, with a tested QGIS recipe on the card (D159) | **the sites open in QGIS from a URL**, by bounding box | M-A | S | Sonnet 5.5 | designed | a bbox read fetches a fraction of the file; bytes deterministic |
 | API2 OGC API Features Core on the Worker, after a CPU spike, only if a consumer needs it (D159) | `/dossier/minetl/api` | slices 9 to 19 | M | Sonnet 5.5; Opus judges the spike | designed | within the free plan's CPU, or not built |
 | ES1b Croissant validation and link checks | valid Croissant on each card | S1.5 | S | Haiku 5.5 | designed | when a repository has outside readers |
+
+## Delivery (D157, D159; design in [minetl/DELIVERY.md](minetl/DELIVERY.md))
+
+Generic to every consumer (the minetl page, `drksci/prospect`, stope, outside users). No item here
+knows about a consumer, and none blocks slice 1: DL0 and DL2 ride on items already in progress, and
+the rest follow the first public edition.
+
+| Item | Delivers, visibly | Depends on | Size | Who | Status | Acceptance |
+|---|---|---|---|---|---|---|
+| DL0 delivery measurements, as part of S1.6: the account's present daily request count; CPU per request of a cache hit, a streamed miss and a 256 KB shard parse; Workers Cache on the free plan against the Cache API (hits, tiering, whether a query string is in the key, binding calls counted); a sha-pinned Hub read from a Worker with and without a token (redirects, headers, 429 behaviour); the webhook payload as delivered | the "Not verified" lines of DELIVERY.md section 2 and architecture section 15 replaced by measurements | S1.6 | S | Sonnet 5.5; Opus judges the cache choice | ready with S1.6 | every [U] of DELIVERY.md section 2 is [T] or has a recorded reason; COSTS.md has the request and CPU rows |
+| DL2 edition manifest carries, per repository, the commit sha, and per file its path, size and sha256; `editions/current.json` stays a few hundred bytes; JSON Schemas of delivered artefacts under `schemas/` | a manifest a Worker can turn into immutable URLs | S1.3 (add to its contract now, while it is being built) | S | Sonnet 5.5 | ready with S1.3 | every delivered file resolves at `resolve/<sha>/<path>` and its bytes hash to the manifest's value |
+| DL1 the data service on `drksci-minetl` (`apps/minetl/src/data/`): allow-listed sha-pinned file routes, `/current`, the KV pointer, the webhook with replay protection, the 15-minute cron backstop, a read-only Hub token as rate-limit identity, the `DataService` entrypoint for service bindings, fail-closed routes, the 80% throttle | **`drksci.com/dossier/minetl/data/v1/current`** and any edition file through Cloudflare; a second Worker reads it over a binding | S1.6, DL0, DL2 | M | Sonnet 5.5; Opus reviews keys, the pointer and the webhook | designed | a new edition shows with no deploy; Hub down serves stale; a forged or replayed webhook changes nothing; a 404 is never cached; a file is fetched from the Hub once per edition in a two-data-centre test; free plan |
+| DL3 generic delivery shards written by the Job with every edition: site cards by id bucket, points per country and `admin1`, aggregates, name index, grid index; each with a schema and deterministic bytes | `/dossier/minetl/data/v1/sites/<id>` for any site; a map of every site from one file | S1.5 | M | Sonnet 5.5; Opus sets shard sizes from DL0 | designed | no shard over 256 KB; an unchanged edition writes identical bytes; counts in the shards equal the tables |
+| DL4 `/search` and `/nearby` over the indexes; the published sha-pinned URLs of FlatGeobuf and Parquet in `/current` for direct range reads | a name search and a radius query with no engine | DL1, DL3, API1 | S | Sonnet 5.5 | designed | CPU under 5 ms at the 95th percentile; answers equal a DuckDB query on the edition for 50 fixtures |
+| DL5 PMTiles for a layer, only when one needs tiles (lines, polygons, or more points than one file carries) | a tiled layer read by range from the Hub | a layer that needs it | S | Sonnet 5.5 | designed | not built before a consumer names the layer |
+| DL6 delivery observability: daily requests by route class, cache hit share, CPU overruns and Hub 429s in `status/`, shown on the page; the rows in COSTS.md | a delivery panel on `/dossier/minetl` | DL1 | S | Sonnet 5.5 | designed | the panel's request count is within 5% of the dashboard's |
+| GEO1 a `gis` facet attributing each site to administrative geography from open government boundaries (state, local government area, locality, mining district where published), `derived`, with the boundary edition | columns any consumer can group by | M-B | M | Sonnet 5.5; Opus reads the boundary licences | designed | a site on a boundary is deterministic; licences recorded per boundary source |
+| OD1 on-demand enrichment requests (DELIVERY.md section 9): `POST /requests` with dry-run estimate, idempotent request URNs, per-consumer tokens and monthly budgets, the request file in `minetl-ops/requests/`, a Job run per request, status and server-sent progress, results only through a published edition | a request for one exemplar's workings facet runs and the value appears in the next edition for every reader | EN1, SC1, DL1; DS3 for R2 and R3 | M | Sonnet 5.5; Opus reviews budgets, auth and the gate path | designed | the same request twice costs once; a request over budget is refused with the figure; nothing unpublished is returned; a failed eval ends `partial` with the reason |
+| DL7 a query engine (the registry in D1) and a generic MCP server at `/dossier/minetl/mcp`, after a spike on rows read per query and the load path | generic tools: search, filter, aggregate, nearby, site detail | DL3; only when stope is approved for build | M | Sonnet 5.5; Opus judges the spike | designed | within D1's free rows-read budget for the stope eval set, or not built |
 
 ## After M-B: AMA code removal
 
@@ -140,6 +159,8 @@ repositories are left in place. Still open:
 1. Supplying a copy of the MINOCC database zip if S1.2b's first three steps all fail (a plain request is refused from the owner's machine too), and running `minetl stage` for the GSQ report files (STG1).
 2. Putting the Hugging Face write token, and later `ANTHROPIC_API_KEY`, into the macOS Keychain under the service `minetl`. The first is needed before S1.5; the second can wait, since testing uses the `session` adapter (D161).
 3. The optional `TROVE_API_KEY`, and pinning the status Discussion.
+4. For delivery (DL1): a read-only fine-grained Hugging Face token for the Worker (`wrangler secret put`), the webhook on each delivered repository with the shared secret, and one KV namespace created with local `wrangler`. And, when OD1 is reached: the monthly on-demand budget per consumer.
+5. Whether to move to Workers Paid (USD 5 a month) if DL0 or DL6 show the account's 100,000 requests a day or the 10 ms CPU limit being reached in steady state.
 
 ## Completeness: every owner request of the design thread
 

@@ -67,23 +67,48 @@ one vocabulary give the same URN.
 
 ## 3. From a name to a place
 
-| URN | Permalink | On the Hub |
-|---|---|---|
-| `urn:minetl:dataset:registry` | `/dossier/minetl/datasets/registry` | `datasets/drksci/minetl` |
-| `urn:minetl:dataset:sources` | `/dossier/minetl/datasets/sources` | `datasets/drksci/minetl-sources` |
-| `urn:minetl:source:au/qld/minocc` | `/dossier/minetl/sources/au/qld/minocc` | rows where `source_id = 'au_qld_minocc'` |
-| `urn:minetl:table:registry/sites` | `/dossier/minetl/tables/registry/sites` | `hf://datasets/drksci/minetl/registry/sites/` |
-| `urn:minetl:table:sources/au/qld/minocc/harmonised` | `/dossier/minetl/tables/sources/au/qld/minocc/harmonised` | `hf://datasets/drksci/minetl-sources/harmonised/au_qld_minocc/` |
-| `urn:minetl:edition:2026-12-21.1` | `/dossier/minetl/editions/2026-12-21.1` | `editions/2026-12-21.1.json`; the tag of the same name |
-| `urn:minetl:term:site-status/abandoned` | `/dossier/minetl/terms/site-status/abandoned` | a row of the vocabulary table |
-| `urn:minetl:site:av7mt7wmsc` | `/dossier/minetl/sites/av7mt7wmsc` | the row of `registry/sites` with that id |
-| `urn:minetl:original:sha256/9f2c…` | `/dossier/minetl/originals/sha256/9f2c…` | `buckets/drksci/minetl/originals/<product>/9f2c….<ext>` |
-| any, with `@2026-12-21.1` | the same path with `@2026-12-21.1` | the same path at that edition's commit |
+URNs are canonical. A page URL is a **flat slug**: one keyword segment after the product,
+`drksci.com/dossier/minetl/<slug>` (owner, 2026-12-22, for every dossier: "URLs after the dossier
+should be flat, SEO'd slugs, e.g. https://drksci.com/dossier/minetl/australia-qld-minocc"; D164).
 
-**Permalinks mirror URNs:** `drksci.com/dossier/minetl/<kind, plural>/<id>[@<edition>]`. The
-resolver `/dossier/minetl/urn/<urn>` answers 301 to it. An unversioned permalink shows the current
-edition and says which; a versioned one never changes. The Hub folder order stays
-`<layer>/<source_id>` (D113); the difference from the table URN's order is the resolver's to hide.
+| URN | Page | On the Hub |
+|---|---|---|
+| `urn:minetl:dataset:registry` | `/dossier/minetl/dataset-minetl` | `datasets/drksci/minetl` |
+| `urn:minetl:dataset:sources` | `/dossier/minetl/dataset-minetl-sources` | `datasets/drksci/minetl-sources` |
+| `urn:minetl:source:au/qld/minocc` | `/dossier/minetl/australia-qld-minocc` | rows where `source_id = 'au_qld_minocc'` |
+| `urn:minetl:table:registry/sites` | `/dossier/minetl/table-registry-sites` | `hf://datasets/drksci/minetl/registry/sites/` |
+| `urn:minetl:table:sources/au/qld/minocc/harmonised` | `/dossier/minetl/table-australia-qld-minocc-harmonised` | `hf://datasets/drksci/minetl-sources/harmonised/au_qld_minocc/` |
+| `urn:minetl:vocabulary:site-status` | `/dossier/minetl/ontology-site-status` | the vocabulary table |
+| `urn:minetl:term:site-status/abandoned` | `/dossier/minetl/ontology-site-status-abandoned` | a row of the vocabulary table |
+| `urn:minetl:edition:2026-12-21.1` | `/dossier/minetl/edition-2026-12-21-1` | `editions/2026-12-21.1.json`; the tag of the same name |
+| `urn:minetl:site:av7mt7wmsc` | `/dossier/minetl/site-av7mt7wmsc` | the row of `registry/sites` with that id |
+| `urn:minetl:original:sha256/9f2c…` | no page; the resolver answers with the stored object's address | `buckets/drksci/minetl/originals/<product>/9f2c….<ext>` |
+
+**The slug rule.**
+
+1. **One function mints every slug** from a URN (`slug(urn)`), and the page, the cards, the sitemap
+   and every link call it. No slug is written by hand or stored in a second place.
+2. **Forms by kind.** A source is `<country>-<region>-<dataset>`, with the country as its English
+   short name and no kind word, because sources are what people search for. Every other kind leads
+   with its kind word: `dataset-<repo>`, `table-<name>`, `ontology-<vocabulary>`,
+   `ontology-<vocabulary>-<term>`, `edition-<id>`, `site-<id>`, `facet-<name>`, `check-<name>`.
+   Lower case, `[a-z0-9-]`, `/`, `_` and `.` written as `-`.
+3. **Unique across kinds.** The catalogue test builds every slug and fails on a collision, on a
+   source slug that begins with a kind word, and on a slug equal to a reserved word of the page.
+4. **Stable.** A slug changes only if its URN does, and a URN never changes meaning (section 5).
+5. **The resolver** `/dossier/minetl/urn/<urn>` answers 301 to the slug. It stays because URNs are
+   the canonical names that data, manifests and other products hold; it is the one path under the
+   product that is not a flat slug, along with the data service's `/data/v1/…` (DELIVERY.md), which
+   serves files and not pages.
+6. **Living surfaces only** (owner, 2026-12-22: "do not maintain any old mappings / tech debt").
+   The hierarchical paths this section described before (`/sources/au/qld/minocc`,
+   `/tables/registry/sites`) are not served and not redirected. There is no table of former URLs.
+7. **Editions.** A page shows the current edition and says which. A reference to a thing at an
+   edition is the versioned URN (`…@2026-12-21.1`), resolved by `/urn/`; there are no versioned
+   page URLs.
+
+The Hub folder order stays `<layer>/<source_id>` (D113); the difference from the table URN's order
+is the resolver's to hide.
 
 The Store port takes URNs. There is no second scheme for locations: a location is what the rule
 above gives for a `table` or `original` URN.
@@ -104,10 +129,11 @@ above gives for a `table` or `original` URN.
 1. **Minting.** A URN exists when its thing first appears in a published edition. The catalogue is
    where ids are chosen; a test rejects an id outside the grammar or colliding after `to_urn`.
 2. **Stability.** A URN is never reused and never changes meaning. A rename keeps the old URN in
-   `ids/urn_aliases`, and its permalink answers 301 to the new one for good.
+   `ids/urn_aliases`, so `/urn/<old urn>` resolves to the thing's present page. No former page URL
+   is kept or redirected.
 3. **Deprecation.** A thing to be removed is marked deprecated on its card for at least one edition,
-   with what replaces it. After removal its unversioned permalink answers 410 with that pointer;
-   its versioned permalinks keep working, since editions are immutable.
+   with what replaces it. After removal its page is gone (404); its versioned URNs still
+   resolve to the data, since editions are immutable.
 4. **Editions** are `<date>.<n>` in UTC, assigned when the pointer moves. A `held` edition has an id
    and a page, and is never "current".
 

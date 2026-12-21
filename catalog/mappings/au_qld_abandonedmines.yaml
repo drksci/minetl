@@ -11,7 +11,7 @@ mapping_version: 1
 jurisdiction: au-qld
 release: {as_at: fetch, precedence: 1}
 namespaces:
-  au_qld_mineopenings: {kind: working, former_source_id: au_qld_mineopenings, native_id: objectid, former_mapping: catalog/mappings/au_qld_mineopenings.yaml}
+  au_qld_mineopenings: {kind: working, native_id: objectid}
   au_qld_am_ugw: {kind: working, new_source_id: au_qld_am_ugw, native_id: objectid, note: "layer 63 underground workings; objectid is the only key (no ams_id)"}
   au_qld_am_ugo: {kind: working, new_source_id: au_qld_am_ugo, native_id: mine_no, note: "layer 62 outlines; mine_no unique (275 of 275); not a MINOCC site number (0 of 275 match)"}
   au_qld_am: {kind: working, new_source_id: au_qld_am, native_id: ams_id, note: "layers 65 to 110; ams_id unique across all eight layers (3,090 ids, 0 repeated)"}
