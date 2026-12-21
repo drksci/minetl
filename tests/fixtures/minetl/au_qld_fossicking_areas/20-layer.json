@@ -1,0 +1,231 @@
+{
+ "fields": [
+  {
+   "alias": "Parcel type",
+   "domain": {
+    "codedValues": [
+     {
+      "code": "Commonwealth acquisition",
+      "name": "Commonwealth acquisition"
+     },
+     {
+      "code": "DAF research site",
+      "name": "DAF research site"
+     },
+     {
+      "code": "Designated fossicking land",
+      "name": "Designated fossicking land"
+     },
+     {
+      "code": "Fossicking area",
+      "name": "Fossicking area"
+     },
+     {
+      "code": "General permission area",
+      "name": "General permission area"
+     },
+     {
+      "code": "Miscellaneous notings",
+      "name": "Miscellaneous notings"
+     },
+     {
+      "code": "Other reserves",
+      "name": "Other reserves"
+     },
+     {
+      "code": "Policy decisions",
+      "name": "Policy decisions"
+     },
+     {
+      "code": "Regional open space system",
+      "name": "Regional open space system"
+     },
+     {
+      "code": "Scientific purposes reserve",
+      "name": "Scientific purposes reserve"
+     }
+    ],
+    "description": "MINE PARCEL TYPES",
+    "mergePolicy": "esriMPTDefaultValue",
+    "name": "LR_PARCEL_TYPES",
+    "splitPolicy": "esriSPTDuplicate",
+    "type": "codedValue"
+   },
+   "length": 50,
+   "name": "parcel_type",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Parcel name",
+   "domain": null,
+   "length": 120,
+   "name": "parcel_name",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Previous Parcel ID",
+   "domain": null,
+   "length": 8,
+   "name": "parcel_id",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Mines land type",
+   "domain": {
+    "codedValues": [
+     {
+      "code": "Constrained",
+      "name": "Constrained"
+     },
+     {
+      "code": "Unavailable",
+      "name": "Unavailable"
+     },
+     {
+      "code": "Government in confidence",
+      "name": "Government in confidence"
+     }
+    ],
+    "description": "MMOL LAND TYPE",
+    "mergePolicy": "esriMPTDefaultValue",
+    "name": "LR_MMOL_LTYPE",
+    "splitPolicy": "esriSPTDefaultValue",
+    "type": "codedValue"
+   },
+   "length": 30,
+   "name": "mmol_land_type",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Location",
+   "domain": null,
+   "length": 80,
+   "name": "lot_plan",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Comments",
+   "domain": null,
+   "length": 250,
+   "name": "comments",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Legislation",
+   "domain": null,
+   "length": 30,
+   "name": "assess_reason",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Plan number",
+   "domain": null,
+   "length": 30,
+   "name": "assess_decis",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Parcel status",
+   "domain": {
+    "codedValues": [
+     {
+      "code": "Current",
+      "name": "Current"
+     },
+     {
+      "code": "Proposed",
+      "name": "Proposed"
+     },
+     {
+      "code": "Non current",
+      "name": "Non current"
+     }
+    ],
+    "description": "PARCEL STATUS",
+    "mergePolicy": "esriMPTDefaultValue",
+    "name": "LR_STATUS",
+    "splitPolicy": "esriSPTDefaultValue",
+    "type": "codedValue"
+   },
+   "length": 20,
+   "name": "status",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "File reference",
+   "domain": null,
+   "length": 80,
+   "name": "file_ref",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Gazette reference",
+   "domain": null,
+   "length": 50,
+   "name": "gaz_ref",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "External reference",
+   "domain": null,
+   "length": 20,
+   "name": "ext_ref",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Date received",
+   "domain": null,
+   "length": 8,
+   "name": "assess_comp_date",
+   "type": "esriFieldTypeDate"
+  },
+  {
+   "alias": "Start date",
+   "domain": null,
+   "length": 8,
+   "name": "lodge_date",
+   "type": "esriFieldTypeDate"
+  },
+  {
+   "alias": "ObjectID",
+   "domain": null,
+   "name": "objectid",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "alias": "Shape",
+   "domain": null,
+   "name": "shape",
+   "type": "esriFieldTypeGeometry"
+  },
+  {
+   "alias": "st_area(shape)",
+   "domain": null,
+   "name": "st_area(shape)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "alias": "st_perimeter(shape)",
+   "domain": null,
+   "name": "st_perimeter(shape)",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "geometryType": "esriGeometryPolygon",
+ "maxRecordCount": 2000,
+ "name": "General permission area",
+ "spatialReference": {
+  "falseM": -100000,
+  "falseX": -20037700,
+  "falseY": -30241100,
+  "falseZ": -100000,
+  "latestWkid": 3857,
+  "mTolerance": 0.001,
+  "mUnits": 10000,
+  "wkid": 102100,
+  "xyTolerance": 0.001,
+  "xyUnits": 10000,
+  "zTolerance": 0.001,
+  "zUnits": 10000
+ }
+}

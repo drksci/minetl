@@ -1,0 +1,59 @@
+# Who must agree before a fossicker enters a site, decided by the cited rules of `rules/au_qld_fossicking.yaml` over the
+# land layers of `access/site_land` (`rule:decide`, no model). The class never says a place is free to enter: where no
+# mapped layer decides, it is `unknown`, and the summary says there is no cadastral tenure layer yet.
+id: site_access
+group: access
+version: "1"
+title: Access class of each site under the Fossicking Act 1994 (Qld)
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: land, facet: access/site_land}
+  - {name: rules, catalogue: "minetl/rules/au_qld_fossicking.yaml"}
+depends_on: [access/site_land]
+executors:
+  - kind: rule
+    name: decide
+    params:
+      rules: rules
+      file: au_qld_fossicking.yaml
+      facts:
+        - {name: protected_classes, binding: land, column: class, where: {layer: protected_area}, agg: list}
+        - {name: protected_names, binding: land, column: name, where: {layer: protected_area}, agg: list}
+        - {name: designation, binding: land, column: class, where: {layer: [fossicking_area, general_permission_area]}, agg: list}
+        - {name: designated_classes, binding: land, column: class, where: {layer: fossicking_area}, agg: list}
+        - {name: designated_names, binding: land, column: name, where: {layer: fossicking_area}, agg: list}
+        - {name: permission_classes, binding: land, column: class, where: {layer: general_permission_area}, agg: list}
+        - {name: permission_names, binding: land, column: name, where: {layer: general_permission_area}, agg: list}
+        - {name: mining_granted, binding: land, column: area_id, where: {layer: tenement, class: [ML, MC], status: granted}, agg: list}
+        - {name: mining_applied, binding: land, column: area_id, where: {layer: tenement, class: ML, status: application}, agg: list}
+        - {name: mining_granted_names, binding: land, column: name, where: {layer: tenement, class: [ML, MC], status: granted}, agg: list}
+        - {name: mining_applied_names, binding: land, column: name, where: {layer: tenement, class: ML, status: application}, agg: list}
+        - {name: mining_names, binding: land, column: name, where: {layer: tenement, class: [ML, MC]}, agg: list}
+        - {name: exploration_tenure, binding: land, column: area_id, where: {layer: tenement, class: [EPM, EPC]}, agg: list}
+        - {name: exploration_names, binding: land, column: name, where: {layer: tenement, class: [EPM, EPC]}, agg: list}
+        - {name: heritage, binding: land, column: area_id, where: {layer: heritage_place}, agg: list}
+        - {name: heritage_names, binding: land, column: name, where: {layer: heritage_place}, agg: list}
+        - name: deciding
+          binding: land
+          column: layer
+          where: {class: [national_park, conservation_park, resources_reserve, state_forest, timber_reserve, ML, MC, designated_fossicking_land, fossicking_area, general_permission_area]}
+          agg: list
+        - {name: as_of, binding: land, column: retrieved, agg: min, scope: all}
+      columns:
+        access_class: {decision: access_class, default: unknown}
+        reasons: {fired: id}
+        reasons_text: {fired: sentence}
+        summary: {summary: access_class, default: unknown}
+        as_of: {fact: as_of}
+        rules_version: {rules_version: true}
+outputs:
+  table: site_access
+  key: [site_id]
+  columns:
+    site_id: string
+    access_class: string
+    reasons: list_string
+    reasons_text: list_string
+    summary: string
+    as_of: string
+    rules_version: string

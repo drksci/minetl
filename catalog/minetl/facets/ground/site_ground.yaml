@@ -1,0 +1,46 @@
+# What the ground at each site suggests for a fossicker (`rule:decide`, no model): ground type, the keys that decided it,
+# methods and plain advice, from the registry's words and commodity, the terrain summary and the nearest watercourse,
+# by the cited rules of `rules/ground_advice.yaml`. A site none of the rules reach is `unknown`. Terrain exists only for
+# sites with a captured elevation window, and a stream only where the watercourse source covers the site.
+id: site_ground
+group: ground
+version: "1"
+title: Ground type, methods and advice for each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: terrain, facet: terrain/site_terrain}
+  - {name: near, facet: hydrology/nearest_state_watercourse}
+  - {name: streams, source: au_qld_stream_order}
+  - {name: rules, catalogue: "minetl/rules/ground_advice.yaml"}
+depends_on: [terrain/site_terrain, hydrology/nearest_state_watercourse]
+executors:
+  - kind: rule
+    name: decide
+    params:
+      rules: rules
+      file: ground_advice.yaml
+      facts:
+        - {name: text, binding: sites, column: [name, description, work_extent], agg: list}
+        - {name: commodity, binding: sites, column: primary_commodity_code, agg: first}
+        - {name: slope, binding: terrain, column: slope_max_deg, agg: first}
+        - {name: relief, binding: terrain, column: relief_m, agg: first}
+        - {name: stream_m, binding: near, column: distance_m, agg: first}
+        - {name: stream_order, binding: streams, column: stream_order, key: objectid, via: {binding: near, column: feature_id}, agg: first}
+      columns:
+        ground_type: {decision: ground_type, default: unknown}
+        setting: {add: setting}
+        methods: {add: methods}
+        advice: {fired: advice, having: advice}
+        advice_ids: {fired: id, having: advice}
+        basis: {constant: "rule:ground_v1"}
+outputs:
+  table: site_ground
+  key: [site_id]
+  columns:
+    site_id: string
+    ground_type: string
+    setting: list_string
+    methods: list_string
+    advice: list_string
+    advice_ids: list_string
+    basis: string

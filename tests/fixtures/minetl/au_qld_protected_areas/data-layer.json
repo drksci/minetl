@@ -1,0 +1,160 @@
+{
+ "fields": [
+  {
+   "alias": "OBJECTID",
+   "domain": null,
+   "name": "objectid",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "alias": "sysintcode",
+   "domain": null,
+   "length": 10,
+   "name": "sysintcode",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Estate name",
+   "domain": null,
+   "length": 200,
+   "name": "estatename",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Name abbreviation",
+   "domain": null,
+   "length": 200,
+   "name": "nameabbrev",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Name caps",
+   "domain": null,
+   "length": 200,
+   "name": "namecaps",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Estate type",
+   "domain": null,
+   "length": 2,
+   "name": "esttype",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Legislated",
+   "domain": null,
+   "length": 50,
+   "name": "legislated",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Gazetted area (ha)",
+   "domain": null,
+   "name": "gazareaha",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "alias": "IUCN code",
+   "domain": null,
+   "length": 3,
+   "name": "iucncode",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Encumberance",
+   "domain": null,
+   "length": 50,
+   "name": "encumberance",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Indigenous joint management area",
+   "domain": null,
+   "length": 4,
+   "name": "ijma",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "QPWS region",
+   "domain": null,
+   "length": 80,
+   "name": "qpwsreg",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "alias": "Current gazettal date",
+   "domain": null,
+   "length": 8,
+   "name": "curgazdate",
+   "type": "esriFieldTypeDate"
+  },
+  {
+   "alias": "Original gazettal date",
+   "domain": null,
+   "length": 8,
+   "name": "origgazdate",
+   "type": "esriFieldTypeDate"
+  },
+  {
+   "alias": "Latitude",
+   "domain": null,
+   "name": "latitude",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "alias": "Longitude",
+   "domain": null,
+   "name": "longitude",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "alias": "Zone",
+   "domain": null,
+   "name": "zone",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "alias": "DCDB version used",
+   "domain": null,
+   "length": 8,
+   "name": "dcdbused",
+   "type": "esriFieldTypeDate"
+  },
+  {
+   "alias": "st_area(shape)",
+   "domain": null,
+   "name": "st_area(shape)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "alias": "st_perimeter(shape)",
+   "domain": null,
+   "name": "st_perimeter(shape)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "alias": "SHAPE",
+   "domain": null,
+   "name": "shape",
+   "type": "esriFieldTypeGeometry"
+  }
+ ],
+ "geometryType": "esriGeometryPolygon",
+ "maxRecordCount": 4000,
+ "name": "Protected areas and forests of Queensland",
+ "spatialReference": {
+  "falseM": -100000,
+  "falseX": -20037700,
+  "falseY": -30241100,
+  "falseZ": -100000,
+  "latestWkid": 3857,
+  "mTolerance": 0.001,
+  "mUnits": 10000,
+  "wkid": 102100,
+  "xyTolerance": 0.001,
+  "xyUnits": 10000,
+  "zTolerance": 0.001,
+  "zUnits": 10000
+ }
+}

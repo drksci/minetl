@@ -1380,6 +1380,53 @@ au_qld_tenements:
   licence_statement_url: https://www.data.qld.gov.au/
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
+au_qld_protected_areas:
+  title: "Queensland protected areas and forests (national parks, conservation parks, resources reserves, State forests, timber reserves)"
+  publisher: Queensland Department of the Environment, Tourism, Science and Innovation
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  options: {page_size: 500}
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Environment/ParksTerrestrialProtectedAreas/MapServer/10
+  native_id: sysintcode
+  crs: EPSG:4326
+  edition: "2026-12-22"   # retrieval date: the layer has no release date (its series record changed 2026-04-12)
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Environment and Science) 2022"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au record protected-areas-of-queensland-series lists Creative Commons Attribution 4.0 (read 2026-12-22); the layer's copyright text says the boundaries derive from the Digital Cadastre Database and are not definitive."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/protected-areas-of-queensland-series
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_fossicking_areas:
+  title: "Queensland fossicking areas, designated fossicking land and general permission areas (mines administrative areas)"
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  # layer 11 fossicking area (Fossicking Act s 44), 15 designated fossicking land (s 42), 20 general permission area (s 28)
+  options: {layers: ["11", "15", "20"], page_size: 500}
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/MiningAdministrativeAreas/MapServer
+  native_id: objectid
+  crs: EPSG:4326
+  edition: "2026-12-22"   # retrieval date: the layers have no release date
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au record queensland-mines-administrative-areas-web-map-service-json lists Creative Commons Attribution 4.0 (read 2026-12-22); the service's copyright text is a State of Queensland copyright."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/queensland-mines-administrative-areas-web-map-service-json
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
 au_qld_wikidata_mines:
   title: "Wikidata: mines in Queensland"
   publisher: Wikimedia Foundation (Wikidata)

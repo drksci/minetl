@@ -1,0 +1,26 @@
+# The public places (towns and localities) inside each study area or within 25 km of it, as waypoints for a field
+# sheet. The areas are those of `study_areas.yaml`; widening one is an edit there. Positions are the gazetteer's.
+id: area_waypoints
+group: places
+version: "1"
+title: Public places in and around each study area
+subject: area
+inputs:
+  - {name: places, facet: geo/gazetteer}
+  - {name: areas, catalogue: "minetl/study_areas.yaml"}
+depends_on: [geo/gazetteer]
+executors:
+  - kind: gis
+    name: within_areas
+    params:
+      points: places
+      areas: areas
+      file: study_areas.yaml
+      only: [palmer-river, irvinebank-field]
+      margin_km: 25
+      area_column: area_id
+      carry: {place_id: place_id, name: name, kind: feature_class, lon: lon, lat: lat, source_id: source_id}
+outputs:
+  table: area_waypoints
+  key: [area_id, place_id]
+  columns: {area_id: string, place_id: string, name: string, kind: string, lon: float, lat: float, source_id: string}
