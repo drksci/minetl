@@ -1,64 +1,134 @@
-import { BASE, permalinkOfUrn } from '../ids'
+import { permalinkOfUrn } from '../ids'
 import type { Loaded } from '../data'
-import { HF_ORG_URL, HF_REPO } from '../hf'
-import type { Manifest, SourceEntry } from '../manifest'
+import { HF_ORG_URL } from '../hf'
+import type { DatasetEntry, Manifest, SourceEntry } from '../manifest'
 import { html, type Safe } from './html'
-import { lineageSvg } from './lineage'
-import { chip, STATUS } from './status'
+import { lineage } from './lineage'
+import { statusMark, STATUS } from './status'
 
-export const byStatus = (a: SourceEntry, b: SourceEntry) => STATUS[a.status].rank - STATUS[b.status].rank || a.name.localeCompare(b.name)
+const rank = (s: SourceEntry) => STATUS[s.status].rank
+export const byStatus = (a: SourceEntry, b: SourceEntry) => rank(a) - rank(b) || a.name.localeCompare(b.name)
 
-function latestEdition(m: Manifest): string | null {
+export function latestEdition(m: Manifest): string | null {
   const eds = [...m.sources.map((s) => s.edition), ...m.datasets.map((d) => d.edition)].filter((e): e is string => e !== null)
-  return eds.length ? eds.sort().at(-1) ?? null : null
+  return eds.sort().at(-1) ?? null
 }
 
-const badge = (k: string, v: string) => html`<li><dl class="badge"><dt>${k}</dt><dd>${v}</dd></dl></li>`
+/** Where a source sits: its first-level subdivision, else the country as a whole. */
+export const placeOf = (s: SourceEntry) => s.admin1_name ?? s.country_name
 
-function card(s: SourceEntry): Safe {
-  return html`<li><article class="card s-${s.status}">
-    <h3><a href="${permalinkOfUrn(s.urn)}">${s.name}</a></h3>
-    <p class="meta">${s.jurisdiction} · ${s.publisher}</p>
-    <div class="foot">${chip(s.status)}<span class="lic">${s.licence}</span></div>
-  </article></li>`
+interface Group { key: string; label: string; sources: SourceEntry[] }
+interface Country { code: string; name: string; groups: Group[]; count: number }
+
+/**
+ * Countries, then jurisdictions within each, from the data. Current work first at every level: a group's place is set
+ * by its most advanced source, then the national group before subdivisions, then by name.
+ */
+export function groupSources(sources: SourceEntry[]): Country[] {
+  const best = (xs: SourceEntry[]) => Math.min(...xs.map(rank))
+  const countries = new Map<string, Map<string, Group>>()
+  for (const s of sources) {
+    const groups = countries.get(s.country) ?? new Map<string, Group>()
+    countries.set(s.country, groups)
+    const key = s.admin1 ?? s.country
+    const g = groups.get(key) ?? { key, label: s.admin1 ? placeOf(s) : `${s.country_name}, national`, sources: [] }
+    g.sources.push(s)
+    groups.set(key, g)
+  }
+  const out = [...countries].map(([code, groups]): Country => {
+    const gs = [...groups.values()]
+    for (const g of gs) g.sources.sort(byStatus)
+    gs.sort((a, b) => best(a.sources) - best(b.sources) || Number(a.key !== code) - Number(b.key !== code) || a.label.localeCompare(b.label))
+    const all = gs.flatMap((g) => g.sources)
+    return { code, name: all[0]?.country_name ?? code, groups: gs, count: all.length }
+  })
+  return out.sort((a, b) => best(a.groups.flatMap((g) => g.sources)) - best(b.groups.flatMap((g) => g.sources)) || a.name.localeCompare(b.name))
 }
 
-const STEPS: [string, string][] = [
-  ['CocoIndex pipeline', 'Declarative and incremental: each source is fetched, kept as raw bytes, then mapped through one ontology.'],
-  ['Hugging Face', 'Raw and harmonised data live in versioned dataset repositories, each commit an immutable edition.'],
-  ['Weekly Jobs', 'A scheduled Hugging Face Job reruns the pipeline; unchanged sources cost almost nothing.'],
-]
+const hfDataset = (repo: string) => `https://huggingface.co/datasets/${repo}`
+const count = (n: number) => n.toLocaleString('en')
+
+function sourceRow(s: SourceEntry): Safe {
+  return html`<li class="row">
+        <a class="row-name" href="${permalinkOfUrn(s.urn)}">${s.name}</a>
+        <span class="row-pub" title="${s.publisher}">${s.publisher}</span>
+        <span class="row-lic mono">${s.licence}</span>
+        ${statusMark(s.status)}
+      </li>`
+}
+
+function sourcesList(m: Manifest): Safe {
+  return html`${groupSources(m.sources).map((c) => html`
+  <div class="country">
+    <h3 class="country-name">${c.name} <span class="faint mono">${c.code} · ${count(c.count)}</span></h3>
+    <div class="cols" aria-hidden="true"><span>Jurisdiction</span><span>Source</span><span>Publisher</span><span>Licence</span><span>Status</span></div>
+    ${c.groups.map((g) => html`
+    <section class="grp" aria-label="${g.label}">
+      <h4>${g.label}</h4>
+      <ul class="rows">
+      ${g.sources.map(sourceRow)}
+      </ul>
+    </section>`)}
+  </div>`)}`
+}
+
+function datasetRow(d: DatasetEntry, published: boolean): Safe {
+  const what = d.kind === 'raw' ? 'Raw and harmonised, per source' : 'The registry: one record per site'
+  return html`<li class="repo">
+      ${published ? html`<a class="mono" href="${hfDataset(d.repo)}">${d.repo}</a>` : html`<span class="mono">${d.repo}</span>`}
+      <span class="repo-what">${what}</span>
+      ${statusMark(d.status)}
+    </li>`
+}
 
 export function landing(d: Loaded): Safe {
   const m = d.manifest
   const live = m.sources.filter((s) => s.status === 'live').length
+  const working = m.sources.filter((s) => s.status === 'in_progress').length
+  const countries = new Set(m.sources.map((s) => s.country)).size
   const edition = latestEdition(m)
+  const preview = d.origin === 'preview'
+  const registry = m.datasets.find((x) => x.kind === 'materialised')
+  const primary = !preview && registry ? hfDataset(registry.repo) : HF_ORG_URL
   return html`
-<header class="hero">
-  <h1>mine<span class="dot">.</span>tl</h1>
-  <p class="lede">Australian government mine-site data, harmonised once and published openly.</p>
-  <ul class="badges" aria-label="Product status">
-    ${badge('sources live', `${live}/${m.sources.length}`)}
-    ${badge('latest edition', edition ?? 'none yet')}
-    ${badge('updated', m.generated_at ? m.generated_at.slice(0, 10) : 'not yet')}
-  </ul>
-</header>
-<section aria-labelledby="h-lineage">
-  <h2 id="h-lineage">From agency to registry</h2>
-  <div class="scroll">${lineageSvg(m)}</div>
-  <p class="legend">Raw is what the agency served, byte for byte. Harmonised is the same records expressed in one ontology. Outlines: teal is live, amber in progress, dashed planned; each stage also says so in words.</p>
+<section class="hero" aria-labelledby="h-title">
+  ${preview ? html`<p class="pill pill-quiet"><span class="dot dot-planned" aria-hidden="true"></span>Preview: datasets not yet published</p>` : ''}
+  <h1 id="h-title">Open government mine-site data, in one&nbsp;ontology</h1>
+  <p class="lede">minetl keeps each source exactly as its publisher served it, maps it to one shared schema, and publishes both on Hugging Face as versioned editions.</p>
+  <p class="actions">
+    <a class="btn btn-primary" href="${primary}">${preview ? 'drksci on Hugging Face' : 'Open on Hugging Face'}</a>
+    <a class="btn btn-ghost" href="#sources">Browse sources</a>
+  </p>
+  <dl class="stats">
+    <div><dt>Sources catalogued</dt><dd>${count(m.sources.length)}</dd><dd class="stat-sub">in ${countries === 1 ? '1 country' : `${count(countries)} countries`}</dd></div>
+    <div><dt>Live</dt><dd>${count(live)}</dd><dd class="stat-sub">${working ? `${count(working)} in progress` : `of ${count(m.sources.length)}`}</dd></div>
+    <div><dt>Latest edition</dt><dd${edition ? html` class="mono"` : ''}>${edition ?? 'None yet'}</dd><dd class="stat-sub">${m.generated_at ? `updated ${m.generated_at.slice(0, 10)}` : 'first edition pending'}</dd></div>
+  </dl>
 </section>
-<section aria-labelledby="h-sources">
-  <h2 id="h-sources">Sources <small>${m.sources.length} catalogued</small></h2>
-  <ul class="grid">${[...m.sources].sort(byStatus).map(card)}</ul>
+
+<section class="sec" aria-labelledby="h-flow">
+  <header class="sec-head">
+    <h2 id="h-flow">From publisher to registry</h2>
+    <p>Extract, transform, load. Every stage after the publishers is a table on Hugging Face.</p>
+  </header>
+  ${lineage(m)}
 </section>
-<section aria-labelledby="h-built">
-  <h2 id="h-built">How it's built</h2>
-  <ol class="steps">${STEPS.map(([t, s]) => html`<li><strong>${t}</strong><span>${s}</span></li>`)}</ol>
-  <ul class="links">
-    <li><a href="${HF_ORG_URL}">drksci on Hugging Face</a></li>
-    <li><a href="https://huggingface.co/datasets/${HF_REPO}">drksci/minetl (registry)</a></li>
-    <li><a href="${BASE}/datasets/sources">minetl-sources (raw)</a></li>
+
+<section class="sec" id="sources" aria-labelledby="h-sources">
+  <header class="sec-head">
+    <h2 id="h-sources">Sources</h2>
+    <p>${count(m.sources.length)} catalogued, grouped by jurisdiction. Current work first.</p>
+  </header>
+  ${sourcesList(m)}
+</section>
+
+<section class="sec how" aria-labelledby="h-how">
+  <header class="sec-head">
+    <h2 id="h-how">How it works</h2>
+    <p>Scheduled Jobs on Hugging Face fetch each source on its own cadence, keep the response, map it through the ontology and publish an edition when its checks pass. A source that has not changed is not processed again.</p>
+  </header>
+  <ul class="repos" aria-label="Datasets on Hugging Face">
+    ${m.datasets.map((x) => datasetRow(x, !preview && x.status !== 'planned'))}
   </ul>
 </section>`
 }

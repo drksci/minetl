@@ -7,7 +7,7 @@ export const SHA2 = 'b'.repeat(40)
 
 export const MANIFEST = {
   product: 'minetl', generated_at: '2026-12-21T00:00:00Z',
-  sources: [{ id: 'au_qld_minocc', urn: 'urn:minetl:source:au/qld/minocc', name: 'Live <b>Source</b>', jurisdiction: 'QLD', publisher: 'P', kind: 'arcgis', licence: 'CC-BY-4.0', status: 'live', edition: '2026-12-20.1', rows: 1234, updated: '2026-12-20' }],
+  sources: [{ id: 'au_qld_minocc', urn: 'urn:minetl:source:au/qld/minocc', name: 'Live <b>Source</b>', country: 'AU', country_name: 'Australia', admin1: 'AU-QLD', admin1_name: 'Queensland', publisher: 'P', kind: 'arcgis', licence: 'CC-BY-4.0', status: 'live', edition: '2026-12-20.1', rows: 1234, updated: '2026-12-20' }],
   datasets: [{ repo: 'drksci/minetl', urn: 'urn:minetl:dataset:registry', kind: 'materialised', status: 'live', edition: '2026-12-20.1', updated: '2026-12-20' }],
 }
 

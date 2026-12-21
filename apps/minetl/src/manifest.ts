@@ -1,6 +1,6 @@
 // The status manifest published at manifest/status.json in the Hugging Face dataset drksci/minetl. PROVISIONAL schema.
 import snapshotJson from './generated/snapshot.json'
-import { IdError, isEdition, parseUrn, type Kind } from './ids'
+import { IdError, isEdition, parseUrn, sourceUrn, type Kind } from './ids'
 
 export const STATUSES = ['planned', 'in_progress', 'live', 'failed'] as const
 export type Status = (typeof STATUSES)[number]
@@ -9,7 +9,12 @@ export interface SourceEntry {
   id: string
   urn: string
   name: string
-  jurisdiction: string
+  /** ISO 3166-1 alpha-2 code and English name of the country whose government publishes the source. */
+  country: string
+  country_name: string
+  /** ISO 3166-2 code and name of the first-level subdivision; null for a national source. */
+  admin1: string | null
+  admin1_name: string | null
   publisher: string
   kind: string
   licence: string
@@ -63,6 +68,24 @@ class Check {
     if (v !== null && !isEdition(v)) this.fail(key, 'an edition id <date>.<n> or null')
     return v
   }
+  /** An ISO 3166-1 alpha-2 country code. */
+  country(key: string): string {
+    const v = this.str(key)
+    if (!/^[A-Z]{2}$/.test(v)) this.fail(key, 'an ISO 3166-1 alpha-2 code')
+    return v
+  }
+  /** An ISO 3166-2 subdivision code of the given country, or null. */
+  admin1OrNull(key: string, country: string): string | null {
+    const v = this.strOrNull(key)
+    if (v !== null && !new RegExp(`^${country}-[A-Z0-9]{1,3}$`).test(v)) this.fail(key, `an ISO 3166-2 code of ${country} or null`)
+    return v
+  }
+  /** A name that is present exactly when its code is. */
+  nameFor(key: string, code: string | null): string | null {
+    const v = this.strOrNull(key)
+    if ((code === null) !== (v === null) || v === '') this.fail(key, code === null ? 'null (no code)' : 'the name of its code')
+    return v
+  }
   oneOf<T extends string>(key: string, allowed: readonly T[]): T { const v = this.o[key]; if (!allowed.includes(v as T)) this.fail(key, allowed.join('|')); return v as T }
 }
 
@@ -79,9 +102,14 @@ export function parseManifest(input: unknown): Manifest {
   const generated_at = root.strOrNull('generated_at')
   const sources = list(input.sources, 'sources', problems).map((o, i): SourceEntry => {
     const c = new Check(`sources[${i}]`, o, problems)
+    const id = c.str('id'), urn = c.urn('urn', 'source')
+    let expected: string | null = null
+    try { expected = sourceUrn(id) } catch (e) { if (!(e instanceof IdError)) throw e }
+    if (expected !== urn) problems.push(`sources[${i}].urn: expected the URN of id ${JSON.stringify(id)}`)
+    const country = c.country('country'), admin1 = c.admin1OrNull('admin1', country)
     return {
-      id: c.str('id'), urn: c.urn('urn', 'source'), name: c.str('name'), jurisdiction: c.str('jurisdiction'), publisher: c.str('publisher'),
-      kind: c.str('kind'), licence: c.str('licence'), status: c.oneOf('status', STATUSES),
+      id, urn, name: c.str('name'), country, country_name: c.str('country_name'), admin1, admin1_name: c.nameFor('admin1_name', admin1),
+      publisher: c.str('publisher'), kind: c.str('kind'), licence: c.str('licence'), status: c.oneOf('status', STATUSES),
       edition: c.editionOrNull('edition'), rows: c.intOrNull('rows'), updated: c.strOrNull('updated'),
     }
   })

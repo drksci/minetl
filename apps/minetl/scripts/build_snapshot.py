@@ -1,6 +1,6 @@
 """Generate the bundled preview data for the minetl Worker.
 
-Reads catalog/sources/*.yaml and site/tokens.css; writes apps/minetl/src/generated/{snapshot.json,tokens.ts}.
+Reads catalog/sources/*.yaml (one file per country) and site/tokens.css; writes apps/minetl/src/generated/{snapshot.json,tokens.ts}.
 The snapshot has the same shape as manifest/status.json in the Hugging Face dataset `drksci/minetl`
 (apps/minetl/src/manifest.ts), so the Worker renders it through the same code path. Run: `uv run python apps/minetl/scripts/build_snapshot.py`.
 """
@@ -16,7 +16,13 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "apps" / "minetl" / "src" / "generated"
 # Source ids with a pipeline slice under way (docs/BACKLOG.md); everything else is catalogued, not yet migrated.
 IN_PROGRESS = {"au_qld_minocc"}
-JURISDICTION = {"AU-ACT": "ACT", "AU-NSW": "NSW", "AU-NT": "NT", "AU-QLD": "QLD", "AU-SA": "SA", "AU-TAS": "TAS", "AU-VIC": "VIC", "AU-WA": "WA"}
+# English short names of the ISO 3166 codes the catalogue uses (3166-1 for `country`, 3166-2 for `admin1`).
+# The page groups and labels sources by these, so a code missing here fails the build instead of rendering a bare code.
+ISO_3166_NAMES = {
+    "AU": "Australia",
+    "AU-ACT": "Australian Capital Territory", "AU-NSW": "New South Wales", "AU-NT": "Northern Territory",
+    "AU-QLD": "Queensland", "AU-SA": "South Australia", "AU-TAS": "Tasmania", "AU-VIC": "Victoria", "AU-WA": "Western Australia",
+}
 ID_RE = re.compile(r"^([a-z]{2})_([a-z0-9]+)_([a-z0-9_]+)$")
 
 
@@ -29,6 +35,12 @@ def urn_path(source_id: str) -> str:
     return f"{country}/{region}/{dataset.replace('_', '-')}"
 
 
+def iso_name(code: str) -> str:
+    if code not in ISO_3166_NAMES:
+        raise KeyError(f"no English name for ISO 3166 code {code!r}: add it to ISO_3166_NAMES")
+    return ISO_3166_NAMES[code]
+
+
 def sources() -> list[dict]:
     rows = []
     for path in sorted((ROOT / "catalog" / "sources").glob("*.yaml")):
@@ -37,7 +49,10 @@ def sources() -> list[dict]:
                 "id": sid,
                 "urn": f"urn:minetl:source:{urn_path(sid)}",
                 "name": e["title"],
-                "jurisdiction": JURISDICTION.get(e.get("admin1") or "", "National"),
+                "country": e["country"],
+                "country_name": iso_name(e["country"]),
+                "admin1": e.get("admin1"),
+                "admin1_name": iso_name(e["admin1"]) if e.get("admin1") else None,
                 "publisher": e["publisher"],
                 "kind": e["kind"],
                 "licence": e["licence"],
