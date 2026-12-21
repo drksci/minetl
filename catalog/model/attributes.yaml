@@ -23,14 +23,13 @@ version: 1
 attributes:
   # ======================= site: existing (catalog/ontology/attributes.yaml), storage form now declared
   - {id: site_uid, entity: site, existing: true, storage: core, role: key}
-  - {id: source_id, entity: site, existing: true, storage: core, role: key, note: "the namespace column; equal to the legacy source id"}
+  - {id: source_id, entity: site, existing: true, storage: core, role: key, note: "the namespace column; equal to the former source id"}
   - {id: native_id, entity: site, existing: true, storage: core, role: key}
   - {id: ama_id, entity: site, existing: true, storage: view, role: key, note: gold only}
   - {id: name, entity: site, existing: true, storage: core, value_type: name, cardinality: one, survivorship: first_known, search: true, standard: "Mine.mineName (MineName.isPreferred = true)", note: "core holds the preferred name; every name (preferred, former, alias) is also a name statement"}
   - {id: alt_names, entity: site, existing: true, storage: view, value_type: name, cardinality: many, survivorship: union, search: true, derived_from: name statements with n_kind in (alias, former, local), standard: "Mine.mineName (isPreferred = false)"}
   - {id: status, entity: site, existing: true, storage: core, value_type: term, vocabulary: site_status, cardinality: one, survivorship: first_known, facet: {control: checklist, order: by_count}, standard: Mine.status (MineStatusValue)}
   - {id: status_raw, entity: site, existing: true, storage: record, role: raw, note: "the status statement's `original`"}
-  - {id: is_legacy, entity: site, existing: true, storage: view, value_type: flag, survivorship: derived_at_gold, derivation: is_legacy_from_status}
   - {id: site_class_raw, entity: site, existing: true, storage: record, role: raw}
   - {id: working_type, entity: site, existing: true, storage: statement, value_type: text, cardinality: one, survivorship: first_known, note: "today a free code (schema.WORKING_TYPE) from the exposure or class field; kept as is for the gold view; working_types (terms) is the harmonised successor"}
   - {id: working_type_raw, entity: site, existing: true, storage: record, role: raw}

@@ -5,17 +5,14 @@
 name: site_status
 label: Site status
 description: Lifecycle status of a mine site or occurrence, harmonised across sources
-version: 2
-# The statuses marked `legacy: true` as one group, shown as one word (owner, 2026-12-13). The
-# explorer's default view and its toggle use this word; the code keeps calling it legacy.
-group: {label: Disused, description: 'Closed, abandoned or rehabilitated; not operating and not expected to restart'}
+version: 3
 terms:
   OPERATING:        {label: Operating, description: Producing now, quinten: ACTIVE}
   INTERMITTENT:     {label: Intermittent, description: Worked seasonally or on and off, quinten: INACTIVE}
   CARE_MAINTENANCE: {label: Mothballed, description: 'Not operating, kept under care and maintenance by an operator; may restart', quinten: CARE_MAINTENANCE}
-  CLOSED:           {label: Closed, description: 'Ceased, shut or historic; no remediation information', quinten: HISTORIC, legacy: true}
-  ABANDONED:        {label: Abandoned, description: The source explicitly says abandoned, quinten: ABANDONED, legacy: true}
-  REHABILITATED:    {label: Rehabilitated, description: Closed and remediated, quinten: REHABILITATED, legacy: true}
+  CLOSED:           {label: Closed, description: 'Ceased, shut or historic; no remediation information', quinten: HISTORIC}
+  ABANDONED:        {label: Abandoned, description: The source explicitly says abandoned, quinten: ABANDONED}
+  REHABILITATED:    {label: Rehabilitated, description: Closed and remediated, quinten: REHABILITATED}
   UNDEVELOPED:      {label: Undeveloped, description: 'Occurrence, prospect or project never worked', quinten: PROSPECT}
   OTHER:            {label: Other, description: A status outside the list, quinten: OTHER}
   UNKNOWN:          {label: Unknown, description: The source gives no status, quinten: UNKNOWN}
