@@ -30,6 +30,8 @@ mkdir /app && tar xzf /ops/bundle/minetl.tgz -C /app && cd /app
 uv run --frozen minetl job ingest --home /tmp/minetl-home'
 
 bundle() {
+  # the bundle is what a Hub Job publishes from, so it is cut only from a clean main at origin/main (ARCHITECTURE 6.1)
+  uv run --quiet python -c 'import sys; from pathlib import Path; from minetl.jobs.source_tree import publish_refusal; w = publish_refusal(Path.cwd()); w and sys.exit(f"refusing to bundle: {w}")'
   local tmp
   tmp="$(mktemp -d)"
   tar czf "$tmp/minetl.tgz" --exclude='__pycache__' src/minetl catalog pyproject.toml uv.lock README.md

@@ -547,6 +547,12 @@ def ingest(
     if not token:
         typer.echo("HF_TOKEN is not set (the bootstrap passes it with --secrets HF_TOKEN)", err=True)
         raise typer.Exit(2)
+    if publish and not limit:
+        from minetl.jobs.source_tree import publish_refusal
+
+        if why := publish_refusal(Path.cwd()):
+            typer.echo(f"refusing to publish: {why} (--no-publish runs from any tree)", err=True)
+            raise typer.Exit(2)
     config = load_config(catalog / "minetl" / "publish.yaml")
     fetch = load_fetch_config(catalog)
     api = HfApi(token=token)
