@@ -367,7 +367,8 @@ class SceneBuilder:
                 {
                     "kind": KINDS.get(str(r.get("working_type") or ""), "opening"),
                     "raw": r.get("working_type_raw"),
-                    "name": r.get("working_ref") or (r.get("working_name") if r.get("working_name") != "Unknown" else None),
+                    "name": r.get("working_ref")
+                    or (r.get("working_name") if r.get("working_name") != "Unknown" else None),
                     "basis": {"kind": "recorded"},
                     "reason": "published by the source without a position",
                     "ref": {
@@ -393,7 +394,11 @@ class SceneBuilder:
             kind = wanted.get(str(r[spec["type"]] or "").upper())
             if not kind:
                 continue
-            o = {"dip": _num(r[spec["dip"]]), "dip_azimuth": _num(r[spec["dip_azimuth"]]), "strike": _num(r[spec["strike"]])}
+            o = {
+                "dip": _num(r[spec["dip"]]),
+                "dip_azimuth": _num(r[spec["dip_azimuth"]]),
+                "strike": _num(r[spec["strike"]]),
+            }
             if all(v is None for v in o.values()):
                 continue
             out.setdefault(str(r[spec["key"]]), {}).setdefault(kind, o)  # the first row of a type stands
@@ -426,12 +431,19 @@ class SceneBuilder:
                 out.extend(self.site_grid.get((cx + dx, cy + dy), ()))
         return out
 
-    def _lode(self, o: Mapping[str, float | None], me: Mapping[str, Any], place: Any, f: Frame) -> dict[str, Any] | None:
+    def _lode(
+        self, o: Mapping[str, float | None], me: Mapping[str, Any], place: Any, f: Frame
+    ) -> dict[str, Any] | None:
         strike = _trend(o)
         dip = o.get("dip")
         if strike is None or dip is None:
             return None
-        basis: dict[str, str] = {"position": "rule:site_point", "z": "rule:surface", "strike": "recorded", "dip": "recorded"}
+        basis: dict[str, str] = {
+            "position": "rule:site_point",
+            "z": "rule:surface",
+            "strike": "recorded",
+            "dip": "recorded",
+        }
         if o.get("strike") is None:
             basis["strike"] = "rule:strike_from_dip_azimuth"
         if o.get("dip_azimuth") is not None:
@@ -597,15 +609,20 @@ class SceneBuilder:
                     el["site_id"] = s["site_id"]
                 elif is_subject:
                     # the record gives the extent but no opening to carry it: itemised beside the scene, not placed
-                    kind = "shaft" if dim == "depth" and ("shaft" in flags or "underground" in flags or not flags) else (
-                        "adit" if dim == "length" and "adit" in flags else "workings"
+                    kind = (
+                        "shaft"
+                        if dim == "depth" and ("shaft" in flags or "underground" in flags or not flags)
+                        else ("adit" if dim == "length" and "adit" in flags else "workings")
                     )
                     unplaced.append(
                         {
                             "kind": kind,
                             f"{dim}_m": value,
                             "site_id": s["site_id"],
-                            "basis": {"kind": "recorded" if kind != "workings" else "rule:work_extent_only", dim: "recorded"},
+                            "basis": {
+                                "kind": "recorded" if kind != "workings" else "rule:work_extent_only",
+                                dim: "recorded",
+                            },
                             "reason": f"the site record gives its {dim} ({_fmt(value)} m, work extent) but no position for the working",
                             "ref": {"site_id": s["site_id"]},
                         }
@@ -744,7 +761,12 @@ class SceneBuilder:
                 "size_px": n,
                 "cell_m": round(f.ground_cell, 3),
                 "window_m": round(2 * f.half, 1),
-                "grid": {"crs": crs, "e": round(ge, 1), "n": round(gn, 1), "note": "x, y are ground metres east and north; the grid's easting and northing of the centre, to within its convergence"},
+                "grid": {
+                    "crs": crs,
+                    "e": round(ge, 1),
+                    "n": round(gn, 1),
+                    "note": "x, y are ground metres east and north; the grid's easting and northing of the centre, to within its convergence",
+                },
             },
             "terrain": terrain,
             "elements": elements,
@@ -762,7 +784,9 @@ class _NoModel:
     """Stands in for the AI port on a procedural run: any use is an error, never a silent call."""
 
     def __getattr__(self, name: str) -> Any:
-        raise RuntimeError(f"terrain/site_scene is procedural: the AI port ({name}) is used only on an on-demand request")
+        raise RuntimeError(
+            f"terrain/site_scene is procedural: the AI port ({name}) is used only on an on-demand request"
+        )
 
 
 def _principal(items: list[dict[str, Any]]) -> dict[str, Any] | None:

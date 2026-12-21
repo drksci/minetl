@@ -21,7 +21,7 @@ from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
 
 SCHEMA = "minetl.site_dossier/1"
-SECTIONS = ("triage", "digest", "plans", "surface", "workings", "history")
+SECTIONS = ("triage", "digest", "plans", "surface", "workings", "history", "underground")
 
 
 def _uses(p: Mapping[str, Any]) -> list[str]:
@@ -210,6 +210,12 @@ def site_dossier(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
             method.append(
                 "History written from the cited facts and the record only, every sentence carrying its sources."
             )
+        underground = get("underground")
+        if underground:
+            body = _payload(underground[0])
+            sections.append(_section("underground", "Access underground", underground, notice=notice, **body))
+            method.append(f"Access underground read from the digests, the ground reading and the record: verdict "
+                          f"{body.get('verdict')}, {len(body.get('portals') or [])} entrances itemised.")  # fmt: skip
         access = _access(site, {k: v.get(str(site.get("site_key")), []) for k, v in record.items()})
         if access:
             sections.append({"type": "access", "title": "Tenure and access", "basis": "recorded",
