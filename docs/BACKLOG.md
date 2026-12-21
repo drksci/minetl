@@ -150,6 +150,39 @@ list of open texts) and GD14. About fifteen working days. GD9 joins when the Tro
 GD15 and GD16 follow the first guide. A budget level `guide` (per request and per month) is added to
 `budgets.yaml` with GD14; its figures are the owner's.
 
+## Imagery-markup stream (design in `drksci/prospect` `docs/GUIDES.md` section 5.2; the mock's Plates 12 to 14)
+
+The owner, 2026-12-22: guides should "use visuals, maps, satellite etc. -- as well as AI analysis and markup".
+This stream is that analysis. A vision model reads **open** imagery and terrain for an area and writes
+annotations, each a geometry with a class, a confidence, its evidence and a review state, into one table that
+any consumer draws. Nothing in it names a consumer. **Mapbox is never an input**: Mapbox's Product Terms
+(20 October 2026, 1.5 and 1.6) forbid using its imagery to run or train AI models or to derive data from it, so
+a check fails any catalogue entry or facet input that points at a Mapbox host. Queensland's latest-imagery
+service fills gaps with Planet satellite imagery (all rights reserved), so aerial projects are taken one by one
+from the time-series service, where each project says whether it is public. Read for the mock on 2026-12-22:
+the Palmer has no LiDAR and no public aerial project in the state libraries; Sentinel-2 and Landsat cover it
+cloud-free in the dry season. It builds on the imagery store (ES2 with IM1) and the AI port (EN1). It is
+designed only, like the field-guide stream.
+
+| Item | Delivers, visibly | Depends on | Size | Who | Status | Acceptance |
+|---|---|---|---|---|---|---|
+| MK6 the `annotations` table and its ontology: `catalog/ontology/annotation_class.yaml` (`old_workings`, `shaft`, `costean`, `tailings`, `mullock`, `water_race`, `dam`, `worked_flat`, `worked_bar`, `terrace`, `deep_lead_trace`, `untouched_reach`, `access_track`) and `review_state.yaml` (`proposed`, `agreed`, `corrected`, `rejected`, `field_checked`); columns `annotation_id`, `area` (place URN or request), `geometry` (EPSG:4326), `class`, `confidence` (0 to 1), `model`, `prompt_version`, `run_id`, `evidence` (source, scene or tile id, capture date, chip sha256, the model's one-sentence reason), `review_state`, `reviewed_by`, `reviewed_at`, `site_id` where a recorded site lies within its stated accuracy; an `evidence_chips` artefact | the schema every other item writes to, with contract tests | EN1 | M | Opus designs the schema and vocabularies; Sonnet 5.5 builds | designed | the contract test rejects a row without evidence or with a class outside the vocabulary; the gate withholds any annotation inside a withheld or heritage geometry; a correction is a new row that supersedes, never an overwrite |
+| MK1 open imagery for markup: Sentinel-2 L2A and Landsat Collection 2 Level 2 through the `stac_cog` adapter (IM1, IM4), and Queensland aerial projects from `TimeSeries/AerialOrtho_AllUsers` where `is_public`; scene selection by season and cloud; chips written to `minetl-imagery` as COGs keyed by source, scene, tile and bands | the open scenes and chips of any area, with licence and capture date | ES2 with IM1, IM4, S1.2a | M | Sonnet 5.5; Opus reads each licence | designed | for the Palmer test extent the rule picks dry-season, cloud-free scenes (for example `S2B_MSIL2A_20240902…T54LZH`, `LT05_L2SP_097071_19900911`) and records zero aerial projects; a second run fetches nothing; licence evidence per entry (Copernicus attribution, USGS public domain, State of Queensland per project); the no-Mapbox check passes |
+| MK3 terrain renderings for markup: multi-directional hillshade, slope and local relief model from LiDAR where held (ES2) and DEM-H elsewhere (GD5), at the chip grid of MK1 | the terrain half of every chip | ES2 with IM1, GD5 | S | Sonnet 5.5 | designed | deterministic bytes; the source and resolution are stamped on each rendering; LiDAR replaces DEM-H with no change downstream |
+| MK4 `height_above_river` facet (`library` executor): the bed sampled along the hydrography, every cell measured against the nearest stretch of bed; bench polygons by band; terrace candidates as `terrace` annotations with `model` = the facet | benches and terraces for any area; Plate 13 | GD5, EV2, AN1 (routing) | S | Sonnet 5.5; Opus reviews the method | designed | the Palmer fixture puts the Fish Creek Terrace record 20 to 30 m above the bed on DEM-H; a band is never drawn more than 2 km from the river; deterministic |
+| MK2 `imagery_markup` facet (`infer` executor through the AI port, image inputs): a chip is open imagery plus its MK3 rendering with the recorded sites drawn on it; a versioned prompt in `catalog/minetl/facets/`; structured output to the MK6 schema; a cascade (a coarse pass over the area on 10 m scenes, a fine pass on aerial or LiDAR chips only where the coarse pass or a recorded working points); memoised by chip hash, model and prompt version; the `session` adapter for the trial and the `batch` adapter after; one budget line per request | annotations for any area with their evidence; Plate 12's markup for real | EN1 (image inputs on the AI port), MK1, MK3, MK6 | L | Opus designs the prompt, the eval set and the calibration; Sonnet 5.5 builds | designed | an eval set of 60 labelled chips (Queensland exemplars with known workings, MINOCC alluvial workings, and chips with none): marks at high confidence are right at least 80% of the time, recall reported per class; a rerun costs nothing; cost per km² recorded in COSTS.md; the no-Mapbox check passes |
+| MK5 scene pairs: for each annotation at high confidence, the earliest and latest scenes of the same season (Landsat from 1984, MSS from 1972, Sentinel-2 from 2015) cut to one frame, as an artefact with both capture dates | then-and-now pairs for any marked feature; Plate 14 | MK1, MK2 | S | Sonnet 5.5 | designed | both frames share extent, size and north; cloud over the feature under 5% or the pair is not made; the dates are on the artefact |
+| MK7 review: a queue of `proposed` annotations on the request's `held` state; agree, correct (redraw or reclass) or reject, with who and when; an edition publishes `proposed` marks only flagged as proposed | a person's verdict on every high-confidence mark before a consumer shows it as reviewed | MK6, the request engine (OD1's engine) | S | Sonnet 5.5; Opus designs the states | designed | a correction keeps the model's row and adds the person's; counts per state in the edition's changelog |
+| MK8 annotations delivered as GeoJSON per area and as a PMTiles layer through DL5, attributes only (class, confidence, review state), no style | a layer any live map can toggle by class and confidence | MK6, DL5 | S | Sonnet 5.5 | designed | the layer for the Palmer under 1 MB; no attribute names a consumer |
+
+**Order and estimate.** MK6 first (the schema the others write to); then MK1, MK3 and MK4 together; then MK2;
+then MK5 and MK7; MK8 with DL5. About eight working days with two items in progress, of which MK2 is three.
+For a first guide, MK1, MK2, MK4 to MK7 are needed (prospect GP7); MK3 needs only DEM-H for the Palmer. **Cost
+(D79):** scenes and DEM are free and read once per area; the coarse pass over a field the size of the Palmer
+(about 4,200 km²) is roughly 170 chips at about 5,000 tokens in and 800 out, halved by a buffer round the
+drainage and the recorded sites; nothing is paid twice for the same chip, model and prompt version; runs go
+in session for the trial and through the batch adapter after.
+
 ## M-C. Queensland exemplars enriched
 
 | Item | Delivers, visibly | Depends on | Size | Who | Status | Acceptance |
@@ -239,3 +272,4 @@ repositories are left in place. Still open:
 | A WFS or similar over the data; Mapbox Interlaken | D159 | architecture 11.1 | API1, API2 | range reads of Hub files by GDAL unverified; Interlaken not adopted, its post-beta price and data terms unknown |
 | Cards with build, version, changelog, visuals | D156 | architecture 12 | S1.3, S1.6 | Mermaid on Hub cards and generated Croissant unverified |
 | A US and a European source, to test the schemas and ontology on other regions | D165 | [research/global-sources.md](research/global-sources.md) | S3 US, S4 CZ | consolidated USMIN fields unread (ScienceBase down); Czech glosses unreviewed |
+| Guides with visuals, maps, satellite, and AI analysis and markup (2026-12-22) | none yet (prospect GUIDES.md 5.2, 5.4) | backlog, imagery-markup stream | MK1 to MK8 | the model has not run; its precision is unmeasured until MK2's eval set; no LiDAR or public aerial imagery over the Palmer |
