@@ -12,12 +12,12 @@ import pyarrow as pa
 import pytest
 import shapely
 
+from minetl.connectors.file_tables import csv_table, sparql_json_table, xml_table
 from minetl.core.links import LinkLevel, LinkMethod, clamp
 from minetl.facets.executors import load_builtin, lookup
 from minetl.facets.ports import RunContext
 from minetl.facets.runner import check_spec
 from minetl.facets.spec import load_facets, order
-from minetl.sources.documents import csv_table, sparql_json_table, xml_table
 
 CATALOG = Path(__file__).resolve().parents[2] / "catalog"
 

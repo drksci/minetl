@@ -11,7 +11,6 @@ import csv
 import io
 import json
 import xml.etree.ElementTree as ET
-from collections.abc import Mapping
 from typing import Any, cast
 
 import pyarrow as pa

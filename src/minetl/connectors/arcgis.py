@@ -127,7 +127,9 @@ class LiveLayer:
 
     def count(self) -> int | None:
         if self._count is None:
-            reply = self._http.get(f"{self._url}/query", {"where": self._options.where, "returnCountOnly": "true", "f": "json"})
+            reply = self._http.get(
+                f"{self._url}/query", {"where": self._options.where, "returnCountOnly": "true", "f": "json"}
+            )
             value = arcgis_json(reply.body).get("count")
             if not isinstance(value, int):
                 raise ChangedShapeError("returnCountOnly gave no integer `count`")
@@ -185,7 +187,9 @@ class LiveLayer:
     def object_ids(self) -> list[int]:
         """Every object id of the layer, sorted, in one request."""
         if self._ids is None:
-            reply = self._http.get(f"{self._url}/query", {"where": self._options.where, "returnIdsOnly": "true", "f": "json"})
+            reply = self._http.get(
+                f"{self._url}/query", {"where": self._options.where, "returnIdsOnly": "true", "f": "json"}
+            )
             ids = arcgis_json(reply.body).get("objectIds")
             if not isinstance(ids, list) or not all(isinstance(i, int) for i in cast("list[object]", ids)):
                 raise ChangedShapeError("returnIdsOnly gave no list of integer `objectIds`")

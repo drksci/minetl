@@ -16,6 +16,9 @@ dependencies = [
   "duckdb>=2.0.1",
   "zstandard>=0.26.0",
   "shapely>=2.2.0",
+  "jsonschema>=4.26.0",
+  "pyproj>=3.8",
+  "numpy>=2",
 ]
 
 [project.scripts]

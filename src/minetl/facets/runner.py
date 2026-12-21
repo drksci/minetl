@@ -31,8 +31,8 @@ import pyarrow.compute as pc  # pyright: ignore[reportMissingTypeStubs]
 import pyarrow.parquet as pq
 from cocoindex.connectors import localfs
 
+from minetl.core.arrow import parquet_bytes
 from minetl.core.errors import FacetFailedError, MinetlError
-from minetl.core.parquet import parquet_bytes
 from minetl.core.status import FacetRunRecord, FacetState, FacetStatus, Outcome
 from minetl.core.telemetry import Budget
 from minetl.facets.executors import load_builtin, lookup
