@@ -260,7 +260,12 @@ class DossierBuildHandler:
         limit = int(how.get("max_bytes_per_file") or 0)
         results: list[Result] = []
         rows: list[dict[str, Any]] = []
+        indexed = self._indexed(ctx)
         for file_urn, (site_id, document_urn) in sorted(wanted.items()):
+            known = indexed.get((site_id, file_urn))
+            if known is not None:  # fetched and indexed before: content-addressed, so nothing upstream is asked again
+                results.append(Result(urn=Urn.parse(file_urn), sha256=str(known["sha256"]), role="artifact"))
+                continue
             sub = ctx.submit(RequestSpec(kind="document.fetch", targets=(Urn.parse(file_urn),)))
             if sub.state.value != "succeeded":
                 continue  # a file that could not be fetched is not read; the request record says why
@@ -303,6 +308,12 @@ class DossierBuildHandler:
             rows = [] if data is None else read_parquet_bytes(data).select(["urn", "name"]).to_pylist()
             self._names[source_id] = {str(r["urn"]): str(r["name"]) for r in rows}
         return self._names[source_id].get(file_urn) or file_urn.rsplit("/", 1)[-1]
+
+    @staticmethod
+    def _indexed(ctx: Context) -> dict[tuple[str, str], dict[str, Any]]:
+        """The fetch index so far, by (site, file): a file in it is not fetched, read or counted again."""
+        old = ctx.objects[DERIVED].get(FETCH_INDEX)
+        return {} if old is None else {(r["site_id"], r["file_urn"]): r for r in read_parquet_bytes(old).to_pylist()}
 
     @staticmethod
     def _merge_index(ctx: Context, rows: Sequence[dict[str, Any]]) -> pa.Table:

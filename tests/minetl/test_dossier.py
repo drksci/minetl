@@ -507,6 +507,40 @@ def test_the_dossier_runs_only_on_request_and_only_for_listed_sites() -> None:
         handler.validate(RequestSpec(kind="dossier.build", targets=(Urn.parse("urn:minetl:site:aaaaaaaaaa"),)))
 
 
+def test_a_file_already_in_the_fetch_index_is_not_fetched_again() -> None:
+    import types
+
+    import yaml
+
+    from minetl.core.arrow import parquet_bytes
+    from minetl.core.ids import Urn
+    from minetl.core.paths import DERIVED
+    from minetl.requests.handlers.dossier_build import FETCH_INDEX, FETCH_SCHEMA, DossierBuildHandler
+    from minetl.requests.model import RequestSpec
+
+    file_urn = "urn:minetl:document:au-qld-gsq-reports/cr1/f1"
+    triage = pa.Table.from_pydict(
+        {"site_id": ["AMA-AV7MT7WMSC"], "item_id": ["d"], "kept": [True], "wanted_files": [[file_urn]]}
+    )
+    row = {c: "" for c in FETCH_SCHEMA.names} | {"site_id": "AMA-AV7MT7WMSC", "file_urn": file_urn, "sha256": "ab"}
+    row |= {"bytes": 1, "pages": 1}
+    index = parquet_bytes(pa.Table.from_pylist([row], schema=FETCH_SCHEMA), {})
+
+    def refuse(_: RequestSpec) -> None:
+        raise AssertionError("an indexed file was fetched again")
+
+    written: dict[str, bytes] = {}
+    store = types.SimpleNamespace(
+        get=lambda p: index if p == FETCH_INDEX else None, put=lambda p, b, **_: written.update({p: b})
+    )
+    ctx = types.SimpleNamespace(objects={DERIVED: store}, submit=refuse)
+    template = yaml.safe_load(Path("catalog/minetl/dossier.yaml").read_text())
+    handler = DossierBuildHandler(None, template, read_derived=lambda *_: triage, page_count=lambda _: 1)
+    spec = RequestSpec(kind="dossier.build", targets=(Urn.parse("urn:minetl:site:av7mt7wmsc"),))
+    results = handler._fetch(spec, ctx, {"from": "dossier/document_triage"})  # pyright: ignore[reportPrivateUsage, reportArgumentType]
+    assert [r.sha256 for r in results] == ["ab"] and FETCH_INDEX in written
+
+
 def test_blobs_are_pushed_once_and_addressed_by_hash_alone() -> None:
     from minetl.publish.blobs import Blob, push, verify
     from minetl.publish.layout import blob_path
