@@ -774,8 +774,7 @@ class SceneBuilder:
                 "basis": "recorded",
                 "note": "nearest-neighbour samples of the source surface at the cell given, not averaged",
             }
-        zone = int((clon + 180) // 6) + 1
-        crs = f"EPSG:{7800 + zone}" if clat < 0 else f"EPSG:{32600 + zone}"  # GDA2020 MGA in the south, else UTM
+        crs = _grid_crs(clon, clat)
         ge, gn = cast("tuple[float, float]", Transformer.from_crs(4326, crs, always_xy=True).transform(clon, clat))
         scene = {
             "schema": SCHEMA,
@@ -876,6 +875,15 @@ def site_scene(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
             }
         )
     return pa.Table.from_pylist(sorted(rows, key=lambda r: r["site_id"]), schema=OUT_SCHEMA)
+
+
+def _grid_crs(lon: float, lat: float) -> str:
+    """The map grid of a point: GDA2020 MGA where it is defined (zones 46 to 59, the south), else WGS 84 UTM. A
+    position outside Australia (a source's sign or axis error) still gets a grid, not a failed facet."""
+    zone = min(60, max(1, int((lon + 180) // 6) + 1))
+    if lat < 0 and 46 <= zone <= 59:
+        return f"EPSG:{7800 + zone}"
+    return f"EPSG:{(32700 if lat < 0 else 32600) + zone}"
 
 
 STAND_IN_M = 25.0
