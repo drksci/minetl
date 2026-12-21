@@ -169,7 +169,7 @@ def test_a_run_without_upstream_reads_its_dependencies_as_written(world: World) 
         executors=[{"kind": "rule", "name": "t_len"}],
         outputs={"table": "out", "key": ["site_id"], "columns": {"site_id": "string", "n": "int"}},
     )
-    world.run({"toy/upper"})
+    assert states(world.run({"toy/len"}, upstream=False)) == {"toy/upper": "ok", "toy/len": "ok"}, "never written: run"
     CALLS.clear()
     world.sites(["Vulcan"])  # the dependency is stale now, and is not run again
     assert states(world.run({"toy/len"}, upstream=False)) == {"toy/len": "ok"}
