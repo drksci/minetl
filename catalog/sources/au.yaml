@@ -110,8 +110,13 @@ au_qld_minocc_db:
   admin1: AU-QLD
   priority: 22
   attach_only: true    # SPEC-MODEL M4: the 9 sites only in the 2017 release; their own source id, attach-only
-  kind: staged
-  product: au_qld_minocc_db
+  kind: file            # PLATFORM 3.2: a downloadable file; `format` names its decoder
+  options:
+    format: mdb         # an Access database inside the zip, every table exported with mdbtools
+    archive: zip
+    # The access ladder's pinned-copy rung (D83): the plain request is refused (HTTP 202 WAF challenge), so the
+    # zip is read from minetl-ops/staged/<source_id>/<sha256>.zip and checked against this hash.
+    pin: {sha256: 6ad8fef2b4e8d0b41b2d6ade205c6a1b26f4e3531e43a3ee6e23aa78a780fe43}
   tables: ["Queensland Mineral Occurrence Data/MINOCC 2017.mdb/Location"]
   exclude_keys_in: {product: au_qld_miningresources, table: "12", column: site_no}   # the 21,281 sites the live layer holds are au_qld_minocc
   url: https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-4ce7-a6a7-36073cd5f797/resource/fdc7b7ff-1d86-4672-ab16-8b354ed6d302/download/queensland-mineral-occurrence-data.zip

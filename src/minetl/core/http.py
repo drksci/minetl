@@ -35,6 +35,8 @@ class FetchConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     evidence_bucket: str | None = None  # where pinned copies from before minetl are read from, once, to be staged
+    # Where the pinned files sit in that bucket: `<product>/<table>/<sha>.<suffix>` at its top level, so "".
+    evidence_root: str = "staged/"
     max_bytes: int = 268_435_456
     max_files_per_document: int = 20
     default_interval_s: float = 1.0

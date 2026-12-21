@@ -1,0 +1,43 @@
+{
+  "description": "`editions/current.json`: the one mutable file, a few hundred bytes (DELIVERY DL2). It names the edition, the\ncommit of every repository that carries it, and the hash of the immutable manifest `editions/<id>.json`, which\nlists every file with its path, size and sha256. A reader fetches the pointer, then the manifest by that hash.",
+  "properties": {
+    "commits": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Commits",
+      "type": "object"
+    },
+    "content_id": {
+      "title": "Content Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "data_version": {
+      "title": "Data Version",
+      "type": "string"
+    },
+    "edition": {
+      "title": "Edition",
+      "type": "string"
+    },
+    "manifest_sha256": {
+      "title": "Manifest Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "edition",
+    "created_at",
+    "data_version",
+    "content_id",
+    "manifest_sha256",
+    "commits"
+  ],
+  "title": "EditionPointer",
+  "type": "object"
+}

@@ -173,3 +173,34 @@ def _hub_error(bucket: str, what: str, exc: HfHubHTTPError) -> Exception:
     if status is not None and (status >= 500 or status == 429):
         return TransientError(f"{bucket}: Hub answered {status} to {what}")
     return exc
+
+
+# -- the estate and the status thread --------------------------------------------------------------------------------
+
+COLLECTION_TITLE = "minetl"
+STATUS_THREAD_TITLE = "minetl status: one comment each time the outcome of a run changes"
+
+
+def ensure_estate(api: Any, *, datasets: Mapping[str, str], ops_bucket: str, namespace: str) -> str:
+    """Create what the estate needs if absent: the public dataset repositories, the private ops bucket and the
+    collection holding the datasets. Idempotent; returns the collection's slug."""
+    for repo_id in datasets.values():
+        api.create_repo(repo_id, repo_type="dataset", private=False, exist_ok=True)
+    api.create_bucket(ops_bucket, private=True, exist_ok=True)
+    collection = api.create_collection(COLLECTION_TITLE, namespace=namespace, exists_ok=True)
+    for repo_id in datasets.values():
+        api.add_collection_item(collection.slug, repo_id, "dataset", exists_ok=True)
+    return str(collection.slug)
+
+
+def announce(api: Any, repo_id: str, *, previous: tuple[int, str] | None, outcome: str, line: str) -> tuple[int, bool]:
+    """Post `line` to the repository's status thread when the outcome differs from the last one announced.
+    `previous` is (thread number, last outcome) as kept in the ops bucket; returns (thread number, posted)."""
+    number, last = (previous[0], previous[1]) if previous else (0, "")
+    if number == 0:
+        thread = api.create_discussion(repo_id, STATUS_THREAD_TITLE, repo_type="dataset", description=line)
+        return int(thread.num), True
+    if last == outcome:
+        return number, False
+    api.comment_discussion(repo_id, number, line, repo_type="dataset")
+    return number, True

@@ -11,6 +11,13 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from minetl.core.errors import EditionError
 
 
+class CardText(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    title: str
+    about: str
+
+
 class PublishConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -19,6 +26,12 @@ class PublishConfig(BaseModel):
     ops_bucket: str
     job: str
     kinds: dict[str, Literal["raw", "materialised"]]
+    # The sources the Job runs: catalogue entry ids. The Job reads their `kind` and picks the connector; adding a
+    # source is a catalogue entry and a line here, never a change to the Job.
+    sources: tuple[str, ...]
+    cards: dict[str, CardText]  # dataset -> card title and about
+    # An edition is held, not published, when a table loses more than this share of its rows (D97, D117).
+    hold_row_drop: float = 0.10
 
     def repo_id(self, dataset: str) -> str:
         try:

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from typing import Any
+from urllib.parse import quote
+from xml.sax.saxutils import escape
 
 import yaml
 
@@ -28,6 +30,7 @@ from minetl.cards.model import (
     LicenceLine,
     Link,
     Status,
+    StatusManifest,
     TableSummary,
 )
 from minetl.core.canon import canonical_json
@@ -39,6 +42,7 @@ from minetl.core.sourceinfo import SourceInfo
 
 REGISTRY = "registry"
 SITE_ORIGIN = "https://drksci.com"
+LINEAGE_SVG = "assets/lineage.svg"
 TAGS = ["mining", "geospatial", "australia", "open-government-data"]
 LAYERS = ("source", "harmonised")
 _KIND_LINE = {
@@ -72,8 +76,9 @@ def config_name(table: Urn) -> str:
     """The viewer config of a table: `sites` for registry/sites; `harmonised_au_qld_minocc` for a source layer."""
     dataset, _, rest = table.id.partition("/")
     if dataset == "sources":
-        *path, layer = rest.split("/")
-        return f"{layer}_{path_to_source_id('/'.join(path))}"
+        parts = rest.split("/")
+        suffix = f"_{parts[4].replace('-', '_')}" if len(parts) > 4 else ""
+        return f"{parts[3]}_{path_to_source_id('/'.join(parts[:3]))}{suffix}"
     return rest.replace("/", "_")
 
 
@@ -82,7 +87,7 @@ def table_source(table: Urn) -> str | None:
     dataset, _, rest = table.id.partition("/")
     if dataset != "sources":
         return None
-    return path_to_source_id("/".join(rest.split("/")[:-1]))
+    return path_to_source_id("/".join(rest.split("/")[:3]))
 
 
 def _group(files: Iterable[FileEntry]) -> dict[str, list[FileEntry]]:
@@ -137,18 +142,27 @@ def _source_table(source_id: str, layer: str) -> str:
     return f"urn:minetl:table:sources/{to_urn(Kind.SOURCE, source_id).id}/{layer}"
 
 
+def _is_layer_table(urn: str, source_id: str, layer: str) -> bool:
+    """A table of the source's layer: the layer itself, or one of its tables (a database's tables)."""
+    base = _source_table(source_id, layer)
+    return urn == base or urn.startswith(f"{base}/")
+
+
 def _source_rows(source_id: str, manifest: EditionManifest) -> int | None:
-    for t in _summaries(manifest):
-        if t.urn == _source_table(source_id, "source"):
-            return t.rows
-    return None
+    """Rows of the source layer: for a database the largest of its tables is a poor count and the sum of unrelated
+    tables is no count at all, so a source with tables of its own states its main table's rows only."""
+    own = [t for t in _summaries(manifest) if _is_layer_table(t.urn, source_id, "source")]
+    if not own:
+        return None
+    return own[0].rows if len(own) == 1 else None
 
 
 def _source_changed(info: SourceInfo, inputs: CardInputs) -> EditionManifest | None:
-    key = _source_table(info.source_id, "source")
-    if not any(str(f.table) == key for f in inputs.manifest.files):
+    keys = {str(f.table) for f in inputs.manifest.files if _is_layer_table(str(f.table), info.source_id, "source")}
+    if not keys:
         return None
-    return _last_changed(key, inputs.manifest, inputs.history)
+    chain = [_last_changed(k, inputs.manifest, inputs.history) for k in sorted(keys)]
+    return max(chain, key=lambda m: (m.created_at, m.edition))
 
 
 def _licence_lines(infos: Iterable[SourceInfo]) -> tuple[LicenceLine, ...]:
@@ -272,15 +286,15 @@ def render_changelog(entries: Iterable[ChangeEntry], title: str) -> str:
 # ---------------------------------------------------------------------------------------------------
 
 
-def lineage(inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> str:
-    """Mermaid flowchart of what the edition holds: sources, raw layer, harmonised layer, registry."""
+def _lineage_nodes(inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> list[tuple[str, str]]:
+    """(letter, label) of the chain: sources, raw layer, harmonised layer, registry."""
     manifest = inputs.manifest
     counts = {layer: 0 for layer in LAYERS}
     registry_tables = 0
     for key in _group(manifest.files):
         urn = Urn.parse(key)
         if dataset_of(urn) == "sources":
-            counts[urn.id.rpartition("/")[2]] += 1
+            counts[urn.id.split("/")[4]] += 1
         else:
             registry_tables += 1
 
@@ -288,16 +302,54 @@ def lineage(inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> str:
         info = datasets.get(name)
         return info.repo if info else name
 
-    lines = ["flowchart LR", f'  A["{len(manifest.sources)} sources"]']
-    prev = "A"
+    nodes = [("A", f"{len(manifest.sources)} sources")]
     for letter, layer in (("B", "source"), ("C", "harmonised")):
         if counts[layer]:
-            label = f"{layer}: {counts[layer]} tables, {repo('sources')}"
-            lines.append(f'  {prev} --> {letter}["{label}"]')
-            prev = letter
+            nodes.append((letter, f"{layer}: {counts[layer]} tables, {repo('sources')}"))
     if registry_tables:
-        lines.append(f'  {prev} --> D["registry: {registry_tables} tables, {repo(REGISTRY)}"]')
+        nodes.append(("D", f"registry: {registry_tables} tables, {repo(REGISTRY)}"))
+    return nodes
+
+
+def lineage(inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> str:
+    """Mermaid flowchart of what the edition holds (card data, for the Worker, which renders it)."""
+    nodes = _lineage_nodes(inputs, datasets)
+    lines = ["flowchart LR", f'  A["{nodes[0][1]}"]']
+    prev = "A"
+    for letter, label in nodes[1:]:
+        lines.append(f'  {prev} --> {letter}["{label}"]')
+        prev = letter
     return "\n".join(lines)
+
+
+def lineage_svg(inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> bytes:
+    """The same chain as a static SVG for the Hub README: the Hub shows a Mermaid block as code, not a diagram."""
+    nodes = _lineage_nodes(inputs, datasets)
+    height, gap, box_w = 64, 36, 190
+    total = len(nodes) * box_w + (len(nodes) - 1) * gap
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{total + 2}" height="{height + 2}" '
+        f'viewBox="0 0 {total + 2} {height + 2}" font-family="sans-serif" font-size="12">',
+        '<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">'
+        '<path d="M0,0 L8,4 L0,8 z" fill="#64748b"/></marker></defs>',
+    ]
+    for n, (_, label) in enumerate(nodes):
+        x = 1 + n * (box_w + gap)
+        head, _, tail = label.partition(", ")
+        parts.append(
+            f'<rect x="{x}" y="1" width="{box_w}" height="{height}" rx="8" fill="#f8fafc" stroke="#64748b"/>'
+            f'<text x="{x + box_w // 2}" y="{height // 2 - 4}" text-anchor="middle" fill="#0f172a">'
+            f"{escape(head)}</text>"
+            f'<text x="{x + box_w // 2}" y="{height // 2 + 14}" text-anchor="middle" fill="#475569">'
+            f"{escape(tail)}</text>"
+        )
+        if n:
+            parts.append(
+                f'<line x1="{x - gap + 2}" y1="{height // 2 + 1}" x2="{x - 2}" y2="{height // 2 + 1}" '
+                'stroke="#64748b" marker-end="url(#a)"/>'
+            )
+    parts.append("</svg>")
+    return ("\n".join(parts) + "\n").encode()
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -489,7 +541,9 @@ def status_manifest(inputs: CardInputs) -> dict[str, Any]:
                 "updated": _day(manifest) if present else None,
             }
         )
-    return {"product": "minetl", "generated_at": _stamp(manifest), "sources": sources, "datasets": datasets}
+    return StatusManifest.model_validate(
+        {"product": "minetl", "generated_at": _stamp(manifest), "sources": sources, "datasets": datasets}
+    ).model_dump(mode="json")
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -509,6 +563,30 @@ def _viewer_configs(manifest: EditionManifest, dataset: str) -> list[dict[str, A
     return configs
 
 
+def badge_files(info: DatasetInfo, manifest: EditionManifest) -> dict[str, bytes]:
+    """Shields.io endpoint files (`schemaVersion` 1): the README shows them through `img.shields.io/endpoint`, so the
+    Hub serves a badge without us rendering an image. Generated with the edition, so they never go stale."""
+    rows = _rows(manifest, info.name)
+    held = manifest.held
+    texts = {
+        "edition": ("edition", manifest.edition + (" (held)" if held else ""), "orange" if held else "blue"),
+        "rows": ("rows", _n(rows), "informational"),
+        "version": ("data version", manifest.data_version, "informational"),
+    }
+    return {
+        f"badge/{name}.json": canonical_json({"schemaVersion": 1, "label": label, "message": message, "color": color})
+        for name, (label, message, color) in texts.items()
+    }
+
+
+def _badge_line(info: DatasetInfo) -> str:
+    def one(name: str) -> str:
+        url = f"https://huggingface.co/datasets/{info.repo}/resolve/main/badge/{name}.json"
+        return f"![{name}](https://img.shields.io/endpoint?url={quote(url, safe='')})"
+
+    return " ".join(one(n) for n in ("edition", "version", "rows"))
+
+
 def render_readme(info: DatasetInfo, inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> str:
     manifest = inputs.manifest
     tables = _summaries(manifest, info.name)
@@ -521,6 +599,8 @@ def render_readme(info: DatasetInfo, inputs: CardInputs, datasets: Mapping[str, 
         yaml.safe_dump(header, sort_keys=False, allow_unicode=True, width=1000).rstrip(),
         "---",
         f"# {info.title}",
+        "",
+        _badge_line(info),
         "",
         info.about,
         "",
@@ -556,9 +636,7 @@ def render_readme(info: DatasetInfo, inputs: CardInputs, datasets: Mapping[str, 
         "",
         "## How it is made",
         "",
-        "```mermaid",
-        lineage(inputs, datasets),
-        "```",
+        f"![How the data flows]({LINEAGE_SVG})",
         "",
         "## What is in it",
         "",
@@ -625,6 +703,8 @@ def generate(inputs: CardInputs) -> dict[str, dict[str, bytes]]:
         out[name] = {
             README: render_readme(info, inputs, datasets).encode(),
             CHANGELOG: render_changelog(changelog_entries(inputs, name), info.title).encode(),
+            LINEAGE_SVG: lineage_svg(inputs, datasets),
+            **badge_files(info, inputs.manifest),
         }
     registry = out[REGISTRY]
     cards = [_dataset_card(d, inputs, datasets) for d in datasets.values()]

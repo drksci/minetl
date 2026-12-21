@@ -10,6 +10,9 @@ import typer
 from minetl import __version__
 
 app = typer.Typer(help="minetl: open government mine-site data.", no_args_is_help=True)
+# The Jobs. Each is one command that runs the same wherever it is started (a Hugging Face Job, a runner, a laptop).
+job_app = typer.Typer(help="The scheduled Jobs.", no_args_is_help=True)
+app.add_typer(job_app, name="job")
 
 
 def _show_version(value: bool) -> None:
@@ -39,12 +42,17 @@ def extract(
     ),
     catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
     refresh: Annotated[bool, typer.Option(help="Fetch even when the probe says nothing changed.")] = False,
+    limit: Annotated[
+        int | None, typer.Option(help="Read only this many rows a table (a sample; use a new --out).")
+    ] = None,
 ) -> None:
     """Extract sources into the local `source/` layer and write a run record. Publishes nothing."""
     from minetl.services.http import Client
     from minetl.sources.extract import run_extract
 
-    record = run_extract(out_dir=out, catalog_dir=catalog, source_ids=sources, http=Client(), full_reprocess=refresh)
+    record = run_extract(
+        out_dir=out, catalog_dir=catalog, source_ids=sources, limit=limit, http=Client(), full_reprocess=refresh
+    )
     for s in record.statuses:
         typer.echo(
             f"{s.source_id}: {s.state.value}"
@@ -94,18 +102,23 @@ def stage_evidence(
     from minetl.connectors.arcgis import ArcgisOptions
     from minetl.connectors.arcgis_staged import acquire
     from minetl.core.errors import ChangedShapeError
+    from minetl.jobs.wiring import load_fetch_config
     from minetl.publish.stores import LocalObjectStore
     from minetl.services.hf import HfBucket
-    from minetl.sources.catalogue import load_entry, load_fetch_config
+    from minetl.sources.catalogue import load_entry
 
-    origin = HfBucket(HfApi(), load_fetch_config(catalog).evidence_bucket)
+    fetch = load_fetch_config(catalog)
+    bucket = fetch.evidence_bucket
+    if not bucket:
+        raise typer.BadParameter("catalog/minetl/fetch.yaml names no evidence_bucket")
+    origin = HfBucket(HfApi(), bucket)
     staging = LocalObjectStore(out)
     for source_id in sources:
         entry = load_entry(catalog, source_id)
         staged = ArcgisOptions.model_validate(entry.options).staged if entry.kind == "arcgis" else None
         if staged is None:
             raise ChangedShapeError(f"{source_id} has no `options.staged` pins")
-        fetched = acquire(staged.product, staged.pins, origin, staging)
+        fetched = acquire(staged.product, staged.pins, origin, staging, origin_root=fetch.evidence_root)
         typer.echo(f"{source_id}: {len(staged.pins)} layers pinned, {fetched} files staged")
 
 
@@ -348,3 +361,102 @@ def capture(
             f"{r.source_id}: points={r.points} surfaces={r.surfaces} no_coverage_or_data={r.no_coverage} "
             f"requests={r.requests} raw_bytes={r.raw_bytes} product_bytes={r.product_bytes}"
         )
+
+
+@job_app.command("ingest")
+def ingest(
+    home: Annotated[Path, typer.Option(help="Working root: source/, harmonised/, registry/, state/, runs/.")] = Path(
+        ".minetl"
+    ),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+    ops_dir: Annotated[
+        Path | None, typer.Option(help="Use this directory as the ops store instead of the bucket (dry runs).")
+    ] = None,
+    refresh: Annotated[bool, typer.Option(help="Rebuild even when nothing changed.")] = False,
+    init: Annotated[bool, typer.Option(help="Create the repositories, bucket and collection first if absent.")] = False,
+    publish: Annotated[
+        bool, typer.Option(help="Publish the edition; --no-publish runs everything but touches neither bucket nor Hub.")
+    ] = True,
+    limit: Annotated[
+        int | None,
+        typer.Option(help="Read only this many rows a table, locally: touches neither the bucket nor the Hub."),
+    ] = None,
+) -> None:
+    """The `minetl-ingest` Job: extract, harmonise, check, gate, publish one edition. Needs HF_TOKEN set."""
+    import os
+    import socket
+    from datetime import UTC, datetime
+
+    from huggingface_hub import HfApi
+
+    from minetl.jobs.minetl_ingest import IngestContext, code_digest, run_ingest
+    from minetl.jobs.wiring import load_fetch_config
+    from minetl.publish.config import load_config
+    from minetl.publish.stores import LocalObjectStore
+    from minetl.services import hf
+    from minetl.services.http import Client
+
+    token = os.environ.get("HF_TOKEN")
+    if not token:
+        typer.echo("HF_TOKEN is not set (the bootstrap passes it with --secrets HF_TOKEN)", err=True)
+        raise typer.Exit(2)
+    config = load_config(catalog / "minetl" / "publish.yaml")
+    fetch = load_fetch_config(catalog)
+    api = HfApi(token=token)
+    namespace = config.ops_bucket.split("/")[0]
+    if init:
+        slug = hf.ensure_estate(api, datasets=config.datasets, ops_bucket=config.ops_bucket, namespace=namespace)
+        typer.echo(f"estate ready; collection {slug}")
+    if limit and (init or ops_dir):
+        raise typer.BadParameter("--limit runs only locally; it takes neither --init nor --ops-dir")
+    ops = (
+        LocalObjectStore(ops_dir or home / ".ops")
+        if (ops_dir or limit or not publish)
+        else hf.HfBucket(api, config.ops_bucket)
+    )
+    ctx = IngestContext(
+        home=home,
+        catalog=catalog,
+        config=config,
+        ops=ops,
+        repos={d: hf.HfRepo(api, repo_id) for d, repo_id in config.datasets.items()},
+        http=Client(),
+        code_version=code_digest(Path.cwd()),
+        evidence=hf.HfBucket(api, fetch.evidence_bucket) if fetch.evidence_bucket else None,
+        evidence_root=fetch.evidence_root,
+        full_reprocess=refresh,
+        limit=limit,
+        announce=lambda previous, outcome, line: hf.announce(
+            api, config.datasets["registry"], previous=previous, outcome=outcome, line=line
+        ),
+        publish=publish,
+        owner=f"{socket.gethostname()}-{datetime.now(UTC):%Y%m%dT%H%M%S}",
+    )
+    result = run_ingest(ctx, log=typer.echo)
+    for note in result.notes:
+        typer.echo(note)
+    typer.echo(f"ingest {result.outcome.value}; edition {result.edition or 'none'}; published={result.published}")
+    if result.outcome.value == "failed":
+        raise typer.Exit(1)
+
+
+@app.command()
+def schemas(
+    out: Annotated[Path, typer.Option(help="Where the JSON Schemas are written.")] = Path("schemas"),
+    check: Annotated[bool, typer.Option(help="Fail if the files on disk differ, writing nothing.")] = False,
+) -> None:
+    """Write the JSON Schemas of the delivered artefacts (edition manifest, pointer, card, status manifest)."""
+    from minetl.cards.model import published_schemas
+
+    stale: list[str] = []
+    for name, text in published_schemas().items():
+        target = out / f"{name}.schema.json"
+        if check:
+            if not target.is_file() or target.read_text() != text:
+                stale.append(name)
+        else:
+            out.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
+    if stale:
+        typer.echo(f"stale schemas: {', '.join(stale)}; run `minetl schemas`", err=True)
+        raise typer.Exit(1)

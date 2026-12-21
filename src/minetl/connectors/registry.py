@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import importlib
 import pkgutil
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from typing import Any, cast
 
+import pyarrow as pa
 from pydantic import ValidationError
 
-from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec
+from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page, PageCache, Probe
 from minetl.core.errors import ChangedShapeError
 
 _KINDS: dict[str, type[Any]] = {}
@@ -46,7 +47,54 @@ def kinds() -> frozenset[str]:
     return frozenset(_KINDS)
 
 
-def build(spec: ConnectorSpec, context: ConnectorContext) -> Connector:
+class Sampled:
+    """A connector that reads only the first `limit` rows of each table: for a local check of a source, never for data
+    that is kept (a run that samples says so in its run record and publishes nothing). Pages are read until a table
+    has `limit` rows' worth (`options.page_size` rows a page, else one row a page), then the decoded tables are cut."""
+
+    def __init__(self, inner: Connector, limit: int) -> None:
+        self._inner = inner
+        self._limit = limit
+        per_page = max(1, int(getattr(getattr(inner, "_options", None), "page_size", 1) or 1))
+        self._want = -(-limit // per_page)
+        if hasattr(inner, "max_pages"):
+            inner.max_pages = self._want  # pyright: ignore[reportAttributeAccessIssue]  the connector stops fetching
+
+    @property
+    def cache(self) -> PageCache | None:
+        return self._inner.cache
+
+    @cache.setter
+    def cache(self, value: PageCache | None) -> None:
+        self._inner.cache = value
+
+    @property
+    def state(self) -> Mapping[str, Any]:
+        return self._inner.state
+
+    def row_key(self, table: str) -> str | None:
+        return self._inner.row_key(table)
+
+    def probe(self) -> Probe:
+        return self._inner.probe()
+
+    def count(self) -> int | None:
+        return None  # the upstream's count is of the whole, and a sample never matches it
+
+    def pages(self) -> Iterator[Page]:
+        want = self._want
+        seen: dict[str, int] = {}
+        for page in self._inner.pages():
+            key = f"{page.table}/{page.part}"
+            seen[key] = seen.get(key, 0) + 1
+            if page.part != "rows" or seen[key] <= want:
+                yield page
+
+    def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
+        return {name: table.slice(0, self._limit) for name, table in self._inner.decode(pages).items()}
+
+
+def build(spec: ConnectorSpec, context: ConnectorContext, *, limit: int | None = None) -> Connector:
     _load()
     cls = _KINDS.get(spec.kind)
     if cls is None:
@@ -56,4 +104,5 @@ def build(spec: ConnectorSpec, context: ConnectorContext) -> Connector:
     except ValidationError as exc:
         first = exc.errors()[0]
         raise ChangedShapeError(f"{spec.source_id}: options {first['loc']}: {first['msg']}") from None
-    return cast("Connector", cls(spec, options, context))
+    connector = cast("Connector", cls(spec, options, context))
+    return cast("Connector", Sampled(connector, limit)) if limit else connector

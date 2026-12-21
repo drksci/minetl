@@ -12,6 +12,7 @@ import pyarrow.parquet as pq
 import pytest
 from fakes import LAYER_URL, FakeArcgis, transient
 
+from minetl.core.errors import ChangedShapeError
 from minetl.core.status import Outcome, RunRecord, SourceState, SourceStatus
 from minetl.sources.extract import run_extract
 
@@ -244,3 +245,16 @@ def test_extracting_one_source_leaves_the_files_of_the_others(world: World) -> N
     assert world.parquet.exists() and other.exists()
     run_extract(source_ids=[second], **kw)
     assert world.parquet.exists() and other.exists()
+
+
+def test_a_sampled_run_reads_few_rows_says_so_and_cannot_mix_with_a_full_run(world: World, tmp_path: Path) -> None:
+    record = world.run(limit=3)
+    assert record.sampled == 3 and _only(record).rows == 3
+    assert world.fake.page_calls == [(0, 2), (2, 2)]  # two pages cover three rows; the third is never asked for
+    assert (world.out / ".sampled").read_text().strip() == "3"
+    with pytest.raises(ChangedShapeError, match="holds a sampled run"):
+        world.run()
+    full = World(tmp_path / "other")
+    full.run()
+    with pytest.raises(ChangedShapeError, match="holds a full run"):
+        full.run(limit=3)

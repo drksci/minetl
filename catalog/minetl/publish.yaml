@@ -14,3 +14,26 @@ kinds:
   registry: materialised
   sources: raw
 # There is no licence override list: the gate reads `redistribute` only (D109 withdrew D93's overrides).
+# What the Job runs. Both Queensland MINOCC distributions are one register (D163); no other source is in the edition
+# until it has a connector and a mapping that declares its harmoniser (S1.4b is dropped).
+sources:
+  - au_qld_minocc
+  - au_qld_minocc_db
+  - au_qld_mineopenings
+  - au_qld_am
+  - au_qld_am_ugw
+  - au_qld_am_ugo
+  - au_qld_am_program
+  - au_qld_abandonedmines
+hold_row_drop: 0.10
+cards:
+  registry:
+    title: minetl registry
+    about: >-
+      One record per mine site, with every other name it is known by and every place two sources disagree.
+      Built from open government data kept as published in drksci/minetl-sources.
+  sources:
+    title: minetl sources
+    about: >-
+      Each source exactly as its publisher served it (source/), and the same values stated in minetl's schema,
+      one row per value with its provenance (harmonised/).

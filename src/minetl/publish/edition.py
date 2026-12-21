@@ -7,9 +7,9 @@ How a publish works:
 2. One `create_commit` per changed repository, each naming its head as `parent_commit`. If a branch moved
    in between, the Hub refuses and nothing is written there (`StoreConflictError`); the edition manifest has
    not been written either, so the last good edition is still current, and a rerun completes the rest.
-3. The edition manifest `editions/<id>.json` and the pointer `editions/current.json` go last, in one commit of
-   the registry. Then each repository is tagged with the edition id. A held edition does all of this on the
-   branch `held-<id>`, moves no pointer and makes no tag.
+3. The edition manifest `editions/<id>.json` and the small pointer `editions/current.json` (an `EditionPointer`) go
+   last, in one commit of the registry. Then each repository is tagged with the edition id. A held edition does all
+   of this on the branch `held-<id>`, moves no pointer and makes no tag.
 
 Nothing is committed when the content id equals the current edition's: a rerun with no change publishes nothing.
 """
@@ -19,8 +19,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from minetl.core.canon import canonical_json
-from minetl.core.editions import EditionManifest
+from minetl.core.canon import canonical_json, sha256_hex
+from minetl.core.editions import EditionManifest, EditionPointer, pointer_of
 from minetl.core.errors import EditionError, GateRefusedError
 from minetl.core.ids import EDITION_RE
 from minetl.core.paths import CURRENT
@@ -79,7 +79,11 @@ class EditionPublisher:
                         history.append(EditionManifest.model_validate_json(raw))
             history.sort(key=lambda m: (m.created_at, m.edition), reverse=True)
             raw_current = registry.read(CURRENT, head)
-            current = EditionManifest.model_validate_json(raw_current) if raw_current else None
+            if raw_current:
+                pointer = EditionPointer.model_validate_json(raw_current)
+                current = next((m for m in history if m.edition == pointer.edition), None)
+                if current is None:
+                    raise EditionError(f"{CURRENT} names {pointer.edition}, which has no manifest")
             taken |= {m.edition for m in history}
         refs = registry.refs()
         for name in [*refs.branches, *refs.tags]:
@@ -155,7 +159,7 @@ class EditionPublisher:
         registry = self._repos[REGISTRY]
         pointer = {edition_path(manifest.edition): body}
         if not held:
-            pointer[CURRENT] = body
+            pointer[CURRENT] = canonical_json(pointer_of(final, sha256_hex(body)))
         manifest_commit = registry.commit(
             add=pointer,
             delete=(),

@@ -63,6 +63,7 @@ class Services:
     catalog_dir: Path
     run_id: str
     now: Callable[[], datetime] = lambda: datetime.now(UTC)
+    limit: int | None = None  # a sampled run (rows per table); recorded in the run record, never published
     statuses: list[SourceStatus] = field(default_factory=lambda: [])
 
     def record(self, status: SourceStatus) -> None:
@@ -126,7 +127,8 @@ def existing_hashes(out_dir: Path, source_id: str) -> dict[str, str] | None:
 
 
 def build_connector(entry: SourceEntry, services: Services, known: Mapping[str, Any]) -> Connector:
-    return registry.build(entry.spec, ConnectorContext(http=services.http, staging=services.staging, known=known))
+    context = ConnectorContext(http=services.http, staging=services.staging, known=known)
+    return registry.build(entry.spec, context, limit=services.limit)
 
 
 class SourceProbe:
@@ -403,6 +405,23 @@ def outcome_of(statuses: list[SourceStatus]) -> Outcome:
     return Outcome.FAILED if len(bad) * 2 > len(statuses) else Outcome.DEGRADED
 
 
+SAMPLE_MARKER = ".sampled"
+
+
+def guard_sample(out_dir: Path, limit: int | None) -> None:
+    """A directory holds either a sample or the real thing, never both: a sampled source file must not be taken for a
+    full one by the next run, and CocoIndex would otherwise remember the sample as the last good data."""
+    marker = out_dir / SAMPLE_MARKER
+    if limit is None:
+        if marker.exists():
+            raise ChangedShapeError(f"{out_dir} holds a sampled run; use another directory for a full run")
+        return
+    if (out_dir / "state").exists() and not marker.exists():
+        raise ChangedShapeError(f"{out_dir} holds a full run; use a new directory for a sampled one")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    marker.write_text(f"{limit}\n")
+
+
 def run_extract(
     *,
     out_dir: Path,
@@ -411,6 +430,7 @@ def run_extract(
     http: HttpClient,
     staging: ObjectStore | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    limit: int | None = None,
     full_reprocess: bool = False,
 ) -> RunRecord:
     """Extract the named sources into `<out_dir>/source/<id>/`, write `<out_dir>/runs/<run>.json`, return the record."""
@@ -423,7 +443,9 @@ def run_extract(
         catalog_dir=catalog_dir,
         run_id=stamp,
         now=now,
+        limit=limit,
     )
+    guard_sample(out_dir, limit)
     probes = [SourceProbe(load_entry(catalog_dir, source_id), services) for source_id in source_ids]
 
     builder = coco.EnvironmentBuilder()
@@ -471,6 +493,7 @@ def run_extract(
             for s in services.statuses
         },
         statuses=tuple(services.statuses),
+        sampled=limit,
     )
     runs = out_dir / "runs"
     runs.mkdir(parents=True, exist_ok=True)

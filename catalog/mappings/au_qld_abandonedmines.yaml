@@ -6,6 +6,7 @@
 # format-1 file catalog/mappings/au_qld_mineopenings.yaml stays the compat oracle (SPEC-MODEL 9.1). Every other layer
 # adds new workings (feature_uid <namespace>:<ams_id or objectid>) or statements on layer-45 workings; none creates a site.
 format: 2
+harmoniser: features   # the harmoniser the ingest Job runs for the sources that use this mapping
 product: au_qld_abandonedmines
 mapping_version: 1
 jurisdiction: au-qld

@@ -1,0 +1,47 @@
+# The `minetl-ingest` Job on the owner's self-hosted runner (no metered minutes). The same entrypoint runs as a
+# Hugging Face Job once the token has job.write (scripts/minetl-bootstrap.sh); nothing here is specific to this runtime.
+# The only workflow in the repository: it does not run on pull requests or pushes (AGENTS.md rule 3).
+name: minetl-ingest
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Sample: rows a table, locally; publishes nothing. Empty for a full run."
+        required: false
+        default: ""
+      publish:
+        description: "Publish the edition (a full run only). 'no' runs everything but writes nothing."
+        required: false
+        default: "yes"
+  schedule:
+    - cron: "17 16 * * 0" # weekly, Sunday 16:17 UTC (Monday 02:17 in Brisbane)
+
+concurrency:
+  group: minetl-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: [self-hosted, macOS, ama]
+    timeout-minutes: 240
+    env:
+      WORK: ${{ runner.temp }}/minetl-home
+      HF_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: uv and mdbtools
+        run: |
+          export PATH="$HOME/.local/bin:$HOME/.local/mdbtools-env/bin:$PATH"
+          uv sync --frozen
+          command -v mdb-export >/dev/null || { echo "mdbtools is not installed on this runner (micromamba create -p ~/.local/mdbtools-env -c conda-forge mdbtools)"; exit 1; }
+      - name: ingest
+        run: |
+          export PATH="$HOME/.local/bin:$HOME/.local/mdbtools-env/bin:$PATH"
+          args=(--home "$WORK")
+          [ -n "${{ inputs.limit }}" ] && args+=(--limit "${{ inputs.limit }}")
+          [ "${{ inputs.publish }}" = "no" ] && args+=(--no-publish)
+          uv run minetl job ingest "${args[@]}"
+      - name: clean up
+        if: always()
+        run: rm -rf "$WORK"

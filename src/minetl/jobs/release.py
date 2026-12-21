@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from minetl.cards.generate import generate, table_source
-from minetl.cards.model import CardInputs, DatasetInfo, Status, TableInfo
+from minetl.cards.model import CARDS_VERSION, CardInputs, DatasetInfo, Status, TableInfo
 from minetl.core.editions import assemble_manifest, next_edition_id
 from minetl.core.errors import EditionError
 from minetl.core.ids import Urn
@@ -96,6 +96,7 @@ def release_edition(*, publisher: EditionPublisher, gate: RedistributeGate, requ
         ontology_version=request.ontology_version,
         code_version=request.code_version,
         policy_sha256=gate.policy_sha256,
+        cards_version=CARDS_VERSION,
         libraries=request.libraries,
         run=request.run,
         withheld=withheld,
