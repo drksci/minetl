@@ -74,6 +74,7 @@ class RunServices:
 
 
 SERVICES = coco.ContextKey[RunServices]("minetl_facet_services")
+DERIVED_LAYER = "derived"
 OUT_DIR = coco.ContextKey[Path]("minetl_facet_out")
 
 
@@ -88,6 +89,8 @@ def output_file(spec: FacetSpec, scope: Scope) -> str:
 
 def check_spec(spec: FacetSpec) -> None:
     """Executors exist; every binding is read by an executor and every `uses` is a binding."""
+    if spec.outputs.layer != DERIVED_LAYER:
+        raise FacetSpecError(f"{spec.facet_id}: outputs go to the {DERIVED_LAYER!r} layer, not {spec.outputs.layer!r}")
     names = {b.name for b in spec.inputs}
     used: set[str] = set()
     for ref in spec.executors:
@@ -307,7 +310,9 @@ async def run_facet(task: FacetTask, target: localfs.DirTarget) -> None:
     sha = hashlib.sha256(data).hexdigest()
     s.tables[spec.facet_id] = (table, sha)
     record(FacetState.OK, rows=table.num_rows, by_executor=by_executor, output_sha256=sha)
-    target.declare_file(filename=Path(output_file(spec, task.scope)), content=data, create_parent_dirs=True)
+    target.declare_file(
+        filename=Path(output_file(spec, task.scope)).relative_to(DERIVED_LAYER), content=data, create_parent_dirs=True
+    )
 
 
 @coco.fn
@@ -357,7 +362,7 @@ def run_facets(
 
     builder = coco.EnvironmentBuilder()
     builder.provide(SERVICES, services)
-    builder.provide(OUT_DIR, root)
+    builder.provide(OUT_DIR, root / DERIVED_LAYER)  # only this folder: the Job's other steps own the rest of the root
     # One CocoIndex app (state database) per facet and scope: a run of some facets, or of a scope, never sees the
     # others as deleted, and the dependency order is the order of this loop.
     for task in tasks:
