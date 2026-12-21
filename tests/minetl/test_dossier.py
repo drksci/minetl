@@ -396,7 +396,7 @@ def test_the_dossier_document_validates_and_leaves_out_experimental_readings() -
                                 "cites": ["urn:minetl:document:gsq/cr015690/1#p3"],
                             }
                         ],
-                    }  # fmt: skip
+                    }
                 ),
                 "tenure": pa.Table.from_pydict({"SITE_NO": [37000], "TENURE": ["ML 3845"]}),
             },
