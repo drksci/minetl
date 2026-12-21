@@ -89,6 +89,20 @@ def output_file(spec: FacetSpec, scope: Scope) -> str:
     return base if scope.site_ids is None else f"{spec.outputs.layer}/scopes/{scope.scope_id}/" + base.split("/", 1)[1]
 
 
+def _with_missing(specs: Mapping[str, FacetSpec], wanted: set[str], root: Path, scope: Scope) -> set[str]:
+    """`wanted`, and every dependency of what is chosen whose output for `scope` was never written: a run without
+    upstream still computes what nothing has computed yet."""
+    chosen = set(wanted)
+    todo = list(wanted)
+    while todo:
+        spec = specs[todo.pop()]
+        for dep in set(spec.depends_on) | {b.facet for b in spec.inputs if b.facet}:
+            if dep not in chosen and not (root / output_file(specs[dep], scope)).exists():
+                chosen.add(dep)
+                todo.append(dep)
+    return chosen
+
+
 def check_spec(spec: FacetSpec) -> None:
     """Executors exist; every binding is read by an executor and every `uses` is a binding."""
     if spec.outputs.layer != DERIVED_LAYER:
@@ -321,7 +335,8 @@ async def run_facet(task: FacetTask, target: localfs.DirTarget) -> None:
         )
 
     deps = [b.facet for b in spec.inputs if b.facet]
-    bad = [d for d in deps if s.statuses[d].state not in (FacetState.OK, FacetState.UNCHANGED)]
+    # A dependency not run here (`upstream=False`) is read as last written; one run here must have ended well.
+    bad = [d for d in deps if d in s.statuses and s.statuses[d].state not in (FacetState.OK, FacetState.UNCHANGED)]
     if bad:
         record(FacetState.SKIPPED, f"dependency {bad[0]} is {s.statuses[bad[0]].state.value}")
         raise FacetFailedError(f"skipped: dependency {bad[0]} did not end well")
@@ -374,11 +389,15 @@ def run_facets(
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     budget: Budget | None = None,
     full_reprocess: bool = False,
+    upstream: bool = True,
 ) -> FacetRunRecord:
     """Run `facet_ids` and what they depend on (None: every facet outside `REQUEST_GROUPS`) over `scope` into `root`;
     write a run record.
 
     The seam for the request core's `facet.run` handler: it passes the facets and the site ids of a request.
+    `upstream=False` runs only `facet_ids`, reading what they depend on as last written (a dependency never written
+    for this scope is still run): for a caller that runs the facets in order (the stages of `dossier.build`), so a
+    stage does not compute every earlier stage again.
     """
     started = now()
     load_builtin()
@@ -386,8 +405,10 @@ def run_facets(
     for spec in specs.values():
         check_spec(spec)
     scheduled = {k for k, s in specs.items() if s.group not in REQUEST_GROUPS}
-    chosen = with_dependencies(specs, facet_ids if facet_ids is not None else scheduled)
-    ordered = [s for s in order({k: v for k, v in specs.items() if k in chosen})]
+    wanted = facet_ids if facet_ids is not None else scheduled
+    closure = with_dependencies(specs, wanted)
+    chosen = closure if upstream else _with_missing(specs, set(wanted), root, scope)
+    ordered = [s for s in order({k: v for k, v in specs.items() if k in closure}) if s.facet_id in chosen]
     stamp = started.strftime("%Y-%m-%dt%H%M%Sz")
     services = RunServices(
         root=root, catalog_dir=catalog_dir, budget=budget, ai=ai, search=search, objects=objects, now=now

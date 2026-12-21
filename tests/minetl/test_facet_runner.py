@@ -159,6 +159,23 @@ def test_dependencies_run_first_and_flow_through(world: World) -> None:
     assert states(world.run()) == {"toy/upper": "ok", "toy/len": "ok"}
 
 
+def test_a_run_without_upstream_reads_its_dependencies_as_written(world: World) -> None:
+    world.facet("toy", "upper")
+    world.facet(
+        "toy",
+        "len",
+        inputs=[{"name": "upper", "facet": "toy/upper"}],
+        depends_on=["toy/upper"],
+        executors=[{"kind": "rule", "name": "t_len"}],
+        outputs={"table": "out", "key": ["site_id"], "columns": {"site_id": "string", "n": "int"}},
+    )
+    assert states(world.run({"toy/len"}, upstream=False)) == {"toy/upper": "ok", "toy/len": "ok"}, "never written: run"
+    CALLS.clear()
+    world.sites(["Vulcan"])  # the dependency is stale now, and is not run again
+    assert states(world.run({"toy/len"}, upstream=False)) == {"toy/len": "ok"}
+    assert CALLS == ["len"]
+
+
 def test_the_dag_is_ordered_and_a_cycle_or_unknown_dependency_fails(world: World) -> None:
     world.facet(
         "toy",
