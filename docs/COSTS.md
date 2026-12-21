@@ -36,6 +36,10 @@ provider's dashboard; nobody has yet.
 - **Source fetchers:** unchanged sources are skipped by content hash; no new scheduled Job without a reason
   written in its definition.
 - **Inferred values:** the funnel and cost per record are part of each facet's exit.
+- **Imagery markup (BACKLOG MK1 to MK8, not built):** open scenes and DEM read once per area and kept as
+  COGs; vision calls memoised by chip hash, model and prompt version, a coarse pass before any fine pass, the
+  `session` adapter for the trial and the `batch` adapter after; MK2 records cost per km². Mapbox imagery is
+  never an input (its terms forbid it), so it costs this stream nothing.
 
 ## Not done yet
 
