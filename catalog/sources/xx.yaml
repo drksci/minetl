@@ -344,21 +344,6 @@ xx_wdpa:
   verified_on: 2026-12-21
   note: Hazard/constraint overlay; terms forbid redistribution so link only.
   link_only: true
-xx_usgs_mrds:
-  title: "USGS Mineral Resources Data System (MRDS), world records"
-  publisher: US Geological Survey
-  country: XX
-  url: "https://mrdata.usgs.gov/mrds/"
-  kind: other
-  licence: Public domain (US Government work)
-  redistribute: yes
-  cadence: frozen (no longer updated)
-  language: en
-  role: primary
-  status: planned
-  verified: true
-  verified_on: 2026-12-21
-  note: "Worldwide ~300k records, mainly pre-2011; stated as discontinued by USGS. Not a US-federal primary for this run: listed for its non-US records only."
 xx_africageoportal:
   title: Africa GeoPortal (Esri ArcGIS Hub)
   publisher: Esri / African Development Bank and partners

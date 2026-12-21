@@ -1,0 +1,14 @@
+# The category a register gives a working or site under its country's law, kept apart from working_status
+# (the state the working is in). D165, approved 2026-12-21. First source: cz_cgs_dulni_dila (`kategorie_dila`);
+# crosswalk in catalog/mappings/cz_cgs_dulni_dila.yaml. Terms are never renamed or reused.
+name: legal_category
+label: Legal category
+description: The category a register gives a working or site under its country's law; not its physical state
+version: 1
+terms:
+  OPERATED_WORKING:              {label: Operated working, labels: {en: Operated working, cs: Důlní dílo provozované}, description: 'A working in use by an operator'}
+  ABANDONED_WORKING:             {label: Abandoned working, labels: {en: Abandoned working (successor liable), cs: Opuštěné důlní dílo}, description: 'Abandoned, with an operator, legal successor or the state liable for it'}
+  ABANDONED_EXPLORATION_WORKING: {label: Abandoned exploration working, labels: {en: Abandoned exploration working, cs: Opuštěné průzkumné důlní dílo}, description: 'Abandoned working made for exploration'}
+  OLD_WORKING:                   {label: Old working, labels: {en: Old working (no known owner), cs: Staré důlní dílo}, description: 'A working whose owner or legal successor does not exist or is not known'}
+  NOT_A_WORKING:                 {label: Not a working, labels: {en: Not a mine working, cs: Není důlní dílo}, description: 'Registered, then found not to be a mine working; kept, excluded from default views'}
+  UNDETERMINED:                  {label: Undetermined, labels: {en: Undetermined, cs: Neurčeno}, description: 'The register has not determined the category'}

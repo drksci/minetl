@@ -30,7 +30,7 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 | M-W | Conditions by weather | `minetl-weather` on the Palmer River and Irvinebank catchments |
 | M-D | Queensland-wide | linking and acquisition for every Queensland site; research by target |
 | M-E | Modelling level 1 | a wireframe for each exemplar |
-| M-F | Other states | catalogues and facets beyond Queensland |
+| M-F | Other states and countries | catalogues and facets beyond Queensland; the `planned` entries of `catalog/sources/` |
 
 ## M-A. First live increment
 
@@ -54,7 +54,10 @@ implementer and, after a semicolon, what the orchestrator must do beyond the usu
 | Item | Delivers, visibly | Depends on | Size | Who | Status | Acceptance |
 |---|---|---|---|---|---|---|
 | VF1 derived values and fill rates (first facets by `rule`) | a fill-rate chart on the card | M-A | M | Sonnet 5.5; Opus reviews rules | designed | rules versioned and tested; no source value overwritten |
-| Slice 2 `au_sa_mindep` (wfs); slice 3 `au_nt_modat` (csv_zip) | each no longer "not yet migrated" | M-A | M, S | Sonnet 5.5 | designed | live equals imported, or the difference explained |
+| Slice 2 `au_sa_mindep` (wfs) | no longer "not yet migrated" | M-A | M | Sonnet 5.5 | designed | live equals imported, or the difference explained |
+| **S3 US** `us_usgs_usmin`, USGS mine features from historical topographic maps (`catalog/sources/us.yaml`; [research/global-sources.md](research/global-sources.md); D165): a `sciencebase` connector (one module) fetching the consolidated release, pinned by hash through D83's ladder; the proposed `working_type` terms and feature `geometry`, `feature_name`, `observed_on` moved from `catalog/ontology/proposed/global-sources.yaml` into the ontology with a version bump; content-hash feature ids (schema fit F3) | **US features in `minetl-sources`**: about 600,000 points and polygons, with a card and a by-type chart | slice 2 | M | Sonnet 5.5; Opus reviews the id rule and the term proposals | designed | rows equal the release's 597,612, or the difference explained; every `Ftr_Type` value has a term (a new value is reported as drift, never dropped); polygons kept as geometry; a second run gives the same ids; card says CC0 and credits USGS |
+| **S4 CZ** `cz_cgs_dulni_dila`, Czech Geological Survey mine workings (`catalog/sources/cz.yaml`; D165): the `arcgis` connector of S1.2a reused; EPSG:5514 to WGS 84 by `pyproj` with the national grid; names kept in Czech with `lang: cs` and a folded form; `legal_category` (vocabulary live), `opening_profile`, `end_of_operation`, `elevation_m`, `length_m` on features; commodity crosswalk from the Czech register names | **Czech workings in `minetl-sources`**, names with their diacritics, and the first card with a non-English source | S1.2a, slice 2 | M | Sonnet 5.5; Opus reviews the CRS check and the glosses | designed | rows equal the service's count (30,966 on 2026-12-21); the axis check (`y_sour = -x`, `x_sour = -y`) passes or quarantines; a sample of 20 transformed points within 1 m of ČÚZK's own transformation [U: reference service to pick]; every `druh_dila`, `kategorie_dila`, `surovina` value mapped; legal category and working status both present; a Czech-reading reviewer signs off the glosses; card attribution "(CC BY 4.0) Czech Geological Survey" with the changes stated |
+| Slice 3 `au_nt_modat` (csv_zip) | no longer "not yet migrated" | slice 2 | S | Sonnet 5.5 | designed | live equals imported, or the difference explained |
 | Slice 4 `au_qld_mineopenings` (arcgis_gappy), RD1 part | openings by `minocc_id` in the report | slice 3 | M | Sonnet 5.5; Opus reviews linking | designed | fixture: 9 and 14 openings |
 | Slice 5 `au_qld_am` (hub_staged from `minetl-ops/staged/`), the public originals bucket, RD1 layers | originals public; new layers in the report | slice 4 | L | Sonnet 5.5 | designed | staged files copied by hash from `ama-evidence`, which is left in place; layer counts of the fixture |
 | Slices 6 and 7: the remaining Queensland sources (the MINOCC database moved to slice 1, D163); cross-layer identity | Great Southern's nine openings counted once | slice 5 | L | Sonnet 5.5; Opus reviews identity | designed | the fixture's physical-opening counts |
@@ -83,6 +86,11 @@ the rest follow the first public edition.
 | GEO1 a `gis` facet attributing each site to administrative geography from open government boundaries (state, local government area, locality, mining district where published), `derived`, with the boundary edition | columns any consumer can group by | M-B | M | Sonnet 5.5; Opus reads the boundary licences | designed | a site on a boundary is deterministic; licences recorded per boundary source |
 | OD1 on-demand enrichment requests (DELIVERY.md section 9): `POST /requests` with dry-run estimate, idempotent request URNs, per-consumer tokens and monthly budgets, the request file in `minetl-ops/requests/`, a Job run per request, status and server-sent progress, results only through a published edition | a request for one exemplar's workings facet runs and the value appears in the next edition for every reader | EN1, SC1, DL1; DS3 for R2 and R3 | M | Sonnet 5.5; Opus reviews budgets, auth and the gate path | designed | the same request twice costs once; a request over budget is refused with the figure; nothing unpublished is returned; a failed eval ends `partial` with the reason |
 | DL7 a query engine (the registry in D1) and a generic MCP server at `/dossier/minetl/mcp`, after a spike on rows read per query and the load path | generic tools: search, filter, aggregate, nearby, site detail | DL3; only when stope is approved for build | M | Sonnet 5.5; Opus judges the spike | designed | within D1's free rows-read budget for the stope eval set, or not built |
+
+**S3 US and S4 CZ** (D165) come right after slice 2, before the Australian slice 3; the Australian slices keep
+their numbers because DELEGATION and SPEC-PIPELINE cite them. Their runners-up (`us_usgs_mrds`,
+`cz_cgs_poddolovana_uzemi`, `cz_cgs_loziska`, `cz_cgs_ulozna_mista`) are catalogued `planned` with no slice;
+MRDS is proposed next after S4.
 
 ## After M-B: AMA code removal
 
@@ -198,3 +206,4 @@ repositories are left in place. Still open:
 | Own URN scheme and permalinks | D158 | IDENTIFIERS.md | MT0, S1.3, S1.6 | the Hub's Croissant `@id` not read |
 | A WFS or similar over the data; Mapbox Interlaken | D159 | architecture 11.1 | API1, API2 | range reads of Hub files by GDAL unverified; Interlaken not adopted, its post-beta price and data terms unknown |
 | Cards with build, version, changelog, visuals | D156 | architecture 12 | S1.3, S1.6 | Mermaid on Hub cards and generated Croissant unverified |
+| A US and a European source, to test the schemas and ontology on other regions | D165 | [research/global-sources.md](research/global-sources.md) | S3 US, S4 CZ | consolidated USMIN fields unread (ScienceBase down); Czech glosses unreviewed |

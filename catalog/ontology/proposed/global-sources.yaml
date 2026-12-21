@@ -1,0 +1,157 @@
+# PROPOSALS ONLY. Nothing here is part of the ontology until a slice (S3, S4) moves a term into its vocabulary
+# file in catalog/ontology/ with a version bump. The loaders read catalog/ontology/*.yaml only, not this folder.
+#
+# Source: the mapping stubs catalog/mappings/us_usgs_usmin.yaml and cz_cgs_dulni_dila.yaml, and
+# docs/research/global-sources.md ("Schema fit"). Each proposal names the source values that need it and how
+# many rows carry them, so its weight is visible.
+#
+# Labels: every proposed term carries `labels` by BCP 47 language tag. English is required; the publisher's
+# language is added where a source uses the term. The code stays language-neutral (SPEC-INGEST 6.5).
+proposal: global-sources
+date: 2026-12-21
+status: proposed
+
+# ---------------------------------------------------------------------------------------------------------
+# 1. New terms in existing vocabularies
+# ---------------------------------------------------------------------------------------------------------
+add_terms:
+  working_type:   # catalog/ontology/working_type.yaml, version 2 -> 3
+    PROSPECT_PIT:
+      labels: {en: Prospect pit}
+      description: A small pit dug to test ground for mineralisation; not worked for production
+      group: SURFACE_WORKINGS
+      realm: SURFACE   # not EXPLORATION: that realm is drillholes
+      broader: PIT
+      sources: {us_usgs_usmin: "Prospect Pit (215,748 WFS points)"}
+    SHALLOW_SHAFT:
+      labels: {en: Shallow shaft, cs: Šachtice}
+      description: A small, shallow shaft sunk by hand, usually for exploration, without hoisting plant
+      group: UNDERGROUND_ACCESS
+      realm: UNDERGROUND
+      broader: SHAFT
+      sources: {cz_cgs_dulni_dila: "Šachtice (1,589)"}
+    PINGE:
+      labels: {en: Pinge (collapse depression), cs: Pinka, de: Pinge}
+      description: A surface depression over an old collapsed shaft or shallow working; a mark of medieval and early-modern mining in central Europe
+      group: SURFACE_WORKINGS
+      realm: SURFACE
+      related: [SUBSIDENCE]
+      sources: {cz_cgs_dulni_dila: "Pinka (232)"}
+    MINE_UNSPECIFIED:
+      labels: {en: Mine (type not stated)}
+      description: A mine recorded as a point without its working type, such as the crossed-picks symbol of a topographic map
+      group: OTHER
+      realm: OTHER
+      sources: {us_usgs_usmin: "Mine, Coal Mine, Silica Mine, Uranium Mine"}
+    DISTURBED_GROUND:
+      labels: {en: Disturbed ground}
+      description: Ground disturbed by mining or quarrying, shown as an area without a stated working type
+      group: SURFACE_WORKINGS
+      realm: SURFACE
+      sources: {us_usgs_usmin: "Disturbed Surface"}
+    STRIP_MINE:
+      labels: {en: Strip mine}
+      description: Surface mining by removing overburden in long strips, chiefly for coal
+      group: SURFACE_WORKINGS
+      realm: SURFACE
+      broader: OPEN_CUT
+      sources: {us_usgs_usmin: "Strip Mine (2,637)"}
+    HYDRAULIC_WORKINGS:
+      labels: {en: Hydraulic workings}
+      description: Placer ground worked by high-pressure water (hydraulicking, sluicing of banks)
+      group: SURFACE_WORKINGS
+      realm: SURFACE
+      broader: ALLUVIAL
+      sources: {us_usgs_usmin: "Hydraulic Mine"}
+    EVAPORATION_POND:
+      labels: {en: Evaporation pond}
+      description: A pond where brine or process water is evaporated, including salt pans
+      group: SURFACE_INFRASTRUCTURE
+      realm: SURFACE
+      sources: {us_usgs_usmin: "Evaporation Pond, Salt Evaporator"}
+    SLAG:
+      labels: {en: Slag heap}
+      description: Waste from smelting, as opposed to mine waste (DUMP) or mill waste (TAILINGS)
+      group: SURFACE_WORKINGS
+      realm: SURFACE
+      sources: {us_usgs_usmin: "Slag Pile"}
+    DREDGE_TAILINGS:
+      labels: {en: Dredge tailings}
+      description: Gravel ridges left by bucket-line dredging of placer ground
+      group: SURFACE_WORKINGS
+      realm: SURFACE
+      broader: TAILINGS
+      sources: {us_usgs_usmin: "Tailings - Dredge"}
+    TIPPLE:
+      labels: {en: Tipple}
+      description: A structure where coal is screened and loaded into rail cars
+      group: SURFACE_INFRASTRUCTURE
+      realm: INFRASTRUCTURE
+      broader: FACILITY
+      sources: {us_usgs_usmin: "Tipple (no rows in the WFS version; in the domain)"}
+    UNDERMINED_AREA:
+      labels: {en: Undermined area, cs: Poddolované území, de: Altbergbaugebiet}
+      description: An area under which mining took place, recorded as a polygon; a hazard and planning layer, not a single working
+      group: OTHER
+      realm: UNDERGROUND
+      sources: {cz_cgs_poddolovana_uzemi: "every row (5,674 polygons)"}
+  working_status:   # catalog/ontology/working_status.yaml
+    _note: "no new terms: ACTIVE, INACTIVE, ABANDONED, UNKNOWN, OTHER cover both sources once legal category is separate (below)"
+  commodity:   # catalog/ontology/commodity.yaml
+    POLYMETALLIC: {labels: {en: Polymetallic ore, cs: Polymetalické rudy}, description: "Mixed base-metal ore (Pb, Zn, Cu, Ag) recorded without the metals separated", category: metallic, group: BASE, sources: {cz_cgs_dulni_dila: 3636}}
+    PYRITE:       {labels: {en: Pyrite, cs: Pyrit}, description: "Pyrite mined for sulphur or sulphuric acid", category: industrial, group: INDUSTRIAL, sources: {cz_cgs_dulni_dila: 101}}
+    CALICHE:      {labels: {en: Caliche}, description: "Calcrete dug for road base", category: industrial, group: CONSTRUCTION, sources: {us_usgs_usmin: "Caliche Pit"}}
+    SCORIA:       {labels: {en: Scoria and cinders}, description: "Volcanic scoria dug for aggregate", category: industrial, group: CONSTRUCTION, sources: {us_usgs_usmin: "Cinder Pit, Scoria Pit"}}
+    PUMICE:       {labels: {en: Pumice}, category: industrial, group: INDUSTRIAL, sources: {us_usgs_usmin: "Quarry - Pumice"}}
+    MARL:         {labels: {en: Marl}, description: "Calcareous clay dug as fertiliser or for cement", category: industrial, group: CONSTRUCTION, sources: {us_usgs_usmin: "Marl Pit"}}
+    SHELL:        {labels: {en: Shell}, description: "Shell beds dug for lime or road base", category: industrial, group: CONSTRUCTION, sources: {us_usgs_usmin: "Shell Pit"}}
+  place_kind:   # catalog/ontology/place_kind.yaml
+    CADASTRAL_AREA: {labels: {en: Cadastral territory, cs: Katastrální území}, description: "A land-registry unit below the municipality", sources: {cz_cgs_dulni_dila: katastr_cislo}}
+    COUNTY:         {labels: {en: County}, description: "US county and equivalents", sources: {us_usgs_usmin: County}}
+    DISTRICT:       {labels: {en: District, cs: Okres}, description: "A second-level administrative unit below admin1", sources: {cz_cgs_dulni_dila: okres_nazev}}
+    _note: "place_kind has COUNTRY, MINING_FIELD, MINING_DISTRICT, MAP_SHEET, DRAINAGE, PROGRAM_SITE, OTHER: no administrative level below the country. Admin levels are proposed here; SPEC-INGEST 6.3 prefers geoBoundaries ids for them" 
+
+# ---------------------------------------------------------------------------------------------------------
+# 2. New vocabularies
+# ---------------------------------------------------------------------------------------------------------
+new_vocabularies:
+  # legal_category: approved and live as catalog/ontology/legal_category.yaml (D165)
+  opening_profile:
+    label: Opening profile
+    description: Cross-section shape of a shaft or adit at its collar or portal
+    terms:
+      CIRCULAR:    {labels: {en: Circular, cs: Kruhový}}
+      RECTANGULAR: {labels: {en: Rectangular, cs: Obdélníkový}}
+      SQUARE:      {labels: {en: Square, cs: Čtvercový}}
+      OVAL:        {labels: {en: Oval, cs: Oválný}}
+      OTHER:       {labels: {en: Other, cs: Jiný}}
+      UNKNOWN:     {labels: {en: Unknown, cs: Nezjištěný}}
+  coal_rank:
+    label: Coal rank
+    description: Rank of coal where a source distinguishes it; a qualifier on the COAL commodity, not a new commodity
+    terms:
+      BLACK:   {labels: {en: Black (hard) coal, cs: Uhlí černé}}
+      BROWN:   {labels: {en: Brown coal, cs: Uhlí hnědé}}
+      LIGNITE: {labels: {en: Lignite, cs: Lignit}}
+
+# ---------------------------------------------------------------------------------------------------------
+# 3. New attributes (catalog/ontology/attributes.yaml, entity feature unless stated)
+# ---------------------------------------------------------------------------------------------------------
+add_attributes:
+  - {id: feature_name, entity: feature, type: name, note: "features have no name attribute today; both sources name features (USMIN 'Ftr_Name', ČGS 'nazev_dila' on every row)"}
+  - {id: name_folded, entity: [site, feature], type: text, role: meta, note: "the name folded for matching (Unicode NFKD, marks removed, case-folded); the original is kept in name. Schema fit F2"}
+  - {id: legal_category, entity: feature, type: term, vocabulary: legal_category, note: "the vocabulary is live (D165); the attribute lands with S4"}
+  - {id: opening_profile, entity: feature, type: term, vocabulary: opening_profile}
+  - {id: opening_dimensions, entity: feature, type: text, note: "as written, with parsed width and length in metres beside it when the unit is known"}
+  - {id: length_m, entity: feature, type: number, unit: m, note: "exists for sites only; adits and inclines need it on features"}
+  - {id: extent_m, entity: feature, type: number, unit: m, note: "a size whose axis the source does not say"}
+  - {id: elevation_m, entity: feature, type: number, unit: m, note: "collar elevation with its vertical datum in coord_crs_src's companion field vertical_crs"}
+  - {id: azimuth_deg, entity: feature, type: number, unit: deg}
+  - {id: end_of_operation, entity: [site, feature], type: time, note: "a period with bounds and precision (SPEC-INGEST 6.3 time type); mining_era derived from it"}
+  - {id: observed_on, entity: feature, type: time, note: "when a source saw the feature (a map date, a notification year), with the document it was seen in"}
+  - {id: within_area, entity: feature, type: ref, note: "a publisher's link from a working to an area feature (undermined area); a feature-to-feature relation"}
+  - {id: document_refs, entity: [site, feature], type: refs, note: "publisher archive keys (Geofond signatures); the index discovery facets follow"}
+  - {id: geometry, entity: feature, type: geometry, note: "points, lines and polygons; position stays the representative point. Schema fit F5"}
+  - {id: external_ref, entity: [site, feature], type: text, note: "a publisher's second identifier (notification number)"}
+  - {id: record_modified, entity: [site, feature], type: date, role: meta}
+  - {id: vertical_crs, entity: [site, feature], type: text, role: meta}

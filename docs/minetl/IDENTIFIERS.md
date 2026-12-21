@@ -12,7 +12,10 @@ urn:minetl:<kind>:<id>[@<edition>]
 
 - `<kind>` is a singular noun from the table below.
 - `<id>` is hierarchical: lower-case segments of `[a-z0-9-]`, joined by `/`, most general first.
-  A segment is never empty and never starts or ends with `-`.
+  A segment is never empty and never starts or ends with `-`. Ids are ASCII in every country: a
+  segment taken from a publisher's text (a Czech or French name) is folded first (Unicode NFKD,
+  combining marks removed, lower case), so `Důlní díla` gives `dulni-dila`. The original text is
+  kept in the data, never in the id.
 - **One exception to the grammar:** an edition id, `<yyyy-mm-dd>.<n>`, contains one `.`. It may
   appear as the id of an `edition`, as the last segment of a `run` id, and after `@`. Nowhere else
   is `.` allowed, and `:` never appears inside an id.
@@ -22,7 +25,7 @@ urn:minetl:<kind>:<id>[@<edition>]
 | Kind | Id | Example |
 |---|---|---|
 | `dataset` | the repository's noun; `registry` for the front door | `urn:minetl:dataset:registry`, `urn:minetl:dataset:sources` |
-| `source` | `<country>/<region>/<dataset>` | `urn:minetl:source:au/qld/minocc` |
+| `source` | `<country>/<scope>/<dataset>` | `urn:minetl:source:au/qld/minocc`, `urn:minetl:source:us/usgs/usmin`, `urn:minetl:source:cz/cgs/dulni-dila` |
 | `table` | `<dataset>/<path to the table>` | `urn:minetl:table:registry/sites`, `urn:minetl:table:sources/au/qld/minocc/harmonised` |
 | `edition` | `<date>.<n>`, n from 1 within the day | `urn:minetl:edition:2026-12-21.1` |
 | `facet` | `<group>/<facet id>` | `urn:minetl:facet:workings/workings-from-documents` |
@@ -59,8 +62,13 @@ one vocabulary give the same URN.
 
 **What the catalogue may contain**, checked when it loads:
 
-- A source machine id has at least three parts separated by `_` (`<country>_<region>_<dataset>`). An
-  id with fewer is rejected. A national source uses the region part its id already has.
+- A source machine id has at least three parts separated by `_` (`<country>_<scope>_<dataset>`). An
+  id with fewer is rejected. `<country>` is the publisher's ISO 3166-1 alpha-2 code, lower case
+  (`xx` for a multinational publisher). `<scope>` is the ISO 3166-2 subdivision suffix for a
+  subnational publisher (`au_qld_…`, `us_co_…`); for a national publisher it is the agency's short
+  name (`us_usgs_…`, `cz_cgs_…`), because several national agencies of one country publish; the
+  Australian national ids keep `nat`. A source's country is its publisher's, not its rows': each
+  row carries its own `country` and `admin1` (USGS MRDS has rows in 167 countries).
 - A machine id of a kind mapped by rule (source, vocabulary, facet) contains no `-`. One that does is
   rejected, because the reverse rule could not tell it from `_`.
 - Machine ids are otherwise unchanged: nothing is migrated.
@@ -88,7 +96,7 @@ should be flat, SEO'd slugs, e.g. https://drksci.com/dossier/minetl/australia-ql
 
 1. **One function mints every slug** from a URN (`slug(urn)`), and the page, the cards, the sitemap
    and every link call it. No slug is written by hand or stored in a second place.
-2. **Forms by kind.** A source is `<country>-<region>-<dataset>`, with the country as its English
+2. **Forms by kind.** A source is `<country>-<scope>-<dataset>`, with the country as its English
    short name and no kind word, because sources are what people search for. Every other kind leads
    with its kind word: `dataset-<repo>`, `table-<name>`, `ontology-<vocabulary>`,
    `ontology-<vocabulary>-<term>`, `edition-<id>`, `site-<id>`, `facet-<name>`, `check-<name>`.

@@ -1,0 +1,147 @@
+# minetl source catalogue for Czechia (catalog/sources/<iso2>.yaml). Field meanings and why these files
+# are not in catalog/sources/: see the header of us.yaml.
+#
+# Publisher: Česká geologická služba (ČGS, Czech Geological Survey), which holds the former Geofond registers.
+# The mine-workings record defines its scope by Act No. 61/1988 Coll. (mining activity): workings that reach
+# the surface or open a reserved deposit [R, INSPIRE metadata record]. Every layer below is an ArcGIS MapServer at mapy.geology.cz with Query
+# enabled, maxRecordCount 2000, native CRS S-JTSK / Krovak East North (EPSG:5514); the same layers are
+# published as WFS 2.0 (`.../MapServer/WFSServer`), whose capabilities carry the licence. [T 2026-12-21]
+# Host note: www.geology.cz and micka.geology.cz reset the connection from here on 2026-12-21;
+# mapy.geology.cz and cgs.gov.cz answered plain requests.
+cz_cgs_dulni_dila:
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  language: cs
+  slice: S4
+  role: primary
+  entity: feature
+  title: Důlní díla (register of mine workings reaching the surface)
+  title_en: Mine workings (old, abandoned and operated mine workings with an opening to the surface)
+  publisher: Česká geologická služba (Czech Geological Survey)
+  country: CZ
+  admin1: null                        # national; `kraj_nazev` names the region (kraj), mapped to CZ-xx by name
+  kind: arcgis
+  url: https://mapy.geology.cz/arcgis/rest/services/Dulni_Dila/dulni_dila/MapServer/0
+  alternate_distributions:
+    - {what: "WFS 2.0, feature type dulni_dila:Důlní_díla, DefaultCRS EPSG:5514", url: "https://mapy.geology.cz/arcgis/services/Dulni_Dila/dulni_dila/MapServer/WFSServer"}
+    - {what: "INSPIRE metadata record 'Inventory of mine workings' (VDC-DD-SDE-WFS)", url: "https://metadata.europe-geology.eu/record/basic/660ea6db-0cc8-4411-95a9-54460a010852"}
+  native_id: id_dd
+  page_size: 2000
+  crs: EPSG:5514
+  records: "30,966 points, 25 attributes [T 2026-12-21]"
+  cadence: weekly                     # field `datum_zmen` (date of change) is filled on 16,630 rows; the register is maintained continuously [R]
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "(CC BY 4.0) Czech Geological Survey"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "WFS capabilities: AccessConstraints 'CC BY 4.0', Fees 'Žádné' (none). ČGS copyright page, 'INSPIRE dataset licence': 'All datasets are available for download under the Creative Commons BY Attribution 4.0 International license ... (CC BY 4.0) Czech Geological Survey. If you distribute adapted material, you must also indicate how you modified the material.' The same page says website material needs written permission; that applies to the web pages, not the datasets."
+  licence_statement_url: https://cgs.gov.cz/en/copyright
+  licence_checked: 2026-12-21
+  licence_conditions: [attribution, indicate-changes]
+  access: plain
+  mapping: catalog/mappings/cz_cgs_dulni_dila.yaml
+  notes: "The layer 'Oznámená důlní díla' (3,184, Dulni_Dila/Oznamena_dulni_dila) is the subset with a notification number (`id_sdd` filled on exactly 3,184 rows here) and is not catalogued separately. The same 30,966 rows are republished in Popularizace/pozustatky_po_tezbe layer 1."
+
+cz_cgs_poddolovana_uzemi:
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  language: cs
+  slice: null                          # proposed as part of S4 or right after it: it is the site-level layer the workings join to
+  role: primary
+  entity: feature
+  title: Poddolovaná území (undermined areas)
+  title_en: Undermined areas (areas affected by past underground mining or prospecting)
+  publisher: Česká geologická služba (Czech Geological Survey)
+  country: CZ
+  admin1: null
+  kind: arcgis
+  url: https://mapy.geology.cz/arcgis/rest/services/Dulni_Dila/poddolovana_uzemi/MapServer/1
+  alternate_distributions:
+    - {what: "WFS 2.0, poddolovana_uzemi:Poddolovaná_území", url: "https://mapy.geology.cz/arcgis/services/Dulni_Dila/poddolovana_uzemi/MapServer/WFSServer"}
+  native_id: id_sur_pod
+  page_size: 2000
+  crs: EPSG:5514
+  records: "5,674 polygons, 16 attributes [T 2026-12-21]"
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "(CC BY 4.0) Czech Geological Survey"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "WFS capabilities: AccessConstraints 'CC BY 4.0'. ČGS copyright page, INSPIRE dataset licence (as cz_cgs_dulni_dila)."
+  licence_statement_url: https://cgs.gov.cz/en/copyright
+  licence_checked: 2026-12-21
+  licence_conditions: [attribution, indicate-changes]
+  access: plain
+  notes: "20,526 of 30,966 mine workings carry `cis_podd_uzemi`, the number of the undermined area they lie in: a publisher join from feature to area. Fields: stari (age class), projevy (surface expression: dumps, open shafts, sinkholes), presnost (precision), verohodno (reliability), rozsah (isolated or system)."
+
+cz_cgs_loziska:
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  language: cs
+  slice: null
+  role: primary
+  entity: site
+  title: Ložiska a zdroje (register of mineral deposits and resources)
+  title_en: Mineral deposits and prognostic resources
+  publisher: Česká geologická služba (Czech Geological Survey)
+  country: CZ
+  admin1: null
+  kind: arcgis
+  url: https://mapy.geology.cz/arcgis/rest/services/Suroviny/loziska_zdroje/MapServer/0
+  alternate_distributions:
+    - {what: "WFS 2.0, loziska_zdroje:Ložiska_a_zdroje", url: "https://mapy.geology.cz/arcgis/services/Suroviny/loziska_zdroje/MapServer/WFSServer"}
+  native_id: cis_loz
+  page_size: 2000
+  crs: EPSG:5514
+  records: "2,592 polygons, 10 attributes [T 2026-12-21]"
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "(CC BY 4.0) Czech Geological Survey"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "WFS capabilities: AccessConstraints 'CC BY 4.0'. ČGS copyright page, INSPIRE dataset licence."
+  licence_statement_url: https://cgs.gov.cz/en/copyright
+  licence_checked: 2026-12-21
+  licence_conditions: [attribution, indicate-changes]
+  access: plain
+  notes: "Fields include `tezba` (mining: not yet mined 843, former surface 612, current surface 563, former underground 259, ... ) which joins status and method in one value, and `organizace`/`ico`, the operator and its company number (a company, not a person). Only 2,592 deposits: the register of reserved deposits, not every occurrence."
+
+cz_cgs_ulozna_mista:
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  language: cs
+  slice: null
+  role: primary
+  entity: feature
+  title: Úložná místa těžebního odpadu (mining waste deposition sites, IUM)
+  title_en: Mining waste sites (dumps, heaps, tailings ponds)
+  publisher: Česká geologická služba (Czech Geological Survey)
+  country: CZ
+  admin1: null
+  kind: arcgis
+  url: https://mapy.geology.cz/arcgis/rest/services/Odpady/IUM/MapServer/0
+  alternate_distributions:
+    - {what: "WFS 2.0, IUM:Úložné_místo and IUM:Odběrný_bod (1,352 sampling points)", url: "https://mapy.geology.cz/arcgis/services/Odpady/IUM/MapServer/WFSServer"}
+  native_id: id_rum
+  page_size: 2000
+  crs: EPSG:5514
+  records: "7,226 points, about 70 attributes [T 2026-12-21]"
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "(CC BY 4.0) Czech Geological Survey"
+  redistribute: true
+  licence_evidence: inferred
+  licence_statement: "This layer's WFS capabilities leave AccessConstraints empty. ČGS's copyright page releases 'all datasets' under CC BY 4.0. Confirm before S-slice."
+  licence_statement_url: https://cgs.gov.cz/en/copyright
+  licence_checked: 2026-12-21
+  licence_conditions: [attribution, indicate-changes]
+  access: plain
+  notes: "Heap volume, height and area, reclamation (rekult, rekult_rok), environmental risk scores, `provozovatel` (operator) and `res_ico`. `druh` is coded (ODV 5,190, VYS 1,238, HAL 362, ...): the code list must be read before mapping."
