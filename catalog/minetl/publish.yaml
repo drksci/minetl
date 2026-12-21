@@ -1,5 +1,16 @@
 # Ids of what minetl publishes (docs/minetl/ARCHITECTURE.md section 3). Later slices add jobs and tables.
+# Read by minetl.publish.config; no repository id is written in code.
 schema_version: 1
+# dataset name (the id of a `dataset` URN) -> Hub dataset repository. Every one is public (D107, D153).
 datasets:
   registry: drksci/minetl
   sources: drksci/minetl-sources
+# Private operational bucket (state, lease, caches, run records, staged inputs). Not a dataset.
+ops_bucket: drksci/minetl-ops
+# The scheduled Job that publishes editions (built in S1.5).
+job: minetl-ingest
+# What a dataset is, for its card and for the status manifest: raw or materialised (D149).
+kinds:
+  registry: materialised
+  sources: raw
+# There is no licence override list: the gate reads `redistribute` only (D109 withdrew D93's overrides).
