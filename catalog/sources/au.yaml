@@ -267,6 +267,8 @@ au_tas_minocc:
   kind: arcgis
   url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0
   options: {page_size: 2000, order_by: GID}
+  admission:
+    repeated_native_ids_reason: "8,301 rows for 8,298 deposits (found 2026-12-22): deposits 16343, 16363 and 16389 are listed once for each of two deposit types (Construction and Hardrock - Industrial), with the same name and status; kept as published, the registry holds one site for the key"
   native_id: DEPOSIT_ID
   buckets: 4
   crs: EPSG:4283  # asked of the server: it holds MGA55 (EPSG:28355); the country box check needs degrees
