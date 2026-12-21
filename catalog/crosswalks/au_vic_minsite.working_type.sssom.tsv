@@ -1,0 +1,19 @@
+# curie_map:
+#   vicmm: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_vic_minsite.working_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_vic_minsite.working_type.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: VIC MINSITE miningmeth (one word per ';'-separated part)
+# object_source: amaterm:working_type
+# comment: "Each word of the mining-method list is a working type present at the site. 'Dredging' and 'Sluicing' name methods whose working is not one of the ontology's terms exactly; Sluicing reads as SLUICE. The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of working_type (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+vicmm:shaft	Shaft	skos:exactMatch	amaterm:working_type/shaft	SHAFT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=8750 with the flag
+vicmm:open-cut	Open cut	skos:exactMatch	amaterm:working_type/open_cut	OPEN_CUT	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+vicmm:adit	Adit	skos:exactMatch	amaterm:working_type/adit	ADIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+vicmm:sluicing	Sluicing	skos:closeMatch	amaterm:working_type/sluice	SLUICE	semapv:ManualMappingCuration	0.80	minetl:au-sites	
+vicmm:decline	Decline	skos:exactMatch	amaterm:working_type/decline	DECLINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+vicmm:in-situ-mining-or-leaching	In situ mining or leaching	sssom:NoTermFound	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:au-sites	a method, not a working

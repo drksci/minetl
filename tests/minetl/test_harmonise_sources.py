@@ -1,4 +1,4 @@
-"""The two interpreters on small tables: what each value becomes and where it says it came from."""
+"""The interpreter on small tables of both MINOCC distributions: what each value becomes and its provenance."""
 
 # pyright: basic
 from __future__ import annotations
@@ -21,18 +21,17 @@ from harmonise_fixtures import (
 
 from minetl.core.arrow import parquet_bytes
 from minetl.sources.crosswalk import Vocabularies
-from minetl.sources.harmonise import Result, harmonise_database, harmonise_service
+from minetl.sources.harmonise import Result, harmonise
 
 VOCABS = Vocabularies(CATALOG)
 Rows = list[dict[str, Any]]
 
 
 def service(rows: Rows) -> Result:
-    return harmonise_service(
-        service_table(rows),
+    return harmonise(
+        {"data": service_table(rows)},
         service_mapping(),
         source_id="au_qld_minocc",
-        native_id="site_no",
         retrieved_at=RETRIEVED,
         vocabs=VOCABS,
     )
@@ -40,7 +39,7 @@ def service(rows: Rows) -> Result:
 
 def database(location: Rows, **others: Rows) -> Result:
     mapping = database_mapping()
-    return harmonise_database(
+    return harmonise(
         database_tables(mapping, location, **others),
         mapping,
         source_id="au_qld_minocc_db",
@@ -55,26 +54,28 @@ def of(result: Result, attribute: str) -> list[dict[str, Any]]:
 
 def test_service_statement_carries_its_provenance() -> None:
     st = of(service([service_row(37000)]), "name")[0]
-    assert (st["site_key"], st["v_text"], st["source_id"], st["source_table"], st["source_row"]) == (
-        "37000", "MINE 37000", "au_qld_minocc", "data", 0
+    assert (st["site_namespace"], st["site_key"], st["v_text"], st["source_id"], st["source_table"]) == (
+        "au_qld_minocc", "37000", "MINE 37000", "au_qld_minocc", "data"
     )  # fmt: skip
-    assert (st["origin"], st["confidence"], st["basis"], st["mapping_version"]) == (
+    assert (st["source_row"], st["origin"], st["confidence"], st["basis"], st["mapping_version"]) == (
+        0,
         "source",
         1.0,
         "column occur_name",
-        1,
+        2,
     )
     assert st["retrieved_at"].isoformat() == "2026-12-21T09:00:00+00:00"
 
 
-def test_service_status_goes_through_the_mapping_to_site_status() -> None:
+def test_service_status_goes_through_the_crosswalk_to_site_status_and_kind() -> None:
     result = service(
         [service_row(1), service_row(2, mine_status="MINERAL OCCURRENCE"), service_row(3, mine_status="PROSPECTING")]
     )
     got = {r["site_key"]: (r["v_term_vocab"], r["v_term_code"], r["confidence"]) for r in of(result, "status")}
-    assert got == {"1": ("site_status", "ABANDONED", 0.9), "2": ("site_status", "UNDEVELOPED", 0.9)}
-    assert dict(result.drift["au_qld_minocc.maps.status"]) == {"PROSPECTING": 1}  # counted, not guessed, not emitted
+    assert got == {"1": ("site_status", "ABANDONED", 1.0), "2": ("site_status", "UNDEVELOPED", 0.9)}
+    assert dict(result.drift["au_qld_minocc.mine_status"]) == {"PROSPECTING": 1}  # counted, not guessed, not emitted
     assert {r["site_key"] for r in of(result, "status_raw")} == {"1", "2", "3"}  # the publisher's word is always kept
+    assert {r["site_key"]: r["v_term_code"] for r in of(result, "site_kind")} == {"1": "MINE", "2": "OCCURRENCE"}
 
 
 def test_service_work_extent_is_derived_with_rule_and_qualifier_confidence() -> None:
@@ -194,7 +195,7 @@ def test_database_document_links_keep_the_publishers_reference() -> None:
 def test_database_deferred_tables_are_listed_not_silently_dropped() -> None:
     mapping = database_mapping(("Location", "Production"))
     tables = database_tables(mapping, [location_row(1)])
-    result = harmonise_database(tables, mapping, source_id="au_qld_minocc_db", retrieved_at=RETRIEVED, vocabs=VOCABS)
+    result = harmonise(tables, mapping, source_id="au_qld_minocc_db", retrieved_at=RETRIEVED, vocabs=VOCABS)
     production = next(c for c in result.coverage if c.table == "Production")
     assert (
         production.statements == 0
@@ -209,14 +210,14 @@ def test_database_missing_table_is_an_error() -> None:
     tables = database_tables(mapping, [location_row(1)])
     del tables["Text"]
     with pytest.raises(KeyError, match="Text"):
-        harmonise_database(tables, mapping, source_id="au_qld_minocc_db", retrieved_at=RETRIEVED, vocabs=VOCABS)
+        harmonise(tables, mapping, source_id="au_qld_minocc_db", retrieved_at=RETRIEVED, vocabs=VOCABS)
 
 
 def test_database_column_absent_from_the_export_is_reported() -> None:
     mapping = database_mapping(("Location",))
     tables = database_tables(mapping, [location_row(1)])
     tables["Location"] = tables["Location"].drop_columns(["LOCALITY"])
-    result = harmonise_database(tables, mapping, source_id="au_qld_minocc_db", retrieved_at=RETRIEVED, vocabs=VOCABS)
+    result = harmonise(tables, mapping, source_id="au_qld_minocc_db", retrieved_at=RETRIEVED, vocabs=VOCABS)
     assert result.coverage[0].columns["LOCALITY"] == "absent"
 
 

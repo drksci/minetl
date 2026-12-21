@@ -1,0 +1,18 @@
+# curie_map:
+#   tasdt: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_tas_minocc.site_kind.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_tas_minocc.site_kind.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: TAS MRT DEPOSIT_TYPE
+# object_source: amaterm:site_kind
+# comment: "8,301 rows. 'Mine or Prospect' (6,962) does not tell the two apart (OPERATIONAL_STATUS does): it reads as MINE at confidence 0.6, narrower than the publisher's word. The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of site_kind (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+tasdt:mine-or-prospect	Mine or Prospect	skos:narrowMatch	amaterm:site_kind/mine	MINE	semapv:ManualMappingCuration	0.60	minetl:au-sites	rows=6962
+tasdt:area-of-alluvial-workings	Area of alluvial workings	skos:exactMatch	amaterm:site_kind/workings	WORKINGS	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=745
+tasdt:mineral-occurrence	Mineral Occurrence	skos:exactMatch	amaterm:site_kind/occurrence	OCCURRENCE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=508
+tasdt:mineral-field	Mineral Field	skos:exactMatch	amaterm:site_kind/area	AREA	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=74
+tasdt:tailings	Tailings	skos:closeMatch	amaterm:site_kind/infrastructure	INFRASTRUCTURE	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=12

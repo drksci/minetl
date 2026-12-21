@@ -43,6 +43,28 @@ def test_the_query_orders_by_the_object_id_and_asks_for_the_catalogue_crs() -> N
     assert {p["where"] for p in seen} == {"1=1"} and {p["f"] for p in seen} == {"json"}
 
 
+def _page_params(**options: Any) -> list[dict[str, Any]]:
+    seen: list[dict[str, Any]] = []
+    fake = FakeArcgis()
+    original = fake.get
+
+    def spy(url: str, params: Any = None, **kw: Any) -> Any:
+        if params and "resultOffset" in params:
+            seen.append(dict(params))
+        return original(url, params, **kw)
+
+    fake.get = spy  # type: ignore[method-assign]
+    list(connector(fake, **options).pages())
+    return seen
+
+
+def test_max_allowable_offset_is_sent_on_feature_pages_only_when_set() -> None:
+    with_offset = _page_params(max_allowable_offset=0.0001)
+    assert with_offset and {p["maxAllowableOffset"] for p in with_offset} == {"0.0001"}
+    without = _page_params()
+    assert without and all("maxAllowableOffset" not in p for p in without)
+
+
 def test_a_server_limit_below_the_page_size_is_followed_by_what_arrived() -> None:
     fake = FakeArcgis()
     fake.max_per_page = 1

@@ -1,18 +1,30 @@
-# Source -> silver mapping for au_vic_mineralp (Victoria Mineral Points 1:1,000,000, the 1993
-# Minerals of Victoria map). Profiled 2026-12-13: 620 points, one per mineralid, every one named
-# and with a point; datum GDA94. The layer has NO operating status, so every site is UNKNOWN
-# (`status_available: false`). `resclad` (the source's resource class) is the site class: Minor
-# Deposit 294; Occurrence 270; Major Deposit 44; blank 12. `commod` holds codes ("Au", "LS",
-# "DS-Granite", and 18 quoted pairs such as "BA,BX"); `codes` keeps the leading letters of each
-# part with the surrounding quotes removed, so "DS-Granite" gives DS. `commdsc` holds the names.
-source_id: au_vic_mineralp
+# Mapping, format 2, for au_vic_mineralp: Victoria Mineral Points 1:1,000,000 (the 1993 Minerals of Victoria map).
+# Profiled 2026-12-13: 620 points, one per mineralid, every one named and with a point; datum GDA94. The layer has NO
+# operating status. `resclad` (the source's resource class) is the site class: Minor Deposit 294; Occurrence 270; Major
+# Deposit 44; blank 12. `commod` holds the publisher's commodity codes ("Au", "LS", "DS-Granite", and 18 quoted pairs
+# such as "BA,BX"); `commdsc` holds the names ("Gypsum", "Dimension Stone - Granite", '"Lead, Silver"').
+# Identity: 171 of the 620 share a normalised name with a MINSITE record within 1 km (catalog/sources/au.yaml `identity.match`).
+format: 2
+product: au_vic_mineralp
 mapping_version: 1
-fields:
-  name:                   {from: name, confidence: 1.0, pinned: false}
-  site_class_raw:         {from: resclad, confidence: 1.0, pinned: false}
-  commodities_raw:        {from: commdsc, confidence: 1.0, pinned: false}
-  commodity_codes:        {from: commod, op: codes, sep: ",", confidence: 0.8, pinned: false}
-  lon:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-  lat:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-constants:
-  coord_crs_src: EPSG:7844
+jurisdiction: au-vic
+crosswalks:
+  site_kind: au_vic_mineralp.site_kind
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:7844", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: site, namespace: au_vic_mineralp, key: [mineralid]}
+    columns:
+      feature_id: {exclude: {reason: system_id}}
+      mineralid: {key: native_id}
+      name: {map: name}
+      resclad:
+        - {map: site_class_raw}
+        - {map: site_kind, crosswalk: site_kind}
+      commdsc:
+        - {map: commodities_raw}
+        - {map: commodity, term: {by_name: commodity}, split: '[",]+'}   # '"Lead, Silver"' -> Lead, Silver
+      commdsc1: {map: primary_commodity_code, term: {by_name: commodity}}
+      geometry_wkb: {map: position, geometry: true, crs: "EPSG:7844"}   # locacc is a code (1 = within 100 m, 2 = within 1 km, 3 = approximate), not a number

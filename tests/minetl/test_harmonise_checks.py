@@ -14,6 +14,7 @@ from test_registry import REGISTER, both, location_row, service_row
 from minetl.checks.harmonise import HarmoniseInputs, run_harmonise_checks
 from minetl.core.keys import site_id
 from minetl.core.status import Level
+from minetl.jobs.harmonise import listed_records
 from minetl.registry.sites import build_registry
 
 STATUSES = frozenset({"OPERATING", "ABANDONED", "UNDEVELOPED", "CARE_MAINTENANCE", "CLOSED", "OTHER", "UNKNOWN"})
@@ -31,9 +32,9 @@ def inputs(
         sites=reg.sites,
         conflicts=reg.conflicts,
         aliases=reg.aliases,
+        members=reg.members,
         status_codes=STATUSES,
-        service_keys=frozenset({"1", "2"}),
-        database_keys=frozenset({"1", "3"}),
+        listed=listed_records(st, REGISTER),
         retired_unaliased=reg.retired_unaliased,
         **kw,
     )
@@ -76,18 +77,27 @@ def test_a_value_without_provenance_fails() -> None:
 
 def test_a_site_listed_but_missing_from_the_registry_fails() -> None:
     i = inputs()
-    assert levels(replace(i, service_keys=frozenset({"1", "2", "99"})))["register-complete"] is Level.FAIL
+    listed = i.listed | {"au_qld_minocc:au_qld_minocc:99"}
+    assert levels(replace(i, listed=listed))["register-complete"] is Level.FAIL
+
+
+def test_a_join_without_its_basis_fails() -> None:
+    i = inputs()
+    basis = ["guess" if b == "key" else b for b in i.members["basis"].to_pylist()]
+    bad = i.members.set_column(i.members.schema.get_field_index("basis"), "basis", pa.array(basis, pa.string()))
+    assert levels(replace(i, members=bad))["joins-recorded"] is Level.FAIL
+
+
+def test_a_record_in_two_sites_fails() -> None:
+    i = inputs()
+    doubled = pa.concat_tables([i.members, i.members.slice(0, 1).set_column(0, "site_id", pa.array(["AMA-X"]))])
+    assert levels(replace(i, members=doubled))["register-complete"] is Level.FAIL
 
 
 def test_two_records_for_one_site_fail() -> None:
     i = inputs()
     doubled = pa.concat_tables([i.sites, i.sites.slice(0, 1)])
     assert levels(replace(i, sites=doubled))["one-record-per-site"] is Level.FAIL
-
-
-def test_database_only_sites_must_be_marked() -> None:
-    i = inputs()
-    assert levels(replace(i, service_keys=frozenset({"2"})))["database-only-present"] is Level.FAIL
 
 
 def test_a_conflict_that_names_a_missing_statement_fails() -> None:

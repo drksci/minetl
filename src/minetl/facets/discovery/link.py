@@ -29,7 +29,7 @@ import pyarrow as pa
 from minetl.core.links import LinkLevel, LinkMethod, clamp
 from minetl.facets.executors import executor
 from minetl.facets.geo import haversine_km
-from minetl.facets.linkrows import LinkRows, fill_template, int_text, wkt_point
+from minetl.facets.linkrows import LinkRows, fill_template, int_text, sites_by_key, wkt_point
 from minetl.facets.ports import RunContext
 from minetl.facets.text import area_name, has_phrase, load_stopwords, normalise, stem
 
@@ -166,11 +166,7 @@ def _uses_key(p: Mapping[str, Any]) -> list[str]:
 @executor("rule", "link_by_key", uses=_uses_key)
 def link_by_key(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     p = ctx.params
-    by_key: dict[str, list[str]] = defaultdict(list)
-    for r in _rows(inputs["sites"]):
-        k = int_text(r.get("site_key"))
-        if k:
-            by_key[k].append(r["site_id"])
+    by_key = sites_by_key(inputs["sites"], str(p["namespace"]))
     out = LinkRows()
     kind, source = str(p["record_kind"]), str(p["source_id"])
     for row in _rows(inputs[str(p["records"])]):

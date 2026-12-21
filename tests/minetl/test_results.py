@@ -130,10 +130,7 @@ def test_the_catalogue_declares_the_results_and_the_scene_is_planned(tmp_path: P
     from minetl.publish.config import load_config
 
     config = load_config(ROOT / "catalog" / "minetl" / "publish.yaml")
-    assert config.results is not None and config.results.tables == (
-        "derived/terrain/site-scene-enhanced",
-        "derived/dossier/site-dossier",
-    )
+    assert config.results is not None and config.results.tables == ("derived/terrain/site-scene-enhanced",)
     # the optional enhancement table never blocks; the captured elevation tiles do, until `capture-views` has run
     bare = plan_facets(ROOT / "catalog", KINDS)
     assert bare.skipped["terrain/site_scene"] == "not captured yet: run minetl capture-views"

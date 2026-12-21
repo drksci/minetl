@@ -10,6 +10,8 @@ One kind for every ArcGIS server and every shape of one. The catalogue entry's `
                                          `geometry_window` object ids; a failing window is probed at five single
                                          rows and, if all fail, taken as failing whole, else bisected. A row the
                                          server will not give geometry for stays without one, never given a position
+    max_allowable_offset: 0.0001         generalise geometry on the server (`maxAllowableOffset`, in the output
+                                         units: degrees for EPSG:4326), for national layers too big at full detail
     envelopes: [[lon0, lat0, lon1, lat1]]  only features touching a box (a study area), read by object id in
                                          chunks, so a feature in two boxes is fetched once and the count is exact
     staged: {product, pins}              the layers are read from pinned copies in the staging store, not the
@@ -68,6 +70,7 @@ class ArcgisOptions(BaseModel):
     where: str = "1=1"  # a filter, for a layer that mixes kinds of feature (a gazetteer of every place name)
     staged: StagedOptions | None = None
     envelopes: tuple[tuple[float, float, float, float], ...] = ()  # lon/lat boxes: only features that touch one
+    max_allowable_offset: float | None = None  # `maxAllowableOffset` (output units) generalises geometry server-side
 
 
 class LiveLayer:
@@ -296,6 +299,8 @@ class LiveLayer:
             params["resultOffset"] = offset
         if self._out_sr is not None:
             params["outSR"] = self._out_sr
+        if geometry and self._options.max_allowable_offset is not None:
+            params["maxAllowableOffset"] = str(self._options.max_allowable_offset)
         return params
 
     def _fetch(self, params: dict[str, str | int]) -> bytes:

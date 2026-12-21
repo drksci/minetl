@@ -27,6 +27,18 @@ def int_text(value: object) -> str | None:
         return text or None
 
 
+def sites_by_key(sites: pa.Table, namespace: str) -> dict[str, list[str]]:
+    """The registry's sites by their anchor key in one namespace (`site_namespace`, `site_key`): a source keyed by that
+    publisher's numbers reaches only the sites anchored in them, never a site of another state with the same number."""
+    out: dict[str, list[str]] = {}
+    cols = sites.select(["site_id", "site_namespace", "site_key"]).to_pydict()
+    for sid, ns, key in zip(cols["site_id"], cols["site_namespace"], cols["site_key"], strict=True):
+        k = int_text(key)
+        if k and ns == namespace:
+            out.setdefault(k, []).append(str(sid))
+    return out
+
+
 class LinkRows:
     """Builds the links table in declared column order."""
 

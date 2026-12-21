@@ -17,8 +17,10 @@ import yaml
 from harmonise_fixtures import CATALOG, database_mapping, database_table, location_row, service_row, service_table
 
 from minetl.core.status import Outcome
-from minetl.jobs.harmonise import DATABASE, SERVICE, database_files, retrieval_time, run_harmonise
+from minetl.jobs.harmonise import retrieval_time, run_harmonise, table_names
+from minetl.sources.catalogue import load_entry
 
+SERVICE, DATABASE = "au_qld_minocc", "au_qld_minocc_db"
 TABLES = ("Location", "Workings", "Text", "Biblio", "Company reports")
 FETCHED = "2026-12-21T09:00:00+00:00"
 
@@ -79,7 +81,11 @@ class World:
 
     def run(self, **kw: Any):
         return run_harmonise(
-            out_dir=self.out, catalog_dir=self.cat, now=lambda: datetime(2026, 12, 22, tzinfo=UTC), **kw
+            out_dir=self.out,
+            catalog_dir=self.cat,
+            source_ids=[SERVICE, DATABASE],
+            now=lambda: datetime(2026, 12, 22, tzinfo=UTC),
+            **kw,
         )
 
     def file(self, rel: str) -> Path:
@@ -109,7 +115,9 @@ def test_first_run_writes_the_five_outputs_and_one_record_per_site(world: World)
     assert result.outcome is Outcome.OK, (result.error, [f.message for f in result.findings if f.level.value == "fail"])
     sites = pq.read_table(world.file("registry/sites.parquet"))
     assert sorted(map(str, sites["site_key"].to_pylist())) == ["1", "2", "3"]
-    assert result.report["registry"]["only_in"] == {SERVICE: 1, DATABASE: 1}
+    assert result.report["registry"]["records_by_source"] == {SERVICE: 2, DATABASE: 2}
+    members = pq.read_table(world.file("registry/site_members.parquet"))
+    assert sorted(members["basis"].to_pylist()) == ["anchor", "anchor", "anchor", "key"]
     assert pq.read_table(world.file("registry/conflicts.parquet")).num_rows == 0
     assert world.file("ids/aliases.parquet").is_file()
     cov = json.loads(world.file(f"harmonised/{DATABASE}/coverage.json").read_text())
@@ -176,5 +184,10 @@ def test_retrieval_time_of_bytes_no_run_record_names_is_an_error(world: World) -
         retrieval_time(world.out, SERVICE, [world.out / "source" / SERVICE / "data.parquet"])
 
 
-def test_database_files_are_found_by_their_access_name(world: World) -> None:
-    assert sorted(database_files(world.out)) == sorted(TABLES)
+def test_source_files_are_found_by_their_access_name_or_their_own(world: World) -> None:
+    files = sorted((world.out / "source" / DATABASE).glob("*.parquet"))
+    mapping = yaml.safe_load((world.cat / "mappings" / "au_qld_minocc_db.yaml").read_text())
+    assert sorted(table_names(load_entry(world.cat, DATABASE), mapping, files)) == sorted(TABLES)
+    service = yaml.safe_load((world.cat / "mappings" / "au_qld_minocc.yaml").read_text())
+    data = [world.out / "source" / SERVICE / "data.parquet"]
+    assert list(table_names(load_entry(world.cat, SERVICE), service, data)) == ["data"]

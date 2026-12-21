@@ -1,0 +1,22 @@
+# curie_map:
+#   tasst: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_tas_minocc.status.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_tas_minocc.status.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: TAS MRT OPERATIONAL_STATUS
+# object_source: amaterm:site_status
+# comment: "8,301 rows, 8,209 with a status. 'Abandoned' is the source's own word. Prospects and mineralised areas were never mines. The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of site_status (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+tasst:abandoned	Abandoned	skos:exactMatch	amaterm:site_status/abandoned	ABANDONED	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=4289
+tasst:fully-operating	Fully Operating	skos:exactMatch	amaterm:site_status/operating	OPERATING	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=581
+tasst:occasionally-operating	Occasionally Operating	skos:closeMatch	amaterm:site_status/intermittent	INTERMITTENT	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=769
+tasst:non-operating	Non-operating	skos:closeMatch	amaterm:site_status/closed	CLOSED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=124
+tasst:prospect	Prospect	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=1045
+tasst:mineralised-area	Mineralised area	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=461
+tasst:mineral-occurrence	Mineral occurrence	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=410
+tasst:new-area	New area	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=139
+tasst:unknown	Unknown	skos:exactMatch	amaterm:site_status/unknown	UNKNOWN	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=391

@@ -1,0 +1,47 @@
+# curie_map:
+#   wamdw: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_wa_minedex.working_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_wa_minedex.working_type.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: WA MINEDEX site_sub_t (site sub-type)
+# object_source: amaterm:working_type
+# comment: "site_sub_t mixes workings (Openpit, Shaft) with facilities (Road, Dam), exploration records and 'Unspecified' (19,990). Workings read as their working type; facilities as FACILITY; exploration records, outcrops and 'Unspecified' name no working. Scraping-Detecting area, Dryblowing area, Dredging Area and Pond have no term and are left as drift. The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of working_type (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+wamdw:openpit	Openpit	skos:exactMatch	amaterm:working_type/open_pit	OPEN_PIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=8155
+wamdw:shaft	Shaft	skos:exactMatch	amaterm:working_type/shaft	SHAFT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1135
+wamdw:decline	Decline	skos:exactMatch	amaterm:working_type/decline	DECLINE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=453
+wamdw:adit	Adit	skos:exactMatch	amaterm:working_type/adit	ADIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=17
+wamdw:tunnel	Tunnel	skos:exactMatch	amaterm:working_type/tunnel	TUNNEL	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1
+wamdw:stope	Stope	skos:exactMatch	amaterm:working_type/stope	STOPE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=63
+wamdw:shallow-workings	Shallow workings	skos:closeMatch	amaterm:working_type/surface_unspecified	SURFACE_UNSPECIFIED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=947
+wamdw:costean-trench	Costean/Trench	skos:closeMatch	amaterm:working_type/costean	COSTEAN	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=291
+wamdw:borrow-pit	Borrow Pit	skos:exactMatch	amaterm:working_type/borrow_pit	BORROW_PIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=423
+wamdw:dump-waste	Dump (waste)	skos:exactMatch	amaterm:working_type/dump	DUMP	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1669
+wamdw:dump-unspecified	Dump (unspecified)	skos:exactMatch	amaterm:working_type/dump	DUMP	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=69
+wamdw:stockpile	Stockpile	skos:exactMatch	amaterm:working_type/stockpile	STOCKPILE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=439
+wamdw:tailings-storage-facility	Tailings storage facility	skos:exactMatch	amaterm:working_type/tailings	TAILINGS	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=978
+wamdw:heap-leach-pad	Heap leach pad	skos:exactMatch	amaterm:working_type/leach_pad	LEACH_PAD	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=43
+wamdw:dam	Dam	skos:exactMatch	amaterm:working_type/dam	DAM	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=49
+wamdw:processing-plant	Processing Plant	skos:exactMatch	amaterm:working_type/plant	PLANT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=941
+wamdw:power-plant	Power Plant	skos:exactMatch	amaterm:working_type/power	POWER	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=215
+wamdw:drillhole	Drillhole	skos:exactMatch	amaterm:working_type/drillhole	DRILLHOLE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=4584
+wamdw:road	Road	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=372
+wamdw:railway	Railway	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=24
+wamdw:airstrip	Airstrip	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=91
+wamdw:port	Port	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=70
+wamdw:pipeline	Pipeline	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=128
+wamdw:borefield	Borefield	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=151
+wamdw:well	Well	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=1
+wamdw:building	Building	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=251
+wamdw:handling-loading-storage	Handling-loading-storage	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=336
+wamdw:town-village-camp	Town/Village/Camp	skos:closeMatch	amaterm:working_type/facility	FACILITY	semapv:ManualMappingCuration	0.70	minetl:au-sites	rows=300
+wamdw:unspecified	Unspecified	sssom:NoTermFound	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=19990
+wamdw:outcrop	Outcrop	sssom:NoTermFound	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:au-sites	an observation; rows=2140
+wamdw:environment	Environment	sssom:NoTermFound	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=1837
+wamdw:untested	Untested	sssom:NoTermFound	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:au-sites	a target; rows=954
+wamdw:tested	Tested	sssom:NoTermFound	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:au-sites	a target; rows=474
+wamdw:other	Other	sssom:NoTermFound	sssom:NoTermFound		semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=371

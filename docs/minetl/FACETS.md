@@ -109,10 +109,6 @@ the validated answer with `basis: model:<id>`, the prompt version and `review_st
 | Plan sheets: one unstyled semantic SVG (plan, each level, long and cross section, A1) | stage `figures` (`requests/converters/plan_sheet.py`) | rule | with the workings |
 | Scene enhancements (the workings as `derived/terrain/site_scene_enhanced` rows for the next edition's `terrain/site_scene`) | stage `scene` of `dossier.build` | rule | with the workings |
 | The dossier document (`minetl.site_dossier/1`) | `dossier/site_dossier` | rule | any site that has a section |
-| The dossier documents as request results (`derived/dossier/site_dossier`, pushed by `minetl results-push`, read by the next edition's Job through `publish.yaml` `results`) | stage `publish` of `dossier.build` | rule | with the dossier |
-
-Each stage of `dossier.build` runs only its own facets (`run_facets(upstream=False)`): the stages before it ran
-theirs, in order, and their tables are read as written.
 
 **Who may run it.** Facets of group `dossier` are request-only (`facets/spec.py` `REQUEST_GROUPS`): a run of all
 facets, as the scheduled edition chain makes, leaves them out, so nothing scheduled calls the model. `dossier.build`

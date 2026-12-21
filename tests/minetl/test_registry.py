@@ -1,4 +1,4 @@
-"""The registry: one record per occurrence number, the outranking value shown, every disagreement kept."""
+"""The registry: which records are one site and why, the outranking value shown, every disagreement kept."""
 
 # pyright: basic
 from __future__ import annotations
@@ -18,28 +18,27 @@ from harmonise_fixtures import (
 )
 
 from minetl.core.keys import site_id
-from minetl.registry.sites import RegisterSource, build_registry
+from minetl.registry.sites import MatchRule, RegisterSource, build_registry, name_key
 from minetl.sources.crosswalk import Vocabularies
-from minetl.sources.harmonise import harmonise_database, harmonise_service
+from minetl.sources.harmonise import harmonise
 
 VOCABS = Vocabularies(CATALOG)
 REGISTER = [
-    RegisterSource("au_qld_minocc", "data", 20, "service"),
-    RegisterSource("au_qld_minocc_db", "Location", 22, "database"),
+    RegisterSource("au_qld_minocc", 20, ("data",), ("au_qld_minocc",)),
+    RegisterSource("au_qld_minocc_db", 22, ("Location",), ("au_qld_minocc",)),
 ]
 
 
 def both(service: list[dict[str, Any]], location: list[dict[str, Any]], **others: list[dict[str, Any]]) -> pa.Table:
-    s = harmonise_service(
-        service_table(service),
+    s = harmonise(
+        {"data": service_table(service)},
         service_mapping(),
         source_id="au_qld_minocc",
-        native_id="site_no",
         retrieved_at=RETRIEVED,
         vocabs=VOCABS,
     )
     mapping = database_mapping()
-    d = harmonise_database(
+    d = harmonise(
         database_tables(mapping, location, **others),
         mapping,
         source_id="au_qld_minocc_db",
@@ -57,17 +56,21 @@ def test_one_record_per_site_joined_on_the_occurrence_number() -> None:
     st = both([service_row(36271), service_row(5)], [location_row("036271"), location_row("9")])
     reg = build_registry(st, REGISTER)
     assert sorted(map(str, reg.sites["site_key"].to_pylist())) == ["36271", "5", "9"]
-    assert reg.summary["in_both"] == 1 and reg.summary["only_in"] == {"au_qld_minocc": 1, "au_qld_minocc_db": 1}
+    assert reg.summary["records_by_source"] == {"au_qld_minocc": 2, "au_qld_minocc_db": 2}
     both_site = row(reg.sites, "36271")
-    assert both_site["in_service"] and both_site["in_database"]
-    assert both_site["sources"] == ["au_qld_minocc", "au_qld_minocc_db"]
+    assert both_site["sources"] == ["au_qld_minocc", "au_qld_minocc_db"] and both_site["n_members"] == 2
     assert both_site["site_id"] == site_id("au_qld_minocc:36271")
+    members = [m for m in reg.members.to_pylist() if m["site_id"] == both_site["site_id"]]
+    assert sorted((m["record_uid"], m["basis"]) for m in members) == [
+        ("au_qld_minocc:36271", "anchor"),
+        ("au_qld_minocc_db:36271", "key"),
+    ]
 
 
 def test_database_only_site_is_present_and_anchored_on_the_database() -> None:
     reg = build_registry(both([service_row(1)], [location_row(1), location_row(2)]), REGISTER)
     only = row(reg.sites, "2")
-    assert (only["in_service"], only["in_database"], only["anchor_uid"]) == (False, True, "au_qld_minocc_db:2")
+    assert (only["sources"], only["anchor_uid"]) == (["au_qld_minocc_db"], "au_qld_minocc_db:2")
     assert only["site_id"] == site_id("au_qld_minocc_db:2")
     assert only["name__source_id"] == "au_qld_minocc_db"
     aliases = {(a["alias_id"], a["alias_kind"]): a["site_id"] for a in reg.aliases.to_pylist()}
@@ -182,3 +185,80 @@ def test_output_is_deterministic() -> None:
     st = both([service_row(n) for n in (3, 1, 2)], [location_row(n, **{"Mine Name": "X"}) for n in (2, 3, 1)])
     a, b = build_registry(st, REGISTER), build_registry(st, REGISTER)
     assert a.sites.equals(b.sites) and a.conflicts.equals(b.conflicts) and a.aliases.equals(b.aliases)
+
+
+# -- identity across sources: declared keys and the position-and-name rule
+
+
+def statements(*rows: tuple[str, str, str, str, dict[str, Any]]) -> pa.Table:
+    """(source, table, namespace, key, values): one record with its name, position and any `same_as`."""
+    from minetl.sources.statements import StatementBuilder
+
+    out = []
+    for source, table, ns, key, v in rows:
+        b = StatementBuilder(source, 1, RETRIEVED)
+        common = {"site_namespace": ns, "site_key": key, "table": table, "row": 0}
+        b.emit(**common, column="name", attribute="name", value_type="text", text=v["name"])
+        if "at" in v:
+            lon, lat = v["at"]
+            b.emit(**common, column="pos", attribute="position", value_type="position", lon=lon, lat=lat)
+        for other in v.get("same_as", ()):
+            b.emit(**common, column="uri", attribute="same_as", value_type="ref", ref_kind="site", ref_key=other)
+        out.append(b.table())
+    return pa.concat_tables(out)
+
+
+STATE = RegisterSource("st", 40, ("t",), ("st",))
+STATE_OCC = RegisterSource("st_occ", 41, ("t",), ("st_occ_no",))
+NATIONAL = RegisterSource("nat", 90, ("t",), ("nat",), match=MatchRule(within_m=1000.0, copied_within_m=10.0))
+
+
+def site_of(reg, record: str) -> str:
+    return next(m["site_id"] for m in reg.members.to_pylist() if m["record_uid"] == record)
+
+
+def test_records_that_state_the_same_key_are_one_site_with_the_basis_recorded() -> None:
+    st = statements(
+        ("st", "t", "st", "1", {"name": "Big Mine", "same_as": ["st_occ_no:7"]}),
+        ("st_occ", "t", "st_occ_no", "7", {"name": "BIG MINE DEPOSIT"}),
+        ("st_occ", "t", "st_occ_no", "8", {"name": "Other"}),
+    )
+    reg = build_registry(st, [STATE, STATE_OCC])
+    assert reg.sites.num_rows == 2
+    assert site_of(reg, "st:1") == site_of(reg, "st_occ:7") == site_id("st:1")
+    joined = next(m for m in reg.members.to_pylist() if m["record_uid"] == "st_occ:7")
+    assert (joined["basis"], joined["linked_to"]) == ("same_as", "st:1")
+    assert joined["evidence"] in set(st["statement_id"].to_pylist())
+
+
+def test_a_compiled_record_joins_the_nearest_site_of_the_same_name_and_never_bridges_two() -> None:
+    st = statements(
+        ("st", "t", "st", "1", {"name": "Mount Morgan Mine", "at": (150.0, -23.0)}),
+        ("st", "t", "st", "2", {"name": "Mt Morgan", "at": (150.003, -23.0)}),  # about 300 m east
+        ("nat", "t", "nat", "50", {"name": "MT MORGAN", "at": (150.001, -23.0)}),  # 100 m from 1, 200 m from 2
+        ("nat", "t", "nat", "51", {"name": "Lonely", "at": (151.0, -23.0)}),
+        ("nat", "t", "nat", "52", {"name": "Unnamed", "at": (150.00005, -23.0)}),  # 5 m from 1: a copied position
+    )
+    reg = build_registry(st, [STATE, NATIONAL])
+    assert site_of(reg, "nat:50") == site_of(reg, "st:1") != site_of(reg, "st:2")  # the nearest; 1 and 2 stay apart
+    assert site_of(reg, "nat:51") == site_id("nat:51")  # nothing near: a site of its own
+    assert site_of(reg, "nat:52") == site_of(reg, "st:1")
+    basis = {m["record_uid"]: (m["basis"], m["distance_m"]) for m in reg.members.to_pylist()}
+    assert basis["nat:50"][0] == "position_name" and 90 < basis["nat:50"][1] < 110
+    assert basis["nat:52"][0] == "position" and basis["nat:52"][1] < 10
+    assert reg.summary["attached"] == {"position": 1, "position_name": 1, "standalone": 1}
+
+
+def test_a_compiled_source_never_moves_the_anchor() -> None:
+    early = RegisterSource("nat", 5, ("t",), ("nat",), match=MatchRule(within_m=1000.0))
+    st = statements(
+        ("st", "t", "st", "1", {"name": "Hill End", "at": (149.4, -33.0)}),
+        ("nat", "t", "nat", "9", {"name": "Hill End", "at": (149.4, -33.0)}),
+    )
+    reg = build_registry(st, [STATE, early])
+    assert reg.sites["anchor_uid"].to_pylist() == ["st:1"]
+
+
+def test_names_compare_without_noise_words_and_unnamed_is_no_name() -> None:
+    assert name_key("Mount Morgan Mine") == name_key("MT. MORGAN") == "mt morgan"
+    assert name_key("Unnamed") is None and name_key("Mine") is None

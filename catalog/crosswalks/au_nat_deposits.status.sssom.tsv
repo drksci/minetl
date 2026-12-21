@@ -1,0 +1,24 @@
+# curie_map:
+#   gadp: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_nat_deposits.status.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_nat_deposits.status.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: GA OZMIN deposits OPERATING_STATUS
+# object_source: amaterm:site_status
+# comment: "4,318 rows. 'historic mine' is a mine that no longer operates; the source does not say abandoned, so CLOSED. The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of site_status (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+gadp:mineral-deposit	mineral deposit	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=2259
+gadp:historic-mine	historic mine	skos:closeMatch	amaterm:site_status/closed	CLOSED	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=1128
+gadp:operating-mine	operating mine	skos:exactMatch	amaterm:site_status/operating	OPERATING	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=559
+gadp:care-and-maintenance	care and maintenance	skos:exactMatch	amaterm:site_status/care_maintenance	CARE_MAINTENANCE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=152
+gadp:closed	closed	skos:closeMatch	amaterm:site_status/closed	CLOSED	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=54
+gadp:scoping	scoping	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=32
+gadp:pre-feasibility	pre-feasibility	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=34
+gadp:feasibility	feasibility	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=32
+gadp:definitive-feasibility	definitive feasibility	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=30
+gadp:bankable-feasibility	bankable feasibility	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=10
+gadp:under-development	under development	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.80	minetl:au-sites	rows=28

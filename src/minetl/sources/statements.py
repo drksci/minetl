@@ -1,5 +1,9 @@
 """The statement table: one row per value a source states about a site, with where it came from (D77, D149).
 
+A statement's subject is `(site_namespace, site_key)`: the namespace a mapping declares for the row and the record's key
+in it. Two sources that name the same subject state things about the same record; which records are one site is the
+registry's to say (`registry/sites.py`).
+
 A statement is never edited and never overwritten by another: two sources that disagree give two statements.
 Exactly one value family is filled, as `value_type` says. Columns are fixed and typed, so the same input gives the
 same bytes (`core.arrow.parquet_bytes`).
@@ -29,7 +33,8 @@ STATEMENT_ROW_GROUP = 100_000
 STATEMENT_SCHEMA = pa.schema(
     [
         ("statement_id", pa.string()),
-        ("site_key", pa.string()),  # the occurrence number, int_text
+        ("site_namespace", pa.string()),  # the namespace of the subject (a mapping's `namespaces:`)
+        ("site_key", pa.string()),  # the subject's key in it, `int_text`
         ("source_id", pa.string()),
         ("source_table", pa.string()),
         ("source_row", pa.int32()),
@@ -88,6 +93,7 @@ class StatementBuilder:
     def emit(
         self,
         *,
+        site_namespace: str,
         site_key: str,
         table: str,
         row: int,
@@ -112,6 +118,7 @@ class StatementBuilder:
         sid = hashlib.sha1((base + (f"|{n}" if n else "")).encode()).hexdigest()[:16]
         c = self._cols
         c["statement_id"].append(sid)
+        c["site_namespace"].append(site_namespace)
         c["site_key"].append(site_key)
         c["source_id"].append(self.source_id)
         c["source_table"].append(table)

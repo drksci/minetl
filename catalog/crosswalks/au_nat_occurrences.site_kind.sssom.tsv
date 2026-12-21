@@ -1,0 +1,15 @@
+# curie_map:
+#   gaoc: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_nat_occurrences.site_kind.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_nat_occurrences.site_kind.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: GA EarthResourceML-Lite mineralOccurrenceType
+# object_source: amaterm:site_kind
+# comment: "17,458 rows: mineralized zone 11,017; deposit 6,086; project 355. 'project' has no ontology term the publisher's definition fits, so it is left as drift. The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of site_kind (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+gaoc:mineralized-zone	mineralized zone	skos:exactMatch	amaterm:site_kind/occurrence	OCCURRENCE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=11017
+gaoc:deposit	deposit	skos:exactMatch	amaterm:site_kind/deposit	DEPOSIT	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=6086

@@ -1,96 +1,35 @@
-# Source -> silver-features mapping for au_wa_wabmines (WA Abandoned Mines Inventory, GDA2020 CSV).
-# Profiled 2026-12-13: 192,523 rows, SITE_CODE unique (one row per feature). All coordinates present,
-# all inside WA. SITE_CONFI and POINT_CONF are "Public" on every row (the publisher withholds
-# confidential sites from this release). The file has NO reference to a MINEDEX site row: SITE_CODE
-# is the feature's own code (0 of 192,523 equal a au_wa_minedex native id), so gold links by distance.
+# Mapping, format 2, for au_wa_wabmines: the WA Abandoned Mines Inventory (GDA2020 CSV). A feature layer (workings, never a
+# site). Profiled 2026-12-13: 192,523 rows, SITE_CODE unique (one row per feature), every coordinate present and inside WA.
+# The file has NO reference to a MINEDEX site: SITE_CODE is the feature's own code (0 of 192,523 equal an au_wa_minedex
+# site_code), so each feature is linked to the nearest MINEDEX site within 250 m.
 #
-# feature_type: FEATURE_TY (the type, 124,680 rows blank) else SITE_SUB_T (the sub type). 30 distinct
-# values. A value with no fitting term of SPEC section 9's nine maps to OTHER and is reported, not
-# forced: "Shallow workings" (99,093 rows, the extremely shallow diggings of the goldfields) is the
-# largest. "Rubbish Dump" is domestic rubbish, not mine waste. Open stopes and decline portals have
-# no term of their own; "Decline" (17 rows) is DECLINE (the owner names declines explicitly).
-#
-# remediation_status: the inventory's FEATURE_GR (feature group). "Rehabilitated" is the only group that
-# says work was done (18,398 rows); no other group says anything about remediation, so the rest are
-# UNKNOWN, never NOT_REMEDIATED.
-#
-# hazard_raw joins EDGE_STABI (stability of the edges of a working) and DEPTH (a band of text such as
-# "Deep (5-10 m)"); there is no numeric depth, so depth_m is null; depth_min_m and depth_max_m are the bounds the band states (an open band such as ">20 m" has no upper bound; the "Discontinued dd/mm/yyyy" bands, recorded by a method dropped on that date, state a range in the same way). The raw band stays in hazard_raw. ORIGINATOR (the recorder's name) is
-# not carried to silver. Numeric -9999 placeholders occur only in columns this mapping does not read.
-source_id: au_wa_wabmines
+# SITE_SUB_T (the sub type) is stated on every row and gives the working type; FEATURE_TY, the finer type, is blank on
+# 124,680 rows and is kept as published. "Shallow workings" (99,093 rows) are the extremely shallow diggings of the goldfields.
+# FEATURE_GR (feature group): "Rehabilitated" is the only group that says work was done; the rest state nothing about remediation.
+# DEPTH is a band of text such as "Deep (5-10 m)", kept as published. ORIGINATOR (the recorder's name) is not read.
+format: 2
+product: au_wa_wabmines
 mapping_version: 1
-fields:
-  feature_type_raw:   {from: [FEATURE_TY, SITE_SUB_T], confidence: 1.0, pinned: false}
-  feature_type:       {from: [FEATURE_TY, SITE_SUB_T], op: map, map: feature_type, confidence: 0.9, pinned: false}
-  condition_raw:      {from: CONDITION, confidence: 1.0, pinned: false}
-  hazard_raw:         {from: [EDGE_STABI, DEPTH], op: join, sep: " | ", confidence: 0.9, pinned: false}
-  remediation_status: {from: FEATURE_GR, op: map, map: remediation_status, confidence: 0.9, pinned: false}
-  depth_min_m:        {from: DEPTH, op: lookup, map: depth_min_m, confidence: 1.0, pinned: false}
-  depth_max_m:        {from: DEPTH, op: lookup, map: depth_max_m, confidence: 1.0, pinned: false}
-  lon:                {from: geometry_wkb, confidence: 1.0, pinned: false}
-  lat:                {from: geometry_wkb, confidence: 1.0, pinned: false}
-constants:
-  coord_crs_src: EPSG:7844
-maps:
-  feature_type:
-    Shaft: SHAFT
-    Multiple Shafts (set to inactive): SHAFT
-    Adit: ADIT
-    Pit/Quarry: PIT
-    Costean/Trench: COSTEAN
-    Subsidence: SUBSIDENCE
-    Waste Dump: DUMP
-    Rock and Soil Dump: DUMP
-    Ash Dump: DUMP
-    Top Soil Dump: DUMP
-    Ramp/Tramway Dump: DUMP
-    Dump (unspecified): DUMP
-    Tailings Dump: TAILINGS
-    Shallow workings: OTHER
-    Unspecified: OTHER
-    Rubbish Dump: OTHER
-    Open Stope: OTHER
-    Decline: DECLINE
-    Collapsed Drillhole: OTHER
-    Well: OTHER
-    Dam/Sump: OTHER
-    Leach Pad: OTHER
-    Building: OTHER
-    Machinery: OTHER
-    Chimney: OTHER
-    Battery/Mill: OTHER
-    Headframe/Winder: OTHER
-    Shaft Footings: OTHER
-    Town Remnant: OTHER
-    Other Infrastructure: OTHER
-  remediation_status:
-    Rehabilitated: REMEDIATED
-    Shallow Workings: UNKNOWN
-    Underground: UNKNOWN
-    Opencut: UNKNOWN
-    Dump: UNKNOWN
-    Collapsed Shaft: UNKNOWN
-    Infrastructure: UNKNOWN
-    Under Infrastructure: UNKNOWN
-  depth_min_m:
-    Extremely Shallow (0-0.5 m): 0
-    Very Shallow (0.5-1 m): 0.5
-    Moderately Shallow (1-2 m): 1
-    Moderately Deep (2-5 m): 2
-    Deep (5-10 m): 5
-    Very Deep (10-20 m): 10
-    Extremely Deep (>20 m): 20
-    Discontinued 31/08/2002; 0 to 2 m: 0
-    Discontinued 31/07/2002; >10 m: 10
-    Discontinued 28/02/2000; 0 to 5 m: 0
-  depth_max_m:
-    Extremely Shallow (0-0.5 m): 0.5
-    Very Shallow (0.5-1 m): 1
-    Moderately Shallow (1-2 m): 2
-    Moderately Deep (2-5 m): 5
-    Deep (5-10 m): 10
-    Very Deep (10-20 m): 20
-    Extremely Deep (>20 m): null
-    Discontinued 31/08/2002; 0 to 2 m: 2
-    Discontinued 31/07/2002; >10 m: null
-    Discontinued 28/02/2000; 0 to 5 m: 5
+jurisdiction: au-wa
+crosswalks:
+  working_type: au_wa_wabmines.working_type
+  remediation: au_wa_wabmines.remediation
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:7844", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: working, namespace: au_wa_wabmines, key: [SITE_CODE], nearest_site: {within_m: 250, namespaces: [au_wa_minedex], confidence: 0.6}}
+    columns:
+      SITE_CODE: {key: native_id}
+      SITE_SUB_T:
+        - {map: feature_subtype_raw}
+        - {map: working_type, crosswalk: working_type}
+      FEATURE_TY: {map: feature_type_raw}
+      FEATURE_GR:
+        - {map: feature_group_raw}
+        - {map: remediation_status, crosswalk: remediation}
+      CONDITION: {map: condition_raw}
+      EDGE_STABI: {map: edge_stability_raw}
+      DEPTH: {map: depth_band_raw}
+      geometry_wkb: {map: position, geometry: true, represents: POINT}

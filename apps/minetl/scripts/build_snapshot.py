@@ -364,7 +364,7 @@ def samples(sid: str, mapping: list[dict], key: str | None) -> dict | None:
 # ---------------------------------------------------------------------------------------------- harmonised
 def statements(sid: str):
     """minetl's statements for a source: the job's output when it ran (`uv run minetl harmonise`), else, for the
-    service distribution, minetl's own harmonise_service over the extracted file (the registry needs both distributions,
+    service distribution, minetl's own interpreter over the extracted file (the registry needs both distributions,
     so the job cannot run without the database). None when neither exists."""
     done = ROOT / ".minetl" / "harmonised" / sid / "statements.parquet"
     if done.is_file():
@@ -376,11 +376,11 @@ def statements(sid: str):
     from minetl.jobs.harmonise import _coverage_json, retrieval_time
     from minetl.sources.catalogue import load_entry
     from minetl.sources.crosswalk import Vocabularies
-    from minetl.sources.harmonise import harmonise_service
+    from minetl.sources.harmonise import harmonise
     from minetl.core.arrow import read_parquet
     entry = load_entry(CAT, sid)
-    result = harmonise_service(read_parquet(raw), load(CAT / "mappings" / f"{sid}.yaml"), source_id=sid, native_id=entry.native_id,
-                               retrieved_at=retrieval_time(ROOT / ".minetl", sid, [raw]), vocabs=Vocabularies(CAT))
+    result = harmonise({"data": read_parquet(raw)}, load(CAT / "mappings" / f"{sid}.yaml"), source_id=sid, crs=entry.crs,
+                       retrieved_at=retrieval_time(ROOT / ".minetl", sid, [raw]), vocabs=Vocabularies(CAT))
     return result.statements, json.loads(_coverage_json(result)), "service"
 
 

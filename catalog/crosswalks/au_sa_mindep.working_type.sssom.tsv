@@ -1,0 +1,12 @@
+# curie_map:
+#   saop: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_sa_mindep.working_type.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+# Ported from the reviewed format-1 map of au_sa_mindep.
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+saop:ug	UG	skos:exactMatch	amaterm:working_type/underground_unspecified	UNDERGROUND_UNSPECIFIED	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+saop:oq	OQ	skos:exactMatch	amaterm:working_type/quarry	QUARRY	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+saop:pc	PC	skos:exactMatch	amaterm:working_type/open_cut	OPEN_CUT	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+saop:dg	DG	skos:exactMatch	amaterm:working_type/diggings	DIGGINGS	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+saop:oth	OTH	skos:exactMatch	amaterm:working_type/other	OTHER	semapv:ManualMappingCuration	1.00	minetl:au-sites	

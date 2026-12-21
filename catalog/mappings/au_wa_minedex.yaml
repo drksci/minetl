@@ -1,33 +1,38 @@
-# Source -> silver mapping for au_wa_minedex (MINEDEX sites, SLIP layer 0).
-# Profiled 2026-12-13: 48,589 rows, one per site_code. The layer holds every MINEDEX site, not
-# only mines: site_type_ is Mine 24,020; Prospect 6,745; Infrastructure 6,109; Occurrence 4,787;
-# Deposit 3,646; Other 1,849; Target 1,427; Geological Observation 5; Unknown 1.
-source_id: au_wa_minedex
+# Mapping, format 2, for au_wa_minedex: WA MINEDEX sites (SLIP layer 0), the state's register of mine and mineral sites.
+# Profiled 2026-12-13: 48,589 rows, one per site_code. The layer holds every MINEDEX site, not only mines: site_type_ is
+# Mine 24,034; Prospect 6,751; Infrastructure 6,125; Occurrence 4,787; Deposit 3,640; Other 1,849; Target 1,428;
+# Geological Observation 5; Unknown 1. The extraction writes one table, `data`.
+format: 2
+product: au_wa_minedex
 mapping_version: 1
-fields:
-  name:                   {from: site_title, confidence: 1.0, pinned: false}
-  status_raw:             {from: site_stage, confidence: 1.0, pinned: false}
-  status:                 {from: site_stage, op: map, map: status, confidence: 0.9, pinned: false}
-  site_class_raw:         {from: site_type_, confidence: 1.0, pinned: false}
-  # site_sub_t mixes working types (Openpit, Shaft) with facilities (Road, Dam) and "Unspecified"
-  # (19,997), so it is kept raw and no working_type is derived.
-  working_type_raw:       {from: site_sub_t, confidence: 1.0, pinned: false}
-  commodities_raw:        {from: site_commo, confidence: 1.0, pinned: false}
-  # WA's own commodity codes, comma-separated ("Au, Ag"; "Gvl" gravel). Some are formulas
-  # (SnO2, H2O: 1,003 of the parts), which `codes` would cut to "SNO", so plain `split`.
-  commodity_codes:        {from: site_commo, op: split, sep: ",", confidence: 0.8, pinned: false}
-  lon:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-  lat:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-constants:
-  coord_crs_src: EPSG:4283
-maps:
-  # Counts: Shut 20,248; Undeveloped 16,708; Proposed 4,703; Operating 4,559; Care and
-  # Maintenance 2,138; Under Development 233. "Shut" does not say abandoned, so CLOSED.
-  # Proposed and Under Development are not yet worked, so UNDEVELOPED.
-  status:
-    Shut: CLOSED
-    Undeveloped: UNDEVELOPED
-    Proposed: UNDEVELOPED
-    Operating: OPERATING
-    Care and Maintenance: CARE_MAINTENANCE
-    Under Development: UNDEVELOPED
+jurisdiction: au-wa
+crosswalks:
+  status: au_wa_minedex.status
+  site_kind: au_wa_minedex.site_kind
+  working_type: au_wa_minedex.working_type
+  commodity_code: au_wa_minedex.commodity_code
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:7844", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: site, namespace: au_wa_minedex, key: [site_code]}
+    columns:
+      oid: {exclude: {reason: system_id}}
+      gid: {exclude: {reason: system_id}}
+      site_code: {key: native_id}
+      site_title: {map: name}
+      site_stage:
+        - {map: status_raw}
+        - {map: status, crosswalk: status}
+      site_type_:
+        - {map: site_class_raw}
+        - {map: site_kind, crosswalk: site_kind}
+      # site_sub_t mixes working types (Openpit, Shaft) with facilities (Road, Dam) and "Unspecified" (19,990)
+      site_sub_t:
+        - {map: working_type_raw}
+        - {map: working_presence, crosswalk: working_type}
+      site_commo:
+        - {map: commodities_raw}
+        - {map: commodity, crosswalk: commodity_code, split: ","}   # WA's own codes, comma-separated: "Au, Ag", "Gvl"
+      geometry_wkb: {map: position, geometry: true, crs: "EPSG:7844"}

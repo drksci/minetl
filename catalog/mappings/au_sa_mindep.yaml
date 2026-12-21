@@ -1,45 +1,37 @@
-# Source -> silver mapping for au_sa_mindep. Executed deterministically by ama.transform.
-# `confidence` is reviewer-assigned (1.0 = verified against data + docs); `pinned: true`
-# means a human approved it and no automated proposal may overwrite it.
-source_id: au_sa_mindep
-mapping_version: 1
-fields:
-  name:                   {from: deposit_name, confidence: 1.0, pinned: true}
-  alt_names:              {from: deposit_synonyms, op: split, sep: ";", confidence: 1.0, pinned: true}
-  status_raw:             {from: status_type_value, confidence: 1.0, pinned: true}
-  status:                 {from: status_type_value, op: map, map: status, confidence: 0.9, pinned: true}
-  site_class_raw:         {from: mindep_class_code, confidence: 1.0, pinned: true}
-  working_type_raw:       {from: operation_type, confidence: 1.0, pinned: true}
-  working_type:           {from: operation_type, op: map, map: working_type, confidence: 0.8, pinned: false}
-  commodities_raw:        {from: deposit_commodities, confidence: 1.0, pinned: true}
-  commodity_codes:        {from: deposit_commodity_codes, op: split, sep: ",", confidence: 0.9, pinned: false}
-  primary_commodity_code: {from: major_commodity_code, confidence: 0.9, pinned: false}
-  lon:                    {from: longitude, confidence: 1.0, pinned: true}
-  lat:                    {from: latitude, confidence: 1.0, pinned: true}
-  coord_accuracy_m:       {from: horiz_accuracy, confidence: 0.9, pinned: false}
-  discovery_year:         {from: discovery_year, confidence: 1.0, pinned: true}
-  has_production:         {from: db_production, op: yn, confidence: 0.9, pinned: false}
-  has_resource:           {from: db_resource_reserve, op: yn, confidence: 0.9, pinned: false}
-  description:            {from: summary_description, confidence: 1.0, pinned: true}
-constants:
-  coord_crs_src: EPSG:7844
-maps:
-  # Every source value must appear here. An unmapped value becomes UNKNOWN / null and is
-  # reported by `ama.checks` as drift (opens an issue); it never fails the build.
-  status:
-    Abandoned: ABANDONED
-    Ceased: CLOSED
-    Rehabilitated: REHABILITATED
-    Active Mine: OPERATING
-    Seasonal: INTERMITTENT
-    Care/ Maintenance: CARE_MAINTENANCE
-    Not worked: UNDEVELOPED
-    Exploration: UNDEVELOPED
-    Recreation: OTHER
-    Unknown: UNKNOWN
-  working_type:
-    UG: UNDERGROUND
-    OQ: QUARRY
-    PC: OPEN_CUT
-    DG: DIGGINGS
-    OTH: OTHER
+# Mapping, format 2, for au_sa_mindep: South Australia, SARIG Mines and Mineral Deposits (MINDEP), WFS. The extraction
+# writes one table, `data`. Not in the edition yet: SARIG refuses the network the Job runs on (2026-12-22).
+format: 2
+product: au_sa_mindep
+mapping_version: 2
+jurisdiction: au-sa
+crosswalks:
+  status: au_sa_mindep.status
+  site_kind: au_sa_mindep.site_kind
+  working_type: au_sa_mindep.working_type
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:7844", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: site, namespace: au_sa_mindep, key: [mineral_deposit_no]}
+    columns:
+      mineral_deposit_no: {key: native_id}
+      deposit_name: {map: name}
+      deposit_synonyms: {map: alt_names, split: ";"}
+      status_type_value:
+        - {map: status_raw}
+        - {map: status, crosswalk: status}
+      mindep_class_code:
+        - {map: site_class_raw}
+        - {map: site_kind, crosswalk: site_kind}
+      operation_type:
+        - {map: working_type_raw}
+        - {map: working_presence, crosswalk: working_type}
+      deposit_commodities: {map: commodities_raw}
+      deposit_commodity_codes: {map: commodity, term: {by_name: commodity}, split: ","}
+      major_commodity_code: {map: primary_commodity_code, term: {by_name: commodity}}
+      discovery_year: {map: discovery_year}
+      summary_description: {text: {attribute: description}}
+      latitude: {map: position, lon: longitude, accuracy_m: horiz_accuracy, crs: "EPSG:7844", represents: SITE_CENTRE}
+      longitude: {part_of: latitude}
+      horiz_accuracy: {part_of: latitude}

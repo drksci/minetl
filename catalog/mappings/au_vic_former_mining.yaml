@@ -1,15 +1,31 @@
-# Source -> silver mapping for au_vic_former_mining (Victoria, former mining and quarrying features on Crown land, FMQF).
-# Profiled 2026-12-22 on a sample. A feature entity (workings, never a site): `feattype` and `featgrp` are kept raw; the layer
-# gives no operating status. `sitename` is blank where the feature was found by LiDAR.
-source_id: au_vic_former_mining
+# Mapping, format 2, for au_vic_former_mining: Victoria's former mining and quarrying features on Crown land (FMQF). A
+# feature layer (workings, never a site). Profiled 2026-12-22: 258,524 rows, `feature_id` unique; `fdsetname` says the
+# dataset a feature came from: LIDAR 224,185; SHAFT 18,670; MINSITE 10,225; HERITAGE_INVENTORY 1,818; others under 1,300.
+# The 10,225 MINSITE rows carry the au_vic_minsite siteid in `fdsetkeyv` (10,225 of 10,225 are minsite keys), so they link
+# by key; every other row is linked to the nearest minsite site within 250 m. `sitename` is blank-ish where a LiDAR
+# detector found the feature ("No name", "Unnamed"). The layer gives no operating status.
+format: 2
+product: au_vic_former_mining
 mapping_version: 1
-fields:
-  name:                   {from: sitename, confidence: 1.0, pinned: false}
-  feature_type_raw:       {from: feattype, confidence: 1.0, pinned: false}
-  feature_group_raw:      {from: featgrp, confidence: 1.0, pinned: false}
-  commodities_raw:        {from: commodity, confidence: 1.0, pinned: false}
-  description:            {from: descript, confidence: 0.8, pinned: false}
-  lon:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-  lat:                    {from: geometry_wkb, confidence: 1.0, pinned: false}
-constants:
-  coord_crs_src: EPSG:7844
+jurisdiction: au-vic
+crosswalks:
+  working_type: au_vic_former_mining.working_type
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:7844", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: working, namespace: au_vic_former_mining, key: [feature_id], nearest_site: {within_m: 250, namespaces: [au_vic_minsite], confidence: 0.6}}
+    columns:
+      feature_id: {key: native_id}
+      fdsetname: {map: source_dataset}
+      fdsetkeyv: {relate: {kind: site, namespace: au_vic_minsite, key: "{fdsetkeyv}", relation: site_working, link_rule: ref, link_level: site, when: {fdsetname: MINSITE}}}
+      sitename: {map: name}
+      feattype:
+        - {map: feature_type_raw}
+        - {map: working_type, crosswalk: working_type}
+      featgrp: {map: feature_group_raw}
+      commodity: {map: commodities_raw}
+      descript: {map: description}
+      depth: {map: depth_m, null_values: [0]}
+      geometry_wkb: {map: position, geometry: true, represents: POINT}

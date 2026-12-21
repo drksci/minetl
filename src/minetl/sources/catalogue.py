@@ -47,12 +47,26 @@ class IdentityPeer(BaseModel):
     column: str | None = None  # that source's name for the key, when it differs
 
 
-class Identity(BaseModel):
-    """How rows of one source are one site (`registry/identity.py`): the key and who else holds it."""
+class IdentityMatch(BaseModel):
+    """How the records of a compiled or supplementary source find the register's site they are another record of
+    (`registry/sites.py`): the same normalised name within `within_m`, else any record within `copied_within_m`. Such a
+    record joins at most one site and never joins two; a record that finds none is a site of its own."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    key: str  # the column that carries the publisher's number
+    within_m: float
+    copied_within_m: float = 0.0
+    reason: str = ""
+
+
+class Identity(BaseModel):
+    """How rows of one source are one site: the key and who else holds it (`registry/identity.py`), and how its records
+    join another source's (`match`, `registry/sites.py`)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    key: str | None = None  # the column that carries the publisher's number
+    match: IdentityMatch | None = None
     object_id: str = (
         "objectid"  # the column that orders rows of one layer; the kept row is the first by layer, then this
     )

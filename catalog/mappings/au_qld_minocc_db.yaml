@@ -9,6 +9,7 @@
 # not (4 MINERAL OCCURRENCE, 5 ABANDONED MINE); layer 12 has 99 sites not in this release.
 format: 2
 product: au_qld_minocc_db
+complete: true   # every table of the database is exported: a table the mapping names and the export lacks is an error
 mapping_version: 1
 jurisdiction: au-qld
 release: {as_at: 2017-04-01, precedence: 2}   # the live layer (au_qld_miningresources) has precedence 1 and wins on overlap

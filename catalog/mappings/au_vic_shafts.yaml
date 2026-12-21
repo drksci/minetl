@@ -1,84 +1,31 @@
-# Source -> silver-features mapping for au_vic_shafts (VIC Historical Mining Activity, shaft locations).
-# Profiled 2026-12-13: 29,246 points, `id` unique, all with a position (datum GDA94, zones 54 and 55;
-# the WFS serves EPSG:7844 degrees). Every row is a shaft (constant feature_type SHAFT). The layer says a
-# shaft "may be recorded multiple times with a different source": rows are kept as the source gives them.
+# Mapping, format 2, for au_vic_shafts: Victoria Historical Mining Activity, shaft locations. A feature layer: every row is
+# a shaft (a working), never a site. Profiled 2026-12-13: 29,246 points, `id` unique, all with a position (the WFS serves
+# EPSG:7844 degrees). The layer says a shaft "may be recorded multiple times with a different source": rows are kept as given.
 #
-# remediation_status comes from `recl_meth` (reclamation method), free text. 27,078 rows are blank:
-# UNKNOWN (a blank is not "not remediated"). The 52 distinct non-blank values were each read and
-# classified by hand (2,168 rows): REMEDIATED only where the text says the shaft was filled, capped,
-# covered or grated (a permanent treatment); NOT_REMEDIATED where it says open, or records only a fence,
-# barrier, gate or tape, or a treatment still "to be" done. Where a text says both, the shaft that is
-# still open decides. Mixed, so confidence 0.8. A value not listed is reported as drift.
-#
-# site_native_ref is `siteid_ms`, a MINSITE site id (0 means none: 1,901 rows, every one a au_vic_minsite
-# native id). depth_m is `depth_m` with 0 read as not recorded (6,139 rows have a depth over 0).
+# siteid_ms is a MINSITE site id (0 means none: 27,345 rows; every one of the 1,901 others is an au_vic_minsite siteid), so
+# a shaft is linked to its site by that key. recl_meth (reclamation method) is free text: 27,078 rows are blank (nothing
+# stated); the 52 distinct values were each read by hand (catalog/crosswalks/au_vic_shafts.remediation.sssom.tsv).
 # `locn_desc`, `source`, `sourcecomm` and `comments` stay in bronze only: they name people.
-source_id: au_vic_shafts
+format: 2
+product: au_vic_shafts
 mapping_version: 1
-fields:
-  site_native_ref:    {from: siteid_ms, null_values: [0], confidence: 1.0, pinned: false}
-  condition_raw:      {from: recl_meth, confidence: 1.0, pinned: false}
-  remediation_status: {from: recl_meth, op: map, map: remediation_status, confidence: 0.8, pinned: false}
-  depth_m:            {from: depth_m, op: float, null_values: [0], confidence: 0.8, pinned: false}
-  depth_min_m:        {from: depth_m, op: float, null_values: [0], confidence: 0.8, pinned: false}
-  depth_max_m:        {from: depth_m, op: float, null_values: [0], confidence: 0.8, pinned: false}
-  lon:                {from: geometry_wkb, confidence: 1.0, pinned: false}
-  lat:                {from: geometry_wkb, confidence: 1.0, pinned: false}
-constants:
-  coord_crs_src: EPSG:7844
-  feature_type: SHAFT
-  feature_type_raw: shaft
-maps:
-  remediation_status:
-    "Filled with mullock": REMEDIATED
-    "Concrete cover": REMEDIATED
-    "capped with a reinforced concrete slab or filled if not too deep": REMEDIATED
-    "filled shaft": REMEDIATED
-    "metal grids to be installed and safety fences": NOT_REMEDIATED
-    "temporary barrier constructed, grate to be put over": NOT_REMEDIATED
-    "Fence intact": NOT_REMEDIATED
-    "Concrete cap in 3 sections": REMEDIATED
-    "5 shafts: 3 grated, 2 backfilled works completed 26/6/06": REMEDIATED
-    "temp measure - safety tape": NOT_REMEDIATED
-    "Hole has been filled in.": REMEDIATED
-    "bulldozed": REMEDIATED
-    "backfilled": REMEDIATED
-    "Deep open shafts on edge of track  22 deep open shafts recorded along line of medium scale lead workings wich cross Miles Track.": NOT_REMEDIATED
-    "2 shafts: 1 grated, 1 backfilled works completed 2/6/06": REMEDIATED
-    "Deep open shaft on edge of track  Sporadically worked line of reef.  Deep oen shaft beside track; 5m deep open shaft to west": NOT_REMEDIATED
-    "Open stope and shaft close to track, evidence of rubbish-dumping Isolated workings at south end of line of reef; 4m deep open shaft and 6m+ deep open stope": NOT_REMEDIATED
-    "filled 10m3 fill": REMEDIATED
-    "New Moon Mine shaft surrounded by chain mesh fencing": NOT_REMEDIATED
-    "Open with temporary fence.  Mandalay to cap.": NOT_REMEDIATED
-    "Sink Hole on Crown land filled with Crushed Rock and covered with clay as advised by Bob Styles (mining engineer)": REMEDIATED
-    "Grates placed over 2 shafts 39251.0": REMEDIATED
-    "all grated works completed 1/6/06": REMEDIATED
-    "Open & fenced": NOT_REMEDIATED
-    "one capped, other has temporary barrier around it": NOT_REMEDIATED
-    "Deep open shafts on edge of track  14 deep open shafts recorded along line of medium scale lead workings which cross Miles Track": NOT_REMEDIATED
-    "fenced": NOT_REMEDIATED
-    "Deep open shaft/stope close to track Deep open shaft in line of reef workings beside unnamed track, a short distance from White Horse Track.  >10m depth.  Recent 1.5m subsidence on nearby shaft.": NOT_REMEDIATED
-    "After getting approval from David Bannear we filled in the shaft and fenced of the area works completed 15/02/2011": REMEDIATED
-    "Deep open shaft on edge of track, little mullock Open shaft on edge of Dog Leg Track, >10m, collar timbered, little mullock around": NOT_REMEDIATED
-    "locked gate": NOT_REMEDIATED
-    "Deep open shafts on edge of track  3 open shafts recorded. Line of small scale lead workings cross Miles Track.": NOT_REMEDIATED
-    "Cap covered with soil": REMEDIATED
-    "The shaft was treated on 23 April 2012 by DSE crew placing and securing a grate over the hole.": REMEDIATED
-    "Deep open stope newly-opened, no mullock around Stope recently opened, >10m depth, timbering visible": NOT_REMEDIATED
-    "Deep open Shaft 60 ft deep": NOT_REMEDIATED
-    "filled in": REMEDIATED
-    "Whipstick Rd - Eaglehawk capped shaft": REMEDIATED
-    "Open shafts in accessible location close to private property Intensive workings along lead with 3 open shafts recorded, 3-8m depth.  More will probably exist to the south": NOT_REMEDIATED
-    "Fence intact.": NOT_REMEDIATED
-    "Filled with cars and dirt according to landholder in 2017": REMEDIATED
-    "Deep open shafts and stopes close to track 36 deep open shafts in N-S line of reef workings; 2 deep open stopes": NOT_REMEDIATED
-    "newly opened shaft": NOT_REMEDIATED
-    "Temp. barrier mesh weakening - broken - fixed with zip-ties": NOT_REMEDIATED
-    "concrete cap organised by DELWP in 2016": REMEDIATED
-    "Open & unfenced": NOT_REMEDIATED
-    "The Fence has been fixed temporally  for the moment": NOT_REMEDIATED
-    "Collapsed portion of tunnel backfilled 39252.0": REMEDIATED
-    "fenced with South Costerfield shaft which is open.": NOT_REMEDIATED
-    "Deep open shaft beside track, between camping & picnic areas Deep open shaft >10m beside track; open shaft 4m deep to west.": NOT_REMEDIATED
-    "Intact grate": REMEDIATED
-    "BREACH in Fencing. Hole created at base by lifting base of chain mesh up and attaching it 3 ft off ground.": NOT_REMEDIATED
+jurisdiction: au-vic
+crosswalks:
+  remediation: au_vic_shafts.remediation
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:7844", null_values: ["", " "]}
+
+tables:
+  data:
+    disposition: map
+    row: {kind: working, namespace: au_vic_shafts, key: [id], constants: {working_type: SHAFT}, nearest_site: {within_m: 250, namespaces: [au_vic_minsite], confidence: 0.6}}   # a shaft without siteid_ms goes to the nearest minsite site within 250 m
+    columns:
+      feature_id: {exclude: {reason: duplicate, note: "the layer's name for the row, shaft.<id>"}}
+      id: {key: native_id}
+      name: {map: name}
+      reef: {map: reef}
+      siteid_ms: {relate: {kind: site, namespace: au_vic_minsite, key: "{siteid_ms}", relation: site_working, link_rule: ref, link_level: site, null_values: [0]}, null_values: [0]}
+      recl_meth:
+        - {map: condition_raw}
+        - {map: remediation_status, crosswalk: remediation}
+      depth_m: {map: depth_m, null_values: [0]}   # 0 = not recorded (6,139 rows have a depth over 0)
+      geometry_wkb: {map: position, geometry: true, represents: COLLAR}

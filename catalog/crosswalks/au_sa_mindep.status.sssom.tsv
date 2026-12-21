@@ -1,0 +1,17 @@
+# curie_map:
+#   sast: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_sa_mindep.status.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+# Ported from the reviewed format-1 map of au_sa_mindep.
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+sast:abandoned	Abandoned	skos:exactMatch	amaterm:site_status/abandoned	ABANDONED	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+sast:ceased	Ceased	skos:exactMatch	amaterm:site_status/closed	CLOSED	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+sast:rehabilitated	Rehabilitated	skos:exactMatch	amaterm:site_status/rehabilitated	REHABILITATED	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+sast:active-mine	Active Mine	skos:exactMatch	amaterm:site_status/operating	OPERATING	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+sast:seasonal	Seasonal	skos:exactMatch	amaterm:site_status/intermittent	INTERMITTENT	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+sast:care-maintenance	Care/ Maintenance	skos:exactMatch	amaterm:site_status/care_maintenance	CARE_MAINTENANCE	semapv:ManualMappingCuration	1.00	minetl:au-sites	
+sast:not-worked	Not worked	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.90	minetl:au-sites	
+sast:exploration	Exploration	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.90	minetl:au-sites	
+sast:recreation	Recreation	skos:closeMatch	amaterm:site_status/other	OTHER	semapv:ManualMappingCuration	0.90	minetl:au-sites	
+sast:unknown	Unknown	skos:exactMatch	amaterm:site_status/unknown	UNKNOWN	semapv:ManualMappingCuration	1.00	minetl:au-sites	

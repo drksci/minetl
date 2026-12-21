@@ -1,0 +1,20 @@
+# curie_map:
+#   nswmv: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_nsw_mineview.status.sssom.tsv#
+#   amaterm: ama://term/
+#   skos: http://www.w3.org/2004/02/skos/core#
+#   semapv: https://w3id.org/semapv/vocab/
+#   sssom: https://w3id.org/sssom/
+# mapping_set_id: https://github.com/drksci/minetl/blob/main/catalog/crosswalks/au_nsw_mineview.status.sssom.tsv
+# mapping_set_version: '1'
+# license: https://creativecommons.org/licenses/by/4.0/
+# subject_source: NSW MineView status (erl:MineView)
+# object_source: amaterm:site_status
+# comment: "Counts are from the profile of 2026-12-13 (13,811 rows, 10,688 with a status). 'closed' does not say abandoned, so CLOSED. 'pending approval' and the never-worked words are not worked, so UNDEVELOPED. The engine matches the publisher's value, trimmed, against subject_label exactly (case kept); object_id names our term (amaterm:<vocabulary>/<code lower case>); sssom:NoTermFound means the value names no term of site_status (a stated non-value, not an error). A word not listed here is drift: it is counted, never guessed."
+subject_id	subject_label	predicate_id	object_id	object_label	mapping_justification	confidence	author_id	comment
+nswmv:closed	closed	skos:closeMatch	amaterm:site_status/closed	CLOSED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=6028
+nswmv:operating-intermittently	operating intermittently	skos:closeMatch	amaterm:site_status/intermittent	INTERMITTENT	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=2798
+nswmv:operating-continuously	operating continuously	skos:exactMatch	amaterm:site_status/operating	OPERATING	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=475
+nswmv:identified-prospect	identified prospect	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=923
+nswmv:never-worked	never worked	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.90	minetl:au-sites	rows=336
+nswmv:pending-approval	pending approval	skos:closeMatch	amaterm:site_status/undeveloped	UNDEVELOPED	semapv:ManualMappingCuration	0.90	minetl:au-sites	a proposed mine; rows=81
+nswmv:care-and-maintenance	care and maintenance	skos:exactMatch	amaterm:site_status/care_maintenance	CARE_MAINTENANCE	semapv:ManualMappingCuration	1.00	minetl:au-sites	rows=47
