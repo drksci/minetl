@@ -205,6 +205,13 @@ Share and old `#/site/` links to the site page; the data section); **slice 3 bui
 
 ## Backlog: specified, parked, not started
 
+**minetl**, the independent data product designed on 2026-12-21 (pipeline, Hugging Face estate, enrichment,
+modelling), has its own architecture and backlog: [docs/minetl/ARCHITECTURE.md](docs/minetl/ARCHITECTURE.md)
+and [docs/BACKLOG.md](docs/BACKLOG.md) (D153, D155). **AMA is deprecated (owner, 2026-12-21, D162):** no further development; its site keeps serving as it is.
+The rows below are kept as the record of what was planned; where H2, Q1, DS, IM1 to IM4, T9, T10 and T11
+overlap, minetl does that work for its own estate.
+
+
 | Item | Tasks | Note |
 |---|---|---|
 | Document acquisition queue and the plans dataset | Q1, DS, PL1 to PL4 | NT and SA first; Queensland after its download test; company reports private until publishers answer |

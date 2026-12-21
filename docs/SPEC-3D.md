@@ -33,6 +33,14 @@ Never use this model to decide where it is safe to walk, dig, drill or build."
 
 ## 2. The inference ladder
 
+> **Proposed addition (2026-12-21, not built):** [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 11.16 places
+> this model in the pipeline as a modelling product downstream of the enrichment streams (D137): what each
+> rung consumes, which rungs are deterministic geometry from published values, storage in
+> `drksci/minetl-derived`, and the Irvinebank set as the acceptance of the procedural rungs beside Burra. It
+> adds one product to the ladder, a **paleo-surface and eroded extent** (D138), always inferred and
+> published with its uncertainty. Nothing below is changed by it.
+
+
 Cheapest first; a site climbs only as far as its inputs allow.
 
 | Rung | Adds | Inputs | Tools | Nature | First release |

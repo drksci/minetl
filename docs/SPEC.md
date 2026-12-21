@@ -1,5 +1,10 @@
 # AMA golden spec
 
+> **Proposed successor (2026-12-21, not built):** [SPEC-PIPELINE.md](SPEC-PIPELINE.md) proposes to replace the pipeline and storage parts of this
+> document: sections 1, 3 (layer names and paths), 5, 8.1 and 11, and the layer names wherever they occur
+> (bronze, silver, gold become source, harmonised, registry; D91). Its section 19 lists exactly what. Until its
+> tasks merge, this document describes what runs.
+
 **Status:** v2, authoritative. Code and tasks follow this document; where code and spec
 disagree, fix one of them in the same pull request. Decisions and how to reverse them
 are in [DECISIONS.md](DECISIONS.md).
@@ -22,6 +27,7 @@ Companion specs, each read only by the tasks that need it:
 | Document | Covers | State |
 |---|---|---|
 | this file | pipeline, layout, schemas, resolution, storage port, licences, rules | sections 1 to 6 built and run |
+| [SPEC-PIPELINE.md](SPEC-PIPELINE.md) | proposed successor to the pipeline and storage parts of this file: stages and names, connectors, CocoIndex, the Hugging Face estate, editions, the scheduled Job, enrichment and the site dossier | design, 2026-12-21; not built |
 | [SPEC-DEPLOY.md](SPEC-DEPLOY.md) | the web app at `drksci.com/dossier-ama`, design-system integration | static build run locally; not deployed |
 | [SPEC-ANALYSIS.md](SPEC-ANALYSIS.md) | per-site terrain, hydrology and imagery products | design; one-site prototype |
 | [SPEC-3D.md](SPEC-3D.md) | the north star: per-site 3D models with provenance | design only |
@@ -38,6 +44,11 @@ Companion specs, each read only by the tasks that need it:
 Section 14 says exactly what has been run.
 
 ## 1. Architecture
+
+> **Proposed successor (2026-12-21, not built):** [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 1: new layer names, the Hub as the store, and
+> rule 3 below ("CocoIndex state is a cache") withdrawn (D94, D96). Rule 4 ("anything a model proposes lands as a file a
+> human approves") is superseded by D112: vocabulary and mapping changes are applied automatically when
+> acceptance checks pass and are reviewed afterwards (SPEC-PIPELINE section 12.4).
 
 ```
 upstream WFS / ArcGIS / CSV
@@ -124,6 +135,9 @@ python3 -m http.server -d site 8000       # then open http://localhost:8000/
 ```
 
 ## 3. Data layout and limits
+
+> **Proposed successor (2026-12-21, not built):** layer names and paths are in [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 2 (D91); schemas,
+> buckets, Parquet writing, coordinates and identifiers below are unchanged.
 
 | Layer | Path | Grain | Sort | Schema |
 |---|---|---|---|---|
@@ -264,6 +278,9 @@ species (8,865 rows served, 24 exact duplicates dropped, 8,841 kept, 8,801 disti
 ids). Bronze keeps the repeats; silver collapses them and sets `source_rows`.
 
 ## 5. CocoIndex app
+
+> **Proposed successor (2026-12-21, not built):** [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 4: extraction becomes a component, the state
+> guard is replaced by `component_selector` and a deletion preview, and state is archived per edition (D96).
 
 Verified against CocoIndex 1.4.0 (v1 API). `src/ama/pipeline.py` is the whole app:
 
@@ -581,6 +598,9 @@ over `memory://` and a temporary `file://`; MinIO only when an env var opts in):
 
 ### 8.1 Hugging Face as the canonical data store
 
+> **Proposed successor (2026-12-21, not built):** [SPEC-PIPELINE.md](SPEC-PIPELINE.md) sections 6, 7 and 15: no mirror period, public
+> repositories now, a scheduled Job instead of Actions (D92, D94).
+
 Proposed by the owner; decided (DECISIONS D33), not built. The evaluation, with what was
 read in current documentation and what was tested, is
 [research/huggingface.md](research/huggingface.md).
@@ -734,6 +754,9 @@ clustering (`cluster: true`); nothing else changes.
 
 ## 11. GitHub Actions
 
+> **Proposed successor (2026-12-21, not built):** `sync.yml` is replaced by a Hugging Face scheduled Job, and `deploy.yml` reads a pinned edition
+> ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) sections 8 and 14; D92, D100).
+
 | Workflow | Trigger | Does | State |
 |---|---|---|---|
 | `ci.yml` | pull request, push to main | tests, checks on committed data, then a full fetch and rebuild; reports whether rebuilt Parquet is byte-identical (never fails on upstream outage) | built, ran green |
@@ -751,6 +774,10 @@ if the optional mapping proposer of section 6.4 is built).
 Cost: no LLM calls. One CI run took about one minute of runner time for one source.
 
 ## 12. What was kept from Quinten, and what was cut
+
+> **Proposed amendment (2026-12-21, D151, not built):** the facet returns as a declared unit in
+> `catalog/facets/`, files in git with procedural executors first, without what made it fail in Quinten.
+> See [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 24.
 
 Kept: per-source configuration and naming (`au_<state>_<dataset>`); checksum change
 detection; a per-source ontology, now the manifest schema plus the mapping file;

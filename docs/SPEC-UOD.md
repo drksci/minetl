@@ -253,6 +253,12 @@ are reported with the sample when they are.
 
 ## 7. Inferred values
 
+> **Proposed successor (2026-12-21, not built):** the reader's opt-in below, and the default of the
+> "Include inferred" toggle in section 8, are superseded by D125: derived and inferred values are shown
+> by default with provenance and confidence band, and the toggle is on by default
+> ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 12.5). Storage, calibration and the spend rules stand.
+
+
 Optional and last. A model (embedding similarity to a concept, or an answer extracted
 from a site's text and documents with retrieval) may propose a value for an attribute
 marked `inferable` on records where the main value is `unknown`, or as a second opinion

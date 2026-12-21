@@ -1,0 +1,20 @@
+# Additions to catalog/ontology/document_type.yaml: PROPOSED, not loaded. Would take that vocabulary from
+# version 1 to 2. Existing terms (COMPANY_REPORT, SURVEY_PUBLICATION, GOVERNMENT_REPORT, JOURNAL_ARTICLE,
+# BOOK, THESIS, MAP, PLAN, WEB_PAGE, DATASET, OTHER, UNKNOWN) are unchanged.
+name: document_type
+adds_to_version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 12)
+terms:
+  NEWSPAPER_ARTICLE:
+    label: Newspaper article
+  ANNUAL_REPORT:
+    label: Annual report of a mines department
+    description: Narrower than GOVERNMENT_REPORT; the yearly report with wardens' and inspectors' returns
+    broader: GOVERNMENT_REPORT
+  PHOTOGRAPH:
+    label: Photograph
+  ARCHIVE_ITEM:
+    label: Archive item
+    description: A file, register or correspondence item held by a state archive
+  HERITAGE_CITATION:
+    label: Heritage register citation

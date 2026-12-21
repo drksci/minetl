@@ -1,0 +1,114 @@
+# minetl: identifiers and permalinks
+
+**Status:** design, 2026-12-21 (D158). Part of [ARCHITECTURE.md](ARCHITECTURE.md). One scheme names
+everything minetl publishes; a permalink, a Hub path and a store address are each derived from the
+name by a rule, never minted separately.
+
+## 1. The form
+
+```
+urn:minetl:<kind>:<id>[@<edition>]
+```
+
+- `<kind>` is a singular noun from the table below.
+- `<id>` is hierarchical: lower-case segments of `[a-z0-9-]`, joined by `/`, most general first.
+  A segment is never empty and never starts or ends with `-`.
+- **One exception to the grammar:** an edition id, `<yyyy-mm-dd>.<n>`, contains one `.`. It may
+  appear as the id of an `edition`, as the last segment of a `run` id, and after `@`. Nowhere else
+  is `.` allowed, and `:` never appears inside an id.
+- `@<edition>` pins a version. Without it the name means "the current one". With it the thing named
+  is immutable.
+
+| Kind | Id | Example |
+|---|---|---|
+| `dataset` | the repository's noun; `registry` for the front door | `urn:minetl:dataset:registry`, `urn:minetl:dataset:sources` |
+| `source` | `<country>/<region>/<dataset>` | `urn:minetl:source:au/qld/minocc` |
+| `table` | `<dataset>/<path to the table>` | `urn:minetl:table:registry/sites`, `urn:minetl:table:sources/au/qld/minocc/harmonised` |
+| `edition` | `<date>.<n>`, n from 1 within the day | `urn:minetl:edition:2026-12-21.1` |
+| `facet` | `<group>/<facet id>` | `urn:minetl:facet:workings/workings-from-documents` |
+| `vocabulary` | its id | `urn:minetl:vocabulary:site-status` |
+| `term` | `<vocabulary>/<code>` | `urn:minetl:term:site-status/abandoned` |
+| `run` | `<job>/<edition>` for the run that published that edition; otherwise `<job>/<yyyy-mm-dd>t<hhmmss>z`, the UTC start time | `urn:minetl:run:ingest/2026-12-21.1`, `urn:minetl:run:ingest/2026-12-21t181700z` |
+| `job` | its verb | `urn:minetl:job:ingest` |
+| `site` | the site's identifier, lower case, without its prefix | `urn:minetl:site:av7mt7wmsc` |
+| `original` | `sha256/<hex>` | `urn:minetl:original:sha256/9f2c…` |
+| `report` | its slug | `urn:minetl:report:irvinebank` |
+
+Against the provisional form the lead gave: ratified, with three additions (`site`, `original`,
+`report`) and one spelling rule (hyphens, never underscores, inside a URN, so `site_status` is
+written `site-status`).
+
+## 2. Machine ids and the path form
+
+Existing machine ids are kept. They stay the value in data columns, catalogue file names and Hub
+folders, because they are already in every row and every mapping.
+
+| Kind | Machine id | URN id | `to_urn` | `from_urn` |
+|---|---|---|---|---|
+| source | `au_qld_minocc_db` | `au/qld/minocc-db` | the first two `_` become `/`; any later `_` becomes `-` | **by rule**: the first two `/` become `_`, every `-` becomes `_` |
+| vocabulary | `site_status` | `site-status` | `_` becomes `-` | **by rule** |
+| facet | `workings_from_documents`, group `workings` | `workings/workings-from-documents` | group, then `_` becomes `-` | **by rule** |
+| site | `AMA-AV7MT7WMSC` | `av7mt7wmsc` | the fixed prefix `AMA-` dropped, lower case | **by rule**: upper case, prefix restored. Site identifiers keep their `AMA-` form; they are not re-minted |
+| term | `ABANDONED`, `MINE_GROUP` | `abandoned`, `mine-group` | lower case, `_` becomes `-` | **by lookup** in the vocabulary's table, not by rule: codes are not all upper case, so case cannot be restored from the URN |
+| dataset, table, edition, run, job, report, original | the URN id is the id | | identity | identity |
+
+`to_urn` is a rule for every kind. `from_urn` is a rule for every kind except `term`, which is a
+lookup. Tests in `minetl/core`: every id in the catalogue survives the round trip; no two codes of
+one vocabulary give the same URN.
+
+**What the catalogue may contain**, checked when it loads:
+
+- A source machine id has at least three parts separated by `_` (`<country>_<region>_<dataset>`). An
+  id with fewer is rejected. A national source uses the region part its id already has.
+- A machine id of a kind mapped by rule (source, vocabulary, facet) contains no `-`. One that does is
+  rejected, because the reverse rule could not tell it from `_`.
+- Machine ids are otherwise unchanged: nothing is migrated.
+
+## 3. From a name to a place
+
+| URN | Permalink | On the Hub |
+|---|---|---|
+| `urn:minetl:dataset:registry` | `/dossier/minetl/datasets/registry` | `datasets/drksci/minetl` |
+| `urn:minetl:dataset:sources` | `/dossier/minetl/datasets/sources` | `datasets/drksci/minetl-sources` |
+| `urn:minetl:source:au/qld/minocc` | `/dossier/minetl/sources/au/qld/minocc` | rows where `source_id = 'au_qld_minocc'` |
+| `urn:minetl:table:registry/sites` | `/dossier/minetl/tables/registry/sites` | `hf://datasets/drksci/minetl/registry/sites/` |
+| `urn:minetl:table:sources/au/qld/minocc/harmonised` | `/dossier/minetl/tables/sources/au/qld/minocc/harmonised` | `hf://datasets/drksci/minetl-sources/harmonised/au_qld_minocc/` |
+| `urn:minetl:edition:2026-12-21.1` | `/dossier/minetl/editions/2026-12-21.1` | `editions/2026-12-21.1.json`; the tag of the same name |
+| `urn:minetl:term:site-status/abandoned` | `/dossier/minetl/terms/site-status/abandoned` | a row of the vocabulary table |
+| `urn:minetl:site:av7mt7wmsc` | `/dossier/minetl/sites/av7mt7wmsc` | the row of `registry/sites` with that id |
+| `urn:minetl:original:sha256/9f2c…` | `/dossier/minetl/originals/sha256/9f2c…` | `buckets/drksci/minetl/originals/<product>/9f2c….<ext>` |
+| any, with `@2026-12-21.1` | the same path with `@2026-12-21.1` | the same path at that edition's commit |
+
+**Permalinks mirror URNs:** `drksci.com/dossier/minetl/<kind, plural>/<id>[@<edition>]`. The
+resolver `/dossier/minetl/urn/<urn>` answers 301 to it. An unversioned permalink shows the current
+edition and says which; a versioned one never changes. The Hub folder order stays
+`<layer>/<source_id>` (D113); the difference from the table URN's order is the resolver's to hide.
+
+The Store port takes URNs. There is no second scheme for locations: a location is what the rule
+above gives for a `table` or `original` URN.
+
+## 4. In the data
+
+- Tables that list named things carry a `urn` column: `status/sources`, the table catalogue, facets,
+  vocabularies and terms, editions, runs.
+- Tables of entities do not: a site's URN is derivable from its id, and what is derivable from one
+  field is not stored (D148's rule). Provenance columns keep `source_id`.
+- Edition manifests and card data use URNs for every reference.
+- Linked data: minetl's own JSON-LD in the manifest gives each dataset and table its URN as `@id`
+  and its Hub URL as `sameAs`. The Croissant file the Hub generates is not ours to edit and is left
+  as it is [U: its `@id` values were not read].
+
+## 5. Minting, stability, deprecation
+
+1. **Minting.** A URN exists when its thing first appears in a published edition. The catalogue is
+   where ids are chosen; a test rejects an id outside the grammar or colliding after `to_urn`.
+2. **Stability.** A URN is never reused and never changes meaning. A rename keeps the old URN in
+   `ids/urn_aliases`, and its permalink answers 301 to the new one for good.
+3. **Deprecation.** A thing to be removed is marked deprecated on its card for at least one edition,
+   with what replaces it. After removal its unversioned permalink answers 410 with that pointer;
+   its versioned permalinks keep working, since editions are immutable.
+4. **Editions** are `<date>.<n>` in UTC, assigned when the pointer moves. A `held` edition has an id
+   and a page, and is never "current".
+
+`urn:minetl` is a private namespace, not registered with IANA; the form follows RFC 8141's syntax
+so that ordinary URN parsers accept it.

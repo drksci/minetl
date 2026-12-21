@@ -121,6 +121,11 @@ routes). What that showed:
 
 ## 4. Deploy workflow and secrets
 
+> **Proposed successor (2026-12-21, D150, not built):** once data lives on the Hub, production deploys are
+> made by `ama deploy` on the owner's machine with the `wrangler` login already there, reading the latest
+> Hub edition; by hand, a launchd timer or the self-hosted runner. No Cloudflare credential is held on
+> Hugging Face. See [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 14.
+
 `.github/workflows/deploy.yml`: on push to `main` it builds and runs `wrangler deploy --env ""`
 (the `workers.dev` Worker `drksci-ama-dossier`); on a pull request from this repository it builds and runs
 `wrangler versions upload --env ""` (Version URL, needs preview URLs enabled, see below);
@@ -272,3 +277,21 @@ application configuration.
 3. `site/` contains no absolute `/...` or `http://localhost` URL (a grep test).
 4. On the preview URL a `Range` request for a Parquet file returns 206.
 5. Screenshots at 1280 and 390 px in both themes, compared by eye with a drksci page.
+
+## 8. minetl: the data product's site at `drksci.com/dossier/minetl` (D152, D157, D158; proposed, not built)
+
+Specified in [minetl/ARCHITECTURE.md](minetl/ARCHITECTURE.md) section 11 and
+[minetl/IDENTIFIERS.md](minetl/IDENTIFIERS.md); this section only records what concerns deployment.
+
+- One Worker, `drksci-minetl`, in `apps/minetl/`, on the route `drksci.com/dossier/minetl*` [U: not
+  dry-run]. It renders pages on request from Hugging Face and caches by repository commit; it holds
+  no data and is on the free plan.
+- Deployed with local `wrangler` from the owner's machine, only when its code changes. Its one
+  secret, the webhook secret, is set with `wrangler secret put` on that machine.
+- Routes are the permalinks of IDENTIFIERS.md: `/dossier/minetl/<kind, plural>/<id>[@<edition>]`,
+  the resolver `/urn/<urn>`, the webhook `/hooks/hub`, and later `/api`.
+- The nested path is an exception, for this product, to D63 and D69.
+
+**Out of scope for now (owner, 2026-12-21):** moving the explorer to `/dossier/stope` and the index
+and site pages to `/dossier/mines`, and any redirect of `/dossier-ama…` URLs. No design and no
+backlog items. The existing explorer and pages stay where they are, untouched.

@@ -1,0 +1,40 @@
+# Link method: PROPOSED, not loaded. See docs/SPEC-PIPELINE.md section 11.4. Version 1.
+# `ceiling` is the highest confidence a link made this way may carry before review.
+name: link_method
+label: Link method
+description: How an item was tied to a site
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 11.4)
+terms:
+  SOURCE_KEY:
+    label: The publisher's own key
+    description: The source states the link (a site number on a report row, a report number on a site row)
+    ceiling: 1.0
+  TENURE:
+    label: Shared tenement
+    description: The item and the site share a tenement or permit identifier
+    ceiling: 0.8
+  FOOTPRINT:
+    label: Inside the item's footprint
+    description: The site lies inside the polygon the item covers (a report area, a heritage boundary, an image extent)
+    ceiling: 0.7
+  COORDINATES:
+    label: Coordinates
+    description: The item gives a position within the stated tolerance of the site
+    ceiling: 0.9
+  NAME_PLACE:
+    label: Name and place
+    description: The site's name and its locality or field both occur in the item's catalogue fields
+    ceiling: 0.6
+  TEXT_MENTION:
+    label: Mention in text
+    description: The name occurs in the item's text, with a place qualifier
+    ceiling: 0.5
+  MODEL:
+    label: Model
+    description: A budgeted model step proposed the link; provenance inferred
+    ceiling: 0.9
+  MANUAL:
+    label: Manual
+    description: A person made or confirmed the link (a pin)
+    ceiling: 1.0
