@@ -254,6 +254,7 @@ def ontology(vocabs: list[dict]) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------- tables
+MODEL_IDS = {(a["entity"], a["id"]) for a in MODEL["attributes"]}
 POSITION_PART = {"lon": ("number", "longitude"), "lat": ("number", "latitude"), "coord_accuracy_m": ("number", "accuracy, m")}
 
 
@@ -267,7 +268,7 @@ def phys_columns(layer: str, entity: str = "site") -> list[dict]:
         for c in cols:
             typ, part = (POSITION_PART.get(c) or (a.get("type"), None)) if len(cols) > 1 else (a.get("type"), None)
             out.append({
-                "name": c, "attribute": a["id"], "entity": a.get("entity"), "label": f"{a.get('label')} ({part})" if part else a.get("label"),
+                "name": c, "attribute": a["id"] if (a.get("entity", "site"), a["id"]) in MODEL_IDS else None, "entity": a.get("entity"), "label": f"{a.get('label')} ({part})" if part else a.get("label"),
                 "type": typ, "role": a.get("role", "attribute"),
                 "vocabulary": a.get("vocabulary"), "unit": plain(a.get("unit")),
                 "unknown_value": a.get("unknown_value"),

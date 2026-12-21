@@ -129,7 +129,7 @@ function SourcePage() {
       </PageHeader>
 
       <Section title="Mapping" lead={`How each of the publisher's fields becomes an ontology attribute: ${s.mapping.rows.length} fields from ${s.mapping.files.join(', ') || 'no mapping file'}.`}>
-        {s.mapping.rows.length ? <DataTable columns={mappingColumns(harmonisedTable)} data={s.mapping.rows} search="Search fields" /> : <NoneYet title="No mapping yet" text="This source is catalogued; its mapping is written when its slice starts." />}
+        {s.mapping.rows.length ? <DataTable noun="fields" columns={mappingColumns(harmonisedTable)} data={s.mapping.rows} search="Search fields" /> : <NoneYet title="No mapping yet" text="This source is catalogued; its mapping is written when its slice starts." />}
         {s.yaml.map((y) => <Yaml key={y.file} file={y} label="The mapping as written" />)}
       </Section>
 

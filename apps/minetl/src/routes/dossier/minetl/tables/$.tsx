@@ -116,7 +116,7 @@ function TablePage() {
         />
       </PageHeader>
       <Section title="Schema" lead={isRaw ? 'The columns as the publisher serves them, and where each goes in the harmonised table.' : 'Each column with its type, constraints, allowed values, validation, allowed provenance and the ontology attribute it carries. Every attribute column has three companions, <column>__provenance, __confidence and __basis.'}>
-        <DataTable columns={isRaw ? raw : materialised} data={t.column_list} search="Search columns" rowId={(c) => c.name} />
+        <DataTable noun="columns" columns={isRaw ? raw : materialised} data={t.column_list} search="Search columns" rowId={(c) => c.name} />
       </Section>
     </PageShell>
   )

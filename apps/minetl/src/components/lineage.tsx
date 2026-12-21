@@ -12,6 +12,8 @@ export interface Stage {
   where: string
   status: Status
   figure?: string
+  /** A run-state line in CocoIndex's style: counts per state, e.g. "2 in progress · 17 planned". */
+  ledger?: string
 }
 
 const PHASES: { name: Stage['phase']; span: string; says: string }[] = [
@@ -40,7 +42,8 @@ export function Lineage({ stages }: { stages: Stage[] }) {
               {s.figure ? <span className="font-mono text-sm tabular-nums">{s.figure}</span> : null}
             </div>
             <p className="text-sm text-muted-foreground">{s.what}</p>
-            <p className="mt-auto break-all font-mono text-xs">{s.where}</p>
+            {s.ledger ? <p className="text-xs tabular-nums">{s.ledger}</p> : null}
+            <p className="mt-auto break-all font-mono text-xs text-muted-foreground">{s.where}</p>
             <StatusLabel status={s.status} className="text-xs" />
             {i < stages.length - 1 ? (
               <span className="absolute z-10 flex size-6 items-center justify-center rounded-full border bg-background text-muted-foreground max-md:-bottom-4 max-md:left-1/2 max-md:-translate-x-1/2 md:-right-4 md:top-1/2 md:-translate-y-1/2" aria-hidden>

@@ -85,7 +85,7 @@ function VocabularyPage() {
         {v.group?.label ? <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">{v.group.label}</span>: {v.group.description}</p> : null}
       </PageHeader>
       <Section title="Terms" lead="Each term's code is what the data holds; the label is what a reader sees.">
-        <DataTable columns={groups.size ? columns : columns.filter((c) => c.id !== 'group')} data={v.terms} search="Search terms" rowId={(t) => termAnchor(t.code)} />
+        <DataTable noun="terms" columns={groups.size ? columns : columns.filter((c) => c.id !== 'group')} data={v.terms} search="Search terms" rowId={(t) => termAnchor(t.code)} />
       </Section>
     </PageShell>
   )

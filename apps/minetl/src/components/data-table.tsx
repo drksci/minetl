@@ -7,13 +7,15 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 
-export function DataTable<T>({ columns, data, search, rowId, toolbar, empty = 'Nothing matches.' }: {
+export function DataTable<T>({ columns, data, search, rowId, toolbar, empty = 'Nothing matches.', noun = 'rows' }: {
   columns: ColumnDef<T, any>[]
   data: T[]
   search?: string
   rowId?: (row: T) => string
   toolbar?: ReactNode
   empty?: string
+  /** What a row is, for the count: terms, columns, fields. */
+  noun?: string
 }) {
   const [globalFilter, setGlobalFilter] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
@@ -36,7 +38,7 @@ export function DataTable<T>({ columns, data, search, rowId, toolbar, empty = 'N
         <div className="flex flex-wrap items-center gap-2">
           {search ? <Input type="search" value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} placeholder={search} aria-label={search} className="w-full sm:w-72" /> : null}
           {toolbar}
-          <span className="text-sm text-muted-foreground sm:ml-auto" aria-live="polite">{shown === data.length ? `${data.length} rows` : `${shown} of ${data.length}`}</span>
+          <span className="text-sm text-muted-foreground sm:ml-auto" aria-live="polite">{shown === data.length ? `${data.length} ${noun}` : `${shown} of ${data.length} ${noun}`}</span>
         </div>
       ) : null}
       <div className="rounded-md border">

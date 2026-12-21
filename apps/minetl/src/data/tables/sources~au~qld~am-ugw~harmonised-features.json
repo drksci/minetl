@@ -13,7 +13,7 @@
  "column_list": [
   {
    "name": "feature_uid",
-   "attribute": "feature_uid",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",
@@ -32,7 +32,7 @@
   },
   {
    "name": "source_id",
-   "attribute": "source_id",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",
@@ -51,7 +51,7 @@
   },
   {
    "name": "native_id",
-   "attribute": "native_id",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",
@@ -70,7 +70,7 @@
   },
   {
    "name": "site_native_ref",
-   "attribute": "site_native_ref",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",
@@ -89,7 +89,7 @@
   },
   {
    "name": "feature_type",
-   "attribute": "feature_type",
+   "attribute": null,
    "entity": "feature",
    "label": "Feature type",
    "type": "text",
@@ -112,7 +112,7 @@
   },
   {
    "name": "feature_type_raw",
-   "attribute": "feature_type_raw",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",
@@ -131,7 +131,7 @@
   },
   {
    "name": "condition_raw",
-   "attribute": "condition_raw",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",
@@ -150,7 +150,7 @@
   },
   {
    "name": "hazard_raw",
-   "attribute": "hazard_raw",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",
@@ -169,7 +169,7 @@
   },
   {
    "name": "remediation_status",
-   "attribute": "remediation_status",
+   "attribute": null,
    "entity": "feature",
    "label": "Remediation",
    "type": "term",
@@ -192,7 +192,7 @@
   },
   {
    "name": "depth_m",
-   "attribute": "depth_m",
+   "attribute": null,
    "entity": "feature",
    "label": "Depth",
    "type": "number",
@@ -204,9 +204,7 @@
    "survivorship": null,
    "facet_edges": null,
    "enum": null,
-   "checks": [
-    "depth_consistency_v1"
-   ],
+   "checks": [],
    "range": null,
    "provenance": [
     "source",
@@ -217,7 +215,7 @@
   },
   {
    "name": "depth_min_m",
-   "attribute": "depth_min_m",
+   "attribute": null,
    "entity": "feature",
    "label": "Depth (lower bound)",
    "type": "number",
@@ -240,7 +238,7 @@
   },
   {
    "name": "depth_max_m",
-   "attribute": "depth_max_m",
+   "attribute": null,
    "entity": "feature",
    "label": "Depth (upper bound)",
    "type": "number",
@@ -263,7 +261,7 @@
   },
   {
    "name": "lon",
-   "attribute": "position",
+   "attribute": null,
    "entity": "feature",
    "label": "Position (longitude)",
    "type": "number",
@@ -286,7 +284,7 @@
   },
   {
    "name": "lat",
-   "attribute": "position",
+   "attribute": null,
    "entity": "feature",
    "label": "Position (latitude)",
    "type": "number",
@@ -305,7 +303,7 @@
   },
   {
    "name": "coord_crs_src",
-   "attribute": "coord_crs_src",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",
@@ -324,7 +322,7 @@
   },
   {
    "name": "country",
-   "attribute": "country",
+   "attribute": null,
    "entity": "feature",
    "label": "Country",
    "type": "text",
@@ -347,7 +345,7 @@
   },
   {
    "name": "admin1",
-   "attribute": "admin1",
+   "attribute": null,
    "entity": "feature",
    "label": "Region",
    "type": "text",
@@ -370,7 +368,7 @@
   },
   {
    "name": "licence",
-   "attribute": "licence",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",
@@ -389,7 +387,7 @@
   },
   {
    "name": "row_hash",
-   "attribute": "row_hash",
+   "attribute": null,
    "entity": "feature",
    "label": null,
    "type": "text",

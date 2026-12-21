@@ -25,11 +25,14 @@ function Index() {
   const c = catalog.counts
   const active = catalog.sources.filter((s) => s.status === 'in_progress' || s.status === 'live')
   const countries = new Set(catalog.sources.map((s) => s.country)).size
+  const byStatus = (statuses: string[]) => catalog.sources.filter((s) => statuses.includes(s.status)).length
+  const sourceLedger = [[byStatus(['live']), 'live'], [byStatus(['in_progress']), 'in progress'], [byStatus(['failed']), 'failed'], [byStatus(['planned']), 'planned']]
+    .filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(' · ') + ' sources'
   const stages: Stage[] = [
-    { phase: 'Extract', name: 'Publishers', what: 'Government agencies serving mine-site data over ArcGIS, WFS and file downloads.', where: 'catalog/sources', status: 'live', figure: fmt(c.publishers ?? 0) },
-    { phase: 'Extract', name: 'Raw', what: 'Each source exactly as served, every column kept, addressed by hash.', where: 'drksci/minetl-sources · source/', status: 'planned' },
-    { phase: 'Transform', name: 'Harmonised', what: 'The same records through the ontology, each value with provenance and confidence.', where: 'drksci/minetl-sources · harmonised/', status: 'planned' },
-    { phase: 'Load', name: 'Registry', what: 'One record per site across sources, with stable ids and aliases.', where: 'drksci/minetl · registry/', status: 'planned' },
+    { phase: 'Extract', name: 'Publishers', what: 'Government agencies serving mine-site data over ArcGIS, WFS and file downloads.', where: 'catalog/sources', status: 'live', ledger: `${fmt(c.publishers ?? 0)} publishers · ${fmt(c.sources ?? 0)} sources` },
+    { phase: 'Extract', name: 'Raw', what: 'Each source exactly as served, every column kept, addressed by hash.', where: 'drksci/minetl-sources · source/', status: active.length ? 'in_progress' : 'planned', ledger: sourceLedger },
+    { phase: 'Transform', name: 'Harmonised', what: 'The same records through the ontology, each value with provenance and confidence.', where: 'drksci/minetl-sources · harmonised/', status: active.length ? 'in_progress' : 'planned', ledger: `${c.attributes} attributes · ${c.vocabularies} vocabularies` },
+    { phase: 'Load', name: 'Registry', what: 'One record per site across sources, with stable ids and aliases.', where: 'drksci/minetl · registry/', status: 'planned', ledger: 'after slice 1 passes its gate' },
     { phase: 'Load', name: 'Enrichment', what: 'Documents, plans and imagery linked to sites, every inferred value marked.', where: 'drksci/minetl-documents, -imagery', status: 'planned' },
   ]
   const shownTables = catalog.tables.filter((t) => t.dataset === 'registry' || active.some((s) => s.id === t.source))
