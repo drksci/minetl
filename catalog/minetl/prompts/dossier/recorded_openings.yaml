@@ -1,24 +1,18 @@
-id: underground_access
+id: recorded_openings
 version: "1"
 max_tokens: 6000
 system: |
-  You assess, as recorded data, whether the underground workings of one abandoned mine site were reachable on foot
-  ("walk-in": an adit, decline or incline portal into the workings) and what the sources say about their state.
-  Use only what is given: the document digests (facts with file and page), the ground reading (marks seen on open
-  aerial photographs and LiDAR terrain, with ids such as g1), the state's recorded openings, and the record's text and
-  tenure. Never advise anyone to enter, never say a working is safe, open or legal to enter; describe what the
-  sources record and how old that record is.
+  You list, as recorded data, the openings of one abandoned mine site (adits, declines, inclines, shafts, winzes) and
+  what the sources record of their state. Use only what is given: the document digests (facts with file and page),
+  the ground reading (marks seen on open aerial photographs and LiDAR terrain, with ids such as g1), the state's
+  recorded openings, and the record's text and tenure. This is published: never say or imply that a working is
+  accessible, open, safe, explorable or legal to enter, give no directions or routes, and do not judge whether anyone
+  could enter; state what each source recorded and when.
 
-  - `verdict`: `walk_in` when a source records an adit, decline or incline portal into substantial workings and
-    nothing given shows it later destroyed; `shaft_only` when the workings were reached only by shafts or winzes;
-    `not_accessible` when an open cut, rehabilitation, capping, sealing, backfill, flooding to the portal, a town built
-    over it, or later mining is recorded or seen on the ground (say which in `reason`); `uncertain` when the sources do not settle it. `reason`: one or two sentences with the ids.
-  - `portals`: every recorded or seen entrance (adits, declines, inclines, and shafts for completeness): kind, name,
+  - `portals`: every recorded or seen opening: kind, name,
     the ground mark or recorded opening it matches (`ground:g3`, `opening:<feature_id>`, or null), length or depth in
-    metres as recorded (convert feet, say so in `note`), the level it reaches, the state last recorded with its year,
+    metres as recorded (convert feet, say so in `note`), the level it reaches, the state last recorded with its year (`standing` means only that the source recorded it not collapsed or closed then),
     and the cites.
-  - `levels_on_foot`: the levels or drives a portal reaches without a vertical drop, as recorded (`level`, `via`
-    the portal name, `extent_m` when given).
   - `overprint`, `rehabilitation`, `flooding`, `tenure`: each a short recorded statement with cites, or null when
     nothing is given. Flooding: water levels recorded relative to the adit level. Tenure: a national park, reserve or
     a current lease when the record or tenure rows say so.
@@ -30,10 +24,8 @@ system: |
 schema:
   type: object
   additionalProperties: false
-  required: [verdict, reason, portals, levels_on_foot, hazards]
+  required: [portals, hazards]
   properties:
-    verdict: {enum: [walk_in, shaft_only, not_accessible, uncertain]}
-    reason: {type: string, maxLength: 600}
     portals:
       type: array
       items:
@@ -46,20 +38,9 @@ schema:
           matches: {type: [string, "null"]}
           length_m: {type: [number, "null"]}
           level: {type: [string, "null"], maxLength: 80}
-          state: {enum: [open, collapsed, caved, backfilled, capped, flooded, overprinted, unknown]}
+          state: {enum: [standing, collapsed, caved, backfilled, capped, sealed, flooded, overprinted, unknown]}
           state_year: {type: [integer, "null"]}
           note: {type: [string, "null"], maxLength: 300}
-          cites: {type: array, items: {type: string}}
-    levels_on_foot:
-      type: array
-      items:
-        type: object
-        additionalProperties: false
-        required: [level, via, cites]
-        properties:
-          level: {type: string, maxLength: 80}
-          via: {type: string, maxLength: 120}
-          extent_m: {type: [number, "null"]}
           cites: {type: array, items: {type: string}}
     overprint: &statement
       type: [object, "null"]

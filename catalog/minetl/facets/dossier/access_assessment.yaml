@@ -1,0 +1,32 @@
+# PRIVATE (owner, 2026-12-22): whether a site's workings were reached on foot, the levels so reached, and the
+# selection rationale. Read after the recorded openings; its table stays in the request's home (dossier facets are
+# never planned by an edition) and the `private` stage copies it to the ops bucket for the owner's summary. The site
+# dossier never reads it, so it never reaches a page (prospect's rule: never call a site accessible, open or safe).
+id: access_assessment
+group: dossier
+version: "1"
+title: Private access assessment of a site (verdict, levels on foot, rationale) for the owner's selection
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: prompt, catalogue: minetl/prompts/dossier/access_assessment.yaml}
+  - {name: openings_read, facet: dossier/recorded_openings}
+  - {name: digest, facet: dossier/document_digest}
+  - {name: surface, facet: dossier/surface_reading}
+  - {name: text, source: au_qld_minocc_db, part: text}
+depends_on: [dossier/recorded_openings, dossier/document_digest, dossier/surface_reading]
+executors:
+  - kind: infer
+    name: work_item
+    params:
+      prompt: prompt
+      site_columns: [site_id, name, status, depth_m, length_m, primary_commodity_code, size_class, lon, lat]
+      context:
+        recorded_openings: {binding: openings_read, columns: [payload]}
+        digests: {binding: digest, columns: [item_id, payload]}
+        ground: {binding: surface, columns: [payload]}
+        record_text: {binding: text, match: {SITE_NO: site_key}, columns: ["Type of Text", TEXT]}
+outputs:
+  table: dossier_access_assessment
+  key: [site_id, item_id]
+  columns_from: dossier_section
+budget: {level: model}

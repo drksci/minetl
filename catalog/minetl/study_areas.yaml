@@ -75,7 +75,7 @@ dossier-deep-20:
     "36517": [145.142219, -17.406517]    # Rio Tinto, WNW of Irvinebank
     "43753": [145.335061, -16.703928]    # Mount Molloy
 
-dossier-spelunkable:
+dossier-spelunkable:  # the parked second batch is captured from here too
   title: North Queensland walk-in underground sites for the dossier, beyond dossier-deep-20, at the finest open imagery and LiDAR
   buffer_km: 0.5
   # Published MINOCC coordinates from registry/sites; site_no: name.
@@ -126,3 +126,23 @@ dossier-spelunkable:
     "481704": [146.889668, -20.096183]    # BLACK JACK
     "38730": [146.257824, -20.081969]    # DAY DAWN LODE
     "38722": [146.267492, -20.079572]    # BRILLIANT LODE
+
+dossier-top25:
+  title: The top 25 walk-in sites within 250 km of Cairns not already in dossier-deep-20, at the finest open imagery and LiDAR
+  buffer_km: 0.5
+  # Published MINOCC coordinates from registry/sites; site_no: name.
+  points:
+    "40539": [145.796374, -19.085392]    # SARDINE
+    "36233": [145.202163, -17.448117]    # GREAT SOUTHERN TIN
+    "36452": [145.276017, -17.450534]    # LANCELOT
+    "42213": [144.479729, -17.142178]    # ZILLMANTON
+    "38313": [144.591193, -17.204059]    # HARPERS
+    "36034": [145.264027, -17.324830]    # ARBOUIN
+    "41146": [144.413936, -16.205176]    # CANNIBAL CREEK TIN MINE
+    "36304": [145.405949, -17.383844]    # NEW BRADLAUGH
+    "36311": [145.406144, -17.383213]    # OLD BRADLAUGH
+    "36991": [145.219151, -17.419302]    # VALETTA
+    "36145": [145.314905, -17.388336]    # CUPRITE?
+    "43685": [145.009933, -16.937761]    # FLYING PIG
+    "41125": [144.330959, -16.396072]    # ANGLO SAXON
+    "36956": [145.196265, -17.423621]    # TORNADO

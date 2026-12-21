@@ -1,0 +1,39 @@
+id: access_assessment
+version: "1"
+max_tokens: 3000
+# PRIVATE: the answer is written to the ops bucket only (stage `private` of dossier.yaml), never published, never in
+# the dossier document or on a page. It feeds the owner's own summary.
+system: |
+  For the owner's private site selection (never published), assess from the recorded openings of one abandoned mine
+  site, its document digests, its ground reading and its record whether its underground workings were reached on
+  foot through an adit, decline or incline, and how much of them.
+  - `verdict`: `walk_in` when a source records an adit, decline or incline portal into substantial workings and
+    nothing given shows it later destroyed; `shaft_only` when the workings were reached only by shafts or winzes;
+    `not_accessible` when an open cut, rehabilitation, capping, sealing, backfill, flooding to the portal, a town
+    built over it, or later mining is recorded or seen on the ground; `uncertain` when the sources do not settle it.
+  - `reason`: one or two sentences naming the openings, marks and pages it rests on.
+  - `levels_on_foot`: the levels or drives a recorded portal reached without a vertical drop (`level`, `via` the
+    portal's name, `extent_m` when recorded), with cites.
+  - `rationale`: two to four sentences for the selection: the walk-in extent and depth recorded, how recent the last
+    record of the portals' state is, and what most weakens the case.
+  Cite as `<file urn>#p<page>`, `record:<field>`, `ground:<mark id>` or `opening:<feature_id>`. Reply with the JSON
+  object only.
+schema:
+  type: object
+  additionalProperties: false
+  required: [verdict, reason, levels_on_foot, rationale]
+  properties:
+    verdict: {enum: [walk_in, shaft_only, not_accessible, uncertain]}
+    reason: {type: string, maxLength: 600}
+    levels_on_foot:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [level, via, cites]
+        properties:
+          level: {type: string, maxLength: 80}
+          via: {type: string, maxLength: 120}
+          extent_m: {type: [number, "null"]}
+          cites: {type: array, items: {type: string}}
+    rationale: {type: string, maxLength: 900}

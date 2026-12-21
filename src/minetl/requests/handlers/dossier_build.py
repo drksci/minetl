@@ -166,6 +166,9 @@ class DossierBuildHandler:
             if stage.get("figures"):
                 results += self._figures(spec, ctx, cast("Mapping[str, Any]", stage["figures"]))
                 continue
+            if stage.get("private"):
+                self._private(spec, ctx, cast("Mapping[str, Any]", stage["private"]))
+                continue
             if stage.get("scene"):
                 self._scene(spec, cast("Mapping[str, Any]", stage["scene"]))
                 if not stage.get("facets"):
@@ -177,6 +180,20 @@ class DossierBuildHandler:
             inputs=tuple((t, None) for t in spec.targets),
             message=f"{len(stages)} stage(s) done",
         )
+
+    def _private(self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any]) -> None:
+        """A private reading (the owner's own, never published) to the ops bucket at `how.path`, these sites' rows
+        replaced. The ops bucket is never part of an edition, the blob store or a request's published results."""
+        table = self._read(str(how["from"]), spec.targets)
+        sites = {from_urn(t).machine_id for t in spec.targets}
+        rows = [r for r in (table.to_pylist() if table is not None else []) if str(r["site_id"]) in sites]
+        old = ctx.objects[OPS].get(str(how["path"]))
+        kept = [
+            r for r in ([] if old is None else read_parquet_bytes(old).to_pylist()) if str(r["site_id"]) not in sites
+        ]
+        merged = sorted([*kept, *rows], key=lambda r: (str(r["site_id"]), str(r.get("item_id") or "")))
+        if merged:
+            ctx.objects[OPS].put(str(how["path"]), parquet_bytes(pa.Table.from_pylist(merged), {}), overwrite=True)
 
     def _scene(self, spec: RequestSpec, how: Mapping[str, Any]) -> None:
         """The reconstructed workings as the site scene's enhancements (`terrain/site_scene` merges them by element
@@ -482,7 +499,7 @@ def markup_of(
                                     "geometry": {"type": "Point", "coordinates": ll(0, 0)}}]  # fmt: skip
     for a in notes:
         x, y = float(a["x_m"]), float(a["y_m"])
-        ring: list[tuple[float, float]] = [(float(p[0]), float(p[1])) for p in a.get("outline") or []]
+        ring: list[tuple[float, float]] = [(float(p[0]), float(p[1])) for p in cast("list[list[float]]", a.get("outline") or [])]
         if not ring and a.get("length_m") and a.get("width_m"):
             b = math.radians(float(a.get("azimuth_deg") or 0))
             hl, hw = float(a["length_m"]) / 2, float(a["width_m"]) / 2

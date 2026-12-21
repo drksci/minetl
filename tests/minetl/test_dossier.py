@@ -349,7 +349,7 @@ def test_the_dossier_document_validates_and_leaves_out_experimental_readings() -
                     "surface": "surface",
                     "workings": "workings",
                     "history": "history",
-                    "underground": "underground",
+                    "openings": "openings",
                 },
                 record=["tenure"],
                 notice="n",
@@ -381,11 +381,8 @@ def test_the_dossier_document_validates_and_leaves_out_experimental_readings() -
                 "surface": section({"experimental": True, "annotations": []}),
                 "workings": workings,
                 "history": empty,
-                "underground": section(
+                "openings": section(
                     {
-                        "verdict": "walk_in",
-                        "reason": "r",
-                        "levels_on_foot": [],
                         "hazards": [],
                         "portals": [
                             {
@@ -415,8 +412,9 @@ def test_the_dossier_document_validates_and_leaves_out_experimental_readings() -
     assert docs["items"][0] | {"year": 1986, "pages_fetched": 12, "kept": True} == docs["items"][0]
     assert docs["reasoning"] is not None and doc["method"]["steps"], "every model-read section and the whole say how"
     assert "figures" in types
-    under = next(s for s in doc["sections"] if s["type"] == "underground")
-    assert under["verdict"] == "walk_in" and under["portals"][0]["length_m"] == 180 and under["notice"] == "n"
+    opened = next(s for s in doc["sections"] if s["type"] == "openings")
+    assert opened["portals"][0]["length_m"] == 180 and opened["notice"] == "n"
+    assert "verdict" not in json.dumps(doc), "the access assessment is private: never in the published dossier"
 
 
 def test_plan_sheet_is_semantic_unstyled_and_deterministic() -> None:

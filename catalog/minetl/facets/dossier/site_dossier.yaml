@@ -3,7 +3,7 @@
 # section type. The safety notice is fixed wording, never a model's.
 id: site_dossier
 group: dossier
-version: "2"
+version: "3"
 title: The site dossier document
 inputs:
   - {name: sites, table: registry/sites}
@@ -16,14 +16,14 @@ inputs:
   - {name: surface, facet: dossier/surface_reading}
   - {name: workings, facet: dossier/workings_synthesis}
   - {name: history, facet: dossier/history}
-  - {name: underground, facet: dossier/underground_access}
+  - {name: openings_read, facet: dossier/recorded_openings}
   - {name: tenure, source: au_qld_minocc_db, part: tenure}
-depends_on: [dossier/document_candidates, dossier/document_triage, dossier/document_digest, dossier/plan_digitise, dossier/surface_reading, dossier/workings_synthesis, dossier/history, dossier/underground_access]
+depends_on: [dossier/document_candidates, dossier/document_triage, dossier/document_digest, dossier/plan_digitise, dossier/surface_reading, dossier/workings_synthesis, dossier/history, dossier/recorded_openings]
 executors:
   - kind: rule
     name: site_dossier
     params:
-      sections: {candidates: candidates, fetched: fetched, figures: figures, triage: triage, digest: digest, plans: plans, surface: surface, workings: workings, history: history, underground: underground}
+      sections: {candidates: candidates, fetched: fetched, figures: figures, triage: triage, digest: digest, plans: plans, surface: surface, workings: workings, history: history, openings: openings_read}
       record: [tenure]
       notice: "Abandoned workings kill people: bad air, unstable ground, rotten timber, hidden shafts and water. Most sites are on mining leases, pastoral leases, national parks or private land and need the holder's permission. Nothing here says a site is safe, open or legal to enter."
 outputs:

@@ -1,14 +1,13 @@
-# Access underground, as recorded data: whether the workings were reached on foot (adit, decline or incline portals),
-# what reached each level, and what the sources and the ground say of their state (overprint, rehabilitation,
-# flooding, tenure, hazards). Read before the plans, so a site whose walk-in workings are gone can be set aside
-# before the costly reading. Never advice: the dossier's fixed notice stands over it.
-id: underground_access
+# Recorded openings (published): each adit, decline, incline, shaft and winze as the sources and the ground record it,
+# with length, level and last recorded state, and the recorded overprint, rehabilitation, flooding, tenure and
+# hazards, all cited. No judgement of access: that is the private dossier/access_assessment, never published.
+id: recorded_openings
 group: dossier
 version: "1"
-title: Access underground (portals, levels on foot, state and hazards) from documents and the ground
+title: Recorded openings, their state and the recorded hazards, from documents and the ground
 inputs:
   - {name: sites, table: registry/sites}
-  - {name: prompt, catalogue: minetl/prompts/dossier/underground_access.yaml}
+  - {name: prompt, catalogue: minetl/prompts/dossier/recorded_openings.yaml}
   - {name: digest, facet: dossier/document_digest}
   - {name: surface, facet: dossier/surface_reading}
   - {name: openings, source: au_qld_mineopenings}
@@ -28,7 +27,7 @@ executors:
         record_text: {binding: text, match: {SITE_NO: site_key}, columns: ["Type of Text", TEXT]}
         record_tenure: {binding: tenure, match: {SITE_NO: site_key}}
 outputs:
-  table: dossier_underground_access
+  table: dossier_recorded_openings
   key: [site_id, item_id]
   columns_from: dossier_section
 budget: {level: model}

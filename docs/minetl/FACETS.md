@@ -99,7 +99,8 @@ the validated answer with `basis: model:<id>`, the prompt version and `review_st
 | Plans and sections digitised into workings geometry | `dossier/plan_digitise` | infer, pictures | on request |
 | Ground features from open imagery and LiDAR (MK6-shaped marks) | `dossier/surface_reading` | infer, chips | on request |
 | Plans placed on the ground (least-squares fit of each plan's ties: residuals, RMS, scale check; plans chain through placed elements) | `dossier/plan_placement` | rule | with the plans |
-| Access underground (verdict walk_in, shaft_only, not_accessible or uncertain; portals with length, level and last recorded state; levels on foot; overprint, rehabilitation, flooding, tenure; recorded hazards), as data, read before the plans | `dossier/underground_access` | infer | on request |
+| Recorded openings (published: each adit, decline, incline, shaft and winze with length, level and last recorded state; recorded overprint, rehabilitation, flooding, tenure and hazards; all cited; no judgement of access) | `dossier/recorded_openings` | infer | on request |
+| Access assessment (PRIVATE, the owner's selection: verdict walk_in, shaft_only, not_accessible or uncertain; levels on foot; rationale). Its table stays in the request's home and stage `private` copies it to the ops bucket; the dossier never reads it, so it never reaches an edition, the blob store or a page | `dossier/access_assessment` | infer | on request |
 | Workings in 3D (site-scene elements, conflicts reconciled, estimates with their working) | `dossier/workings_synthesis` | infer | on request |
 | History with sentence-level citations | `dossier/history` | infer | on request |
 | Tenure and access (record status, accuracy, tenure rows) | `dossier/site_dossier` | rule | any site, procedural |
