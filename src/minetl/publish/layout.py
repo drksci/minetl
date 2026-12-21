@@ -24,12 +24,17 @@ __all__ = [
     "CURRENT",
     "LAYOUT_VERSION",
     "README",
+    "RESULTS_PREFIX",
     "STATUS",
     "Location",
     "blob_path",
     "card_path",
     "edition_path",
     "is_managed",
+    "result_manifest_path",
+    "result_table_file",
+    "result_table_path",
+    "result_tables_folder",
     "staged_path",
     "store_location",
     "table_location",
@@ -126,9 +131,51 @@ def edition_path(edition: str) -> str:
     return f"editions/{edition}.json"
 
 
+RESULTS_PREFIX = "results/"  # on-demand request outputs in the blob store; no edition publish touches them
+_REQUEST_ID = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
+
+
 def is_managed(path: str) -> bool:
-    """Files a publish may delete: everything but git's own and the edition manifests (immutable)."""
-    return not (path == ".gitattributes" or path.startswith("editions/"))
+    """Files a publish may delete: everything but git's own, the edition manifests (immutable) and the request
+    outputs (`results/`, which a request writes and no edition may drop)."""
+    return not (path == ".gitattributes" or path.startswith(("editions/", RESULTS_PREFIX)))
+
+
+def _request_id(request: Urn) -> str:
+    if request.kind is not Kind.REQUEST or not _REQUEST_ID.match(request.id):
+        raise EditionError(f"not a request id: {request}")
+    return request.id
+
+
+def _derived_folder(table: Urn) -> str:
+    loc = table_location(table)
+    if loc.dataset != "derived":
+        raise EditionError(f"only a derived table can hold request outputs, not {table}")
+    return loc.folder
+
+
+def result_tables_folder(table: Urn) -> str:
+    """The folder of a request-only table's outputs in the blob store: `results/<table folder>/`."""
+    return f"{RESULTS_PREFIX}{_derived_folder(table)}/"
+
+
+def result_table_path(table: Urn, request: Urn) -> str:
+    """One request's rows of a table: `results/<table folder>/<request id>.parquet`."""
+    return f"{result_tables_folder(table)}{_request_id(request)}.parquet"
+
+
+def result_manifest_path(request: Urn) -> str:
+    """The one small manifest of a request's outputs: `results/manifests/<request id>.json`."""
+    return f"{RESULTS_PREFIX}manifests/{_request_id(request)}.json"
+
+
+def result_table_file(table: Urn) -> str:
+    """Where a derived table's file lives under a working root: `derived/<group>/<facet>/<facet>.parquet`, the
+    path a facet's output and a `table:` input both resolve to (facets/runner.py)."""
+    _derived_folder(table)
+    _, group, facet = table.id.split("/")
+    facet = facet.replace("-", "_")  # a table id has hyphens; the facet's files keep its id's underscores
+    return f"derived/{group}/{facet}/{facet}.parquet"
 
 
 # -- the private ops bucket (keys, not repository paths) -------------------------------------------------------------

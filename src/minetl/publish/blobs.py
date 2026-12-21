@@ -28,6 +28,13 @@ class HubBlobs(Protocol):
     def add(self, repo: str, files: dict[str, bytes], message: str) -> None: ...
 
 
+class HubResults(HubBlobs, Protocol):
+    """What request outputs need beyond a blob push: list under a prefix and read one file."""
+
+    def list_under(self, repo: str, prefix: str) -> set[str]: ...
+    def read(self, repo: str, path: str) -> bytes: ...
+
+
 @dataclass(frozen=True)
 class Pushed:
     wanted: int
@@ -60,6 +67,15 @@ class HfBlobs:
     def list_paths(self, repo: str) -> set[str]:
         self._api.create_repo(repo, repo_type="dataset", private=False, exist_ok=True)
         return {str(p) for p in self._api.list_repo_files(repo, repo_type="dataset") if str(p).startswith("blobs/")}
+
+    def list_under(self, repo: str, prefix: str) -> set[str]:
+        self._api.create_repo(repo, repo_type="dataset", private=False, exist_ok=True)
+        return {str(p) for p in self._api.list_repo_files(repo, repo_type="dataset") if str(p).startswith(prefix)}
+
+    def read(self, repo: str, path: str) -> bytes:
+        from pathlib import Path
+
+        return Path(self._api.hf_hub_download(repo, path, repo_type="dataset", revision="main")).read_bytes()
 
     def add(self, repo: str, files: dict[str, bytes], message: str) -> None:
         from huggingface_hub import CommitOperationAdd

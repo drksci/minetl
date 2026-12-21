@@ -18,6 +18,7 @@ from minetl.sources.catalogue import load_entry
 
 AI_EXECUTOR = "infer"
 BUILT = ("registry/", "harmonised/", "ids/")  # tables the Job builds before its facets run
+CAPTURED = "imagery/"  # tables `minetl capture-views` leaves in the Job's home: planned when their file is there
 
 
 @dataclass(frozen=True)
@@ -59,13 +60,18 @@ class FacetPlan:
         return tuple(sorted(out or registry_sources))
 
 
-def _blocker(spec: FacetSpec, catalog: Path, extractable: Collection[str]) -> str | None:
+def _blocker(spec: FacetSpec, catalog: Path, extractable: Collection[str], home: Path | None) -> str | None:
     if spec.group in REQUEST_GROUPS:
         return "runs only when a request names it (the site dossier of the listed sites)"
     if any(e.kind == AI_EXECUTOR for e in spec.executors):
         return "answered by on-demand requests, not the weekly Job"
     for b in spec.inputs:
-        if b.table and not b.table.startswith(BUILT):
+        if b.optional and b.table:  # may be absent (an enhancement written on demand): read as empty, never blocks
+            continue
+        if b.table and b.table.startswith(CAPTURED):
+            if home is None or not (home / f"{b.table}.parquet").is_file():
+                return "not captured yet: run minetl capture-views"
+        elif b.table and not b.table.startswith(BUILT):
             return f"reads {b.table}, which the Job does not build"
         if b.source:
             try:
@@ -77,10 +83,10 @@ def _blocker(spec: FacetSpec, catalog: Path, extractable: Collection[str]) -> st
     return None
 
 
-def plan_facets(catalog: Path, extractable: Collection[str]) -> FacetPlan:
+def plan_facets(catalog: Path, extractable: Collection[str], home: Path | None = None) -> FacetPlan:
     load_builtin()
     specs = load_facets(catalog / "minetl" / "facets")
-    skipped = {fid: why for fid, s in specs.items() if (why := _blocker(s, catalog, extractable))}
+    skipped = {fid: why for fid, s in specs.items() if (why := _blocker(s, catalog, extractable, home))}
     changed = True
     while changed:  # whatever depends on a facet that does not run does not run
         changed = False
