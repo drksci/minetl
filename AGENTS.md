@@ -4,7 +4,7 @@ minetl: open government mine-site data, kept as published and expressed through 
 published on Hugging Face by a CocoIndex pipeline run as scheduled Jobs. This repository holds only
 minetl. Its predecessor AMA (Abandoned Mines Atlas) was removed; its last state is the tag `ama-final`.
 
-1. Read `docs/minetl/ARCHITECTURE.md` before changing anything. It is authoritative (`src/minetl/`,
+1. Read `docs/minetl/PLATFORM.md` (the extension points and the only ways to add a source, connector, mapping, facet, check, request handler, converter, store, endpoint or page type) and `docs/minetl/ARCHITECTURE.md` before changing anything. It is authoritative (`src/minetl/`,
    `catalog/`, `apps/minetl/`); `docs/minetl/PIPELINE.md` is the detailed reference it points to.
 2. Your task brief is in `docs/BACKLOG.md` and `docs/DELEGATION.md`. Touch only the files it names.
 3. Run the tests you touched while working. GitHub Actions does not run on pull requests or pushes (its minutes
