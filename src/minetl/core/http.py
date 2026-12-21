@@ -28,6 +28,26 @@ class HostStats(NamedTuple):
     not_modified: int = 0
 
 
+class HostRule(BaseModel):
+    """How one host must be asked (`hosts:` in fetch.yaml): headers sent with every request to it, and the named runtime
+    whose network it answers (a host that refuses this machine's network but serves another's, D83)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    headers: dict[str, str] = {}
+    runtime: str | None = None
+    runtime_paths: tuple[str, ...] = ()  # the runtime is needed only under these path prefixes; empty means every path
+
+
+class Runtime(BaseModel):
+    """A machine a Job can run on (`runtimes:` in fetch.yaml): reached by `ssh`, the repository synced under `dir`."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    ssh: str
+    dir: str
+
+
 class FetchConfig(BaseModel):
     """`catalog/minetl/fetch.yaml`: politeness, caps and the access ladder (D83) the one client applies to every
     request."""
@@ -41,6 +61,8 @@ class FetchConfig(BaseModel):
     max_files_per_document: int = 20
     default_interval_s: float = 1.0
     host_interval_s: dict[str, float] = {}
+    hosts: dict[str, HostRule] = {}
+    runtimes: dict[str, Runtime] = {}
     ladder: tuple[str, ...] = ("plain", "alternate_url", "browser", "pinned")
 
 

@@ -146,12 +146,16 @@ app.add_typer(request_app, name="request")
 
 RootOpt = Annotated[Path, typer.Option(help="Local root: blobs/ (the stores) and the page cache go under it.")]
 CatalogOpt = Annotated[Path, typer.Option(help="The catalogue folder.")]
+OpsOpt = Annotated[
+    str | None,
+    typer.Option(help="Keep requests, private copies, the ledger and traces in this Hub bucket, not locally."),
+]
 
 
-def _wired(root: Path, catalog: Path):
+def _wired(root: Path, catalog: Path, ops_bucket: str | None = None):
     from minetl.jobs.wiring import default_browser, wire
 
-    return wire(root=root, catalog=catalog, browser=default_browser(Path.cwd()))
+    return wire(root=root, catalog=catalog, browser=default_browser(Path.cwd()), ops_bucket=ops_bucket)
 
 
 def _echo_request(request: object) -> None:
@@ -216,12 +220,13 @@ def request_submit(
     requested_by: Annotated[str, typer.Option()] = "owner",
     root: RootOpt = Path(".minetl"),
     catalog: CatalogOpt = Path("catalog"),
+    ops_bucket: OpsOpt = None,
 ) -> None:
     from minetl.core.ids import Urn
     from minetl.jobs.wiring import load_params
     from minetl.requests.model import RequestSpec
 
-    wired = _wired(root, catalog)
+    wired = _wired(root, catalog, ops_bucket)
     spec = RequestSpec(
         kind=kind,
         targets=tuple(Urn.parse(t) for t in targets),
@@ -250,11 +255,13 @@ def request_status(urn: str, root: RootOpt = Path(".minetl"), catalog: CatalogOp
 
 
 @request_app.command("wait")
-def request_wait(urn: str, root: RootOpt = Path(".minetl"), catalog: CatalogOpt = Path("catalog")) -> None:
+def request_wait(
+    urn: str, root: RootOpt = Path(".minetl"), catalog: CatalogOpt = Path("catalog"), ops_bucket: OpsOpt = None
+) -> None:
     """Run the local executor until the request ends (or is held)."""
     from minetl.core.ids import Urn
 
-    _echo_request(_wired(root, catalog).engine.wait(Urn.parse(urn)))
+    _echo_request(_wired(root, catalog, ops_bucket).engine.wait(Urn.parse(urn)))
 
 
 @request_app.command("run")
@@ -266,6 +273,24 @@ def request_run(root: RootOpt = Path(".minetl"), catalog: CatalogOpt = Path("cat
     for request in wired.engine.run_pending():
         _echo_request(request)
     typer.echo(f"index rows: {write_index(wired.buckets['ops'], wired.engine.store.all())}")
+
+
+@app.command("run-on", context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
+def run_on(
+    ctx: typer.Context,
+    runtime: Annotated[str, typer.Argument(help="A runtime named in catalog/minetl/fetch.yaml, e.g. home-imac-01.")],
+    catalog: CatalogOpt = Path("catalog"),
+) -> None:
+    """Run a minetl command on a named runtime: sync the working tree there over ssh, `uv sync`, run it. Everything
+    after the runtime name is the command, e.g. `minetl run-on home-imac-01 request submit url.fetch urn:... --param
+    urls=@urls.json --ops-bucket drksci/minetl-ops`."""
+    from minetl.jobs.wiring import load_fetch_config
+    from minetl.services.runtime import run_on_runtime
+
+    spec = load_fetch_config(catalog).runtimes.get(runtime)
+    if spec is None:
+        raise typer.BadParameter(f"{runtime!r} is not in `runtimes:` of fetch.yaml")
+    raise typer.Exit(run_on_runtime(runtime, spec, ctx.args))
 
 
 @app.command("ledger")
