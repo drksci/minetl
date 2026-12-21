@@ -10,9 +10,9 @@ au_sa_mindep:
   priority: 10
   kind: wfs
   url: https://services.sarig.sa.gov.au/vector/mines_and_mineral_deposits/wfs
+  options: {page_size: 2000}
   type_name: mines_and_mineral_deposits:all_mines_and_mineral_deposits
   native_id: mineral_deposit_no
-  page_size: 2000
   buckets: 8
   crs: EPSG:7844
   cadence: weekly
@@ -33,8 +33,8 @@ au_qld_minocc:
   priority: 20
   kind: arcgis
   url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/MiningResources/MapServer/12
+  options: {page_size: 2000}
   native_id: site_no
-  page_size: 2000
   buckets: 16
   crs: EPSG:4283
   cadence: weekly
@@ -130,8 +130,8 @@ au_wa_minedex:
   priority: 50
   kind: arcgis
   url: https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0
+  options: {page_size: 5000}
   native_id: site_code
-  page_size: 5000
   buckets: 32
   crs: EPSG:4283
   cadence: weekly
@@ -152,9 +152,9 @@ au_vic_minsite:
   priority: 60
   kind: wfs
   url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  options: {page_size: 5000}
   type_name: open-data-platform:minsite
   native_id: siteid
-  page_size: 5000
   buckets: 8
   crs: EPSG:7844
   cadence: weekly
@@ -176,14 +176,15 @@ au_nsw_mineview:
   priority: 40
   kind: wfs
   url: https://gs.geoscience.nsw.gov.au/geoserver/ows
+  options: {page_size: 2000}
+  admission:
+    min_in_bbox: 0.98
+    min_in_bbox_reason: "157 of 13,811 rows have no geometry in the source"
   type_name: erl:MineView
   native_id: identifier
   native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
-  min_in_bbox: 0.98
-  min_in_bbox_reason: "157 of 13,811 rows have no geometry in the source"
   min_named: 0.84
   min_named_reason: "2,074 of 13,811 rows have no name in the source"
-  page_size: 2000
   buckets: 8
   crs: EPSG:4283
   cadence: weekly
@@ -205,12 +206,13 @@ au_nat_mineview:
   derived_from: [au_sa_mindep, au_qld_minocc, au_nt_modat, au_nsw_mineview, au_wa_minedex, au_vic_minsite, au_tas_minocc, au_act_minocc, au_vic_mineralp]   # compiled from the state surveys' own records: counts once with a state record that names the same value (SPEC-UOD 4.3)
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
+  options: {page_size: 2000}
+  admission:
+    min_in_bbox: 0.96
+    min_in_bbox_reason: "91 of 2,553 rows are mines outside Australia; their country is left null"
   type_name: erl:MineView
   native_id: identifier
   native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
-  min_in_bbox: 0.96
-  min_in_bbox_reason: "91 of 2,553 rows are mines outside Australia; their country is left null"
-  page_size: 2000
   buckets: 2
   crs: EPSG:4283
   cadence: weekly
@@ -231,8 +233,8 @@ au_tas_minocc:
   priority: 100
   kind: arcgis
   url: https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0
+  options: {page_size: 2000}
   native_id: DEPOSIT_ID
-  page_size: 2000
   buckets: 4
   crs: EPSG:28355
   min_named: 0.58
@@ -256,9 +258,9 @@ au_nat_deposits:
   derived_from: [au_sa_mindep, au_qld_minocc, au_nt_modat, au_nsw_mineview, au_wa_minedex, au_vic_minsite, au_tas_minocc, au_act_minocc, au_vic_mineralp]   # compiled from the state surveys' own records: counts once with a state record that names the same value (SPEC-UOD 4.3)
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
+  options: {page_size: 2000}
   type_name: ama:MineralDeposits
   native_id: ENO
-  page_size: 2000
   buckets: 2
   crs: EPSG:4283
   cadence: weekly
@@ -280,13 +282,14 @@ au_nat_occurrences:
   derived_from: [au_sa_mindep, au_qld_minocc, au_nt_modat, au_nsw_mineview, au_wa_minedex, au_vic_minsite, au_tas_minocc, au_act_minocc, au_vic_mineralp]   # compiled from the state surveys' own records: counts once with a state record that names the same value (SPEC-UOD 4.3)
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
+  options: {page_size: 2000}
+  admission:
+    min_in_bbox: 0.96
+    min_in_bbox_reason: "600 of 17,399 occurrences lie outside Australia's box (offshore territories and overseas projects); their country is left null"
   type_name: erl:MineralOccurrenceView
   native_id: identifier
   native_id_last_segment: true         # ids are URIs; the last segment is unique in the layer
   status_available: false              # the layer gives an occurrence type, not an operating status
-  min_in_bbox: 0.96
-  min_in_bbox_reason: "600 of 17,399 occurrences lie outside Australia's box (offshore territories and overseas projects); their country is left null"
-  page_size: 2000
   buckets: 4
   crs: EPSG:4283
   cadence: weekly
@@ -307,11 +310,11 @@ au_act_minocc:
   priority: 140
   kind: wfs
   url: https://services.ga.gov.au/gis/earthresource/ows
+  options: {page_size: 2000}
   type_name: ama:MineralOccurrences
   cql_filter: "STATE='ACT'"
   status_available: false              # CLASS is a site class, not an operating status
   native_id: ENO
-  page_size: 2000
   buckets: 1
   crs: EPSG:4283
   cadence: weekly
@@ -332,9 +335,9 @@ au_vic_mineralp:
   priority: 150
   kind: wfs
   url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  options: {page_size: 5000}
   type_name: open-data-platform:mineralp
   native_id: mineralid
-  page_size: 5000
   buckets: 1
   crs: EPSG:7844
   cadence: weekly
@@ -385,9 +388,9 @@ au_vic_shafts:
   priority: 170
   kind: wfs
   url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  options: {page_size: 5000}
   type_name: open-data-platform:shaft
   native_id: id
-  page_size: 5000
   buckets: 16
   crs: EPSG:7844
   cadence: weekly
@@ -403,17 +406,23 @@ au_vic_shafts:
   redact_emails: true               # a free-text field names a private individual's e-mail address (SPEC section 13: no personal details)
   site_ref_source: au_vic_minsite   # `site_native_ref` is a native id of this site source (SPEC section 9)
 au_qld_mineopenings:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, mine openings
   publisher: Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development (Queensland)
   country: AU
   admin1: AU-QLD
   entity: feature
   priority: 180
-  kind: arcgis_gappy   # the server cannot return geometry for some rows (objectid 1210 to 9554): attributes are complete, positions are not
+  kind: arcgis
   url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/45
+  options:
+    page_size: 1000
+    gappy: true         # the server cannot return geometry for some rows (objectid 1210 to 9554): attributes are complete, positions are not
+    geometry_window: 2000
+  admission:
+    min_in_bbox: 0.19
+    min_in_bbox_reason: "The service returns geometry for only 2,094 of 10,439 openings (objectid 1210 to 9554 fail with HTTP 400, found 2026-12-13). Queensland mineral occurrences (au_qld_minocc) is the primary record and holds the positions; this layer is a secondary source that enriches it, so an opening without its own position is located by its linked site through minocc_id (a derived position is a later value-model step, not stored here)."
   native_id: objectid  # feature_id repeats on two pairs of distinct openings (9/418, SH20454)
-  page_size: 1000
-  geometry_window: 2000   # object ids per geometry request before a failing window is probed and split
   buckets: 8
   crs: EPSG:4283
   cadence: weekly
@@ -426,20 +435,31 @@ au_qld_mineopenings:
   licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
   licence_checked: 2026-12-13
   licence_conditions: [attribution]
-  min_in_bbox: 0.19
-  min_in_bbox_reason: "The service returns geometry for only 2,094 of 10,439 openings (objectid 1210 to 9554 fail with HTTP 400, found 2026-12-13). Queensland mineral occurrences (au_qld_minocc) is the primary record and holds the positions; this layer is a secondary source that enriches it, so an opening without its own position is located by its linked site through minocc_id (a derived position is a later value-model step, not stored here)."
   site_ref_source: au_qld_minocc    # `site_native_ref` is a native id of this site source (SPEC section 9)
 au_qld_am:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, features (layers 65 to 110)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
   country: AU
   admin1: AU-QLD
   entity: feature
   priority: 181
-  kind: staged
-  product: au_qld_abandonedmines
-  tables: ["65", "70", "75", "85", "90", "95", "105", "110"]
-  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/65
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer
+  options:
+    layers: ["65", "70", "75", "85", "90", "95", "105", "110"]
+    staged:    # pinned copies in the staging store, by hash (the access ladder's last rung, D83)
+      product: au_qld_abandonedmines
+      pins:
+        "65": {layer: 06665dfe1c414d4dba06b80c0157e5de1d2592e4880314b49043c067acfaa211, rows: f5329aadd5409cfb267f3aebf3147c711ba669fb891b1ad286e4fe2cab8f01e4}
+        "70": {layer: 8ed4b74e01ca5d775c97d4ec724434f9557c9444233072dc3a806ddfd2f26de3, rows: 03260bdd211dcadbe50ab8a704085aa73b64e1d5c98511bfa0575248b24e07db}
+        "75": {layer: c3fc1de8dc6b25acef37e2e29a326bb2dad3ca7733fb391b522c7fd2c3110abc, rows: 6a979719016be101d78cab85a24a2be412affa0f81cf5098f59ddb4e6b5a93d6}
+        "85": {layer: fe0c3b76246fbb618d9b2c0aa31962e7d63eef4349eadf395edd0315590699c3, rows: 7dd0365f9017916a4eb59242a8d1f3bd7109e8c4b66525a0f6684262dd0efad6}
+        "90": {layer: 70d8161b19460c8216d3d1a5ce609935ba21f8dc743b20b301984afb4db0beb8, rows: c3fa58baf2d2c4e6aecd6bb335a3ebc4054fcf620dbfc4adfb817d1d61136fed}
+        "95": {layer: e88b31f35bdc4778b2fb755f00e5459dbf49c542a07679adefef53b71da0743f, rows: c95755d1af9a0ba9b3e0881e59dc78bddd6d73cc95b529b1bc65c93ec460baf3}
+        "105": {layer: 240d8aaf9fbc271e27ad6e7378f62e0429a917e87c688396f882de3243ee2367, rows: 0174c7ff6233798d9cac2886626482963566ee0840810cab4b6c2719c02e85c9}
+        "110": {layer: d3557460dcb06d21b9b725a0d17ed4bdde30bc3b4e4a9603eefd09647fd18948, rows: ab4843e6a8e379136a8591aa65c1c01c2c34016e49aa209de8ab24dd925c51c0}
+  admission: {native_id_unique: source}
   native_id: ams_id    # unique across all eight layers (3,090 ids, 0 repeated)
   buckets: 2
   crs: EPSG:7844
@@ -455,18 +475,112 @@ au_qld_am:
   licence_conditions: [attribution]
   site_ref_source: au_qld_minocc    # minocc_id
 au_qld_am_ugw:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
   title: Queensland Abandoned Mines, underground workings (layer 63)
   publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
   country: AU
   admin1: AU-QLD
   entity: feature
   priority: 182
-  kind: staged
-  product: au_qld_abandonedmines
-  tables: ["63"]
-  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/63
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer
+  options:
+    layers: ["63"]
+    staged:    # pinned copies in the staging store, by hash (the access ladder's last rung, D83)
+      product: au_qld_abandonedmines
+      pins:
+        "63": {layer: eea7887526e8ca1b0f770c69125498cb8009ca730d7dbb1b85c929497c8cc152, rows: 82843a7c53cd06367ee1cd081d45338de8cc6e96215514cb17156375d83a454f}
   native_id: objectid  # the only key of the layer (no ams_id); 8,345 points, no site reference (linked by nearest)
   buckets: 4
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)"
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
+au_qld_am_ugo:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
+  title: Queensland Abandoned Mines, underground workings outlines (layer 62)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 183
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer
+  options:
+    layers: ["62"]
+    staged:    # pinned copies in the staging store, by hash (the access ladder's last rung, D83)
+      product: au_qld_abandonedmines
+      pins:
+        "62": {layer: e085bf039778d572875b6bd167e46519d59696454fa461030b1bd45770d9dacc, rows: d88b8c8652f2c0a53476ebe426a73703664f6ab974de1921e9acc281ceb36eef}
+  native_id: mine_no    # unique (275 of 275); not a MINOCC site number (0 of 275 match); 275 polygons
+  buckets: 1
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)"
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
+au_qld_am_program:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
+  title: Queensland Abandoned Mines, program sites (layer 14)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 184
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer
+  options:
+    layers: ["14"]
+    staged:    # pinned copies in the staging store, by hash (the access ladder's last rung, D83)
+      product: au_qld_abandonedmines
+      pins:
+        "14": {layer: 5ea497a877238d45b1756642cbe19012ea79f52d594f7650a2cd371cea55ec67, rows: 307642b6207c50a49be3fc4ae8a24adf1bc485b1743ee239ab47b0fe33473f84}
+  native_id: program_site_id    # 99 polygons: the state's abandoned-mine program sites
+  buckets: 1
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)"
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
+au_qld_abandonedmines:
+  mapping: au_qld_abandonedmines    # catalog/mappings/ (format 2): what each column means
+  title: Queensland Abandoned Mines, survey layers and urban remediation areas (layers 25, 44, 60)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 185
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer
+  options:
+    layers: ["25", "44", "60"]
+    staged:    # pinned copies in the staging store, by hash (the access ladder's last rung, D83)
+      product: au_qld_abandonedmines
+      pins:
+        "25": {layer: c5044fc7f3818b89836e2ee2bedd9dc3825b248016eb840a8973234f33471a99, rows: e6f893187cc29db21e784e697fef7c49181aa5570a11c654c762b7bc79d2127c}
+        "44": {layer: 46cadf3be92afbd556871c92f0b475c38283988b0ae0dff5741a8a395a73c18e, rows: 380060a39c12df5ea5a8d87d7ea4c450bd8d63603199a3287f61631088e18bc1}
+        "60": {layer: 195c7f2a2b48a23c888ed2a2232dae2bf150d58ebe68e7e633f73476cfb38444, rows: 55a993ef906ab952084d60e131ea03ffaa37867b4542bb901e5c7c681f15f19e}
+  native_id: objectid    # the only key of each of the three layers; repeats across layers, so unique per layer
+  buckets: 1
   crs: EPSG:7844
   cadence: weekly
   licence: CC-BY-4.0

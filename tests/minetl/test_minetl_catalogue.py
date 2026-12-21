@@ -14,7 +14,7 @@ CATALOG = Path(__file__).resolve().parents[2] / "catalog"
 
 def test_the_minocc_entry_loads_with_a_stable_hash() -> None:
     entry = load_entry(CATALOG, "au_qld_minocc")
-    assert (entry.kind, entry.page_size, entry.epsg, entry.cadence) == ("arcgis", 2000, 4283, "weekly")
+    assert (entry.kind, entry.options, entry.cadence) == ("arcgis", {"page_size": 2000}, "weekly")
     assert entry.url.endswith("/MapServer/12") and entry.native_id == "site_no"
     assert load_entry(CATALOG, "au_qld_minocc").entry_sha256 == entry.entry_sha256 != ""
 

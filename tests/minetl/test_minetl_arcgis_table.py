@@ -6,16 +6,18 @@ import copy
 import io
 import json
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 from fakes import recorded_features, recorded_layer
+from shapely import wkb
 
 from minetl.connectors.arcgis import LayerInfo
+from minetl.connectors.arcgis_table import build_table
+from minetl.core.arrow import parquet_bytes
 from minetl.core.errors import ChangedShapeError
-from minetl.sources.arcgis_table import build_table, parquet_bytes
 
 META = {"minetl.source_id": "au_qld_minocc", "minetl.crs": "EPSG:4283"}
 
@@ -34,7 +36,7 @@ def test_columns_are_the_layers_fields_typed_by_the_layer_plus_the_point() -> No
     assert types["objectid"] == pa.int64() and types["site_no"] == pa.int32() and types["sheet_100_no"] == pa.int16()
     assert types["occur_name"] == pa.string() and types["latitude"] == pa.float64()
     assert types["date_current"] == pa.timestamp("ms", tz="UTC")
-    assert types["geometry_x"] == pa.float64() and "shape" not in types
+    assert types["geometry_wkb"] == pa.binary() and "shape" not in types
     assert table.num_rows == 6
 
 
@@ -42,7 +44,8 @@ def test_a_date_keeps_its_instant_and_values_are_not_rounded() -> None:
     table = build_table(layer(), [page(recorded_features())])
     first = table.slice(0, 1).to_pylist()[0]
     assert first["date_current"] == datetime.fromtimestamp(1527638400, tz=UTC)
-    assert first["geometry_x"] == 147.57211533332898, "coordinates are kept at the precision served"
+    point: Any = wkb.loads(first["geometry_wkb"])
+    assert (point.x, point.y) == (147.57211533332898, -22.63991877782202), "coordinates are kept as served"
 
 
 def test_rows_are_sorted_by_object_id_whatever_the_page_order() -> None:
@@ -57,7 +60,7 @@ def test_a_missing_geometry_and_a_nan_geometry_are_null() -> None:
     features[0].pop("geometry")
     features[1]["geometry"] = {"x": "NaN", "y": "NaN"}
     table = build_table(layer(), [page(features)])
-    assert table["geometry_x"].to_pylist()[:2] == [None, None]
+    assert table["geometry_wkb"].to_pylist()[:2] == [None, None]
 
 
 def test_bytes_are_identical_for_identical_input_and_carry_no_clock() -> None:
@@ -90,8 +93,32 @@ def test_an_integer_out_of_range_for_its_column_is_a_changed_shape() -> None:
         build_table(layer(), [page(features)])
 
 
-def test_a_polygon_layer_is_not_supported_yet() -> None:
+def test_a_polyline_layer_is_not_supported_yet() -> None:
     raw = copy.deepcopy(recorded_layer())
-    raw["geometryType"] = "esriGeometryPolygon"
+    raw["geometryType"] = "esriGeometryPolyline"
     with pytest.raises(ChangedShapeError):
         build_table(LayerInfo.parse(json.dumps(raw).encode(), None), [page([])])
+
+
+def test_esri_rings_become_polygons_with_holes_by_their_winding() -> None:
+    from minetl.connectors.arcgis_table import polygon_wkb
+
+    shell = [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]]  # clockwise: a shell
+    hole = [[2, 2], [4, 2], [4, 4], [2, 4], [2, 2]]  # counter-clockwise: a hole
+    other = [[20, 0], [20, 5], [25, 5], [25, 0], [20, 0]]
+    one: Any = wkb.loads(cast("bytes", polygon_wkb([shell, hole])))
+    assert one.geom_type == "Polygon" and one.area == 96 and len(one.interiors) == 1
+    two: Any = wkb.loads(cast("bytes", polygon_wkb([shell, other, hole])))
+    assert two.geom_type == "MultiPolygon" and two.area == 96 + 25
+    assert polygon_wkb([]) is None and polygon_wkb(None) is None
+
+
+def test_a_polygon_layer_keeps_its_geometry_as_wkb_and_a_blob_as_bytes() -> None:
+    raw = copy.deepcopy(recorded_layer())
+    raw["geometryType"] = "esriGeometryPolygon"
+    raw["fields"].append({"name": "note", "type": "esriFieldTypeBlob"})
+    info = LayerInfo.parse(json.dumps(raw).encode(), None)
+    ring = [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]
+    feature = {"attributes": {"objectid": 1, "note": "aGk="}, "geometry": {"rings": [ring]}}
+    table = build_table(info, [json.dumps({"features": [feature]}).encode()])
+    assert table["geometry_wkb"][0].as_py() is not None and table["note"][0].as_py() == b"hi"

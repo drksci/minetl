@@ -14,3 +14,8 @@ def card_path(urn: Urn) -> str:
     """Where the Job writes the card data of a thing in the registry: `cards/<urn>.json`, unversioned
     (the Worker reads it at the current commit). The same rule as `cardPath` in apps/minetl/src/lib/ids.ts."""
     return f"cards/{urn.model_copy(update={'edition': None})}.json"
+
+
+def staged_path(product: str, table: str, sha256: str, suffix: str) -> str:
+    """Where a staged input lives in an object store (`minetl-ops`, or a local root): by product, table and hash."""
+    return f"staged/{product}/{table}/{sha256}{suffix}"

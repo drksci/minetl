@@ -114,3 +114,41 @@ class HubStore:
                 if urn is not None and urn not in seen and _under(prefix, urn):
                     seen.add(urn)
                     yield urn
+
+
+class LocalObjectStore:
+    """An `ObjectStore` that is a directory. A path may not leave it."""
+
+    def __init__(self, root: Path) -> None:
+        self._root = root
+
+    def _file(self, path: str) -> Path:
+        target = (self._root / path).resolve()
+        if not target.is_relative_to(self._root.resolve()):
+            raise MinetlError(f"path {path!r} leaves the store")
+        return target
+
+    def get(self, path: str) -> bytes | None:
+        file = self._file(path)
+        return file.read_bytes() if file.is_file() else None
+
+    def exists(self, path: str) -> bool:
+        return self._file(path).is_file()
+
+    def put(self, path: str, data: bytes, *, overwrite: bool = False) -> None:
+        file = self._file(path)
+        if file.is_file() and not overwrite:
+            if file.read_bytes() == data:
+                return
+            raise StoreConflictError(f"{path} already holds different bytes")
+        file.parent.mkdir(parents=True, exist_ok=True)
+        tmp = file.with_name(file.name + ".part")
+        tmp.write_bytes(data)
+        tmp.replace(file)
+
+    def list(self, prefix: str = "") -> Iterator[str]:
+        base = self._root.resolve()
+        for file in sorted(p for p in base.rglob("*") if p.is_file() and not p.name.endswith(".part")):
+            path = file.relative_to(base).as_posix()
+            if path.startswith(prefix):
+                yield path

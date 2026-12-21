@@ -23,11 +23,11 @@ cz_cgs_dulni_dila:
   admin1: null                        # national; `kraj_nazev` names the region (kraj), mapped to CZ-xx by name
   kind: arcgis
   url: https://mapy.geology.cz/arcgis/rest/services/Dulni_Dila/dulni_dila/MapServer/0
+  options: {page_size: 2000}
   alternate_distributions:
     - {what: "WFS 2.0, feature type dulni_dila:Důlní_díla, DefaultCRS EPSG:5514", url: "https://mapy.geology.cz/arcgis/services/Dulni_Dila/dulni_dila/MapServer/WFSServer"}
     - {what: "INSPIRE metadata record 'Inventory of mine workings' (VDC-DD-SDE-WFS)", url: "https://metadata.europe-geology.eu/record/basic/660ea6db-0cc8-4411-95a9-54460a010852"}
   native_id: id_dd
-  page_size: 2000
   crs: EPSG:5514
   records: "30,966 points, 25 attributes [T 2026-12-21]"
   cadence: weekly                     # field `datum_zmen` (date of change) is filled on 16,630 rows; the register is maintained continuously [R]
@@ -59,10 +59,10 @@ cz_cgs_poddolovana_uzemi:
   admin1: null
   kind: arcgis
   url: https://mapy.geology.cz/arcgis/rest/services/Dulni_Dila/poddolovana_uzemi/MapServer/1
+  options: {page_size: 2000}
   alternate_distributions:
     - {what: "WFS 2.0, poddolovana_uzemi:Poddolovaná_území", url: "https://mapy.geology.cz/arcgis/services/Dulni_Dila/poddolovana_uzemi/MapServer/WFSServer"}
   native_id: id_sur_pod
-  page_size: 2000
   crs: EPSG:5514
   records: "5,674 polygons, 16 attributes [T 2026-12-21]"
   cadence: weekly
@@ -93,10 +93,10 @@ cz_cgs_loziska:
   admin1: null
   kind: arcgis
   url: https://mapy.geology.cz/arcgis/rest/services/Suroviny/loziska_zdroje/MapServer/0
+  options: {page_size: 2000}
   alternate_distributions:
     - {what: "WFS 2.0, loziska_zdroje:Ložiska_a_zdroje", url: "https://mapy.geology.cz/arcgis/services/Suroviny/loziska_zdroje/MapServer/WFSServer"}
   native_id: cis_loz
-  page_size: 2000
   crs: EPSG:5514
   records: "2,592 polygons, 10 attributes [T 2026-12-21]"
   cadence: weekly
@@ -127,10 +127,10 @@ cz_cgs_ulozna_mista:
   admin1: null
   kind: arcgis
   url: https://mapy.geology.cz/arcgis/rest/services/Odpady/IUM/MapServer/0
+  options: {page_size: 2000}
   alternate_distributions:
     - {what: "WFS 2.0, IUM:Úložné_místo and IUM:Odběrný_bod (1,352 sampling points)", url: "https://mapy.geology.cz/arcgis/services/Odpady/IUM/MapServer/WFSServer"}
   native_id: id_rum
-  page_size: 2000
   crs: EPSG:5514
   records: "7,226 points, about 70 attributes [T 2026-12-21]"
   cadence: weekly

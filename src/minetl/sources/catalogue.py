@@ -8,19 +8,30 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 import yaml
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from minetl.connectors.ports import ConnectorSpec
 from minetl.core.errors import ChangedShapeError, IdError
 from minetl.core.ids import source_id_to_path
 from minetl.core.sourceinfo import SourceInfo
 
 BBox = tuple[float, float, float, float]  # lon_min, lat_min, lon_max, lat_max
-_EPSG_RE = re.compile(r"^EPSG:(\d+)$")
+
+
+class Admission(BaseModel):
+    """What an entry says about its own admission checks (PIPELINE 5.2); the defaults are the strict ones."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    max_row_drop: float = 0.10
+    min_in_bbox: float = 0.99
+    min_in_bbox_reason: str | None = None  # why a lower `min_in_bbox` is right for this source
+    count_mismatch_reason: str | None = None
+    native_id_unique: Literal["table", "source"] = "table"  # the key is unique within a table, or across all of them
 
 
 class SourceEntry(BaseModel):
@@ -29,24 +40,41 @@ class SourceEntry(BaseModel):
     model_config = ConfigDict(frozen=True, extra="ignore")
 
     source_id: str
-    kind: str
+    kind: str  # a connector kind (connectors/registry.py): a protocol, never a source
     url: str
+    options: dict[str, Any] = {}  # the kind's own keys, validated by its `Options` model when the connector is built
     country: str
     cadence: str = "weekly"  # weekly or monthly
     native_id: str
     priority: int = 100  # lower outranks when two sources state the same site
-    page_size: int = 2000
     crs: str | None = None  # "EPSG:4283"
-    # admission overrides (PIPELINE 5.2)
-    max_row_drop: float = 0.10
-    min_in_bbox: float = 0.99
-    count_mismatch_reason: str | None = None
+    mapping: str | None = None  # the stem of `catalog/mappings/<stem>.yaml` that expresses the source's rows
+    admission: Admission = Admission()
     entry_sha256: str = ""
 
     @property
-    def epsg(self) -> int | None:
-        match = _EPSG_RE.match(self.crs) if self.crs else None
-        return int(match.group(1)) if match else None
+    def spec(self) -> ConnectorSpec:
+        return ConnectorSpec(source_id=self.source_id, kind=self.kind, url=self.url, crs=self.crs, options=self.options)
+
+    def mapping_table(self, table: str) -> str:
+        """The mapping's table for one of the source's tables: the layer itself, or for a single layer its id."""
+        return table if "layers" in self.options else self.url.rstrip("/").rsplit("/", 1)[-1]
+
+
+class FetchConfig(BaseModel):
+    """`catalog/minetl/fetch.yaml`: where staged inputs come from."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    evidence_bucket: str
+
+
+def load_fetch_config(catalog_dir: Path) -> FetchConfig:
+    path = catalog_dir / "minetl" / "fetch.yaml"
+    try:
+        return FetchConfig.model_validate(cast("object", yaml.safe_load(path.read_text())))
+    except ValidationError as exc:
+        raise ChangedShapeError(f"{path.name}: {exc.errors()[0]['loc']}: {exc.errors()[0]['msg']}") from None
 
 
 def entry_hash(raw: dict[str, Any]) -> str:

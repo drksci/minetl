@@ -26,7 +26,9 @@ class AdmissionInputs(BaseModel):
     reported_rows: int | None = None  # the service's own count
     previous_rows: int | None = None  # the last good fetch; None on a first run
     rows_without_native_id: int = 0
-    duplicate_native_ids: int = 0
+    duplicate_native_ids: int = 0  # rows that repeat an object id
+    repeated_native_ids: int = 0  # rows that repeat the publisher's own key, within a table or across the tables
+    rows_without_geometry: int | None = None  # None when the layer has no geometry; a count the server withheld
     in_bbox_share: float | None = None  # share of rows inside the country box; None when no box is known
     columns: dict[str, str] = Field(default_factory=dict)  # name -> type of the candidate
     previous_columns: dict[str, str] | None = None  # the same for the last good file
@@ -80,6 +82,19 @@ def _duplicate_native_id(i: AdmissionInputs) -> tuple[Level, str]:
     return Level.FAIL, f"{i.duplicate_native_ids} rows repeat an object id; paging was not stable"
 
 
+def _repeated_native_id(i: AdmissionInputs) -> tuple[Level, str]:
+    if i.repeated_native_ids == 0:
+        return Level.PASS, ""
+    return Level.FAIL, f"{i.repeated_native_ids} rows repeat a native id the catalogue says is unique"
+
+
+def _geometry_gap(i: AdmissionInputs) -> tuple[Level, str]:
+    """Rows without a position are kept, never given one; the count is on the status row so a change is seen."""
+    if not i.rows_without_geometry:
+        return Level.PASS, ""
+    return Level.WARN, f"{i.rows_without_geometry} of {i.rows} rows have no geometry"
+
+
 def _schema_removed_field(i: AdmissionInputs) -> tuple[Level, str]:
     if i.previous_columns is None:
         return Level.PASS, ""
@@ -116,6 +131,8 @@ ADMISSION_CHECKS: tuple[AdmissionCheck, ...] = (
     _check("row-drop", _row_drop),
     _check("missing-native-id", _missing_native_id),
     _check("duplicate-native-id", _duplicate_native_id),
+    _check("repeated-native-id", _repeated_native_id),
+    _check("geometry-gap", _geometry_gap),
     _check("schema-removed-field", _schema_removed_field),
     _check("schema-retyped", _schema_retyped),
     _check("out-of-bounds", _out_of_bounds),

@@ -16,7 +16,7 @@ from typing import NamedTuple
 from minetl.core.editions import LAYOUT_VERSION
 from minetl.core.errors import EditionError
 from minetl.core.ids import EDITION_RE, Kind, Urn, path_to_source_id, source_id_to_path
-from minetl.core.paths import CHANGELOG, CURRENT, README, STATUS, card_path
+from minetl.core.paths import CHANGELOG, CURRENT, README, STATUS, card_path, staged_path
 
 __all__ = [
     "CHANGELOG",
@@ -28,6 +28,7 @@ __all__ = [
     "card_path",
     "edition_path",
     "is_managed",
+    "staged_path",
     "store_location",
     "table_location",
     "table_urn_of_folder",

@@ -80,3 +80,46 @@ def harmonise(
     )
     if result.outcome.value == "failed":
         raise typer.Exit(1)
+
+
+@app.command("stage-evidence")
+def stage_evidence(
+    sources: Annotated[list[str], typer.Argument(help="Sources with `options.staged`, e.g. au_qld_am.")],
+    out: Annotated[Path, typer.Option(help="Local root: staged/ goes under it.")] = Path(".minetl"),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+) -> None:
+    """Stage the pinned files of sources from the evidence bucket (`catalog/minetl/fetch.yaml`), checked by hash."""
+    from huggingface_hub import HfApi
+
+    from minetl.connectors.arcgis import ArcgisOptions
+    from minetl.connectors.arcgis_staged import acquire
+    from minetl.core.errors import ChangedShapeError
+    from minetl.publish.stores import LocalObjectStore
+    from minetl.services.hf import HfBucket
+    from minetl.sources.catalogue import load_entry, load_fetch_config
+
+    origin = HfBucket(HfApi(), load_fetch_config(catalog).evidence_bucket)
+    staging = LocalObjectStore(out)
+    for source_id in sources:
+        entry = load_entry(catalog, source_id)
+        staged = ArcgisOptions.model_validate(entry.options).staged if entry.kind == "arcgis" else None
+        if staged is None:
+            raise ChangedShapeError(f"{source_id} has no `options.staged` pins")
+        fetched = acquire(staged.product, staged.pins, origin, staging)
+        typer.echo(f"{source_id}: {len(staged.pins)} layers pinned, {fetched} files staged")
+
+
+@app.command("harmonise-features")
+def harmonise_features_command(
+    sources: Annotated[list[str], typer.Argument(help="Feature source ids, e.g. au_qld_am.")],
+    out: Annotated[Path, typer.Option(help="Local root holding source/ (and registry/ for site links).")] = Path(
+        ".minetl"
+    ),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+) -> None:
+    """Express feature sources through their mappings and link them. Publishes nothing."""
+    from minetl.jobs.features import run_features
+
+    for r in run_features(out, catalog, sources):
+        links = ", ".join(f"{k}={n}" for k, n in sorted(r.links.items())) or "none"
+        typer.echo(f"{r.source_id}: rows={r.rows} links[{links}] drift={sum(r.drift.values())} wrote={r.written}")

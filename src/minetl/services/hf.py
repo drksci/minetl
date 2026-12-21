@@ -7,7 +7,7 @@ it was read makes the Hub answer 412, which becomes `StoreConflictError`: never 
 from __future__ import annotations
 
 import tempfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
@@ -128,3 +128,48 @@ class HfRepo:
         if existing is not None:
             raise StoreConflictError(f"{self.repo_id}: tag {name} already names {existing[:12]}, not {at[:12]}")
         self._api.create_tag(self.repo_id, tag=name, revision=at, repo_type="dataset", exist_ok=False)
+
+
+class HfBucket:
+    """One Hugging Face bucket as a `core.objects.ObjectStore`. `api` is a `huggingface_hub.HfApi` or a double."""
+
+    def __init__(self, api: Any, bucket_id: str) -> None:
+        self._api = api
+        self.bucket_id = bucket_id
+
+    def get(self, path: str) -> bytes | None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "file"
+            try:
+                self._api.download_bucket_files(self.bucket_id, [(path, dest)], raise_on_missing_files=True)
+            except EntryNotFoundError:
+                return None
+            except HfHubHTTPError as exc:
+                raise _hub_error(self.bucket_id, "a download", exc) from exc
+            return dest.read_bytes() if dest.is_file() else None
+
+    def exists(self, path: str) -> bool:
+        return any(True for _ in self._api.get_bucket_paths_info(self.bucket_id, [path]))
+
+    def put(self, path: str, data: bytes, *, overwrite: bool = False) -> None:
+        if not overwrite:
+            held = self.get(path)
+            if held == data:
+                return
+            if held is not None:
+                raise StoreConflictError(f"{self.bucket_id}/{path} already holds different bytes")
+        try:
+            self._api.batch_bucket_files(self.bucket_id, add=[(data, path)])
+        except HfHubHTTPError as exc:
+            raise _hub_error(self.bucket_id, "an upload", exc) from exc
+
+    def list(self, prefix: str = "") -> Iterator[str]:
+        found = self._api.list_bucket_tree(self.bucket_id, prefix=prefix or None, recursive=True)
+        yield from sorted(f.path for f in found if hasattr(f, "size"))
+
+
+def _hub_error(bucket: str, what: str, exc: HfHubHTTPError) -> Exception:
+    status = getattr(exc.response, "status_code", None)
+    if status is not None and (status >= 500 or status == 429):
+        return TransientError(f"{bucket}: Hub answered {status} to {what}")
+    return exc

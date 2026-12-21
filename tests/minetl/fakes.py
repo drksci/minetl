@@ -96,3 +96,25 @@ class FakeArcgis:
 
 def transient(message: str = "HTTP 503") -> TransientError:
     return TransientError(message)
+
+
+def make_connector(fake: Any, **kw: Any) -> Any:
+    """The `arcgis` connector over a fake server: keyword arguments are its options, plus `cache` and the remembered
+    `known_etag` and `known_digest` of an earlier run."""
+    from minetl.connectors.arcgis import ArcgisConnector, ArcgisOptions
+    from minetl.connectors.ports import ConnectorContext, ConnectorSpec
+    from minetl.publish.stores import LocalObjectStore
+
+    cache = kw.pop("cache", None)
+    known = {"etags": {"data": kw.pop("known_etag", None)}, "digests": {"data": kw.pop("known_digest", None)}}
+    options = ArcgisOptions(page_size=kw.pop("page_size", 2), min_page_size=kw.pop("min_page_size", 1), **kw)
+    spec = ConnectorSpec(source_id="au_qld_minocc", kind="arcgis", url=LAYER_URL, crs="EPSG:4283")
+    context = ConnectorContext(http=fake, staging=LocalObjectStore(Path("/nonexistent")), known=known)
+    made = ArcgisConnector(spec, options, context, log=_silent)
+    if cache is not None:
+        made.cache = cache
+    return made
+
+
+def _silent(_message: str) -> None:
+    return None
