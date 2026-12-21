@@ -1,0 +1,18 @@
+{
+  // drksci.com/dossier/minetl: the minetl landing and source pages, rendered at request time from Hugging Face.
+  // Default deploy = the workers.dev Worker `drksci-minetl`; it never touches drksci.com.
+  // Deploy through the npm scripts: they pass BUILD_COMMIT (shown in the page footer) as a var.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "drksci-minetl",
+  "compatibility_date": "2026-10-06",
+  "main": "./src/index.ts",
+  "preview_urls": true,
+  // Secret (not here): HF_WEBHOOK_SECRET, set with `wrangler secret put HF_WEBHOOK_SECRET`. Unset => the hook returns 503.
+  "env": {
+    // Worker `drksci-minetl-production`; `routes` is not inherited. Rollback: remove the route.
+    "production": {
+      "preview_urls": false,
+      "routes": [{ "pattern": "drksci.com/dossier/minetl*", "zone_name": "drksci.com" }]
+    }
+  }
+}

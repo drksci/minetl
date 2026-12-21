@@ -1,0 +1,22 @@
+{
+  "name": "minetl-web",
+  "private": true,
+  "type": "module",
+  "description": "drksci.com/dossier/minetl: the minetl landing and source pages, rendered by one Cloudflare Worker from Hugging Face.",
+  "scripts": {
+    "snapshot": "cd ../.. && uv run python apps/minetl/scripts/build_snapshot.py",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "dev": "wrangler dev --var BUILD_COMMIT:$(git rev-parse --short HEAD)",
+    "dryrun": "wrangler deploy --env \"\" --dry-run --var BUILD_COMMIT:$(git rev-parse --short HEAD)",
+    "deploy": "wrangler deploy --env \"\" --var BUILD_COMMIT:$(git rev-parse --short HEAD)",
+    "deploy:production": "wrangler deploy --env production --var BUILD_COMMIT:$(git rev-parse --short HEAD)"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "26.6.12",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.173.1"
+  }
+}
