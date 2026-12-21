@@ -51,5 +51,5 @@ def build_index(requests: Iterable[Request]) -> pa.Table:
 
 def write_index(store: ObjectStore, requests: Iterable[Request]) -> int:
     table = build_index(requests)
-    store.put(REQUESTS_INDEX, parquet_bytes(table), overwrite=True)
+    store.put(REQUESTS_INDEX, parquet_bytes(table, {}), overwrite=True)
     return table.num_rows

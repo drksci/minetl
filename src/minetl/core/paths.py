@@ -23,6 +23,7 @@ def staged_path(product: str, table: str, sha256: str, suffix: str) -> str:
     """Where a staged input lives in an object store (`minetl-ops`, or a local root): by product, table and hash."""
     return f"staged/{product}/{table}/{sha256}{suffix}"
 
+
 # -- objects: the one place a bucket path is built (PLATFORM invariant 5). Buckets are named by role; `publish.yaml`
 # -- says which Hub bucket each role is (`originals` is `drksci/minetl`, `ops` is `drksci/minetl-ops`).
 ORIGINALS = "originals"

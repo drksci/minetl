@@ -10,7 +10,7 @@ import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import NamedTuple, cast
+from typing import NamedTuple
 
 import yaml
 
@@ -102,7 +102,7 @@ def default_browser(repo: Path) -> BrowserFetcher:
 
 
 def load_params(items: list[str]) -> dict[str, object]:
-    """`key=value` (JSON when it parses) or `key=@file.yaml` (the file's content; a top-level entry named `key` is taken)."""
+    """`key=value` (JSON when it parses) or `key=@file.yaml` (the file's content, or its entry named `key`)."""
     import json
 
     out: dict[str, object] = {}

@@ -50,4 +50,4 @@ class ParquetFromJson:
         rows = cast("dict[str, object]", payload).get("rows") if isinstance(payload, dict) else payload
         if not isinstance(rows, list) or not all(isinstance(r, dict) for r in cast("list[object]", rows)):
             raise ConversionError("the JSON is not a list of rows", code="not_tabular")
-        return parquet_bytes(pa.Table.from_pylist(cast("list[dict[str, Any]]", rows)))
+        return parquet_bytes(pa.Table.from_pylist(cast("list[dict[str, Any]]", rows)), {})

@@ -37,7 +37,7 @@ from minetl import __version__
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
 from minetl.core.http import FetchConfig, HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
-from minetl.core.paths import staged_path
+from minetl.core.paths import staged_url_path
 from minetl.core.telemetry import emit, span
 
 USER_AGENT = f"minetl/{__version__} (+https://github.com/drksci/minetl)"
@@ -212,7 +212,11 @@ class Client:
                 except RefusedError as exc:
                     log.append(f"browser: {exc}")
             elif rung == "pinned":
-                kept = self._pinned.get(staged_path(hashlib.sha256(url.encode()).hexdigest())) if self._pinned else None
+                kept = (
+                    self._pinned.get(staged_url_path(hashlib.sha256(url.encode()).hexdigest()))
+                    if self._pinned
+                    else None
+                )
                 if kept is None:
                     log.append("pinned: none staged")
                     continue

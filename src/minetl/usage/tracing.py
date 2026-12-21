@@ -78,7 +78,7 @@ class ParquetSpanExporter(SpanExporter):
             self._parts += 1
             part = self._parts
         path = trace_part(f"{self._now():%Y-%m-%d}", self._run, part)
-        self._store.put(path, parquet_bytes(pa.Table.from_pylist(rows, schema=SCHEMA)), overwrite=False)
+        self._store.put(path, parquet_bytes(pa.Table.from_pylist(rows, schema=SCHEMA), {}), overwrite=False)
         return path
 
     def shutdown(self) -> None:

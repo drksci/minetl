@@ -23,7 +23,7 @@ from minetl.connectors.ckan import CkanConnector, CkanOptions
 from minetl.core.arrow import read_parquet_bytes
 from minetl.core.http import FetchConfig
 from minetl.core.ids import Kind, Urn, document_urn, to_urn
-from minetl.core.paths import DERIVED, OPS, ORIGINALS, SOURCES, facet_table, source_table, staged_path
+from minetl.core.paths import DERIVED, OPS, ORIGINALS, SOURCES, facet_table, source_table, staged_url_path
 from minetl.facets.documents_classify import ClassifyDocuments
 from minetl.facets.documents_link import DocumentRef, KeyLink, LinkDocuments, Linker, SiteRef
 from minetl.jobs.wiring import load_params, wire
@@ -336,7 +336,7 @@ def test_a_pinned_copy_is_the_last_rung(tmp_path: Path) -> None:
 
     web = Web(routes={PORTAL: 403, RAW: 403})
     w = seeded(tmp_path, web)
-    w.buckets[OPS].put(staged_path(hashlib.sha256(PORTAL.encode()).hexdigest()), PDF)
+    w.buckets[OPS].put(staged_url_path(hashlib.sha256(PORTAL.encode()).hexdigest()), PDF)
     done = run(w, fetch_spec())
     assert done.state is State.SUCCEEDED and done.results[0].media_type == "application/pdf"
 

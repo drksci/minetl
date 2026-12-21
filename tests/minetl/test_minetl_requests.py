@@ -296,7 +296,7 @@ def test_rendition_is_an_idempotent_request(tmp_path: Path) -> None:
     engine.handlers.register(RenditionHandler(default_registry()))
     table = pa.Table.from_pylist([{"a": 1, "b": "x"}, {"a": 2, "b": "y"}])
     stored = ArtifactStore(buckets).put(
-        parquet_bytes(table),
+        parquet_bytes(table, {}),
         product="p",
         media_type=PARQUET,
         ext="parquet",

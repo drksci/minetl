@@ -148,7 +148,7 @@ class UsageLedger:
             self._written.extend(events)
         table = pa.Table.from_pylist([_row(e) for e in events], schema=SCHEMA)
         path = ledger_part(f"{self._now():%Y-%m-%d}", self._run, part)
-        self._store.put(path, parquet_bytes(table))  # a reused run id writes different bytes: StoreConflictError
+        self._store.put(path, parquet_bytes(table, {}))  # a reused run id writes different bytes: StoreConflictError
         return path
 
 

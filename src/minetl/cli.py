@@ -124,6 +124,7 @@ def harmonise_features_command(
         links = ", ".join(f"{k}={n}" for k, n in sorted(r.links.items())) or "none"
         typer.echo(f"{r.source_id}: rows={r.rows} links[{links}] drift={sum(r.drift.values())} wrote={r.written}")
 
+
 # -- ingest, fetch, requests, ledger (PLATFORM 4: no command per source or dataset)
 # ------------------------------------------
 
