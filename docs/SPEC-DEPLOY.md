@@ -281,17 +281,17 @@ application configuration.
 ## 8. minetl: the data product's page at `drksci.com/dossier/minetl` (D152, 2026-12-21; proposed, not built)
 
 The owner: "the data product (everything in HF) goes under drksci.com/dossier/minetl, and we just
-show status and dataset / table cards there, facets etc."; then, narrowing: "leave drksci/ama and
-ama-sources datasets for now -- we're just working on this independent data layer / product, so only
+show status and dataset / table cards there, facets etc."; then, narrowing: "leave drksci/minetl and
+minetl-sources datasets for now -- we're just working on this independent data layer / product, so only
 /dossier/minetl".
 
 **minetl** is the product name of the pipeline and the Hugging Face estate, and the path of its
-page. It is not a repository name: the ids stay `drksci/ama` and `drksci/ama-sources` (D113).
+page. It is not a repository name: the ids stay `drksci/minetl` and `drksci/minetl-sources` (D113).
 
 | Route | Page | Built by |
 |---|---|---|
 | `/dossier/minetl` | status: latest edition, each source, each Job, badges | **MN1, with slice 1** |
-| `/dossier/minetl/datasets/<repo>` | a card per repository and bucket, raw or materialised (D149), with its Hub link | **MN1** for `drksci/ama` and `ama-sources`; each other with its repository |
+| `/dossier/minetl/datasets/<repo>` | a card per repository and bucket, raw or materialised (D149), with its Hub link | **MN1** for `drksci/minetl` and `minetl-sources`; each other with its repository |
 | `/dossier/minetl/tables/<repo>/<table>` | a table card: schema, rows, licence, kind, edition | **MN1** for `au_qld_minocc`; each other with its slice |
 | `/dossier/minetl/sources/<source_id>` | publisher, licence, cadence, status history | with each slice |
 | `/dossier/minetl/facets/<facet_id>` | a facet card (D151) | EN1 and each facet's task |

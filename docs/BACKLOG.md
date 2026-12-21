@@ -1,7 +1,7 @@
 # Backlog: the pipeline, the estate, enrichment and modelling
 
 One prioritised list for everything designed in [SPEC-PIPELINE.md](SPEC-PIPELINE.md) (decisions D91
-to D152). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
+to D153). Task ids and briefs are in [DELEGATION.md](DELEGATION.md); the slices are in SPEC-PIPELINE
 section 15.1 and the enrichment order in 15.3. [ROADMAP.md](../ROADMAP.md) stays the board for the
 whole project and points here for this work.
 
@@ -10,6 +10,10 @@ brief is written in full only for the next milestone. Every item delivers someth
 see. Size is S (a day or less), M (two to four days), L (a week or more), as rough as ROADMAP's
 dates. Tier follows DELEGATION's conventions. Status is one of `done`, `in progress`, `ready` (its
 dependencies are met and its brief is written), `designed` (specified, waiting on dependencies).
+
+**Scope (D153): minetl only.** This backlog builds the independent data product `drksci/minetl` and its
+page. The existing AMA site, explorer and the data in this repository are not changed by any item here;
+integrating minetl with AMA is a later, separate design item, out of scope for now.
 
 Status as of 2026-12-21: **S1.0 (PP0) is done, in pull request 107, which is open; S1.1 (PP1) is in
 progress.** Nothing else has started.
@@ -21,7 +25,7 @@ progress.** Nothing else has started.
 | M-A | Slice 1 live on Hugging Face | a public edition with `au_qld_minocc` live and eighteen sources imported; the weekly Job; the site deployed from the Hub by the Job; the first Irvinebank test report |
 | M-B | All ingestion sources live | every source through its own pipeline; Queensland's layers complete; mine groups; `data/` out of git |
 | M-C | Queensland exemplars enriched | discover, triage and streams on the exemplar set; site and group dossiers; the test report for the whole set |
-| M-W | Conditions by weather | `ama-weather` on the Palmer River and Irvinebank catchments; the "prospectability by weather" layer |
+| M-W | Conditions by weather | `minetl-weather` on the Palmer River and Irvinebank catchments; the "prospectability by weather" layer |
 | M-D | Queensland-wide R0 and R1 | every Queensland site linked to the harvested catalogues; R1 by target; bulk acquisition past gate GT1 |
 | M-E | Modelling level 1 for the exemplars | a wireframe with surface, regolith base and workings for each exemplar |
 | M-F | Other states | catalogues, routines and enrichment beyond Queensland, past gate GT2 |
@@ -32,16 +36,16 @@ progress.** Nothing else has started.
 |---|---|---|---|---|---|---|---|
 | 1 | S1.0 (PP0) CocoIndex behaviour tests | a test file and which branch of 4.2 applies | none | S | Sonnet medium | done (PR 107, open) | six behaviours pass or are recorded as failing |
 | 2 | S1.1 (PP1, NM1 names) layer names; `catalog/publish.yaml` ids by the naming rule; `core/` | nothing visible; names are right everywhere | none | M | Sonnet medium | in progress | full suite once; data files pure renames; naming test passes |
-| 2a | LG1 remove `is_legacy` and its kin; status is the one lifecycle field (D148) | **the map shows every site, coloured by status**; no legacy toggle | 2 | S | Sonnet medium | ready when 2 merges | no flag in data, catalogue, site or tests; one `points/all.json`; contract asserts the column absent |
+| 2a | LG1 no `is_legacy` in what minetl publishes; status is the one lifecycle field (D148, D153). The existing explorer and committed data wait for integration | **minetl's tables carry `status` only** | 2 | S | Sonnet medium | ready when 2 merges | no flag in any minetl table or card; the contract on the published edition asserts the column absent |
 | 3 | S1.2 (PP2, PP3) `arcgis` connector, HTTP client, extraction component, admission checks, status | a status row for the source | 1, 2 | M | Opus high designs; Sonnet medium | ready when 2 merges | a fake failing each check is quarantined, last good kept |
 | 4 | S1.3 (PP5, ES1) publisher, gate, editions with `held`, cards, collection | a scratch dataset on the Hub with its card | 2 | M | Sonnet medium; gate by Opus | ready when 2 merges | fake-Hub tests; gate tests; owned paths only |
 | 5 | S1.4 registry from published sources; `ids/aliases.parquet`; edition checks | registry tables; an alias on a forced merge | 3 | M | Sonnet medium; lead reviews | designed | registry equals today's for the source; unaliased retirement fails |
 | 6 | S1.4b one-time import of the other eighteen sources | all nineteen sources in the edition, eighteen marked "not yet migrated" | 4, 5 | S | Sonnet medium | designed | hashes equal git's; data contract passes on a scratch edition |
 | 7 | S1.4c (VF1 first part) derived values and fill rates | fill-rate table in the status | 5 | M | Sonnet medium; Opus reviews rules | designed | rules tested and versioned; no source value overwritten |
-| 8 | S1.5 (PP6, PP7, PP8) the Job, lease, state, bootstrap, bundle on push; first public edition; weekly schedule; badge, Discussion | **the public dataset `drksci/ama`** with its viewer, badge and status | 4, 5, 6 | L | Sonnet medium; lead runs the first edition | designed | reach test; every config valid in the viewer; a second run does nothing |
-| 9 | S1.6 (PP8, PP9 site build) `ama deploy` with local `wrangler` (D150) | **drksci.com built from the Hub edition**, with the edition id on the page | 8 | M | Sonnet medium | designed | preview equals the git-built site; no new edition means one conditional request; no Cloudflare secret on the Hub |
+| 8 | S1.5 (PP6, PP7, PP8) the Job, lease, state, bootstrap, bundle on push; first public edition; weekly schedule; badge, Discussion | **the public dataset `drksci/minetl`** with its viewer, badge and status | 4, 5, 6 | L | Sonnet medium; lead runs the first edition | designed | reach test; every config valid in the viewer; a second run does nothing |
+| 9 | S1.6 `ama deploy minetl` with local `wrangler` (D150); the AMA site is not rebuilt from the Hub (D153) | the deploy path working, shown by item 9a | 8 | M | Sonnet medium | designed | preview equals the git-built site; no new edition means one conditional request; no Cloudflare secret on the Hub |
 | 9a | MN1 minimal `/dossier/minetl` (D152) | **drksci.com/dossier/minetl**: status, two dataset cards, the `au_qld_minocc` table cards | 8, 9 | S | Sonnet medium | designed | generated from the edition manifests; linked from the Hub cards |
-| 10 | S1.6b (TS1 first part) Irvinebank test and report page | **the first test report** on the preview site, linked from the status table | 8 | M | Sonnet medium; Opus designs the page | designed | three sites shown; everything not yet due listed as missing with its task |
+| 10 | S1.6b (TS1 first part) Irvinebank test and report page | **the first test report** at `/dossier/minetl/reports/irvinebank`, linked from the status table | 8 | M | Sonnet medium; Opus designs the page | designed | three sites shown; everything not yet due listed as missing with its task |
 | 11 | S1.7 slice acceptance | two clean scheduled runs | 9, 10 | S | lead | designed | forced failure keeps last good; forced registry fall is `held`; cost in COSTS.md |
 
 ## M-B. All ingestion sources live
@@ -51,12 +55,12 @@ progress.** Nothing else has started.
 | 12 | Slice 2 `au_sa_mindep` (wfs) | the source no longer "not yet migrated" | M-A | M | Sonnet medium | designed | live equals imported, or the difference explained |
 | 13 | Slice 3 `au_nt_modat` (csv_zip) | same | 12 | S | Sonnet medium | designed | same |
 | 14 | Slice 4 `au_qld_mineopenings` (arcgis_gappy), RD1 part | openings by `minocc_id` in the test report; Portal kept | 13 | M | Sonnet medium; Opus reviews linking | designed | fixture: 9 and 14 openings, fields kept |
-| 15 | Slice 5 `au_qld_am` (hub_staged, PP4), NM1 bucket move, RD1 layers 62, 44, 60, 14, 25 | the originals bucket public as `drksci/ama`; new layers in the report | 14 | L | Sonnet medium; lead reviews | designed | object hashes equal before and after; layer counts of the fixture |
+| 15 | Slice 5 `au_qld_am` (hub_staged, PP4), NM1 new public bucket (the old one deprecated, kept), RD1 layers 62, 44, 60, 14, 25 | the originals bucket public as `drksci/minetl`; new layers in the report | 14 | L | Sonnet medium; lead reviews | designed | object hashes equal before and after; layer counts of the fixture |
 | 16 | Slices 6 to 8 `au_qld_am_ugw`, `au_qld_coal`, `au_qld_minocc_db`; stage, model and views in the Job; RD1 cross-layer identity | `views/` built by the Job; Great Southern's nine openings counted once | 15 | L | Sonnet medium | designed | fixture's physical-opening counts |
 | 17 | GR1 mine groups | **a page for the Governor Norman group** listing its members' workings | 16 | M | Opus high designs; Sonnet medium | designed | three groups of the fixture, members with method and confidence |
 | 18 | Slices 9 to 19, one source each | each source live in turn | 16 | L in all | Sonnet medium | designed | per slice: live equals imported or explained; two clean runs |
 | 19 | ON1 deterministic vocabulary and mapping proposer; names-only fields table | a proposal resolved without a person, in the status | 18 | M | Opus high designs checks; Sonnet medium | designed | replay on recorded history, with the share a person agrees with |
-| 20 | Slice 20 (PP9) `data/` out of git; `sync.yml`, `model.yml`, `fetch.py` retired | a smaller repository; nothing else changes | 18 | M | Sonnet medium; lead reviews | designed | site identical from the same data; suite passes without `data/` |
+| 20 | (deferred by D153) `data/` out of git and the AMA site reading the Hub | nothing: waits for the integration design | integration design | M | n/a | out of scope for now | n/a |
 | 21 | ES1b Croissant and link checks on the cards | valid Croissant on each dataset page | 8 | S | Sonnet medium | designed | deferred until a repository has outside readers (section 21) |
 
 ## M-C. Queensland exemplars enriched
@@ -67,7 +71,7 @@ progress.** Nothing else has started.
 | 23 | EN1 framework: the facet runner and schema (D151), budgets, AI layer, search provider | the workings and depth-backfill facets end to end on one exemplar | 22, M-A | M | Opus high designs; Sonnet medium | designed | second run does nothing |
 | 24 | DS1.a `gsq_report_search`, DS1.b `qdex_reference_follow` | **Vulcan's three reports found with no model**, in the report | 23 | M | Sonnet medium; lead reads terms | designed | yield and precision on the exemplars |
 | 25 | DS1.c `qld_abandoned_mines_layers`, DS1.d `tenement_history`, DS1.e `heritage_register`, DS1.f `ozmin_references` | a report section per routine | 23, 16 | M | Sonnet medium | designed | same |
-| 26 | ES2 imagery to `ama-imagery`; IM1 both LiDAR services at native resolution | **Vulcan's shafts visible** in the detail view | 8 | L | Opus high designs; Sonnet medium | designed | both services tried and recorded; bytes per site |
+| 26 | ES2 imagery to `minetl-imagery`; IM1 both LiDAR services at native resolution | **Vulcan's shafts visible** in the detail view | 8 | L | Opus high designs; Sonnet medium | designed | both services tried and recorded; bytes per site |
 | 27 | SC1 the funnel: score, target, level, triggers, `ops research` | each exemplar's funnel choice with its indicators | 23, 26, 16 | M | Opus high designs; Sonnet medium | designed | changed input re-runs one site; escalations logged |
 | 28 | TR1 triage: acquisition, publisher text, parts | parts per document, text origin shares | 24 | M | Sonnet medium | designed | bytes and requests per document |
 | 29 | TR3 parts to streams (ES3 vocabularies with it) | share placed by rule, by model, left `OTHER` | 28 | M | Sonnet medium; Opus reviews rules | designed | no part without a stream row |
@@ -84,10 +88,10 @@ progress.** Nothing else has started.
 
 | # | Item | You will see | Depends on | Size | Tier | Status | Acceptance |
 |---|---|---|---|---|---|---|---|
-| 38 | EV1 sources: gridded rainfall, forecasts, gauges, into `ama-environment` | dataset cards and a daily status row | M-A (connectors) | M | Sonnet medium; lead reads terms | designed | grid and time-series connectors; a no-change day fetches nothing new |
+| 38 | EV1 sources: gridded rainfall, forecasts, gauges, into `minetl-environment` | dataset cards and a daily status row | M-A (connectors) | M | Sonnet medium; lead reads terms | designed | grid and time-series connectors; a no-change day fetches nothing new |
 | 39 | EV2 sources: stream networks and catchments | the same | 38 | M | Sonnet medium | designed | catchment index built once and memoised |
-| 40 | WX1 `ama-weather` on the Palmer River and Irvinebank catchments | **conditions on the site cards**; the wet-footprint layer | 38, 39 | L | Opus designs the model checks; Sonnet medium | designed | SPEC-WATER section 7; eligible count and sites-per-day distribution reported |
-| 41 | AN1 terrain, hydrology and prospecting products as Jobs | their tables in `ama-derived` | 39 | M | Sonnet medium | designed | two scheduled runs; cost in COSTS.md |
+| 40 | WX1 `minetl-weather` on the Palmer River and Irvinebank catchments | **conditions on the site cards**; the wet-footprint layer | 38, 39 | L | Opus designs the model checks; Sonnet medium | designed | SPEC-WATER section 7; eligible count and sites-per-day distribution reported |
+| 41 | AN1 terrain, hydrology and prospecting products as Jobs | their tables in `minetl-derived` | 39 | M | Sonnet medium | designed | two scheduled runs; cost in COSTS.md |
 
 ## M-D. Queensland-wide R0 and R1
 
@@ -129,7 +133,7 @@ progress.** Nothing else has started.
 | Request | Decisions | SPEC-PIPELINE | Backlog | Gap |
 |---|---|---|---|---|
 | Layer names (no bronze, silver, gold) | D91 | 2.1 | 2 | none |
-| Naming rule for the estate | D113 | 6.1 | 2, 15 | a bucket and a dataset sharing the id `drksci/ama` is **not verified**; item 15 tests it first, fallback `drksci/ama-originals` |
+| Naming rule for the estate | D113 | 6.1 | 2, 15 | a bucket and a dataset sharing the id `drksci/minetl` is **not verified**; item 15 tests it first, fallback `drksci/minetl-originals` |
 | Hugging Face estate standard, cards, links | D95 | 6 | 4, 21 | Croissant and link checks deferred to item 21 |
 | Hub as the store of record, public | D94, D107 | 6, 7 | 8 | none |
 | Scheduled Jobs, not Actions or the home runner | D92, D121 | 8 | 8, 41 | whether a Job reaches every source host is measured at item 8 (D110) |
@@ -166,5 +170,6 @@ progress.** Nothing else has started.
 | No legacy flag; status from the ontology | D148 | 15.1 | 2a | SPEC.md still names `is_legacy` until LG1 edits it |
 | Estate framed as raw and materialised | D149 | 6.0 | 4 (cards state the kind), 8 | the edition must record the catalogue version: checked in item 4 |
 | minetl: the data product and its page | D152 | 6 (estate links); SPEC-DEPLOY 8 | 9a; pages added with 19, 23 and each slice | `/dossier/stope` and `/dossier/mines` are out of scope for now (owner, 2026-12-21); route pattern not dry-run |
+| minetl independent, own estate; `ama-*` deferred | D153 | 6 (note above 6.0), 6.1 | all; 20 deferred | integration with AMA is undesigned; SPEC.md, SPEC-WATER and SPEC-HF bodies still say `drksci/ama-*`; `catalog/storage.yaml` not edited |
 | Efficient and pragmatic | D141 | 21 | deferrals: 21, 32, 37, 54 | changed-shard upload on deploy not designed |
 | Specified and backlogged | D144 | 15, this file | all | OS1's OpenSpec tree is not generated from this file |

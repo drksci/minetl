@@ -14,6 +14,11 @@ slice of section 9.
 
 ## 1. Repositories
 
+> **Proposed (2026-12-21, D153, not built):** the pipeline's data product is **minetl**, with its own estate:
+> `drksci/minetl`, `drksci/minetl-sources`, the bucket `drksci/minetl`, the private bucket `drksci/minetl-ops`.
+> `drksci/ama-slice-test` and `drksci/ama-evidence` are deprecated and kept. The `drksci/ama` plan below is
+> deferred until integration with AMA is designed.
+
 > **Proposed framing (2026-12-21, D149, not built):** the estate holds two kinds of thing. **Raw**:
 > what upstream published, byte for byte and immutable (originals in the public bucket by SHA-256; the
 > per-source `source` layer). **Materialised**: everything expressed through our ontology (harmonised
@@ -23,8 +28,8 @@ slice of section 9.
 > to one kind is [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 6.0.
 
 > **Proposed successor (2026-12-21, not built):** the names below are replaced by one naming rule
-> ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 6.1, D113): `ama-rasters` becomes `ama-imagery`,
-> `ama-work` becomes `ama-ops`, the evidence bucket becomes the public bucket `drksci/ama` (prefix
+> ([SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 6.1, D113): `ama-rasters` becomes `minetl-imagery`,
+> `ama-work` becomes `minetl-ops`, the evidence bucket becomes the public bucket `drksci/minetl` (prefix
 > `originals/`), and `ama-restricted` is not created.
 
 

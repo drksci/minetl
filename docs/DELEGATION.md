@@ -476,11 +476,11 @@ after ON1; ON2 after ON1 and EN6.
 | PP6 | Job entry point, state archive, `ops` commands, bootstrap workflow | PP3, PP5 | Sonnet medium |
 | PP7 | First public edition, verified | PP4, PP6, ES1 | lead runs; Sonnet medium assists |
 | PP8 | Schedule the Job; badge, status Discussion, the deploy Job | PP7 | Sonnet medium |
-| NM1 | The naming rule applied: `evidence` becomes `originals` in the public bucket `drksci/ama`; e-mail redaction dropped | PP1 | Sonnet medium; lead reviews |
+| NM1 | The naming rule applied: `evidence` becomes `originals` in the public bucket `drksci/minetl`; e-mail redaction dropped | PP1 | Sonnet medium; lead reviews |
 | PP9 | The site builds from the edition the Job names; `data/` leaves git; `sync.yml` retired | PP8 run twice | Sonnet medium; lead reviews |
 | PP10 | Registry resolution as one memoised component | PP9 | Sonnet medium |
 | ES1 | Estate standard: one card template, collection, Croissant and link checks | PP5 | Sonnet medium |
-| ES2 | Imagery out of git into `ama-imagery`, public and labelled | ES1 | Sonnet medium |
+| ES2 | Imagery out of git into `minetl-imagery`, public and labelled | ES1 | Sonnet medium |
 | RD1 | Retrieval of source detail (D126), in slices 4 to 8 | the slice's source | Sonnet medium; Opus reviews linking |
 | GR1 | Mine groups as sites (D127) | slice 8, RD1 | Opus high designs; Sonnet medium builds |
 | TS1 | Irvinebank test set, report page (D129); first part is S1.6b | S1.5 | Sonnet medium; Opus high designs the page |
@@ -520,7 +520,7 @@ S1.6; S1.7.
 | S1.0 | CocoIndex behaviour tests (six) | PP0 | none | Sonnet medium |
 | S1.1 | Layer names; `catalog/publish.yaml` ids by the naming rule, with a test | PP1, NM1 first part | none | Sonnet medium |
 | S1.2 | `arcgis` connector, HTTP client, extraction component with admission checks, quarantine, status, for this source | PP2, PP3 | S1.0, S1.1 | Opus high designs; Sonnet medium builds |
-| S1.3 | Publisher, gate, editions with `held`, cards for `drksci/ama` and `ama-sources`, collection | PP5, ES1 | S1.1 | Sonnet medium; gate reviewed by Opus |
+| S1.3 | Publisher, gate, editions with `held`, cards for `drksci/minetl` and `minetl-sources`, collection | PP5, ES1 | S1.1 | Sonnet medium; gate reviewed by Opus |
 | S1.4 | Registry from the published sources; `ids/aliases.parquet`; edition checks | PP5, D118 | S1.2 | Sonnet medium; lead reviews |
 | S1.4b | One-time import of the other eighteen sources' harmonised files, marked `stale: not yet migrated` (D123) | PP7 | S1.3, S1.4 | Sonnet medium; lead reviews |
 | S1.4c | Derived values on the registry build; fill-rate report (D125) | VF1 first part | S1.4 | Sonnet medium; Opus reviews the rules |
@@ -692,11 +692,11 @@ written in code), the documents; remove `redact_emails` from `fetch.py` (or its 
 from `catalog/sources/au.yaml` and from SPEC.md section 4, and `redacted_values` from the manifest.
 `licence_evidence` is not renamed. Add one test that every repository, bucket and Job id in
 `catalog/publish.yaml` matches a pattern of the rule. **Second, the bucket:** check first whether the Hub
-accepts a bucket with the id of an existing dataset, on a scratch pair `drksci/ama-test-names` (dataset
-and bucket), and delete both. If it does: `move_bucket("drksci/ama-evidence", "drksci/ama")`, copy
+accepts a bucket with the id of an existing dataset, on a scratch pair `drksci/minetl-test-names` (dataset
+and bucket), and delete both. If it does: `move_bucket("drksci/ama-evidence", "drksci/minetl")`, copy
 every object from `raw/…` to `originals/…` inside the bucket, verify by listing old and new paths and
 comparing hash for every object, remove the old paths, make the bucket public. If it does not: the
-bucket is `drksci/ama-originals`, objects at its root, and the pull request says so and corrects
+bucket is `drksci/minetl-originals`, objects at its root, and the pull request says so and corrects
 section 6.1. Done when: object counts and hashes before and after are equal and reported;
 `au_vic_shafts` is rebuilt without redaction and the pull request states the one-time change (rows,
 fields and count of values affected, as aggregates); no test or document names an old id except the
@@ -725,16 +725,16 @@ that no longer has rows is removed by CocoIndex and by the publisher.
 
 Read SPEC-PIPELINE section 6. Files: `src/ama/hub/cards.py`, `src/ama/hub/templates/card.md.j2` or the
 equivalent, `catalog/publish.yaml` (the estate table with each repository's state), `tests/test_cards.py`,
-`README.md` (the collection link). Done when: the cards of `drksci/ama` and `drksci/ama-sources` are
+`README.md` (the collection link). Done when: the cards of `drksci/minetl` and `drksci/minetl-sources` are
 generated from one template and differ only in data; the "Related datasets" table names planned
 repositories without links; the collection exists and lists the public repositories in order; the status badge of section 8.4
 renders on the registry's card from `status/badge.json` through shields.io, or, if shields.io cannot read
 the file through the Hub's redirect, from an SVG the Job writes; the
-generated Croissant of `drksci/ama` has been read and what it says about licence and tables is recorded;
+generated Croissant of `drksci/minetl` has been read and what it says about licence and tables is recorded;
 and each of the three link forms of section 6.4 has been opened for one real `ama_id`, with the one that
 works written into the spec in place of "unverified".
 
-### ES2. Imagery to `ama-imagery` (Sonnet, medium)
+### ES2. Imagery to `minetl-imagery` (Sonnet, medium)
 
 Read SPEC-IMAGERY section 4, SPEC-PIPELINE sections 6, 9 and 11.3, and D107: the repository is public,
 non-commercial items included.
@@ -780,8 +780,8 @@ tasks named in the "uses" column; where they differ from this table, the table g
 | MD7 | Paleo-surface and eroded extent (D138) | new | MD4, MD6 | Opus; lead reviews |
 | MD8 | L4 from plans, a person in the loop | SPEC-3D 3 and 4 | ST1 | Opus; lead reviews |
 | AN1 | Analysis, water and prospecting products as scheduled Jobs | T9, P1 to P4 | PP8 | Sonnet medium |
-| EV1 to EV5 | Environmental sources into `ama-environment` (D142) | new connectors | with their consumers (BACKLOG) | Sonnet medium; lead reads licences |
-| WX1 | `ama-weather` on exemplar catchments (D140) | SPEC-WATER | EV1, EV2 | Opus designs model checks; Sonnet medium |
+| EV1 to EV5 | Environmental sources into `minetl-environment` (D142) | new connectors | with their consumers (BACKLOG) | Sonnet medium; lead reads licences |
+| WX1 | `minetl-weather` on exemplar catchments (D140) | SPEC-WATER | EV1, EV2 | Opus designs model checks; Sonnet medium |
 | GT1, GT2 | Gates: exemplars to Queensland; Queensland to other states | new | the measurements | lead |
 
 **EX1.** Read SPEC-PIPELINE section 11.12, D131, D134. No pipeline code. Adopt `docs/research/qld-exemplars.yaml`
@@ -831,7 +831,7 @@ report shows level, cost, candidates and facts, and a repeat request with unchan
 `docs/research/3d-modelling.md`; MD6 also SPEC-PROSPECTING 7. Nothing in SPEC-3D is redesigned: its ladder,
 data model, coordinate rules and control-point rules are the specification, and T10's brief stands as detail.
 Procedural levels first (MD2 to MD5), each a memoised component per site writing only its own assets under
-`model/<ama_id>/` in `drksci/ama-derived`, every element with SPEC-3D's class, the value model's provenance
+`model/<ama_id>/` in `drksci/minetl-derived`, every element with SPEC-3D's class, the value model's provenance
 and confidence, the stamps, and the ids of what it was built from. A shaft with no recorded depth is drawn
 as a collar only, never with an assumed depth; an adit with no direction or length is a point. MD7 is always
 marked inferred, with its envelope and assumptions, and is never drawn without that marking. Done, for the
@@ -841,19 +841,19 @@ shows it with levels reached and provenance per element; a second run does nothi
 
 **AN1.** Read SPEC-ANALYSIS, SPEC-WATER (sections 2 and 6), SPEC-PROSPECTING, and SPEC-PIPELINE 11.16. These
 products keep their own specifications, grain and rhythm; this task only moves where they run and
-publish: scheduled Jobs (`ama-weather` daily; analysis and prospecting as steps), outputs to `ama-derived`,
+publish: scheduled Jobs (`minetl-weather` daily; analysis and prospecting as steps), outputs to `minetl-derived`,
 none on the home runner. Done when each has run on its schedule twice and its cost is in `docs/COSTS.md`.
 
 **EV1 to EV5, environmental sources.** Read SPEC-PIPELINE section 11.19 and D142. Each is an ordinary
 source slice: a `catalog/sources/` entry with licence and cadence read from the publisher, a connector
 (new kinds `cog`, `netcdf`, `zarr`, `wcs`, `grib`, `timeseries_api` under `src/ama/connectors/`, same
 interface as the tabular ones), extraction as a component, `source` and `harmonised` in
-`drksci/ama-environment`, admission checks, a status row, a card. One small request per host first. Done
+`drksci/minetl-environment`, admission checks, a status row, a card. One small request per host first. Done
 when: a run on a day with no upstream change fetches nothing beyond the probe; rasters are COG or Zarr
 with an index table the viewer shows; the consumer named in the backlog reads the harmonised dataset
 and makes no upstream call (a test).
 
-**WX1, `ama-weather`.** Read SPEC-WATER in full, SPEC-PIPELINE sections 11.18 and 21, D140. SPEC-WATER's
+**WX1, `minetl-weather`.** Read SPEC-WATER in full, SPEC-PIPELINE sections 11.18 and 21, D140. SPEC-WATER's
 model and tables are the specification; this task builds the Job around them. Files:
 `src/ama/modelling/water/`, `src/ama/jobs/weather.py`, `catalog/publish.yaml`, tests, `docs/COSTS.md`.
 Palmer River and the Irvinebank catchments first. Done when: SPEC-WATER section 7's tests pass; the
@@ -895,9 +895,16 @@ self-hosted runner workflow that calls it. Done when: a new edition is deployed 
 with the git-built site, then to production; a second run with no new edition makes one conditional
 request and stops; a `held` edition is refused; no Cloudflare secret exists on Hugging Face.
 
+**Scope: minetl only (D153).** Every brief below builds the independent data product `drksci/minetl`.
+Where a brief says to switch the AMA site build to a Hub edition, to remove `data/` from git, to move or
+rename the bucket `ama-evidence`, or to change the existing explorer or `site/`: that part is **not
+done**; it waits for the integration design. `ama-evidence` and `ama-slice-test` are deprecated and kept;
+the four staged Queensland sources still read from `ama-evidence` until `minetl-ops/staged` replaces it.
+LG1 applies to minetl's published tables, not to the existing explorer or committed data.
+
 **MN1, the minetl page (D152).** Read SPEC-DEPLOY section 8. With S1.6; Sonnet medium; small. The build
 script takes `--base`; a static `/dossier/minetl` generated from the edition's manifests: status of every
-source, dataset cards for `drksci/ama` and `ama-sources`, table cards for `au_qld_minocc`; its own Worker
+source, dataset cards for `drksci/minetl` and `minetl-sources`, table cards for `au_qld_minocc`; its own Worker
 and route, deployed by `ama deploy minetl` with local `wrangler`; the Hub cards link to it. Nothing else
 on minetl yet. The explorer and the existing `/dossier-ama…` pages are not touched.
 
@@ -967,7 +974,7 @@ resolution, resampling, preview size, request budget, fallbacks), `src/ama/image
 `docs/COSTS.md`. One small request per service first, to learn each one's limits and whether `QldDem`
 has data at Vulcan. Done when: for `AMA-AV7MT7WMSC` both services were tried and each result is a row
 (data, or no data, with the request); every epoch found is listed; the native windows are COGs in
-`drksci/ama-imagery`, labelled non-commercial; hillshade, slope, local relief model and sky-view factor
+`drksci/minetl-imagery`, labelled non-commercial; hillshade, slope, local relief model and sky-view factor
 are derived from the native surface with no resampled read between; the detail preview is at least
 1,024 px and the page can zoom to 1 m; the 13 shafts of the underground-workings layer are overlaid on
 the detail view and the pull request shows it beside today's view; GA 5 m and DEM-H appear only as

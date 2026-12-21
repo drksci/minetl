@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D152 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D153 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -21,8 +21,8 @@ served), `source` (those rows as a table, nothing changed), `harmonised` (one ca
 and links collated per site into a dossier). The words bronze, silver and gold are retired (D91).
 
 **Where data lives.** Hugging Face is the storage of record now (D94). Every dataset repository is public (D107): the gate refuses only a source marked
-`redistribute: false`, and there is none (D109). The originals as retrieved are public too, in the bucket `drksci/ama` under `originals/` (until now
-the private bucket `ama-evidence`; D113). One bucket stays private, `drksci/ama-ops`, which is
+`redistribute: false`, and there is none (D109). The originals as retrieved are public too, in the bucket `drksci/minetl` under `originals/` (until now
+the private bucket `ama-evidence`; D113). One bucket stays private, `drksci/minetl-ops`, which is
 operational (the code bundle of a private GitHub repository, CocoIndex state, caches) and not a
 dataset. Git keeps code, the catalogue, mappings, vocabularies and test fixtures. Every repository follows
 one standard: layout, generated card, configs, keys (section 6).
@@ -92,12 +92,12 @@ raw/<source>/bucket-NN.ndjson  + manifests/<source>.json        local; archived 
 │ one memoised component per bucket                                             │
 └───────────────┬───────────────────────────────────────────────────────────────┘
                 ▼
-data/source/<source>/bucket-NN.parquet               rows as published        → drksci/ama-sources
-data/harmonised/<source>/bucket-NN.parquet           canonical schema         → drksci/ama-sources
-data/harmonised_features/<source>/bucket-NN.parquet  workings and hazards     → drksci/ama-sources
+data/source/<source>/bucket-NN.parquet               rows as published        → drksci/minetl-sources
+data/harmonised/<source>/bucket-NN.parquet           canonical schema         → drksci/minetl-sources
+data/harmonised_features/<source>/bucket-NN.parquet  workings and hazards     → drksci/minetl-sources
                 │  ama.registry  (DuckDB; whole-dataset resolution)
                 ▼
-data/registry/sites/<country>/<admin1>.parquet, site_members, features        → drksci/ama
+data/registry/sites/<country>/<admin1>.parquet, site_members, features        → drksci/minetl
                 │  ama.quality.checks   (the edition gate: publish or publish nothing)
                 ▼
         ama.hub.publish  ── one commit per repository, manifest last, tags ──►  EDITION <id>
@@ -107,7 +107,7 @@ data/registry/sites/<country>/<admin1>.parquet, site_members, features        �
 │ per site: imagery, link-only searches → site_items, dossiers                  │
 └───────────────┬───────────────────────────────────────────────────────────────┘
                 ▼
-drksci/ama-documents · ama-plans · ama-imagery · ama-derived  (+ site_dossiers, site_items in drksci/ama)
+drksci/minetl-documents · minetl-plans · minetl-imagery · minetl-derived  (+ site_dossiers, site_items in drksci/minetl)
                 │
                 ▼
 site build and Worker deploy, in a Job the ingestion Job starts, from the edition it names (D115)
@@ -151,7 +151,7 @@ Four published tables have a column called `source`; that column is theirs and n
 may overwrite it (section 6.2).
 
 **Originals.** The layer and bucket called "evidence" (every original as retrieved, addressed by hash)
-become the layer `originals`, kept under `originals/` in the public bucket `drksci/ama`
+become the layer `originals`, kept under `originals/` in the public bucket `drksci/minetl`
 (`ama://originals/…`; D113, task NM1; the naming rule is in section 6.1). Where this document still
 says "evidence" for that store, it means the originals; `licence_evidence` is a different thing and
 keeps its name.
@@ -414,9 +414,9 @@ container is ephemeral, so:
 
 | What | Where | Rule |
 |---|---|---|
-| `raw/`, `.cocoindex/ingest/` | one archive `state/ingest/<lineage>.tar.zst` (named for the edition that produced the lineage) in the private bucket `drksci/ama-ops`, with `state/ingest/current.json` (edition, code commit, `PIPELINE_VERSION`, `EXTRACT_VERSION`, archive sha256) | saved **only after** an edition is published to `main`, and for that edition |
+| `raw/`, `.cocoindex/ingest/` | one archive `state/ingest/<lineage>.tar.zst` (named for the edition that produced the lineage) in the private bucket `drksci/minetl-ops`, with `state/ingest/current.json` (edition, code commit, `PIPELINE_VERSION`, `EXTRACT_VERSION`, archive sha256) | saved **only after** an edition is published to `main`, and for that edition |
 | `data/source`, `data/harmonised*`, `data/registry`, manifests | the edition itself, by `snapshot_download` at its commits | every file's hash is checked against the manifest |
-| restore | all three together or none | the archive is used only if its **ingestion lineage** equals the current one and its versions equal the code's; otherwise the run is cold. The lineage is the pair of commits named in the current edition's manifest for `ama-sources` and for the ingestion-owned paths of `drksci/ama` (7.5). An enrichment edition does not change it (D121) |
+| restore | all three together or none | the archive is used only if its **ingestion lineage** equals the current one and its versions equal the code's; otherwise the run is cold. The lineage is the pair of commits named in the current edition's manifest for `minetl-sources` and for the ingestion-owned paths of `drksci/minetl` (7.5). An enrichment edition does not change it (D121) |
 
 Why outputs must be restored with the state: CocoIndex records what it wrote, and a file it believes
 exists is not rewritten [I, from the target-state model]. State without matching outputs would leave
@@ -511,7 +511,7 @@ constant).
 
 ### 5.3 Source status
 
-One row per source per run, in `status/sources.parquet` of `drksci/ama` and as JSON beside it.
+One row per source per run, in `status/sources.parquet` of `drksci/minetl` and as JSON beside it.
 
 | Column | Meaning |
 |---|---|
@@ -535,13 +535,25 @@ named in the alert as needing a person, whatever its age.
 
 ## 6. The Hugging Face estate and its standard
 
+> **minetl is an independent data product with its own estate (D153, 2026-12-21).** The owner:
+> "I mean just leave / deprecate for now -- come back to how to integrate this data with them later
+> (ama, ama-*)". Every id in this document is therefore `drksci/minetl` or `drksci/minetl-<noun>`,
+> by the same hierarchical rule; the `drksci/ama` and `ama-*` plan is deferred. **The existing AMA
+> site, explorer and the data in this repository stay exactly as they are**: they keep building from
+> `data/` in git and are not switched to the Hub. So, in this design: the site build reading a Hub
+> edition (S1.6's second half, PP9's site part), slice 20 (`data/` out of git) and the removal of
+> `is_legacy` from the existing explorer and committed data are **not part of minetl** and wait for
+> the integration design. What minetl publishes has no `is_legacy` from its first edition (D148), and
+> the Irvinebank test report is a minetl page. Integrating minetl's data with AMA is a later,
+> separate design item: out of scope for now.
+
 ### 6.0 Two kinds of thing: raw and materialised (D149)
 
 Everything on Hugging Face is one of two kinds.
 
 1. **Raw.** What upstream published, byte for byte and immutable: the originals in the public
-   bucket, addressed by SHA-256, and the per-source `source` layer in `ama-sources` and
-   `ama-environment`. It is the evidence, and everything else can always be re-derived from it.
+   bucket, addressed by SHA-256, and the per-source `source` layer in `minetl-sources` and
+   `minetl-environment`. It is the evidence, and everything else can always be re-derived from it.
 2. **Materialised.** Everything expressed through our ontology: the harmonised tables, the
    registry, the enrichment streams, derived and modelling products, and inferred values. Each
    carries ontology terms, provenance and confidence, and each is reproducible from the raw kind
@@ -553,17 +565,17 @@ at all, only added to.
 
 | Where | Kind | Holds |
 |---|---|---|
-| bucket `drksci/ama`, `originals/<product>/<sha256>.<ext>` | raw | files as fetched: documents, plans, zips, pages |
-| `drksci/ama-sources`, `source/<source_id>/` | raw | each mine source as its publisher served it |
-| `drksci/ama-environment`, `source/<dataset>/` | raw | rainfall, gauges, stream networks, grids as served |
-| `drksci/ama-sources`, `harmonised/<source_id>/` | materialised | each source in our schema and vocabularies |
-| `drksci/ama-environment`, `harmonised/<dataset>/` | materialised | COG or Zarr with index tables; time series as Parquet |
-| `drksci/ama` (dataset) | materialised | the registry, ids and aliases, status, fill rates, views |
-| `drksci/ama-documents`, `ama-plans` | materialised | text, parts, classifications and stream tables read from the originals |
-| `drksci/ama-imagery` | materialised | windows cut and stored as COGs, with their index; the service that served them is the raw side, recorded by request and hash |
-| `drksci/ama-derived` | materialised | enrichment levels, scores, inferred values, conditions by weather, modelling products |
-| `drksci/ama-publications` | materialised | dossiers and reports assembled from the above |
-| bucket `drksci/ama-ops` (private) | neither | state, leases, caches, run records: operational, rebuildable, not data |
+| bucket `drksci/minetl`, `originals/<product>/<sha256>.<ext>` | raw | files as fetched: documents, plans, zips, pages |
+| `drksci/minetl-sources`, `source/<source_id>/` | raw | each mine source as its publisher served it |
+| `drksci/minetl-environment`, `source/<dataset>/` | raw | rainfall, gauges, stream networks, grids as served |
+| `drksci/minetl-sources`, `harmonised/<source_id>/` | materialised | each source in our schema and vocabularies |
+| `drksci/minetl-environment`, `harmonised/<dataset>/` | materialised | COG or Zarr with index tables; time series as Parquet |
+| `drksci/minetl` (dataset) | materialised | the registry, ids and aliases, status, fill rates, views |
+| `drksci/minetl-documents`, `minetl-plans` | materialised | text, parts, classifications and stream tables read from the originals |
+| `drksci/minetl-imagery` | materialised | windows cut and stored as COGs, with their index; the service that served them is the raw side, recorded by request and hash |
+| `drksci/minetl-derived` | materialised | enrichment levels, scores, inferred values, conditions by weather, modelling products |
+| `drksci/minetl-publications` | materialised | dossiers and reports assembled from the above |
+| bucket `drksci/minetl-ops` (private) | neither | state, leases, caches, run records: operational, rebuildable, not data |
 
 A reader who wants the evidence goes to the first three rows; a reader who wants answers goes to
 the rest, and every materialised row says which raw objects and which catalogue version it came from.
@@ -571,7 +583,7 @@ the rest, and every materialised row says which raw objects and which catalogue 
 **The estate's own page: minetl (D152).** The pipeline and this estate are one product, named
 **minetl**, with its page at `drksci.com/dossier/minetl`: status, dataset and table cards, and later
 facet cards, the ontology, sources and licences. minetl is the product name and the site path only;
-repository ids stay `drksci/ama` and `drksci/ama-sources` as the naming rule gives them. Every card
+repository ids stay `drksci/minetl` and `drksci/minetl-sources` as the naming rule gives them. Every card
 on the Hub says "part of minetl" and links there. Slice 1 builds a minimal page (SPEC-DEPLOY
 section 8). The explorer and the existing pages are untouched and out of scope for now.
 
@@ -583,20 +595,20 @@ viewer on a private repository needs a paid plan [R]. So public is both the owne
 the cheaper side.
 
 **The naming rule (D113; it replaces the names of D40 and SPEC-HF section 1).** The project's root
-name is `drksci/ama`. A reader who knows that name can guess every other.
+name is `drksci/minetl`. A reader who knows that name can guess every other.
 
 | Kind | Name pattern | Visibility | Examples |
 |---|---|---|---|
-| Dataset, the entry point | `drksci/ama` | public | the registry; `hf://datasets/drksci/ama` |
-| Dataset, any other | `drksci/ama-<noun>`: one plain word, plural where the word has a plural, for what the repository holds | public | `ama-sources`, `ama-documents`, `ama-plans`, `ama-imagery`, `ama-environment`, `ama-derived`, `ama-publications` |
-| Bucket, public | `drksci/ama`, the same name as the entry point; what it holds is a top-level prefix, never another bucket | public | `hf://buckets/drksci/ama/originals/<product>/<sha256>.<ext>` |
-| Bucket, operations | `drksci/ama-ops`; prefixes `code/`, `state/`, `staged/`, `quarantine/`, `runs/`, `cache/` | private, the only private thing | `hf://buckets/drksci/ama-ops/code/<git sha>.tar.gz` |
-| Collection | `drksci/ama` | public | lists every dataset and the public bucket |
-| Job | `ama-<verb>` | n/a | `ama-ingest`, `ama-enrich`, `ama-weather` (the site is deployed from the owner's machine, D150, not by a Job) |
+| Dataset, the entry point | `drksci/minetl` | public | the registry; `hf://datasets/drksci/minetl` |
+| Dataset, any other | `drksci/minetl-<noun>`: one plain word, plural where the word has a plural, for what the repository holds | public | `minetl-sources`, `minetl-documents`, `minetl-plans`, `minetl-imagery`, `minetl-environment`, `minetl-derived`, `minetl-publications` |
+| Bucket, public | `drksci/minetl`, the same name as the entry point; what it holds is a top-level prefix, never another bucket | public | `hf://buckets/drksci/minetl/originals/<product>/<sha256>.<ext>` |
+| Bucket, operations | `drksci/minetl-ops`; prefixes `code/`, `state/`, `staged/`, `quarantine/`, `runs/`, `cache/` | private, the only private thing | `hf://buckets/drksci/minetl-ops/code/<git sha>.tar.gz` |
+| Collection | `drksci/minetl` | public | lists every dataset and the public bucket |
+| Job | `minetl-<verb>` | n/a | `minetl-ingest`, `minetl-enrich`, `minetl-weather` (the site is deployed from the owner's machine, D150, not by a Job) |
 | Folder in a dataset | `<table>/<country>/<admin1>.parquet` by place, `<table>/<source_id>/…` by source; lower case, `snake_case`, the table's name equal to its viewer config; never `key=value` | | `sites/AU/AU-QLD.parquet`, `harmonised/au_sa_mindep/bucket-00.parquet` |
 | Binary file in a dataset | `files/<aa>/<sha256>.<ext>` | | section 6.2 |
 | Local layer (`catalog/storage.yaml`) | the same word as the remote folder or prefix it mirrors | | `raw`, `originals`, `source`, `harmonised`, `registry` |
-| Scratch | `drksci/ama-test-<purpose>`, deleted when the test is done | private | replaces the form of `ama-slice-test` |
+| Scratch | `drksci/minetl-test-<purpose>`, deleted when the test is done | private | replaces the form of `ama-slice-test` |
 
 Three rules behind the table. Hierarchy lives in folders and prefixes, not in more repository names:
 a new kind of thing gets a repository only when it has its own readers, licence mix or size (the
@@ -604,10 +616,10 @@ test SPEC-HF section 1 already used). No name carries a layer's old metaphor, a 
 visibility word. A name is never reused for something else; a renamed repository keeps the Hub's
 redirect [I].
 
-Changes from the names used until now: the bucket `ama-evidence` becomes `drksci/ama` with its objects
-under `originals/` (the layout below that prefix is SPEC-INGEST 4.5's, unchanged:
+Changes from the names used until now: originals go to a new public bucket `drksci/minetl`, under
+`originals/`; the existing private bucket `ama-evidence` is deprecated and kept, not renamed (D153) (the layout below that prefix is SPEC-INGEST 4.5's, unchanged:
 `originals/<product>/<sha256>.<ext>` and `originals/<product>/<table>/<sha256>.ndjson.zst`);
-`ama-work` becomes `ama-ops`; `ama-rasters` becomes `ama-imagery`, the word a reader would look for,
+`ama-work` becomes `minetl-ops`; `ama-rasters` becomes `minetl-imagery`, the word a reader would look for,
 with terrain products inside it and said so on the card; `ama-restricted` is not created (D107).
 
 **A bucket and a dataset with the same id.** Not verified. The Hub's documentation read this session
@@ -616,23 +628,24 @@ gives buckets their own address space (`https://huggingface.co/buckets/<owner>/<
 id with a dataset [U]; models, datasets and Spaces may share one across types. `huggingface_hub` 2.7.0
 has `move_bucket(from_id, to_id)` [R, the installed library; not run], so the existing bucket can be
 renamed and not copied. NM1's first step is that rename. If the Hub refuses the shared id, the bucket
-is `drksci/ama-originals` (the dataset pattern applied to the bucket: one plain plural noun) and its
+is `drksci/minetl-originals` (the dataset pattern applied to the bucket: one plain plural noun) and its
 objects sit at its root with no `originals/` prefix; nothing else in this document changes.
 
 | Repository | Kind | Holds | Visibility | State |
 |---|---|---|---|---|
-| `drksci/ama` | dataset | the registry: `sites`, `site_members`, `features`, `sources`, `ontology`, `site_items`, `site_dossiers`; app files; `status/`; `editions/` | public | **create now** (PP5), first data at PP7 |
-| `drksci/ama-sources` | dataset | `source` (one config per source), `harmonised`, `harmonised_features`, `harmonised_full`, `manifests` | public | **create now** (PP5), first data at PP7 |
-| `drksci/ama-imagery` | dataset | imagery chips, aerial frames, terrain products, with index tables | public; non-commercial items labelled per row and on the card (D107) | create with its card when ES2 starts (data exists today under `data/imagery`) |
-| `drksci/ama-documents` | dataset | `documents`, `document_sites`, `pages`, `page_previews`, files | public | create with its card when EN2 starts (the index lands first) |
-| `drksci/ama-plans` | dataset | figures and their tables (SPEC-MAPS-DATASET) | public | create when PL2 has its first figure |
-| `drksci/ama-environment` | dataset | outside datasets that modelling reads: rainfall, gauges, stream networks, regolith, geology, drillholes, geophysics (11.19) | public; forecast rows from a non-commercial feed labelled | create with its first source (EV1) |
-| `drksci/ama-derived` | dataset | analysis and model outputs keyed to sites | public | create when its first table exists |
-| `drksci/ama-publications` | dataset | map sheets, guides, card images | public | create with the first publication |
+| `drksci/minetl` | dataset | the registry: `sites`, `site_members`, `features`, `sources`, `ontology`, `site_items`, `site_dossiers`; app files; `status/`; `editions/` | public | **create now** (PP5), first data at PP7 |
+| `drksci/minetl-sources` | dataset | `source` (one config per source), `harmonised`, `harmonised_features`, `harmonised_full`, `manifests` | public | **create now** (PP5), first data at PP7 |
+| `drksci/minetl-imagery` | dataset | imagery chips, aerial frames, terrain products, with index tables | public; non-commercial items labelled per row and on the card (D107) | create with its card when ES2 starts (data exists today under `data/imagery`) |
+| `drksci/minetl-documents` | dataset | `documents`, `document_sites`, `pages`, `page_previews`, files | public | create with its card when EN2 starts (the index lands first) |
+| `drksci/minetl-plans` | dataset | figures and their tables (SPEC-MAPS-DATASET) | public | create when PL2 has its first figure |
+| `drksci/minetl-environment` | dataset | outside datasets that modelling reads: rainfall, gauges, stream networks, regolith, geology, drillholes, geophysics (11.19) | public; forecast rows from a non-commercial feed labelled | create with its first source (EV1) |
+| `drksci/minetl-derived` | dataset | analysis and model outputs keyed to sites | public | create when its first table exists |
+| `drksci/minetl-publications` | dataset | map sheets, guides, card images | public | create with the first publication |
 | `drksci/ama-restricted` | dataset | n/a | n/a | **not created** (D107). If a source is ever marked `redistribute: false` it is simply not published; where it would then be kept is decided at that time |
-| `drksci/ama` | bucket | `originals/`: every original as retrieved, content-addressed, immutable, unredacted | public (D113) | **exists** as the private bucket `drksci/ama-evidence`; renamed, re-prefixed and made public at NM1 |
-| `drksci/ama-ops` | bucket | code bundles, state archives, staged tables, quarantine, run records | **private**: operational, not a dataset (the one exception of D107) | **create now** (PP5) |
-| `drksci/ama-slice-test` | dataset | the fixture of 2026-12-13 (named before the rule) | private | **exists**; delete after PP7 passes |
+| `drksci/minetl` | bucket | `originals/`: every original as retrieved, content-addressed, immutable, unredacted | public (D113) | to create at slice 5 (NM1); fallback id `drksci/minetl-originals` if a bucket and a dataset cannot share an id [U] |
+| `drksci/ama-evidence` | bucket | the originals and staged files of the four staged Queensland sources | private | **exists; deprecated (D153), kept**: still read as the source of those four until `minetl-ops/staged` replaces it; the owner decides on deletion |
+| `drksci/minetl-ops` | bucket | code bundles, state archives, staged tables, quarantine, run records | **private**: operational, not a dataset (the one exception of D107) | **create now** (PP5) |
+| `drksci/ama-slice-test` | dataset | the fixture of 2026-12-13 | private | **exists; deprecated (D153), kept**; the owner decides on deletion |
 
 A repository that does not exist yet is named in the others' cards without a link, and gains one
 when it is created; the cards are generated from one file, so this is a one-line change.
@@ -650,8 +663,8 @@ its first data.
    `au_vic_shafts`) have their own `source` column [T, hf-store session; not repeated here]. Every
    key a reader needs is a column inside the file.
 2. **The repository path equals the local path** below the repository's root, so a pull is a copy
-   and a hash comparison needs no mapping. `drksci/ama` is rooted at `data/registry/`;
-   `drksci/ama-sources` at `data/`.
+   and a hash comparison needs no mapping. `drksci/minetl` is rooted at `data/registry/`;
+   `drksci/minetl-sources` at `data/`.
 3. **One folder per table**, named as its config, for every table that is new. The registry
    repository's existing tree is today's `data/gold` tree, unchanged: the explorer reads those paths
    in the browser from `index.json`, and D64's contract is that entries are added, never renamed
@@ -664,7 +677,7 @@ its first data.
    only), `status/` (registry only), `ids/` (registry only), `files/`.
 
 ```
-drksci/ama                               drksci/ama-sources
+drksci/minetl                               drksci/minetl-sources
   README.md                                README.md
   sites/AU/AU-QLD.parquet                  source/au_sa_mindep/bucket-00.parquet
   sites/AU/_.parquet                       harmonised/au_sa_mindep/bucket-00.parquet
@@ -691,7 +704,7 @@ card is edited by hand. The same sections, in the same order, in every repositor
 | 1 | Summary | the status badge (section 8.4); two sentences; the edition id and its date |
 | 2 | Tables | one row per config: grain, key, row count, what it is for |
 | 3 | Keys | the keys this repository mints and the ones it references (section 6.4) |
-| 4 | Vocabularies | the classification columns and the vocabulary each uses, linked to `ontology` in `drksci/ama` (section 12) |
+| 4 | Vocabularies | the classification columns and the vocabulary each uses, linked to `ontology` in `drksci/minetl` (section 12) |
 | 5 | Licence and attribution | one row per source or publisher: licence, evidence (`confirmed` or `inferred`; an inferred licence is flagged in this table and in the attribution line, D109), the exact attribution text, checked date; and the statement that upstream terms govern upstream data |
 | 6 | Provenance | how a row is traced to its source row; what is inferred and how it is marked |
 | 7 | Edition | id, commit, tag, pipeline versions; the per-source status table of this edition (registry) or a link to it |
@@ -706,10 +719,10 @@ card is edited by hand. The same sections, in the same order, in every repositor
 **Croissant.** The Hub generates Croissant JSON-LD for a dataset from its viewer metadata at
 `https://huggingface.co/api/datasets/<repo>/croissant` [R]. Nothing is written by us; a public
 repository with valid configs gets one. Whether `license: other` and per-table descriptions come
-through in a useful form is **unverified**; ES1 reads the generated file for `drksci/ama` and records
+through in a useful form is **unverified**; ES1 reads the generated file for `drksci/minetl` and records
 what it says. If it is poor, a hand-written `croissant.json` is not added: the card is the contract.
 
-**Collection.** One Hub collection `drksci/ama` lists the public repositories in the order of the
+**Collection.** One Hub collection `drksci/minetl` lists the public repositories in the order of the
 table in 6.1. The site footer and the GitHub README link to the collection, not to single
 repositories. Creating and ordering a collection through `huggingface_hub` was not re-read this
 session [U]; ES1 checks the call.
@@ -736,9 +749,9 @@ this session, and the site uses one only after ES1 has opened it for a real key:
 
 | Form | Shape | Mark |
 |---|---|---|
-| Filter API | `https://datasets-server.huggingface.co/filter?dataset=drksci/ama&config=sites&split=train&where="ama_id"='AMA-…'` (JSON) | R |
-| SQL console share link | `https://huggingface.co/datasets/drksci/ama?sql_console=true&sql=<encoded query>` | R; how configs are named inside the query is unverified |
-| Embedded viewer | `https://huggingface.co/datasets/drksci/ama/embed/viewer` with subset, split and filter parameters | R that the parameters exist; their spelling not read |
+| Filter API | `https://datasets-server.huggingface.co/filter?dataset=drksci/minetl&config=sites&split=train&where="ama_id"='AMA-…'` (JSON) | R |
+| SQL console share link | `https://huggingface.co/datasets/drksci/minetl?sql_console=true&sql=<encoded query>` | R; how configs are named inside the query is unverified |
+| Embedded viewer | `https://huggingface.co/datasets/drksci/minetl/embed/viewer` with subset, split and filter parameters | R that the parameters exist; their spelling not read |
 
 The "share a row" link (`…/viewer/<config>/<split>?p=<page>&row=<n>`) is positional and moves when
 rows are added, so it is not used. Filtering and search work on the first 5 GB of a dataset [R], far
@@ -808,13 +821,13 @@ the next run sees the files already there and writes only the manifest.
 
 Two Jobs publish. Each owns paths and neither writes or deletes outside its own.
 
-| Job | `drksci/ama` | Other repositories |
+| Job | `drksci/minetl` | Other repositories |
 |---|---|---|
-| `ama-ingest` | `sites/`, `site_members.parquet`, `features/`, `points/`, `explore/`, `views/`, `index.json` and the other explorer files, `sources/`, `ontology/`, `ids/`, `catalog-overlay/ingest/` | `ama-sources`, all of it |
-| `ama-enrich` | `links/`, `site_items/`, `site_dossiers/`, `catalog-overlay/enrich/` | `ama-documents`, `ama-plans`, `ama-imagery`, `ama-derived` |
+| `minetl-ingest` | `sites/`, `site_members.parquet`, `features/`, `points/`, `explore/`, `views/`, `index.json` and the other explorer files, `sources/`, `ontology/`, `ids/`, `catalog-overlay/ingest/` | `minetl-sources`, all of it |
+| `minetl-enrich` | `links/`, `site_items/`, `site_dossiers/`, `catalog-overlay/enrich/` | `minetl-documents`, `minetl-plans`, `minetl-imagery`, `minetl-derived` |
 | whichever holds the lease | `editions/`, `status/`, `README.md` | each repository's `README.md` |
 
-**One lease.** `locks/publish.json` in `drksci/ama-ops` is taken by either Job before its first
+**One lease.** `locks/publish.json` in `drksci/minetl-ops` is taken by either Job before its first
 commit and released after its manifest; the other waits up to its timeout and then ends having
 published nothing.
 
@@ -854,7 +867,7 @@ enrichment editions between deploys are batched into the next one.
 | Timeout | `2h`, set explicitly: the default is 30 minutes | R |
 | Attempts | 1. A retry of the whole Job repeats every request; the run's own retry pass is the retry | R that `attempts` exists |
 | Image | `python:3.12` with `uv` installed at start | I: any public image is accepted |
-| Secret | `HF_TOKEN`: fine-grained, write to the `drksci/ama*` repositories and buckets | R that Jobs take secrets |
+| Secret | `HF_TOKEN`: fine-grained, write to the `drksci/minetl*` repositories and buckets | R that Jobs take secrets |
 | Cloudflare credentials | **none on Hugging Face** (D150, replacing D115): the site is deployed by `wrangler` already signed in on the owner's machine | D |
 | Namespace | `drksci` | n/a |
 
@@ -866,7 +879,7 @@ Jobs need a positive credit balance [R]; the owner reports the account is funded
 order. Each step writes one line to the log and one entry to the run record.
 
 1. **Boot.** A one-line container command downloads `code/current.json` and the bundle it names from
-   `drksci/ama-ops`, verifies the sha256, unpacks, and runs `uv sync --frozen`.
+   `drksci/minetl-ops`, verifies the sha256, unpacks, and runs `uv sync --frozen`.
 2. **Preflight.** Token valid and scoped; PROJ data directory set from `pyproj.datadir` and one
    transform checked against a known answer (the Northern Territory failure); the pinned certificate
    of D70 present and more than 30 days from expiry; free disk; DuckDB and pyarrow versions equal
@@ -921,7 +934,7 @@ schedule. Its minutes are metered (a few per run).
   it, and if it cannot, the Job writes `status/badge.svg` itself and the card embeds that. The site's
   pages and dossiers print "Data edition X, date; N sources stale" from `status/latest.json`.
 - **Push (D105).** On a `degraded` or `failed` run the Job comments on one pinned Discussion,
-  "Pipeline status", on `drksci/ama` (opening it the first time): outcome, the sources affected and
+  "Pipeline status", on `drksci/minetl` (opening it the first time): outcome, the sources affected and
   why. A weekly digest of automated vocabulary changes goes to the same Discussion (section 12.4).
   Whether Hugging Face notifies a repository's owner of a comment made with the owner's own token is
   **unverified**, and doubtful, since a person is not usually notified of their own posts; PP8 tests
@@ -935,10 +948,10 @@ schedule. Its minutes are metered (a few per run).
 
 | Job | Flavor | When | Section |
 |---|---|---|---|
-| `ama-ingest` | `cpu-basic` | weekly | this one |
+| `minetl-ingest` | `cpu-basic` | weekly | this one |
 | (deploy) | not a Job: `ama deploy` on the owner's machine (D150) | by hand, or by a launchd timer or the self-hosted runner when `editions/current.json` changes | 14 |
-| `ama-enrich` | `cpu-basic` | after an edition, and nightly for backfill while a budget remains | 11 |
-| `ama-enrich-browser` | `cpu-basic`, an image with Chromium | on demand, for link-only connectors that need a browser and whose terms allow one | 11.7 |
+| `minetl-enrich` | `cpu-basic` | after an edition, and nightly for backfill while a budget remains | 11 |
+| `minetl-enrich-browser` | `cpu-basic`, an image with Chromium | on demand, for link-only connectors that need a browser and whose terms allow one | 11.7 |
 | `ama-ocr` | a GPU flavor chosen by task H4 | on demand, under a budget | 11.5 |
 
 ## 9. The licence gate
@@ -963,7 +976,7 @@ and D93's mechanism is withdrawn.
 
 **Non-commercial material** (Queensland's aerial photographs and 1 m LiDAR, CC BY-NC 4.0) is public
 (D107). Each row and file carries `licence_class: OPEN_NON_COMMERCIAL` and the licence; the card of
-`drksci/ama-imagery` says in its licence section, before the table, that part of the repository may
+`drksci/minetl-imagery` says in its licence section, before the table, that part of the repository may
 not be used commercially and how to filter it out.
 
 Tests: the publisher refuses every file of a source with `redistribute: false` before any network
@@ -1093,18 +1106,18 @@ scale used for ordering is the prototype tiers named in D47; because interest ma
 enrichment outputs (SPEC-INTEREST) and "drives nothing until it is calibrated" (D35), the queue reads
 a tier frozen at the start of a run and never the tier that run is producing. Tile-grained analysis
 (SPEC-ANALYSIS 2), prospecting per stream reach and daily water are not per-site work and are not
-part of enrichment; `ama-derived` holds them at their own grain with `ama_id` only as a join key.
+part of enrichment; `minetl-derived` holds them at their own grain with `ama_id` only as a join key.
 
 
 
 | Repository | Config | Key | Notes |
 |---|---|---|---|
-| `ama-documents` | `documents` | `document_id` | catalogue fields, licence fields, classification columns (12), `file_artifact_id` or null |
+| `minetl-documents` | `documents` | `document_id` | catalogue fields, licence fields, classification columns (12), `file_artifact_id` or null |
 | | `document_sites` | `document_id, ama_id` | link columns (11.4) |
 | | `pages` | `document_id, page` | text, `text_origin`, quality measures, stamps; **the same shape whichever path produced the text** |
 | | `page_previews` | `document_id, page` | small JPEG, open documents only |
-| `ama-plans` | `figures`, `figure_sites`, … | `figure_id` | SPEC-MAPS-DATASET section 2, with the classification columns |
-| `ama-imagery` | `imagery_chips`, `aerial_frames`, `terrain_products`, `artifact_sites` | `artifact_id` | SPEC-IMAGERY section 4; `artifact_sites` is new and has the link columns |
+| `minetl-plans` | `figures`, `figure_sites`, … | `figure_id` | SPEC-MAPS-DATASET section 2, with the classification columns |
+| `minetl-imagery` | `imagery_chips`, `aerial_frames`, `terrain_products`, `artifact_sites` | `artifact_id` | SPEC-IMAGERY section 4; `artifact_sites` is new and has the link columns |
 | `ama` | `links` | `link_id` | link-only items: title, publication, date, page, system, permalink, query, rank; never text or images |
 | | `site_items` | `ama_id, item_kind, item_id` | the collated view (11.8) |
 | | `site_dossiers` | `ama_id` | one row per site (11.8) |
@@ -1210,14 +1223,14 @@ connector waits for it. The API's terms have not been read here and are read, an
 catalogue entry, before the connector is written. Registering the key is an owner action.
 
 **A browser image.** Where a host's terms do allow a browser, the connector runs in the
-`ama-enrich-browser` Job, whose image includes Chromium (Microsoft's Playwright Python image is the
+`minetl-enrich-browser` Job, whose image includes Chromium (Microsoft's Playwright Python image is the
 candidate; the tag is pinned by digest when the task is done) [U]. The ingestion Job and the main
 enrichment Job stay on the plain image. No stealth plugin, no CAPTCHA solving, no login, one page at
 a time.
 
 ### 11.8 The dossier as data
 
-`site_items` is the one join a consumer needs: a long table in `drksci/ama` with one row per item
+`site_items` is the one join a consumer needs: a long table in `drksci/minetl` with one row per item
 linked to a site, across every repository.
 
 | Column | Meaning |
@@ -1270,7 +1283,7 @@ The design:
    no resampling for anything that is analysed. A window larger than one request allows is read in
    tiles and mosaicked; the request budget per site is a key of `catalog/imagery.yaml`.
 3. **The native surface is the product.** Each window is stored as a Cloud-Optimised GeoTIFF in
-   `drksci/ama-imagery` under `files/`, one per site, service and epoch, with a row in the terrain
+   `drksci/minetl-imagery` under `files/`, one per site, service and epoch, with a row in the terrain
    table: service, item, epoch date, native resolution, read resolution, resampling, no-data share,
    bounds, `licence_class: OPEN_NON_COMMERCIAL`, `commercial_use: not_allowed`. Public by D107.
 4. **Views are derived from the native surface**, never from a resampled read: multi-directional
@@ -1405,7 +1418,7 @@ is paid for once until its refresh interval passes.
 
 Accepted candidates go to the `acquisition_queue` of SPEC-RESOURCES 5 and D47, ordered by interest
 tier and budget. A fact from research is a proposal: it reaches a site's values only through the
-`__inferred` columns (12.5), and a research brief is published as our own text in `ama-derived`,
+`__inferred` columns (12.5), and a research brief is published as our own text in `minetl-derived`,
 every statement with its citation.
 
 **Never paid twice.** Models and prompts are pinned in `catalog/enrich.yaml`. A run is a memoised
@@ -1459,7 +1472,7 @@ For each accepted candidate, in queue order:
    codes, title and caption patterns, figure type), a model only for what stays unknown, under the
    cap, stamped `inferred` (12.3). A part can feed more than one stream.
 
-Output: `documents`, `pages`, `parts` and `part_streams` in `ama-documents`.
+Output: `documents`, `pages`, `parts` and `part_streams` in `minetl-documents`.
 
 ### 11.14 Streams
 
@@ -1469,14 +1482,14 @@ standard repository, and the dossier section it fills. The names are a proposed 
 
 | Stream | Takes parts of kind | Produces | Table (repository) | Dossier section |
 |---|---|---|---|---|
-| `WORKINGS_AND_PLANS` | plans, sections, longitudinal sections, tables and text describing workings | georeferenced figures; workings as features: adits, portals, declines, shafts, levels, stopes, with dimensions (13.8) | `figures`, `figure_sites` (`ama-plans`); `features_documented` (`drksci/ama`) | workings; plans, sections, maps |
-| `GEOLOGY` | geological text, maps, logs, assay tables | host units, structure, mineralisation, assays | `geology` (`ama-derived`) | geology and occurrence context |
-| `PRODUCTION_AND_RESOURCES` | production tables, resource statements, returns | tonnes, grades, years, units normalised (`pint`) | `measures_documented` (`ama-derived`), in the shape of SPEC-MODEL's measures view | production and history |
-| `HISTORY_AND_PEOPLE` | narrative history, company and ownership passages | dates, companies, owners, events: a site timeline | `events`, `parties_documented` (`ama-derived`) | production and history |
-| `PHOTOGRAPHS_AND_IMAGERY` | photographs in documents; captured imagery and terrain (11.9) | images with caption, date, subject | SPEC-IMAGERY's tables (`ama-imagery`) | imagery; photographs |
-| `NEWSPAPERS_AND_ARCHIVES` | link-only candidates | links with metadata, never text or images (11.7) | `links` (`drksci/ama`) | newspapers; archives; library |
-| `TENURE` | tenement registers, lease references in documents | leases over time | `tenures_documented` (`ama-derived`), in the shape of SPEC-MODEL's tenures view | tenements |
-| `HAZARDS_AND_REMEDIATION` | inspection and remediation records and passages | hazards, remediation works and their status | `hazards` (`ama-derived`) | access, land tenure, safety |
+| `WORKINGS_AND_PLANS` | plans, sections, longitudinal sections, tables and text describing workings | georeferenced figures; workings as features: adits, portals, declines, shafts, levels, stopes, with dimensions (13.8) | `figures`, `figure_sites` (`minetl-plans`); `features_documented` (`drksci/minetl`) | workings; plans, sections, maps |
+| `GEOLOGY` | geological text, maps, logs, assay tables | host units, structure, mineralisation, assays | `geology` (`minetl-derived`) | geology and occurrence context |
+| `PRODUCTION_AND_RESOURCES` | production tables, resource statements, returns | tonnes, grades, years, units normalised (`pint`) | `measures_documented` (`minetl-derived`), in the shape of SPEC-MODEL's measures view | production and history |
+| `HISTORY_AND_PEOPLE` | narrative history, company and ownership passages | dates, companies, owners, events: a site timeline | `events`, `parties_documented` (`minetl-derived`) | production and history |
+| `PHOTOGRAPHS_AND_IMAGERY` | photographs in documents; captured imagery and terrain (11.9) | images with caption, date, subject | SPEC-IMAGERY's tables (`minetl-imagery`) | imagery; photographs |
+| `NEWSPAPERS_AND_ARCHIVES` | link-only candidates | links with metadata, never text or images (11.7) | `links` (`drksci/minetl`) | newspapers; archives; library |
+| `TENURE` | tenement registers, lease references in documents | leases over time | `tenures_documented` (`minetl-derived`), in the shape of SPEC-MODEL's tenures view | tenements |
+| `HAZARDS_AND_REMEDIATION` | inspection and remediation records and passages | hazards, remediation works and their status | `hazards` (`minetl-derived`) | access, land tenure, safety |
 | `OTHER` | anything unclassified | nothing extracted; the part is listed | `parts` only | "other material" |
 
 **The contract every stream keeps**, which is what lets a stream be added without changing the
@@ -1520,7 +1533,7 @@ published, feed the derivation rules of 12.5, and appear in the site dossier. No
 stages 1 to 3. An escalation above R1 is logged with the indicators that caused it. On-demand
 requests and events can enter at any stage.
 
-**Three published fields per site**, in `site_enrichment` (`drksci/ama`):
+**Three published fields per site**, in `site_enrichment` (`drksci/minetl`):
 
 | Field | What it is |
 |---|---|
@@ -1551,7 +1564,7 @@ published, a reader can see why a site got the research it did. **A trigger fire
 | Trigger | What happens |
 |---|---|
 | scheduled backfill | the enrichment Job works through sites whose level is below target or stale, in order of `enrichment_score`, until the run's or the month's budget is spent |
-| on demand | the owner requests a level for a site, group, field or list: `python -m ama.ops research --level R3 --sites …`, or a request file in `drksci/ama-ops/requests/`, or a command in the "Pipeline status" Discussion read from the owner's account only. It jumps the queue within a separate on-demand budget. There is no public API (D61) |
+| on demand | the owner requests a level for a site, group, field or list: `python -m ama.ops research --level R3 --sites …`, or a request file in `drksci/minetl-ops/requests/`, or a command in the "Pipeline status" Discussion read from the owner's account only. It jumps the queue within a separate on-demand budget. There is no public API (D61) |
 | event | a site whose registry row changes materially, or a new document that cites it, is re-scored, and re-queued if its level is now below target |
 
 **Budgets.** Per level, per run and per month, in `catalog/enrich.yaml`. D120's cap is generalised:
@@ -1640,7 +1653,7 @@ the assumptions behind it, is drawn in the wireframe as a distinct, see-through 
 shown without that marking. It needs L2 and at least a lode plane, so it follows them.
 
 **Storage and names.** The naming rule (6.1) gives modelling no repository of its own: models are
-analysis outputs keyed to sites and go in `drksci/ama-derived`. SPEC-3D's assets keep their names:
+analysis outputs keyed to sites and go in `drksci/minetl-derived`. SPEC-3D's assets keep their names:
 `model/<ama_id>/manifest.json`, `elements.parquet`, `surfaces.parquet`, `solids.parquet`, the control
 points, and the delivery `*.glb` under `files/`. SPEC-3D's "git" and "object storage" in its storage
 table both become that repository (D94). Should the meshes outgrow it, `drksci/ama-models` is the name
@@ -1648,7 +1661,7 @@ the rule gives. Every row and asset carries the stamps of SPEC-VERSIONING (`anal
 `inputs_id`). The site dossier gains a model section: a rendered preview, the see-through wireframe
 (surface, regolith base, workings, and orebody and paleo-extent where they exist), the levels reached,
 and each element's provenance. SPEC-ANALYSIS, SPEC-WATER and SPEC-PROSPECTING tables go to
-`ama-derived` at their own grain, as 11.3 says.
+`minetl-derived` at their own grain, as 11.3 says.
 
 **Triggers.** Stage 3 of the funnel (11.15) sets a modelling target as well as a research target:
 `modelling_target` and `modelling_level` are published beside the enrichment fields, and
@@ -1662,10 +1675,10 @@ enrichment, and after D121 they run as Jobs and not as Actions on the home runne
 
 | Product | Rhythm | Job |
 |---|---|---|
-| terrain statistics and hydrology (SPEC-ANALYSIS) | after an ingestion edition that changes site positions; per tile | a step of `ama-enrich`, or `ama-analyse` if its time needs it |
-| water conditions (SPEC-WATER 6) | daily after the weather file updates, weekly summary; event-driven, tier 1 always, lower tiers within a budget | `ama-weather`, scheduled daily; CPU, no model (11.18) |
-| prospecting (SPEC-PROSPECTING) | when its inputs or parameters change | a step of `ama-analyse` |
-| 3D models | when a site's inputs change, by the funnel's target | a step of `ama-enrich` |
+| terrain statistics and hydrology (SPEC-ANALYSIS) | after an ingestion edition that changes site positions; per tile | a step of `minetl-enrich`, or `minetl-analyse` if its time needs it |
+| water conditions (SPEC-WATER 6) | daily after the weather file updates, weekly summary; event-driven, tier 1 always, lower tiers within a budget | `minetl-weather`, scheduled daily; CPU, no model (11.18) |
+| prospecting (SPEC-PROSPECTING) | when its inputs or parameters change | a step of `minetl-analyse` |
+| 3D models | when a site's inputs change, by the funnel's target | a step of `minetl-enrich` |
 
 SPEC-WATER's "there are no on-demand runs" stands for the public; the owner's `ops` requests of 11.15
 are not a public endpoint.
@@ -1720,7 +1733,7 @@ become pyflwdir calls; its window reading and STAC listing are glue and stay. No
 `pyproject.toml` by this design; each library is added by the task that first uses it, with the Job
 image's size reported.
 
-### 11.18 Weather: the `ama-weather` Job (D140)
+### 11.18 Weather: the `minetl-weather` Job (D140)
 
 The owner: "current weather and rainfall might use nearby rain gauges / whatever data we can access,
 and be a scheduled job that just determines sites with a probability of running or pooled water or
@@ -1730,11 +1743,11 @@ event-driven funnel). What this section adds is where it runs and what it publis
 
 | | |
 |---|---|
-| Job | `ama-weather`, scheduled daily after the SILO file updates; `cpu-basic`; no model and no GPU. At $0.01 an hour [R] a run of some minutes a day is cents a month |
+| Job | `minetl-weather`, scheduled daily after the SILO file updates; `cpu-basic`; no model and no GPU. At $0.01 an hour [R] a run of some minutes a day is cents a month |
 | Inputs | gridded rainfall: SILO (observed), Open-Meteo history and forecast, ECMWF open data as the fallback; gauges and observations: Water Data Online, and the Queensland water monitoring portal once its terms are read; all through SPEC-WATER's one weather port, chosen by 11.17 |
 | Stage A, cheap downselect | SPEC-WATER 2 stages 1 to 4: only grid cells and catchments with rain above their thresholds in the recent window, or in the forecast, yield candidate sites; everything else is carried forward by the recession rule with no weather call |
 | Stage B, model | only for the surviving catchments: SPEC-WATER 3's runoff model with pyflwdir for the catchment geometry; per site, the likelihood that the creek is running, that water is pooled, and of an erosion or fresh-exposure event, with time windows and confidence |
-| Output | SPEC-WATER 4's tables in `drksci/ama-derived`: `site_water_daily` (keyed `ama_id` and date, written only when something changed), `site_water_state`, `water_weekly`, `wet_footprint_daily`, every forecast kept; each row with provenance, `weather_run`, `analysis_id` and `inputs_id` |
+| Output | SPEC-WATER 4's tables in `drksci/minetl-derived`: `site_water_daily` (keyed `ama_id` and date, written only when something changed), `site_water_state`, `water_weekly`, `wet_footprint_daily`, every forecast kept; each row with provenance, `weather_run`, `analysis_id` and `inputs_id` |
 | The layer | "prospectability by weather": `site_water_state` joined to the prospecting scores, read by SPEC-PROSPECTING, the site card and its badges |
 | Editions | the Job publishes its own small daily editions under the shared lease (7.5); it owns only its tables. The site is **not** redeployed daily: a deploy is started only if a badge value changed, and then within D117's limit of one a day |
 
@@ -1790,14 +1803,14 @@ they implement the same interface as 3.1, with a window or a time range where a 
 has a page. Rasters are stored as COGs or Zarr with an index table that the viewer can show; time
 series as Parquet.
 
-**Where they live.** Under the naming rule (6.1), one repository: `drksci/ama-environment`, public,
-with one folder per dataset. It is separate from `ama-sources` because its readers, cadence and
-sizes differ, which is the rule's test for a new repository. Model outputs stay in `ama-derived`.
+**Where they live.** Under the naming rule (6.1), one repository: `drksci/minetl-environment`, public,
+with one folder per dataset. It is separate from `minetl-sources` because its readers, cadence and
+sizes differ, which is the rule's test for a new repository. Model outputs stay in `minetl-derived`.
 
 **Schedules follow cadence, not consumers.** One small scheduled Job per cadence class
-(`ama-ingest` gains `--cadence daily|weekly|yearly`), each fetching only sources of that cadence
-whose probe changed. `ama-weather`, the hydrology and prospecting steps and the 3D levels **read
-harmonised datasets only**; the weather port of SPEC-WATER becomes a reader of `ama-environment`.
+(`minetl-ingest` gains `--cadence daily|weekly|yearly`), each fetching only sources of that cadence
+whose probe changed. `minetl-weather`, the hydrology and prospecting steps and the 3D levels **read
+harmonised datasets only**; the weather port of SPEC-WATER becomes a reader of `minetl-environment`.
 This also removes duplicate fetching: SILO is read once a day by ingestion, not once by each
 consumer.
 
@@ -1901,7 +1914,7 @@ boundaries until a boundary source is chosen.
 
 ### 12.2 Published
 
-The `ontology` config of `drksci/ama` (`ontology/terms.parquet`: vocabulary, term, label,
+The `ontology` config of `drksci/minetl` (`ontology/terms.parquet`: vocabulary, term, label,
 description, version, and the vocabulary's own attributes) is the published form. Section 4 of every
 card lists the repository's classification columns with a link to it.
 
@@ -1951,7 +1964,7 @@ a new meaning; and nothing in a block marked `pinned: true` is touched.
 
 **Where the change lives.** The Job has no way to commit to the private GitHub repository, and should
 not gain one for this. Accepted changes are written as overlay files (`catalog-overlay/mappings/…`,
-`catalog-overlay/ontology/…`) published in `drksci/ama` with the edition, and loaded after the
+`catalog-overlay/ontology/…`) published in `drksci/minetl` with the edition, and loaded after the
 repository's catalogue on the next run; the edition manifest lists the overlay's hash, so a rebuild is
 still byte-identical. A person folds the overlay into `catalog/` by an ordinary pull request when
 convenient, at which point the overlay entry disappears. Pinning a line in `catalog/`, or reverting an
@@ -2123,7 +2136,7 @@ the rules, to show the shape; none is pipeline output.
 7. The numbers in section 13.1 are reproduced by the pipeline's own output, or the difference is
    explained.
 8. Terrain (D124): both Queensland LiDAR services were tried for the site and the result of each is
-   recorded; the native windows are in `ama-imagery` as COGs with their epoch list; and Vulcan's
+   recorded; the native windows are in `minetl-imagery` as COGs with their epoch list; and Vulcan's
    shafts are visible in the detail view derived from them, shown beside today's view in the pull
    request.
 9. Values (D125): `depth_m`, `length_m`, `working_type` and `era` on the site are each filled or
@@ -2274,17 +2287,17 @@ dossier.
 | Site build (`deploy.yml`, `ama.pages`) | registry tables and app files | the edition id passed as the workflow's input by the Job, or `editions/current.json` when run by hand. The build downloads that edition (`snapshot_download` at the manifest's commits) into `data/`, proceeds as now, and writes the edition id and date into the built site (`config.json`, and the footer line of section 8.4). The Worker never reads the Hub at run time (D33 stands) |
 | Tests | fixtures in git; an edition on demand | `tests/fixtures/`; `AMA_ROOT` for a downloaded edition |
 | Enrichment | a registry edition | the edition id it was started with |
-| People and other programs | `hf://datasets/drksci/ama@edition-<id>/…` | the tag |
+| People and other programs | `hf://datasets/drksci/minetl@edition-<id>/…` | the tag |
 
 **Every reader of `data/` today, and where it reads after the move** (the review's finding 3):
 
 | Reader | Reads today | After |
 |---|---|---|
 | Explorer, in the browser (`site/db.js`) | Parquet from its own origin at paths listed in `index.json` (`site_members.parquet`, `sites/AU/…`) | the same paths: the registry tree is unchanged (6.2), and the deploy copies it to the site as now |
-| Site payloads and the explorer drawer | `data/gold/views/` (activities, documents, parties, measures, texts, tenures), built by `model.yml` | `views/` in `drksci/ama`, built by the ingestion Job's stage, model and views steps (D121) |
-| `ama.model`, `ama.stage` | local `stage/`, `canonical/` | the same local layers inside the Job, saved to `drksci/ama-ops` with the state archive; `harmonised_full` is written because the Job does build `canonical/` |
-| `model.yml` | commits views and manifests to git | retired with `sync.yml`; its steps are steps of `ama-ingest` (a sibling Job `ama-model` if the time needs it) |
-| `imagery.yml`, `imagery/display.py` | `data/imagery/<selection>/*.jsonl` in git | stays a manual, capped workflow (D88); writes `selections/<selection>/…` in `ama-imagery`; `display.py` reads the edition's copy (ES2) |
+| Site payloads and the explorer drawer | `data/gold/views/` (activities, documents, parties, measures, texts, tenures), built by `model.yml` | `views/` in `drksci/minetl`, built by the ingestion Job's stage, model and views steps (D121) |
+| `ama.model`, `ama.stage` | local `stage/`, `canonical/` | the same local layers inside the Job, saved to `drksci/minetl-ops` with the state archive; `harmonised_full` is written because the Job does build `canonical/` |
+| `model.yml` | commits views and manifests to git | retired with `sync.yml`; its steps are steps of `minetl-ingest` (a sibling Job `ama-model` if the time needs it) |
+| `imagery.yml`, `imagery/display.py` | `data/imagery/<selection>/*.jsonl` in git | stays a manual, capped workflow (D88); writes `selections/<selection>/…` in `minetl-imagery`; `display.py` reads the edition's copy (ES2) |
 | Pages manifest (`tests/test_pages.py`) | a committed manifest compared with the generator | written into the edition by the deploy build; the test compares the generator with a fixture edition under `tests/fixtures/` |
 | Tests reading `config.DATA` (fifteen files) | `data/` | fixtures; `AMA_DATA` selects a downloaded edition without moving the catalogue or `apps/web/public`, which `AMA_ROOT` moves today |
 | Site build | `data/gold`, `data/imagery` | the edition named in `editions/current.json` |
@@ -2369,9 +2382,9 @@ the anchor source of the Vulcan exemplar.
 | S1.0 | CocoIndex behaviour tests | PP0 | none (running) | six behaviours pass or fail, written down; the branch of 4.2 named |
 | S1.1 | Names: the layers renamed; `catalog/publish.yaml` with every repository, bucket and Job id by the rule of 6.1, and a test of it | PP1, NM1 (names) | none | full suite once; data files pure renames; the naming test passes |
 | S1.2 | The `arcgis` connector, the HTTP client, and the extraction component for this source with admission checks, quarantine and status | PP2, PP3 | S1.0, S1.1 | recorded-response tests; one live run; a fake failing each check is quarantined with last good raw kept |
-| S1.3 | Publisher, gate (licence, sensitivity, `commercial_use`), editions with `held`, cards for `drksci/ama` and `ama-sources`, the collection | PP5, ES1 | S1.1 | fake-Hub tests: idempotence, stale parent, the gate tests, owned paths only; one scratch repository `drksci/ama-test-publish`, then deleted |
+| S1.3 | Publisher, gate (licence, sensitivity, `commercial_use`), editions with `held`, cards for `drksci/minetl` and `minetl-sources`, the collection | PP5, ES1 | S1.1 | fake-Hub tests: idempotence, stale parent, the gate tests, owned paths only; one scratch repository `drksci/minetl-test-publish`, then deleted |
 | S1.4 | Registry from the published sources (one, here), `ids/aliases.parquet`, the edition checks with the alias rule | PP5, D118 | S1.2 | registry bytes for this source's sites equal a build from today's data restricted to it; a forced merge writes an alias; a forced retirement without one fails |
-| S1.4b | The one-time import: today's harmonised files for the other eighteen sources, published to `ama-sources` as they are and marked `stale: not yet migrated` in the status table and on the cards (D123) | PP7 | S1.3, S1.4 | every imported file's hash equals git's; the registry built from one live and eighteen imported sources equals today's registry for those eighteen sources' sites; `tests/test_data_contract.py` passes on the scratch edition |
+| S1.4b | The one-time import: today's harmonised files for the other eighteen sources, published to `minetl-sources` as they are and marked `stale: not yet migrated` in the status table and on the cards (D123) | PP7 | S1.3, S1.4 | every imported file's hash equals git's; the registry built from one live and eighteen imported sources equals today's registry for those eighteen sources' sites; `tests/test_data_contract.py` passes on the scratch edition |
 | S1.4c | Derived values on the registry build: the registered rules, the parsing of depth and length from remarks, and the fill-rate report (D125; the first part of VF1) | VF1 | S1.4 | every rule has tests and a version; `status/fill_rates.parquet` published; no `source` value overwritten |
 | S1.5 | The Job: entry point, lease, state archive by lineage, `ops`, the bootstrap workflow, the bundle uploaded on push to `main`; first public edition; the weekly schedule; badge and Discussion | PP6, PP7, PP8 | S1.3, S1.4 | reach test from a Job; a local double run with the fake Hub does nothing the second time; the viewer API reports every config valid; round trip of every table |
 | S1.6 | `ama deploy` from the owner's machine with local `wrangler` (D150); the site build reads the edition | PP8, PP9 (the site build's part), D115, D117 | S1.5 | the Hub edition built and deployed by the Job to the preview environment, compared with the site built from git, then to production; measured minutes in the handoff; no secret in a log |
@@ -2383,7 +2396,7 @@ and S1.4b; then S1.4c with S1.5; then S1.6 with S1.6b; then S1.7.
 
 **Slice 1 goes to production with a full registry (D123, the lead's decision).** A one-source
 registry on drksci.com would take eighteen sources off the public site. So slice 1 imports, once,
-today's harmonised files for the other eighteen sources from git into `ama-sources`, unchanged, and
+today's harmonised files for the other eighteen sources from git into `minetl-sources`, unchanged, and
 the registry is built from all nineteen: one live, eighteen imported.
 
 - An imported source has the status `stale: not yet migrated` in `status/sources.parquet`, on the
@@ -2413,7 +2426,7 @@ connector kind early and then follows catalogue priority.
 | 2 | `au_sa_mindep` | wfs | the WFS connector and a weak probe; public by the owner's override on an inferred licence; cross-source resolution with two sources |
 | 3 | `au_nt_modat` | csv_zip | the archive connector |
 | 4 | `au_qld_mineopenings` | arcgis_gappy | the first feature source: `features`, `harmonised_features`; the derivation rules that read linked features start to fill (VF1); read by `minocc_id` and object id, `direction` and `commodity` kept, Portal kept distinct (RD1); the test report gains the openings |
-| 5 | `au_qld_am` | staged | `hub_staged` and the staged tables in `drksci/ama-ops` (PP4); the originals bucket under its new name (NM1's second part); every AbandonedMines layer catalogued, with 62, 44, 60, 14 and 25 ingested and geometry types kept (RD1) |
+| 5 | `au_qld_am` | staged | `hub_staged` and the staged tables in `drksci/minetl-ops` (PP4); the originals bucket under its new name (NM1's second part); every AbandonedMines layer catalogued, with 62, 44, 60, 14 and 25 ingested and geometry types kept (RD1) |
 | 6 to 8 | `au_qld_am_ugw`, `au_qld_coal`, `au_qld_minocc_db` | staged | stage, model and views in the Job; `views/` published (D121); cross-layer identity of openings (RD1). Queensland is complete, which is what the Irvinebank set needs. Groups (GR1) follow slice 8 as their own task before slice 9 |
 | 9 to 19 | `au_nsw_mineview`, `au_wa_minedex`, `au_vic_minsite`, `au_nat_mineview`, `au_tas_minocc`, `au_nat_deposits`, `au_nat_occurrences`, `au_act_minocc`, `au_vic_mineralp`, `au_wa_wabmines`, `au_vic_shafts` | wfs, arcgis, csv_zip | nothing new in kind; `au_vic_shafts` is rebuilt without redaction (D113) |
 | 20 | git retired as a data store | n/a | the rest of PP9: `data/` leaves git, `sync.yml`, `model.yml` and `fetch.py` retired; ON1 switched on after its replay. Production has read the Hub since slice 1 |
@@ -2436,11 +2449,11 @@ before then. IM1 follows ES2 and takes Vulcan's selection first.
 | PP6 | Job entry point, state archive, `ops`, bootstrap workflow | PP3, PP5 | a local run in an empty directory with the fake Hub, twice: the second does nothing | revert |
 | PP7 | First public edition | PP4, PP6, ES1 | reach test from a Job; round trip of every table; the data contract on the published edition; the viewer API reports every config valid | make the repositories private or delete them |
 | PP8 | Schedule the Job; badge, Discussion, the deploy Job | PP7 | two consecutive scheduled runs, one with a source forced to fail; the site deployed to Cloudflare by the deploy Job | suspend the scheduled Job |
-| NM1 | The naming rule applied: `evidence` becomes `originals` in the public bucket `drksci/ama`; e-mail redaction dropped | PP1 | every object present under `originals/` with its hash before the old paths are removed; `au_vic_shafts` rebuilt with a stated one-time change | rename the bucket back; restore the `redact_emails` key |
+| NM1 | The naming rule applied: `evidence` becomes `originals` in the public bucket `drksci/minetl`; e-mail redaction dropped | PP1 | every object present under `originals/` with its hash before the old paths are removed; `au_vic_shafts` rebuilt with a stated one-time change | rename the bucket back; restore the `redact_emails` key |
 | PP9 | Consumers off git; `data/` leaves git; `sync.yml` retired | PP8 has run twice | the site built from a pinned edition equals the site built from git | revert: the last git copy of `data/` is one revert away |
 | PP10 | Registry as one memoised component | PP9 | identical registry bytes | revert |
 | ES1 | Estate standard: card template, collection, Croissant and link checks | PP5 | the cards of two repositories differ only in data | revert |
-| ES2 | Imagery to `ama-imagery`, public and labelled | ES1 | the site's imagery section built from the repository equals today's | revert; `data/imagery` stays until verified |
+| ES2 | Imagery to `minetl-imagery`, public and labelled | ES1 | the site's imagery section built from the repository equals today's | revert; `data/imagery` stays until verified |
 | IM1 | Terrain from both LiDAR services at native resolution; COGs, derived views, large previews, epoch list | ES2 | Vulcan's shafts visible in the detail view, both services tried and recorded; bytes per site reported | revert; today's views stay until verified |
 | RD1 | Retrieval of source detail: every layer, geometry and fields kept, key before place, one opening one feature, terms kept apart | slices 4 to 8 | the retrieval expectations of the Irvinebank fixture | per layer: remove it from the catalogue |
 | GR1 | Mine groups as sites; features roll up; group dossiers | slice 8, RD1 | the three groups of the fixture exist with members, methods and confidences | remove the `MINE_GROUP` rows; site ids are unaffected |
@@ -2492,9 +2505,9 @@ the task named beside it.
 | 21 | MD6 | Lode plane and outcrop trace; orebody surfaces (L3) where drillholes and orientations exist | SPEC-PROSPECTING 7, SPEC-3D, the geology stream | Burra for L3; a lode plane wherever strike and dip are recorded |
 | 22 | MD7 | Paleo-surface and eroded extent, with uncertainty | D138 | one exemplar with strike, dip and a regolith base |
 | 23 | MD8 | L4 from plans: control points, vectorising, a person in the loop | SPEC-3D 3 and 4, ST1 | Burra, partial; one Irvinebank plan if one is found |
-| 24 | AN1 | SPEC-ANALYSIS, SPEC-WATER and SPEC-PROSPECTING products as scheduled Jobs writing to `ama-derived` | T9, P1 to P4, the water tasks | each on its own schedule, with cost in COSTS.md |
-| with their consumers | EV1 to EV5 | Environmental sources as ordinary slices into `ama-environment` (11.19): EV1 rainfall grids, forecasts and gauges, before WX1; EV2 stream networks and catchments; EV3 regolith grid and geology, before MD4; EV4 drillholes and geophysics; EV5 tenements | new | a card and a status row each; a no-change run fetches nothing |
-| after the exemplars | WX1 | `ama-weather` on the Palmer River and Irvinebank catchments (11.18) | SPEC-WATER | SPEC-WATER section 7; the eligible count and sites per day |
+| 24 | AN1 | SPEC-ANALYSIS, SPEC-WATER and SPEC-PROSPECTING products as scheduled Jobs writing to `minetl-derived` | T9, P1 to P4, the water tasks | each on its own schedule, with cost in COSTS.md |
+| with their consumers | EV1 to EV5 | Environmental sources as ordinary slices into `minetl-environment` (11.19): EV1 rainfall grids, forecasts and gauges, before WX1; EV2 stream networks and catchments; EV3 regolith grid and geology, before MD4; EV4 drillholes and geophysics; EV5 tenements | new | a card and a status row each; a no-change run fetches nothing |
+| after the exemplars | WX1 | `minetl-weather` on the Palmer River and Irvinebank catchments (11.18) | SPEC-WATER | SPEC-WATER section 7; the eligible count and sites per day |
 | gate | GT1, GT2 | Widening: exemplars to all Queensland sites; Queensland to other states | new | the measurements of `catalog/enrich/gates.yaml`, in a pull request |
 
 R0 harvesting and linking (DS1.x) run for every Queensland site from the start, since they are cheap
@@ -2526,7 +2539,7 @@ request only marks which of its rows are superseded.
 |---|---|---|---|
 | 1 | How should a failure reach the owner? | a status badge on the registry's card and a line on site pages and dossiers, from `status/latest.json`; a comment on one pinned "Pipeline status" Discussion on a degraded or failed run | D105 |
 | 2 | Should a new edition reach the site by itself? | yes, fully automatic: the Job publishes, moves the pointer and starts `deploy.yml` with a narrowly scoped GitHub token; no pin in git | D106 |
-| 3 | May non-commercial imagery be public? | yes: every dataset repository is public, non-commercial items labelled per row and on the card; `ama-restricted` is not created; only the operational bucket `ama-ops` is private | D107 |
+| 3 | May non-commercial imagery be public? | yes: every dataset repository is public, non-commercial items labelled per row and on the card; `ama-restricted` is not created; only the operational bucket `minetl-ops` is private | D107 |
 | 4 | Trove | link-only through the official API behind `TROVE_API_KEY`; skipped cleanly with a status note when no key is set; nothing else waits for it | D108 |
 | 5 | South Australia and Tasmania in the first public edition | yes, and more generally: the gate no longer reads licence evidence; every `redistribute: true` source is public, with inferred licences flagged | D109 |
 | 6 | A host that refuses Hugging Face's network | deferred: PP7 records reachability per host; decided when it happens | D110 |
@@ -2537,7 +2550,7 @@ request only marks which of its rows are superseded.
 
 | # | Question | Answer adopted | Decision |
 |---|---|---|---|
-| A | Evidence in public: as it is, redacted, or in part? | public as it is, unredacted ("no need to strip since it's all public data"); the e-mail redaction of published data is dropped too. The name "evidence" goes: one naming rule for the whole estate (section 6.1), under which the originals sit in the public bucket `drksci/ama` at `originals/` and the private bucket is `drksci/ama-ops` | D113 |
+| A | Evidence in public: as it is, redacted, or in part? | public as it is, unredacted ("no need to strip since it's all public data"); the e-mail redaction of published data is dropped too. The name "evidence" goes: one naming rule for the whole estate (section 6.1), under which the originals sit in the public bucket `drksci/minetl` at `originals/` and the private bucket is `drksci/minetl-ops` | D113 |
 | B | Report files with no stated licence | "everything public means everything": copied and published, with `licence: not stated` shown on the card and the dossier; no link-only fallback. Trove stays link-only through its API | D114 |
 | C | Automatic deploys and the home runner | the Job deploys the site itself, directly to Cloudflare, with the existing Cloudflare credentials copied into its secrets; no GitHub token in the Job; code changes still deploy through `deploy.yml` | D115 |
 
@@ -2579,7 +2592,7 @@ code changed.
 | shields.io can read a badge file through the Hub's `resolve` redirect | U; ES1 |
 | The Hub notifies a repository's owner of a Discussion comment made with the owner's own token | U, and doubtful; PP8 |
 | A Worker deploy (Node, the app build, the upload of about 4,900 shards) runs inside a Hugging Face Job within its timeout; a Job can start another Job with the token it holds | U; PP8 |
-| A bucket and a dataset may share the id `drksci/ama` | U; NM1's first step, with `drksci/ama-originals` as the fallback |
+| A bucket and a dataset may share the id `drksci/minetl` | U; NM1's first step, with `drksci/minetl-originals` as the fallback |
 | `move_bucket` renames a bucket in place and objects can be re-prefixed by the batch call's `copyFile` | R that both exist (the library, the bucket documentation); not run |
 | Trove API terms | not read; read before EN5 writes the connector |
 | The Jobs network reaches every source host | U; PP7 |
@@ -2618,7 +2631,7 @@ owner's own words are quoted where there are any. Decisions are D116 to D122.
 |---|---|---|---|
 | 1 | Automatic publish, deploy and catalogue change run ahead of their guards | **Changed.** An `ok` edition deploys. A `degraded` one deploys only when the degradation is sources kept at last good or quarantined and no id is retired without an alias; anything else is `held` on a revision that is not `main` and is not deployed. The review asked for `ok` only; that would stop the site updating whenever one source stays down, which is the ordinary case and safe to show. Thresholds start conservative. The site deploys at most once a day, batching enrichment editions. The GitHub token is gone (D115); the Cloudflare token's scope is checked and narrowed before it is copied. The reference check and the contract test travel in the bundle. The site build and tests load the overlay named in the edition. "Revert" means deprecate. Model output stays in `__inferred` columns. D15 is superseded for the enrichment Job only, with a hard monthly cap of USD 10. D8 and ROADMAP rule 6 are amended by name for data deploys | D117, D120; 7.5, 8.3, 11.6, 12.4, 19 |
 | 2 | The edition and state model breaks once enrichment publishes editions | **Changed** as proposed. State is keyed to the ingestion lineage. Each Job owns declared paths under one lease. Enrichment tables carry the registry edition they were built against, and a referential check is an edition check. The site's cache key comes from the edition id. `deploy.yml` uploads the bundle on a push to `main`, and `ops status` fails when the bundle is behind | D121; 4.4, 7.5, 8.3, 10 |
-| 3 | Section 14 misses several readers of `data/` | **Changed.** One row per reader. The registry tree is today's `data/gold` tree unchanged, so the explorer's browser paths hold and D64 is kept. Stage, model and views run in the ingestion Job; `views/` is published in `drksci/ama`. `imagery.yml` stays manual and writes to `ama-imagery`. The pages manifest and `AMA_DATA` are covered. PP9's test is restated. Nothing remains on the home runner or in `sync.yml` | D121; 6.2, 14; the PP9 brief |
+| 3 | Section 14 misses several readers of `data/` | **Changed.** One row per reader. The registry tree is today's `data/gold` tree unchanged, so the explorer's browser paths hold and D64 is kept. Stage, model and views run in the ingestion Job; `views/` is published in `drksci/minetl`. `imagery.yml` stays manual and writes to `minetl-imagery`. The pages manifest and `AMA_DATA` are covered. PP9's test is restated. Nothing remains on the home runner or in `sync.yml` | D121; 6.2, 14; the PP9 brief |
 | 4 | Retired ids are tolerated; the specifications require aliases | **Changed.** `ids/aliases.parquet` is part of the registry, computed from the previous edition's `site_members`; a retired id with no alias or tombstone is an error at any rate. `link_id` and `tenement_uid` get their forms in SPEC-IDS in the task that first writes them (EN1, EN7), not in this pull request, because SPEC-IDS was not re-read for it. On the storage layer `source` against the id kind `source`: the owner chose the layer name (D91); S1.1 checks `tests/test_ids.py` and reports if the two meet anywhere | D118; 6.2, 10; S1.4 |
 | 5 | Licence handling: four things left | **Changed.** Question B covers Queensland's company reports: everything is public (D114 supersedes D55), and section 13 now classes the Vulcan reports, their text and figures `OPEN_FILE`, with the portal's CC BY label and D55's reading of its terms both recorded. The gate takes sensitivity per row and per site: D31 and SPEC-IMAGERY 5 rule 5 stand. SPEC-HF 8's gate test is replaced. On cost: the report files are public, so they do not count against the 100 GB private allowance | D114; 9, 13.2, 13.3, 19 |
 | 6 | Enrichment redefines tables the product specifications define, and its scope exceeds them | **Changed.** Enrichment is a collation layer. Each product keeps its own tables and the acquisition queue; `site_items` is a union over them. Imagery stays tiered and selected (D88 to D90). The ordering loop with interest is cut by reading a tier frozen at the start of a run. Tile, reach and daily products are not per-site work. The per-site product is the site dossier, table `site_dossiers`, so it does not collide with `catalog/dossiers.yaml` | D121; 11.3 |
@@ -2661,8 +2674,8 @@ sites.** Seven habits carry it, and every Job is checked against them below.
 
 | Job or stage | Work is proportional to | The guard |
 |---|---|---|
-| `ama-ingest`, extraction | sources whose probe or content hash changed; weak-probe sources are fetched but rebuild nothing downstream if the hash is the same | 4.2; a run with no change publishes no edition (2.3) |
-| `ama-ingest`, build, registry, derived values | changed buckets; changed sites | memo keys; the registry is rebuilt whole today and that is measured before PP10 is considered |
+| `minetl-ingest`, extraction | sources whose probe or content hash changed; weak-probe sources are fetched but rebuild nothing downstream if the hash is the same | 4.2; a run with no change publishes no edition (2.3) |
+| `minetl-ingest`, build, registry, derived values | changed buckets; changed sites | memo keys; the registry is rebuilt whole today and that is measured before PP10 is considered |
 | Publishing | files whose hash differs | 7.2 |
 | `ama deploy` (local, D150) | editions that change what the site shows; at most one a day; a conditional request when nothing is new | D117; uploading only changed shards is not designed and is noted for PP8 to measure |
 | Harvest (R0) | catalogue pages that changed | whole-catalogue harvest with a probe, never a query per site |
@@ -2674,7 +2687,7 @@ sites.** Seven habits carry it, and every Job is checked against them below.
 | Funnel stage 1 | sites whose registry row changed | memo |
 | Funnel stage 2 | sites above the stage-1 threshold whose inputs changed | threshold; its own budget; relief and sky-view only here |
 | Modelling | sites whose inputs changed, at their target level | memo per level |
-| `ama-weather` | catchments over a rain threshold that day, among eligible sites only | 11.18 |
+| `minetl-weather` | catchments over a rain threshold that day, among eligible sites only | 11.18 |
 | Test report | the exemplar set | fixed and small |
 
 **A correction this pass made.** Section 11.11 first said R1 web search runs "for every site,
@@ -2967,7 +2980,7 @@ presentation:
   dossier_section: workings
   map_layer: {kind: working, style: by working_type}
   card_fields: [working_count, deepest_m]
-  table: ama-derived/workings_from_documents
+  table: minetl-derived/workings_from_documents
 ```
 
 ```yaml
@@ -3054,7 +3067,7 @@ Still missing, or worth deciding:
 
 | Gap | Position |
 |---|---|
-| Drill holes, sample points, geological units, structures: cut in SPEC.md 12, now arriving as environmental sources (D142) | they stay harmonised datasets in `ama-environment`, not model kinds, until a facet needs a relation to one (a drill hole inside a site's model at L3). Then the kind is added with that facet. Decided at EV4 and MD6 |
+| Drill holes, sample points, geological units, structures: cut in SPEC.md 12, now arriving as environmental sources (D142) | they stay harmonised datasets in `minetl-environment`, not model kinds, until a facet needs a relation to one (a drill hole inside a site's model at L3). Then the kind is added with that facet. Decided at EV4 and MD6 |
 | A `catchment` subject, used by weather and hydrology | not a kind today; added as a `place` kind (`place_kind: catchment`) by EV2 |
 | Facets by condition | covered by `when` |
 | A group as a first-class kind | not needed: a site type with relations does it, and a facet takes `subject: group` by that type |

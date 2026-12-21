@@ -22,28 +22,28 @@ terms:
     description: Host units, structure, mineralisation and assays from geological text, maps, logs and assay tables
     takes: [GEOLOGICAL_MAP, LOG, TABLE, TEXT_SECTION]
     table: geology
-    repository: ama-derived
+    repository: minetl-derived
     dossier_section: geology and occurrence context
   PRODUCTION_AND_RESOURCES:
     label: Production and resources
     description: Tonnes, grades and years from production tables, returns and resource statements, with units normalised
     takes: [TABLE, TEXT_SECTION]
     table: measures_documented
-    repository: ama-derived
+    repository: minetl-derived
     dossier_section: production and history
   HISTORY_AND_PEOPLE:
     label: History and people
     description: Dates, companies, owners and events from narrative passages; a site timeline
     takes: [TEXT_SECTION]
     table: events
-    repository: ama-derived
+    repository: minetl-derived
     dossier_section: production and history
   PHOTOGRAPHS_AND_IMAGERY:
     label: Photographs and imagery
     description: Photographs found in documents, and captured imagery and terrain
     takes: [PHOTOGRAPH, SATELLITE_CHIP, AERIAL_PHOTO, TERRAIN_PRODUCT]
     table: (the tables of SPEC-IMAGERY)
-    repository: ama-imagery
+    repository: minetl-imagery
     dossier_section: imagery; photographs
   NEWSPAPERS_AND_ARCHIVES:
     label: Newspapers and archives
@@ -57,19 +57,19 @@ terms:
     description: Leases over time, from tenement registers and lease references in documents
     takes: [TENEMENT_RECORD, TABLE, TEXT_SECTION]
     table: tenures_documented
-    repository: ama-derived
+    repository: minetl-derived
     dossier_section: tenements
   HAZARDS_AND_REMEDIATION:
     label: Hazards and remediation
     description: Hazards, remediation works and their status, from inspection and remediation records and passages
     takes: [TABLE, TEXT_SECTION]
     table: hazards
-    repository: ama-derived
+    repository: minetl-derived
     dossier_section: access, land tenure, safety
   OTHER:
     label: Other
     description: A part no rule or model placed in another stream; listed, nothing extracted
     takes: []
     table: parts
-    repository: ama-documents
+    repository: minetl-documents
     dossier_section: other material
