@@ -446,10 +446,16 @@ class SceneBuilder:
         se, sn = place(float(me["lon"]), float(me["lat"]))
         z = f.z(se, sn) or 0.0
         sx, sy = math.sin(math.radians(strike)), math.cos(math.radians(strike))
-        run = 0.0 if float(dip) >= 89.5 else depth / math.tan(math.radians(float(dip)))
+        drop = depth
+        if float(dip) >= 89.5:
+            run = 0.0
+        elif float(dip) < 0.5:  # a flat orebody: a sheet at the surface, its extent laid down-dip, no drop
+            run, drop, basis["depth"] = depth, 0.0, "rule:flat_lode"
+        else:
+            run = depth / math.tan(math.radians(float(dip)))
         dx, dy = run * math.sin(math.radians(dip_az)), run * math.cos(math.radians(dip_az))
         h = length / 2
-        corners = [(se - h * sx, sn - h * sy, z), (se + h * sx, sn + h * sy, z), (se + h * sx + dx, sn + h * sy + dy, z - depth), (se - h * sx + dx, sn - h * sy + dy, z - depth)]  # fmt: skip
+        corners = [(se - h * sx, sn - h * sy, z), (se + h * sx, sn + h * sy, z), (se + h * sx + dx, sn + h * sy + dy, z - drop), (se - h * sx + dx, sn - h * sy + dy, z - drop)]  # fmt: skip
         out: dict[str, Any] = {
             "kind": "lode",
             "x": round(se, 1),
