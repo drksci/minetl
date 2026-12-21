@@ -1,0 +1,27 @@
+# `site_places`: every place within 50 km of a site, nearest first, with distance and bearing. Derived, stamped with
+# the gazetteer's edition. (A site far from any place has few rows; a site near a town has many.)
+id: site_places
+group: geo
+version: "1"
+title: Places near each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: places, facet: geo/places}
+depends_on: [geo/places]
+executors:
+  - kind: gis
+    name: near
+    params:
+      subject: sites
+      target: places
+      subject_id: site_id
+      target_id: place_id
+      target_name: name
+      k: 200
+      max_km: 50
+      edition: "au_qld_place_names 2024"
+      columns: {subject_id: site_id, target_id: place_id, target_name: place_name, target_class: place_class, edition: gazetteer_edition}
+outputs:
+  table: site_places
+  key: [site_id, place_id]
+  columns: {site_id: string, rank: int, place_id: string, place_name: string, place_class: string, distance_km: float, bearing_deg: float, bearing: string, gazetteer_edition: string}

@@ -171,7 +171,7 @@ def test_retrieval_time_is_the_earliest_run_that_held_these_bytes(world: World) 
 
 
 def test_retrieval_time_of_bytes_no_run_record_names_is_an_error(world: World) -> None:
-    pq.write_table(pa.table({"site_no": [9]}), world.out / "source" / SERVICE / "data.parquet")
+    pq.write_table(pa.Table.from_pydict({"site_no": [9]}), world.out / "source" / SERVICE / "data.parquet")
     with pytest.raises(Exception, match="no run record"):
         retrieval_time(world.out, SERVICE, [world.out / "source" / SERVICE / "data.parquet"])
 

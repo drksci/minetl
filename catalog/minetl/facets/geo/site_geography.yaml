@@ -1,0 +1,40 @@
+# GEO1: the administrative geography of each site, from open government boundaries, derived (D151, `gis`).
+# Each layer's own edition string is stamped beside its value; a site on a boundary is deterministic (the smallest
+# polygon that covers it, ties broken by the boundary file's order, which is its object id).
+id: site_geography
+group: geo
+version: "1"
+title: State, local government area, locality and mining district of each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: state, source: au_nat_states}
+  - {name: lga, source: au_qld_lga}
+  - {name: locality, source: au_qld_localities}
+  - {name: district, source: au_qld_mining_districts}
+executors:
+  - kind: gis
+    name: areas_of
+    params:
+      layers:
+        - {binding: state, name_column: state_name_2021, code_column: state_code_2021, name_out: state, code_out: state_code, edition_out: state_edition, edition: "ASGS Edition 3 (2021)"}
+        - {binding: lga, name_column: lga, code_column: lga_code, name_out: lga, code_out: lga_code, edition_out: lga_edition, edition: "2026-12-07"}
+        - {binding: locality, name_column: locality, code_column: loc_code, name_out: locality, code_out: locality_code, edition_out: locality_edition, edition: "2026-12-13"}
+        - {binding: district, name_column: district, name_out: mining_district, edition_out: mining_district_edition, edition: "2026-12-22"}
+outputs:
+  table: site_geography
+  key: [site_id]
+  columns:
+    site_id: string
+    state: string
+    state_code: string
+    state_edition: string
+    lga: string
+    lga_code: string
+    lga_edition: string
+    locality: string
+    locality_code: string
+    locality_edition: string
+    mining_district: string
+    mining_district_edition: string
+presentation:
+  filter: [state, lga, locality, mining_district]

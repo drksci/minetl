@@ -791,3 +791,255 @@ au_qld_slq_catalogue:
   licence_statement_url: https://www.data.qld.gov.au/organization/state-library-queensland
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
+
+# --- Queensland enrichment sources (EN1/DS1/GEO1): ingested like any source, joined to sites by facets (D160) ---
+au_qld_heritage_register:
+  title: "Queensland Heritage Register"
+  publisher: Queensland Department of the Environment, Science and Innovation
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: file
+  url: https://data.des.qld.gov.au/__data/assets/xml_file/0024/404970/heritage-register-2025.xml
+  native_id: place_ref
+  options: {format: xml, record_tag: place}
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of the Environment, Science and Innovation) 2025"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au package the-queensland-heritage-register lists Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/the-queensland-heritage-register
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_slq_accidents:
+  title: "Queensland mining accidents 1882-1945 (State Library of Queensland)"
+  publisher: State Library of Queensland
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: file
+  url: https://www.data.qld.gov.au/dataset/2e5b65d7-09d5-403f-a5d5-a552410f2d5d/resource/35ea936d-083e-4ad6-beab-e0fede2cd3a6/download/slqqldminingaccidents.csv
+  native_id: "'ID"
+  options: {format: csv, encoding: cp1252}
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State Library of Queensland"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au resource licence: Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/2e5b65d7-09d5-403f-a5d5-a552410f2d5d
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_qsa_leases:
+  title: "Queensland mineral leases 1871-1940 (Queensland State Archives)"
+  publisher: Queensland State Archives
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: file
+  url: https://www.data.qld.gov.au/dataset/5b7849d5-64ff-4357-a32f-a88501eecf6e/resource/71ad68af-323e-4d3e-9f9e-37128afac349/download/mineral-leases-1871-1940.csv
+  native_id: Item ID
+  options: {format: csv, encoding: cp1252}
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Queensland State Archives)"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au resource licence: Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/5b7849d5-64ff-4357-a32f-a88501eecf6e
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_tenements:
+  title: "Queensland mineral tenements, current (MineralTenement layer 0)"
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  options: {page_size: 200}
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MineralTenement/MapServer/0
+  native_id: fileid
+  crs: EPSG:4326
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development)"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The service states a State of Queensland copyright; the open licence of the tenement series is Creative Commons Attribution 4.0 on data.qld.gov.au (not read for this layer)."
+  licence_statement_url: https://www.data.qld.gov.au/
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_wikidata_mines:
+  title: "Wikidata: mines in Queensland"
+  publisher: Wikimedia Foundation (Wikidata)
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: file
+  url: https://query.wikidata.org/sparql
+  native_id: item
+  options:
+    format: sparql_json
+    query_params:
+      format: json
+      query: "SELECT ?item ?itemLabel ?coord ?type ?typeLabel ?qhr WHERE { { SELECT DISTINCT ?type WHERE { ?type wdt:P279* wd:Q820477 . } } ?item wdt:P31 ?type . ?item wdt:P131+ wd:Q36074 . OPTIONAL { ?item wdt:P625 ?coord . } OPTIONAL { ?item wdt:P2967 ?qhr . } SERVICE wikibase:label { bd:serviceParam wikibase:language 'en'. } }"
+  cadence: monthly
+  licence: CC0-1.0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+  attribution: "Wikidata contributors (CC0)"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Wikidata structured data is released under CC0."
+  licence_statement_url: https://www.wikidata.org/wiki/Wikidata:Licensing
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_lga:
+  title: "Queensland local government area boundaries"
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  options: {page_size: 100}
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/FeatureServer/11
+  native_id: lga_code
+  crs: EPSG:4326
+  edition: "2026-12-07"   # the CKAN record's metadata_modified; the layer carries only a copyright year
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au 'Local government area boundaries - Queensland' lists Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_localities:
+  title: "Queensland locality boundaries"
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  options: {page_size: 100}
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/FeatureServer/26
+  native_id: loc_code
+  crs: EPSG:4326
+  edition: "2026-12-13"
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au 'Locality boundaries - Queensland' lists Creative Commons Attribution 4.0."
+  licence_statement_url: https://www.data.qld.gov.au/
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_mining_districts:
+  title: "Queensland mining districts"
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  options: {page_size: 100}
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/FeatureServer/177
+  native_id: district
+  crs: EPSG:4326
+  edition: "2026-12-22"   # retrieval date: the layer has no release date
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The AdminBoundariesFramework service states a State of Queensland copyright and the series is Creative Commons Attribution 4.0 on data.qld.gov.au; the layer's own licence field is empty (to confirm with the publisher)."
+  licence_statement_url: https://www.data.qld.gov.au/
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_nat_states:
+  title: "ABS ASGS 2021 states and territories"
+  publisher: Australian Bureau of Statistics
+  country: AU
+  admin1: AU
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  options: {page_size: 4}
+  url: https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/STE/MapServer/0
+  native_id: state_code_2021
+  crs: EPSG:4326
+  edition: "ASGS Edition 3 (2021)"
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© Commonwealth of Australia (Australian Bureau of Statistics) 2021"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "ABS: unless otherwise noted, content is licensed under Creative Commons Attribution 4.0 International."
+  licence_statement_url: https://www.abs.gov.au/website-privacy-copyright-and-disclaimer
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_place_names:
+  title: "Queensland place names gazetteer: populated places, suburbs and localities"
+  publisher: Queensland Department of Resources
+  country: AU
+  admin1: AU-QLD
+  priority: 50
+  role: enrichment
+  kind: arcgis
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Basemaps/FoundationData/FeatureServer/4
+  native_id: ref_no
+  crs: EPSG:4326
+  options: {page_size: 2000, where: "type IN ('POPL','SUB','LOCB','LOCU','NBHD') AND status = 'Y'"}
+  edition: "2024"   # the layer's copyright year; each place carries `modified_date`
+  cadence: monthly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Resources) 2024"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "data.qld.gov.au record place-names-gazetteer-queensland lists Creative Commons Attribution 4.0; the layer's own licenseInfo is empty."
+  licence_statement_url: https://www.data.qld.gov.au/dataset/place-names-gazetteer-queensland
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_wikidata_places:
+  title: "Wikidata: populated places in Queensland with a population"
+  publisher: Wikimedia Foundation (Wikidata)
+  country: AU
+  admin1: AU-QLD
+  priority: 60
+  role: enrichment
+  kind: file
+  url: https://query.wikidata.org/sparql
+  native_id: item
+  options:
+    format: sparql_json
+    query_params:
+      format: json
+      query: "SELECT ?item ?itemLabel ?coord ?pop WHERE { ?item wdt:P1082 ?pop . ?item wdt:P625 ?coord . ?item wdt:P17 wd:Q408 . ?item wdt:P131 ?adm . ?adm wdt:P131* wd:Q36074 . SERVICE wikibase:label { bd:serviceParam wikibase:language 'en'. } }"
+  cadence: monthly
+  licence: CC0-1.0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+  attribution: "Wikidata contributors (CC0)"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Wikidata structured data is released under CC0."
+  licence_statement_url: https://www.wikidata.org/wiki/Wikidata:Licensing
+  licence_checked: 2026-12-22
+  licence_conditions: []

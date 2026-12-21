@@ -1,0 +1,17 @@
+# VF1: depth, length and width out of the publisher's `work_extent` text, by `dimensions_v1` (core/measure.py), with the
+# text's qualifier. Derived values sit beside the publisher's; the registry's own columns are never overwritten.
+id: work_extent
+group: derive
+version: "1"
+title: Dimensions from the work extent text
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: texts, source: au_qld_minocc}
+executors:
+  - kind: rule
+    name: dimensions
+    params: {key_column: site_no, text_column: work_extent, axes: [depth, length, width], max_valid: {depth: 3000, length: 20000, width: 5000}}
+outputs:
+  table: dimensions
+  key: [site_id]
+  columns: {site_id: string, source_text: string, depth_m: float, depth_qualifier: string, length_m: float, length_qualifier: string, width_m: float, width_qualifier: string}

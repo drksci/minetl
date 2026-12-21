@@ -1,0 +1,20 @@
+# All discovery links in one table: what a consumer reads to find the records about, near or covering a site.
+id: site_links
+group: discovery
+version: "1"
+title: All discovery links
+inputs:
+  - {name: heritage, facet: discovery/heritage_links}
+  - {name: accidents, facet: discovery/accident_links}
+  - {name: leases, facet: discovery/lease_links}
+  - {name: reports, facet: discovery/report_links}
+  - {name: biblio, facet: discovery/biblio_links}
+  - {name: company_reports, facet: discovery/company_report_links}
+  - {name: tenements, facet: discovery/tenement_links}
+  - {name: wikidata, facet: discovery/wikidata_links}
+depends_on: [discovery/heritage_links, discovery/accident_links, discovery/lease_links, discovery/report_links, discovery/biblio_links, discovery/company_report_links, discovery/tenement_links, discovery/wikidata_links]
+executors:
+  - kind: rule
+    name: union
+    params: {tables: [heritage, accidents, leases, reports, biblio, company_reports, tenements, wikidata]}
+outputs: {table: links, key: [site_id, source_id, record_id], columns_from: links}

@@ -224,3 +224,23 @@ def test_a_failure_then_a_retry_resumes_from_the_pages_already_received(world: W
     assert status.state is SourceState.OK
     assert (0, 2) not in world.fake.page_calls and (2, 2) not in world.fake.page_calls, "cached pages are not refetched"
     assert json.loads(next((world.out / "runs").glob("*.json")).read_text())["statuses"]
+
+
+def test_extracting_one_source_leaves_the_files_of_the_others(world: World) -> None:
+    """Regression: sources shared one CocoIndex state, so a run of a subset deleted the others' declared files."""
+    second = "au_qld_other"
+    (world.catalog / "sources" / "au2.yaml").write_text(
+        f"{second}:\n  kind: arcgis\n  url: {LAYER_URL}\n  country: AU\n  native_id: site_no\n"
+        "  page_size: 2\n  crs: 'EPSG:4283'\n  cadence: weekly\n"
+    )
+    kw: dict[str, Any] = {
+        "out_dir": world.out,
+        "catalog_dir": world.catalog,
+        "http": world.fake,
+        "now": lambda: world.now,
+    }
+    run_extract(source_ids=[SOURCE, second], **kw)
+    other = world.out / "source" / second / "data.parquet"
+    assert world.parquet.exists() and other.exists()
+    run_extract(source_ids=[second], **kw)
+    assert world.parquet.exists() and other.exists()

@@ -89,3 +89,41 @@ class RunRecord(BaseModel):
     edition: Urn | None = None
     sources: dict[str, Outcome] = Field(default_factory=dict)
     statuses: tuple[SourceStatus, ...] = ()
+
+
+class FacetState(StrEnum):
+    """How one facet ended in a run."""
+
+    OK = "ok"  # ran and wrote its output
+    UNCHANGED = "unchanged"  # inputs, version and model unchanged: nothing ran
+    FAILED = "failed"  # no output; last good kept
+    PENDING = "pending"  # waiting for answers to `ai/requests.jsonl`; no output yet
+    SKIPPED = "skipped"  # a dependency did not end well
+
+
+class FacetStatus(BaseModel):
+    """One row per facet per run. Never carries a row of data."""
+
+    model_config = ConfigDict(frozen=True)
+
+    facet: str  # group/name
+    version: str
+    state: FacetState
+    reason: str = ""
+    scope: str = "all"
+    rows: int | None = None
+    by_executor: dict[str, int] = Field(default_factory=lambda: {})
+    inputs_id: str | None = None
+    output_sha256: str | None = None
+    seconds: float = 0.0
+    cost: dict[str, float] = Field(default_factory=lambda: {})  # budget level -> spend in its unit
+
+
+class FacetRunRecord(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    started_at: datetime
+    finished_at: datetime
+    outcome: Outcome
+    scope: str
+    statuses: tuple[FacetStatus, ...] = ()

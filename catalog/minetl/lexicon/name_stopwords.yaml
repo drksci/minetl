@@ -1,0 +1,12 @@
+# Words that do not identify a mine by themselves. A site name is reduced to the words left after these are
+# removed (its "stem"); a record matches a site only when every stem word is in the record's name text.
+# Used by the `link_by_name` executor (catalog/minetl/facets/discovery/*.yaml, param `stopwords`).
+words:
+  generic: [mine, mines, mining, mineral, minerals, diggings, workings, working, workings, prospect, prospects, claim,
+    claims, lease, leases, area, field, fields, deposit, deposits, quarry, shaft, shafts, adit, adits, pit, pits,
+    battery, smelter, smelters, dredge, reef, reefs, lode, lodes, lead, show, shows, occurrence, project, company,
+    co, ltd, pty, nl, no, the, and, of, at, on, in, old, new, north, south, east, west, central, upper, lower,
+    extended, deep, deeper, main, party, syndicate, mining, group, united, associated]
+  commodity: [tin, gold, silver, copper, lead, zinc, coal, iron, tungsten, wolfram, molybdenum, bismuth, antimony,
+    manganese, opal, gem, gems, sapphire, limestone, phosphate, uranium, nickel, cobalt, bauxite, diamond, diamonds,
+    alluvial, reefing, stannite]

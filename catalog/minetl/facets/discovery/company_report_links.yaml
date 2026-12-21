@@ -1,0 +1,21 @@
+# DS1 step 5b: the MINOCC database's `Company reports` table: company exploration report numbers (CR) the publisher
+# attaches to a site. Linked by key at level site, confidence 1; joining the CR number to the report catalogue is a
+# document facet's business.
+id: company_report_links
+group: discovery
+version: "1"
+title: MINOCC database company report numbers linked to sites
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: records, source: au_qld_minocc_db, part: company_reports}
+executors:
+  - kind: rule
+    name: link_by_key
+    params:
+      records: records
+      source_id: au_qld_minocc_db
+      record_kind: company_report
+      record_id: REFERENCE
+      key_column: SITE_NO
+      title: "Company report {REFERENCE}"
+outputs: {table: links, key: [site_id, record_id], columns_from: links}

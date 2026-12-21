@@ -71,7 +71,7 @@ def database_table(mapping: dict[str, Any], table: str, rows: list[dict[str, Any
     """Every column the mapping lists for `table`, null unless a row sets it."""
     columns = list(mapping["tables"][table]["columns"])
     if not rows:
-        return pa.table({c: pa.nulls(0) for c in columns})
+        return pa.Table.from_pydict({c: pa.nulls(0) for c in columns})
     full = [{c: r.get(c) for c in columns} for r in rows]
     return pa.Table.from_pylist(full)
 

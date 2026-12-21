@@ -1,0 +1,24 @@
+# DS1 step 3b: Queensland State Archives mineral lease index rows (1871-1940) whose holder or notes name a site, in the
+# site's district. Lease numbers recur across districts (1 of 10 matched, wrongly), so the number is never the join.
+id: lease_links
+group: discovery
+version: "1"
+title: Historic mineral lease index rows linked to sites
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: all_sites, table: registry/sites}
+  - {name: areas, facet: geo/site_geography}
+  - {name: records, source: au_qld_qsa_leases}
+depends_on: [geo/site_geography]
+executors:
+  - kind: rule
+    name: link_by_name
+    params:
+      records: records
+      source_id: au_qld_qsa_leases
+      record_kind: lease
+      record_id: Item ID
+      name_columns: [Last name/Company, Notes]
+      area_columns: [Locality, Notes, Description]
+      title: "{Last name/Company}, lease {Lease No}, {Year}"
+outputs: {table: links, key: [site_id, record_id], columns_from: links}
