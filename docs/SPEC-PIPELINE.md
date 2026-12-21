@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D123 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D125 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -1187,6 +1187,50 @@ under "Possibly related". Provenance `inferred` is always marked as such, whatev
 bands are three constants in `catalog/enrich.yaml`. The card
 (SPEC-CARDS) shows the counts. No wording is written per site.
 
+### 11.9 Terrain: both LiDAR services, at native resolution (D124)
+
+The owner saw that the terrain views look smoothed and asked that both Queensland LiDAR layers be
+used. The lead's diagnosis at Vulcan, from `data/imagery/qld-tsv-cooktown/terrain.jsonl` and two light
+requests (not repeated in this design pass):
+
+| Cause | What happens today |
+|---|---|
+| Read resolution | the full 2,560 m view is read at 5 m (`read_res_m: 5`, 512 px) with bilinear resampling from a 1 m surface (`Elevation/DEM_TimeSeries_AllUsers`, item 272, Irvinebank 2011), which averages away shafts and dumps 2 to 4 m across |
+| Preview size | previews are 256 px, so the 640 m detail view is about 2.5 m a pixel and the full view about 10 m |
+| The second service | `Elevation/QldDem/ImageServer` (tile-cached LERC, 0.5 m pixel, the latest public 0.5 and 1 m LiDAR surfaces, drone captures included) is never read. Its point query returned no catalogue rows, so its coverage at a site is known only by exporting a window |
+
+The design:
+
+1. **Read both services for every site in a selection.** `QldDem` gives the latest and finest
+   surface. The time series gives every dated epoch, and so change over time. Whether `QldDem` has
+   data at a site is decided by a small export and a check for no-data, and the answer is recorded
+   either way.
+2. **Read at native resolution** (0.5 m or 1 m) for the whole site window, with nearest-neighbour or
+   no resampling for anything that is analysed. A window larger than one request allows is read in
+   tiles and mosaicked; the request budget per site is a key of `catalog/imagery.yaml`.
+3. **The native surface is the product.** Each window is stored as a Cloud-Optimised GeoTIFF in
+   `drksci/ama-imagery` under `files/`, one per site, service and epoch, with a row in the terrain
+   table: service, item, epoch date, native resolution, read resolution, resampling, no-data share,
+   bounds, `licence_class: OPEN_NON_COMMERCIAL`, `commercial_use: not_allowed`. Public by D107.
+4. **Views are derived from the native surface**, never from a resampled read: multi-directional
+   hillshade, slope, a local relief model and sky-view factor, the last two because they make shafts
+   and mullock heaps stand out where a single hillshade does not. Each is a derived product with its
+   parameters and a D37 identity.
+5. **Previews show the detail.** 1,024 px at least for the detail view, and the site page reads the
+   COG itself, or a small tile pyramid cut from it, so a reader can zoom to 1 m.
+6. **Fallbacks are marked as fallbacks.** GA 5 m and DEM-H are used only where neither Queensland
+   service has data, and the row and the page say so.
+7. **The epoch list is recorded per site**: every epoch found, on which service, at what resolution.
+   Change between epochs is a later derived product; the list is what makes it possible.
+
+Size is the cost. A 2,560 m window at 0.5 m is 5,120 px square, about 100 MB as float32 before
+compression, per epoch. So this follows the tiers and selections of D88 to D90 and SPEC-IMAGERY 3,
+not every site, and the task reports bytes per site before a selection is widened. Other states'
+LiDAR services are found source by source as their slices arrive; the rule (finest public surface,
+native read, every epoch, fallbacks marked) is the same.
+
+`catalog/imagery.yaml` is amended in the task (IM1), not here.
+
 ## 12. Classification
 
 ### 12.1 The rule
@@ -1297,6 +1341,61 @@ catalogue in git, so they know every term the data uses. The checks include the 
 ontology tests, which is where a proposal with no `version`, or a term defined in three
 vocabularies, is caught before it goes live.
 
+### 12.5 Filling missing attribute values (D125)
+
+Sections 12.3 and 12.4 classify items and evolve vocabularies. Neither fills a missing **value** on a
+site or a feature: depth, length, working type, era. This stage does, in the two steps the value
+model already defines (SPEC-UOD sections 6 and 7), and it reports what it achieved.
+
+**(a) Derived, on every build.** A deterministic step of the registry build runs the rules registered
+in `catalog/ontology/derivations.yaml`. Those there today stay (among them `era_from_discovery_year`,
+`depth_phrase`, `working_types`, `dimensions`, `size_band`, and SPEC-UOD's `region_from_boundary`,
+`kind_from_features`, `kind_from_name_tokens`, `size_from_production`, `depth_from_text_band`). New
+rules, each registered with a version, a reliability and tests:
+
+| Rule | Output | From | Notes |
+|---|---|---|---|
+| depth from linked features | `depth_m` (maximum, and the count it rests on) | shaft depths in the openings, WABMINES and Victorian shaft layers linked to the site | reliability multiplied by the link's confidence |
+| length from linked features | `length_m` | adit and drive lengths in the same layers | as above |
+| length from geometry | `length_m` on a feature | a line feature's geometry, measured on the ellipsoid | never for points |
+| working type from feature types | `working_type` on the site | the types of its linked features | extends `working_types` |
+| working type from text patterns | `working_type` | name and remark tokens ("shaft", "adit", "open cut", "costean") | a pattern table in `catalog/`, not code |
+| depth and length parsed from remarks | `depth_m`, `length_m` | remark text with units: feet, fathoms, metres, chains | units converted with `pint`; the phrase kept as the basis; a bare number with no unit is not parsed |
+
+Every value so produced has provenance `derived`, the rule id and version in its basis, and a
+confidence from the rule's reliability. A rule never overwrites a `source` value. A rule changed
+without a version bump fails the tests (SPEC-UOD 6). Reliabilities are hypotheses until checked on a
+labelled sample, and are reported with it.
+
+It runs from slice 1, on whatever the registry then holds. Rules that read linked features do nothing
+until feature sources arrive (slice 4 on), and their fill rates rise slice by slice, which the report
+below shows.
+
+**(b) Inferred, in the enrichment Job.** For attributes marked `inferable`, on records whose value is
+still `unknown` after (a): extraction from the site's own text, from linked document pages (publisher
+text first, 11.5) and from link-only metadata (a Trove or archive title, never fetched text), by a
+pinned model under the monthly cap of D120. Written only to the `__inferred` companion columns, with
+the confidence, the model id and revision, the prompt version, and the ids of the evidence items the
+value came from. Calibrated per prompt version on a labelled sample committed with the prompt; an
+uncalibrated prompt's output is not published (SPEC-UOD 7, unchanged). Deterministic filters first,
+tier 1 first.
+
+**(c) Fill rates, per run.** For every attribute of sites and features, the share of records whose
+value is known from a source, derived, inferred, unknown or not applicable, by source and in total,
+published as `status/fill_rates.parquet` and summarised on the registry card. A fall in an
+attribute's `source` share of more than its threshold holds the edition (7.5).
+
+**(d) Display.** Derived and inferred values are shown by default, each marked with its provenance
+and its confidence band (0.8 and 0.5, D111), on the site page, the site dossier and the card. This
+supersedes two defaults of SPEC-UOD: section 7's "the reader opts in" and section 8's "Include
+inferred" toggle being off. The toggle stays, on by default, so a reader can still hide inferred
+values; the minimum-confidence control is unchanged. Facet counts include derived values as they do
+now, and include inferred values only while the toggle is on. The storage rule does not change:
+an inferred value is never copied into a main column.
+
+**(e) Vulcan.** Depth, length, working type and era are each filled or explicitly `unknown`, with
+provenance (13.4).
+
 ## 13. Exemplar: Vulcan mine, Irvinebank
 
 The Vulcan tin mine, 0.9 km west of Irvinebank in north Queensland, is the worked example and the
@@ -1387,6 +1486,13 @@ the rules, to show the shape; none is pipeline output.
    bands of section 11.8.
 7. The numbers in section 13.1 are reproduced by the pipeline's own output, or the difference is
    explained.
+8. Terrain (D124): both Queensland LiDAR services were tried for the site and the result of each is
+   recorded; the native windows are in `ama-imagery` as COGs with their epoch list; and Vulcan's
+   shafts are visible in the detail view derived from them, shown beside today's view in the pull
+   request.
+9. Values (D125): `depth_m`, `length_m`, `working_type` and `era` on the site are each filled or
+   explicitly `unknown`, with provenance, rule or model, and confidence; the 13 shafts and 2 adits
+   of the underground-workings layer contribute where they carry a depth or a length.
 
 ## 14. Consumers, and what stays in git
 
@@ -1484,12 +1590,13 @@ the anchor source of the Vulcan exemplar.
 | S1.3 | Publisher, gate (licence, sensitivity, `commercial_use`), editions with `held`, cards for `drksci/ama` and `ama-sources`, the collection | PP5, ES1 | S1.1 | fake-Hub tests: idempotence, stale parent, the gate tests, owned paths only; one scratch repository `drksci/ama-test-publish`, then deleted |
 | S1.4 | Registry from the published sources (one, here), `ids/aliases.parquet`, the edition checks with the alias rule | PP5, D118 | S1.2 | registry bytes for this source's sites equal a build from today's data restricted to it; a forced merge writes an alias; a forced retirement without one fails |
 | S1.4b | The one-time import: today's harmonised files for the other eighteen sources, published to `ama-sources` as they are and marked `stale: not yet migrated` in the status table and on the cards (D123) | PP7 | S1.3, S1.4 | every imported file's hash equals git's; the registry built from one live and eighteen imported sources equals today's registry for those eighteen sources' sites; `tests/test_data_contract.py` passes on the scratch edition |
+| S1.4c | Derived values on the registry build: the registered rules, the parsing of depth and length from remarks, and the fill-rate report (D125; the first part of VF1) | VF1 | S1.4 | every rule has tests and a version; `status/fill_rates.parquet` published; no `source` value overwritten |
 | S1.5 | The Job: entry point, lease, state archive by lineage, `ops`, the bootstrap workflow, the bundle uploaded on push to `main`; first public edition; the weekly schedule; badge and Discussion | PP6, PP7, PP8 | S1.3, S1.4 | reach test from a Job; a local double run with the fake Hub does nothing the second time; the viewer API reports every config valid; round trip of every table |
 | S1.6 | The deploy Job to Cloudflare, with the token's scope checked and narrowed first; the site build reads the edition | PP8, PP9 (the site build's part), D115, D117 | S1.5 | the Hub edition built and deployed by the Job to the preview environment, compared with the site built from git, then to production; measured minutes in the handoff; no secret in a log |
 | S1.7 | Slice acceptance (the lead) | n/a | S1.6 | two consecutive scheduled runs, the second publishing nothing if the source is unchanged; a forced source failure publishes status only and keeps the last edition; a forced registry fall ends `held`; cost in COSTS.md |
 
 Run order under the limit of three: S1.1 with S1.0 finishing; then S1.2 and S1.3 together; then S1.4
-and S1.4b; then S1.5; then S1.6; then S1.7.
+and S1.4b; then S1.4c with S1.5; then S1.6; then S1.7.
 
 **Slice 1 goes to production with a full registry (D123, the lead's decision).** A one-source
 registry on drksci.com would take eighteen sources off the public site. So slice 1 imports, once,
@@ -1522,15 +1629,15 @@ connector kind early and then follows catalogue priority.
 |---|---|---|---|
 | 2 | `au_sa_mindep` | wfs | the WFS connector and a weak probe; public by the owner's override on an inferred licence; cross-source resolution with two sources |
 | 3 | `au_nt_modat` | csv_zip | the archive connector |
-| 4 | `au_qld_mineopenings` | arcgis_gappy | the first feature source: `features`, `harmonised_features` |
+| 4 | `au_qld_mineopenings` | arcgis_gappy | the first feature source: `features`, `harmonised_features`; the derivation rules that read linked features start to fill (VF1) |
 | 5 | `au_qld_am` | staged | `hub_staged` and the staged tables in `drksci/ama-ops` (PP4); the originals bucket under its new name (NM1's second part) |
 | 6 to 8 | `au_qld_am_ugw`, `au_qld_coal`, `au_qld_minocc_db` | staged | stage, model and views in the Job; `views/` published (D121). Queensland is complete, which is what Vulcan needs |
 | 9 to 19 | `au_nsw_mineview`, `au_wa_minedex`, `au_vic_minsite`, `au_nat_mineview`, `au_tas_minocc`, `au_nat_deposits`, `au_nat_occurrences`, `au_act_minocc`, `au_vic_mineralp`, `au_wa_wabmines`, `au_vic_shafts` | wfs, arcgis, csv_zip | nothing new in kind; `au_vic_shafts` is rebuilt without redaction (D113) |
 | 20 | git retired as a data store | n/a | the rest of PP9: `data/` leaves git, `sync.yml`, `model.yml` and `fetch.py` retired; ON1 switched on after its replay. Production has read the Hub since slice 1 |
 
 Enrichment follows the last ingestion slice and is cut the same way, by site: Vulcan first (the
-acceptance of 13.4), then the tier-1 queue. ES2, ES3, EN1 to EN8, ON2 and PP10 are not started
-before then.
+acceptance of 13.4), then the tier-1 queue. ES2, IM1, ES3, EN1 to EN9, ON2 and PP10 are not started
+before then. IM1 follows ES2 and takes Vulcan's selection first.
 
 ### 15.2 The task inventory
 
@@ -1550,6 +1657,9 @@ before then.
 | PP10 | Registry as one memoised component | PP9 | identical registry bytes | revert |
 | ES1 | Estate standard: card template, collection, Croissant and link checks | PP5 | the cards of two repositories differ only in data | revert |
 | ES2 | Imagery to `ama-imagery`, public and labelled | ES1 | the site's imagery section built from the repository equals today's | revert; `data/imagery` stays until verified |
+| IM1 | Terrain from both LiDAR services at native resolution; COGs, derived views, large previews, epoch list | ES2 | Vulcan's shafts visible in the detail view, both services tried and recorded; bytes per site reported | revert; today's views stay until verified |
+| VF1 | Derived values: the new rules, `pint` parsing, fill-rate report | S1.4, then extended each slice | every rule tested and versioned; fill rates published; no `source` value overwritten | switch a rule off in `derivations.yaml` |
+| EN9 | Inferred values for `inferable` attributes, under the monthly cap | EN3, EN6, VF1 | calibrated on a labelled sample; `__inferred` columns only; Vulcan's four attributes filled or `unknown` | switch it off |
 | ES3 | Vocabularies accepted by the automated checks and published | ON1 | `ontology` config lists them | move the files back |
 | EN1 to EN8 | Enrichment | PP7, ES1 | the Vulcan acceptance of section 13.4 | each writes only its own tables |
 | ON1 | Deterministic ontology and mapping proposer in the weekly Job; the names-only fields table | PP3, PP5 | on recorded history: quarantines it would have resolved, and how many a person agrees with | switch it off: quarantine as before |

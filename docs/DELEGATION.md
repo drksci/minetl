@@ -481,6 +481,9 @@ after ON1; ON2 after ON1 and EN6.
 | PP10 | Registry resolution as one memoised component | PP9 | Sonnet medium |
 | ES1 | Estate standard: one card template, collection, Croissant and link checks | PP5 | Sonnet medium |
 | ES2 | Imagery out of git into `ama-imagery`, public and labelled | ES1 | Sonnet medium |
+| IM1 | Terrain from both LiDAR services at native resolution (D124) | ES2 | Opus high designs; Sonnet medium |
+| VF1 | Derived values and fill rates (D125); first part is S1.4c | S1.4 | Sonnet medium; Opus reviews |
+| EN9 | Inferred values under the monthly cap (D125) | EN3, EN6, VF1 | Opus high designs; Sonnet medium |
 | ES3 | Proposed vocabularies through the automated acceptance checks, then published | ON1 | Sonnet medium |
 | EN1 | Enrichment framework: app, budget, link-table shape, `site_items`, `site_dossiers` | PP7, ES1 | Opus high designs; Sonnet medium builds |
 | EN2 | Document indexes and linking, Queensland first; text coverage measured first | EN1 | Sonnet medium; lead reviews licences |
@@ -502,7 +505,7 @@ written only for the next slice; the PP, NM, ES, EN and ON briefs below are the 
 draws on, and a slice task builds only the part of them its source needs. CocoIndex is the default
 framework for every stage (D116).
 
-**Slice 1: `au_qld_minocc`.** Order: S1.1 while S1.0 finishes; S1.2 and S1.3 together; S1.4 and S1.4b; S1.5;
+**Slice 1: `au_qld_minocc`.** Order: S1.1 while S1.0 finishes; S1.2 and S1.3 together; S1.4 and S1.4b; S1.4c with S1.5;
 S1.6; S1.7.
 
 | # | Task | Draws on | Depends on | Tier |
@@ -513,6 +516,7 @@ S1.6; S1.7.
 | S1.3 | Publisher, gate, editions with `held`, cards for `drksci/ama` and `ama-sources`, collection | PP5, ES1 | S1.1 | Sonnet medium; gate reviewed by Opus |
 | S1.4 | Registry from the published sources; `ids/aliases.parquet`; edition checks | PP5, D118 | S1.2 | Sonnet medium; lead reviews |
 | S1.4b | One-time import of the other eighteen sources' harmonised files, marked `stale: not yet migrated` (D123) | PP7 | S1.3, S1.4 | Sonnet medium; lead reviews |
+| S1.4c | Derived values on the registry build; fill-rate report (D125) | VF1 first part | S1.4 | Sonnet medium; Opus reviews the rules |
 | S1.5 | The Job, lease, state by lineage, `ops`, bootstrap, bundle on push; first public edition; weekly schedule; badge, Discussion | PP6, PP7, PP8 | S1.3, S1.4 | Sonnet medium; lead runs the first edition |
 | S1.6 | Deploy Job to Cloudflare, preview then production; the site build reads the edition; token scope checked and narrowed | PP8, PP9 (site build) | S1.5 | Sonnet medium |
 | S1.7 | Slice acceptance | n/a | S1.6 | lead |
@@ -732,6 +736,48 @@ gate. Done when: the site's imagery section built from the repository equals tod
 sites; every non-commercial row and file carries `licence_class: OPEN_NON_COMMERCIAL` and the card has the
 call-out; `data/imagery` is removed in a
 separate commit after that.
+
+### IM1. Terrain from both LiDAR services, at native resolution (Opus high designs the views; Sonnet medium builds)
+
+Depends on ES2. After the last ingestion slice; Vulcan's selection first. Read SPEC-PIPELINE section 11.9,
+D124, SPEC-IMAGERY sections 3 and 4, D88 to D90. Files: `catalog/imagery.yaml` (both services, native read
+resolution, resampling, preview size, request budget, fallbacks), `src/ama/imagery/terrain.py`,
+`src/ama/imagery/publish.py`, `src/ama/imagery/display.py`, the site page's terrain section, tests,
+`docs/COSTS.md`. One small request per service first, to learn each one's limits and whether `QldDem`
+has data at Vulcan. Done when: for `AMA-AV7MT7WMSC` both services were tried and each result is a row
+(data, or no data, with the request); every epoch found is listed; the native windows are COGs in
+`drksci/ama-imagery`, labelled non-commercial; hillshade, slope, local relief model and sky-view factor
+are derived from the native surface with no resampled read between; the detail preview is at least
+1,024 px and the page can zoom to 1 m; the 13 shafts of the underground-workings layer are overlaid on
+the detail view and the pull request shows it beside today's view; GA 5 m and DEM-H appear only as
+marked fallbacks; bytes and requests per site are reported before any wider selection is run.
+
+### VF1. Derived values (Sonnet medium; Opus reviews the rules)
+
+Read SPEC-PIPELINE section 12.5, D125, SPEC-UOD sections 4 and 6, `catalog/ontology/derivations.yaml`.
+Built in parts: the first is slice task S1.4c; each later slice adds the rules its source makes
+possible (linked-feature rules from slice 4). Files: `catalog/ontology/derivations.yaml`,
+`catalog/ontology/patterns/` (new: name and remark tokens, unit phrases), `src/ama/derive/` (rules as
+pure functions), `src/ama/registry.py` (the step), `src/ama/hub/status.py` (fill rates), `pyproject.toml`
+(`pint`), tests. Done when: every rule has a version, a reliability, tests and a D37 identity, and a
+change without a version bump fails; depth and length are parsed only where a unit is present, with
+feet, fathoms, chains and metres converted and the phrase kept as the basis; no `source` value is
+overwritten (a test); `status/fill_rates.parquet` gives, per attribute and source, the shares known
+from source, derived, inferred, unknown and not applicable; the pull request states the fill rates
+before and after as aggregates, and a labelled sample of 100 parsed values with the share a person
+agrees with.
+
+### EN9. Inferred values (Opus high designs prompt and calibration; Sonnet medium builds; lead reviews budget)
+
+Depends on EN3, EN6 and VF1. Read SPEC-PIPELINE sections 11.6 and 12.5, D120, D125, SPEC-UOD section 7.
+Files: `src/ama/enrich/infer.py`, `catalog/enrich.yaml` (the step, model id and revision, prompt version,
+caps), `catalog/enrich/prompts/` with the labelled sample, the site page and card (values shown by
+default with provenance and band; the toggle on by default), `docs/SPEC-UOD.md` sections 7 and 8,
+`docs/COSTS.md`, tests. Done when: the step runs only on `inferable` attributes still `unknown` after
+VF1; output is in `__inferred` columns only, with confidence, model, prompt version and evidence item
+ids; calibration on the committed sample is reported and an uncalibrated prompt publishes nothing; the
+monthly cap is checked before every call and a dry run prints an estimate; for `AMA-AV7MT7WMSC`,
+`depth_m`, `length_m`, `working_type` and `era` are each filled or explicitly `unknown` with provenance.
 
 ### ES3. Proposed vocabularies through the automated checks (Sonnet, medium)
 
