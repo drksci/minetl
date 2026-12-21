@@ -156,7 +156,7 @@ def test_the_job_declares_every_configured_source_of_a_kind(tmp_path: Path, monk
         return []
 
     monkeypatch.setitem(ingest.EXTRACTORS, "arcgis", spy)
-    monkeypatch.setitem(ingest.EXTRACTORS, "csv_zip", spy)
+    monkeypatch.setitem(ingest.EXTRACTORS, "file", spy)
     ctx = context(tmp_path, FakeHub())
     ctx.config = config
     with pytest.raises(ChangedShapeError):  # au_nt_modat declares no harmoniser: refused after extraction
