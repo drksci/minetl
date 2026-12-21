@@ -7,9 +7,9 @@ const only = process.argv.slice(3)
 const PAGES = {
   index: '/dossier/minetl',
   ontology: '/dossier/minetl/ontology',
-  vocabulary: '/dossier/minetl/vocabularies/site-status',
-  table: '/dossier/minetl/tables/sources/au/qld/minocc/harmonised',
-  source: '/dossier/minetl/sources/au/qld/minocc',
+  vocabulary: '/dossier/minetl/ontology-site-status',
+  table: '/dossier/minetl/table-australia-qld-minocc-harmonised',
+  source: '/dossier/minetl/australia-qld-minocc',
 }
 const out = new URL('../docs/screenshots/', import.meta.url)
 // A local Chromium already on this machine may be used instead of the one this Playwright version pins: PW_CHROMIUM=<path>.

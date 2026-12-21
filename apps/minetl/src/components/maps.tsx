@@ -9,7 +9,7 @@ const world = worldJson as World
 
 /** Five steps of the source colour, light to dark, for 1, 2-3, 4-9, 10-29 and 30+ sources. */
 const STEPS = [1, 2, 4, 10, 30]
-const shade = (n: number) => `color-mix(in oklab, var(--chart-1) ${[28, 44, 62, 80, 100][STEPS.findLastIndex((s) => n >= s)]}%, var(--background))`
+const shade = (n: number) => `color-mix(in oklab, var(--chart-1) ${[28, 44, 62, 80, 100][STEPS.filter((s) => n >= s).length - 1]}%, var(--background))`
 
 export function WorldMap({ counts, active, className }: { counts: Record<string, number>; active?: Set<string>; className?: string }) {
   return (

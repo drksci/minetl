@@ -240,7 +240,7 @@ function Fact({ k, children, wide }: { k: ReactNode; children: ReactNode; wide?:
 function Coverage({ h }: { h: Harmonised }) {
   return (
     <ul className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
-      {h.coverage.map((c) => {
+      {h.coverage.filter((c) => !c.attribute.endsWith("_raw")).map((c) => {
         const share = h.sites ? c.sites / h.sites : 0
         return (
           <li key={c.attribute} className="flex flex-col gap-1.5">

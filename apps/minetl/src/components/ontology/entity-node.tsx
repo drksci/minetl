@@ -6,6 +6,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import { BaseHandle } from '@/components/base-handle'
 import { DatabaseSchemaNode, DatabaseSchemaNodeBody, DatabaseSchemaTableCell, DatabaseSchemaTableRow } from '@/components/database-schema-node'
+import { TableCell } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { familyOf } from '@/lib/families'
 import { termPage, vocabularyPage } from '@/lib/links'
@@ -81,7 +82,7 @@ function Row({ f, data }: { f: Field; data: EntityData }) {
       </DatabaseSchemaTableRow>
       {open && f.vocabulary ? (
         <DatabaseSchemaTableRow className="border-b-0 hover:bg-transparent">
-          <DatabaseSchemaTableCell className="max-w-0 px-3 pt-0 pb-2 whitespace-normal" colSpan={3}>
+          <TableCell className="max-w-0 px-3 pt-0 pb-2 whitespace-normal" colSpan={3}>
             <span className="nodrag flex flex-wrap gap-1">
               {f.vocabulary.codes.map((c) => (
                 <Badge key={c.code} variant="outline" asChild className="font-mono text-[10px] font-normal">
@@ -94,7 +95,7 @@ function Row({ f, data }: { f: Field; data: EntityData }) {
                 </Badge>
               ) : null}
             </span>
-          </DatabaseSchemaTableCell>
+          </TableCell>
         </DatabaseSchemaTableRow>
       ) : null}
     </Fragment>
