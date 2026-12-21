@@ -32,7 +32,7 @@ import pyarrow.parquet as pq
 from cocoindex.connectors import localfs
 
 from minetl.core.arrow import parquet_bytes
-from minetl.core.errors import FacetFailedError, MinetlError
+from minetl.core.errors import FacetFailedError
 from minetl.core.status import FacetRunRecord, FacetState, FacetStatus, Outcome
 from minetl.core.telemetry import Budget
 from minetl.facets.executors import load_builtin, lookup
@@ -304,7 +304,7 @@ async def run_facet(task: FacetTask, target: localfs.DirTarget) -> None:
     except FacetPendingError as exc:
         record(FacetState.PENDING, str(exc))
         raise
-    except MinetlError as exc:
+    except Exception as exc:
         record(FacetState.FAILED, f"{type(exc).__name__}: {exc}")
         raise
     sha = hashlib.sha256(data).hexdigest()
