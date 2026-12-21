@@ -1,0 +1,15 @@
+# Every assay data point near or about a site, from every path, keyed by site; `basis` says which path.
+id: site_assays
+group: geochem
+version: "1"
+title: Assays of each site
+inputs:
+  - {name: compilation, facet: geochem/compilation_assays}
+  - {name: wholerock, facet: geochem/wholerock_assays}
+  - {name: grades, facet: geochem/occurrence_grade_assays}
+depends_on: [geochem/compilation_assays, geochem/wholerock_assays, geochem/occurrence_grade_assays]
+executors:
+  - kind: rule
+    name: union
+    params: {tables: [compilation, wholerock, grades]}
+outputs: {table: assays, key: [site_id, assay_id], columns_from: assays}

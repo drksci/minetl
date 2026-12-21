@@ -2,7 +2,8 @@
 
 Generic over both sides: `subject` and `target` name input bindings with an id column and `lon`, `lat`; `k` caps how
 many a subject gets, `max_km` bounds how far, `classes` (with `class_column`) and `min_population` choose which
-targets count, `exclude_self` drops a subject that is also a target (neighbours of the same table). Distances are
+targets count, `exclude_self` drops a subject that is also a target (neighbours of the same table). `target_lon` and
+`target_lat` name the targets' coordinate columns when they are not `lon` and `lat`. Distances are
 great-circle (haversine); the bearing is the initial bearing from the subject to the target in degrees and a 16-point
 compass name. Output columns are named by `columns` so one executor serves every "near" table of the data layer.
 """
@@ -52,8 +53,8 @@ def near(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
         targets = targets.filter(pa.array([v >= floor for v in pops]))
     sid_col, tid_col = str(p.get("subject_id", "site_id")), str(p.get("target_id", "place_id"))
     name_col = p.get("target_name")
-    tlon = np.array(targets["lon"].to_pylist(), dtype="float64")
-    tlat = np.array(targets["lat"].to_pylist(), dtype="float64")
+    tlon = np.array(targets[str(p.get("target_lon", "lon"))].to_pylist(), dtype="float64")
+    tlat = np.array(targets[str(p.get("target_lat", "lat"))].to_pylist(), dtype="float64")
     tid = cast("list[str]", targets[tid_col].to_pylist())
     tname = cast("list[str | None]", targets[str(name_col)].to_pylist() if name_col else [None] * len(tid))
     tcls = cast(

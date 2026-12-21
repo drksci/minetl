@@ -1546,3 +1546,56 @@ au_qld_wikidata_places:
   licence_statement_url: https://www.wikidata.org/wiki/Wikidata:Licensing
   licence_checked: 2026-12-22
   licence_conditions: []
+au_ga_inorganic_geochem:
+  title: Geoscience Australia inorganic geochemistry, analysed samples (WFS)
+  publisher: Geoscience Australia
+  country: AU
+  admin1: null
+  priority: 200
+  role: enrichment
+  kind: wfs
+  url: https://services.ga.gov.au/gis/inorganic-geochemistry/wfs
+  options: {type_name: "geochemistry:Samples", page_size: 1000, sort_by: FINALISED_GEOCHEMISTRY_ID}
+  admission:
+    min_in_bbox: 0.97
+    min_in_bbox_reason: "about 2% of the 97,253 samples (2026-12-22) lie outside Australia's box: the database also holds Antarctica, Papua New Guinea and other places"
+  native_id: FINALISED_GEOCHEMISTRY_ID
+  crs: EPSG:4283
+  cadence: monthly    # a compilation of 97k samples, about 850 MB as GeoJSON
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© Commonwealth of Australia (Geoscience Australia) 2018"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's WFS GetCapabilities (AccessConstraints): '© Commonwealth of Australia (Geoscience Australia) 2018. This product is released under the Creative Commons Attribution 4.0 International Licence'."
+  licence_statement_url: https://services.ga.gov.au/gis/inorganic-geochemistry/wfs?service=WFS&version=2.0.0&request=GetCapabilities
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_ga_ozchem:
+  title: OZCHEM National Whole Rock Geochemistry Dataset, Queensland extract (2007)
+  publisher: Geoscience Australia
+  country: AU
+  admin1: AU-QLD
+  priority: 201
+  role: enrichment
+  kind: file
+  url: https://d28rz98at9flks.cloudfront.net/65464/65464_qld.zip
+  options:
+    format: csv
+    encoding: latin-1
+    short_rows: pad      # 9,840 of 21,948 rows stop at the last value they have (33, 51 or 112 of 113 cells)
+    archive: zip
+    member: Geochemistry_QLD_10_10_2007.csv
+    position: {lon: longitude, lat: latitude}
+  native_id: uid
+  crs: EPSG:4283
+  cadence: monthly    # a 2007 release
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© Commonwealth of Australia (Geoscience Australia) 2007"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Geoscience Australia's own catalogue record, eCat 65464 (OZCHEM National Whole Rock Geochemistry Dataset), states 'Creative Commons Attribution 4.0 International Licence' and links it. data.gov.au says 'not specified', and the metadata.txt inside the 2007 zip still says 'Access constraint: Licence required', which predates the publisher's current record."
+  licence_statement_url: https://ecat.ga.gov.au/geonetwork/srv/eng/catalog.search#/metadata/a05f7892-d0ec-7506-e044-00144fdd4fa6
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]

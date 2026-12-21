@@ -1,6 +1,6 @@
 """The `file` connector: a source served as one downloadable document or one query (PLATFORM 3.2).
 
-`options.format` says how to read the body: `csv` (`encoding`), `xml` (`record_tag`) or `sparql_json`
+`options.format` says how to read the body: `csv` (`encoding`, `short_rows`), `xml` (`record_tag`) or `sparql_json`
 (`query_params` are sent with the request). Each is one table, `data`, exactly as served (`file_tables.py`).
 `archive: zip` with `member` reads one file of a zip (the raw page is the zip as served). `position` gives a csv its
 `geometry_wkb`: `{lon, lat}` columns, or `{easting, northing, zone, epsg_base}` of a grid (zone 53 on base 28300 is
@@ -37,6 +37,7 @@ class FileOptions(BaseModel):
 
     format: Literal["csv", "xml", "sparql_json"]
     encoding: str = "utf-8-sig"  # csv
+    short_rows: Literal["pad"] | None = None  # csv: a row that stops before the last column has empty cells there
     record_tag: str | None = None  # xml: the element that is one record
     query_params: Mapping[str, str | int] = {}  # sent with the request (a SPARQL query, an export format)
     archive: Literal["zip"] | None = None  # the document is a zip holding `member`, which is read as `format`
@@ -99,7 +100,7 @@ class FileConnector:
         if o.archive is not None:
             body = _member(body, str(o.member))
         if o.format == "csv":
-            table = csv_table(body, encoding=o.encoding)
+            table = csv_table(body, encoding=o.encoding, pad_short_rows=o.short_rows == "pad")
             if o.position is not None:
                 table = table.append_column("geometry_wkb", point_column(table, o.position, self._spec.crs))
             return {"data": table}

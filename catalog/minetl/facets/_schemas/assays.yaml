@@ -1,0 +1,30 @@
+# One assay result near or about a site (docs/minetl/FACETS.md "The assays stream"). Every assay facet declares
+# `outputs.columns_from: assays`; `site_assays` is their union.
+columns:
+  site_id: string
+  assay_id: string          # <source>:<record>:<element>, stable across runs of the same input
+  basis: string             # source:<id>; later page_table, model:<id>
+  source_id: string
+  dataset: string           # the source id, or a document's urn
+  record_id: string         # the publisher's id of the sample or estimate
+  sample_ref: string        # the publisher's sample number, to match one sample held by two compilations
+  sample_kind: string       # rock | soil | stream_sediment | drill | mine | concentrate | unknown
+  lat: float                # the sample's position; null for a record of the site itself
+  lon: float
+  distance_m: float         # from the site's position; null for a record of the site itself
+  depth_from_m: float
+  depth_to_m: float
+  element: string           # a term of the `analyte` vocabulary
+  value_published: string   # as published: "<0.01", "12.5", "-0.5"
+  unit_published: string
+  value: float              # normalised; null when below detection or not a number
+  unit: string              # ppm | g/t | % | g/m3
+  conversion: string        # "none", "ppb/1000→g/t", "%×10000→ppm"
+  below_detection: bool
+  detection_limit: float    # in `unit`, when below detection
+  method: string
+  lab: string
+  sampled_on: string
+  analysed_on: string
+  citation: string
+  licence: string

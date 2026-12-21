@@ -1,0 +1,511 @@
+# What an assay result is of: an element, or an oxide, compound or mineral a laboratory or a publisher reports a grade
+# for. A term's code is its symbol or the publisher-independent short name; element terms share their code with
+# `commodity` where both have one. `class` fixes the normalised unit of `site_assays` (docs/minetl/FACETS.md):
+# precious -> g/t, major -> %, trace -> ppm. `signed: true` marks a measure where a negative number is a result, not
+# the publisher's below-detection mark.
+name: analyte
+label: Analyte
+description: What an assay result measures, with the class that fixes its normalised unit
+version: 1
+terms:
+  AG:
+    name: Silver
+    kind: element
+    class: precious
+  AL:
+    name: Aluminium
+    kind: element
+    class: major
+  AS:
+    name: Arsenic
+    kind: element
+    class: trace
+  AU:
+    name: Gold
+    kind: element
+    class: precious
+  B:
+    name: Boron
+    kind: element
+    class: trace
+  BA:
+    name: Barium
+    kind: element
+    class: trace
+  BE:
+    name: Beryllium
+    kind: element
+    class: trace
+  BI:
+    name: Bismuth
+    kind: element
+    class: trace
+  BR:
+    name: Bromine
+    kind: element
+    class: trace
+  C:
+    name: Carbon
+    kind: element
+    class: major
+  CA:
+    name: Calcium
+    kind: element
+    class: major
+  CD:
+    name: Cadmium
+    kind: element
+    class: trace
+  CE:
+    name: Cerium
+    kind: element
+    class: trace
+  CL:
+    name: Chlorine
+    kind: element
+    class: trace
+  CO:
+    name: Cobalt
+    kind: element
+    class: trace
+  CR:
+    name: Chromium
+    kind: element
+    class: trace
+  CS:
+    name: Caesium
+    kind: element
+    class: trace
+  CU:
+    name: Copper
+    kind: element
+    class: trace
+  DY:
+    name: Dysprosium
+    kind: element
+    class: trace
+  ER:
+    name: Erbium
+    kind: element
+    class: trace
+  EU:
+    name: Europium
+    kind: element
+    class: trace
+  F:
+    name: Fluorine
+    kind: element
+    class: trace
+  FE:
+    name: Iron
+    kind: element
+    class: major
+  GA:
+    name: Gallium
+    kind: element
+    class: trace
+  GD:
+    name: Gadolinium
+    kind: element
+    class: trace
+  GE:
+    name: Germanium
+    kind: element
+    class: trace
+  HF:
+    name: Hafnium
+    kind: element
+    class: trace
+  HG:
+    name: Mercury
+    kind: element
+    class: trace
+  HO:
+    name: Holmium
+    kind: element
+    class: trace
+  IN:
+    name: Indium
+    kind: element
+    class: trace
+  IR:
+    name: Iridium
+    kind: element
+    class: precious
+  K:
+    name: Potassium
+    kind: element
+    class: major
+  LA:
+    name: Lanthanum
+    kind: element
+    class: trace
+  LI:
+    name: Lithium
+    kind: element
+    class: trace
+  LU:
+    name: Lutetium
+    kind: element
+    class: trace
+  MG:
+    name: Magnesium
+    kind: element
+    class: major
+  MN:
+    name: Manganese
+    kind: element
+    class: major
+  MO:
+    name: Molybdenum
+    kind: element
+    class: trace
+  NA:
+    name: Sodium
+    kind: element
+    class: major
+  NB:
+    name: Niobium
+    kind: element
+    class: trace
+  ND:
+    name: Neodymium
+    kind: element
+    class: trace
+  NI:
+    name: Nickel
+    kind: element
+    class: trace
+  OS:
+    name: Osmium
+    kind: element
+    class: precious
+  P:
+    name: Phosphorus
+    kind: element
+    class: major
+  PB:
+    name: Lead
+    kind: element
+    class: trace
+  PD:
+    name: Palladium
+    kind: element
+    class: precious
+  PR:
+    name: Praseodymium
+    kind: element
+    class: trace
+  PT:
+    name: Platinum
+    kind: element
+    class: precious
+  RB:
+    name: Rubidium
+    kind: element
+    class: trace
+  RE:
+    name: Rhenium
+    kind: element
+    class: trace
+  RH:
+    name: Rhodium
+    kind: element
+    class: precious
+  RU:
+    name: Ruthenium
+    kind: element
+    class: precious
+  S:
+    name: Sulphur
+    kind: element
+    class: trace
+  SB:
+    name: Antimony
+    kind: element
+    class: trace
+  SC:
+    name: Scandium
+    kind: element
+    class: trace
+  SE:
+    name: Selenium
+    kind: element
+    class: trace
+  SI:
+    name: Silicon
+    kind: element
+    class: major
+  SM:
+    name: Samarium
+    kind: element
+    class: trace
+  SN:
+    name: Tin
+    kind: element
+    class: trace
+  SR:
+    name: Strontium
+    kind: element
+    class: trace
+  TA:
+    name: Tantalum
+    kind: element
+    class: trace
+  TB:
+    name: Terbium
+    kind: element
+    class: trace
+  TE:
+    name: Tellurium
+    kind: element
+    class: trace
+  TH:
+    name: Thorium
+    kind: element
+    class: trace
+  TI:
+    name: Titanium
+    kind: element
+    class: major
+  TL:
+    name: Thallium
+    kind: element
+    class: trace
+  TM:
+    name: Thulium
+    kind: element
+    class: trace
+  U:
+    name: Uranium
+    kind: element
+    class: trace
+  V:
+    name: Vanadium
+    kind: element
+    class: trace
+  W:
+    name: Tungsten
+    kind: element
+    class: trace
+  "Y":
+    name: Yttrium
+    kind: element
+    class: trace
+  YB:
+    name: Ytterbium
+    kind: element
+    class: trace
+  ZN:
+    name: Zinc
+    kind: element
+    class: trace
+  ZR:
+    name: Zirconium
+    kind: element
+    class: trace
+  SIO2:
+    name: Silica
+    kind: oxide
+    class: major
+  TIO2:
+    name: Titanium dioxide
+    kind: oxide
+    class: major
+  AL2O3:
+    name: Alumina
+    kind: oxide
+    class: major
+  FE2O3_TOTAL:
+    name: Total iron as Fe2O3
+    kind: oxide
+    class: major
+  FE2O3:
+    name: Ferric oxide
+    kind: oxide
+    class: major
+  FEO:
+    name: Ferrous oxide
+    kind: oxide
+    class: major
+  MNO:
+    name: Manganese oxide
+    kind: oxide
+    class: major
+  MGO:
+    name: Magnesia
+    kind: oxide
+    class: major
+  CAO:
+    name: Lime
+    kind: oxide
+    class: major
+  NA2O:
+    name: Sodium oxide
+    kind: oxide
+    class: major
+  K2O:
+    name: Potassium oxide
+    kind: oxide
+    class: major
+  P2O5:
+    name: Phosphorus pentoxide
+    kind: oxide
+    class: major
+  SO3:
+    name: Sulphur trioxide
+    kind: oxide
+    class: major
+  U3O8:
+    name: Triuranium octoxide
+    kind: oxide
+    class: major
+  WO3:
+    name: Tungsten trioxide
+    kind: oxide
+    class: major
+  Y2O3:
+    name: Yttrium oxide
+    kind: oxide
+    class: major
+  LA2O3:
+    name: Lanthanum oxide
+    kind: oxide
+    class: major
+  CEO2:
+    name: Cerium dioxide
+    kind: oxide
+    class: major
+  PR2O3:
+    name: Praseodymium oxide
+    kind: oxide
+    class: major
+  ND2O3:
+    name: Neodymium oxide
+    kind: oxide
+    class: major
+  SM2O3:
+    name: Samarium oxide
+    kind: oxide
+    class: major
+  EU2O3:
+    name: Europium oxide
+    kind: oxide
+    class: major
+  DY2O3:
+    name: Dysprosium oxide
+    kind: oxide
+    class: major
+  H2O_PLUS:
+    name: Combined water
+    kind: volatile
+    class: major
+  H2O_MINUS:
+    name: Moisture
+    kind: volatile
+    class: major
+  CO2:
+    name: Carbon dioxide
+    kind: volatile
+    class: major
+  LOI:
+    name: Loss on ignition
+    kind: volatile
+    class: major
+    signed: true
+  CST:
+    name: Cassiterite
+    kind: mineral
+    class: major
+  IM:
+    name: Ilmenite
+    kind: mineral
+    class: major
+  RUT:
+    name: Rutile
+    kind: mineral
+    class: major
+  ZIR:
+    name: Zircon
+    kind: mineral
+    class: major
+  MT:
+    name: Magnetite
+    kind: mineral
+    class: major
+  TITMAG:
+    name: Titanomagnetite
+    kind: mineral
+    class: major
+  WOLF:
+    name: Wolframite
+    kind: mineral
+    class: major
+  SCHE:
+    name: Scheelite
+    kind: mineral
+    class: major
+  CHR:
+    name: Chromite
+    kind: mineral
+    class: major
+  MOLB:
+    name: Molybdenite
+    kind: mineral
+    class: major
+  MOLY:
+    name: Molybdenite (second spelling)
+    kind: mineral
+    class: major
+  FL:
+    name: Fluorite
+    kind: mineral
+    class: major
+  BAR:
+    name: Barite
+    kind: mineral
+    class: major
+  GN:
+    name: Garnet
+    kind: mineral
+    class: major
+  GT:
+    name: Graphite
+    kind: mineral
+    class: major
+  KAO:
+    name: Kaolin
+    kind: mineral
+    class: major
+  SIS:
+    name: Silica sand
+    kind: mineral
+    class: major
+  SIO:
+    name: Silica
+    kind: mineral
+    class: major
+  MS:
+    name: Magnesite
+    kind: mineral
+    class: major
+  MSD:
+    name: Mineral sand (unverified reading)
+    kind: mineral
+    class: major
+  AP:
+    name: Apatite
+    kind: mineral
+    class: major
+  PHR:
+    name: Phosphate rock
+    kind: mineral
+    class: major
+  RHEN:
+    name: Rhenium (as published)
+    kind: mineral
+    class: major
+  REE:
+    name: Rare earth elements (sum)
+    kind: group
+    class: major

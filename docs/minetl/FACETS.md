@@ -26,6 +26,45 @@ A facet is the one unit of computation (D151, PLATFORM 3.4). Declare it; do not 
    yet the facet is `pending` and `ai/requests.jsonl` lists the questions; answer into `ai/responses.jsonl` in the Message
    Batches result shape and run again.
 
+# The assays stream
+
+`derived/geochem/site_assays` holds every assay data point near or about a site, keyed `(site_id, assay_id)`. It is a
+standard stream for every site, not a section of the dossier. Every path writes the columns of
+`catalog/minetl/facets/_schemas/assays.yaml`, and the union is the table a consumer reads.
+
+**Bases.** `basis` says which path wrote a row: `source:<id>` (a catalogue source) today; `page_table` (tables found on
+fetched report pages) and `model:<id>` (read from reports) are later paths into the same table.
+
+**Values.**
+
+- `value_published` is the publisher's text (`<0.01`, `-0.5`, `12.5`; a number the service typed as a float loses only
+  an empty `.0`), `unit_published` its unit word.
+- `value` is normalised to `unit`: `g/t` for Au, Ag and the platinum group, `%` for major elements and oxides, `ppm`
+  for trace elements (the analyte's `class` in `catalog/ontology/analyte.yaml`). A grade by volume stays `g/m3`.
+  `conversion` records what was applied (`none`, `ppb/1000→g/t`, `%×10000→ppm`).
+- A below-detection result (`<x`, or a negative number where the publisher documents that convention) has
+  `below_detection: true`, `detection_limit` set and `value` null. It is never a zero. A signed measure (loss on
+  ignition) keeps its negative value.
+- `element` is a term of the `analyte` vocabulary: an element, oxide, volatile or mineral, as published (a cassiterite
+  grade is `CST`, not tin). Element codes equal `commodity` codes where both have one.
+
+**Facets** (group `geochem`, procedural, in the edition chain):
+
+| Facet | Does |
+|---|---|
+| `compilation_samples`, `wholerock_samples` | `gis:near`: the 10 nearest samples of a geochemistry source within 500 m of each site, with `distance_km` |
+| `compilation_assays`, `wholerock_assays` | `rule:melt_assays`: one row per sample and element column |
+| `occurrence_grade_assays` | `rule:item_assays`: the resource estimate grades of the occurrence database, joined by site number |
+| `site_assays` | `rule:union` of the three |
+
+A sample has no site of its own, so one sample is a row at every site it lies near; `distance_m` says how far. The cap of
+10 samples a source a site keeps the table near a million rows. Compilations overlap (most samples of the Queensland
+whole-rock extract are also in the national compilation): each is kept, and `sample_ref` (the publisher's sample number)
+matches them.
+
+**Adding a sample source** is a source entry, its mapping (the samples as places), a `gis:near` facet, a melt facet that
+names its element columns (`columns`, `units`, `elements`, `skip`), and a line in `site_assays`. No Python.
+
 # Procedural first, models selectively
 
 The owner's principle (2026-12-22): "procedural versions, automated as much as possible, with selective AI/inference

@@ -172,6 +172,8 @@ budget: {level: null}      # a level of budgets.yaml when the facet spends
 An `api` executor calls out only through `services/` and only for what ingestion could not have
 fetched as a source (D142). An `infer` executor calls only `services/claude.py` (adapters `batch`
 and `session`, D161). Linking documents, places or records to sites is a facet, not a module of its own.
+A **stream** is one table that several facets fill under a shared column shape (`columns_from:`) and a `rule:union`:
+`discovery/site_links` (`links`) and `geochem/site_assays` (`assays`, FACETS.md "The assays stream").
 
 ### 3.5 Check
 

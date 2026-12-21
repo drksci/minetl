@@ -1,0 +1,31 @@
+# The grades of the occurrence database's resource estimates, joined to the site by its number. A recovered grade inside
+# the production memo is not read here (it needs the product vocabulary of the deferred mapping rule).
+id: occurrence_grade_assays
+group: geochem
+version: "1"
+title: Resource estimate grades of each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: members, table: registry/site_members}
+  - {name: records, source: au_qld_minocc_db, part: resources}
+  - {name: analytes, catalogue: ontology/analyte.yaml}
+  - {name: entries, catalogue: sources/au.yaml}
+executors:
+  - kind: rule
+    name: item_assays
+    params:
+      sites: sites
+      members: members
+      records: records
+      analytes: analytes
+      entries: entries
+      source_id: au_qld_minocc_db
+      record_name: resources
+      namespaces: [au_qld_minocc, au_qld_minocc_db]
+      key_column: SITE_NO
+      text_column: Commodity Grade
+      reference_column: REFERENCE
+      sample_kind: mine
+      method: resource estimate
+      units: {"%": "%", "G/T": g/t, "PPM": ppm, "G/M*3": g/m3, "KG/M*3": kg/m3}
+outputs: {table: assays, key: [site_id, assay_id], columns_from: assays}

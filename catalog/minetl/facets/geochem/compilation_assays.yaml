@@ -1,0 +1,41 @@
+# One row per element of each near sample. A negative number is the negative of the detection limit, the publisher's
+# convention for its geochemistry database (GA data dictionary 2007.03: "-1 for below 1 ppm"). Sums are no analyte.
+id: compilation_assays
+group: geochem
+version: "1"
+title: Assays of the national compilation near each site
+inputs:
+  - {name: pairs, facet: geochem/compilation_samples}
+  - {name: samples, source: au_ga_inorganic_geochem}
+  - {name: analytes, catalogue: ontology/analyte.yaml}
+  - {name: entries, catalogue: sources/au.yaml}
+depends_on: [geochem/compilation_samples]
+executors:
+  - kind: rule
+    name: melt_assays
+    params:
+      pairs: pairs
+      samples: samples
+      analytes: analytes
+      entries: entries
+      source_id: au_ga_inorganic_geochem
+      sample_id: FINALISED_GEOCHEMISTRY_ID
+      sample_ref: SAMPLENO
+      lat: LAT_GDA94
+      lon: LONG_GDA94
+      depth_from: TOP_DEPTH_M
+      depth_to: BASE_DEPTH_M
+      analysed_on: ANALYSIS_DATE_TIME
+      method_column: "{element}_METHOD"
+      negative_is_below_detection: true
+      columns:
+        - {pattern: "^(?P<element>[A-Z0-9_]+?)_(?P<unit>PPM|PPB|WEIGHT_PERCENT)$"}
+      units: {PPM: ppm, PPB: ppb, WEIGHT_PERCENT: "%"}
+      elements: {ARS: AS, LOI_TOTAL: LOI}
+      skip: [TOTAL, REST, MLOI, LREE, HREE, REE, REE_Y]
+      sample_kind:
+        - column: SAMPLE_TYPE
+          values: {borehole specimen: drill, drill chips/cuttings: drill, core: drill, quarter core: drill, half core: drill, core slice: drill, mine waste specimen: mine, mine site specimen: mine}
+        - column: MATERIAL_CLASS
+          values: {rock: rock, soil: soil, stream sediment: stream_sediment, catchment outlet sediment: stream_sediment, overbank sediment: stream_sediment, tailings: mine}
+outputs: {table: assays, key: [site_id, assay_id], columns_from: assays}

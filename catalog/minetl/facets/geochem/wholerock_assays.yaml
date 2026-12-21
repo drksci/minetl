@@ -1,0 +1,37 @@
+# Column names carry no unit: they are those of the data dictionary shipped with the file (GA 2007.03): oxides in weight
+# percent, elements in ppm, Au, Ir, Os, Pd, Pt, Rh and Ru in ppb. A negative number is the negative of the detection
+# limit ("Negative values indicate levels below detection limits e.g. -1 for below 1 ppm").
+id: wholerock_assays
+group: geochem
+version: "1"
+title: Assays of the whole-rock database near each site
+inputs:
+  - {name: pairs, facet: geochem/wholerock_samples}
+  - {name: samples, source: au_ga_ozchem}
+  - {name: analytes, catalogue: ontology/analyte.yaml}
+  - {name: entries, catalogue: sources/au.yaml}
+depends_on: [geochem/wholerock_samples]
+executors:
+  - kind: rule
+    name: melt_assays
+    params:
+      pairs: pairs
+      samples: samples
+      analytes: analytes
+      entries: entries
+      source_id: au_ga_ozchem
+      sample_id: uid
+      sample_ref: sampleno
+      lat: latitude
+      lon: longitude
+      negative_is_below_detection: true
+      columns:
+        - {pattern: "^(?P<element>SiO2|TiO2|Al2O3|Fe2O3tot|Fe2O3|FeO|MnO|MgO|CaO|Na2O|K2O|P2O5|H2Oplus|H2Omin|CO2|LOi)$", unit: "wt %"}
+        - {pattern: "^(?P<element>Au|Ir|Os|Pd|Pt|Rh|Ru)$", unit: ppb}
+        - {pattern: "^(?P<element>[A-Z][a-z]?)$", unit: ppm}
+      units: {"wt %": "%", ppb: ppb, ppm: ppm}
+      elements: {Fe2O3tot: FE2O3_TOTAL, H2Oplus: H2O_PLUS, H2Omin: H2O_MINUS, LOi: LOI}
+      sample_kind:
+        - column: analyttype
+          values: {whole-rock: rock, stream: stream_sediment}
+outputs: {table: assays, key: [site_id, assay_id], columns_from: assays}

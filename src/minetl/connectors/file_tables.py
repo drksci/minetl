@@ -85,7 +85,7 @@ def _table(columns: dict[str, list[Any]], lists: set[str]) -> pa.Table:
     return pa.Table.from_pydict(arrays)
 
 
-def csv_table(body: bytes, *, encoding: str = "utf-8-sig") -> pa.Table:
+def csv_table(body: bytes, *, encoding: str = "utf-8-sig", pad_short_rows: bool = False) -> pa.Table:
     reader = csv.reader(io.StringIO(body.decode(encoding)))
     try:
         header = next(reader)
@@ -97,6 +97,8 @@ def csv_table(body: bytes, *, encoding: str = "utf-8-sig") -> pa.Table:
     for row in reader:
         if not row:
             continue
+        if pad_short_rows and len(row) < len(header):
+            row = [*row, *[""] * (len(header) - len(row))]
         if len(row) != len(header):
             raise ChangedShapeError(f"a CSV row has {len(row)} cells, the header {len(header)}")
         for h, cell in zip(header, row, strict=True):

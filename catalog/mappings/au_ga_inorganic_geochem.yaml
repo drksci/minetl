@@ -1,0 +1,20 @@
+# Mapping, format 2: au_ga_inorganic_geochem. Geoscience Australia inorganic geochemistry, one row a sample analysis.
+# Each row is a sample, read as a place; it is no site record. Its element columns are not statements: the facets of
+# `catalog/minetl/facets/geochem/` turn them into assay rows (docs/minetl/FACETS.md "The assays stream"). Columns not
+# named stay in source/ only.
+format: 2
+product: au_ga_inorganic_geochem
+mapping_version: 1
+jurisdiction: au
+defaults: {lang: en, confidence: 1.0, crs: "EPSG:4283", null_values: ["", " "]}
+tables:
+  data:
+    disposition: map
+    row:
+      kind: place
+      key: [FINALISED_GEOCHEMISTRY_ID]
+      place_kind: SAMPLE_SITE
+    columns:
+      FINALISED_GEOCHEMISTRY_ID: {key: native_id}
+      SAMPLENO: {map: sample_number}
+      geometry_wkb: {map: place_geometry, geometry: true, represents: POINT}

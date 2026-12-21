@@ -1,0 +1,25 @@
+# The whole-rock database samples within 500 m of each site, the 10 nearest (a sample has no site of its own; its distance is kept).
+id: wholerock_samples
+group: geochem
+version: "1"
+title: Whole-rock database samples near each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: samples, source: au_ga_ozchem}
+executors:
+  - kind: gis
+    name: near
+    params:
+      subject: sites
+      target: samples
+      subject_id: site_id
+      target_id: uid
+      target_lon: longitude
+      target_lat: latitude
+      k: 10
+      max_km: 0.5
+      columns: {subject_id: site_id, target_id: sample_id, target_name: sample_name, target_class: sample_class}
+outputs:
+  table: samples
+  key: [site_id, sample_id]
+  columns: {site_id: string, rank: int, sample_id: string, sample_name: string, sample_class: string, distance_km: float, bearing_deg: float, bearing: string, edition: string}

@@ -23,5 +23,8 @@ terms:
   PROGRAM_SITE:
     label: Program site
     description: A remediation program's site (QLD Abandoned Mines program)
+  SAMPLE_SITE:
+    label: Sample site
+    description: The place a geochemical sample was taken
   OTHER:
     label: Other
