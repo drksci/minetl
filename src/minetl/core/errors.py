@@ -49,3 +49,16 @@ class GateRefusedError(MinetlError):
 
 class EditionError(MinetlError):
     """An edition cannot be built or published as given (a path outside its table's folder, an unknown dataset)."""
+
+
+class HeldError(MinetlError):
+    """Work stopped before or during a run because a budget, a licence or an approval does not allow it. The request
+    ends `held` with this reason and waits for a person; it is never retried by itself."""
+
+    def __init__(self, message: str, *, reason: str = "budget") -> None:
+        super().__init__(message)
+        self.reason = reason
+
+
+class NotAcceptableError(MinetlError):
+    """No rendition of an artifact matches what the caller accepts (HTTP 406)."""

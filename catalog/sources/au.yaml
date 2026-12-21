@@ -591,4 +591,171 @@ au_qld_abandonedmines:
   licence_statement: "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)"
   licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
   licence_checked: 2026-12-14
+
+
+# -- Document catalogues (metadata only; the bytes are fetched on request, ARCHITECTURE section 13). Connector `ckan`; the mapping
+# -- is catalog/mappings/<mapping or id>.yaml and the type and file-role rules are catalog/minetl/rules/document_type.yaml.
+au_qld_gsq_reports:
+  title: GSQ Open Data Portal company and survey reports (QDEX)
+  publisher: Geological Survey of Queensland, Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 40
+  stream: documents
+  kind: ckan
+  url: https://geoscience.data.qld.gov.au
+  options:
+    q: "*:*"
+    fq: "type:report"
+    fields: &gsq_fields
+      record:
+        native_id: [name]
+        title: [title]
+        notes: [notes]
+        record_type: [type]            # a fact for the document-type rules
+        publisher_type: [georesource_report_type]
+        owner: [owner, author, maintainer]
+        permits: {key: resource_authority_permit, split: ","}
+        commodities: {key: commodity, split_list: tail}      # a list of vocabulary URIs: the last segment of each
+        start_date: [dataset_start_date]
+        end_date: [dataset_completion_date]
+        open_file_date: [open_file_date]
+        modified_at: [metadata_modified]
+        licence: [license_title, license_id]
+        licence_url: [license_url]
+        is_open: [isopen]
+        footprint: [spatial]           # GeoJSON text, reduced to a bounding box
+        landing: "{base}/data/dataset/{id}"
+      file:
+        file_id: [id]
+        name: [name, "resource:description"]
+        format: [format, "resource:format"]
+        size: ["resource:size"]        # "1.47 MB"
+        urls: [download_url, url]      # fetch candidates in order: the publisher's portal link, then the raw object URL
+  native_id: name
+  cadence: weekly
+  licence: CC-BY
+  licence_url: http://www.opendefinition.org/licenses/cc-by
+  attribution: "Geological Survey of Queensland, Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development"
+  redistribute: true      # the catalogue; the gate narrows per file by the record's own `isopen`
+  licence_evidence: confirmed
+  licence_statement: "Each package record carries license_id cc-by and isopen true (package_show, read 2026-12-22); access_rights open."
+  licence_statement_url: https://geoscience.data.qld.gov.au/api/3/action/package_show?id=cr015690
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+  note: "107,791 reports (2026-12-22). File bytes (company report scans and OCR text, 54 to 194 GB) are on request only (docs/research/irvinebank-source-yield.md)."
+au_qld_gsq_maps:
+  title: GSQ map collections (mine maps, geological and soil maps)
+  publisher: Geological Survey of Queensland, Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  priority: 41
+  stream: documents
+  kind: ckan
+  url: https://geoscience.data.qld.gov.au
+  options:
+    q: "*:*"
+    fq: "type:map-collection"
+    fields: *gsq_fields
+  native_id: name
+  cadence: weekly
+  licence: CC-BY
+  licence_url: http://www.opendefinition.org/licenses/cc-by
+  attribution: "Geological Survey of Queensland, Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "Map-collection records on the GSQ portal carry the same license_id cc-by and access_rights open as reports (read 2026-12-22)."
+  licence_statement_url: https://geoscience.data.qld.gov.au/api/3/action/package_search?fq=type:map-collection&rows=1
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+  note: "10,958 map collections, mean 35 MB a file: bytes on request only, link-first (D160)."
+au_qld_data_portal_mines:
+  title: data.qld.gov.au datasets and documents about mines (mine plans, abandoned mines, leases, accidents)
+  publisher: Queensland Government
+  country: AU
+  admin1: AU-QLD
+  priority: 42
+  stream: documents
+  kind: ckan
+  url: https://www.data.qld.gov.au
+  options:
+    q: "mine OR mining OR \"mineral lease\" OR \"mine plan\""
+    fields: &portal_fields
+      record:
+        native_id: [name]
+        title: [title]
+        notes: [notes]
+        record_type: [type]
+        owner: [author, maintainer]
+        start_date: [metadata_created]
+        modified_at: [metadata_modified]
+        licence: [license_title, license_id]
+        licence_url: [license_url]
+        is_open: [isopen]
+        landing: "{base}/dataset/{name}"
+      file:
+        file_id: [id]
+        name: [name, description]
+        format: [format]
+        size: [size]
+        urls: [url]
+  native_id: name
+  cadence: weekly
+  licence: CC-BY-4.0 (per dataset)
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "State of Queensland, per dataset"
+  redistribute: true      # narrowed per file by the record's `isopen`
+  licence_evidence: inferred
+  licence_statement: "data.qld.gov.au records carry license_id and isopen per dataset; the gate reads isopen per file."
+  licence_statement_url: https://www.data.qld.gov.au/api/3/action/package_show?id=ds000004
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+  note: "QSpatial datasets about mines are listed here as well (the portal indexes them); the QSpatial catalogue site itself is not read."
+au_qld_qsa_catalogue:
+  title: Queensland State Archives datasets on data.qld.gov.au (mineral leases 1871 to 1940 and others)
+  publisher: Queensland State Archives
+  country: AU
+  admin1: AU-QLD
+  priority: 43
+  stream: documents
+  kind: ckan
+  url: https://www.data.qld.gov.au
+  options:
+    q: "*:*"
+    fq: "organization:queensland-state-archives"
+    fields: *portal_fields
+  native_id: name
+  cadence: monthly
+  licence: CC-BY-4.0 (per dataset)
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "Queensland State Archives"
+  redistribute: true
+  licence_evidence: inferred
+  licence_statement: "Per-dataset license_id and isopen on data.qld.gov.au; the images behind archivessearch.qld.gov.au are not fetched (that host answers 403 and its robots.txt was not readable)."
+  licence_statement_url: https://www.data.qld.gov.au/organization/queensland-state-archives
+  licence_checked: 2026-12-22
+  licence_conditions: [attribution]
+au_qld_slq_catalogue:
+  title: State Library of Queensland datasets on data.qld.gov.au (mining accidents 1882 to 1945 and others)
+  publisher: State Library of Queensland
+  country: AU
+  admin1: AU-QLD
+  priority: 44
+  stream: documents
+  kind: ckan
+  url: https://www.data.qld.gov.au
+  options:
+    q: "*:*"
+    fq: "organization:state-library-queensland"
+    fields: *portal_fields
+  native_id: name
+  cadence: monthly
+  licence: CC-BY-4.0 (per dataset)
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "State Library of Queensland"
+  redistribute: true
+  licence_evidence: inferred
+  licence_statement: "Per-dataset license_id and isopen on data.qld.gov.au; the SLQ catalogue search (onesearch.slq.qld.gov.au) is disallowed by robots.txt and is not read."
+  licence_statement_url: https://www.data.qld.gov.au/organization/state-library-queensland
+  licence_checked: 2026-12-22
   licence_conditions: [attribution]

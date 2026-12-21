@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
@@ -44,6 +44,9 @@ class FakeArcgis:
 
     # -- the port ---------------------------------------------------------------------------------------------------
 
+    def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> HttpResponse:
+        raise AssertionError("FakeArcgis takes no POST")
+
     def get(
         self,
         url: str,
@@ -51,6 +54,8 @@ class FakeArcgis:
         *,
         validators: Validators | None = None,
         retries: int | None = None,
+        max_bytes: int | None = None,
+        alternates: Sequence[str] = (),
     ) -> HttpResponse:
         params = dict(params or {})
         if url.rstrip("/").endswith("/query"):

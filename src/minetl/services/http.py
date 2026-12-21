@@ -19,6 +19,7 @@ The User-Agent names the project and its repository, nothing personal.
 from __future__ import annotations
 
 import email.utils
+import hashlib
 import http.client
 import random
 import ssl
@@ -28,13 +29,16 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager
 from typing import Any, Protocol, cast
 
 from minetl import __version__
 from minetl.core.errors import RefusedError, TransientError, UpstreamError
-from minetl.core.http import HostStats, HttpResponse, Validators
+from minetl.core.http import FetchConfig, HostStats, HttpResponse, Validators
+from minetl.core.objects import ObjectStore
+from minetl.core.paths import staged_path
+from minetl.core.telemetry import emit, span
 
 USER_AGENT = f"minetl/{__version__} (+https://github.com/drksci/minetl)"
 TRANSIENT_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524})
@@ -51,7 +55,7 @@ class _Reply(Protocol):
     status: int
     headers: Any
 
-    def read(self) -> bytes: ...
+    def read(self, amt: int = -1, /) -> bytes: ...
 
 
 Opener = Callable[[urllib.request.Request, float], AbstractContextManager[_Reply]]
@@ -98,6 +102,14 @@ def _urlopen(req: urllib.request.Request, timeout: float) -> AbstractContextMana
     return cast("AbstractContextManager[_Reply]", urllib.request.urlopen(req, timeout=timeout))
 
 
+class BrowserFetcher(Protocol):
+    """Ladder rung three: a real headless browser fetches the URL and lets the site's own check run. Contract: the
+    file's bytes, or `RefusedError`; never solves a CAPTCHA, logs in or takes credentials. Adapter:
+    `services/browser.py`."""
+
+    def fetch(self, url: str, *, max_bytes: int) -> bytes: ...
+
+
 class Client:
     """Implements `connectors.ports.HttpClient`."""
 
@@ -115,7 +127,13 @@ class Client:
         rand: Callable[[], float] = random.random,
         opener: Opener = _urlopen,
         log: Callable[[str], None] | None = None,
+        config: FetchConfig | None = None,
+        browser: BrowserFetcher | None = None,
+        pinned: ObjectStore | None = None,
     ) -> None:
+        self.config = config or FetchConfig()
+        self._configured = config is not None
+        self._browser, self._pinned = browser, pinned
         self.retries, self.backoff, self.max_backoff = retries, backoff, max_backoff
         self.retry_after_cap, self.timeout, self.pause = retry_after_cap, timeout, pause
         self._sleep, self._clock, self._rand, self._opener = sleep, clock, rand, opener
@@ -146,6 +164,12 @@ class Client:
         with self._guard:
             return self._locks.setdefault(host, threading.Lock())
 
+    def interval(self, host: str) -> float:
+        """The pause before a request to `host`: from fetch.yaml when configured, else the constructor's `pause`."""
+        if not self._configured:
+            return self.pause
+        return self.config.host_interval_s.get(host, self.config.default_interval_s)
+
     def get(
         self,
         url: str,
@@ -153,11 +177,105 @@ class Client:
         *,
         validators: Validators | None = None,
         retries: int | None = None,
+        max_bytes: int | None = None,
+        alternates: Sequence[str] = (),
+    ) -> HttpResponse:
+        """One GET, through the access ladder of D83 when the server refuses it (401, 403, 451, a bot challenge):
+        rung two
+        tries `alternates` (other official URLs of the same file), rung three the headless `browser`, rung four a copy
+        staged in `minetl-ops/staged/` by the SHA-256 of the URL. The rung that answered is in the `x-minetl-rung`
+        header, the URL in `x-minetl-url`, earlier refusals in `x-minetl-ladder`. A body over `max_bytes` is 413.
+        Never solves a CAPTCHA, logs in or takes credentials."""
+        log: list[str] = []
+        try:
+            reply = self._attempt("GET", url, None, params, validators, retries, max_bytes)
+            return self._tag(reply, "plain", url, log)
+        except RefusedError as exc:
+            log.append(f"plain: {exc}")
+        for rung in self.config.ladder:
+            if rung == "alternate_url":
+                for alt in alternates:
+                    try:
+                        return self._tag(
+                            self._attempt("GET", alt, None, None, None, retries, max_bytes), rung, alt, log
+                        )
+                    except RefusedError as exc:
+                        log.append(f"alternate_url: {exc}")
+            elif rung == "browser":
+                if self._browser is None:
+                    log.append("browser: not available")
+                    continue
+                try:
+                    with span("fetch browser", **{"minetl.rung": "browser"}):
+                        body = self._browser.fetch(url, max_bytes=max_bytes or self.config.max_bytes)
+                    return self._tag(HttpResponse(200, {}, body), rung, url, log)
+                except RefusedError as exc:
+                    log.append(f"browser: {exc}")
+            elif rung == "pinned":
+                kept = self._pinned.get(staged_path(hashlib.sha256(url.encode()).hexdigest())) if self._pinned else None
+                if kept is None:
+                    log.append("pinned: none staged")
+                    continue
+                return self._tag(HttpResponse(200, {}, kept), rung, url, log)
+        raise RefusedError(f"{url}: no rung of the ladder gave the file. " + "; ".join(log))
+
+    @staticmethod
+    def _tag(reply: HttpResponse, rung: str, url: str, log: list[str]) -> HttpResponse:
+        extra = {"x-minetl-rung": rung, "x-minetl-url": url, "x-minetl-ladder": " | ".join(log)}
+        return HttpResponse(reply.status, {**reply.headers, **extra}, reply.body)
+
+    def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> HttpResponse:
+        """One POST with the shared retries and pacing; a 4xx other than a refusal is an `UpstreamError` for
+        the caller."""
+        return self._attempt("POST", url, (body, dict(headers)), None, None, None, None)
+
+    def _attempt(
+        self,
+        method: str,
+        url: str,
+        data: tuple[bytes, dict[str, str]] | None,
+        params: Mapping[str, str | int] | None,
+        validators: Validators | None,
+        retries: int | None,
+        max_bytes: int | None,
+    ) -> HttpResponse:
+        """One request with retries. Every call is a span with `http.*` attributes and records `http.request` and
+        `http.bytes` usage against the current scope, a refused call too."""
+        host = urllib.parse.urlsplit(url).netloc
+        response: HttpResponse | None = None
+        try:
+            with span(
+                f"HTTP {method}",
+                **{"http.request.method": method, "server.address": host, "url.full": url.split("?")[0]},
+            ) as s:
+                response = self._get(url, params, validators, retries, max_bytes, method, data)
+                s.set_attribute("http.response.status_code", response.status)
+                s.set_attribute("http.response.body.size", len(response.body))
+        finally:
+            emit("http.request", 1, "request", host=host)
+            if response is not None:
+                emit("http.bytes", len(response.body), "byte", host=host)
+        assert response is not None  # set unless `_get` raised
+        if "x-amzn-waf-action" in response.headers:
+            raise RefusedError(f"{host} answered with a bot challenge (HTTP {response.status}); not attempted further")
+        return response
+
+    def _get(
+        self,
+        url: str,
+        params: Mapping[str, str | int] | None,
+        validators: Validators | None,
+        retries: int | None,
+        max_bytes: int | None,
+        method: str = "GET",
+        data: tuple[bytes, dict[str, str]] | None = None,
     ) -> HttpResponse:
         if params:
             url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}"
         host = urllib.parse.urlsplit(url).netloc
         headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
+        if data is not None:
+            headers.update(data[1])
         if validators and validators.etag:
             headers["If-None-Match"] = validators.etag
         if validators and validators.last_modified:
@@ -167,17 +285,25 @@ class Client:
             retry_after: float | None = None
             failure: BaseException
             with self._host_lock(host):
-                wait = self._last.get(host, -1e18) + self.pause - self._clock()
+                wait = self._last.get(host, -1e18) + self.interval(host) - self._clock()
                 if wait > 0:
                     self._sleep(wait)
                 try:
-                    with self._opener(urllib.request.Request(url, headers=headers), self.timeout) as reply:
-                        body = reply.read()
+                    with self._opener(
+                        urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method),
+                        self.timeout,
+                    ) as reply:
+                        body = reply.read() if max_bytes is None else reply.read(max_bytes + 1)
+                        if max_bytes is not None and len(body) > max_bytes:
+                            raise _TooLarge(f"body is over {max_bytes} bytes ({host})")
                         status = reply.status
                         reply_headers = {k.lower(): v for k, v in cast("dict[str, str]", dict(reply.headers)).items()}
                     self._count(host, "requests")
                     self._count(host, "bytes", len(body))
                     return HttpResponse(status, reply_headers, body)
+                except _TooLarge as exc:
+                    self._count(host, "requests")
+                    raise UpstreamError(str(exc), status=413) from None
                 except urllib.error.HTTPError as exc:
                     self._count(host, "requests")
                     if exc.code == 304 and validators:
@@ -198,6 +324,10 @@ class Client:
             self._log(f"  retry {attempt + 1}/{tries - 1} after {_describe(failure)}, in {wait_s:.0f}s")
             self._sleep(wait_s)
         raise AssertionError("unreachable")
+
+
+class _TooLarge(Exception):
+    """A response body past the caller's cap; never retried."""
 
 
 def _typed(failure: BaseException, host: str, transient: bool) -> Exception:

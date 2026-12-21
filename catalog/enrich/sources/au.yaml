@@ -3,41 +3,6 @@
 # maps = the cartographic stream (docs/minetl/ARCHITECTURE.md section 4.1): map sheet indexes, field and district boundaries, historic parish maps.
 # verified: true only after a plain request succeeded on 2026-12-21. link_only: true = terms forbid copying.
 
-au_qld_qdex_reports:
-  title: QDEX reports (Queensland Digital Exploration Reports)
-  publisher: Geological Survey of Queensland
-  country: AU
-  admin1: AU-QLD
-  url: "https://geoscience.data.qld.gov.au/"
-  kind: html
-  licence: unknown
-  redistribute: unclear
-  cadence: continuous
-  language: en
-  role: enrichment
-  stream: documents
-  status: planned
-  verified: false
-  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
-  note: Mining and exploration reports with plans Procedural extraction notes in docs/research/qld-procedural-extraction.md.
-au_qld_data_portal:
-  title: Queensland Government open data portal
-  publisher: Queensland Government
-  country: AU
-  admin1: AU-QLD
-  url: "https://www.data.qld.gov.au/"
-  kind: api
-  licence: CC-BY-4.0 (typical for the portal; per dataset)
-  licence_url: "https://creativecommons.org/licenses/by/4.0/"
-  redistribute: unclear
-  cadence: continuous
-  language: en
-  role: enrichment
-  stream: tenure
-  status: planned
-  verified: true
-  verified_on: 2026-12-21
-  note: "CKAN API; tenure, heritage and imagery programme records."
 au_qld_spatial_catalogue:
   title: Queensland Spatial Catalogue (QSpatial)
   publisher: Queensland Government
@@ -55,23 +20,6 @@ au_qld_spatial_catalogue:
   verified: false
   verify_note: plain request returned HTTP 302; not retried through the D83 ladder
   note: "Historical aerial photography index, state DEM and lidar. Redirected (302) on a plain request."
-au_qld_state_archives:
-  title: Queensland State Archives
-  publisher: Queensland State Archives
-  country: AU
-  admin1: AU-QLD
-  url: "https://www.archives.qld.gov.au/"
-  kind: html
-  licence: unknown
-  redistribute: unclear
-  cadence: irregular
-  language: en
-  role: enrichment
-  stream: plans
-  status: planned
-  verified: true
-  verified_on: 2026-12-21
-  note: "Mines Department files, mine plans and inspector reports; catalogue searchable."
 au_qld_heritage_register:
   title: Queensland Heritage Register
   publisher: "Department of Environment, Science and Innovation"

@@ -232,6 +232,17 @@ computed once; a threshold before every expensive step; no edition when nothing 
 when nothing a reader sees changed. Research that costs money runs by target and budget, never for
 every site.
 
+### 9.1 What is not fetched upfront is a request
+
+One principle: the scheduled run fetches only what its criteria name (catalogues and facts for every site; bytes and research
+for named targets). Everything else is reachable only as a **request** that runs the same handler the schedule uses, so the
+bytes, the record, the price and the provenance are identical either way ([PLATFORM.md](PLATFORM.md) 3.6; DELIVERY section 9).
+Documents are the first user: catalogues are `ckan` sources (metadata only), classification and linking are facets over YAML
+rules, and `document.fetch` persists a file content-addressed (`originals/<product>/<sha256>.<ext>` with a `.prov.json`,
+or under `private/` in the ops bucket when the gate withholds it), then serves it from the store. Access to a refusing host
+climbs the ladder of D83 inside the one HTTP client. Cost and usage are metered through `core.telemetry.emit` into one
+append-only ledger priced only from `catalog/minetl/prices.yaml` (PLATFORM 3.9); the ledger is private, a result carries only its own summary.
+
 ## 10. Engineering standards (D147, D154)
 
 Typed code with Pydantic at the boundaries; `ruff` and `pyright` clean; explicit errors; pure

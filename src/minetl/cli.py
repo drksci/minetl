@@ -123,3 +123,151 @@ def harmonise_features_command(
     for r in run_features(out, catalog, sources):
         links = ", ".join(f"{k}={n}" for k, n in sorted(r.links.items())) or "none"
         typer.echo(f"{r.source_id}: rows={r.rows} links[{links}] drift={sum(r.drift.values())} wrote={r.written}")
+
+# -- ingest, fetch, requests, ledger (PLATFORM 4: no command per source or dataset)
+# ------------------------------------------
+
+request_app = typer.Typer(help="The generic async request mechanism.", no_args_is_help=True)
+app.add_typer(request_app, name="request")
+
+RootOpt = Annotated[Path, typer.Option(help="Local root: blobs/ (the stores) and the page cache go under it.")]
+CatalogOpt = Annotated[Path, typer.Option(help="The catalogue folder.")]
+
+
+def _wired(root: Path, catalog: Path):
+    from minetl.jobs.wiring import default_browser, wire
+
+    return wire(root=root, catalog=catalog, browser=default_browser(Path.cwd()))
+
+
+def _echo_request(request: object) -> None:
+    from minetl.requests.model import Request
+
+    assert isinstance(request, Request)
+    typer.echo(
+        f"{request.urn} {request.state.value} kind={request.spec.kind} results={len(request.results)} "
+        f"calls={request.usage.calls} bytes={request.usage.bytes} cost={request.usage.cost_usd} "
+        f"marginal={request.usage.marginal_cost_usd} cache={request.usage.cache} trace={request.trace_id}"
+        + (f" error={request.error_code}: {request.error}" if request.error_code else "")
+    )
+
+
+@app.command("ingest")
+def ingest_source(
+    source_id: Annotated[str, typer.Argument(help="A catalogue source id whose kind decodes to tables (`ckan`).")],
+    root: RootOpt = Path(".minetl"),
+    catalog: CatalogOpt = Path("catalog"),
+    sites_file: Annotated[Path | None, typer.Option(help="Scope to these sites: a title query per name.")] = None,
+    bbox: Annotated[
+        list[str] | None, typer.Option(help="Scope also to footprints meeting lon0,lat0,lon1,lat1.")
+    ] = None,
+) -> None:
+    """Ingest a source's tables (metadata only). Scoped runs upsert, so a narrow run and the full harvest share one
+    table."""
+    from minetl.jobs.ingest import run_ingest
+
+    typer.echo(
+        run_ingest(root=root, catalog=catalog, source_id=source_id, sites_file=sites_file, bbox=bbox).model_dump_json()
+    )
+
+
+@app.command("fetch")
+def fetch(
+    target: Annotated[str, typer.Argument(help="A document URN (a file, or a record: all its files) or a site URN.")],
+    param: Annotated[
+        list[str] | None, typer.Option(help="key=value, JSON allowed: levels, roles, max_documents.")
+    ] = None,
+    root: RootOpt = Path(".minetl"),
+    catalog: CatalogOpt = Path("catalog"),
+) -> None:
+    """Fetch bytes if not stored, persist them content-addressed and print the request. Later calls read the store."""
+    from minetl.core.ids import Urn
+    from minetl.jobs.wiring import load_params
+    from minetl.requests.model import RequestSpec
+
+    wired = _wired(root, catalog)
+    spec = RequestSpec(kind="document.fetch", targets=(Urn.parse(target),), params=load_params(param or []))
+    _echo_request(wired.engine.wait(wired.engine.submit(spec).request.urn))
+
+
+@request_app.command("submit")
+def request_submit(
+    kind: str,
+    targets: Annotated[list[str], typer.Argument(help="Target URNs.")],
+    param: Annotated[list[str] | None, typer.Option(help="key=value (JSON allowed) or key=@file.yaml.")] = None,
+    budget: Annotated[
+        float | None, typer.Option(help="Budget in USD; the request is held if the estimate is over it.")
+    ] = None,
+    dry_run: Annotated[bool, typer.Option(help="Estimate only; store nothing.")] = False,
+    requested_by: Annotated[str, typer.Option()] = "owner",
+    root: RootOpt = Path(".minetl"),
+    catalog: CatalogOpt = Path("catalog"),
+) -> None:
+    from minetl.core.ids import Urn
+    from minetl.jobs.wiring import load_params
+    from minetl.requests.model import RequestSpec
+
+    wired = _wired(root, catalog)
+    spec = RequestSpec(
+        kind=kind,
+        targets=tuple(Urn.parse(t) for t in targets),
+        params=load_params(param or []),
+        budget_usd=budget,
+        requested_by=requested_by,
+    )
+    submission = wired.engine.submit(spec, dry_run=dry_run)
+    est = submission.estimate
+    typer.echo(
+        f"{'(dry run) ' if dry_run else ''}{'created' if submission.created else 'existing'}"
+        + (f" estimate={est.usd} latency={est.latency} known={est.known} {est.note}" if est else "")
+    )
+    _echo_request(submission.request)
+
+
+@request_app.command("status")
+def request_status(urn: str, root: RootOpt = Path(".minetl"), catalog: CatalogOpt = Path("catalog")) -> None:
+    from minetl.core.ids import Urn
+
+    request = _wired(root, catalog).engine.get(Urn.parse(urn))
+    if request is None:
+        typer.echo("not found")
+        raise typer.Exit(1)
+    _echo_request(request)
+
+
+@request_app.command("wait")
+def request_wait(urn: str, root: RootOpt = Path(".minetl"), catalog: CatalogOpt = Path("catalog")) -> None:
+    """Run the local executor until the request ends (or is held)."""
+    from minetl.core.ids import Urn
+
+    _echo_request(_wired(root, catalog).engine.wait(Urn.parse(urn)))
+
+
+@request_app.command("run")
+def request_run(root: RootOpt = Path(".minetl"), catalog: CatalogOpt = Path("catalog")) -> None:
+    """Run every queued request once (what the scheduled Job does), then write the `requests` index."""
+    from minetl.requests.index import write_index
+
+    wired = _wired(root, catalog)
+    for request in wired.engine.run_pending():
+        _echo_request(request)
+    typer.echo(f"index rows: {write_index(wired.buckets['ops'], wired.engine.store.all())}")
+
+
+@app.command("ledger")
+def ledger_rollup(
+    by: Annotated[
+        str, typer.Option(help="request, artifact, site, source, handler, facet, consumer, edition, day or meter.")
+    ] = "meter",
+    root: RootOpt = Path(".minetl"),
+) -> None:
+    """Roll the usage ledger up (DuckDB). Aggregates only."""
+    from minetl.jobs.wiring import local_buckets
+    from minetl.usage.ledger import read_ledger
+    from minetl.usage.rollup import rollup
+
+    for row in rollup(read_ledger(local_buckets(root)["ops"]), by):
+        typer.echo(
+            f"{row['group']}\t{row['meter']}\tqty={row['quantity']:.0f} {row['unit']}\t"
+            f"events={row['events']}\tcost={row['cost']}\tunpriced={row['unpriced']}"
+        )

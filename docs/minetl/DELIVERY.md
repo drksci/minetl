@@ -291,6 +291,17 @@ Per consumer: requests a minute, and a monthly on-demand budget in `catalog/mine
 figure. No anonymous requests. A human in the consumer's interface confirms any request whose
 estimate is not zero; that rule is the consumer's to enforce and the budget is minetl's.
 
+**The data service surface** (OD1; spec only until DL1 builds the Worker). `POST /requests` answers `202` with
+`Location: /requests/<id>` (AIP-151; `Prefer: respond-async`, or `Prefer: wait=<s>` to wait); a dry run (`?dry_run=true`) returns the estimate
+and stores nothing; a repeat of the same request returns the existing record (the hash is the key). `GET /requests/<id>`
+polls; `GET /requests/<id>/events` streams the same state as server-sent events; a request may carry a `callback` that is
+sent HMAC-SHA256-signed (`X-Minetl-Signature`) through the same HTTP client. `GET /documents/<urn>` answers `200` with the
+stored bytes, or `303` to a rendition, or `202` with the request that will fetch it; `Accept` or `?format=` picks the
+rendition (`text/plain`, `text/markdown`, `application/json` for documents; JSON, CSV, Parquet for tables), `406` names what
+exists, and available renditions are linked. Responses carry `traceparent`, `Server-Timing` and `X-Minetl-Cost` (this
+request's cost, `0` for a cached one). The published `requests` index (`index/requests.parquet`) lists requests per target
+URN and never names a consumer. The ledger behind the cost is private.
+
 **What stays with the consumer.** Ranking for one person's criteria, an itinerary, a comparison
 narrative, an answer that combines sites. That is synthesis over published values and is cached by
 the consumer.

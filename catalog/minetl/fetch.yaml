@@ -2,3 +2,14 @@
 # ladder is a pinned copy in the staging store, by SHA-256 (`options.staged` in a source entry).
 # Where pinned copies captured before minetl existed are read from, once, to be staged. Read-only; never written.
 evidence_bucket: drksci/ama-evidence
+# Politeness and caps for on-demand fetches (documents/fetch.py, D79, D83). One request at a time per host is the shared
+# client's rule; `host_interval_s` adds a gap on top for hosts that ask for more. A file over `max_bytes` is refused, not truncated.
+max_bytes: 268435456            # 256 MiB per file; bigger files are fetched by an owner-approved request with params.max_bytes
+max_files_per_document: 20
+default_interval_s: 1.0
+host_interval_s:
+  geoscience.data.qld.gov.au: 3.0
+  gsq-prod-ckan-horizon-public.s3.ap-southeast-2.amazonaws.com: 3.0
+# the access ladder (D83), in order, per host: plain; another official URL of the same file; a real headless browser (the
+# site's own check runs; never a CAPTCHA, a login or credentials); a pinned copy supplied by the owner.
+ladder: [plain, alternate_url, browser, pinned]

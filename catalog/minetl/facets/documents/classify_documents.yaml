@@ -1,0 +1,95 @@
+# Document type and file role by rule (D160: the publisher's code first, then title rules; 98% agreement on the exemplar
+# field). Terms are the `document_type` vocabulary (catalog/ontology/document_type.yaml). First matching rule wins and its
+# `basis` is stored per row. The rule shape is facets/rules.py's: `when` {fact: {equals|in|regex|not_regex|all_in: operand}}.
+id: classify_documents
+group: documents
+version: "1"
+subject: document
+inputs:
+  - {name: documents, table: documents, per_source: true}    # the source's `documents` and `document_files` tables
+  - {name: files, table: document_files, per_source: true}
+executors:
+  - kind: rule
+    name: classify
+    params:
+      document_type:
+        default: OTHER
+        default_basis: default
+        rules:
+        - when:
+            record_type: {equals: report}
+          then: COMPANY_REPORT
+          basis: publisher_code
+        - when:
+            record_type: {equals: map-collection}
+            title: {regex: \b(plan|plans|section|sections|workings)\b}
+          then: PLAN
+          basis: title_rule
+        - when:
+            record_type: {equals: map-collection}
+          then: MAP
+          basis: title_rule
+        - when:
+            record_type:
+              in: [seismic, gravity, magnetic, radiometric, geochemistry, electromagnetic, electrical, spectral, magnetotelluric, gravity-gradiometry, borehole, survey, dataset]
+          then: DATASET
+          basis: publisher_code
+        - when:
+            title: {regex: \b(plan|plans|mine plan|workings)\b, not_regex: \b(dataset|data set|database|register|index)\b}
+          then: PLAN
+          basis: title_rule
+        - when:
+            title: {regex: \b(geological survey|bulletin|memoir|geology of)\b}
+          then: SURVEY_PUBLICATION
+          basis: title_rule
+        - when:
+            formats:
+              all_in: [csv, xlsx, xls, json, geojson, gpkg, shp, zip, kml, wms, wfs, arcgis geoservices rest api]
+          then: DATASET
+          basis: resource_rule
+        - when:
+            title: {regex: \b(dataset|data set|database|register|index|list of)\b}
+          then: DATASET
+          basis: title_rule
+        - when:
+            title: {regex: \b(map|maps|mapping|atlas)\b}
+          then: MAP
+          basis: title_rule
+        - when:
+            title: {regex: \b(report|annual|relinquishment|exploration|investigation|review)\b}
+          then: GOVERNMENT_REPORT
+          basis: title_rule
+      file_role:
+        default: other
+        default_basis: default
+        rules:
+        - when:
+            format:
+              in: [csv, xlsx, xls, json, geojson, gpkg, shp, kml, zip]
+          then: data
+          basis: format
+        - when:
+            name: {regex: \bocr\b|searchable|full text}
+          then: ocr_text
+          basis: name_rule
+        - when:
+            name: {regex: \b(plan|plans|map|maps|section|plate|plates)\b}
+          then: plan
+          basis: name_rule
+        - when:
+            name: {regex: '\b(figure|fig\.?|diagram|photo|photograph|image)\b'}
+          then: figure
+          basis: name_rule
+        - when:
+            name: {regex: \b(appendix|appendices|annexure|attachment)\b}
+          then: appendix
+          basis: name_rule
+        - when:
+            name: {regex: \b(body of report|report|text|summary|abstract)\b}
+          then: text
+          basis: name_rule
+outputs:
+  table: document_class
+  key: [urn]
+  columns: {level: string, term: string, basis: string}
+budget: {level: null}

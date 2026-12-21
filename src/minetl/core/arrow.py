@@ -15,9 +15,25 @@ def read_parquet(path: Path | pa.BufferReader) -> pa.Table:
     return pq.read_table(path)
 
 
+def read_parquet_bytes(data: bytes, schema: pa.Schema | None = None) -> pa.Table:
+    return pq.read_table(io.BytesIO(data), schema=schema)
+
+
+def parquet_bytes(table: pa.Table) -> bytes:
+    """A table as one Parquet file (zstd), for an object store."""
+    sink = io.BytesIO()
+    pq.write_table(table, sink, compression="zstd")
+    return sink.getvalue()
+
+
 def parquet_metadata(path: Path) -> dict[bytes, bytes]:
     """The key-value metadata of a Parquet file's Arrow schema."""
     return dict(pq.read_schema(path).metadata or {})
+
+
+def sort_by(table: pa.Table, columns: tuple[str, ...]) -> pa.Table:
+    """The rows ordered ascending by `columns`."""
+    return table.sort_by([(c, "ascending") for c in columns])
 
 
 def where_equal(table: pa.Table, column: str, value: str) -> pa.Table:

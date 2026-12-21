@@ -29,6 +29,8 @@ urn:minetl:<kind>:<id>[@<edition>]
 | `table` | `<dataset>/<path to the table>` | `urn:minetl:table:registry/sites`, `urn:minetl:table:sources/au/qld/minocc/harmonised` |
 | `edition` | `<date>.<n>`, n from 1 within the day | `urn:minetl:edition:2026-12-21.1` |
 | `facet` | `<group>/<facet id>` | `urn:minetl:facet:workings/workings-from-documents` |
+| `document` | `<source path>/<native id>[/<file id>]`, lowercased, runs of other characters become `-` | `urn:minetl:document:au/qld/gsq-reports/cr015690`, `urn:minetl:document:au/qld/gsq-reports/cr015690/geo-doc1-cr015690` |
+| `request` | the hash of kind, targets, params, handler version and input edition | `urn:minetl:request:422486e4be849e1e9678538556f1caa5` |
 | `vocabulary` | its id | `urn:minetl:vocabulary:site-status` |
 | `term` | `<vocabulary>/<code>` | `urn:minetl:term:site-status/abandoned` |
 | `run` | `<job>/<edition>` for the run that published that edition; otherwise `<job>/<yyyy-mm-dd>t<hhmmss>z`, the UTC start time | `urn:minetl:run:ingest/2026-12-21.1`, `urn:minetl:run:ingest/2026-12-21t181700z` |
