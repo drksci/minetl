@@ -231,12 +231,21 @@ def ontology(vocabs: list[dict]) -> dict:
             "period": bool(r.get("period")),
         })
     checks = [{"id": c["id"], "applies_to": c.get("applies_to"), "rule": c.get("rule"), "on_fail": plain(c.get("on_fail"))} for c in RULES.get("checks") or []]
-    rules = [{"id": r["id"], "kind": r.get("kind", "derivation"), "output": plain(r.get("output")), "inputs": plain(r.get("inputs") or []),
-              "reliability": r.get("reliability"), "rule": r.get("rule")} for r in (DERIV.get("rules") or []) + (RULES.get("rules") or [])]
+    # A rule may be registered in derivations.yaml and referenced again in model/rules.yaml: one entry, fields merged.
+    merged: dict[str, dict] = {}
+    for r in (DERIV.get("rules") or []) + (RULES.get("rules") or []):
+        cur = merged.setdefault(r["id"], {"id": r["id"], "kind": None, "output": None, "inputs": [], "reliability": None, "rule": None})
+        cur["kind"] = cur["kind"] or r.get("kind")
+        cur["output"] = cur["output"] or plain(r.get("output"))
+        cur["inputs"] = cur["inputs"] or plain(r.get("inputs") or [])
+        cur["reliability"] = cur["reliability"] if cur["reliability"] is not None else r.get("reliability")
+        cur["rule"] = cur["rule"] or r.get("rule") or r.get("note")
+    rules = [r | {"kind": r["kind"] or "derivation"} for r in merged.values()]
     return {
         "entities": entities,
         "relations": relations,
-        "vocabularies": [{k: v[k] for k in ("id", "urn_id", "label", "description", "version")} | {"terms": len(v["terms"])} for v in vocabs],
+        "vocabularies": [{k: v[k] for k in ("id", "urn_id", "label", "description", "version")}
+                         | {"terms": len(v["terms"]), "codes": [{"code": t["code"], "label": t["label"]} for t in v["terms"][:8]]} for v in vocabs],
         "checks": checks,
         "rules": rules,
         "provenance": PROVENANCE,
@@ -245,17 +254,21 @@ def ontology(vocabs: list[dict]) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------- tables
-def phys_columns(layer: str) -> list[dict]:
-    """The columns of a harmonised (silver) or registry (gold) table, from catalog/ontology/attributes.yaml."""
+POSITION_PART = {"lon": ("number", "longitude"), "lat": ("number", "latitude"), "coord_accuracy_m": ("number", "accuracy, m")}
+
+
+def phys_columns(layer: str, entity: str = "site") -> list[dict]:
+    """The columns of a harmonised (silver) or registry (gold) table of one entity, from catalog/ontology/attributes.yaml."""
     out = []
     for a in PHYS["attributes"]:
-        if layer not in (a.get("tables") or []):
+        if layer not in (a.get("tables") or []) or a.get("entity", "site") != entity:
             continue
         cols = a.get("columns") or [a["id"]]
         for c in cols:
+            typ, part = (POSITION_PART.get(c) or (a.get("type"), None)) if len(cols) > 1 else (a.get("type"), None)
             out.append({
-                "name": c, "attribute": a["id"], "entity": a.get("entity"), "label": a.get("label"),
-                "type": a.get("type"), "role": a.get("role", "attribute"),
+                "name": c, "attribute": a["id"], "entity": a.get("entity"), "label": f"{a.get('label')} ({part})" if part else a.get("label"),
+                "type": typ, "role": a.get("role", "attribute"),
                 "vocabulary": a.get("vocabulary"), "unit": plain(a.get("unit")),
                 "unknown_value": a.get("unknown_value"),
                 "companions": a.get("role", "attribute") == "attribute" and c == cols[0],
@@ -381,7 +394,7 @@ def main() -> None:
 
     sources_yaml = catalogue_sources()
 
-    silver_cols = {c["name"] for c in phys_columns("silver")}
+    silver_cols = {c["name"] for c in phys_columns("silver", "site")}
     tables, src_rows, manifest_sources = [], [], []
     checks_by_attr = checks_by_attribute()
 
@@ -393,7 +406,7 @@ def main() -> None:
 
     # Registry (front door), planned until slice 1 publishes.
     reg_cols = []
-    for c in phys_columns("gold"):
+    for c in phys_columns("gold", "site"):
         reg_cols.append(c | {"enum": enum_of(c["vocabulary"]), "checks": checks_by_attr.get(c["attribute"], []), "range": None,
                              "provenance": ["source", "derived", "inferred"] if c["companions"] else []})
     table_entry("registry/sites", "registry", "registry", "materialised", "planned", None, reg_cols, None, "Sites",
@@ -448,7 +461,7 @@ def main() -> None:
                     "The publisher's records exactly as served: every column kept, typed as the service gives it, plus the fetch's own bookkeeping columns (leading _).")
         ranges = {r["target"]: r["range"] for r in mrows if r["range"]}
         har_columns = []
-        for c in phys_columns("silver"):
+        for c in phys_columns("silver", "site"):
             if c["role"] == "attribute" and c["attribute"] not in mapped_targets and c["name"] not in mapped_targets and not c.get("vocabulary") and c["attribute"] not in {"country", "admin1", "position"}:
                 mapped = False
             else:
@@ -457,7 +470,14 @@ def main() -> None:
                                     "range": ranges.get(c["name"]) or ranges.get(c["attribute"]),
                                     "provenance": ["source", "derived", "inferred"] if c["companions"] else [], "mapped": mapped})
         table_entry(f"sources/{path}/harmonised", "sources", "harmonised", "materialised", status, sid, har_columns, har_rows, f"{overview['name']}: harmonised",
-                    "The same records expressed through the ontology: one row per source record, each value with its provenance, confidence and basis.")
+                    "The same records expressed through the ontology: one row per site record, each value with its provenance, confidence and basis.")
+        feat_dir = ROOT / "data" / "silver_features" / sid
+        if feat_dir.is_dir():
+            _, feat_rows = parquet_schema(f"{feat_dir}/*.parquet")
+            feat_columns = [c | {"enum": enum_of(c["vocabulary"]), "checks": checks_by_attr.get(c["attribute"], []), "range": ranges.get(c["name"]),
+                                 "provenance": ["source", "derived", "inferred"] if c["companions"] else [], "mapped": True} for c in phys_columns("silver", "feature")]
+            table_entry(f"sources/{path}/harmonised-features", "sources", "harmonised", "materialised", status, sid, feat_columns, feat_rows, f"{overview['name']}: harmonised features",
+                        "Workings and other mapped features of this source through the ontology, one row per feature record, linked to their site.")
 
         write(f"sources/{sid}.json", {
             "overview": overview,
@@ -468,7 +488,7 @@ def main() -> None:
             "crosswalks": crosswalks(sid),
             "rules": list({r["id"]: r for r in applying}.values()),
             "cel": [],  # no mapping uses CEL today; only catalog/models/scales.yaml does, and it is AMA's
-            "tables": [f"sources/{path}/source", f"sources/{path}/harmonised"],
+            "tables": [f"sources/{path}/source", f"sources/{path}/harmonised"] + ([f"sources/{path}/harmonised-features"] if (ROOT / "data" / "silver_features" / sid).is_dir() else []),
             "rows": {"raw": raw_rows, "harmonised": har_rows},
             "sample": sample,
         })

@@ -19,9 +19,9 @@ for (const width of [1280, 390]) {
   for (const [name, path] of Object.entries(PAGES)) {
     if (only.length && !only.includes(name)) continue
     const res = await page.goto(base + path, { waitUntil: 'networkidle' })
-    await page.waitForTimeout(name === 'ontology' ? 1500 : 300)
-    const file = new URL(`${name}-${width}.png`, out)
-    await page.screenshot({ path: file.pathname, fullPage: true })
+    await page.waitForTimeout(name === 'ontology' ? 4000 : 300)
+    const file = new URL(`${name}-${width}${process.env.TOP ? '-top' : ''}.png`, process.env.TOP ? new URL(process.env.TOP) : out)
+    await page.screenshot({ path: file.pathname, fullPage: !process.env.TOP })
     console.log(res?.status(), name, width, file.pathname)
   }
   await page.close()

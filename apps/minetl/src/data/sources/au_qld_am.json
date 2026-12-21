@@ -131,7 +131,8 @@
  "cel": [],
  "tables": [
   "sources/au/qld/am/source",
-  "sources/au/qld/am/harmonised"
+  "sources/au/qld/am/harmonised",
+  "sources/au/qld/am/harmonised-features"
  ],
  "rows": {
   "raw": 3090,

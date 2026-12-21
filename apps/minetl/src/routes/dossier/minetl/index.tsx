@@ -157,7 +157,7 @@ function Index() {
           </Table>
         </div>
         <p className="text-sm text-muted-foreground">
-          Each source has two tables, <code className="font-mono">sources/…/source</code> (raw) and <code className="font-mono">sources/…/harmonised</code> (materialised): {sourceTables} in all, listed on each source's page.
+          Each source has a raw table, <code className="font-mono">sources/…/source</code>, and one or more materialised ones, <code className="font-mono">sources/…/harmonised</code>: {sourceTables} in all, listed on each source's page.
         </p>
       </Section>
     </PageShell>

@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as DossierMinetlIndexRouteImport } from './routes/dossier/minetl/index'
 import { Route as DossierMinetlHooksHubRouteImport } from './routes/dossier/minetl/hooks/hub'
 import { Route as DossierMinetlOntologyIndexRouteImport } from './routes/dossier/minetl/ontology/index'
+import { Route as DossierMinetlOntologyVocabularyRouteImport } from './routes/dossier/minetl/ontology/$vocabulary'
 import { Route as DossierMinetlSourcesSplatRouteImport } from './routes/dossier/minetl/sources/$'
 import { Route as DossierMinetlTablesSplatRouteImport } from './routes/dossier/minetl/tables/$'
+import { Route as DossierMinetlTermsSplatRouteImport } from './routes/dossier/minetl/terms/$'
 import { Route as DossierMinetlUrnSplatRouteImport } from './routes/dossier/minetl/urn/$'
 import { Route as DossierMinetlVocabulariesVocabularyRouteImport } from './routes/dossier/minetl/vocabularies/$vocabulary'
 
@@ -33,6 +35,12 @@ const DossierMinetlOntologyIndexRoute =
     path: '/dossier/minetl/ontology/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const DossierMinetlOntologyVocabularyRoute =
+  DossierMinetlOntologyVocabularyRouteImport.update({
+    id: '/dossier/minetl/ontology/$vocabulary',
+    path: '/dossier/minetl/ontology/$vocabulary',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DossierMinetlSourcesSplatRoute =
   DossierMinetlSourcesSplatRouteImport.update({
     id: '/dossier/minetl/sources/$',
@@ -45,6 +53,11 @@ const DossierMinetlTablesSplatRoute =
     path: '/dossier/minetl/tables/$',
     getParentRoute: () => rootRouteImport,
   } as any)
+const DossierMinetlTermsSplatRoute = DossierMinetlTermsSplatRouteImport.update({
+  id: '/dossier/minetl/terms/$',
+  path: '/dossier/minetl/terms/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DossierMinetlUrnSplatRoute = DossierMinetlUrnSplatRouteImport.update({
   id: '/dossier/minetl/urn/$',
   path: '/dossier/minetl/urn/$',
@@ -60,8 +73,10 @@ const DossierMinetlVocabulariesVocabularyRoute =
 export interface FileRoutesByFullPath {
   '/dossier/minetl/': typeof DossierMinetlIndexRoute
   '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
+  '/dossier/minetl/ontology/$vocabulary': typeof DossierMinetlOntologyVocabularyRoute
   '/dossier/minetl/sources/$': typeof DossierMinetlSourcesSplatRoute
   '/dossier/minetl/tables/$': typeof DossierMinetlTablesSplatRoute
+  '/dossier/minetl/terms/$': typeof DossierMinetlTermsSplatRoute
   '/dossier/minetl/urn/$': typeof DossierMinetlUrnSplatRoute
   '/dossier/minetl/vocabularies/$vocabulary': typeof DossierMinetlVocabulariesVocabularyRoute
   '/dossier/minetl/ontology/': typeof DossierMinetlOntologyIndexRoute
@@ -69,8 +84,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/dossier/minetl': typeof DossierMinetlIndexRoute
   '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
+  '/dossier/minetl/ontology/$vocabulary': typeof DossierMinetlOntologyVocabularyRoute
   '/dossier/minetl/sources/$': typeof DossierMinetlSourcesSplatRoute
   '/dossier/minetl/tables/$': typeof DossierMinetlTablesSplatRoute
+  '/dossier/minetl/terms/$': typeof DossierMinetlTermsSplatRoute
   '/dossier/minetl/urn/$': typeof DossierMinetlUrnSplatRoute
   '/dossier/minetl/vocabularies/$vocabulary': typeof DossierMinetlVocabulariesVocabularyRoute
   '/dossier/minetl/ontology': typeof DossierMinetlOntologyIndexRoute
@@ -79,8 +96,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/dossier/minetl/': typeof DossierMinetlIndexRoute
   '/dossier/minetl/hooks/hub': typeof DossierMinetlHooksHubRoute
+  '/dossier/minetl/ontology/$vocabulary': typeof DossierMinetlOntologyVocabularyRoute
   '/dossier/minetl/sources/$': typeof DossierMinetlSourcesSplatRoute
   '/dossier/minetl/tables/$': typeof DossierMinetlTablesSplatRoute
+  '/dossier/minetl/terms/$': typeof DossierMinetlTermsSplatRoute
   '/dossier/minetl/urn/$': typeof DossierMinetlUrnSplatRoute
   '/dossier/minetl/vocabularies/$vocabulary': typeof DossierMinetlVocabulariesVocabularyRoute
   '/dossier/minetl/ontology/': typeof DossierMinetlOntologyIndexRoute
@@ -90,8 +109,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/dossier/minetl/'
     | '/dossier/minetl/hooks/hub'
+    | '/dossier/minetl/ontology/$vocabulary'
     | '/dossier/minetl/sources/$'
     | '/dossier/minetl/tables/$'
+    | '/dossier/minetl/terms/$'
     | '/dossier/minetl/urn/$'
     | '/dossier/minetl/vocabularies/$vocabulary'
     | '/dossier/minetl/ontology/'
@@ -99,8 +120,10 @@ export interface FileRouteTypes {
   to:
     | '/dossier/minetl'
     | '/dossier/minetl/hooks/hub'
+    | '/dossier/minetl/ontology/$vocabulary'
     | '/dossier/minetl/sources/$'
     | '/dossier/minetl/tables/$'
+    | '/dossier/minetl/terms/$'
     | '/dossier/minetl/urn/$'
     | '/dossier/minetl/vocabularies/$vocabulary'
     | '/dossier/minetl/ontology'
@@ -108,8 +131,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/dossier/minetl/'
     | '/dossier/minetl/hooks/hub'
+    | '/dossier/minetl/ontology/$vocabulary'
     | '/dossier/minetl/sources/$'
     | '/dossier/minetl/tables/$'
+    | '/dossier/minetl/terms/$'
     | '/dossier/minetl/urn/$'
     | '/dossier/minetl/vocabularies/$vocabulary'
     | '/dossier/minetl/ontology/'
@@ -118,8 +143,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   DossierMinetlIndexRoute: typeof DossierMinetlIndexRoute
   DossierMinetlHooksHubRoute: typeof DossierMinetlHooksHubRoute
+  DossierMinetlOntologyVocabularyRoute: typeof DossierMinetlOntologyVocabularyRoute
   DossierMinetlSourcesSplatRoute: typeof DossierMinetlSourcesSplatRoute
   DossierMinetlTablesSplatRoute: typeof DossierMinetlTablesSplatRoute
+  DossierMinetlTermsSplatRoute: typeof DossierMinetlTermsSplatRoute
   DossierMinetlUrnSplatRoute: typeof DossierMinetlUrnSplatRoute
   DossierMinetlVocabulariesVocabularyRoute: typeof DossierMinetlVocabulariesVocabularyRoute
   DossierMinetlOntologyIndexRoute: typeof DossierMinetlOntologyIndexRoute
@@ -148,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DossierMinetlOntologyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dossier/minetl/ontology/$vocabulary': {
+      id: '/dossier/minetl/ontology/$vocabulary'
+      path: '/dossier/minetl/ontology/$vocabulary'
+      fullPath: '/dossier/minetl/ontology/$vocabulary'
+      preLoaderRoute: typeof DossierMinetlOntologyVocabularyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dossier/minetl/sources/$': {
       id: '/dossier/minetl/sources/$'
       path: '/dossier/minetl/sources/$'
@@ -160,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/dossier/minetl/tables/$'
       fullPath: '/dossier/minetl/tables/$'
       preLoaderRoute: typeof DossierMinetlTablesSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dossier/minetl/terms/$': {
+      id: '/dossier/minetl/terms/$'
+      path: '/dossier/minetl/terms/$'
+      fullPath: '/dossier/minetl/terms/$'
+      preLoaderRoute: typeof DossierMinetlTermsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dossier/minetl/urn/$': {
@@ -182,8 +223,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   DossierMinetlIndexRoute: DossierMinetlIndexRoute,
   DossierMinetlHooksHubRoute: DossierMinetlHooksHubRoute,
+  DossierMinetlOntologyVocabularyRoute: DossierMinetlOntologyVocabularyRoute,
   DossierMinetlSourcesSplatRoute: DossierMinetlSourcesSplatRoute,
   DossierMinetlTablesSplatRoute: DossierMinetlTablesSplatRoute,
+  DossierMinetlTermsSplatRoute: DossierMinetlTermsSplatRoute,
   DossierMinetlUrnSplatRoute: DossierMinetlUrnSplatRoute,
   DossierMinetlVocabulariesVocabularyRoute:
     DossierMinetlVocabulariesVocabularyRoute,

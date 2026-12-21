@@ -3264,7 +3264,37 @@
    "label": "Activity type",
    "description": "Kinds of activity at a site; INSPIRE MR MiningActivity.activityType is the spine where it has a term",
    "version": 1,
-   "terms": 7
+   "terms": 7,
+   "codes": [
+    {
+     "code": "PRODUCTION",
+     "label": "Production"
+    },
+    {
+     "code": "MINING_PERIOD",
+     "label": "Mining period"
+    },
+    {
+     "code": "EXPLORATION",
+     "label": "Exploration"
+    },
+    {
+     "code": "PROCESSING",
+     "label": "Processing"
+    },
+    {
+     "code": "REHABILITATION",
+     "label": "Rehabilitation"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
   },
   {
    "id": "commodity",
@@ -3272,7 +3302,41 @@
    "label": "Commodity",
    "description": "Commodities by symbol, with a category and a group",
    "version": 2,
-   "terms": 106
+   "terms": 106,
+   "codes": [
+    {
+     "code": "AU",
+     "label": "Gold"
+    },
+    {
+     "code": "AG",
+     "label": "Silver"
+    },
+    {
+     "code": "PT",
+     "label": "Platinum"
+    },
+    {
+     "code": "PD",
+     "label": "Palladium"
+    },
+    {
+     "code": "RH",
+     "label": "Rhodium"
+    },
+    {
+     "code": "IR",
+     "label": "Iridium"
+    },
+    {
+     "code": "RU",
+     "label": "Ruthenium"
+    },
+    {
+     "code": "OS",
+     "label": "Osmium"
+    }
+   ]
   },
   {
    "id": "commodity_group",
@@ -3280,7 +3344,41 @@
    "label": "Commodity group",
    "description": "A small set of groups that every commodity belongs to",
    "version": 1,
-   "terms": 10
+   "terms": 10,
+   "codes": [
+    {
+     "code": "PRECIOUS",
+     "label": "Precious metals"
+    },
+    {
+     "code": "BASE",
+     "label": "Base and minor metals"
+    },
+    {
+     "code": "FERROUS",
+     "label": "Iron and alloy metals"
+    },
+    {
+     "code": "TECH",
+     "label": "Battery, rare-earth and technology metals"
+    },
+    {
+     "code": "MINERAL_SANDS",
+     "label": "Mineral sands"
+    },
+    {
+     "code": "ENERGY",
+     "label": "Energy"
+    },
+    {
+     "code": "GEMSTONES",
+     "label": "Gemstones"
+    },
+    {
+     "code": "INDUSTRIAL",
+     "label": "Industrial minerals"
+    }
+   ]
   },
   {
    "id": "deposit_type",
@@ -3288,7 +3386,41 @@
    "label": "Deposit Type",
    "description": "Geological classification of the mineral deposit",
    "version": 1,
-   "terms": 31
+   "terms": 31,
+   "codes": [
+    {
+     "code": "VEIN",
+     "label": "Vein"
+    },
+    {
+     "code": "STOCKWORK",
+     "label": "Stockwork"
+    },
+    {
+     "code": "EPITHERMAL",
+     "label": "Epithermal"
+    },
+    {
+     "code": "MESOTHERMAL",
+     "label": "Mesothermal"
+    },
+    {
+     "code": "HYPOTHERMAL",
+     "label": "Hypothermal"
+    },
+    {
+     "code": "OROGENIC",
+     "label": "Orogenic"
+    },
+    {
+     "code": "STRATABOUND",
+     "label": "Stratabound"
+    },
+    {
+     "code": "STRATIFORM",
+     "label": "Stratiform"
+    }
+   ]
   },
   {
    "id": "document_type",
@@ -3296,7 +3428,41 @@
    "label": "Document type",
    "description": "What a document is; INSPIRE MR cites sources as DocumentCitation",
    "version": 1,
-   "terms": 12
+   "terms": 12,
+   "codes": [
+    {
+     "code": "COMPANY_REPORT",
+     "label": "Company report"
+    },
+    {
+     "code": "SURVEY_PUBLICATION",
+     "label": "Geological survey publication"
+    },
+    {
+     "code": "GOVERNMENT_REPORT",
+     "label": "Other government report"
+    },
+    {
+     "code": "JOURNAL_ARTICLE",
+     "label": "Journal article"
+    },
+    {
+     "code": "BOOK",
+     "label": "Book or monograph"
+    },
+    {
+     "code": "THESIS",
+     "label": "Thesis"
+    },
+    {
+     "code": "MAP",
+     "label": "Map"
+    },
+    {
+     "code": "PLAN",
+     "label": "Mine plan or section"
+    }
+   ]
   },
   {
    "id": "exploration_status",
@@ -3304,7 +3470,25 @@
    "label": "Exploration status",
    "description": "State of exploration at a prospect, separate from the mine's operating status",
    "version": 1,
-   "terms": 4
+   "terms": 4,
+   "codes": [
+    {
+     "code": "ACTIVE",
+     "label": "Active prospect"
+    },
+    {
+     "code": "INACTIVE",
+     "label": "Inactive prospect"
+    },
+    {
+     "code": "ABANDONED",
+     "label": "Abandoned prospect"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
   },
   {
    "id": "geometry_represents",
@@ -3312,7 +3496,41 @@
    "label": "Geometry represents",
    "description": "What a recorded geometry stands for",
    "version": 1,
-   "terms": 8
+   "terms": 8,
+   "codes": [
+    {
+     "code": "COLLAR",
+     "label": "Shaft collar or hole collar"
+    },
+    {
+     "code": "PORTAL",
+     "label": "Adit or decline portal"
+    },
+    {
+     "code": "WORKINGS_CENTRE",
+     "label": "Centre of the workings"
+    },
+    {
+     "code": "SITE_CENTRE",
+     "label": "Centre of the site"
+    },
+    {
+     "code": "OUTLINE",
+     "label": "Outline of a feature"
+    },
+    {
+     "code": "TENURE_CENTRE",
+     "label": "Centre of a tenure"
+    },
+    {
+     "code": "PLANT",
+     "label": "Processing plant"
+    },
+    {
+     "code": "UNSPECIFIED",
+     "label": "Not specified"
+    }
+   ]
   },
   {
    "id": "location_method",
@@ -3320,7 +3538,41 @@
    "label": "Location method",
    "description": "How a recorded position was obtained",
    "version": 1,
-   "terms": 13
+   "terms": 13,
+   "codes": [
+    {
+     "code": "GPS",
+     "label": "GPS observation"
+    },
+    {
+     "code": "FIELD_INSPECTION",
+     "label": "Field inspection"
+    },
+    {
+     "code": "AIR_PHOTO",
+     "label": "Air photo interpretation"
+    },
+    {
+     "code": "SATELLITE_IMAGE",
+     "label": "Digitised from satellite imagery"
+    },
+    {
+     "code": "TOPOGRAPHIC_MAP",
+     "label": "Topographic map"
+    },
+    {
+     "code": "GEOLOGICAL_MAP",
+     "label": "Geological map"
+    },
+    {
+     "code": "LEASE_PLAN",
+     "label": "Lease plan or lease file"
+    },
+    {
+     "code": "TENURE_SYSTEM",
+     "label": "Tenure location system"
+    }
+   ]
   },
   {
    "id": "measure_category",
@@ -3328,7 +3580,41 @@
    "label": "Measure category",
    "description": "Category of a resource, reserve or endowment estimate. CRIRSCO template categories are the spine (CRIRSCO-UNFC bridging referenced, not copied); combined categories are kept as the source states them, never split",
    "version": 1,
-   "terms": 13
+   "terms": 13,
+   "codes": [
+    {
+     "code": "MEASURED_RESOURCE",
+     "label": "Measured mineral resource"
+    },
+    {
+     "code": "INDICATED_RESOURCE",
+     "label": "Indicated mineral resource"
+    },
+    {
+     "code": "INFERRED_RESOURCE",
+     "label": "Inferred mineral resource"
+    },
+    {
+     "code": "MEASURED_INDICATED_RESOURCE",
+     "label": "Measured and indicated mineral resource (combined)"
+    },
+    {
+     "code": "MEASURED_INDICATED_INFERRED_RESOURCE",
+     "label": "Measured, indicated and inferred mineral resource (combined)"
+    },
+    {
+     "code": "INDICATED_INFERRED_RESOURCE",
+     "label": "Indicated and inferred mineral resource (combined)"
+    },
+    {
+     "code": "PROVED_RESERVE",
+     "label": "Proved ore reserve"
+    },
+    {
+     "code": "PROBABLE_RESERVE",
+     "label": "Probable ore reserve"
+    }
+   ]
   },
   {
    "id": "mining_era",
@@ -3336,7 +3622,41 @@
    "label": "Mining Era",
    "description": "Historical era of mining activity",
    "version": 2,
-   "terms": 13
+   "terms": 13,
+   "codes": [
+    {
+     "code": "PREHISTORIC",
+     "label": "Prehistoric"
+    },
+    {
+     "code": "ANCIENT",
+     "label": "Ancient"
+    },
+    {
+     "code": "MEDIEVAL",
+     "label": "Medieval"
+    },
+    {
+     "code": "PRE_INDUSTRIAL",
+     "label": "Pre-Industrial"
+    },
+    {
+     "code": "EARLY_INDUSTRIAL",
+     "label": "Early Industrial"
+    },
+    {
+     "code": "MID_INDUSTRIAL",
+     "label": "Mid Industrial"
+    },
+    {
+     "code": "LATE_INDUSTRIAL",
+     "label": "Late Industrial"
+    },
+    {
+     "code": "POST_WAR",
+     "label": "Post-War"
+    }
+   ]
   },
   {
    "id": "mining_method",
@@ -3344,7 +3664,41 @@
    "label": "Mining Method",
    "description": "Primary extraction method used",
    "version": 1,
-   "terms": 22
+   "terms": 22,
+   "codes": [
+    {
+     "code": "OPEN_PIT",
+     "label": "Open Pit"
+    },
+    {
+     "code": "OPEN_CUT",
+     "label": "Open Cut"
+    },
+    {
+     "code": "STRIP",
+     "label": "Strip Mining"
+    },
+    {
+     "code": "QUARRY",
+     "label": "Quarry"
+    },
+    {
+     "code": "DREDGE",
+     "label": "Dredge"
+    },
+    {
+     "code": "ALLUVIAL",
+     "label": "Alluvial"
+    },
+    {
+     "code": "HYDRAULIC",
+     "label": "Hydraulic"
+    },
+    {
+     "code": "UNDERGROUND",
+     "label": "Underground"
+    }
+   ]
   },
   {
    "id": "occurrence_status",
@@ -3352,7 +3706,41 @@
    "label": "Occurrence Status",
    "description": "Status of a mineral occurrence or mine",
    "version": 1,
-   "terms": 10
+   "terms": 10,
+   "codes": [
+    {
+     "code": "ACTIVE",
+     "label": "Active"
+    },
+    {
+     "code": "INACTIVE",
+     "label": "Inactive"
+    },
+    {
+     "code": "HISTORIC",
+     "label": "Historic"
+    },
+    {
+     "code": "ABANDONED",
+     "label": "Abandoned"
+    },
+    {
+     "code": "PROSPECT",
+     "label": "Prospect"
+    },
+    {
+     "code": "CARE_MAINTENANCE",
+     "label": "Care & Maintenance"
+    },
+    {
+     "code": "REHABILITATED",
+     "label": "Rehabilitated"
+    },
+    {
+     "code": "DEVELOPMENT",
+     "label": "Development"
+    }
+   ]
   },
   {
    "id": "ore_type",
@@ -3360,7 +3748,41 @@
    "label": "Ore type",
    "description": "The class of material an activity worked, as sources state it",
    "version": 1,
-   "terms": 12
+   "terms": 12,
+   "codes": [
+    {
+     "code": "HARD_ROCK",
+     "label": "Hard rock ore (reef)"
+    },
+    {
+     "code": "OXIDE",
+     "label": "Oxide ore"
+    },
+    {
+     "code": "SULPHIDE",
+     "label": "Sulphide ore"
+    },
+    {
+     "code": "ALLUVIAL",
+     "label": "Alluvium"
+    },
+    {
+     "code": "SOIL_REGOLITH",
+     "label": "Soil or regolith"
+    },
+    {
+     "code": "SANDS",
+     "label": "Marine or dune sands"
+    },
+    {
+     "code": "TAILINGS",
+     "label": "Tailings"
+    },
+    {
+     "code": "DUMP",
+     "label": "Dump"
+    }
+   ]
   },
   {
    "id": "party_kind",
@@ -3368,7 +3790,25 @@
    "label": "Party kind",
    "description": "Whether a party is an organisation or a natural person; persons are withheld from public views by rule",
    "version": 1,
-   "terms": 4
+   "terms": 4,
+   "codes": [
+    {
+     "code": "ORGANISATION",
+     "label": "Organisation"
+    },
+    {
+     "code": "GOVERNMENT",
+     "label": "Government body"
+    },
+    {
+     "code": "PERSON",
+     "label": "Natural person"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
   },
   {
    "id": "party_role",
@@ -3376,7 +3816,41 @@
    "label": "Party role",
    "description": "The role a party has towards a site, tenure or document over a period",
    "version": 1,
-   "terms": 8
+   "terms": 8,
+   "codes": [
+    {
+     "code": "OWNER",
+     "label": "Owner"
+    },
+    {
+     "code": "OPERATOR",
+     "label": "Operator"
+    },
+    {
+     "code": "EXPLORER",
+     "label": "Explorer"
+    },
+    {
+     "code": "TENURE_HOLDER",
+     "label": "Tenure holder"
+    },
+    {
+     "code": "AUTHOR",
+     "label": "Author"
+    },
+    {
+     "code": "PUBLISHER",
+     "label": "Publisher"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
   },
   {
    "id": "period_type",
@@ -3384,7 +3858,41 @@
    "label": "Period type",
    "description": "What the time of an activity or measure means; decides whether amounts may be summed",
    "version": 1,
-   "terms": 8
+   "terms": 8,
+   "codes": [
+    {
+     "code": "INTERVAL",
+     "label": "Stated interval"
+    },
+    {
+     "code": "CALENDAR_YEAR",
+     "label": "Calendar year"
+    },
+    {
+     "code": "FINANCIAL_YEAR",
+     "label": "Financial year"
+    },
+    {
+     "code": "UNDATED",
+     "label": "Undated"
+    },
+    {
+     "code": "CUMULATIVE",
+     "label": "Cumulative to a date"
+    },
+    {
+     "code": "SUMMARY_TOTAL",
+     "label": "Publisher's total of other rows"
+    },
+    {
+     "code": "AS_AT",
+     "label": "As at a date"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
   },
   {
    "id": "place_kind",
@@ -3392,7 +3900,41 @@
    "label": "Place kind",
    "description": "Kinds of node in the geography",
    "version": 1,
-   "terms": 9
+   "terms": 9,
+   "codes": [
+    {
+     "code": "COUNTRY",
+     "label": "Country"
+    },
+    {
+     "code": "ADMIN1",
+     "label": "First-level region"
+    },
+    {
+     "code": "ADMIN2",
+     "label": "Second-level region"
+    },
+    {
+     "code": "MINING_FIELD",
+     "label": "Mining field or goldfield"
+    },
+    {
+     "code": "MINING_DISTRICT",
+     "label": "Mining district"
+    },
+    {
+     "code": "MAP_SHEET",
+     "label": "Map sheet"
+    },
+    {
+     "code": "DRAINAGE",
+     "label": "Stream or drainage"
+    },
+    {
+     "code": "PROGRAM_SITE",
+     "label": "Program site"
+    }
+   ]
   },
   {
    "id": "product_form",
@@ -3400,7 +3942,41 @@
    "label": "Product form",
    "description": "The form in which a produced commodity was recorded",
    "version": 1,
-   "terms": 23
+   "terms": 23,
+   "codes": [
+    {
+     "code": "BULLION",
+     "label": "Bullion"
+    },
+    {
+     "code": "FINE",
+     "label": "Fine (refined content)"
+    },
+    {
+     "code": "METAL",
+     "label": "Metal"
+    },
+    {
+     "code": "MATTE",
+     "label": "Matte"
+    },
+    {
+     "code": "CONCENTRATE",
+     "label": "Concentrate"
+    },
+    {
+     "code": "UPGRADED_CONCENTRATE",
+     "label": "Upgraded concentrate"
+    },
+    {
+     "code": "ALLUVIAL_CONCENTRATE",
+     "label": "Alluvial concentrate"
+    },
+    {
+     "code": "ORE",
+     "label": "Ore"
+    }
+   ]
   },
   {
    "id": "remediation_status",
@@ -3408,7 +3984,33 @@
    "label": "Remediation status",
    "description": "Remediation of a working or site. `compat` is the value in the gold features table (schema.REMEDIATION_STATUS)",
    "version": 1,
-   "terms": 6
+   "terms": 6,
+   "codes": [
+    {
+     "code": "REMEDIATED",
+     "label": "Remediated"
+    },
+    {
+     "code": "PARTLY_REMEDIATED",
+     "label": "Partly remediated"
+    },
+    {
+     "code": "IN_PROGRESS",
+     "label": "Remediation in progress"
+    },
+    {
+     "code": "NOT_REMEDIATED",
+     "label": "Not remediated"
+    },
+    {
+     "code": "NOT_APPLICABLE",
+     "label": "Not applicable"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
   },
   {
    "id": "reporting_code",
@@ -3416,7 +4018,41 @@
    "label": "Reporting code",
    "description": "The code under which an estimate was reported; CRIRSCO family members and the pre-code state",
    "version": 1,
-   "terms": 13
+   "terms": 13,
+   "codes": [
+    {
+     "code": "JORC",
+     "label": "JORC Code (edition not stated)"
+    },
+    {
+     "code": "JORC_1989",
+     "label": "JORC Code 1989"
+    },
+    {
+     "code": "JORC_1996",
+     "label": "JORC Code 1996"
+    },
+    {
+     "code": "JORC_1999",
+     "label": "JORC Code 1999"
+    },
+    {
+     "code": "JORC_2004",
+     "label": "JORC Code 2004"
+    },
+    {
+     "code": "JORC_2012",
+     "label": "JORC Code 2012"
+    },
+    {
+     "code": "NI_43_101",
+     "label": "NI 43-101 / CIM"
+    },
+    {
+     "code": "SAMREC",
+     "label": "SAMREC"
+    }
+   ]
   },
   {
    "id": "site_kind",
@@ -3424,7 +4060,41 @@
    "label": "Site kind",
    "description": "The kind of record, independent of status",
    "version": 2,
-   "terms": 11
+   "terms": 11,
+   "codes": [
+    {
+     "code": "MINE",
+     "label": "Mine"
+    },
+    {
+     "code": "QUARRY",
+     "label": "Quarry"
+    },
+    {
+     "code": "WORKINGS",
+     "label": "Workings"
+    },
+    {
+     "code": "TREATMENT",
+     "label": "Treatment site"
+    },
+    {
+     "code": "DEPOSIT",
+     "label": "Deposit"
+    },
+    {
+     "code": "PROSPECT",
+     "label": "Prospect"
+    },
+    {
+     "code": "OCCURRENCE",
+     "label": "Occurrence"
+    },
+    {
+     "code": "AREA",
+     "label": "Area"
+    }
+   ]
   },
   {
    "id": "site_status",
@@ -3432,7 +4102,41 @@
    "label": "Site status",
    "description": "Lifecycle status of a mine site or occurrence, harmonised across sources",
    "version": 2,
-   "terms": 9
+   "terms": 9,
+   "codes": [
+    {
+     "code": "OPERATING",
+     "label": "Operating"
+    },
+    {
+     "code": "INTERMITTENT",
+     "label": "Intermittent"
+    },
+    {
+     "code": "CARE_MAINTENANCE",
+     "label": "Mothballed"
+    },
+    {
+     "code": "CLOSED",
+     "label": "Closed"
+    },
+    {
+     "code": "ABANDONED",
+     "label": "Abandoned"
+    },
+    {
+     "code": "REHABILITATED",
+     "label": "Rehabilitated"
+    },
+    {
+     "code": "UNDEVELOPED",
+     "label": "Undeveloped"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    }
+   ]
   },
   {
    "id": "size_class",
@@ -3440,7 +4144,29 @@
    "label": "Size class",
    "description": "Harmonised size or significance of a site",
    "version": 1,
-   "terms": 5
+   "terms": 5,
+   "codes": [
+    {
+     "code": "5",
+     "label": "World class"
+    },
+    {
+     "code": "4",
+     "label": "Major"
+    },
+    {
+     "code": "3",
+     "label": "Significant"
+    },
+    {
+     "code": "2",
+     "label": "Minor"
+    },
+    {
+     "code": "1",
+     "label": "Trivial"
+    }
+   ]
   },
   {
    "id": "tenure_type",
@@ -3448,7 +4174,41 @@
    "label": "Tenure type",
    "description": "Kinds of mining and exploration title",
    "version": 1,
-   "terms": 9
+   "terms": 9,
+   "codes": [
+    {
+     "code": "MINING_LEASE",
+     "label": "Mining lease"
+    },
+    {
+     "code": "MINING_LEASE_APPLICATION",
+     "label": "Mining lease application"
+    },
+    {
+     "code": "MINING_CLAIM",
+     "label": "Mining claim"
+    },
+    {
+     "code": "EXPLORATION_PERMIT",
+     "label": "Exploration permit"
+    },
+    {
+     "code": "MINERAL_DEVELOPMENT_LICENCE",
+     "label": "Mineral development licence"
+    },
+    {
+     "code": "HISTORIC_LEASE",
+     "label": "Historic lease"
+    },
+    {
+     "code": "PROSPECTING_TITLE",
+     "label": "Prospecting title"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    }
+   ]
   },
   {
    "id": "text_kind",
@@ -3456,7 +4216,41 @@
    "label": "Text kind",
    "description": "What a narrative text is about; decides its extraction facets",
    "version": 1,
-   "terms": 17
+   "terms": 17,
+   "codes": [
+    {
+     "code": "REMARKS",
+     "label": "Remarks"
+    },
+    {
+     "code": "SUMMARY",
+     "label": "Summary"
+    },
+    {
+     "code": "HISTORY",
+     "label": "History"
+    },
+    {
+     "code": "WORKINGS",
+     "label": "Workings"
+    },
+    {
+     "code": "WORK_EXTENT",
+     "label": "Extent of workings"
+    },
+    {
+     "code": "LOCATION_NOTE",
+     "label": "Location note"
+    },
+    {
+     "code": "LOCALITY",
+     "label": "Locality"
+    },
+    {
+     "code": "TENURE_HISTORY",
+     "label": "Tenure history"
+    }
+   ]
   },
   {
    "id": "working_category",
@@ -3464,7 +4258,41 @@
    "label": "Working Category",
    "description": "High-level category of mine working",
    "version": 1,
-   "terms": 9
+   "terms": 9,
+   "codes": [
+    {
+     "code": "UNDERGROUND_ACCESS",
+     "label": "Underground Access"
+    },
+    {
+     "code": "UNDERGROUND_DEVELOPMENT",
+     "label": "Underground Development"
+    },
+    {
+     "code": "UNDERGROUND_EXTRACTION",
+     "label": "Underground Extraction"
+    },
+    {
+     "code": "VENTILATION_SERVICES",
+     "label": "Ventilation & Services"
+    },
+    {
+     "code": "SURFACE_WORKINGS",
+     "label": "Surface Workings"
+    },
+    {
+     "code": "INFRASTRUCTURE",
+     "label": "Infrastructure"
+    },
+    {
+     "code": "EXPLORATION",
+     "label": "Exploration"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other"
+    }
+   ]
   },
   {
    "id": "working_facet",
@@ -3472,7 +4300,41 @@
    "label": "Working type facet",
    "description": "Kinds of working the index pages drill down by, each a group of near-synonym working types",
    "version": 1,
-   "terms": 11
+   "terms": 11,
+   "codes": [
+    {
+     "code": "SHAFT",
+     "label": "Shafts"
+    },
+    {
+     "code": "DECLINE",
+     "label": "Declines and inclines"
+    },
+    {
+     "code": "ADIT",
+     "label": "Adits and tunnels"
+    },
+    {
+     "code": "STOPE",
+     "label": "Stopes"
+    },
+    {
+     "code": "OPEN_CUT",
+     "label": "Open cuts"
+    },
+    {
+     "code": "PIT",
+     "label": "Pits"
+    },
+    {
+     "code": "TRENCH",
+     "label": "Trenches and costeans"
+    },
+    {
+     "code": "ALLUVIAL",
+     "label": "Alluvial workings"
+    }
+   ]
   },
   {
    "id": "working_presence",
@@ -3480,7 +4342,21 @@
    "label": "Working presence",
    "description": "Whether a source states that a site has a kind of working, independent of a count or a position",
    "version": 1,
-   "terms": 3
+   "terms": 3,
+   "codes": [
+    {
+     "code": "PRESENT",
+     "label": "Present"
+    },
+    {
+     "code": "ABSENT",
+     "label": "Absent"
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "Unknown"
+    }
+   ]
   },
   {
    "id": "working_realm",
@@ -3488,7 +4364,29 @@
    "label": "Working realm",
    "description": "Underground, surface, infrastructure or exploration",
    "version": 1,
-   "terms": 5
+   "terms": 5,
+   "codes": [
+    {
+     "code": "UNDERGROUND",
+     "label": "Underground"
+    },
+    {
+     "code": "SURFACE",
+     "label": "Surface workings"
+    },
+    {
+     "code": "INFRASTRUCTURE",
+     "label": "Infrastructure"
+    },
+    {
+     "code": "EXPLORATION",
+     "label": "Exploration"
+    },
+    {
+     "code": "OTHER",
+     "label": "Other or unknown"
+    }
+   ]
   },
   {
    "id": "working_status",
@@ -3496,7 +4394,41 @@
    "label": "Working Status",
    "description": "Current physical status/condition of the working",
    "version": 1,
-   "terms": 16
+   "terms": 16,
+   "codes": [
+    {
+     "code": "ACTIVE",
+     "label": "Active"
+    },
+    {
+     "code": "INACTIVE",
+     "label": "Inactive"
+    },
+    {
+     "code": "ABANDONED",
+     "label": "Abandoned"
+    },
+    {
+     "code": "COLLAPSED",
+     "label": "Collapsed"
+    },
+    {
+     "code": "FLOODED",
+     "label": "Flooded"
+    },
+    {
+     "code": "PARTIALLY_FLOODED",
+     "label": "Partially Flooded"
+    },
+    {
+     "code": "BACKFILLED",
+     "label": "Backfilled"
+    },
+    {
+     "code": "CAPPED",
+     "label": "Capped"
+    }
+   ]
   },
   {
    "id": "working_type",
@@ -3504,7 +4436,41 @@
    "label": "Working Type",
    "description": "Specific type of mine working or feature",
    "version": 2,
-   "terms": 89
+   "terms": 89,
+   "codes": [
+    {
+     "code": "SHAFT",
+     "label": "Shaft"
+    },
+    {
+     "code": "PRODUCTION_SHAFT",
+     "label": "Production Shaft"
+    },
+    {
+     "code": "SERVICE_SHAFT",
+     "label": "Service Shaft"
+    },
+    {
+     "code": "VENTILATION_SHAFT",
+     "label": "Ventilation Shaft"
+    },
+    {
+     "code": "EMERGENCY_SHAFT",
+     "label": "Emergency Shaft"
+    },
+    {
+     "code": "WINZE",
+     "label": "Winze"
+    },
+    {
+     "code": "RAISE",
+     "label": "Raise"
+    },
+    {
+     "code": "DECLINE",
+     "label": "Decline"
+    }
+   ]
   }
  ],
  "checks": [
@@ -3577,7 +4543,7 @@
   },
   {
    "id": "dimensions_v1",
-   "kind": "derivation",
+   "kind": "extraction",
    "output": [
     "depth_m",
     "length_m",
@@ -3601,7 +4567,7 @@
   },
   {
    "id": "commodity_list_v1",
-   "kind": "derivation",
+   "kind": "extraction",
    "output": "commodity_codes",
    "inputs": [],
    "reliability": 1.0,
@@ -3609,7 +4575,7 @@
   },
   {
    "id": "depth_phrase_v1",
-   "kind": "derivation",
+   "kind": "extraction",
    "output": "depth_m",
    "inputs": [],
    "reliability": 0.6,
@@ -3706,7 +4672,7 @@
   },
   {
    "id": "size_band_v1",
-   "kind": "derivation",
+   "kind": "extraction",
    "output": "main_commodity_size",
    "inputs": [],
    "reliability": 1.0,
@@ -3714,7 +4680,7 @@
   },
   {
    "id": "size_band_v2",
-   "kind": "derivation",
+   "kind": "extraction",
    "output": "main_commodity_size",
    "inputs": [],
    "reliability": 1.0,
@@ -3722,7 +4688,7 @@
   },
   {
    "id": "location_note_v1",
-   "kind": "derivation",
+   "kind": "extraction",
    "output": [
     "location_method",
     "field_checked"
@@ -3735,7 +4701,7 @@
   },
   {
    "id": "url_v1",
-   "kind": "derivation",
+   "kind": "extraction",
    "output": "web_links",
    "inputs": [],
    "reliability": 1.0,
@@ -3743,7 +4709,7 @@
   },
   {
    "id": "host_rock_split_v1",
-   "kind": "derivation",
+   "kind": "extraction",
    "output": [
     "host_units",
     "host_ages",
@@ -3766,46 +4732,6 @@
    "rule": "false for a site present in an older release of the publisher (the 2017 database) and absent from the newest (layer 12); no statement otherwise"
   },
   {
-   "id": "primary_commodity_v1",
-   "kind": "derivation",
-   "output": "primary_commodity",
-   "inputs": [
-    "primary_commodity_code",
-    "commodity"
-   ],
-   "reliability": 1.0,
-   "rule": "Fold the surviving primary_commodity_code to a commodity term (the term itself, else the term whose name equals the code, as sitepages does today). If that term is among the site's commodity terms, it is the primary commodity. Otherwise the first of the site's commodity terms ordered by (term name, term code). No commodity terms: null (unknown). Every renderer (title, prose, breadcrumbs, lists, cards) reads primary_commodity and nothing else, and lists the other commodities after it in (name, code) order."
-  },
-  {
-   "id": "working_types_v1",
-   "kind": "derivation",
-   "output": [
-    "working_types",
-    "working_realms"
-   ],
-   "inputs": [
-    "working_type (site)",
-    "working_presence",
-    "linked working entities"
-   ],
-   "reliability": 1.0,
-   "rule": "The sorted union of (a) the site's working_type terms from SPEC-ONTOLOGY 6A maps, (b) the of_term of every working_presence statement whose value is PRESENT, (c) the working_type of every working linked by rule `ref`. Linked by `nearest` does not count (a 250 m guess is not evidence of a type at the site). Realms follow the terms."
-  },
-  {
-   "id": "worked_years_v1",
-   "kind": "derivation",
-   "output": [
-    "first_worked_year",
-    "last_worked_year"
-   ],
-   "inputs": [
-    "activities of type PRODUCTION or MINING_PERIOD with period_type INTERVAL",
-    "CALENDAR_YEAR or FINANCIAL_YEAR"
-   ],
-   "reliability": 0.9,
-   "rule": "min(year(t_from)) and max(year(t_to)) over the site's linked activities whose rank is normal or preferred; null when none."
-  },
-  {
    "id": "production_total_v1",
    "kind": "derivation",
    "output": "production_total",
@@ -3814,16 +4740,6 @@
    ],
    "reliability": 1.0,
    "rule": "Per (site, commodity term, unit dimension): the sum of q_si over activities whose period_type is summable (period_type vocabulary). SUMMARY_TOTAL and CUMULATIVE activities are never added. Different product forms of one commodity (BULLION and FINE gold) are summed separately and the view shows each with its form: they are different measurements of the same metal and adding them double counts."
-  },
-  {
-   "id": "has_production_from_activities_v1",
-   "kind": "derivation",
-   "output": "has_production",
-   "inputs": [
-    "site_activity relations"
-   ],
-   "reliability": 0.95,
-   "rule": "true when the site has a linked PRODUCTION activity with a commodity_amount or ore_amount above zero, or a SUMMARY_TOTAL with a total above zero; otherwise no statement (unknown; never false)"
   },
   {
    "id": "party_kind_v1",
@@ -3878,14 +4794,6 @@
    "rule": "^\\s*([A-Z]+)\\s*(\\d+)\\s*$ -> ama://tenement/au-qld/minocc/<prefix lower>-<number>; prefix through tenure_prefix crosswalk; blank -> no relation."
   },
   {
-   "id": "dimensions_v1",
-   "kind": "extraction",
-   "output": null,
-   "inputs": [],
-   "reliability": null,
-   "rule": null
-  },
-  {
    "id": "production_items_v1",
    "kind": "extraction",
    "output": [
@@ -3938,48 +4846,6 @@
    "rule": "Commodity Tonnage: items NUMBER UNIT WORD+ (units T, KG, BAROL (barrels, [bbl_us]), T/VM, M*3, CM, MT), commodity words crosswalked by au_qld_minocc_db.production_commodity. Commodity Grade: items NUMBER UNIT CODE (units %, G/T, G/M*3, KG/M*3, L/T, PPM, MG/L), CODE crosswalked by au_qld_minocc_db.grade_code (AU, CU, CST (cassiterite), U3O8, P2O5 ...). A grade value with no unit word (a bare code such as BX or LST: 94 rows) gives no grade. Grades and amounts pair by commodity term; an unpaired one is kept alone."
   },
   {
-   "id": "commodity_list_v1",
-   "kind": "extraction",
-   "output": [
-    "commodity_codes",
-    "commodity",
-    "commodity_size_class"
-   ],
-   "inputs": [],
-   "reliability": null,
-   "rule": "Split on ';' (live layer) or whitespace (2017 database \"All Commodities\"). Each part: ^([A-Za-z0-9]+)(?:\\(([a-z]+)\\))?$. The code is today's `codes` op (leading letters, upper-cased) so commodity_codes stays byte-identical; the term comes from the crosswalk au_qld_minocc.commodity_code; the suffix through au_qld_minocc.commodity_size (vs 1, s 2, m 3, l 4, g 5, vl 5, unk unknown) is commodity_size_class with of_term = the commodity."
-  },
-  {
-   "id": "size_band_v1",
-   "kind": "extraction",
-   "output": "main_commodity_size",
-   "inputs": [],
-   "reliability": null,
-   "rule": "On main_occur_size_def (live) or the band part of \"Main Commodity Size\" (2017; the leading size word removed): ^(?P<op><|>)?\\s*(?P<a>\\d[\\d ]*(?:\\.\\d+)?)\\s*(?:-\\s*(?P<b>\\d[\\d ]*(?:\\.\\d+)?))?\\s*(?P<u>TONNES?|T|BILLION BARRELS|BARRELS|MILLION TONNES)$ (spaces inside numbers are thousands separators). < gives q_max with qualifier lt; > q_min with gt; a-b a range."
-  },
-  {
-   "id": "size_band_v2",
-   "kind": "extraction",
-   "output": "main_commodity_size",
-   "inputs": [],
-   "reliability": null,
-   "rule": "as size_band_v1, and the unit MILLION TONES (the publisher's spelling) reads as MILLION TONNES; the original text is kept in the statement (lead's decision 2026-12-14)"
-  },
-  {
-   "id": "location_note_v1",
-   "kind": "extraction",
-   "output": [
-    "location_method",
-    "coord_accuracy_m (note only)",
-    "field_checked"
-   ],
-   "inputs": [
-    "QLD Text kind LOCATION ACCURACY (MINOCC)"
-   ],
-   "reliability": null,
-   "rule": "^\\s*(?P<method>[^/]+?)\\s*/\\s*(?P<acc>\\d+(?:\\.\\d+)?)\\s*(?P<u>M|KM)\\b\\.?\\s*$ gives a method text and an accuracy; method: GPS if it contains GPS; FIELD_INSPECTION if FIELD; AIR_PHOTO if AIR and PHOTO; LEASE_PLAN if LEASE or PLAN; TOPOGRAPHIC_MAP if MAP; PUBLISHED_REPORT if a citation (\\(\\d{4}[a-z]?\\) or CR\\s*\\d+; 'CR1234' with no space counts, 186 rows); else OTHER. \"NOT BEEN FIELD[- ]CHECKED\" gives field_checked = false. The accuracy here never replaces the layer's loc_accuracy (it is a note on the record, provenance derived)."
-  },
-  {
    "id": "old_tenure_v1",
    "kind": "extraction",
    "output": "historic_tenure_ref (site_tenure relations to historic tenures)",
@@ -3996,22 +4862,6 @@
    "inputs": [],
    "reliability": null,
    "rule": "the whole text, trimmed, a trailing '.' removed, upper-cased; place key name_key_v1(text)"
-  },
-  {
-   "id": "url_v1",
-   "kind": "extraction",
-   "output": "web_link (and a document of type WEB_PAGE keyed by the normalised URL)",
-   "inputs": [],
-   "reliability": null,
-   "rule": "^(?:https?://)?(?:www\\.)?[A-Za-z0-9\\-]+(?:\\.[A-Za-z0-9\\-]+)+(?:/\\S*)?$ on the trimmed text without a trailing '.'; normalised to lower-case host with https:// when no scheme. Links are recorded, never fetched by the pipeline."
-  },
-  {
-   "id": "depth_phrase_v1",
-   "kind": "extraction",
-   "output": "depth_m (site), provenance derived",
-   "inputs": [],
-   "reliability": 0.6,
-   "rule": "(\\d+(?:\\.\\d+)?)\\s*(M|METRES?|METERS?|FT|FEET|')?\\s*(?:DEEP|IN DEPTH)\\b | \\bDEPTH OF\\s*(\\d+(?:\\.\\d+)?)\\s*(M|METRES?|FT|FEET)? ; no unit is metres; FT, FEET and ' are feet (x 0.3048); the greatest value in the text is the site's stated depth phrase; a value above 2500 m is a slip and dropped (as dimensions_v1). Applied only to texts of kind WORKINGS, HISTORY and REMARKS. Reliability 0.6 (narrative depths include drillhole and orebody depths)."
   },
   {
    "id": "text_join_v1",
@@ -4035,20 +4885,6 @@
    "rule": "Y -> working_presence PRESENT, no count; 0 -> ABSENT and working_count 0; a positive integer n -> PRESENT and working_count n; anything else -> no statement, counted as unhandled. of_term = the column's working_type through au_qld_minocc_db.working_column."
   },
   {
-   "id": "host_rock_split_v1",
-   "kind": "extraction",
-   "output": [
-    "host_unit",
-    "host_age",
-    "host_lithology"
-   ],
-   "inputs": [
-    "QLD Host_Rock \"Host Rock 1..3\""
-   ],
-   "reliability": null,
-   "rule": "Split on ';' into exactly three parts (stratigraphic unit; geological age; lithology), trim each; an empty part gives no statement; a value without exactly three parts is unhandled. Each part is a source-coded term (term_vocab au_qld_minocc_db.host_unit / host_age / host_lithology, term_code = the part upper-cased)."
-  },
-  {
    "id": "reporting_code_from_year_v1",
    "kind": "derivation",
    "output": "reporting_code (measure)",
@@ -4057,27 +4893,6 @@
    ],
    "reliability": null,
    "rule": "A QLD measure whose reference year is before 1989 (the first JORC Code) is PRE_CODE and its category is kept as the source states it with the qualifier historical; 1989 or later and no code stated is NOT_STATED; no year is UNKNOWN."
-  },
-  {
-   "id": "former_name_v1",
-   "kind": "derivation",
-   "output": "alt_names (n_kind former)",
-   "inputs": [
-    "name statements of two releases of one publisher (overlap newer_release_wins",
-    "overlap_as former)"
-   ],
-   "reliability": 1.0,
-   "rule": "a preferred name of an older release that differs (name_fold_v1) from the newer release's preferred name of the same site is kept as a former name; the newer name stays the name"
-  },
-  {
-   "id": "has_resource_from_measures_v1",
-   "kind": "derivation",
-   "output": "has_resource",
-   "inputs": [
-    "site_measure relations"
-   ],
-   "reliability": 0.95,
-   "rule": "true when the site has a linked measure (a resource, reserve or historical estimate) with a category; otherwise no statement (unknown; never false)"
   }
  ],
  "provenance": {

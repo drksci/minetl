@@ -131,7 +131,8 @@
  "cel": [],
  "tables": [
   "sources/au/qld/mineopenings/source",
-  "sources/au/qld/mineopenings/harmonised"
+  "sources/au/qld/mineopenings/harmonised",
+  "sources/au/qld/mineopenings/harmonised-features"
  ],
  "rows": {
   "raw": 10439,

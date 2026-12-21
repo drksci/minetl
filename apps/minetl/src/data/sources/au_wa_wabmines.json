@@ -162,7 +162,8 @@
  "cel": [],
  "tables": [
   "sources/au/wa/wabmines/source",
-  "sources/au/wa/wabmines/harmonised"
+  "sources/au/wa/wabmines/harmonised",
+  "sources/au/wa/wabmines/harmonised-features"
  ],
  "rows": {
   "raw": 192523,

@@ -111,7 +111,8 @@
  "cel": [],
  "tables": [
   "sources/au/qld/am-ugw/source",
-  "sources/au/qld/am-ugw/harmonised"
+  "sources/au/qld/am-ugw/harmonised",
+  "sources/au/qld/am-ugw/harmonised-features"
  ],
  "rows": {
   "raw": 8345,

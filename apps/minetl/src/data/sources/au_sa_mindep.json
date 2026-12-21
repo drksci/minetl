@@ -258,7 +258,7 @@
     "commodity"
    ],
    "reliability": 1,
-   "rule": "Fold the surviving primary_commodity_code to a commodity term (the term itself, else the term whose name equals the code, as sitepages does today). If that term is among the site's commodity terms, it is the primary commodity. Otherwise the first of the site's commodity terms ordered by (term name, term code). No commodity terms: null (unknown). Every renderer (title, prose, breadcrumbs, lists, cards) reads primary_commodity and nothing else, and lists the other commodities after it in (name, code) order."
+   "rule": "the surviving primary_commodity_code folded to a commodity term (the term itself, else the term whose name equals the code); if it is among the site's commodity terms it is the primary commodity, otherwise the first of the site's commodity terms by (term name, term code); no commodity terms gives unknown (catalog/model/rules.yaml)"
   },
   {
    "id": "era_from_discovery_year_v1",

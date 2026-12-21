@@ -337,10 +337,16 @@
   {
    "id": "dimensions_v1",
    "kind": "extraction",
-   "output": null,
-   "inputs": [],
-   "reliability": null,
-   "rule": null
+   "output": [
+    "depth_m",
+    "length_m",
+    "width_m"
+   ],
+   "inputs": [
+    "work_extent"
+   ],
+   "reliability": 0.8,
+   "rule": "src/ama/measure.py parse_dimensions; the first value per axis (L, W, D or LONG, WIDE, DEEP) in the source's own text; no unit means metres, FT and KM are converted; \">\" is a lower bound, \"<\" an upper bound, \"~\" approximate (the note says which); a depth above max_valid is a text slip and is dropped"
   }
  ],
  "cel": [],

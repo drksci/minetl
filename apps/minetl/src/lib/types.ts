@@ -108,6 +108,8 @@ export interface VocabularySummary {
   description: string | null
   version: string | number | null
   terms: number
+  /** The first few terms, for chips; the vocabulary's page has them all. */
+  codes: EnumValue[]
 }
 
 export interface Rule {
@@ -143,7 +145,7 @@ export interface Term {
   extra: Record<string, Json>
 }
 
-export interface Vocabulary extends Omit<VocabularySummary, 'terms'> {
+export interface Vocabulary extends Omit<VocabularySummary, 'terms' | 'codes'> {
   group: { label?: string; description?: string } | null
   terms: Term[]
   used_by: string[]

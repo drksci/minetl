@@ -160,7 +160,8 @@
  "cel": [],
  "tables": [
   "sources/au/vic/shafts/source",
-  "sources/au/vic/shafts/harmonised"
+  "sources/au/vic/shafts/harmonised",
+  "sources/au/vic/shafts/harmonised-features"
  ],
  "rows": {
   "raw": 29246,

@@ -322,10 +322,16 @@
   {
    "id": "dimensions_v1",
    "kind": "extraction",
-   "output": null,
-   "inputs": [],
-   "reliability": null,
-   "rule": null
+   "output": [
+    "depth_m",
+    "length_m",
+    "width_m"
+   ],
+   "inputs": [
+    "work_extent"
+   ],
+   "reliability": 0.8,
+   "rule": "src/ama/measure.py parse_dimensions; the first value per axis (L, W, D or LONG, WIDE, DEEP) in the source's own text; no unit means metres, FT and KM are converted; \">\" is a lower bound, \"<\" an upper bound, \"~\" approximate (the note says which); a depth above max_valid is a text slip and is dropped"
   },
   {
    "id": "primary_commodity_v1",
@@ -336,7 +342,7 @@
     "commodity"
    ],
    "reliability": 1,
-   "rule": "Fold the surviving primary_commodity_code to a commodity term (the term itself, else the term whose name equals the code, as sitepages does today). If that term is among the site's commodity terms, it is the primary commodity. Otherwise the first of the site's commodity terms ordered by (term name, term code). No commodity terms: null (unknown). Every renderer (title, prose, breadcrumbs, lists, cards) reads primary_commodity and nothing else, and lists the other commodities after it in (name, code) order."
+   "rule": "the surviving primary_commodity_code folded to a commodity term (the term itself, else the term whose name equals the code); if it is among the site's commodity terms it is the primary commodity, otherwise the first of the site's commodity terms by (term name, term code); no commodity terms gives unknown (catalog/model/rules.yaml)"
   }
  ],
  "cel": [],
