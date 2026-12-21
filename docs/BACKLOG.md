@@ -128,7 +128,8 @@ Branches were read with `git log` and `git diff` only; nothing was run.
 2. Whether `is_legacy` is removed from AMA's explorer and data now, or with the integration.
 3. Whether `drksci/ama-slice-test` and `drksci/ama-evidence` are deleted once nothing reads them.
 4. Confirming minetl stays in this repository as a package (the recommendation), not its own repository.
-5. The optional `TROVE_API_KEY`, and pinning the status Discussion.
+5. Entering the Hugging Face write token and `ANTHROPIC_API_KEY` as Hugging Face Job secrets before S1.5 (GitHub secrets cannot be read back).
+6. The optional `TROVE_API_KEY`, and pinning the status Discussion.
 
 ## Completeness: every owner request of the design thread
 
@@ -162,5 +163,5 @@ Branches were read with `git log` and `git diff` only; nothing was run.
 | One coherent architecture, enterprise grade | D155 | architecture, all | n/a | SPEC-PIPELINE not rewritten; a banner lists where it is overridden |
 | Dynamic pages from a Worker reading the Hub | D157 | architecture 11 | S1.6 | webhook, rate and sub-request limits unverified |
 | Own URN scheme and permalinks | D158 | IDENTIFIERS.md | MT0, S1.3, S1.6 | the Hub's Croissant `@id` not read |
-| A WFS or similar over the data | D159 | architecture 11.1 | API1, API2 | range reads of Hub files by GDAL unverified |
+| A WFS or similar over the data; Mapbox Interlaken | D159 | architecture 11.1 | API1, API2 | range reads of Hub files by GDAL unverified; Interlaken not adopted, its post-beta price and data terms unknown |
 | Cards with build, version, changelog, visuals | D156 | architecture 12 | S1.3, S1.6 | Mermaid on Hub cards and generated Croissant unverified |
