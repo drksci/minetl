@@ -37,6 +37,7 @@ class RunContext:
     search: SearchPort | None = None
     objects: ObjectStore | None = None  # stored originals, read by path (an executor never writes)
     params: Mapping[str, Any] = field(default_factory=lambda: {})
+    prior: pa.Table | None = None  # an accumulating facet's rows so far at its version (`outputs.accumulate`)
 
 
 ExecutorFn = Callable[[RunContext, Mapping[str, pa.Table]], pa.Table]

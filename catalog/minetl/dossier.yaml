@@ -25,8 +25,9 @@ stages:
     facets: [dossier/document_candidates, dossier/document_triage]
   - id: fetch
     fetch: {from: dossier/document_triage, max_files: 8, max_bytes_per_file: 150000000}
-  - id: scan    # every fetched page tagged by rule and OCR (figure kind, scale, grid, north point): no model
-    facets: [dossier/document_figures]
+  - id: scan    # every fetched page read by OCR once per file (page_text), then tagged by rule (figure kind, scale,
+    #             grid, north point): no model
+    facets: [dossier/page_text, dossier/document_figures]
   - id: survey
     facets: [dossier/document_survey]
   - id: ground  # before the plans: a plan's ties may name the ground marks

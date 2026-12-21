@@ -1,0 +1,21 @@
+# Every page of every fetched file rendered once and read by OCR (facets/dossier/page_text.py), keyed by the file's
+# SHA-256. OCR is a pure function of the bytes and the engine, so the table accumulates (D79): one table for every
+# request and scope, and a file already read by this engine is never rendered or read again. The figure rules
+# (document_figures) and any later reader of a fetched page read this table. Changing a param below changes what a
+# page reads as: bump `version`, and every file is read again.
+id: page_text
+group: dossier
+version: "1"
+title: The text and image measures of every fetched page, by OCR, once per file
+inputs:
+  - {name: sites, table: blobs/derived/dossier/fetched_files}  # the subject: the fetched files of the request's sites
+executors:
+  - kind: rule
+    name: page_text
+    params: {files: sites, max_px: 1400, max_pages: 160, min_text_chars: 200, ocr: [vision, rapidocr]}
+outputs:
+  table: page_text
+  key: [sha256, page]
+  accumulate: true
+  columns: {sha256: string, page: int, pages: int, text: string, lines: list_string, boxes: list_float, ink: float, midtone: float, colour: float, text_runs: int, crop: list_float, engine: string}
+budget: {level: null}
