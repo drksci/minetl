@@ -150,6 +150,7 @@ consumer's own dataset, with the same manifest form, served by the same routes.
 | `/current` | `{dataset → {edition, sha}}` for every allowed repository | `max-age=60, stale-while-revalidate=3600`, tag `pointer` |
 | `/<dataset>/@<edition>/<path>` and `/<dataset>/sha/<sha>/<path>` | the file, streamed from the Hub at that commit | `public, max-age=31536000, immutable`; ETag is the file's sha256 from the manifest |
 | `/<dataset>/current/<path>` | the same file at the current edition, served directly (no redirect: a redirect would cost a second request) | `max-age=60, stale-while-revalidate=86400`, tags `current`, `<dataset>` |
+| `/blobs/<sha256>.<ext>` | a content-addressed public file (dossier figure, plan sheet) of the blob store `drksci/minetl-documents` (`blobs` in `publish.yaml`; path `blobs/<aa>/<sha256>.<ext>`, `layout.blob_path`), read at the store's head commit (asked once a minute per isolate). No edition publish touches the store; `minetl blobs-push` adds what it lacks and checks every file answers 200 here before a consumer cites it | `public, max-age=31536000, immutable`; a miss is `no-store` |
 | `/sites/<id>` | one site card, cut from its bucket | as `current`, or immutable with `@<edition>` |
 | `/hooks/hub` (POST) | checks `X-Webhook-Secret` in constant time, ignores a repeated `Webhook-Id`, reads the new `editions/current.json` at `headSha`, writes the pointer, purges the tags `pointer` and `current` | `no-store` |
 | later: `/search`, `/nearby`, `/requests` | sections 9 and 10 | keyed by normalised query and edition |

@@ -417,6 +417,65 @@ def capture_views_command(
         )
 
 
+@app.command("blobs-push")
+def blobs_push(
+    root: Annotated[Path, typer.Option(help="The local root whose figure index and blobs to push.")] = Path(".minetl"),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+    site: Annotated[list[str] | None, typer.Option(help="Push only these sites' figures; repeat for several.")] = None,
+    verify_base: Annotated[
+        str, typer.Option(help="The data service's blob route; every pushed file must answer 200 there.")
+    ] = "https://drksci.com/dossier/minetl/data/v1/blobs/",
+) -> None:
+    """Push the public dossier figures and plan sheets to the blob store, then check each one resolves. Adds only
+    what the store lacks; prints counts."""
+    import os
+    import time
+
+    import pyarrow.parquet as pq
+
+    from minetl.publish.blobs import Blob, HfBlobs, push, require, verify
+    from minetl.publish.config import load_config
+    from minetl.requests.handlers.dossier_build import FIGURE_INDEX
+
+    config = load_config(catalog / "minetl" / "publish.yaml")
+    if config.blobs is None:
+        raise typer.BadParameter("catalog/minetl/publish.yaml names no `blobs` store")
+    rows = [
+        r
+        for r in pq.read_table(root / "blobs" / "derived" / FIGURE_INDEX).to_pylist()  # pyright: ignore[reportUnknownMemberType]
+        if r.get("destination") == "public" and (not site or r.get("site_id") in site)
+    ]
+
+    def blob(r: dict[str, object]) -> Blob:
+        bucket, _, path = str(r["store"]).partition(":")
+        file = root / "blobs" / bucket / path
+        return Blob(str(r["sha256"]), path.rsplit(".", 1)[-1], file.read_bytes)
+
+    blobs = [blob(r) for r in rows]
+    result = push(HfBlobs(os.environ.get("HF_TOKEN")), config.blobs, blobs, f"blobs: {len(blobs)} dossier figures")
+    typer.echo(f"{config.blobs}: wanted={result.wanted} added={result.added}")
+
+    def head(url: str) -> int:
+        import urllib.error
+        import urllib.request
+
+        try:
+            req = urllib.request.Request(url, method="HEAD", headers={"user-agent": "minetl"})
+            with urllib.request.urlopen(req, timeout=30) as res:
+                return int(res.status)
+        except urllib.error.HTTPError as e:
+            return int(e.code)
+
+    bad: list[str] = []
+    for _ in range(6):  # the service learns a new head commit within a minute
+        bad = verify(head, verify_base, blobs)
+        if not bad:
+            break
+        time.sleep(15)
+    require(bad)
+    typer.echo(f"verified {len(blobs)} through {verify_base}")
+
+
 @app.command("capture")
 def capture(
     sources: Annotated[

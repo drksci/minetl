@@ -15,6 +15,7 @@ export const DATASETS = JSON.stringify({
   registry: { repo: 'drksci/minetl' },
   sources: { repo: 'drksci/minetl-sources', editions: 'registry' },
   prospect: { repo: 'drksci/prospect' },
+  documents: { repo: 'drksci/minetl-documents' },
 })
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } })

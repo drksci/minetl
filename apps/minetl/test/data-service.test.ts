@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { resetBackoff } from '../src/data/hub'
 import { compareEditions, forgetPointers, pointer, refreshAll } from '../src/data/pointer'
 import { handle } from '../src/data/router'
+import { forgetHead } from '../src/data/routes/blob'
 import { ROUTES } from '../src/data/table'
 import { fakeHub, makeDeps, publish, SHA, SHA2, SRC_SHA, SRC_SHA2, type HubState } from './helpers'
 
@@ -17,7 +18,7 @@ const pushed = (repo: string) => ({ event: { action: 'update', scope: 'repo.cont
 
 let state: HubState
 beforeEach(() => {
-  forgetPointers(); resetBackoff()
+  forgetPointers(); resetBackoff(); forgetHead()
   state = { heads: {}, files: {} }
 })
 
@@ -152,6 +153,29 @@ describe('the route table', () => {
     for (const f of files) {
       const src = readFileSync(join(dir, f), 'utf8')
       expect(src, f).not.toMatch(/from '(@\/(?!data\/)|\.\.\/(\.\.\/)?(lib|components|routes))/)
+    }
+  })
+})
+
+describe('blobs', () => {
+  const sha = '9'.repeat(64)
+  it('serves a content-addressed file of the documents store, immutable, with its content type', async () => {
+    state.heads['drksci/minetl-documents'] = SHA
+    state.files[`drksci/minetl-documents@${SHA}`] = { [`blobs/99/${sha}.svg`]: '<svg/>' }
+    const { deps } = makeDeps(fakeHub(state).fetcher)
+    const res = await handle(get(`/blobs/${sha}.svg`), deps)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toBe('image/svg+xml')
+    expect(res.headers.get('cache-control')).toContain('immutable')
+    expect(await res.text()).toBe('<svg/>')
+  })
+  it('is a 404, never cached, for a bad name or a blob the store lacks', async () => {
+    state.heads['drksci/minetl-documents'] = SHA
+    const { deps } = makeDeps(fakeHub(state).fetcher)
+    for (const p of [`/blobs/${sha}.svg`, '/blobs/abc.png', `/blobs/${sha}.exe`]) {
+      const res = await handle(get(p), deps)
+      expect(res.status).toBe(404)
+      expect(res.headers.get('cache-control')).toBe('no-store')
     }
   })
 })

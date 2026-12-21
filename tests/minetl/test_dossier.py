@@ -487,3 +487,29 @@ def test_the_dossier_runs_only_on_request_and_only_for_listed_sites() -> None:
     handler.validate(RequestSpec(kind="dossier.build", targets=(listed,)))
     with pytest.raises(MinetlError, match="only for the sites listed"):
         handler.validate(RequestSpec(kind="dossier.build", targets=(Urn.parse("urn:minetl:site:aaaaaaaaaa"),)))
+
+
+def test_blobs_are_pushed_once_and_addressed_by_hash_alone() -> None:
+    from minetl.publish.blobs import Blob, push, verify
+    from minetl.publish.layout import blob_path
+
+    class Fake:
+        def __init__(self) -> None:
+            self.files: dict[str, bytes] = {}
+            self.commits = 0
+
+        def list_paths(self, repo: str) -> set[str]:
+            return set(self.files)
+
+        def add(self, repo: str, files: dict[str, bytes], message: str) -> None:
+            self.files.update(files)
+            self.commits += 1
+
+    sha = "ab" + "0" * 62
+    hub, blobs = Fake(), [Blob(sha, "svg", lambda: b"<svg/>")]
+    assert push(hub, "r", blobs, "m").added == 1 and push(hub, "r", blobs, "m").added == 0 and hub.commits == 1
+    assert blob_path(sha, "svg") == f"blobs/ab/{sha}.svg" and set(hub.files) == {blob_path(sha, "svg")}
+    assert verify(lambda url: 200 if url.endswith(".svg") else 404, "https://x/blobs/", blobs) == []
+    assert verify(lambda url: 404, "https://x/blobs/", blobs) == [f"{sha}.svg"]
+    with pytest.raises(Exception, match="not a blob address"):
+        blob_path("zz", "svg")

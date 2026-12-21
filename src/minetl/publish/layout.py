@@ -26,6 +26,7 @@ __all__ = [
     "README",
     "STATUS",
     "Location",
+    "blob_path",
     "card_path",
     "edition_path",
     "is_managed",
@@ -106,6 +107,17 @@ def store_location(urn: Urn, part: int = 0) -> tuple[str, str]:
     if urn.kind is Kind.EDITION:
         return "registry", edition_path(urn.id)
     raise EditionError(f"the store has no layout for {urn.kind.value} yet; add it with its first user")
+
+
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_EXT = re.compile(r"^[a-z0-9]{1,5}$")
+
+
+def blob_path(sha256: str, ext: str) -> str:
+    """The path of a content-addressed file in the blob store: `blobs/<first two hex>/<sha256>.<ext>`."""
+    if not _SHA256.match(sha256) or not _EXT.match(ext):
+        raise EditionError(f"not a blob address: {sha256!r}.{ext!r}")
+    return f"blobs/{sha256[:2]}/{sha256}.{ext}"
 
 
 def edition_path(edition: str) -> str:
