@@ -117,17 +117,20 @@ def _flags(**f: bool) -> pa.Table:
                                   "OPEN_CUT": f.get("open_cut", False)}])  # fmt: skip
 
 
-def _run(sites: pa.Table, features: pa.Table, flags: pa.Table) -> list[dict]:
+def _run(sites: pa.Table, features: pa.Table, flags: pa.Table, enhanced: pa.Table | None = None) -> list[dict]:
     params = {
         "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": "dem", "namespace": "ns",
         "flags": {"binding": "flags", "key": "SITE_NO", "columns": {"SHAFTS": "shaft", "ADIT": "adit", "OPEN_CUT": "open_cut"}},
         "window_px": 64, "coarse_px": 16, "main_radius_m": 150,
         "defaults": {"shaft_depth_m": 10, "adit_length_m": 20, "decline_dip_deg": 8, "incline_dip_deg": 60},
     }  # fmt: skip
+    inputs = {"sites": sites, "tiles": _tiles(), "features": features, "flags": flags}
+    if enhanced is not None:
+        params["enhancements"], inputs["enhanced"] = "enhanced", enhanced
     ctx = RunContext(
         facet="terrain/site_scene", catalog_dir=Path("."), now=datetime(2026, 12, 22, tzinfo=UTC), params=params
     )
-    out = site_scene(ctx, {"sites": sites, "tiles": _tiles(), "features": features, "flags": flags})
+    out = site_scene(ctx, inputs)
     return [json.loads(s) for s in out["scene"].to_pylist()]
 
 
@@ -221,3 +224,26 @@ def test_a_flat_or_vertical_lode_is_drawn_not_divided_by_zero():
         assert max(zs) - min(zs) == drop
     flat = b._lode({"strike": 10.0, "dip": 0.0}, me, lambda lon, lat: (0.0, 0.0), F())
     assert flat is not None and flat["basis"]["depth"] == "rule:flat_lode"
+
+
+def test_a_dossier_scene_is_moved_into_the_scene_frame_and_replaces_its_stand_ins():
+    near = LAT + 10 / 111_000  # the recorded shaft, 10 m north of the site point
+    els = [
+        {"id": "shaft-main", "kind": "shaft", "x": 0.0, "y": 0.0, "z": 0.0, "depth_m": 300.0, "basis": {}},
+        {"id": "level-100", "kind": "level", "x": 0.0, "y": 0.0, "z": -30.0, "length_m": 50.0, "basis": {}},
+        {"id": "dump", "kind": "dump", "x": 40.0, "y": 0.0, "z": 0.0, "basis": {"position": "model"}},
+    ]  # fmt: skip
+    enhanced = pa.Table.from_pylist(
+        [{"site_id": "AMA-TEST000001", "elements": json.dumps(els), "unplaced": "[]", "rules": "{}"}]
+    )
+    (scene,) = _run(_sites(), _features([("SHAFT", LON, near)]), _flags(shaft=True), enhanced=enhanced)
+    shafts = [e for e in scene["elements"] if e["kind"] == "shaft"]
+    assert [e["id"] for e in shafts] == ["shaft-main"]  # the recorded shaft 10 m away was its stand-in
+    by = {e["id"]: e for e in scene["elements"]}
+    ox = by["shaft-main"]["x"]
+    collar = by["shaft-main"]["z"]
+    assert math.isclose(collar, 400.0 + 0.1 * ox, abs_tol=1.0)  # on the surface at the collar, not at 0
+    assert math.isclose(by["level-100"]["z"], collar - 30.0, abs_tol=0.1)
+    assert math.isclose(by["dump"]["x"], ox + 40.0, abs_tol=0.1)
+    assert math.isclose(by["dump"]["z"], collar + 4.0, abs_tol=1.0)  # on its own ground, 40 m up the eastward rise
+    assert by["level-100"]["site_id"] == "AMA-TEST000001"

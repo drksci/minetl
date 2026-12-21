@@ -725,10 +725,25 @@ class SceneBuilder:
         extra_rules: dict[str, str] = {}
         enh = self.enhanced.get(str(site["site_id"]))
         if enh:
-            for new in [*enh["elements"], *enh["unplaced"]]:
-                elements = [e for e in elements if e["id"] != new.get("id")]
+            ox, oy = place(lon, lat)
+            added = _from_dossier(enh["elements"], ox, oy, f, str(site["site_id"]))
+            for el in added:
+                # an enhanced element supersedes the scene's own element of its id, and the site's own element of its
+                # kind within STAND_IN_M of it (the rule-built or recorded stand-in for the same working)
+                elements = [
+                    e
+                    for e in elements
+                    if e["id"] != el["id"]
+                    and not (
+                        e.get("site_id") == site["site_id"]
+                        and e["kind"] == el["kind"]
+                        and math.hypot(e["x"] - el["x"], e["y"] - el["y"]) <= STAND_IN_M
+                    )
+                ]
+            elements.extend(added)
+            for new in enh["unplaced"]:
                 unplaced = [u for u in unplaced if u["id"] != new.get("id")]
-                (elements if "x" in new and "y" in new else unplaced).append(new)
+                unplaced.append(new)
             extra_rules = {str(k): str(v) for k, v in enh["rules"].items()}
         used = sorted(
             {v.split(":", 1)[1] for el in [*elements, *unplaced] for v in el["basis"].values() if v.startswith("rule:")}
@@ -861,3 +876,52 @@ def site_scene(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
             }
         )
     return pa.Table.from_pylist(sorted(rows, key=lambda r: r["site_id"]), schema=OUT_SCHEMA)
+
+
+STAND_IN_M = 25.0
+"""An enhanced element replaces the site's own element of its kind within this horizontal distance."""
+ON_GROUND = frozenset({"open_cut", "pit", "subsidence", "dump", "outline"})
+"""Kinds that lie on the ground: set on the scene's surface, whatever elevation the dossier gives them."""
+AT_PORTAL = frozenset({"adit", "decline"})
+"""Kinds whose collar-relative zero is their own portal, on the surface where they are placed."""
+
+
+def _from_dossier(raw: list[dict[str, Any]], ox: float, oy: float, f: Frame, site_id: str) -> list[dict[str, Any]]:
+    """A site dossier's placed elements moved into the scene's frame. The dossier gives x metres east and y metres
+    north of the site's recorded position (ox, oy in the scene), and z metres relative to the collar: 0 at the
+    collar, negative down. The collar's datum is the surface at the dossier's main shaft (the first shaft at z 0),
+    else at the recorded position. On-ground kinds take the surface where they lie, an adit or decline at z 0 its own
+    portal. A change of frame only: values, basis and confidence are kept."""
+    placed = [dict(e) for e in raw if e.get("x") is not None and e.get("y") is not None]
+    collar = next((e for e in placed if e.get("kind") == "shaft" and not (_num(e.get("z")) or 0.0)), None)
+    cx, cy = (ox + float(collar["x"]), oy + float(collar["y"])) if collar else (ox, oy)
+    datum = f.z(cx, cy)
+    if datum is None:
+        datum = f.z(ox, oy) or 0.0
+    out: list[dict[str, Any]] = []
+    for e in placed:
+        x, y = ox + float(e["x"]), oy + float(e["y"])
+        z = _num(e.get("z"))
+        if e.get("kind") in ON_GROUND or (e.get("kind") in AT_PORTAL and not z):
+            ground = f.z(x, y)
+            e["z"] = _r(ground if ground is not None else datum)
+        else:
+            e["z"] = _r(datum + (z or 0.0))
+        e["x"], e["y"] = round(x, 1), round(y, 1)
+        if e.get("path"):
+            e["path"] = [
+                [
+                    round(ox + p[0], 1),
+                    round(oy + p[1], 1),
+                    _r(datum + (p[2] if len(p) > 2 and p[2] is not None else 0.0)),
+                ]
+                for p in e["path"]
+            ]
+        if e.get("rings"):
+            e["rings"] = [[[round(ox + p[0], 1), round(oy + p[1], 1)] for p in ring] for ring in e["rings"]]
+        e.setdefault("site_id", site_id)
+        basis = e.get("basis")
+        e["basis"] = {"position": basis} if isinstance(basis, str) else dict(basis or {})
+        e["basis"].setdefault("position", "model")
+        out.append(e)
+    return out
