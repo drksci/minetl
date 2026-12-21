@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D138 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D147 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -64,6 +64,16 @@ files (section 15).
 D112), and the three that followed from those answers the same day (D113 to D115): one naming rule for the estate, with the originals public and unredacted; report
 files with no stated licence published; and the Job deploying the site itself. No Trove search was made: its `robots.txt`
 disallows the browser route, and the API with a key is the route adopted (D108).
+
+**Added on 2026-12-21, after the first summary.** Delivery is one source at a time (15.1), and the
+order of everything is in [BACKLOG.md](BACKLOG.md). Enrichment is three layers, discover, triage and
+streams, with bulk harvesting upfront, a research ladder R0 to R3 chosen per site by a published
+score and a staged funnel, developed on Queensland exemplars with procedural code before any model
+(11.10 to 11.15). 3D models, terrain, hydrology, water and prospecting are modelling products
+downstream of the streams, built on maintained libraries (11.16, 11.17); weather is its own daily
+Job (11.18); every outside dataset they use is a source like any other (11.19). The Irvinebank test
+set is the acceptance, with a report page every run (13.5 to 13.9). Section 21 is the efficiency
+pass and section 22 the module architecture.
 
 ## 1. Architecture
 
@@ -538,7 +548,7 @@ name is `drksci/ama`. A reader who knows that name can guess every other.
 | Kind | Name pattern | Visibility | Examples |
 |---|---|---|---|
 | Dataset, the entry point | `drksci/ama` | public | the registry; `hf://datasets/drksci/ama` |
-| Dataset, any other | `drksci/ama-<noun>`: one plain word, plural where the word has a plural, for what the repository holds | public | `ama-sources`, `ama-documents`, `ama-plans`, `ama-imagery`, `ama-derived`, `ama-publications` |
+| Dataset, any other | `drksci/ama-<noun>`: one plain word, plural where the word has a plural, for what the repository holds | public | `ama-sources`, `ama-documents`, `ama-plans`, `ama-imagery`, `ama-environment`, `ama-derived`, `ama-publications` |
 | Bucket, public | `drksci/ama`, the same name as the entry point; what it holds is a top-level prefix, never another bucket | public | `hf://buckets/drksci/ama/originals/<product>/<sha256>.<ext>` |
 | Bucket, operations | `drksci/ama-ops`; prefixes `code/`, `state/`, `staged/`, `quarantine/`, `runs/`, `cache/` | private, the only private thing | `hf://buckets/drksci/ama-ops/code/<git sha>.tar.gz` |
 | Collection | `drksci/ama` | public | lists every dataset and the public bucket |
@@ -576,6 +586,7 @@ objects sit at its root with no `originals/` prefix; nothing else in this docume
 | `drksci/ama-imagery` | dataset | imagery chips, aerial frames, terrain products, with index tables | public; non-commercial items labelled per row and on the card (D107) | create with its card when ES2 starts (data exists today under `data/imagery`) |
 | `drksci/ama-documents` | dataset | `documents`, `document_sites`, `pages`, `page_previews`, files | public | create with its card when EN2 starts (the index lands first) |
 | `drksci/ama-plans` | dataset | figures and their tables (SPEC-MAPS-DATASET) | public | create when PL2 has its first figure |
+| `drksci/ama-environment` | dataset | outside datasets that modelling reads: rainfall, gauges, stream networks, regolith, geology, drillholes, geophysics (11.19) | public; forecast rows from a non-commercial feed labelled | create with its first source (EV1) |
 | `drksci/ama-derived` | dataset | analysis and model outputs keyed to sites | public | create when its first table exists |
 | `drksci/ama-publications` | dataset | map sheets, guides, card images | public | create with the first publication |
 | `drksci/ama-restricted` | dataset | n/a | n/a | **not created** (D107). If a source is ever marked `redistribute: false` it is simply not published; where it would then be kept is decided at that time |
@@ -1292,7 +1303,7 @@ shape of what they write.
 | Level | Method | Runs for | Cost |
 |---|---|---|---|
 | R0 | catalogue connectors, deterministic: the harvest above, linked to the site | every site, upfront | requests only |
-| R1 | web search queries from templates (name, field, commodity, lease numbers, companies), through a search API; cached by query | every site, upfront, cheapest queries first | metered per query; budgeted |
+| R1 | web search queries from templates (name, field, commodity, lease numbers, companies), through a search API; cached by query | sites whose target is R1 or above, in score order, within the query budget (section 21) | metered per query; budgeted |
 | R2 | AI-assisted research: a pinned model reads the R0 and R1 results and the site's own documents, follows leads (report numbers cited in other reports, companies, leases), and proposes further candidates with reasons | the gaps bulk acquisition leaves, by score and target (11.15) | model calls; under the cap |
 | R3 | deep research: a multi-step agent with web search and fetch produces a sourced research brief for a site or a mine group, with candidates and extracted facts, each fact cited | the highest targets, and on demand | its own cap, per site and per month |
 
@@ -1612,7 +1623,7 @@ enrichment, and after D121 they run as Jobs and not as Actions on the home runne
 | Product | Rhythm | Job |
 |---|---|---|
 | terrain statistics and hydrology (SPEC-ANALYSIS) | after an ingestion edition that changes site positions; per tile | a step of `ama-enrich`, or `ama-analyse` if its time needs it |
-| water conditions (SPEC-WATER 6) | daily after the weather file updates, weekly summary; event-driven, tier 1 always, lower tiers within a budget | `ama-water`, scheduled daily; CPU, no model |
+| water conditions (SPEC-WATER 6) | daily after the weather file updates, weekly summary; event-driven, tier 1 always, lower tiers within a budget | `ama-weather`, scheduled daily; CPU, no model (11.18) |
 | prospecting (SPEC-PROSPECTING) | when its inputs or parameters change | a step of `ama-analyse` |
 | 3D models | when a site's inputs change, by the funnel's target | a step of `ama-enrich` |
 
@@ -1624,6 +1635,197 @@ acceptance of what is procedural: for Vulcan (the lead gives its recorded extent
 Governor Norman group and Great Southern with its portals, a wireframe with the surface from native
 LiDAR, the regolith base, and every working that has a depth, a length or a direction, each element
 with its provenance; shown in the test report (13.9).
+
+### 11.17 Adopt, do not build: the components (D139)
+
+The owner: "ideally we'd use historic / weather data, streamlines / data and flow / erosion
+modelling libraries, hydrology or whatever already available on GitHub / actively maintained, not
+build our own". The rule for all modelling and analysis: **adopt an actively maintained open-source
+library or a public data service, and write only the glue**. A hand-written algorithm needs a line
+in the pull request saying which libraries were checked and why none fits.
+
+How a component is chosen: a release within about a year; a licence that lets us publish the
+**outputs** freely; wheels for Python 3.13 on Linux and macOS, or pure Python; one choice and one
+fallback per need. A GPL, AGPL or EUPL library is acceptable as a code dependency of our own
+pipeline, since its licence binds code we distribute, not data we compute with it; it is flagged so
+that nobody vendors or modifies it by accident. The choices of SPEC-WATER, SPEC-3D and
+`docs/research/hydrology-libraries.md` are kept unless outdated.
+
+Versions, dates, licences and wheels below were read from PyPI on 2026-12-21 [T]. Commit activity
+on GitHub was **not** checked [U]; the release date is the evidence of maintenance used here. Data
+services marked [S] are as their specification read them on 2026-12-13, not re-read today.
+
+| Need | Chosen | Evidence | Fallback | Not chosen, and why |
+|---|---|---|---|---|
+| Flow direction, accumulation, basins, stream order on DEMs | **pyflwdir** (Deltares), MIT | 0.6.0, 2026-11-10; pure Python on numba (0.68.1, 2026-10-27, cp313 wheels); Python >= 3.11. Already the choice of SPEC-WATER and the research memo | **xarray-spatial**, MIT, 0.10.20, 2026-10-27 (hydrology coverage not verified); then **whitebox**, MIT wrapper 2.3.6, 2025-02-23, around a downloaded binary whose terms are unread | pysheds 0.5, 2025-08-14, GPLv3+ (usable as a dependency; no reason to prefer it); richdem 0.3.4, 2018, source only: stale; topotoolbox 0.0.12, 2026-06-01, GPL, early |
+| Hillshade, slope, aspect, curvature | **xarray-spatial**, MIT | as above | rasterio with numpy, for slope only | n/a |
+| Local relief model, sky-view factor (11.9; stage 2 of the funnel) | **rvt-py** (Relief Visualization Toolbox) run in its own Python 3.11 environment by `uv` | 2.2.3, 2025-07-04; requires Python < 3.12, so it cannot be a dependency of the main environment | WhiteboxTools, if it has both tools (not verified) | writing our own: only if both fail, with the reason recorded |
+| Landscape evolution, erosion, the paleo-surface (D138) | **Landlab**, MIT: stream power, hillslope diffusion, flow routing components | 2.12.0, 2026-12-03; cp313 and cp314 wheels, Linux and macOS; Python >= 3.12 | none maintained was found | xarray-simlab 0.5.0, 2021; fastscape 0.1.0, 2023: both stale |
+| Geological 3D modelling (L2, L3) | **LoopStructural**, MIT | 1.13.0, 2026-12-18; pure Python. SPEC-3D's choice | **GemPy** as a cross-check, EUPL-1.2 (copyleft; dependency only), 2026.2.0, 2026-12-20. SPEC-3D's choice | n/a |
+| Meshes, wireframes, GLB | **trimesh**, MIT, for tables to GLB; **PyVista**, MIT, for surfaces and previews | trimesh 5.2.5, 2026-12-12; PyVista 0.49.3, 2026-11-24, on vtk 9.7.3 (2026-12-21, cp313 wheels) | n/a | meshio 5.3.5, 2024-01: not needed beside trimesh |
+| Point clouds | none at first: the surfaces come from image services as rasters | n/a | **laspy** 2.7.0, BSD, with lazrs 0.9.0 (cp313 wheels), if a point cloud is ever read | the PDAL Python package 3.5.5 is source only and needs the native library; kept out of the Job image unless SPEC-3D's L0 needs it |
+| Raster and array I/O | **rasterio** (already a dependency), **rioxarray**, **xarray** | rasterio 1.5.2, 2026-09-30, cp313 wheels; rioxarray 0.25.2, 2026-12-01, Python >= 3.13; xarray 2026.12.0 | n/a | n/a |
+| Vector | **geopandas**, **shapely** (already a dependency) | geopandas 1.2.1, 2026-12-02 | DuckDB spatial, already used | n/a |
+| Units | **pint** (already a dependency) | 0.26.2, 2026-10-19 | n/a | n/a |
+| Observed rain, history to 1889 | **SILO** gridded daily rainfall, CC BY 4.0 [S] | SPEC-WATER 1 | Open-Meteo historical API | n/a |
+| Forecast rain and ensemble spread | **Open-Meteo** forecast and ensemble APIs [S]; the free API is non-commercial, so its rows carry `commercial_use: not_allowed` (D119) | SPEC-WATER 1 | **ECMWF open data** read directly, CC BY 4.0 with no such condition [S] | bom.gov.au pages and FTP products: the Bureau's terms forbid it [S] |
+| Gauged streamflow and rain gauges | **Bureau of Meteorology Water Data Online** [S: CC BY, the service answered]; **Queensland water monitoring portal** [U: terms and API unread] | SPEC-WATER 1 | SILO's point data, which is itself built from station observations | n/a |
+| Rainfall to runoff | SPEC-WATER 3's curve-number and recession rules stay: they are a few lines of arithmetic, not a model worth a dependency | SPEC-WATER 3 | **hydrogr** (GR4J family), 1.2.2, 2025-10-18, cp313 wheels, licence not stated on PyPI: to be read before use; superflexpy 1.3.3, LGPL, source only | awra_cms: custom licence [S] |
+| Calibration and scoring | **spotpy**, MIT, 1.6.7, 2026-02-16; **HydroErr**, MIT, 2.1.0, 2026-12-03 | the research memo's choices | n/a | hydroeval: GPLv3, 2021 |
+
+**Prototype code to replace.** `docs/research/prototypes/terrain_site.py` computes terrain statistics
+and the nearest-stream lookup by hand with rasterio, numpy and shapely. When SPEC-ANALYSIS's task is
+built, slope, aspect and relief become xarray-spatial calls, and upstream area and the stream network
+become pyflwdir calls; its window reading and STAC listing are glue and stay. Nothing is added to
+`pyproject.toml` by this design; each library is added by the task that first uses it, with the Job
+image's size reported.
+
+### 11.18 Weather: the `ama-weather` Job (D140)
+
+The owner: "current weather and rainfall might use nearby rain gauges / whatever data we can access,
+and be a scheduled job that just determines sites with a probability of running or pooled water or
+erosion events, downselecting before processing them and updating that 'prospectability by weather'
+type stream / dataset". That is SPEC-WATER, whose design stands (its section 2 is already an
+event-driven funnel). What this section adds is where it runs and what it publishes.
+
+| | |
+|---|---|
+| Job | `ama-weather`, scheduled daily after the SILO file updates; `cpu-basic`; no model and no GPU. At $0.01 an hour [R] a run of some minutes a day is cents a month |
+| Inputs | gridded rainfall: SILO (observed), Open-Meteo history and forecast, ECMWF open data as the fallback; gauges and observations: Water Data Online, and the Queensland water monitoring portal once its terms are read; all through SPEC-WATER's one weather port, chosen by 11.17 |
+| Stage A, cheap downselect | SPEC-WATER 2 stages 1 to 4: only grid cells and catchments with rain above their thresholds in the recent window, or in the forecast, yield candidate sites; everything else is carried forward by the recession rule with no weather call |
+| Stage B, model | only for the surviving catchments: SPEC-WATER 3's runoff model with pyflwdir for the catchment geometry; per site, the likelihood that the creek is running, that water is pooled, and of an erosion or fresh-exposure event, with time windows and confidence |
+| Output | SPEC-WATER 4's tables in `drksci/ama-derived`: `site_water_daily` (keyed `ama_id` and date, written only when something changed), `site_water_state`, `water_weekly`, `wet_footprint_daily`, every forecast kept; each row with provenance, `weather_run`, `analysis_id` and `inputs_id` |
+| The layer | "prospectability by weather": `site_water_state` joined to the prospecting scores, read by SPEC-PROSPECTING, the site card and its badges |
+| Editions | the Job publishes its own small daily editions under the shared lease (7.5); it owns only its tables. The site is **not** redeployed daily: a deploy is started only if a badge value changed, and then within D117's limit of one a day |
+
+**Not every site, not every day** (the owner: "we don't want to run it on every site every day").
+
+1. **Once, offline and memoised**, per eligible site: its catchment, upstream area, nearest gauges
+   and response thresholds; and one zonal index, grid cell to catchments, so the daily work is array
+   arithmetic. It is rebuilt only for sites whose position or DEM changed.
+2. **Eligibility is narrow.** Only sites where weather matters: alluvial and placer sites,
+   workings beside a creek, the kinds prospecting uses, by interest tier. Not the 136,000. The
+   eligible count is the first number task WX1 reports.
+3. **Daily, one bulk read.** One gridded rainfall file for the area (SILO publishes a file a year),
+   the forecast for the cells that hold eligible catchments in a few batched requests, and one bulk
+   gauge pull for the state. No request per site.
+4. **One array pass** gives catchment rainfall from the index. Only catchments over their threshold,
+   in the recent window or the forecast, go on. On most days that is none or few.
+5. **The runoff model runs only for those.** A row is written only where a likelihood changed, and
+   **nothing is published when nothing changed**.
+6. **What to expect, as an estimate to be replaced by WX1's measurement:** zero sites on a dry day,
+   tens to a few hundred after a rain band, more in a wet-season week. The cost is the Job's minutes:
+   a few minutes a day is under USD 0.10 a month; the data services are free within their limits.
+
+On "nearby rain gauges": SPEC-WATER found that the Bureau's web pages and FTP products may not be
+used. So station rain comes through Water Data Online and the Queensland portal where their terms
+allow, and otherwise through SILO, whose grid is built from the station observations. Developed on
+exemplar catchments first: Palmer River and the Irvinebank catchments. Acceptance is SPEC-WATER
+section 7, unchanged.
+
+### 11.19 Environmental datasets are sources like any other (D142)
+
+The owner: "suggest we automate ETL / ingestion of streams, weather, hydro etc like anything else".
+Every external dataset that modelling and analysis use is a catalogued **source** in the same
+pipeline as the mine registers, and no modelling Job fetches upstream itself.
+
+| Dataset | Kind of connector | `harmonised` form | Cadence |
+|---|---|---|---|
+| Gridded rainfall, observed (SILO) | `netcdf` (a file a year) | Zarr or COG by day, with an index table | daily |
+| Forecast rain and ensembles (Open-Meteo; ECMWF open data) | `timeseries_api`, `grib` | Parquet by cell and run | daily |
+| Rain and stream gauges (Water Data Online; the Queensland portal once its terms are read) | `timeseries_api` | station table; observations as Parquet | stations weekly; observations daily |
+| Stream networks and catchments (the Geofabric; Queensland drainage) | `wfs`, `arcgis`, or a file | GeoParquet | yearly |
+| National depth-of-regolith grid | `cog` or `wcs` | COG with an index table | yearly |
+| Geological maps and structures | `wfs`, `arcgis` | GeoParquet | yearly |
+| Drillholes | `wfs`, `arcgis`, `csv_zip` | GeoParquet; intervals as Parquet | monthly |
+| Geophysics grids | `cog`, `wcs` | COG with an index table | yearly |
+| DEM and LiDAR coverage indexes | `arcgis`, `stac` | GeoParquet footprints; windows as COGs (11.9) | monthly |
+| Tenements | `wfs`, `arcgis` | GeoParquet, with history | weekly |
+
+Each has what a mine source has: an entry in `catalog/sources/` (kind, url, licence, cadence), a
+connector for its protocol, extraction as a CocoIndex component with change detection, `source` and
+`harmonised` layers, admission checks, the gate, a row in the status table, editions and a card. New
+connector kinds are needed for grids (`cog`, `netcdf`, `zarr`, `wcs`, `grib`) and for time series;
+they implement the same interface as 3.1, with a window or a time range where a tabular connector
+has a page. Rasters are stored as COGs or Zarr with an index table that the viewer can show; time
+series as Parquet.
+
+**Where they live.** Under the naming rule (6.1), one repository: `drksci/ama-environment`, public,
+with one folder per dataset. It is separate from `ama-sources` because its readers, cadence and
+sizes differ, which is the rule's test for a new repository. Model outputs stay in `ama-derived`.
+
+**Schedules follow cadence, not consumers.** One small scheduled Job per cadence class
+(`ama-ingest` gains `--cadence daily|weekly|yearly`), each fetching only sources of that cadence
+whose probe changed. `ama-weather`, the hydrology and prospecting steps and the 3D levels **read
+harmonised datasets only**; the weather port of SPEC-WATER becomes a reader of `ama-environment`.
+This also removes duplicate fetching: SILO is read once a day by ingestion, not once by each
+consumer.
+
+**In the plan** they are ordinary slices, after the mine sources they serve: weather grids and
+gauges just before the conditions Job; stream networks before hydrology; the regolith grid and
+geology before modelling level 2; tenements with the tenure stream.
+
+### 11.20 The AI layer: Claude through the official SDKs, as proper workflows (D145)
+
+The owner: "for AI use the Claude harness / SDK so we can do any cognitive stuff as proper
+workflows". Every model call in the project goes through one layer, behind one port
+(`services/claude.py`, with the tasks, prompts, schemas and evals in `enrich/ai/`), and always
+through an official Anthropic SDK, never hand-written HTTP. Three tiers, matched to the work.
+
+| Tier | Work | Surface | Why |
+|---|---|---|---|
+| 1. Bulk cognitive steps | classifying parts into streams and vocabulary terms (11.13, 12.3); extracting workings, depths and dates from text (11.14); value proposals (12.5); the vocabulary proposer (12.4) | the Messages API with **structured outputs** (`client.messages.parse`, schemas generated from our Pydantic and ontology types); **Message Batches** for anything not needed within the run; **prompt caching** of the stable system prompt and ontology | one request, one validated answer; batches are asynchronous and half the price, which suits a Job; the ontology is a long stable prefix, which is what caching is for |
+| 2. Assisted research, R2 | a workflow per site whose steps our code controls | the Messages API with the server tools `web_search_20260318` and `web_fetch_20260318` (allow and block lists per routine from `routines.yaml`), our own tools for registry and catalogue lookups, the SDK's tool runner, and a task budget | the loop is short and its order is ours; no hosted agent is needed |
+| 3. Deep research, R3, and other multi-step agentic work | a sourced brief for a site or group; "is this dossier complete" | **Claude Managed Agents**: Anthropic hosts the loop and the sandbox; an **outcome** with a rubric ("dossier complete": every category searched or explained, every fact cited); multi-agent workflows for the fan-out across sources; a **session budget** as a hard dollar cap | a Job with 2 vCPUs is a poor place to host an agent loop and its tools; the session budget is the per-site cap D133 asks for; the rubric is the acceptance, graded by a separate grader |
+
+**The choice for tier 3, and its fallback.** Managed Agents is chosen. It is in beta, bills session
+running time on top of tokens, and keeps session history until it is deleted; our inputs are public
+data, so retention is not a concern, and deletion is part of the task. The fallback, if it does not
+fit or is withdrawn, is the tier-2 workflow widened (more steps, the same tools, the task budget as
+the cap), which needs nothing new. The Claude Agent SDK inside a Hugging Face Job is the second
+fallback, kept for the case where the loop must run on our own compute. Agent definitions are files
+in the repository, applied to the platform by its CLI; they are created once and referenced by id,
+never created per run.
+
+**Models.** Named in `catalog/enrich.yaml` per task and measured in EX1 before anything is fixed.
+The starting point is the cheapest model that passes the task's eval: Haiku 5.5 or Sonnet 5.5 for
+bulk steps, Opus 5.5 where the eval shows it is needed. Current models reject forced tool choice and
+fixed thinking budgets, so a structured answer comes from structured outputs and depth from the
+effort setting; the task briefs point at the SDK documentation and guess nothing.
+
+**The same rules for every call, implemented once:**
+
+- the run record and the budget meter get the model id, the prompt version, the input hashes and
+  the cost from the response's usage; the meter is checked before the call (D133);
+- the output lands as provenance `inferred` with a confidence (D77), in `__inferred` columns or in
+  the `facts` and `candidates` tables, and never overwrites a `source` or `derived` value;
+- the call is inside a CocoIndex memoised function keyed on the input hash, the prompt version and
+  the model, so a rerun costs nothing (D116);
+- the stop reason is read before the content: a refusal or a truncated answer is recorded as such
+  and produces no value;
+- **an eval per cognitive task gates every change of prompt or model**: a small labelled set drawn
+  from the Irvinebank and exemplar fixtures, committed with the prompt. A change that lowers the
+  score is not merged. An uncalibrated task publishes nothing (SPEC-UOD 7).
+
+**How this squares with "no LLM in the scheduled path".** SPEC.md rule 4 and D15 were written when
+mappings were the only thing a model could touch, and they still hold where they were aimed:
+**ingestion calls no model, and a model never writes a `source` value or a mapping that ingestion
+trusts unchecked.** The owner has since directed that vocabulary evolution, classification and value
+backfill be automated (D112, D125) and that expensive research be available (D131). The resolution,
+stated once: model work is automated in the enrichment Job only; it is published as `inferred`, in
+separate columns and tables, with its model, prompt version, confidence and evidence; it passes
+deterministic checks and an eval before it is published and is audited after; it is capped (D133);
+and it is never promoted to `source`. A person's approval is replaced by those gates and by the
+audit trail, not by nothing. D120 already superseded D15 for the enrichment Job; this confirms the
+scope.
+
+**Prices, as read on 2026-12-21** from Anthropic's pricing page [T]: web search USD 10 per 1,000
+searches plus tokens; web fetch no charge beyond the tokens of what it fetches; Message Batches at
+half the token price; a five-minute cache write at 1.25 times the input price, and a cache read at
+0.05 times it on Opus 5.5 and Sonnet 5.5 and a tenth on Haiku 5.5; per million tokens in and out,
+Haiku 5.5 USD 0.10 and 0.50 for prompts up to 100,000 tokens (0.50 and 2.50 above that, so bulk
+prompts are kept under it), Sonnet 5.5 2 and 10, Opus 5.5 4 and 20; a Managed Agents session's
+running time USD 0.08 an hour on top of tokens. `docs/COSTS.md` has the rows.
 
 ## 12. Classification
 
@@ -2088,6 +2290,8 @@ Each step is one pull request, reversible, with its verification. Briefs are in
 [DELEGATION.md](DELEGATION.md) under "Pipeline, estate and enrichment". Steps on one line of the
 "After" column can run in parallel.
 
+The prioritised order of every task, with what each delivers, is [BACKLOG.md](BACKLOG.md) (D144).
+
 ### 15.1 Delivery in slices, one source at a time (D122)
 
 The owner wants delivery one source at a time. So the plan is cut vertically: each slice takes one
@@ -2228,6 +2432,8 @@ the task named beside it.
 | 22 | MD7 | Paleo-surface and eroded extent, with uncertainty | D138 | one exemplar with strike, dip and a regolith base |
 | 23 | MD8 | L4 from plans: control points, vectorising, a person in the loop | SPEC-3D 3 and 4, ST1 | Burra, partial; one Irvinebank plan if one is found |
 | 24 | AN1 | SPEC-ANALYSIS, SPEC-WATER and SPEC-PROSPECTING products as scheduled Jobs writing to `ama-derived` | T9, P1 to P4, the water tasks | each on its own schedule, with cost in COSTS.md |
+| with their consumers | EV1 to EV5 | Environmental sources as ordinary slices into `ama-environment` (11.19): EV1 rainfall grids, forecasts and gauges, before WX1; EV2 stream networks and catchments; EV3 regolith grid and geology, before MD4; EV4 drillholes and geophysics; EV5 tenements | new | a card and a status row each; a no-change run fetches nothing |
+| after the exemplars | WX1 | `ama-weather` on the Palmer River and Irvinebank catchments (11.18) | SPEC-WATER | SPEC-WATER section 7; the eligible count and sites per day |
 | gate | GT1, GT2 | Widening: exemplars to all Queensland sites; Queensland to other states | new | the measurements of `catalog/enrich/gates.yaml`, in a pull request |
 
 R0 harvesting and linking (DS1.x) run for every Queensland site from the start, since they are cheap
@@ -2376,3 +2582,240 @@ dossier categories more than is needed now. The owner asked for the estate stand
 dossier by name, so they stay in the design; the slices mean none of it is built before it is
 needed, and slice 1 creates two repositories. Cards (SPEC-CARDS's version counter), embeddings for
 search and SPEC-EXPORT are outside this design; `commercial_use` is the one hook left for exports.
+
+## 21. Efficiency (D141)
+
+D79 applied to the whole design, on the owner's "ensure the design is optimised to be efficient and
+pragmatic / sensible". One rule: **work is proportional to what changed, not to the number of
+sites.** Seven habits carry it, and every Job is checked against them below.
+
+1. Memoised components keyed on content hashes (CocoIndex, D116): unchanged input, no work.
+2. Conditional requests and probes before a fetch; a bulk or batched read, never a call per item,
+   wherever the publisher offers one.
+3. Indexes computed once and reused (catchments, zonal cells, link candidates).
+4. A cheap threshold before every expensive step.
+5. Caches by query, by hash and by (subject, level, prompt version, inputs).
+6. No publish when nothing changed, and no deploy when nothing a reader sees changed.
+7. A budget and a dry-run estimate before anything metered.
+
+| Job or stage | Work is proportional to | The guard |
+|---|---|---|
+| `ama-ingest`, extraction | sources whose probe or content hash changed; weak-probe sources are fetched but rebuild nothing downstream if the hash is the same | 4.2; a run with no change publishes no edition (2.3) |
+| `ama-ingest`, build, registry, derived values | changed buckets; changed sites | memo keys; the registry is rebuilt whole today and that is measured before PP10 is considered |
+| Publishing | files whose hash differs | 7.2 |
+| `ama-deploy` | editions that change what the site shows; at most one a day | D117; uploading only changed shards is not designed and is noted for PP8 to measure |
+| Harvest (R0) | catalogue pages that changed | whole-catalogue harvest with a probe, never a query per site |
+| Linking | changed index rows and changed registry regions | set-based in DuckDB per system and region |
+| Research R1 | **sites whose target is R1 or above, in score order, within the query budget** | see the correction below |
+| Research R2, R3 | sites whose target calls for it | the funnel; caps; memoised runs |
+| Triage | accepted candidates, cheapest first | byte and request budgets; hash-addressed originals are never fetched twice |
+| Streams | parts classified to the stream, at its processor version | a version bump reprocesses only that stream |
+| Funnel stage 1 | sites whose registry row changed | memo |
+| Funnel stage 2 | sites above the stage-1 threshold whose inputs changed | threshold; its own budget; relief and sky-view only here |
+| Modelling | sites whose inputs changed, at their target level | memo per level |
+| `ama-weather` | catchments over a rain threshold that day, among eligible sites only | 11.18 |
+| Test report | the exemplar set | fixed and small |
+
+**A correction this pass made.** Section 11.11 first said R1 web search runs "for every site,
+upfront". At USD 10 per 1,000 searches, three queries for each of 136,000 sites is about USD 4,000,
+most of it on sites with nothing to find. R1 now runs for sites whose `enrichment_target` is R1 or
+above, in score order, within the monthly query budget; R0, which costs requests only and is a bulk
+harvest, is what runs for every site upfront. D131 is amended accordingly.
+
+**Simplified or deferred.** Each is moved to a later backlog item, not built now.
+
+| What | Was | Now |
+|---|---|---|
+| Card standard | ten sections, Croissant check and three link forms from the first repository | slice 1 ships the card with its licence table, configs and status badge; the Croissant and link checks wait until a repository has outside readers (ES1b) |
+| Repositories | seven named | two are created in slice 1; each other with its first data |
+| Browser Job image (Playwright) | proposed for Trove | dropped: Trove is through its API (D108) |
+| Registry as one memoised component | PP10 | only if the measured registry build time warrants it; last milestone |
+| Dossier categories | seventeen sections | a section is built when a routine or stream fills it; the rest show "not searched" from one generic template |
+| LiDAR tile pyramid | a zoomable tile pyramid per site | the site page reads the COG directly; a pyramid only if that proves slow |
+| Streams | nine built | built in the order of yield EX1 measures on the exemplars; a stream with nothing on the exemplars stays in the backlog |
+| R1 for all sites | every site upfront | by target and budget (above) |
+| Model-assisted vocabulary proposer | ON2 with enrichment | after the exemplars are enriched |
+| Orebody surfaces, plans to workings, paleo-extent | with modelling | after the procedural levels are shown on the exemplars (MD6 to MD8) |
+| Previews | PyVista renders | wireframes and GLB from the tables with trimesh; PyVista only where a render is needed |
+| Other states' enrichment | designed alongside Queensland | last milestone, behind gate GT2 |
+| Weather | all sites daily | eligible sites, wet catchments only (11.18) |
+
+## 22. Module architecture (D143)
+
+The owner: "try to keep it modular and enterprise-architected / use patterns, abstractions,
+encapsulation etc." This section makes the boundaries explicit. It is deliberately small, and one test decides what goes in (D146, the owner: "you can use
+frameworks if they are well suited and fitted"; "you can use DI -- less is more as in it has to be
+valuable and improve the end result").
+
+**The value test.** A framework, a pattern or an abstraction is adopted only where it measurably
+improves the result: tests that are easier to write, an adapter that can be swapped (the fake Hub
+for the real one), fewer lines, fewer bugs, a clearer way to extend. The benefit is named where the
+thing is listed (22.4, 22.6, and the component table of 11.17). Where no benefit can be named, the
+plain form is used. An abstract layer with one implementation and no second in sight fails the test.
+
+### 22.1 Core abstractions
+
+Ten, each with one interface. Every implementation is a plug-in registered from the catalogue.
+
+| Abstraction | Interface, in a line | Registered in | Section |
+|---|---|---|---|
+| **Connector** | `probe()`, `count()`, `pages()` (or windows, or a time range) for one protocol | by `kind` in `catalog/sources/` | 3 |
+| **Source** | a catalogue entry, its connector and its mapping | `catalog/sources/` | 3, 11.19 |
+| **Stage component** | a memoised CocoIndex unit: inputs by hash in, declared target states out | the app that mounts it | 4 |
+| **Check** | `run(inputs) -> findings`; admission, schema, edition, test set | `catalog/checks.yaml` | 5, 10 |
+| **Gate** | `destination(item) -> public | withheld | link_only`, from licence and sensitivity | one policy object | 9 |
+| **Store** | read, write, list, hash by `ama://<layer>/<path>`; local and Hub adapters | `catalog/storage.yaml` | 6, 7 |
+| **Routine** | `run(subject) -> candidates` | `catalog/enrich/routines.yaml` | 11.11 |
+| **Stream processor** | `run(part) -> rows of the stream's table` | `catalog/enrich/streams.yaml` | 11.14 |
+| **Modelling product** | `build(subject, level) -> assets`, reading harmonised data and stream tables only | `catalog/enrich/products.yaml` | 11.16 |
+| **Job** | an entry point that composes stages, takes the lease, publishes and records the run | `catalog/publish.yaml` | 8 |
+
+**The rule that follows.** A new source, routine, stream or product is added by a catalogue entry
+and one plug-in module. If adding one requires editing `core/` or another plug-in, the design is
+wrong and the pull request says so.
+
+### 22.2 Package layout
+
+```
+src/ama/
+  core/         ids, the value model and provenance, schemas, status, editions, config and overlays
+  connectors/   one module per protocol: wfs, arcgis, csv_zip, hub_staged, cog, netcdf, timeseries_api, …
+  sources/      catalogue loading, mappings, harmonise
+  stages/       extract, build, registry, derive, stage, model (the canonical model), views
+  checks/       admission, schema, edition, testsets
+  policy/       the gate, licences, sensitivity, commercial_use
+  publish/      the store port; adapters: local, hub; editions, cards, status
+  enrich/
+    discover/   the routine registry and routines/
+    triage/     acquire, text, split, classify
+    streams/    one module per stream
+        score/      the funnel
+    ai/         cognitive tasks: prompts, schemas, evals (the SDK adapter is services/claude.py)
+  modelling/    products: model3d, terrain, hydrology, water, prospecting
+  services/     adapters for everything outside: http, hf, cloudflare, claude, search
+  jobs/         ingest, enrich, weather, deploy, ops
+  site/         pages, payloads, the test report
+```
+
+**Dependency direction.** `core` imports nothing of ours. `connectors`, `policy`, `checks`,
+`publish` and `services` import `core` only. `sources` and `stages` import those. `enrich` and
+`modelling` import `stages`' outputs through the store, never its code. `jobs` compose and are
+imported by nothing. No module reaches into another's internals: each package exports its interface
+from `__init__` and a test (`tests/test_architecture.py`, an import-graph check) fails on a
+forbidden import. An outside service is called only from `services/`: Hugging Face, Cloudflare, the
+Claude API, the search provider, and plain HTTP.
+
+`modelling/` is named so, and not `models/`, because `model` already means the canonical data model
+(SPEC-MODEL).
+
+### 22.3 Cross-cutting concerns, implemented once
+
+| Concern | Where | Used by |
+|---|---|---|
+| HTTP client: politeness, retries, timeouts, the access ladder's first step | `services/http.py` | every connector and routine |
+| Caching: by hash, by query, by run key | CocoIndex memo; `services/cache.py` for query caches | routines, research, search |
+| Budgets and cost metering: per level, run and month; dry-run estimates | `core/budget.py` | every metered call |
+| Provenance stamping: value model companions, `analysis_id`, `inputs_id` | `core/values.py`, `core/stamps.py` | every table writer |
+| Logging and run records | `core/runlog.py` | every Job |
+| Config loading and overlays | `core/config.py` | everything |
+
+### 22.4 Patterns, where they earn their place
+
+| Pattern | Where it is used, and why |
+|---|---|
+| Ports and adapters | storage (local and Hub behind one port) and every outside service: they are what tests must fake and what may be replaced |
+| Registry and plug-in | connectors, routines, streams, products, checks: the things that grow in number |
+| Pipeline and stage | the CocoIndex apps: the framework already is this pattern, so nothing is built on top of it |
+| Strategy | link match methods, resampling, the search provider: several interchangeable algorithms behind one call |
+| Policy object | the gate: one place where licence and sensitivity decide |
+
+| Dependency injection, by constructor | every port a component needs (store, HTTP client, AI client, clock, budget meter) is passed in, and each Job wires them in one composition root (`jobs/<name>.py`): tests pass fakes with no patching. A DI library is adopted only if that wiring becomes a real burden, which five ports do not make it |
+
+Not used, because no benefit could be named: a repository layer over Parquet (DuckDB and the store
+port are enough), an event bus, a plug-in loader beyond a dictionary built from the catalogue.
+
+### 22.6 Frameworks
+
+A framework is adopted where it fits a need well and is maintained. One limit: nothing that
+duplicates CocoIndex's role or brings a second orchestration model (no second workflow engine, task
+queue or scheduler beside CocoIndex and Hugging Face Jobs).
+
+| Framework | For | The benefit named | State |
+|---|---|---|---|
+| CocoIndex | incremental processing, state, isolation, deletes | one model of all four (D116) | in use |
+| DuckDB | set-based joins, linking, checks | SQL over Parquet with no server | in use |
+| Pydantic | typed records for catalogue entries, candidates, facts, and the schemas of structured model outputs | validation at the boundary; the AI layer's schemas come from the same types | to adopt, with the first task that needs it (S1.3 or EN1) |
+| Typer | the `ops` command line and Job entry points | subcommands and help from type hints, fewer lines than argparse | to adopt in S1.5 if `ops` grows past a few commands; argparse until then |
+| The Anthropic SDK and Managed Agents | every model call (11.20) | structured outputs, batches, retries, typed errors, a hosted agent loop | to adopt in EN1 |
+| Landlab, LoopStructural, pyflwdir, trimesh, PyVista and the rest of 11.17 | modelling | maintained algorithms we do not write | to adopt per task |
+
+### 22.5 From today's modules, slice by slice
+
+The move is incremental. A module moves in the slice that first rewrites it, and is otherwise left
+where it is; no slice is a refactor alone.
+
+| Today | Becomes | Moves in |
+|---|---|---|
+| `ids.py`, `values.py`, `schema.py`, `config.py`, `scales.py` | `core/` | S1.1, with the layer rename (import paths only) |
+| `fetch.py` | `connectors/` (one module per kind) and `services/http.py` | S1.2 for `arcgis`; each other kind in the slice of its first source; deleted at slice 20 |
+| `pipeline.py` | `stages/extract.py`, `stages/build.py` | S1.2 |
+| `transform.py`, `harmonise.py`, `attributes.py`, `measure.py` | `sources/` | S1.2, unchanged in behaviour |
+| `gold.py` | `stages/registry.py`; `stages/derive/` for the rules | S1.4, S1.4c |
+| `store.py` | `publish/store.py` (the port) with `publish/local.py`, `publish/hub.py` | S1.3 |
+| `publish_slice.py`, `acquire/hub.py` | `publish/hub.py`, `services/hf.py` | S1.3 |
+| `licences.py` | `policy/` | S1.3 |
+| `checks.py`, `completeness.py` | `checks/` | S1.2 (admission), S1.4 (edition) |
+| `sync.py` | `jobs/ingest.py` | S1.5 |
+| `acquire/` (catalog, evidence, ladder, manifest, adapters) | `connectors/` (adapters), `publish/` (originals), `services/` (ladder) | slice 5, with NM1 |
+| `stage/`, `model/` | `stages/stage/`, `stages/model/` | slices 6 to 8 |
+| `imagery/` | `modelling/terrain` and `enrich/streams/imagery`; its `port.py` to `services/` | ES2, IM1 |
+| `pages.py`, `sitepages.py`, `sitepayload.py`, `pagehtml.py`, `explore.py` | `site/` | S1.6 (the build reads an edition) |
+| `qld_links.py`, `reach.py` | `enrich/discover/routines/`, `jobs/ops.py` | DS1, S1.5 |
+
+Where a brief in DELEGATION.md names an older path (`src/ama/hub/`, `src/ama/quality/`,
+`src/ama/derive/`, `src/ama/job.py`, `src/ama/report/`), this layout governs: `publish/`, `checks/`,
+`stages/derive/`, `jobs/ingest.py`, `site/`.
+
+## 23. Engineering standards (D147)
+
+The owner: "use professional software architecture / design / coding skills -- not vibe coded, but
+avoid any heavy slow unit testing -- keep things moving fast". These apply to every task below
+section 15 and are referred to from each brief.
+
+**Code.**
+
+- Typed: Pydantic models at the boundaries (catalogue entries, connector pages, candidates, facts,
+  model outputs), type hints throughout; `ruff` and `pyright` clean on the files a task touches.
+- Small modules behind the ports of section 22. A connector, routine or stream shares its base and
+  repeats nothing from a sibling; a second copy of a block is a reason to move it to the base.
+- Explicit errors: no bare `except`, no silent fallback. A fallback is a named branch that is
+  logged and shows in the status table.
+- Transforms are pure functions of their inputs. Configuration lives in the catalogue's YAML, not
+  in code.
+- A docstring where the reason is not obvious from the code, and not otherwise.
+- **The pull request states its design in a few lines before the code**: which abstraction it adds
+  to or implements, what it depends on, what it deliberately leaves out.
+
+**Review.** Every pull request gets a design review against section 22 (boundaries, dependency
+direction, the value test) and a `/code-review` at a level stated in the pull request: medium by
+default, high for the gate, the publisher, linking and anything that spends money.
+
+**Tests: fast by default.** Three tiers, by pytest marker.
+
+| Marker | What | When it runs | Budget |
+|---|---|---|---|
+| `fast` (the default run) | contract tests on small fixtures; the fake Hub; golden files for deterministic outputs; the import-graph check; property tests only where they are cheap | on every change, locally | the whole tier under about 30 seconds |
+| `slow` | full rebuilds, big data, the real Hub, anything on the network | once per pull request that touches shared code, by its author or the lead, with the result written in the pull request (AGENTS.md rule 3) | measured and recorded |
+| `live` | probes of upstream services | only in the scheduled Job | within each host's limits |
+
+Few tests of high value are preferred to many small ones: a contract test per abstraction, a golden
+file per deterministic output, and the end-to-end run on the Irvinebank fixture. A test that only
+restates the implementation is not written, and one found is deleted. The suite's time is measured
+and recorded in each pull request that changes it (`pytest --durations=20`).
+
+**Existing tests.** Any test over about 5 seconds is marked `slow` or slimmed. The list comes from
+the full run that S1.1 (PP1) makes; that run was not available to this design pass and the suite was
+not run for it, so no test is named here. S1.1's pull request carries the durations and the
+markings. `tests/test_data_contract.py` is marked `slow` if it is slow, and nothing else about it
+changes: its assertions and meaning are untouched (AGENTS.md rule 4).
+

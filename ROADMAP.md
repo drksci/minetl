@@ -205,6 +205,11 @@ Share and old `#/site/` links to the site page; the data section); **slice 3 bui
 
 ## Backlog: specified, parked, not started
 
+The pipeline, estate, enrichment and modelling work designed on 2026-12-21 has its own prioritised
+backlog, in milestones M-A to M-F: [docs/BACKLOG.md](docs/BACKLOG.md) (D144). It replaces the rows H2,
+Q1, DS, IM1 to IM4, T9, T10 and T11 below where they overlap.
+
+
 | Item | Tasks | Note |
 |---|---|---|
 | Document acquisition queue and the plans dataset | Q1, DS, PL1 to PL4 | NT and SA first; Queensland after its download test; company reports private until publishers answer |

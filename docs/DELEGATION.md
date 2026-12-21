@@ -500,6 +500,9 @@ after ON1; ON2 after ON1 and EN6.
 | ON1 | Deterministic vocabulary and mapping proposer in the weekly Job; names-only fields table | PP3, PP5 | Opus high designs the checks; Sonnet medium builds |
 | ON2 | Model-assisted proposer in the enrichment Job | ON1, EN6 | Sonnet medium; lead reviews prompt and budget |
 
+**The prioritised order of everything below, with what each item delivers and its status, is
+[BACKLOG.md](BACKLOG.md) (D144).**
+
 ### Slices: how this work is delivered (D122)
 
 Delivery is one source at a time (owner, 2026-12-21). SPEC-PIPELINE section 15.1 has the slices and
@@ -777,6 +780,8 @@ tasks named in the "uses" column; where they differ from this table, the table g
 | MD7 | Paleo-surface and eroded extent (D138) | new | MD4, MD6 | Opus; lead reviews |
 | MD8 | L4 from plans, a person in the loop | SPEC-3D 3 and 4 | ST1 | Opus; lead reviews |
 | AN1 | Analysis, water and prospecting products as scheduled Jobs | T9, P1 to P4 | PP8 | Sonnet medium |
+| EV1 to EV5 | Environmental sources into `ama-environment` (D142) | new connectors | with their consumers (BACKLOG) | Sonnet medium; lead reads licences |
+| WX1 | `ama-weather` on exemplar catchments (D140) | SPEC-WATER | EV1, EV2 | Opus designs model checks; Sonnet medium |
 | GT1, GT2 | Gates: exemplars to Queensland; Queensland to other states | new | the measurements | lead |
 
 **EX1.** Read SPEC-PIPELINE section 11.12, D131, D134. No pipeline code. Adopt `docs/research/qld-exemplars.yaml`
@@ -836,8 +841,43 @@ shows it with levels reached and provenance per element; a second run does nothi
 
 **AN1.** Read SPEC-ANALYSIS, SPEC-WATER (sections 2 and 6), SPEC-PROSPECTING, and SPEC-PIPELINE 11.16. These
 products keep their own specifications, grain and rhythm; this task only moves where they run and
-publish: scheduled Jobs (`ama-water` daily; analysis and prospecting as steps), outputs to `ama-derived`,
+publish: scheduled Jobs (`ama-weather` daily; analysis and prospecting as steps), outputs to `ama-derived`,
 none on the home runner. Done when each has run on its schedule twice and its cost is in `docs/COSTS.md`.
+
+**EV1 to EV5, environmental sources.** Read SPEC-PIPELINE section 11.19 and D142. Each is an ordinary
+source slice: a `catalog/sources/` entry with licence and cadence read from the publisher, a connector
+(new kinds `cog`, `netcdf`, `zarr`, `wcs`, `grib`, `timeseries_api` under `src/ama/connectors/`, same
+interface as the tabular ones), extraction as a component, `source` and `harmonised` in
+`drksci/ama-environment`, admission checks, a status row, a card. One small request per host first. Done
+when: a run on a day with no upstream change fetches nothing beyond the probe; rasters are COG or Zarr
+with an index table the viewer shows; the consumer named in the backlog reads the harmonised dataset
+and makes no upstream call (a test).
+
+**WX1, `ama-weather`.** Read SPEC-WATER in full, SPEC-PIPELINE sections 11.18 and 21, D140. SPEC-WATER's
+model and tables are the specification; this task builds the Job around them. Files:
+`src/ama/modelling/water/`, `src/ama/jobs/weather.py`, `catalog/publish.yaml`, tests, `docs/COSTS.md`.
+Palmer River and the Irvinebank catchments first. Done when: SPEC-WATER section 7's tests pass; the
+eligible site count, and the distribution of sites touched per day over a replay of one past year of
+SILO, are reported; a dry day makes no model run and no publish; a deploy is started only when a badge
+value changed.
+
+**The AI layer (D145).** Any task that calls a model reads SPEC-PIPELINE section 11.20 and the claude-api
+skill or the SDK documentation first, and guesses no SDK name. The call goes through `services/claude.py`;
+the task, its prompt, its schema (from our Pydantic types) and its eval live in `enrich/ai/<task>/`. Done
+for every such task includes: an eval set committed with the prompt and its score in the pull request;
+the stop reason handled; cost and model recorded per call; a rerun with unchanged inputs making no call.
+
+**Engineering standards (D147), for every task below.** SPEC-PIPELINE section 23 applies: typed code,
+`ruff` and `pyright` clean on touched files, explicit errors, pure transforms, configuration in the
+catalogue; the pull request opens with its design in a few lines and names the `/code-review` level it
+was given; new tests are `fast` unless they need the network, the real Hub or big data, and the `fast`
+tier stays under about 30 seconds; the pull request records the suite time. S1.1 also records
+`pytest --durations=20` from its full run and marks or slims every test over about 5 seconds, without
+changing what `tests/test_data_contract.py` asserts.
+
+**Module layout.** Where a brief names an older path, SPEC-PIPELINE section 22.2 governs, and 22.5 says
+which slice moves which of today's modules. Every task adds `tests/test_architecture.py` cases for the
+packages it creates. A new source, routine, stream or product is a catalogue entry and one module.
 
 ### TS1. The Irvinebank test set and its report (Sonnet medium; Opus high designs the page)
 
