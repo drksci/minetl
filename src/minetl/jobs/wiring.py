@@ -6,6 +6,7 @@ binds the same roles in a Job. Everything else is the one implementation: one `C
 
 from __future__ import annotations
 
+import os
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -14,6 +15,7 @@ from typing import NamedTuple
 
 import yaml
 
+from minetl.core.errors import MinetlError
 from minetl.core.http import FetchConfig
 from minetl.core.objects import ObjectStore
 from minetl.core.paths import DERIVED, OPS, ORIGINALS, SOURCES
@@ -25,6 +27,7 @@ from minetl.requests.engine import HandlerRegistry, RequestEngine
 from minetl.requests.handlers.document_fetch import DocumentFetchHandler
 from minetl.requests.handlers.facet_run import FacetRunHandler, FacetRunner
 from minetl.requests.handlers.rendition_build import RenditionHandler
+from minetl.requests.handlers.url_fetch import UrlFetchHandler
 from minetl.requests.notify import WebhookNotifier
 from minetl.requests.store import ObjectRequestStore
 from minetl.services.browser import ScriptBrowser
@@ -45,8 +48,25 @@ class Wired(NamedTuple):
     http: Client
 
 
-def local_buckets(root: Path) -> dict[str, ObjectStore]:
-    return {role: LocalObjectStore(root / "blobs" / role) for role in ROLES}
+def local_buckets(root: Path, ops_bucket: str | None = None) -> dict[str, ObjectStore]:
+    """One local directory per role; with `ops_bucket` the `ops` role is that Hub bucket instead (private staging,
+    requests, ledger and traces live there), read with the token from `HF_TOKEN` or `~/.config/minetl/hf_token`."""
+    buckets: dict[str, ObjectStore] = {role: LocalObjectStore(root / "blobs" / role) for role in ROLES}
+    if ops_bucket:
+        from huggingface_hub import HfApi
+
+        from minetl.services.hf import HfBucket
+
+        buckets[OPS] = HfBucket(HfApi(token=hf_token()), ops_bucket)
+    return buckets
+
+
+def hf_token() -> str:
+    token_file = Path.home() / ".config" / "minetl" / "hf_token"
+    token = os.environ.get("HF_TOKEN") or (token_file.read_text().strip() if token_file.is_file() else "")
+    if not token:
+        raise MinetlError("no Hugging Face token: set HF_TOKEN or write ~/.config/minetl/hf_token")
+    return token
 
 
 def load_fetch_config(catalog: Path) -> FetchConfig:
@@ -65,15 +85,23 @@ def wire(
     sleep: Callable[[float], None] = time.sleep,
     http: Client | None = None,
     config: FetchConfig | None = None,
+    ops_bucket: str | None = None,
 ) -> Wired:
     run_id = datetime.now(UTC).strftime("%Y-%m-%dt%H%M%Sz")
-    buckets = local_buckets(root)
+    buckets = local_buckets(root, ops_bucket)
     ledger = UsageLedger(buckets[OPS], PriceBook.load(catalog / "minetl" / "prices.yaml"), run_id=run_id)
     exporter = tracing.install(buckets[OPS], run_id) if trace else None
     config = config or load_fetch_config(catalog)
-    client = http or Client(config=config, browser=browser, pinned=buckets[OPS], sleep=sleep)
+    client = http or Client(
+        config=config,
+        browser=browser,
+        pinned=buckets[OPS],
+        sleep=sleep,
+        runtime=os.environ.get("MINETL_RUNTIME"),
+    )
     handlers = HandlerRegistry()
     handlers.register(DocumentFetchHandler(config))
+    handlers.register(UrlFetchHandler(config))
     handlers.register(RenditionHandler(default_registry()))
     handlers.register(FacetRunHandler(facet_runner or DocumentFacetRunner(catalog)))
     budgets_path = catalog / "minetl" / "budgets.yaml"

@@ -116,6 +116,15 @@ the access ladder of D83 (plain, alternate URL, headless browser, a pinned copy 
 `minetl-ops/staged/` by SHA-256) from `catalog/minetl/fetch.yaml`. So there is no `staged`,
 `hub_staged`, `csv_zip`, `arcgis_gappy` or per-source connector: those are `file` with a format, a
 ladder rung, or an option.
+A host that serves only some networks is declared in `fetch.yaml`: `hosts:` gives its headers (an ordinary browser
+User-Agent, `Accept-Language`) and the named `runtime` its paths need, and `runtimes:` says how to reach that
+machine. `minetl run-on <runtime> <command>` syncs the tree to it over ssh and runs the command there, so the whole
+Job runs on that network (no request is tunnelled); the client refuses such a URL anywhere else, saying where to run.
+The bytes of a URL with no catalogue behind it are staged by the `url.fetch` request (`requests/handlers/url_fetch.py`):
+content-addressed, always private under `minetl-ops/private/`, with a record (URL, rung, ladder log, hash, size) at
+`fetched/by-url/<sha256 of the URL>.json`. `geoscience.data.qld.gov.au` pages and downloads answer 403 outside
+Australia (an AWS load balancer rule, not a bot check: from an Australian address a plain request is redirected to a
+presigned S3 URL, no cookie or browser), so they run on `home-imac-01`.
 
 ### 3.3 Mapping
 

@@ -130,8 +130,10 @@ class Client:
         config: FetchConfig | None = None,
         browser: BrowserFetcher | None = None,
         pinned: ObjectStore | None = None,
+        runtime: str | None = None,
     ) -> None:
         self.config = config or FetchConfig()
+        self.runtime = runtime  # the named runtime this process runs on (`MINETL_RUNTIME`), or None
         self._configured = config is not None
         self._browser, self._pinned = browser, pinned
         self.retries, self.backoff, self.max_backoff = retries, backoff, max_backoff
@@ -187,6 +189,18 @@ class Client:
         header, the URL in `x-minetl-url`, earlier refusals in `x-minetl-ladder`. A body over `max_bytes` is 413.
         Never solves a CAPTCHA, logs in or takes credentials."""
         log: list[str] = []
+        parts = urllib.parse.urlsplit(url)
+        rule = self.config.hosts.get(parts.netloc)
+        if (
+            rule
+            and rule.runtime
+            and rule.runtime != self.runtime
+            and (not rule.runtime_paths or parts.path.startswith(rule.runtime_paths))
+        ):
+            raise RefusedError(
+                f"{url}: this host answers only from runtime {rule.runtime!r} (fetch.yaml hosts); "
+                f"run the Job there with `minetl run-on {rule.runtime}` (this process runs on {self.runtime!r})"
+            )
         try:
             reply = self._attempt("GET", url, None, params, validators, retries, max_bytes)
             return self._tag(reply, "plain", url, log)
@@ -278,6 +292,9 @@ class Client:
             url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}"
         host = urllib.parse.urlsplit(url).netloc
         headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
+        rule = self.config.hosts.get(host)
+        if rule:
+            headers.update(rule.headers)
         if data is not None:
             headers.update(data[1])
         if validators and validators.etag:

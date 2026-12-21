@@ -79,6 +79,11 @@ def fetched_path(urn: Urn) -> str:
     return f"fetched/{urn.id}.json"
 
 
+def fetched_url_path(url_sha256: str) -> str:
+    """The private record of one fetch of a URL (`url.fetch`), by the SHA-256 of the URL."""
+    return f"fetched/by-url/{url_sha256}.json"
+
+
 def staged_url_path(url_sha256: str) -> str:
     """A copy of one URL the owner pinned (rung four of the access ladder, D83), by the SHA-256 of the URL."""
     return f"staged/by-url/{url_sha256}"
