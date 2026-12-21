@@ -18,6 +18,15 @@ class CardText(BaseModel):
     about: str
 
 
+class ResultsConfig(BaseModel):
+    """Request outputs the Job reads before its facets (docs/minetl/DELIVERY.md "Request outputs -> next edition")."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    store: Literal["blobs"]  # the store they are kept in: the blob store, never the private ops bucket
+    tables: tuple[str, ...]  # derived table ids (`derived/<group>/<facet>`), request-only
+
+
 class PublishConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -25,6 +34,7 @@ class PublishConfig(BaseModel):
     datasets: dict[str, str]  # dataset name -> Hub repo id
     ops_bucket: str
     blobs: str | None = None  # the content-addressed public store (figures, plan sheets): never an edition dataset
+    results: ResultsConfig | None = None
     job: str
     kinds: dict[str, Literal["raw", "materialised"]]
     # The sources the Job runs: catalogue entry ids. The Job reads their `kind` and picks the connector; adding a

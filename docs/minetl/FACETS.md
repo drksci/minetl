@@ -70,7 +70,9 @@ above `terrain.min_m` in red and green, north-up), and counts.
 - **Enhancements.** A selective enhancement (a digitised plan, a document reading, a model) writes
   `derived/terrain/site_scene_enhanced/site_scene_enhanced.parquet` (`site_id`, and `elements`, `unplaced`, `rules` as
   JSON in this schema, basis `model:<id>`), an optional input: its elements replace the procedural ones of the same id
-  or are added. The orebody model and digitised levels arrive this way (BACKLOG SC2, SC3).
+  or are added. The orebody model and digitised levels arrive this way (BACKLOG SC2, SC3). Request outputs are pushed to the
+  blob store and merged into this file, newest row a site, by the Job before its facets (DELIVERY.md "Request outputs → next edition"); the
+  scene is planned in the Job once `minetl capture-views` has left `imagery/elevation_tiles` in its home.
 - **No model by default.** The statewide run and the edition chain use recorded values and rules only: the executor
   withholds the AI port unless the run is an on-demand request (`params.on_demand`, the deep dossier of the top list).
   Model elements reach a scene only through the enhancements table.

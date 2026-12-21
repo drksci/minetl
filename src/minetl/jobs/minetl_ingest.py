@@ -49,10 +49,12 @@ from minetl.jobs.facet_stage import FacetPlan, plan_facets
 from minetl.jobs.harmonise import catalogue_digest, run_harmonise
 from minetl.jobs.release import ReleaseOutcome, ReleaseRequest, TableInput, release_edition
 from minetl.policy.gate import RedistributeGate
+from minetl.publish.blobs import HubResults
 from minetl.publish.config import PublishConfig
 from minetl.publish.edition import EditionPublisher
 from minetl.publish.ops import lease, restore_home, save_home
 from minetl.publish.ports import Repository
+from minetl.publish.results import materialise
 from minetl.sources.catalogue import SourceEntry, load_entry, load_source_infos
 
 JOB = Urn(kind=Kind.JOB, id="ingest")
@@ -82,6 +84,8 @@ class IngestContext:
     limit: int | None = None
     # Posts to the datasets repository's status thread: (previous (thread, outcome), outcome, line) -> (thread, posted).
     announce: Callable[[tuple[int, str] | None, str, str], tuple[int, bool]] | None = None
+    # The blob store, where on-demand request outputs wait for the next edition (`results` in publish.yaml).
+    blobs: HubResults | None = None
     publish: bool = True  # False: a dry run, which touches neither the ops bucket nor the Hub
     owner: str = field(default_factory=lambda: f"{socket.gethostname()}-{int(time.time())}")
 
@@ -420,6 +424,17 @@ def _facets(ctx: IngestContext, plan: FacetPlan, notes: list[str], log: Callable
     return failed
 
 
+def _results(ctx: IngestContext, notes: list[str], log: Callable[[str], None]) -> None:
+    """Request outputs of the declared tables, newest row a site, to the tables' root paths before the facets run."""
+    if not ctx.config.results or ctx.blobs is None or ctx.config.blobs is None:
+        return
+    for table in ctx.config.results.tables:
+        got = materialise(ctx.blobs, ctx.config.blobs, root=ctx.home, table=f"urn:minetl:table:{table}")
+        log(f"results {table}: requests={got.requests} sites={got.sites} rows={got.rows}")
+        if got.requests:
+            notes.append(f"results {table}: {got.sites} sites from {got.requests} requests")
+
+
 def run_ingest(ctx: IngestContext, *, log: Callable[[str], None] = lambda _: None) -> IngestResult:
     started = ctx.now()
     stamp = started.strftime("%Y-%m-%dt%H%M%Sz")
@@ -435,7 +450,7 @@ def run_ingest(ctx: IngestContext, *, log: Callable[[str], None] = lambda _: Non
         missing = [s for s in ctx.config.sources if s not in infos]
         if missing:
             raise ChangedShapeError(f"publish.yaml names sources the catalogue lacks: {missing}")
-        plan = plan_facets(ctx.catalog, EXTRACTORS.keys()) if ctx.config.facets and not sampled else None
+        plan = plan_facets(ctx.catalog, EXTRACTORS.keys(), ctx.home) if ctx.config.facets and not sampled else None
         for fid, why in plan.skipped.items() if plan else ():
             log(f"facet {fid}: not planned ({why})")
         wanted_ids = [*ctx.config.sources, *(plan.extra_sources(ctx.config.sources) if plan else ())]
@@ -480,6 +495,7 @@ def run_ingest(ctx: IngestContext, *, log: Callable[[str], None] = lambda _: Non
 
         facet_failed = False
         if plan and not harmonise_failed:
+            _results(ctx, notes, log)
             facet_failed = _facets(ctx, plan, notes, log)
         outcome = _outcome(statuses, harmonise_failed, facet_failed)
         release: ReleaseOutcome | None = None

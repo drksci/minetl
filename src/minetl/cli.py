@@ -476,6 +476,33 @@ def blobs_push(
     typer.echo(f"verified {len(blobs)} through {verify_base}")
 
 
+@app.command("results-push")
+def results_push(
+    root: Annotated[Path, typer.Option(help="The local root holding the request's table.")],
+    table: Annotated[
+        str, typer.Option(help="The table URN, e.g. urn:minetl:table:derived/terrain/site-scene-enhanced.")
+    ],
+    request: Annotated[str, typer.Option(help="The request URN that produced it.")],
+    facet: Annotated[str, typer.Option(help="The facet id that wrote it, e.g. terrain/site_scene_enhanced.")],
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+) -> None:
+    """Push a request's output table and its manifest to the blob store in one commit, so the next edition's Job reads
+    it. Idempotent; prints counts."""
+    import os
+
+    from minetl.publish.blobs import HfBlobs
+    from minetl.publish.config import load_config
+    from minetl.publish.results import push_result
+
+    config = load_config(catalog / "minetl" / "publish.yaml")
+    if config.blobs is None:
+        raise typer.BadParameter("catalog/minetl/publish.yaml names no `blobs` store")
+    got = push_result(
+        HfBlobs(os.environ.get("HF_TOKEN")), config.blobs, root=root, table=table, request=request, facet=facet
+    )
+    typer.echo(f"{config.blobs}: sites={got.sites} added={got.added}")
+
+
 @app.command("capture")
 def capture(
     sources: Annotated[
@@ -538,6 +565,7 @@ def ingest(
 
     from minetl.jobs.minetl_ingest import IngestContext, code_digest, run_ingest
     from minetl.jobs.wiring import load_fetch_config
+    from minetl.publish.blobs import HfBlobs
     from minetl.publish.config import load_config
     from minetl.publish.stores import LocalObjectStore
     from minetl.services import hf
@@ -575,6 +603,7 @@ def ingest(
         repos={d: hf.HfRepo(api, repo_id) for d, repo_id in config.datasets.items()},
         http=Client(),
         code_version=code_digest(Path.cwd()),
+        blobs=HfBlobs(token) if config.results else None,
         evidence=hf.HfBucket(api, fetch.evidence_bucket) if fetch.evidence_bucket else None,
         evidence_root=fetch.evidence_root,
         full_reprocess=refresh,

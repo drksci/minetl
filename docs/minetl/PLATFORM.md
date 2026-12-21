@@ -253,6 +253,21 @@ buckets:  {originals: drksci/minetl, ops: drksci/minetl-ops}
 kinds:    {registry: materialised, sources: raw, documents: materialised}
 ```
 
+### Request outputs → next edition
+
+An on-demand request that writes a request-only derived table (today `derived/terrain/site-scene-enhanced`, the model-derived
+3D workings) leaves it under the request's working root. `minetl results-push --root <root> --table <table urn> --request
+<request urn> --facet <facet id>` sends that file and one manifest to the blob store `drksci/minetl-documents` in one
+commit, idempotently (the same bytes write nothing). Paths are built only by `publish/layout.py`:
+`results/<table folder>/<request id>.parquet` (for example `results/facets/terrain/site-scene-enhanced/<id>.parquet`) and
+`results/manifests/<request id>.json` (request URN, facet id, table URN, site ids, sha256, created_at). `is_managed`
+excludes `results/`, and the blob store is no edition dataset, so no edition publish lists, rewrites or deletes them.
+
+The weekly Job declares the tables to read in `results:` of `catalog/minetl/publish.yaml`. Before the facets stage it reads
+every manifest of each table, keeps the newest row of each `site_id` across requests (by `created_at`), and writes the
+merge at the table's root path in its home, where the facet reads it as an optional input. The run notes say how many sites
+came from how many requests. Request outputs are never in an edition's tables until a facet that reads them runs.
+
 ### 3.9 Usage ledger and tracing
 
 One mechanism for cost, budgets and traces. Code that uses anything metered calls
