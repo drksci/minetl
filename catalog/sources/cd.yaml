@@ -1,0 +1,19 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+cd_cami_cadastre:
+  title: DRC mining cadastre (CAMI)
+  publisher: Cadastre Minier (CAMI)
+  country: CD
+  url: "https://portals.flexicadastre.com/drc/en/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: continuous
+  language: fr
+  role: primary
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Public licence map Terms unknown.

@@ -1,0 +1,35 @@
+# enrichment subsources (documents, plans, imagery, terrain, tenure, history, hazards) for PE (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+pe_ingemmet_repo:
+  title: "INGEMMET repositorio institucional"
+  publisher: "INGEMMET"
+  country: PE
+  url: https://repositorio.ingemmet.gob.pe/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Bulletins and technical reports; DSpace OAI"
+pe_igp_dem:
+  title: "Peru IGN open data portal"
+  publisher: "Instituto Geografico Nacional"
+  country: PE
+  url: https://www.idep.gob.pe/
+  kind: ogc_api
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "National cartography and DEM"

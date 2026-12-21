@@ -1,0 +1,168 @@
+# Source catalogue for CZ - enrichment sources (status: planned; surveyed 2026-12-21).
+# id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
+# verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
+# link_only: true entries must not be copied or redistributed; terms forbid or are unread.
+cz_cuzk_geoportal:
+  title: "CUZK Geoportal (DMR 5G LiDAR, ortho)"
+  publisher: "CUZK"
+  country: CZ
+  url: https://geoportal.cuzk.cz/
+  kind: other
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  redistribute: yes
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: terrain
+  status: planned
+  licence_evidence: inferred
+  verified: true
+  verified_on: 2026-12-21
+  note: "Czech national terrain model and orthophoto."
+cz_cuzk_ags:
+  title: "CUZK ArcGIS services"
+  publisher: "CUZK"
+  country: CZ
+  url: https://ags.cuzk.cz/
+  kind: arcgis
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  redistribute: yes
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: terrain
+  status: planned
+  licence_evidence: inferred
+  verified: true
+  verified_on: 2026-12-21
+  note: "Services for ZABAGED, DMR and archival layers."
+cz_cuzk_archivni_mapy:
+  title: "CUZK archival maps"
+  publisher: "CUZK"
+  country: CZ
+  url: https://archivnimapy.cuzk.cz/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: false
+  note: "Stable cadastre and military survey maps; terms to confirm. Not verified: plain request returned 404; access ladder (D83) not yet tried."
+cz_cgs_geology:
+  title: "CGS Geofond (reports and registry)"
+  publisher: "Czech Geological Survey"
+  country: CZ
+  url: https://www.geology.cz/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  note: "Geofond report archive and old mine workings; refused plain request. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+cz_cgs_mapy:
+  title: "CGS map portal"
+  publisher: "CGS"
+  country: CZ
+  url: https://mapy.geology.cz/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Geological map services."
+cz_cbu:
+  title: "Czech Mining Authority"
+  publisher: "Cesky bansky urad"
+  country: CZ
+  url: https://www.cbusbs.cz/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mining supervision and registers."
+cz_kramerius:
+  title: "Digital Library (Kramerius)"
+  publisher: "National Library of the Czech Republic"
+  country: CZ
+  url: https://www.digitalniknihovna.cz/
+  kind: other
+  licence: "unknown"
+  redistribute: no
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Historic press; link only."
+  link_only: true
+cz_npu_katalog:
+  title: "Pamatkovy katalog"
+  publisher: "Narodni pamatkovy ustav"
+  country: CZ
+  url: https://pamatkovykatalog.cz/
+  kind: other
+  licence: "unknown"
+  redistribute: no
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mining monuments; link only."
+  link_only: true
+cz_nacr:
+  title: "National Archives of the Czech Republic"
+  publisher: "NA CR"
+  country: CZ
+  url: https://www.nacr.cz/
+  kind: other
+  licence: "unknown"
+  redistribute: no
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  note: "Mining archives; link only. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+  link_only: true
+cz_mapy_arcanum:
+  title: "Arcanum Maps (Habsburg military surveys)"
+  publisher: "Arcanum"
+  country: CZ
+  url: https://maps.arcanum.com/
+  kind: other
+  licence: "unknown"
+  redistribute: no
+  cadence: irregular
+  language: cs
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: false
+  note: "Commercial; link only. Not verified: plain request returned 403; access ladder (D83) not yet tried."
+  link_only: true

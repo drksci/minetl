@@ -15,6 +15,7 @@ shown as "in progress (<reason>)" and the next steps (browser-like headers, a he
 browser letting a JS challenge clear, alternative distributions, then a draft email to the
 publisher) are worked and recorded. No access control is ever defeated.
 """
+
 from __future__ import annotations
 
 import json
@@ -34,7 +35,14 @@ UA = "ama-reach-test/0.1 (+https://github.com/drksci/ama; polite single request)
 MAX_BYTES = 65536
 TIMEOUT = 30
 TRIES = 2
-CHALLENGE_MARKERS = (b"cf-chl", b"Just a moment", b"challenge-platform", b"awswaf", b"AwsWafIntegration", b"Attention Required")
+CHALLENGE_MARKERS = (
+    b"cf-chl",
+    b"Just a moment",
+    b"challenge-platform",
+    b"awswaf",
+    b"AwsWafIntegration",
+    b"Attention Required",
+)
 
 GET_CAPS = "?service=WFS&request=GetCapabilities"
 QLD_API = "https://geoscience.data.qld.gov.au/api/3/action/package_search?q=Palmer+River&rows=1"
@@ -44,9 +52,21 @@ QLD_MINOCC_ZIP = "https://geoscience.data.qld.gov.au/data/dataset/009faa84-8267-
 NEW_TARGETS = [
     # GSQ ds000004, the full MINOCC database (44.6 MB zip): first KiB only, a plain request (D65, D81).
     ("qld_minocc_zip", QLD_MINOCC_ZIP, {"Range": "bytes=0-1023"}),
-    ("qld_gsq_portal_file", "https://geoscience.data.qld.gov.au/data/dataset/a0a319ea-cb1b-4d6a-9c2e-e07521ad1db4/resource/7baf3e6a-debb-4fa8-a842-7f207273f3eb/download/cr_8891_ocr.docx", {"Range": "bytes=0-1023"}),
-    ("tas_stategrowth_arcgis", "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0?f=json", {}),
-    ("tas_stategrowth_wfs", "https://data.stategrowth.tas.gov.au/ags/services/MRT/GeoscienceWFS/MapServer/WFSServer" + GET_CAPS, {}),
+    (
+        "qld_gsq_portal_file",
+        "https://geoscience.data.qld.gov.au/data/dataset/a0a319ea-cb1b-4d6a-9c2e-e07521ad1db4/resource/7baf3e6a-debb-4fa8-a842-7f207273f3eb/download/cr_8891_ocr.docx",
+        {"Range": "bytes=0-1023"},
+    ),
+    (
+        "tas_stategrowth_arcgis",
+        "https://data.stategrowth.tas.gov.au/ags/rest/services/MRT/Mineral_Occurrences/MapServer/0?f=json",
+        {},
+    ),
+    (
+        "tas_stategrowth_wfs",
+        "https://data.stategrowth.tas.gov.au/ags/services/MRT/GeoscienceWFS/MapServer/WFSServer" + GET_CAPS,
+        {},
+    ),
     ("tas_mrt_wfs", "https://www.mrt.tas.gov.au/web-services/ows" + GET_CAPS, {}),
     ("nt_ntgs_wfs", "https://geology.data.nt.gov.au/geoserver/ows" + GET_CAPS, {}),
     ("ga_earthresource_wfs", "https://services.ga.gov.au/gis/earthresource/wfs" + GET_CAPS, {}),
@@ -93,7 +113,9 @@ def probe(label: str, url: str, headers: dict | None = None) -> Result:
     for attempt in range(TRIES):
         try:
             req = urllib.request.Request(url, headers=hdrs)
-            with urllib.request.urlopen(req, timeout=TIMEOUT, context=config.tls_context(url)) as r:  # verifies TLS (pinned intermediate for one host only)
+            with urllib.request.urlopen(
+                req, timeout=TIMEOUT, context=config.tls_context(url)
+            ) as r:  # verifies TLS (pinned intermediate for one host only)
                 status, body = r.status, r.read(MAX_BYTES)
                 waf = r.headers.get("x-amzn-waf-action", "")
             err = ""
@@ -144,15 +166,24 @@ def qld_file_probe() -> Result:
 
 
 def display_verdict(r: Result) -> str:
-    v = "reachable" if r.verdict == "reachable" else (
-        f"in progress ({r.verdict})" if r.verdict in ("challenge", "refused", "tls") else f"error ({r.note or 'network'})")
+    v = (
+        "reachable"
+        if r.verdict == "reachable"
+        else (
+            f"in progress ({r.verdict})"
+            if r.verdict in ("challenge", "refused", "tls")
+            else f"error ({r.note or 'network'})"
+        )
+    )
     return v
 
 
 def render(results: list[Result]) -> str:
     rows = ["| Probe | Host | HTTP | Bytes | Verdict |", "|---|---|---|---|---|"]
     for r in results:
-        rows.append(f"| {r.label} | {r.host} | {r.status if r.status is not None else '-'} | {r.nbytes} | {display_verdict(r)} |")
+        rows.append(
+            f"| {r.label} | {r.host} | {r.status if r.status is not None else '-'} | {r.nbytes} | {display_verdict(r)} |"
+        )
     return "\n".join(rows) + "\n"
 
 

@@ -2,6 +2,7 @@
 
 No I/O, no clock, no randomness: the same inputs always give byte-identical Parquet.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -59,7 +60,9 @@ def _clean(v):
 def _apply(spec: dict, props: dict, maps: dict):
     src = spec["from"]
     if spec.get("op") == "join":  # every non-null value, in the listed order
-        parts = [x for x in (_clean(props.get(k)) for k in src) if x is not None and x not in spec.get("null_values", ())]
+        parts = [
+            x for x in (_clean(props.get(k)) for k in src) if x is not None and x not in spec.get("null_values", ())
+        ]
         return spec["sep"].join(str(x) for x in parts) if parts else None
     if isinstance(src, list):  # first non-null wins
         v = next((x for x in (_clean(props.get(k)) for k in src) if x is not None), None)
@@ -126,7 +129,11 @@ def silver_features_table(source_id: str, records: list[dict], mapping: dict, so
             if not (bbox[0] <= row["lon"] <= bbox[2] and bbox[1] <= row["lat"] <= bbox[3]):
                 row["country"] = row["admin1"] = None
         if row["site_native_ref"] is not None:
-            row["site_native_ref"] = str(int(row["site_native_ref"]) if isinstance(row["site_native_ref"], float) and row["site_native_ref"].is_integer() else row["site_native_ref"])
+            row["site_native_ref"] = str(
+                int(row["site_native_ref"])
+                if isinstance(row["site_native_ref"], float) and row["site_native_ref"].is_integer()
+                else row["site_native_ref"]
+            )
         row["feature_type"] = row["feature_type"] or "OTHER"
         row["remediation_status"] = row["remediation_status"] or "UNKNOWN"
         row["feature_uid"] = f"{source_id}:{nid}"
@@ -135,7 +142,9 @@ def silver_features_table(source_id: str, records: list[dict], mapping: dict, so
         blob = json.dumps(grp, sort_keys=True, ensure_ascii=False).encode()
         row["row_hash"] = hashlib.sha256(blob).hexdigest()[:16]
         rows.append(row)
-    return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_FEATURES_BASE), "feature", source_id, mapping)
+    return attributes.add_companions(
+        pa.Table.from_pylist(rows, schema=schema.SILVER_FEATURES_BASE), "feature", source_id, mapping
+    )
 
 
 def silver_table(source_id: str, records: list[dict], mapping: dict, source: dict | None = None) -> pa.Table:
@@ -153,7 +162,9 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
         props = {**grp[0]["properties"], "_lon": g[0], "_lat": g[1]}
         row = {name: None for name in schema.SILVER_BASE.names}
         for name, spec in mapping["fields"].items():
-            if spec.get("op") == "parse":  # a rule reads a value out of text and says how it qualified it (a bound, approximate)
+            if (
+                spec.get("op") == "parse"
+            ):  # a rule reads a value out of text and says how it qualified it (a bound, approximate)
                 row[name], note = measure.parse_field(spec, _clean(props.get(spec["from"])))
                 notes.setdefault(name, []).append(note)
             else:
@@ -181,4 +192,6 @@ def silver_table(source_id: str, records: list[dict], mapping: dict, source: dic
         blob = json.dumps(grp, sort_keys=True, ensure_ascii=False).encode()
         row["row_hash"] = hashlib.sha256(blob).hexdigest()[:16]
         rows.append(row)
-    return attributes.add_companions(pa.Table.from_pylist(rows, schema=schema.SILVER_BASE), "site", source_id, mapping, notes)
+    return attributes.add_companions(
+        pa.Table.from_pylist(rows, schema=schema.SILVER_BASE), "site", source_id, mapping, notes
+    )

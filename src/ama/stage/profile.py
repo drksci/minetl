@@ -5,6 +5,7 @@ text, the top value shapes with counts (digits to 9, letters to A, punctuation k
 column is a code (at most 200 distinct values, repeated, short, not a name), its top values with counts.
 Free text and names are never dumped.
 """
+
 from __future__ import annotations
 
 import collections
@@ -18,7 +19,10 @@ MAX_TOP_VALUES = 200
 TOP_SHAPES = 10
 SHAPE_WIDTH = 40
 MAX_VALUE_LENGTH = 60
-NAMEY = re.compile(r"name|owner|operator|author|person|contact|company|lessee|holder|surname|email|phone|address|note|comment|remark|descr|text", re.I)
+NAMEY = re.compile(
+    r"name|owner|operator|author|person|contact|company|lessee|holder|surname|email|phone|address|note|comment|remark|descr|text",
+    re.I,
+)
 INTERNAL = ("_row", "_ord", "_geometry", "_crs", "_lon", "_lat")
 
 
@@ -71,7 +75,12 @@ def profile_column(name: str, col: pa.ChunkedArray) -> dict:
         lengths = pc.utf8_length(col.combine_chunks() if col.num_chunks != 1 else col.chunk(0))
         ls = [x for x in lengths.to_pylist() if x is not None]
         out["empty"] = sum(c for v, c in zip(values, counts) if v is not None and not v.strip())
-        out["length"] = {"min": min(ls), "max": max(ls), "mean": round(sum(ls) / len(ls), 2), "buckets": _length_buckets(ls)}
+        out["length"] = {
+            "min": min(ls),
+            "max": max(ls),
+            "mean": round(sum(ls) / len(ls), 2),
+            "buckets": _length_buckets(ls),
+        }
     # shapes: of the text of each distinct value, weighted by how often it occurs
     shapes: collections.Counter[str] = collections.Counter()
     for v, c in zip(values, counts):

@@ -3,6 +3,7 @@
 Backends: `memory://` and a temporary `file://`. No network backend is tested; add one by
 adding a fixture param that yields a base URL.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -91,8 +92,13 @@ def test_list_exact_keys_sorted_no_directories(store):
     listed = list(store.list("ama://silver/s/"))
     expected = sorted(f"ama://silver/{k}" for k in keys if k.startswith("s/"))
     assert [o.uri for o in listed] == expected
-    assert all(isinstance(o, ObjectInfo) and o.etag == sha(o.uri.removeprefix("ama://silver/").encode()) for o in listed)
-    assert [o.uri for o in store.list("ama://silver/s/a/")] == ["ama://silver/s/a/one.parquet", "ama://silver/s/a/zz.parquet"]
+    assert all(
+        isinstance(o, ObjectInfo) and o.etag == sha(o.uri.removeprefix("ama://silver/").encode()) for o in listed
+    )
+    assert [o.uri for o in store.list("ama://silver/s/a/")] == [
+        "ama://silver/s/a/one.parquet",
+        "ama://silver/s/a/zz.parquet",
+    ]
     assert [o.uri for o in store.list("ama://silver/s/a/o")] == ["ama://silver/s/a/one.parquet"]  # string prefix
     assert len(list(store.list("ama://silver/"))) == len(keys)
     assert list(store.list("ama://silver/nothing/")) == []
@@ -203,7 +209,10 @@ def test_same_uri_resolves_after_layer_base_is_swapped(make_base):
 def test_public_url_follows_configured_public_base(make_base):
     s = make_store(
         make_base(),
-        layers={"bronze": {"base": make_base(), "public": "https://bronze.example.test/b"}, "private": {"base": make_base(), "public": None}},
+        layers={
+            "bronze": {"base": make_base(), "public": "https://bronze.example.test/b"},
+            "private": {"base": make_base(), "public": None},
+        },
     )
     assert s.public_url("ama://gold/sites/XX/a.parquet") == f"{PUBLIC}/gold/sites/XX/a.parquet"
     assert s.public_url("ama://bronze/s/bucket-00.parquet") == "https://bronze.example.test/b/s/bucket-00.parquet"
@@ -253,7 +262,13 @@ def test_env_expansion_and_repo_default(tmp_path):
     # REPO falls back to the repository root when not in the environment
     assert store_mod.expand("${REPO}/x", env={}) == f"{store_mod.config.ROOT}/x"
     # any other missing variable is an error, and only when its layer is used
-    lazy = FsspecStore({"default": {"base": f"file://{tmp_path}/d"}, "layers": {"r2": {"base": "s3://b", "options": {"endpoint_url": "https://${NOPE}.example"}}}}, env={})
+    lazy = FsspecStore(
+        {
+            "default": {"base": f"file://{tmp_path}/d"},
+            "layers": {"r2": {"base": "s3://b", "options": {"endpoint_url": "https://${NOPE}.example"}}},
+        },
+        env={},
+    )
     lazy.write("ama://gold/ok.txt", b"ok")
     with pytest.raises(KeyError, match="NOPE"):
         lazy.exists("ama://r2/x")

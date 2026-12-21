@@ -1,0 +1,19 @@
+# Primary Source catalogue (primary, planned): catalog/sources/<iso2>.yaml; xx = global.
+# Every entry is status: planned. verified: true only after a plain request succeeded on 2026-12-21.
+# Licence recorded as found; unknown means not read, redistribute: unclear. link_only: true = terms forbid copying.
+
+zw_gsz_geoscience:
+  title: Zimbabwe Geological Survey / Ministry of Mines
+  publisher: Ministry of Mines and Mining Development
+  country: ZW
+  url: "https://www.mines.gov.zw/"
+  kind: html
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Mineral inventory not located in open form.

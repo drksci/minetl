@@ -1,0 +1,194 @@
+# Source catalogue for DE - primary sources (status: planned; surveyed 2026-12-21).
+# id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
+# verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
+# link_only: true entries must not be copied or redistributed; terms forbid or are unread.
+de_sn_geomis:
+  title: "GeoMIS.Sachsen (geodata portal, LfULG)"
+  publisher: "Saechsisches Landesamt fuer Umwelt, Landwirtschaft und Geologie"
+  country: DE
+  admin1: DE-SN
+  url: https://www.geomis.sachsen.de
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Entry to Saxony geology and raw-material data; Altbergbau layer to look for."
+de_ni_nibis:
+  title: "NIBIS (Lower Saxony soil and geoscience information)"
+  publisher: "Landesamt fuer Bergbau, Energie und Geologie"
+  country: DE
+  admin1: DE-NI
+  url: https://nibis.lbeg.de/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: false
+  note: "Server answered 401 to plain request; historical mining layers expected. Not verified: plain request returned 401; access ladder (D83) not yet tried."
+de_ni_lbeg:
+  title: "LBEG mining and raw-materials data"
+  publisher: "Landesamt fuer Bergbau, Energie und Geologie"
+  country: DE
+  admin1: DE-NI
+  url: https://www.lbeg.niedersachsen.de/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "State mining authority landing page."
+de_by_lfu_rohstoffe:
+  title: "Bayern LfU geology and raw materials"
+  publisher: "Bayerisches Landesamt fuer Umwelt"
+  country: DE
+  admin1: DE-BY
+  url: https://www.lfu.bayern.de/geologie/rohstoffe/index.htm
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Raw-material and historic mining information, Bavaria."
+de_bw_lgrb:
+  title: "LGRB Baden-Wuerttemberg (geology, raw materials, Altbergbau)"
+  publisher: "Landesamt fuer Geologie, Rohstoffe und Bergbau"
+  country: DE
+  admin1: DE-BW
+  url: https://lgrb-bw.de/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Hosts historic mining data (Altbergbau); terms to read."
+de_nw_geoportal:
+  title: "Geoportal.NRW"
+  publisher: "Land NRW"
+  country: DE
+  admin1: DE-NW
+  url: https://www.geoportal.nrw/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mining plans and Bergbau layers via Bezirksregierung Arnsberg."
+de_nw_bezreg_arnsberg:
+  title: "Bezirksregierung Arnsberg (mining authority NRW)"
+  publisher: "Bezirksregierung Arnsberg"
+  country: DE
+  admin1: DE-NW
+  url: https://www.bezreg-arnsberg.nrw.de/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: false
+  note: "Mining supervision, Bergbau maps and Altbergbau registers. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+de_th_tlubn:
+  title: "TLUBN Thueringen (geology and mining)"
+  publisher: "Thueringer Landesamt fuer Umwelt, Bergbau und Naturschutz"
+  country: DE
+  admin1: DE-TH
+  url: https://www.tlubn.thueringen.de/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Thuringia geology and Altbergbau."
+de_bb_lbgr:
+  title: "LBGR Brandenburg (mining authority)"
+  publisher: "Landesamt fuer Bergbau, Geologie und Rohstoffe"
+  country: DE
+  admin1: DE-BB
+  url: https://lbgr.brandenburg.de/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Brandenburg mining and raw materials."
+de_st_lagb:
+  title: "LAGB Sachsen-Anhalt"
+  publisher: "Landesamt fuer Geologie und Bergwesen"
+  country: DE
+  admin1: DE-ST
+  url: https://lagb.sachsen-anhalt.de/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Saxony-Anhalt geology and mining."
+de_he_hlnug:
+  title: "HLNUG Hessen (geology, Altbergbau)"
+  publisher: "Hessisches Landesamt fuer Naturschutz, Umwelt und Geologie"
+  country: DE
+  admin1: DE-HE
+  url: https://www.hlnug.de/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Hesse geology and historic mining."
+de_rp_lgb:
+  title: "LGB Rheinland-Pfalz (geology and mining)"
+  publisher: "Landesamt fuer Geologie und Bergbau"
+  country: DE
+  admin1: DE-RP
+  url: https://www.lgb-rlp.de/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: de
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Rhineland-Palatinate historic mining data."

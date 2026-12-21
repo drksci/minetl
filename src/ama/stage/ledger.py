@@ -10,6 +10,7 @@ Later layers extend a ledger without changing its shape: they append stages ("ma
 same list goes under `facets[<name>]` ("eligible", "handled", "queued", "inferred", "left_as_text").
 `check` walks both, so an added stage is balanced by the same code.
 """
+
 from __future__ import annotations
 
 import pyarrow.parquet as pq
@@ -18,8 +19,15 @@ from . import Context, pretty, write_if_changed
 
 # The closed list of reasons a row stops (SPEC 13.1), plus the two that the evidence layer can state in writing.
 REASONS = (
-    "excluded_table", "duplicate_row", "no_key", "failed_check", "outside_country", "withheld_by_licence",
-    "no_rule_yet", "budget_reached", "publisher_count_mismatch",
+    "excluded_table",
+    "duplicate_row",
+    "no_key",
+    "failed_check",
+    "outside_country",
+    "withheld_by_licence",
+    "no_rule_yet",
+    "budget_reached",
+    "publisher_count_mismatch",
     "no_subject",  # L3b: a mapped row whose subject is in neither release (SPEC-MODEL 2.2, 7.2)
 )
 L2_STAGES = ("discovered", "fetched", "persisted", "staged")
@@ -61,12 +69,14 @@ def table_ledger(ctx: Context, product: str, table: dict | None, expected: dict 
     stop_discovered: dict[str, int] = {}
     if discovered is not None and fetched is not None and discovered > fetched and reason:
         stop_discovered[reason if reason in REASONS else "publisher_count_mismatch"] = discovered - fetched
-    return {"stages": [
-        stage_entry("discovered", discovered or 0, stop_discovered),
-        stage_entry("fetched", fetched or 0),
-        stage_entry("persisted", persisted),
-        stage_entry("staged", staged),
-    ]}
+    return {
+        "stages": [
+            stage_entry("discovered", discovered or 0, stop_discovered),
+            stage_entry("fetched", fetched or 0),
+            stage_entry("persisted", persisted),
+            stage_entry("staged", staged),
+        ]
+    }
 
 
 def check_stages(stages: list[dict], label: str) -> list[str]:
@@ -81,9 +91,12 @@ def check_stages(stages: list[dict], label: str) -> list[str]:
             if s["count"] != nxt["count"] + stopped:
                 problems.append(
                     f"{label}: {s['stage']} {s['count']} != {nxt['stage']} {nxt['count']} + stopped {stopped} "
-                    f"({s['count'] - nxt['count'] - stopped:+d} rows unaccounted for)")
+                    f"({s['count'] - nxt['count'] - stopped:+d} rows unaccounted for)"
+                )
         elif stopped:
-            problems.append(f"{label}: last stage {s['stage']} stops {stopped} rows with no later stage to carry the rest")
+            problems.append(
+                f"{label}: last stage {s['stage']} stops {stopped} rows with no later stage to carry the rest"
+            )
     return problems
 
 
@@ -97,12 +110,19 @@ def check(ledger: dict) -> list[str]:
     return problems
 
 
-def build(ctx: Context, product: str, results: dict[str, dict], expected: dict[str, dict], excluded: dict[str, str]) -> dict:
+def build(
+    ctx: Context, product: str, results: dict[str, dict], expected: dict[str, dict], excluded: dict[str, str]
+) -> dict:
     """`results`: staged table id -> unit result table entry. `expected`: manifest service table id -> its own numbers."""
     tables: dict[str, dict] = {}
     for tid in sorted(set(results) | set(expected)):
         tables[tid] = table_ledger(ctx, product, results.get(tid), expected.get(tid))
-    ledger = {"product": product, "reasons": list(REASONS), "tables": tables, "excluded": dict(sorted(excluded.items()))}
+    ledger = {
+        "product": product,
+        "reasons": list(REASONS),
+        "tables": tables,
+        "excluded": dict(sorted(excluded.items())),
+    }
     ledger["problems"] = check(ledger)
     ledger["totals"] = totals(ledger)
     return ledger
@@ -121,6 +141,9 @@ def write(ctx: Context, ledger: dict) -> bool:
     is still written, so the imbalance can be read)."""
     changed = write_if_changed(ctx.out_dir("ledger") / f"{ledger['product']}.json", pretty(ledger))
     if ledger["problems"]:
-        raise LedgerError(f"{ledger['product']}: ledger does not balance: " + "; ".join(ledger["problems"][:5])
-                          + (f" (and {len(ledger['problems']) - 5} more)" if len(ledger["problems"]) > 5 else ""))
+        raise LedgerError(
+            f"{ledger['product']}: ledger does not balance: "
+            + "; ".join(ledger["problems"][:5])
+            + (f" (and {len(ledger['problems']) - 5} more)" if len(ledger["problems"]) > 5 else "")
+        )
     return changed

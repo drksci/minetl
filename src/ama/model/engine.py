@@ -6,6 +6,7 @@ Pure and deterministic: the same staged table, mapping and registry give the sam
 layer `canonical` (SPEC-MODEL 2.3), never to git. Row kinds built: site, working, statements, activity, measure,
 link and place; see `ROW_KINDS`. A line that no handler reads is an error, never silently skipped.
 """
+
 from __future__ import annotations
 
 import collections
@@ -22,7 +23,14 @@ from .. import config, ids, measure, values
 from . import MODEL_VERSION, crosswalk, statements as S
 from .mapping2 import ADDED_COLUMNS, GEOMETRY_COLUMN, Mapping, line_disposition, table_key
 from .registry import Registry, load as load_registry
-from .rules import documents as r_doc, names as r_names, production as r_prod, resources as r_res, text as r_text, workings as r_work
+from .rules import (
+    documents as r_doc,
+    names as r_names,
+    production as r_prod,
+    resources as r_res,
+    text as r_text,
+    workings as r_work,
+)
 
 ROW_KINDS = ("site", "working", "statements", "activity", "measure", "link", "place")
 STAGES = ("staged", "mapped", "resolved")
@@ -42,6 +50,7 @@ class MappedTable:
 
 
 # ---------------------------------------------------------------------------------------------------------------
+
 
 def _clean(v, nulls=()):
     if isinstance(v, str):
@@ -67,7 +76,9 @@ def _epoch_date(v) -> dt.date | None:
     if isinstance(v, dt.date):
         return v
     n = _num(v)
-    return None if n is None else (dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc) + dt.timedelta(milliseconds=n)).date()
+    return (
+        None if n is None else (dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc) + dt.timedelta(milliseconds=n)).date()
+    )
 
 
 def _release_year(mapping: Mapping) -> int | None:
@@ -104,8 +115,10 @@ class Run:
         self.drift: dict[str, dict[str, int]] = {}
         self.tseg = ids.table_segment(self.key)
         self.ns_default = self.row_spec.get("namespace") or self.spec.get("namespace")
-        self.dedupe: dict[tuple, int] = {}       # `dedupe: true` lines: statement key -> index in self.stm
-        self.relkinds = reg.kinds.get("relation_kinds", {}) if hasattr(reg, "kinds") and isinstance(reg.kinds, dict) else {}
+        self.dedupe: dict[tuple, int] = {}  # `dedupe: true` lines: statement key -> index in self.stm
+        self.relkinds = (
+            reg.kinds.get("relation_kinds", {}) if hasattr(reg, "kinds") and isinstance(reg.kinds, dict) else {}
+        )
         self.release_year = _release_year(mapping)
         self.no_subject_rows = 0
 
@@ -114,10 +127,12 @@ class Run:
         n = self.mapping.namespaces.get(ns)
         if n is None:
             return ns  # a namespace of another product's mapping (e.g. au_qld_minocc from the abandoned-mines mapping): its source id
-        return n.get("legacy_source_id") or n["new_source_id"]
+        return n.get("former_source_id") or n["new_source_id"]
 
     def record_id(self, row) -> str:
-        return f"ama://record/{self.mapping.jurisdiction}/{self.product}/{self.tseg}/{ids.row_segment(str(row['_row']))}"
+        return (
+            f"ama://record/{self.mapping.jurisdiction}/{self.product}/{self.tseg}/{ids.row_segment(str(row['_row']))}"
+        )
 
     def site_ns(self, native: str) -> str:
         """The namespace of a site number seen in a table of this product (SPEC-MODEL 7.2 subject rule)."""
@@ -127,7 +142,9 @@ class Run:
             own = self.context.get("own_sites")
             if own is not None and native in own:
                 return "au_qld_minocc_db"
-            return ns  # an unresolved subject keeps the live namespace: its relations are kept, ledger reason no_subject
+            return (
+                ns  # an unresolved subject keeps the live namespace: its relations are kept, ledger reason no_subject
+            )
         return ns
 
     def subject(self, row) -> tuple[str | None, str | None, str | None]:
@@ -177,14 +194,52 @@ class Run:
 
     def basis(self, col: str, rule: str | None = None) -> int:
         if rule:
-            return values.basis_key({"kind": "rule", "rule_id": rule, "version": self.reg.rule(rule)["version"], "product": self.product, "table": self.key, "column": col, "mapping_version": self.mapping.version})
-        return values.basis_key({"kind": "source", "product": self.product, "table": self.key, "column": col, "mapping_version": self.mapping.version})
+            return values.basis_key(
+                {
+                    "kind": "rule",
+                    "rule_id": rule,
+                    "version": self.reg.rule(rule)["version"],
+                    "product": self.product,
+                    "table": self.key,
+                    "column": col,
+                    "mapping_version": self.mapping.version,
+                }
+            )
+        return values.basis_key(
+            {
+                "kind": "source",
+                "product": self.product,
+                "table": self.key,
+                "column": col,
+                "mapping_version": self.mapping.version,
+            }
+        )
 
     def conf(self, line: dict) -> float:
         return float(line.get("confidence", self.mapping.defaults.get("confidence", 1.0)))
 
-    def emit(self, row, subj, kind, attribute, value, col, line=None, *, of_term=None, emit_key=None, original=None, note=None,
-             provenance="source", rule=None, confidence=None, rank="normal", reason=None, cols=None, checks=None):
+    def emit(
+        self,
+        row,
+        subj,
+        kind,
+        attribute,
+        value,
+        col,
+        line=None,
+        *,
+        of_term=None,
+        emit_key=None,
+        original=None,
+        note=None,
+        provenance="source",
+        rule=None,
+        confidence=None,
+        rank="normal",
+        reason=None,
+        cols=None,
+        checks=None,
+    ):
         line = line or {}
         if line.get("dedupe"):  # one statement about a keyed entity from many rows; evidence lists every row
             vt, vcols = value
@@ -195,16 +250,42 @@ class Run:
                 return
             self.dedupe[k] = len(self.stm)
         self._core_update(subj, kind, attribute, value)
-        self.stm.append(S.make(
-            record_id=self.record_id(row), subject_id=subj, subject_kind=kind, attribute=attribute, value=value, of_term=of_term, emit_key=emit_key,
-            rank=rank, reason=reason, original=original, note=note, provenance=provenance, basis=self.basis(col, rule),
-            confidence=self.conf(line) if confidence is None else confidence, evidence=self.evidence(row, *(cols or [col])), checks_failed=checks))
+        self.stm.append(
+            S.make(
+                record_id=self.record_id(row),
+                subject_id=subj,
+                subject_kind=kind,
+                attribute=attribute,
+                value=value,
+                of_term=of_term,
+                emit_key=emit_key,
+                rank=rank,
+                reason=reason,
+                original=original,
+                note=note,
+                provenance=provenance,
+                basis=self.basis(col, rule),
+                confidence=self.conf(line) if confidence is None else confidence,
+                evidence=self.evidence(row, *(cols or [col])),
+                checks_failed=checks,
+            )
+        )
 
     # core columns of non-site kinds filled from their statements (the statement stays: it carries provenance)
-    _CORE = {("activity", "period"): "period", ("activity", "activity_type"): "activity_type", ("activity", "ore_type"): "ore_type",
-             ("measure", "category"): "category", ("measure", "reporting_code"): "reporting_code", ("measure", "as_at_year"): "as_at_year",
-             ("measure", "deposit_part"): "deposit_part", ("document", "title"): "title", ("document", "year"): "year",
-             ("document", "document_type"): "document_type", ("place", "place_name"): "name", ("working", "working_type"): "working_type"}
+    _CORE = {
+        ("activity", "period"): "period",
+        ("activity", "activity_type"): "activity_type",
+        ("activity", "ore_type"): "ore_type",
+        ("measure", "category"): "category",
+        ("measure", "reporting_code"): "reporting_code",
+        ("measure", "as_at_year"): "as_at_year",
+        ("measure", "deposit_part"): "deposit_part",
+        ("document", "title"): "title",
+        ("document", "year"): "year",
+        ("document", "document_type"): "document_type",
+        ("place", "place_name"): "name",
+        ("working", "working_type"): "working_type",
+    }
 
     def _core_update(self, subj, kind, attribute, value):
         f = self._CORE.get((kind, attribute))
@@ -238,6 +319,7 @@ class Run:
 # ---------------------------------------------------------------------------------------------------------------
 # value builders for a `map` line
 
+
 def _term_from_crosswalk(run: Run, line: dict, v, attr_vocab: str | None):
     stem = run.mapping.crosswalk_stem(line["crosswalk"])
     m = crosswalk.lookup(stem, v, run.reg)
@@ -261,7 +343,13 @@ def _commodity_term_by_name(run: Run, v) -> tuple[str | None, str | None]:
 
 
 def _attr_info(run: Run, attr: str, kind: str | None = None) -> dict | None:
-    ent = kind or {"site": "site", "working": "working", "activity": "activity", "measure": "measure", "place": "place"}.get(run.kind)
+    ent = kind or {
+        "site": "site",
+        "working": "working",
+        "activity": "activity",
+        "measure": "measure",
+        "place": "place",
+    }.get(run.kind)
     for e in (ent, "site", "working", "activity", "measure", "document", "place", "tenure", "party"):
         if e and run.reg.has_attribute(e, attr):
             return run.reg.attribute(e, attr)
@@ -274,7 +362,9 @@ def _statement_value(run: Run, attr: str, v, line: dict, row, col, kind: str | N
     vt = info.get("value_type", "text")
     if "crosswalk" in line and line.get("op") in (None, "upper"):
         # `op: upper` is applied first, then the crosswalk matches the transformed value (the coal rank codes are upper case in the file)
-        return _term_from_crosswalk(run, line, str(v).upper() if line.get("op") == "upper" else v, info.get("vocabulary"))
+        return _term_from_crosswalk(
+            run, line, str(v).upper() if line.get("op") == "upper" else v, info.get("vocabulary")
+        )
     if "term" in line:
         t = line["term"]
         if t.get("by_name"):
@@ -288,7 +378,11 @@ def _statement_value(run: Run, attr: str, v, line: dict, row, col, kind: str | N
     op = line.get("op")
     if op == "float":
         f = _num(v)
-        return (None, 1.0) if f is None else (S.quantity(f, info.get("unit") or line.get("unit"), unit_si=info.get("unit")), 1.0)
+        return (
+            (None, 1.0)
+            if f is None
+            else (S.quantity(f, info.get("unit") or line.get("unit"), unit_si=info.get("unit")), 1.0)
+        )
     if op == "epoch_ms_date":
         d = _epoch_date(v)
         return (None, 1.0) if d is None else (S.time(d, None, "day"), 1.0)
@@ -306,9 +400,18 @@ def _statement_value(run: Run, attr: str, v, line: dict, row, col, kind: str | N
         return (None, 1.0) if d is None else (S.time(d, None, p.get("precision", "day")), 1.0)
     if vt in ("quantity", "count"):
         f = _num(v)
-        return (None, 1.0) if f is None else (S.quantity(f, line.get("unit") or info.get("unit"), unit_si=info.get("unit"), count=vt == "count"), 1.0)
+        return (
+            (None, 1.0)
+            if f is None
+            else (
+                S.quantity(f, line.get("unit") or info.get("unit"), unit_si=info.get("unit"), count=vt == "count"),
+                1.0,
+            )
+        )
     if vt == "term":
-        return S.term(info.get("vocabulary") or f"{run.product}.{attr}", str(v).strip().upper(), str(v).strip(), "source"), 1.0
+        return S.term(
+            info.get("vocabulary") or f"{run.product}.{attr}", str(v).strip().upper(), str(v).strip(), "source"
+        ), 1.0
     if vt == "flag":
         return S.flag(str(v).strip().upper() in ("Y", "TRUE", "1")), 1.0
     if vt == "time":  # a bare year (Biblio YEAR, Resources Reference Year) or a date
@@ -333,13 +436,24 @@ def _map_line(run: Run, row, subj, kind, col, line):
         t = line.get("term") or {}
         of = None
         if t.get("of_term_from"):
-            of = (str(row.get(t["of_term_from"]) or "").strip().upper() or None)
+            of = str(row.get(t["of_term_from"]) or "").strip().upper() or None
         ctx = [c for c in run.cols if (run.cols[c].get("part_of") == col and run.cols[c].get("as") == "note")]
         note = "; ".join(str(row[c]).strip() for c in ctx if _clean(row.get(c)) is not None) or None
         ctxc = [c for c in run.cols if (run.cols[c].get("part_of") == col and run.cols[c].get("as") == "context")]
         if ctxc and _clean(row.get(ctxc[0])) is not None and note is None:
             note = None
-        run.emit(row, subj, kind, attr, S.term(f"{run.product}.{attr}", str(v).strip().upper(), str(v).strip(), "source"), col, line, of_term=of, original=str(v).strip(), note=note)
+        run.emit(
+            row,
+            subj,
+            kind,
+            attr,
+            S.term(f"{run.product}.{attr}", str(v).strip().upper(), str(v).strip(), "source"),
+            col,
+            line,
+            of_term=of,
+            original=str(v).strip(),
+            note=note,
+        )
         return
     attr_list = [attrs] if isinstance(attrs, str) else list(attrs)
     rule = line.get("rule")
@@ -363,14 +477,35 @@ def _map_line(run: Run, row, subj, kind, col, line):
         return
     attr = attr_list[0]
     by_name = (line.get("term") or {}).get("by_name")
-    if by_name and (line.get("term") or {}).get("split"):  # several names in one cell (layer 14 main_commodity "GOLD / COPPER")
+    if by_name and (line.get("term") or {}).get(
+        "split"
+    ):  # several names in one cell (layer 14 main_commodity "GOLD / COPPER")
         for i, part in enumerate(p for p in re.split(line["term"]["split"], str(v)) if p.strip()):
             vocab, code = _commodity_term_by_name(run, part)
-            run.emit(row, subj, kind, attr, S.term(vocab or by_name, code, part.strip(), "exact" if code else "unmapped"), col, line, original=str(v).strip(), emit_key=str(i + 1))
+            run.emit(
+                row,
+                subj,
+                kind,
+                attr,
+                S.term(vocab or by_name, code, part.strip(), "exact" if code else "unmapped"),
+                col,
+                line,
+                original=str(v).strip(),
+                emit_key=str(i + 1),
+            )
         return
     value, factor = _statement_value(run, attr, v, line, row, col, kind)
     for extra in attr_list[1:]:  # further attributes of the same cell, source-coded (layer 90 tailings containment)
-        run.emit(row, subj, kind, extra, S.term(f"{run.product}.{extra}", str(v).strip().upper(), str(v).strip(), "source"), col, line, original=str(v).strip())
+        run.emit(
+            row,
+            subj,
+            kind,
+            extra,
+            S.term(f"{run.product}.{extra}", str(v).strip().upper(), str(v).strip(), "source"),
+            col,
+            line,
+            original=str(v).strip(),
+        )
     if value is None:
         run.count_unhandled(f"value:{attr}")
         return
@@ -388,7 +523,22 @@ def _map_line(run: Run, row, subj, kind, col, line):
     extra = [c for c in run.cols if run.cols[c].get("part_of") == col and run.cols[c].get("as") == "note"]
     if extra:
         note = "; ".join(str(row[c]).strip() for c in extra if _clean(row.get(c)) is not None) or None
-    run.emit(row, subj, kind, attr, value, col, line, original=str(v).strip(), note=note, of_term=of, confidence=run.conf(line) * (factor if line.get("overlap_as") is None and "crosswalk" in line and factor else 1.0) if "crosswalk" in line else None)
+    run.emit(
+        row,
+        subj,
+        kind,
+        attr,
+        value,
+        col,
+        line,
+        original=str(v).strip(),
+        note=note,
+        of_term=of,
+        confidence=run.conf(line)
+        * (factor if line.get("overlap_as") is None and "crosswalk" in line and factor else 1.0)
+        if "crosswalk" in line
+        else None,
+    )
 
 
 def _position(run: Run, row, subj, kind, col, line, attr="position"):
@@ -416,7 +566,9 @@ def _period_line(run: Run, row, subj, kind, col, line, attr):
     p = line["period"]
     a = run.cell(row, p["from"]) if p.get("from") else None
     b = run.cell(row, p["to"]) if p.get("to") else None
-    toy = lambda v: (dt.date(int(_num(v)), 1, 1), "year") if _num(v) is not None and 1 <= _num(v) <= 9999 else (None, "unknown")  # noqa: E731
+    toy = lambda v: (
+        (dt.date(int(_num(v)), 1, 1), "year") if _num(v) is not None and 1 <= _num(v) <= 9999 else (None, "unknown")
+    )  # noqa: E731
     fa = toy(a)[0] if a is not None else None
     fb = toy(b)[0] if b is not None else None
     if hasattr(a, "date"):
@@ -431,9 +583,26 @@ def _period_line(run: Run, row, subj, kind, col, line, attr):
         label = fl if tl in (None, fl) else f"{fl} to {tl}"
         if fl is None:
             return
-        ma = [x for x in (("from_ma", p.get("from_ma")), ("to_ma", p.get("to_ma"))) if x[1] and _num(run.cell(row, x[1])) is not None]
-        note = ";".join(f"{k}={_num(run.cell(row, c)):g}" for k, c in ma) or None  # ages in Ma as the publisher states them
-        run.emit(row, subj, kind, attr, S.time(None, None, "geological", str(label).strip()), col, line, original=str(label), note=note, cols=[col])
+        ma = [
+            x
+            for x in (("from_ma", p.get("from_ma")), ("to_ma", p.get("to_ma")))
+            if x[1] and _num(run.cell(row, x[1])) is not None
+        ]
+        note = (
+            ";".join(f"{k}={_num(run.cell(row, c)):g}" for k, c in ma) or None
+        )  # ages in Ma as the publisher states them
+        run.emit(
+            row,
+            subj,
+            kind,
+            attr,
+            S.time(None, None, "geological", str(label).strip()),
+            col,
+            line,
+            original=str(label),
+            note=note,
+            cols=[col],
+        )
         return
     run.emit(row, subj, kind, attr, S.time(fa, fb, p.get("precision", "year")), col, line, original=f"{a}|{b}")
     if p.get("type") and kind in run.ent and subj in run.ent[kind]:
@@ -452,11 +621,24 @@ def _amount_line(run: Run, row, subj, kind, col, line, attr):
     if isinstance(line.get("of_term"), dict) and line["of_term"].get("commodity"):
         of = f"commodity:{line['of_term']['commodity']}"
     info = _attr_info(run, attr) or {}
-    run.emit(row, subj, kind, attr, S.quantity(v, unit, unit_si=info.get("unit")), col, line, of_term=of, emit_key=line.get("emit_key"), original=str(row.get(col)).strip(), cols=[col] + ([line["unit_from"]] if line.get("unit_from") else []))
+    run.emit(
+        row,
+        subj,
+        kind,
+        attr,
+        S.quantity(v, unit, unit_si=info.get("unit")),
+        col,
+        line,
+        of_term=of,
+        emit_key=line.get("emit_key"),
+        original=str(row.get(col)).strip(),
+        cols=[col] + ([line["unit_from"]] if line.get("unit_from") else []),
+    )
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # rules as `map` lines
+
 
 def _rule_commodity_list(run, row, subj, kind, col, line, attrs):
     v = run.cell(row, col)
@@ -469,7 +651,18 @@ def _rule_commodity_list(run, row, subj, kind, col, line, attrs):
         stem = run.mapping.crosswalk_stem(line["crosswalk"])
         m = crosswalk.lookup(stem, p["code"], run.reg) if p["code"] else crosswalk.UNMAPPED
         if "commodity_codes" in attrs and p["code"] not in seen:
-            run.emit(row, subj, kind, "commodity_codes", S.term(f"{run.product}.commodity_code", p["code"], p["code"], "source"), col, line, original=str(v).strip(), emit_key=p["code"], rule="commodity_list_v1")
+            run.emit(
+                row,
+                subj,
+                kind,
+                "commodity_codes",
+                S.term(f"{run.product}.commodity_code", p["code"], p["code"], "source"),
+                col,
+                line,
+                original=str(v).strip(),
+                emit_key=p["code"],
+                rule="commodity_list_v1",
+            )
         if "commodity" in attrs and p["code"] not in seen:
             if m is crosswalk.UNMAPPED:
                 run.note_drift(stem, p["code"])
@@ -478,12 +671,35 @@ def _rule_commodity_list(run, row, subj, kind, col, line, attrs):
                 value = S.term("commodity", None, p["code"], "none")
             else:
                 value = S.term(m.vocabulary, m.code, p["code"], m.predicate)
-            run.emit(row, subj, kind, "commodity", value, col, line, original=str(v).strip(), emit_key=p["code"], rule="commodity_list_v1")
+            run.emit(
+                row,
+                subj,
+                kind,
+                "commodity",
+                value,
+                col,
+                line,
+                original=str(v).strip(),
+                emit_key=p["code"],
+                rule="commodity_list_v1",
+            )
         if "commodity_size_class" in attrs and p["size"] and p["code"] not in seen:
             sm = crosswalk.lookup(run.mapping.crosswalk_stem(line["size_crosswalk"]), p["size"], run.reg)
             of = f"commodity:{m.code}" if m is not crosswalk.UNMAPPED and m.code else f"commodity:{p['code']}"
             if sm is not crosswalk.UNMAPPED and sm.code is not None:
-                run.emit(row, subj, kind, "commodity_size_class", S.term(sm.vocabulary, sm.code, p["size"], sm.predicate), col, line, original=p["token"], of_term=of, emit_key=p["code"], rule="commodity_list_v1")
+                run.emit(
+                    row,
+                    subj,
+                    kind,
+                    "commodity_size_class",
+                    S.term(sm.vocabulary, sm.code, p["size"], sm.predicate),
+                    col,
+                    line,
+                    original=p["token"],
+                    of_term=of,
+                    emit_key=p["code"],
+                    rule="commodity_list_v1",
+                )
         seen.add(p["code"])
 
 
@@ -503,7 +719,9 @@ def _rule_size_band(run, row, subj, kind, col, line, attrs):
         val = S.quantity(b["value"], b["unit"], "eq", "t")
     else:
         val = S.quantity(None, b["unit"], b["qualifier"], "t", vmin=b["vmin"], vmax=b["vmax"])
-    run.emit(row, subj, kind, "main_commodity_size", val, col, line, original=str(v).strip(), provenance="derived", rule=rule)
+    run.emit(
+        row, subj, kind, "main_commodity_size", val, col, line, original=str(v).strip(), provenance="derived", rule=rule
+    )
 
 
 def _rule_working_flag(run, row, subj, kind, col, line, attrs):
@@ -518,9 +736,33 @@ def _rule_working_flag(run, row, subj, kind, col, line, attrs):
     m = crosswalk.lookup(run.mapping.crosswalk_stem(spec["crosswalk"]), spec["value"], run.reg)
     of = f"{m.vocabulary}:{m.code}" if m is not crosswalk.UNMAPPED and m.code else None
     ek = line.get("emit_key")
-    run.emit(row, subj, kind, "working_presence", S.term("working_presence", f["presence"], str(v).strip(), "exact"), col, line, of_term=of, emit_key=ek, original=str(v).strip(), rule="working_flag_v1")
+    run.emit(
+        row,
+        subj,
+        kind,
+        "working_presence",
+        S.term("working_presence", f["presence"], str(v).strip(), "exact"),
+        col,
+        line,
+        of_term=of,
+        emit_key=ek,
+        original=str(v).strip(),
+        rule="working_flag_v1",
+    )
     if f["count"] is not None or str(v).strip().upper() != "Y":
-        run.emit(row, subj, kind, "working_count", S.quantity(float(f["count"]), "1", count=True), col, line, of_term=of, emit_key=ek, original=str(v).strip(), rule="working_flag_v1")
+        run.emit(
+            row,
+            subj,
+            kind,
+            "working_count",
+            S.quantity(float(f["count"]), "1", count=True),
+            col,
+            line,
+            of_term=of,
+            emit_key=ek,
+            original=str(v).strip(),
+            rule="working_flag_v1",
+        )
 
 
 def _rule_host_rock(run, row, subj, kind, col, line, attrs):
@@ -533,7 +775,18 @@ def _rule_host_rock(run, row, subj, kind, col, line, attrs):
         return
     for attr, key in (("host_unit", "unit"), ("host_age", "age"), ("host_lithology", "lithology")):
         if s[key]:
-            run.emit(row, subj, kind, attr, S.term(f"{run.product}.{attr}", s[key].upper(), s[key], "source"), col, line, original=str(v).strip(), emit_key=line.get("emit_key"), rule="host_rock_split_v1")
+            run.emit(
+                row,
+                subj,
+                kind,
+                attr,
+                S.term(f"{run.product}.{attr}", s[key].upper(), s[key], "source"),
+                col,
+                line,
+                original=str(v).strip(),
+                emit_key=line.get("emit_key"),
+                rule="host_rock_split_v1",
+            )
 
 
 def _xw_term(run: Run, local: str, value: str, vocab_default: str):
@@ -548,7 +801,9 @@ def _xw_term(run: Run, local: str, value: str, vocab_default: str):
     return S.term(m.vocabulary, m.code, value, m.predicate), f"{m.vocabulary}:{m.code}"
 
 
-_RULE_UNITS = {"cm": "{carat_measure}"}  # the rules' CM (a gemstone measure of unknown meaning), never centimetres (mapping `units:`)
+_RULE_UNITS = {
+    "cm": "{carat_measure}"
+}  # the rules' CM (a gemstone measure of unknown meaning), never centimetres (mapping `units:`)
 
 
 def _rule_production_date(run, row, subj, kind, col, line, attrs):
@@ -559,9 +814,19 @@ def _rule_production_date(run, row, subj, kind, col, line, attrs):
         ent["period_type"] = per["period_type"]
     if per["period_type"] == "UNDATED":
         return
-    run.emit(row, subj, kind, attrs[0], S.time(per["t_from"], per["t_to"], per["t_precision"]), col, line,
-             original=f"{row.get(p.get('from', col))}|{row.get(p.get('to')) if p.get('to') else None}", note=per["period_type"], rule="production_date_v1",
-             cols=[col] + ([p["to"]] if p.get("to") else []))
+    run.emit(
+        row,
+        subj,
+        kind,
+        attrs[0],
+        S.time(per["t_from"], per["t_to"], per["t_precision"]),
+        col,
+        line,
+        original=f"{row.get(p.get('from', col))}|{row.get(p.get('to')) if p.get('to') else None}",
+        note=per["period_type"],
+        rule="production_date_v1",
+        cols=[col] + ([p["to"]] if p.get("to") else []),
+    )
 
 
 def _rule_ore_amount(run, row, subj, kind, col, line, attrs):
@@ -572,7 +837,17 @@ def _rule_ore_amount(run, row, subj, kind, col, line, attrs):
     if a is None:
         return  # a unit alone (placeholder) or a rate: no statement, the cell is counted by the rule's measured figures
     info = _attr_info(run, attrs[0], kind) or {}
-    run.emit(row, subj, kind, attrs[0], S.quantity(a["value"], a["unit"], unit_si=info.get("unit")), col, line, original=str(v).strip(), rule="ore_amount_v1")
+    run.emit(
+        row,
+        subj,
+        kind,
+        attrs[0],
+        S.quantity(a["value"], a["unit"], unit_si=info.get("unit")),
+        col,
+        line,
+        original=str(v).strip(),
+        rule="ore_amount_v1",
+    )
 
 
 def _rule_production_items(run, row, subj, kind, col, line, attrs):
@@ -591,13 +866,49 @@ def _rule_production_items(run, row, subj, kind, col, line, attrs):
             _, of = _xw_term(run, xws.get("commodity", "production_commodity"), it["commodity"], "commodity")
         if "commodity_amount" in attrs and it["amount"] is not None:
             unit = _RULE_UNITS.get(it["unit"], it["unit"])
-            run.emit(row, subj, kind, "commodity_amount", S.quantity(it["amount"], unit, unit_si=(_attr_info(run, "commodity_amount", kind) or {}).get("unit")),
-                     col, line, of_term=of, emit_key=ek, original=str(v).strip(), note=it["commodity"], rule="production_items_v1")
+            run.emit(
+                row,
+                subj,
+                kind,
+                "commodity_amount",
+                S.quantity(it["amount"], unit, unit_si=(_attr_info(run, "commodity_amount", kind) or {}).get("unit")),
+                col,
+                line,
+                of_term=of,
+                emit_key=ek,
+                original=str(v).strip(),
+                note=it["commodity"],
+                rule="production_items_v1",
+            )
         if "product_form" in attrs and it["product_form"]:
             val, _ = _xw_term(run, xws.get("product_form", "product_form"), it["product_form"], "product_form")
-            run.emit(row, subj, kind, "product_form", val, col, line, of_term=of, emit_key=ek, original=str(v).strip(), rule="production_items_v1")
+            run.emit(
+                row,
+                subj,
+                kind,
+                "product_form",
+                val,
+                col,
+                line,
+                of_term=of,
+                emit_key=ek,
+                original=str(v).strip(),
+                rule="production_items_v1",
+            )
         if "recovered_grade" in attrs and it["grade"] is not None:
-            run.emit(row, subj, kind, "recovered_grade", S.quantity(it["grade"], it["grade_unit"]), col, line, of_term=of, emit_key=ek, original=str(v).strip(), rule="production_items_v1")
+            run.emit(
+                row,
+                subj,
+                kind,
+                "recovered_grade",
+                S.quantity(it["grade"], it["grade_unit"]),
+                col,
+                line,
+                of_term=of,
+                emit_key=ek,
+                original=str(v).strip(),
+                rule="production_items_v1",
+            )
 
 
 def _rule_resource_ore(run, row, subj, kind, col, line, attrs):
@@ -609,15 +920,49 @@ def _rule_resource_ore(run, row, subj, kind, col, line, attrs):
         run.count_unhandled("resource_ore_v1")
         return
     if "category" in attrs:
-        run.emit(row, subj, kind, "category", S.term("measure_category", r["term"], r["category"], "exact" if r["term"] else "unmapped"), col, line, original=str(v).strip(), rule="resource_ore_v1")
+        run.emit(
+            row,
+            subj,
+            kind,
+            "category",
+            S.term("measure_category", r["term"], r["category"], "exact" if r["term"] else "unmapped"),
+            col,
+            line,
+            original=str(v).strip(),
+            rule="resource_ore_v1",
+        )
     if "ore_tonnage" in attrs and r["amount"] is not None:
         info = _attr_info(run, "ore_tonnage", kind) or {}
-        run.emit(row, subj, kind, "ore_tonnage", S.quantity(r["amount"], r["unit"], unit_si=info.get("unit")), col, line, original=str(v).strip(), rule="resource_ore_v1")
+        run.emit(
+            row,
+            subj,
+            kind,
+            "ore_tonnage",
+            S.quantity(r["amount"], r["unit"], unit_si=info.get("unit")),
+            col,
+            line,
+            original=str(v).strip(),
+            rule="resource_ore_v1",
+        )
 
 
 def _rule_resource_items(run, row, subj, kind, col, line, attrs):
-    tcol = next((c for c, ln in run.cols.items() if ln.get("rule") == "resource_items_v1" and "commodity_amount" in _as_list(ln.get("map"))), None)
-    gcol = next((c for c, ln in run.cols.items() if ln.get("rule") == "resource_items_v1" and "grade" in _as_list(ln.get("map"))), None)
+    tcol = next(
+        (
+            c
+            for c, ln in run.cols.items()
+            if ln.get("rule") == "resource_items_v1" and "commodity_amount" in _as_list(ln.get("map"))
+        ),
+        None,
+    )
+    gcol = next(
+        (
+            c
+            for c, ln in run.cols.items()
+            if ln.get("rule") == "resource_items_v1" and "grade" in _as_list(ln.get("map"))
+        ),
+        None,
+    )
     tv, gv = run.cell(row, tcol) if tcol else None, run.cell(row, gcol) if gcol else None
     if tv is None and gv is None:
         return
@@ -625,9 +970,34 @@ def _rule_resource_items(run, row, subj, kind, col, line, attrs):
         of = f"commodity:{it['term']}" if it["term"] else f"{run.product}.commodity:{it['commodity']}"
         if "commodity_amount" in attrs and it["amount"] is not None:
             unit = _RULE_UNITS.get(it["unit"], it["unit"])
-            run.emit(row, subj, kind, "commodity_amount", S.quantity(it["amount"], unit), col, line, of_term=of, emit_key=str(i), original=str(tv).strip(), rule="resource_items_v1")
+            run.emit(
+                row,
+                subj,
+                kind,
+                "commodity_amount",
+                S.quantity(it["amount"], unit),
+                col,
+                line,
+                of_term=of,
+                emit_key=str(i),
+                original=str(tv).strip(),
+                rule="resource_items_v1",
+            )
         if "grade" in attrs and it["grade"] is not None:
-            run.emit(row, subj, kind, "grade", S.quantity(it["grade"], it["grade_unit"]), col, line, of_term=of, emit_key=str(i), original=str(gv).strip(), note=it["grade_code"], rule="resource_items_v1")
+            run.emit(
+                row,
+                subj,
+                kind,
+                "grade",
+                S.quantity(it["grade"], it["grade_unit"]),
+                col,
+                line,
+                of_term=of,
+                emit_key=str(i),
+                original=str(gv).strip(),
+                note=it["grade_code"],
+                rule="resource_items_v1",
+            )
 
 
 def _as_list(x):
@@ -702,12 +1072,42 @@ def _from_id(run: Run, rel_kind: str, rc: dict) -> str | None:
     return rc.get(frm) if frm else rc.get("row")
 
 
-def add_relation(run: Run, row, rel_kind, from_id, to_id, role, col, line, *, link_rule=None, provenance="source", rule=None, confidence=None):
+def add_relation(
+    run: Run,
+    row,
+    rel_kind,
+    from_id,
+    to_id,
+    role,
+    col,
+    line,
+    *,
+    link_rule=None,
+    provenance="source",
+    rule=None,
+    confidence=None,
+):
     rid = run.record_id(row)
-    run.rel.append({"relation_id": S.relation_id(rel_kind, from_id, to_id, role, rid), "relation": rel_kind, "from_id": from_id, "to_id": to_id, "role": role,
-                    "valid_from": None, "valid_to": None, "t_precision": None, "link_rule": link_rule or "key", "link_distance_m": None, "provenance": provenance,
-                    "confidence": run.conf(line or {}) if confidence is None else confidence, "basis": run.basis(col, rule), "evidence": run.evidence(row, col),
-                    "record_id": rid, "rank": "normal"})
+    run.rel.append(
+        {
+            "relation_id": S.relation_id(rel_kind, from_id, to_id, role, rid),
+            "relation": rel_kind,
+            "from_id": from_id,
+            "to_id": to_id,
+            "role": role,
+            "valid_from": None,
+            "valid_to": None,
+            "t_precision": None,
+            "link_rule": link_rule or "key",
+            "link_distance_m": None,
+            "provenance": provenance,
+            "confidence": run.conf(line or {}) if confidence is None else confidence,
+            "basis": run.basis(col, rule),
+            "evidence": run.evidence(row, col),
+            "record_id": rid,
+            "rank": "normal",
+        }
+    )
 
 
 def _place_id(run: Run, place_kind: str, key: str) -> str:
@@ -737,12 +1137,18 @@ def _relate_line(run: Run, row, rc: dict, col, line) -> None:
                 continue
             to_id = f"{run.ns_source_id(r['namespace'])}:{native}"
         elif rk == "place":
-            pk = r.get("place_kind") or (run.mapping.namespaces.get(r.get("namespace")) or {}).get("place_kind") or "OTHER"
+            pk = (
+                r.get("place_kind")
+                or (run.mapping.namespaces.get(r.get("namespace")) or {}).get("place_kind")
+                or "OTHER"
+            )
             key = _template(run, row, r["key"], v)
             if key is None:
                 continue
             to_id = _place_id(run, pk, key)
-            run.ent.setdefault("place", {}).setdefault(to_id, {"place_id": to_id, "place_kind": pk, "name": None, "code": str(v).strip()})
+            run.ent.setdefault("place", {}).setdefault(
+                to_id, {"place_id": to_id, "place_kind": pk, "name": None, "code": str(v).strip()}
+            )
         elif rk == "document":
             if r.get("key_rule") == "doc_ref_v1":
                 x = r_doc.doc_ref(str(v), run.mapping.jurisdiction)
@@ -755,9 +1161,21 @@ def _relate_line(run: Run, row, rc: dict, col, line) -> None:
                 key = _template(run, row, r["key"].replace("{" + col + "}", "{value}"), v)
                 if key is None:
                     continue
-                x = {"id": f"ama://doc/{key.lower()}", "system": r.get("system") or key.split("/")[1], "native_ref": str(v).strip()}
+                x = {
+                    "id": f"ama://doc/{key.lower()}",
+                    "system": r.get("system") or key.split("/")[1],
+                    "native_ref": str(v).strip(),
+                }
             to_id = x["id"]
-            d = run.ent.setdefault("document", {}).setdefault(to_id, {"document_id": to_id, "system": x["system"], "native_ref": x["native_ref"], "document_type": r.get("document_type")})
+            d = run.ent.setdefault("document", {}).setdefault(
+                to_id,
+                {
+                    "document_id": to_id,
+                    "system": x["system"],
+                    "native_ref": x["native_ref"],
+                    "document_type": r.get("document_type"),
+                },
+            )
             d["document_type"] = d.get("document_type") or r.get("document_type")
         elif rk == "tenure":
             x = r_doc.tenure_ref(str(v), run.mapping.jurisdiction)
@@ -767,13 +1185,32 @@ def _relate_line(run: Run, row, rc: dict, col, line) -> None:
             if not x:
                 continue
             to_id = x["id"]
-            run.ent.setdefault("tenure", {}).setdefault(to_id, {"tenure_id": to_id, "tenure_type": x["tenure_type"], "type_code": x["prefix"], "number": x["number"], "historic": False, "jurisdiction": run.mapping.jurisdiction})
+            run.ent.setdefault("tenure", {}).setdefault(
+                to_id,
+                {
+                    "tenure_id": to_id,
+                    "tenure_type": x["tenure_type"],
+                    "type_code": x["prefix"],
+                    "number": x["number"],
+                    "historic": False,
+                    "jurisdiction": run.mapping.jurisdiction,
+                },
+            )
         elif rk == "party":
             key = r_names.name_key(str(v))
             if not key:
                 continue
             to_id = f"ama://party/{run.mapping.jurisdiction}/{key}"
-            p = run.ent.setdefault("party", {}).setdefault(to_id, {"party_id": to_id, "name": None, "party_kind": r_names.party_kind(str(v)), "jurisdiction": run.mapping.jurisdiction, "_names": {}})
+            p = run.ent.setdefault("party", {}).setdefault(
+                to_id,
+                {
+                    "party_id": to_id,
+                    "name": None,
+                    "party_kind": r_names.party_kind(str(v)),
+                    "jurisdiction": run.mapping.jurisdiction,
+                    "_names": {},
+                },
+            )
             p["_names"][str(v).strip()] = p["_names"].get(str(v).strip(), 0) + 1
         else:
             raise NotImplementedError(f"{run.product} {run.key}.{col}: relate kind {rk!r}")
@@ -799,20 +1236,33 @@ def _entity_line(run: Run, row, rc: dict) -> None:
     tt = core.get("tenure_type") or {}
     code = None
     if tt.get("crosswalk"):
-        m = crosswalk.lookup(run.mapping.crosswalk_stem(tt["crosswalk"]), str(run.cell(row, tt["from"]) or "").strip(), run.reg)
+        m = crosswalk.lookup(
+            run.mapping.crosswalk_stem(tt["crosswalk"]), str(run.cell(row, tt["from"]) or "").strip(), run.reg
+        )
         code = None if m is crosswalk.UNMAPPED else m.code
     num = run.cell(row, core.get("number")) if core.get("number") else None
     if isinstance(num, float) and num.is_integer():
         num = int(num)
-    run.ent.setdefault("tenure", {}).setdefault(to_id, {"tenure_id": to_id, "tenure_type": code, "type_code": _tenure_type_prefix(run, code), "number": None if num is None else str(num),
-                                                        "historic": bool(core.get("historic", False)), "jurisdiction": run.mapping.jurisdiction})
+    run.ent.setdefault("tenure", {}).setdefault(
+        to_id,
+        {
+            "tenure_id": to_id,
+            "tenure_type": code,
+            "type_code": _tenure_type_prefix(run, code),
+            "number": None if num is None else str(num),
+            "historic": bool(core.get("historic", False)),
+            "jurisdiction": run.mapping.jurisdiction,
+        },
+    )
     rc["tenure"] = to_id
     key_col = next((c for c, ln in run.cols.items() if ln.get("key") == "part"), None)
     if rc.get("site"):
         add_relation(run, row, run.row_spec["relation"], rc["site"], to_id, run.row_spec.get("role"), key_col, {})
 
 
-def _text_facets(run: Run, row, rc: dict, subj, kind, col, line, text_value: str, tkind: str | None, facets: list[dict], attr: str):
+def _text_facets(
+    run: Run, row, rc: dict, subj, kind, col, line, text_value: str, tkind: str | None, facets: list[dict], attr: str
+):
     """Run a text's facets: `rule` facets write derived statements and relations, `display` the text statement itself
     (`publish: false` marks it withheld from public views), `infer` nothing until a prompt version exists (SPEC-UOD 7)."""
     publish = all(f.get("publish", True) for f in facets if f.get("mode") == "display")
@@ -828,13 +1278,36 @@ def _text_facets(run: Run, row, rc: dict, subj, kind, col, line, text_value: str
                 got = measure.dimension(text_value, a[:-2], (f.get("max_valid") or {}).get(a))
                 if got:
                     value, qual = got
-                    run.emit(row, tsubj, tkind_, a, S.quantity(value, "m", qual, "m"), col, line, original=text_value, note=qual, provenance="derived",
-                             rule="dimensions_v1", confidence=run.conf(line) * (f.get("qualifiers") or {}).get(qual, 1.0) * 1.0)
+                    run.emit(
+                        row,
+                        tsubj,
+                        tkind_,
+                        a,
+                        S.quantity(value, "m", qual, "m"),
+                        col,
+                        line,
+                        original=text_value,
+                        note=qual,
+                        provenance="derived",
+                        rule="dimensions_v1",
+                        confidence=run.conf(line) * (f.get("qualifiers") or {}).get(qual, 1.0) * 1.0,
+                    )
         elif rule == "depth_phrase_v1":
             got = r_text.depth_phrase(text_value)
             if got:
-                run.emit(row, tsubj, tkind_, "depth_m", S.quantity(got["depth_m"], "m", None, "m"), col, line, original=got["original"], provenance="derived",
-                         rule="depth_phrase_v1", confidence=0.6 * run.conf(line))
+                run.emit(
+                    row,
+                    tsubj,
+                    tkind_,
+                    "depth_m",
+                    S.quantity(got["depth_m"], "m", None, "m"),
+                    col,
+                    line,
+                    original=got["original"],
+                    provenance="derived",
+                    rule="depth_phrase_v1",
+                    confidence=0.6 * run.conf(line),
+                )
         elif rule == "old_tenure_v1":
             seen = set()
             for t in r_text.old_tenure(text_value, run.mapping.jurisdiction):
@@ -842,36 +1315,106 @@ def _text_facets(run: Run, row, rc: dict, subj, kind, col, line, text_value: str
                     continue
                 seen.add(t["id"])
                 m = crosswalk.lookup("au_qld_minocc_db.tenure_prefix", t["prefix"], run.reg)
-                run.ent.setdefault("tenure", {}).setdefault(t["id"], {"tenure_id": t["id"], "tenure_type": None if m is crosswalk.UNMAPPED else m.code, "type_code": t["prefix"],
-                                                                       "number": t["number"], "historic": True, "jurisdiction": run.mapping.jurisdiction})
-                add_relation(run, row, "site_tenure", tsubj, t["id"], "historic", col, line, provenance="derived", rule="old_tenure_v1")
+                run.ent.setdefault("tenure", {}).setdefault(
+                    t["id"],
+                    {
+                        "tenure_id": t["id"],
+                        "tenure_type": None if m is crosswalk.UNMAPPED else m.code,
+                        "type_code": t["prefix"],
+                        "number": t["number"],
+                        "historic": True,
+                        "jurisdiction": run.mapping.jurisdiction,
+                    },
+                )
+                add_relation(
+                    run,
+                    row,
+                    "site_tenure",
+                    tsubj,
+                    t["id"],
+                    "historic",
+                    col,
+                    line,
+                    provenance="derived",
+                    rule="old_tenure_v1",
+                )
         elif rule == "location_note_v1":
             ln = r_text.location_note(text_value)
             if ln["method"]:
                 note = None if ln["accuracy_m"] is None else f"accuracy_m={ln['accuracy_m']:g}"
-                run.emit(row, tsubj, tkind_, "location_method", S.term("location_method", ln["method"], text_value, "exact"), col, line, original=text_value, note=note,
-                         provenance="derived", rule="location_note_v1")
+                run.emit(
+                    row,
+                    tsubj,
+                    tkind_,
+                    "location_method",
+                    S.term("location_method", ln["method"], text_value, "exact"),
+                    col,
+                    line,
+                    original=text_value,
+                    note=note,
+                    provenance="derived",
+                    rule="location_note_v1",
+                )
             if ln["field_checked"] is not None:
-                run.emit(row, tsubj, tkind_, "field_checked", S.flag(ln["field_checked"]), col, line, original=text_value, provenance="derived", rule="location_note_v1")
+                run.emit(
+                    row,
+                    tsubj,
+                    tkind_,
+                    "field_checked",
+                    S.flag(ln["field_checked"]),
+                    col,
+                    line,
+                    original=text_value,
+                    provenance="derived",
+                    rule="location_note_v1",
+                )
         elif rule == "mining_field_v1":
             name_ = r_text.mining_field(text_value)
             if name_:
                 pk = "DRAINAGE" if "drainage" in (f.get("attributes") or []) else "MINING_FIELD"
                 pid = _place_id(run, pk, r_names.name_key(name_))
-                run.ent.setdefault("place", {}).setdefault(pid, {"place_id": pid, "place_kind": pk, "name": name_, "code": None})
-                add_relation(run, row, "site_place", tsubj, pid, None, col, line, provenance="derived", rule="mining_field_v1")
+                run.ent.setdefault("place", {}).setdefault(
+                    pid, {"place_id": pid, "place_kind": pk, "name": name_, "code": None}
+                )
+                add_relation(
+                    run, row, "site_place", tsubj, pid, None, col, line, provenance="derived", rule="mining_field_v1"
+                )
         elif rule == "url_v1":
             u = r_text.url(text_value)
             if u:
-                run.emit(row, tsubj, tkind_, "web_link", S.text(u, "WEB_LINK", None), col, line, original=text_value, provenance="derived", rule="url_v1")
+                run.emit(
+                    row,
+                    tsubj,
+                    tkind_,
+                    "web_link",
+                    S.text(u, "WEB_LINK", None),
+                    col,
+                    line,
+                    original=text_value,
+                    provenance="derived",
+                    rule="url_v1",
+                )
                 did = f"ama://doc/{run.mapping.jurisdiction}/web/" + hashlib.sha256(u.encode()).hexdigest()[:16]
-                run.ent.setdefault("document", {}).setdefault(did, {"document_id": did, "system": "web", "native_ref": u, "document_type": "WEB_PAGE", "url": u})
-                add_relation(run, row, "site_document", tsubj, did, None, col, line, provenance="derived", rule="url_v1")
+                run.ent.setdefault("document", {}).setdefault(
+                    did, {"document_id": did, "system": "web", "native_ref": u, "document_type": "WEB_PAGE", "url": u}
+                )
+                add_relation(
+                    run, row, "site_document", tsubj, did, None, col, line, provenance="derived", rule="url_v1"
+                )
         else:
             raise NotImplementedError(f"{run.product} {run.key}.{col}: text rule {rule}")
     if any(f.get("mode") == "display" for f in facets) or not facets:
-        run.emit(row, subj, kind, attr, S.text(text_value, tkind, run.mapping.defaults.get("lang", "en")), col, line, original=text_value,
-                 note=None if publish else "publish:false")
+        run.emit(
+            row,
+            subj,
+            kind,
+            attr,
+            S.text(text_value, tkind, run.mapping.defaults.get("lang", "en")),
+            col,
+            line,
+            original=text_value,
+            note=None if publish else "publish:false",
+        )
 
 
 def _text_line(run: Run, row, rc: dict, subj, kind, col, line):
@@ -879,7 +1422,19 @@ def _text_line(run: Run, row, rc: dict, subj, kind, col, line):
     v = run.cell(row, col)
     if v is None:
         return
-    _text_facets(run, row, rc, subj, kind, col, line, str(v).strip(), t.get("kind"), t.get("facets") or [], t.get("attribute", "narrative"))
+    _text_facets(
+        run,
+        row,
+        rc,
+        subj,
+        kind,
+        col,
+        line,
+        str(v).strip(),
+        t.get("kind"),
+        t.get("facets") or [],
+        t.get("attribute", "narrative"),
+    )
 
 
 def _map_grouped(run: Run, staged: pa.Table) -> None:
@@ -897,10 +1452,16 @@ def _map_grouped(run: Run, staged: pa.Table) -> None:
     groups: dict[tuple, list[dict]] = {}
     for row in rows:
         subj, _, _ = run.subject(row)
-        gk = tuple(run._native(row, c) if run.cols.get(c, {}).get("key") == "subject" else str(run.cell(row, c) or "").strip() for c in rs["group_by"])
+        gk = tuple(
+            run._native(row, c) if run.cols.get(c, {}).get("key") == "subject" else str(run.cell(row, c) or "").strip()
+            for c in rs["group_by"]
+        )
         groups.setdefault(gk, []).append(row)
     for gk in sorted(groups, key=lambda k: tuple(x or "" for x in k)):
-        grp = sorted(groups[gk], key=lambda r: tuple((r.get(c) if r.get(c) is not None else 1 << 62) for c in order) + (str(r["_row"]),))
+        grp = sorted(
+            groups[gk],
+            key=lambda r: tuple((r.get(c) if r.get(c) is not None else 1 << 62) for c in order) + (str(r["_row"]),),
+        )
         first = grp[0]
         subj, skind, _ = run.subject(first)
         rc = {"site": subj, "row": subj}
@@ -920,15 +1481,37 @@ def _map_grouped(run: Run, staged: pa.Table) -> None:
             if facets is None:
                 run.count_unhandled(f"text_kind:{pub_kind}")
                 facets = [{"mode": "display"}]
-            _text_facets(run, first, rc, subj, skind or "site", tcol, tline, text_value, xk, facets, t.get("attribute", "narrative"))
+            _text_facets(
+                run,
+                first,
+                rc,
+                subj,
+                skind or "site",
+                tcol,
+                tline,
+                text_value,
+                xk,
+                facets,
+                t.get("attribute", "narrative"),
+            )
         run.cur_ev_rows = None
         for r in grp:
             ok = subj is not None and _subject_known(run, r)
-            run.rec.append({"record_id": run.record_id(r), "_row": str(r["_row"]), "subject_id": subj, "kind": run.kind, "stage": "mapped" if ok else "staged",
-                            "reason": None if ok else "no_subject", "row_hash": row_hash_for(run, r)})
+            run.rec.append(
+                {
+                    "record_id": run.record_id(r),
+                    "_row": str(r["_row"]),
+                    "subject_id": subj,
+                    "kind": run.kind,
+                    "stage": "mapped" if ok else "staged",
+                    "reason": None if ok else "no_subject",
+                    "row_hash": row_hash_for(run, r),
+                }
+            )
 
 
 # ---------------------------------------------------------------------------------------------------------------
+
 
 def _subject_known(run: Run, row) -> bool:
     """False for a child row whose site is in neither release (SPEC-MODEL 7.2: relations kept, ledger reason no_subject)."""
@@ -943,14 +1526,34 @@ def _subject_known(run: Run, row) -> bool:
 def _entity_core(run: Run, row, kind: str, ent_id: str) -> None:
     rs, rid = run.row_spec, run.record_id(row)
     if kind == "activity":
-        run.ent.setdefault("activity", {})[ent_id] = {"activity_id": ent_id, "product": run.product, "record_id": rid, "emit_key": None,
-                                                       "activity_type": rs.get("activity_type"), "period_type": rs.get("period_type"), "t_from": None, "t_to": None,
-                                                       "t_precision": None, "ore_type": rs.get("ore_type"), "summary_of": rs.get("summary_of")}
+        run.ent.setdefault("activity", {})[ent_id] = {
+            "activity_id": ent_id,
+            "product": run.product,
+            "record_id": rid,
+            "emit_key": None,
+            "activity_type": rs.get("activity_type"),
+            "period_type": rs.get("period_type"),
+            "t_from": None,
+            "t_to": None,
+            "t_precision": None,
+            "ore_type": rs.get("ore_type"),
+            "summary_of": rs.get("summary_of"),
+        }
     elif kind == "measure":
-        run.ent.setdefault("measure", {})[ent_id] = {"measure_id": ent_id, "product": run.product, "record_id": rid, "emit_key": None}
+        run.ent.setdefault("measure", {})[ent_id] = {
+            "measure_id": ent_id,
+            "product": run.product,
+            "record_id": rid,
+            "emit_key": None,
+        }
     elif kind == "place":
-        run.ent.setdefault("place", {})[ent_id] = {"place_id": ent_id, "place_kind": rs.get("place_kind"), "name": None,
-                                                    "code": run._native(row, rs["key"][0]), "parent_id": None}
+        run.ent.setdefault("place", {})[ent_id] = {
+            "place_id": ent_id,
+            "place_kind": rs.get("place_kind"),
+            "name": None,
+            "code": run._native(row, rs["key"][0]),
+            "parent_id": None,
+        }
 
 
 def _target(run: Run, line: dict, rc: dict) -> tuple[str | None, str]:
@@ -968,18 +1571,43 @@ def _derive(run: Run, row, subj, kind, col, line) -> None:
     v = run.cell(row, col)
     if d == "biblio_type_v1":
         code = r_doc.biblio_type(None if v is None else str(v))
-        run.emit(row, subj, kind, "document_type", S.term("document_type", code, None if v is None else str(v).strip(), "exact"), col, {"dedupe": line.get("dedupe")},
-                 provenance="derived", rule="biblio_type_v1")
+        run.emit(
+            row,
+            subj,
+            kind,
+            "document_type",
+            S.term("document_type", code, None if v is None else str(v).strip(), "exact"),
+            col,
+            {"dedupe": line.get("dedupe")},
+            provenance="derived",
+            rule="biblio_type_v1",
+        )
     elif d == "reporting_code_from_year_v1":
         n = _num(v)
         code = r_res.reporting_code_from_year(None if n is None else int(n))
-        run.emit(row, subj, kind, "reporting_code", S.term("reporting_code", code, None if v is None else str(v).strip(), "exact"), col, line,
-                 provenance="derived", rule="reporting_code_from_year_v1")
+        run.emit(
+            row,
+            subj,
+            kind,
+            "reporting_code",
+            S.term("reporting_code", code, None if v is None else str(v).strip(), "exact"),
+            col,
+            line,
+            provenance="derived",
+            rule="reporting_code_from_year_v1",
+        )
     else:
         raise NotImplementedError(f"{run.product} {run.key}.{col}: derive {d}")
 
 
-def map_table(product: str, table_id: str, staged: pa.Table, mapping: Mapping, reg: Registry | None = None, context: dict | None = None) -> MappedTable:
+def map_table(
+    product: str,
+    table_id: str,
+    staged: pa.Table,
+    mapping: Mapping,
+    reg: Registry | None = None,
+    context: dict | None = None,
+) -> MappedTable:
     """Map one staged table. `context`: {"live_sites": site numbers of the live layer, "own_sites": the 2017 database's,
     "joins": {join id: {native key: subject id}}} (the product runner builds it; absent = every subject taken as known)."""
     reg = reg or load_registry()
@@ -1005,14 +1633,33 @@ def map_table(product: str, table_id: str, staged: pa.Table, mapping: Mapping, r
                     # alias same_as the live namespace's id for the day the site returns
                     keycol = run.row_spec["key"][0]
                     run.emit(row, subj, "site", "in_current_release", S.flag(False), keycol, {}, provenance="derived")
-                    add_relation(run, row, "site_site", subj, f"{run.ns_source_id(run.ns_default)}:{run._native(row, keycol)}", "same_as", keycol, {}, link_rule="key")
+                    add_relation(
+                        run,
+                        row,
+                        "site_site",
+                        subj,
+                        f"{run.ns_source_id(run.ns_default)}:{run._native(row, keycol)}",
+                        "same_as",
+                        keycol,
+                        {},
+                        link_rule="key",
+                    )
             rc = {run.kind: subj, "row": subj, "row_kind": run.kind}
         elif run.kind in ("activity", "measure"):
             ent = run.record_id(row).replace("ama://record/", f"ama://{run.kind}/", 1)
             _entity_core(run, row, run.kind, ent)
             rc = {"site": subj, run.kind: ent, "row": ent, "row_kind": run.kind}
             if subj is not None:
-                add_relation(run, row, run.row_spec["relation"], subj, ent, run.row_spec.get("role"), (run.row_spec.get("subject") or {}).get("key"), {})
+                add_relation(
+                    run,
+                    row,
+                    run.row_spec["relation"],
+                    subj,
+                    ent,
+                    run.row_spec.get("role"),
+                    (run.row_spec.get("subject") or {}).get("key"),
+                    {},
+                )
         elif run.kind == "place":
             ns = run.row_spec.get("namespace")
             pk = run.row_spec.get("place_kind") or (mapping.namespaces.get(ns) or {}).get("place_kind") or "OTHER"
@@ -1044,19 +1691,33 @@ def map_table(product: str, table_id: str, staged: pa.Table, mapping: Mapping, r
             else:
                 _text_line(run, row, rc, tsubj, tkind, col, line)
         ok = rc.get("row") is not None and _subject_known(run, row)
-        run.rec.append({"record_id": run.record_id(row), "_row": str(row["_row"]), "subject_id": rc.get("row") if run.kind not in ("activity", "measure") else subj,
-                        "kind": run.kind, "stage": "mapped" if ok else "staged", "reason": None if ok else "no_subject", "row_hash": row_hash_for(run, row)})
+        run.rec.append(
+            {
+                "record_id": run.record_id(row),
+                "_row": str(row["_row"]),
+                "subject_id": rc.get("row") if run.kind not in ("activity", "measure") else subj,
+                "kind": run.kind,
+                "stage": "mapped" if ok else "staged",
+                "reason": None if ok else "no_subject",
+                "row_hash": row_hash_for(run, row),
+            }
+        )
     return _result(run, staged, rows)
 
 
 def row_hash_for(run: Run, row) -> str:
-    return row_hash(staged_record(row, run.row_spec.get("key", ["objectid"])[0] if run.kind in ("site", "working") else "_row"))
+    return row_hash(
+        staged_record(row, run.row_spec.get("key", ["objectid"])[0] if run.kind in ("site", "working") else "_row")
+    )
 
 
 def staged_record(row: dict, native_col: str) -> dict:
     """A staged row in the shape bronze keeps (`{id, geometry, properties}`), the input format-1 mappings read."""
-    props = {k: (int(v.timestamp() * 1000) if isinstance(v, dt.datetime) else v)  # bronze keeps dates as epoch milliseconds
-             for k, v in row.items() if k not in ADDED_COLUMNS and not k.endswith("__raw")}
+    props = {
+        k: (int(v.timestamp() * 1000) if isinstance(v, dt.datetime) else v)  # bronze keeps dates as epoch milliseconds
+        for k, v in row.items()
+        if k not in ADDED_COLUMNS and not k.endswith("__raw")
+    }
     lon, lat = row.get("_lon"), row.get("_lat")
     return {"id": str(row.get(native_col)), "geometry": [lon, lat] if lon is not None else None, "properties": props}
 
@@ -1064,7 +1725,12 @@ def staged_record(row: dict, native_col: str) -> dict:
 def _core(run: Run, row, subj, kind, ns):
     """The core row of a site or working (kinds.yaml): preferred name, status, position, plus bookkeeping."""
     key = run.row_spec["key"][0]
-    core = {"namespace": run.ns_source_id(ns), "native_id": run._native(row, key), "product": run.product, "record_id": run.record_id(row)}
+    core = {
+        "namespace": run.ns_source_id(ns),
+        "native_id": run._native(row, key),
+        "product": run.product,
+        "record_id": run.record_id(row),
+    }
     if kind == "site":
         core["site_uid"] = subj
         compat = {}
@@ -1101,8 +1767,15 @@ def _result(run: Run, staged: pa.Table, rows) -> MappedTable:
         ents[k] = S.table([{n: r.get(n) for n in schema.names} for r in d.values()], schema, [key])
     rec_schema = S.RECORD.append(pa.field("row_hash", pa.string()))
     return MappedTable(
-        run.product, run.key, S.table(run.stm, S.STATEMENT, S.STATEMENT_KEY), ents, S.table(run.rel, S.RELATION, S.RELATION_KEY),
-        S.table(run.rec, rec_schema, ["record_id"]), run.unhandled, run.drift)
+        run.product,
+        run.key,
+        S.table(run.stm, S.STATEMENT, S.STATEMENT_KEY),
+        ents,
+        S.table(run.rel, S.RELATION, S.RELATION_KEY),
+        S.table(run.rec, rec_schema, ["record_id"]),
+        run.unhandled,
+        run.drift,
+    )
 
 
 # ===============================================================================================================
@@ -1118,6 +1791,7 @@ def stage_manifest(product: str) -> dict:
 def read_staged(product: str, table_id: str, manifest: dict | None = None) -> pa.Table:
     """A staged table from the local stage layer (git-ignored)."""
     import pyarrow.parquet as pq
+
     man = manifest or stage_manifest(product)
     t = man["tables"][table_id]
     d = config.ROOT / "stage" / product / t["dir"]
@@ -1129,6 +1803,7 @@ def read_staged(product: str, table_id: str, manifest: dict | None = None) -> pa
 
 def _sort(t: pa.Table, key: list[str]) -> pa.Table:
     import pyarrow.compute as pc
+
     if not t.num_rows:
         return t
     keys = pa.table({k: t.column(k).cast(pa.string()) for k in key})
@@ -1139,6 +1814,7 @@ def patch_statements(t: pa.Table, select, fn) -> pa.Table:
     """Apply `fn(list of statement dicts)` to the rows `select(table) -> bool mask` picks; the rest are untouched.
     Statement ids are recomputed (a former name changes its value), and the table is re-sorted."""
     import pyarrow.compute as pc
+
     if not t.num_rows:
         return t
     mask = select(t)
@@ -1162,6 +1838,7 @@ def _attr_mask(attrs, kind: str | None = None):
         if kind:
             m = pc.and_(m, pc.equal(t.column("subject_kind").cast(pa.string()), kind))
         return pc.fill_null(m, False)
+
     return f
 
 
@@ -1173,6 +1850,7 @@ def _point(wkb):
 
 def _metres(a, b) -> float:
     import math
+
     (x1, y1), (x2, y2) = a, b
     k = math.pi / 180
     dx = (x2 - x1) * k * math.cos((y1 + y2) / 2 * k)
@@ -1190,7 +1868,9 @@ def same_value(a: dict, b: dict, term_norm=None) -> bool:
     if vt == "name":
         return a["n_folded"] == b["n_folded"]
     if vt == "term":
-        return (a["term_code"] or (a["term_source_code"] or "").upper()) == (b["term_code"] or (b["term_source_code"] or "").upper())
+        return (a["term_code"] or (a["term_source_code"] or "").upper()) == (
+            b["term_code"] or (b["term_source_code"] or "").upper()
+        )
     if vt in ("quantity", "count"):
         f = lambda s: tuple(None if s[k] is None else round(float(s[k]), 6) for k in ("q_value", "q_min", "q_max"))  # noqa: E731
         return f(a) == f(b)
@@ -1205,7 +1885,9 @@ def same_value(a: dict, b: dict, term_norm=None) -> bool:
     return S.canonical_value(vt, a) == S.canonical_value(vt, b)
 
 
-def apply_overlap(spec: dict, mt: MappedTable, live: pa.Table, former_attrs: set[str], term_norm=None) -> tuple[MappedTable, dict]:
+def apply_overlap(
+    spec: dict, mt: MappedTable, live: pa.Table, former_attrs: set[str], term_norm=None
+) -> tuple[MappedTable, dict]:
     """`newer_release_wins`: a statement of an older release on a subject the newer one also describes, for an overlap
     attribute: equal to a newer statement (same subject, attribute, of_term) -> stays normal (corroboration); different
     -> deprecated, `superseded:<product>/<table>`, except names of an `overlap_as: former` line, which become former
@@ -1234,6 +1916,7 @@ def apply_overlap(spec: dict, mt: MappedTable, live: pa.Table, former_attrs: set
                 st["n_kind"], st["reason"] = "former", reason
             else:
                 st["rank"], st["reason"] = "deprecated", reason
+
     stm = patch_statements(mt.statements, _attr_mask(attrs, "site"), fn)
     return dataclasses.replace(mt, statements=stm), dict(sorted(tally.items()))
 
@@ -1276,12 +1959,17 @@ def queensland_context(reg: Registry | None = None) -> dict:
     try:
         t45 = read_staged("au_qld_abandonedmines", "45")
         jm: dict[str, str] = {}
-        for oid, fid in sorted(zip(t45.column("objectid").to_pylist(), t45.column("feature_id").to_pylist()), key=lambda x: (x[0] is None, x[0])):
+        for oid, fid in sorted(
+            zip(t45.column("objectid").to_pylist(), t45.column("feature_id").to_pylist()),
+            key=lambda x: (x[0] is None, x[0]),
+        ):
             if fid is None or oid is None or not str(fid).strip():
                 continue
             k = str(fid).strip()
             k = str(int(k)) if re.fullmatch(r"0*\d+", k) else k
-            jm.setdefault(k, f"au_qld_mineopenings:{int(oid)}")  # a repeated Shaft ID (2 pairs) names the smallest objectid
+            jm.setdefault(
+                k, f"au_qld_mineopenings:{int(oid)}"
+            )  # a repeated Shaft ID (2 pairs) names the smallest objectid
         ctx["joins"]["vent_opening"] = jm
         ctx["joins"]["remediation_opening"] = jm
     except (FileNotFoundError, KeyError):
@@ -1289,17 +1977,24 @@ def queensland_context(reg: Registry | None = None) -> dict:
     return ctx
 
 
-def map_product(product: str, reg: Registry | None = None, context: dict | None = None, live: dict[str, MappedTable] | None = None,
-                tables: list[str] | None = None, premapped: dict[str, MappedTable] | None = None) -> ProductResult:
+def map_product(
+    product: str,
+    reg: Registry | None = None,
+    context: dict | None = None,
+    live: dict[str, MappedTable] | None = None,
+    tables: list[str] | None = None,
+    premapped: dict[str, MappedTable] | None = None,
+) -> ProductResult:
     """Map every staged table of a product with a `map` disposition, then overlap, checks and corrections."""
     from . import checks as C
     from . import mapping2
+
     reg = reg or load_registry()
     mapping = mapping2.load(product)
     man = stage_manifest(product)
     ctx = context if context is not None else ({} if premapped is not None else queensland_context(reg))
     out: dict[str, MappedTable] = dict(premapped or {})
-    for tid in ([] if premapped is not None else sorted(man["tables"])):
+    for tid in [] if premapped is not None else sorted(man["tables"]):
         if tables is not None and table_key(tid) not in tables:
             continue
         try:
@@ -1326,10 +2021,15 @@ def map_product(product: str, reg: Registry | None = None, context: dict | None 
                 m = crosswalk.lookup(stem, str(st["term_source_code"]).strip().upper(), reg)
                 return None if m is crosswalk.UNMAPPED else m.code
             return None
+
         for key, mt in list(out.items()):
             if mapping.tables[key].get("row", {}).get("kind") != "site":
                 continue  # overlap is between the two releases' site records; narrative readings of other tables do not compete
-            former = {ln["map"] for ln in (mapping.tables[key].get("columns") or {}).values() if ln.get("overlap_as") == "former" and isinstance(ln.get("map"), str)}
+            former = {
+                ln["map"]
+                for ln in (mapping.tables[key].get("columns") or {}).values()
+                if ln.get("overlap_as") == "former" and isinstance(ln.get("map"), str)
+            }
             out[key], overlap_report[key] = apply_overlap(spec, mt, newer.statements, former, term_norm)
     # checks bound by the tables (SPEC-MODEL 6.8)
     rules = reg.rules
@@ -1337,10 +2037,17 @@ def map_product(product: str, reg: Registry | None = None, context: dict | None 
     for key, mt in list(out.items()):
         for cid in mapping.tables[key].get("checks") or []:
             if cid == "period_order_v1":
-                acts = (mt.entities.get("activity") and {r["activity_id"]: r for r in mt.entities["activity"].to_pylist()}) or {}
+                acts = (
+                    mt.entities.get("activity") and {r["activity_id"]: r for r in mt.entities["activity"].to_pylist()}
+                ) or {}
                 res = {}
-                stm = patch_statements(mt.statements, _attr_mask({"period"}, "activity"),
-                                       lambda rows: res.update(C.period_order_v1(rows, rules[cid].get("on_fail", {}), _release_year(mapping), acts)))
+                stm = patch_statements(
+                    mt.statements,
+                    _attr_mask({"period"}, "activity"),
+                    lambda rows: res.update(
+                        C.period_order_v1(rows, rules[cid].get("on_fail", {}), _release_year(mapping), acts)
+                    ),
+                )
                 ents = dict(mt.entities)
                 if acts:
                     ents["activity"] = S.table(list(acts.values()), S.entity_schema("activity", reg), ["activity_id"])
@@ -1350,9 +2057,22 @@ def map_product(product: str, reg: Registry | None = None, context: dict | None 
                 prod_mt = out.get("Production")
                 if prod_mt is None:
                     continue
-                stm = pa.concat_tables([mt.statements, prod_mt.statements]).filter(_attr_mask({"commodity_amount", "ore_amount"}, "activity")(pa.concat_tables([mt.statements, prod_mt.statements]))).to_pylist()
+                stm = (
+                    pa.concat_tables([mt.statements, prod_mt.statements])
+                    .filter(
+                        _attr_mask({"commodity_amount", "ore_amount"}, "activity")(
+                            pa.concat_tables([mt.statements, prod_mt.statements])
+                        )
+                    )
+                    .to_pylist()
+                )
                 acts = {r["activity_id"]: r for x in (mt, prod_mt) for r in x.entities["activity"].to_pylist()}
-                site_of = {r["to_id"]: r["from_id"] for x in (mt, prod_mt) for r in x.relations.to_pylist() if r["relation"] == "site_activity"}
+                site_of = {
+                    r["to_id"]: r["from_id"]
+                    for x in (mt, prod_mt)
+                    for r in x.relations.to_pylist()
+                    if r["relation"] == "site_activity"
+                }
                 rep[f"{key}:{cid}"] = C.totals_reconcile_v1(stm, acts, site_of)
             elif cid == "depth_consistency_v1":
                 pass  # across products (run_products)
@@ -1363,18 +2083,34 @@ def map_product(product: str, reg: Registry | None = None, context: dict | None 
     if corr:
         for key, mt in list(out.items()):
             subs = {c["subject"] for c in corr}
-            mask = lambda t: pa.compute.fill_null(pa.compute.is_in(t.column("subject_id"), pa.array(sorted(subs))), False)  # noqa: E731
-            out[key] = dataclasses.replace(mt, statements=patch_statements(mt.statements, mask, lambda rows: C.apply_corrections(
-                rows, corr, lambda c: values.basis_key({"kind": "correction", "id": c["id"]}))))
+            mask = lambda t: pa.compute.fill_null(
+                pa.compute.is_in(t.column("subject_id"), pa.array(sorted(subs))), False
+            )  # noqa: E731
+            out[key] = dataclasses.replace(
+                mt,
+                statements=patch_statements(
+                    mt.statements,
+                    mask,
+                    lambda rows: C.apply_corrections(
+                        rows, corr, lambda c: values.basis_key({"kind": "correction", "id": c["id"]})
+                    ),
+                ),
+            )
     return ProductResult(product, out, rep, overlap_report)
 
 
-def run_products(products=QUEENSLAND, reg: Registry | None = None, write: bool = True, store=None,
-                 premapped: dict[str, dict[str, MappedTable]] | None = None) -> dict[str, ProductResult]:
+def run_products(
+    products=QUEENSLAND,
+    reg: Registry | None = None,
+    write: bool = True,
+    store=None,
+    premapped: dict[str, dict[str, MappedTable]] | None = None,
+) -> dict[str, ProductResult]:
     """Map the products in order (the live layer first, so the older release's overlap can read it), run the
     cross-product check `depth_consistency_v1`, and write the canonical layer."""
     from . import checks as C
     from . import mapping2
+
     reg = reg or load_registry()
     ctx = queensland_context(reg) if premapped is None else {}
     results: dict[str, ProductResult] = {}
@@ -1405,8 +2141,16 @@ def run_products(products=QUEENSLAND, reg: Registry | None = None, write: bool =
             def fn(rows, failed=failed):
                 for st in rows:
                     if st["statement_id"] in failed:
-                        st.update({f: failed[st["statement_id"]][f] for f in ("rank", "reason", "confidence", "checks_failed")})
-            results[p].tables[k] = dataclasses.replace(mt, statements=patch_statements(mt.statements, _attr_mask({"depth_m"}, "site"), fn))
+                        st.update(
+                            {
+                                f: failed[st["statement_id"]][f]
+                                for f in ("rank", "reason", "confidence", "checks_failed")
+                            }
+                        )
+
+            results[p].tables[k] = dataclasses.replace(
+                mt, statements=patch_statements(mt.statements, _attr_mask({"depth_m"}, "site"), fn)
+            )
     for p in products:
         results[p].checks["depth_consistency_v1"] = rep
     if write:
@@ -1461,6 +2205,7 @@ def canonical_files(results: dict[str, ProductResult], jurisdiction: str = "au-q
 def write_canonical(results: dict[str, ProductResult], store=None) -> dict[str, int]:
     """Write the canonical layer (never git). Returns {path: rows}."""
     from .. import store as store_mod
+
     st = store or store_mod.open_store()
     out = {}
     for path, t in sorted(canonical_files(results).items()):

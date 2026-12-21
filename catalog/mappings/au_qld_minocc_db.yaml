@@ -5,7 +5,7 @@
 #
 # The site numbers (SITE_NO) are the same key space as MiningResources layer 12 site_no (source au_qld_minocc): a row
 # here is another record of the same site, so every statement's subject is site_uid au_qld_minocc:<SITE_NO>
-# (namespace au_qld_minocc, legacy source id unchanged). 21,281 of 21,290 Location rows match a layer 12 site; 9 do
+# (namespace au_qld_minocc, former source id unchanged). 21,281 of 21,290 Location rows match a layer 12 site; 9 do
 # not (4 MINERAL OCCURRENCE, 5 ABANDONED MINE); layer 12 has 99 sites not in this release.
 format: 2
 product: au_qld_minocc_db
@@ -13,7 +13,7 @@ mapping_version: 1
 jurisdiction: au-qld
 release: {as_at: 2017-04-01, precedence: 2}   # the live layer (au_qld_miningresources) has precedence 1 and wins on overlap
 namespaces:
-  au_qld_minocc: {kind: site, legacy_source_id: au_qld_minocc, native_id: SITE_NO, normalise: int_text}   # "036271" and 36271 are one site
+  au_qld_minocc: {kind: site, former_source_id: au_qld_minocc, native_id: SITE_NO, normalise: int_text}   # "036271" and 36271 are one site
   au_qld_minocc_db: {kind: site, new_source_id: au_qld_minocc_db, native_id: SITE_NO, priority: 22, attach_only: true,
                      note: "only for the 9 sites absent from the live layer: site_uid au_qld_minocc_db:<SITE_NO>, alias same_as au_qld_minocc:<SITE_NO> for the day the site returns; attach-only so no existing anchor or ama_id changes"}
 subject_rule: "a row's site subject is au_qld_minocc:<SITE_NO> when that site is in the newest release of layer 12, else au_qld_minocc_db:<SITE_NO> when SITE_NO is in Location, else unresolved (ledger reason no_subject)"

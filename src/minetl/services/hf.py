@@ -1,0 +1,130 @@
+"""One Hugging Face dataset repository as a `publish.ports.Repository` (D94, D153).
+
+The only module that imports `huggingface_hub`. A commit names its parent, so a branch that moved since
+it was read makes the Hub answer 412, which becomes `StoreConflictError`: never retried blindly, never merged.
+"""
+
+from __future__ import annotations
+
+import tempfile
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+from typing import Any, cast
+
+from huggingface_hub import CommitOperationAdd, CommitOperationDelete
+from huggingface_hub.errors import EntryNotFoundError, HfHubHTTPError, RevisionNotFoundError
+
+from minetl.core.errors import StoreConflictError, TransientError
+from minetl.core.remote import Refs, RemoteFile
+
+MAIN = "main"
+
+
+def _lfs_sha(lfs: Any) -> str | None:
+    if lfs is None:
+        return None
+    value: object = (
+        cast("dict[str, object]", lfs).get("sha256") if isinstance(lfs, dict) else getattr(lfs, "sha256", None)
+    )
+    return value if isinstance(value, str) else None
+
+
+class HfRepo:
+    """`api` is a `huggingface_hub.HfApi` or a test double with the same methods; no network is opened here."""
+
+    def __init__(
+        self,
+        api: Any,
+        repo_id: str,
+        *,
+        add_op: Callable[..., Any] = CommitOperationAdd,
+        delete_op: Callable[..., Any] = CommitOperationDelete,
+    ) -> None:
+        self._api = api
+        self.repo_id = repo_id
+        self._add, self._delete = add_op, delete_op
+
+    # -- repository ---------------------------------------------------------------------------------
+
+    def ensure(self, *, private: bool = False) -> None:
+        """Create the repository if it is absent; leaves an existing one as it is."""
+        self._api.create_repo(self.repo_id, repo_type="dataset", private=private, exist_ok=True)
+
+    def head(self, revision: str = MAIN) -> str | None:
+        """The commit a branch points at, or None when the branch does not exist."""
+        try:
+            return str(self._api.dataset_info(self.repo_id, revision=revision).sha)
+        except RevisionNotFoundError:
+            return None
+
+    def refs(self) -> Refs:
+        found = self._api.list_repo_refs(self.repo_id, repo_type="dataset")
+        return Refs(
+            {b.name: b.target_commit for b in found.branches},
+            {t.name: t.target_commit for t in found.tags},
+        )
+
+    def tree(self, revision: str) -> dict[str, RemoteFile]:
+        listing = self._api.list_repo_tree(self.repo_id, recursive=True, revision=revision, repo_type="dataset")
+        return {
+            f.path: RemoteFile(f.path, int(f.size), f.blob_id, _lfs_sha(f.lfs))
+            for f in listing
+            if hasattr(f, "blob_id")
+        }
+
+    def read(self, path: str, revision: str) -> bytes | None:
+        """A file's bytes at a revision, or None when it is not there."""
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                got = self._api.hf_hub_download(
+                    self.repo_id, path, repo_type="dataset", revision=revision, local_dir=tmp
+                )
+            except (EntryNotFoundError, RevisionNotFoundError):
+                return None
+            return Path(got).read_bytes()
+
+    # -- writes -------------------------------------------------------------------------------------
+
+    def create_branch(self, name: str, at: str) -> None:
+        self._api.create_branch(self.repo_id, branch=name, revision=at, repo_type="dataset", exist_ok=False)
+
+    def commit(
+        self,
+        *,
+        add: Mapping[str, bytes],
+        delete: Sequence[str],
+        message: str,
+        parent: str,
+        revision: str = MAIN,
+    ) -> str:
+        """One commit, conditional on the branch still being at `parent`. Raises `StoreConflictError` if not."""
+        operations = [self._add(path_in_repo=p, path_or_fileobj=add[p]) for p in sorted(add)]
+        operations += [self._delete(path_in_repo=p) for p in sorted(delete)]
+        try:
+            info = self._api.create_commit(
+                self.repo_id,
+                operations,
+                commit_message=message,
+                repo_type="dataset",
+                revision=revision,
+                parent_commit=parent,
+            )
+        except HfHubHTTPError as exc:
+            status = getattr(exc.response, "status_code", None)
+            if status == 412:
+                raise StoreConflictError(
+                    f"{self.repo_id}@{revision} moved since it was read at {parent[:12]}; nothing was written"
+                ) from exc
+            if status is not None and (status >= 500 or status == 429):
+                raise TransientError(f"{self.repo_id}: Hub answered {status} to a commit") from exc
+            raise
+        return str(info.oid)
+
+    def tag(self, name: str, at: str) -> None:
+        """Tag a commit. A tag that already points at `at` is left alone; one that points elsewhere is a conflict."""
+        existing = self.refs().tags.get(name)
+        if existing == at:
+            return
+        if existing is not None:
+            raise StoreConflictError(f"{self.repo_id}: tag {name} already names {existing[:12]}, not {at[:12]}")
+        self._api.create_tag(self.repo_id, tag=name, revision=at, repo_type="dataset", exist_ok=False)

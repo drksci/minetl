@@ -1,0 +1,34 @@
+# primary mine-site sources for MX (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+mx_sgm_geoinfomex:
+  title: "GeoInfoMex mining and geology"
+  publisher: "Servicio Geologico Mexicano"
+  country: MX
+  url: https://www.sgm.gob.mx/GeoInfoMexGobMx/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mineral deposits, mining districts, geologic data viewer"
+mx_sgm_dataset:
+  title: "SGM open data catalogue"
+  publisher: "Servicio Geologico Mexicano"
+  country: MX
+  url: https://datos.gob.mx/
+  kind: api
+  licence: "Libre Uso MX"
+  licence_url: https://datos.gob.mx/libreusomx
+  redistribute: yes
+  cadence: unknown
+  language: es
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Search SGM mining datasets on datos.gob.mx; confirm exact dataset"

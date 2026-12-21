@@ -2,6 +2,7 @@
 
 Deterministic (sorted keys, no run times) and rewritten only when the content changes, so an unchanged
 publisher gives no git diff. Shape: see `new` below and docs/handoffs/2026-12-13-l1-evidence.md."""
+
 from __future__ import annotations
 
 import json
@@ -22,8 +23,17 @@ def load(product: str, root: pathlib.Path | None = None) -> dict | None:
 
 
 def new(product: str, p: dict) -> dict:
-    return {"product": product, "adapter": p["adapter"], "family": p["family"], "url": p["url"],
-            "status": "complete", "discovered": {}, "tables": {}, "failed": {}, "missing": {}}
+    return {
+        "product": product,
+        "adapter": p["adapter"],
+        "family": p["family"],
+        "url": p["url"],
+        "status": "complete",
+        "discovered": {},
+        "tables": {},
+        "failed": {},
+        "missing": {},
+    }
 
 
 def dumps(doc: dict) -> str:

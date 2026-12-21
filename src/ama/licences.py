@@ -6,6 +6,7 @@
 The catalogue is the single source of truth. The UI reads sources.json; people read
 LICENCES.md. Neither is edited by hand.
 """
+
 from __future__ import annotations
 
 import json
@@ -16,9 +17,24 @@ from . import config
 from .store import open_store, sha256_etag
 
 FIELDS = (
-    "title", "entity", "publisher", "country", "admin1", "priority", "url", "kind", "cadence", "licence", "licence_url",
-    "licence_evidence", "licence_statement", "licence_statement_url", "licence_checked", "licence_conditions",
-    "attribution", "redistribute",
+    "title",
+    "entity",
+    "publisher",
+    "country",
+    "admin1",
+    "priority",
+    "url",
+    "kind",
+    "cadence",
+    "licence",
+    "licence_url",
+    "licence_evidence",
+    "licence_statement",
+    "licence_statement_url",
+    "licence_checked",
+    "licence_conditions",
+    "attribution",
+    "redistribute",
 )
 
 
@@ -28,7 +44,9 @@ def sources_json() -> str:
         entry = {k: (str(src[k]) if k == "licence_checked" else src[k]) for k in FIELDS if k in src}
         m = config.manifest(sid)
         if m:
-            entry.update(rows=m["rows"], sites=m["sites"], content_sha256=m["content_sha256"], fetched_at=m.get("fetched_at"))
+            entry.update(
+                rows=m["rows"], sites=m["sites"], content_sha256=m["content_sha256"], fetched_at=m.get("fetched_at")
+            )
         mapping = config.mapping(sid)
         entry["status_map"] = mapping.get("maps", {}).get("status", {})
         out[sid] = entry

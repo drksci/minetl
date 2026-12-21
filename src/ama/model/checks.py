@@ -6,6 +6,7 @@ repeated_column_v1, commodity_in_vocabulary_v1) return measured figures for the 
 
 Statements are handled as lists of dicts (the rows of `statements.STATEMENT`); callers convert from and to Arrow.
 """
+
 from __future__ import annotations
 
 import collections
@@ -37,13 +38,18 @@ def _q(st: dict) -> float | None:
 
 # ------------------------------------------------------------------------------------------------ demoting checks
 
+
 def depth_consistency_v1(statements: list[dict], on_fail: dict, same_publisher: dict[str, str] | None = None) -> dict:
     """rules.yaml depth_consistency_v1 over site statements of every product given. `same_publisher` maps a product to
     its publisher group: a depth from the same publisher (two releases of one database) does not corroborate."""
     same_publisher = same_publisher or {}
     by_subj: dict[str, dict[str, list[dict]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     for st in statements:
-        if st["subject_kind"] == "site" and st["attribute"] in ("depth_m", "length_m", "width_m") and st["rank"] != "deprecated":
+        if (
+            st["subject_kind"] == "site"
+            and st["attribute"] in ("depth_m", "length_m", "width_m")
+            and st["rank"] != "deprecated"
+        ):
             by_subj[st["subject_id"]][st["attribute"]].append(st)
     fails = []
     for subj, attrs in by_subj.items():
@@ -59,17 +65,26 @@ def depth_consistency_v1(statements: list[dict], on_fail: dict, same_publisher: 
             prod = st["evidence"].split("/", 1)[0]
             pub = same_publisher.get(prod, prod)
             corroborated = any(
-                o is not st and same_publisher.get(o["evidence"].split("/", 1)[0], o["evidence"].split("/", 1)[0]) != pub
-                and _q(o) is not None and abs(_q(o) - d) <= 0.25 * d for o in attrs["depth_m"])
+                o is not st
+                and same_publisher.get(o["evidence"].split("/", 1)[0], o["evidence"].split("/", 1)[0]) != pub
+                and _q(o) is not None
+                and abs(_q(o) - d) <= 0.25 * d
+                for o in attrs["depth_m"]
+            )
             if not corroborated:
                 fails.append(st)
     for st in fails:
         _fail(st, "depth_consistency_v1", on_fail)
-    return {"depths": sum(len(a.get("depth_m", [])) for a in by_subj.values()), "fails": len(fails),
-            "failing_subjects": sorted({s["subject_id"] for s in fails})}
+    return {
+        "depths": sum(len(a.get("depth_m", [])) for a in by_subj.values()),
+        "fails": len(fails),
+        "failing_subjects": sorted({s["subject_id"] for s in fails}),
+    }
 
 
-def period_order_v1(statements: list[dict], on_fail: dict, release_year: int | None, entities: dict | None = None) -> dict:
+def period_order_v1(
+    statements: list[dict], on_fail: dict, release_year: int | None, entities: dict | None = None
+) -> dict:
     """An activity period whose end precedes its start, or whose year is after the release year, fails; the activity
     stays and its core period is nulled (the view shows it unknown)."""
     n = 0
@@ -91,13 +106,18 @@ def period_order_v1(statements: list[dict], on_fail: dict, release_year: int | N
 
 # ------------------------------------------------------------------------------------------------ report-only checks
 
+
 def totals_reconcile_v1(statements: list[dict], activities: dict[str, dict], site_of: dict[str, str]) -> dict:
     """Per site and commodity: the SUMMARY_TOTAL amount against the sum of the INTERVAL/UNDATED (and dated) production
     items within 1 %. Never demotes. Units must agree (kg with kg); a different unit is counted as `unit_differs`."""
     totals: dict[tuple, tuple[float, str]] = {}
     sums: dict[tuple, dict[str, float]] = collections.defaultdict(lambda: collections.defaultdict(float))
     for st in statements:
-        if st["attribute"] not in ("commodity_amount", "ore_amount") or st["subject_kind"] != "activity" or st["rank"] == "deprecated":
+        if (
+            st["attribute"] not in ("commodity_amount", "ore_amount")
+            or st["subject_kind"] != "activity"
+            or st["rank"] == "deprecated"
+        ):
             continue
         act = activities.get(st["subject_id"])
         site = site_of.get(st["subject_id"])
@@ -110,7 +130,9 @@ def totals_reconcile_v1(statements: list[dict], activities: dict[str, dict], sit
             totals[(site, com)] = (st["q_value"], st["q_unit"])
         else:
             sums[(site, com)][st["q_unit"]] += st["q_value"]
-    out: dict[str, dict[str, int]] = collections.defaultdict(lambda: {"equal": 0, "differ": 0, "no_production": 0, "unit_differs": 0})
+    out: dict[str, dict[str, int]] = collections.defaultdict(
+        lambda: {"equal": 0, "differ": 0, "no_production": 0, "unit_differs": 0}
+    )
     for (site, com), (v, u) in sorted(totals.items()):
         key = com.split(":")[-1]
         s = sums.get((site, com))
@@ -127,13 +149,21 @@ def totals_reconcile_v1(statements: list[dict], activities: dict[str, dict], sit
 
 def subset_union_v1(layer12_sites: set[str], subsets: dict[str, set[str]], null_status: set[str]) -> dict:
     union = set().union(*subsets.values()) if subsets else set()
-    return {"layer_12": len(layer12_sites), "union": len(union), "layer_12_not_in_subsets": len(layer12_sites - union),
-            "null_status_in_12": len(null_status), "holds": union == layer12_sites - null_status}
+    return {
+        "layer_12": len(layer12_sites),
+        "union": len(union),
+        "layer_12_not_in_subsets": len(layer12_sites - union),
+        "null_status_in_12": len(null_status),
+        "holds": union == layer12_sites - null_status,
+    }
 
 
-def repeated_column_v1(child_rows: list[dict], parent_by_key: dict[str, dict], key_col: str, pairs: dict[str, str]) -> dict:
+def repeated_column_v1(
+    child_rows: list[dict], parent_by_key: dict[str, dict], key_col: str, pairs: dict[str, str]
+) -> dict:
     """For each excluded column repeated from a parent column: rows compared and rows equal (values trimmed, numbers as
     numbers). `pairs`: child column -> parent column."""
+
     def norm(v):
         if v is None:
             return None
@@ -142,6 +172,7 @@ def repeated_column_v1(child_rows: list[dict], parent_by_key: dict[str, dict], k
         if isinstance(v, (dt.date, dt.datetime)):
             return v.isoformat()
         return " ".join(str(v).split()).upper() or None
+
     out = {}
     for c, pc in pairs.items():
         n = eq = 0
@@ -169,6 +200,7 @@ def commodity_in_vocabulary_v1(statements: list[dict]) -> dict:
 
 # ------------------------------------------------------------------------------------------------ corrections
 
+
 def load_corrections(path: pathlib.Path | None = None) -> list[dict]:
     p = path or CORRECTIONS
     if not p.exists():
@@ -187,8 +219,13 @@ def apply_corrections(statements: list[dict], corrections: list[dict], basis_of=
     statements (already appended)."""
     added = []
     for c in corrections:
-        comp = [s for s in statements if (s["subject_id"] == c["subject"] or s["record_id"] == c["subject"]) and s["attribute"] == c["attribute"]
-                and s["rank"] != "deprecated"]
+        comp = [
+            s
+            for s in statements
+            if (s["subject_id"] == c["subject"] or s["record_id"] == c["subject"])
+            and s["attribute"] == c["attribute"]
+            and s["rank"] != "deprecated"
+        ]
         for s in comp:
             s["rank"], s["reason"] = "deprecated", f"correction:{c['id']}"
         val = c.get("value") or {}
@@ -198,9 +235,21 @@ def apply_corrections(statements: list[dict], corrections: list[dict], basis_of=
         vt = tmpl["value_type"]
         cols = {k: tmpl.get(k) for k in S.FAMILIES[S.FAMILY_OF[vt]]}
         cols.update(val)
-        row = S.make(record_id=tmpl["record_id"], subject_id=tmpl["subject_id"], subject_kind=tmpl["subject_kind"], attribute=c["attribute"], value=(vt, cols),
-                     of_term=tmpl["of_term"], emit_key=tmpl["emit_key"], rank="preferred", reason=f"correction:{c['id']}", provenance="derived",
-                     basis=basis_of(c) if basis_of else 0, evidence=tmpl["evidence"], note=c["reason"])
+        row = S.make(
+            record_id=tmpl["record_id"],
+            subject_id=tmpl["subject_id"],
+            subject_kind=tmpl["subject_kind"],
+            attribute=c["attribute"],
+            value=(vt, cols),
+            of_term=tmpl["of_term"],
+            emit_key=tmpl["emit_key"],
+            rank="preferred",
+            reason=f"correction:{c['id']}",
+            provenance="derived",
+            basis=basis_of(c) if basis_of else 0,
+            evidence=tmpl["evidence"],
+            note=c["reason"],
+        )
         statements.append(row)
         added.append(row)
     return added

@@ -8,9 +8,10 @@ SRC = Path(__file__).resolve().parents[2] / "src" / "minetl"
 # A package may import only packages of strictly lower rank (and itself). `cli` composes everything.
 RANK = {
     "core": 0,
-    "connectors": 1, "checks": 1, "policy": 1, "publish": 1, "services": 1, "cards": 1,
-    "sources": 2, "registry": 2, "facets": 2,
-    "jobs": 3,
+    "services": 1,  # shared infrastructure (HTTP client, staging, AI client) that adapters use
+    "connectors": 2, "checks": 2, "policy": 2, "publish": 2, "cards": 2,
+    "sources": 3, "registry": 3, "facets": 3,
+    "jobs": 4,
 }  # fmt: skip
 
 

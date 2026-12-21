@@ -1,0 +1,57 @@
+# Source catalogue for FI - enrichment sources (status: planned; surveyed 2026-12-21).
+# id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
+# verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
+# link_only: true entries must not be copied or redistributed; terms forbid or are unread.
+fi_nls_maanmittauslaitos:
+  title: "NLS Finland open data (laser DEM, historic maps)"
+  publisher: "National Land Survey of Finland"
+  country: FI
+  url: https://www.maanmittauslaitos.fi/
+  kind: other
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  redistribute: yes
+  cadence: irregular
+  language: fi
+  role: enrichment
+  stream: terrain
+  status: planned
+  licence_evidence: inferred
+  verified: true
+  verified_on: 2026-12-21
+  note: "Open terrain data."
+fi_kyppi:
+  title: "Kyppi heritage service"
+  publisher: "Finnish Heritage Agency"
+  country: FI
+  url: https://www.kyppi.fi/
+  kind: api
+  licence: "CC-BY-4.0"
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  redistribute: yes
+  cadence: irregular
+  language: fi
+  role: enrichment
+  stream: history
+  status: planned
+  licence_evidence: inferred
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mining heritage sites."
+fi_digi:
+  title: "Digi newspapers"
+  publisher: "National Library of Finland"
+  country: FI
+  url: https://digi.kansalliskirjasto.fi/
+  kind: other
+  licence: "unknown"
+  redistribute: no
+  cadence: irregular
+  language: fi
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Link only."
+  link_only: true

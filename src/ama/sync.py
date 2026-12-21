@@ -6,6 +6,7 @@ Discover every table of a product, fetch what changed, write evidence (content-a
 (data/manifests/products/<product>.json), print one line per table (aggregates only). Exit 1 when a product
 fails; the other products continue. A product that reaches its budget is `partial` with what is missing.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -56,8 +57,21 @@ class Observer:
 
 
 def _json_type(v) -> str:
-    return ("null" if v is None else "boolean" if isinstance(v, bool) else "integer" if isinstance(v, int)
-            else "number" if isinstance(v, float) else "string" if isinstance(v, str) else "array" if isinstance(v, list) else "object")
+    return (
+        "null"
+        if v is None
+        else "boolean"
+        if isinstance(v, bool)
+        else "integer"
+        if isinstance(v, int)
+        else "number"
+        if isinstance(v, float)
+        else "string"
+        if isinstance(v, str)
+        else "array"
+        if isinstance(v, list)
+        else "object"
+    )
 
 
 def _iso(now: dt.datetime) -> str:
@@ -77,8 +91,15 @@ def _excluded(p: dict, t) -> str | None:
 
 
 def _describe(t, reason: str | None) -> dict:
-    return {"name": t.name, "rows": t.rows, "geometry": t.geometry, "modified": t.modified, "key": t.key,
-            "fields": [f["name"] for f in t.fields], "excluded": reason}
+    return {
+        "name": t.name,
+        "rows": t.rows,
+        "geometry": t.geometry,
+        "modified": t.modified,
+        "key": t.key,
+        "fields": [f["name"] for f in t.fields],
+        "excluded": reason,
+    }
 
 
 @functools.lru_cache(maxsize=1)
@@ -105,8 +126,11 @@ def _fresh(entry: dict | None, t, p: dict, now: dt.datetime, store=None) -> bool
     if p["adapter"] == "package" and p.get("mode") not in ("ckan_search", "dspace_search"):
         return False  # a file is verified against its pin (or fetched) every run; it costs nothing when pinned
     age = now - dt.datetime.strptime(entry["fetched"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
-    return (entry.get("rows_published") == t.rows and entry.get("modified") == t.modified
-            and age < dt.timedelta(days=catalog.max_age_days(p)))
+    return (
+        entry.get("rows_published") == t.rows
+        and entry.get("modified") == t.modified
+        and age < dt.timedelta(days=catalog.max_age_days(p))
+    )
 
 
 def _land(store, pid: str, p: dict, t, fetched, previous: dict | None, now: dt.datetime) -> dict:
@@ -118,7 +142,9 @@ def _land(store, pid: str, p: dict, t, fetched, previous: dict | None, now: dt.d
         w.add(obs(fetched.rows))
         landed = w.rows
         if obs.dupes:
-            raise CountMismatch(f"{obs.dupes:,} feature ids repeat and no `keys:` is declared for {t.id}: paging without a sort key is not safe here")
+            raise CountMismatch(
+                f"{obs.dupes:,} feature ids repeat and no `keys:` is declared for {t.id}: paging without a sort key is not safe here"
+            )
         reason = (p.get("count_mismatch_reason") or {}).get(t.id)
         if t.rows is not None and landed != t.rows and not reason:
             raise CountMismatch(f"landed {landed:,} rows, the publisher counts {t.rows:,}")
@@ -128,12 +154,28 @@ def _land(store, pid: str, p: dict, t, fetched, previous: dict | None, now: dt.d
     if fetched.meta is not None:
         objects.append(evidence.write_meta(store, pid, t.id, *fetched.meta))
     entry = {
-        "objects": [{"role": o.role, "uri": o.uri, "sha256": o.sha256, "hash_of": "ndjson" if o.role == "data" else "bytes",
-                     "bytes": o.bytes, **({"rows": o.rows} if o.rows is not None else {})}
-                    for o in objects],
-        "rows_landed": landed, "rows_published": t.rows, "fields": t.fields, "geometry": t.geometry, "key": t.key,
-        "crs": fetched.crs, "modified": t.modified, "access_step": fetched.step, "access": fetched.attempts,
-        "fetched": _iso(now), "geometry_gaps": fetched.gaps,
+        "objects": [
+            {
+                "role": o.role,
+                "uri": o.uri,
+                "sha256": o.sha256,
+                "hash_of": "ndjson" if o.role == "data" else "bytes",
+                "bytes": o.bytes,
+                **({"rows": o.rows} if o.rows is not None else {}),
+            }
+            for o in objects
+        ],
+        "rows_landed": landed,
+        "rows_published": t.rows,
+        "fields": t.fields,
+        "geometry": t.geometry,
+        "key": t.key,
+        "crs": fetched.crs,
+        "modified": t.modified,
+        "access_step": fetched.step,
+        "access": fetched.attempts,
+        "fetched": _iso(now),
+        "geometry_gaps": fetched.gaps,
     }
     if landed is not None and not t.fields:
         entry["fields_observed"] = obs.observed()  # the service declared none: the names and order seen in the rows
@@ -141,7 +183,10 @@ def _land(store, pid: str, p: dict, t, fetched, previous: dict | None, now: dt.d
         entry["count_mismatch_reason"] = p["count_mismatch_reason"][t.id]
     if previous:
         same = [o["sha256"] for o in previous["objects"]] == [o["sha256"] for o in entry["objects"]]
-        for key, was, old in (("previous_fields", "fields", "previous_fields"), ("previous_rows", "rows_landed", "previous_rows")):
+        for key, was, old in (
+            ("previous_fields", "fields", "previous_fields"),
+            ("previous_rows", "rows_landed", "previous_rows"),
+        ):
             value = previous.get(old) if same else previous.get(was)
             if value is not None:
                 entry[key] = value
@@ -166,16 +211,37 @@ def _discover(pid: str, p: dict, adapter, http: Http, out, sleep) -> list:
     raise AssertionError
 
 
-def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_only: bool = False, force: bool = False,
-                 now: dt.datetime | None = None, http: Http | None = None, ladder: Ladder | None = None,
-                 root=None, out=print, sleep=time.sleep) -> dict:
+def sync_product(
+    pid: str,
+    p: dict,
+    store,
+    *,
+    only: str | None = None,
+    discover_only: bool = False,
+    force: bool = False,
+    now: dt.datetime | None = None,
+    http: Http | None = None,
+    ladder: Ladder | None = None,
+    root=None,
+    out=print,
+    sleep=time.sleep,
+) -> dict:
     """Run one product. Returns {"status", "landed", "skipped", "failed", "missing", "repin"}."""
     now = now or dt.datetime.now(dt.timezone.utc)
     budget = Budget(**p["budget"])
     http = http or Http(budget=budget, pause=float(p.get("pause", 0.5)), timeout=int(p.get("timeout", 300)))
     http.budget = http.budget or budget
     adapter = adapter_registry.get(p["adapter"])
-    result = {"status": "complete", "landed": 0, "skipped": 0, "failed": 0, "missing": 0, "repin": None, "pin_needed": False, "tables": []}
+    result = {
+        "status": "complete",
+        "landed": 0,
+        "skipped": 0,
+        "failed": 0,
+        "missing": 0,
+        "repin": None,
+        "pin_needed": False,
+        "tables": [],
+    }
     doc = manifest.load(pid, root) or manifest.new(pid, p)
     try:
         tables = _discover(pid, p, adapter, http, out, sleep)
@@ -190,7 +256,9 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
     doc["gone"] = sorted(previously - set(doc["discovered"]))
     result["tables"] = [(t.id, t.name, t.rows, t.geometry, doc["discovered"][t.id]["excluded"]) for t in tables]
     if discover_only:
-        if not doc["tables"]:  # a product not yet landed: record what the publisher lists, so the matrix shows it with its count
+        if not doc[
+            "tables"
+        ]:  # a product not yet landed: record what the publisher lists, so the matrix shows it with its count
             doc["status"] = "discovered"
             doc["store"] = "hub" if os.environ.get("GITHUB_ACTIONS") == "true" else "local"
             manifest.save(doc, root)
@@ -198,7 +266,9 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
     todo = [t for t in tables if not doc["discovered"][t.id]["excluded"] and (only is None or t.id == only)]
     doc["failed"], doc["missing"] = {}, {}
     for t in [t for t in todo if t.kind == "refused"]:
-        doc["failed"][t.id] = f"the service refuses it ({t.extra['error']}); exclude it in the catalogue with a reason"[:300]
+        doc["failed"][t.id] = f"the service refuses it ({t.extra['error']}); exclude it in the catalogue with a reason"[
+            :300
+        ]
         result["failed"] += 1
         out(f"{pid} {t.id}: FAILED {doc['failed'][t.id]}")
     todo = [t for t in todo if t.kind != "refused"]
@@ -209,7 +279,11 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
             out(f"{pid} {t.id}: unchanged, skipped ({t.rows:,} rows)")
             continue
         try:
-            fetched = (adapter.fetch(p, t, http, store, ladder) if p["adapter"] == "package" else adapter.fetch(p, t, http, store))
+            fetched = (
+                adapter.fetch(p, t, http, store, ladder)
+                if p["adapter"] == "package"
+                else adapter.fetch(p, t, http, store)
+            )
             doc["tables"][t.id] = _land(store, pid, p, t, fetched, entry, now)
             e = doc["tables"][t.id]
             size = sum(o["bytes"] for o in e["objects"] if o["role"] != "meta")
@@ -239,7 +313,9 @@ def sync_product(pid: str, p: dict, store, *, only: str | None = None, discover_
     result["missing"] = max(result["missing"], len(doc["missing"]))
     result["status"] = "failed" if result["failed"] else "partial" if doc["missing"] else "complete"
     doc["status"] = result["status"]
-    doc["store"] = "hub" if os.environ.get("GITHUB_ACTIONS") == "true" else "local"  # a session's objects are on this disk only
+    doc["store"] = (
+        "hub" if os.environ.get("GITHUB_ACTIONS") == "true" else "local"
+    )  # a session's objects are on this disk only
     manifest.save(doc, root)
     return result
 
@@ -251,6 +327,7 @@ def store_pinned_copy(pid: str, p: dict, url: str, store, http: Http | None = No
     import pathlib
     import tempfile
     from .acquire.adapters import package
+
     pin = p.get("pin")
     if p["adapter"] != "package" or not pin:
         raise SystemExit(f"{pid} has no pin: pin_url only supplies a pinned package")
@@ -259,13 +336,18 @@ def store_pinned_copy(pid: str, p: dict, url: str, store, http: Http | None = No
         (http or Http(pause=1.0)).download(url, dest)
         data = dest.read_bytes()
     if hashlib.sha256(data).hexdigest() != pin["sha256"] or len(data) != pin["bytes"]:
-        raise SystemExit(f"{pid}: the copy at the given URL does not match the pin ({len(data):,} bytes, "
-                         f"sha256 {hashlib.sha256(data).hexdigest()[:12]}…); nothing stored")
+        raise SystemExit(
+            f"{pid}: the copy at the given URL does not match the pin ({len(data):,} bytes, "
+            f"sha256 {hashlib.sha256(data).hexdigest()[:12]}…); nothing stored"
+        )
     return evidence.write_original(store, pid, data, package.ext_of(p)).uri
 
 
 def _markdown(pid: str, rows) -> str:
-    lines = [f"| {pid} | `{tid}` | {name} | {'' if n is None else f'{n:,}'} | {geom or ''} | {reason or 'to land'} |" for tid, name, n, geom, reason in rows]
+    lines = [
+        f"| {pid} | `{tid}` | {name} | {'' if n is None else f'{n:,}'} | {geom or ''} | {reason or 'to land'} |"
+        for tid, name, n, geom, reason in rows
+    ]
     return "\n".join(lines)
 
 
@@ -273,17 +355,25 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="ama.sync", description=__doc__.split("\n\n")[0])
     ap.add_argument("--product", action="append", help="product id (repeat; default all)")
     ap.add_argument("--table")
-    ap.add_argument("--discover-only", action="store_true", help="list the tables and the publisher's counts; write nothing")
+    ap.add_argument(
+        "--discover-only", action="store_true", help="list the tables and the publisher's counts; write nothing"
+    )
     ap.add_argument("--force", action="store_true", help="fetch even when the count and date are unchanged")
     ap.add_argument("--store", help="evidence base (path or fsspec URL); default catalog/storage.yaml")
-    ap.add_argument("--pin-url", help="with one --product: store an owner-supplied copy fetched from this URL, only if it matches the pin")
+    ap.add_argument(
+        "--pin-url",
+        help="with one --product: store an owner-supplied copy fetched from this URL, only if it matches the pin",
+    )
     ap.add_argument("--markdown", action="store_true", help="with --discover-only, print table rows for a pull request")
     a = ap.parse_args(argv)
     products = catalog.load()
     if a.pin_url:
         if not a.product or len(a.product) != 1 or a.product[0] not in products:
             ap.error("--pin-url needs exactly one known --product")
-        print("stored " + store_pinned_copy(a.product[0], products[a.product[0]], a.pin_url, evidence.evidence_store(a.store)))
+        print(
+            "stored "
+            + store_pinned_copy(a.product[0], products[a.product[0]], a.pin_url, evidence.evidence_store(a.store))
+        )
         return 0
     ids = a.product or sorted(products)
     unknown = [i for i in ids if i not in products]
@@ -298,8 +388,12 @@ def main(argv=None) -> int:
                 print(_markdown(pid, r["tables"]))
             else:
                 for tid, name, n, geom, reason in r["tables"]:
-                    print(f"{pid} {tid}: {'' if n is None else f'{n:,} rows'} {geom or ''} {('excluded: ' + reason) if reason else ''}".rstrip())
-        print(f"{pid}: {r['status']}, landed {r['landed']}, skipped {r['skipped']}, failed {r['failed']}, not reached {r['missing']}")
+                    print(
+                        f"{pid} {tid}: {'' if n is None else f'{n:,} rows'} {geom or ''} {('excluded: ' + reason) if reason else ''}".rstrip()
+                    )
+        print(
+            f"{pid}: {r['status']}, landed {r['landed']}, skipped {r['skipped']}, failed {r['failed']}, not reached {r['missing']}"
+        )
         if r["status"] == "failed":
             failed.append(pid)
         if r["repin"]:

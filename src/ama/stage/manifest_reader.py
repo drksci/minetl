@@ -12,6 +12,7 @@ If L1's real manifest differs in detail from the contract this was built against
 Optional keys this layer uses when present: per table `key` (declared composite or single key
 columns), `count_mismatch_reason`, `partial`; per product `relationships` (declared ones).
 """
+
 from __future__ import annotations
 
 import dataclasses
@@ -75,19 +76,39 @@ def adapt(m: dict) -> dict:
         data = [o["sha256"] for o in t["objects"] if o["role"] == "data"]
         for o in t["objects"]:
             if o["role"] == "original":
-                originals.append({"sha256": o["sha256"], "ext": o["uri"].rsplit(".", 1)[-1], "bytes": o["bytes"],
-                                  "name": m["discovered"].get(tid, {}).get("name")})
+                originals.append(
+                    {
+                        "sha256": o["sha256"],
+                        "ext": o["uri"].rsplit(".", 1)[-1],
+                        "bytes": o["bytes"],
+                        "name": m["discovered"].get(tid, {}).get("name"),
+                    }
+                )
         if not data:
             continue
-        fields = t.get("fields") or [{"name": f["name"], "type": "|".join(f["types"])} for f in t.get("fields_observed") or []]
+        fields = t.get("fields") or [
+            {"name": f["name"], "type": "|".join(f["types"])} for f in t.get("fields_observed") or []
+        ]
         tables[tid] = {
-            "name": m["discovered"].get(tid, {}).get("name", tid), "objects": data, "rows": t["rows_landed"],
-            "publisher_rows": t["rows_published"], "fields": fields, "geometry_type": t.get("geometry"), "crs": t.get("crs"),
-            "access_step": t.get("access_step"), "fetched_at": t.get("fetched"), "key": t.get("key"),
+            "name": m["discovered"].get(tid, {}).get("name", tid),
+            "objects": data,
+            "rows": t["rows_landed"],
+            "publisher_rows": t["rows_published"],
+            "fields": fields,
+            "geometry_type": t.get("geometry"),
+            "crs": t.get("crs"),
+            "access_step": t.get("access_step"),
+            "fetched_at": t.get("fetched"),
+            "key": t.get("key"),
             **({"count_mismatch_reason": t["count_mismatch_reason"]} if t.get("count_mismatch_reason") else {}),
         }
-    return {"product": m["product"], "adapter": m["adapter"], "tables": tables, "originals": originals,
-            "excluded": {k: d["excluded"] for k, d in sorted(m["discovered"].items()) if d.get("excluded")}}
+    return {
+        "product": m["product"],
+        "adapter": m["adapter"],
+        "tables": tables,
+        "originals": originals,
+        "excluded": {k: d["excluded"] for k, d in sorted(m["discovered"].items()) if d.get("excluded")},
+    }
 
 
 def read(ctx: Context, product: str) -> dict:
@@ -122,22 +143,36 @@ def units(manifest: dict) -> list[Unit]:
         if not objs:
             continue
         key = t.get("key") or ()
-        out.append(Unit(
-            product=product, kind="service", key=sha256_hex(("|".join(objs) + "|" + tid).encode())[:16], objects=objs,  # table id and objects: empty layers share one empty object
-           
-            table=tid, name=t.get("name") or tid, fields=_fields(t.get("fields")),
-            geometry_type=t.get("geometry_type"), crs=normalise_crs(t.get("crs")),
-            publisher_rows=t.get("publisher_rows"), rows=t.get("rows"),
-            key_columns=(key,) if isinstance(key, str) else tuple(key),
-            reason=t.get("count_mismatch_reason") or ("budget_reached" if t.get("partial") else None),
-        ))
+        out.append(
+            Unit(
+                product=product,
+                kind="service",
+                key=sha256_hex(("|".join(objs) + "|" + tid).encode())[:16],
+                objects=objs,  # table id and objects: empty layers share one empty object
+                table=tid,
+                name=t.get("name") or tid,
+                fields=_fields(t.get("fields")),
+                geometry_type=t.get("geometry_type"),
+                crs=normalise_crs(t.get("crs")),
+                publisher_rows=t.get("publisher_rows"),
+                rows=t.get("rows"),
+                key_columns=(key,) if isinstance(key, str) else tuple(key),
+                reason=t.get("count_mismatch_reason") or ("budget_reached" if t.get("partial") else None),
+            )
+        )
     originals = manifest.get("originals") or []
     for o in originals:
-        out.append(Unit(
-            product=product, kind="original", key=o["sha256"][:16], objects=(o["sha256"],),
-            ext=o["ext"].lstrip("."), original_name=o.get("name"),
-            table_prefix=f'{o.get("name") or o["sha256"][:12]}::' if len(originals) > 1 else "",
-        ))
+        out.append(
+            Unit(
+                product=product,
+                kind="original",
+                key=o["sha256"][:16],
+                objects=(o["sha256"],),
+                ext=o["ext"].lstrip("."),
+                original_name=o.get("name"),
+                table_prefix=f"{o.get('name') or o['sha256'][:12]}::" if len(originals) > 1 else "",
+            )
+        )
     return out
 
 

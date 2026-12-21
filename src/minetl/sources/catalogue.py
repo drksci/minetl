@@ -1,0 +1,126 @@
+"""Source entries: the catalogue files in `catalog/sources/*.yaml`, loaded and validated (ARCHITECTURE section 4).
+
+`catalog/sources` is minetl's to maintain (D162). An entry's hash goes into the extraction's memo key and
+into an edition, so a changed entry refetches and an unchanged one does not.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any, cast
+
+import yaml
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+from minetl.core.errors import ChangedShapeError, IdError
+from minetl.core.ids import source_id_to_path
+from minetl.core.sourceinfo import SourceInfo
+
+BBox = tuple[float, float, float, float]  # lon_min, lat_min, lon_max, lat_max
+_EPSG_RE = re.compile(r"^EPSG:(\d+)$")
+
+
+class SourceEntry(BaseModel):
+    """The fields extraction reads. Licence and attribution fields stay in the file for the gate and the cards."""
+
+    model_config = ConfigDict(frozen=True, extra="ignore")
+
+    source_id: str
+    kind: str
+    url: str
+    country: str
+    cadence: str = "weekly"  # weekly or monthly
+    native_id: str
+    page_size: int = 2000
+    crs: str | None = None  # "EPSG:4283"
+    # admission overrides (SPEC-PIPELINE 5.2)
+    max_row_drop: float = 0.10
+    min_in_bbox: float = 0.99
+    count_mismatch_reason: str | None = None
+    entry_sha256: str = ""
+
+    @property
+    def epsg(self) -> int | None:
+        match = _EPSG_RE.match(self.crs) if self.crs else None
+        return int(match.group(1)) if match else None
+
+
+def entry_hash(raw: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(raw, sort_keys=True, default=str, separators=(",", ":")).encode()).hexdigest()
+
+
+def load_entry(catalog_dir: Path, source_id: str) -> SourceEntry:
+    """The entry for `source_id` from `catalog/sources/*.yaml`; the other entries are not validated."""
+    source_id_to_path(source_id)  # raises IdError outside the grammar
+    for path in sorted((catalog_dir / "sources").glob("*.yaml")):
+        data = cast("object", yaml.safe_load(path.read_text()))
+        raw = cast("dict[str, Any]", data).get(source_id) if isinstance(data, dict) else None
+        if not isinstance(raw, dict):
+            continue
+        body = cast("dict[str, Any]", raw)
+        try:
+            return SourceEntry.model_validate({**body, "source_id": source_id, "entry_sha256": entry_hash(body)})
+        except ValidationError as exc:
+            first = exc.errors()[0]
+            raise ChangedShapeError(
+                f"catalogue entry {source_id} in {path.name}: {first['loc']}: {first['msg']}"
+            ) from None
+    raise ChangedShapeError(f"no catalogue entry for {source_id} in {catalog_dir / 'sources'}")
+
+
+def country_bbox(catalog_dir: Path, country: str) -> BBox | None:
+    """The country's sanity box from `catalog/countries.yaml`; None when it has none."""
+    data = cast("object", yaml.safe_load((catalog_dir / "countries.yaml").read_text()))
+    if not isinstance(data, dict):
+        return None
+    entry = cast("dict[str, Any]", data).get(country)
+    box = cast("dict[str, Any]", entry).get("bbox") if isinstance(entry, dict) else None
+    if isinstance(box, list) and len(cast("list[Any]", box)) == 4:
+        lon0, lat0, lon1, lat1 = (float(v) for v in cast("list[Any]", box))
+        return lon0, lat0, lon1, lat1
+    return None
+
+
+def load_source_infos(catalog_dir: Path) -> dict[str, SourceInfo]:
+    """The descriptive and licence fields of every entry in `catalog/sources/*.yaml`, for the gate and the cards."""
+    countries = cast("object", yaml.safe_load((catalog_dir / "countries.yaml").read_text()))
+    country_table = cast("dict[str, Any]", countries) if isinstance(countries, dict) else {}
+    out: dict[str, SourceInfo] = {}
+    for path in sorted((catalog_dir / "sources").glob("*.yaml")):
+        data = cast("object", yaml.safe_load(path.read_text()))
+        if not isinstance(data, dict):
+            continue
+        for source_id, raw in cast("dict[str, Any]", data).items():
+            if not isinstance(raw, dict):
+                continue
+            body = cast("dict[str, Any]", raw)
+            try:
+                source_id_to_path(str(source_id))
+            except IdError:
+                continue  # an id with no URN (the survey's two-part ids) cannot be published or gated yet
+            country = str(body.get("country", ""))
+            entry = country_table.get(country)
+            names = cast("dict[str, Any]", entry) if isinstance(entry, dict) else {}
+            admin1 = body.get("admin1")
+            admin1_names = cast("dict[str, Any]", names.get("admin1") or {})
+            out[str(source_id)] = SourceInfo(
+                source_id=str(source_id),
+                title=str(body.get("title", source_id)),
+                publisher=str(body.get("publisher", "")),
+                country=country,
+                country_name=str(names.get("name", country)),
+                admin1=str(admin1) if admin1 else None,
+                admin1_name=str(admin1_names.get(str(admin1), admin1)) if admin1 else None,
+                kind=str(body.get("kind", "")),
+                url=str(body["url"]) if body.get("url") else None,
+                licence=str(body["licence"]) if body.get("licence") else None,
+                licence_url=str(body["licence_url"]) if body.get("licence_url") else None,
+                licence_evidence=str(body["licence_evidence"]) if body.get("licence_evidence") else None,
+                attribution=str(body["attribution"]) if body.get("attribution") else None,
+                redistribute=body["redistribute"] if isinstance(body.get("redistribute"), bool) else None,
+                entry_sha256=entry_hash(body),
+            )
+    return out

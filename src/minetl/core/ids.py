@@ -36,6 +36,7 @@ class Kind(StrEnum):
     SITE = "site"
     ORIGINAL = "original"
     REPORT = "report"
+    CHECK = "check"
 
 
 _DOTTED_KINDS = frozenset({Kind.EDITION, Kind.RUN})
@@ -163,3 +164,13 @@ def from_urn(urn: Urn) -> MachineRef:
             raise IdError(f"facet id must be <group>/<facet>, got {urn.id!r}")
         return MachineRef(urn.kind, name.replace("-", "_"), group.replace("-", "_"))
     raise IdError(f"no machine-id rule for kind {urn.kind.value!r} yet")
+
+
+_PLURAL = {Kind.VOCABULARY: "vocabularies"}
+BASE_PATH = "/dossier/minetl"
+
+
+def permalink(urn: Urn) -> str:
+    """`/dossier/minetl/<kinds>/<id>[@<edition>]` (IDENTIFIERS section 3). Mirrors `permalink` in ids.ts."""
+    plural = _PLURAL.get(urn.kind, f"{urn.kind.value}s")
+    return f"{BASE_PATH}/{plural}/{urn.id}" + (f"@{urn.edition}" if urn.edition else "")

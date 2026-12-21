@@ -23,7 +23,6 @@ attributes:
   - {id: alt_names, entity: site, label: Other names, type: texts, tables: [silver, gold], survivorship: union, search: true}
   - {id: status, entity: site, label: Status, type: term, vocabulary: site_status, unknown_value: UNKNOWN, tables: [silver, gold], survivorship: first_known, note_kinds: [disagreement], facet: {control: checklist, order: by_count}}
   - {id: status_raw, entity: site, role: raw, tables: [silver], type: text}
-  - {id: is_legacy, entity: site, label: Legacy, type: flag, tables: [gold], survivorship: derived_at_gold, derivations: [is_legacy_from_status], facet: {control: flag}}
   - {id: site_class_raw, entity: site, role: raw, tables: [silver], type: text}
   - {id: working_type, entity: site, label: Working type, type: text, tables: [silver, gold], survivorship: first_known, note_kinds: [disagreement], facet: {control: checklist, order: by_count}}
   - {id: working_type_raw, entity: site, role: raw, tables: [silver], type: text}

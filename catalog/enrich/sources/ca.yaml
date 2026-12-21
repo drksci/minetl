@@ -1,0 +1,476 @@
+# enrichment subsources (documents, plans, imagery, terrain, tenure, history, hazards) for CA (one file per country; id = <iso2>_<agency>_<dataset>), status: planned.
+# Survey 2026-12-21. verified: true = a plain request succeeded this session; false entries carry a note saying why.
+# Licence unknown means none was found; redistribute: unclear until confirmed. link_only: true = terms forbid copying, link only.
+ca_nrcan_geoscan:
+  title: "GEOSCAN publications"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://geoscan.nrcan.gc.ca/
+  kind: html
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  note: "GSC reports and maps, search/OAI; not verified: plain request failed (curl exit 6: no response, DNS or TLS)"
+ca_nrcan_hrdem:
+  title: "HRDEM / CanElevation lidar-derived DEM"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://open.canada.ca/data/en/dataset/957782bf-847c-4644-a757-e383c0057995
+  kind: cog
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "High Resolution DEM, STAC and COG"
+ca_nrcan_napl:
+  title: "National Air Photo Library"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://natural-resources.canada.ca/maps-tools-and-publications/satellite-imagery-and-air-photos/air-photos/national-air-photo-library/9265
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: false
+  note: "Historic aerial photography since 1920s; ordering/scanning; not verified: plain request returned HTTP 202"
+ca_nrcan_topo:
+  title: "Historical topographic maps (NTS)"
+  publisher: "Natural Resources Canada"
+  country: CA
+  url: https://natural-resources.canada.ca/maps-tools-and-publications/maps/topographic-maps
+  kind: html
+  licence: "Open Government Licence - Canada"
+  licence_url: https://open.canada.ca/en/open-government-licence-canada
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: plans
+  status: planned
+  verified: false
+  note: "Scanned legacy topo maps; not verified: plain request returned HTTP 202"
+ca_lac:
+  title: "Library and Archives Canada collection search"
+  publisher: "Library and Archives Canada"
+  country: CA
+  url: https://recherche-collection-search.bac-lac.gc.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  note: "Department of Mines and mining records; reproduction terms vary; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  link_only: true
+ca_canadiana:
+  title: "Canadiana digital collection"
+  publisher: "Canadiana"
+  country: CA
+  url: https://www.canadiana.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Historic periodicals and reports; terms vary"
+  link_only: true
+ca_hist_places:
+  title: "Canadian Register of Historic Places"
+  publisher: "Parks Canada"
+  country: CA
+  url: https://www.historicplaces.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Heritage-listed mining sites"
+  link_only: true
+ca_bc_aris:
+  title: "BC Assessment Report Indexing System (ARIS)"
+  publisher: "BC Geological Survey"
+  country: CA
+  admin1: CA-BC
+  url: https://www2.gov.bc.ca/gov/content/industry/mineral-exploration-mining/british-columbia-geological-survey/assessmentreports
+  kind: html
+  licence: "Open Government Licence - British Columbia"
+  licence_url: https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  note: "Exploration assessment reports PDFs; not verified: plain request failed (curl exit 56: no response, DNS or TLS)"
+ca_bc_mto:
+  title: "BC Mineral Titles Online"
+  publisher: "Government of British Columbia"
+  country: CA
+  admin1: CA-BC
+  url: https://www.mtonline.gov.bc.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Claims and tenure; spatial tenure layers via BC Data Catalogue"
+ca_bc_lidar:
+  title: "LidarBC"
+  publisher: "Government of British Columbia"
+  country: CA
+  admin1: CA-BC
+  url: https://www2.gov.bc.ca/gov/content/data/geographic-data-services/lidarbc
+  kind: cog
+  licence: "Open Government Licence - British Columbia"
+  licence_url: https://www2.gov.bc.ca/gov/content/data/policy-standards/open-data/open-government-licence-bc
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: false
+  note: "Provincial lidar data; not verified: plain request failed (curl exit 56: no response, DNS or TLS)"
+ca_bc_archives:
+  title: "Royal BC Museum BC Archives"
+  publisher: "Royal BC Museum"
+  country: CA
+  admin1: CA-BC
+  url: https://search-bcarchives.royalbcmuseum.bc.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Mine records and photos; reproduction terms vary; not verified: plain request failed (curl exit 60: no response, DNS or TLS)"
+  link_only: true
+ca_on_afri:
+  title: "Ontario Assessment File Research Image (AFRI)"
+  publisher: "Ontario Geological Survey"
+  country: CA
+  admin1: CA-ON
+  url: https://www.geologyontario.mndm.gov.on.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  note: "Assessment files incl. historic mine plans; not verified: plain request failed (curl exit 60: no response, DNS or TLS)"
+ca_on_mlas:
+  title: "Ontario Mining Lands Administration System"
+  publisher: "Ontario Ministry of Mines"
+  country: CA
+  admin1: CA-ON
+  url: https://www.mlas.mndm.gov.on.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Claims, leases, patents status"
+ca_on_imagery:
+  title: "Ontario imagery and elevation (LIO)"
+  publisher: "Land Information Ontario"
+  country: CA
+  admin1: CA-ON
+  url: https://geohub.lio.gov.on.ca/
+  kind: cog
+  licence: "Open Government Licence - Ontario"
+  licence_url: https://www.ontario.ca/page/open-government-licence-ontario
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Digital terrain models and orthoimagery"
+ca_qc_gestim:
+  title: "Quebec GESTIM titles management"
+  publisher: "MERN Quebec"
+  country: CA
+  admin1: CA-QC
+  url: https://gestim.mines.gouv.qc.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: fr
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mining titles map"
+ca_qc_examine:
+  title: "Quebec EXaminE assessment reports"
+  publisher: "MERN Quebec"
+  country: CA
+  admin1: CA-QC
+  url: https://sigeom.mines.gouv.qc.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: fr
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Assessment works documents (GM reports)"
+ca_qc_banq:
+  title: "BAnQ numerique"
+  publisher: "Bibliotheque et Archives nationales du Quebec"
+  country: CA
+  admin1: CA-QC
+  url: https://numerique.banq.qc.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: fr
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Newspapers and annual mine reports"
+  link_only: true
+ca_qc_forminfo:
+  title: "Quebec LiDAR and orthophotos (Forets)"
+  publisher: "Gouvernement du Quebec"
+  country: CA
+  admin1: CA-QC
+  url: https://www.donneesquebec.ca/
+  kind: cog
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: fr
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Provincial lidar and orthoimagery on Donnees Quebec"
+ca_yt_reports:
+  title: "Yukon Geological Survey assessment reports and publications"
+  publisher: "Yukon Geological Survey"
+  country: CA
+  admin1: CA-YT
+  url: https://data.geology.gov.yk.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  note: "Assessment reports; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+ca_yt_archives:
+  title: "Yukon Archives"
+  publisher: "Government of Yukon"
+  country: CA
+  admin1: CA-YT
+  url: https://yukon.ca/en/archives
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Mining records and photos; not verified: plain request returned HTTP 403; access ladder D83 not yet tried"
+  link_only: true
+ca_nt_reports:
+  title: "NWT Geological Survey document library"
+  publisher: "NWT Geological Survey"
+  country: CA
+  admin1: CA-NT
+  url: https://www.nwtgeoscience.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Assessment reports and publications"
+ca_nu_reports:
+  title: "Nunavut assessment reports (CNGO)"
+  publisher: "Canada-Nunavut Geoscience Office"
+  country: CA
+  admin1: CA-NU
+  url: https://cngo.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Assessment reports and publications"
+ca_peel:
+  title: "Peel's Prairie Provinces"
+  publisher: "University of Alberta Libraries"
+  country: CA
+  admin1: CA-AB
+  url: https://peel.library.ualberta.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Alberta/Saskatchewan/Manitoba newspapers and books"
+  link_only: true
+ca_mb_drill:
+  title: "Manitoba assessment files (Mineral Resources Online)"
+  publisher: "Manitoba Geological Survey"
+  country: CA
+  admin1: CA-MB
+  url: https://www.manitoba.ca/iem/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Assessment files and drill core records"
+ca_nl_geofiles:
+  title: "NL Geofiles assessment reports"
+  publisher: "Geological Survey of Newfoundland and Labrador"
+  country: CA
+  admin1: CA-NL
+  url: https://gis.geosurv.gov.nl.ca/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Digital assessment reports"
+ca_ns_assessment:
+  title: "Nova Scotia assessment reports (Library)"
+  publisher: "Nova Scotia Department of Natural Resources and Renewables"
+  country: CA
+  admin1: CA-NS
+  url: https://novascotia.ca/natr/meb/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Assessment report library"
+ca_ns_elevation:
+  title: "Nova Scotia LiDAR / DEM"
+  publisher: "Province of Nova Scotia"
+  country: CA
+  admin1: CA-NS
+  url: https://nsgi.novascotia.ca/
+  kind: cog
+  licence: "unknown"
+  redistribute: unclear
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Provincial lidar and imagery"
+ca_ab_lidar:
+  title: "Alberta Open Data (lidar / mine records)"
+  publisher: "Government of Alberta"
+  country: CA
+  admin1: CA-AB
+  url: https://open.alberta.ca/
+  kind: api
+  licence: "Open Government Licence - Alberta"
+  licence_url: https://open.alberta.ca/licence
+  redistribute: yes
+  cadence: unknown
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Provincial open data portal; search lidar and imagery"

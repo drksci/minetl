@@ -7,6 +7,7 @@ vocabularies and the related views, through ``sitepages.Atlas.card`` and ``Atlas
 
 Deterministic: no clock, no randomness; sorted keys and a fixed order everywhere.
 """
+
 from __future__ import annotations
 
 import json
@@ -25,7 +26,16 @@ NOTICE_THIN = "Only a name and a position are recorded for this site."
 NOTICE_DOUBTFUL = "A recorded value failed a consistency check; it is shown as doubtful, never as a fact."
 WORKINGS_NOTE = "Counts by type; individual openings are not listed."
 # key facts: registry attributes in this order, the first KEY_FACTS_MAX a site has ("worked" joins first and last worked)
-KEY_FACTS = ("primary_commodity", "status", "site_kind", "depth_m", "worked", "has_production", "has_resource", "document_count")
+KEY_FACTS = (
+    "primary_commodity",
+    "status",
+    "site_kind",
+    "depth_m",
+    "worked",
+    "has_production",
+    "has_resource",
+    "document_count",
+)
 KEY_FACTS_MAX = 6
 
 
@@ -45,12 +55,23 @@ def key_facts(atlas: sitepages.Atlas, s: dict, card: dict) -> list[dict]:
         elif k == "depth_m":
             row = next((r for r in card["f"] if r[0] == v.label("depth_m")), None)
             if row:
-                out.append({"label": row[0], "value": row[6], "doubtful": True} if len(row) > 6 else {"label": row[0], "value": row[1]})
+                out.append(
+                    {"label": row[0], "value": row[6], "doubtful": True}
+                    if len(row) > 6
+                    else {"label": row[0], "value": row[1]}
+                )
         elif k == "worked":
             first, last = d.get("first_worked_year"), d.get("last_worked_year")
             if first or last:
-                label = v.label("first_worked_year") if not last else v.label("last_worked_year") if not first else "Worked"
-                out.append({"label": label, "value": str(first or last) if not (first and last) or first == last else f"{first} to {last}"})
+                label = (
+                    v.label("first_worked_year") if not last else v.label("last_worked_year") if not first else "Worked"
+                )
+                out.append(
+                    {
+                        "label": label,
+                        "value": str(first or last) if not (first and last) or first == last else f"{first} to {last}",
+                    }
+                )
         elif k in ("has_production", "has_resource") and (s if k == "has_production" else d).get(k):
             out.append({"label": v.label(k), "value": "Yes"})
         elif k == "document_count" and d.get("document_count"):
@@ -81,7 +102,9 @@ def _facts(rows: list[list[str]]) -> dict:
             row = {"label": r[0], "value": r[6], "note": r[1], "doubtful": True}
         else:
             row = {"label": r[0], "value": r[1]}
-            note = ", ".join(x for x in (r[2] if r[2] and r[2] != "not recorded" else "", f"{r[3]} confidence" if r[3] else "") if x)
+            note = ", ".join(
+                x for x in (r[2] if r[2] and r[2] != "not recorded" else "", f"{r[3]} confidence" if r[3] else "") if x
+            )
             if note:
                 row["note"] = note
         if r[4]:
@@ -109,12 +132,24 @@ def _detail_blocks(g: dict) -> list[dict]:
         cells = [r[:-2] for r in tb["r"]]
         # a column empty in every row says nothing: it is left out (the renderer leaves out an empty Source column)
         keep = [i for i in range(len(tb["c"])) if i == 0 or any(c[i] for c in cells)]
-        blocks.append(_table([tb["c"][i] for i in keep] + ["Source"], [[c[i] for i in keep] + [_cite(r[-2], r[-1])] for c, r in zip(cells, tb["r"])], tb["h"]))
+        blocks.append(
+            _table(
+                [tb["c"][i] for i in keep] + ["Source"],
+                [[c[i] for i in keep] + [_cite(r[-2], r[-1])] for c, r in zip(cells, tb["r"])],
+                tb["h"],
+            )
+        )
     for x in g["x"]:  # one text block per text: "<kind>: <text>", attributed; a doubtful note follows it
         cite = _cite(x[2], x[3])
         prev = blocks[-1] if blocks else None
         para = f"{x[0]}: {x[1]}"
-        if prev and prev["t"] == "text" and prev.get("attribution", "") == cite and not x[4] and prev["paras"][-1].startswith(f"{x[0]}: "):
+        if (
+            prev
+            and prev["t"] == "text"
+            and prev.get("attribution", "") == cite
+            and not x[4]
+            and prev["paras"][-1].startswith(f"{x[0]}: ")
+        ):
             prev["paras"].append(para)
         else:
             blocks.append({"t": "text", "paras": [para], **({"attribution": cite} if cite else {})})
@@ -128,8 +163,12 @@ def _nearby(atlas: sitepages.Atlas, s: dict, path) -> list[dict]:
     near = atlas._nearby(s)
     names = [o["name"] or "Unnamed site" for _, o in near]
     out = []
-    long = [f"{n} ({atlas.kind(o)}, {atlas.vocab.status_label.get(o['status'], o['status']).lower()}, {d:.1f} km)" if names.count(n) > 1 else n
-            for (d, o), n in zip(near, names)]
+    long = [
+        f"{n} ({atlas.kind(o)}, {atlas.vocab.status_label.get(o['status'], o['status']).lower()}, {d:.1f} km)"
+        if names.count(n) > 1
+        else n
+        for (d, o), n in zip(near, names)
+    ]
     for (d, o), name in zip(near, long):
         if long.count(name) > 1:  # still the same: the record id tells them apart
             name = f"{name[:-1]}, record {o['id10']})"
@@ -142,44 +181,87 @@ def payload(atlas: sitepages.Atlas, s: dict) -> dict:
     c = atlas.card(s)
     v = atlas.vocab
     path = lambda slug: f"/{atlas.base}-{slug}"
-    sections = [{"id": "summary", "title": "Summary", "blocks": [{"t": "text", "paras": [" ".join(c["p"])]}]},
-                {"id": "facts", "title": "Facts", "blocks": [_facts(c["f"])]}]
+    sections = [
+        {"id": "summary", "title": "Summary", "blocks": [{"t": "text", "paras": [" ".join(c["p"])]}]},
+        {"id": "facts", "title": "Facts", "blocks": [_facts(c["f"])]},
+    ]
     if c["w"]:
-        sections.append({"id": "workings", "title": "Recorded workings", "blocks": [
-            {"t": "note", "text": WORKINGS_NOTE}, _table(["Working", "Count", "Depth"], [[w[0], f"{w[1]:,}", w[2]] for w in c["w"]])]})
+        sections.append(
+            {
+                "id": "workings",
+                "title": "Recorded workings",
+                "blocks": [
+                    {"t": "note", "text": WORKINGS_NOTE},
+                    _table(["Working", "Count", "Depth"], [[w[0], f"{w[1]:,}", w[2]] for w in c["w"]]),
+                ],
+            }
+        )
     if c["k"]:
         # one item per commodity: its page in this region where there is one, else its national page
-        items = [{"text": name, "href": path(rc or cslug)} if (rc or cslug) else {"text": name} for name, cslug, rc in c["k"]]
+        items = [
+            {"text": name, "href": path(rc or cslug)} if (rc or cslug) else {"text": name} for name, cslug, rc in c["k"]
+        ]
         sections.append({"id": "commodities", "title": "Commodities", "blocks": [{"t": "list", "items": items}]})
     if c["x"]:
         sections.append({"id": "description", "title": "Description", "blocks": [{"t": "text", "paras": [c["x"]]}]})
     for g in c["g"]:
         sections.append({"id": g["id"], "title": g["h"], "blocks": _detail_blocks(g)})
-    if s["ama_id"] in atlas.imagery:   # satellite chips and the AI reading of them (an inferred value, kept apart)
+    if s["ama_id"] in atlas.imagery:  # satellite chips and the AI reading of them (an inferred value, kept apart)
         sections.append(imagery_display.section(atlas.imagery[s["ama_id"]], c["n"]))
     # sources: the site's catalogue sources, then each product a view row came from (the attribution is a licence condition)
-    srcs = [{"name": atlas.sources[i]["title"], "licence": atlas.sources[i]["licence"], "attribution": atlas.sources[i]["attribution"],
-             "url": atlas.sources[i]["url"], "retrieved": str(atlas.sources[i]["fetched_at"])[:10]} for i in c["s"]]
+    srcs = [
+        {
+            "name": atlas.sources[i]["title"],
+            "licence": atlas.sources[i]["licence"],
+            "attribution": atlas.sources[i]["attribution"],
+            "url": atlas.sources[i]["url"],
+            "retrieved": str(atlas.sources[i]["fetched_at"])[:10],
+        }
+        for i in c["s"]
+    ]
     named = {x["name"] for x in srcs}
-    cited = {r[4] for g in c["g"] for r in g["f"]} | {r[-2] for g in c["g"] for t in g["t"] for r in t["r"]} | {x[2] for g in c["g"] for x in g["x"]} | {r[4] for r in c["f"]}
+    cited = (
+        {r[4] for g in c["g"] for r in g["f"]}
+        | {r[-2] for g in c["g"] for t in g["t"] for r in t["r"]}
+        | {x[2] for g in c["g"] for x in g["x"]}
+        | {r[4] for r in c["f"]}
+    )
     cited = {n for x in cited if x for n in x.split("; ")}
     for p in sorted(atlas.products.values(), key=lambda p: p["title"]):
         if p["title"] in cited and p["title"] not in named:
-            srcs.append({"name": p["title"], "licence": p["licence"], "attribution": p["attribution"], "url": p["url"], "retrieved": p["retrieved"]})
+            srcs.append(
+                {
+                    "name": p["title"],
+                    "licence": p["licence"],
+                    "attribution": p["attribution"],
+                    "url": p["url"],
+                    "retrieved": p["retrieved"],
+                }
+            )
             named.add(p["title"])
     notices = ([NOTICE_THIN] if c["thin"] else []) + ([NOTICE_DOUBTFUL] if any(len(r) > 6 for r in c["f"]) else [])
     title = c["t"]
     out = {
-        "v": PAYLOAD_VERSION, "id": s["ama_id"], "slug": s["slug"][: -len(s["id10"])].rstrip("-"), "title": title,
-        "breadcrumbs": [{"label": "Atlas", "href": f"/{atlas.base}"}] + [{"label": n, "href": path(sl)} for n, sl in c["c"]] + [{"label": c["n"]}],
+        "v": PAYLOAD_VERSION,
+        "id": s["ama_id"],
+        "slug": s["slug"][: -len(s["id10"])].rstrip("-"),
+        "title": title,
+        "breadcrumbs": [{"label": "Atlas", "href": f"/{atlas.base}"}]
+        + [{"label": n, "href": path(sl)} for n, sl in c["c"]]
+        + [{"label": c["n"]}],
         "place": {"lat": c["la"], "lon": c["lo"], **({"region": c["r"]} if c["r"] else {})},
         "status": {"label": v.status_label.get(s["status"], s["status"]), "tone": s["status"].lower()},
-        "notices": notices, "sections": sections, "sources": srcs,
+        "notices": notices,
+        "sections": sections,
+        "sources": srcs,
         "nearby": _nearby(atlas, s, path),
-        "explorer_href": c["e"], "edition": atlas.edition,
+        "explorer_href": c["e"],
+        "edition": atlas.edition,
     }
     if c["thin"]:
-        out["noindex"] = True  # a thin page is kept out of search indexes (SPEC-APP 3a); the Worker sends the robots tag
+        out["noindex"] = (
+            True  # a thin page is kept out of search indexes (SPEC-APP 3a); the Worker sends the robots tag
+        )
     if kf := key_facts(atlas, s, c):
         out["key_facts"] = kf
     if ": " in title:
@@ -193,7 +275,7 @@ def payloads(atlas: sitepages.Atlas, ids: list[str] | None = None):
     by_ama = {s["ama_id"]: s for s in atlas.sites}
     ids = sorted(ids if ids is not None else by_ama)
     for i in range(0, len(ids), BATCH):
-        chunk = ids[i:i + BATCH]
+        chunk = ids[i : i + BATCH]
         atlas._detail = sitepages.load_detail(atlas.gold, chunk, atlas._detail_attrs)
         atlas._views = sitepages.load_views(atlas.gold, chunk)
         for a in chunk:

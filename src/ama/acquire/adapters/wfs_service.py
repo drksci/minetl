@@ -6,6 +6,7 @@ read here: OWSLib's `get_schema` issues its own request and returns no raw bytes
 and `startIndex`, sorted on the unique key, as GeoJSON in the type's own default CRS (`srsName`).
 A row's stored form is {"id": ..., "geometry": ... | null, "properties": {...}}.
 """
+
 from __future__ import annotations
 
 import re
@@ -66,7 +67,9 @@ def discover(product: dict, http: Http) -> list[Table]:
     caps = http.get_bytes(url, {**BASE, "request": "GetCapabilities"})
     wfs = WebFeatureService(url, version="2.0.0", xml=caps)
     wanted = product.get("namespaces")
-    include = set(product.get("include") or ())  # feature types by full or local name: a large server is not described type by type
+    include = set(
+        product.get("include") or ()
+    )  # feature types by full or local name: a large server is not described type by type
     tables = []
     for name in sorted(wfs.contents):
         if wanted and name.split(":")[0] not in wanted:
@@ -87,10 +90,17 @@ def discover(product: dict, http: Http) -> list[Table]:
         except ET.ParseError:
             fields, geometry = [], None
         key = pick_key(fields, (product.get("keys") or {}).get(safe_id(name)))
-        tables.append(Table(
-            id=safe_id(name), name=name, rows=rows, fields=fields, geometry=geometry, key=key,
-            extra={"meta": describe, "crs": _crs(content), "title": getattr(content, "title", None)},
-        ))
+        tables.append(
+            Table(
+                id=safe_id(name),
+                name=name,
+                rows=rows,
+                fields=fields,
+                geometry=geometry,
+                key=key,
+                extra={"meta": describe, "crs": _crs(content), "title": getattr(content, "title", None)},
+            )
+        )
     ids = [t.id for t in tables]
     if len(ids) != len(set(ids)):
         raise ValueError(f"feature type names collide after safe_id: {sorted(i for i in ids if ids.count(i) > 1)}")
@@ -100,8 +110,14 @@ def discover(product: dict, http: Http) -> list[Table]:
 def _rows(http: Http, url: str, t: Table, page_size: int, f: Fetched) -> Iterator[dict]:
     start, total = 0, 0
     while True:
-        params = {**BASE, "request": "GetFeature", "typeNames": t.name, "outputFormat": "application/json",
-                  "count": page_size, "startIndex": start}
+        params = {
+            **BASE,
+            "request": "GetFeature",
+            "typeNames": t.name,
+            "outputFormat": "application/json",
+            "count": page_size,
+            "startIndex": start,
+        }
         if t.key:
             params["sortBy"] = t.key
         if t.extra.get("crs"):
@@ -120,10 +136,20 @@ def _rows(http: Http, url: str, t: Table, page_size: int, f: Fetched) -> Iterato
 def fetch(product: dict, t: Table, http: Http, store=None) -> Fetched:
     f = Fetched(meta=(t.extra["meta"], "describe.xml"), step=1, crs=t.extra.get("crs"))
     f.rows = _rows(http, product["url"], t, int(product.get("page_size", 1000)), f)
-    f.attempts = [{"step": 1, "how": "plain", "host": _host(product["url"]), "ok": True, "status": 200, "note": "paged by startIndex"}]
+    f.attempts = [
+        {
+            "step": 1,
+            "how": "plain",
+            "host": _host(product["url"]),
+            "ok": True,
+            "status": 200,
+            "note": "paged by startIndex",
+        }
+    ]
     return f
 
 
 def _host(url: str) -> str:
     from urllib.parse import urlsplit
+
     return urlsplit(url).netloc

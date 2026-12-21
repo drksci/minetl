@@ -1,4 +1,5 @@
 """Stage: lossless Parquet from synthetic evidence."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -15,17 +16,57 @@ from stage_fixtures import make_ctx, point, rec
 
 
 def staged(records, fields=(), crs=None, key=(), tmp=None, ids=True):
-    ex = extract.Extracted(name="t", columns=None, rows=[r["properties"] for r in records], ids=[r["id"] for r in records] if ids else None,
-                           geoms=[shapely.to_wkb(shapely.geometry.shape(r["geometry"])) if r["geometry"] else None for r in records]
-                           if any(r["geometry"] for r in records) else None, crs=crs)
-    unit = Unit(product="p", kind="service", key="k", objects=("0" * 64,), table="t", fields=tuple(fields), crs=crs, key_columns=tuple(key))
+    ex = extract.Extracted(
+        name="t",
+        columns=None,
+        rows=[r["properties"] for r in records],
+        ids=[r["id"] for r in records] if ids else None,
+        geoms=[shapely.to_wkb(shapely.geometry.shape(r["geometry"])) if r["geometry"] else None for r in records]
+        if any(r["geometry"] for r in records)
+        else None,
+        crs=crs,
+    )
+    unit = Unit(
+        product="p",
+        kind="service",
+        key="k",
+        objects=("0" * 64,),
+        table="t",
+        fields=tuple(fields),
+        crs=crs,
+        key_columns=tuple(key),
+    )
     return stage.build(ex, unit)
 
 
 def test_round_trip_every_column_and_row_with_odd_values_and_nulls():
     rows = [
-        rec("1", {"name": "Ünïcode 礦山", "n": 1, "x": 1.5, "flag": True, "empty": "", "ws": "  pad  ", "nl": "a\nb\t\"c\"", "nothing": None}),
-        rec("2", {"name": None, "n": -2, "x": None, "flag": False, "empty": None, "ws": "", "nl": "'; DROP", "nothing": None}),
+        rec(
+            "1",
+            {
+                "name": "Ünïcode 礦山",
+                "n": 1,
+                "x": 1.5,
+                "flag": True,
+                "empty": "",
+                "ws": "  pad  ",
+                "nl": 'a\nb\t"c"',
+                "nothing": None,
+            },
+        ),
+        rec(
+            "2",
+            {
+                "name": None,
+                "n": -2,
+                "x": None,
+                "flag": False,
+                "empty": None,
+                "ws": "",
+                "nl": "'; DROP",
+                "nothing": None,
+            },
+        ),
         rec("3", {"name": "z", "n": None, "x": 3, "flag": None, "empty": "", "ws": " ", "nl": "\r\n", "nothing": None}),
     ]
     table, facts = staged(rows)
@@ -36,7 +77,9 @@ def test_round_trip_every_column_and_row_with_odd_values_and_nulls():
             gv = got[r["id"]][k]
             assert gv == (float(v) if k == "x" and v is not None else v), (k, v, gv)
     assert table.schema.field("n").type == "int64" and table.schema.field("x").type == "double"
-    assert [c for c in table.column_names if not c.startswith("_")] == sorted(rows[0]["properties"])  # no declaration: sorted names
+    assert [c for c in table.column_names if not c.startswith("_")] == sorted(
+        rows[0]["properties"]
+    )  # no declaration: sorted names
     assert facts["misfits"] == {}
 
 
@@ -50,7 +93,13 @@ def test_declared_columns_keep_publisher_order_and_types():
 
 
 def test_type_misfit_is_kept_as_text_in_a_raw_sibling():
-    rows = [rec("1", {"n": 5}), rec("2", {"n": "not a number"}), rec("3", {"n": 3.5}), rec("4", {"n": 2**70}), rec("5", {"n": True})]
+    rows = [
+        rec("1", {"n": 5}),
+        rec("2", {"n": "not a number"}),
+        rec("3", {"n": 3.5}),
+        rec("4", {"n": 2**70}),
+        rec("5", {"n": True}),
+    ]
     table, facts = staged(rows, [("n", "esriFieldTypeInteger")])
     by = {r["_row"]: r for r in table.to_pylist()}
     assert by["1"]["n"] == 5 and by["1"]["n__raw"] is None
@@ -64,7 +113,12 @@ def test_type_misfit_is_kept_as_text_in_a_raw_sibling():
 
 
 def test_dates_epoch_ms_and_iso_text():
-    rows = [rec("1", {"d": 1_500_000_000_000}), rec("2", {"d": "2017-04-01T10:00:00Z"}), rec("3", {"d": "2017-04-01"}), rec("4", {"d": "yesterday"})]
+    rows = [
+        rec("1", {"d": 1_500_000_000_000}),
+        rec("2", {"d": "2017-04-01T10:00:00Z"}),
+        rec("3", {"d": "2017-04-01"}),
+        rec("4", {"d": "yesterday"}),
+    ]
     table, _ = staged(rows, [("d", "esriFieldTypeDate")])
     by = {r["_row"]: r for r in table.to_pylist()}
     assert by["1"]["d"] == dt.datetime(2017, 7, 14, 2, 40, tzinfo=dt.timezone.utc)
@@ -80,29 +134,46 @@ def test_inferred_mixed_column_goes_with_the_majority_and_keeps_the_rest():
 
 
 def test_text_from_csv_is_typed_only_where_it_round_trips():
-    ex = extract.Extracted(name="t", columns=["ids", "codes", "dec"], text_typed=True, rows=[
-        {"ids": "1", "codes": "007", "dec": "1.5"}, {"ids": "-20", "codes": "8", "dec": "2.25"}, {"ids": None, "codes": "9", "dec": "10"}])
+    ex = extract.Extracted(
+        name="t",
+        columns=["ids", "codes", "dec"],
+        text_typed=True,
+        rows=[
+            {"ids": "1", "codes": "007", "dec": "1.5"},
+            {"ids": "-20", "codes": "8", "dec": "2.25"},
+            {"ids": None, "codes": "9", "dec": "10"},
+        ],
+    )
     table, _ = stage.build(ex, None)
     assert [str(table.schema.field(c).type) for c in ("ids", "codes", "dec")] == ["int64", "string", "double"]
     assert sorted(r["codes"] for r in table.to_pylist()) == ["007", "8", "9"]  # leading zeros survive
 
 
 def test_mixed_geometry_types_wkb_crs_and_lonlat():
-    rows = [rec("1", {"a": 1}, point(149.0, -35.0)),
-            rec("2", {"a": 2}, {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}),
-            rec("3", {"a": 3}, {"type": "LineString", "coordinates": [[0, 0], [1, 1]]}),
-            rec("4", {"a": 4}, None)]
+    rows = [
+        rec("1", {"a": 1}, point(149.0, -35.0)),
+        rec("2", {"a": 2}, {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}),
+        rec("3", {"a": 3}, {"type": "LineString", "coordinates": [[0, 0], [1, 1]]}),
+        rec("4", {"a": 4}, None),
+    ]
     table, facts = staged(rows, crs="EPSG:4283")
     g = {r["_row"]: r for r in table.to_pylist()}
     assert shapely.from_wkb(g["2"]["_geometry"]).geom_type == "Polygon" and g["4"]["_geometry"] is None
     assert g["1"]["_crs"] == "EPSG:4283"
     assert g["1"]["_lon"] == pytest.approx(149.0, abs=1e-3) and g["1"]["_lat"] == pytest.approx(-35.0, abs=1e-3)
     assert g["2"]["_lon"] is None and g["3"]["_lat"] is None  # only points get lon, lat
-    assert facts["geometry"]["types"] == ["LineString", "Point", "Polygon"] and facts["geometry"]["rows_with_geometry"] == 3
+    assert (
+        facts["geometry"]["types"] == ["LineString", "Point", "Polygon"]
+        and facts["geometry"]["rows_with_geometry"] == 3
+    )
     geo = json.loads(table.schema.metadata[b"geo"])
     assert geo["version"] == "1.1.0" and geo["primary_column"] == "_geometry"
     col = geo["columns"]["_geometry"]
-    assert col["encoding"] == "WKB" and col["geometry_types"] == ["LineString", "Point", "Polygon"] and col["crs"]["id"]["code"] == 4283
+    assert (
+        col["encoding"] == "WKB"
+        and col["geometry_types"] == ["LineString", "Point", "Polygon"]
+        and col["crs"]["id"]["code"] == 4283
+    )
     assert col["bbox"][0] == 0.0
 
 
@@ -141,7 +212,11 @@ def test_row_key_is_stable_across_row_order():
 
 def test_publisher_column_named_like_an_added_column_is_kept_under_another_name():
     table, facts = staged([rec("1", {"_row": "mine", "a": 1})])
-    assert facts["renamed"] == {"_row": "_row__src"} and table.to_pylist()[0]["_row__src"] == "mine" and table.to_pylist()[0]["_row"] == "1"
+    assert (
+        facts["renamed"] == {"_row": "_row__src"}
+        and table.to_pylist()[0]["_row__src"] == "mine"
+        and table.to_pylist()[0]["_row"] == "1"
+    )
 
 
 def test_parts_are_split_under_the_limit_and_bytes_are_identical(tmp_path, monkeypatch):
@@ -168,7 +243,9 @@ def test_ord_is_the_file_row_order_for_extracted_tables_and_null_for_service_tab
     rows = [rec(str(i), {"a": i}) for i in (5, 3, 9)]
     service, _ = staged(rows)
     assert service.column("_ord").to_pylist() == [None, None, None]  # a service's paging order is not the publisher's
-    ex = extract.Extracted(name="t", columns=None, rows=[r["properties"] for r in rows], ids=[r["id"] for r in rows], geoms=None, crs=None)
+    ex = extract.Extracted(
+        name="t", columns=None, rows=[r["properties"] for r in rows], ids=[r["id"] for r in rows], geoms=None, crs=None
+    )
     original, _ = stage.build(ex, None)
     by_row = {r["_row"]: r["_ord"] for r in original.to_pylist()}
     assert by_row == {"5": 0, "3": 1, "9": 2}  # `_row` stays the sort key; `_ord` is the order the rows had in the file

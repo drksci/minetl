@@ -8,12 +8,18 @@ from pydantic import BaseModel, ConfigDict
 
 
 class Probe(BaseModel):
-    """What a cheap request says about the upstream, to decide whether to fetch at all (D141)."""
+    """What a cheap request says about the upstream, to decide whether to fetch at all (D141).
+
+    `strong` is true when the fingerprint changes whenever the data does (an edit date); a weak
+    fingerprint (a count, a metadata etag) can stay equal while rows change, so a weak source is
+    still fetched once per cadence period (SPEC-PIPELINE 4.2).
+    """
 
     model_config = ConfigDict(frozen=True)
 
     fingerprint: str | None = None  # an etag, a hash or an edit date; equal fingerprints mean unchanged
     modified_at: datetime | None = None
+    strong: bool = False
 
 
 class Page(BaseModel):
@@ -42,3 +48,14 @@ class Connector(Protocol):
     def count(self) -> int | None: ...
 
     def pages(self) -> Iterator[Page]: ...
+
+
+class PageCache(Protocol):
+    """Pages already received, kept so an interrupted fetch resumes. A cache, not a target state:
+    losing it costs only requests."""
+
+    def get(self, key: str) -> bytes | None: ...
+
+    def put(self, key: str, body: bytes) -> None: ...
+
+    def clear(self) -> None: ...

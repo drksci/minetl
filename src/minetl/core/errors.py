@@ -19,8 +19,20 @@ class RefusedError(MinetlError):
     """An upstream refused a plain request: climb the access ladder (D83), never call it blocked untried."""
 
 
+class UpstreamError(MinetlError):
+    """An upstream answered with a status that waiting will not fix and that is not a refusal (404, 400, 410)."""
+
+    def __init__(self, message: str, *, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+
+
 class ChangedShapeError(MinetlError):
     """An upstream answered with a shape the source entry does not describe: quarantine, keep last good."""
+
+
+class QuarantinedError(MinetlError):
+    """A fetch failed an admission check: the candidate is set aside and the last good data stays."""
 
 
 class StoreConflictError(MinetlError):
@@ -29,3 +41,11 @@ class StoreConflictError(MinetlError):
 
 class FacetFailedError(MinetlError):
     """A facet produced no output; the message is the reason row. A facet never writes a partial result."""
+
+
+class GateRefusedError(MinetlError):
+    """A file the gate did not mark public was about to be published. The publisher checks again at write time."""
+
+
+class EditionError(MinetlError):
+    """An edition cannot be built or published as given (a path outside its table's folder, an unknown dataset)."""

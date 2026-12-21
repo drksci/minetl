@@ -1,0 +1,106 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "date_current": 1527638400000,
+    "latitude": -22.639906,
+    "loc_accuracy": 50,
+    "longitude": 147.572122,
+    "mine_status": "ABANDONED MINE",
+    "objectid": 1,
+    "occur_name": "BANTAM",
+    "sheet_100_no": 8452,
+    "site_no": 25560
+   },
+   "geometry": {
+    "x": 147.57211533332898,
+    "y": -22.63991877782202
+   }
+  },
+  {
+   "attributes": {
+    "date_current": 526176000000,
+    "latitude": -17.892319,
+    "loc_accuracy": 200,
+    "longitude": 144.590568,
+    "mine_status": "ABANDONED MINE",
+    "objectid": 2,
+    "occur_name": "MOUNT WENDY",
+    "sheet_100_no": 7862,
+    "site_no": 37922
+   },
+   "geometry": {
+    "x": 144.59056044395214,
+    "y": -17.892332666303368
+   }
+  },
+  {
+   "attributes": {
+    "date_current": 526176000000,
+    "latitude": -17.64198,
+    "loc_accuracy": 200,
+    "longitude": 144.979259,
+    "mine_status": "MINERAL OCCURRENCE",
+    "objectid": 3,
+    "occur_name": "MUNDERRA",
+    "sheet_100_no": 7862,
+    "site_no": 37923
+   },
+   "geometry": {
+    "x": 144.97925144487132,
+    "y": -17.64199377753686
+   }
+  },
+  {
+   "attributes": {
+    "date_current": 1025136000000,
+    "latitude": -22.887914,
+    "loc_accuracy": 200,
+    "longitude": 147.503604,
+    "mine_status": "MINERAL OCCURRENCE",
+    "objectid": 4,
+    "occur_name": "UNNAMED 515686",
+    "sheet_100_no": 8452,
+    "site_no": 37924
+   },
+   "geometry": {
+    "x": 147.50359722179806,
+    "y": -22.887927111147945
+   }
+  },
+  {
+   "attributes": {
+    "date_current": 609638400000,
+    "latitude": -17.344411,
+    "loc_accuracy": 200,
+    "longitude": 145.250672,
+    "mine_status": "ABANDONED MINE",
+    "objectid": 5,
+    "occur_name": "UNNAMED 140813",
+    "sheet_100_no": 7963,
+    "site_no": 37312
+   },
+   "geometry": {
+    "x": 145.25066388874905,
+    "y": -17.34442433362063
+   }
+  },
+  {
+   "attributes": {
+    "date_current": 609638400000,
+    "latitude": -17.343328,
+    "loc_accuracy": 200,
+    "longitude": 145.25068,
+    "mine_status": "ABANDONED MINE",
+    "objectid": 6,
+    "occur_name": "UNNAMED 140814",
+    "sheet_100_no": 7963,
+    "site_no": 37313
+   },
+   "geometry": {
+    "x": 145.2506722226691,
+    "y": -17.343340999629277
+   }
+  }
+ ]
+}

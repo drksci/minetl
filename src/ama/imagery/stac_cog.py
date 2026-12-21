@@ -5,6 +5,7 @@ Both libraries are in the optional `imagery` dependency group and imported only 
 requests on a public bucket, GDAL's own retries with a delay, no directory listing, an honest user agent; the
 concurrency cap is the caller's (ama.imagery.capture).
 """
+
 from __future__ import annotations
 
 from datetime import date
@@ -25,7 +26,7 @@ GDAL_ENV = {
 def rewrite(href: str, rules: dict) -> str:
     for old, new in (rules or {}).items():
         if href.startswith(old):
-            return new + href[len(old):]
+            return new + href[len(old) :]
     return href
 
 
@@ -33,13 +34,14 @@ class StacCogSource:
     def __init__(self, source_id: str, cfg: dict, client=None):
         self.id = source_id
         self.cfg = cfg
-        self._client = client   # injected in tests; opened lazily otherwise
+        self._client = client  # injected in tests; opened lazily otherwise
         self.searches = 0
         self.reads = 0
 
     def client(self):
         if self._client is None:
             import pystac_client
+
             self._client = pystac_client.Client.open(self.cfg["stac_url"])
         return self._client
 
@@ -52,21 +54,35 @@ class StacCogSource:
             if asset not in assets:
                 return None
             hrefs[band] = rewrite(assets[asset]["href"], self.cfg.get("href_rewrite"))
-        self_link = next((ln["href"] for ln in item.get("links", []) if ln.get("rel") == "self"),
-                         f"{self.cfg['stac_url'].rstrip('/')}/collections/{item.get('collection')}/items/{item['id']}")
+        self_link = next(
+            (ln["href"] for ln in item.get("links", []) if ln.get("rel") == "self"),
+            f"{self.cfg['stac_url'].rstrip('/')}/collections/{item.get('collection')}/items/{item['id']}",
+        )
         acquired = props.get("datetime") or props.get("start_datetime")
-        return Scene(source_id=self.id, collection=item.get("collection", ""), item_id=item["id"], item_href=self_link,
-                     acquired_at=str(acquired), platform=str(props.get("platform", "")),
-                     instrument=",".join(props.get("instruments") or []) or str(props.get("instrument", "")),
-                     gsd_m=float(props.get("gsd") or self.cfg["gsd_m"]), cloud_cover=props.get("eo:cloud_cover"),
-                     bounds=tuple(float(x) for x in item["bbox"]), assets=hrefs, properties_hash=properties_hash(item))
+        return Scene(
+            source_id=self.id,
+            collection=item.get("collection", ""),
+            item_id=item["id"],
+            item_href=self_link,
+            acquired_at=str(acquired),
+            platform=str(props.get("platform", "")),
+            instrument=",".join(props.get("instruments") or []) or str(props.get("instrument", "")),
+            gsd_m=float(props.get("gsd") or self.cfg["gsd_m"]),
+            cloud_cover=props.get("eo:cloud_cover"),
+            bounds=tuple(float(x) for x in item["bbox"]),
+            assets=hrefs,
+            properties_hash=properties_hash(item),
+        )
 
     def search(self, bounds, start: date, end: date):
         """One search over a bounding box and date range (the caller searches once per cell, never per site)."""
         self.searches += 1
-        found = self.client().search(collections=list(self.cfg["collections"]), bbox=list(bounds),
-                                     datetime=f"{start.isoformat()}T00:00:00Z/{end.isoformat()}T23:59:59Z",
-                                     max_items=self.cfg.get("max_items_per_search", 2000))
+        found = self.client().search(
+            collections=list(self.cfg["collections"]),
+            bbox=list(bounds),
+            datetime=f"{start.isoformat()}T00:00:00Z/{end.isoformat()}T23:59:59Z",
+            max_items=self.cfg.get("max_items_per_search", 2000),
+        )
         for item in found.items_as_dicts():
             sc = self.scene(item)
             if sc is not None:
@@ -96,6 +112,14 @@ class StacCogSource:
             arrays = [first]
             for band in bands[1:]:
                 with rasterio.open(scene.assets[band]) as s:
-                    arrays.append(s.read(1, window=from_bounds(*box, transform=s.transform), out_shape=(n, n), boundless=True,
-                                         fill_value=0, resampling=Resampling.nearest))
+                    arrays.append(
+                        s.read(
+                            1,
+                            window=from_bounds(*box, transform=s.transform),
+                            out_shape=(n, n),
+                            boundless=True,
+                            fill_value=0,
+                            resampling=Resampling.nearest,
+                        )
+                    )
         return write_cog(arrays, crs, transform, bands)

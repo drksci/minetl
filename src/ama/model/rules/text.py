@@ -1,4 +1,5 @@
 """Text rules: `depth_phrase_v1`, `location_note_v1`, `old_tenure_v1`, `mining_field_v1`, `url_v1`, `text_join_v1`."""
+
 from __future__ import annotations
 
 import re
@@ -77,7 +78,9 @@ def location_note(text: str | None) -> dict:
     return out
 
 
-_TENURE = re.compile(r"\b(?:OLD\s+)?(GML|GMA|MLA|ML|MC|MF|GMH|MPL|ME|DL|AL|PA|EPM|MDL|TL|ATP)S?\s*(?:NOS?\.?\s*)?((?:\d+[A-Z]?)(?:\s*(?:,|&|AND)\s*\d+[A-Z]?)*)")
+_TENURE = re.compile(
+    r"\b(?:OLD\s+)?(GML|GMA|MLA|ML|MC|MF|GMH|MPL|ME|DL|AL|PA|EPM|MDL|TL|ATP)S?\s*(?:NOS?\.?\s*)?((?:\d+[A-Z]?)(?:\s*(?:,|&|AND)\s*\d+[A-Z]?)*)"
+)
 
 
 def old_tenure(text: str | None, jurisdiction: str = "au-qld") -> list[dict]:
@@ -92,7 +95,13 @@ def old_tenure(text: str | None, jurisdiction: str = "au-qld") -> list[dict]:
             num = num.strip()
             if not num:
                 continue
-            out.append({"prefix": prefix, "number": num, "id": f"ama://tenement/{jurisdiction}/minocc-old/{prefix.lower()}-{num.lower()}"})
+            out.append(
+                {
+                    "prefix": prefix,
+                    "number": num,
+                    "id": f"ama://tenement/{jurisdiction}/minocc-old/{prefix.lower()}-{num.lower()}",
+                }
+            )
     return out
 
 

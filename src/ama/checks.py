@@ -6,6 +6,7 @@ Two severities:
   * ERROR  -> exit 1, the sync must not commit (data would be wrong or broken).
   * DRIFT  -> exit 0, drift-report.md is written and the workflow opens an issue.
 """
+
 from __future__ import annotations
 
 import sys
@@ -27,7 +28,11 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
     if prev is not None and prev != m["schema"]:
         added = sorted(set(m["schema"]) - set(prev))
         removed = sorted(set(prev) - set(m["schema"]))
-        retyped = sorted(k for k in set(prev) & set(m["schema"]) if prev[k] != m["schema"][k] and "null" not in (prev[k], m["schema"][k]))
+        retyped = sorted(
+            k
+            for k in set(prev) & set(m["schema"])
+            if prev[k] != m["schema"][k] and "null" not in (prev[k], m["schema"][k])
+        )
         if added:
             drift.append(f"`{source_id}`: new source fields {added} (unmapped until added to the mapping)")
         if removed:
@@ -50,11 +55,15 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
     silver = str(config.silver_dir(source_id) / "*.parquet")
     bronze = str(config.DATA / "bronze" / source_id / "*.parquet")
     for name, spec in mapping["fields"].items():
-        if spec.get("op") != "map" and not (spec.get("op") == "lookup" and config.entity(config.all_sources()[source_id]) == "feature"):
+        if spec.get("op") != "map" and not (
+            spec.get("op") == "lookup" and config.entity(config.all_sources()[source_id]) == "feature"
+        ):
             continue  # a feature's lookup (depth bands) must be complete too; a site's (regions) may be partial by design
         known = set(mapping["maps"][spec["map"]])
-        cols = spec["from"] if isinstance(spec["from"], list) else [spec["from"]]  # a list: the first non-blank value wins
-        expr = "coalesce(" + ", ".join(f'nullif(trim("{c}"), \'\')' for c in cols) + ")"
+        cols = (
+            spec["from"] if isinstance(spec["from"], list) else [spec["from"]]
+        )  # a list: the first non-blank value wins
+        expr = "coalesce(" + ", ".join(f"nullif(trim(\"{c}\"), '')" for c in cols) + ")"
         seen = {r[0] for r in con.execute(f"SELECT DISTINCT {expr} FROM read_parquet('{bronze}')").fetchall()} - {None}
         if seen - known:
             drift.append(f"`{source_id}`: unmapped `{spec['from']}` values for `{name}`: {sorted(seen - known)}")
@@ -74,9 +83,13 @@ def check_source(source_id: str, errors: list[str], drift: list[str]) -> None:
         if n != m.get("sites", n):
             errors.append(f"`{source_id}`: silver has {n} features, manifest says {m['sites']}")
         if bad_enum:
-            errors.append(f"`{source_id}`: {bad_enum} silver rows have a feature_type or remediation_status outside the enum")
+            errors.append(
+                f"`{source_id}`: {bad_enum} silver rows have a feature_type or remediation_status outside the enum"
+            )
         if bad_xy > (1 - src.get("min_in_bbox", 0.99)) * n:
-            drift.append(f"`{source_id}`: {bad_xy} silver rows have no coordinates or lie outside the country's bounding box")
+            drift.append(
+                f"`{source_id}`: {bad_xy} silver rows have no coordinates or lie outside the country's bounding box"
+            )
         return
     n, n_uid, bad_status, bad_xy = con.execute(
         f"""SELECT count(*), count(DISTINCT site_uid),
@@ -109,7 +122,10 @@ def main() -> int:
     if errors or drift:
         lines = ["The scheduled sync found changes that need a human.", ""]
         lines += [f"- **ERROR** {e}" for e in errors] + [f"- **DRIFT** {d}" for d in drift]
-        lines += ["", "Fix by editing `catalog/mappings/<source>.yaml` (see docs/SPEC.md section 6), then re-run the sync workflow."]
+        lines += [
+            "",
+            "Fix by editing `catalog/mappings/<source>.yaml` (see docs/SPEC.md section 6), then re-run the sync workflow.",
+        ]
         report.write_text("\n".join(lines) + "\n")
     print(f"checks: errors={len(errors)} drift={len(drift)}")
     return 1 if errors else 0

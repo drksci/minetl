@@ -1,1 +1,1 @@
-"""Admission, schema and edition checks."""
+"""Checks: read-only `run(inputs) -> findings` at admission, schema or edition level."""

@@ -1,4 +1,5 @@
 """The universe of discourse in catalog/ontology is the vocabulary every rule refers to."""
+
 from ama import config, schema
 
 
@@ -37,7 +38,9 @@ def test_every_vocabulary_has_an_int_version():
 
 def test_vocabulary_term_counts():
     onto = config.ontology()
-    counts = {n: len(onto[n]["terms"]) for n in ("site_kind", "commodity", "commodity_group", "working_type", "working_realm")}
+    counts = {
+        n: len(onto[n]["terms"]) for n in ("site_kind", "commodity", "commodity_group", "working_type", "working_realm")
+    }
     assert counts == {"site_kind": 11, "commodity": 106, "commodity_group": 10, "working_type": 89, "working_realm": 5}
 
 
@@ -50,6 +53,7 @@ def test_commodity_groups_are_terms_and_all_used():
 
 def test_commodity_names_have_no_conflicts():
     from ama import harmonise
+
     com = config.ontology("commodity")
     names = harmonise.commodity_names(com)  # raises when one name names two terms
     for name, terms in (com.get("compound_aliases") or {}).items():
@@ -68,7 +72,18 @@ def test_every_working_type_has_a_realm():
 
 def test_feature_types_are_working_types():
     """The A1.3 feature_type values (SPEC section 9) are working_type terms, so sites and features share one vocabulary."""
-    feature_types = ["SHAFT", "ADIT", "PIT", "OPEN_CUT", "DUMP", "TAILINGS", "COSTEAN", "SUBSIDENCE", "DECLINE", "OTHER"]
+    feature_types = [
+        "SHAFT",
+        "ADIT",
+        "PIT",
+        "OPEN_CUT",
+        "DUMP",
+        "TAILINGS",
+        "COSTEAN",
+        "SUBSIDENCE",
+        "DECLINE",
+        "OTHER",
+    ]
     assert set(feature_types) <= set(config.ontology("working_type")["terms"])
 
 

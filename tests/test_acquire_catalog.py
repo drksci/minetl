@@ -1,4 +1,5 @@
 """The product catalogue loader (src/ama/acquire/catalog.py)."""
+
 import copy
 
 import pytest
@@ -6,7 +7,14 @@ import yaml
 
 from ama.acquire import catalog
 
-SIX = {"au_qld_miningresources", "au_qld_abandonedmines", "au_qld_minocc_db", "au_nsw_gs", "au_nsw_public_gs", "au_nat_earthresource"}
+SIX = {
+    "au_qld_miningresources",
+    "au_qld_abandonedmines",
+    "au_qld_minocc_db",
+    "au_nsw_gs",
+    "au_nsw_public_gs",
+    "au_nat_earthresource",
+}
 
 
 def one(**over) -> dict:

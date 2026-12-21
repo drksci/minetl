@@ -1,0 +1,151 @@
+# Source catalogue for EU - primary sources (status: planned; surveyed 2026-12-21).
+# id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
+# verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
+# link_only: true entries must not be copied or redistributed; terms forbid or are unread.
+eu_egdi:
+  title: "European Geological Data Infrastructure (EGDI)"
+  publisher: "EuroGeoSurveys"
+  country: EU
+  url: https://www.europe-geology.eu/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Pan-European geoscience portal incl. mineral resources."
+eu_egdi_metadata:
+  title: "EGDI metadata catalogue"
+  publisher: "EuroGeoSurveys"
+  country: EU
+  url: https://metadata.europe-geology.eu/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Catalogue of national INSPIRE mineral records."
+eu_minerals4eu:
+  title: "Minerals4EU knowledge base"
+  publisher: "Minerals4EU project / BRGM"
+  country: EU
+  url: https://minerals4eu.brgm-rec.fr/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "EU mineral deposits knowledge base; likely archived. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+eu_inspire_geoportal:
+  title: "INSPIRE Geoportal (Mineral Resources theme)"
+  publisher: "European Commission JRC"
+  country: EU
+  url: https://inspire-geoportal.ec.europa.eu/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Harvests national Mineral Resources download services. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+eu_data_europa:
+  title: "data.europa.eu search for mine datasets"
+  publisher: "Publications Office of the EU"
+  country: EU
+  url: https://data.europa.eu/data/datasets?query=mine
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Cross-portal search."
+eu_rmis:
+  title: "Raw Materials Information System"
+  publisher: "Joint Research Centre"
+  country: EU
+  url: https://rmis.jrc.ec.europa.eu/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "EU raw material knowledge base."
+eu_promine:
+  title: "ProMine (pan-European mineral deposits)"
+  publisher: "ProMine / GTK"
+  country: EU
+  url: https://www.promine.gtk.fi/
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: false
+  note: "Archived FP7 project; deposit database. Not verified: plain request returned no response (timeout or TLS failure); access ladder (D83) not yet tried."
+eu_mining_waste:
+  title: "Mining waste directive (2006/21/EC) inventories"
+  publisher: "European Commission DG ENV"
+  country: EU
+  url: https://environment.ec.europa.eu/topics/waste-and-recycling/mining-waste_en
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Closed and abandoned waste facility inventories required of Member States."
+eu_eea:
+  title: "European Environment Agency data hub"
+  publisher: "EEA"
+  country: EU
+  url: https://www.eea.europa.eu/en
+  kind: html
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Contaminated site and mining related indicators."
+eu_onegeology:
+  title: "OneGeology portal"
+  publisher: "OneGeology"
+  country: EU
+  url: https://onegeology.org/
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: primary
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Global geological map services."

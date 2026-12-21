@@ -1,0 +1,572 @@
+# Enrichment subsources (planned): catalog/enrich/sources/<iso2>.yaml; xx = global.
+# role: enrichment; stream is one of documents|plans|imagery|terrain|tenure|history|hazards.
+# verified: true only after a plain request succeeded on 2026-12-21. link_only: true = terms forbid copying.
+
+xx_copernicus_dem:
+  title: Copernicus DEM GLO-30 / GLO-90
+  publisher: ESA / Copernicus (Airbus)
+  country: XX
+  url: "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model"
+  kind: cog
+  licence: "Copernicus DEM licence (free, attribution)"
+  redistribute: unclear
+  cadence: one-off
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: 30 m global surface model; public COG copy on AWS (registry.opendata.aws/copernicus-dem).
+xx_aws_copernicus_dem:
+  title: Copernicus DEM on AWS Open Data
+  publisher: AWS Open Data / ESA
+  country: XX
+  url: "https://registry.opendata.aws/copernicus-dem/"
+  kind: cog
+  licence: Copernicus DEM licence
+  redistribute: unclear
+  cadence: one-off
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Cloud-optimised tiles, no auth."
+xx_srtm:
+  title: SRTM GL1 v003 (30 m)
+  publisher: NASA / USGS LP DAAC
+  country: XX
+  url: "https://lpdaac.usgs.gov/products/srtmgl1v003/"
+  kind: other
+  licence: Public domain (NASA)
+  redistribute: yes
+  cadence: one-off
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 503; not retried through the D83 ladder
+  note: "Download needs Earthdata login, which we never use; use the AWS terrain-tiles mirror instead."
+xx_aws_terrain_tiles:
+  title: Terrain Tiles (Mapzen) on AWS Open Data
+  publisher: AWS Open Data
+  country: XX
+  url: "https://registry.opendata.aws/terrain-tiles/"
+  kind: cog
+  licence: Mixed source licences (see registry page)
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Global elevation tiles without login.
+xx_alos_aw3d30:
+  title: ALOS World 3D 30 m (AW3D30)
+  publisher: JAXA
+  country: XX
+  url: "https://www.eorc.jaxa.jp/ALOS/en/dataset/aw3d30/aw3d30_e.htm"
+  kind: cog
+  licence: JAXA terms (free with attribution)
+  redistribute: unclear
+  cadence: one-off
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Registration may be required for download; check terms.
+xx_tandem_x_90:
+  title: TanDEM-X 90 m DEM
+  publisher: DLR
+  country: XX
+  url: "https://geoservice.dlr.de/web/dataguide/tdm90/"
+  kind: other
+  licence: DLR terms (registration)
+  redistribute: unclear
+  cadence: one-off
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Needs registration; listed for completeness.
+xx_fabdem:
+  title: FABDEM (forest and building removed Copernicus DEM)
+  publisher: University of Bristol
+  country: XX
+  url: "https://data.bris.ac.uk/data/dataset/s5hqmjcdj8yo2ibzi9b4ew3sn"
+  kind: cog
+  licence: CC-BY-NC-SA-4.0
+  redistribute: no
+  cadence: one-off
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Non-commercial licence; link only.
+  link_only: true
+xx_gebco:
+  title: GEBCO gridded bathymetry
+  publisher: GEBCO / IHO-IOC
+  country: XX
+  url: "https://www.gebco.net/data_and_products/gridded_bathymetry_data/"
+  kind: other
+  licence: "GEBCO terms (free, attribute)"
+  redistribute: unclear
+  cadence: annual
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Coastal and offshore context only.
+xx_opentopography:
+  title: OpenTopography (global DEMs and lidar point clouds)
+  publisher: OpenTopography / NSF
+  country: XX
+  url: "https://opentopography.org/"
+  kind: api
+  licence: Per dataset
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Lidar and DEM access via API key.
+xx_sentinel2_aws:
+  title: Sentinel-2 L2A COGs on AWS Open Data
+  publisher: Element 84 / AWS / ESA
+  country: XX
+  url: "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+  kind: cog
+  licence: Copernicus open licence
+  redistribute: yes
+  cadence: daily
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: STAC at earth-search.aws.element84.com/v1.
+xx_earth_search_stac:
+  title: Earth Search STAC API
+  publisher: Element 84
+  country: XX
+  url: "https://earth-search.aws.element84.com/v1"
+  kind: api
+  licence: Per collection
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Sentinel-2, Landsat, NAIP and Copernicus DEM catalogues, no auth."
+xx_cdse:
+  title: Copernicus Data Space Ecosystem
+  publisher: ESA / Copernicus
+  country: XX
+  url: "https://dataspace.copernicus.eu/"
+  kind: api
+  licence: Copernicus open licence
+  redistribute: yes
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Free Sentinel archive; downloads need an account, which we avoid; prefer AWS COGs."
+xx_landsat_aws:
+  title: Landsat Collection 2 on AWS (requester pays) / USGS
+  publisher: USGS
+  country: XX
+  url: "https://registry.opendata.aws/usgs-landsat/"
+  kind: cog
+  licence: Public domain (USGS)
+  redistribute: yes
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Since 1972 (MSS); useful for mine-footprint history. Requester-pays bucket (metered; see COSTS.md).
+xx_planetary_computer:
+  title: Microsoft Planetary Computer STAC
+  publisher: Microsoft
+  country: XX
+  url: "https://planetarycomputer.microsoft.com/api/stac/v1"
+  kind: api
+  licence: Per collection
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Catalogue is open; data reads use short-lived signed tokens (not a login).
+xx_usgs_corona:
+  title: "USGS declassified satellite imagery (CORONA, ARGON, KH-7, KH-9)"
+  publisher: USGS EROS
+  country: XX
+  url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-declassified-data-declassified-satellite-imagery-1"
+  kind: other
+  licence: Public domain (USGS)
+  redistribute: yes
+  cadence: frozen
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "1960s-80s panchromatic imagery; the only global pre-Landsat view of many closed mines. Download via EarthExplorer account, so catalogue only."
+xx_usgs_earthexplorer:
+  title: "USGS EarthExplorer (aerial photo single frames, HRO)"
+  publisher: USGS EROS
+  country: XX
+  url: "https://earthexplorer.usgs.gov/"
+  kind: html
+  licence: Public domain (USGS)
+  redistribute: yes
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Download needs login; catalogue only.
+xx_openaerialmap:
+  title: OpenAerialMap imagery catalogue
+  publisher: OpenAerialMap / HOT
+  country: XX
+  url: "https://api.openaerialmap.org/meta"
+  kind: api
+  licence: Per image (mostly CC-BY)
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Community drone and satellite imagery with open licences.
+xx_esa_worldcover:
+  title: ESA WorldCover land cover 10 m
+  publisher: ESA
+  country: XX
+  url: "https://esa-worldcover.org/en"
+  kind: cog
+  licence: CC-BY-4.0
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: annual
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Has a bare/sparse and built-up class; helps flag mine footprints.
+xx_hansen_gfc:
+  title: Global Forest Change (Hansen et al.)
+  publisher: University of Maryland / Google
+  country: XX
+  url: "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2023-v1.11/download.html"
+  kind: cog
+  licence: CC-BY-4.0
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: annual
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Tree-cover loss around mining areas; shows clearing history.
+xx_jrc_gsw:
+  title: JRC Global Surface Water
+  publisher: EC Joint Research Centre
+  country: XX
+  url: "https://global-surface-water.appspot.com/download"
+  kind: cog
+  licence: Copernicus open licence
+  redistribute: yes
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Water occurrence; flags pit lakes and tailings ponds.
+xx_ghsl:
+  title: Global Human Settlement Layer
+  publisher: EC Joint Research Centre
+  country: XX
+  url: "https://human-settlement.emergency.copernicus.eu/"
+  kind: cog
+  licence: CC-BY-4.0
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: 5-yearly
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Built-up and population; proximity of hazards to people.
+xx_worldpop:
+  title: WorldPop population grids
+  publisher: University of Southampton
+  country: XX
+  url: "https://www.worldpop.org/"
+  kind: cog
+  licence: CC-BY-4.0
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: yes
+  cadence: annual
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Population near abandoned mines.
+xx_internet_archive:
+  title: Internet Archive search and download API
+  publisher: Internet Archive
+  country: XX
+  url: "https://archive.org/developers/"
+  kind: api
+  licence: Per item
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Digitised geological survey reports, mining journals and gazetteers; licence per item, many are public domain. Search API answered 200."
+xx_wikimedia_commons:
+  title: Wikimedia Commons API (mines categories)
+  publisher: Wikimedia Foundation
+  country: XX
+  url: "https://commons.wikimedia.org/w/api.php"
+  kind: api
+  licence: Per file (CC / public domain)
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Historic photographs and plans of mines; read each file page licence.
+xx_biodiversity_heritage_library:
+  title: Biodiversity Heritage Library API
+  publisher: Smithsonian / BHL
+  country: XX
+  url: "https://www.biodiversitylibrary.org/api3"
+  kind: api
+  licence: Per item
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: Natural-history and some geological expedition volumes.
+xx_hathitrust:
+  title: HathiTrust Digital Library (full view public-domain volumes)
+  publisher: HathiTrust
+  country: XX
+  url: "https://www.hathitrust.org/"
+  kind: html
+  licence: Per volume
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: documents
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: Mining-district reports Catalogue only.
+  link_only: true
+xx_europeana:
+  title: Europeana cultural heritage API
+  publisher: Europeana Foundation
+  country: XX
+  url: "https://www.europeana.eu/en"
+  kind: api
+  licence: Per item
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 403; not retried through the D83 ladder
+  note: Historic mining photographs and maps from European archives; key required.
+xx_hdx_mining:
+  title: Humanitarian Data Exchange mining search
+  publisher: OCHA HDX
+  country: XX
+  url: "https://data.humdata.org/dataset?q=mining"
+  kind: api
+  licence: Per dataset
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: false
+  verify_note: plain request returned HTTP 202; not retried through the D83 ladder
+  note: CKAN API at data.humdata.org/api/3/action; aggregates country mining and artisanal-site datasets.
+xx_ipis_open_data:
+  title: IPIS open data (artisanal mining sites in DR Congo and neighbours)
+  publisher: International Peace Information Service
+  country: XX
+  url: "https://ipisresearch.be/"
+  kind: other
+  licence: unknown
+  redistribute: unclear
+  cadence: irregular
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Mine-site surveys in eastern DRC; specific data URL not found, landing page only."
+xx_acled:
+  title: ACLED conflict events
+  publisher: ACLED
+  country: XX
+  url: "https://acleddata.com/"
+  kind: api
+  licence: "ACLED terms (registration, restricted)"
+  redistribute: no
+  cadence: weekly
+  language: en
+  role: enrichment
+  stream: hazards
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Conflict context for mining areas; terms restrictive, link only."
+  link_only: true
+xx_bgs_world_minerals:
+  title: BGS World Mineral Statistics
+  publisher: British Geological Survey
+  country: XX
+  url: "https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/"
+  kind: html
+  licence: "OGL-v3 (BGS statistics, confirm)"
+  redistribute: unclear
+  cadence: annual
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "Production by country and commodity since 1970; context, not sites."
+xx_usgs_mcs:
+  title: USGS Mineral Commodity Summaries
+  publisher: US Geological Survey
+  country: XX
+  url: "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"
+  kind: html
+  licence: Public domain (US Government work)
+  redistribute: yes
+  cadence: annual
+  language: en
+  role: enrichment
+  stream: history
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Global production context.
+xx_wb_data_catalog:
+  title: World Bank Data Catalog (mining and resources search)
+  publisher: World Bank
+  country: XX
+  url: "https://datacatalog.worldbank.org/"
+  kind: api
+  licence: CC-BY-4.0 default
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Some countries publish cadastre extracts here.
+xx_flexicadastre:
+  title: Spatial Dimension FlexiCadastre portals (African mining cadastres)
+  publisher: Spatial Dimension / national mining ministries
+  country: XX
+  url: "https://portals.flexicadastre.com/"
+  kind: html
+  licence: Per country terms
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: tenure
+  status: planned
+  verified: false
+  verify_note: plain request timed out or got no response (curl 15s)
+  note: Hosts several national online mining cadastres (e.g. DRC). Timed out here; terms per ministry.
+xx_digital_earth_africa:
+  title: Digital Earth Africa (Landsat/Sentinel analysis-ready data)
+  publisher: Digital Earth Africa
+  country: XX
+  url: "https://www.digitalearthafrica.org/"
+  kind: api
+  licence: CC-BY-4.0 (to confirm)
+  redistribute: unclear
+  cadence: continuous
+  language: en
+  role: enrichment
+  stream: imagery
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: Open Data Cube for Africa; STAC at explorer.digitalearth.africa.

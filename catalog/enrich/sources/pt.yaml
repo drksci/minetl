@@ -1,0 +1,36 @@
+# Source catalogue for PT - enrichment sources (status: planned; surveyed 2026-12-21).
+# id = <iso2 lower>_<agency>_<dataset>; EU-wide entries use cc `eu`. Same schema as catalog/sources/au.yaml, minus pipeline fields.
+# verified: true means one plain HEAD/GET succeeded on 2026-12-21; licences marked licence_evidence: inferred were NOT read, only recalled or seen in search snippets.
+# link_only: true entries must not be copied or redistributed; terms forbid or are unread.
+pt_dgt_dados_abertos:
+  title: "DGT open data (LiDAR, CAOP)"
+  publisher: "Direcao-Geral do Territorio"
+  country: PT
+  url: https://www.dgterritorio.gov.pt/dados-abertos
+  kind: other
+  licence: "unknown"
+  redistribute: unclear
+  cadence: irregular
+  language: pt
+  role: enrichment
+  stream: terrain
+  status: planned
+  verified: true
+  verified_on: 2026-12-21
+  note: "National terrain and imagery datasets."
+pt_patrimonio:
+  title: "Patrimonio Cultural (heritage inventory)"
+  publisher: "Direcao-Geral do Patrimonio Cultural"
+  country: PT
+  url: https://www.patrimoniocultural.gov.pt/
+  kind: other
+  licence: "unknown"
+  redistribute: no
+  cadence: irregular
+  language: pt
+  role: enrichment
+  stream: history
+  status: planned
+  verified: false
+  note: "Industrial and mining heritage; link only. Not verified: plain request returned 403; access ladder (D83) not yet tried."
+  link_only: true

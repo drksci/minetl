@@ -1,4 +1,5 @@
 """The app's data files (src/ama/pages.py -> apps/web/public/, docs/SPEC-APP.md section 4)."""
+
 import fnmatch
 import hashlib
 import json
@@ -23,7 +24,11 @@ def two_runs(tmp_path_factory):
 
 
 def _tree(root: pathlib.Path) -> dict[str, str]:
-    return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob("*")) if p.is_file()}
+    return {
+        str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
 
 
 def test_output_is_byte_identical_across_two_runs(two_runs):
@@ -45,7 +50,9 @@ def test_summary_counts_equal_golds(two_runs):
     reg = json.loads((GOLD / "regions.json").read_text())
     ex = json.loads((GOLD / "explore" / "all.json").read_text())
     assert s["sites"] == ex["n"] == index["points"]["all"]["n"] == sum(c["sites"] for c in reg["countries"])
-    assert {r["code"]: (r["name"], r["sites"]) for r in s["regions"]} == {r["code"]: (r["name"], r["sites"]) for r in reg["regions"]}
+    assert {r["code"]: (r["name"], r["sites"]) for r in s["regions"]} == {
+        r["code"]: (r["name"], r["sites"]) for r in reg["regions"]
+    }
     assert [r["sites"] for r in s["regions"]] == sorted((r["sites"] for r in reg["regions"]), reverse=True)
     assert s["sources"] == len(json.loads((GOLD / "sources.json").read_text()))
     assert re.fullmatch(r"[0-9a-f]{12}", s["edition"]) and list(s) == sorted(s)
@@ -100,10 +107,16 @@ def test_explorer_shell_is_site_index_html_element_for_element(two_runs):
     shell = json.loads((two_runs[0] / d["assets"] / "data" / "pages" / "explorer.json").read_text())
     src = (config.ROOT / "site" / "index.html").read_text()
     assert shell["v"] == 1 and shell["title"] and shell["description"] and shell["body"].get("data-route") == "atlas"
-    body = src[src.index(">", src.index("<body")) + 1:src.index("</body>")]
+    body = src[src.index(">", src.index("<body")) + 1 : src.index("</body>")]
     rebuilt = "".join(
-        "<" + e["tag"] + "".join(f' {k}="{v}"' if v else f" {k}" for k, v in e["attrs"].items()) + ">" + e["html"] + f"</{e['tag']}>"
-        for e in shell["elements"])
+        "<"
+        + e["tag"]
+        + "".join(f' {k}="{v}"' if v else f" {k}" for k, v in e["attrs"].items())
+        + ">"
+        + e["html"]
+        + f"</{e['tag']}>"
+        for e in shell["elements"]
+    )
     squash = lambda t: re.sub(r">\s+<", "><", t).strip()
     assert squash(rebuilt) + '<script type="module" src="app.js"></script>' == squash(body)
     # the page itself is the app's prerendered route now; no copy of it is written
@@ -114,28 +127,44 @@ def test_explorer_shell_is_site_index_html_element_for_element(two_runs):
         assert (two_runs[0] / d["assets"] / "explore" / name).read_bytes() == (config.ROOT / "site" / name).read_bytes()
 
 
-@pytest.mark.parametrize("html, why", [
-    ('<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"></head>'
-     '<body><div>x</div><script>alert(1)</script><script type="module" src="app.js"></script></body></html>', "script"),
-    ('<html><head><title>t</title><script src="x.js"></script></head><body><div>x</div></body></html>', "head"),
-    ('<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="more.css"></head>'
-     '<body><div>x</div><script type="module" src="app.js"></script></body></html>', "stylesheets"),
-    ('<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"></head>'
-     '<body>loose text<div>x</div><script type="module" src="app.js"></script></body></html>', "text"),
-])
+@pytest.mark.parametrize(
+    "html, why",
+    [
+        (
+            '<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"></head>'
+            '<body><div>x</div><script>alert(1)</script><script type="module" src="app.js"></script></body></html>',
+            "script",
+        ),
+        ('<html><head><title>t</title><script src="x.js"></script></head><body><div>x</div></body></html>', "head"),
+        (
+            '<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="more.css"></head>'
+            '<body><div>x</div><script type="module" src="app.js"></script></body></html>',
+            "stylesheets",
+        ),
+        (
+            '<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"></head>'
+            '<body>loose text<div>x</div><script type="module" src="app.js"></script></body></html>',
+            "text",
+        ),
+    ],
+)
 def test_explorer_shell_refuses_what_the_route_would_drop(html, why):
     with pytest.raises(ValueError):
         pages.explorer_shell(html)
 
 
 def test_explorer_shell_keeps_nesting_void_elements_and_entities():
-    html = ('<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"></head>'
-            '<body data-x="1"><div class="a" hidden><div><input id="q"><br></div>&amp; <b>x</b></div>\n<p>y</p>'
-            '<script type="module" src="app.js"></script></body></html>')
+    html = (
+        '<html><head><title>t</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="app.css"></head>'
+        '<body data-x="1"><div class="a" hidden><div><input id="q"><br></div>&amp; <b>x</b></div>\n<p>y</p>'
+        '<script type="module" src="app.js"></script></body></html>'
+    )
     s = pages.explorer_shell(html)
     assert s["body"] == {"data-x": "1"}
     assert [(e["tag"], e["attrs"], e["html"]) for e in s["elements"]] == [
-        ("div", {"class": "a", "hidden": ""}, '<div><input id="q"><br></div>&amp; <b>x</b>'), ("p", {}, "y")]
+        ("div", {"class": "a", "hidden": ""}, '<div><input id="q"><br></div>&amp; <b>x</b>'),
+        ("p", {}, "y"),
+    ]
 
 
 def test_map_config_is_maplibre_unless_a_public_token_is_supplied(monkeypatch):
@@ -153,6 +182,7 @@ def test_map_config_is_maplibre_unless_a_public_token_is_supplied(monkeypatch):
 
 
 # ---- the generated pages (docs/SPEC-APP.md section 3a, D80) -------------------------------------------
+
 
 @pytest.fixture(scope="module")
 def atlas():
@@ -172,7 +202,9 @@ def _files(public: pathlib.Path) -> list[pathlib.Path]:
 def test_a_second_run_on_unchanged_data_adds_changes_and_removes_nothing(two_runs):
     public = two_runs[0]
     again = pages.write(public, manifest=public / "manifest.json", dry_run=True)
-    assert again["added"] == again["changed"] == again["removed"] == 0 and again["unchanged"] == again["pages"] > 4_000  # index first pages and the site payload shards (D87)
+    assert (
+        again["added"] == again["changed"] == again["removed"] == 0 and again["unchanged"] == again["pages"] > 4_000
+    )  # index first pages and the site payload shards (D87)
 
 
 def test_a_dry_run_writes_nothing(tmp_path):
@@ -202,8 +234,13 @@ def test_every_site_a_first_page_lists_has_a_page_and_the_app_stays_under_the_fi
     files = _files(two_runs[0])
     shards = list((two_runs[0] / d["assets"] / "data" / "sites").glob("*.json"))
     index = json.loads((two_runs[0] / d["assets"] / "data" / "sites" / "index.json").read_text())
-    assert index["sites"] == len(atlas.published) and len(shards) == len({sitepayload.bucket(f"AMA-{i.upper()}", index["n"]) for i in atlas.published}) + 1
-    assert not [p for p in files if re.search(r"-[a-z2-7]{10}\.html$", p.name) and p.name[-15:-5] in atlas.published], "a site page was written as a file"
+    assert (
+        index["sites"] == len(atlas.published)
+        and len(shards) == len({sitepayload.bucket(f"AMA-{i.upper()}", index["n"]) for i in atlas.published}) + 1
+    )
+    assert not [p for p in files if re.search(r"-[a-z2-7]{10}\.html$", p.name) and p.name[-15:-5] in atlas.published], (
+        "a site page was written as a file"
+    )
     listed = {s["id10"] for lst in atlas._lists.values() for s in atlas.first_page_sites(lst)}
     assert listed <= atlas.published, "a site an index page lists would link into the explorer"
     assert len(files) + len(shards) + 700 < 18_000  # the rest of the app is about 700 files; the plan allows 20,000
@@ -216,7 +253,12 @@ def test_no_internal_link_is_dead(two_runs, atlas):
     for p in _files(public):
         for href in re.findall(r'href="(/dossier-ama[^"#?]*)', p.read_text()):
             name = href.lstrip("/")
-            if name in ("dossier-ama", ) or name.startswith("dossier-ama-assets/") or name in have or f"{name}.html" in have:
+            if (
+                name in ("dossier-ama",)
+                or name.startswith("dossier-ama-assets/")
+                or name in have
+                or f"{name}.html" in have
+            ):
                 continue
             if name[-10:] in atlas.published:  # a site page: the Worker renders it from its payload (D87)
                 continue
@@ -230,7 +272,10 @@ def test_titles_and_descriptions_are_unique_across_every_generated_page(two_runs
     seen: dict[str, str] = {}
     for p in _files(two_runs[0]):
         text = p.read_text()
-        title, desc = (re.search(pat, text).group(1) for pat in (r"<title>(.*?)</title>", r'<meta name="description" content="(.*?)"'))
+        title, desc = (
+            re.search(pat, text).group(1)
+            for pat in (r"<title>(.*?)</title>", r'<meta name="description" content="(.*?)"')
+        )
         for kind, val in (("title", title), ("description", desc)):
             assert (kind, val) not in seen, (kind, val, p.name, seen.get((kind, val)))
             seen[(kind, val)] = p.name
@@ -247,7 +292,9 @@ def test_site_payloads_carry_what_the_spec_lists(atlas):
         assert (p["place"]["lat"], p["place"]["lon"]) == (round(s["lat"], 6), round(s["lon"], 6))
         assert p["sources"] and all(x["name"] and x["licence"] for x in p["sources"])
         assert p.get("noindex", False) == atlas.is_thin(s)
-        lede = next(b for sec in p["sections"] if sec["id"] == "summary" for b in sec["blocks"] if b["t"] == "text")["paras"][0]
+        lede = next(b for sec in p["sections"] if sec["id"] == "summary" for b in sec["blocks"] if b["t"] == "text")[
+            "paras"
+        ][0]
         assert lede.endswith(".") and len(lede) < 700  # two to four sentences; a name may carry full stops of its own
 
 
@@ -267,7 +314,12 @@ def test_the_workings_are_counts_never_positions(atlas):
     for i in with_work:
         sec = next(x for x in sitepayload.payload(atlas, atlas._by_id[i])["sections"] if x["id"] == "workings")
         text = json.dumps(sec)
-        assert sec["title"] == "Recorded workings" and sitepayload.WORKINGS_NOTE in text and '"lat"' not in text and '"lon"' not in text
+        assert (
+            sec["title"] == "Recorded workings"
+            and sitepayload.WORKINGS_NOTE in text
+            and '"lat"' not in text
+            and '"lon"' not in text
+        )
 
 
 def test_thin_pages_are_noindex_and_out_of_the_sitemaps(two_runs, atlas):
@@ -275,8 +327,14 @@ def test_thin_pages_are_noindex_and_out_of_the_sitemaps(two_runs, atlas):
     thin = [i for i in atlas.published if atlas.is_thin(atlas._by_id[i])]
     # Every site has a page since D87 (the 17,000 budget kept thin sites to under a tenth): 13% are thin on 2026-12-14.
     assert thin and len(thin) < len(atlas.published) / 5
-    assert all(sitepayload.payload(atlas, atlas._by_id[i]).get("noindex") is True for i in thin[:: max(1, len(thin) // 100)])
-    listed = {u for f in public.glob("dossier-ama-sitemap-sites-*.xml") for u in re.findall(r"<loc>(.*?)</loc>", f.read_text())}
+    assert all(
+        sitepayload.payload(atlas, atlas._by_id[i]).get("noindex") is True for i in thin[:: max(1, len(thin) // 100)]
+    )
+    listed = {
+        u
+        for f in public.glob("dossier-ama-sitemap-sites-*.xml")
+        for u in re.findall(r"<loc>(.*?)</loc>", f.read_text())
+    }
     assert len(listed) == len(atlas.published) - len(thin)
     assert not [i for i in thin if f"https://drksci.com/dossier-ama-{atlas._by_id[i]['slug']}" in listed]
     for f in public.glob("dossier-ama-sitemap*.xml"):
@@ -329,7 +387,10 @@ def test_title_and_prose_name_the_same_commodity_first(atlas):
         if not s["prim"]:
             continue
         prose = [v.commodity[c]["name"] for c in s["cods"]]
-        differ += prose[0] != v.commodity[s["prim"]]["name"] or v.commodity[s["prim"]]["name"].lower() not in s["title"].lower()
+        differ += (
+            prose[0] != v.commodity[s["prim"]]["name"]
+            or v.commodity[s["prim"]]["name"].lower() not in s["title"].lower()
+        )
     assert differ == 0
     albion = next(s for s in atlas.sites if s["ama_id"] == "AMA-A64E6TW247")
     assert albion["cods"][0] == albion["prim"]
@@ -337,11 +398,14 @@ def test_title_and_prose_name_the_same_commodity_first(atlas):
 
 # ---- drill-down by kind of working and by depth or length (owner, 2026-12-16) ---------------------------------------
 
+
 def test_working_facets_group_working_types_and_their_bands_ascend():
     fv = config.ontology("working_facet")
     types = config.ontology("working_type")["terms"]
     members = [m for t in fv["terms"].values() for m in t["members"]]
-    assert set(members) <= set(types) and len(members) == len(set(members)), "a member is no working type, or is in two facets"
+    assert set(members) <= set(types) and len(members) == len(set(members)), (
+        "a member is no working type, or is in two facets"
+    )
     assert len({t["slug"] for t in fv["terms"].values()}) == len(fv["terms"])
     for key, m in fv["measures"].items():
         assert m["edges"] == sorted(set(m["edges"])) and m["edges"][0] > 0, key
@@ -352,7 +416,14 @@ def test_working_facets_group_working_types_and_their_bands_ascend():
 def test_bands_read_their_edges():
     v = sitepages.Vocab()
     bands = v.measures["depth"]["bands"]
-    assert [b["label"] for b in bands] == ["Under 10 m", "10 to 30 m", "30 to 100 m", "100 to 300 m", "300 m and more", "Not recorded"]
+    assert [b["label"] for b in bands] == [
+        "Under 10 m",
+        "10 to 30 m",
+        "30 to 100 m",
+        "100 to 300 m",
+        "300 m and more",
+        "Not recorded",
+    ]
     assert [b["slug"] for b in bands][-2:] == ["300-m-deep-or-more", "depth-not-recorded"]
     assert [v.facet_band("depth", x) for x in (0, 9.9, 10, 99, 300, None)] == [0, 0, 1, 2, 4, 5]
     assert v.measures["length"]["bands"][-2]["phrase"] == "1,000 m long or more"
@@ -367,7 +438,9 @@ def test_drill_down_lists_are_subsets_counted_and_bounded(atlas):
         base = lists[lst["drill"]["base"]["slug"]]
         f = lst["facet"]
         assert len(lst["sites"]) >= sitepages.MIN_LIST and "/working" not in base["kind"]
-        assert all(f in s["fac"] for s in lst["sites"]) and {id(s) for s in lst["sites"]} <= {id(s) for s in base["sites"]}
+        assert all(f in s["fac"] for s in lst["sites"]) and {id(s) for s in lst["sites"]} <= {
+            id(s) for s in base["sites"]
+        }
         chip = next(t for t in base["drill"]["types"] if t["code"] == f)
         m = lst["drill"]["measure"]
         if lst["band"] is None:
@@ -384,7 +457,10 @@ def test_drill_down_lists_are_subsets_counted_and_bounded(atlas):
             assert (b["slug"] in lists) == (b["n"] >= sitepages.MIN_LIST)
     qld = {t["label"]: t["n"] for t in lists["queensland"]["drill"]["types"]}
     assert {"Shafts", "Adits and tunnels", "Declines and inclines"} <= set(qld) and qld["Shafts"] > 5_000
-    assert lists["shafts-100-to-300-m-deep-in-queensland"]["title_of"] == "Mine sites with shafts 100 to 300 m deep in Queensland"
+    assert (
+        lists["shafts-100-to-300-m-deep-in-queensland"]["title_of"]
+        == "Mine sites with shafts 100 to 300 m deep in Queensland"
+    )
     assert lists["shafts-in-queensland"]["children"][0]["slug"] == "gold-shafts-in-queensland"
 
 
@@ -402,15 +478,31 @@ def test_a_site_is_in_a_facet_by_its_workings_or_its_own_type(atlas):
 
 
 def test_index_pages_render_the_drill_down_as_links(atlas, ctx):
-    pages_ = {p["slug"]: p for _, p in atlas.all_pages() if p["slug"] in ("queensland", "shafts-in-queensland", "shafts-100-to-300-m-deep-in-queensland", "adits-and-tunnels-in-queensland")}
+    pages_ = {
+        p["slug"]: p
+        for _, p in atlas.all_pages()
+        if p["slug"]
+        in (
+            "queensland",
+            "shafts-in-queensland",
+            "shafts-100-to-300-m-deep-in-queensland",
+            "adits-and-tunnels-in-queensland",
+        )
+    }
     html = {k: pagehtml.render_index(ctx, p) for k, p in pages_.items()}
     nav = lambda h: re.search(r'<nav class="drill".*?</nav>', h, re.S).group(0)  # noqa: E731
     q = nav(html["queensland"])
-    assert re.findall(r'aria-current="page">(\w+)', q) == ["All"] and 'href="/dossier-ama-shafts-in-queensland"' in q and "Depth" not in q
+    assert (
+        re.findall(r'aria-current="page">(\w+)', q) == ["All"]
+        and 'href="/dossier-ama-shafts-in-queensland"' in q
+        and "Depth" not in q
+    )
     band = nav(html["shafts-100-to-300-m-deep-in-queensland"])
     assert re.findall(r'aria-current="page">([^<]+?) <', band) == ["Shafts", "100 to 300 m"]
     assert "deepest recorded shaft" in band and 'id="by-depth"' not in html["shafts-in-queensland"]
-    assert 'id="by-depth"' in html["adits-and-tunnels-in-queensland"] and "Length is the site&#x27;s recorded length" in nav(html["adits-and-tunnels-in-queensland"])
+    assert 'id="by-depth"' in html[
+        "adits-and-tunnels-in-queensland"
+    ] and "Length is the site&#x27;s recorded length" in nav(html["adits-and-tunnels-in-queensland"])
     rows = pages_["shafts-100-to-300-m-deep-in-queensland"]["rows"]
     assert rows and all(re.fullmatch(r"depth [\d,.]+ m", r[4]) for r in rows)
     crumbs = [c["name"] for c in pages_["shafts-100-to-300-m-deep-in-queensland"]["crumbs"]]

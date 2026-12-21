@@ -15,6 +15,7 @@ OCR .docx and map-collection resources already come from the API as portal links
 returned unchanged. scripts/qld_file_check.py carries a copy of `portal_link`; a test keeps
 the two identical.
 """
+
 from __future__ import annotations
 
 from urllib.parse import quote, urlsplit

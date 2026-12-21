@@ -1,4 +1,5 @@
 """The explorer's facet file (src/ama/explore.py -> data/gold/explore/, docs/SPEC-UX.md section 9)."""
+
 import json
 from collections import Counter
 
@@ -36,7 +37,12 @@ def test_committed_explore_file_is_current():
     index, ex_index, ex = _load()
     files = [str(GOLD / e["path"]) for e in index["sites"]]
     sites = duckdb.connect().sql(f"SELECT * FROM read_parquet({files!r})").to_arrow_table()
-    fresh = explore.body(sites, explore.region_names(GOLD, index), config.ontology("site_status")["terms"], config.ontology("commodity")["terms"])
+    fresh = explore.body(
+        sites,
+        explore.region_names(GOLD, index),
+        config.ontology("site_status")["terms"],
+        config.ontology("commodity")["terms"],
+    )
     assert fresh == ex, "data/gold/explore is stale: run `python -m ama.explore`"
 
 
@@ -53,10 +59,18 @@ def test_explore_counts_match_gold():
         vals = ex[col]["values"]
         return {vals[k]: v for k, v in Counter(ex[col]["i"]).items()}
 
-    for col, expr in (("status", "status"), ("admin1", "admin1"), ("country", "country"), ("production", "has_production"), ("working_type", "working_type")):
+    for col, expr in (
+        ("status", "status"),
+        ("admin1", "admin1"),
+        ("country", "country"),
+        ("production", "has_production"),
+        ("working_type", "working_type"),
+    ):
         assert file_counts(col) == gold_counts(expr), col
     assert sum(ex["legacy"]) == con.execute("SELECT count(*) FROM g WHERE is_legacy").fetchone()[0]
-    assert Counter(y for y in ex["year"] if y) == {k: v for k, v in gold_counts("discovery_year").items() if k is not None}
+    assert Counter(y for y in ex["year"] if y) == {
+        k: v for k, v in gold_counts("discovery_year").items() if k is not None
+    }
     leg = ex["status"]["legacy"]
     assert all(bool(l) == leg[s] for l, s in zip(ex["legacy"], ex["status"]["i"]))
     raw_counts = gold_counts("unnest(list_distinct(commodity_codes))")
@@ -65,7 +79,7 @@ def test_explore_counts_match_gold():
     assert set(owner) == {k for k in raw_counts if k is not None}
     per_value = Counter(ex["commodity"]["v"])
     for i, v in enumerate(values):
-        if len(v["raw"]) == 1:   # a value that folds several raw codes can count a site once for two codes
+        if len(v["raw"]) == 1:  # a value that folds several raw codes can count a site once for two codes
             assert per_value[i] == raw_counts[v["raw"][0]], v
     (with_any,) = con.execute("SELECT count(*) FROM g WHERE len(commodity_codes) > 0").fetchone()
     assert sum(1 for k in ex["commodity"]["n"] if k) == with_any
@@ -80,7 +94,11 @@ def test_region_names_come_from_gold_regions_file():
     terms = config.ontology("commodity")["terms"]
     for v in ex["commodity"]["values"]:
         if v["category"] != "unmapped":
-            assert v["code"] in terms and v["name"] == terms[v["code"]]["name"] and v["category"] == terms[v["code"]]["category"]
+            assert (
+                v["code"] in terms
+                and v["name"] == terms[v["code"]]["name"]
+                and v["category"] == terms[v["code"]]["category"]
+            )
         else:
             assert v["raw"] == [v["code"]] and v["code"] not in terms
 
@@ -102,23 +120,70 @@ def _sites(rows):
 
 
 def test_explore_deterministic_and_order_independent():
-    base = dict(alt_names=[], working_type=None, coord_accuracy_m=None, description=None, primary_commodity_code=None,
-                anchor_site_uid="x:1", member_count=1, sources=["x"], licences=["L"])
+    base = dict(
+        alt_names=[],
+        working_type=None,
+        coord_accuracy_m=None,
+        description=None,
+        primary_commodity_code=None,
+        anchor_site_uid="x:1",
+        member_count=1,
+        sources=["x"],
+        licences=["L"],
+    )
     rows = [
-        {**base, "ama_id": "AMA-B", "name": "Bee", "status": "CLOSED", "is_legacy": True, "lon": 140.0, "lat": -30.0,
-         "country": "AU", "admin1": "AU-QLD", "discovery_year": 1890, "has_production": True, "commodity_codes": ["AU", "GOLD", "XYZ"]},
-        {**base, "ama_id": "AMA-A", "name": "Ay", "status": "OPERATING", "is_legacy": False, "lon": 141.0, "lat": -31.0,
-         "country": "AU", "admin1": None, "discovery_year": None, "has_production": None, "commodity_codes": []},
-        {**base, "ama_id": "AMA-C", "name": "Sea", "status": "ABANDONED", "is_legacy": True, "lon": 1.0, "lat": 1.0,
-         "country": None, "admin1": None, "discovery_year": None, "has_production": False, "commodity_codes": ["CU"]},
+        {
+            **base,
+            "ama_id": "AMA-B",
+            "name": "Bee",
+            "status": "CLOSED",
+            "is_legacy": True,
+            "lon": 140.0,
+            "lat": -30.0,
+            "country": "AU",
+            "admin1": "AU-QLD",
+            "discovery_year": 1890,
+            "has_production": True,
+            "commodity_codes": ["AU", "GOLD", "XYZ"],
+        },
+        {
+            **base,
+            "ama_id": "AMA-A",
+            "name": "Ay",
+            "status": "OPERATING",
+            "is_legacy": False,
+            "lon": 141.0,
+            "lat": -31.0,
+            "country": "AU",
+            "admin1": None,
+            "discovery_year": None,
+            "has_production": None,
+            "commodity_codes": [],
+        },
+        {
+            **base,
+            "ama_id": "AMA-C",
+            "name": "Sea",
+            "status": "ABANDONED",
+            "is_legacy": True,
+            "lon": 1.0,
+            "lat": 1.0,
+            "country": None,
+            "admin1": None,
+            "discovery_year": None,
+            "has_production": False,
+            "commodity_codes": ["CU"],
+        },
     ]
     terms = {"AU": {"name": "Gold", "category": "precious"}, "CU": {"name": "Copper", "category": "base"}}
     names = {"AU": "Australia", "AU-QLD": "Queensland"}
     a = explore.body(_sites(rows), names, {}, terms)
-    assert json.dumps(a, sort_keys=True) == json.dumps(explore.body(_sites(rows[::-1]), names, {}, terms), sort_keys=True)
+    assert json.dumps(a, sort_keys=True) == json.dumps(
+        explore.body(_sites(rows[::-1]), names, {}, terms), sort_keys=True
+    )
     assert a["n"] == 2 and a["id"] == ["A", "B"] and a["year"] == [0, 1890] and a["legacy"] == [0, 1]
     assert a["admin1"]["values"] == ["AU-QLD", None] and a["admin1"]["names"] == ["Queensland", None]
-    assert [v["code"] for v in a["commodity"]["values"]] == ["AU", "XYZ"]   # CU is only on the overseas site
+    assert [v["code"] for v in a["commodity"]["values"]] == ["AU", "XYZ"]  # CU is only on the overseas site
     assert a["commodity"]["n"] == [0, 2] and a["commodity"]["v"] == [0, 1]
 
 
@@ -129,7 +194,9 @@ def test_committed_labels_file_is_current():
     sites = duckdb.connect().sql(f"SELECT * FROM read_parquet({files!r})").to_arrow_table()
     fresh = explore.labels(sites, explore.workings_summary(GOLD))
     assert ex_index["labels"] == {"path": "explore/labels.json", "n": fresh["n"]}
-    assert fresh == json.loads((GOLD / ex_index["labels"]["path"]).read_text()), "data/gold/explore/labels.json is stale: run `python -m ama.explore`"
+    assert fresh == json.loads((GOLD / ex_index["labels"]["path"]).read_text()), (
+        "data/gold/explore/labels.json is stale: run `python -m ama.explore`"
+    )
 
 
 def test_labels_rows_and_ranks():
@@ -153,18 +220,40 @@ def _tiny(rows: list[tuple]) -> pa.Table:
 
 
 def _ws(ama_id, wt, stated=None, positioned=0, depth=None, presence="PRESENT", realm="UNDERGROUND"):
-    return {"ama_id": ama_id, "working_type": wt, "realm": realm, "stated_presence": presence, "stated_count": stated,
-            "positioned_count": positioned, "positioned_count_nearest": 0, "min_depth_m": depth, "max_depth_m": depth, "remediated_count": 0}
+    return {
+        "ama_id": ama_id,
+        "working_type": wt,
+        "realm": realm,
+        "stated_presence": presence,
+        "stated_count": stated,
+        "positioned_count": positioned,
+        "positioned_count_nearest": 0,
+        "min_depth_m": depth,
+        "max_depth_m": depth,
+        "remediated_count": 0,
+    }
 
 
 def test_labels_rank_and_text_rules():
     """Deep underground workings outrank a deep deposit with nothing to see; a shaft carries the site's depth when none
     of its own is recorded; an absent working is not drawn; a site with nothing to say has no row."""
-    sites = _tiny([("AMA-A", "Deep shaft", "AU", 300.0, None, None), ("AMA-B", "Deep deposit", "AU", 900.0, None, None),
-                   ("AMA-C", "Shallow pits", "AU", None, None, None), ("AMA-D", "Nothing", "AU", None, None, None),
-                   ("AMA-E", "Outside", None, 50.0, None, None)])
-    summary = {"AMA-A": [_ws("AMA-A", "SHAFT", stated=3), _ws("AMA-A", "ADIT", positioned=2), _ws("AMA-A", "DECLINE", presence="ABSENT")],
-               "AMA-C": [_ws("AMA-C", "PIT", stated=4, realm="SURFACE")]}
+    sites = _tiny(
+        [
+            ("AMA-A", "Deep shaft", "AU", 300.0, None, None),
+            ("AMA-B", "Deep deposit", "AU", 900.0, None, None),
+            ("AMA-C", "Shallow pits", "AU", None, None, None),
+            ("AMA-D", "Nothing", "AU", None, None, None),
+            ("AMA-E", "Outside", None, 50.0, None, None),
+        ]
+    )
+    summary = {
+        "AMA-A": [
+            _ws("AMA-A", "SHAFT", stated=3),
+            _ws("AMA-A", "ADIT", positioned=2),
+            _ws("AMA-A", "DECLINE", presence="ABSENT"),
+        ],
+        "AMA-C": [_ws("AMA-C", "PIT", stated=4, realm="SURFACE")],
+    }
     lb = explore.labels(sites, summary)
     kinds = lb["kinds"]
     rows = {lb["i"][k]: (lb["r"][k], lb["w"][k]) for k in range(lb["n"])}

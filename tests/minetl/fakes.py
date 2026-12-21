@@ -1,0 +1,98 @@
+"""Fakes shared by the minetl tests: an ArcGIS layer served from recorded features, no network."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any, cast
+
+from minetl.core.errors import TransientError
+from minetl.core.http import HostStats, HttpResponse, Validators
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "minetl" / "arcgis"
+LAYER_URL = "https://example.test/arcgis/rest/services/Mining/MapServer/12"
+
+
+def recorded_layer() -> dict[str, Any]:
+    return cast("dict[str, Any]", json.loads((FIXTURES / "layer.json").read_text()))
+
+
+def recorded_features() -> list[dict[str, Any]]:
+    """Six features recorded from the live MINOCC layer (attributes and point geometry as served)."""
+    return cast("list[dict[str, Any]]", json.loads((FIXTURES / "features.json").read_text())["features"])
+
+
+class FakeArcgis:
+    """Implements `core.http.HttpClient` for one layer and records every request.
+
+    Knobs: `features` (the rows served), `etag`, `count_override`, `fail_pages` (exceptions raised for the next
+    page requests, in order), `max_per_page` (the server's own limit) and `layer` (the metadata JSON).
+    """
+
+    def __init__(self, features: list[dict[str, Any]] | None = None) -> None:
+        self.features = list(recorded_features() if features is None else features)
+        self.layer = recorded_layer()
+        self.etag: str | None = '"v1"'
+        self.count_override: int | None = None
+        self.fail_pages: list[Exception] = []
+        self.max_per_page = 2000
+        self.calls: list[tuple[str, int, int]] = []  # (kind, offset, size) of every request
+        self.not_modified = 0
+        self._requests = 0
+        self._bytes = 0
+
+    # -- the port ---------------------------------------------------------------------------------------------------
+
+    def get(
+        self,
+        url: str,
+        params: Mapping[str, str | int] | None = None,
+        *,
+        validators: Validators | None = None,
+        retries: int | None = None,
+    ) -> HttpResponse:
+        params = dict(params or {})
+        if url.rstrip("/").endswith("/query"):
+            return self._query(params)
+        self.calls.append(("layer", 0, 0))
+        if validators and validators.etag and validators.etag == self.etag:
+            self.not_modified += 1
+            return HttpResponse(304, {}, b"")
+        headers = {"etag": self.etag} if self.etag else {}
+        return self._reply(self.layer, headers)
+
+    def stats(self) -> Mapping[str, HostStats]:
+        return {"example.test": HostStats(requests=self._requests, bytes=self._bytes)}
+
+    # -- the layer --------------------------------------------------------------------------------------------------
+
+    def _reply(self, payload: object, headers: dict[str, str] | None = None) -> HttpResponse:
+        body = json.dumps(payload).encode()
+        self._requests += 1
+        self._bytes += len(body)
+        return HttpResponse(200, headers or {}, body)
+
+    def _query(self, params: dict[str, str | int]) -> HttpResponse:
+        if params.get("returnCountOnly"):
+            self.calls.append(("count", 0, 0))
+            count = len(self.features) if self.count_override is None else self.count_override
+            return self._reply({"count": count})
+        offset, size = int(params["resultOffset"]), int(params["resultRecordCount"])
+        self.calls.append(("page", offset, size))
+        if self.fail_pages:
+            raise self.fail_pages.pop(0)
+        size = min(size, self.max_per_page)
+        rows = self.features[offset : offset + size]
+        page: dict[str, Any] = {"features": rows}
+        if offset + size < len(self.features):
+            page["exceededTransferLimit"] = True
+        return self._reply(page)
+
+    @property
+    def page_calls(self) -> list[tuple[int, int]]:
+        return [(o, s) for kind, o, s in self.calls if kind == "page"]
+
+
+def transient(message: str = "HTTP 503") -> TransientError:
+    return TransientError(message)

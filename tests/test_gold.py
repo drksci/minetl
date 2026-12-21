@@ -2,6 +2,7 @@
 
 Each scenario sits at its own longitude, tens of kilometres from the others, so the only
 candidate pairs are the ones the scenario intends."""
+
 import math
 
 import duckdb
@@ -116,11 +117,26 @@ def silver_table() -> pa.Table:
         row = dict.fromkeys(schema.SILVER.names)
         src = SOURCES[sid]
         row.update(
-            site_uid=f"{sid}:{nid}", source_id=sid, native_id=nid, name=name, alt_names=[], status=status,
-            status_raw=status.lower(), commodity_codes=codes or [], primary_commodity_code=(codes or [None])[0],
-            lon=lon, lat=lat, coord_crs_src="EPSG:4326", coord_accuracy_m=10.0 if sid == "xx_nat_fed" else None,
-            discovery_year=1900 if sid == "xx_nat_fed" else 1890, has_production=sid == "xx_nat_fed",
-            country=src["country"], admin1=src["admin1"], licence=src["licence"], source_rows=1, row_hash="0" * 16,
+            site_uid=f"{sid}:{nid}",
+            source_id=sid,
+            native_id=nid,
+            name=name,
+            alt_names=[],
+            status=status,
+            status_raw=status.lower(),
+            commodity_codes=codes or [],
+            primary_commodity_code=(codes or [None])[0],
+            lon=lon,
+            lat=lat,
+            coord_crs_src="EPSG:4326",
+            coord_accuracy_m=10.0 if sid == "xx_nat_fed" else None,
+            discovery_year=1900 if sid == "xx_nat_fed" else 1890,
+            has_production=sid == "xx_nat_fed",
+            country=src["country"],
+            admin1=src["admin1"],
+            licence=src["licence"],
+            source_rows=1,
+            row_hash="0" * 16,
         )
         for k in cols:
             cols[k].append(row[k])
@@ -135,17 +151,30 @@ def fixture(tmp_path, monkeypatch):
     bronze.mkdir(parents=True)
     (silver / "all.parquet").write_bytes(transform.to_parquet(silver_table()))
     fed = [r for r in ROWS if r[0] == "xx_nat_fed"]
-    pq.write_table(pa.table({
-        "_source_id": ["xx_nat_fed"] * len(fed), "_native_id": [r[1] for r in fed],
-        "state_ref": ["A1" if r[1] == "N1" else None for r in fed],
-    }), bronze / "bucket-00.parquet")
+    pq.write_table(
+        pa.table(
+            {
+                "_source_id": ["xx_nat_fed"] * len(fed),
+                "_native_id": [r[1] for r in fed],
+                "state_ref": ["A1" if r[1] == "N1" else None for r in fed],
+            }
+        ),
+        bronze / "bucket-00.parquet",
+    )
     mappings = tmp_path / "catalog" / "mappings"
     mappings.mkdir(parents=True)
-    (mappings / "xx_nat_fed.yaml").write_text(yaml.safe_dump(
-        {"source_id": "xx_nat_fed", "fields": {}, "xref": [{"from": "state_ref", "source": "xx_a_state"}]}))
-    (tmp_path / "catalog" / "countries.yaml").write_text(yaml.safe_dump(
-        {"XX": {"name": "Xland", "admin1": {"XX-A": "Region A", "XX-B": "Region B"}}}))
-    for d in ("ontology", "model"):  # the registry and vocabularies are the real ones; only sources and data are made up
+    (mappings / "xx_nat_fed.yaml").write_text(
+        yaml.safe_dump(
+            {"source_id": "xx_nat_fed", "fields": {}, "xref": [{"from": "state_ref", "source": "xx_a_state"}]}
+        )
+    )
+    (tmp_path / "catalog" / "countries.yaml").write_text(
+        yaml.safe_dump({"XX": {"name": "Xland", "admin1": {"XX-A": "Region A", "XX-B": "Region B"}}})
+    )
+    for d in (
+        "ontology",
+        "model",
+    ):  # the registry and vocabularies are the real ones; only sources and data are made up
         (tmp_path / "catalog" / d).symlink_to(config.CATALOG / d)
     monkeypatch.setattr(config, "CATALOG", tmp_path / "catalog")
     monkeypatch.setattr(config, "DATA", tmp_path / "data")
@@ -237,7 +266,10 @@ def test_reported_region_places_a_national_anchor_without_changing_matching(fixt
     con.execute("UPDATE silver SET admin1_reported = 'XX-B' WHERE site_uid IN ('xx_nat_low:Z1', 'xx_nat_fed:N14')")
     sites2, members2 = gold.survive(con)
     assert members2.equals(members)  # the resolver never reads admin1_reported
-    assert (site(sites2, members2, "xx_b_state:B9")["admin1"], site(sites2, members2, "xx_nat_fed:N14")["admin1"]) == ("XX-B", "XX-B")
+    assert (site(sites2, members2, "xx_b_state:B9")["admin1"], site(sites2, members2, "xx_nat_fed:N14")["admin1"]) == (
+        "XX-B",
+        "XX-B",
+    )
     # A regional anchor keeps its own region whatever a member reports.
     con.execute("UPDATE silver SET admin1_reported = 'XX-B' WHERE site_uid = 'xx_a_state:A7'")
     assert site(gold.survive(con)[0], members, "xx_a_state:A7")["admin1"] == "XX-A"
@@ -246,7 +278,11 @@ def test_reported_region_places_a_national_anchor_without_changing_matching(fixt
 def test_regional_row_joins_a_regional_anchor_of_the_same_region_only():
     # (site_uid, source, priority, admin1)
     nodes = [("a:1", "a", 10, "XX-A"), ("c:1", "c", 30, "XX-A"), ("b:1", "b", 20, "XX-B"), ("n:1", "n", 90, None)]
-    edges = [("a:1", "c:1", "name_geo", 0.99, 5.0), ("c:1", "b:1", "name_geo", 0.98, 5.0), ("a:1", "n:1", "name_geo", 0.97, 5.0)]
+    edges = [
+        ("a:1", "c:1", "name_geo", 0.99, 5.0),
+        ("c:1", "b:1", "name_geo", 0.98, 5.0),
+        ("a:1", "n:1", "name_geo", 0.97, 5.0),
+    ]
     root, accepted, refused = gold.cluster(nodes, edges, [])
     assert root["a:1"] == root["c:1"] == root["n:1"] and root["b:1"] != root["a:1"]
     assert [(r[0], r[1], r[-1]) for r in refused] == [("c:1", "b:1", "cross_region")]
@@ -257,7 +293,9 @@ def test_attach_only_row_joins_one_site_and_never_bridges(fixture):
     s = site_of(members)
     assert s["xx_a_sib:S24"] == s["xx_a_state:A24"]
     assert s["xx_nat_fed:N24"] != s["xx_a_state:A24"]  # the singleton is not pulled in
-    assert member(members, "xx_nat_fed:N24")["match_rule"] == "self" and s["xx_nat_fed:N24"] == gold.ama_id("xx_nat_fed:N24")
+    assert member(members, "xx_nat_fed:N24")["match_rule"] == "self" and s["xx_nat_fed:N24"] == gold.ama_id(
+        "xx_nat_fed:N24"
+    )
     assert site(sites, members, "xx_a_state:A24")["member_count"] == 2
     # Both of its edges were real; the one it did not take is not an accepted edge.
     assert con.execute("SELECT count(*) FROM edges WHERE 'xx_a_sib:S24' IN (a, b)").fetchone()[0] == 2
@@ -269,9 +307,13 @@ def test_attach_only_row_keeps_the_guards(fixture):
     con, _, members = fixture
     s = site_of(members)
     assert s["xx_a_sib:S25"] != s["xx_b_state:B25"]
-    assert ("xx_a_sib:S25", "xx_b_state:B25", "cross_region") in con.execute("SELECT a, b, reason FROM refused").fetchall()
+    assert ("xx_a_sib:S25", "xx_b_state:B25", "cross_region") in con.execute(
+        "SELECT a, b, reason FROM refused"
+    ).fetchall()
     assert len({s["xx_a_sib:S26"], s["xx_a_sib:S26B"]}) == 2 and s["xx_a_sib:S26"] == s["xx_a_state:A26"]
-    assert ("xx_a_sib:S26B", "xx_a_state:A26", "same_source") in con.execute("SELECT a, b, reason FROM refused").fetchall()
+    assert ("xx_a_sib:S26B", "xx_a_state:A26", "same_source") in con.execute(
+        "SELECT a, b, reason FROM refused"
+    ).fetchall()
 
 
 def test_weaker_name_needs_shared_commodity_only_when_both_have_codes(fixture):
@@ -289,7 +331,9 @@ def test_different_regions_never_merge_automatically(fixture):
     con, _, members = fixture
     s = site_of(members)
     assert s["xx_a_state:A16"] != s["xx_b_state:B16"]
-    assert con.execute("SELECT rule, reason FROM refused WHERE a = 'xx_a_state:A16'").fetchall() == [("name_geo", "cross_region")]
+    assert con.execute("SELECT rule, reason FROM refused WHERE a = 'xx_a_state:A16'").fetchall() == [
+        ("name_geo", "cross_region")
+    ]
     # A pin still joins two regions (scenario 4: A4 in XX-A, B4 in XX-B).
     assert s["xx_a_state:A4"] == s["xx_b_state:B4"]
 
@@ -302,11 +346,15 @@ def test_name_exact(fixture):
     assert (m["match_rule"], m["match_score"]) == ("name_exact", 1.0)
     # Ambiguous on the regional side: no edge to either row.
     assert len({s["xx_nat_fed:N18"], s["xx_a_state:A18"], s["xx_a_state:A18B"]}) == 3
-    assert con.execute("SELECT count(*) FROM exact WHERE nat_uid = 'xx_nat_fed:N18' AND unique_side").fetchall() == [(0,)]
+    assert con.execute("SELECT count(*) FROM exact WHERE nat_uid = 'xx_nat_fed:N18' AND unique_side").fetchall() == [
+        (0,)
+    ]
     # Too short.
     assert s["xx_nat_fed:N19"] != s["xx_a_state:A19"]
     # Two regional rows are never a name_exact pair.
-    assert con.execute("SELECT count(*) FROM edges WHERE rule = 'name_exact' AND a = 'xx_a_state:A16'").fetchall() == [(0,)]
+    assert con.execute("SELECT count(*) FROM edges WHERE rule = 'name_exact' AND a = 'xx_a_state:A16'").fetchall() == [
+        (0,)
+    ]
 
 
 def test_qualifier_guard(fixture):
@@ -342,7 +390,11 @@ def test_output_contract(fixture, tmp_path):
     ).fetchone()
     assert (dup, anchors) == (0, 0)
     index = gold.write(sites, members, tmp_path / "gold")
-    assert [e["path"] for e in index["sites"]] == ["sites/XX/XX-A.parquet", "sites/XX/XX-B.parquet", "sites/XX/_.parquet"]
+    assert [e["path"] for e in index["sites"]] == [
+        "sites/XX/XX-A.parquet",
+        "sites/XX/XX-B.parquet",
+        "sites/XX/_.parquet",
+    ]
     assert sum(e["rows"] for e in index["sites"]) == sites.num_rows
 
 
@@ -403,7 +455,11 @@ def test_attach_only_sources_change_nothing_else(tmp_path):
     the layer retired no id and moved no member."""
     sources = config.sources()
     attach = sorted(sid for sid, s in sources.items() if s.get("attach_only"))
-    assert attach == ["au_qld_coal", "au_qld_minocc_db", "au_vic_mineralp"]  # the Victorian sibling layer (D73); the QLD coal and 2017-only sites (SPEC-MODEL M4)
+    assert attach == [
+        "au_qld_coal",
+        "au_qld_minocc_db",
+        "au_vic_mineralp",
+    ]  # the Victorian sibling layer (D73); the QLD coal and 2017-only sites (SPEC-MODEL M4)
     for sid in sources:
         if sid not in attach:
             (tmp_path / sid).symlink_to(config.DATA / "silver" / sid, target_is_directory=True)

@@ -1,4 +1,5 @@
 """Relationship discovery: measured under normalisations, declared and counted both ways."""
+
 from __future__ import annotations
 
 import json
@@ -34,7 +35,13 @@ def test_direct_match_with_counts_on_both_sides(tmp_path):
     works = [rec(str(i), {"SITE_CODE": f"S{(i % 45) + 1:05d}", "KIND": "shaft"}) for i in range(1, 201)]
     works += [rec("900", {"SITE_CODE": "S99999", "KIND": "adit"})]  # a child key with no parent
     _, rel = build(tmp_path, {"sites": sites(), "workings": works})
-    (m,) = [m for m in rel["measured"] if m["child"]["table"] == "workings" and m["parent"]["table"] == "sites" and m["parent"]["column"] == "SITE_CODE"]
+    (m,) = [
+        m
+        for m in rel["measured"]
+        if m["child"]["table"] == "workings"
+        and m["parent"]["table"] == "sites"
+        and m["parent"]["column"] == "SITE_CODE"
+    ]
     assert m["normalisation"] == "exact" and m["cardinality"] == "1:n" and m["name_similar"]
     assert m["child_distinct"] == 46 and m["matched_distinct"] == 45 and m["unmatched_child_distinct"] == 1
     assert m["unmatched_child_rows"] == 1 and m["unmatched_parent_distinct"] == 15  # 60 sites, 45 referenced
@@ -45,7 +52,9 @@ def test_direct_match_with_counts_on_both_sides(tmp_path):
 def test_relationship_found_only_under_a_normalisation(tmp_path):
     # the child stores "http://data.example.org/site/00012"; the parent key is the integer-looking code "12"
     parents = [rec(str(i), {"CODE": str(i), "NAME": f"m{i}"}) for i in range(1, 61)]
-    children = [rec(str(i), {"SITE_URI": f"http://data.example.org/site/{(i % 50) + 1:05d}", "X": i}) for i in range(1, 121)]
+    children = [
+        rec(str(i), {"SITE_URI": f"http://data.example.org/site/{(i % 50) + 1:05d}", "X": i}) for i in range(1, 121)
+    ]
     _, rel = build(tmp_path, {"sites": parents, "rep": children})
     hits = [m for m in rel["measured"] if m["child"]["column"] == "SITE_URI" and m["parent"]["column"] == "CODE"]
     assert len(hits) == 1 and hits[0]["normalisation"] == "uri_last" and hits[0]["match_rate"] == 1.0
@@ -77,11 +86,21 @@ def test_many_to_many_link_between_repeating_columns(tmp_path):
 
 def test_declared_relationships_are_measured_and_kept(tmp_path):
     works = [rec(str(i), {"SITE_CODE": f"S{(i % 45) + 1:05d}"}) for i in range(1, 101)]
-    rels = [{"name": "site_workings", "origin": "sites.SITE_CODE", "destination": "workings.SITE_CODE", "cardinality": "1:n"},
-            {"name": "composite", "origin": "sites.A+B", "destination": "workings.A+B"}]
+    rels = [
+        {
+            "name": "site_workings",
+            "origin": "sites.SITE_CODE",
+            "destination": "workings.SITE_CODE",
+            "cardinality": "1:n",
+        },
+        {"name": "composite", "origin": "sites.A+B", "destination": "workings.A+B"},
+    ]
     _, rel = build(tmp_path, {"sites": sites(), "workings": works}, extra={"relationships": rels})
     d = {r["name"]: r for r in rel["declared"]}
-    assert d["site_workings"]["measured"]["matched_distinct"] == 45 and d["site_workings"]["measured"]["cardinality"] == "1:n"
+    assert (
+        d["site_workings"]["measured"]["matched_distinct"] == 45
+        and d["site_workings"]["measured"]["cardinality"] == "1:n"
+    )
     assert d["composite"]["measured"] is None and "composite" in d["composite"]["note"]
 
 
@@ -101,7 +120,10 @@ def test_a_committed_stage_manifest_whose_files_are_not_here_is_recorded_not_fat
     ctx = make_ctx(tmp_path)
     h = put_service(ctx, "p", "sites", sites())
     write_manifest(ctx, "p", {"sites": table_entry([h], 60)})
-    absent = {"product": "other", "tables": {"t": {"dir": "t", "files": [{"name": "part-0000.parquet"}], "rows": 5, "columns": []}}}
+    absent = {
+        "product": "other",
+        "tables": {"t": {"dir": "t", "files": [{"name": "part-0000.parquet"}], "rows": 5, "columns": []}},
+    }
     (ctx.out_dir("stage") / "other.json").parent.mkdir(parents=True, exist_ok=True)
     (ctx.out_dir("stage") / "other.json").write_text(json.dumps(absent))
     app.run(ctx, products=["p"], db_path=tmp_path / "db")

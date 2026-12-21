@@ -4,6 +4,7 @@ Pure functions only: no I/O, no pipeline state. Every function is a function of 
 mapping's ``harmonise:`` block and the parsed vocabularies, so harmonisation cannot move matching,
 ids or members. Ported from ``docs/ontology-proposed/reference.py``.
 """
+
 from __future__ import annotations
 
 import re
