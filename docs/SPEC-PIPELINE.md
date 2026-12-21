@@ -7,7 +7,7 @@ what it replaces. Until the tasks of section 15 merge, those documents describe 
 The owner answered the open questions on 2026-12-21, in two rounds; the answers are D105 to D115 and
 are folded in below (section 17 lists them). None is open. An independent review of the pull
 request was answered the same day (D116 to D122); section 20 lists each finding and what changed.
-Decisions are D91 to D136 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
+Decisions are D91 to D138 in [DECISIONS.md](DECISIONS.md); delivery is in slices, one source at a time (section 15.1), drawing on the tasks PP, NM, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -1519,6 +1519,112 @@ Governor Norman's adits, portals and declines from documents. The test report (1
 exemplar: the funnel's choice at each stage with the indicators behind it, each routine's yield,
 level reached, cost, candidates, facts, and what each stream produced.
 
+### 11.16 Modelling products, downstream of the streams (D137, D138)
+
+The owner: "there was also a 3d / feature modelling stream too, i.e. orebody, paleogeology (where it
+might have been and eroded), strike, depth, length, as well as 3d reconstruction (low poly /
+wireframe of surface, regolith (wireframe see-through) and shaft / adit / decline features etc.)
+inferred from plans or whatever provenance can be used … also streams / weather / etc. -- a bunch of
+that was already discussed and covered in docs". It is, and nothing here redesigns it:
+[SPEC-3D.md](SPEC-3D.md) (the per-site model and its ladder L0 to L4), [SPEC-ANALYSIS.md](SPEC-ANALYSIS.md)
+(terrain, hydrology and imagery products), [SPEC-WATER.md](SPEC-WATER.md) (weather and event-driven
+runoff), [SPEC-PROSPECTING.md](SPEC-PROSPECTING.md) (the hydrology engine, scoring, lode geometry)
+and `docs/research/3d-modelling.md`. This section places them in the pipeline: they are **modelling
+products**, a fourth layer that reads the streams and the registry and writes nothing back into
+them.
+
+```
+ registry + features      streams (11.14)             public geodata              MODELLING PRODUCTS
+ depth, length,           workings and plans          regolith depth grid         3D site model, L0 to L4 (SPEC-3D)
+ strike, dip, type   +    geology                 +   geological maps,        ->  paleo-surface / eroded extent
+ linked workings          production                  structures, drillholes,     terrain, hydrology (SPEC-ANALYSIS)
+ LiDAR native DEMs        tenure, hazards             geophysics, weather         water conditions (SPEC-WATER)
+ (11.9)                                                                           prospecting (SPEC-PROSPECTING)
+```
+
+**What each product consumes.**
+
+| Product (specification) | From the registry and features | From streams | From public geodata |
+|---|---|---|---|
+| L0 surface (SPEC-3D) | site position and window | n/a | the native LiDAR windows of 11.9; the national DEM as a marked fallback |
+| L1 disturbance and visible features (SPEC-3D) | linked features with type, depth, length, direction (13.6); stage-2 indicators (11.15) | photographs and imagery | imagery, LiDAR derivatives |
+| L2 regolith base and thickness (SPEC-3D) | n/a | geology: logged regolith depths where a document gives them | the national depth-of-regolith grid as a prior |
+| L3 orebody surfaces (SPEC-3D) | strike, dip, depth and length where a source records them | geology: host units, strike and dip, orebody descriptions, assays; production: tonnes and grades as a check on volume | geological maps, mapped structures, drillhole collars, surveys and intercepts, geophysics |
+| L4 workings (SPEC-3D) | shafts, adits, portals, declines with recorded depths and extents | workings and plans: features with depths and azimuths, levels, stopes; georeferenced figures | n/a |
+| Lode plane and outcrop trace (SPEC-PROSPECTING 7) | strike and dip with each source's convention | geology | the L0 surface |
+| Paleo-surface and eroded extent (new, D138) | depth extents | geology: strike, dip, plunge, orebody descriptions | the L2 regolith base as an erosion surface; the L0 surface |
+| Terrain statistics, hydrology (SPEC-ANALYSIS) | site position | n/a | DEMs, the hydrography network; per 1-degree tile, not per site |
+| Water conditions (SPEC-WATER) | site position, tier | hazards and remediation | SILO and the other weather sources; event-driven |
+| Prospecting scores (SPEC-PROSPECTING) | commodity, deposit type | geology, production | the hydrology engine's outputs; access and hazard layers |
+
+Public geodata that has no catalogue entry yet (the national regolith depth grid, geological maps and
+structures, drillhole databases, geophysics grids) is added as registered resources (D46) and, where
+it is discovered per site, as R0 routines in `catalog/enrich/routines.yaml` (11.11). That is task MD1.
+
+**Procedural first** (D134 applied to modelling). What is pure geometry from published values is a
+deterministic product with value-model provenance `derived`, built for every site that has the
+inputs:
+
+| Deterministic, `derived` | Later, `inferred`, with a person where SPEC-3D requires one |
+|---|---|
+| surface mesh, low-poly, from the native DEM | orebody surfaces interpolated from drillholes and orientations (L3) |
+| shaft as a vertical cylinder from collar and recorded depth | plan georeferencing with ground control points, and vectorising workings from plans (L4) |
+| adit or decline as a line from portal, direction, inclination where stated, and length | the paleo-surface and eroded extent |
+| regolith base as a surface from the national grid | anything read by a model from text or figures |
+| lode plane from recorded strike and dip, and its outcrop trace on the surface | |
+
+Two vocabularies sit side by side and neither replaces the other: SPEC-3D's element class
+(`DOCUMENTED`, `MEASURED`, `INFERRED`), which says how good the geometry is, and the value model's
+provenance (`source`, `derived`, `inferred`) with its confidence (D77), which says how the value was
+produced. A shaft cylinder drawn from a register's depth is `derived` and `MEASURED`; the regolith
+base from the national grid is `derived` and, as SPEC-3D already says, `INFERRED`, because the grid is
+coarse. Every element keeps the ids of the features, parts and grids it was built from.
+
+**Paleo-surface and eroded extent (D138).** An addition to SPEC-3D's ladder, made here by pointer:
+where the orebody or the mined zone plausibly extended before erosion. It projects the lode or
+orebody geometry (strike, dip, plunge, depth extents) up-dip above the present surface to a
+reconstructed earlier surface, taken from the regolith base and the regional erosion surface where
+one is mapped. It is always `inferred` and `INFERRED`, is published with an uncertainty envelope and
+the assumptions behind it, is drawn in the wireframe as a distinct, see-through element, and is never
+shown without that marking. It needs L2 and at least a lode plane, so it follows them.
+
+**Storage and names.** The naming rule (6.1) gives modelling no repository of its own: models are
+analysis outputs keyed to sites and go in `drksci/ama-derived`. SPEC-3D's assets keep their names:
+`model/<ama_id>/manifest.json`, `elements.parquet`, `surfaces.parquet`, `solids.parquet`, the control
+points, and the delivery `*.glb` under `files/`. SPEC-3D's "git" and "object storage" in its storage
+table both become that repository (D94). Should the meshes outgrow it, `drksci/ama-models` is the name
+the rule gives. Every row and asset carries the stamps of SPEC-VERSIONING (`analysis_id`,
+`inputs_id`). The site dossier gains a model section: a rendered preview, the see-through wireframe
+(surface, regolith base, workings, and orebody and paleo-extent where they exist), the levels reached,
+and each element's provenance. SPEC-ANALYSIS, SPEC-WATER and SPEC-PROSPECTING tables go to
+`ama-derived` at their own grain, as 11.3 says.
+
+**Triggers.** Stage 3 of the funnel (11.15) sets a modelling target as well as a research target:
+`modelling_target` and `modelling_level` are published beside the enrichment fields, and
+`catalog/enrich/targets.yaml` holds the rule. The starting rule: L0 and L1 for every site with linked
+workings and a DEM; L2 as a prior wherever the grid covers; L3, L4 and the paleo-extent by
+`enrichment_target`, since they need what R2 and R3 and the streams bring. Each level is a memoised
+component per site, keyed on the versions of its inputs, as SPEC-3D section 3 already requires.
+
+**Schedules of the other products.** They are products with their own rhythm, not steps of
+enrichment, and after D121 they run as Jobs and not as Actions on the home runner:
+
+| Product | Rhythm | Job |
+|---|---|---|
+| terrain statistics and hydrology (SPEC-ANALYSIS) | after an ingestion edition that changes site positions; per tile | a step of `ama-enrich`, or `ama-analyse` if its time needs it |
+| water conditions (SPEC-WATER 6) | daily after the weather file updates, weekly summary; event-driven, tier 1 always, lower tiers within a budget | `ama-water`, scheduled daily; CPU, no model |
+| prospecting (SPEC-PROSPECTING) | when its inputs or parameters change | a step of `ama-analyse` |
+| 3D models | when a site's inputs change, by the funnel's target | a step of `ama-enrich` |
+
+SPEC-WATER's "there are no on-demand runs" stands for the public; the owner's `ops` requests of 11.15
+are not a public endpoint.
+
+**Acceptance.** SPEC-3D's fixture, Burra, stays the test of L3 and L4. The Irvinebank set is the
+acceptance of what is procedural: for Vulcan (the lead gives its recorded extent as 453 m), the
+Governor Norman group and Great Southern with its portals, a wireframe with the surface from native
+LiDAR, the regolith base, and every working that has a depth, a length or a direction, each element
+with its provenance; shown in the test report (13.9).
+
 ## 12. Classification
 
 ### 12.1 The rule
@@ -2076,6 +2182,7 @@ before then. IM1 follows ES2 and takes Vulcan's selection first.
 | TS1 | The Irvinebank test, the report page, `status/testsets/` | S1.5; extended each slice | the report published for every edition | drop the check |
 | EN10 | Workings from documents and plans, as features with evidence | EN3, EN4, GR1 | Governor Norman's adits, portals and declines present with evidence ids, or the report says what was read and not found | switch it off |
 | VF1 | Derived values: the new rules, `pint` parsing, fill-rate report | S1.4, then extended each slice | every rule tested and versioned; fill rates published; no `source` value overwritten | switch a rule off in `derivations.yaml` |
+| MD1 to MD8 | Modelling products downstream of the streams (11.16; 15.3) | ST1, the geology stream, IM1 | a wireframe with surface, regolith base and workings for each Irvinebank site | each writes only its own assets |
 | EN9 | Inferred values for `inferable` attributes, under the monthly cap | EN3, EN6, VF1 | calibrated on a labelled sample; `__inferred` columns only; Vulcan's four attributes filled or `unknown` | switch it off |
 | ES3 | Vocabularies accepted by the automated checks and published | ON1 | `ontology` config lists them | move the files back |
 | EX1, EN1, DS1 to DS4, SC1, TR1 to TR3, ST1 to ST9, EN8, EN9 | Enrichment, re-cut by layer (15.3); the briefs EN2 to EN7 and EN10 stand as detail inside them | the last ingestion slice | the acceptance of 13.4 and 11.15 on the exemplar set | each writes only its own tables |
@@ -2112,6 +2219,15 @@ the task named beside it.
 | 13 | DS4 | R3, deep research, on demand and for the highest targets | new | a cited brief for each of the three Irvinebank sites, with cost |
 | 14 | EN9 | Inferred values from stream facts and research facts | EN9 | Vulcan's four attributes filled or `unknown` |
 | 15 | EN8 | Site and group dossiers, cards, site page | EN8 | the acceptance of 13.4 and 11.15 on the exemplar set |
+| 16 | MD1 | Public geodata as registered resources and R0 routines: national regolith depth grid, geological maps and structures, drillholes, geophysics | SPEC-3D 2, D46 | coverage of each over the exemplars |
+| 17 | MD2 | L0 surface mesh, low-poly, from the native LiDAR windows | SPEC-3D, IM1 | the three Irvinebank surfaces |
+| 18 | MD3 | L1 and procedural workings: shaft cylinders, adit and decline lines, from features and the workings stream | SPEC-3D, RD1, ST1 | Vulcan's shafts and Great Southern's portals as elements with provenance |
+| 19 | MD4 | L2 regolith base from the national grid, as a marked prior | SPEC-3D, MD1 | the base under each Irvinebank site |
+| 20 | MD5 | Assembly: manifest, tables, GLB, the see-through wireframe in the dossier and the viewer; `modelling_target` in the funnel | SPEC-3D 3 and 6, SC1 | the Irvinebank acceptance of 11.16 |
+| 21 | MD6 | Lode plane and outcrop trace; orebody surfaces (L3) where drillholes and orientations exist | SPEC-PROSPECTING 7, SPEC-3D, the geology stream | Burra for L3; a lode plane wherever strike and dip are recorded |
+| 22 | MD7 | Paleo-surface and eroded extent, with uncertainty | D138 | one exemplar with strike, dip and a regolith base |
+| 23 | MD8 | L4 from plans: control points, vectorising, a person in the loop | SPEC-3D 3 and 4, ST1 | Burra, partial; one Irvinebank plan if one is found |
+| 24 | AN1 | SPEC-ANALYSIS, SPEC-WATER and SPEC-PROSPECTING products as scheduled Jobs writing to `ama-derived` | T9, P1 to P4, the water tasks | each on its own schedule, with cost in COSTS.md |
 | gate | GT1, GT2 | Widening: exemplars to all Queensland sites; Queensland to other states | new | the measurements of `catalog/enrich/gates.yaml`, in a pull request |
 
 R0 harvesting and linking (DS1.x) run for every Queensland site from the start, since they are cheap

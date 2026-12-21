@@ -768,6 +768,15 @@ tasks named in the "uses" column; where they differ from this table, the table g
 | DS4 | R3 deep research | new | DS3, SC1 | Opus high designs; lead reviews budget and the first briefs |
 | EN9 | Inferred values | EN9 | ST1 to ST4, VF1 | as its brief |
 | EN8 | Site and group dossiers, cards, page | EN8 | the streams | as its brief |
+| MD1 | Public geodata as resources and R0 routines (regolith grid, geology, structures, drillholes, geophysics) | SPEC-3D, D46 | EN1 | Sonnet medium; lead reads licences |
+| MD2 | L0 surface mesh from native LiDAR | SPEC-3D, T10 | IM1 | Sonnet medium |
+| MD3 | L1 and procedural workings geometry | SPEC-3D, T10 | RD1, ST1 | Opus high designs; Sonnet medium builds |
+| MD4 | L2 regolith base, a marked prior | SPEC-3D | MD1 | Sonnet medium |
+| MD5 | Assembly, wireframe in dossier and viewer, `modelling_target` | SPEC-3D | MD2 to MD4, SC1 | Opus high designs the view; Sonnet medium builds |
+| MD6 | Lode plane, outcrop trace, orebody (L3) | SPEC-PROSPECTING 7, SPEC-3D | the geology stream, MD1 | Opus; lead reviews modelling decisions |
+| MD7 | Paleo-surface and eroded extent (D138) | new | MD4, MD6 | Opus; lead reviews |
+| MD8 | L4 from plans, a person in the loop | SPEC-3D 3 and 4 | ST1 | Opus; lead reviews |
+| AN1 | Analysis, water and prospecting products as scheduled Jobs | T9, P1 to P4 | PP8 | Sonnet medium |
 | GT1, GT2 | Gates: exemplars to Queensland; Queensland to other states | new | the measurements | lead |
 
 **EX1.** Read SPEC-PIPELINE section 11.12, D131, D134. No pipeline code. Adopt `docs/research/qld-exemplars.yaml`
@@ -812,6 +821,23 @@ level, prompt version and inputs hash; every fact with a citation; a research br
 its citations; cost recorded per run. DS4's caps are a maximum per site and per month, conservative by
 default, raised only by the owner. Done when the three Irvinebank sites have an R3 brief on demand, the
 report shows level, cost, candidates and facts, and a repeat request with unchanged inputs costs nothing.
+
+**MD1 to MD8, modelling.** Read SPEC-PIPELINE section 11.16, D137, D138, SPEC-3D in full, SPEC-VERSIONING,
+`docs/research/3d-modelling.md`; MD6 also SPEC-PROSPECTING 7. Nothing in SPEC-3D is redesigned: its ladder,
+data model, coordinate rules and control-point rules are the specification, and T10's brief stands as detail.
+Procedural levels first (MD2 to MD5), each a memoised component per site writing only its own assets under
+`model/<ama_id>/` in `drksci/ama-derived`, every element with SPEC-3D's class, the value model's provenance
+and confidence, the stamps, and the ids of what it was built from. A shaft with no recorded depth is drawn
+as a collar only, never with an assumed depth; an adit with no direction or length is a point. MD7 is always
+marked inferred, with its envelope and assumptions, and is never drawn without that marking. Done, for the
+set: for Vulcan, the Governor Norman group and Great Southern, a wireframe with the surface from native
+LiDAR, the regolith base, and every working that has a depth, a length or a direction; the test report
+shows it with levels reached and provenance per element; a second run does nothing.
+
+**AN1.** Read SPEC-ANALYSIS, SPEC-WATER (sections 2 and 6), SPEC-PROSPECTING, and SPEC-PIPELINE 11.16. These
+products keep their own specifications, grain and rhythm; this task only moves where they run and
+publish: scheduled Jobs (`ama-water` daily; analysis and prospecting as steps), outputs to `ama-derived`,
+none on the home runner. Done when each has run on its schedule twice and its cost is in `docs/COSTS.md`.
 
 ### TS1. The Irvinebank test set and its report (Sonnet medium; Opus high designs the page)
 
