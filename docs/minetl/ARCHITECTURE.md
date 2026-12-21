@@ -169,6 +169,12 @@ micromamba environment). Local runs on a developer machine are sampled (`--limit
 is marked `.sampled` in its directory and in its run record, touches neither the ops bucket nor the Hub, and can
 never produce an edition. `--no-publish` is the dry run of a full read.
 
+**Editions are built only from main** (lead, 2026-12-22). A publishing run from a git checkout refuses unless the
+checkout is the branch `main`, at `origin/main`, with no uncommitted changes (`jobs/source_tree.py`); a pull request's
+branch is never published, however urgent. The owner's iMac runs `scripts/minetl-edition.sh`, which moves its
+dedicated clone to origin/main first. A Hub Job runs the code bundle, which has no checkout; `scripts/minetl-bootstrap.sh bundle`
+applies the same check before it uploads one.
+
 The Job reads the catalogue (`catalog/minetl/publish.yaml` lists the sources; each source's connector `kind` picks its
 extractor and its mapping picks its harmoniser), so a source added to the catalogue flows in on the next run with
 no change to the Job. **The edition event:** a publish is complete when `editions/current.json` in the datasets
