@@ -17,10 +17,14 @@ import { Loader, induction } from "./stope.js";
 import { initPanels, setCounts as setBandCounts, peek } from "./panels.js";
 import { matchOf, hl, hit } from "./match.js";
 import { loadLabels, labelProps } from "./labels.js";
+import { lexicon } from "./smart.js";
 
+// The reader's theme, kept on this device, before anything is drawn by this module (light otherwise: R2.1).
+if (store.get("ama.theme") === "dark") document.documentElement.dataset.theme = "dark";
 const ENTRY_ZOOM = 4.6;   // below this the map shows the entry view: every site as a dot, a card per state
 let index, sources, conn = null, dbPromise = null;
 let X = null, meta = null, features = null, idIndex = null, totals = null;
+let allCounts = null, lex = null;
 let S = defaults(), R = null, lastMaskKey = "", loader, vlist, drawer, updateRail, cards = [], active = -1;
 let resizing = false, viewChanged = () => {};
 // the search box jumps, it does not filter: what is typed is marked in the names on screen, and a
@@ -63,7 +67,7 @@ function act(mut, opts = {}) {
   const s = structuredClone(S);
   mut(s);
   if (!s.radius && s.sort === "distance") s.sort = "name";
-  commit(s, opts);
+  return commit(s, opts);
 }
 function commit(s, { push = true, fitRadius = false } = {}) {
   S = s;
@@ -73,7 +77,7 @@ function commit(s, { push = true, fitRadius = false } = {}) {
   renderRadius($("radius-panel"), S, act, moveRadius);
   $("sort").value = S.sort;
   $("sort").querySelector('[value="distance"]').disabled = !S.radius;
-  refresh();
+  return refresh();
 }
 
 // ---- engine round trip and render
@@ -111,6 +115,7 @@ function render() {
   if (fk !== render.chips) { render.chips = fk; renderChips($("chips"), S, meta, act, { clearable: !isDefaultFilter(S), rail: updateRail }); }
   if (ck !== render.crumbs) { render.crumbs = ck; renderCrumbs($("crumbs"), S, { meta, counts: c, outside: index.outside, onCountry: () => { act((s) => { s.admin1 = []; }); M.fit([[index.extent[0], index.extent[1]], [index.extent[2], index.extent[3]]], { animate: true, padding: padding() }); }, onState: pickState }); }
   updateStateCards(cards, c, S);
+  renderLegend(c);
   requestAnimationFrame(layoutCards);   // reads layout, so it runs after the update is on screen
   // results follow the filters and the view
   vlist.set(R.results, S.sel ? findId(S.sel) : -1, active);
@@ -147,6 +152,22 @@ function redrawMap(r) {
     M.setPoints({ type: "FeatureCollection", features: fs });
     document.body.dataset.mapMs = Math.round(performance.now() - t0);
   });
+}
+
+// The legend doubles as a filter (SPEC-UX section 5): each legacy status with its live count is a
+// toggle, and "Other" lifts Legacy only. A status that is filtered out is shown struck through.
+function renderLegend(c) {
+  const el = $("legend"), st = meta.status;
+  const key = `${Array.from(c.status).join()}|${S.status.join()}|${S.legacy}|${c.legacyPass}|${c.legacyIn}`;
+  if (key === renderLegend.key) return;
+  renderLegend.key = key;
+  const some = S.status.length > 0;
+  let other = 0;
+  st.values.forEach((v, i) => { if (!st.legacy[i]) other += c.status[i]; });
+  if (S.legacy) other = some ? null : c.legacyPass - c.legacyIn;   // behind two filters the count is not known
+  const otherOn = !S.legacy && (!some || S.status.some((v) => !st.legacy[st.values.indexOf(v)]));
+  el.innerHTML = st.values.map((v, i) => (st.legacy[i] ? `<button type="button" class="lg${some && !S.status.includes(v) ? " out" : ""}" data-st="${esc(v)}" aria-pressed="${S.status.includes(v)}" title="${esc(st.labels[i])}: ${n(c.status[i])} sites. Click to show only these, click again to lift"><span class="mark ${esc(v)}">${esc(st.labels[i])}</span><span class="lg-n">${n(c.status[i])}</span></button>` : "")).join("")
+    + `<button type="button" class="lg${otherOn ? "" : " out"}" data-st="" aria-pressed="${!S.legacy}" title="${S.legacy ? "Sites with any other status are hidden. Click to show every status" : `Every status is shown. Click for ${esc(groupLabel().toLowerCase())} sites only`}"><span class="mark">Other</span><span class="lg-n">${other == null ? "" : n(other)}</span></button>`;
 }
 
 const GROUP = { get legacy() { return groupLabel(); }, status: "Status", admin1: "Region", commodity: "Commodity", kind: "Type", year: "Discovery year", production: "Production", wtype: "Working type", depth: "Depth", q: "Name contains", radius: "Radius" };
@@ -213,12 +234,33 @@ function rowHtml(i, sel, act) {
 }
 
 // ---- selection and the drawer
+// The sites opened lately on this device, newest first, for the empty search box.
+const RECENT = "ama.recent";
+const recentIds = () => { try { const a = JSON.parse(store.get(RECENT) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "string") : []; } catch { return []; } };
+function remember(id) { store.set(RECENT, JSON.stringify([id, ...recentIds().filter((x) => x !== id)].slice(0, 5))); }
+// A short message over the map; with ms = 0 it stays until the next one.
+function toast(msg, ms = 4000) {
+  const el = $("toast");
+  clearTimeout(toast.t);
+  el.textContent = msg; el.hidden = !msg;
+  if (msg && ms) toast.t = setTimeout(() => { el.hidden = true; }, ms);
+}
+// The reader's position, only when they ask for it (SPEC-UX section 3); null when it is not given.
+const locate = () => new Promise((resolve) => {
+  if (!navigator.geolocation) { toast("This browser cannot share a location. Use Radius to click a centre instead."); return resolve(null); }
+  toast("Asking the browser for your location…", 0);
+  navigator.geolocation.getCurrentPosition(
+    (p) => { toast(""); resolve({ lat: p.coords.latitude, lon: p.coords.longitude }); },
+    () => { toast("Location was not shared. Use Radius to click a centre instead."); resolve(null); },
+    { maximumAge: 600000, timeout: 15000 });
+});
 function select(i, { pan = false, fly = false, push = true } = {}) {
   if (i < 0) return;
   closeHover();
   S = { ...S, sel: idOf(i) };
   writeUrl(push);
   peek(true);
+  remember(X.ids[i]);
   drawer.open(i);
   document.body.dataset.drawer = "open";
   M.setSelection({ lon: X.lon[i], lat: X.lat[i] });
@@ -436,6 +478,7 @@ async function init() {
     totals = { total: all.total, commodity: all.counts.commodity, yearKnown: all.counts.hist.reduce((a, b) => a + b, 0),
       prodKnown: all.total - (pNone >= 0 ? all.counts.production[pNone] : 0), wtKnown: all.total - (wtNone >= 0 ? all.counts.wtype[wtNone] : 0),
       depthKnown: all.total - all.counts.depth[meta.depth.values.indexOf(null)] };
+    allCounts = all.counts;
     updateRail = buildRail($("facets"), meta, totals, act);
     cards = stateCards(meta, X, pickState);
     if (M.hasMap()) M.setEntryCards(cards);
@@ -520,6 +563,14 @@ function wireStatic() {
     state: (code) => pickState(code),
     site: (i, q) => { jump = q ? { i, q } : null; select(i, { fly: true }); if (phone.matches) document.body.dataset.sheet = ""; },
     nameFilter: (q) => act((s) => { s.q = q; }),
+    // a filter typed in words (smart.js)
+    get F() { return updateRail && updateRail.model; }, get allCounts() { return allCounts; },
+    lex: () => (updateRail ? (lex ||= lexicon(updateRail.model)) : null),
+    isDefault: () => isDefaultFilter(S), groupWord: () => groupLabel(),
+    preview: (mut) => { const s = structuredClone(S); mut(s); return runQuery(engineFilter(s), null, "name", { latest: false }).then((r) => r.total); },
+    applyFilter: (mut, { radius = false } = {}) => { if (phone.matches) document.body.dataset.sheet = ""; return radius ? act(mut, { fitRadius: true }) : act(mut).then(() => fitTo(matchedRows())); },
+    mapCentre: () => { const [lon, lat] = M.getView().center; return { lat, lon }; },
+    locate, recent: () => (X ? recentIds().map(findId).filter((i) => i >= 0) : []),
   });
   // marks follow the search box as it is typed in (rows on screen only; nothing is recounted)
   let typedFrame = 0;
@@ -577,7 +628,41 @@ function wireStatic() {
   $("sat").addEventListener("click", () => { const sat = M.getBasemap() !== "satellite"; M.setBasemap(sat ? "satellite" : "map"); $("sat").setAttribute("aria-pressed", String(sat)); $("sat").textContent = sat ? "Map" : "Satellite"; $("contours").hidden = !M.hasContours(); });
   $("contours").addEventListener("click", () => { const on = $("contours").getAttribute("aria-pressed") !== "true"; M.setContours(on); $("contours").setAttribute("aria-pressed", String(on)); store.set("ama.contours", on ? "1" : "0"); });
   document.addEventListener("click", (e) => { if (e.target.closest("[data-induction]")) { e.preventDefault(); induction($("induction"), { force: true }); } });
+  $("legend").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-st]");
+    if (!b || !meta) return;
+    const v = b.dataset.st;
+    if (!v) return act((s) => { s.legacy = !s.legacy; s.status = s.legacy ? s.status.filter((x) => meta.status.legacy[meta.status.values.indexOf(x)]) : []; });
+    act((s) => { s.status = s.status.includes(v) ? s.status.filter((x) => x !== v) : [...s.status, v]; });
+  });
+  $("theme").addEventListener("click", () => setTheme(isDark() ? "light" : "dark"));
+  paintTheme();
+  $("help-btn").addEventListener("click", help);
   document.addEventListener("keydown", onKey);
+}
+
+// ---- light and dark: light until the reader picks dark (owner, R2.1), then their choice on this device
+const isDark = () => document.documentElement.dataset.theme === "dark";
+function paintTheme() { const b = $("theme"), d = isDark(); b.setAttribute("aria-pressed", String(d)); b.title = b.ariaLabel = d ? "Switch to the light theme" : "Switch to the dark theme"; }
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  store.set("ama.theme", t);
+  paintTheme();
+  M.applyTheme();
+}
+
+// ---- keyboard shortcuts, listed on "?"
+const KEYS = [["/", "Search, or type a filter in words"], ["↑ ↓", "Step through the results; the map follows"], ["Enter", "Open the highlighted site"], ["Esc", "Close the site, a menu or a panel"], ["F", "Show or hide the filters"], ["0", "Fit the map to every matching site"], ["R", "Radius: sites within a distance of a point"], ["D", "Light or dark"], ["?", "This list"]];
+function help() {
+  const d = $("help");
+  d.innerHTML = `<div class="help-b"><div class="label">Keyboard</div><h2 id="help-h">Shortcuts</h2>
+    <dl class="keys">${KEYS.map(([k, l]) => `<dt>${k.split(" ").map((x) => `<kbd>${esc(x)}</kbd>`).join("")}</dt><dd>${esc(l)}</dd>`).join("")}</dl>
+    <p class="hint">The search box reads filters in words: a commodity, a status, a region, a working type, years, “not”, “near me”. Every view is in the address bar, so Share copies exactly what is on screen.</p>
+    <button type="button" class="btn primary" id="help-ok" autofocus>Close</button></div>`;
+  d.setAttribute("aria-labelledby", "help-h");
+  d.querySelector("#help-ok").onclick = () => d.close();
+  d.onclick = (e) => { if (e.target === d) d.close(); };
+  if (!d.open) d.showModal();
 }
 
 function onKey(e) {
@@ -594,6 +679,11 @@ function onKey(e) {
     return;
   }
   if (typing || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "?") { e.preventDefault(); return help(); }
+  if (e.key === "f" || e.key === "F") return $("rail-toggle").click();
+  if (e.key === "0") return $("fit-btn").click();
+  if (e.key === "r" || e.key === "R") return $("radius-btn").click();
+  if (e.key === "d" || e.key === "D") return $("theme").click();
   if (e.target.closest && e.target.closest("#rail, .menu, .tabs, .seg")) return;
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); step(e.key === "ArrowDown" ? 1 : -1); }
   else if (e.key === "Enter" && active >= 0 && drawer.i < 0 && e.target === document.body) { e.preventDefault(); select(active, { pan: true }); }

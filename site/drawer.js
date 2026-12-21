@@ -29,6 +29,7 @@ export class Drawer {
       else if (a === "tab") { this.tab = t.dataset.tab; this.paintTabs(); }
       else if (a === "scope") { this.scope = t.dataset.scope; this.paintNearby(); }
       else if (a === "go") ctx.onSelect(+t.dataset.i, { pan: true });
+      else if (a === "copylink") { navigator.clipboard?.writeText(location.href).then(() => { t.textContent = "Link copied"; setTimeout(() => { t.textContent = "Copy link"; }, 1400); }, () => {}); }
       else if (a === "copy") { navigator.clipboard?.writeText(t.dataset.copy).then(() => { t.dataset.done = "1"; setTimeout(() => delete t.dataset.done, 1200); }, () => {}); }
     });
     root.addEventListener("keydown", (e) => {
@@ -125,6 +126,7 @@ export class Drawer {
         <a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
         <a class="btn" href="${esc(ap)}" target="_blank" rel="noopener">Apple Maps ↗</a>
         <a class="btn" href="#/site/AMA-${esc(X.ids[i])}">Full record</a>
+        <button type="button" class="btn" data-act="copylink">Copy link</button>
       </div>
       <p class="dr-safety">Recorded positions can be wrong and old workings are dangerous. Not for navigation. Check land access and heritage before any visit.</p>`;
   }

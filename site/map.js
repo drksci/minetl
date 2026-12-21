@@ -45,7 +45,7 @@ let clusterMarkers = new Map(), onScreen = new Map(), entryMarkers = [], entrySh
 let picking = null;
 let glyphs = null, labelFont = null;   // MapLibre only: a glyph server and font stack from config.json, if any
 // Light by default, whatever the OS prefers (owner, R2.1): dark only when the page itself says so
-// (<html data-theme="dark">); there is no toggle yet, so the theme does not change while open.
+// (<html data-theme="dark">, set by the header's toggle, which then calls applyTheme).
 const dark = { get matches() { return document.documentElement.dataset.theme === "dark"; } };
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -316,7 +316,7 @@ export function setContours(on) {
   for (const id of CONTOUR_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", contoursOn ? "visible" : "none");
 }
 
-export function applyTheme() {   // for a future theme toggle: restyle the map to the page theme
+export function applyTheme() {   // the header's theme toggle: restyle the map to the page theme
   if (!map) return;
   if (provider === "mapbox" && basemap === "map") { map.setStyle(MAPBOX_STYLES[dark.matches ? "dark" : "light"]); return; }
   if (map.getLayer("osm")) for (const [k, v] of Object.entries(osmPaint())) map.setPaintProperty("osm", k, v);

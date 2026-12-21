@@ -15,12 +15,13 @@
 <header class="top">
   <a class="brand" href="#/" aria-label="Abandoned Mines Atlas, home"><span class="brand-mark" aria-hidden="true">AMA</span><span class="brand-name">Abandoned Mines Atlas</span></a>
   <div class="jump">
-    <span class="jump-icon" aria-hidden="true">⌕</span>
-    <input id="q" type="search" placeholder="Search sites, regions or coordinates" aria-label="Search sites, regions or coordinates" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="jump-list" aria-autocomplete="list">
+    <span class="jump-icon" aria-hidden="true"></span>
+    <input id="q" type="search" placeholder="Search sites, or type a filter: abandoned gold, tin shafts…" aria-label="Search sites, regions or coordinates, or type a filter in words" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="jump-list" aria-autocomplete="list">
     <kbd aria-hidden="true">/</kbd>
     <div id="jump-list" class="jump-list" role="listbox" aria-label="Suggestions" hidden></div>
   </div>
-  <nav aria-label="Main"><a data-nav="atlas" href="#/">Atlas</a><a data-nav="sources" href="#/sources">Sources</a><a data-nav="data" href="#/data">Data</a><a data-nav="about" href="#/about">About</a></nav>
+  <div class="top-end"><nav aria-label="Main"><a data-nav="atlas" href="#/">Atlas</a><a data-nav="sources" href="#/sources">Sources</a><a data-nav="data" href="#/data">Data</a><a data-nav="about" href="#/about">About</a></nav>
+  <div class="top-tools"><button type="button" id="help-btn" class="icon-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button><button type="button" id="theme" class="icon-btn" aria-pressed="false" aria-label="Switch to the dark theme"><span class="ico-theme" aria-hidden="true"></span></button></div></div>
 </header>
 <section id="atlas" aria-label="Atlas">
   <div class="querybar">
@@ -45,7 +46,8 @@
       </div>
       <div id="radius-panel" class="panel radius-panel" hidden></div>
       <div id="pick-hint" class="pick-hint" role="status" hidden><span class="ph-mouse">Drag out a radius, or click its centre</span><span class="ph-touch">Hold, then drag a radius; or tap its centre</span> <span class="mute">· Esc to cancel</span></div>
-      <div class="legend" aria-label="Legend: status colours">
+      <div id="toast" class="pick-hint toast" role="status" hidden></div>
+      <div id="legend" class="legend" role="group" aria-label="Legend: status colours. Each is a filter">
         <span class="mark ABANDONED">Abandoned</span><span class="mark CLOSED">Closed</span><span class="mark REHABILITATED">Rehabilitated</span><span class="mark">Other</span>
       </div>
       <div id="hovercard" class="hovercard" hidden></div>
@@ -71,6 +73,7 @@
 </section>
 <section id="page" hidden></section>
 <dialog id="induction" class="induction"></dialog>
+<dialog id="help" class="induction help"></dialog>
 <footer>Mine sites and mineral occurrences harmonised from open government datasets, each CC BY 4.0; attribution for every source is on the <a href="#/sources">licences and sources</a> page. The atlas opens on closed, abandoned and rehabilitated sites. Not for navigation or safety decisions: old workings are dangerous and positions can be wrong. <a href="https://drksci.com">drksci.com</a></footer>
 <script type="module" src="app.js"></script>
 </body>

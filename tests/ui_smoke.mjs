@@ -758,7 +758,47 @@ async function run(label, baseUrl, opts = {}) {
   check(await page.isHidden("#drawer"), "Esc closes the drawer");
   await page.keyboard.press("/");
   check(await page.evaluate(() => document.activeElement && document.activeElement.id === "q"), '"/" focuses the search box');
-  await page.keyboard.press("Escape");
+
+  // the search box reads a filter typed in words; the legend filters; theme; shortcuts
+  {
+    const count = () => page.$eval("#count", (e) => +e.dataset.count);
+    const hash0 = await page.evaluate(() => location.hash), count0 = await count();
+    await page.waitForSelector("#jump-list .jl-ex");
+    const ex = await page.$$eval("#jump-list .jl-ex", (e) => e.map((x) => x.textContent));
+    check(ex.length >= 2, `the empty search box offers example filters written from the data (${ex.length})`);
+    await page.fill("#q", ex[0]);
+    await page.waitForFunction(() => /\d/.test(document.querySelector("#jump-list .jl-i.smart .jl-a")?.textContent || ""));
+    const said = await page.$eval("#jump-list .jl-i.smart .jl-l", (e) => e.textContent);
+    const promised = await page.$eval("#jump-list .jl-i.smart .jl-a", (e) => +e.textContent.replace(/\D/g, ""));
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((k) => +document.getElementById("count").dataset.count === k, promised);
+    const s1 = await page.evaluate(() => window.ama.state());
+    check(promised > 0 && s1.status.length === 1 && s1.cInc.length === 1 && s1.admin1.length === 1,
+      `"${ex[0]}" is read as a status, a commodity and a region ("${said}"), and gives the count it promised (${promised})`);
+    // the legend: the chosen status is pressed, and clicking it lifts that filter
+    const pressed = await page.$eval(`#legend .lg[data-st="${s1.status[0]}"]`, (e) => e.getAttribute("aria-pressed"));
+    await page.click(`#legend .lg[data-st="${s1.status[0]}"]`);
+    await page.waitForFunction(() => window.ama.state().status.length === 0);
+    const s2 = await page.evaluate(() => window.ama.state());
+    check(pressed === "true" && s2.status.length === 0 && /\d/.test(await page.textContent("#legend .lg-n")), "the legend shows live counts and each status in it is a filter toggle");
+    await page.evaluate((h) => { location.hash = h || "#/"; }, hash0);
+    await page.waitForFunction((k) => +document.getElementById("count").dataset.count === k, count0);
+    await page.click("#fit-btn");   // the filter moved the map; the checks below read the list
+    await page.waitForSelector("#results .row");
+    // theme: light until the reader picks dark; the choice is kept on the device
+    const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const light = await paper();
+    await page.click("#theme");
+    const dark = await paper();
+    const kept = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("ama.theme")].join());
+    await page.click("#theme");
+    check(light !== dark && kept === "dark,dark" && (await paper()) === light, "the theme toggle switches light and dark and remembers the choice");
+    await page.evaluate(() => localStorage.removeItem("ama.theme"));
+    await page.keyboard.press("?");
+    check(await page.evaluate(() => document.getElementById("help").open), '"?" lists the keyboard shortcuts');
+    await page.keyboard.press("Escape");
+    check(await page.evaluate(() => !document.getElementById("help").open), "Esc closes the shortcuts list");
+  }
 
   // a real ama_id, read from the data through the page's own list
   const id = await page.$eval("#results .row", (r) => r.dataset.id);
