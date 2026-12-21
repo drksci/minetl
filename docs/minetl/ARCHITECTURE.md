@@ -1,7 +1,7 @@
 # minetl: architecture
 
 **Status:** design, 2026-12-21. Not built. This is the single description of minetl. Where
-[SPEC-PIPELINE.md](../SPEC-PIPELINE.md) differs, this document governs; SPEC-PIPELINE is the detailed
+[PIPELINE.md](PIPELINE.md) differs, this document governs; PIPELINE is the detailed
 reference for the parts this document names. Names and permalinks are in
 [IDENTIFIERS.md](IDENTIFIERS.md). Decisions are in [DECISIONS.md](../DECISIONS.md); the
 order of work is [BACKLOG.md](../BACKLOG.md). Marks: [T] tested or read from the source on the date
@@ -15,17 +15,14 @@ can read from Hugging Face. It is run by scheduled Jobs, and it has one site,
 `drksci.com/dossier/minetl`, a Worker that shows its status and what it holds by reading the Hub.
 (D152, D153, D157)
 
-**What it is not.** It is not the AMA site, the explorer, or the Parquet in this repository's
-`data/`. **AMA is deprecated** (owner, 2026-12-21: "leave AMA, it is deprecated"): it gets no
+**What it is not.** It is not the AMA site or explorer. **AMA is deprecated and removed** (owner, 2026-12-21: "leave AMA, it is deprecated"): it gets no
 further development, its site keeps serving as it is, and minetl is the product. The repository is
 `drksci/minetl` (renamed from `drksci/ama` on 2026-12-21; GitHub redirects the old URLs), and AMA's
 last state is the annotated tag `ama-final`. (D153, D162)
 
-**The boundary with AMA.** The only interface is the published edition: `editions/current.json` in
+**The boundary with AMA.** None. The only interface of minetl is the published edition: `editions/current.json` in
 `drksci/minetl` names an immutable set of files with their schemas and hashes. Site identifiers keep
-the form of SPEC-IDS, so a later reader can join on them. Whether AMA's site or explorer is later
-reused as a consumer of minetl is undecided and not designed. Until then data flows one way, once: minetl imports AMA's committed tables for
-the sources it has not yet migrated (D123).
+the form of IDENTIFIERS.md. Whether AMA's site or explorer is later reused as a consumer of minetl is undecided and not designed.
 
 ```mermaid
 flowchart LR
@@ -36,8 +33,6 @@ flowchart LR
   M -->|editions| hub[(Hugging Face: datasets and buckets)]
   hub --> readers[Readers: people, DuckDB, the dataset viewer]
   hub -->|read on request, cached by commit| page[drksci.com/dossier/minetl: a Cloudflare Worker]
-  ama[AMA site, explorer, data/ in git] -.one-time import of unmigrated sources.-> M
-  hub -.later, separate design.-> ama
   claude[Claude API] <-->|inferred values only| M
 ```
 
@@ -104,7 +99,7 @@ Seven, each with one contract. Nothing else is a concept in the code, the catalo
 
 **Facets are the one unit of computation** (D151). Discovery routines, document triage, streams,
 value derivation and inference, the staged funnel, modelling products and weather conditions are all
-facets, grouped by a `group` field; SPEC-PIPELINE sections 11.10 to 11.18 describe what each group
+facets, grouped by a `group` field; PIPELINE sections 11.10 to 11.18 describe what each group
 does. Executors are tried in the order `rule`, `gis`, `library`, `api`, `infer`: procedural first,
 a model last. (D134) The exemplar experiment measured where rules suffice: a model is needed for five
 cases only, and every document link carries a level (site, group, field, region). (D160)
@@ -120,6 +115,30 @@ This is slice 1. (D163)
 
 **Adding things.** A new source, connector or facet is a catalogue file and one module. If it needs
 an edit to `core/` or to another plug-in, the design is wrong and the pull request says so.
+
+### 4.1 The cartographic stream (D166)
+
+Historic map sheets and index grids are sources like any other: topographic and geological sheet
+indexes (1:250,000 and 1:100,000), mining-field, goldfield and mineral-field boundaries with their
+proclamations, historic parish and county maps, and gazetted mining districts. Each is ingested raw
+and harmonised through the normal connector and mapping route, keeps its licence and gate, and
+arrives as its own slice. They add no new abstraction.
+
+- **Ontology.** `catalog/ontology/place_kind.yaml` already has the terms `MAP_SHEET`, `MINING_FIELD` and
+  `MINING_DISTRICT`. The slice that first ingests each adds the harmonised table columns they need
+  (sheet number and scale, series and edition, field or district name, proclamation date and gazette
+  reference) in the registry and ontology, not as a side table.
+- **Use 1, place sites.** A boundary source lets a `gis` facet attribute each site to a field or district by
+  containment; links to documents about a whole field carry `link_level` `field` or `region` (D160),
+  so a field-level report is never shown as about one site. A boundary dated after the site is
+  recorded with its proclamation date, and the attribution says which edition placed it.
+- **Use 2, point to sheets.** The sheet index lets a site card list the topographic and geological
+  sheets that cover it (by containment of the point), with a link to the publisher's sheet and, where the
+  licence allows, a scan. A sheet is a place and a pointer, never a copy of the map unless the gate allows it.
+- **Candidates for Queensland** are in `catalog/enrich/sources/au.yaml` under `stream: maps`; those the
+  survey already lists (`au_qld_spatial_catalogue`, `au_qld_data_portal`, `au_qld_state_archives`,
+  `au_nla_catalogue`, `au_ga_portal`) are referenced, the rest are planned entries marked unverified.
+  Items are CART1 to CART5 in BACKLOG.md.
 
 ## 5. Code (D155)
 
@@ -143,24 +162,19 @@ catalog/minetl/   publish.yaml, checks.yaml, facets/*.yaml, budgets.yaml
 `core` imports nothing of ours. `connectors`, `checks`, `policy`, `publish`, `services` import `core`.
 `sources`, `registry`, `facets` import those. `jobs` compose and are imported by nothing. Ports are
 passed in by constructor and wired once per Job; tests pass fakes. An import-graph test enforces
-this. **`minetl` imports nothing from `ama`** (D162, replacing the reuse list of D155 as first
-written): AMA is deprecated, so each pure module minetl needs (identifiers, the value model,
-schemas, transforms) is copied into `minetl/core` or `minetl/sources` by the slice that first needs
-it, with its tests, and owned there from then on. `catalog/sources`, `catalog/ontology` and
-`catalog/mappings` are minetl's to maintain; AMA's code goes on reading its own committed data.
+this. Each pure module minetl needs (identifiers, the value model, schemas, transforms) lives in
+`minetl/core` or `minetl/sources`, written or copied in by the slice that first needs it, with its
+tests. `catalog/sources`, `catalog/ontology` and `catalog/mappings` are minetl's to maintain.
 
-**Why this repository.** The ingestion logic that works is in `src/ama`, and the
-sources, ontology and mappings are this repository's catalogue; a new repository would copy all
-three and then drift. This repository is private and cloud sessions were refused access through the
-GitHub App, so a second private repository doubles that problem. With AMA deprecated the package
-still belongs here: the catalogue and the history are here, and a zero-import rule gives the
-independence that matters. **The path out**, if minetl is ever given its own repository: move
-`src/minetl`, `catalog/` and `apps/minetl`; with no import from `ama` that is a mechanical step.
+**Why this repository.** The sources, ontology and mappings are this repository's catalogue and
+its history is here; a new repository would copy them and then drift. This repository is private and
+cloud sessions were refused access through the GitHub App, so a second private repository doubles
+that problem. **The path out**, if minetl is ever given its own repository: move `src/minetl`,
+`catalog/` and `apps/minetl`; nothing else lives here, so that is a mechanical step.
 
-**Removing AMA's code.** `src/ama`, `site/`, `apps/web` and AMA's documents are removed step by
-step, each piece when minetl has replaced what it needs from it; never in one sweep, and never
-before the data that S1.4b imports has been migrated source by source. Whatever is removed stays
-recoverable from `ama-final`. (D162)
+**Removed AMA.** `src/ama`, `site/`, `apps/web`, AMA's workflows, `data/` and AMA's documents were removed in one
+pull request (RM1, D166); each source arrives through its own connector slice, so nothing is imported. The removed
+state is recoverable from the tag `ama-final`. (D162, D166)
 
 ## 6. Jobs and schedules (D92, D121, D140, D142, D150)
 
@@ -392,7 +406,7 @@ from the raw data in [minetl-sources](https://huggingface.co/datasets/drksci/min
 | Edition | `2027-01-04.1` · `urn:minetl:edition:2027-01-04.1` (run record: status/runs/…json) |
 | Data version | 1.0.0 |
 | Code | `minetl@4c1e2ab` · catalogue `9d02…` · ontology `0.14` · CocoIndex 1.4.0 |
-| Sources | 1 live, 18 imported and not yet migrated, 0 failed |
+| Sources | 1 live, 0 failed |
 
 ## What changed
 **1.0.0, 2027-01-04.** First edition. `au_qld_minocc` live; eighteen sources imported once.
@@ -449,7 +463,7 @@ default with separate caps for deep research (D133); web search USD 10 per 1,000
 |---|---|
 | D94, D113 (`drksci/ama*` ids) and D153 | ids are `drksci/minetl*`; the rule of D113 stands; `ama-evidence` and `ama-slice-test` deprecated, kept |
 | D106, D115 (a Job deploys to Cloudflare) and D150 | deploy is local; D115 superseded; D117's rules on what deploys stay |
-| D122, D123 slice 20 and the site build reading the Hub, and D153 | not part of minetl; deferred to the AMA integration design. The one-time import of unmigrated sources stays |
+| D122, D123 slice 20 and the site build reading the Hub, and D153 | not part of minetl; deferred to the AMA integration design. |
 | D91 (rename AMA's layers, task PP1) and D153, D162 | minetl uses `source`, `harmonised`, `registry`, `derived` from birth. AMA is deprecated and is not renamed: PP1 is stopped and does not resume (owner, 2026-12-21) |
 | D3, D148 (`is_legacy`) and D153, D162 | minetl never has the flag. It stays in AMA as it is (owner, 2026-12-21) |
 | D143 (ten abstractions; modules of `src/ama` moved slice by slice) and D151, D155 | seven abstractions; minetl is a new package born in its layout; no AMA module is moved |
@@ -459,7 +473,7 @@ default with separate caps for deep research (D133); web search USD 10 per 1,000
 | D131 (R1 search for every site) and D141 | R1 by target and budget; R0 for every site |
 | SPEC.md rule 4, D15 (no model in the scheduled path) and D112, D120, D125, D145 | ingestion calls no model; enrichment's model work is automated, `inferred`, gated by evals and caps, never promoted |
 | SPEC.md 12 (facets cut) and D151 | the facet returns as files in git with procedural executors first |
-| SPEC-WATER (its weather port fetches upstream) and D142 | weather and gauges are ingested as sources; the model reads harmonised data |
+| WATER (its weather port fetches upstream) and D142 | weather and gauges are ingested as sources; the model reads harmonised data |
 | D63, D69 (one hyphenated URL segment) and D152 | `/dossier/minetl` is an exception for this product |
 | D152 as first written (three products, redirects) and its narrowing | minetl only; the rest is out of scope, with no design |
 | D141 (Croissant and link checks deferred) and D156 (cards carry Croissant) | the Hub's generated Croissant is linked from the first card; our validation of it stays a later item |

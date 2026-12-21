@@ -1,4 +1,4 @@
-"""Admission checks of the harmonised layer and the registry (SPEC-PIPELINE 5.2; D77, D148, D163).
+"""Admission checks of the harmonised layer and the registry (PIPELINE 5.2; D77, D148, D163).
 
 They read aggregates and arrays of the tables, never print a row. A `fail` quarantines the harmonised output and keeps
 the last good one, as for extraction.

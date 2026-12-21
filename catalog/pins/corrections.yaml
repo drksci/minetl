@@ -1,4 +1,0 @@
-# Corrections (SPEC-MODEL 6.10): a preferred statement beside the publisher's (now deprecated) one, applied at mapping time.
-# Every entry needs id, subject, attribute, value, reason (with the evidence read), author, date. None is needed for Queensland now:
-# the Albion depth is handled by the check depth_consistency_v1, which generalises.
-[]

@@ -1,19 +1,15 @@
-raw/
-.cocoindex_db/
-.venv/
+# Python
 __pycache__/
 *.pyc
+.venv/
 .pytest_cache/
-drift-report.md
-dist/
-docs/ux/data/
-evidence/
-/stage/
-/profile/
-/canonical/
-/views/
-/.cocoindex_model_db/
-.cocoindex_stage_db/
+.ruff_cache/
+
+# CocoIndex state
+.cocoindex_db/
 
 # minetl local run root
 /.minetl/
+
+# Local tool state
+.claude/

@@ -1,4 +1,4 @@
-"""The `arcgis` connector: an ArcGIS REST layer read by paged `/query` calls (SPEC-PIPELINE 3.2).
+"""The `arcgis` connector: an ArcGIS REST layer read by paged `/query` calls (PIPELINE 3.2).
 
 - `probe()`: the layer's metadata by a conditional request (`If-None-Match` with the last `ETag`, so an unchanged
   layer costs no body where the server honours it), plus `returnCountOnly`. The fingerprint is a digest of the

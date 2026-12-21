@@ -1,4 +1,4 @@
-"""Admission checks (SPEC-PIPELINE 5.2): run on what was fetched, before any file of the source is written.
+"""Admission checks (PIPELINE 5.2): run on what was fetched, before any file of the source is written.
 
 A source that fails one is quarantined: its candidate goes aside with a report and its last good data
 stays. The checks that need a mapping (`schema_removed_field` against what the mapping reads,

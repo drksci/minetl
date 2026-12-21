@@ -1,6 +1,8 @@
 # Delegation plan
 
-The spec ([SPEC.md](SPEC.md)) was written once by the lead model. Implementation goes
+> Briefs name files removed in D166 (AMA's `src/ama`, `data/`, `docs/SPEC*.md`, handoffs and research); they are history at tag `ama-final` (`git show ama-final:<path>`). `SPEC-PIPELINE`, `SPEC-WATER` and `SPEC-ONTOLOGY` are now `docs/minetl/PIPELINE.md`, `WATER.md` and `ONTOLOGY.md`. The briefs of removed AMA tasks, and S1.4b, are not to be started.
+
+The spec (SPEC.md, AMA's, at tag `ama-final`) was written once by the lead model. Implementation goes
 to cheaper models, one session at a time (never two sessions on this repository at
 once), each on its own branch with a draft pull request into the integration branch.
 The lead reviews at each gate against the acceptance tests before the next task starts.

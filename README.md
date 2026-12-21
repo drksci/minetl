@@ -1,49 +1,68 @@
 # minetl
 
-Open government data about mine sites, kept as published and expressed through one ontology, on
-Hugging Face. **minetl is the product of this repository** (`drksci/minetl`, renamed from `drksci/ama`
-on 2026-12-21; old URLs redirect). It is designed and not yet built:
+Open government data about mine sites, kept as published and expressed through one ontology,
+published on Hugging Face by a [CocoIndex](https://cocoindex.io) pipeline that runs as scheduled
+Hugging Face Jobs.
 
-- [docs/minetl/ARCHITECTURE.md](docs/minetl/ARCHITECTURE.md): what it is and how it is put together. Start here.
-- [docs/minetl/IDENTIFIERS.md](docs/minetl/IDENTIFIERS.md): names and permalinks.
-- [docs/BACKLOG.md](docs/BACKLOG.md): the order of work.
+**Status:** under construction. Slice 1 (Queensland's mineral occurrence register, from both of its
+distributions) is the first live increment; see [docs/BACKLOG.md](docs/BACKLOG.md).
 
-## AMA (Abandoned Mines Atlas), the deprecated predecessor
+## What it publishes
 
-Everything below this heading describes AMA, which this repository held until 2026-12-21. AMA gets no
-further development; its site keeps serving as it is. Its last state is the tag `ama-final`. Its code
-(`src/ama`, `site/`, `apps/web`) and documents are removed step by step as minetl replaces what it
-needs, and anything removed can be recovered from that tag.
+| Where | What |
+|---|---|
+| [`drksci/minetl`](https://huggingface.co/datasets/drksci/minetl) | the registry: one record a site, each value with its source and provenance |
+| [`drksci/minetl-sources`](https://huggingface.co/datasets/drksci/minetl-sources) | every source exactly as published, plus its harmonised form |
+| [drksci.com/dossier/minetl](https://drksci.com/dossier/minetl) | the page: status, sources, ontology and a card per site, read from the Hub on request |
 
-A harmonised open dataset of legacy mine sites in Australia (closed, abandoned or
-rehabilitated), built from state and federal open data. The data lives in this
-repository as Parquet; there is no database or server.
+Data is open government data used under each publisher's licence; see [Licences](#licences).
+Old mine workings are dangerous and recorded positions can be wrong: this data is not for
+navigation or safety decisions.
+
+## Quick start
 
 ```
 uv sync
-uv run python -m ama.fetch && uv run python -m ama.pipeline && uv run python -m ama.gold
-uv run python -c "import duckdb; print(duckdb.sql(\"select status, count(*) from 'data/gold/sites.parquet' group by all\"))"
-python3 -m http.server -d site 8000   # explorer at http://localhost:8000/
+uv run minetl --help
+uv run minetl extract au_qld_minocc      # raw source layer under .minetl/; publishes nothing
+uv run pytest -q                         # the fast tier
 ```
 
-- [docs/SPEC.md](docs/SPEC.md): architecture, schemas, UX, rules. Start here.
-- [docs/SOURCES.md](docs/SOURCES.md): sources and licences.
-- [docs/OPTIONS.md](docs/OPTIONS.md): the options considered.
-- [docs/DELEGATION.md](docs/DELEGATION.md): task breakdown.
+Python 3.12 or later and [uv](https://docs.astral.sh/uv/) are the only prerequisites.
 
-One source (South Australia) is built so far. Source data is CC BY 4.0; see SOURCES.md
-for attribution. Old mine workings are dangerous and recorded positions can be wrong:
-this dataset is not for navigation or safety decisions.
+## Layout
 
-## Deploying the app
+```
+src/minetl/      the package: core, connectors, sources, registry, facets, checks, policy, publish, services, jobs
+catalog/         the catalogue: sources, ontology, mappings, crosswalks, enrichment candidates, minetl's own config
+docs/minetl/     the design: ARCHITECTURE (start here), IDENTIFIERS, DELIVERY, PIPELINE, ONTOLOGY, WATER
+docs/            BACKLOG (the order of work), DECISIONS, DELEGATION, COSTS
+tests/minetl/    the tests; tests/fixtures/minetl holds their fixtures
+scripts/         browser_fetch.mjs, the headless-browser step of the access ladder (D83)
+```
 
-`apps/web/` is a TanStack Start app on one Cloudflare Worker with static assets: a prerendered
-landing page at `/dossier-ama` and the explorer (`site/`, unchanged) at `/dossier-ama-explore`
-([docs/SPEC-APP.md](docs/SPEC-APP.md)). `uv run python -m ama.pages` writes its data files from
-gold, then `npm ci && npm run build` in `apps/web` builds `apps/web/dist/`.
-`.github/workflows/deploy.yml` publishes it. It needs the repository secrets
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; without them the build and a credential-free
-`wrangler deploy --dry-run` still run and the deploy is skipped. The drksci.com routes are added
-only by a manual run with `production` ticked, from `main`. See
-[docs/SPEC-DEPLOY.md](docs/SPEC-DEPLOY.md). Locally: `node tests/ui_smoke.mjs` (needs Playwright;
-it builds the app first when `apps/web/dist/client` is missing).
+## Tests
+
+Three tiers, selected by pytest markers (`pyproject.toml`):
+
+- `fast`: the default, contract tests on small fixtures; the whole tier runs in about 30 seconds.
+- `slow`: run once per pull request that changes shared code: `uv run pytest -q -m slow`.
+- `live`: probes of upstream services, only in the scheduled Job: `uv run pytest -m live`.
+
+Also `uv run ruff check . && uv run ruff format --check .` and `uv run pyright`.
+
+## Documents
+
+- [docs/minetl/ARCHITECTURE.md](docs/minetl/ARCHITECTURE.md): what it is and how it fits together. Start here.
+- [docs/BACKLOG.md](docs/BACKLOG.md): the order of work. [docs/DECISIONS.md](docs/DECISIONS.md): decisions and how to reverse them.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to work on it.
+
+AMA (Abandoned Mines Atlas), this repository's predecessor, is deprecated and removed. Its last
+state is the git tag `ama-final`.
+
+## Licences
+
+Code: MIT ([LICENSE](LICENSE)). Our data contribution (schemas, mappings, identifiers, documentation):
+CC BY 4.0 ([LICENSE-DATA](LICENSE-DATA)). Upstream data stays under its publisher's licence, recorded
+per source in `catalog/sources/*.yaml`; the stricter terms govern. See [NOTICE](NOTICE).
+To cite, see [CITATION.cff](CITATION.cff).

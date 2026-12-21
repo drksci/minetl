@@ -3,7 +3,7 @@
 **Status:** design, 2026-12-22. Not built. Part of [ARCHITECTURE.md](ARCHITECTURE.md); it extends
 section 11 (the Worker that reads the Hub) into a delivery layer that every consumer shares: the
 minetl page, `prospect` (the atlas, repository `drksci/prospect`), `stope` (map and chat, designed in
-`drksci/prospect` `docs/STOPE.md`, not built) and outside users. Names follow
+`drksci/prospect`, not built) and outside users. Names follow
 [IDENTIFIERS.md](IDENTIFIERS.md). Marks: [T] tested or read from the source on the date given,
 [R] read in documentation on 2026-12-22, [U] not verified.
 
@@ -44,7 +44,7 @@ requests against a public dataset on the same day.
 | Workers Free: CPU | 10 ms per HTTP request and per Cron Trigger; waiting on `fetch`, KV or D1 does not count; "each isolate has some built-in flexibility" for an infrequent overrun | same | [R] |
 | Workers Free: other | 128 MB memory; 50 external subrequests and 1,000 subrequests to Cloudflare services per request; 6 simultaneous outgoing connections; 5 Cron Triggers per account; 100 Workers; Worker size 64 MiB | same; changelog 2026-02-11 | [R] |
 | Static Assets | 20,000 files per Worker version and 25 MiB a file on Free; requests to static assets are free and unlimited, **unless Workers Cache is enabled on that Worker** | `workers/platform/limits`, `workers/static-assets/billing-and-limitations`, `workers/cache` | [R] |
-| Workers Cache (`cache.enabled` in the Wrangler file) | a read-through cache in front of the Worker, tiered across Cloudflare's network; honours `Cache-Control`, `CDN-Cache-Control` and `Cache-Tag`; `stale-while-revalidate` works with `max-age` but not with `s-maxage`; a hit does not run the Worker and uses no CPU, **but is counted as a request**; with it enabled, static asset requests and service-binding calls are counted too; `ctx.cache.purge()` and `ctx.cache.invalidate()` by tag or path prefix, at the Free purge rate limits; the Worker version is part of the cache key unless `cross_version_cache` is set; needs Wrangler 4.69 or later (4.107 for `cross_version_cache`) | `workers/cache/*` | [R]; the documentation states no plan restriction, and AMA's `apps/web/wrangler.jsonc` already sets it |
+| Workers Cache (`cache.enabled` in the Wrangler file) | a read-through cache in front of the Worker, tiered across Cloudflare's network; honours `Cache-Control`, `CDN-Cache-Control` and `Cache-Tag`; `stale-while-revalidate` works with `max-age` but not with `s-maxage`; a hit does not run the Worker and uses no CPU, **but is counted as a request**; with it enabled, static asset requests and service-binding calls are counted too; `ctx.cache.purge()` and `ctx.cache.invalidate()` by tag or path prefix, at the Free purge rate limits; the Worker version is part of the cache key unless `cross_version_cache` is set; needs Wrangler 4.69 or later (4.107 for `cross_version_cache`) | `workers/cache/*` | [R]; the documentation states no plan restriction, and AMA's Worker set it (tag `ama-final`) |
 | Cache API (`caches.default`) | local to one data centre, not tiered, no request collapsing; 512 MB an object; 50 calls a request on Free, sharing the subrequest quota; the Worker runs on every request | `workers/platform/limits`, `workers/reference/how-the-cache-works` | [R] |
 | KV Free | 100,000 reads, 1,000 writes, 1,000 deletes and 1,000 lists a day; 1 GB; one write a second to the same key | `kv/platform/limits` | [R] |
 | R2 Free | 10 GB-month; 1 million Class A and 10 million Class B operations a month; no egress charge | `r2/pricing` | [R] |
