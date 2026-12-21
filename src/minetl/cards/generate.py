@@ -290,11 +290,13 @@ def _lineage_nodes(inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> l
     """(letter, label) of the chain: sources, raw layer, harmonised layer, registry."""
     manifest = inputs.manifest
     counts = {layer: 0 for layer in LAYERS}
-    registry_tables = 0
+    registry_tables = derived_tables = 0
     for key in _group(manifest.files):
         urn = Urn.parse(key)
         if dataset_of(urn) == "sources":
             counts[urn.id.split("/")[4]] += 1
+        elif dataset_of(urn) == "derived":
+            derived_tables += 1
         else:
             registry_tables += 1
 
@@ -308,6 +310,8 @@ def _lineage_nodes(inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> l
             nodes.append((letter, f"{layer}: {counts[layer]} tables, {repo('sources')}"))
     if registry_tables:
         nodes.append(("D", f"registry: {registry_tables} tables, {repo(REGISTRY)}"))
+    if derived_tables:
+        nodes.append(("E", f"derived: {derived_tables} tables, {repo('derived')}"))
     return nodes
 
 

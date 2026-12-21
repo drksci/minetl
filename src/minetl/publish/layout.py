@@ -3,6 +3,7 @@
     urn:minetl:table:registry/sites                      -> drksci/minetl         registry/sites/
     urn:minetl:table:sources/au/qld/minocc/source        -> drksci/minetl-sources source/au_qld_minocc/
     urn:minetl:table:sources/au/qld/minocc/harmonised    -> drksci/minetl-sources harmonised/au_qld_minocc/
+    urn:minetl:table:derived/geo/places                  -> drksci/minetl-derived facets/geo/places/
     urn:minetl:edition:2026-12-21.1                      -> drksci/minetl         editions/2026-12-21.1.json
 
 Plain folders, never `key=value` (D95, D113). The layout version is recorded in every edition manifest.
@@ -69,6 +70,11 @@ def table_location(urn: Urn) -> Location:
         return Location(
             "sources", f"{layer}/{path_to_source_id('/'.join(source_path))}" + (f"/{table}" if table else "")
         )
+    if dataset == "derived":
+        group, _, facet = rest.partition("/")
+        if not group or not facet or "/" in facet:
+            raise EditionError(f"a derived table is derived/<group>/<facet>, got derived/{rest!r}")
+        return Location("derived", f"facets/{group}/{facet}")
     raise EditionError(f"no layout for dataset {dataset!r} yet; add it with its first table")
 
 
@@ -76,6 +82,11 @@ def table_urn_of_folder(dataset: str, folder: str) -> Urn | None:
     """Inverse of `table_location`; None when the folder is not a table's."""
     if dataset == "registry" and folder.startswith("registry/") and len(folder) > len("registry/"):
         return Urn.parse(f"urn:minetl:table:registry/{folder[len('registry/') :]}")
+    if dataset == "derived":
+        head, _, rest = folder.partition("/")
+        group, _, facet = rest.partition("/")
+        if head == "facets" and group and facet and "/" not in facet:
+            return Urn.parse(f"urn:minetl:table:derived/{group}/{facet}")
     if dataset == "sources":
         layer, _, rest = folder.partition("/")
         machine, _, table = rest.partition("/")

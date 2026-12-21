@@ -32,6 +32,8 @@ class PublishConfig(BaseModel):
     cards: dict[str, CardText]  # dataset -> card title and about
     # An edition is held, not published, when a table loses more than this share of its rows (D97, D117).
     hold_row_drop: float = 0.10
+    # Run every procedural facet the catalogue declares after harmonising, and publish their outputs (`derived`).
+    facets: bool = False
 
     def repo_id(self, dataset: str) -> str:
         try:
