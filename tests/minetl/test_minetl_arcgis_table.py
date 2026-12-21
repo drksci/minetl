@@ -90,8 +90,8 @@ def test_an_integer_out_of_range_for_its_column_is_a_changed_shape() -> None:
         build_table(layer(), [page(features)])
 
 
-def test_a_polygon_layer_is_not_supported_yet() -> None:
+def test_a_polyline_layer_is_not_supported_yet() -> None:
     raw = copy.deepcopy(recorded_layer())
-    raw["geometryType"] = "esriGeometryPolygon"
+    raw["geometryType"] = "esriGeometryPolyline"
     with pytest.raises(ChangedShapeError):
         build_table(LayerInfo.parse(json.dumps(raw).encode(), None), [page([])])

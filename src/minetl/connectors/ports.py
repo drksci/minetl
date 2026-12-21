@@ -2,9 +2,13 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from datetime import datetime
-from typing import Protocol
+from pathlib import Path
+from typing import TYPE_CHECKING, Protocol
 
 from pydantic import BaseModel, ConfigDict
+
+if TYPE_CHECKING:
+    from minetl.connectors.arcgis import LayerInfo
 
 
 class Probe(BaseModel):
@@ -59,3 +63,32 @@ class PageCache(Protocol):
     def put(self, key: str, body: bytes) -> None: ...
 
     def clear(self) -> None: ...
+
+
+class LayerReader(Connector, Protocol):
+    """A connector whose rows are one feature layer: what extraction needs to build a `source/` table from it.
+
+    `layer()` is the layer's own metadata (its field list gives the table's schema); `pages()` gives the rows with
+    their attributes; `geometry_pages()` gives geometry for rows whose pages came without it (empty unless the layer
+    is gappy). `digest` and `etag` are what the memo state keeps between runs, `cache` is set by the extractor.
+    """
+
+    cache: PageCache | None
+
+    @property
+    def digest(self) -> str | None: ...
+
+    @property
+    def etag(self) -> str | None: ...
+
+    def layer(self) -> LayerInfo: ...
+
+    def geometry_pages(self) -> Iterator[Page]: ...
+
+
+class BucketReader(Protocol):
+    """A bucket that can hand over a file by its path (`services/hf.py` adapts a Hugging Face bucket)."""
+
+    def download(self, path: str, dest: Path) -> None:
+        """Write the file at `path` to `dest`. A missing file raises `UpstreamError`."""
+        ...

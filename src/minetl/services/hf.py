@@ -14,7 +14,7 @@ from typing import Any, cast
 from huggingface_hub import CommitOperationAdd, CommitOperationDelete
 from huggingface_hub.errors import EntryNotFoundError, HfHubHTTPError, RevisionNotFoundError
 
-from minetl.core.errors import StoreConflictError, TransientError
+from minetl.core.errors import StoreConflictError, TransientError, UpstreamError
 from minetl.core.remote import Refs, RemoteFile
 
 MAIN = "main"
@@ -128,3 +128,22 @@ class HfRepo:
         if existing is not None:
             raise StoreConflictError(f"{self.repo_id}: tag {name} already names {existing[:12]}, not {at[:12]}")
         self._api.create_tag(self.repo_id, tag=name, revision=at, repo_type="dataset", exist_ok=False)
+
+
+class HfBucket:
+    """One Hugging Face bucket as a `connectors.ports.BucketReader`. `api` is a `huggingface_hub.HfApi` or a double."""
+
+    def __init__(self, api: Any, bucket_id: str) -> None:
+        self._api = api
+        self.bucket_id = bucket_id
+
+    def download(self, path: str, dest: Path) -> None:
+        try:
+            self._api.download_bucket_files(self.bucket_id, [(path, dest)], raise_on_missing_files=True)
+        except EntryNotFoundError as exc:
+            raise UpstreamError(f"{self.bucket_id} has no file {path}", status=404) from exc
+        except HfHubHTTPError as exc:
+            status = getattr(exc.response, "status_code", None)
+            if status is not None and (status >= 500 or status == 429):
+                raise TransientError(f"{self.bucket_id}: Hub answered {status} to a download") from exc
+            raise

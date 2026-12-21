@@ -8,6 +8,13 @@
   `resultOffset` paging, in the order of the offset. The bodies are yielded exactly as served.
 - Resumable: every page received is put in the `PageCache` under its offset; a rerun reads those first and
   continues from the first offset not cached.
+- `gappy` layers (`kind: arcgis_gappy`): a server that fails a query for the geometry of some rows (Queensland's
+  mine openings, object ids 1210 to 9554, answer `error 400: Failed to execute query`). `pages()` then reads every
+  row's attributes by object id (`returnGeometry=false`, keyset on the object id), so the layer is complete as a
+  table, and `geometry_pages()` reads the geometry over windows of object ids. A failing window is probed at five
+  single rows; if all five fail the window is taken as failing as a whole (the observed failure is one contiguous
+  block of ids), otherwise it is bisected. A row whose geometry the server will not give stays without one: it is
+  never given a position.
 - A page that keeps failing with a transient error is retried at half the size (down to `min_page_size`),
   and paging carries on from the last good offset. Anything the client could not recover is raised typed.
 """
@@ -46,6 +53,8 @@ class ArcgisConfig(BaseModel):
     page_size: int = 2000
     min_page_size: int = 100
     out_sr: int | None = None  # the EPSG code to ask for; None leaves the layer's own
+    gappy: bool = False  # attributes first, geometry in windows of object ids (see the module docstring)
+    geometry_window: int = 2000  # object ids per geometry request before a failing window is probed and split
 
 
 class LayerField(BaseModel):
@@ -96,6 +105,14 @@ class LayerInfo(BaseModel):
         )
 
 
+class ArcgisQueryError(ChangedShapeError):
+    """The server answered a query with `{"error": {"code": ...}}`. `code` is the one it gave."""
+
+    def __init__(self, message: str, *, code: int | None) -> None:
+        super().__init__(message)
+        self.code = code
+
+
 def _json(body: bytes) -> dict[str, Any]:
     """Parse a body and turn an ArcGIS `{"error": ...}` (often served with HTTP 200) into a typed error."""
     try:
@@ -115,7 +132,7 @@ def _json(body: bytes) -> dict[str, Any]:
             raise TransientError(text)
         if code in _REFUSED_CODES:
             raise RefusedError(text)
-        raise ChangedShapeError(text)
+        raise ArcgisQueryError(text, code=code if isinstance(code, int) else None)
     return obj
 
 
@@ -142,6 +159,7 @@ class ArcgisConnector:
         self._log = log or _stderr
         self._layer: LayerInfo | None = None
         self._count: int | None = None
+        self._ids: list[int] | None = None
         self._size = config.page_size
 
     @property
@@ -193,39 +211,153 @@ class ArcgisConnector:
     # -- paging -----------------------------------------------------------------------------------------------------
 
     def pages(self) -> Iterator[Page]:
+        """Every row with its attributes (and its geometry, unless the layer is gappy: see `geometry_pages`)."""
+        if self._config.gappy:
+            return self._keyset_pages()
+        return self._offset_pages()
+
+    def _offset_pages(self) -> Iterator[Page]:
         offset = 0
         index = 0
         while True:
-            key = f"offset-{offset:09d}"
-            body = self.cache.get(key) if self.cache else None
-            if body is None:
-                body = self._fetch_page(offset)
-                if self.cache:
-                    self.cache.put(key, body)
-            data = _json(body)
-            features = data.get("features")
-            if not isinstance(features, list):
-                raise ChangedShapeError("a query page has no `features` list")
+            params = self._query("1=1", order=self._config.order_by, offset=offset)
+            body = self._cached(f"offset-{offset:09d}", params)
+            features = self._features(body)
             yield Page(index=index, body=body, media_type=JSON)
             index += 1
-            received = len(cast("list[Any]", features))
-            if not data.get("exceededTransferLimit") or received == 0:
+            received = len(features)
+            if not _json(body).get("exceededTransferLimit") or received == 0:
                 return
             offset += received
 
-    def _fetch_page(self, offset: int) -> bytes:
+    def _keyset_pages(self) -> Iterator[Page]:
+        """Attributes only, by object id: each page asks for the ids after the last one received."""
+        oid = self.layer().object_id_field
+        last = -1
+        index = 0
         while True:
-            params: dict[str, str | int] = {
-                "where": "1=1",
-                "outFields": "*",
-                "returnGeometry": "true",
-                "orderByFields": self._config.order_by,
-                "resultOffset": offset,
-                "resultRecordCount": self._size,
-                "f": "json",
-            }
-            if self._config.out_sr is not None:
-                params["outSR"] = self._config.out_sr
+            params = self._query(f"{oid}>{last}", order=oid, geometry=False)
+            body = self._cached(f"after-{last:09d}", params)
+            features = self._features(body)
+            yield Page(index=index, body=body, media_type=JSON)
+            index += 1
+            if not features:
+                return
+            last_id = cast("dict[str, Any]", features[-1]["attributes"]).get(oid)
+            if not isinstance(last_id, int):
+                raise ChangedShapeError(f"a feature has no integer {oid}")
+            exceeded = _json(body).get("exceededTransferLimit")
+            if len(features) < self._size and not exceeded:
+                return
+            last = last_id
+
+    def geometry_pages(self) -> Iterator[Page]:
+        """Gappy layers only: the geometry of every row the server will give it for, over windows of object ids.
+
+        Each page is a window's response as served (the object id and the geometry); a window the server failed is
+        not a page. Rows with no geometry afterwards are the layer's gap.
+        """
+        if not self._config.gappy:
+            return
+        index = 0
+        ids = self.object_ids()
+        step = self._config.geometry_window
+        for start in range(0, len(ids), step):
+            for body in self._cover(ids[start : start + step]):
+                yield Page(index=index, body=body, media_type=JSON)
+                index += 1
+
+    def object_ids(self) -> list[int]:
+        """Every object id of the layer, sorted, in one request."""
+        if self._ids is None:
+            reply = self._http.get(
+                f"{self._config.url.rstrip('/')}/query", {"where": "1=1", "returnIdsOnly": "true", "f": "json"}
+            )
+            ids = _json(reply.body).get("objectIds")
+            if not isinstance(ids, list) or not all(isinstance(i, int) for i in cast("list[object]", ids)):
+                raise ChangedShapeError("returnIdsOnly gave no list of integer `objectIds`")
+            self._ids = sorted(cast("list[int]", ids))
+        return self._ids
+
+    def _cover(self, ids: list[int]) -> Iterator[bytes]:
+        body = self._window(ids[0], ids[-1])
+        if body is not None:
+            yield body
+            return
+        if len(ids) == 1:
+            return
+        n = len(ids)
+        probes = sorted({ids[0], ids[n // 4], ids[n // 2], ids[(3 * n) // 4], ids[-1]})
+        if all(self._window(i, i) is None for i in probes):
+            return  # first, quarter, middle, three-quarter and last all fail: the window is taken as failing
+        mid = n // 2
+        yield from self._cover(ids[:mid])
+        yield from self._cover(ids[mid:])
+
+    def _window(self, lo: int, hi: int) -> bytes | None:
+        """The response for object ids `lo` to `hi`, or None when the server fails the query (a gap, not an error)."""
+        oid = self.layer().object_id_field
+        key = f"geometry-{lo:09d}-{hi:09d}"
+        cached = self.cache.get(key) if self.cache else None
+        body = cached
+        if body is None:
+            params = self._query(f"{oid}>={lo} AND {oid}<={hi}", out_fields=oid)
+            body = self._http.get(f"{self._config.url.rstrip('/')}/query", params, retries=2).body
+            if self.cache:
+                self.cache.put(key, body)
+        try:
+            _json(body)
+        except ArcgisQueryError as exc:
+            if exc.code == 400:
+                return None
+            raise
+        return body
+
+    # -- requests ---------------------------------------------------------------------------------------------------
+
+    def _cached(self, key: str, params: dict[str, str | int]) -> bytes:
+        body = self.cache.get(key) if self.cache else None
+        if body is None:
+            body = self._fetch(params)
+            if self.cache:
+                self.cache.put(key, body)
+        return body
+
+    @staticmethod
+    def _features(body: bytes) -> list[Any]:
+        features = _json(body).get("features")
+        if not isinstance(features, list):
+            raise ChangedShapeError("a query page has no `features` list")
+        return cast("list[Any]", features)
+
+    def _query(
+        self,
+        where: str,
+        *,
+        order: str | None = None,
+        offset: int | None = None,
+        geometry: bool = True,
+        out_fields: str = "*",
+    ) -> dict[str, str | int]:
+        """Query parameters; paged (`resultRecordCount` is set at fetch) when `order` is given."""
+        params: dict[str, str | int] = {
+            "where": where,
+            "outFields": out_fields,
+            "returnGeometry": "true" if geometry else "false",
+            "f": "json",
+        }
+        if order is not None:
+            params["orderByFields"] = order
+        if offset is not None:
+            params["resultOffset"] = offset
+        if self._config.out_sr is not None:
+            params["outSR"] = self._config.out_sr
+        return params
+
+    def _fetch(self, params: dict[str, str | int]) -> bytes:
+        """One page, retried; a transient failure halves the page size (`resultRecordCount`) and tries again."""
+        while True:
+            params = {**params, "resultRecordCount": self._size}
             try:
                 body = self._http.get(f"{self._config.url.rstrip('/')}/query", params, retries=2).body
                 _json(body)  # an error body or a cut-short body is raised here, so it can be halved
@@ -234,4 +366,4 @@ class ArcgisConnector:
                 if self._size // 2 < self._config.min_page_size:
                     raise
                 self._size //= 2
-                self._log(f"  page at offset {offset} failed ({exc}); trying {self._size} rows a page")
+                self._log(f"  page {params.get('where')} failed ({exc}); trying {self._size} rows a page")

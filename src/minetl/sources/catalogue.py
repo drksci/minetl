@@ -15,6 +15,7 @@ from typing import Any, cast
 import yaml
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from minetl.connectors.staged import LayerPin
 from minetl.core.errors import ChangedShapeError, IdError
 from minetl.core.ids import source_id_to_path
 from minetl.core.sourceinfo import SourceInfo
@@ -37,11 +38,20 @@ class SourceEntry(BaseModel):
     priority: int = 100  # lower outranks when two sources state the same site
     page_size: int = 2000
     crs: str | None = None  # "EPSG:4283"
+    product: str | None = None  # `hub_staged`: the staged product the layers are filed under
+    tables: tuple[str, ...] = ()  # the layers of a multi-layer source; empty for a source of one table, `data`
+    pins: dict[str, LayerPin] = {}  # `hub_staged`: layer -> the hashes of its two staged files
+    geometry_window: int = 2000  # `arcgis_gappy`: object ids per geometry request
     # admission overrides (PIPELINE 5.2)
     max_row_drop: float = 0.10
     min_in_bbox: float = 0.99
     count_mismatch_reason: str | None = None
     entry_sha256: str = ""
+
+    @property
+    def table_names(self) -> tuple[str, ...]:
+        """The `source/<id>/<name>.parquet` files this source writes: its layers, or the one table `data`."""
+        return self.tables or ("data",)
 
     @property
     def epsg(self) -> int | None:

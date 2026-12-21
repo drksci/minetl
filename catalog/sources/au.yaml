@@ -436,10 +436,20 @@ au_qld_am:
   admin1: AU-QLD
   entity: feature
   priority: 181
-  kind: staged
+  kind: hub_staged
   product: au_qld_abandonedmines
   tables: ["65", "70", "75", "85", "90", "95", "105", "110"]
+  pins:    # the staged files, by hash (ama-evidence; connectors/hub_staged.py)
+    "65": {layer: 06665dfe1c414d4dba06b80c0157e5de1d2592e4880314b49043c067acfaa211, rows: f5329aadd5409cfb267f3aebf3147c711ba669fb891b1ad286e4fe2cab8f01e4}
+    "70": {layer: 8ed4b74e01ca5d775c97d4ec724434f9557c9444233072dc3a806ddfd2f26de3, rows: 03260bdd211dcadbe50ab8a704085aa73b64e1d5c98511bfa0575248b24e07db}
+    "75": {layer: c3fc1de8dc6b25acef37e2e29a326bb2dad3ca7733fb391b522c7fd2c3110abc, rows: 6a979719016be101d78cab85a24a2be412affa0f81cf5098f59ddb4e6b5a93d6}
+    "85": {layer: fe0c3b76246fbb618d9b2c0aa31962e7d63eef4349eadf395edd0315590699c3, rows: 7dd0365f9017916a4eb59242a8d1f3bd7109e8c4b66525a0f6684262dd0efad6}
+    "90": {layer: 70d8161b19460c8216d3d1a5ce609935ba21f8dc743b20b301984afb4db0beb8, rows: c3fa58baf2d2c4e6aecd6bb335a3ebc4054fcf620dbfc4adfb817d1d61136fed}
+    "95": {layer: e88b31f35bdc4778b2fb755f00e5459dbf49c542a07679adefef53b71da0743f, rows: c95755d1af9a0ba9b3e0881e59dc78bddd6d73cc95b529b1bc65c93ec460baf3}
+    "105": {layer: 240d8aaf9fbc271e27ad6e7378f62e0429a917e87c688396f882de3243ee2367, rows: 0174c7ff6233798d9cac2886626482963566ee0840810cab4b6c2719c02e85c9}
+    "110": {layer: d3557460dcb06d21b9b725a0d17ed4bdde30bc3b4e4a9603eefd09647fd18948, rows: ab4843e6a8e379136a8591aa65c1c01c2c34016e49aa209de8ab24dd925c51c0}
   url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/65
+  native_id_scope: source
   native_id: ams_id    # unique across all eight layers (3,090 ids, 0 repeated)
   buckets: 2
   crs: EPSG:7844
@@ -461,12 +471,94 @@ au_qld_am_ugw:
   admin1: AU-QLD
   entity: feature
   priority: 182
-  kind: staged
+  kind: hub_staged
   product: au_qld_abandonedmines
   tables: ["63"]
+  pins:    # the staged files, by hash (ama-evidence; connectors/hub_staged.py)
+    "63": {layer: eea7887526e8ca1b0f770c69125498cb8009ca730d7dbb1b85c929497c8cc152, rows: 82843a7c53cd06367ee1cd081d45338de8cc6e96215514cb17156375d83a454f}
   url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/63
   native_id: objectid  # the only key of the layer (no ams_id); 8,345 points, no site reference (linked by nearest)
   buckets: 4
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)"
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
+au_qld_am_ugo:
+  title: Queensland Abandoned Mines, underground workings outlines (layer 62)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 183
+  kind: hub_staged
+  product: au_qld_abandonedmines
+  tables: ["62"]
+  pins:    # the staged files, by hash (ama-evidence; connectors/hub_staged.py)
+    "62": {layer: e085bf039778d572875b6bd167e46519d59696454fa461030b1bd45770d9dacc, rows: d88b8c8652f2c0a53476ebe426a73703664f6ab974de1921e9acc281ceb36eef}
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/62
+  native_id: mine_no    # unique (275 of 275); not a MINOCC site number (0 of 275 match); 275 polygons
+  buckets: 1
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)"
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
+au_qld_am_program:
+  title: Queensland Abandoned Mines, program sites (layer 14)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 184
+  kind: hub_staged
+  product: au_qld_abandonedmines
+  tables: ["14"]
+  pins:    # the staged files, by hash (ama-evidence; connectors/hub_staged.py)
+    "14": {layer: 5ea497a877238d45b1756642cbe19012ea79f52d594f7650a2cd371cea55ec67, rows: 307642b6207c50a49be3fc4ae8a24adf1bc485b1743ee239ab47b0fe33473f84}
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/14
+  native_id: program_site_id    # 99 polygons: the state's abandoned-mine program sites
+  buckets: 1
+  crs: EPSG:7844
+  cadence: weekly
+  licence: CC-BY-4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0/
+  attribution: "© State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026"
+  redistribute: true
+  licence_evidence: confirmed
+  licence_statement: "The publisher's own metadata for the AbandonedMines MapServer, served at .../AbandonedMines/MapServer/info/metadata, states: 'This service is licenced under a Creative Commons Attribution 4.0 International licence. Attribution is requested in the following manner: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development) 2026.' (the statement of au_qld_mineopenings; the same service)"
+  licence_statement_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/info/metadata
+  licence_checked: 2026-12-14
+  licence_conditions: [attribution]
+au_qld_abandonedmines:
+  title: Queensland Abandoned Mines, survey layers and urban remediation areas (layers 25, 44, 60)
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  country: AU
+  admin1: AU-QLD
+  entity: feature
+  priority: 185
+  kind: hub_staged
+  product: au_qld_abandonedmines
+  tables: ["25", "44", "60"]
+  pins:    # the staged files, by hash (ama-evidence; connectors/hub_staged.py)
+    "25": {layer: c5044fc7f3818b89836e2ee2bedd9dc3825b248016eb840a8973234f33471a99, rows: e6f893187cc29db21e784e697fef7c49181aa5570a11c654c762b7bc79d2127c}
+    "44": {layer: 46cadf3be92afbd556871c92f0b475c38283988b0ae0dff5741a8a395a73c18e, rows: 380060a39c12df5ea5a8d87d7ea4c450bd8d63603199a3287f61631088e18bc1}
+    "60": {layer: 195c7f2a2b48a23c888ed2a2232dae2bf150d58ebe68e7e633f73476cfb38444, rows: 55a993ef906ab952084d60e131ea03ffaa37867b4542bb901e5c7c681f15f19e}
+  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/GeoscientificInformation/AbandonedMines/MapServer/25
+  native_id: objectid    # the only key of each of the three layers; repeats across layers, so unique per layer
+  buckets: 1
   crs: EPSG:7844
   cadence: weekly
   licence: CC-BY-4.0

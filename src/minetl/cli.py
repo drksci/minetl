@@ -80,3 +80,30 @@ def harmonise(
     )
     if result.outcome.value == "failed":
         raise typer.Exit(1)
+
+
+EVIDENCE_BUCKET = "drksci/ama-evidence"
+
+
+@app.command("stage-evidence")
+def stage_evidence(
+    sources: Annotated[list[str], typer.Argument(help="`hub_staged` source ids, e.g. au_qld_am.")],
+    out: Annotated[Path, typer.Option(help="Local root: staged/ goes under it.")] = Path(".minetl"),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+    bucket: Annotated[str, typer.Option(help="The bucket the pinned files are read from.")] = EVIDENCE_BUCKET,
+) -> None:
+    """Stage the pinned files of `hub_staged` sources from the evidence bucket, checked by hash. Reads only."""
+    from huggingface_hub import HfApi
+
+    from minetl.connectors.hub_staged import acquire
+    from minetl.core.errors import ChangedShapeError
+    from minetl.services.hf import HfBucket
+    from minetl.sources.catalogue import load_entry
+
+    hub = HfBucket(HfApi(), bucket)
+    for source_id in sources:
+        entry = load_entry(catalog, source_id)
+        if entry.kind != "hub_staged" or entry.product is None:
+            raise ChangedShapeError(f"{source_id} is a {entry.kind} source, not hub_staged")
+        fetched = acquire(out, entry.product, entry.pins, hub)
+        typer.echo(f"{source_id}: {len(entry.pins)} layers pinned, {fetched} files staged")
