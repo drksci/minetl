@@ -1,0 +1,55 @@
+"""The import graph: minetl imports nothing from `ama`, and packages only import downwards (D162, D155)."""
+
+import ast
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parents[2] / "src" / "minetl"
+
+# A package may import only packages of strictly lower rank (and itself). `cli` composes everything.
+RANK = {
+    "core": 0,
+    "connectors": 1, "checks": 1, "policy": 1, "publish": 1, "services": 1, "cards": 1,
+    "sources": 2, "registry": 2, "facets": 2,
+    "jobs": 3,
+}  # fmt: skip
+
+
+def _imports(path: Path) -> list[str]:
+    names: list[str] = []
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Import):
+            names += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                raise AssertionError(f"{path}: use absolute imports")
+            names.append(node.module or "")
+    return names
+
+
+def _modules() -> list[tuple[str, Path]]:
+    return [(p.relative_to(SRC).parts[0], p) for p in SRC.rglob("*.py")]
+
+
+def test_minetl_imports_nothing_from_ama() -> None:
+    offenders = [
+        f"{p.relative_to(SRC)} imports {name}"
+        for _, p in _modules()
+        for name in _imports(p)
+        if name == "ama" or name.startswith("ama.")
+    ]
+    assert not offenders, offenders
+
+
+def test_packages_import_only_downwards() -> None:
+    offenders: list[str] = []
+    for package, path in _modules():
+        mine = RANK.get(package)
+        if mine is None:
+            continue
+        for name in _imports(path):
+            parts = name.split(".")
+            if parts[0] != "minetl" or len(parts) < 2 or parts[1] not in RANK:
+                continue
+            if parts[1] != package and RANK[parts[1]] >= mine:
+                offenders.append(f"{path.relative_to(SRC)} imports {name}")
+    assert not offenders, offenders

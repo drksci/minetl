@@ -1,0 +1,28 @@
+# Link relation: PROPOSED, not loaded. See docs/SPEC-PIPELINE.md section 11.4. Version 1.
+name: link_relation
+label: Link relation
+description: What the tie between an item and a site means
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 11.4)
+terms:
+  ABOUT:
+    label: About the site
+    description: The site is the item's subject
+  MENTIONS:
+    label: Mentions the site
+  COVERS:
+    label: Covers the site's area
+    description: The item is about a wider area that contains the site
+  DEPICTS:
+    label: Depicts the site
+    description: An image, plan or photograph showing the site
+  PART_OF:
+    label: Part of the site
+    description: A working, feature or listing that belongs to the site
+  SAME_AS:
+    label: The same thing
+    description: The item is another record of the same site (a heritage listing of the mine itself)
+  NEAR:
+    label: Near the site
+  UNKNOWN:
+    label: Unknown

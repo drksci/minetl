@@ -1,0 +1,21 @@
+# Text origin: PROPOSED, not loaded. See docs/SPEC-PIPELINE.md section 11.5. Version 1.
+# The value-model provenance (source | derived | inferred, src/ama/values.py) goes beside it: publisher
+# text is `source`, our OCR is `inferred` with the model's id and revision.
+name: text_origin
+label: Text origin
+description: Where a page's text came from
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 11.5)
+terms:
+  PUBLISHER_TEXT_LAYER:
+    label: Publisher's text layer
+    description: Text embedded in the publisher's PDF (born digital, or the publisher's own OCR)
+  PUBLISHER_TEXT_FILE:
+    label: Publisher's text file
+    description: A separate text or OCR file the publisher offers beside the scan
+  OCR_OURS:
+    label: Our OCR
+    description: Text read by our OCR step from the page image
+  NONE:
+    label: No text
+    description: No usable text from the publisher, and our OCR has not run or found nothing

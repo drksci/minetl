@@ -1,0 +1,47 @@
+# Artifact kind: PROPOSED, not loaded. See docs/SPEC-PIPELINE.md section 12. Version 1.
+name: artifact_kind
+label: Artifact kind
+description: What an item held or linked by the estate is, whichever repository holds it
+version: 1
+added_by: pipeline design (docs/SPEC-PIPELINE.md section 12)
+terms:
+  DOCUMENT:
+    label: Document
+    description: A report, book, article or other text-bearing work as one item
+  PAGE:
+    label: Page
+    description: One page of a document
+  FIGURE:
+    label: Figure
+    description: A map, plan, section, photograph or diagram cropped from a page
+  SATELLITE_CHIP:
+    label: Satellite image chip
+  AERIAL_PHOTO:
+    label: Aerial photograph
+  TERRAIN_PRODUCT:
+    label: Terrain product
+    description: A DEM window, hillshade or other product derived from elevation data
+  POINT_CLOUD:
+    label: Point cloud
+  PHOTOGRAPH:
+    label: Photograph
+    description: A ground photograph from a library, museum or archive collection
+  ARCHIVE_RECORD:
+    label: Archive record
+    description: A catalogue entry of an archive (series, item)
+  HERITAGE_LISTING:
+    label: Heritage listing
+  TENEMENT_RECORD:
+    label: Tenement record
+  DATASET:
+    label: Dataset
+  PUBLICATION:
+    label: Our publication
+    description: A map sheet, guide or card image we produced
+  MODEL_OUTPUT:
+    label: Model output
+    description: A table or file produced by an analysis component
+  OTHER:
+    label: Other
+  UNKNOWN:
+    label: Unknown
