@@ -54,13 +54,14 @@ build-backend = "hatchling.build"
 packages = ["src/ama", "src/minetl"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# AMA is deprecated (D162): its 26-minute suite runs only on request (`uv run pytest tests`), never by default.
+testpaths = ["tests/minetl"]
 markers = [
   "fast: contract tests on small fixtures; the default tier (whole tier under about 30 s)",
   "slow: full rebuilds and big data; once per pull request that touches shared code",
   "live: probes of upstream services; only in the scheduled Job",
 ]
-# Fast is the default: unmarked AMA tests keep running, slow and live need an explicit -m.
+# Fast is the default: slow and live need an explicit -m.
 addopts = "-m 'not slow and not live'"
 
 [tool.ruff]
