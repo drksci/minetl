@@ -22,3 +22,7 @@ minetl. Its predecessor AMA (Abandoned Mines Atlas) was removed; its last state 
    Read `docs/COSTS.md` before touching a metered service, and update its table in the same
    pull request.
 8. Paths named in old decisions and briefs that no longer exist are history: `git show ama-final:<path>`.
+9. **Rebase right before merging.** Run `scripts/premerge.sh` on the branch immediately before merging any pull
+   request. It fails if the branch is behind origin/main, prints the files the branch changes (only the ones its work
+   names) and, for each, the commits main gained on it since the branch was cut: check the branch still holds those
+   changes. A squash merge of a stale tree puts back old versions of other people's files (#155 reverted #154).
