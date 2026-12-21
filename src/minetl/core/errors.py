@@ -41,3 +41,11 @@ class StoreConflictError(MinetlError):
 
 class FacetFailedError(MinetlError):
     """A facet produced no output; the message is the reason row. A facet never writes a partial result."""
+
+
+class GateRefusedError(MinetlError):
+    """A file the gate did not mark public was about to be published. The publisher checks again at write time."""
+
+
+class EditionError(MinetlError):
+    """An edition cannot be built or published as given (a path outside its table's folder, an unknown dataset)."""

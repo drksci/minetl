@@ -18,6 +18,7 @@ dependencies = [
   "pint>=0.26.2",
   "pydantic>=2.9",
   "typer>=0.12",
+  "huggingface-hub>=2.7.0",
 ]
 
 [project.scripts]

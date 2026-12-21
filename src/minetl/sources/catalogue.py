@@ -15,8 +15,9 @@ from typing import Any, cast
 import yaml
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from minetl.core.errors import ChangedShapeError
+from minetl.core.errors import ChangedShapeError, IdError
 from minetl.core.ids import source_id_to_path
+from minetl.core.sourceinfo import SourceInfo
 
 BBox = tuple[float, float, float, float]  # lon_min, lat_min, lon_max, lat_max
 _EPSG_RE = re.compile(r"^EPSG:(\d+)$")
@@ -81,3 +82,45 @@ def country_bbox(catalog_dir: Path, country: str) -> BBox | None:
         lon0, lat0, lon1, lat1 = (float(v) for v in cast("list[Any]", box))
         return lon0, lat0, lon1, lat1
     return None
+
+
+def load_source_infos(catalog_dir: Path) -> dict[str, SourceInfo]:
+    """The descriptive and licence fields of every entry in `catalog/sources/*.yaml`, for the gate and the cards."""
+    countries = cast("object", yaml.safe_load((catalog_dir / "countries.yaml").read_text()))
+    country_table = cast("dict[str, Any]", countries) if isinstance(countries, dict) else {}
+    out: dict[str, SourceInfo] = {}
+    for path in sorted((catalog_dir / "sources").glob("*.yaml")):
+        data = cast("object", yaml.safe_load(path.read_text()))
+        if not isinstance(data, dict):
+            continue
+        for source_id, raw in cast("dict[str, Any]", data).items():
+            if not isinstance(raw, dict):
+                continue
+            body = cast("dict[str, Any]", raw)
+            try:
+                source_id_to_path(str(source_id))
+            except IdError:
+                continue  # an id with no URN (the survey's two-part ids) cannot be published or gated yet
+            country = str(body.get("country", ""))
+            entry = country_table.get(country)
+            names = cast("dict[str, Any]", entry) if isinstance(entry, dict) else {}
+            admin1 = body.get("admin1")
+            admin1_names = cast("dict[str, Any]", names.get("admin1") or {})
+            out[str(source_id)] = SourceInfo(
+                source_id=str(source_id),
+                title=str(body.get("title", source_id)),
+                publisher=str(body.get("publisher", "")),
+                country=country,
+                country_name=str(names.get("name", country)),
+                admin1=str(admin1) if admin1 else None,
+                admin1_name=str(admin1_names.get(str(admin1), admin1)) if admin1 else None,
+                kind=str(body.get("kind", "")),
+                url=str(body["url"]) if body.get("url") else None,
+                licence=str(body["licence"]) if body.get("licence") else None,
+                licence_url=str(body["licence_url"]) if body.get("licence_url") else None,
+                licence_evidence=str(body["licence_evidence"]) if body.get("licence_evidence") else None,
+                attribution=str(body["attribution"]) if body.get("attribution") else None,
+                redistribute=body["redistribute"] if isinstance(body.get("redistribute"), bool) else None,
+                entry_sha256=entry_hash(body),
+            )
+    return out
