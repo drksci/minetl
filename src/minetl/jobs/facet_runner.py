@@ -85,6 +85,7 @@ class LocalFacetRunner:
             ai=self._ai,
             objects=self._objects,
             full_reprocess=bool(params.get("refresh")),  # a request may ask every facet to run again
+            upstream=bool(params.get("upstream", True)),  # False: a caller that ran the earlier facets in order
         )
         mine = [s for s in record.statuses if s.facet in wanted]
         pending = [s for s in mine if s.state is FacetState.PENDING]

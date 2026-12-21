@@ -166,6 +166,9 @@ class DossierBuildHandler:
             if stage.get("figures"):
                 results += self._figures(spec, ctx, cast("Mapping[str, Any]", stage["figures"]))
                 continue
+            if stage.get("results"):
+                self._results(spec, cast("Mapping[str, Any]", stage["results"]))
+                continue
             if stage.get("private"):
                 self._private(spec, ctx, cast("Mapping[str, Any]", stage["private"]))
                 continue
@@ -174,12 +177,29 @@ class DossierBuildHandler:
                 if not stage.get("facets"):
                     continue
             facets = [facet_urn(f) for f in cast("list[str]", stage["facets"])]
-            results += self._runner.run_facets(facets, spec.targets, None, ctx, spec.params)  # holds when pending
+            # Each stage runs only its own facets: the earlier stages ran theirs, in order, and are read as written.
+            params = {**spec.params, "upstream": False}
+            results += self._runner.run_facets(facets, spec.targets, None, ctx, params)  # holds when pending
         return HandlerResult(
             results=tuple(results),
             inputs=tuple((t, None) for t in spec.targets),
             message=f"{len(stages)} stage(s) done",
         )
+
+    def _results(self, spec: RequestSpec, how: Mapping[str, Any]) -> None:
+        """A facet's rows for these sites, as published request results: written at the table's root path `how.table`
+        (these sites' rows replaced, the runner's stamps kept) for `minetl results-push`, which the next edition's Job
+        reads (publish.yaml `results`)."""
+        if self._write_root is None:
+            raise HeldError("dossier.build: nothing writes request results here", reason="not_wired")
+        table = self._read(str(how["from"]), spec.targets)
+        sites = {from_urn(t).machine_id for t in spec.targets}
+        rows = [r for r in (table.to_pylist() if table is not None else []) if str(r["site_id"]) in sites]
+        old = self._read_root(str(how["table"]))
+        kept = [r for r in (old.to_pylist() if old is not None else []) if str(r["site_id"]) not in sites]
+        merged = sorted([*kept, *rows], key=lambda r: str(r["site_id"]))
+        if merged:
+            self._write_root(f"{how['table']}.parquet", parquet_bytes(pa.Table.from_pylist(merged), {}))
 
     def _private(self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any]) -> None:
         """A private reading (the owner's own, never published) to the ops bucket at `how.path`, these sites' rows
@@ -499,7 +519,8 @@ def markup_of(
                                     "geometry": {"type": "Point", "coordinates": ll(0, 0)}}]  # fmt: skip
     for a in notes:
         x, y = float(a["x_m"]), float(a["y_m"])
-        ring: list[tuple[float, float]] = [(float(p[0]), float(p[1])) for p in cast("list[list[float]]", a.get("outline") or [])]
+        outline = cast("list[list[float]]", a.get("outline") or [])
+        ring: list[tuple[float, float]] = [(float(p[0]), float(p[1])) for p in outline]
         if not ring and a.get("length_m") and a.get("width_m"):
             b = math.radians(float(a.get("azimuth_deg") or 0))
             hl, hw = float(a["length_m"]) / 2, float(a["width_m"]) / 2
