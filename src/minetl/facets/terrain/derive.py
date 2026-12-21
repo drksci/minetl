@@ -1,0 +1,132 @@
+"""Terrain products from one native elevation window, on maintained libraries (rasterio/GDAL, xarray-spatial).
+
+Pure in its input: GeoTIFF bytes in, products and measurements out. The native surface is the product (D124): it is
+kept as a Cloud-Optimised GeoTIFF with no resampling, and every view is derived from it, never from a resampled read.
+
+Slope and hillshade are computed on the window with coordinates in local ground metres (projected units times the cosine
+of the latitude for Web Mercator), so a cell is the size it really is. The elevation values are not changed.
+"""
+
+from __future__ import annotations
+
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportMissingTypeStubs=false, reportAttributeAccessIssue=false
+import math
+from dataclasses import dataclass
+from typing import Any, cast
+
+import numpy as np
+import xarray as xr
+from rasterio.io import MemoryFile
+from rasterio.shutil import copy as rio_copy
+from xrspatial import hillshade, slope
+
+from minetl.core.errors import ChangedShapeError
+
+LIGHTS = (225, 270, 315, 360)  # azimuths of the multi-directional hillshade (catalog/imagery.yaml D89)
+ALTITUDE = 45
+COG = {"driver": "COG", "compress": "DEFLATE", "blocksize": 512}
+FLOAT_COG = {**COG, "predictor": 3}  # floating-point predictor: much smaller elevation and slope files
+
+
+@dataclass(frozen=True)
+class Product:
+    name: str  # native | hillshade | slope
+    data: bytes  # a Cloud-Optimised GeoTIFF
+    dtype: str
+
+
+@dataclass(frozen=True)
+class Measurements:
+    width: int
+    height: int
+    cell_x: float  # projected units
+    cell_y: float
+    ground_cell_m: float  # what a cell is on the ground
+    nodata_share: float
+    elev_min_m: float | None
+    elev_max_m: float | None
+    elev_mean_m: float | None
+    relief_m: float | None
+    slope_mean_deg: float | None
+    slope_max_deg: float | None
+
+
+@dataclass(frozen=True)
+class Derived:
+    products: tuple[Product, ...]
+    measurements: Measurements
+
+
+def _cog(array: np.ndarray, profile: dict[str, object], *, nodata: float | None) -> bytes:
+    prof = {**profile, "count": 1, "dtype": str(array.dtype), "nodata": nodata, "driver": "GTiff"}
+    with MemoryFile() as tmp:
+        with tmp.open(**cast("dict[str, Any]", prof)) as dst:
+            dst.write(array, 1)
+        with MemoryFile() as out:
+            rio_copy(tmp.open(), out.name, **(FLOAT_COG if array.dtype.kind == "f" else COG))
+            return out.read()
+
+
+def _stat(values: np.ndarray, fn: str) -> float | None:
+    return float(getattr(np, fn)(values)) if values.size else None
+
+
+def derive_terrain(tiff: bytes, *, latitude: float, nodata: float | None) -> Derived:
+    """The native COG, hillshade, slope and aspect of one window, with its measurements."""
+    with MemoryFile(tiff) as mem, mem.open() as src:
+        if src.count != 1:
+            raise ChangedShapeError(f"an elevation window has one band, this has {src.count}")
+        band = src.read(1).astype("float32")
+        profile = dict(src.profile)
+        crs, transform = src.crs, src.transform
+        no = src.nodata if src.nodata is not None else nodata
+    invalid = ~np.isfinite(band) if no is None else (~np.isfinite(band)) | (band == no)
+    elevation = np.where(invalid, np.nan, band).astype("float32")
+    height, width = band.shape
+    stretch = math.cos(math.radians(latitude)) if crs is not None and crs.to_epsg() == 3857 else 1.0
+    cell_x, cell_y = abs(transform.a), abs(transform.e)
+    ground = float(cell_x * stretch)
+    xs = (transform.c + (np.arange(width) + 0.5) * transform.a) * stretch
+    ys = (transform.f + (np.arange(height) + 0.5) * transform.e) * stretch
+    agg = xr.DataArray(elevation, coords={"y": ys, "x": xs}, dims=("y", "x"))
+    valid = elevation[~invalid]
+    measurements_slope: np.ndarray | None = None
+    products: list[Product] = [
+        Product(
+            "native",
+            _cog(
+                np.where(invalid, no if no is not None else -9999.0, band).astype("float32"),
+                profile,
+                nodata=no if no is not None else -9999.0,
+            ),
+            "float32",
+        )
+    ]
+    if valid.size >= 9 and (~invalid).any():
+        shade = np.mean([hillshade(agg, azimuth=a, angle_altitude=ALTITUDE).values for a in LIGHTS], axis=0)
+        shade8 = np.where(np.isfinite(shade), np.clip(shade * 255.0, 0, 255), 0).astype("uint8")
+        products.append(Product("hillshade", _cog(shade8, profile, nodata=None), "uint8"))
+        measurements_slope = slope(agg).values
+        products.append(
+            Product(
+                "slope",
+                _cog(np.nan_to_num(measurements_slope, nan=-1.0).astype("float32"), profile, nodata=-1.0),
+                "float32",
+            )
+        )
+    slopes = measurements_slope[np.isfinite(measurements_slope)] if measurements_slope is not None else np.array([])
+    m = Measurements(
+        width=width,
+        height=height,
+        cell_x=cell_x,
+        cell_y=cell_y,
+        ground_cell_m=ground,
+        nodata_share=float(invalid.mean()),
+        elev_min_m=_stat(valid, "min"),
+        elev_max_m=_stat(valid, "max"),
+        elev_mean_m=_stat(valid, "mean"),
+        relief_m=float(valid.max() - valid.min()) if valid.size else None,
+        slope_mean_deg=_stat(slopes, "mean"),
+        slope_max_deg=_stat(slopes, "max"),
+    )
+    return Derived(tuple(products), m)

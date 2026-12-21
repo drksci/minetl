@@ -1,0 +1,31 @@
+# Mapping, format 2: au_nat_geofabric_catchments, a reference layer read as places (D142). Columns not named stay in source/ only.
+format: 2
+product: au_nat_geofabric_catchments
+mapping_version: 1
+jurisdiction: au
+tables:
+  '5':
+    disposition: map
+    row:
+      kind: place
+      key:
+      - HydroID
+      place_kind: CONTRACTED_CATCHMENT
+      constants:
+        link_level: region
+    columns:
+      OBJECTID:
+        exclude:
+          reason: system_id
+      Name:
+        map: place_name
+      ConCatID:
+        map: con_cat_id
+      AlbersArea:
+        map: albers_area_m2
+      geometry_wkb:
+        map: place_geometry
+        geometry: true
+        represents: OUTLINE
+      HydroID:
+        key: native_id

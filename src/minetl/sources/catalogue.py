@@ -18,6 +18,7 @@ from minetl.connectors.ports import ConnectorSpec
 from minetl.core.errors import ChangedShapeError, IdError
 from minetl.core.ids import source_id_to_path
 from minetl.core.sourceinfo import SourceInfo
+from minetl.sources.study import load_study_area
 
 BBox = tuple[float, float, float, float]  # lon_min, lat_min, lon_max, lat_max
 
@@ -66,7 +67,7 @@ class SourceEntry(BaseModel):
     options: dict[str, Any] = {}  # the kind's own keys, validated by its `Options` model when the connector is built
     country: str
     cadence: str = "weekly"  # weekly or monthly
-    native_id: str
+    native_id: str = ""  # the publisher's key column; a raster source has none
     priority: int = 100  # lower outranks when two sources state the same site
     crs: str | None = None  # "EPSG:4283"
     mapping: str | None = None  # the stem of `catalog/mappings/<stem>.yaml` that expresses the source's rows
@@ -103,6 +104,17 @@ def entry_hash(raw: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(raw, sort_keys=True, default=str, separators=(",", ":")).encode()).hexdigest()
 
 
+def _with_envelopes(catalog_dir: Path, body: dict[str, Any]) -> dict[str, Any]:
+    """An `arcgis` entry that names a study area reads the area's boxes: the name becomes `options.envelopes`, so the
+    entry's hash changes when the area does."""
+    options = cast("dict[str, Any]", body.get("options") or {})
+    if body.get("kind") != "arcgis" or "study_area" not in options:
+        return body
+    area = load_study_area(catalog_dir, str(options["study_area"]))
+    rest = {k: v for k, v in options.items() if k != "study_area"}
+    return {**body, "options": {**rest, "envelopes": [list(box) for box in area.boxes()]}}
+
+
 def load_entry(catalog_dir: Path, source_id: str) -> SourceEntry:
     """The entry for `source_id` from `catalog/sources/*.yaml`; the other entries are not validated."""
     source_id_to_path(source_id)  # raises IdError outside the grammar
@@ -111,7 +123,7 @@ def load_entry(catalog_dir: Path, source_id: str) -> SourceEntry:
         raw = cast("dict[str, Any]", data).get(source_id) if isinstance(data, dict) else None
         if not isinstance(raw, dict):
             continue
-        body = cast("dict[str, Any]", raw)
+        body = _with_envelopes(catalog_dir, cast("dict[str, Any]", raw))
         try:
             return SourceEntry.model_validate({**body, "source_id": source_id, "entry_sha256": entry_hash(body)})
         except ValidationError as exc:

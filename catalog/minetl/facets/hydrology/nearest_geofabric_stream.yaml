@@ -1,0 +1,16 @@
+# The nearest Geofabric stream segment to each site within 25 km, distance in metres, derived (D151 `gis`).
+id: nearest_geofabric_stream
+group: hydrology
+version: "1"
+title: Nearest Geofabric stream segment to each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: streams, source: au_nat_geofabric_streams}
+executors:
+  - kind: gis
+    name: nearest_geometry
+    params: {subject: sites, target: streams, id_column: HydroID, name_column: Name, max_km: 25, crs: EPSG:4283, edition: "2026-12-22"}
+outputs:
+  table: nearest_geofabric_stream
+  key: [site_id]
+  columns: {site_id: string, feature_id: string, feature_name: string, distance_m: float, edition: string}

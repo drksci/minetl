@@ -1,0 +1,17 @@
+# What the captured native-resolution elevation windows say about each site (surfaces, LiDAR epochs, finest cell,
+# relief, steepest slope), derived from `minetl capture` (D124). Sites without a captured window have no row.
+id: site_terrain
+group: terrain
+version: "1"
+title: Terrain summary of each site from native LiDAR and DEM windows
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: products, table: imagery/terrain_products}
+executors:
+  - kind: library
+    name: terrain_summary
+    params: {subject: sites, products: products, subject_key: site_key}
+outputs:
+  table: site_terrain
+  key: [site_id]
+  columns: {site_id: string, surfaces: int, lidar_epochs: int, finest_cell_m: float, latest_epoch_year: int, relief_m: float, slope_max_deg: float}

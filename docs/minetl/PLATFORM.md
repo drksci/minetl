@@ -109,6 +109,7 @@ class Options(BaseModel): ...                   # the kind's keys under `options
 more named tables (`decode` returns them); extraction, admission, last-good and the memo key work per
 source over all its tables, once, in `extract.py`. Geometry is one column, `geometry_wkb` (WKB in
 the entry's `crs`), whatever the kind. Kinds: `arcgis`,
+`arcgis_image` (an ImageServer read as native-resolution windows, captured by `minetl capture`, no tables),
 `wfs`, `ogc_api`, `ckan`, `file`. `file` is any downloadable file or set of files, with
 `options.format` naming its decoder (`mdb`, `csv`, `shp`, `gpkg`, `pdf`, …; `options.archive: zip`).
 How bytes arrive is not a kind: every connector fetches through the one `HttpClient`, which applies

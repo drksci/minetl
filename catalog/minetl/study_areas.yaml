@@ -1,0 +1,25 @@
+# Named places that bounded sources and per-site captures are limited to (minetl.sources.study).
+# Positions are the published MINOCC coordinates of the 15 exemplar sites (docs/research/qld-exemplars.yaml).
+qld-exemplars:
+  title: The 15 Queensland exemplar sites, each with a 5 km buffer
+  buffer_km: 5
+  points:
+    "37000": [145.196235, -17.426785]   # Vulcan Tin, Irvinebank
+    "36229": [145.223254, -17.428121]   # Governor Norman, Irvinebank
+    "36233": [145.202163, -17.448117]   # Great Southern Tin, Irvinebank
+    "37129": [145.197182, -17.426341]   # Unnamed 084722, Irvinebank
+    "40320": [143.466494, -15.880080]   # Palmer River, Palmer River
+    "36253": [145.387843, -17.423385]   # Herberton Deep Lead, Herberton
+    "38493": [144.548910, -17.132191]   # Ruddygore, Chillagoe
+    "38717": [146.275306, -20.081727]   # Charters Towers, Charters Towers
+    "481872": [146.832000, -20.040356]   # Mount Wright, Ravenswood
+    "40172": [152.687558, -26.215493]   # Gympie, Gympie
+    "494270": [150.369186, -23.637039]   # Mount Morgan, Mount Morgan
+    "479065": [142.209413, -18.162881]   # Croydon, Croydon
+    "479629": [144.151902, -18.875091]   # Kidston, Kidston
+    "503698": [152.639128, -27.654518]   # Jeebropilly, Jeebropilly
+    "569778": [139.098068, -25.396911]   # Unnamed 308897, Simpson Desert margin
+irvinebank-field:
+  title: The Irvinebank and Herberton field (Vulcan to Herberton)
+  envelopes:
+    - [145.10, -17.55, 145.45, -17.35]

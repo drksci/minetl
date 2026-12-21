@@ -1,0 +1,32 @@
+# Mapping, format 2: au_qld_lidar_project_extents, a reference layer read as places (D142). Columns not named stay in source/ only.
+format: 2
+product: au_qld_lidar_project_extents
+mapping_version: 1
+jurisdiction: au-qld
+tables:
+  '200':
+    disposition: map
+    row:
+      kind: place
+      key:
+      - objectid
+      place_kind: LIDAR_PROJECT_EXTENT
+    columns:
+      objectid:
+        exclude:
+          reason: system_id
+        key: native_id
+      title:
+        map: place_name
+      year:
+        map: year
+      location:
+        map: location
+      sqkm:
+        map: sqkm
+      completed:
+        map: completed
+      geometry_wkb:
+        map: place_geometry
+        geometry: true
+        represents: OUTLINE

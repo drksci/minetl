@@ -1,0 +1,29 @@
+# Mapping, format 2: au_qld_gauges_closed, a reference layer read as places (D142). Columns not named stay in source/ only.
+format: 2
+product: au_qld_gauges_closed
+mapping_version: 1
+jurisdiction: au-qld
+tables:
+  '14':
+    disposition: map
+    row:
+      kind: place
+      key:
+      - identifier
+      place_kind: GAUGING_STATION_CLOSED
+      constants:
+        status: closed
+    columns:
+      objectid:
+        exclude:
+          reason: system_id
+      title:
+        map: place_name
+      urlstation:
+        map: station_url
+      geometry_wkb:
+        map: place_geometry
+        geometry: true
+        represents: POINT
+      identifier:
+        key: native_id

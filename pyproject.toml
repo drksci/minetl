@@ -25,6 +25,18 @@ dependencies = [
 minetl = "minetl.cli:app"
 
 [dependency-groups]
+# Rasters and hydrology (terrain windows, derivatives, flow): heavy, used by the Job image and by developers of the
+# supporting streams, never by the base install. numba and llvmlite are bounded to the releases that have wheels for
+# every platform we run on.
+streams = [
+  "rasterio>=1.4.3",
+  "xarray>=2025.1",
+  "xarray-spatial>=0.4",
+  "pyflwdir>=0.5",
+  "numpy>=2,<2.4",
+  "numba>=0.62,<0.63",
+  "llvmlite<0.46",
+]
 dev = [
     "pytest>=8",
     "ruff>=0.8",
@@ -48,6 +60,9 @@ markers = [
 ]
 # Fast is the default: slow and live need an explicit -m.
 addopts = "-m 'not slow and not live'"
+
+[tool.uv]
+default-groups = ["dev", "streams"]
 
 [tool.ruff]
 line-length = 120
