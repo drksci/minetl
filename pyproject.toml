@@ -16,10 +16,15 @@ dependencies = [
   "openpyxl>=3.1.5",
   "zstandard>=0.26.0",
   "pint>=0.26.2",
+  "pydantic>=2.9",
+  "typer>=0.12",
 ]
 
+[project.scripts]
+minetl = "minetl.cli:app"
+
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.8", "pyright>=1.1.390"]
 hub = [
     "huggingface-hub>=2.7.0",
 ]
@@ -41,7 +46,26 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ama"]
+packages = ["src/ama", "src/minetl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+  "fast: contract tests on small fixtures; the default tier (whole tier under about 30 s)",
+  "slow: full rebuilds and big data; once per pull request that touches shared code",
+  "live: probes of upstream services; only in the scheduled Job",
+]
+# Fast is the default: unmarked AMA tests keep running, slow and live need an explicit -m.
+addopts = "-m 'not slow and not live'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.pyright]
+include = ["src/minetl", "tests/minetl"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"

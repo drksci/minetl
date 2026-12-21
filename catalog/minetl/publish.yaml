@@ -1,0 +1,5 @@
+# Ids of what minetl publishes (docs/minetl/ARCHITECTURE.md section 3). Later slices add jobs and tables.
+schema_version: 1
+datasets:
+  registry: drksci/minetl
+  sources: drksci/minetl-sources
