@@ -447,8 +447,8 @@ green; the handoff lists what ran, the counts, gold sizes, and anything that dis
 
 ## Pipeline, estate and enrichment (SPEC-PIPELINE): briefs
 
-Proposed by the pipeline design of 2026-12-21 (draft pull request `claude/pipeline-design`); awaiting the
-lead's review and the owner's answers in SPEC-PIPELINE section 17. Supersedes H1, H2, H3 and the L5 row
+Proposed by the pipeline design of 2026-12-21 (draft pull request `claude/pipeline-design`); awaiting the lead's review. The owner's answers of 2026-12-21 (D105 to D112) are folded in; three
+narrower questions remain in SPEC-PIPELINE section 17. Supersedes H1, H2, H3 and the L5 row
 above. Model tiers are suggestions for the lead to set.
 
 Common to every brief: read `AGENTS.md`, `docs/SPEC-PIPELINE.md` and the sections named; branch
@@ -461,7 +461,8 @@ and take from, not to merge whole.
 
 Groups that can run at the same time (files are disjoint within a group): PP0 and PP1; then PP2 and PP5;
 then PP3, PP4 and ES1; then PP6; PP7; PP8; PP9; PP10. After PP7 and ES1: ES2, ES3 and EN1; after EN1: EN2,
-EN5, EN6 (needs ES3) and EN7; EN3 after EN2; EN4 after EN3; EN8 last.
+EN5, EN6 (needs ES3) and EN7; EN3 after EN2; EN4 after EN3; EN8 last. ON1 after PP3 and PP5, beside PP6; ES3
+after ON1; ON2 after ON1 and EN6.
 
 | Id | One line | Depends on | Model |
 |---|---|---|---|
@@ -470,23 +471,25 @@ EN5, EN6 (needs ES3) and EN7; EN3 after EN2; EN4 after EN3; EN8 last.
 | PP2 | Connectors per protocol and the one HTTP client | PP1 | Sonnet medium |
 | PP3 | Extraction as a CocoIndex component, admission checks, status table | PP0, PP2 | Opus high designs the component; Sonnet medium builds |
 | PP4 | `hub_staged`: staged tables in the work bucket, the four Queensland sources | PP2 | Sonnet medium |
-| PP5 | Publisher, gate with overrides, editions | PP1 | Sonnet medium; gate reviewed by Opus |
+| PP5 | Publisher, gate, editions | PP1 | Sonnet medium; gate reviewed by Opus |
 | PP6 | Job entry point, state archive, `ops` commands, bootstrap workflow | PP3, PP5 | Sonnet medium |
-| PP7 | First public edition, verified | PP4, PP6, ES1; owner question 5 | lead runs; Sonnet medium assists |
-| PP8 | Schedule the Job; run records and alert | PP7; owner question 1 | Sonnet medium |
-| PP9 | Consumers read a pinned edition; `data/` leaves git; `sync.yml` retired | PP8 run twice | Sonnet medium; lead reviews |
+| PP7 | First public edition, verified | PP4, PP6, ES1 | lead runs; Sonnet medium assists |
+| PP8 | Schedule the Job; badge, status Discussion, automatic deploy | PP7; the owner's GitHub token | Sonnet medium |
+| PP9 | The site builds from the edition the Job names; `data/` leaves git; `sync.yml` retired | PP8 run twice | Sonnet medium; lead reviews |
 | PP10 | Registry resolution as one memoised component | PP9 | Sonnet medium |
 | ES1 | Estate standard: one card template, collection, Croissant and link checks | PP5 | Sonnet medium |
-| ES2 | Imagery out of git into `ama-rasters` | ES1; owner question 3 | Sonnet medium |
-| ES3 | Vocabularies reviewed, moved live, published | owner and lead review | lead; Haiku for the moves |
+| ES2 | Imagery out of git into `ama-rasters`, public and labelled | ES1 | Sonnet medium |
+| ES3 | Proposed vocabularies through the automated acceptance checks, then published | ON1 | Sonnet medium |
 | EN1 | Enrichment framework: app, budget, link-table shape, `site_items`, `dossiers` | PP7, ES1 | Opus high designs; Sonnet medium builds |
 | EN2 | Document indexes and linking, Queensland first; text coverage measured first | EN1 | Sonnet medium; lead reviews licences |
 | EN3 | Document files and the publisher's text | EN2 | Sonnet medium |
 | EN4 | Our OCR for pages with no usable text | EN3, H4 | Opus designs the evaluation; Sonnet builds |
-| EN5 | Link-only connectors: heritage register first; Trove per the owner's answer | EN1; owner question 4 | Sonnet medium; terms read by the lead |
+| EN5 | Link-only connectors: heritage register first; Trove through its API when a key is set | EN1 | Sonnet medium; terms read by the lead |
 | EN6 | Classification: crosswalks, rules, the optional model step | EN1, ES3 | Sonnet medium; Opus reviews rules |
 | EN7 | Tenements, related sites, context | EN1 | Sonnet medium |
 | EN8 | Dossier assembly, card, site page; the Vulcan acceptance | EN2, EN3, EN5, EN6, EN7 | Opus high designs the page section; Sonnet medium builds |
+| ON1 | Deterministic vocabulary and mapping proposer in the weekly Job; names-only fields table | PP3, PP5 | Opus high designs the checks; Sonnet medium builds |
+| ON2 | Model-assisted proposer in the enrichment Job | ON1, EN6 | Sonnet medium; lead reviews prompt and budget |
 
 ### PP0. CocoIndex behaviour tests (Sonnet, medium)
 
@@ -551,13 +554,18 @@ evidence store; and with no token they fail with `staged_unavailable` and nothin
 
 ### PP5. Publisher, gate and editions (Sonnet, medium; gate reviewed by Opus)
 
+Amended by D107 and D109: there is no override list and no `ama-restricted`. The gate refuses only
+`redistribute: false`; licence evidence is carried and shown, never gated on. Take `publish.py` from
+`claude/hf-store` without its `licence_overrides` and `restricted` role.
+
 Read SPEC-PIPELINE sections 6.2, 7 and 9, and SPEC-HF section 8. Files: `src/ama/hub/` (new:
 `publish.py`, `gate.py`, `editions.py`, `layout.py`), `catalog/publish.yaml`, `tests/hub_fake.py`,
 `tests/test_publish.py`, `tests/test_gate.py`. Take from `claude/hf-store` (`publish.py`,
 `publish.yaml`, `hub_fake.py`) after reading it; the fake must refuse a stale parent as the Hub does.
 Done when: fake-Hub tests pass for idempotence, stale parent, deletions limited to sources that
-succeeded, the manifest written last, the two-commit registry, rollback by pointer, the gate and each
-override test of section 9, and the priority rule of D99; and one publish of the Palmer River fixture to a
+succeeded, the manifest written last, the two-commit registry, rollback by pointer, the gate tests of section 9 (a
+`redistribute: false` source refused before any network call; no bytes for `LINK_ONLY`; licence, class and
+evidence on every row; the non-commercial call-out on the card), and the reserve rule of D99; and one publish of the Palmer River fixture to a
 private scratch repository round-trips by commit with DuckDB.
 
 ### PP6. Job entry point, state, ops (Sonnet, medium)
@@ -571,26 +579,33 @@ goes cold and still ends with identical bytes; preflight fails on a broken PROJ 
 
 ### PP7. First public edition (lead runs; Sonnet medium assists)
 
-Needs the owner's answer to question 5. Files: none in the repository beyond a handoff and
+Files: none in the repository beyond a handoff and
 `docs/COSTS.md` rows. Run `bootstrap.yml`; from a Job, a reach test of one small request per source host;
 then one manual Job run. Done when: every table read back by `hf://…@<commit>` equals the local build in
 row count and sha256; `tests/test_data_contract.py` passes on a directory downloaded from the edition; the
 viewer API reports every config valid; the cards render; and the reach test's result per host is in the
-handoff. Any host that refuses the Job goes to the owner as question 6, not to a workaround.
+handoff. A host that refuses the Job is recorded and goes to the owner then (D110); no workaround is built.
 
-### PP8. Schedule, run records, alert (Sonnet, medium)
+### PP8. Schedule, status, automatic deploy (Sonnet, medium)
 
-Needs the owner's answer to question 1. Files: `src/ama/job.py` (alert), `catalog/publish.yaml`
-(schedule), `docs/COSTS.md`. Done when: two consecutive scheduled runs have published or correctly
-published nothing; one run with a source forced to fail ends `degraded`, publishes the rest and sends the
-alert; the measured minutes and cost of each run are in `docs/COSTS.md`.
+Read SPEC-PIPELINE sections 8.4 and 14, D105 and D106. Needs the owner's fine-grained GitHub token
+(`drksci/ama` only, Actions: write) as the Job secret `GH_DEPLOY_TOKEN`. Files: `src/ama/job.py` (status
+files, badge, Discussion comment, the deploy call), `src/ama/hub/status.py` (new), `catalog/publish.yaml`
+(schedule), `.github/workflows/deploy.yml` (an `edition` input; the edition id written into the built
+site), `docs/COSTS.md`. Check the `workflow_dispatch` REST call and the Hub's Discussion calls against
+current documentation first. Done when: two consecutive scheduled runs have published or correctly
+published nothing; a run with a source forced to fail ends `degraded`, publishes the rest, comments on
+the "Pipeline status" Discussion and still deploys; a run forced to `failed` publishes only status, turns
+the badge red and starts no deploy; the handoff says whether the owner was in fact notified of the
+Discussion comment (if not, that goes back to the owner); the token appears in no log; the measured
+minutes and cost of each run are in `docs/COSTS.md`.
 
 ### PP9. Consumers off git (Sonnet, medium; lead reviews)
 
-Read SPEC-PIPELINE section 14. Files: `catalog/edition.json` (new), `src/ama/pages.py` and the site build's
-data loading, `.github/workflows/deploy.yml`, `.github/workflows/ci.yml`, removal of
+Read SPEC-PIPELINE section 14 and D106. No pin is committed: the build takes the edition id from the
+workflow's input, or from `editions/current.json` when run by hand. Files: `src/ama/pages.py` and the site build's data loading, `.github/workflows/deploy.yml`, `.github/workflows/ci.yml`, removal of
 `.github/workflows/sync.yml` and `src/ama/fetch.py`, `git rm` of the data directories that leave git,
-`.gitignore`, `tests/fixtures/`. Done when: the site built from the pinned edition is byte-identical to
+`.gitignore`, `tests/fixtures/`. Done when: the site built from a named edition is byte-identical to
 the site built from the last git copy of the data, compared by a hash of `apps/web/public/`; the test
 suite passes with `data/` absent except fixtures; and the pull request states the one revert that
 restores the data.
@@ -608,26 +623,32 @@ Read SPEC-PIPELINE section 6. Files: `src/ama/hub/cards.py`, `src/ama/hub/templa
 equivalent, `catalog/publish.yaml` (the estate table with each repository's state), `tests/test_cards.py`,
 `README.md` (the collection link). Done when: the cards of `drksci/ama` and `drksci/ama-sources` are
 generated from one template and differ only in data; the "Related datasets" table names planned
-repositories without links; the collection exists and lists the public repositories in order; the
+repositories without links; the collection exists and lists the public repositories in order; the status badge of section 8.4
+renders on the registry's card from `status/badge.json` through shields.io, or, if shields.io cannot read
+the file through the Hub's redirect, from an SVG the Job writes; the
 generated Croissant of `drksci/ama` has been read and what it says about licence and tables is recorded;
 and each of the three link forms of section 6.4 has been opened for one real `ama_id`, with the one that
 works written into the spec in place of "unverified".
 
 ### ES2. Imagery to `ama-rasters` (Sonnet, medium)
 
-Needs the owner's answer to question 3. Read SPEC-IMAGERY section 4 and SPEC-PIPELINE sections 6 and 11.3.
+Read SPEC-IMAGERY section 4, SPEC-PIPELINE sections 6, 9 and 11.3, and D107: the repository is public,
+non-commercial items included.
 Files: `src/ama/imagery/publish.py` (new), `catalog/publish.yaml`, tests. Move what is committed under
 `data/imagery` (667 files, 56.5 MB) into the tables of SPEC-IMAGERY with `artifact_sites`, through the
 gate. Done when: the site's imagery section built from the repository equals today's for the 100 selected
-sites; non-commercial items are where the owner's answer puts them; `data/imagery` is removed in a
+sites; every non-commercial row and file carries `licence_class: OPEN_NON_COMMERCIAL` and the card has the
+call-out; `data/imagery` is removed in a
 separate commit after that.
 
-### ES3. Vocabularies (lead; Haiku for the moves)
+### ES3. Proposed vocabularies through the automated checks (Sonnet, medium)
 
-Read SPEC-PIPELINE section 12 and `catalog/ontology/proposed/README.md`. One pull request per approved
-vocabulary: move the file to `catalog/ontology/`, add its term-count assertion to `tests/test_ontology.py`,
-and for `document_type` apply the additions and bump its version. Done when: every proposed file is live,
-changed, or deleted with the reason, and the `ontology` table of the next edition lists what is live.
+Depends on ON1. Read SPEC-PIPELINE sections 12.1 and 12.4, D112, and
+`catalog/ontology/proposed/README.md`. Run each of the nine proposed files through ON1's acceptance
+checks; those that pass go live (moved to `catalog/ontology/`, with a term-count assertion in
+`tests/test_ontology.py`; `document_type` takes its additions and version 2). No human gate; review is
+after the fact. Done when: every proposed file is live, or dropped with the failing check named; the
+`ontology` table of the next edition lists what is live; the status Discussion's digest names them.
 
 ### EN1. Enrichment framework (Opus high designs; Sonnet medium builds)
 
@@ -656,7 +677,8 @@ Depends on EN2. Files: `src/ama/enrich/document.py`, `src/ama/enrich/text.py`, t
 under the gate and a byte budget; text by the order of section 11.5; the usability test; `pages`. Files
 that only a non-cloud address can fetch are queued for the evidence workflow, not fetched from the Job.
 Done when: Vulcan's three reports have `pages` rows with `text_origin` and the test's result; the run
-record gives bytes and requests per document; nothing not `OPEN` is in a public repository.
+record gives bytes and requests per document; every item carries its licence class and evidence, and files of class `OPEN_FILE` are not copied to a
+public repository while question B of SPEC-PIPELINE section 17 is open.
 
 ### EN4. Our OCR (Opus designs the evaluation; Sonnet builds)
 
@@ -669,8 +691,10 @@ re-run calls the model for no page it has read.
 
 Read SPEC-PIPELINE section 11.7 and D104. Files: `src/ama/enrich/connectors/heritage_qld.py`, one file per
 further host, `catalog/enrich.yaml`, tests. For each host, `robots.txt` and terms are read and recorded in
-its catalogue entry before code is written. Queensland Heritage Register first (open data, a boundary
-join, not link-only in the strict sense). Trove only by the route the owner chooses in question 4. Done
+its catalogue entry before code is written. Queensland Heritage Register first (open data, a boundary join, not link-only in the strict sense).
+Trove through the National Library's API only (D108): link-only, behind `TROVE_API_KEY`; the API's terms
+are read and recorded first; with no key the connector does nothing and writes `not_searched: no API key`.
+No other connector waits for it. Done
 when: Vulcan's categories 12 to 15 are each `searched_found`, `searched_none`, or `not_searched` with the
 host's rule quoted.
 
@@ -691,8 +715,30 @@ Done when: Vulcan's related sites include the five of SPEC-PIPELINE section 13.1
 ### EN8. Dossier, card and page: the Vulcan acceptance (Opus high designs the page section; Sonnet medium builds)
 
 Read SPEC-PIPELINE sections 11.8 and 13.4. Files: `src/ama/sitepayload.py`, `src/ama/sitepages.py`, the
-card generator, tests. Done when: every point of section 13.4 holds for `AMA-AV7MT7WMSC`, with the
-evidence in the pull request.
+card generator, tests. Links are shown by the confidence bands of section 11.8 (D111), the same rule on the page, in the dossier
+and on the card; the page carries the "Data edition X, date; N sources stale" line. Done when: every point
+of section 13.4 holds for `AMA-AV7MT7WMSC`, with the evidence in the pull request.
+
+### ON1. Deterministic vocabulary and mapping proposer (Opus high designs the checks; Sonnet medium builds)
+
+Read SPEC-PIPELINE section 12.4 and D112, SPEC.md section 6, `docs/ontology-proposed/`. Files:
+`src/ama/ontology/` (new: `propose.py`, `accept.py`, `overlay.py`), `src/ama/config.py` (overlay loading
+only), `src/ama/job.py` (the step), tests. No model. The proposer, the six acceptance checks, the overlay
+files published with the edition and listed in its manifest, the weekly digest, and the names-only
+`places` table of mining fields and districts. Never touches a `pinned: true` block. **First step, before
+it is switched on:** replay the recorded quarantines and drift reports and report how many it would have
+resolved, and have the lead mark how many of those resolutions are right. Done when: that report is in the
+pull request; a proposal that conflicts with an existing rule, leaves a value unmapped, disagrees with
+`reference.py`, or touches a pinned block is dropped with the check named; an accepted change gives a
+byte-identical rebuild from the overlay; switching the step off restores quarantine as before.
+
+### ON2. Model-assisted proposer (Sonnet, medium; lead reviews prompt and budget)
+
+Depends on ON1 and EN6. Read SPEC-PIPELINE sections 11.6 and 12.4. Files: `src/ama/ontology/model.py`,
+`catalog/enrich.yaml`, tests. Runs in the enrichment Job only, under a token budget and a cap, cached so a
+rebuild calls nothing; the same acceptance checks; accepted values stamped `inferred` with confidence and
+the model's id and revision. Done when: the dry run prints an estimate; the first batch's estimate, cap
+and actual cost are in the report; no accepted value lacks its stamp.
 
 ## Tasks
 

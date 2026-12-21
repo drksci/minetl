@@ -1,9 +1,10 @@
 # Proposed vocabularies (not loaded)
 
-Proposals from the pipeline design (docs/SPEC-PIPELINE.md section 12), for the owner's and the lead's
-review. Nothing reads this folder: `config.ontology()` loads `catalog/ontology/*.yaml` only, so these
-files change no build and no test. A file moves up one level, in its own pull request, when it is
-approved; terms are then never renamed or reused (the rule of the existing vocabularies).
+Proposals from the pipeline design (docs/SPEC-PIPELINE.md section 12), first drafts. Nothing reads this folder: `config.ontology()` loads `catalog/ontology/*.yaml` only, so these
+files change no build and no test. By the owner's direction of
+2026-12-21 (D112) a file goes live when it passes the automated acceptance checks of SPEC-PIPELINE section
+12.4 (task ES3), and is reviewed afterwards; terms are then never renamed or reused (the rule of the
+existing vocabularies).
 
 | File | Classifies | Status |
 |---|---|---|

@@ -13,16 +13,17 @@ terms:
     copy_public: true
   OPEN_SHARE_ALIKE:
     label: Open, share-alike
-    copy_public: false
-    note: restricted unless the owner decides otherwise (D85)
+    copy_public: true
+    note: public and labelled; redistribution is what the terms allow (D107)
   OPEN_NON_COMMERCIAL:
     label: Open, non-commercial
-    copy_public: false
-    note: restricted unless the owner decides otherwise (D85, D89, D90)
+    copy_public: true
+    note: public and labelled per row and on the card (owner, 2026-12-21; D107)
   OPEN_FILE:
     label: Released on open file, no licence stated
     description: Statutory reports released by a regulator without an open licence (D55)
     copy_public: false
+    note: open question B of docs/SPEC-PIPELINE.md section 17
   LINK_ONLY:
     label: Link only
     description: Only our own catalogue fields and the publisher's permalink are stored; never the text or the image

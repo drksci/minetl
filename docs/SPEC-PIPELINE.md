@@ -4,7 +4,9 @@
 [SPEC.md](SPEC.md) (sections 1 to 5, 8, 8.1, 11), to [SPEC-HF.md](SPEC-HF.md) sections 1, 2, 4 to 7,
 and to the scheduling parts of [SPEC-INGEST.md](SPEC-INGEST.md) section 12. Section 19 lists exactly
 what it replaces. Until the tasks of section 15 merge, those documents describe what runs.
-Decisions are D91 to D104 in [DECISIONS.md](DECISIONS.md); tasks are PP, ES and EN in
+The owner answered the first eight open questions on 2026-12-21; the answers are D105 to D112 and are
+folded in below (section 17 lists them).
+Decisions are D91 to D112 in [DECISIONS.md](DECISIONS.md); tasks are PP, ES, EN and ON in
 [DELEGATION.md](DELEGATION.md).
 
 Facts are marked: **[T]** tested (in this session, or in the session named), **[R]** read in current
@@ -17,15 +19,16 @@ served), `source` (those rows as a table, nothing changed), `harmonised` (one ca
 `registry` (resolved sites, their members and features), and `enrichment` (documents, plans, imagery
 and links collated per site into a dossier). The words bronze, silver and gold are retired (D91).
 
-**Where data lives.** Hugging Face is the storage of record now (D94). Public dataset repositories
-hold everything that passes the licence gate; one private repository holds what does not; two private
-buckets hold evidence and working state. Git keeps code, the catalogue, mappings, vocabularies, test
-fixtures and one small file that pins the edition the site is built from. Every repository follows
+**Where data lives.** Hugging Face is the storage of record now (D94). Every dataset repository is public (D107): the gate refuses only a source marked
+`redistribute: false`, and there is none (D109). One bucket stays private, `drksci/ama-work`, which is
+operational (the code bundle of a private GitHub repository, CocoIndex state, caches) and not a
+dataset. Git keeps code, the catalogue, mappings, vocabularies and test fixtures. Every repository follows
 one standard: layout, generated card, configs, keys (section 6).
 
-**How it runs.** A Hugging Face scheduled Job on CPU Basic, weekly, about one cent a run (D92). It
-needs one secret, a Hugging Face token, and no GitHub access: the code arrives as a bundle in a
-private bucket. GitHub Actions is used once, by hand, to bootstrap.
+**How it runs.** A Hugging Face scheduled Job on CPU Basic, weekly, about one cent a run (D92). The code
+arrives as a bundle in a private bucket, so the Job never reads the private GitHub repository. It
+holds two secrets: a Hugging Face token, and a GitHub token that can do one thing, start the site's
+deploy workflow (D106). A successful edition goes live with no person in the loop.
 
 **What CocoIndex does.** More than today. Extraction becomes a memoised CocoIndex component per
 source, with a freshness probe as its memo state; source and harmonised Parquet stay one component
@@ -37,8 +40,9 @@ not a disposable cache, whatever SPEC.md section 1 says: it decides deletions, s
 
 **What happens when a source fails.** Nothing else stops. Each source is admitted or refused on its
 own: a refused or unreachable source keeps its last good data, and the edition is published with the
-rest. Thresholds are written down (section 5). Every edition carries a per-source status table, and
-a failed run still publishes its status.
+rest. Thresholds are written down (section 5). Every edition carries a per-source status table; a failed
+run still publishes its status, which the dataset card shows as a badge and a pinned Discussion
+reports (D105).
 
 **Editions.** One id pins every repository: a commit and a tag in each, listed in a manifest written
 last to the registry. Rollback is one commit that moves a pointer. Publishing the same build twice
@@ -50,12 +54,14 @@ confidence, classified by the project's own vocabularies. The Vulcan tin mine at
 worked example and the acceptance test (section 13).
 
 **Order of work.** Rename, connectors, extraction in CocoIndex, publisher, Job, first public
-edition, consumers off git; then the estate standard and enrichment. Fourteen pipeline and estate
-tasks and eight enrichment tasks, most with disjoint files (section 15).
+edition, consumers off git; then the estate standard and enrichment. Fourteen pipeline and estate tasks, eight enrichment tasks and two ontology tasks, most with disjoint
+files (section 15).
 
-**Not decided here.** Eight questions for the owner (section 17), among them how a failure reaches
-the owner, whether non-commercial imagery may be published, and how Trove is to be searched: its
-`robots.txt` disallows the route the owner asked for, so no Trove search was made.
+**Owner's answers.** The eight questions first put to the owner were answered on 2026-12-21 (D105 to
+D112). Three narrower ones follow from the answers (section 17): what "everything public" means for
+evidence that holds e-mail addresses and names, and for report files with no stated licence; and
+whether automatic deploys may depend on the home runner. No Trove search was made: its `robots.txt`
+disallows the browser route, and the API with a key is the route adopted (D108).
 
 ## 1. Architecture
 
@@ -92,7 +98,7 @@ data/registry/sites/<country>/<admin1>.parquet, site_members, features        �
 drksci/ama-documents · ama-plans · ama-rasters · ama-derived  (+ dossiers, site_items in drksci/ama)
                 │
                 ▼
-site build (GitHub Actions, by hand) reads the edition pinned in catalog/edition.json
+site build (GitHub Actions, started by the Job) builds from the edition the Job names
 ```
 
 Design rules. They replace the seven of SPEC.md section 1 where they differ.
@@ -258,8 +264,8 @@ report in the brief, not a measurement of this session; this session made no req
 
 Whether the Hugging Face Jobs network reaches every one of these hosts is **unverified**: cloud
 addresses are refused by some government hosts. Task PP7's first act is a reach test from a Job, one
-small request per host. A host that refuses the Job's address is an open question for the owner
-(section 17, question 6), not something to work around.
+small request per host. What to do about a host that refuses the Job's address is decided when one does (D110); it is
+not something to work around.
 
 ## 4. CocoIndex
 
@@ -490,7 +496,7 @@ named in the alert as needing a person, whatever its age.
 
 ### 6.1 Repositories
 
-All under the user account `drksci` (D52). Public where the gate allows (D94): a free account's
+All under the user account `drksci` (D52). Every dataset repository is public (D94, D107): a free account's
 public storage is "best-effort" and its private storage allowance is 100 GB [R], and the dataset
 viewer on a private repository needs a paid plan [R]. So public is both the owner's preference and
 the cheaper side.
@@ -499,14 +505,14 @@ the cheaper side.
 |---|---|---|---|---|
 | `drksci/ama` | dataset | the registry: `sites`, `site_members`, `features`, `sources`, `ontology`, `site_items`, `dossiers`; app files; `status/`; `editions/` | public | **create now** (PP5), first data at PP7 |
 | `drksci/ama-sources` | dataset | `source` (one config per source), `harmonised`, `harmonised_features`, `harmonised_full`, `manifests` | public | **create now** (PP5), first data at PP7 |
-| `drksci/ama-rasters` | dataset | imagery chips, aerial frames, terrain products, with index tables | public for open items; see question 3 | create with its card when ES2 starts (data exists today under `data/imagery`) |
+| `drksci/ama-rasters` | dataset | imagery chips, aerial frames, terrain products, with index tables | public; non-commercial items labelled per row and on the card (D107) | create with its card when ES2 starts (data exists today under `data/imagery`) |
 | `drksci/ama-documents` | dataset | `documents`, `document_sites`, `pages`, `page_previews`, files | public | create with its card when EN2 starts (the index lands first) |
-| `drksci/ama-plans` | dataset | figures and their tables (SPEC-MAPS-DATASET) | public where terms allow | create when PL2 has its first figure |
+| `drksci/ama-plans` | dataset | figures and their tables (SPEC-MAPS-DATASET) | public | create when PL2 has its first figure |
 | `drksci/ama-derived` | dataset | analysis and model outputs keyed to sites | public | create when its first table exists |
 | `drksci/ama-publications` | dataset | map sheets, guides, card images | public | create with the first publication |
-| `drksci/ama-restricted` | dataset | the same layouts for whatever the gate refuses | **private, always** | create when the gate first routes something to it (nothing today, D93) |
-| `drksci/ama-evidence` | bucket | originals, content-addressed, immutable | private | **exists** |
-| `drksci/ama-work` | bucket | code bundles, state archives, staged tables, quarantine, run records | private | **create now** (PP5) |
+| `drksci/ama-restricted` | dataset | n/a | n/a | **not created** (D107). If a source is ever marked `redistribute: false` it is simply not published; where it would then be kept is decided at that time |
+| `drksci/ama-evidence` | bucket | originals, content-addressed, immutable | public by D107; **stays private until question A of section 17 is answered** | **exists**, private |
+| `drksci/ama-work` | bucket | code bundles, state archives, staged tables, quarantine, run records | **private**: operational, not a dataset (the one exception of D107) | **create now** (PP5) |
 | `drksci/ama-slice-test` | dataset | the fixture of 2026-12-13 | private | **exists**; delete after PP7 passes |
 
 A repository that does not exist yet is named in the others' cards without a link, and gains one
@@ -560,11 +566,11 @@ card is edited by hand. The same sections, in the same order, in every repositor
 | # | Section | Content |
 |---|---|---|
 | | YAML header | `license: other` (several source licences; never one it does not have), `pretty_name`, `tags` (fixed set: `mining`, `geoscience`, `australia`, `abandoned-mines`, `open-government-data`, plus per-repository ones), `size_categories`, `configs` (one per table, each with `data_files` globs and the single split `train`) |
-| 1 | Summary | two sentences; the edition id and its date |
+| 1 | Summary | the status badge (section 8.4); two sentences; the edition id and its date |
 | 2 | Tables | one row per config: grain, key, row count, what it is for |
 | 3 | Keys | the keys this repository mints and the ones it references (section 6.4) |
 | 4 | Vocabularies | the classification columns and the vocabulary each uses, linked to `ontology` in `drksci/ama` (section 12) |
-| 5 | Licence and attribution | one row per source or publisher: licence, evidence (`confirmed`, `inferred`, `owner override`), the exact attribution text, checked date; and the statement that upstream terms govern upstream data |
+| 5 | Licence and attribution | one row per source or publisher: licence, evidence (`confirmed` or `inferred`; an inferred licence is flagged in this table and in the attribution line, D109), the exact attribution text, checked date; and the statement that upstream terms govern upstream data |
 | 6 | Provenance | how a row is traced to its source row; what is inferred and how it is marked |
 | 7 | Edition | id, commit, tag, pipeline versions; the per-source status table of this edition (registry) or a link to it |
 | 8 | How to load | DuckDB over `hf://datasets/<repo>@<tag>/…`; `datasets.load_dataset(<repo>, <config>, revision=<tag>)` |
@@ -689,6 +695,7 @@ the next run sees the files already there and writes only the manifest.
 | Attempts | 1. A retry of the whole Job repeats every request; the run's own retry pass is the retry | R that `attempts` exists |
 | Image | `python:3.12` with `uv` installed at start | I: any public image is accepted |
 | Secret | `HF_TOKEN`: fine-grained, write to the `drksci/ama*` repositories and buckets | R that Jobs take secrets |
+| Secret | `GH_DEPLOY_TOKEN`: a fine-grained GitHub token for `drksci/ama` only, permission Actions: write and nothing else. It can start a workflow; it cannot read code. Used in one step (D106) | I: GitHub's `workflow_dispatch` REST call with such a token was not re-read this session |
 | Namespace | `drksci` | n/a |
 
 Jobs need a positive credit balance [R]; the owner reports the account is funded.
@@ -713,14 +720,17 @@ order. Each step writes one line to the log and one entry to the run record.
 8. **Checks** (section 10). An error ends the run as `failed`.
 9. **Publish** (section 7.2).
 10. **Save state**, only if step 9 published to `main`.
-11. **Record and alert** (section 8.4).
+11. **Record and report** (section 8.4).
+12. **Deploy.** If step 9 published a new edition (`ok` or `degraded`), call GitHub's `workflow_dispatch`
+    for `deploy.yml` with the edition id as input (section 14). A `failed` run deploys nothing.
 
 Time budget: 20 minutes a source by default (`max_minutes`), 90 minutes for extraction as a whole,
 inside the 2-hour timeout.
 
 ### 8.3 Code delivery, and the bootstrap
 
-The GitHub repository is private and the Job has no GitHub token. `python -m ama.ops push-code`
+The GitHub repository is private and the Job cannot read it (its GitHub token can only start a
+workflow, D106). `python -m ama.ops push-code`
 builds a tarball of `src/`, `catalog/`, `pyproject.toml`, `uv.lock` and the stage manifests at a
 clean commit, uploads it as `code/<git sha>.tar.gz`, and points `code/current.json` at it. It is run
 by a person with a Hugging Face login (the owner now has one locally) or by the bootstrap workflow.
@@ -740,14 +750,23 @@ schedule. Its minutes are metered (a few per run).
 - Every run commits `status/run.json` and `status/sources.parquet` to the registry, including a
   `failed` run that publishes no data. The site's data page and the dataset card read them.
 - The Job exits non-zero only when `failed`, so the Jobs list shows it.
-- **Alert.** If the Job secret `AMA_ALERT_URL` is set, a `degraded` or `failed` run posts one JSON
-  message to it (outcome, the sources affected and why, the run record's path). Which service
-  receives it is the owner's choice (question 1). Without the secret there is no push: the status
-  files and the Jobs list are the only signal. Whether Hugging Face itself emails on a failed
-  scheduled Job is **unverified**.
+- **Badge (D105).** Every run also writes `status/latest.json` and `status/badge.json`. The second is
+  in the shape a shields.io endpoint badge reads (`schemaVersion`, `label`, `message`, `color`): the
+  message is the edition and its date, the colour green, amber or red for `ok`, `degraded`, `failed`.
+  The registry's card shows the badge by pointing shields.io at the file's public `resolve/main` URL.
+  Whether shields.io can read a file served through the Hub's redirect is **unverified**; ES1 tests
+  it, and if it cannot, the Job writes `status/badge.svg` itself and the card embeds that. The site's
+  pages and dossiers print "Data edition X, date; N sources stale" from `status/latest.json`.
+- **Push (D105).** On a `degraded` or `failed` run the Job comments on one pinned Discussion,
+  "Pipeline status", on `drksci/ama` (opening it the first time): outcome, the sources affected and
+  why. A weekly digest of automated vocabulary changes goes to the same Discussion (section 12.4).
+  Whether Hugging Face notifies a repository's owner of a comment made with the owner's own token is
+  **unverified**, and doubtful, since a person is not usually notified of their own posts; PP8 tests
+  it. If it does not notify, the choices are a second account's token for the Job or the owner
+  watching the badge, and that goes back to the owner.
 - **A missed run** raises nothing by itself. `python -m ama.ops status` prints the age of the
-  last run and of each source and exits non-zero past the limits; the site build runs it and fails
-  loudly on a registry more than 15 days old.
+  last run and of each source and exits non-zero past the limits; the site build runs it and fails loudly on a registry more than 15 days old.
+  The badge is the passive signal for the same thing: it carries the date.
 
 ### 8.5 Other Jobs
 
@@ -760,33 +779,39 @@ schedule. Its minutes are metered (a few per run).
 
 ## 9. The licence gate
 
-One function, `ama.hub.gate.destination(item) -> "public" | "restricted" | "link_only"`, called by the
-publisher for every file and by enrichment for every item. It only narrows.
+One function, `ama.hub.gate.destination(item) -> "public" | "withheld" | "link_only"`, called by the
+publisher for every file and by enrichment for every item. It only narrows. As decided by the owner on
+2026-12-21 (D109, replacing the override list of D93; D107):
 
-| Input | Public when |
+| Input | Outcome |
 |---|---|
-| a source (catalogue entry) | `redistribute: true` **and** (`licence_evidence: confirmed` **or** an owner override names the source) |
-| a document, figure or image | its `licence_class` is `OPEN` (the proposed vocabulary, section 12), by the publisher's statement for that system or that record |
-| a link-only item | never copied: only our catalogue fields and the permalink are stored, and those are published |
+| a source with `redistribute: true` | **public**, whatever `licence_evidence` says |
+| a source with `redistribute: false` | **withheld**: fetched and processed if useful, never published anywhere. None exists today |
+| a document, figure or image whose licence allows redistribution, including non-commercial and share-alike terms | **public**, labelled with its `licence_class` on every row and file and called out on the card |
+| a link-only item (terms allow discovery, not copying) | never copied: our catalogue fields and the permalink are published |
+| a report file with no licence stated (class `OPEN_FILE`, D55) | **question B of section 17**; until answered, the index row is public and the file is not copied to a public repository |
 
-**Owner overrides (D93).** `catalog/publish.yaml` lists them, each with the source, the date, who
-decided, the decision number and the reason. An override lifts only the evidence condition, never
-`redistribute: false`. Two exist, both of 2026-12-21: `au_sa_mindep` and `au_tas_minocc`, whose
-licences are inferred. The published `sources` table carries `licence_evidence: inferred` and
-`gate_basis: owner_override (D93)` for them, so a reader sees exactly what was decided. Tests: the
-gate refuses each of the two when its override is removed; an override for a source with
-`redistribute: false` is rejected at load; an override without a date, a decider or a reason is
-rejected at load; a publish to a public repository of a source that fails the gate raises before any
-network call.
+**Evidence is shown, not gated.** `licence_evidence` (`confirmed` or `inferred`) is carried per source
+into the published `sources` table, the card's licence section and the attribution line, where an
+inferred licence is flagged as such ("licence inferred, not confirmed by the publisher"). South
+Australia and Tasmania are the two today. There is no override list: `catalog/publish.yaml` has none,
+and D93's mechanism is withdrawn.
 
-**The registry mixes sources** (finding 5). A restricted source's rows cannot be in a public
-registry file. So the public registry is **built from gate-passing sources only**; if a restricted
-source exists, a second, full registry is built and published to `drksci/ama-restricted`. Today no
-source is restricted, so one build serves. One consequence to settle before a restricted source is
-ever added: `ama_id` is derived from a cluster's anchor, the member with the lowest priority number.
-A restricted source that outranks a public one would give the same site different ids in the two
-builds. The rule proposed: the public build is the one that mints ids, and a restricted source must
-take a priority number higher than every public source of its country. PP5 adds a test for it.
+**Non-commercial material** (Queensland's aerial photographs and 1 m LiDAR, CC BY-NC 4.0) is public
+(D107). Each row and file carries `licence_class: OPEN_NON_COMMERCIAL` and the licence; the card of
+`drksci/ama-rasters` says in its licence section, before the table, that part of the repository may
+not be used commercially and how to filter it out.
+
+Tests: the publisher refuses every file of a source with `redistribute: false` before any network
+call; an item of class `LINK_ONLY` never has bytes in any repository; every published row has a
+non-null `licence`, `licence_class` and `licence_evidence`; a card generated for a repository holding
+non-commercial items contains the call-out.
+
+**The registry is built from all sources** (D109, adjusting D99). With nothing restricted there is
+one registry and one set of ids. D99's rule is kept in reserve, stated once: if a source is ever
+marked `redistribute: false` its rows are left out of the registry build, and it must take a priority
+number higher than every published source of its country so that leaving it out cannot change an
+`ama_id`. PP5 keeps the test for that.
 
 **Cards.** `license: other`, then the per-source table of section 6.3, generated from the catalogue
 (`ama.licences` already produces the same content as `LICENCES.md` and `sources.json`).
@@ -799,7 +824,7 @@ take a priority number higher than every public source of its country. PP5 adds 
 | Schema contract | `schema.HARMONISED` and the registry schemas, exact column order and types; the generated attribute registry | in `ama_build` and `ama.registry` | component error: that source keeps its last good files; the run is `degraded` |
 | Edition checks (`ama.quality.checks`) | today's `checks.py` errors (unique `site_uid`, counts equal the manifest, enums, mapping reads only existing fields), plus the registry contract: every member has a harmonised row, `member_count` agrees, every located harmonised row is a member, files under 25 MB, the index lists exactly the files on disk | after the registry, before publish | run `failed`; nothing published |
 | Drift report | registry row count against the previous edition (a fall of more than 2 % with no source `failed` or `quarantined` is an error); retired `ama_id`s (any is reported; more than 0.5 % is an error unless `--allow-retire`) | with the edition checks | as stated |
-| Acceptance on the published edition | `tests/test_data_contract.py` run against a directory filled by `snapshot_download` of the edition | PP7 once; then by `python -m ama.ops verify <edition>` on demand and in the site build | the edition is not promoted to `catalog/edition.json` |
+| Acceptance on the published edition | `tests/test_data_contract.py` run against a directory filled by `snapshot_download` of the edition | PP7 once; then by `python -m ama.ops verify <edition>` on demand and in the site build | the deploy step of the Job is skipped and the run is `failed` |
 
 `tests/test_data_contract.py` reads paths through `config.DATA`. PP1 changes only the layer names in
 it (`"bronze"` to `"source"`, `"silver"` to `"harmonised"`, `"gold"` to `"registry"`) and nothing
@@ -894,9 +919,8 @@ Deterministic, in this order; a later method never replaces a link an earlier on
 | | `MODEL` | a budgeted model step (11.6) | 0.9, provenance `inferred` |
 | | `MANUAL` | a pin in `catalog/pins/` | 1.0 |
 
-A name alone never links: "Vulcan" names eight Queensland sites in the registry (section 13). Links
-below 0.5 are kept with `review_status: needs_review` and are not shown as fact (SPEC-MAPS-DATASET
-section 6). The ceilings are proposals; EN2 calibrates them on Queensland, where the key links give
+A name alone never links: "Vulcan" names eight Queensland sites in the registry (section 13). Every link is shown, with its confidence, under one rule shared by the site page, the dossier and
+the card (D111; section 11.8). Nothing is held back for review. The ceilings are proposals; EN2 calibrates them on Queensland, where the key links give
 ground truth for the name and footprint methods.
 
 ### 11.5 Document text: the publisher's first
@@ -963,9 +987,11 @@ if `robots.txt` disallows it. It does: `https://trove.nla.gov.au/robots.txt`, re
 `Claude-Web` and `Claude-SearchBot` among other named AI agents. So no Trove search was run, by
 browser or otherwise, no terms page was fetched, and `docs/research/vulcan-dossier-links.yaml`
 records the category as `not_run` with zero items. Whether the search page's own requests go to the
-disallowed path was not observed (that would have meant loading it) [I]. The route that remains is
-the National Library's API with a key, under its own terms, which have not been read here; that is
-question 4.
+disallowed path was not observed (that would have meant loading it) [I]. The route adopted (D108) is the National Library's own API: link-only, behind the
+environment variable `TROVE_API_KEY`. EN5 builds the connector; with no key set it does nothing and
+writes `not_searched: no API key` to the status and to the dossier's coverage, and no other
+connector waits for it. The API's terms have not been read here and are read, and recorded in the
+catalogue entry, before the connector is written. Registering the key is an owner action.
 
 **A browser image.** Where a host's terms do allow a browser, the connector runs in the
 `ama-enrich-browser` Job, whose image includes Chromium (Microsoft's Playwright Python image is the
@@ -988,7 +1014,7 @@ linked to a site, across every repository.
 | the link columns of 11.3 | relation, method, confidence, provenance, basis, review status |
 | the classification columns of 12 | genre, subject, commodity, era, quality tier, licence class |
 | `source_id` or `system`, `licence`, `attribution`, `retrieved_at_edition` | provenance |
-| `access` | `held` (bytes in a public repository), `restricted` (held privately), `link` (permalink only) |
+| `access` | `held` (bytes in a public repository), `withheld` (not copied: question B of section 17), `link` (permalink only) |
 | `url` | for `link` items, the publisher's permalink; otherwise null (the key resolves it) |
 
 `dossiers` has one row per site: for each category of section 13.2, the count of items, the highest
@@ -999,8 +1025,11 @@ card are regenerated (D80, D87).
 
 **Rendering.** The site page's payload (D87) gains one section per category, built from `site_items`
 in the fixed order of section 13.2: a table of items with title, date, type, source, licence and a
-link, grouped by `relation`, with held images shown and link-only items shown as links. Items with
-`review_status: needs_review` appear under a separate heading or not at all (question 7). The card
+link, grouped by `relation`, with held images shown and link-only items shown as links. Confidence is shown by band, the same on the page, in the
+dossier and on the card (D111), using the value model's confidence (D77): 0.8 and above is listed
+plainly; 0.5 to below 0.8 is listed with its method ("linked by name and place"); below 0.5 is listed
+under "Possibly related". Provenance `inferred` is always marked as such, whatever the band. The
+bands are three constants in `catalog/enrich.yaml`. The card
 (SPEC-CARDS) shows the counts. No wording is written per site.
 
 ## 12. Classification
@@ -1020,17 +1049,20 @@ controlled vocabulary, each with the value model's companions (`__provenance`, `
 | `quality_tier` | `quality_tier` | **proposed** (the tiers of SPEC-MAPS-DATASET) |
 | `commodities` | `commodity`, `commodity_group` | exists |
 | `era`, `date_from`, `date_to`, `period_type` | `mining_era`, `period_type` | exists |
-| `country`, `admin1`, `place_kind`, `place_id` | catalogue; `place_kind` | exists; a published table of fields and districts does not (question 8) |
+| `country`, `admin1`, `place_kind`, `place_id` | catalogue; `place_kind` | exists; a names-only `places` table of fields and districts is added by ON1 (D112) |
 | `working_types` | `working_type`, `working_realm` | exists |
 | `licence_class` | `licence_class` | **proposed** |
 | `text_origin` (pages) | `text_origin` | **proposed** |
 | `relation`, `link_method` (link tables) | `link_relation`, `link_method` | **proposed** |
 
 The proposals are files in `catalog/ontology/proposed/`, in the format of the existing vocabularies.
-Nothing loads that folder, so they change no build and no test. Each becomes live by moving up one
-level in its own pull request after review (SPEC.md rule 4: what is proposed lands as a file a person
-approves). They are proposals: the term lists are the designer's reading of the specs named in each
-file, and the owner and the lead should expect to change them.
+Nothing loads that folder today. They go live by the automated acceptance checks of section 12.4, not
+by a person's sign-off (D112); the term lists are the designer's reading of the specs named in each
+file, and a person changes them afterwards by editing and pinning.
+
+A names-only table of mining fields and districts is accepted to start (D112): `places`
+(`place_id`, `place_kind`, name, `admin1`, source) from the field names the sources carry, with no
+boundaries until a boundary source is chosen.
 
 ### 12.2 Published
 
@@ -1059,6 +1091,49 @@ In order; a later step fills only what an earlier one left `UNKNOWN`.
 
 Each run reports, per column and per system, the share filled by each step and the share left
 `UNKNOWN`. That table is the measure of the rules and the case for or against switching the model on.
+
+### 12.4 Automated evolution of vocabularies and mappings (D112)
+
+The owner's direction of 2026-12-21: evolving the vocabularies and the mappings is meant to be
+automatic, with a person reviewing afterwards. This supersedes SPEC.md section 1 rule 4 ("anything a
+model proposes lands as a file a human approves") and, for the enrichment Job only, the rule against
+a model in a scheduled path. Ingestion still calls no model.
+
+| | Deterministic proposer | Model-assisted proposer |
+|---|---|---|
+| Runs in | the weekly ingestion Job, between extraction and build | the enrichment Job, under its budget and cap |
+| Input | raw tokens the mappings do not cover (the `unmapped_values` and `new_fields` of section 5) | what the deterministic proposer could not place |
+| Method | aliases and SSSOM crosswalks to existing terms; normalised-token equality; a new term only when the source's own code list defines one | a pinned model and prompt, cached by a memoised function |
+| Output | new mapping lines, new terms, a vocabulary version bump, a changelog entry | the same |
+| Provenance of values that result | `derived` | `inferred`, with confidence and the model's id and revision |
+
+**Acceptance checks**, all of which must pass or the proposal is dropped and the source is quarantined
+as before (`unmapped_values`): no conflict with an existing rule (a raw token maps to exactly one
+term); coverage is exhaustive (every value of every mapped enum field is mapped after the change);
+`docs/ontology-proposed/reference.py` agrees on every record it covers; the data contract and the
+edition checks pass on the build made with the change; no existing term is renamed, removed or given
+a new meaning; and nothing in a block marked `pinned: true` is touched.
+
+**Where the change lives.** The Job has no way to commit to the private GitHub repository, and should
+not gain one for this. Accepted changes are written as overlay files (`catalog-overlay/mappings/…`,
+`catalog-overlay/ontology/…`) published in `drksci/ama` with the edition, and loaded after the
+repository's catalogue on the next run; the edition manifest lists the overlay's hash, so a rebuild is
+still byte-identical. A person folds the overlay into `catalog/` by an ordinary pull request when
+convenient, at which point the overlay entry disappears. Pinning a line in `catalog/`, or reverting an
+overlay entry, overrides the automation.
+
+**Review after the fact.** A weekly digest in the status Discussion lists what was applied: terms
+added, mapping lines added, versions bumped, and what was dropped and why.
+
+The nine proposed vocabularies follow the same path (task ES3): accepted when they pass the checks,
+not by a human gate.
+
+Two cautions that the tasks must respect. A proposer that maps an unknown token to a wrong term
+produces a quiet error, which is what admission quarantine existed to stop; the reference records and
+the conflict check are the guard, and ON1 reports how many past quarantines it would have resolved and
+how many of those resolutions a person agrees with before it is switched on. And the automation
+changes what a published value means only by adding: a change to an existing term's meaning is never
+automatic.
 
 ## 13. Exemplar: Vulcan mine, Irvinebank
 
@@ -1103,10 +1178,10 @@ means checked in this session; **unverified** means believed to exist, not check
 | 7 | Report text | publisher's `.docx`, then text layer, then our OCR | **found**: all 3 offer a `.docx`; quality unmeasured | auto for publisher text; OCR is a budgeted GPU step | OPEN | follows the report |
 | 8 | Plans, sections, maps | figures detected in the reports (SPEC-MAPS-DATASET) | unverified: the three reports hold 12 TIFF and 26 JPEG pages, unopened | detection and OCR are GPU steps; georeferencing needs a person | OPEN for Queensland | follows the report; title block |
 | 9 | Satellite imagery | Digital Earth Australia | **found**: 2 chips | auto | OPEN | position |
-| 10 | Aerial photographs | Queensland Latest State Program | **found**: 1 | auto | OPEN_NON_COMMERCIAL (question 3) | position |
+| 10 | Aerial photographs | Queensland Latest State Program | **found**: 1 | auto | OPEN_NON_COMMERCIAL; public and labelled (D107) | position |
 | 11 | LiDAR terrain | Queensland 1 m, GA 5 m | **found**: 2 views | auto | OPEN_NON_COMMERCIAL for Queensland 1 m; OPEN for GA | position |
 | 12 | Heritage listings | Queensland Heritage Register (data.qld.gov.au, CC BY 4.0, XML and boundaries) | unverified: the datasets exist [T]; no entry was looked up | auto: a boundary join | OPEN | footprint, then name |
-| 13 | Newspapers | Trove | **not run**: `robots.txt` disallows it (section 11.7) | needs question 4 | LINK_ONLY | name and place, date window |
+| 13 | Newspapers | Trove | **not run**: `robots.txt` disallows the browser route (section 11.7) | auto through the Trove API once a key is set (D108) | LINK_ONLY | name and place, date window |
 | 14 | State archives | Queensland State Archives catalogue | unverified; terms unread | to be determined per host | LINK_ONLY | name and place |
 | 15 | Library and museum photographs | State Library of Queensland, museums | unverified; terms unread | to be determined per host | LINK_ONLY unless a record states an open licence | name and place |
 | 16 | Related sites | registry: same name family, same field, shared tenement, shared company | **found**: 5 by name; 112 within 2 km | auto | OPEN | derived |
@@ -1144,9 +1219,10 @@ the rules, to show the shape; none is pipeline output.
    classification value.
 4. The Queensland database key join for site 37000 has run, and the number of reports it finds is
    reported beside the 3 the keyword search found.
-5. Nothing with `licence_class` other than `OPEN` is in a public repository (the gate test).
-6. The site page renders the dossier from `site_items` alone, with link-only categories shown as
-   links or as "not searched".
+5. Every item carries its licence, licence class and evidence; no `LINK_ONLY` item has bytes in any
+   repository; non-commercial items are labelled and called out on the card (the gate tests).
+6. The site page renders the dossier from `site_items` alone, with link-only categories shown as links or as "not searched", and links shown by the confidence
+   bands of section 11.8.
 7. The numbers in section 13.1 are reproduced by the pipeline's own output, or the difference is
    explained.
 
@@ -1154,22 +1230,33 @@ the rules, to show the shape; none is pipeline output.
 
 | Consumer | Reads | How it is pinned |
 |---|---|---|
-| Site build (`deploy.yml`, `ama.pages`) | registry tables and app files | `catalog/edition.json` in git: `{"edition": "<id>"}`. The build downloads that edition (`snapshot_download` at the manifest's commits) into `data/` and proceeds as now. The Worker never reads the Hub at run time (D33 stands) |
+| Site build (`deploy.yml`, `ama.pages`) | registry tables and app files | the edition id passed as the workflow's input by the Job, or `editions/current.json` when run by hand. The build downloads that edition (`snapshot_download` at the manifest's commits) into `data/`, proceeds as now, and writes the edition id and date into the built site (`config.json`, and the footer line of section 8.4). The Worker never reads the Hub at run time (D33 stands) |
 | Tests | fixtures in git; an edition on demand | `tests/fixtures/`; `AMA_ROOT` for a downloaded edition |
 | Enrichment | a registry edition | the edition id it was started with |
 | People and other programs | `hf://datasets/drksci/ama@edition-<id>/…` | the tag |
 
-**Promoting an edition to the site** is a one-line pull request that changes `catalog/edition.json`,
-then a manual dispatch of `deploy.yml`. That keeps the choice of what the public site shows
-reviewable and reversible, and costs one click a week. `deploy.yml` loses its `data/gold/**` and
-`data/imagery/**` path triggers, which can no longer fire (finding 7). Whether promotion should be
-automatic is question 2.
+**A successful edition goes live by itself (D106).** After publishing, the Job moves
+`editions/current.json` (the `latest` pointer) and calls GitHub's `workflow_dispatch` for `deploy.yml`
+with the edition id. There is no pin committed to git and no pull request: `catalog/edition.json` of
+the first draft of this design is dropped (D100 is superseded in that part). A `failed` run publishes
+nothing and deploys nothing. A `degraded` run deploys: the stale sources are named on the site.
+
+What this changes from the first draft, stated plainly: the Job now holds a GitHub token, which the
+owner's earlier direction ruled out. The token is fine-grained, for one repository, with Actions:
+write only, so it can start a workflow and cannot read code; the code still reaches the Job by the
+bundle. And the public site now changes with no person looking first. The guards are the edition
+checks, the acceptance run on the published edition (section 10), and rollback: `ops rollback <id>`
+followed by a manual run of `deploy.yml`.
+
+`deploy.yml` runs today on the owner's self-hosted runner. An automatic deploy therefore waits until
+that machine is on, which is question C of section 17. `deploy.yml` loses its `data/gold/**` and
+`data/imagery/**` path triggers, which can no longer fire (finding 7).
 
 **In git after the migration:** code, `catalog/` (sources, mappings, ontology, crosswalks, pins,
-`publish.yaml`, `enrich.yaml`, `edition.json`), `docs/`, tests and `tests/fixtures/` (the Palmer
-River slice and small per-connector samples), workflows. `data/manifests/stage/`, `products/`,
-`relations/` and `ledger/` stay for now: they are written by the evidence workflow, which runs where
-it can commit, and `hub_staged` reads them from the bundle.
+`publish.yaml`, `enrich.yaml`), `docs/`, tests and `tests/fixtures/` (the Palmer River slice and small
+per-connector samples), workflows. `data/manifests/stage/`, `products/`, `relations/` and `ledger/`
+stay for now: they are written by the evidence workflow, which runs where it can commit, and
+`hub_staged` reads them from the bundle.
 
 **Leaving git:** `data/source`, `data/harmonised*`, `data/registry`, `data/manifests/<source>.json`,
 `data/pages`, `data/imagery`. About 170 MB in 1,200 files today [T, counted in this checkout].
@@ -1191,16 +1278,18 @@ Each step is one pull request, reversible, with its verification. Briefs are in
 | PP2 | Connectors and the HTTP client | PP1 | connector tests on recorded responses; one live source of each kind | revert |
 | PP3 | Extraction, admission checks, status | PP0, PP2 | a fake source failing each check is quarantined and its last good raw kept | revert; `fetch.py` still present until PP9 |
 | PP4 | `hub_staged` and staged tables in the bucket | PP2 | the four Queensland sources build in an empty directory | revert |
-| PP5 | Publisher, gate, cards, editions | PP1 | fake-Hub tests: idempotence, stale parent, gate, overrides; a real private scratch repository | delete the scratch repository |
+| PP5 | Publisher, gate, cards, editions | PP1 | fake-Hub tests: idempotence, stale parent, the gate tests of section 9; a real private scratch repository | delete the scratch repository |
 | PP6 | Job entry point, state archive, `ops`, bootstrap workflow | PP3, PP5 | a local run in an empty directory with the fake Hub, twice: the second does nothing | revert |
-| PP7 | First public edition | PP4, PP6, ES1; question 5 | reach test from a Job; round trip of every table; the data contract on the published edition; the viewer API reports every config valid | make the repositories private or delete them |
-| PP8 | Schedule the Job | PP7; question 1 | two consecutive scheduled runs, one with a source forced to fail | suspend the scheduled Job |
+| PP7 | First public edition | PP4, PP6, ES1 | reach test from a Job; round trip of every table; the data contract on the published edition; the viewer API reports every config valid | make the repositories private or delete them |
+| PP8 | Schedule the Job; badge, Discussion, deploy trigger | PP7; the owner's GitHub token | two consecutive scheduled runs, one with a source forced to fail; the site rebuilt by the Job's call | suspend the scheduled Job |
 | PP9 | Consumers off git; `data/` leaves git; `sync.yml` retired | PP8 has run twice | the site built from a pinned edition equals the site built from git | revert: the last git copy of `data/` is one revert away |
 | PP10 | Registry as one memoised component | PP9 | identical registry bytes | revert |
 | ES1 | Estate standard: card template, collection, Croissant and link checks | PP5 | the cards of two repositories differ only in data | revert |
-| ES2 | Imagery to `ama-rasters` | ES1; question 3 | the site's imagery section built from the repository equals today's | revert; `data/imagery` stays until verified |
-| ES3 | Vocabularies approved and published | owner's review | `ontology` config lists them | move the files back |
+| ES2 | Imagery to `ama-rasters`, public and labelled | ES1 | the site's imagery section built from the repository equals today's | revert; `data/imagery` stays until verified |
+| ES3 | Vocabularies accepted by the automated checks and published | ON1 | `ontology` config lists them | move the files back |
 | EN1 to EN8 | Enrichment | PP7, ES1 | the Vulcan acceptance of section 13.4 | each writes only its own tables |
+| ON1 | Deterministic ontology and mapping proposer in the weekly Job; the names-only fields table | PP3, PP5 | on recorded history: quarantines it would have resolved, and how many a person agrees with | switch it off: quarantine as before |
+| ON2 | Model-assisted proposer in the enrichment Job | ON1, EN6 | estimate, cap and actual cost of the first batch; every accepted value stamped | switch it off |
 
 **The switch has no mirror period.** SPEC-HF section 6 wanted git to stay the source of truth while a
 mirror ran "for several syncs". The owner has decided the Hub is the store now (D94). The safety the
@@ -1224,37 +1313,48 @@ built site.
 `docs/COSTS.md` gains these rows when the tasks that incur them merge (AGENTS.md rule 7); this pull
 request only marks which of its rows are superseded.
 
-## 17. Open questions for the owner
+## 17. Questions for the owner
 
-1. **How should a failure reach you?** The Job cannot open a GitHub issue (no GitHub token, by your
-   decision). It can post to one URL. Which: an email relay, a Slack or Discord webhook, ntfy, or
-   nothing beyond the status page and the Jobs list?
-2. **Should a new edition go to the site by itself?** The design has a person change one line and
-   click once a week. Automatic promotion needs something that holds a GitHub token and listens for
-   the Hub's webhook (a Cloudflare Worker could), which is a small new moving part.
-3. **May Queensland's non-commercial imagery be published in a public repository?** You accepted the
-   CC BY-NC aerial photographs and 1 m LiDAR for analysis and for the site's pages (D89, D90). A
-   public Hub dataset redistributes the files themselves. The gate keeps non-commercial material
-   restricted "unless the owner decides otherwise" (D85). Until you say, those items go to the
-   private repository and the site keeps serving its own copies as now.
-4. **Trove.** Its `robots.txt` disallows the search path for every agent and the whole site for
-   Claude's agents, so the browser route you asked for was not taken. The alternatives: apply for a
-   Trove API key and use the API under its terms (which then need reading); or leave newspapers as
-   links a person adds by hand; or leave them out. Which?
-5. **Are you content for the first public edition to include South Australia and Tasmania** on the
-   override of D93 as recorded, with `licence_evidence: inferred` shown in the published table? This
-   is a confirmation of what you decided, asked once because publication cannot be fully undone.
-6. **If a government host refuses requests from Hugging Face's addresses** (not yet known; PP7 tests
-   it), what then: fetch that source from your connection by the evidence workflow and pin it, or
-   accept it as stale until the publisher answers?
-7. **Low-confidence links on a public page.** Show them under a "possibly related" heading, or hold
-   them back until reviewed?
-8. **Fields and districts.** Classifying by mining field (Herberton, Palmer River) needs a published
-   table of fields with boundaries. Queensland's database has field names; no boundary source has
-   been chosen. Is a names-only table acceptable to start?
+### Resolved (owner, 2026-12-21)
 
-Not asked, because they are decided: layer names, the Hub as store, public repositories, the Job,
-the two overrides.
+| # | Question | Answer adopted | Decision |
+|---|---|---|---|
+| 1 | How should a failure reach the owner? | a status badge on the registry's card and a line on site pages and dossiers, from `status/latest.json`; a comment on one pinned "Pipeline status" Discussion on a degraded or failed run | D105 |
+| 2 | Should a new edition reach the site by itself? | yes, fully automatic: the Job publishes, moves the pointer and starts `deploy.yml` with a narrowly scoped GitHub token; no pin in git | D106 |
+| 3 | May non-commercial imagery be public? | yes: every dataset repository is public, non-commercial items labelled per row and on the card; `ama-restricted` is not created; only the operational bucket `ama-work` is private | D107 |
+| 4 | Trove | link-only through the official API behind `TROVE_API_KEY`; skipped cleanly with a status note when no key is set; nothing else waits for it | D108 |
+| 5 | South Australia and Tasmania in the first public edition | yes, and more generally: the gate no longer reads licence evidence; every `redistribute: true` source is public, with inferred licences flagged | D109 |
+| 6 | A host that refuses Hugging Face's network | deferred: PP7 records reachability per host; decided when it happens | D110 |
+| 7 | Low-confidence links | shown, by confidence band, one rule for page, dossier and card | D111 |
+| 8 | Names-only table of mining fields | yes; and vocabulary and mapping evolution is automatic, reviewed after the fact | D112 |
+
+### Open
+
+A. **Evidence in public.** D107 makes the evidence bucket public. It holds the publishers' originals
+   before any of our processing, which includes e-mail addresses that the pipeline deliberately
+   removes from one source (`redact_emails` on `au_vic_shafts`, SPEC.md section 13) and, in staged
+   products, persons' names and withheld text (catalog/storage.yaml). Publishing the bucket as it is
+   would publish what the pipeline redacts. Three ways forward: public as it is; public after the same
+   redaction is applied to evidence; or public only for products with no such fields. The bucket stays
+   private until this is answered. (D82 also said raw is "always private"; D107 supersedes that once
+   this is settled.)
+B. **Report files with no stated licence.** D55 keeps company report files private until the
+   publishers' position is known; only Queensland states a licence for them. Does "everything public"
+   cover those files too? Until answered, their index rows are public and the files are not copied to
+   a public repository.
+C. **Automatic deploys and the home runner.** `deploy.yml` runs on the self-hosted runner. A fully
+   automatic deploy then depends on that machine being on when the Job finishes. Accept that (the
+   deploy waits in the queue), or move `deploy.yml` to a hosted runner, whose minutes are metered
+   (its timeout is 120 minutes today)?
+
+### Owner actions
+
+- Create the fine-grained GitHub token (repository `drksci/ama` only; Actions: write) and give it to
+  the bootstrap as the Job secret `GH_DEPLOY_TOKEN` (D106).
+- Register a Trove API key and set `TROVE_API_KEY` as a secret of the enrichment Job (D108). Until
+  then newspapers are `not_searched`.
+- Pin the "Pipeline status" Discussion once the Job has opened it (pinning through the API was not
+  checked).
 
 ## 18. What was verified, and what was not
 
@@ -1278,6 +1378,10 @@ code changed.
 | Free account: public storage best-effort, private 100 GB; viewer on private repositories needs a paid plan | R |
 | Croissant endpoint; SQL console share link; filter API; embedded viewer parameters | R; none tested |
 | Hub collections API; whether the Hub emails on a failed Job; bucket pricing; the Playwright image | U |
+| shields.io can read a badge file through the Hub's `resolve` redirect | U; ES1 |
+| The Hub notifies a repository's owner of a Discussion comment made with the owner's own token | U, and doubtful; PP8 |
+| GitHub `workflow_dispatch` with a fine-grained token limited to Actions: write | I; not re-read this session |
+| Trove API terms | not read; read before EN5 writes the connector |
 | The Jobs network reaches every source host | U; PP7 |
 | The `sources-robust` and `hf-store` branches work | U; their authors stopped before testing against real services |
 | Mounting 136,000 mostly unselected components is fast enough | U; EN1 |
@@ -1291,7 +1395,7 @@ code changed.
 |---|---|---|
 | SPEC.md | 1 (architecture, rules 1 and 3), 2 (paths and commands that name layers), 3 (layer names and paths; "raw is cached in CI"), 5 (state as a disposable cache; the state guard), 8.1 (introduction by mirror then switch), 11 (`sync.yml`), 13 (the rule to mark a source blocked, already amended by D83) | sections 1 to 8 and 14 here |
 | SPEC.md | 4 (catalogue entry and fetcher contract), 6, 7, 9, 10, 12 | **not** replaced; section 4 gains `kind: hub_staged`, `max_row_drop`, `max_age_days`, `max_minutes` |
-| SPEC-HF.md | 1 (the table's states), 2 (hive partition folders; config paths), 4 (the orchestrator), 5 (one commit per repository), 6 (migration order), 7 (the gate's rule, extended by overrides) | sections 6 to 9 and 15 here |
+| SPEC-HF.md | 1 (the table's states), 2 (hive partition folders; config paths), 4 (the orchestrator), 5 (one commit per repository), 6 (migration order), 7 (the gate's rule: evidence is shown, not gated on, D109) | sections 6 to 9 and 15 here |
 | SPEC-HF.md | 3 (large binaries), 8 (acceptance tests), 9 (what was run) | not replaced |
 | SPEC-INGEST.md | 12 (where things are stored; the edition lock), and "ACQUIRE is outside CocoIndex" in 3 as far as the registry sources go | sections 4, 6 and 7 here |
 | SPEC-INGEST.md | everything else, including the canonical model and the ladder | not replaced |

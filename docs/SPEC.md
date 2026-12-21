@@ -46,7 +46,9 @@ Section 14 says exactly what has been run.
 ## 1. Architecture
 
 > **Proposed successor (2026-12-21, not built):** [SPEC-PIPELINE.md](SPEC-PIPELINE.md) section 1: new layer names, the Hub as the store, and
-> rule 3 below ("CocoIndex state is a cache") withdrawn (D94, D96).
+> rule 3 below ("CocoIndex state is a cache") withdrawn (D94, D96). Rule 4 ("anything a model proposes lands as a file a
+> human approves") is superseded by D112: vocabulary and mapping changes are applied automatically when
+> acceptance checks pass and are reviewed afterwards (SPEC-PIPELINE section 12.4).
 
 ```
 upstream WFS / ArcGIS / CSV
