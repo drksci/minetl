@@ -1,7 +1,7 @@
 """`library:terrain_summary`: what the captured elevation windows say about each site.
 
 The windows are captured by `jobs/capture.py` into one table (`imagery/terrain_products`); this folds its rows to one
-row a site: how many surfaces, how many are LiDAR epochs, the finest cell, the latest epoch, and the relief and
+row a site: how many surfaces, how many are LiDAR epochs, the finest effective cell, the latest epoch, the relief and
 steepest slope of the finest surface. Elevation is measured by the service; nothing is interpolated here.
 """
 
@@ -14,6 +14,11 @@ import pyarrow as pa
 
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
+
+
+def _cell(row: Mapping[str, Any]) -> float | None:
+    eff = row.get("effective_resolution_m")
+    return eff if eff is not None else row["ground_cell_m"]
 
 
 @executor("library", "terrain_summary", uses=lambda p: [str(p["subject"]), str(p["products"])])
@@ -31,14 +36,16 @@ def terrain_summary(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table
         rows = by_point.get(str(key).rsplit(":", 1)[-1])
         if not rows:
             continue
-        finest = min(rows, key=lambda r: (r["ground_cell_m"] is None, r["ground_cell_m"] or 0.0))
+        # the finest surface is the one that resolves finest, not the one requested at the finest cell
+        finest = min(rows, key=lambda r: (_cell(r) is None, _cell(r) or 0.0))
         years = [r["epoch_year"] for r in rows if r["epoch_year"] is not None]
         out.append(
             {
                 "site_id": site_id,
                 "surfaces": len(rows),
                 "lidar_epochs": sum(1 for r in rows if r["lidar"]),
-                "finest_cell_m": finest["ground_cell_m"],
+                "finest_cell_m": _cell(finest),
+                "basis": finest.get("basis"),
                 "latest_epoch_year": max(years) if years else None,
                 "relief_m": finest["relief_m"],
                 "slope_max_deg": finest["slope_max_deg"],
@@ -50,6 +57,7 @@ def terrain_summary(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table
             ("surfaces", pa.int64()),
             ("lidar_epochs", pa.int64()),
             ("finest_cell_m", pa.float64()),
+            ("basis", pa.string()),
             ("latest_epoch_year", pa.int64()),
             ("relief_m", pa.float64()),
             ("slope_max_deg", pa.float64()),

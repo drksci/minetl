@@ -41,7 +41,13 @@ class Measurements:
     height: int
     cell_x: float  # projected units
     cell_y: float
-    ground_cell_m: float  # what a cell is on the ground
+    ground_cell_m: float  # what a cell is on the ground (nominal: the cell the window was requested at)
+    effective_resolution_m: (
+        float  # what the surface actually resolves: slope is computed at this, never at the nominal cell
+    )
+    basis: (
+        str  # native | duplicated_cells (stair-steps found) | source_resolution (the service's own stated resolution)
+    )
     nodata_share: float
     elev_min_m: float | None
     elev_max_m: float | None
@@ -71,8 +77,41 @@ def _stat(values: np.ndarray, fn: str) -> float | None:
     return float(getattr(np, fn)(values)) if values.size else None
 
 
-def derive_terrain(tiff: bytes, *, latitude: float, nodata: float | None) -> Derived:
-    """The native COG, hillshade, slope and aspect of one window, with its measurements."""
+def _step_period(band: np.ndarray, axis: int) -> tuple[int, int]:
+    """(period, phase) of the stair-steps along an axis: columns where most rows change value are the step edges.
+
+    A surface resampled from coarse cells repeats each value over `period` cells; a real surface changes at nearly every
+    boundary (period 1)."""
+    a = band if axis == 1 else band.T
+    both = np.isfinite(a[:, 1:]) & np.isfinite(a[:, :-1])
+    changed = (a[:, 1:] != a[:, :-1]) & both
+    rows = both.sum(axis=0)
+    share = np.divide(changed.sum(axis=0), rows, out=np.zeros(rows.shape), where=rows > 0)
+    edges = np.flatnonzero(share >= 0.5 * max(share.max(initial=0.0), 1e-9))
+    if share.max(initial=0.0) < 0.05 or edges.size < 3:
+        return 1, 0
+    return max(1, int(np.median(np.diff(edges)))), int(edges[0]) + 1
+
+
+def _effective(band: np.ndarray, ground: float, source_res_m: float | None) -> tuple[int, str]:
+    """How many cells make one truly resolved cell, and how that was decided."""
+    kx, _ = _step_period(band, 1)
+    ky, _ = _step_period(band, 0)
+    k = min(kx, ky)
+    if k >= 2:
+        return k, "duplicated_cells"
+    if source_res_m is not None and source_res_m >= 1.5 * ground:
+        return max(2, round(source_res_m / ground)), "source_resolution"
+    return 1, "native"
+
+
+def derive_terrain(tiff: bytes, *, latitude: float, nodata: float | None, source_res_m: float | None = None) -> Derived:
+    """The native COG, hillshade, slope and aspect of one window, with its measurements.
+
+    `source_res_m` is the resolution the service says the surface came from. Where no LiDAR is held the service
+    resamples coarse data to the requested cell, which makes slopes absurd: slope is computed on the surface at its
+    effective resolution (found from stair-steps, else from the stated source resolution) and
+    spread back over the cells."""
     with MemoryFile(tiff) as mem, mem.open() as src:
         if src.count != 1:
             raise ChangedShapeError(f"an elevation window has one band, this has {src.count}")
@@ -91,6 +130,8 @@ def derive_terrain(tiff: bytes, *, latitude: float, nodata: float | None) -> Der
     agg = xr.DataArray(elevation, coords={"y": ys, "x": xs}, dims=("y", "x"))
     valid = elevation[~invalid]
     measurements_slope: np.ndarray | None = None
+    slope_samples: np.ndarray | None = None
+    factor, basis = 1, "native"
     products: list[Product] = [
         Product(
             "native",
@@ -106,7 +147,23 @@ def derive_terrain(tiff: bytes, *, latitude: float, nodata: float | None) -> Der
         shade = np.mean([hillshade(agg, azimuth=a, angle_altitude=ALTITUDE).values for a in LIGHTS], axis=0)
         shade8 = np.where(np.isfinite(shade), np.clip(shade * 255.0, 0, 255), 0).astype("uint8")
         products.append(Product("hillshade", _cog(shade8, profile, nodata=None), "uint8"))
-        measurements_slope = slope(agg).values
+        factor, basis = _effective(elevation, ground, source_res_m)
+        if factor > 1:
+            h0, w0 = elevation.shape
+            coarse = elevation[factor // 2 :: factor, factor // 2 :: factor]
+            cagg = xr.DataArray(
+                coarse,
+                coords={"y": ys[factor // 2 :: factor], "x": xs[factor // 2 :: factor]},
+                dims=("y", "x"),
+            )
+            cs = slope(cagg).values
+            measurements_slope = np.repeat(np.repeat(cs, factor, axis=0), factor, axis=1)
+            pad = ((factor // 2, 0), (factor // 2, 0))
+            measurements_slope = np.pad(measurements_slope, pad, mode="edge")[:h0, :w0]
+            slope_samples = cs
+        else:
+            measurements_slope = slope(agg).values
+            slope_samples = measurements_slope
         products.append(
             Product(
                 "slope",
@@ -114,13 +171,15 @@ def derive_terrain(tiff: bytes, *, latitude: float, nodata: float | None) -> Der
                 "float32",
             )
         )
-    slopes = measurements_slope[np.isfinite(measurements_slope)] if measurements_slope is not None else np.array([])
+    slopes = slope_samples[np.isfinite(slope_samples)] if slope_samples is not None else np.array([])
     m = Measurements(
         width=width,
         height=height,
         cell_x=cell_x,
         cell_y=cell_y,
         ground_cell_m=ground,
+        effective_resolution_m=ground * factor,
+        basis=basis,
         nodata_share=float(invalid.mean()),
         elev_min_m=_stat(valid, "min"),
         elev_max_m=_stat(valid, "max"),

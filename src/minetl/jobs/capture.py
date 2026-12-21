@@ -61,6 +61,10 @@ PRODUCT_SCHEMA = pa.schema(
         pa.field("native_res_m", pa.float64()),
         pa.field("request_cell", pa.float64()),
         pa.field("ground_cell_m", pa.float64()),
+        pa.field("effective_resolution_m", pa.float64()),
+        pa.field(
+            "basis", pa.string()
+        ),  # native | duplicated_cells | source_resolution: how effective resolution was decided
         pa.field("window_m", pa.float64()),
         pa.field("width_px", pa.int32()),
         pa.field("height_px", pa.int32()),
@@ -109,6 +113,7 @@ def capture_windows(
     source_id: str,
     http: HttpClient,
     staging: ObjectStore,
+    area_name: str | None = None,
     points: dict[str, tuple[float, float]] | None = None,
 ) -> CaptureResult:
     entry = load_entry(catalog_dir, source_id)
@@ -117,7 +122,7 @@ def capture_windows(
     options = ArcgisImageOptions.model_validate(entry.options)
     if options.study_area is None:
         raise MinetlError(f"{source_id}: a capture needs options.study_area")
-    area = load_study_area(catalog_dir, options.study_area)
+    area = load_study_area(catalog_dir, area_name or options.study_area)  # a run may name another area than the entry
     sites = dict(sorted((points or area.points).items()))
     connector = cast("ArcgisImageConnector", registry.build(entry.spec, ConnectorContext(http=http, staging=staging)))
     info = connector.info()
@@ -153,7 +158,9 @@ def capture_windows(
                     "media_type": "image/tiff",
                 }
             )
-            derived = derive_terrain(export.tiff, latitude=lat, nodata=info.nodata)
+            derived = derive_terrain(
+                export.tiff, latitude=lat, nodata=info.nodata, source_res_m=item.res_m if item else None
+            )
             m = derived.measurements
             # a service with no catalogue cannot say what it drew: its resolution at the point is unknown, not LiDAR
             lidar = None if item is None else (item.res_m or 99) <= options.lidar_max_res_m
@@ -227,6 +234,8 @@ def _row(
         "native_res_m": native,
         "request_cell": cell,
         "ground_cell_m": m.ground_cell_m if m else None,
+        "effective_resolution_m": m.effective_resolution_m if m else None,
+        "basis": m.basis if m else None,
         "window_m": ArcgisImageOptions.model_validate(entry.options).window_m,
         "width_px": m.width if m else None,
         "height_px": m.height if m else None,
