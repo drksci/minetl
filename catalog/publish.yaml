@@ -1,0 +1,46 @@
+# Where editions are published on Hugging Face (docs/SPEC-HF.md; DECISIONS D91 to D94). Read by
+# src/ama/publish.py and src/ama/job.py; no repository id is written in code.
+#
+# repositories.<role>
+#   id          the dataset repository
+#   visibility  public | private. `create-repos` sets it; the licence gate applies to every
+#               repository the Hub reports as public, whatever this says.
+#   holds       what the repository holds (for people; the layout is in publish.py LAYOUT)
+repositories:
+  registry: {id: drksci/ama, visibility: public, holds: "gold sites, members, features, views, sources table, points, index, edition manifests"}
+  sources: {id: drksci/ama-sources, visibility: public, holds: "silver, silver of features, full silver, bronze per source, source manifests"}
+  # Created only when the gate routes something to it (nothing today, D93).
+  restricted: {id: drksci/ama-restricted, visibility: private, holds: "the same layouts, for sources the gate keeps out of public repositories"}
+
+# Private, unversioned working storage (D92): the code bundle the Job runs, the raw/ + .cocoindex_db/
+# cache (SPEC section 5: restored together), and the status of each run.
+work_bucket: drksci/ama-work
+
+# The scheduled Job (D92). Cron is UTC: 18:17 on Sunday is about 04:17 on Monday in Brisbane.
+job:
+  name: ama-sync
+  schedule: "17 18 * * 0"
+  flavor: cpu-basic
+  timeout: 2h
+  image: python:3.12
+
+# Licence gate overrides (D93). A source passes the gate when `redistribute: true` and
+# `licence_evidence: confirmed`. An entry here lifts only the evidence condition, for one source,
+# by an owner decision with its date and reason. It never lifts `redistribute: false`.
+licence_overrides:
+  - source: au_sa_mindep
+    decided: 2026-12-21
+    by: owner
+    decision: D93
+    reason: >-
+      Inferred, not confirmed (D5): the WFS states no fees and no access constraints and the publisher
+      releases its sibling SARIG datasets as CC BY, but no statement names this layer. The owner decided
+      to publish it publicly with attribution while confirmation is sought.
+  - source: au_tas_minocc
+    decided: 2026-12-21
+    by: owner
+    decision: D93
+    reason: >-
+      Inferred, not confirmed: Mineral Resources Tasmania is reported to release its material under
+      CC BY 3.0 AU, but its statement could not be read (bot challenge) and data.gov.au says
+      "notspecified". The owner decided to publish it publicly with attribution while confirmation is sought.
