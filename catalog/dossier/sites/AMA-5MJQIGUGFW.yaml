@@ -1,0 +1,10 @@
+# Tornado. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Tornado
+plans:
+  hold:
+    - ref: urn:minetl:document:au/qld/gsq-reports/cr013590
+      reason: Metals Exploration's 1965 structure plan ME/326 draws Shepherds Tornado Shaft on a local feet grid with no tie to AMG or the ground; the register shaft has no position and the one dark hole on the photograph cannot be shown to be it, so the plan is drawn apart, to scale
+notes:
+  - which Tornado this record is remains unsettled. The record's "offshoot of the Vulcan" and its 1888 start fit the old Tornado (Shepherds Tornado Shaft) just north of the Vulcan. CR 14477 says Tornado Extended's returns were probably bulked into it, and Town Talk was once called New Tornado (CR 13590 1937 sketch)
+  - CR 22703 is about EPM 5902, a gold tenement named Tornado near Mt Carbine; it is not this mine
+  - a surveyed collar for the Vulcan main shaft, or for Shepherds Tornado Shaft, would tie ME/326 (both are on its grid, Shepherds at about 10872 E 9769 N, Vulcan at about 10971 E 9618 N)
