@@ -26,11 +26,12 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from minetl.contracts import facet_path, input_hash, table_resource, tables_prefix
+from minetl.core.objects import ObjectStore
 from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, Counts, Engine, Step
 from minetl.engine.stamp import unstamp
 from minetl.landing.connector import adapter_of
 from minetl.landing.ports import Raw, Snapshot, UnitRecord
-from minetl.producers.decode import DECODE, decode_tables
+from minetl.producers.decode import DECODE, TABLES_KEY, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
 from minetl.producers.statement import STATEMENT, statement_rows
@@ -56,6 +57,7 @@ class StageReport:
 @dataclass
 class RunReport:
     stages: list[StageReport] = field(default_factory=lambda: [])
+    table_rows: int = 0  # rows of the sources' tables, whether decoded now or already published
 
     @property
     def calls(self) -> int:
@@ -66,17 +68,26 @@ class RunReport:
         return sum(1 for s in self.stages for f in s.files if f.is_written)
 
     @property
-    def error(self) -> str | None:
+    def failure(self) -> Exception | None:
         """The first failure of the run: the engine's own, or a step's."""
         for s in self.stages:
             if s.counts.error:
                 return s.counts.error
-            for (producer, partition), why in s.counts.failed.items():
-                return f"{producer} {partition}: {why}"
+            if s.counts.failed:
+                return next(iter(s.counts.failed.values()))
         return None
 
     @property
-    def failed(self) -> dict[str, str]:
+    def error(self) -> str | None:
+        for s in self.stages:
+            if s.counts.error:
+                return f"{type(s.counts.error).__name__}: {s.counts.error}"
+            for (producer, partition), why in s.counts.failed.items():
+                return f"{producer} {partition}: {type(why).__name__}: {why}"
+        return None
+
+    @property
+    def failed(self) -> dict[str, Exception]:
         """Partition -> why, for every step that failed."""
         return {partition: why for s in self.stages for (_, partition), why in s.counts.failed.items()}
 
@@ -88,16 +99,20 @@ class RunReport:
             out.append(
                 f"{s.name}: steps={s.steps} calls={s.counts.total_calls} reused={sum(s.counts.reused.values())} "
                 f"files={len(s.files)} written={written} rows={rows}"
-                + (f" error={s.counts.error}" if s.counts.error else "")
+                + (f" error={type(s.counts.error).__name__}" if s.counts.error else "")
             )
         return out
 
 
-async def _meta(store: Files, path: str) -> dict[str, str]:
-    """A published file's key-value metadata. Local stores read the footer only."""
+async def _footer(store: Files, path: str) -> tuple[dict[str, str], int]:
+    """A published file's key-value metadata and row count. Local stores read the footer only."""
     local = store.local_path(path)
-    schema = pq.read_schema(local) if local else pq.read_schema(io.BytesIO(await store.read(path)))
-    return {k.decode(): v.decode() for k, v in (schema.metadata or {}).items()}
+    footer = pq.read_metadata(local or io.BytesIO(await store.read(path)))
+    return {k.decode(): v.decode() for k, v in (footer.metadata or {}).items() if k != b"ARROW:schema"}, footer.num_rows
+
+
+async def _meta(store: Files, path: str) -> dict[str, str]:
+    return (await _footer(store, path))[0]
 
 
 async def _table(store: Files, path: str) -> pa.Table:
@@ -131,12 +146,13 @@ class NoNetwork:
         raise RuntimeError(f"a producer tried to use the network ({name})")
 
 
-async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw) -> Step:
+async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw, staging: ObjectStore | None) -> Step:
     source = plan.entry.source_id
     units = snapshot.stored
     limit = snapshot.params.get("limit")
     none: Any = NoNetwork()
-    adapter = adapter_of(plan.entry.spec, none, none, limit=int(limit) if limit else None)
+    # A layer read from pinned copies (D83) reads them again to decode; `staging` is local files, not the publisher.
+    adapter = adapter_of(plan.entry.spec, none, staging or none, limit=int(limit) if limit else None)
 
     async def load() -> list[tuple[UnitRecord, bytes]]:
         return [(u, await raw.open(source, u)) for u in units]
@@ -157,6 +173,25 @@ async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw) -> Step:
         licence=plan.licence,
         metadata={META_FETCHED: snapshot.fetched_at, META_SNAPSHOT: snapshot.snapshot_id},
     )
+
+
+async def _decoded_rows(store: Files, step: Step) -> int | None:
+    """The rows of a source's tables when everything this decode writes is already published, else None. A source
+    that is unchanged is then not read again, also by a run that has lost the engine's state."""
+    wrote = (step.producer.id, str(step.producer.version), step.input_hash)
+    found: dict[str, tuple[dict[str, str], int]] = {}
+    for path in await store.list(tables_prefix(step.partition)):
+        if path.endswith(".parquet"):
+            meta, rows = await _footer(store, path)
+            if (meta.get(META_PRODUCER), meta.get(META_VERSION), meta.get(META_INPUT)) == wrote:
+                found[path] = (meta, rows)
+    if not found:
+        return None
+    names = next(iter(found.values()))[0].get(TABLES_KEY.decode(), "").split(",")
+    paths = [published_path(Output(n, kind="table"), step.partition) for n in names if n]
+    if not paths or any(p not in found for p in paths):
+        return None
+    return sum(found[p][1] for p in paths)
 
 
 async def _statement_step(plan: SourcePlan, catalogue: Catalogue, store: Files) -> Step | None:
@@ -241,6 +276,7 @@ async def run(
     *,
     stages: Sequence[str] = STAGES,
     pins: bool = False,
+    staging: ObjectStore | None = None,
     log: Callable[[str], None] = lambda _: None,
 ) -> RunReport:
     """Bring the store up to date for `sources` from what is already landed. Runs nothing whose inputs are unchanged.
@@ -264,8 +300,15 @@ async def run(
     for plan in plans:
         snapshot = await raw.snapshot(plan.entry.source_id, complete=not pins)
         if snapshot is not None:
-            decode.append(await _decode_step(plan, snapshot, raw))
-    if not await stage("tables", decode) or "base" not in stages:
+            step = await _decode_step(plan, snapshot, raw, staging)
+            rows = await _decoded_rows(store, step)
+            if rows is None:
+                decode.append(step)
+            else:
+                report.table_rows += rows
+    decoded = await stage("tables", decode)
+    report.table_rows += sum(f.row_count for f in report.stages[-1].files)
+    if not decoded or "base" not in stages:
         return report
     base = [s for s in [await _statement_step(p, catalogue, store) for p in plans] if s is not None]
     if not await stage("base", base) or "derived" not in stages or report.failed:

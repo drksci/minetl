@@ -37,12 +37,15 @@ Catalog = Annotated[Path, typer.Option(help="the catalogue folder", envvar="MINE
 DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
 
 
+def _staging() -> LocalObjectStore:
+    return LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
+
+
 def _adapter(catalog: Path, store: str, source: str, limit: int | None):
     plan = Catalogue(catalog).source(source)
     backoff = Backoff.of(plan.entry.options.get("backoff"))
     http = Client(**backoff.client_arguments())
-    staging = LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
-    return plan, adapter_of(plan.entry.spec, http, staging, limit=limit)
+    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit)
 
 
 @app.command()
@@ -78,7 +81,9 @@ def run(
     pin: Annotated[bool, typer.Option(help="decode a sample landed with --units")] = False,
 ) -> None:
     files = FsFiles(store)
-    report = asyncio.run(run_sources(files, StoreRaw(files), work, catalog, sources, pins=pin, log=typer.echo))
+    report = asyncio.run(
+        run_sources(files, StoreRaw(files), work, catalog, sources, pins=pin, staging=_staging(), log=typer.echo)
+    )
     if report.error:
         typer.echo(report.error, err=True)
         raise typer.Exit(1)
@@ -105,7 +110,6 @@ def fill_command(
 ) -> None:
     files = FsFiles(store)
     raw = StoreRaw(files, work / "scratch")
-    staging = LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
     run_id = f"urn:minetl:run:fill/{datetime.now(UTC).strftime('%Y-%m-%dt%H%M%Sz')}"
     rows = asyncio.run(
         fill(
@@ -115,7 +119,7 @@ def fill_command(
             catalog,
             sources or _table_sources(catalog),
             http=lambda backoff: Client(**backoff.client_arguments()),
-            staging=staging,
+            staging=_staging(),
             run_id=run_id,
             accept_drop=accept_drop or (),
             log=typer.echo,

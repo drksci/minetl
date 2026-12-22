@@ -2,8 +2,10 @@
 
 There is no queue and no scheduler state. Each run works the order out again from the catalogue, each source's latest
 snapshot and the run history: sources never fetched first, then the ones fetched longest ago; a source whose snapshot
-is younger than its cadence is not asked at all; a source that keeps failing is tried less and less often. Every
-attempt, good or bad, appends one row to the run history (`contracts.RunRow`).
+is younger than its cadence is not asked at all; a source that keeps failing is tried less and less often. Each source
+is decoded as soon as it has landed, in a work folder of its own, so a run that is killed keeps what it finished and
+memory holds one source. Every attempt, good or bad, appends one row to
+the run history (`contracts.RunRow`).
 """
 
 from __future__ import annotations
@@ -12,7 +14,7 @@ import json
 import resource
 import shutil
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -25,7 +27,7 @@ from minetl.landing.connector import adapter_of
 from minetl.landing.land import SuspiciousDropError, land
 from minetl.landing.ports import Raw, Snapshot
 from minetl.landing.transport import Backoff, Limits
-from minetl.runner.catalogue import Catalogue, SourcePlan
+from minetl.runner.catalogue import Catalogue
 from minetl.runner.run import run
 from minetl.store.files import Files
 
@@ -35,19 +37,29 @@ TABLE_KINDS = frozenset({"arcgis", "wfs", "file", "file_tables", "access"})
 HISTORY = "runs.jsonl"
 HELD = "held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted"
 UNFILLED = ("failed", "held")  # an attempt that filled nothing: tried again, with backoff
+UNREAD = "the catalogue entry or the stored snapshot could not be read"
 
 
 def history(work: Path) -> list[RunRow]:
     path = work / HISTORY
     if not path.is_file():
         return []
-    return [RunRow(**json.loads(line)) for line in path.read_text().splitlines() if line.strip()]
+    rows: list[RunRow] = []
+    for line in path.read_text().splitlines():
+        try:
+            rows.append(RunRow(**json.loads(line)))
+        except (ValueError, TypeError):  # a line cut short by a run that was killed, or a blank one
+            continue
+    return rows
 
 
 def _record(work: Path, row: RunRow) -> None:
-    work.mkdir(parents=True, exist_ok=True)
-    with (work / HISTORY).open("a") as f:
-        f.write(json.dumps(asdict(row), sort_keys=True) + "\n")
+    with (work / HISTORY).open("a+b") as f:
+        if f.tell():
+            f.seek(-1, 2)
+            if f.read(1) != b"\n":  # end a line cut short, so this row is not lost with it
+                f.write(b"\n")
+        f.write((json.dumps(asdict(row), sort_keys=True) + "\n").encode())
 
 
 def next_try(rows: Sequence[RunRow], backoff: Backoff, cadence: timedelta) -> datetime | None:
@@ -70,21 +82,31 @@ def next_try(rows: Sequence[RunRow], backoff: Backoff, cadence: timedelta) -> da
     return ended + timedelta(seconds=wait)
 
 
-def order(plans: Sequence[SourcePlan], rows: Sequence[RunRow], now: datetime) -> list[SourcePlan]:
+def order(paces: Mapping[str, tuple[Backoff, timedelta]], rows: Sequence[RunRow], now: datetime) -> list[str]:
     """The sources due now: never fetched first, then least recently attempted. Stable, so a rerun gives the same."""
     by_source: dict[str, list[RunRow]] = {}
     for row in rows:
         if row.kind == "run":
             by_source.setdefault(row.source, []).append(row)
-    due: list[tuple[str, str, SourcePlan]] = []
-    for plan in plans:
-        mine = by_source.get(plan.entry.source_id, [])
-        when = next_try(
-            mine, Backoff.of(plan.entry.options.get("backoff")), CADENCE.get(plan.entry.cadence, CADENCE["weekly"])
-        )
+    due: list[tuple[str, str]] = []
+    for source, (backoff, cadence) in paces.items():
+        mine = by_source.get(source, [])
+        when = next_try(mine, backoff, cadence)
         if when is None or when <= now:
-            due.append((mine[-1].ended_at if mine else "", plan.entry.source_id, plan))
-    return [plan for _, _, plan in sorted(due, key=lambda d: (d[0], d[1]))]
+            due.append((mine[-1].ended_at if mine else "", source))
+    return [source for _, source in sorted(due)]
+
+
+def _pace(catalogue: Catalogue, source: str) -> tuple[Backoff, timedelta] | None:
+    """How often a source may be asked; None when it is not one this fills. An entry that cannot be read is due like
+    any other, so that the attempt records why."""
+    try:
+        entry = catalogue.source(source).entry
+        if entry.kind not in TABLE_KINDS:
+            return None
+        return Backoff.of(entry.options.get("backoff")), CADENCE.get(entry.cadence, CADENCE["weekly"])
+    except Exception:
+        return Backoff(), CADENCE["weekly"]
 
 
 async def fill(
@@ -101,20 +123,22 @@ async def fill(
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     log: Callable[[str], None] = lambda _: None,
 ) -> list[RunRow]:
-    """Fetch every due source, then decode what was fetched into its tables. Returns the rows this run recorded."""
+    """Fetch every due source and decode its tables. Returns the rows this run recorded."""
+    work.mkdir(parents=True, exist_ok=True)
     catalogue = Catalogue(catalog_dir)
-    plans = [catalogue.source(s) for s in sources]
-    plans = [p for p in plans if p.entry.kind in TABLE_KINDS]
+    paces = {s: pace for s in sources if (pace := _pace(catalogue, s)) is not None}
     recorded: list[RunRow] = []
-    landed: list[str] = []
-    for plan in order(plans, history(work), now()):
-        source = plan.entry.source_id
+    for source in order(paces, history(work), now()):
         started, cpu = now(), time.process_time()
-        previous = await raw.snapshot(source)
+        previous: Snapshot | None = None
         snapshot: Snapshot | None = None
-        failure: BaseException | None = None
-        backoff = Backoff.of(plan.entry.options.get("backoff"))
-        try:
+        failure: Exception | None = None
+        row_count = 0
+        stage = "source"
+        try:  # whatever goes wrong is this source's failure, recorded by class; the next one goes on
+            plan = catalogue.source(source)
+            backoff = Backoff.of(plan.entry.options.get("backoff"))
+            previous = await raw.snapshot(source)
             adapter = adapter_of(
                 plan.entry.spec,
                 http(backoff),
@@ -122,13 +146,32 @@ async def fill(
                 limits=Limits.of(plan.entry.options.get("limits")),
                 resume=work / "resume" / source,
             )
+            stage = "fetch"
             snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
-        except Exception as exc:  # recorded by class; the next source goes on
+            stage = "decode"
+            report = await run(
+                store,
+                raw,
+                work / "decode" / source,
+                catalog_dir,
+                [source],
+                stages=("tables",),
+                staging=staging,
+            )
+            if report.failure is not None:
+                raise report.failure
+            row_count = report.table_rows
+        except Exception as exc:
             failure = exc
         held = isinstance(failure, SuspiciousDropError)
         if snapshot is not None or held:  # the pages kept to resume a fetch are spent: the next one asks afresh
             shutil.rmtree(work / "resume" / source, ignore_errors=True)
         kind = classify(failure) if failure else None
+        message = None
+        if held:
+            message = HELD
+        elif kind:
+            message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
         unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
         row = RunRow(
             source=source,
@@ -138,11 +181,12 @@ async def fill(
             ended_at=now().isoformat(),
             status="held" if held else "failed" if failure else "unchanged" if unchanged else "ok",
             error_class=kind.value if kind else None,
-            message=HELD if held else REASONS[kind] if kind else None,
+            message=message,
             unit_count=len(snapshot.units) if snapshot else 0,
             changed_unit_count=sum(1 for u in snapshot.units if u.status == "landed")
             if snapshot and not unchanged
             else 0,
+            row_count=row_count,
             byte_count=sum(u.byte_count for u in snapshot.units) if snapshot else 0,
             cpu_seconds=round(time.process_time() - cpu, 3),
             peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
@@ -150,15 +194,8 @@ async def fill(
         )
         _record(work, row)
         recorded.append(row)
-        log(
-            f"{source}: {row.status}{' ' + row.error_class if row.error_class else ''} units={row.unit_count} bytes={row.byte_count}"
-        )
-        if snapshot is not None:
-            landed.append(source)
-    if landed:
-        report = await run(store, raw, work, catalog_dir, landed, stages=("tables",), log=log)
-        for source, why in report.failed.items():
-            log(f"{source}: decode failed: {why.split(':', 1)[0]}")
+        detail = f" {row.error_class} ({stage})" if row.error_class else f" rows={row.row_count}"
+        log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")
     return recorded
 
 
