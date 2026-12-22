@@ -112,3 +112,16 @@ def test_a_source_that_keeps_failing_is_tried_less_and_less_often() -> None:
     assert next_try(failed(30), Backoff(), WEEK) == at + timedelta(days=1)
     good = [RunRow("s", "r", "run", at.isoformat(), at.isoformat(), "ok")]
     assert next_try(good, Backoff(), WEEK) == at + WEEK
+
+
+def test_a_fetch_held_for_its_drop_is_recorded_as_held_and_tried_again(tmp_path: Path) -> None:
+    at = datetime(2026, 12, 23, tzinfo=UTC)
+    _fill(tmp_path, FakeArcgis(), at, (GOOD,))
+    gutted = FakeArcgis()
+    gutted.features = gutted.features[:1]
+    held = _fill(tmp_path, gutted, at + WEEK, (GOOD,))[0]
+    assert held.status == "held" and held.snapshot_id is None and "held" in (held.message or "")
+    assert status(tmp_path / "work", [GOOD])[0].startswith(f"{GOOD}: held x1")
+    assert [r.status for r in _fill(tmp_path, gutted, at + WEEK + timedelta(hours=1), (GOOD,))] == ["held"]
+    assert next_try([held] * 3, Backoff(), WEEK) == at + WEEK + timedelta(minutes=15)
+    assert [r.status for r in _fill(tmp_path, FakeArcgis(), at + WEEK * 2, (GOOD,))] == ["unchanged"]

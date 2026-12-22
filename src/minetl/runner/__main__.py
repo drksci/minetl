@@ -121,8 +121,8 @@ def fill_command(
             log=typer.echo,
         )
     )
-    failed = sum(1 for r in rows if r.status == "failed")
-    typer.echo(f"attempted={len(rows)} failed={failed}")
+    failed, held = (sum(1 for r in rows if r.status == s) for s in ("failed", "held"))
+    typer.echo(f"attempted={len(rows)} failed={failed} held={held}")
 
 
 @app.command(name="status")

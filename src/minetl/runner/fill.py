@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import resource
+import shutil
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
@@ -33,6 +34,7 @@ CADENCE = {"daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": t
 TABLE_KINDS = frozenset({"arcgis", "wfs", "file", "file_tables", "access"})
 HISTORY = "runs.jsonl"
 HELD = "held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted"
+UNFILLED = ("failed", "held")  # an attempt that filled nothing: tried again, with backoff
 
 
 def history(work: Path) -> list[RunRow]:
@@ -55,11 +57,11 @@ def next_try(rows: Sequence[RunRow], backoff: Backoff, cadence: timedelta) -> da
         return None
     last = rows[-1]
     ended = datetime.fromisoformat(last.ended_at)
-    if last.status != "failed":
+    if last.status not in UNFILLED:
         return ended + cadence
     failures = 0
     for row in reversed(rows):
-        if row.status != "failed":
+        if row.status not in UNFILLED:
             break
         failures += 1
     if failures < backoff.breaker_after:
@@ -123,6 +125,9 @@ async def fill(
             snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
         except Exception as exc:  # recorded by class; the next source goes on
             failure = exc
+        held = isinstance(failure, SuspiciousDropError)
+        if snapshot is not None or held:  # the pages kept to resume a fetch are spent: the next one asks afresh
+            shutil.rmtree(work / "resume" / source, ignore_errors=True)
         kind = classify(failure) if failure else None
         unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
         row = RunRow(
@@ -131,9 +136,9 @@ async def fill(
             kind="run",
             started_at=started.isoformat(),
             ended_at=now().isoformat(),
-            status="failed" if failure else "unchanged" if unchanged else "ok",
+            status="held" if held else "failed" if failure else "unchanged" if unchanged else "ok",
             error_class=kind.value if kind else None,
-            message=HELD if isinstance(failure, SuspiciousDropError) else REASONS[kind] if kind else None,
+            message=HELD if held else REASONS[kind] if kind else None,
             unit_count=len(snapshot.units) if snapshot else 0,
             changed_unit_count=sum(1 for u in snapshot.units if u.status == "landed")
             if snapshot and not unchanged
@@ -166,14 +171,17 @@ def status(work: Path, sources: Sequence[str]) -> list[str]:
     done = 0
     for source in sources:
         rows = by_source.get(source, [])
-        good = [r for r in rows if r.status != "failed"]
+        good = [r for r in rows if r.status not in UNFILLED]
         failing = 0
         for r in reversed(rows):
-            if r.status != "failed":
+            if r.status not in UNFILLED:
                 break
             failing += 1
         done += bool(good)
-        state = "waiting" if not rows else f"failing x{failing} ({rows[-1].error_class})" if failing else "filled"
+        state = "filled" if rows else "waiting"
+        if failing:
+            verb = "held" if rows[-1].status == "held" else "failing"
+            state = f"{verb} x{failing} ({rows[-1].error_class})"
         last = good[-1].ended_at[:19] if good else "-"
         size = good[-1].byte_count if good else 0
         lines.append(f"{source}: {state} last_good={last} bytes={size}")
