@@ -3,19 +3,28 @@
 The connector is sync and fetches while it lists, so `units` runs it in a thread and hands pages over a bounded
 queue: at most two page bodies wait in memory. A unit is one page as served; its id is the page's place in the
 connector's stable order (`<part>-<index>`), which is all a connector says about a page.
+
+A connector may need more than its pages to decode them (ArcGIS reads the layer's metadata for the column types). Every
+other request it makes while listing is kept as a unit of part `aux`, named by its request, so `parse` runs the same
+connector against the stored bytes with no network.
 """
 
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator, Iterable, Mapping
+import threading
+from collections.abc import AsyncIterator, Callable, Iterable, Mapping
 from typing import Any
 
 import pyarrow as pa
 
-from minetl.connectors.ports import Connector, Page
+from minetl.connectors import registry
+from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page
 from minetl.contracts import resource_name, unit_id
+from minetl.core.http import HttpClient
+from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, UnitRecord, Watermark
+from minetl.landing.transport import Recording, Replay
 
 EXTENSIONS = {
     "application/json": "json",
@@ -26,7 +35,9 @@ EXTENSIONS = {
     "application/zip": "zip",
     "application/vnd.apache.parquet": "parquet",
     "application/x-protobuf": "pbf",
+    "application/octet-stream": "bin",
 }
+AUX = "aux"  # a unit that is not a page of a table: a request the connector needs again to decode
 _DONE = object()
 
 
@@ -35,49 +46,83 @@ def ext_of(media_type: str) -> str:
 
 
 class ConnectorAdapter:
-    def __init__(self, source: str, connector: Connector, params: Mapping[str, Any] | None = None) -> None:
+    """`build` makes the connector over a given HTTP client: the live one to list and fetch, a replay to parse."""
+
+    def __init__(
+        self,
+        source: str,
+        build: Callable[[HttpClient], Connector],
+        http: HttpClient,
+        params: Mapping[str, Any] | None = None,
+    ) -> None:
         self.source = source
         self.params: Mapping[str, Any] = dict(params or {})
-        self._connector = connector
+        self._build = build
+        self._http = http
 
     async def probe(self) -> Watermark:
-        p = await asyncio.to_thread(self._connector.probe)
+        p = await asyncio.to_thread(lambda: self._build(self._http).probe())
         return Watermark(p.fingerprint, p.strong, p.modified_at.isoformat() if p.modified_at else None)
 
     async def units(self) -> AsyncIterator[FetchUnit]:
         loop = asyncio.get_running_loop()
         queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=2)
+        stop = threading.Event()
+        recording = Recording(self._http)
+        connector = self._build(recording)
 
         def hand(item: Any) -> None:
-            asyncio.run_coroutine_threadsafe(queue.put(item), loop).result()
+            if not stop.is_set():
+                asyncio.run_coroutine_threadsafe(queue.put(item), loop).result()
 
         def pump() -> None:
             try:
-                for page in self._connector.pages():
+                for page in connector.pages():
+                    if stop.is_set():
+                        return
+                    recording.forget(page.body)
                     hand(page)
+                try:  # decoding nothing makes the connector ask for whatever it reads to decode (layer metadata)
+                    connector.decode([])
+                except Exception:  # a connector that cannot decode nothing has no such request; the contract
+                    pass  # test (parse with no network) fails for one that needs more than this stores
                 hand(_DONE)
             except BaseException as exc:  # the consumer raises it: a failure in the thread is never lost
                 hand(exc)
 
         pumping = loop.run_in_executor(None, pump)
-        while True:
-            item = await queue.get()
-            if item is _DONE:
-                break
-            if isinstance(item, BaseException):
-                raise item
-            page: Page = item
-            resource = resource_name(page.table)
-            yield FetchUnit(
-                unit_id=unit_id(self.source, resource, "page", f"{page.part}-{page.index:06d}"),
-                resource=resource,
-                table=page.table,
-                media_type=page.media_type,
-                part=page.part,
-                index=page.index,
-                body=page.body,
-            )
-        await pumping
+        try:
+            while True:
+                item = await queue.get()
+                if item is _DONE:
+                    break
+                if isinstance(item, BaseException):
+                    raise item
+                page: Page = item
+                resource = resource_name(page.table)
+                yield FetchUnit(
+                    unit_id=unit_id(self.source, resource, "page", f"{page.part}-{page.index:06d}"),
+                    resource=resource,
+                    table=page.table,
+                    media_type=page.media_type,
+                    part=page.part,
+                    index=page.index,
+                    body=page.body,
+                )
+            for key in sorted(recording.bodies):
+                yield FetchUnit(
+                    unit_id=unit_id(self.source, AUX, "request", key),
+                    resource=AUX,
+                    table=key,
+                    media_type="application/octet-stream",
+                    part=AUX,
+                    body=recording.bodies[key],
+                )
+        finally:
+            stop.set()  # a listing that is left early lets the thread end instead of waiting on a full queue
+            while not queue.empty():
+                queue.get_nowait()
+            await pumping
 
     async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
         if unit.body is None:
@@ -85,7 +130,23 @@ class ConnectorAdapter:
         yield unit.body
 
     def parse(self, bodies: Iterable[tuple[UnitRecord, bytes]]) -> Mapping[str, pa.Table]:
-        pages = [
-            Page(index=u.index, body=body, media_type=u.media_type, table=u.table, part=u.part) for u, body in bodies
-        ]
-        return self._connector.decode(pages)
+        pages: list[Page] = []
+        aux: dict[str, bytes] = {}
+        for unit, body in bodies:
+            if unit.part == AUX:
+                aux[unit.table] = body
+            else:
+                pages.append(Page(index=unit.index, body=body, media_type=unit.media_type, table=unit.table, part=unit.part))
+        return self._build(Replay(aux)).decode(pages)
+
+
+def adapter_of(
+    spec: ConnectorSpec, http: HttpClient, staging: ObjectStore, *, limit: int | None = None
+) -> ConnectorAdapter:
+    """The adapter of a catalogue entry. `limit` reads a sample (a pin): it is recorded in the snapshot's parameters,
+    so a parse later builds the same connector."""
+
+    def build(client: HttpClient) -> Connector:
+        return registry.build(spec, ConnectorContext(http=client, staging=staging), limit=limit)
+
+    return ConnectorAdapter(spec.source_id, build, http, {"limit": limit} if limit else {})

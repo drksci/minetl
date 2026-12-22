@@ -43,19 +43,19 @@ class Catalogue:
     def __init__(self, root: Path) -> None:
         self.root = root
         self._sources: dict[str, SourcePlan] = {}
+        self._files: dict[Path, dict[str, Any]] = {}
 
     @cached_property
     def vocabs(self) -> Vocabularies:
         return Vocabularies(self.root)
 
-    @cached_property
-    def _raw(self) -> dict[str, dict[str, Any]]:
-        out: dict[str, dict[str, Any]] = {}
-        for path in sorted((self.root / "sources").glob("*.yaml")):
-            data = yaml.safe_load(path.read_text())
-            if isinstance(data, dict):
-                out.update({str(k): v for k, v in cast("dict[Any, Any]", data).items() if isinstance(v, dict)})
-        return out
+    def _licence(self, source_id: str) -> str | None:
+        """The entry's SPDX licence id. The country file is named by the id's first part, so one file is read."""
+        path = self.root / "sources" / f"{source_id.split('_', 1)[0]}.yaml"
+        if path not in self._files:
+            self._files[path] = cast("dict[str, Any]", yaml.safe_load(path.read_text()) or {}) if path.is_file() else {}
+        licence = cast("dict[str, Any]", self._files[path].get(source_id) or {}).get("licence")
+        return str(licence) if licence else None
 
     @cached_property
     def shared_sha256(self) -> str:
@@ -69,8 +69,5 @@ class Catalogue:
             entry = load_entry(self.root, source_id)
             stem = entry.mapping or source_id
             mfile = self.root / "mappings" / (stem if stem.endswith(".yaml") else f"{stem}.yaml")
-            licence = self._raw.get(source_id, {}).get("licence")
-            self._sources[source_id] = SourcePlan(
-                entry, str(licence) if licence else None, mfile if mfile.is_file() else None
-            )
+            self._sources[source_id] = SourcePlan(entry, self._licence(source_id), mfile if mfile.is_file() else None)
         return self._sources[source_id]

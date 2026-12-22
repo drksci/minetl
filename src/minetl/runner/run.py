@@ -11,6 +11,7 @@ hashes are read from the published files' metadata, never from a local record.
 
 from __future__ import annotations
 
+import asyncio
 import io
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -21,12 +22,11 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from minetl.connectors import registry
-from minetl.connectors.ports import ConnectorContext, Page
 from minetl.contracts import facet_path, input_hash, sha256_hex, table_resource, tables_prefix
 from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, Counts, Engine, Step
 from minetl.engine.stamp import unstamp
-from minetl.landing.ports import Raw, Snapshot
+from minetl.landing.connector import adapter_of
+from minetl.landing.ports import Raw, Snapshot, UnitRecord
 from minetl.producers.decode import DECODE, decode_tables
 from minetl.producers.site import SITE, register_source, site_rows
 from minetl.producers.spec import Output
@@ -108,31 +108,25 @@ class StorePublished:
 
 
 class NoNetwork:
-    """The HTTP client of a step that must not fetch: decoding reads stored bytes only."""
+    """What a step that must not fetch is given in place of a client or a staging store."""
 
     def __getattr__(self, name: str) -> Any:
         raise RuntimeError(f"a producer tried to use the network ({name})")
 
 
-def _connector(plan: SourcePlan, snapshot: Snapshot) -> Any:
-    limit = snapshot.params.get("limit")
-    context = ConnectorContext(http=NoNetwork(), staging=NoNetwork())  # pyright: ignore[reportArgumentType]
-    return registry.build(plan.entry.spec, context, limit=int(limit) if limit else None)
-
-
 async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw) -> Step:
     source = plan.entry.source_id
     units = snapshot.stored
+    limit = snapshot.params.get("limit")
+    none: Any = NoNetwork()
+    adapter = adapter_of(plan.entry.spec, none, none, limit=int(limit) if limit else None)
     resources = sorted({u.resource for u in units if u.part == "rows"})
 
-    async def load() -> list[Page]:
-        return [
-            Page(index=u.index, body=await raw.open(source, u.sha256, u.ext), media_type=u.media_type, table=u.table, part=u.part)
-            for u in units
-        ]
+    async def load() -> list[tuple[UnitRecord, bytes]]:
+        return [(u, await raw.open(source, u.sha256, u.ext)) for u in units]
 
-    def compute(pages: list[Page]) -> Mapping[str, pa.Table]:
-        return decode_tables(_connector(plan, snapshot), pages)
+    def compute(bodies: list[tuple[UnitRecord, bytes]]) -> Mapping[str, pa.Table]:
+        return decode_tables(adapter.parse(bodies))
 
     return Step(
         producer=DECODE,
@@ -234,8 +228,6 @@ async def run(
 
     async def stage(name: str, steps: Sequence[Step]) -> bool:
         engine = Engine(work / name, name)
-        import asyncio  # the engine drives its own loop; it runs beside this one, in a thread
-
         counts = await asyncio.to_thread(engine.update, steps, published)
         files = [] if counts.error else await compact(engine.files, steps, store)
         report.stages.append(StageReport(name, len(steps), counts, files))
