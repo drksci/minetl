@@ -84,6 +84,7 @@
             "enum": [
               "documents",
               "digests",
+              "posters",
               "figures",
               "sheets",
               "plans",

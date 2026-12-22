@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:minetl:schema:plan_prints:1",
+  "title": "minetl plan prints (docs/minetl/PRINTS.md)",
+  "description": "A row of the dossier_prints table (one sheet and variant), and the `posters` section of the site dossier built from those rows.",
+  "$ref": "#/$defs/row",
+  "$defs": {
+    "blob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "path",
+        "media_type"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^blobs/[0-9a-f]{2}/[0-9a-f]{64}\\.(svg|png|webp)$"
+        },
+        "media_type": {
+          "enum": [
+            "image/svg+xml",
+            "image/png",
+            "image/webp"
+          ]
+        },
+        "w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "kind",
+        "order",
+        "preview",
+        "print",
+        "svg"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "colour",
+            "style"
+          ]
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "preview": {
+          "$ref": "#/$defs/blob"
+        },
+        "print": {
+          "$ref": "#/$defs/blob"
+        },
+        "svg": {
+          "$ref": "#/$defs/blob"
+        }
+      }
+    },
+    "poster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sheet_id",
+        "title",
+        "plan",
+        "credit",
+        "licence",
+        "poster_score",
+        "style_version",
+        "variants"
+      ],
+      "properties": {
+        "sheet_id": {
+          "type": "string",
+          "pattern": "^urn:minetl:original:sha256/[0-9a-f]{64}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "plan": {
+          "type": "string"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "credit": {
+          "type": "string"
+        },
+        "licence": {
+          "type": "string"
+        },
+        "poster_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "style_version": {
+          "type": "string"
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/variant"
+          }
+        }
+      }
+    },
+    "posters_section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "title",
+        "basis",
+        "rules",
+        "items"
+      ],
+      "properties": {
+        "type": {
+          "const": "posters"
+        },
+        "title": {
+          "type": "string"
+        },
+        "basis": {
+          "const": "rule:plan_prints"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poster"
+          }
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site_id",
+        "sheet_id",
+        "file_urn",
+        "source_sha256",
+        "vector_sha256",
+        "variant",
+        "label",
+        "variant_kind",
+        "order",
+        "poster_score",
+        "prescore",
+        "svg_sha256",
+        "print_sha256",
+        "print_w",
+        "print_h",
+        "preview_sha256",
+        "preview_w",
+        "preview_h",
+        "title",
+        "plan",
+        "date",
+        "credit",
+        "licence",
+        "style_version",
+        "renderer_version",
+        "tuning_basis"
+      ],
+      "properties": {
+        "site_id": {
+          "type": "string"
+        },
+        "sheet_id": {
+          "type": "string"
+        },
+        "file_urn": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "plan": {
+          "type": "string"
+        },
+        "credit": {
+          "type": "string"
+        },
+        "licence": {
+          "type": "string"
+        },
+        "style_version": {
+          "type": "string"
+        },
+        "renderer_version": {
+          "type": "string"
+        },
+        "tuning_basis": {
+          "type": "string"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "vector_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "svg_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "print_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "preview_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "print_w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "print_h": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "preview_w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "preview_h": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "variant_kind": {
+          "enum": [
+            "colour",
+            "style"
+          ]
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "poster_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "prescore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
