@@ -1,0 +1,7 @@
+# Bamford Hill. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Bamford Hill
+qa:
+  unplaced_share: {hold: 1.0}   # the only workings digitised are on drill sections with no ground control (see notes)
+notes:
+  - the 20 registered openings (MF005347-MF005366) have no position, and the aerial marks are areas or low-confidence points, so no tie is possible
+  - CR10804 sections 9600N and 10200N and orthophoto BHH-048 share a local grid with grid north 45 degrees east of magnetic, but the grid has no AMG link; a surveyed drill collar or the Gold Copper Exploration adit portal would place them
