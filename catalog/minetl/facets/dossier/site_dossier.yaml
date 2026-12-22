@@ -3,7 +3,7 @@
 # section type. The safety notice is fixed wording, never a model's.
 id: site_dossier
 group: dossier
-version: "4"
+version: "5"
 title: The site dossier document
 inputs:
   - {name: sites, table: registry/sites}
