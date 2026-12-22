@@ -1,0 +1,66 @@
+# Design
+
+## Context
+
+S4 publishes `chunk` with text, an optional `page_id` and a character span. S5 reads only facets. Evidence is
+page-level where the chunk has a page and document-level where it does not; it is never invented.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Three kinds of mention, each extracted once, each with evidence.
+- Links from documents to sites and places, with a stated confidence.
+
+**Non-Goals:**
+- Lease and tenure numbers, mine names as free text (the same pattern, later). Any model call.
+
+## Decisions
+
+### Mentions
+
+| Producer | Recognises | Row |
+|---|---|---|
+| `coordinates_from_text` | decimal degrees; degrees, minutes, seconds; AMG and MGA easting and northing with zone | `lon`, `lat` (only when the datum is stated or implied by the grid name), `as_written`, `crs_as_written`, `datum_stated` |
+| `mapsheets_from_text` | sheet names and numbers at 1:100k and 1:250k, matched against the pinned index | `sheet_id`, `scale`, `as_written` |
+| `places_from_text` | OSM place names from the pinned extract, exact and normalised (case, punctuation, "Mt"/"Mount") | `place_id`, `as_written` |
+
+Every row: `id`, `chunk_id` (relation, required), `document_id` (relation, required), `evidence`
+(`{page, element, bbox, span}`; page, element and bbox null when the chunk has no page), and the common columns. A mention's id is
+`<chunk_id>/<kind><ordinal>`.
+
+Patterns are data-driven tests: one line per known format in `tests/minetl/rebuild/coordinates.tsv`
+(input text, expected value). A new format is a new line and, if needed, a pattern.
+
+### Resolution
+
+`resolve_mentions` is one DuckDB query per link facet:
+
+- `document_site`: a site within 500 m of a coordinate mention scores 0.9; within the mentioned map sheet
+  and named in the same document scores 0.7; within the sheet only is not a link. An unstated datum
+  multiplies by 0.8. The best score per (document, site) is kept, with the evidence of every contributing
+  mention.
+- `document_place`: a place mention is a link at 0.8; 0.95 if a coordinate mention in the same document
+  falls within 5 km of the place.
+
+Distances and scores are catalogue values on the facet, not constants in code. Splink is used only if
+exact and normalised matching misses names the pin shows it should catch.
+
+```yaml
+# catalog/minetl/facets/documents/document_site.yaml
+id: document_site
+summary: A document that concerns a site, with how sure we are and where in the document it says so.
+producer: resolve_mentions
+properties:
+  - {name: document_id, type: relation, to: document, required: true}
+  - {name: site_id,     type: relation, to: site,     required: true}
+  - {name: confidence,  type: double}
+  - {name: evidence,    type: "list<struct>"}
+params: {near_m: 500, sheet_score: 0.7, unstated_datum: 0.8}
+```
+
+## Risks / Trade-offs
+
+- **False coordinates** (numbers that look like eastings). Mitigation: require a keyword or a zone nearby,
+  and reject values outside the source's bbox.
+- **Scores are judgements**, not probabilities. They are documented on the card as such and are
+  parameters, so they can be tuned against reviewed links later without a code change.

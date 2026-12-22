@@ -182,6 +182,22 @@ the repository public (D4) and changing drksci.com routing (D8). Both are prepar
 | D171 | **OpenStreetMap is the source of place names, towns and localities and their coordinates, in every jurisdiction; what rests on it is published under ODbL in its own dataset** (owner, 2026-12-22). Places come from Geofabrik country extracts (`au_nat_osm`, one download a month) through the `file` connector's `osm_pbf` format; a new region is a new catalogue entry. A table that rests on an ODbL source (the extract as read, `geo/places`, `site_places`, `nearest_towns`, `place_places`) is published in `drksci/minetl-osm`, licence ODbL, "© OpenStreetMap contributors", and nowhere else (`share_alike` in `publish.yaml`); table URNs do not change and the edition manifest names each file's repository. Consumer pages are Produced Works and need the attribution only. Population is the tagged one, else Wikidata's (CC0). The ABS state, LGA and locality boundaries stay: `geo/site_geography` gives official codes, and the CC-BY link facets read it | The Queensland gazetteer (no other state had town pages); the national Composite Gazetteer of Australia (no licence on its record, refuses requests at random, one country only); ABS urban centres (too few places) |
 | D172 | **The existing pipeline is frozen; new data-layer work goes to the rebuild** (owner, 2026-12-23). minetl's current dossier, atlas and edition pipeline, and prospect's app, accept only fixes for live breakage or security. All new data-layer work goes to the minetl rebuild, specified in `docs/minetl/rebuild` with OpenSpec. AGENTS.md rule 11; prospect records the same freeze as PD29. Work in flight that is not a fix stops at the freeze: the R2 render store (prospect branch `perf/render-store`) was dropped unmerged, because the rebuild pre-renders pages in its build | Keep extending the current pipeline while the rebuild is specified | Two moving targets: every change to the old pipeline is work the rebuild throws away or has to match |
 
+## Proposed by the rebuild (numbered by the lead at merge)
+
+The rebuild of the data layer (D172) records its choices as ADRs under `docs/minetl/rebuild/adr/`. They
+take a decision number here when the lead merges them; until then they are proposals.
+
+| ADR | Proposal | Touches |
+|---|---|---|
+| [0001](minetl/rebuild/adr/0001-landing-outside-the-engine.md) | Fetching happens outside CocoIndex; the engine starts at stored bytes | D116 |
+| [0002](minetl/rebuild/adr/0002-no-application-state.md) | The published data is the only memory: no result cache, no state tables | D79, D116 |
+| [0003](minetl/rebuild/adr/0003-staging-and-compaction.md) | Staging files and DuckDB compaction; base facets partitioned by source | D116 |
+| [0004](minetl/rebuild/adr/0004-publish-check-and-versions.md) | The publish check is the commit; one version integer per facet | D168 |
+| [0005](minetl/rebuild/adr/0005-licence-per-file.md) | Licence per file; OSM-derived rows contained; two questions for the owner | |
+| [0006](minetl/rebuild/adr/0006-document-parser.md) | Publisher's text first; layout parser only where needed, behind a port | D102, D151 |
+| [0007](minetl/rebuild/adr/0007-runner-and-runtime.md) | A scheduled runner that exits; the iMac first; no server | D149 |
+| [0008](minetl/rebuild/adr/0008-packages-and-names.md) | Seven new packages beside the frozen pipeline; one vocabulary | PLATFORM.md section 2 |
+
 ## Owner approvals
 
 On 2026-12-13 the owner replied "all approved" to four items put to them directly:
