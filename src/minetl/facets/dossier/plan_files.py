@@ -27,8 +27,8 @@ def plan_names(
     workings (`subject`) and not of exploration or regional data (`exclude`)."""
     out: dict[str, list[str]] = {}
     for r in rows:
-        if not (r.get("in_catalogue") and r.get("is_open")):
-            continue
+        if not (r.get("in_catalogue") and r.get("is_open")) or r.get("override") == "exclude":
+            continue  # a document a reviewer excluded is about another site
         for f in cast("list[str]", r.get("files") or []):
             urn, _, rest = f.partition(" | ")
             name = rest.split(" | ", 1)[0]

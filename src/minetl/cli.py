@@ -408,71 +408,25 @@ def capture_views_command(
         )
 
 
+VerifyOpt = Annotated[str, typer.Option(help="The data service's blob route; every pushed file must answer 200 there.")]
+VERIFY_BASE = "https://drksci.com/dossier/minetl/data/v1/blobs/"
+
+
 @app.command("blobs-push")
 def blobs_push(
     root: Annotated[Path, typer.Option(help="The local root whose figure index and blobs to push.")] = Path(".minetl"),
     catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
     site: Annotated[list[str] | None, typer.Option(help="Push only these sites' figures; repeat for several.")] = None,
-    verify_base: Annotated[
-        str, typer.Option(help="The data service's blob route; every pushed file must answer 200 there.")
-    ] = "https://drksci.com/dossier/minetl/data/v1/blobs/",
+    verify_base: VerifyOpt = VERIFY_BASE,
 ) -> None:
     """Push the public dossier figures and plan sheets to the blob store, then check each one resolves. Adds only
-    what the store lacks; prints counts."""
-    import os
-    import time
+    what the store lacks; prints counts. (`minetl dossier run` does this for its request's sites.)"""
+    from minetl.jobs.dossier import push_figures
+    from minetl.publish.blobs import require
 
-    import pyarrow.parquet as pq
-
-    from minetl.publish.blobs import Blob, HfBlobs, push, require, verify
-    from minetl.publish.config import load_config
-    from minetl.requests.handlers.dossier_build import FIGURE_INDEX
-
-    config = load_config(catalog / "minetl" / "publish.yaml")
-    if config.blobs is None:
-        raise typer.BadParameter("catalog/minetl/publish.yaml names no `blobs` store")
-    rows = [
-        r
-        for r in pq.read_table(root / "blobs" / "derived" / FIGURE_INDEX).to_pylist()  # pyright: ignore[reportUnknownMemberType]
-        if r.get("destination") == "public" and (not site or r.get("site_id") in site)
-    ]
-
-    def blob(r: dict[str, object]) -> Blob:
-        bucket, _, path = str(r["store"]).partition(":")
-        file = root / "blobs" / bucket / path
-        return Blob(str(r["sha256"]), path.rsplit(".", 1)[-1], file.read_bytes)
-
-    def variants(r: dict[str, object]) -> list[Blob]:  # the thumbnail and display WebPs beside a figure
-        out: list[Blob] = []
-        for name in ("thumb", "display"):
-            if r.get(f"{name}_sha256") and r.get(f"{name}_store"):
-                bucket, _, path = str(r[f"{name}_store"]).partition(":")
-                out.append(Blob(str(r[f"{name}_sha256"]), "webp", (root / "blobs" / bucket / path).read_bytes))
-        return out
-
-    blobs = [b for r in rows for b in (blob(r), *variants(r))]
-    result = push(HfBlobs(os.environ.get("HF_TOKEN")), config.blobs, blobs, f"blobs: {len(blobs)} dossier figures")
-    typer.echo(f"{config.blobs}: wanted={result.wanted} added={result.added}")
-
-    def head(url: str) -> int:
-        import urllib.error
-        import urllib.request
-
-        try:
-            req = urllib.request.Request(url, method="HEAD", headers={"user-agent": "minetl"})
-            with urllib.request.urlopen(req, timeout=30) as res:
-                return int(res.status)
-        except urllib.error.HTTPError as e:
-            return int(e.code)
-
-    bad: list[str] = []
-    for _ in range(6):  # the service learns a new head commit within a minute
-        bad = verify(head, verify_base, blobs)
-        if not bad:
-            break
-        time.sleep(15)
+    n, bad = push_figures(root, catalog, site or None, verify_base, log=typer.echo)
     require(bad)
-    typer.echo(f"verified {len(blobs)} through {verify_base}")
+    typer.echo(f"verified {n} through {verify_base}")
 
 
 @app.command("results-push")
@@ -714,3 +668,96 @@ def schemas(
     if stale:
         typer.echo(f"stale schemas: {', '.join(stale)}; run `minetl schemas`", err=True)
         raise typer.Exit(1)
+
+
+# -- the site dossier: the one workflow (docs/minetl/DOSSIER-RUNBOOK.md) --------------------------------------------
+
+dossier_app = typer.Typer(help="Site dossiers: run, export work items, answer, status.", no_args_is_help=True)
+app.add_typer(dossier_app, name="dossier")
+
+
+def _workflow(root: Path, catalog: Path, *, push: bool = True, verify_base: str = VERIFY_BASE):
+    from minetl.jobs.dossier import open_workflow
+
+    return open_workflow(root, catalog, push=push, verify_base=verify_base, log=typer.echo)
+
+
+def _print(report: object) -> None:
+    from minetl.jobs.dossier import Report
+
+    assert isinstance(report, Report)
+    for line in report.lines():
+        typer.echo(line)
+    if not report.ok:
+        raise typer.Exit(1)
+
+
+@dossier_app.command("run")
+def dossier_run(
+    sites: Annotated[list[str] | None, typer.Argument(help="Site ids (or site URNs) of the template's list.")] = None,
+    area: Annotated[str | None, typer.Option(help="Every listed site in this study area (study_areas.yaml).")] = None,
+    top: Annotated[int | None, typer.Option(help="The first N sites of the template's list (rank order).")] = None,
+    request: Annotated[str | None, typer.Option(help="Resume this dossier.build request instead.")] = None,
+    push: Annotated[bool, typer.Option(help="On success, push the results and figures and verify them.")] = True,
+    verify_base: VerifyOpt = VERIFY_BASE,
+    root: RootOpt = Path(".minetl"),
+    catalog: CatalogOpt = Path("catalog"),
+) -> None:
+    """Submit (or resume) the dossier request for these sites and run it until it is held for model work or done;
+    print the stage, the held items by kind and the QA gates. With no sites, resume the current request."""
+    flow = _workflow(root, catalog, push=push, verify_base=verify_base)
+    chosen = flow.select(sites or (), area=area, top=top) if (sites or area or top) else []
+    _print(flow.run(chosen, request=request))
+
+
+@dossier_app.command("items")
+def dossier_items(
+    out: Annotated[Path, typer.Option(help="The folder to write the item folders into.")],
+    kind: Annotated[list[str] | None, typer.Option(help="Only this kind (prompt id, e.g. plan_digitise).")] = None,
+    max_items: Annotated[int | None, typer.Option("--max", help="At most this many items.")] = None,
+    copy_pictures: Annotated[bool, typer.Option(help="Copy each item's pictures into its folder.")] = False,
+    root: RootOpt = Path(".minetl"),
+    catalog: CatalogOpt = Path("catalog"),
+) -> None:
+    """Export the current request's pending work items, one folder each under <out>/<kind>/<site>/<id>/: system.txt,
+    input.json, schema.json, pictures.txt, meta.json. Write answer.json (and model.txt) beside them."""
+    items = _workflow(root, catalog, push=False).export(
+        out, kinds=kind or (), max_items=max_items, copy_pictures=copy_pictures
+    )
+    by: dict[str, int] = {}
+    for i in items:
+        by[f"{i.kind} {i.site_id}"] = by.get(f"{i.kind} {i.site_id}", 0) + 1
+    for k, n in sorted(by.items()):
+        typer.echo(f"{k}: {n}")
+    typer.echo(f"{len(items)} items in {out}")
+
+
+@dossier_app.command("answer")
+def dossier_answer(
+    folder: Annotated[Path, typer.Argument(help="The folder `dossier items` wrote, with answer.json files.")],
+    model: Annotated[str, typer.Option(help="The model that answered, where an item has no model.txt.")] = "",
+    resume: Annotated[bool, typer.Option(help="Resume the run once the answers are in.")] = True,
+    push: Annotated[bool, typer.Option(help="On success, push the results and figures and verify them.")] = True,
+    verify_base: VerifyOpt = VERIFY_BASE,
+    root: RootOpt = Path(".minetl"),
+    catalog: CatalogOpt = Path("catalog"),
+) -> None:
+    """Validate every answer.json against its question's schema (reasoning required, over-long strings trimmed),
+    append the valid ones to ai/responses.jsonl, report the invalid ones, and resume the run."""
+    from minetl.services.claude import SESSION_MODEL
+
+    got, report = _workflow(root, catalog, push=push, verify_base=verify_base).answer(
+        folder, model=model or SESSION_MODEL, resume=resume
+    )
+    for line in got.lines():
+        typer.echo(line)
+    if report is not None:
+        _print(report)
+    if got.invalid:
+        raise typer.Exit(1)
+
+
+@dossier_app.command("status")
+def dossier_status(root: RootOpt = Path(".minetl"), catalog: CatalogOpt = Path("catalog")) -> None:
+    """The current request: its state and stage, the held items by kind and site, the QA gates and the push."""
+    _print(_workflow(root, catalog, push=False).report())

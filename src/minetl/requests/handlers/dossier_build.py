@@ -11,7 +11,12 @@ One template, no per-site code. The stages and their facets are configuration (`
    imagery chips with the ground marks drawn on, stored as public originals (content-addressed, with licence and
    attribution from their source) and indexed in `dossier/figures` for the dossier to cite by URN; nothing from a
    source the gate withholds is stored where the public can read it;
-5. **assemble**: the dossier document.
+5. **assemble**: the dossier document;
+6. **qa**: the gates of every site (`dossier/qa`, thresholds in the template's `qa:`); a site with a gate at `hold` is
+   left out of the stages that publish (`scene`, `results`, each naming the gates' table in `hold:`).
+
+What differs between sites is data, never code: a reviewer's overrides (`catalog/dossier/sites/<site id>.yaml`) reach
+the stages as the table `dossier/site_overrides`, an ordinary input of the facets that apply them.
 
 A stage whose model work is not answered yet holds the request (`awaiting_model`, with where the work items are);
 answering them (`ai/responses.jsonl` for the session adapter) and releasing the request runs it on from where it
@@ -207,14 +212,23 @@ class DossierBuildHandler:
             message=f"{len(stages)} stage(s) done",
         )
 
+    def _publishable(self, spec: RequestSpec, how: Mapping[str, Any]) -> set[str]:
+        """These sites, less any the gates' table named in `how.hold` holds."""
+        from minetl.facets.dossier.qa import held_sites
+
+        sites = {from_urn(t).machine_id for t in spec.targets}
+        if how.get("hold"):
+            sites -= set(held_sites(self._read(str(how["hold"]), spec.targets)))
+        return sites
+
     def _results(self, spec: RequestSpec, how: Mapping[str, Any]) -> None:
         """A facet's rows for these sites, as published request results: written at the table's root path `how.table`
         (these sites' rows replaced, the runner's stamps kept) for `minetl results-push`, which the next edition's Job
-        reads (publish.yaml `results`)."""
+        reads (publish.yaml `results`). A site the gates hold (`how.hold`) is not written."""
         if self._write_root is None:
             raise HeldError("dossier.build: nothing writes request results here", reason="not_wired")
         table = self._read(str(how["from"]), spec.targets)
-        sites = {from_urn(t).machine_id for t in spec.targets}
+        sites = self._publishable(spec, how)
         rows = [r for r in (table.to_pylist() if table is not None else []) if str(r["site_id"]) in sites]
         old = self._read_root(str(how["table"]))
         kept = [r for r in (old.to_pylist() if old is not None else []) if str(r["site_id"]) not in sites]
@@ -238,11 +252,12 @@ class DossierBuildHandler:
 
     def _scene(self, spec: RequestSpec, how: Mapping[str, Any]) -> None:
         """The reconstructed workings as the site scene's enhancements (`terrain/site_scene` merges them by element
-        id): one row a site of `how.table` (site_id, elements, unplaced, rules as JSON), these sites' rows replaced."""
+        id): one row a site of `how.table` (site_id, elements, unplaced, rules as JSON), these sites' rows replaced. A
+        site the gates hold (`how.hold`) is not written."""
         if self._write_root is None:
             raise HeldError("dossier.build: nothing writes the scene enhancements here", reason="not_wired")
         table = self._read(str(how["from"]), spec.targets)
-        sites = {from_urn(t).machine_id for t in spec.targets}
+        sites = self._publishable(spec, how)
         rows: dict[str, dict[str, Any]] = {}
         for r in table.to_pylist() if table is not None else []:
             if str(r["site_id"]) not in sites:
@@ -317,7 +332,7 @@ class DossierBuildHandler:
                 }
             )
             results.append(Result(urn=Urn.parse(file_urn), sha256=str(record["sha256"]), role="artifact"))
-        index = self._merge_index(ctx, rows)
+        index = self._merge_index(ctx, rows, sites, set(wanted))
         ctx.objects[DERIVED].put(FETCH_INDEX, parquet_bytes(index, {}), overwrite=True)
         return results
 
@@ -337,9 +352,12 @@ class DossierBuildHandler:
         return {} if old is None else {(r["site_id"], r["file_urn"]): r for r in read_parquet_bytes(old).to_pylist()}
 
     @staticmethod
-    def _merge_index(ctx: Context, rows: Sequence[dict[str, Any]]) -> pa.Table:
+    def _merge_index(ctx: Context, rows: Sequence[dict[str, Any]], sites: set[str], wanted: set[str]) -> pa.Table:
+        """The index with these rows; a file of these sites the triage no longer keeps (a reviewer excluded its
+        document) leaves it, so no later stage reads it. Other sites' rows are kept as they are."""
         old = ctx.objects[DERIVED].get(FETCH_INDEX)
         keep = {} if old is None else {(r["site_id"], r["file_urn"]): r for r in read_parquet_bytes(old).to_pylist()}
+        keep = {k: v for k, v in keep.items() if k[0] not in sites or k[1] in wanted}
         keep.update({(r["site_id"], r["file_urn"]): r for r in rows})
         ordered = [keep[k] for k in sorted(keep)]
         return pa.Table.from_pylist(ordered, schema=FETCH_SCHEMA)

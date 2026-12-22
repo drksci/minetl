@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://drksci.com/dossier/minetl/schemas/site_overrides.schema.json",
+  "title": "minetl.site_overrides/1",
+  "description": "What a reviewer knows about one site that the record and the documents do not say: catalog/dossier/sites/<site id>.yaml, read by the rule facet dossier/site_overrides. A site with no file runs on the template's defaults.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "document_urn": {"type": "string", "pattern": "^urn:minetl:document:[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+(/[a-z0-9-]+)?$"},
+    "reason": {"type": "string", "minLength": 3, "maxLength": 400},
+    "tie_target": {"type": "string", "pattern": "^(site_point|opening:.+|mark:.+|element:.+/.+)$"}
+  },
+  "properties": {
+    "name": {"type": "string", "description": "The site's name, for a reader of the file; not used."},
+    "documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": {
+          "type": "array",
+          "description": "Catalogue documents that belong to the site although its record does not point at them.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["urn"],
+            "properties": {"urn": {"$ref": "#/$defs/document_urn"}, "reason": {"$ref": "#/$defs/reason"}}
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "description": "Documents the record points at that are about another site.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["urn", "reason"],
+            "properties": {"urn": {"$ref": "#/$defs/document_urn"}, "reason": {"$ref": "#/$defs/reason"}}
+          }
+        }
+      }
+    },
+    "plans": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hold": {
+          "type": "array",
+          "description": "Digitised plans not to place on the ground: a plan id, an item id (<file urn>/<plan id>) or a document or file URN (every plan of it).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref", "reason"],
+            "properties": {"ref": {"type": "string", "minLength": 1}, "reason": {"$ref": "#/$defs/reason"}}
+          }
+        }
+      }
+    },
+    "ties": {
+      "type": "array",
+      "description": "Tie hints: a point of a digitised plan, in the plan's frame in metres, matched to a ground point.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["plan", "point", "to"],
+        "properties": {
+          "plan": {"type": "string", "minLength": 1, "description": "A plan id or an item id (<file urn>/<plan id>)."},
+          "point": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 3},
+          "to": {"$ref": "#/$defs/tie_target"},
+          "note": {"type": "string", "maxLength": 400}
+        }
+      }
+    },
+    "ground_marks": {
+      "type": "array",
+      "description": "Ground marks a reviewer supplies, in metres east and north of the site's recorded position.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "class", "x_m", "y_m"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+          "class": {"type": "string", "minLength": 1},
+          "x_m": {"type": "number"},
+          "y_m": {"type": "number"},
+          "note": {"type": "string", "maxLength": 400}
+        }
+      }
+    },
+    "aliases": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "notes": {"type": "array", "items": {"type": "string", "minLength": 3, "maxLength": 600}},
+    "qa": {
+      "type": "object",
+      "description": "Threshold overrides for this site, merged over the template's `qa:` gate by gate.",
+      "additionalProperties": {"type": "object"}
+    }
+  }
+}

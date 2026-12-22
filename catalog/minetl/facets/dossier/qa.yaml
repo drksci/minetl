@@ -1,0 +1,26 @@
+# The gates a site's dossier passes before it is published (facets/dossier/qa.py), by rule over its tables: each plan's
+# fit and ties, the unplaced share, every working drawn once, every section present and non-empty, and published
+# wording that never says a working may be entered and gives no directions. Thresholds are the template's `qa:`
+# (catalog/minetl/dossier.yaml) with a site's own (`qa:` in catalog/dossier/sites/<site id>.yaml) over them. A gate at
+# `hold` keeps the site out of the published results; its row says what it needs.
+id: qa
+group: dossier
+version: "1"
+title: Quality gates of a site's dossier
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: placement, facet: dossier/plan_placement}
+  - {name: workings, facet: dossier/workings_synthesis}
+  - {name: dossier, facet: dossier/site_dossier}
+  - {name: overrides, facet: dossier/site_overrides}
+  - {name: template, catalogue: minetl/dossier.yaml}
+depends_on: [dossier/plan_placement, dossier/workings_synthesis, dossier/site_dossier, dossier/site_overrides]
+executors:
+  - kind: rule
+    name: dossier_qa
+    params: {placement: placement, workings: workings, dossier: dossier, overrides: overrides, template: template}
+outputs:
+  table: dossier_qa
+  key: [site_id, gate, subject]
+  columns: {site_id: string, gate: string, subject: string, value: float, level: string, detail: string, needs: string}
+budget: {level: null}

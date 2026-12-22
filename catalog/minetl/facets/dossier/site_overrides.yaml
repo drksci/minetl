@@ -1,0 +1,21 @@
+# What a reviewer knows about a site that its record and documents do not say (facets/dossier/overrides.py): documents
+# to include or exclude, plans to hold, tie hints, ground marks, aliases, notes and QA thresholds, one file a site under
+# catalog/dossier/sites/, validated against catalog/minetl/schemas/site_overrides.schema.json. The stages bind this
+# table as an ordinary input; a site with no file has no rows and runs on the template's defaults.
+id: site_overrides
+group: dossier
+version: "1"
+title: A reviewer's overrides for a site's dossier
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: files, catalogue: dossier/sites/*.yaml}
+  - {name: schema, catalogue: minetl/schemas/site_overrides.schema.json}
+executors:
+  - kind: rule
+    name: site_overrides
+    params: {files: files, schema: schema}
+outputs:
+  table: site_overrides
+  key: [site_id, kind, ref]
+  columns: {site_id: string, kind: string, ref: string, value: string, reason: string}
+budget: {level: null}

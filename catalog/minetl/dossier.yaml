@@ -1,6 +1,8 @@
 # The on-demand site dossier (request `dossier.build`): one template for every site. Each stage is a list of facets
 # run over the request's sites, or the fetch of what the triage kept. Procedural sections run for any site at no cost;
 # the model sections run only on request, through the AI port (session or batch adapter, the same work items).
+# Run it with `minetl dossier run` (docs/minetl/DOSSIER-RUNBOOK.md). What a reviewer knows about one site is data in
+# catalog/dossier/sites/<site id>.yaml (dossier/site_overrides), never code.
 # The sites a dossier may be built for (owner, 2026-12-22: "no inference for 3D sites by default, only our top list for
 # now"). A request for any other site is refused at validation. Remove the list to open the dossier to every site.
 sites: [  # owner, 2026-12-22: Vulcan, and the top 25 good walk-in sites within 250 km of Cairns ranked by score x the
@@ -20,9 +22,34 @@ sites: [  # owner, 2026-12-22: Vulcan, and the top 25 good walk-in sites within 
 #   AMA-ACOQKDDVSS, AMA-JNXMEFSE2I, AMA-CIS2YTXGKI, AMA-QTFSPLPHAJ, AMA-FXI4M6CDBI, AMA-NRHCQDEVPQ, AMA-4LUEOJT6BN,
 #   AMA-IJDKL7TBUC, AMA-D2O7XZ7CU4, AMA-ZTTNPJVJ3B, AMA-SGMILAYXQO, AMA-3W2YNHUW7Y, AMA-UGPV2KT7Y3, AMA-P7FRJ67JVC,
 estimate_usd_per_site: 1.50     # about 250k input and 25k output tokens a site at Sonnet prices; recorded in COSTS.md
+# The gates `dossier/qa` computes for every site (stage `qa`): each row passes, warns or holds; a site with a gate at
+# `hold` is not published (stages `scene`, `publish`) and the report lists what it needs. A site's file may override a
+# gate's keys (`qa:`). `blobs` is checked by `minetl dossier run` after the push.
+qa:
+  placement_rms_m: {warn: 10, hold: 30}       # a placed plan's fit RMS, metres
+  plan_ties: {warn_below: 2}                  # the ties a plan rests on: 0 or 1 is a warning
+  unplaced_share: {warn: 0.34, hold: 0.75}    # digitised elements not placed, held plans aside
+  drawn_once: {within_m: 1.0, stacked_within_m: 25, level: hold}   # no working drawn twice, nor stacked in a second frame
+  sections:
+    required: [documents, digests, workings, history, openings, access]
+    level: warn
+  safety:   # published text never says or implies a working may be entered, and gives no directions (prospect rule 9)
+    level: hold
+    patterns:
+      - {id: open_to_entry, regex: '\b(open|accessible|available)\s+(for|to)\s+(entry|access|the public|visitors?|explor\w*|walkers?)\b'}
+      - {id: enterable, regex: '\b(enterable|explorable|walk[- ]?in|walkable|passable on foot)\b'}
+      - {id: safe, regex: '\b(safe|safely)\s+(to\s+)?(enter|explore|visit|descend|walk|access)\w*\b|\b(is|are|remains?|looks?|appears?|seems?)\s+(still\s+)?safe\b'}
+      - {id: can_enter, regex: '\b(can|could|may|might)\s+(still\s+)?(be\s+)?(entered|accessed|explored|descended|walked\s+(in|into|through))\b|\b(can|could|may|might)\s+(still\s+)?(enter|explore|descend|walk\s+(in|into|through))\b'}
+      - {id: directions, regex: '\b(turn\s+(left|right)|head\s+(north|south|east|west)\w*|follow\s+the\s+(track|road|creek|path|fence|gully)|park\s+(at|near|beside|by)|access\s+(is\s+)?(via|from|along|by)\s+(the\s+)?\w+\s+(road|track)|\d+(\.\d+)?\s*km\s+(along|up|down|past|north|south|east|west))\b'}
+      - {id: still_open, regex: '\b(still|remains?)\s+open\b', level: warn}
+# After the request succeeds, `minetl dossier run` sends these request results to the blob store (`results-push`), with
+# the public figures (`blobs-push` for the request's sites), and checks every pushed figure answers 200.
+push:
+  - {table: "urn:minetl:table:derived/dossier/site-dossier", facet: dossier/site_dossier}
+  - {table: "urn:minetl:table:derived/terrain/site-scene-enhanced", facet: terrain/site_scene_enhanced}
 stages:
-  - id: triage
-    facets: [dossier/document_candidates, dossier/document_triage]
+  - id: triage  # the reviewer's overrides first: the candidates and the triage apply them
+    facets: [dossier/site_overrides, dossier/document_candidates, dossier/document_triage]
   - id: fetch
     fetch: {from: dossier/document_triage, max_files: 8, max_bytes_per_file: 150000000}
   - id: scan    # every fetched page read by OCR once per file (page_text), then tagged by rule (figure kind, scale,
@@ -47,12 +74,15 @@ stages:
       documents: [dossier/plan_digitise, dossier/document_digest]
       imagery: {from: dossier/surface_reading, products: imagery/terrain_products, paths: products, match: point, kinds: [rgb, lrm], window_m: 250}
       sheets: {from: dossier/workings_synthesis, sources: dossier/document_triage, notice: "Abandoned mine workings are dangerous. Do not enter."}
+  - id: assemble
+    facets: [dossier/site_dossier]
+  - id: qa      # the gates of every site (`qa:` above); a site at `hold` is left out of the scene and the results
+    facets: [dossier/qa]
   - id: scene   # the workings as the site scene's enhancements: the next edition's terrain/site_scene merges them
     scene:
       from: dossier/workings_synthesis
       table: derived/terrain/site_scene_enhanced/site_scene_enhanced
       rules: {plan_placement: "digitised plans placed on the ground by a least-squares fit of their ties, residuals kept"}
-  - id: assemble
-    facets: [dossier/site_dossier]
-  - id: publish  # the dossier documents as request results: `minetl results-push` carries them to the next edition
-    results: {from: dossier/site_dossier, table: derived/dossier/site_dossier/site_dossier}
+      hold: dossier/qa
+  - id: publish  # the dossier documents as request results: `minetl dossier run` pushes them to the next edition
+    results: {from: dossier/site_dossier, table: derived/dossier/site_dossier/site_dossier, hold: dossier/qa}

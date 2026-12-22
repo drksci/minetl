@@ -1,0 +1,10 @@
+# Adventure. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Adventure
+documents:
+  exclude:
+    - urn: urn:minetl:document:au/qld/gsq-reports/cr004973
+      reason: the Home Rule mine at Stannary Hills, not Adventure
+    - urn: urn:minetl:document:au/qld/gsq-reports/cr017856
+      reason: a Stanthorpe-district permit, not Adventure
+notes:
+  - the long section rests on one tie (mark a1); a second ground tie is needed

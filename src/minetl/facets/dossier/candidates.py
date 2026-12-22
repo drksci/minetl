@@ -8,6 +8,11 @@ name (its distinctive words, stopwords removed) is a candidate too, `link_method
 name can be shared; the triage judges), so a report the database lists under a mistyped number is still found.
 A reference with no catalogue record stays a candidate, marked `in_catalogue: false` (a book, a journal paper, an
 unpublished file), so a reader sees the whole bibliography and a model can still judge it from its title.
+
+With `overrides` (the `dossier/site_overrides` table), a reviewer's decisions are applied: a document the reviewer
+excludes stays a candidate marked `override: exclude` with the reviewer's reason (the audit trail; the triage leaves
+it out), and one the reviewer includes is added if no link found it (`link_method: reviewer`), marked
+`override: include`. Every other row has no `override`.
 """
 
 from __future__ import annotations
@@ -18,6 +23,7 @@ from typing import Any, cast
 
 import pyarrow as pa
 
+from minetl.facets.dossier.overrides import by_site
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
 
@@ -25,7 +31,8 @@ NOTES_CHARS = 600
 
 
 def _uses(p: Mapping[str, Any]) -> list[str]:
-    return ["sites", *cast("list[str]", p["links"]), str(p["documents"]), str(p["files"])]
+    extra = [str(p["overrides"])] if p.get("overrides") else []
+    return ["sites", *cast("list[str]", p["links"]), str(p["documents"]), str(p["files"]), *extra]
 
 
 @executor("rule", "document_candidates", uses=_uses)
@@ -41,7 +48,8 @@ def document_candidates(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.T
         c: []
         for c in (
             "site_id", "document_id", "record_kind", "record_id", "title", "notes", "date", "link_method",
-            "link_level", "confidence", "in_catalogue", "is_open", "n_files", "files", "url",
+            "link_level", "confidence", "in_catalogue", "is_open", "n_files", "files", "url", "override",
+            "override_reason",
         )
     }  # fmt: skip
     seen: set[tuple[str, str]] = set()
@@ -90,8 +98,46 @@ def document_candidates(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.T
                 "url": (doc or {}).get("landing_url") or link.get("url"),
             }
             for c in cols:
-                cols[c].append(row[c])
+                cols[c].append(row.get(c))
+    if p.get("overrides"):
+        _apply_overrides(cols, inputs[str(p["overrides"])], docs, files)
     return pa.Table.from_pydict(cols)
+
+
+def _apply_overrides(
+    cols: dict[str, list[Any]],
+    overrides: pa.Table,
+    docs: Mapping[str, Mapping[str, Any]],
+    files: Mapping[str, list[dict[str, Any]]],
+) -> None:
+    """Mark the reviewer's excluded and included documents; add an included one no link found."""
+    by_urn = {str(d["urn"]): d for d in docs.values()}
+    present = {(str(s), str(d)): i for i, (s, d) in enumerate(zip(cols["site_id"], cols["document_id"], strict=True))}
+    for site_id, o in sorted(by_site(overrides).items()):
+        for kind, chosen in (("exclude", o.exclude), ("include", o.include)):
+            for urn, reason in sorted(chosen.items()):
+                i = present.get((site_id, urn))
+                if i is None and kind == "include":
+                    doc = by_urn.get(urn)
+                    listed = sorted(files.get(urn, []), key=lambda f: str(f["file_id"]))
+                    date = doc and (doc.get("end_date") or doc.get("start_date") or doc.get("open_file_date"))
+                    row = {"site_id": site_id, "document_id": urn, "record_kind": "report",
+                           "record_id": (doc or {}).get("native_id") or urn.rsplit("/", 1)[-1],
+                           "title": (doc or {}).get("title"),
+                           "notes": ((doc or {}).get("notes") or "")[:NOTES_CHARS] or None,
+                           "date": str(date) if date else None, "link_method": "reviewer", "link_level": "site",
+                           "confidence": 1.0, "in_catalogue": doc is not None,
+                           "is_open": bool(doc.get("is_open")) if doc else False, "n_files": len(listed),
+                           "files": [f"{f['urn']} | {f['name']} | {f.get('format') or ''} | {f.get('size_bytes') or ''}"
+                                     for f in listed],
+                           "url": (doc or {}).get("landing_url")}  # fmt: skip
+                    for c in cols:
+                        cols[c].append(row.get(c))
+                    i = len(cols["site_id"]) - 1
+                    present[(site_id, urn)] = i
+                if i is not None:
+                    cols["override"][i] = kind
+                    cols["override_reason"][i] = reason
 
 
 def _title_links(

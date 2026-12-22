@@ -1,9 +1,9 @@
 # Plan files of a site by rule, no fetch and no model: the files of its open catalogue documents whose published names
-# show a plan or section of the workings. Read by the site selection's plan multiplier (FACETS.md, "Selecting dossier
+# show a plan or section of the workings, leaving out documents a reviewer excluded. Read by the site selection's plan multiplier (FACETS.md, "Selecting dossier
 # sites"): score x (1 + min(n_plan_files, 5) / 5).
 id: plan_files
 group: dossier
-version: "1"
+version: "2"
 title: Plan and section files among a site's open documents, from their published file names
 inputs:
   - {name: candidates, facet: dossier/document_candidates}

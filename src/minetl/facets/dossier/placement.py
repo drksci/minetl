@@ -15,6 +15,10 @@ placed). Positions are metres east and north of the site's recorded position, z 
 
 Elements of plans placed earlier can tie later ones (levels to the long section's shaft), so the plans are placed in
 rounds until no more can be. Every output row carries the fit; nothing is moved by the model here.
+
+With `overrides` (the `dossier/site_overrides` table) a reviewer's decisions apply: a held plan (by its id, its item id
+or its document's URN) is not placed and its rows say why (`method: held`), so nothing ties to it; a tie hint is added
+to its plan's own ties (`basis: reviewer`); a reviewer's ground mark is a tie target like a mark read from imagery.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ from typing import Any, cast
 import numpy as np
 import pyarrow as pa
 
+from minetl.facets.dossier.overrides import SiteOverrides, by_site
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
 
@@ -42,6 +47,7 @@ def _uses(p: Mapping[str, Any]) -> list[str]:
         str(p.get("plans") or "plans"),
         str(p.get("surface") or "surface"),
         str(p.get("openings") or "openings"),
+        *([str(p["overrides"])] if p.get("overrides") else []),
     ]
 
 
@@ -125,8 +131,31 @@ def _world(fit: Mapping[str, Any], frame: str, pt: Sequence[float]) -> list[floa
     return [round(ox + along * math.sin(b), 2), round(oy + along * math.cos(b), 2), round(z, 2)]
 
 
-def place_site(plans: Sequence[Mapping[str, Any]], known: _Known, site_id: str) -> list[dict[str, Any]]:
+def reviewed(plans: Sequence[Mapping[str, Any]], o: SiteOverrides) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The plans to place, each with the reviewer's tie hints added to its ties, and the held plans by id with the
+    reviewer's reason."""
+    todo: list[dict[str, Any]] = []
+    held: dict[str, Any] = {}
+    for plan in plans:
+        pid, item = str(plan["id"]), str(plan.get("_item") or "")
+        reason = o.held(pid, item)
+        if reason is not None:
+            held[pid] = {**plan, "_held": reason}
+            continue
+        hints = [{"plan": list(t["point"]), "ref": str(t["to"]), "basis": "reviewer", "note": t.get("note")}
+                 for t in o.ties if str(t["plan"]) in (pid, item)]  # fmt: skip
+        todo.append({**plan, "ties": [*cast("list[Any]", plan.get("ties") or []), *hints]} if hints else dict(plan))
+    return todo, held
+
+
+def place_site(
+    plans: Sequence[Mapping[str, Any]], known: _Known, site_id: str, held: Mapping[str, Mapping[str, Any]] | None = None
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
+    for pid, plan in (held or {}).items():
+        for e in cast("list[dict[str, Any]]", plan.get("elements") or []):
+            row = _row(site_id, pid, e, [], None, None, plan, placed=False, reason=f"held: {plan['_held']}")
+            rows.append({**row, "method": "held"})
     todo = {str(p["id"]): p for p in plans}
     while todo:
         placed_now = False
@@ -198,6 +227,7 @@ def plan_placement(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                 float(m.group(1)),
                 float(m.group(2)),
             )
+    overrides = by_site(inputs[str(p["overrides"])]) if p.get("overrides") else {}
     out: dict[str, list[Any]] = {c: [] for c in COLUMNS}
     for sid, answers in sorted(plans.items()):
         site = sites.get(sid)
@@ -207,12 +237,15 @@ def plan_placement(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
         ops = {k: local(*v, lon0, lat0) for k, v in openings.get(str(site.get("site_key")), {}).items()}
         notes = [a for s in surface.get(sid, []) for a in cast("list[dict[str, Any]]", s.get("annotations") or [])]
         marks = {str(a["id"]): (float(a["x_m"]), float(a["y_m"])) for a in notes if a.get("x_m") is not None}
+        o = overrides.get(sid, SiteOverrides())
+        marks |= {str(m["id"]): (float(m["x_m"]), float(m["y_m"])) for m in o.marks}  # a reviewer's mark wins its id
         all_plans = [
             {**pl, "_item": a.get("_item")}
             for a in answers
             for pl in cast("list[dict[str, Any]]", a.get("plans") or [a])
         ]
-        for row in place_site(all_plans, _Known(ops, marks), sid):
+        todo, held = reviewed(all_plans, o)
+        for row in place_site(todo, _Known(ops, marks), sid, held):
             for c in COLUMNS:
                 out[c].append(row[c])
     return pa.Table.from_pydict(out)
