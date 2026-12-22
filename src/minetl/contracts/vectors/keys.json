@@ -1,0 +1,21 @@
+[
+ {"fn": "jcs", "name": "literals and key order", "input": [{"b": true, "a": null, "c": false}], "expected": "{\"a\":null,\"b\":true,\"c\":false}"},
+ {"fn": "jcs", "name": "rfc8785 numbers", "input": [[333333333.3333333, 1e+30, 4.5, 0.002, 1e-27, 0, -0.0, 100, 1e+21, 1e-06, 1e-07, 1.2345678901234568e+20]], "expected": "[333333333.3333333,1e+30,4.5,0.002,1e-27,0,0,100,1e+21,0.000001,1e-7,123456789012345680000]"},
+ {"fn": "jcs", "name": "strings are not escaped beyond JSON's minimum", "input": ["€ \"q\" \\ é\n"], "expected": "\"€ \\\"q\\\" \\\\ é\\n\""},
+ {"fn": "jcs", "name": "nested, keys sorted at every level", "input": [{"z": [1, {"y": 1, "x": 2}], "a": "b"}], "expected": "{\"a\":\"b\",\"z\":[1,{\"x\":2,\"y\":1}]}"},
+ {"fn": "jcs", "name": "rejects an integer beyond 2^53", "input": [9007199254740993], "error": true},
+ {"fn": "sha256_hex_text", "name": "empty", "input": [""], "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+ {"fn": "sha256_hex_text", "name": "abc", "input": ["abc"], "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"},
+ {"fn": "base32_text", "name": "rfc4648 foobar, lower case, unpadded", "input": ["foobar"], "expected": "mzxw6ytboi"},
+ {"fn": "base32_text", "name": "rfc4648 fo", "input": ["fo"], "expected": "mzxq"},
+ {"fn": "unit_id", "name": "key range", "input": ["au_qld_minocc", "occurrence", "oid", "0-1999"], "expected": "au_qld_minocc/occurrence/oid:0-1999"},
+ {"fn": "unit_id", "name": "rejects a slash", "input": ["au_qld_minocc", "occurrence", "oid", "a/b"], "error": true},
+ {"fn": "cell_id", "name": "cell", "input": ["site", "urn:minetl:site:AMA-WK4JR4EB2O", "status"], "expected": "site/urn:minetl:site:AMA-WK4JR4EB2O/status"},
+ {"fn": "input_hash", "name": "two inputs, no params", "input": [["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"], null], "expected": "61e8a485d97ba7c56e3493fe6505cccfcbe5657a293886f9389b411e5f93f6be"},
+ {"fn": "input_hash", "name": "order is not an input", "input": [["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], null], "expected": "61e8a485d97ba7c56e3493fe6505cccfcbe5657a293886f9389b411e5f93f6be"},
+ {"fn": "input_hash", "name": "with params", "input": [["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], {"near_m": 500}], "expected": "e1990c04095e8dfddff2dcae54af704cc8838447f25907b2faecb2b2d18086fd"},
+ {"fn": "input_hash", "name": "rejects a non-hash", "input": [["abc"], null], "error": true},
+ {"fn": "row_hash", "name": "row", "input": [{"name": "Example", "id": "x", "v": 1.5}], "expected": "7dc9d099db48b62b0ec8f7c1ece8bf246788d08b6a79132f2dfc3ae8b4d3dc02"},
+ {"fn": "params_hash", "name": "bbox", "input": [{"bbox": [138, -29, 154, -9]}], "expected": "abc474b7b2b645aa3f9c0ab18057a60b6907d163e4954f8dd3a0f0e94de4a33f"},
+ {"fn": "snapshot_id", "name": "two units, sorted by id", "input": ["au_qld_minocc", [["au_qld_minocc/occurrence/oid:2000-3999", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"], ["au_qld_minocc/occurrence/oid:0-1999", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]], null], "expected": "74et6qcuofxi4f6krjoklik736"}
+]

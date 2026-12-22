@@ -1,0 +1,8 @@
+[
+ {"fn": "check_name", "name": "snake case", "input": ["producer_version"], "expected": "producer_version"},
+ {"fn": "check_name", "name": "rejects camel case", "input": ["siteName"], "error": true},
+ {"fn": "check_name", "name": "rejects a leading digit", "input": ["3d_scene"], "error": true},
+ {"fn": "check_name", "name": "rejects a hyphen", "input": ["site-document"], "error": true},
+ {"fn": "check_source_id", "name": "country, region, name", "input": ["au_qld_gsq_reports"], "expected": "au_qld_gsq_reports"},
+ {"fn": "check_source_id", "name": "rejects two parts", "input": ["au_minocc"], "error": true}
+]

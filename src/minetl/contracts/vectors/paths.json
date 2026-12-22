@@ -1,0 +1,19 @@
+[
+ {"fn": "raw_path", "name": "unit body", "input": ["au_qld_minocc", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "json"], "expected": "raw/au_qld_minocc/aa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"},
+ {"fn": "raw_path", "name": "rejects an upper-case hash", "input": ["au_qld_minocc", "AAAA", "json"], "error": true},
+ {"fn": "blob_path", "name": "pdf", "input": ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "pdf"], "expected": "blobs/bb/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.pdf"},
+ {"fn": "table_path", "name": "table resource", "input": ["au_qld_minocc", "occurrence", 1, 0], "expected": "tables/au_qld_minocc/occurrence/v1/part-00000.parquet"},
+ {"fn": "facet_path", "name": "base facet by source", "input": ["site", 1, "au_qld_minocc", 0], "expected": "facets/site/v1/au_qld_minocc/part-00000.parquet"},
+ {"fn": "facet_path", "name": "global facet", "input": ["site", 1, "all", 12], "expected": "facets/site/v1/all/part-00012.parquet"},
+ {"fn": "facet_path", "name": "h3 partition", "input": ["site_neighbour", 2, "h3r3-83be63fffffffff", 0], "expected": "facets/site_neighbour/v2/h3r3-83be63fffffffff/part-00000.parquet"},
+ {"fn": "facet_path", "name": "reserved time partition", "input": ["rainfall", 1, "t2026-12", 0], "expected": "facets/rainfall/v1/t2026-12/part-00000.parquet"},
+ {"fn": "facet_path", "name": "rejects key=value", "input": ["site", 1, "source=au_qld_minocc", 0], "error": true},
+ {"fn": "facet_path", "name": "rejects camel case", "input": ["siteDocument", 1, "all", 0], "error": true},
+ {"fn": "facet_path", "name": "rejects version 0", "input": ["site", 0, "all", 0], "error": true},
+ {"fn": "history_path", "name": "history beside current", "input": ["site", 1, "all", 0], "expected": "facets/site/v1/all/history-00000.parquet"},
+ {"fn": "staging_path", "name": "staging", "input": ["statement", "au_qld_minocc", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], "expected": "staging/statement/au_qld_minocc/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.parquet"},
+ {"fn": "snapshot_path", "name": "snapshot", "input": ["au_qld_minocc", "abcdefghijklmnopqrstuv2345"], "expected": "snapshots/au_qld_minocc/abcdefghijklmnopqrstuv2345.json"},
+ {"fn": "snapshot_path", "name": "rejects a short id", "input": ["au_qld_minocc", "abc"], "error": true},
+ {"fn": "edition_path", "name": "edition", "input": ["2026-12-23.1"], "expected": "editions/2026-12-23.1.json"},
+ {"fn": "edition_path", "name": "rejects a bare date", "input": ["2026-12-23"], "error": true}
+]

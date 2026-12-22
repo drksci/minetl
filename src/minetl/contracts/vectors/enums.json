@@ -1,0 +1,10 @@
+{
+ "Origin": ["source", "derived", "inferred"],
+ "Missing": ["not_asked", "pending", "error", "invalid", "not_fillable"],
+ "RowStatus": ["current", "superseded", "withdrawn"],
+ "UnitStatus": ["landed", "unchanged", "quarantined", "gone"],
+ "ResourceKind": ["table", "files", "raster", "service"],
+ "Storage": ["stored", "reference", "never"],
+ "Backfill": ["sync", "trickle"],
+ "ErrorClass": ["transient", "refused", "resource", "invalid", "changed_shape"]
+}
