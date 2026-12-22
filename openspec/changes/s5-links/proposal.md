@@ -15,7 +15,7 @@ the producers are regular expressions and joins and run in seconds on the pin.
 ## What Changes
 
 - Producers `coordinates_from_text`, `mapsheets_from_text`, `places_from_text`, `resolve_mentions`.
-- Facets `mention_coordinate`, `mention_mapsheet`, `mention_place`; link facets `document_site`,
+- Facets `mention_coordinate`, `mention_mapsheet`, `mention_place`; link facets `site_document`,
   `document_place`.
 - Facet `document_extent`: the extents publishers already state for their records, so documents can be
   searched by place before any text is analysed.
@@ -34,7 +34,7 @@ the producers are regular expressions and joins and run in seconds on the pin.
 | Command | Expected | Limit |
 |---|---|---|
 | `minetl run --pin tests/pins/au_qld_gsq_reports` after S4's run | five new facets match expectations; zero PDFs opened; every row has evidence | 60 s |
-| add one site near a pinned coordinate, run again | only `resolve_mentions` runs; one new `document_site` link | 30 s |
+| add one site near a pinned coordinate, run again | only `resolve_mentions` runs; one new `site_document` link | 30 s |
 | bump `coordinates_from_text` to version 2 | it and `resolve_mentions` run; nothing else; old rows `superseded` | 30 s |
 
 ## Capabilities

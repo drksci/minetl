@@ -41,29 +41,33 @@ ontology's names keeps the S1 comparison a plain equality with no mapping table.
 | `raw/<source>/<snapshot_id>-<n>.parquet` | packs: unit bodies under 8 MB, as served (`unit_id`, `sha256`, `ext`, `body`); `<n>` is five digits, the parts of one snapshot's pack | add only |
 | `raw/<source>/<aa>/<sha256>.<ext>` | a unit body of 8 MB or more, in its own file (`aa` = first two hex digits) | add only |
 | `blobs/<aa>/<sha256>.<ext>` | source files: report PDFs, scans | add only |
-| `tables/<source>/<resource>/v<N>/part-<n>.parquet` | table resources, decoded, in the publisher's own columns | replaced per run |
+| `tables/<source>/<resource>/v<N>/part-<n>.parquet` | table resources, decoded, in the publisher's own columns | replaced by commit |
 | `snapshots/<source>/<snapshot_id>.json` | snapshots | add only |
-| `blob/v<N>/<source>/part-<n>.parquet` | the blob table: one row per source blob | replaced per run |
+| `blob/v<N>/<source>/part-<n>.parquet` | the blob table: one row per source blob | replaced by commit |
 
 ### `drksci/minetl-facets`: the same data through the ontology
 
 | Path | Holds | Changes |
 |---|---|---|
-| `facets/<facet>/v<N>/<partition>/part-<n>.parquet` | current rows | replaced per run |
+| `facets/<facet>/v<N>/<partition>/part-<n>.parquet` | current rows | replaced by commit |
 | `facets/<facet>/v<N>/<partition>/history-<n>.parquet` | withdrawn and superseded rows | add only |
 | `blobs/<aa>/<sha256>.<ext>` | derived files that pages link to: renders, posters | add only |
 | `views/<facet>.sql` | views | per edition |
 | `cards/sources/<source>.md`, `cards/facets/<facet>.md` | generated cards | per edition |
 | `schemas/<name>.json` | JSON Schema of every record and facet | per edition |
+| `editions/<edition>.json` | edition manifests | add only |
+| `current.json` | the current edition | the one mutable file |
 
 ### Both
 
 | Path | Holds |
 |---|---|
-| `editions/<edition>.json` | edition manifests, add only |
-| `current.json` | the one mutable file: the current edition |
 | `README.md` | the generated dataset card with viewer configs |
 
+- A version of `minetl-source` is a commit: it has no editions and no `current.json`. Those, and the `edition`
+  and `current` records of section 7, are for `minetl-facets` only and are settled when facets are published.
+- `raw/` and `snapshots/` are add-only and named by content. Tables and facets are current-state files
+  replaced by commit; an earlier table is addressed by its commit and can be rebuilt from raw and its snapshot.
 - A snapshot packs only the bodies its parent does not hold. Each unit's `pack` is the stem of the pack file
   that has its body (the parent's or an older one for an unchanged body), and is empty for a body in its own file.
 - **Partition** is the source id for a base facet, `h3r<res>-<cell>` for a derived spatial facet, `all`
@@ -125,7 +129,9 @@ Base-facet rows also carry `unit_id`. A property that can be missing has a sibli
 
 `id` is the one name for a facet's own identity: `site.id`, `statement.id`, never `site.site_id`. The name
 `site_id` belongs on other facets, where it is the relation to a site. A facet whose identity is several
-columns keeps them and gains `id`, their values joined by `|`. `row_hash` covers the columns the producer
+columns keeps them and gains `id`, their values joined by `|`. One identity column is optional:
+`source_id` of a `site_member` that no source lists (a key only another record states). Its part of `id` is
+empty, so the id is `<member_uid>|`. `row_hash` covers the columns the producer
 returned, under the producer's names, and nothing the engine adds; a file's `minetl.content_hash` metadata
 is the SHA-256 of its `row_hash` values in order (a table resource's also covers its column names and types), and is what
 a later producer names as its input.

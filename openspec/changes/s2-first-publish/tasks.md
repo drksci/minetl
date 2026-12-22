@@ -12,6 +12,8 @@
   input. Settled when the design says which it reads and how to force it, and a test shows the ids unchanged.
 - **Statement ids depend on the row's position in the source table**, so an inserted row renames later ones.
   Owner decision needed: accept it, or derive the id from the record's key or content.
+- **A source with no licence is silently left out of the `licence` expression on `site` rows**
+  (`producers/site.py`). Settled when such a source fails its own step with a clear reason and a test shows it.
 
 ## 1. Publisher
 

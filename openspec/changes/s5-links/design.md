@@ -35,7 +35,7 @@ Patterns are data-driven tests: one line per known format in `tests/minetl/rebui
 
 `resolve_mentions` is one DuckDB query per link facet:
 
-- `document_site`: a site within 500 m of a coordinate mention scores 0.9; within the mentioned map sheet
+- `site_document`: a site within 500 m of a coordinate mention scores 0.9; within the mentioned map sheet
   and named in the same document scores 0.7; within the sheet only is not a link. An unstated datum
   multiplies by 0.8. The best score per (document, site) is kept, with the evidence of every contributing
   mention.
@@ -46,8 +46,8 @@ Distances and scores are catalogue values on the facet, not constants in code. S
 exact and normalised matching misses names the pin shows it should catch.
 
 ```yaml
-# catalog/minetl/facets/documents/document_site.yaml
-id: document_site
+# catalog/minetl/facets/documents/site_document.yaml
+id: site_document
 summary: A document that concerns a site, with how sure we are and where in the document it says so.
 producer: resolve_mentions
 properties:
@@ -79,8 +79,7 @@ in 25,575, none named in 201) and 25,776 carry `spatial`, which has the same bou
 It is a search predicate and is returned with results. An envelope that only repeats a finer shape gets no row.
 Text geocoding later adds its own rows with `origin` = `inferred`; it never changes a stated one.
 
-**Link to sites.** The existing `site_document` relation with `method` = `extent`, not a second link facet (the
-`document_site` named above is this relation and takes its name). A site links when it lies inside the extent
+**Link to sites.** The `site_document` relation with `method` = `extent`, not a second link facet. A site links when it lies inside the extent
 (within `near_m` of a point or line). A large extent says little, so the score falls with the number of sites it
 covers, n: `extent_score` / sqrt(n), and no link above `extent_max_sites`. Starting values 0.6 and 25, below
 `sheet_score` because nothing names the site; both are catalogue values, tuned on reviewed links.

@@ -15,7 +15,7 @@
 
 ## 3. Links
 
-- [ ] 3.1 Implement `resolve_mentions` for `document_site` and `document_place` with scores from the catalogue. Verify: pinned links match; changing `near_m` changes the result with no code change.
+- [ ] 3.1 Implement `resolve_mentions` for `site_document` and `document_place` with scores from the catalogue. Verify: pinned links match; changing `near_m` changes the result with no code change.
 - [ ] 3.2 New-site test. Verify: adding a site near a pinned coordinate runs only `resolve_mentions` and adds one link.
 - [ ] 3.3 Version-bump test. Verify: only the bumped producer and `resolve_mentions` run; zero PDFs opened.
 

@@ -9,9 +9,9 @@ from __future__ import annotations
 import tempfile
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, BinaryIO, cast
 
-from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
+from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi, HfFileSystem
 from huggingface_hub.errors import (
     EntryNotFoundError,
     HfHubHTTPError,
@@ -49,8 +49,10 @@ class HfRepo:
         *,
         add_op: Callable[..., Any] = CommitOperationAdd,
         delete_op: Callable[..., Any] = CommitOperationDelete,
+        filesystem: Any = None,
     ) -> None:
         self._api = api
+        self._filesystem = filesystem
         self.repo_id = repo_id
         self._add, self._delete = add_op, delete_op
 
@@ -93,6 +95,13 @@ class HfRepo:
             for f in listing
             if hasattr(f, "blob_id")
         }
+
+    def open(self, path: str, revision: str) -> BinaryIO:
+        """A file at a revision, read by range: only what the reader asks for is downloaded."""
+        if self._filesystem is None:
+            self._filesystem = HfFileSystem(token=self._api.token)
+        file: object = self._filesystem.open(f"datasets/{self.repo_id}@{revision}/{path}", "rb", block_size=2**16)
+        return cast("BinaryIO", file)
 
     def fetch(self, path: str, revision: str, folder: Path) -> Path:
         """Download a file into `folder`, without holding it in memory."""

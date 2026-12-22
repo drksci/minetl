@@ -7,7 +7,7 @@ Coordinates, map sheets and place names SHALL be extracted once per chunk into m
 
 #### Scenario: A new site appears
 - **WHEN** a site is added near a previously extracted coordinate
-- **THEN** only the resolution producer runs and a new `document_site` link appears
+- **THEN** only the resolution producer runs and a new `site_document` link appears
 
 ### Requirement: Evidence on every mention and link
 Every mention and link row SHALL carry evidence naming the document and what it was read from: the character span, with the page, element and bbox when the text tier supplied them, or for a stated extent the publisher's field.
