@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import fcntl
 import shutil
+import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,7 @@ class Server(FakeArcgis):
         return super().get(url, params, **kw)
 
 
-def _fill(tmp: Path, server: Any, at: datetime, sources: tuple[str, ...] = (GOOD, BAD)) -> Any:
+def _fill(tmp: Path, server: Any, at: datetime, sources: tuple[str, ...] = (GOOD, BAD), **options: Any) -> Any:
     store = FsFiles(f"file://{tmp / 'store'}")
     none: Any = None
     return asyncio.run(
@@ -47,6 +48,7 @@ def _fill(tmp: Path, server: Any, at: datetime, sources: tuple[str, ...] = (GOOD
             staging=none,
             run_id="urn:minetl:run:fill/test",
             now=lambda: at,
+            **options,
         )
     )
 
@@ -62,7 +64,8 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
     with monkeypatch.context() as patch:
         patch.setattr("minetl.runner.run.decode_tables", broken)
         rows = {r.source: r for r in _fill(tmp_path, Server(), at, asked)}
-    assert list(rows) == [BAD, unknown, GOOD] and {r.status for r in rows.values()} == {"failed"}
+    assert set(rows) == set(asked) and {r.status for r in rows.values()} == {"failed"}
+    assert list(rows).index(BAD) < list(rows).index(GOOD), "one host, one source at a time, in the fair order"
     assert rows[BAD].error_class == "transient" and "HTTP" not in (rows[BAD].message or "")
     assert rows[GOOD].snapshot_id and (rows[GOOD].message or "").startswith("decode:")
     assert not list((tmp_path / "work" / "scratch").glob("*/*")), "scratch is empty once a snapshot is committed"
@@ -86,24 +89,30 @@ def test_each_source_fails_or_fills_on_its_own(tmp_path: Path, monkeypatch: pyte
     assert "failing x3" in lines[1] and "failing x3 (transient)" in lines[2]
 
 
-def test_a_fetch_that_dies_part_way_resumes_from_the_pages_it_had(tmp_path: Path) -> None:
+def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(tmp_path: Path) -> None:
     at = datetime(2026, 12, 23, tzinfo=UTC)
-    dying = FakeArcgis()
-    dying.max_per_page = 2
-    dying.fail_pages = [None, transient(), transient(), transient(), transient(), transient(), transient()]  # type: ignore[list-item]
-    original = dying._query  # pyright: ignore[reportPrivateUsage]
+    elsewhere = "nz_gns_germ"  # another host, later in the order than the source that hangs
+    asked_elsewhere, release = threading.Event(), threading.Event()
+    overlapped: list[bool] = []
 
-    def query(params: dict[str, Any]) -> Any:
-        if dying.fail_pages and dying.fail_pages[0] is None and "resultOffset" in params:
-            dying.fail_pages.pop(0)
-            dying.calls.append(("page", int(params["resultOffset"]), int(params["resultRecordCount"])))
-            rows = dying.features[:2]
-            return dying._reply({"features": rows, "exceededTransferLimit": True})  # pyright: ignore[reportPrivateUsage]
-        return original(params)
+    class Hanging(FakeArcgis):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            if "govt.nz" in url:
+                asked_elsewhere.set()
+                return FakeArcgis().get(url, params, **kw)
+            if int((params or {}).get("resultOffset", 0)) > 0:
+                overlapped.append(asked_elsewhere.wait(10))
+                release.wait(20)
+            return super().get(url, params, **kw)
 
-    dying._query = query  # type: ignore[method-assign]
-    first = _fill(tmp_path, dying, at, (GOOD,))
-    assert first[0].status == "failed" and first[0].snapshot_id is None
+    server = Hanging()
+    server.max_per_page = 2
+    try:
+        rows = {r.source: r for r in _fill(tmp_path, server, at, (GOOD, elsewhere), cap=timedelta(seconds=3))}
+    finally:
+        release.set()
+    assert overlapped == [True] and rows[elsewhere].status == "ok"
+    assert rows[GOOD].status == "failed" and rows[GOOD].error_class == "transient" and rows[GOOD].snapshot_id is None
 
     healthy = FakeArcgis()
     healthy.max_per_page = 2

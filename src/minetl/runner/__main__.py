@@ -28,7 +28,7 @@ from minetl.landing.raw import StoreRaw
 from minetl.landing.transport import Backoff
 from minetl.publish.stores import LocalObjectStore
 from minetl.runner.catalogue import Catalogue
-from minetl.runner.fill import TABLE_KINDS, fill, status
+from minetl.runner.fill import PARALLEL, TABLE_KINDS, fill, status
 from minetl.runner.publish import BUFFER_BYTES, REPO_ID, publish, verify
 from minetl.runner.run import run as run_sources
 from minetl.services.hf import HfRepo, client
@@ -116,6 +116,7 @@ def fill_command(
     catalog: Catalog = Path("catalog"),
     work: Annotated[Path, typer.Option(help="scratch: staging files, resume pages, run history")] = Path("out/work"),
     accept_drop: Annotated[list[str] | None, typer.Option(help="a source whose large drop in size is real")] = None,
+    parallel: Annotated[int, typer.Option(min=1, help="publishers asked at once")] = PARALLEL,
 ) -> None:
     files = FsFiles(store)
     raw = StoreRaw(files, work / "scratch")
@@ -132,6 +133,7 @@ def fill_command(
             run_id=run_id,
             accept_drop=accept_drop or (),
             log=typer.echo,
+            parallel=parallel,
         )
     )
     if rows is None:

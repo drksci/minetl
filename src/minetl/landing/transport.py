@@ -90,6 +90,7 @@ class Recording:
         self.bodies: dict[str, bytes] = {}
         self.byte_count = 0
         self.request_count = 0
+        self.is_closed = False  # set when nobody waits for the answers any more: a listing left behind stops here
 
     def get(
         self,
@@ -102,6 +103,8 @@ class Recording:
         alternates: Sequence[str] = (),
         byte_range: tuple[int, int] | None = None,
     ) -> HttpResponse:
+        if self.is_closed:
+            raise RuntimeError("the listing was left; no more requests are made for it")
         extra: dict[str, Any] = {"byte_range": byte_range} if byte_range is not None else {}
         cap = min(c for c in (max_bytes, self._cap) if c is not None) if (max_bytes or self._cap) else None
         reply = self._inner.get(

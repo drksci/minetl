@@ -43,6 +43,7 @@ EXTENSIONS = {
 }
 AUX = "aux"  # a unit that is not a page of a table: a request the connector needs again to decode
 _DONE = object()
+STOP_WAIT_S = 5.0  # for a listing left early; one stuck in a request is left to end by itself
 
 
 def ext_of(media_type: str) -> str:
@@ -112,10 +113,12 @@ class ConnectorAdapter:
         pumping = threading.Thread(target=pump, name=f"minetl-list-{self.source}", daemon=True)
         pumping.start()  # its own thread: the shared executor's workers stay free for the store
         seen: dict[tuple[str, str], int] = {}
+        is_done = False
         try:
             while True:
                 item = await queue.get()
                 if item is _DONE:
+                    is_done = True
                     break
                 if isinstance(item, BaseException):
                     raise item
@@ -142,9 +145,10 @@ class ConnectorAdapter:
                 )
         finally:
             stop.set()  # a listing that is left early lets the thread end instead of waiting on a full queue
+            recording.is_closed = not is_done
             while not queue.empty():
                 queue.get_nowait()
-            await asyncio.to_thread(pumping.join)
+            await asyncio.to_thread(pumping.join, STOP_WAIT_S)
 
     async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
         if unit.body is None:
