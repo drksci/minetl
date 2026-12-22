@@ -35,7 +35,8 @@ async def land(
     """Store every unit of the source and record them as one snapshot.
 
     Bodies are kept as they arrive, so memory holds one at a time; they enter the store with the snapshot, after the
-    last one, so a run that fails part-way leaves the previous snapshot current. An unchanged source gives no new snapshot.
+    last one, so a run that fails part-way leaves the previous snapshot current. An unchanged source gives no new
+    snapshot.
     """
     previous = await raw.snapshot(adapter.source, complete=False)
     known = {u.unit_id: u.sha256 for u in previous.units} if previous else {}
