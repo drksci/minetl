@@ -136,10 +136,21 @@ class World:
         self.table(source, rows)
         return done
 
-    def table(self, source: str, rows: int, part: int = 0, *, content: str | None = None, note: str = "") -> str:
+    def table(
+        self,
+        source: str,
+        rows: int,
+        part: int = 0,
+        *,
+        content: str | None = None,
+        note: str = "",
+        of: str | None = None,
+    ) -> str:
+        """A table decoded from snapshot `of`, by default one the store has."""
         path = table_path(source, "data", 1, part)
         (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-        meta = {"minetl.content_hash": content or str(rows), "note": note}
+        of = of or next((self.root / "snapshots" / source).glob("*.json")).stem
+        meta = {"minetl.content_hash": content or str(rows), "minetl.snapshot": of, "note": note}
         pq.write_table(pa.table({"n": list(range(rows))}).replace_schema_metadata(meta), self.root / path)
         return path
 
@@ -195,6 +206,9 @@ def test_order_and_add_only_raw_files_while_a_table_folder_is_replaced_whole(
     report = world.publish()
     assert report.removed == 1 and {first, second} in [set(batch) for batch in world.hub.sent[-2:]]
     assert second not in world.remote() and "| 3 |" in world.remote()["README.md"].decode()
+
+    world.table(OPEN, 1, of="a" * 26)  # decoded from a sample: the whole table stays as published
+    assert world.publish().uploaded == 0 and world.publish().removed == 0
 
     (world.root / first).unlink()  # a table this machine lacks is left as published
     assert world.publish().removed == 0 and first in world.remote()

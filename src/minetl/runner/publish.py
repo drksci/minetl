@@ -30,6 +30,7 @@ from minetl.engine.app import META_CONTENT
 from minetl.landing.ports import Snapshot
 from minetl.landing.raw import StoreRaw
 from minetl.runner import card
+from minetl.runner.run import META_SNAPSHOT
 from minetl.services.hf import HfRepo
 from minetl.sources.catalogue import load_source_infos
 from minetl.store.files import FsFiles
@@ -136,6 +137,12 @@ def _same(path: Path, remote: RemoteFile) -> bool:
     return git.hexdigest() == remote.blob_id
 
 
+def _decoded_from(path: Path) -> str:
+    """The snapshot a table was decoded from, read from its footer."""
+    footer: Any = cast("Any", pq).read_metadata(path)
+    return cast("dict[bytes, bytes]", footer.metadata or {}).get(META_SNAPSHOT.encode(), b"").decode()
+
+
 def _content_hash(file: Path | BinaryIO) -> bytes | None:
     """The hash of a table file's rows and columns, read from its footer."""
     footer: Any = cast("Any", pq).read_metadata(file)
@@ -187,6 +194,7 @@ def changes(
         return out
     raw = [] if held else buffer.files(raw_prefix(source))
     tables = [] if held else buffer.files(tables_prefix(source))
+    whole = {s.snapshot_id for s in complete.values()}
     new: list[Step] = []
     for path in [*raw, *complete]:
         there = tree.get(path)
@@ -200,6 +208,8 @@ def changes(
     replaced: list[Step] = []
     # Only a folder that is here is compared: a table this machine lacks is never a reason to delete one.
     for folder, parts in folders.items():
+        if any(_decoded_from(buffer.root / p) not in whole for p in parts):  # a sample never replaces a whole table
+            continue
         stale = tuple(sorted(p for p in tree if p.rsplit("/", 1)[0] == folder and p not in parts))
         if stale or not all(p in tree and is_published(p) for p in parts):
             replaced.append(Step(add=tuple(parts), delete=stale))
