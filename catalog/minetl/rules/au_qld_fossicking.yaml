@@ -1,0 +1,70 @@
+# Who must agree before a fossicker enters a site, from the land layers of `access/site_land` (`rule:decide`, no model).
+# Sources of the law: Fossicking Act 1994 (Qld) and Fossicking Regulation 2019 (Qld), https://www.legislation.qld.gov.au
+# (Act in force 2025-06-19, read 2026-12-22). The order is precedence: the first rule to `set` access_class decides it;
+# every rule that holds is listed in the reasons. Layers not loaded decide nothing: there is no cadastral tenure
+# (freehold, leasehold or State land) and no native title layer yet, so land that none of these rules reaches is
+# `unknown`, never "free". `landholder_consent` is in the vocabulary for when a tenure layer exists; no rule sets it.
+# Wording never says a place is safe, open, accessible or explorable.
+id: au_qld_fossicking
+version: "1"
+rules:
+  - id: protected_area
+    cite: "Fossicking Act 1994 (Qld) s 9; s 3 (definition of protected area)"
+    when: {protected_classes: {any_in: [national_park, conservation_park]}}
+    sentence: "The site lies inside {protected_names}. The Fossicking Act does not apply to a national park or a conservation park (s 9), so a fossicking licence gives no right to fossick there."
+    set: {access_class: prohibited}
+  - id: resources_reserve
+    cite: "Queensland Parks and Wildlife Service operational policy QPW/2015/1221 (fossicking); Fossicking Act 1994 (Qld) s 28"  # TODO: cite the policy's section; not checked
+    when: {protected_classes: {any_in: [resources_reserve]}, designation: {exists: false}}
+    sentence: "The site lies inside {protected_names}, a resources reserve. Fossicking there is allowed only where the area has been approved as a general permission area, and none is mapped over this site."
+    set: {access_class: prohibited}
+  - id: state_forest_not_designated
+    cite: "Fossicking Act 1994 (Qld) s 10"
+    when: {protected_classes: {any_in: [state_forest, timber_reserve]}, designation: {exists: false}}
+    sentence: "The site lies inside {protected_names}. The Fossicking Act applies to a State forest or timber reserve only where it is designated fossicking land, a fossicking area or covered by a general permission (s 10), and none is mapped over this site."
+    set: {access_class: prohibited}
+  - id: mining_tenure_granted
+    cite: "Fossicking Act 1994 (Qld) s 27(1)(b); s 25(2)"
+    when: {mining_granted: {exists: true}}
+    sentence: "A granted mining tenement ({mining_granted_names}) covers the site. A licensee needs the holder's written permission to fossick on land under a mining claim or mining lease (s 27(1)(b))."
+    set: {access_class: holder_consent}
+  - id: mining_lease_application
+    cite: "Fossicking Act 1994 (Qld) s 27(1)(c)"
+    when: {mining_applied: {exists: true}}
+    sentence: "An application for a mining lease ({mining_applied_names}) covers the site. A licensee needs the applicant's written permission to fossick on land under such an application (s 27(1)(c))."
+    set: {access_class: holder_consent}
+  - id: designated_fossicking_land
+    cite: "Fossicking Act 1994 (Qld) s 42(1); s 27(1)(a); Fossicking Regulation 2019 (Qld) s 5, sch 1"
+    when: {designated_classes: {any_in: [designated_fossicking_land]}}
+    sentence: "The site lies inside {designated_names}, designated fossicking land. A fossicking licence is needed; the owner's written permission is not (s 27(1)(a))."
+    set: {access_class: designated}
+  - id: fossicking_area
+    cite: "Fossicking Act 1994 (Qld) s 44(1); s 27(1)(a); Fossicking Regulation 2019 (Qld) s 6, sch 2"
+    when: {designated_classes: {any_in: [fossicking_area]}}
+    sentence: "The site lies inside {designated_names}, a fossicking area. A fossicking licence is needed; the owner's written permission is not (s 27(1)(a))."
+    set: {access_class: designated}
+  - id: general_permission_area
+    cite: "Fossicking Act 1994 (Qld) s 28"
+    when: {permission_classes: {any_in: [general_permission_area]}}
+    sentence: "The site lies inside {permission_names}, a general permission area. A licensee needs no separate written permission from the person who gave the general permission, but any condition of the permission applies (s 28(2), s 29)."
+    set: {access_class: general_permission}
+  - id: exploration_permit
+    cite: "Fossicking Act 1994 (Qld) s 27(1)"
+    when: {exploration_tenure: {exists: true}}
+    sentence: "An exploration permit ({exploration_names}) covers the site. Section 27(1) lists no permission from an exploration permit holder."
+  - id: heritage_place
+    cite: "Fossicking Regulation 2019 (Qld) s 10(1)(f)"
+    when: {heritage: {exists: true}}
+    sentence: "A Queensland Heritage Register place matching this site by name or title is linked to it ({heritage_names}); the register gives no position. A fossicker must not interfere with a site of cultural heritage significance (Regulation s 10(1)(f))."
+  - id: land_not_decided
+    cite: "Fossicking Act 1994 (Qld) s 27(1)(a)"
+    when: {deciding: {exists: false}}
+    sentence: "No mapped layer decides who must agree. On occupied land (freehold or leasehold) the owner's written permission is needed (s 27(1)(a)). Whether this land is occupied is not decided here: there is no cadastral tenure layer yet."
+    set: {access_class: unknown}
+summaries:
+  prohibited: "A fossicking licence gives no right to fossick at this site: it lies inside {protected_names}. Other tenure is not decided here."
+  holder_consent: "The written permission of the mining tenement holder is needed at this site ({mining_names}). Whether the land is freehold or State land is not decided here: there is no cadastral tenure layer yet."
+  designated: "This site lies inside {designated_names}, land set aside for fossicking under a licence. Mining tenements covering it are checked separately; whether surrounding land is freehold or State land is not decided here."
+  general_permission: "This site lies inside {permission_names}, a general permission area: a licence is needed and the conditions of the permission apply. Whether surrounding land is freehold or State land is not decided here."
+  landholder_consent: "The landholder's written permission is needed at this site."
+  unknown: "No mapped layer decides who must agree at this site. Whether the land is freehold or State land is not decided here: there is no cadastral tenure layer yet, so the landholder's written permission may be needed."

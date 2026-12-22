@@ -1,0 +1,305 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "assess_comp_date": null,
+    "assess_decis": "MP34238",
+    "assess_reason": null,
+    "comments": "<a href=\"https://www.qld.gov.au/recreation/activities/areas-facilities/fossicking/fossicking-areas-in-queensland/central-qld\" target=\"_blank\">Link to more information</a>",
+    "ext_ref": null,
+    "file_ref": null,
+    "gaz_ref": "GG19941216 SL466, 21.8.2009 SL167",
+    "lodge_date": null,
+    "lot_plan": "Central Queensland gemfields",
+    "mmol_land_type": "Unavailable",
+    "objectid": 1,
+    "parcel_id": "FOSA3",
+    "parcel_name": "Big Bessie",
+    "parcel_type": "Fossicking area",
+    "st_area(shape)": 2.9596743905103712e-05,
+    "st_perimeter(shape)": 0.036112541349101676,
+    "status": "Current"
+   },
+   "geometry": {
+    "rings": [
+     [
+      [
+       147.70776,
+       -23.4778
+      ],
+      [
+       147.70625,
+       -23.47856
+      ],
+      [
+       147.70444,
+       -23.47872
+      ],
+      [
+       147.70339,
+       -23.47727
+      ],
+      [
+       147.7006,
+       -23.47649
+      ],
+      [
+       147.69831,
+       -23.47498
+      ],
+      [
+       147.69888,
+       -23.47427
+      ],
+      [
+       147.70359,
+       -23.47676
+      ],
+      [
+       147.7043,
+       -23.4759
+      ],
+      [
+       147.70129,
+       -23.47319
+      ],
+      [
+       147.70199,
+       -23.47252
+      ],
+      [
+       147.70313,
+       -23.47311
+      ],
+      [
+       147.70346,
+       -23.47278
+      ],
+      [
+       147.70252,
+       -23.47199
+      ],
+      [
+       147.70413,
+       -23.47167
+      ],
+      [
+       147.70679,
+       -23.47316
+      ],
+      [
+       147.70706,
+       -23.47686
+      ],
+      [
+       147.70776,
+       -23.4778
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "attributes": {
+    "assess_comp_date": null,
+    "assess_decis": "MP40828",
+    "assess_reason": null,
+    "comments": "<a href=\"https://www.qld.gov.au/recreation/activities/areas-facilities/fossicking/fossicking-areas-in-queensland/central-qld\" target=\"_blank\">Link to more information</a>",
+    "ext_ref": null,
+    "file_ref": null,
+    "gaz_ref": "GG19941216 SL466, 21.8.2009 SL167",
+    "lodge_date": null,
+    "lot_plan": "Central Queensland gemfields",
+    "mmol_land_type": "Unavailable",
+    "objectid": 2,
+    "parcel_id": "FOSA2",
+    "parcel_name": "Middle Ridge",
+    "parcel_type": "Fossicking area",
+    "st_area(shape)": 2.8217742918317286e-05,
+    "st_perimeter(shape)": 0.035130227629581956,
+    "status": "Current"
+   },
+   "geometry": {
+    "rings": [
+     [
+      [
+       147.66822,
+       -23.41265
+      ],
+      [
+       147.66754,
+       -23.41267
+      ],
+      [
+       147.66782,
+       -23.41382
+      ],
+      [
+       147.66985,
+       -23.41527
+      ],
+      [
+       147.66431,
+       -23.41583
+      ],
+      [
+       147.66144,
+       -23.41288
+      ],
+      [
+       147.66308,
+       -23.41205
+      ],
+      [
+       147.66334,
+       -23.41139
+      ],
+      [
+       147.66764,
+       -23.41229
+      ],
+      [
+       147.67315,
+       -23.41242
+      ],
+      [
+       147.67306,
+       -23.4144
+      ],
+      [
+       147.67054,
+       -23.4145
+      ],
+      [
+       147.67021,
+       -23.41407
+      ],
+      [
+       147.67047,
+       -23.41348
+      ],
+      [
+       147.66822,
+       -23.41265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "attributes": {
+    "assess_comp_date": null,
+    "assess_decis": "MP40830",
+    "assess_reason": null,
+    "comments": "<a href=\"https://www.qld.gov.au/recreation/activities/areas-facilities/fossicking/fossicking-areas-in-queensland/central-qld\" target=\"_blank\">Link to more information</a>",
+    "ext_ref": null,
+    "file_ref": null,
+    "gaz_ref": "GG19941216 SL466, 21.8.2009 SL167",
+    "lodge_date": null,
+    "lot_plan": "Central Queensland gemfields",
+    "mmol_land_type": "Unavailable",
+    "objectid": 3,
+    "parcel_id": "FOSA4",
+    "parcel_name": "Graves Hill",
+    "parcel_type": "Fossicking area",
+    "st_area(shape)": 0.00010365603836211983,
+    "st_perimeter(shape)": 0.05181987154887744,
+    "status": "Current"
+   },
+   "geometry": {
+    "rings": [
+     [
+      [
+       147.68833,
+       -23.4792
+      ],
+      [
+       147.68986,
+       -23.48293
+      ],
+      [
+       147.68731,
+       -23.48275
+      ],
+      [
+       147.68383,
+       -23.48512
+      ],
+      [
+       147.68477,
+       -23.48629
+      ],
+      [
+       147.6842,
+       -23.48772
+      ],
+      [
+       147.67639,
+       -23.49176
+      ],
+      [
+       147.6732,
+       -23.48925
+      ],
+      [
+       147.67221,
+       -23.48688
+      ],
+      [
+       147.67306,
+       -23.48509
+      ],
+      [
+       147.67463,
+       -23.48395
+      ],
+      [
+       147.67515,
+       -23.48267
+      ],
+      [
+       147.67597,
+       -23.48352
+      ],
+      [
+       147.67816,
+       -23.48366
+      ],
+      [
+       147.68061,
+       -23.48102
+      ],
+      [
+       147.68241,
+       -23.48131
+      ],
+      [
+       147.68368,
+       -23.48057
+      ],
+      [
+       147.68402,
+       -23.4796
+      ],
+      [
+       147.68494,
+       -23.48025
+      ],
+      [
+       147.68558,
+       -23.47965
+      ],
+      [
+       147.68674,
+       -23.47997
+      ],
+      [
+       147.68833,
+       -23.4792
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

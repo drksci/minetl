@@ -10,8 +10,10 @@ A facet is the one unit of computation (D151, PLATFORM 3.4). Declare it; do not 
 3. **Executors**, in the order `rule`, `gis`, `library`, `api`, `infer` (procedural first). Each is `{kind, name, params}`;
    the executor is a function registered with `@executor(kind, name, uses=...)` under `facets/<group>/`. An earlier
    executor's row for a key wins over a later one's. Generic executors that exist: `rule:link_by_name`, `rule:link_by_key`,
-   `rule:dimensions`, `rule:fill_rates`, `rule:union`, `rule:vocabulary`, `gis:gazetteer`,
-   `gis:areas_of`, `gis:overlaps`, `gis:near`, `infer:judge_links`.
+   `rule:project`, `rule:dimensions`, `rule:fill_rates`, `rule:union`, `rule:vocabulary`, `gis:gazetteer`,
+   `rule:decide` (a cited rules file over per-site facts), `gis:areas_of`, `gis:overlaps`, `gis:overlay` (the polygons
+   under a site as land rows), `gis:near` (`carry`, `omit`), `gis:nearest_geometry`, `gis:within_areas` (points in or near
+   a named study area), `infer:judge_links`.
 4. **Outputs.** `table`, `key`, `columns` (types `string int float bool list_string binary`), or `columns_from: <name>` to take a
    shared shape from `catalog/minetl/facets/_schemas/<name>.yaml` (every discovery facet uses `links`). The runner adds
    `facet`, `facet_version`, `inputs_id`, `origin`, `executor`, `model`, `adapter`; an executor never writes them.
@@ -185,3 +187,12 @@ change.
 Answering by stage across sites, not site by site, keeps one prompt in the reader's head and lets the cache of
 pictures work. `minetl dossier answer` validates every answer against the full schema (`services/claude.py::conform`,
 the function the AI port itself applies), trimming strings over their `maxLength`, which the API schema drops.
+
+## Facets that decide from cited rules (no model)
+
+`access/site_land` (what covers a site: reserves, tenements, fossicking areas, linked heritage places),
+`access/site_access` (who must agree, from `rules/au_qld_fossicking.yaml`), `ground/site_ground` (ground type, methods,
+advice, from `rules/ground_advice.yaml`), `places/site_public_places` (five nearest OpenStreetMap towns and localities)
+and `places/area_waypoints` (named places in and within 25 km of a study area); the two `places` tables are published
+under ODbL. A rules file is a catalogue input: every rule has an id and the section it cites, and a section that could
+not be verified is written without a number and a TODO.

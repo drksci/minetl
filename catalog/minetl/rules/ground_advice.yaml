@@ -1,0 +1,97 @@
+# What the ground at a site suggests for a fossicker, from the registry's own words and commodity, the terrain summary
+# and the nearest watercourse (`rule:decide`, no model; basis `rule:ground_v1`). Thresholds are first-version defaults,
+# not calibrated against recoveries: they say which key decided the type (`setting`), and a site with none of the keys
+# is `unknown`. The first rule to `set` ground_type decides it; every other rule that holds adds its methods and advice.
+# Legal limits are from the Fossicking Act 1994 (Qld) and Fossicking Regulation 2019 (Qld),
+# https://www.legislation.qld.gov.au (read 2026-12-22). Advice is written plainly here, not copied from any page; the
+# Queensland Government fossicking pages are https://www.qld.gov.au/recreation/activities/areas-facilities/fossicking.
+# TODO: the geological advice (type rules) is general practice and is not yet checked line by line against GSQ guidance.
+id: ground_advice
+version: "1"
+rules:
+  - id: type_mullock_and_tailings
+    cite: "Fossicking Act 1994 (Qld) s 39(1)(b)"
+    when: {text: {regex: '\b(tailings?|mullock|spoil|dump)\b'}}
+    set: {ground_type: mullock_and_tailings}
+    add: {setting: [text_mullock], methods: [detector]}
+    advice: "The record describes mullock, tailings or a dump. Heaps can slip and may hide old workings; do not dig into one so that it overhangs or collapses (Fossicking Act s 39(1)(b))."
+  - id: type_deep_lead
+    cite: "Fossicking Act 1994 (Qld) s 39(1)"
+    when: {text: {regex: '\bdeep lead\b|\bburied (lead|channel)\b'}}
+    set: {ground_type: deep_lead}
+    add: {setting: [text_deep_lead]}
+    advice: "The record describes a deep lead: an old stream channel buried under younger ground, worked in the past by shafts and tunnels. A licence allows hand tools to 2 m and no tunnelling (Fossicking Act s 39(1)), so the lead itself is out of reach; look at surface ground only."
+  - id: type_reef_outcrop
+    cite: "Fossicking Act 1994 (Qld) s 38"
+    when: {text: {regex: '\b(reef|outcrop|lode|vein)\b'}}
+    set: {ground_type: reef_outcrop}
+    add: {setting: [text_reef], methods: [detector]}
+    advice: "The record describes a reef, lode or vein. Metal detectors are hand tools under the Act; breaking rock is by hand tools only (Fossicking Act s 38, s 3)."
+  - id: type_alluvial_flat_text
+    cite: "Fossicking Regulation 2019 (Qld) s 11"
+    when: {text: {regex: '\b(alluvial|dredg\w*|sluic\w*|creek bed|gully)\b'}}
+    set: {ground_type: alluvial_flat}
+    add: {setting: [text_alluvial], methods: [pan, sieve_and_classifier, detector]}
+    advice: "The record describes alluvial ground. Heavy minerals settle where water slowed: inside bends, behind boulders and on bedrock. Panning and sieving follow those places."
+  - id: type_bench_or_terrace_text
+    cite: "Fossicking Act 1994 (Qld) s 39(1)"
+    when: {text: {regex: '\b(terrace|bench)\b'}}
+    set: {ground_type: bench_or_terrace}
+    add: {setting: [text_terrace], methods: [detector, pan]}
+    advice: "The record describes a terrace or bench: an old river level above the present channel. Digging is limited to 2 m below ground level (Fossicking Act s 39(1))."
+  - id: type_eluvial_slope_text
+    cite: "Fossicking Act 1994 (Qld) s 38"
+    when: {text: {regex: '\b(eluvial|dolly\w*|float)\b'}}
+    set: {ground_type: eluvial_slope}
+    add: {setting: [text_eluvial], methods: [detector]}
+    advice: "The record describes eluvial or float material shed from a source up the slope. Detecting along the slope below the source follows it."
+  - id: type_alluvial_flat_terrain
+    cite: "Fossicking Regulation 2019 (Qld) s 11"
+    when: {stream_m: {lte: 150}, slope: {lt: 10}}
+    set: {ground_type: alluvial_flat}
+    add: {setting: [stream_distance, slope], methods: [pan, sieve_and_classifier, detector]}
+    advice: "The site is within 150 m of a mapped watercourse on gently sloping ground in the terrain window, which suits alluvial recovery."
+  - id: type_bench_or_terrace_terrain
+    cite: "Fossicking Act 1994 (Qld) s 39(1)"
+    when: {stream_m: {gt: 150, lte: 400}, slope: {lt: 10}}
+    set: {ground_type: bench_or_terrace}
+    add: {setting: [stream_distance, slope], methods: [detector, pan]}
+    advice: "The site is 150 to 400 m from a mapped watercourse on gently sloping ground, the position of a bench or old terrace."
+  - id: type_eluvial_slope_terrain
+    cite: "Fossicking Act 1994 (Qld) s 38"
+    when: {stream_m: {gt: 150}, slope: {gte: 10}}
+    set: {ground_type: eluvial_slope}
+    add: {setting: [stream_distance, slope], methods: [detector]}
+    advice: "The site is more than 150 m from a mapped watercourse on sloping ground, where material shed from a source collects."
+  - id: method_gold
+    cite: "Fossicking Act 1994 (Qld) s 3 (definition of hand tool)"
+    when: {commodity: {in: [AU]}}
+    add: {methods: [detector, pan]}
+  - id: method_gemstone
+    cite: "Fossicking Act 1994 (Qld) s 3 (definition of hand tool)"
+    when: {commodity: {in: [SAPH, OPAL, GEM, TOPAZ, AGATE]}}
+    add: {methods: [sieve_and_classifier]}
+  - id: hazard_old_workings
+    cite: "Queensland Government fossicking pages (rules and safety)"
+    when: {text: {regex: '\b(shaft|adit|stope|winze|underground|open cut)\b'}}
+    advice: "The record mentions a shaft, adit, stope or open cut. Old openings can be hidden by vegetation and the ground around them can fall in; keep well back from them and do not enter."
+  - id: watercourse_close
+    cite: "Fossicking Regulation 2019 (Qld) s 11"
+    when: {stream_m: {lte: 50}}
+    advice: "A mapped watercourse is within 50 m. In a watercourse a licensee must not fossick within 40 m of a weir, bridge or pump, nor within 3 m of the top or toe of a bank if the bank may erode or collapse, and must refill what is dug (Regulation s 11)."
+  - id: stream_order_larger
+    cite: "Queensland Government fossicking pages (rules and safety)"
+    when: {stream_order: {gte: 3}}
+    advice: "The nearest mapped watercourse is a larger stream (order {stream_order}). Water can rise and run fast after rain; check the weather before working in a channel."
+  - id: limit_hand_tools
+    cite: "Fossicking Act 1994 (Qld) s 38, s 3"
+    when: {}
+    advice: "Hand tools only: a pick, shovel, hammer, sieve, shaker or electronic detector. Machinery and powered equipment are not allowed (Fossicking Act s 38)."
+  - id: limit_digging_depth
+    cite: "Fossicking Act 1994 (Qld) s 39(1)"
+    when: {}
+    advice: "Dig no deeper than 2 m below ground level, or 0.5 m in a watercourse, and do not tunnel or leave an overhang (Fossicking Act s 39(1))."
+  - id: leave_land_tidy
+    cite: "Fossicking Regulation 2019 (Qld) s 13, s 14"
+    when: {}
+    advice: "Refill holes and leave the land tidy before leaving it (Fossicking Regulation s 13, s 14)."

@@ -344,3 +344,13 @@ def test_site_profile_collects_statements_per_site(tmp_path: Path) -> None:
     assert got["b"]["first_year"] == 1895 and got["b"]["last_year"] == 1911
     assert got["b"]["working_type_codes"] is None  # key 2 of namespace `other` is no record of b
     assert got["b"]["has_production"] is None  # an amount of zero is not production, and absence is unknown, not false
+
+
+def test_project_maps_columns_values_and_constants(tmp_path: Path) -> None:
+    t = pa.Table.from_pydict({"ref": ["1", "2", "3"], "ty": ["POPL", "SUB", "POPL"], "status": ["Y", "Y", "N"]})
+    rows = run("rule", "project", tmp_path, {"t": t}, records="t", columns={"place_id": "ref", "feature_class": "ty"},
+               value_maps={"feature_class": {"POPL": "town"}}, constants={"state": "Queensland"}, drop_when={"status": ["N"]})  # fmt: skip
+    assert rows == [
+        {"place_id": "1", "feature_class": "town", "state": "Queensland"},
+        {"place_id": "2", "feature_class": "SUB", "state": "Queensland"},
+    ]

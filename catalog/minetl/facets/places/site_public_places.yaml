@@ -1,0 +1,31 @@
+# The five nearest towns and localities within 100 km of each site, with distance and compass bearing, from the
+# OpenStreetMap places (`gis:near`), so published under ODbL. "Public place" is the table's name for a named place; it
+# says nothing about who may go there or how. Suburbs are left out. No protected-area visitor node is included: no
+# source of them is loaded.
+id: site_public_places
+group: places
+version: "1"
+title: Nearest public places of each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: places, facet: geo/places}
+depends_on: [geo/places]
+executors:
+  - kind: gis
+    name: near
+    params:
+      subject: sites
+      target: places
+      subject_id: site_id
+      target_id: place_id
+      target_name: name
+      k: 5
+      max_km: 100
+      classes: [town, locality]
+      columns: {subject_id: site_id, target_id: place_id, target_name: name, target_class: kind}
+      carry: {lon: lon, lat: lat, source_id: source_id}
+      omit: [rank, bearing_deg, edition]
+outputs:
+  table: site_public_places
+  key: [site_id, place_id]
+  columns: {site_id: string, place_id: string, name: string, kind: string, lon: float, lat: float, distance_km: float, bearing: string, source_id: string}

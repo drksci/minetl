@@ -4,7 +4,9 @@ Generic over both sides: `subject` and `target` name input bindings with an id c
 many a subject gets, `max_km` bounds how far, `classes` (with `class_column`) and `min_population` choose which
 targets count, `exclude_self` drops a subject that is also a target (neighbours of the same table). Distances are
 great-circle (haversine); the bearing is the initial bearing from the subject to the target in degrees and a 16-point
-compass name. Output columns are named by `columns` so one executor serves every "near" table of the data layer.
+compass name. Output columns are named by `columns` so one executor serves every "near" table of the data layer;
+`carry: {out: target_column}` copies columns of the target row (its position, its source) and `omit` drops standard
+columns a table does not publish (`rank`, `bearing_deg`, `edition`).
 """
 
 from __future__ import annotations
@@ -60,6 +62,9 @@ def near(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
         "list[str | None]", targets[class_col].to_pylist() if class_col in targets.column_names else [None] * len(tid)
     )
     edition = str(p.get("edition") or "")
+    carry = cast("dict[str, str]", p.get("carry") or {})
+    carried = {c: cast("list[Any]", targets[src].to_pylist()) for c, src in carry.items()}
+    extra: dict[str, list[Any]] = {c: [] for c in carry}
     tree = STRtree(cast("Any", shapely.points(tlon, tlat))) if len(tid) else None
     out: dict[str, list[Any]] = {c: [] for c in _STANDARD}
     for sid, lon, lat in zip(
@@ -95,6 +100,12 @@ def near(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                 strict=True,
             ):
                 out[c].append(v)
+            for c in carry:
+                extra[c].append(carried[c][i])
     names = cast("dict[str, str]", p.get("columns") or {})
     types = {"rank": pa.int64(), "distance_km": pa.float64(), "bearing_deg": pa.float64()}
-    return pa.Table.from_pydict({names.get(c, c): pa.array(v, type=types.get(c, pa.string())) for c, v in out.items()})
+    omit = set(cast("list[str]", p.get("omit") or []))
+    columns = {names.get(c, c): pa.array(v, type=types.get(c, pa.string())) for c, v in out.items() if c not in omit}
+    for c, v in extra.items():
+        columns[c] = pa.array(v)
+    return pa.Table.from_pydict(columns)

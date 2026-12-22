@@ -1,0 +1,93 @@
+# The land a site lies on, as published: every reserve, tenement, designated fossicking area and listed heritage place
+# that covers it, one row each, with the source and the date of its snapshot. Nothing is decided here (`site_access`
+# decides). A tenement holder is published only when it is a company (a holder that could name a person is null); a
+# heritage place has no position in the register, so it appears only where `discovery/heritage_links` names it for the
+# site (a match by name or title, not by position), and nothing is drawn.
+id: site_land
+group: access
+version: "1"
+title: Land tenure, reserves and designated areas covering each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: tenements, source: au_qld_tenements}
+  - {name: protected, source: au_qld_protected_areas}
+  - {name: fossicking_areas, source: au_qld_fossicking_areas, part: "11"}
+  - {name: designated, source: au_qld_fossicking_areas, part: "15"}
+  - {name: permission_areas, source: au_qld_fossicking_areas, part: "20"}
+  - {name: heritage, facet: discovery/heritage_links}
+depends_on: [discovery/heritage_links]
+executors:
+  - kind: rule
+    name: project
+    params:
+      records: heritage
+      columns: {site_id: site_id, area_id: record_id, name: title, url: url, source_id: source_id}
+      drop_when: {link_level: [region]}  # a field-level link is a name or title match, not a position
+      constants: {layer: heritage_place, class: heritage_register, status: listed, holder: null, date_from: null, date_to: null, retrieved: "2026-12-22"}
+  - kind: gis
+    name: overlay
+    params:
+      layers:
+        - binding: tenements
+          layer: tenement
+          source_id: au_qld_tenements
+          retrieved: "2026-12-22"
+          area_id: fileid
+          name: tenname
+          class: {column: tentype, map: {Mining lease: ML, Exploration permit minerals: EPM, Exploration permit coal: EPC}}
+          status: {column: tenstatus, map: {Granted: granted, Application: application}}
+          holder: {column: tenowner, only_matching: '\b(pty|ltd|limited|nl|n\.l|inc|incorporated|corporation|corp|plc|llc)\b'}
+          date_from: {columns: [grantdate, appdate]}
+          date_to: expiredate
+        - binding: protected
+          layer: protected_area
+          source_id: au_qld_protected_areas
+          retrieved: "2026-12-22"
+          area_id: sysintcode
+          name: estatename
+          class: {column: esttype, map: {NP: national_park, NA: national_park, NS: national_park, NY: national_park, CP: conservation_park, RR: resources_reserve, SF: state_forest, TR: timber_reserve}}
+          status: {constant: listed}
+          date_from: curgazdate
+        - binding: fossicking_areas
+          layer: fossicking_area
+          source_id: au_qld_fossicking_areas
+          retrieved: "2026-12-22"
+          area_id: {columns: [parcel_id, objectid]}
+          name: parcel_name
+          class: {constant: fossicking_area}
+          status: {column: status, map: {Current: current}}
+          url: {column: comments, pattern: 'href="([^"]+)"'}
+        - binding: designated
+          layer: fossicking_area
+          source_id: au_qld_fossicking_areas
+          retrieved: "2026-12-22"
+          area_id: {columns: [parcel_id, objectid]}
+          name: parcel_name
+          class: {constant: designated_fossicking_land}
+          status: {column: status, map: {Current: current}}
+          url: {column: comments, pattern: 'href="([^"]+)"'}
+        - binding: permission_areas
+          layer: general_permission_area
+          source_id: au_qld_fossicking_areas
+          retrieved: "2026-12-22"
+          area_id: {columns: [parcel_id, objectid]}
+          name: parcel_name
+          class: {constant: general_permission_area}
+          status: {column: status, map: {Current: current}}
+          url: {column: comments, pattern: 'href="([^"]+)"'}
+outputs:
+  table: site_land
+  key: [site_id, layer, area_id]
+  columns:
+    site_id: string
+    layer: string
+    area_id: string
+    name: string
+    class: string
+    status: string
+    holder: string
+    date_from: string
+    date_to: string
+    source_id: string
+    retrieved: string
+    url: string
