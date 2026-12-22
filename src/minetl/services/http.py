@@ -35,7 +35,7 @@ from contextlib import AbstractContextManager
 from typing import Any, Protocol, cast
 
 from minetl import __version__
-from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.core.errors import CertificateError, RefusedError, TransientError, UpstreamError
 from minetl.core.http import FetchConfig, HostStats, HttpResponse, Validators
 from minetl.core.objects import ObjectStore
 from minetl.core.paths import staged_url_path
@@ -390,4 +390,7 @@ def _typed(failure: BaseException, host: str, transient: bool) -> Exception:
         return TransientError(message)
     if status in REFUSED_STATUS:
         return RefusedError(message)
+    reason = cast(object, failure.reason) if isinstance(failure, urllib.error.URLError) else failure
+    if isinstance(reason, ssl.SSLCertVerificationError):
+        return CertificateError(message)
     return UpstreamError(message, status=status)

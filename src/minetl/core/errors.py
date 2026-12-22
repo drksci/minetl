@@ -19,6 +19,15 @@ class RefusedError(MinetlError):
     """An upstream refused a plain request: climb the access ladder (D83), never call it blocked untried."""
 
 
+class HtmlAnswerError(TransientError):
+    """A page of HTML where data was expected. Perhaps a proxy's error page, so a caller that retries still does; more
+    often the address serves a website, so a run records a changed shape."""
+
+
+class NotStagedError(RefusedError):
+    """A pinned copy (D83) is not in the staging store: an input is missing here, and no publisher was asked."""
+
+
 class UpstreamError(MinetlError):
     """An upstream answered with a status that waiting will not fix and that is not a refusal (404, 400, 410)."""
 
@@ -27,8 +36,16 @@ class UpstreamError(MinetlError):
         self.status = status
 
 
+class CertificateError(UpstreamError):
+    """The server's certificate did not verify, so the publisher was never reached. Never answered by relaxing TLS."""
+
+
 class ChangedShapeError(MinetlError):
     """An upstream answered with a shape the source entry does not describe: quarantine, keep last good."""
+
+
+class OptionsError(ChangedShapeError):
+    """A catalogue entry's `options:` that its connector kind does not accept."""
 
 
 class QuarantinedError(MinetlError):

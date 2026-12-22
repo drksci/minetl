@@ -17,7 +17,7 @@ import pyarrow as pa
 from pydantic import ValidationError
 
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page, PageCache, Probe
-from minetl.core.errors import ChangedShapeError
+from minetl.core.errors import ChangedShapeError, OptionsError
 
 _KINDS: dict[str, type[Any]] = {}
 _loaded = False
@@ -112,6 +112,6 @@ def build(spec: ConnectorSpec, context: ConnectorContext, *, limit: int | None =
         options = cls.Options.model_validate(dict(spec.options))
     except ValidationError as exc:
         first = exc.errors()[0]
-        raise ChangedShapeError(f"{spec.source_id}: options {first['loc']}: {first['msg']}") from None
+        raise OptionsError(f"{spec.source_id}: options {first['loc']}: {first['msg']}") from None
     connector = cast("Connector", cls(spec, options, context))
     return cast("Connector", Sampled(connector, limit)) if limit else connector

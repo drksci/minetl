@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import ssl
+import urllib.error
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -10,12 +13,19 @@ import pyarrow.parquet as pq
 import pytest
 from fakes import FakeArcgis, make_connector, transient
 
-from minetl.contracts import sha256_hex, sizes
+from minetl.connectors import registry
+from minetl.connectors.arcgis_layer import arcgis_json
+from minetl.connectors.arcgis_staged import LayerPin, StagedLayer, StagedOptions
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec
+from minetl.contracts import ErrorClass, sha256_hex, sizes
 from minetl.harness.adapter_contract import assert_adapter_contract
+from minetl.landing.check import check, classify
 from minetl.landing.connector import ConnectorAdapter
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
 from minetl.landing.transport import Backoff, Limits, request_key
+from minetl.publish.stores import LocalObjectStore
+from minetl.services.http import Client
 from minetl.store.files import FsFiles
 
 SOURCE = "au_qld_minocc"
@@ -191,3 +201,69 @@ def test_a_source_over_time_keeps_every_body_and_writes_no_file_twice(tmp_path: 
         assert len(store.written) == len(set(store.written))
 
     asyncio.run(go())
+
+
+class _Reply:
+    status = 200
+
+    def __init__(self) -> None:
+        self.headers: dict[str, str] = {}
+
+    def __enter__(self) -> _Reply:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        return None
+
+    def read(self, amt: int = -1, /) -> bytes:
+        return b"ab"
+
+
+def _over_the_cap(tmp_path: Path) -> None:
+    Client(opener=lambda *_: _Reply(), pause=0).get("https://x.test/a", max_bytes=1)
+
+
+def _bad_certificate(tmp_path: Path) -> None:
+    def opener(*_: object) -> _Reply:
+        raise urllib.error.URLError(ssl.SSLCertVerificationError("unable to get local issuer certificate"))
+
+    Client(opener=opener, pause=0).get("https://x.test/a")
+
+
+def _not_staged(tmp_path: Path) -> None:
+    pins = StagedOptions(product="p", pins={"1": LayerPin(layer="a" * 64, rows="b" * 64)})
+    StagedLayer(LocalObjectStore(tmp_path), pins, "1").layer()
+
+
+def _html(tmp_path: Path) -> None:
+    arcgis_json(b"<!DOCTYPE html><title>a portal</title>")
+
+
+def _unsupported_option(tmp_path: Path) -> None:
+    spec = ConnectorSpec(source_id="au_test_file", kind="file", url="https://x.test/a", options={"format": "mdb"})
+    registry.build(spec, ConnectorContext(http=None, staging=None))  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("fail", "kind"),
+    [
+        (_over_the_cap, ErrorClass.RESOURCE),
+        (_not_staged, ErrorClass.INVALID),
+        (_html, ErrorClass.CHANGED_SHAPE),
+        (_unsupported_option, ErrorClass.INVALID),
+        (_bad_certificate, ErrorClass.TRANSIENT),
+    ],
+)
+def test_a_failure_is_recorded_as_what_happened(fail: Callable[[Path], None], kind: ErrorClass, tmp_path: Path) -> None:
+    with pytest.raises(Exception) as raised:
+        fail(tmp_path)
+    assert classify(raised.value) is kind
+
+
+def test_check_says_what_was_raised_without_the_query_string(tmp_path: Path) -> None:
+    class Gone(FakeArcgis):
+        def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+            raise RuntimeError("no answer from https://x.test/a?token=secret")
+
+    result = asyncio.run(check(adapter(Gone())))
+    assert result.detail == "RuntimeError: no answer from https://x.test/a"

@@ -58,7 +58,9 @@ def check(source: str, store: Store = DEFAULT_STORE, catalog: Catalog = Path("ca
     plan, adapter = _adapter(catalog, store, source, limit=1)
     expect = (plan.entry.native_id,) if plan.entry.native_id else ()
     result = asyncio.run(check_source(adapter, expect_columns=expect))
-    typer.echo(f"{source}: {'ok' if result.is_ok else result.error_class} rows={result.row_count} {result.reason}")
+    verdict = "ok" if result.is_ok else result.error_class
+    detail = f" [{result.detail}]" if result.detail else ""
+    typer.echo(f"{source}: {verdict} rows={result.row_count} {result.reason}{detail}")
     raise typer.Exit(0 if result.is_ok else 1)
 
 
