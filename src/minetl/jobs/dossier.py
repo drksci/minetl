@@ -221,11 +221,7 @@ class Workflow:
         unanswered) and `pushed` (by request)."""
         if not self._state_path.exists():
             return {}
-        state = cast("dict[str, Any]", json.loads(self._state_path.read_text()))
-        if "request" in state:  # written before runs had a list of requests: rewritten in this form at the next run
-            one = str(state.pop("request"))
-            state |= {"requests": [one], "pending": {one: state.get("pending") or []}}
-        return state
+        return cast("dict[str, Any]", json.loads(self._state_path.read_text()))
 
     def _save(self, state: Mapping[str, Any]) -> None:
         self._state_path.parent.mkdir(parents=True, exist_ok=True)
