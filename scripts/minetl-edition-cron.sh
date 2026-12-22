@@ -5,6 +5,17 @@
 # With nothing to do it is one `git fetch`, one `git ls-remote` and one Hub listing. Nobody starts an edition by hand.
 set -uo pipefail
 
+# Copies stdin to stdout, and each line with its UTC time to the file named; starts the atlas job when the edition is
+# published (a no-op where it is not installed).
+timeline() {
+  perl -MPOSIX -e '
+    open(my $t, ">>", $ARGV[0]) or die; select((select($t), $| = 1)[0]); $| = 1;
+    while (my $l = <STDIN>) {
+      print $l; print $t strftime("%H:%M:%SZ ", gmtime), $l;
+      system("launchctl kickstart gui/$</space.drksci.prospect-atlas >/dev/null 2>&1 &") if $l =~ /^published \S+ \(current\)/;
+    }' "$1"
+}
+
 main() {
   export PATH=$HOME/.local/bin:$HOME/.local/mdbtools-env/bin:$PATH
   export HF_TOKEN=${HF_TOKEN:-$(cat "$HOME/.config/minetl/hf_token" 2>/dev/null)}
@@ -45,10 +56,14 @@ main() {
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   log=$logs/edition-$stamp.log
   echo "edition run $stamp trigger=$trigger" >"$log"
-  MINETL_HOME=$HOME/minetl-runs/home-edition "$clone/scripts/minetl-edition.sh" >>"$log" 2>&1
-  code=$?
+  # The log keeps the run's lines as they are (record-run reads them); a timeline beside it has each line with the
+  # time it was written, unbuffered, so a run's stages can be timed (docs/COSTS.md). The moment the edition is
+  # published, the atlas job is started rather than left to its next tick (prospect atlas/ops).
+  PYTHONUNBUFFERED=1 MINETL_HOME=$HOME/minetl-runs/home-edition "$clone/scripts/minetl-edition.sh" 2>&1 |
+    timeline "$logs/edition-$stamp.timeline" >>"$log"
+  code=${PIPESTATUS[0]}
   uv run --quiet --frozen minetl job record-run --state "$state" --log "$log" --exit-code "$code" >>"$log" 2>&1
-  ls -1 "$logs"/edition-2*.log | sort -r | tail -n +31 | while read -r old; do rm -f "$old"; done
+  ls -1 "$logs"/edition-2*.log | sort -r | tail -n +31 | while read -r old; do rm -f "$old" "${old%.log}.timeline"; done
   echo "$stamp trigger=$trigger exit=$code log=$(basename "$log")"
 }
 
