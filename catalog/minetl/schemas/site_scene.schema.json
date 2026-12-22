@@ -18,7 +18,7 @@
     "basis": {
       "description": "Where a value comes from: the publisher's value, a deterministic rule named in `rules`, or a model run.",
       "type": "string",
-      "pattern": "^(recorded|rule:[a-z][a-z0-9_]*|model:[A-Za-z0-9._:/-]+)$"
+      "pattern": "^(recorded|projected|rule:[a-z][a-z0-9_]*|model:[A-Za-z0-9._:/-]+)$"
     },
     "xy": {
       "type": "array",
@@ -234,9 +234,34 @@
           "type": "string",
           "description": "Why an unplaced item could not be placed."
         },
-        "placed": {
-          "type": "boolean",
-          "description": "On an unplaced item: it is also drawn in the scene at the site's recorded position (basis rule:site_point)."
+        "position_basis": {
+          "const": "estimated",
+          "description": "Present only on a working whose position is not recorded and is estimated by rule."
+        },
+        "position_radius_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "On an estimated element: the uncertainty of its position, metres."
+        },
+        "portal": {
+          "description": "An adit's or decline's opening on the surface.",
+          "type": "object",
+          "required": ["x", "y", "z", "status", "basis"],
+          "additionalProperties": false,
+          "properties": {
+            "x": {"type": "number"},
+            "y": {"type": "number"},
+            "z": {"type": "number"},
+            "status": {
+              "enum": ["recorded", "inferred", "caved"],
+              "description": "recorded: the record's own portal; inferred: put there by rule or projection; caved: the record says caved or collapsed. It says nothing of whether a working can be entered."
+            },
+            "basis": {"$ref": "#/$defs/basis", "description": "How its position is known; projected where the line was carried out to the ground."}
+          }
+        },
+        "surface_gap_m": {
+          "type": "number",
+          "description": "Ground less the element's end, metres, where an adit or decline reaches no portal or a shaft's top is off the ground."
         }
       }
     },

@@ -36,6 +36,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import yaml
 
+from minetl.checks.scene import run_scene_checks
 from minetl.connectors import mdbtools
 from minetl.connectors.access import AccessRunRecord, run_access
 from minetl.connectors.staged import StagedFile, stage
@@ -44,7 +45,7 @@ from minetl.core.http import HttpClient
 from minetl.core.ids import Kind, Urn, source_id_to_path
 from minetl.core.objects import ObjectStore
 from minetl.core.paths import staged_path
-from minetl.core.status import Outcome, RunRecord, SourceState, SourceStatus
+from minetl.core.status import Level, Outcome, RunRecord, SourceState, SourceStatus
 from minetl.jobs.facet_stage import FacetPlan, plan_facets
 from minetl.jobs.harmonise import catalogue_digest, is_harmonised, run_harmonise
 from minetl.jobs.release import ReleaseOutcome, ReleaseRequest, TableInput, release_edition
@@ -62,6 +63,8 @@ JOB = Urn(kind=Kind.JOB, id="ingest")
 SCHEMA_VERSION = "1"
 SERVICE_FILE = "data.parquet"  # the one table of a source that has one
 STATEMENTS_FILE = "statements.parquet"
+SCENE_FACET = "terrain/site_scene"
+SCENE_TABLE = "derived/terrain/site_scene/site_scene.parquet"
 
 
 @dataclass
@@ -411,7 +414,18 @@ def _facets(ctx: IngestContext, plan: FacetPlan, notes: list[str], log: Callable
         if s.state in (FacetState.FAILED, FacetState.PENDING, FacetState.SKIPPED):
             failed = True
             notes.append(f"facet {s.facet} {s.state.value}: {s.reason}")
+        elif s.facet == SCENE_FACET:
+            _check_scenes(ctx, notes, log)
     return failed
+
+
+def _check_scenes(ctx: IngestContext, notes: list[str], log: Callable[[str], None]) -> None:
+    """The scene check (checks/scene.py) over the table just built: warnings in the run's notes, never a hold."""
+    scenes = pq.read_table(ctx.home / SCENE_TABLE, columns=["scene"])  # pyright: ignore[reportUnknownMemberType]
+    for finding in run_scene_checks(scenes):
+        log(f"check {finding.check.id}: {finding.level.value} {finding.message}".rstrip())
+        if finding.level is not Level.PASS:
+            notes.append(f"check {finding.check.id}: {finding.message}")
 
 
 def _results(ctx: IngestContext, notes: list[str], log: Callable[[str], None]) -> None:

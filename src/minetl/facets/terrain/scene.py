@@ -13,8 +13,11 @@ What is drawn:
 - underground-workings outlines (polygons) as footprints on the surface;
 - per site in the window, the recorded work extent (depth, length) goes to its nearest opening of the matching kind
   (`rule:work_extent_*`); other openings get short marked stubs (`rule:default_*`);
-- what has no position (an opening published without one, a site's work extent with no opening near it to carry it, a
-  kind of working the site lists without position or size) is itemised in `unplaced` with the reason, never placed;
+- a working the record names without a position is placed at an estimate (`position_basis: estimated`, with
+  `position_radius_m`): on the lode where an orientation is recorded, an adit's portal downslope of the site point
+  along the strike; else at the site point. Only what cannot be drawn is itemised in `unplaced`;
+- every adit and decline ends at a `portal` on the surface: its own outer end where that meets the surface, else
+  where its line, projected outward (`basis: projected`), meets it; what never does carries `surface_gap_m`;
 - an adit or decline with no recorded direction is driven from its recorded point toward the rising ground
   (`rule:into_slope`), or northwards where the ground around it is level (`rule:level_ground`).
 
@@ -28,6 +31,7 @@ import hashlib
 import json
 import logging
 import math
+import re
 import struct
 import zlib
 from pathlib import Path
@@ -68,7 +72,45 @@ RULES: dict[str, str] = {
     "right_hand_rule": "dip azimuth not recorded: the strike plus 90 degrees (right-hand rule)",
     "default_lode_extent": "the lode's extent is not recorded: 50 m along strike or down dip marks it",
     "surface": "elevation sampled from the decimated surface at the position",
+    "estimated_on_lode": "its position is not recorded: drawn on the lode at the site's recorded position",
+    "estimated_portal_downslope": (
+        "its position is not recorded: the portal is put downslope of the site's recorded position along the strike of "
+        "the lode, and the working driven from it toward that position, into the hill"
+    ),
+    "estimated_site_point": (
+        "its position is not recorded: drawn at the site's recorded position; several such workings at one site are "
+        "spread a few metres apart on a ring so they do not coincide"
+    ),
 }
+PROJECTED = "projected"
+"""The basis of a tail drawn from a working's outer end to the surface, and of the position of its portal."""
+PROJECTED_RULE = (
+    "the working does not reach the surface where the record ends it: its line is carried outward from that end, at "
+    "its recorded grade if it has one, else level, until it meets the ground; the portal there is inferred"
+)
+PLACEABLE = frozenset(
+    {"shaft", "incline", "winze", "adit", "decline", "open_cut", "pit", "subsidence", "dump", "opening"}
+)
+"""Kinds that can be drawn at an estimated position. The rest (a kind not named, an underground run with no depth)
+stay listed."""
+KEPT = (
+    "id",
+    "kind",
+    "raw",
+    "name",
+    "depth_m",
+    "length_m",
+    "width_m",
+    "azimuth_deg",
+    "dip_deg",
+    "level",
+    "evidence",
+    "ref",
+)
+"""What an estimate keeps of an unplaced item: its description. Any geometry it carries is in a plan's own frame."""
+UNDERGROUND_NAME = re.compile(r"\b(winze|rise|raise|ore[ -]?pass|sub[ -]?shaft|internal)", re.IGNORECASE)
+"""A working drawn as a shaft that its name says starts underground: it has no collar at the surface."""
+RING_M = 4.0
 KINDS = {
     "SHAFT": "shaft",
     "INCLINE": "incline",
@@ -388,6 +430,10 @@ class SceneBuilder:
         self.sources = [str(sid) for sid in cast("list[str]", p["terrain_source"])]
         self.cell = float(p.get("cell", 5.0))
         self.min_cover = float(p.get("min_cover", 0.9))
+        self.tolerance = float(p.get("surface_tolerance_m", 5.0))
+        self.coarse_tolerance = float(p.get("coarse_surface_tolerance_m", 10.0))
+        self.projection_max = float(p.get("projection_max_m", 500.0))
+        self.floor = float(p.get("estimate_floor_m", 50.0))
         wkids = {t.wkid for t in self.surfaces if t}
         if len(wkids) > 1:
             raise ValueError(f"the terrain sources' tiles are on different grids: {sorted(wkids)}")
@@ -633,6 +679,206 @@ class SceneBuilder:
                 best = (share, k, elev)
         return best[1], best[2]
 
+    def _finish(self, el: dict[str, Any], f: Frame, aligned: Mapping[str, Mapping[str, float | None] | None]) -> None:
+        """What is still unknown of a rule-drawn element gets a marked default."""
+        b = el["basis"]
+        if el["kind"] in (*DOWN, "winze") and "depth_m" not in el:
+            el["depth_m"], b["depth"] = self.shaft_depth, "rule:default_shaft_depth"
+        if el["kind"] == "incline":
+            el["dip_deg"], b["dip"] = self.incline_dip, "rule:default_dip"
+        if el["kind"] == "shaft":
+            vertical = "vertical" in str(el.get("raw") or "").lower()
+            el["dip_deg"], b["dip"] = 90.0, "recorded" if vertical else "rule:default_dip"
+        if el["kind"] not in ALONG:
+            return
+        if "length_m" not in el:
+            el["length_m"], b["length"] = self.adit_length, "rule:default_adit_length"
+        if "azimuth_deg" not in el:
+            up = f.uphill(el["x"], el["y"])
+            line = aligned.get(str(el.get("site_id"))) if el.get("site_id") else None
+            trend = _trend(line) if line else None
+            if trend is not None:
+                # the recorded alignment of the site's workings, driven the way that goes into the hill
+                pick = trend if up is None or _angle(trend, up) <= 90 else (trend + 180) % 360
+                el["azimuth_deg"], b["azimuth"] = round(pick, 0), "rule:workings_alignment"
+            else:
+                for reach in (36.0, 108.0):  # flat at the portal: look further for the rising ground
+                    up = f.uphill(el["x"], el["y"], reach) if up is None else up
+                el["azimuth_deg"], b["azimuth"] = (
+                    (_r(up, 0), "rule:into_slope") if up is not None else (0.0, "rule:level_ground")
+                )
+        el["dip_deg"], b["dip"] = (
+            (self.decline_dip, "rule:default_dip") if el["kind"] == "decline" else (0.0, "rule:default_dip")
+        )
+
+    def _strike(self, site: Mapping[str, Any]) -> float | None:
+        """The strike of the site's lode: of its orebody, else of the alignment of its workings."""
+        ori = self.orient.get(self._key(site), {})
+        for o in (ori.get("orebody"), ori.get("workings")):
+            if o and (trend := _trend(o)) is not None:
+                return trend
+        return None
+
+    def _estimate(
+        self,
+        unplaced: list[dict[str, Any]],
+        site: Mapping[str, Any],
+        me: Mapping[str, Any],
+        at: tuple[float, float],
+        strike: float | None,
+        drawn_by_model: set[str],
+        elements: list[dict[str, Any]],
+        f: Frame,
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Split the subject's unplaced workings into those still only listed and those drawn at an estimate: at the
+        dossier's tie where it gives a position, else on the lode, else at the site point. A bare statement that a kind
+        exists, with no name or size, is met by any element of that kind the site already has."""
+        sid = me["site_id"]
+        se, sn = at
+        acc = _num(site.get("coord_accuracy_m"))
+        near_radius = max(acc or self.floor, self.floor)
+        drawn = drawn_by_model | {str(e["kind"]) for e in elements if e.get("site_id") == sid}
+        kept: list[dict[str, Any]] = []
+        out: list[dict[str, Any]] = []
+        for u in unplaced:
+            if u.get("site_id") not in (None, sid) or u["kind"] not in PLACEABLE:
+                kept.append(u)
+                continue
+            bare = not u.get("name") and "depth_m" not in u and "length_m" not in u
+            if bare and u["kind"] in drawn:
+                continue
+            el = {k: u[k] for k in KEPT if u.get(k) is not None}
+            basis = {k: v for k, v in u["basis"].items() if k in ("depth", "length", "width", "azimuth", "dip")}
+            for dim in ("depth", "length"):
+                if f"{dim}_m" in el:
+                    basis.setdefault(dim, "recorded")
+            radius = near_radius
+            tie = u.get("x") is not None and u.get("y") is not None
+            if tie:  # a plan or figure tie the enhanced row gives, in the dossier's frame (metres from the site point)
+                x, y = se + float(u["x"]), sn + float(u["y"])
+                rule = u["basis"].get("position", "model")
+            elif strike is None:
+                x, y, rule = se, sn, "rule:estimated_site_point"
+                radius = max(2 * (acc or self.floor), 2 * self.floor)
+            elif u["kind"] in ALONG:
+                run = min(float(u.get("length_m") or self.adit_length), 0.8 * f.half)
+                ways = []
+                for way in (strike, (strike + 180) % 360):
+                    px, py = se + run * math.sin(math.radians(way)), sn + run * math.cos(math.radians(way))
+                    z = f.z(px, py)
+                    ways.append((z if z is not None else 0.0, way, px, py))
+                _, way, x, y = min(ways)
+                rule = "rule:estimated_portal_downslope"
+                el["azimuth_deg"] = round((way + 180) % 360, 0)
+                basis["azimuth"] = rule
+            else:
+                x, y, rule = se, sn, "rule:estimated_on_lode"
+            el.update({"x": x, "y": y, "site_id": sid, "position_basis": "estimated", "position_radius_m": radius})
+            el["basis"] = {**basis, "position": rule, "z": "rule:surface"}
+            out.append(el)
+        # several estimates at one point are spread on a small ring
+        seen: dict[tuple[float, float], int] = {}
+        for el in out:
+            key = (round(el["x"], 1), round(el["y"], 1))
+            k = seen[key] = seen.get(key, -1) + 1
+            if k:
+                angle = math.radians(60 * (k - 1) + 30 * ((k - 1) // 6))
+                ring = RING_M * (1 + (k - 1) // 6)
+                el["x"], el["y"] = el["x"] + ring * math.sin(angle), el["y"] + ring * math.cos(angle)
+            el["x"], el["y"] = round(el["x"], 1), round(el["y"], 1)
+            el["z"] = _r(f.z(el["x"], el["y"]))
+        return kept, out
+
+    def _portals(self, elements: list[dict[str, Any]], f: Frame, surface: int) -> list[dict[str, Any]]:
+        """Give every adit and decline its `portal` on the surface, and return the tails projected to reach it. Where
+        the ground cannot be met, and for a shaft whose top is off the ground, `surface_gap_m` says by how much."""
+        tol = self.coarse_tolerance if self.surfaces[surface].cell > self.cell else self.tolerance
+        tails: list[dict[str, Any]] = []
+        for el in elements:
+            x, y, z = el.get("x"), el.get("y"), _num(el.get("z"))
+            if x is None or y is None:
+                continue
+            if el["kind"] == "shaft" and z is not None and not UNDERGROUND_NAME.search(str(el.get("name") or el["id"])):
+                ground = f.z(x, y)
+                if ground is not None and abs(ground - z) > tol:
+                    el["surface_gap_m"] = round(ground - z, 1)
+                continue
+            if el["kind"] not in ALONG:
+                continue
+            end, inner = _outer_end(el)
+            ground = f.z(end[0], end[1])
+            if ground is None or end[2] is None:
+                continue
+            said = f"{el.get('name') or ''} {el.get('raw') or ''}"
+            caved = bool(re.search(r"\b(caved|collapsed)\b", said, re.IGNORECASE))
+            gap = ground - end[2]
+            if abs(gap) <= tol:
+                position = el["basis"]["position"]
+                known = position == "recorded" or position.startswith("model")
+                status = "caved" if caved else "recorded" if known else "inferred"
+                el["portal"] = {"x": end[0], "y": end[1], "z": _r(ground), "status": status, "basis": position}
+                continue
+            met = self._project(el, end, inner, gap, f)
+            if met is None:
+                el["surface_gap_m"] = round(gap, 1)
+                continue
+            (px, py, pz), length, inward = met
+            status = "caved" if caved else "inferred"
+            el["portal"] = {"x": px, "y": py, "z": pz, "status": status, "basis": PROJECTED}
+            tails.append(
+                {
+                    "id": f"{el['id']}/projected",
+                    "kind": el["kind"],
+                    "site_id": el.get("site_id"),
+                    "x": px,
+                    "y": py,
+                    "z": pz,
+                    "path": [[end[0], end[1], _r(end[2])], [px, py, pz]],
+                    "length_m": length,
+                    "azimuth_deg": inward,
+                    "basis": {"position": PROJECTED, "path": PROJECTED},
+                    **({"ref": el["ref"]} if el.get("ref") else {}),
+                }
+            )
+        return tails
+
+    def _project(
+        self,
+        el: Mapping[str, Any],
+        end: tuple[float, float, float],
+        inner: tuple[float, float, float] | None,
+        gap: float,
+        f: Frame,
+    ) -> tuple[tuple[float, float, float], float, float] | None:
+        """Where the line carried outward from a working's outer end meets the ground: the point, the run to it, and
+        the azimuth back in from it; none within `projection_max_m` and the window."""
+        grade, ux, uy = 0.0, 0.0, 0.0
+        if inner is not None and (h := math.hypot(end[0] - inner[0], end[1] - inner[1])) > 0.1:
+            ux, uy = (end[0] - inner[0]) / h, (end[1] - inner[1]) / h
+            grade = (end[2] - inner[2]) / h
+        elif el.get("azimuth_deg") is not None:
+            az = math.radians(float(el["azimuth_deg"]) + 180)
+            ux, uy = math.sin(az), math.cos(az)
+        else:
+            return None
+        if not grade and el["basis"].get("dip", "").startswith(("recorded", "model")) and el.get("dip_deg"):
+            grade = math.tan(math.radians(float(el["dip_deg"])))  # driven down inward: it rises going out
+        step, s, last = 2.0, 0.0, gap
+        while s < self.projection_max:
+            s += step
+            px, py = end[0] + ux * s, end[1] + uy * s
+            ground = f.z(px, py) if f.inside(px, py) else None
+            if ground is None:
+                return None
+            here = ground - (end[2] + grade * s)
+            if here == 0 or (here > 0) != (gap > 0):
+                run = s - step * here / (here - last) if here != last else s
+                px, py = end[0] + ux * run, end[1] + uy * run
+                point = (round(px, 1), round(py, 1), cast("float", _r(f.z(px, py))))
+                return point, round(run, 1), round(math.degrees(math.atan2(-ux, -uy)) % 360, 0)
+            last = here
+        return None
+
     def build(self, site: Mapping[str, Any]) -> dict[str, Any]:
         lon, lat = float(site["lon"]), float(site["lat"])
         x, y = cast("tuple[float, float]", self.to_merc.transform(lon, lat))
@@ -786,32 +1032,6 @@ class SceneBuilder:
                         )
 
         me = next((s for s in sites_here if s["site_id"] == site["site_id"]), None)
-        # A site with a position whose workings have none would show an empty scene: its principal working (the
-        # deepest shaft, else the longest adit, else the open cut) is placed at the site's recorded position, marked as
-        # such, with a confidence from the stated location accuracy. The rest stay listed. Recorded positions win.
-        mine = [el for el in elements if el.get("site_id") == site["site_id"] and el["kind"] != "lode"]
-        if me is not None and not mine:
-            principal = _principal([u for u in unplaced if u.get("site_id") == site["site_id"]])
-            if principal is not None:
-                se, sn = place(float(me["lon"]), float(me["lat"]))
-                acc = _num(site.get("coord_accuracy_m"))
-                el = {k: v for k, v in principal.items() if k not in ("reason", "id")}
-                el.update(
-                    {
-                        "x": round(se, 1),
-                        "y": round(sn, 1),
-                        "z": _r(f.z(se, sn)),
-                        "basis": {**principal["basis"], "position": "rule:site_point", "z": "rule:surface"},
-                        "confidence": round(1 / (1 + (acc or 100) / 50), 2),
-                    }
-                )
-                el["basis"].pop("kind", None)
-                for dim in ("depth", "length"):
-                    if f"{dim}_m" in el:
-                        el["basis"][dim] = "recorded"
-                elements.append(el)
-                principal["reason"] = "placed at the recorded site position: its own position is not recorded"
-                principal["placed"] = True
 
         # the recorded orientation of the subject's orebody, as a plane through the site's position (a model of the lode)
         ori = self.orient.get(self._key(site), {})
@@ -822,40 +1042,14 @@ class SceneBuilder:
         aligned = {str(s["site_id"]): self.orient.get(self._key(s), {}).get("workings") for s in sites_here}
 
         for el in elements:  # what is still unknown gets a marked default
-            b = el["basis"]
-            if el["kind"] in DOWN and "depth_m" not in el:
-                el["depth_m"], b["depth"] = self.shaft_depth, "rule:default_shaft_depth"
-            if el["kind"] == "incline":
-                el["dip_deg"], b["dip"] = self.incline_dip, "rule:default_dip"
-            if el["kind"] == "shaft":
-                vertical = "vertical" in str(el.get("raw") or "").lower()
-                el["dip_deg"], b["dip"] = 90.0, "recorded" if vertical else "rule:default_dip"
-            if el["kind"] in ALONG:
-                if "length_m" not in el:
-                    el["length_m"], b["length"] = self.adit_length, "rule:default_adit_length"
-                if "azimuth_deg" not in el:
-                    up = f.uphill(el["x"], el["y"])
-                    line = aligned.get(str(el.get("site_id"))) if el.get("site_id") else None
-                    trend = _trend(line) if line else None
-                    if trend is not None:
-                        # the recorded alignment of the site's workings, driven the way that goes into the hill
-                        pick = trend if up is None or _angle(trend, up) <= 90 else (trend + 180) % 360
-                        el["azimuth_deg"], b["azimuth"] = round(pick, 0), "rule:workings_alignment"
-                    else:
-                        for reach in (36.0, 108.0):  # flat at the portal: look further for the rising ground
-                            up = f.uphill(el["x"], el["y"], reach) if up is None else up
-                        el["azimuth_deg"], b["azimuth"] = (
-                            (_r(up, 0), "rule:into_slope") if up is not None else (0.0, "rule:level_ground")
-                        )
-                el["dip_deg"], b["dip"] = (
-                    (self.decline_dip, "rule:default_dip") if el["kind"] == "decline" else (0.0, "rule:default_dip")
-                )
+            self._finish(el, f, aligned)
 
         for i, el in enumerate(elements, 1):
             el.setdefault("id", f"w{i}")
         for i, el in enumerate(unplaced, 1):
             el.setdefault("id", f"u{i}")
         extra_rules: dict[str, str] = {}
+        drawn_by_model: set[str] = set()
         enh = self.enhanced.get(str(site["site_id"]))
         if enh:
             ox, oy = place(lon, lat)
@@ -881,13 +1075,28 @@ class SceneBuilder:
                 # a modelled orebody supersedes the site's lode sized by rule from its point
                 elements = [e for e in elements if not (e["kind"] == "lode" and e.get("site_id") == sid)]
             elements.extend(added)
+            drawn_by_model = {str(e["kind"]) for e in added if e.get("site_id") == sid}
             for new in enh["unplaced"]:
                 unplaced = [u for u in unplaced if u["id"] != new.get("id")]
                 unplaced.append(new)
             extra_rules = {str(k): str(v) for k, v in enh["rules"].items()}
+        if me is not None:
+            lode = self._strike(site)
+            unplaced, estimated = self._estimate(
+                unplaced, site, me, place(float(me["lon"]), float(me["lat"])), lode, drawn_by_model, elements, f
+            )
+            for el in estimated:
+                self._finish(el, f, aligned)
+            elements.extend(estimated)
+        for u in unplaced:
+            u.pop("placed", None)
+        if elev is not None and used_surface is not None:
+            elements.extend(self._portals(elements, f, used_surface))
         used = sorted(
             {v.split(":", 1)[1] for el in [*elements, *unplaced] for v in el["basis"].values() if v.startswith("rule:")}
         )
+        if any(PROJECTED in el["basis"].values() for el in elements):
+            extra_rules[PROJECTED] = PROJECTED_RULE
         recorded = sum(1 for el in elements if el["basis"]["position"] == "recorded")
         terrain = None
         base = 0.0
@@ -962,13 +1171,17 @@ class _NoModel:
         )
 
 
-def _principal(items: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """The working a site is best drawn by: its deepest shaft, else its longest adit, else its open cut."""
-    for kind, size in (("shaft", "depth_m"), ("adit", "length_m"), ("open_cut", None), ("pit", None)):
-        cands = [u for u in items if u["kind"] == kind]
-        if cands:
-            return max(cands, key=lambda u: float(u.get(size) or 0) if size else 0)
-    return None
+def _outer_end(
+    el: Mapping[str, Any],
+) -> tuple[tuple[float, float, float], tuple[float, float, float] | None]:
+    """The portal end of an adit or decline and the vertex next to it: the end of its path nearest the element's own
+    position (its portal), else that position itself."""
+    path = [p for p in (el.get("path") or []) if len(p) > 2 and p[2] is not None]
+    if len(path) > 1:
+        if math.dist(path[-1][:2], (el["x"], el["y"])) < math.dist(path[0][:2], (el["x"], el["y"])):
+            path = path[::-1]
+        return (path[0][0], path[0][1], path[0][2]), (path[1][0], path[1][1], path[1][2])
+    return (el["x"], el["y"], cast("float", el.get("z"))), None
 
 
 def _trend(o: Mapping[str, float | None]) -> float | None:

@@ -75,12 +75,21 @@ above `terrain.min_m` in red and green, north-up), and counts.
   where nothing is recorded), `surface` (z sampled from the surface).
 - **The lode.** MINOCC's recorded orebody orientation (strike, dip, dip azimuth) as a plane through the site's
   position, its extent the site's work extent (`kind: lode`, `rule:site_point`).
-- **Unplaced.** What the record names without a usable position (an opening published without one, a work extent with
-  no opening near it to carry it, a kind of working listed without position or size) goes in `unplaced` with its
-  reason, never on the ground. One exception, so a site with a position never shows an empty scene: when none of the
-  site's workings has a position, its principal working (the deepest shaft, else the longest adit, else the open cut)
-  is drawn at the site's recorded position (`rule:site_point`, `confidence` from the stated location accuracy) and its
-  list entry says so (`placed: true`). Recorded positions always win.
+- **Estimated positions.** A working the record names without a position (an opening published without one, a work
+  extent with no opening near it to carry it, a kind of working listed without position or size, a dossier's unplaced
+  item) is drawn with its recorded depth or length at an estimate: `position_basis: estimated`, `position_radius_m`
+  (the site's coordinate accuracy, never under `estimate_floor_m`; twice that at the site point) and
+  `basis.position: rule:<name>`. In order: the plan tie the enhanced row gives; the lode (`estimated_on_lode`; an adit's
+  portal downslope of the site point along the strike, driven back toward it, `estimated_portal_downslope`); the site
+  point (`estimated_site_point`, several spread on a ring). A bare statement that a kind exists is met by any element of
+  that kind. `unplaced` keeps only what cannot be drawn (no kind named; drives, levels, crosscuts, stopes, orebodies).
+- **Portals.** Where the scene has a surface, every adit and decline carries `portal` (`x`, `y`, `z` on the ground,
+  `status` recorded, inferred or caved, `basis`). An outer end further than `surface_tolerance_m` (30 m surfaces:
+  `coarse_surface_tolerance_m`) from the ground is carried outward along its line, at its recorded grade or level, up to
+  `projection_max_m` and no further than the window: that tail is a separate element, `<id>/projected`, with
+  `basis.path` and `basis.position` `projected`. What never meets the ground, and a shaft whose top is off it, carries
+  `surface_gap_m`; the scene check (`checks/scene.py`) counts them in the run's notes and holds nothing. A status says
+  how the portal is known, never that a working can be entered.
 - **Enhancements.** A selective enhancement (a digitised plan, a document reading, a model) writes
   `derived/terrain/site_scene_enhanced/site_scene_enhanced.parquet` (`site_id`, and `elements`, `unplaced`, `rules` as
   JSON, basis `model:<id>`), an optional input. Its placed elements are in the site dossier's frame (x metres east and y
