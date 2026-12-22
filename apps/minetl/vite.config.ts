@@ -1,5 +1,4 @@
 // TanStack Start on one Cloudflare Worker (the apps/web pattern): Cloudflare, then Start, then React, then Tailwind.
-// The production route is drksci.com/dossier/minetl*, so every built file lives under that prefix.
 import { execSync } from 'node:child_process'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
@@ -12,13 +11,18 @@ const commit = (() => {
   try { return execSync('git rev-parse --short=12 HEAD').toString().trim() } catch { return 'dev' }
 })()
 
+// drksci.com sends only drksci.com/dossier/minetl* to this Worker (wrangler.jsonc); any other path is the host
+// site's. So everything the browser asks this app for, built files and server functions alike, sits under it.
+export const mount = 'dossier/minetl'
+export const start = { server: { entry: 'server.ts' }, serverFns: { base: `/${mount}/_serverFn` } }
+
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   define: { __BUILD_COMMIT__: JSON.stringify(commit) },
-  build: { assetsDir: 'dossier/minetl/_app' },
+  build: { assetsDir: `${mount}/_app` },
   plugins: [
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
-    tanstackStart({ server: { entry: 'server.ts' } }),
+    tanstackStart(start),
     viteReact(),
     tailwindcss(),
   ],
