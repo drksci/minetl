@@ -22,7 +22,8 @@ SITE = ProducerSpec(
     version=1,
     outputs=(
         Output("site", id=("site_id",), origin=Origin.DERIVED),
-        Output("site_member", id=("member_uid",), origin=Origin.DERIVED),
+        # One row per subject and source that lists it; no source for a key only another record states (`same_as`).
+        Output("site_member", id=("member_uid", "source_id"), optional_id=("source_id",), origin=Origin.DERIVED),
         Output("site_conflict", id=("site_id", "attribute"), origin=Origin.DERIVED),
         Output("site_alias", id=("alias_id",), origin=Origin.DERIVED),
     ),

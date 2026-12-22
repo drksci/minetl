@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from contextlib import aclosing
 from datetime import UTC, datetime
 
-from minetl.core.errors import ChangedShapeError
 from minetl.contracts import UnitStatus, snapshot_id
-from minetl.landing.connector import ext_of
+from minetl.core.errors import ChangedShapeError
+from minetl.landing.connector import AUX, ext_of
 from minetl.landing.ports import Adapter, Raw, Snapshot, UnitRecord
-
 
 MAX_DROP = 0.5  # a whole fetch this much smaller than the last one is held, not published
 
@@ -18,6 +17,11 @@ MAX_DROP = 0.5  # a whole fetch this much smaller than the last one is held, not
 class SuspiciousDropError(ChangedShapeError):
     """A whole fetch came back far smaller than the last one. The last snapshot stays current until someone accepts
     the drop: a publisher's outage that answers 200 with half the data must not look like half the mines closing."""
+
+
+def _row_bytes(units: Sequence[UnitRecord]) -> int:
+    """The bytes that carry records. Layer metadata is as large for an emptied layer as for a full one."""
+    return sum(u.byte_count for u in units if u.part != AUX)
 
 
 async def land(
@@ -31,7 +35,8 @@ async def land(
     """Store every unit of the source and record them as one snapshot.
 
     Bodies are kept as they arrive, so memory holds one at a time; they enter the store with the snapshot, after the
-    last one, so a run that fails part-way leaves the previous snapshot current. An unchanged source gives no new snapshot.
+    last one, so a run that fails part-way leaves the previous snapshot current. An unchanged source gives no new
+    snapshot.
     """
     previous = await raw.snapshot(adapter.source, complete=False)
     known = {u.unit_id: u.sha256 for u in previous.units} if previous else {}
@@ -69,7 +74,7 @@ async def land(
         return previous
     whole = await raw.snapshot(adapter.source) if is_complete and not accept_drop else None
     if whole is not None and dict(whole.params) == params:
-        before, after = sum(u.byte_count for u in whole.units), sum(u.byte_count for u in records)
+        before, after = _row_bytes(whole.units), _row_bytes(records)
         if after < before * (1 - MAX_DROP):
             await raw.discard(adapter.source)
             raise SuspiciousDropError(f"{adapter.source}: {after} bytes where the last whole fetch had {before}")

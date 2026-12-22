@@ -42,12 +42,15 @@ Catalog = Annotated[Path, typer.Option(help="the catalogue folder", envvar="MINE
 DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
 
 
+def _staging() -> LocalObjectStore:
+    return LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
+
+
 def _adapter(catalog: Path, store: str, source: str, limit: int | None):
     plan = Catalogue(catalog).source(source)
     backoff = Backoff.of(plan.entry.options.get("backoff"))
     http = Client(**backoff.client_arguments())
-    staging = LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
-    return plan, adapter_of(plan.entry.spec, http, staging, limit=limit)
+    return plan, adapter_of(plan.entry.spec, http, _staging(), limit=limit)
 
 
 @app.command()
@@ -83,7 +86,9 @@ def run(
     pin: Annotated[bool, typer.Option(help="decode a sample landed with --units")] = False,
 ) -> None:
     files = FsFiles(store)
-    report = asyncio.run(run_sources(files, StoreRaw(files), work, catalog, sources, pins=pin, log=typer.echo))
+    report = asyncio.run(
+        run_sources(files, StoreRaw(files), work, catalog, sources, pins=pin, staging=_staging(), log=typer.echo)
+    )
     if report.error:
         typer.echo(report.error, err=True)
         raise typer.Exit(1)
@@ -95,7 +100,11 @@ def _table_sources(catalog: Path) -> list[str]:
 
     out: list[str] = []
     for path in sorted((catalog / "sources").glob("*.yaml")):
-        data = yaml.safe_load(path.read_text()) or {}
+        try:
+            data = yaml.safe_load(path.read_text()) or {}
+        except yaml.YAMLError:  # one country's file being wrong does not stop the others
+            typer.echo(f"{path.name}: not valid YAML; its sources are left out", err=True)
+            continue
         out += [str(k) for k, v in data.items() if isinstance(v, dict) and v.get("kind") in TABLE_KINDS]
     return out
 
@@ -110,7 +119,6 @@ def fill_command(
 ) -> None:
     files = FsFiles(store)
     raw = StoreRaw(files, work / "scratch")
-    staging = LocalObjectStore(Path(os.environ.get("MINETL_STAGING", "out/staged")))
     run_id = f"urn:minetl:run:fill/{datetime.now(UTC).strftime('%Y-%m-%dt%H%M%Sz')}"
     rows = asyncio.run(
         fill(
@@ -120,14 +128,16 @@ def fill_command(
             catalog,
             sources or _table_sources(catalog),
             http=lambda backoff: Client(**backoff.client_arguments()),
-            staging=staging,
+            staging=_staging(),
             run_id=run_id,
             accept_drop=accept_drop or (),
             log=typer.echo,
         )
     )
-    failed = sum(1 for r in rows if r.status == "failed")
-    typer.echo(f"attempted={len(rows)} failed={failed}")
+    if rows is None:
+        return
+    failed, held = (sum(1 for r in rows if r.status == s) for s in ("failed", "held"))
+    typer.echo(f"attempted={len(rows)} failed={failed} held={held}")
 
 
 @app.command(name="status")

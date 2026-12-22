@@ -15,4 +15,5 @@ TARGET_FILE_BYTES = (
 MAX_FILE_BYTES = 512 * 1024 * 1024
 ROW_GROUP_ROWS = 100_000  # small enough for a range read of one group, large enough to compress well
 TARGET_UNIT_BYTES = 8 * 1024 * 1024  # a fetch unit's body: held in memory below this, split or spooled above
+PACK_PART_BYTES = 64 * 1024 * 1024  # body bytes in one raw pack file: writing one holds a few times this in memory
 MAX_UNITS_CHANGED_BY_GROWTH = 2  # new records may change the last units of a listing, never shift the rest

@@ -1,9 +1,11 @@
 """`Raw` over a `Files` store, laid out by `contracts.paths`.
 
 While a source is fetched its bodies wait in local scratch, so nothing fetched is lost and nothing half-fetched is in
-the store. `commit` moves them into the store and then writes the snapshot: small bodies together in one Parquet pack
-per snapshot (a repository of one file per page would pass a hundred thousand files within weeks), a large body on its
-own under its hash. A body an earlier snapshot already holds is not stored again; its unit points at that pack.
+the store. `commit` moves them into the store and then writes the snapshot: small bodies together in Parquet packs
+(a repository of one file per page would pass a hundred thousand files within weeks), each of at most `PACK_PART_BYTES`
+of bodies so that only one is ever in memory, a large body on its own under its hash. A body an earlier snapshot already
+holds is not stored again; its unit points at that pack. Nothing here is ever written twice: the packs of a commit that
+is replayed after a crash have the same names and bytes, and those already there are left.
 """
 
 from __future__ import annotations
@@ -12,14 +14,13 @@ import io
 import json
 import shutil
 import tempfile
-from dataclasses import replace
-from pathlib import Path
+from dataclasses import dataclass, field, replace
+from pathlib import Path, PurePosixPath
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from minetl.contracts import raw_pack_path, raw_path, sha256_hex, snapshot_path, snapshot_prefix
-from minetl.contracts.sizes import TARGET_UNIT_BYTES
+from minetl.contracts import raw_pack_path, raw_path, sha256_hex, sizes, snapshot_path, snapshot_prefix
 from minetl.core.arrow import parquet_bytes
 from minetl.landing.ports import Snapshot, UnitRecord
 from minetl.store.files import Files
@@ -30,11 +31,22 @@ PACK_SCHEMA = pa.schema(
 PACK_ROW_GROUP = 8  # a few bodies a group, so one body is read without the whole pack
 
 
+@dataclass
+class _OpenPack:
+    """The pack last read from: its footer, where each body is, and the one row group held."""
+
+    path: str
+    file: pq.ParquetFile
+    group_of: dict[str, int]
+    group: int = -1
+    bodies: dict[str, bytes] = field(default_factory=lambda: {})
+
+
 class StoreRaw:
     def __init__(self, files: Files, scratch: Path | None = None) -> None:
         self._files = files
         self._scratch = scratch or Path(tempfile.mkdtemp(prefix="minetl-scratch-"))
-        self._pack: tuple[str, dict[str, bytes]] | None = None  # the last pack read, by path
+        self._open: _OpenPack | None = None
 
     def _waiting(self, source: str, sha256: str, ext: str) -> Path:
         return self._scratch / source / f"{sha256}.{ext}"
@@ -53,47 +65,61 @@ class StoreRaw:
     async def commit(self, snapshot: Snapshot) -> Snapshot:
         """Store the snapshot's new bodies, then the snapshot; return it with each unit's place filled in.
 
-        The snapshot file is written last: a crash before it leaves the
-        previous snapshot current and at most a pack nobody names, which the same run writes again identically.
+        The snapshot file is written last: a crash before it leaves the previous snapshot current and at most packs
+        nobody names yet, which the same commit finds and keeps.
         """
         source = snapshot.source
-        path = snapshot_path(source, snapshot.snapshot_id)
         held = await self._held(source, snapshot.parent)
-        units: list[UnitRecord] = []
-        packed: dict[str, list[object]] = {name: [] for name in PACK_SCHEMA.names}
-        seen: set[str] = set()
-        for unit in snapshot.units:
-            if unit.sha256 in held:
-                units.append(replace(unit, pack=held[unit.sha256]))
+        new: dict[str, UnitRecord] = {}  # hash -> the first unit by id that has it: the same however units are listed
+        for unit in sorted(snapshot.units, key=lambda u: u.unit_id):
+            if unit.sha256 not in held:
+                new.setdefault(unit.sha256, unit)
+        parts: list[list[UnitRecord]] = []
+        size = 0
+        for unit in new.values():
+            if unit.byte_count >= sizes.TARGET_UNIT_BYTES:
+                held[unit.sha256] = None
+                path = raw_path(source, unit.sha256, unit.ext)
+                if not await self._files.exists(path):
+                    await self._files.write(path, self._waiting(source, unit.sha256, unit.ext).read_bytes())
                 continue
-            small = unit.byte_count < TARGET_UNIT_BYTES
-            units.append(replace(unit, pack=snapshot.snapshot_id if small else None))
-            if unit.sha256 in seen:
-                continue
-            seen.add(unit.sha256)
-            body = self._waiting(source, unit.sha256, unit.ext).read_bytes()
-            if small:
-                for name, value in zip(PACK_SCHEMA.names, (unit.unit_id, unit.sha256, unit.ext, body), strict=True):
-                    packed[name].append(value)
-            elif not await self._files.exists(raw_path(source, unit.sha256, unit.ext)):
-                await self._files.write(raw_path(source, unit.sha256, unit.ext), body)
-        if packed["sha256"]:
-            table = pa.table(packed, schema=PACK_SCHEMA)
-            meta = {"minetl.source": source, "minetl.snapshot": snapshot.snapshot_id}
-            await self._files.write(
-                raw_pack_path(source, snapshot.snapshot_id), parquet_bytes(table, meta, row_group_size=PACK_ROW_GROUP)
-            )
-        done = replace(snapshot, units=tuple(units))
-        await self._files.write(path, (json.dumps(done.to_json(), indent=1, sort_keys=True) + "\n").encode())
+            if not parts or size + unit.byte_count > sizes.PACK_PART_BYTES:
+                parts.append([])
+                size = 0
+            parts[-1].append(unit)
+            size += unit.byte_count
+        for n, part in enumerate(parts):
+            path = raw_pack_path(source, snapshot.snapshot_id, n)
+            held.update({u.sha256: PurePosixPath(path).stem for u in part})
+            if not await self._files.exists(path):
+                await self._files.write(path, self._pack_bytes(source, snapshot.snapshot_id, part))
+        done = replace(snapshot, units=tuple(replace(u, pack=held[u.sha256]) for u in snapshot.units))
+        await self._files.write(
+            snapshot_path(source, snapshot.snapshot_id),
+            (json.dumps(done.to_json(), indent=1, sort_keys=True) + "\n").encode(),
+        )
         await self.discard(source)
         return done
+
+    def _pack_bytes(self, source: str, snapshot_id: str, units: list[UnitRecord]) -> bytes:
+        table = pa.table(
+            {
+                "unit_id": [u.unit_id for u in units],
+                "sha256": [u.sha256 for u in units],
+                "ext": [u.ext for u in units],
+                "body": [self._waiting(source, u.sha256, u.ext).read_bytes() for u in units],
+            },
+            schema=PACK_SCHEMA,
+        )
+        meta = {"minetl.source": source, "minetl.snapshot": snapshot_id}
+        return parquet_bytes(table, meta, row_group_size=PACK_ROW_GROUP)
 
     async def discard(self, source: str) -> None:
         """Drop the bodies waiting in scratch for a source (they are stored, or were not needed)."""
         shutil.rmtree(self._scratch / source, ignore_errors=True)
 
     async def _held(self, source: str, parent: str | None) -> dict[str, str | None]:
-        """Body hash -> where the parent snapshot keeps it (a pack's snapshot id, or None for a file of its own)."""
+        """Body hash -> where the parent snapshot keeps it (a pack's stem, or None for a file of its own)."""
         if parent is None:
             return {}
         before = Snapshot.from_json(json.loads(await self._files.read(snapshot_path(source, parent))))
@@ -103,14 +129,30 @@ class StoreRaw:
         if unit.pack is None:
             body = await self._files.read(raw_path(source, unit.sha256, unit.ext))
         else:
-            path = raw_pack_path(source, unit.pack)
-            if self._pack is None or self._pack[0] != path:
-                table = pq.read_table(io.BytesIO(await self._files.read(path)), columns=["sha256", "body"])
-                self._pack = (path, dict(zip(table["sha256"].to_pylist(), table["body"].to_pylist(), strict=True)))
-            body = self._pack[1][unit.sha256]
+            body = await self._packed(source, unit.pack, unit.sha256)
         if sha256_hex(body) != unit.sha256:
             raise ValueError(f"{unit.unit_id}: the stored body does not have the hash its snapshot records")
         return body
+
+    async def _packed(self, source: str, pack: str, sha256: str) -> bytes:
+        """One body of a pack, reading only its row group from a local store."""
+        snapshot_id, _, part = pack.rpartition("-")
+        path = raw_pack_path(source, snapshot_id, int(part))
+        if self._open is None or self._open.path != path:
+            local = self._files.local_path(path)
+            file = pq.ParquetFile(local or io.BytesIO(await self._files.read(path)))
+            group_of: dict[str, int] = {}
+            for g in range(file.num_row_groups):
+                for digest in file.read_row_group(g, columns=["sha256"])["sha256"].to_pylist():
+                    group_of[digest] = g
+            self._open = _OpenPack(path, file, group_of)
+        opened = self._open
+        group = opened.group_of[sha256]
+        if opened.group != group:
+            table = opened.file.read_row_group(group, columns=["sha256", "body"])
+            opened.bodies = dict(zip(table["sha256"].to_pylist(), table["body"].to_pylist(), strict=True))
+            opened.group = group
+        return opened.bodies[sha256]
 
     async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None:
         """The latest snapshot of a source, its whole memory: the one no other snapshot names as its parent. With

@@ -17,6 +17,7 @@ class Output:
     kind: Literal["facet", "table"] = "facet"
     version: int = 1
     id: tuple[str, ...] = ()  # the columns that make a facet row's `id`; one column is used as it is
+    optional_id: tuple[str, ...] = ()  # the columns of `id` a row may lack: an empty part of its `id`
     origin: Origin = Origin.SOURCE  # stamped unless the producer writes its own `origin` column
     is_base: bool = False  # a base facet: one partition per source, rows carry `unit_id`
 
@@ -25,6 +26,8 @@ class Output:
         check_version(self.version)
         if self.kind == "facet" and not self.id:
             raise ValueError(f"facet {self.name} declares no id columns")
+        if self.optional_id and not set(self.optional_id) < set(self.id):
+            raise ValueError(f"facet {self.name}: optional id columns are some of several id columns")
 
 
 @dataclass(frozen=True)

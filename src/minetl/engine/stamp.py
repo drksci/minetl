@@ -88,7 +88,11 @@ def stamp(
             raise ValueError(f"{output.name}: {table[own].null_count} rows have no {own}")
         table = table.rename_columns(["id" if c == own else c for c in table.schema.names])
     else:
-        parts = [table[c].cast(pa.string()).to_pylist() for c in output.id]
+        parts = [table[c].cast(pa.string()) for c in output.id]
+        parts = [
+            (pc.fill_null(p, "") if c in output.optional_id else p).to_pylist()
+            for c, p in zip(output.id, parts, strict=True)
+        ]
         if any(v is None or "|" in v for column in parts for v in column):
             raise ValueError(f"{output.name}: an id part ({', '.join(output.id)}) is missing or holds '|'")
         ids = pa.array(["|".join(row) for row in zip(*parts, strict=True)], pa.string())
