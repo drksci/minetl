@@ -8,3 +8,17 @@ members:
     reason: unnamed 619374, 282 m from Pluto (main shaft 3 x 2 m, a second shaft); in the owner's 1 km Pluto group
 notes:
   - a group dossier for Pluto with Summer Tops (AMA-XKOINCP6OA) and unnamed 619374 (AMA-7CJM3B76RO), within 300 m
+documents:
+  exclude:
+    - urn: urn:minetl:document:au/qld/gsq-reports/cr017084
+      reason: &bowen EPM 4679 "Mount Pluto" lies about 20 km south of Bowen, not at Bondoola; a name match only
+    - urn: urn:minetl:document:au/qld/gsq-reports/cr018444
+      reason: *bowen
+    - urn: urn:minetl:document:au/qld/gsq-reports/cr019015
+      reason: *bowen
+    - urn: urn:minetl:document:au/qld/gsq-reports/cr019244
+      reason: *bowen
+    - urn: urn:minetl:document:au/qld/gsq-reports/cr020367
+      reason: *bowen
+    - urn: urn:minetl:document:au/qld/gsq-reports/cr021094
+      reason: *bowen
