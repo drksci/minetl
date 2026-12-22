@@ -1498,34 +1498,43 @@ au_nat_localities:
   licence_statement_url: https://www.abs.gov.au/website-privacy-copyright-and-disclaimer
   licence_checked: 2026-12-22
   licence_conditions: [attribution]
-au_qld_place_names:
-  title: "Queensland place names gazetteer: populated places, suburbs and localities"
-  publisher: Queensland Department of Resources
+au_nat_osm:
+  title: "OpenStreetMap: place names and administrative boundaries of Australia (Geofabrik extract)"
+  publisher: OpenStreetMap contributors (extract by Geofabrik)
   country: AU
-  admin1: AU-QLD
   priority: 50
   role: enrichment
-  kind: arcgis
-  url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Basemaps/FoundationData/FeatureServer/4
-  native_id: ref_no
+  kind: file
+  url: https://download.geofabrik.de/australia-oceania/australia/australia-latest.osm.pbf
+  native_id: osm_id
   crs: EPSG:4326
-  options: {page_size: 2000, where: "type IN ('POPL','SUB','LOCB','LOCU','NBHD') AND status = 'Y'"}
-  edition: "2024"   # the layer's copyright year; each place carries `modified_date`
-  cadence: monthly
-  licence: CC-BY-4.0
-  licence_url: https://creativecommons.org/licenses/by/4.0/
-  attribution: "© State of Queensland (Department of Resources) 2024"
+  cadence: monthly   # Geofabrik rebuilds daily; one download a month is enough for names and boundaries (D79)
+  options:
+    format: osm_pbf
+    refresh: cadence
+    tables:
+      places:
+        match: {place: [city, town, village, hamlet, locality, suburb]}
+        keep: [place, name, alt_name, official_name, old_name, population, wikidata]
+        geometry: point
+      boundaries:
+        match: {boundary: [administrative], admin_level: ["4", "6"]}
+        keep: [name, admin_level, wikidata]
+        geometry: area
+  admission: {min_in_bbox: 0.99}
+  licence: ODbL-1.0
+  licence_url: https://opendatacommons.org/licenses/odbl/1-0/
+  attribution: "© OpenStreetMap contributors"
   redistribute: true
   licence_evidence: confirmed
-  licence_statement: "data.qld.gov.au record place-names-gazetteer-queensland lists Creative Commons Attribution 4.0; the layer's own licenseInfo is empty."
-  licence_statement_url: https://www.data.qld.gov.au/dataset/place-names-gazetteer-queensland
+  licence_statement: "OpenStreetMap is open data, licensed under the Open Data Commons Open Database License (ODbL)."
+  licence_statement_url: https://www.openstreetmap.org/copyright
   licence_checked: 2026-12-22
-  licence_conditions: [attribution]
-au_qld_wikidata_places:
-  title: "Wikidata: populated places in Queensland with a population"
+  licence_conditions: [attribution, share-alike]
+au_nat_wikidata_places:
+  title: "Wikidata: places in Australia with a population"
   publisher: Wikimedia Foundation (Wikidata)
   country: AU
-  admin1: AU-QLD
   priority: 60
   role: enrichment
   kind: file
@@ -1535,7 +1544,7 @@ au_qld_wikidata_places:
     format: sparql_json
     query_params:
       format: json
-      query: "SELECT ?item (SAMPLE(?label) AS ?itemLabel) (SAMPLE(?point) AS ?coord) (MAX(?population) AS ?pop) WHERE { ?item wdt:P1082 ?population . ?item wdt:P625 ?point . ?item wdt:P17 wd:Q408 . ?item wdt:P131 ?adm . ?adm wdt:P131* wd:Q36074 . ?item rdfs:label ?label . FILTER(LANG(?label) = 'en') } GROUP BY ?item"
+      query: "SELECT ?item (SAMPLE(?label) AS ?itemLabel) (SAMPLE(?point) AS ?coord) (MAX(?population) AS ?pop) WHERE { ?item wdt:P1082 ?population . ?item wdt:P625 ?point . ?item wdt:P17 wd:Q408 . ?item rdfs:label ?label . FILTER(LANG(?label) = 'en') } GROUP BY ?item"
   cadence: monthly
   licence: CC0-1.0
   licence_url: https://creativecommons.org/publicdomain/zero/1.0/

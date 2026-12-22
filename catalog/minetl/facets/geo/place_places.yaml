@@ -20,7 +20,7 @@ executors:
       k: 15
       max_km: 30
       exclude_self: true
-      edition: "au_qld_place_names 2024"
+      edition: "OpenStreetMap"
       columns: {subject_id: place_id, target_id: neighbour_id, target_name: neighbour_name, target_class: neighbour_class, edition: gazetteer_edition}
 outputs:
   table: place_places

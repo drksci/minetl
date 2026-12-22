@@ -6,6 +6,11 @@ datasets:
   registry: drksci/minetl
   sources: drksci/minetl-sources
   derived: drksci/minetl-derived
+  osm: drksci/minetl-osm
+# Share-alike licences: a table that rests on a source of one of these is published in that dataset and no other, so it
+# is never merged into the CC-BY tables (OpenStreetMap's ODbL: the places and everything computed from them).
+share_alike:
+  ODbL-1.0: {dataset: osm, hub_licence: odbl}
 # Content-addressed public files (dossier figures, plan sheets) by sha256, under blobs/<aa>/<sha256>.<ext>
 # (publish/layout.py `blob_path`). Not an edition dataset: no edition publish lists, rewrites or deletes it, and a
 # file once added stays. Served at /dossier/minetl/data/v1/blobs/<sha256>.<ext> (docs/minetl/DELIVERY.md).
@@ -27,6 +32,7 @@ kinds:
   registry: materialised
   sources: raw
   derived: materialised
+  osm: materialised
 # There is no licence override list: the gate reads `redistribute` only (D109 withdrew D93's overrides).
 # What the Job runs: every source here with a mapping is harmonised by the one interpreter, and the registry joins their
 # records into sites (registry/sites.py). South Australia's SARIG (au_sa_mindep) is left out: it refuses the network
@@ -73,3 +79,9 @@ cards:
       What minetl works out from the sources and the registry, one folder a facet: the places near each site, its
       state, local government area and mining district, the nearest watercourse, and the dimensions in the work extent
       text. Each row carries the edition of its inputs.
+  osm:
+    title: minetl OpenStreetMap places
+    about: >-
+      The gazetteer of Australian cities, towns, suburbs and localities from OpenStreetMap, and what minetl works out
+      from it: the places near each site, its nearest towns and each place's neighbours, with the extract as read.
+      © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0.

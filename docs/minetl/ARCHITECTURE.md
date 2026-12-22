@@ -219,6 +219,8 @@ read are extracted too, so they flow in with the facets. Each output is publishe
 a derived table rests on whether it may be redistributed.
 Request-result tables listed in `results.publish` of `publish.yaml` are published the same way, as materialised
 (PLATFORM, "Request outputs → next edition"): today `derived/dossier/site-dossier`, one row a site.
+A table resting on a share-alike source (`share_alike` in `publish.yaml`: OpenStreetMap's ODbL) keeps that URN and is
+held instead in that licence's dataset, `drksci/minetl-osm`; the manifest names each file's repository (D171).
 
 `derive/site_profile` (`rule:site_profile`, `facets/derive/profile.py`) turns the harmonised statements into one row a
 site: alternative names, whether production or a resource is recorded, working types and realms (with origin and

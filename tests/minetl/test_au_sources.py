@@ -58,7 +58,8 @@ def _table(source_id: str) -> pa.Table:
 def test_the_set_covers_every_non_queensland_source_of_the_catalogue() -> None:
     ids = {k for k in _yaml(CATALOG / "sources" / "au.yaml") if k.startswith("au_") and not k.startswith("au_qld_")}
     boundaries = {"au_nat_geofabric_streams", "au_nat_geofabric_catchments", "au_nat_states", "au_nat_lga"}
-    wanted = ids - boundaries - {"au_nat_localities"}
+    reference = {"au_nat_localities", "au_nat_osm", "au_nat_wikidata_places"}  # reference layers: no mapping
+    wanted = ids - boundaries - reference
     assert wanted <= set(SOURCES), sorted(wanted - set(SOURCES))
 
 

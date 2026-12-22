@@ -72,7 +72,9 @@ def release_edition(*, publisher: EditionPublisher, gate: RedistributeGate, requ
         implied = table_source(t.table)
         source_ids = (implied,) if implied else t.source_ids
         verdict = gate.of_sources(source_ids)
-        file = from_parquet(t.table, t.path, t.data, destination=verdict, schema_version=t.schema_version)
+        licences = {request.sources[s].licence for s in source_ids if s in request.sources}
+        home = request.config.share_alike_home(licences)
+        file = from_parquet(t.table, t.path, t.data, destination=verdict, schema_version=t.schema_version, home=home)
         if verdict is Destination.PUBLIC:
             staged.append(file)
             used_sources.update(source_ids)
@@ -117,6 +119,7 @@ def release_edition(*, publisher: EditionPublisher, gate: RedistributeGate, requ
                 title=request.dataset_cards[d][0],
                 about=request.dataset_cards[d][1],
                 kind=request.config.kinds[d],
+                hub_licence=next((s.hub_licence for s in request.config.share_alike.values() if s.dataset == d), None),
             )
             for d in datasets
         ),

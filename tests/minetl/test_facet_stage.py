@@ -30,7 +30,7 @@ def test_the_plan_is_read_from_the_catalogue() -> None:
     )
     assert "answered by on-demand requests" in plan.skipped["discovery/link_judgement"]
     assert "terrain/site_terrain" in plan.skipped  # reads a table the Job does not build
-    assert "au_qld_place_names" in plan.sources and "au_qld_minocc" in plan.sources_of("derive/work_extent", ())
+    assert "au_nat_osm" in plan.sources and "au_qld_minocc" in plan.sources_of("derive/work_extent", ())
     nothing = plan_facets(ROOT / "catalog", set())  # no extractor at all: nothing that reads a source is planned
     assert not any(b.source for s in nothing.specs.values() for b in s.inputs)
 
