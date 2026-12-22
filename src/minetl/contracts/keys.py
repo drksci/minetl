@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 from collections.abc import Iterable, Mapping, Sequence
+from datetime import date, datetime
 from typing import Any
 
 from minetl.contracts.errors import ContractError
@@ -29,7 +30,7 @@ def _number(x: float) -> str:
         return str(int(x))
     r = repr(x)
     if "e" not in r and "E" not in r:
-        return r
+        return r.removesuffix(".0")  # an integral float at or above 2^53: ECMAScript writes no fraction
     mantissa, _, exp = r.partition("e")
     e = int(exp)
     digits = mantissa.replace("-", "").replace(".", "")
@@ -107,9 +108,25 @@ def unit_id(source: str, resource: str, kind: str, ident: str) -> str:
     return f"{check_source_id(source)}/{check_name(resource, 'resource')}/{check_name(kind, 'unit kind')}:{ident}"
 
 
+def plain(value: Any) -> Any:
+    """A cell as the JSON value that is hashed: a time or date as ISO 8601 text, bytes (geometry as WKB) as lower-case
+    hex text, an integer beyond 2^53 as decimal text. Everything else is itself. One rule for every row hash."""
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, (bytes, bytearray, memoryview)):
+        return bytes(value).hex()
+    if isinstance(value, int) and not isinstance(value, bool) and abs(value) > 2**53:
+        return str(value)
+    if isinstance(value, Mapping):
+        return {k: plain(v) for k, v in value.items()}  # pyright: ignore[reportUnknownVariableType]
+    if isinstance(value, (list, tuple)):
+        return [plain(v) for v in value]  # pyright: ignore[reportUnknownVariableType]
+    return value
+
+
 def row_hash(row: Mapping[str, Any]) -> str:
-    """SHA-256 of a row as canonical JSON. Bytes (geometry as WKB) are passed as lower-case hex text by the caller."""
-    return sha256_hex(jcs(row))
+    """SHA-256 of a row as canonical JSON, each cell through `plain`."""
+    return sha256_hex(jcs(plain(row)))
 
 
 def cell_id(facet: str, id: str, property: str) -> str:
@@ -119,20 +136,21 @@ def cell_id(facet: str, id: str, property: str) -> str:
     return f"{check_name(facet, 'facet')}/{id}/{check_name(property, 'property')}"
 
 
-def input_hash(inputs: Iterable[str], params: Any = None) -> str:
-    """What a producer read: SHA-256 of `{inputs, params}` with the input hashes sorted, so order is never an input."""
-    hashes = sorted(inputs)
-    for h in hashes:
+def input_hash(inputs: Mapping[str, str], params: Any = None) -> str:
+    """What a producer read: SHA-256 of `{inputs, params}`, the inputs as name -> content hash. Canonical JSON sorts
+    the names, so order is never an input, and two inputs that swap contents give a different hash."""
+    for h in inputs.values():
         check_sha256(h)
-    return sha256_hex(jcs({"inputs": hashes, "params": params}))
+    return sha256_hex(jcs({"inputs": dict(inputs), "params": params}))
 
 
 def params_hash(params: Any) -> str:
     return sha256_hex(jcs(params))
 
 
-def snapshot_id(source: str, units: Iterable[tuple[str, str]], params: Any = None) -> str:
-    """First 26 base32 characters of SHA-256 of `{source, units, params}`, the units sorted by id."""
+def snapshot_id(source: str, units: Iterable[tuple[str, str]], params: Any = None, parent: str | None = None) -> str:
+    """First 26 base32 characters of SHA-256 of `{source, parent, units, params}`, the units sorted by id. The parent
+    is part of it, so content that returns after a change is a new snapshot and the chain has one newest end."""
     pairs = sorted([u, check_sha256(h)] for u, h in units)
-    digest = hashlib.sha256(jcs({"source": check_source_id(source), "units": pairs, "params": params})).digest()
-    return base32(digest)[:26]
+    record = {"source": check_source_id(source), "parent": parent, "units": pairs, "params": params}
+    return base32(hashlib.sha256(jcs(record)).digest())[:26]

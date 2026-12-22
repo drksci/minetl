@@ -53,15 +53,11 @@ class StoreRaw:
     async def commit(self, snapshot: Snapshot) -> Snapshot:
         """Store the snapshot's new bodies, then the snapshot; return it with each unit's place filled in.
 
-        A snapshot with the same content already exists under the same id and is returned as it is, so `fetched_at`
-        stays the first time these bytes were seen. The snapshot file is written last: a crash before it leaves the
+        The snapshot file is written last: a crash before it leaves the
         previous snapshot current and at most a pack nobody names, which the same run writes again identically.
         """
         source = snapshot.source
         path = snapshot_path(source, snapshot.snapshot_id)
-        if await self._files.exists(path):
-            shutil.rmtree(self._scratch / source, ignore_errors=True)
-            return Snapshot.from_json(json.loads(await self._files.read(path)))
         held = await self._held(source, snapshot.parent)
         units: list[UnitRecord] = []
         packed: dict[str, list[object]] = {name: [] for name in PACK_SCHEMA.names}
@@ -89,8 +85,12 @@ class StoreRaw:
             )
         done = replace(snapshot, units=tuple(units))
         await self._files.write(path, (json.dumps(done.to_json(), indent=1, sort_keys=True) + "\n").encode())
-        shutil.rmtree(self._scratch / source, ignore_errors=True)
+        await self.discard(source)
         return done
+
+    async def discard(self, source: str) -> None:
+        """Drop the bodies waiting in scratch for a source (they are stored, or were not needed)."""
+        shutil.rmtree(self._scratch / source, ignore_errors=True)
 
     async def _held(self, source: str, parent: str | None) -> dict[str, str | None]:
         """Body hash -> where the parent snapshot keeps it (a pack's snapshot id, or None for a file of its own)."""
@@ -112,9 +112,16 @@ class StoreRaw:
             raise ValueError(f"{unit.unit_id}: the stored body does not have the hash its snapshot records")
         return body
 
-    async def snapshot(self, source: str) -> Snapshot | None:
-        """The latest snapshot of a source: the source's whole memory."""
-        found: list[Snapshot] = []
+    async def snapshot(self, source: str, *, complete: bool = True) -> Snapshot | None:
+        """The latest snapshot of a source, its whole memory: the one no other snapshot names as its parent. With
+        `complete`, a sample (a pin) is passed over for the latest whole fetch before it."""
+        found: dict[str, Snapshot] = {}
         for path in await self._files.list(snapshot_prefix(source)):
-            found.append(Snapshot.from_json(json.loads(await self._files.read(path))))
-        return max(found, key=lambda s: (s.fetched_at, s.snapshot_id)) if found else None
+            s = Snapshot.from_json(json.loads(await self._files.read(path)))
+            found[s.snapshot_id] = s
+        parents = {s.parent for s in found.values()}
+        tips = [s for s in found.values() if s.snapshot_id not in parents]
+        latest = max(tips, key=lambda s: (s.fetched_at, s.snapshot_id)) if tips else None
+        while complete and latest is not None and not latest.is_complete:
+            latest = found.get(latest.parent or "")
+        return latest

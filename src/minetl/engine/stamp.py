@@ -5,39 +5,27 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
-from datetime import date, datetime
 from typing import Any
 
 import pyarrow as pa
+import pyarrow.compute as pc
 
 from minetl.contracts import COMMON_COLUMNS, RowStatus
-from minetl.contracts.keys import _number, jcs  # pyright: ignore[reportPrivateUsage]
+from minetl.contracts.keys import _number, jcs, plain  # pyright: ignore[reportPrivateUsage]
 from minetl.producers.spec import Output
 
 _dumps: Callable[[str], str] = json.JSONEncoder(ensure_ascii=False).encode
 
 
 def _fragment(value: Any) -> str:
-    """One value as RFC 8785 JSON. Times are ISO 8601 text; bytes (WKB) are lower-case hex text."""
+    """One cell as the canonical JSON `contracts.row_hash` hashes (`contracts.plain`, then RFC 8785)."""
     if value is None:
         return "null"
     if isinstance(value, str):
         return _dumps(value)
-    if value is True:
-        return "true"
-    if value is False:
-        return "false"
-    if isinstance(value, int):
-        return str(value)
     if isinstance(value, float):
         return _number(value)
-    if isinstance(value, (datetime, date)):
-        return _dumps(value.isoformat())
-    if isinstance(value, bytes):
-        return _dumps(value.hex())
-    if isinstance(value, (list, tuple)):
-        return "[" + ",".join(_fragment(v) for v in value) + "]"  # pyright: ignore[reportUnknownVariableType]
-    return jcs(value).decode()
+    return jcs(plain(value)).decode()
 
 
 def row_hashes(table: pa.Table) -> list[str]:
@@ -69,13 +57,10 @@ def content_hash(hashes: list[str]) -> str:
 
 
 def table_hash(table: pa.Table) -> str:
-    """The content hash of a table resource: its schema and values, whatever the bytes they arrived in. A publisher
-    that stamps the time on every response (GeoServer's `timeStamp`) gives new bodies and the same table."""
-    sink = pa.BufferOutputStream()
-    plain = table.replace_schema_metadata(None).combine_chunks()
-    with pa.ipc.new_stream(sink, plain.schema) as writer:
-        writer.write_table(plain)
-    return hashlib.sha256(sink.getvalue()).hexdigest()
+    """The content hash of a table resource: its columns, types and rows, whatever the bytes they arrived in. A
+    publisher that stamps the time on every response (GeoServer's `timeStamp`) gives new bodies and the same table."""
+    columns = "\n".join(f"{f.name}:{f.type}" for f in table.schema)
+    return hashlib.sha256((columns + "\n\n" + content_hash(row_hashes(table))).encode()).hexdigest()
 
 
 def stamp(
@@ -104,7 +89,12 @@ def stamp(
         table = table.rename_columns(["id" if c == own else c for c in table.schema.names])
     else:
         parts = [table[c].cast(pa.string()).to_pylist() for c in output.id]
-        ids = pa.array(["|".join("" if v is None else v for v in row) for row in zip(*parts, strict=True)], pa.string())
+        if any(v is None or "|" in v for column in parts for v in column):
+            raise ValueError(f"{output.name}: an id part ({', '.join(output.id)}) is missing or holds '|'")
+        ids = pa.array(["|".join(row) for row in zip(*parts, strict=True)], pa.string())
+    distinct = pc.count_distinct(table["id"] if ids is None else ids).as_py()
+    if distinct != n:
+        raise ValueError(f"{output.name}: {n - distinct} rows repeat an id")
 
     def const(value: Any, kind: pa.DataType | None = None) -> pa.Array:
         return pa.array([value] * n, kind or pa.string())

@@ -75,9 +75,10 @@ def run(
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
     work: Annotated[Path, typer.Option(help="scratch: staging files and engine state")] = Path("out/work"),
+    pin: Annotated[bool, typer.Option(help="decode a sample landed with --units")] = False,
 ) -> None:
     files = FsFiles(store)
-    report = asyncio.run(run_sources(files, StoreRaw(files), work, catalog, sources, log=typer.echo))
+    report = asyncio.run(run_sources(files, StoreRaw(files), work, catalog, sources, pins=pin, log=typer.echo))
     if report.error:
         typer.echo(report.error, err=True)
         raise typer.Exit(1)

@@ -81,3 +81,54 @@ def test_the_literal_check_catches_a_planted_path() -> None:
 
 def test_current_is_the_one_mutable_name() -> None:
     assert paths.CURRENT == "current.json"
+
+
+def test_the_engine_hashes_rows_as_the_contract_does() -> None:
+    from datetime import UTC, datetime
+
+    import pyarrow as pa
+
+    from minetl.engine.stamp import row_hashes
+
+    rows = [
+        {
+            "a": "é\n",
+            "n": 1,
+            "big": 2**60,
+            "x": 1.5,
+            "whole": 9007199254740992.0,
+            "t": datetime(2026, 1, 2, tzinfo=UTC),
+            "b": b"\x00\xff",
+            "l": ["x", None],
+            "ok": True,
+            "none": None,
+        },
+        {
+            "a": None,
+            "n": None,
+            "big": -(2**60),
+            "x": 1e-7,
+            "whole": 1e21,
+            "t": None,
+            "b": None,
+            "l": None,
+            "ok": False,
+            "none": None,
+        },
+    ]
+    schema = pa.schema(
+        [
+            ("a", pa.string()),
+            ("n", pa.int32()),
+            ("big", pa.int64()),
+            ("x", pa.float64()),
+            ("whole", pa.float64()),
+            ("t", pa.timestamp("s", tz="UTC")),
+            ("b", pa.binary()),
+            ("l", pa.list_(pa.string())),
+            ("ok", pa.bool_()),
+            ("none", pa.string()),
+        ]
+    )
+    table = pa.Table.from_pylist(rows, schema=schema)
+    assert row_hashes(table) == [contracts.row_hash(r) for r in table.to_pylist()]

@@ -137,7 +137,6 @@ async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw) -> Step:
     limit = snapshot.params.get("limit")
     none: Any = NoNetwork()
     adapter = adapter_of(plan.entry.spec, none, none, limit=int(limit) if limit else None)
-    resources = sorted({u.resource for u in units if u.part == "rows"})
 
     async def load() -> list[tuple[UnitRecord, bytes]]:
         return [(u, await raw.open(source, u)) for u in units]
@@ -149,12 +148,11 @@ async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw) -> Step:
         producer=DECODE,
         partition=source,
         input_hash=input_hash(
-            [u.sha256 for u in units],
-            {"units": [u.unit_id for u in units], "entry": plan.entry.entry_sha256, "params": dict(snapshot.params)},
+            {u.unit_id: u.sha256 for u in units},
+            {"entry": plan.entry.entry_sha256, "params": dict(snapshot.params)},
         ),
         load=load,
         compute=compute,
-        outputs=tuple(Output(r, kind="table") for r in resources),
         source=source,
         licence=plan.licence,
         metadata={META_FETCHED: snapshot.fetched_at, META_SNAPSHOT: snapshot.snapshot_id},
@@ -179,12 +177,12 @@ async def _statement_step(plan: SourcePlan, catalogue: Catalogue, store: Files) 
         producer=STATEMENT,
         partition=source,
         input_hash=input_hash(
-            [*(m[META_CONTENT] for m in metas.values()), plan.mapping_sha256, catalogue.shared_sha256],
             {
-                "crs": plan.entry.crs,
-                "retrieved_at": retrieved.isoformat(),
-                "resources": sorted(table_resource(p) for p in paths),
+                **{f"table:{table_resource(p)}": m[META_CONTENT] for p, m in metas.items()},
+                "mapping": plan.mapping_sha256,
+                "catalogue": catalogue.shared_sha256,
             },
+            {"crs": plan.entry.crs, "retrieved_at": retrieved.isoformat(), "licence": plan.licence},
         ),
         load=load,
         compute=compute,
@@ -204,7 +202,7 @@ async def _site_step(plans: Sequence[SourcePlan], store: Files) -> Step | None:
     licences = {s: by_source[s].licence or "" for s in paths if by_source[s].licence}
     previous = {name: facet_path(name, SITE.output(name).version, ALL, 0) for name in ("site", "site_alias")}
     previous = {n: p for n, p in previous.items() if await store.exists(p)}
-    hashes = [(await _meta(store, p))[META_CONTENT] for p in paths.values()]
+    hashes = {s: (await _meta(store, p))[META_CONTENT] for s, p in paths.items()}
     before = {n: (await _meta(store, p))[META_CONTENT] for n, p in previous.items()}
 
     async def load() -> tuple[list[pa.Table], dict[str, pa.Table]]:
@@ -226,7 +224,7 @@ async def _site_step(plans: Sequence[SourcePlan], store: Files) -> Step | None:
         partition=ALL,
         input_hash=input_hash(
             hashes,
-            {"register": [repr(r) for r in register], "sources": list(paths), "licences": licences},
+            {"register": [repr(r) for r in register], "licences": licences},
         ),
         load=load,
         compute=compute,
@@ -242,10 +240,12 @@ async def run(
     sources: Sequence[str],
     *,
     stages: Sequence[str] = STAGES,
+    pins: bool = False,
     log: Callable[[str], None] = lambda _: None,
 ) -> RunReport:
     """Bring the store up to date for `sources` from what is already landed. Runs nothing whose inputs are unchanged.
-    `stages` limits the run (the source fill runs `tables` only); a failed step stops what depends on that source."""
+    `stages` limits the run (the source fill runs `tables` only); a failed step stops what depends on that source.
+    A sample (`land --units`) is decoded only with `pins`, so a pin never stands in for a whole fetch."""
     catalogue = Catalogue(catalog_dir)
     plans = [catalogue.source(s) for s in sources]
     published = StorePublished(store)
@@ -262,7 +262,7 @@ async def run(
 
     decode: list[Step] = []
     for plan in plans:
-        snapshot = await raw.snapshot(plan.entry.source_id)
+        snapshot = await raw.snapshot(plan.entry.source_id, complete=not pins)
         if snapshot is not None:
             decode.append(await _decode_step(plan, snapshot, raw))
     if not await stage("tables", decode) or "base" not in stages:

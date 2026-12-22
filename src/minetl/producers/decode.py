@@ -19,5 +19,8 @@ def decode_tables(decoded: Mapping[str, pa.Table]) -> dict[str, pa.Table]:
     out: dict[str, pa.Table] = {}
     for name, table in decoded.items():
         meta = {**(table.schema.metadata or {}), TABLE_KEY: name.encode()}
-        out[resource_name(name)] = table.replace_schema_metadata(meta)
+        resource = resource_name(name)
+        if resource in out:
+            raise ValueError(f"two tables of the source are both the resource {resource!r}")
+        out[resource] = table.replace_schema_metadata(meta)
     return out

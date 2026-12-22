@@ -125,3 +125,20 @@ def test_a_body_that_differs_only_in_its_wrapper_gives_the_same_table_and_no_new
     assert two.snapshot_id != one.snapshot_id
     calls = {s.name: s.counts.total_calls for s in second.stages}
     assert calls == {"tables": 1, "base": 0, "derived": 0} and second.written == 0
+
+
+def test_content_that_returns_after_a_change_is_a_new_snapshot_and_the_latest(tmp_path: Path) -> None:
+    async def go() -> Any:
+        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
+        a = await land(adapter(FakeArcgis()), raw)
+        changed = FakeArcgis()
+        changed.features = changed.features[:-1]
+        b = await land(adapter(changed), raw)
+        back = await land(adapter(FakeArcgis()), raw)
+        return a, b, back, await raw.snapshot(SOURCE)
+
+    a, b, back, latest = asyncio.run(go())
+    assert len({a.snapshot_id, b.snapshot_id, back.snapshot_id}) == 3 and back.parent == b.snapshot_id
+    assert latest is not None and latest.snapshot_id == back.snapshot_id
+    held = {u.sha256: u.pack for u in a.units}
+    assert all(u.pack in (held.get(u.sha256), back.snapshot_id, b.snapshot_id) for u in back.units)

@@ -2,7 +2,7 @@
 
 The connector is sync and fetches while it lists, so `units` runs it in a thread and hands pages over a bounded
 queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as served; its id is the
-page's place in the connector's stable order (`<part>-<index>`), which is all a connector says about a page.
+page's place in the connector's stable order within its table and part (`<part>-<n>`), which is all a connector says about a page.
 
 A connector may need more than its pages to decode them (ArcGIS reads the layer's metadata for the column types).
 Each such request is kept as a unit of part `aux`, named by its request, so `parse` runs the same connector against
@@ -12,7 +12,6 @@ the stored bytes with no network.
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import threading
 from collections.abc import AsyncIterator, Callable, Iterable, Mapping
 from pathlib import Path
@@ -24,6 +23,7 @@ from minetl.connectors import registry
 from minetl.connectors.pagecache import DirPageCache
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page
 from minetl.contracts import resource_name, unit_id
+from minetl.core.errors import RefusedError, TransientError, UpstreamError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, UnitRecord, Watermark
@@ -98,13 +98,19 @@ class ConnectorAdapter:
                 # A trial decode of nothing shows what the connector reads to decode (layer metadata). A connector
                 # that cannot decode nothing reads nothing more; the contract test (parse with no network) fails
                 # for one that needs more than this keeps.
-                with contextlib.suppress(Exception):
+                try:
                     self._build(needed).decode([])
+                except (TransientError, RefusedError, UpstreamError):
+                    raise  # a request the decode needs failed: the listing is not complete
+                except Exception:
+                    pass
                 hand(_DONE)
             except BaseException as exc:  # the consumer raises it: a failure in the thread is never lost
                 hand(exc)
 
-        pumping = loop.run_in_executor(None, pump)
+        pumping = threading.Thread(target=pump, name=f"minetl-list-{self.source}", daemon=True)
+        pumping.start()  # its own thread: the shared executor's workers stay free for the store
+        seen: dict[tuple[str, str], int] = {}
         try:
             while True:
                 item = await queue.get()
@@ -114,8 +120,9 @@ class ConnectorAdapter:
                     raise item
                 page: Page = item
                 resource = resource_name(page.table)
+                n = seen[(page.table, page.part)] = seen.get((page.table, page.part), -1) + 1
                 yield FetchUnit(
-                    unit_id=unit_id(self.source, resource, "page", f"{page.part}-{page.index:06d}"),
+                    unit_id=unit_id(self.source, resource, "page", f"{page.part}-{n:06d}"),
                     resource=resource,
                     table=page.table,
                     media_type=page.media_type,
@@ -136,7 +143,7 @@ class ConnectorAdapter:
             stop.set()  # a listing that is left early lets the thread end instead of waiting on a full queue
             while not queue.empty():
                 queue.get_nowait()
-            await pumping
+            await asyncio.to_thread(pumping.join)
 
     async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
         if unit.body is None:

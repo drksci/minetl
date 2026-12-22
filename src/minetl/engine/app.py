@@ -45,7 +45,6 @@ class Step:
     input_hash: str
     load: Callable[[], Awaitable[Any]] = field(compare=False, repr=False)
     compute: Callable[[Any], Mapping[str, pa.Table]] = field(compare=False, repr=False)
-    outputs: tuple[Output, ...] = ()  # the outputs of this run when the producer does not fix them (table resources)
     source: str | None = None
     licence: str | None = None
     unit_id: str | None = None
@@ -53,10 +52,19 @@ class Step:
 
     @property
     def writes(self) -> tuple[Output, ...]:
-        return self.outputs or self.producer.outputs
+        return self.producer.outputs
 
     def __coco_memo_key__(self) -> object:
         return (self.producer.id, self.producer.version, self.partition, self.input_hash)
+
+    def staged_files(self, root: Path) -> list[tuple[Output, Path]]:
+        """This step's staging files under `root`. A step that declares no outputs (a decode: its tables are whatever
+        the stored bodies hold) is asked of the files it left."""
+        if self.writes:
+            return [(o, root / self.staged(o)) for o in self.writes]
+        tables = (root / table_staging_path(self.partition, "any", self.input_hash)).parent.parent
+        files = sorted(tables.glob(f"*/{self.input_hash}.parquet"))
+        return [(Output(f.parent.name, kind="table"), f) for f in files]
 
     def staged(self, output: Output) -> str:
         if output.kind == "table":
@@ -115,7 +123,7 @@ def _file(table: pa.Table, step: Step, output: Output, content: str) -> bytes:
 def _produce(step: Step, inputs: Any) -> dict[str, bytes]:
     out: dict[str, bytes] = {}
     tables = step.compute(inputs)
-    for output in step.writes:
+    for output in step.writes or tuple(Output(name, kind="table") for name in tables):
         table = tables[output.name]
         if output.kind == "table":
             content = table_hash(table)
