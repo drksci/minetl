@@ -51,7 +51,7 @@ class UnitRecord:
     ext: str
     part: str = "rows"
     index: int = 0
-    pack: str | None = None  # the snapshot whose pack holds the body; None for a large body kept on its own
+    pack: str | None = None  # the stem of the pack file that holds the body; None for a large body kept on its own
 
 
 @dataclass(frozen=True)

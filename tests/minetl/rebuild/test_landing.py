@@ -6,9 +6,11 @@ import asyncio
 from pathlib import Path
 from typing import Any
 
+import pyarrow.parquet as pq
 import pytest
 from fakes import FakeArcgis, make_connector, transient
 
+from minetl.contracts import sha256_hex, sizes
 from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import AUX, ConnectorAdapter
 from minetl.landing.land import land
@@ -141,7 +143,8 @@ def test_content_that_returns_after_a_change_is_a_new_snapshot_and_the_latest(tm
     assert len({a.snapshot_id, b.snapshot_id, back.snapshot_id}) == 3 and back.parent == b.snapshot_id
     assert latest is not None and latest.snapshot_id == back.snapshot_id
     held = {u.sha256: u.pack for u in a.units}
-    assert all(u.pack in (held.get(u.sha256), back.snapshot_id, b.snapshot_id) for u in back.units)
+    new = (f"{back.snapshot_id}-00000", f"{b.snapshot_id}-00000")
+    assert all(u.pack in (held.get(u.sha256), *new) for u in back.units)
 
 
 def test_a_fetch_far_smaller_than_the_last_is_held_until_accepted(tmp_path: Path) -> None:
@@ -163,3 +166,20 @@ def test_a_fetch_far_smaller_than_the_last_is_held_until_accepted(tmp_path: Path
     first, held, accepted = asyncio.run(go())
     assert held is not None and held.snapshot_id == first.snapshot_id
     assert accepted.parent == first.snapshot_id
+
+
+def test_packs_hold_no_more_than_a_part_and_one_body_reads_one_row_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sizes, "PACK_PART_BYTES", 1)  # every body is a part of its own
+
+    async def go() -> Any:
+        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
+        snapshot = await land(adapter(FakeArcgis()), raw)
+        return snapshot, [sha256_hex(await raw.open(SOURCE, u)) for u in snapshot.units]
+
+    snapshot, read = asyncio.run(go())
+    assert read == [u.sha256 for u in snapshot.units]
+    packs = sorted({u.pack for u in snapshot.units if u.pack})
+    assert packs == [f"{snapshot.snapshot_id}-{n:05d}" for n in range(len(packs))] and len(packs) > 1
+    assert all(pq.read_metadata(tmp_path / f"raw/{SOURCE}/{p}.parquet").num_rows == 1 for p in packs)

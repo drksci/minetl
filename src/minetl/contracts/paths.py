@@ -33,11 +33,11 @@ def raw_path(source: str, sha256: str, ext: str) -> str:
     return f"raw/{check_source_id(source)}/{sha256[:2]}/{sha256}.{check_ext(ext)}"
 
 
-def raw_pack_path(source: str, snapshot_id: str) -> str:
-    """The small unit bodies first seen in one snapshot, packed: `raw/<source>/<snapshot_id>.parquet`. One file per
-    snapshot keeps a dataset far below the file counts a repository of loose pages would reach."""
+def raw_pack_path(source: str, snapshot_id: str, part: int) -> str:
+    """The small unit bodies first seen in one snapshot, packed: `raw/<source>/<snapshot_id>-<n>.parquet`. A few files
+    per snapshot keep a dataset far below the file counts a repository of loose pages would reach."""
     _check_snapshot_id(snapshot_id)
-    return f"raw/{check_source_id(source)}/{snapshot_id}.parquet"
+    return f"raw/{check_source_id(source)}/{_part(part, snapshot_id)}"
 
 
 def blob_path(sha256: str, ext: str) -> str:
