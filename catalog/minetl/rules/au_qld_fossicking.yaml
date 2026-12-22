@@ -57,9 +57,9 @@ rules:
     when: {heritage: {exists: true}}
     sentence: "A Queensland Heritage Register place matching this site by name or title is linked to it ({heritage_names}); the register gives no position. A fossicker must not interfere with a site of cultural heritage significance (Regulation s 10(1)(f))."
   - id: land_not_decided
-    cite: "Fossicking Act 1994 (Qld) s 26(1), s 27(1)(a)"
+    cite: "Fossicking Act 1994 (Qld) s 27(1)(a)"
     when: {deciding: {exists: false}}
-    sentence: "No mapped layer decides who must agree. On occupied land (freehold or leasehold) the owner's written permission is needed (s 27(1)(a)); on unoccupied land a licensee may enter and fossick (s 26(1)). Whether this land is occupied is not decided here: there is no cadastral tenure layer yet."
+    sentence: "No mapped layer decides who must agree. On occupied land (freehold or leasehold) the owner's written permission is needed (s 27(1)(a)). Whether this land is occupied is not decided here: there is no cadastral tenure layer yet."
     set: {access_class: unknown}
 summaries:
   prohibited: "A fossicking licence gives no right to fossick at this site: it lies inside {protected_names}. Other tenure is not decided here."

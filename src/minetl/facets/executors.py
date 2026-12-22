@@ -19,6 +19,7 @@ BUILTIN_MODULES = (  # generic executors, never named after one source: a source
     "minetl.facets.derive.profile",
     "minetl.facets.derive.vocabulary",
     "minetl.facets.derive.fill",
+    "minetl.facets.derive.project",
     "minetl.facets.gis.areas",
     "minetl.facets.gis.gazetteer",
     "minetl.facets.gis.near",

@@ -1,14 +1,15 @@
-# The public places (towns and localities) inside each study area or within 25 km of it, as waypoints for a field
-# sheet. The areas are those of `study_areas.yaml`; widening one is an edit there. Positions are the gazetteer's.
+# The named places inside each study area or within 25 km of it, as waypoints for a field sheet, from the
+# OpenStreetMap places, so published under ODbL. The areas are those of `study_areas.yaml`; widening one is an edit
+# there. A waypoint is a position, not a statement that anyone may go to it.
 id: area_waypoints
 group: places
 version: "1"
-title: Public places in and around each study area
+title: Named places in and around each study area
 subject: area
 inputs:
-  - {name: places, facet: geo/gazetteer}
+  - {name: places, facet: geo/places}
   - {name: areas, catalogue: "minetl/study_areas.yaml"}
-depends_on: [geo/gazetteer]
+depends_on: [geo/places]
 executors:
   - kind: gis
     name: within_areas

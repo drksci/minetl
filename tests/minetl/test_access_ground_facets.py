@@ -354,7 +354,7 @@ def test_ground_type_comes_from_the_keys_that_decided_it() -> None:
 GAZETTEER = pa.Table.from_pydict({
     "place_id": ["1", "2", "3", "4", "5"], "name": ["Mount Carbine", "Mutchilba", "Suburb", "Far", "Maytown"],
     "feature_class": ["town", "locality", "suburb", "town", "locality"], "lon": [145.1, 144.9, 145.1, 150.0, 144.2],
-    "lat": [-16.5, -16.4, -16.5, -25.0, -15.9], "source_id": ["au_qld_place_names"] * 5,
+    "lat": [-16.5, -16.4, -16.5, -25.0, -15.9], "source_id": ["au_nat_osm"] * 5,
 })  # fmt: skip
 
 
@@ -364,7 +364,7 @@ def test_public_places_carry_position_source_and_compass_bearing() -> None:
     assert [(r["place_id"], r["kind"], r["bearing"]) for r in rows] == [("1", "town", "E"), ("2", "locality", "NW")]
     assert rows[0] == {
         "site_id": "a", "place_id": "1", "name": "Mount Carbine", "kind": "town", "lon": 145.1, "lat": -16.5,
-        "distance_km": rows[0]["distance_km"], "bearing": "E", "source_id": "au_qld_place_names",
+        "distance_km": rows[0]["distance_km"], "bearing": "E", "source_id": "au_nat_osm",
     }  # fmt: skip
     assert 10 < rows[0]["distance_km"] < 11.5
 

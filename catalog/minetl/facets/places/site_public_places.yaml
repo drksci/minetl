@@ -1,15 +1,15 @@
-# The five nearest public places (towns and localities) within 100 km of each site, with distance and compass bearing,
-# from the Queensland place names gazetteer (`gis:near`). A place is public when the gazetteer types it as a populated
-# place or a locality; suburbs and neighbourhoods are left out. No protected-area visitor node is included: no source
-# of them is loaded.
+# The five nearest towns and localities within 100 km of each site, with distance and compass bearing, from the
+# OpenStreetMap places (`gis:near`), so published under ODbL. "Public place" is the table's name for a named place; it
+# says nothing about who may go there or how. Suburbs are left out. No protected-area visitor node is included: no
+# source of them is loaded.
 id: site_public_places
 group: places
 version: "1"
 title: Nearest public places of each site
 inputs:
   - {name: sites, table: registry/sites}
-  - {name: places, facet: geo/gazetteer}
-depends_on: [geo/gazetteer]
+  - {name: places, facet: geo/places}
+depends_on: [geo/places]
 executors:
   - kind: gis
     name: near
