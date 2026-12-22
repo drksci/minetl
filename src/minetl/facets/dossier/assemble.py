@@ -7,6 +7,9 @@ review state, and adds the procedural sections every site can have (access and t
 nothing in it is left out. The workings section's elements are site-scene elements in metres from the recorded
 position (`origin`), with `basis` per value (`recorded` or `model:<id>`), so the scene can take them by id.
 Readings marked `experimental` (a picture source whose terms allow reading only) never reach this document.
+With `group: {overrides, registry}`, a site whose reviewer folded other sites into its dossier (`members`,
+`dossier/site_overrides`) lists the group: the lead, then each member with its name, id, distance, bearing and the
+reviewer's reason. Elements, openings and marks a model derived from a member keep its `site_id`.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ from typing import Any, cast
 
 import pyarrow as pa
 
+from minetl.facets.dossier.members import Member, members_of
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
 
@@ -25,7 +29,9 @@ SECTIONS = ("triage", "digest", "plans", "surface", "workings", "history", "open
 
 
 def _uses(p: Mapping[str, Any]) -> list[str]:
-    return ["sites", *cast("Mapping[str, str]", p["sections"]).values(), *cast("list[str]", p.get("record") or [])]
+    group = cast("Mapping[str, str]", p.get("group") or {})
+    return ["sites", *cast("Mapping[str, str]", p["sections"]).values(), *cast("list[str]", p.get("record") or []),
+            *(str(group[k]) for k in ("overrides", "registry") if k in group)]  # fmt: skip
 
 
 def _by_site(table: pa.Table) -> dict[str, list[dict[str, Any]]]:
@@ -115,6 +121,9 @@ def site_dossier(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     tables = {k: _by_site(inputs[v]) for k, v in names.items()}
     record = {name: _by_site_key(inputs[name]) for name in cast("list[str]", p.get("record") or []) if name in inputs}
     notice = str(p.get("notice") or "")
+    gspec = cast("Mapping[str, str]", p.get("group") or {})
+    leads = {str(r["site_id"]): r for r in inputs["sites"].to_pylist()}
+    groups = members_of(inputs[gspec["overrides"]], inputs[gspec["registry"]], leads) if gspec else {}
     out: dict[str, list[Any]] = {"site_id": [], "schema": [], "sections": [], "document": []}
     for site in inputs["sites"].to_pylist():
         sid = str(site["site_id"])
@@ -243,11 +252,22 @@ def site_dossier(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
             continue
         doc = {"schema": SCHEMA, "site_id": sid, "name": site.get("name"), "sections": sections,
                "method": {"steps": method, "rules": ["rule:document_candidates", "rule:figures", "rule:site_dossier"]}}  # fmt: skip
+        if groups.get(sid):
+            doc["group"] = _group(site, groups[sid])
+            method.append(f"{len(groups[sid])} other recorded sites read with this one as a group, as a reviewer "
+                          "listed them; what rests on a member's record carries its site id.")  # fmt: skip
         out["site_id"].append(sid)
         out["schema"].append(SCHEMA)
         out["sections"].append([s["type"] for s in sections])
         out["document"].append(json.dumps(doc, sort_keys=True, ensure_ascii=False))
     return pa.Table.from_pydict(out)
+
+
+def _group(site: Mapping[str, Any], members: list[Member]) -> list[dict[str, Any]]:
+    """The group of a dossier: the lead, then each member with where it lies from the lead and why it is here."""
+    lead = {"site_id": str(site["site_id"]), "name": site.get("name"), "role": "lead"}
+    return [lead, *({"site_id": m.site_id, "name": m.name, "role": "member", "distance_m": m.distance_m,
+                     "bearing_deg": m.bearing_deg, "reason": m.reason} for m in members)]  # fmt: skip
 
 
 def _by_site_key(table: pa.Table) -> dict[str, list[dict[str, Any]]]:

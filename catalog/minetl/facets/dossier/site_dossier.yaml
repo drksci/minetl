@@ -18,13 +18,16 @@ inputs:
   - {name: history, facet: dossier/history}
   - {name: openings_read, facet: dossier/recorded_openings}
   - {name: tenure, source: au_qld_minocc_db, part: tenure}
-depends_on: [dossier/document_candidates, dossier/document_triage, dossier/document_digest, dossier/plan_digitise, dossier/surface_reading, dossier/workings_synthesis, dossier/history, dossier/recorded_openings]
+  - {name: overrides, facet: dossier/site_overrides}
+  - {name: registry, table: registry/sites}   # the whole registry: the group members' records (facets/dossier/members.py)
+depends_on: [dossier/document_candidates, dossier/document_triage, dossier/document_digest, dossier/plan_digitise, dossier/surface_reading, dossier/workings_synthesis, dossier/history, dossier/recorded_openings, dossier/site_overrides]
 executors:
   - kind: rule
     name: site_dossier
     params:
       sections: {candidates: candidates, fetched: fetched, figures: figures, triage: triage, digest: digest, plans: plans, surface: surface, workings: workings, history: history, openings: openings_read}
       record: [tenure]
+      group: {overrides: overrides, registry: registry}   # a group dossier lists its lead and members
       notice: "Abandoned workings kill people: bad air, unstable ground, rotten timber, hidden shafts and water. Most sites are on mining leases, pastoral leases, national parks or private land and need the holder's permission. Nothing here says a site is safe, open or legal to enter."
 outputs:
   table: site_dossier

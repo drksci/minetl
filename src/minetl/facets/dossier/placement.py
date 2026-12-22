@@ -19,6 +19,9 @@ rounds until no more can be. Every output row carries the fit; nothing is moved 
 With `overrides` (the `dossier/site_overrides` table) a reviewer's decisions apply: a held plan (by its id, its item id
 or its document's URN) is not placed and its rows say why (`method: held`), so nothing ties to it; a tie hint is added
 to its plan's own ties (`basis: reviewer`); a reviewer's ground mark is a tie target like a mark read from imagery.
+With `registry` too (the whole `registry/sites`), the site's group members are tie targets: `site_point:<member site
+id>` at the member's recorded position and the member's recorded openings as `opening:<feature id>` (the site's own
+opening wins a shared id).
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ from typing import Any, cast
 import numpy as np
 import pyarrow as pa
 
+from minetl.facets.dossier.members import members_of
 from minetl.facets.dossier.overrides import SiteOverrides, by_site
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
@@ -48,6 +52,7 @@ def _uses(p: Mapping[str, Any]) -> list[str]:
         str(p.get("surface") or "surface"),
         str(p.get("openings") or "openings"),
         *([str(p["overrides"])] if p.get("overrides") else []),
+        *([str(p["registry"])] if p.get("registry") else []),
     ]
 
 
@@ -228,13 +233,25 @@ def plan_placement(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                 float(m.group(2)),
             )
     overrides = by_site(inputs[str(p["overrides"])]) if p.get("overrides") else {}
+    groups = (
+        members_of(inputs[str(p["overrides"])], inputs[str(p["registry"])], sites)
+        if p.get("overrides") and p.get("registry")
+        else {}
+    )
     out: dict[str, list[Any]] = {c: [] for c in COLUMNS}
     for sid, answers in sorted(plans.items()):
         site = sites.get(sid)
         if site is None or site.get("lon") is None:
             continue
         lon0, lat0 = float(site["lon"]), float(site["lat"])
-        ops = {k: local(*v, lon0, lat0) for k, v in openings.get(str(site.get("site_key")), {}).items()}
+        ops: dict[str, tuple[float, float]] = {}
+        points: dict[str, tuple[float, float]] = {}
+        for m in groups.get(sid, []):  # a group member's position and openings, under the lead's own
+            if m.row is None or m.east_m is None or m.north_m is None:
+                continue
+            points[f"site_point:{m.site_id}"] = (m.east_m, m.north_m)
+            ops |= {k: local(*v, lon0, lat0) for k, v in openings.get(str(m.row.get("site_key")), {}).items()}
+        ops |= {k: local(*v, lon0, lat0) for k, v in openings.get(str(site.get("site_key")), {}).items()}
         notes = [a for s in surface.get(sid, []) for a in cast("list[dict[str, Any]]", s.get("annotations") or [])]
         marks = {str(a["id"]): (float(a["x_m"]), float(a["y_m"])) for a in notes if a.get("x_m") is not None}
         o = overrides.get(sid, SiteOverrides())
@@ -245,7 +262,9 @@ def plan_placement(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
             for pl in cast("list[dict[str, Any]]", a.get("plans") or [a])
         ]
         todo, held = reviewed(all_plans, o)
-        for row in place_site(todo, _Known(ops, marks), sid, held):
+        known = _Known(ops, marks)
+        known.points |= {k: (*v, 0.0) for k, v in points.items()}
+        for row in place_site(todo, known, sid, held):
             for c in COLUMNS:
                 out[c].append(row[c])
     return pa.Table.from_pydict(out)

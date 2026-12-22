@@ -379,3 +379,30 @@ def test_a_scene_is_built_again_only_when_its_inputs_change(monkeypatch: pytest.
     assert built == ["AMA-TEST000002"], "only the site with a new enhanced row is built"
     assert third["site_id"].to_pylist() == ["AMA-TEST000001", "AMA-TEST000002"]
     assert third["scene"][0] == first["scene"][0] and third["scene"][1] != first["scene"][1]
+
+
+def test_a_group_members_working_in_a_dossier_replaces_the_members_stand_in():
+    """A group dossier (a reviewer's `members`) draws a member's shaft with the member's `site_id`: the recorded
+    stand-in for it (here within the lead's main radius, so taken as the lead's) is dropped, and it is drawn once."""
+    dy = 100.0  # the member site and its recorded shaft, 100 m north of the lead
+    member = {"site_id": "AMA-TEST000002", "site_namespace": "ns", "site_key": "2", "name": "MEMBER", "lon": LON,
+              "lat": LAT + dy / 111_320, "depth_m": 8.0, "length_m": None, "width_m": None,
+              "coord_accuracy_m": 10.0}  # fmt: skip
+    sites = pa.concat_tables([_sites(), pa.Table.from_pylist([member], schema=_sites().schema)])
+    feats = _features([("SHAFT", LON, LAT + dy / 111_320)])
+    els = [{"id": "member-shaft", "kind": "shaft", "x": 0.0, "y": dy, "z": 0.0, "depth_m": 8.0, "basis": {},
+            "site_id": "AMA-TEST000002"}]  # fmt: skip
+    enhanced = pa.Table.from_pylist(
+        [{"site_id": "AMA-TEST000001", "elements": json.dumps(els), "unplaced": "[]", "rules": "{}"}]
+    )
+    scenes = _run(sites, feats, _flags(shaft=True), enhanced=enhanced)
+    lead = next(s for s in scenes if s["site_id"] == "AMA-TEST000001")
+    mine = next(e for e in lead["elements"] if e["id"] == "member-shaft")
+    assert mine["site_id"] == "AMA-TEST000002"
+    near = [
+        e["id"]
+        for e in lead["elements"]
+        if e["kind"] == "shaft" and math.dist((e["x"], e["y"]), (mine["x"], mine["y"])) < 15
+    ]
+    assert near == ["member-shaft"], near  # the recorded stand-in 100 m north is gone
+    _drawn_once(lead)

@@ -381,6 +381,18 @@ Answers are cached by `custom_id`, a hash of the subject, the item's input, the 
 rerun asks only the items whose input changed. A context a reviewer may add to a question is declared
 `omit_empty: true`, so a site with no override is asked exactly as before.
 
+A site's group `members` (another site a reviewer folds into its dossier, with a reason) are read by every stage, not
+only for their documents (`facets/dossier/members.py`). The request still runs the lead alone: a facet binds the whole
+`registry/sites` as `registry` beside the scoped `sites`, and finds each member's row and where it lies from the lead
+(metres east and north, distance and bearing). A model work item declares `members: {overrides, registry, contexts,
+tag}`: when the site has members its question gains a `members` list, each member with its registry row and the
+named `record_*` contexts matched to its own record, every row tagged with `member_site_id`, distance and bearing; the
+system prompt gains one fixed note and the answer arrays named in `tag` an optional `site_id`, so an opening or
+element read from a member keeps its id through the dossier and the scene. A site with no members is asked exactly
+as before, with the same cache key, so no prompt version changes for it. Placement takes `site_point:<member>` and
+the members' recorded openings as tie targets, the surface chips draw the members' positions and openings, and the
+dossier lists the group (`group`: lead, then each member with name, id, distance, bearing and reason).
+
 ## 4. How to add X
 
 These are the only steps. Each ends with the fast tests and, where a metered service is touched,

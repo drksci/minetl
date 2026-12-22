@@ -13,7 +13,8 @@ One row an entry, `kind` one of:
 * `ground_mark`: a ground mark a reviewer supplies (`value`: id, class, x_m, y_m, note), a tie target like a mark read
   from imagery;
 * `member`: another site (`ref`) folded into this site's dossier as one group; its linked documents become this
-  site's candidates at link level `group` (`dossier/document_candidates`);
+  site's candidates at link level `group` (`dossier/document_candidates`), and its record and recorded openings reach
+  every stage (`facets/dossier/members.py`);
 * `alias`, `note`: other names of the site, and the reviewer's notes (the QA report shows them);
 * `qa`: one gate's thresholds for this site (`ref` the gate, `value` its keys), merged over the template's.
 

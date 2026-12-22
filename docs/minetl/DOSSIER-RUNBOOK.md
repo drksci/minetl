@@ -82,3 +82,10 @@ Write what the reviewer found in `catalog/dossier/sites/<site id>.yaml` (schema
 ground marks, notes, QA thresholds. Sync the catalogue, then `minetl dossier run <the same sites>`: the overrides are
 part of the request's key, so this is a new request, and only the work items whose input the override changed are
 asked again.
+
+To read neighbouring records as one mine, list them under `members` in the lead's file, each with its site id and the
+reason (Pluto, `AMA-HI345ZFFHR.yaml`, is the example). Run the lead only. Each member's links become the lead's
+document candidates, and its registry record, description, comments and recorded openings reach every model stage
+as a `members` list, tagged with the member's id, distance and bearing. A plan can tie to `site_point:<member>` or to
+a member's opening. Whatever a model reads from a member carries `site_id` in the dossier and the scene, and the
+dossier's `group` lists the lead and its members. Adding members to a site asks only that site's items again.

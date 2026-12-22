@@ -13,13 +13,16 @@ inputs:
   - {name: openings, source: au_qld_mineopenings}
   - {name: text, source: au_qld_minocc_db, part: text}
   - {name: tenure, source: au_qld_minocc_db, part: tenure}
-depends_on: [dossier/document_digest, dossier/surface_reading]
+  - {name: overrides, facet: dossier/site_overrides}
+  - {name: registry, table: registry/sites}   # the whole registry: the group members' records (facets/dossier/members.py)
+depends_on: [dossier/document_digest, dossier/surface_reading, dossier/site_overrides]
 executors:
   - kind: infer
     name: work_item
     params:
       prompt: prompt
       site_columns: [site_id, name, status, depth_m, length_m, primary_commodity_code, size_class, lon, lat]
+      members: {overrides: overrides, registry: registry, contexts: [record_openings, record_text, record_tenure], tag: [portals, hazards]}  # the group's members (catalog/dossier/sites), only for a site that has them
       context:
         digests: {binding: digest, columns: [item_id, payload]}
         ground: {binding: surface, columns: [payload]}
