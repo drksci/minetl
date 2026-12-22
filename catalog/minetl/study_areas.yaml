@@ -152,3 +152,12 @@ dossier-top25:
     "36188": [145.079398, -17.438794]    # ELIZABETH
     "41831": [144.901022, -16.855631]    # DAGWORTH
     "44741": [145.317143, -15.763753]    # MOUNT HARTLEY WOLFRAM MINE
+
+dossier-additions:
+  title: Sites the owner added to the dossier list after the top 25, with their group members, at the finest open imagery and LiDAR
+  buffer_km: 0.5
+  # Published MINOCC coordinates from registry/sites; site_no: name.
+  points:
+    "489272": [150.673475, -23.155618]    # PLUTO (owner, 2026-12-22: Pluto Mine and every site within 1 km)
+    "489908": [150.674697, -23.153796]    # SUMMER TOPS
+    "489380": [150.675408, -23.153807]    # UNNAMED 619374

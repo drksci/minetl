@@ -12,7 +12,8 @@ unpublished file), so a reader sees the whole bibliography and a model can still
 With `overrides` (the `dossier/site_overrides` table), a reviewer's decisions are applied: a document the reviewer
 excludes stays a candidate marked `override: exclude` with the reviewer's reason (the audit trail; the triage leaves
 it out), and one the reviewer includes is added if no link found it (`link_method: reviewer`), marked
-`override: include`. Every other row has no `override`.
+`override: include`. Every other row has no `override`. A site's group `members` (site_overrides) lend it their links,
+at link level `group`.
 """
 
 from __future__ import annotations
@@ -57,9 +58,17 @@ def document_candidates(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.T
     match = cast("Mapping[str, Any] | None", p.get("title_match"))
     if match is not None:
         links_in.append(_title_links(inputs["sites"].to_pylist(), docs, match))
+    lead = {
+        m: s
+        for s, o in by_site(inputs[str(p["overrides"])] if p.get("overrides") else None).items()
+        if s in sites
+        for m in o.members
+    }  # a group member's links are its lead's candidates
     for rows in links_in:
         for link in rows:
             site_id = str(link["site_id"])
+            if site_id in lead:
+                site_id, link = lead[site_id], {**link, "link_level": "group"}
             if site_id not in sites:
                 continue
             record_id = str(link["record_id"])

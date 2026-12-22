@@ -1,0 +1,8 @@
+# Lancelot. Schema: catalog/minetl/schemas/site_overrides.schema.json.
+name: Lancelot
+documents:
+  include:
+    - urn: urn:minetl:document:au/qld/gsq-reports/cr000235
+      reason: >-
+        historic EPM 107 not in the current tenement layer; CR 235 is filed under it and its plan files name Lancelot
+        (owner's decision via the lead, 2026-12-22)

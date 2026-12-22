@@ -12,6 +12,8 @@ One row an entry, `kind` one of:
 * `tie`: a tie hint for a plan (`value`: plan, point, to, note), added to the plan's own ties;
 * `ground_mark`: a ground mark a reviewer supplies (`value`: id, class, x_m, y_m, note), a tie target like a mark read
   from imagery;
+* `member`: another site (`ref`) folded into this site's dossier as one group; its linked documents become this
+  site's candidates at link level `group` (`dossier/document_candidates`);
 * `alias`, `note`: other names of the site, and the reviewer's notes (the QA report shows them);
 * `qa`: one gate's thresholds for this site (`ref` the gate, `value` its keys), merged over the template's.
 
@@ -34,7 +36,7 @@ from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
 
 COLUMNS = ("site_id", "kind", "ref", "value", "reason")
-KINDS = ("include", "exclude", "hold", "tie", "ground_mark", "alias", "note", "qa")
+KINDS = ("include", "exclude", "hold", "tie", "ground_mark", "member", "alias", "note", "qa")
 
 
 def _uses(p: Mapping[str, Any]) -> list[str]:
@@ -58,6 +60,8 @@ def _rows(site_id: str, body: Mapping[str, Any]) -> list[dict[str, Any]]:
         add("tie", f"{t['plan']} -> {t['to']}", dict(t), t.get("note"))
     for m in cast("list[Mapping[str, Any]]", body.get("ground_marks") or []):
         add("ground_mark", str(m["id"]), dict(m), m.get("note"))
+    for m in cast("list[Mapping[str, Any]]", body.get("members") or []):
+        add("member", str(m["site_id"]), {"site_id": m["site_id"]}, str(m["reason"]))
     for a in cast("list[str]", body.get("aliases") or []):
         add("alias", a, a, None)
     for i, n in enumerate(cast("list[str]", body.get("notes") or []), 1):
@@ -105,6 +109,7 @@ class SiteOverrides:
     hold: dict[str, str] = field(default_factory=lambda: {})  # plan id, item id or document/file urn -> reason
     ties: list[dict[str, Any]] = field(default_factory=lambda: [])
     marks: list[dict[str, Any]] = field(default_factory=lambda: [])
+    members: dict[str, str] = field(default_factory=lambda: {})  # member site id -> reason
     notes: list[str] = field(default_factory=lambda: [])
     qa: dict[str, dict[str, Any]] = field(default_factory=lambda: {})
 
@@ -133,6 +138,8 @@ def by_site(table: pa.Table | None) -> dict[str, SiteOverrides]:
             o.ties.append(cast("dict[str, Any]", value))
         elif kind == "ground_mark":
             o.marks.append(cast("dict[str, Any]", value))
+        elif kind == "member":
+            o.members[ref] = str(reason or "a reviewer's group")
         elif kind == "note":
             o.notes.append(str(value))
         elif kind == "qa":

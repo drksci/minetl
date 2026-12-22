@@ -678,3 +678,13 @@ def test_plan_files_count_plans_of_the_workings_from_published_file_names() -> N
     got = plan_names(rows, inc, sub, exc)
     assert [f.rsplit("/", 1)[1][0] for f in got["AMA-A"]] == ["a", "b", "d"]
     assert "AMA-B" not in got, "a closed document's files are not counted"
+
+
+def test_an_imagery_caption_names_the_product_and_source_and_leaves_out_empty_brackets() -> None:
+    from minetl.requests.handlers.dossier_build import imagery_caption
+
+    spec = {"labels": {"lrm": "Local relief model"}}
+    bare = {"product": "lrm", "source_id": "dem", "item_name": None, "epoch_year": None}
+    assert imagery_caption(bare, spec, "State DEM", 250.0).startswith("Local relief model from State DEM, 250 m square")
+    dated = {**bare, "product": "rgb", "item_name": "Cairns 2021", "epoch_year": 2021}
+    assert imagery_caption(dated, spec, None, 250).startswith("rgb from dem (Cairns 2021 2021), 250 m square")
