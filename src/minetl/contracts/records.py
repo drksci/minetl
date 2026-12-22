@@ -28,8 +28,8 @@ class RunRow:
     byte_count: int = 0
     request_count: int = 0
     retry_count: int = 0
-    cpu_seconds: float = 0.0
-    peak_memory_bytes: int = 0
+    cpu_seconds: float | None = None  # None: not measured (sources worked side by side share the process's time)
+    peak_memory_bytes: int = 0  # the whole process's peak by the end of this source
     token_count: int = 0
     cost_usd: float = 0.0
     snapshot_id: str | None = None

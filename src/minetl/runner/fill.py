@@ -4,24 +4,31 @@ There is no queue and no scheduler state. Each run works the order out again fro
 snapshot and the run history: sources never fetched first, then the ones fetched longest ago; a source whose snapshot
 is younger than its cadence is not asked at all; a source that keeps failing is tried less and less often. Each source
 is decoded as soon as it has landed, in a work folder of its own, so a run that is killed keeps what it finished and
-memory holds one source. Only one run works in a work folder at a time. Every attempt, good or bad, appends one row to
-the run history (`contracts.RunRow`).
+decoding holds one source in memory. Only one run works in a work folder at a time. Every attempt, good or bad, appends
+one row to the run history (`contracts.RunRow`).
+
+Publishers are asked side by side, so a slow one holds up only itself: one source at a time per host, `PARALLEL` hosts
+at once, in the order above. A fetch is stopped at `SOURCE_CAP`; the pages it received are kept and the next attempt
+goes on from them. Decoding, which takes the memory and the cores, is one source at a time.
 """
 
 from __future__ import annotations
 
+import asyncio
 import fcntl
 import json
 import resource
 import shutil
-import time
+from collections import defaultdict
 from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from minetl.contracts.records import RunRow
+from minetl.core.errors import TransientError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.check import REASONS, classify
@@ -38,8 +45,11 @@ CADENCE = {"daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": t
 TABLE_KINDS = frozenset({"arcgis", "wfs", "file", "file_tables", "access"})
 HISTORY = "runs.jsonl"
 LOCK = "fill.lock"
+PARALLEL = 4  # publishers asked at once
+SOURCE_CAP = timedelta(minutes=45)  # one source's fetch, so a huge or hanging one gives up its place
 HELD = "held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted"
 UNFILLED = ("failed", "held")  # an attempt that filled nothing: tried again, with backoff
+CAPPED = "fetch: stopped at the time cap; the pages received are kept for the next attempt"
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
 
 
@@ -125,6 +135,14 @@ def _pace(catalogue: Catalogue, source: str) -> tuple[Backoff, timedelta] | None
         return Backoff(), CADENCE["weekly"]
 
 
+def _host(catalogue: Catalogue, source: str) -> str:
+    """The server a source is asked of; the source itself when its entry names none that can be read."""
+    try:
+        return urlsplit(catalogue.source(source).entry.spec.url).netloc.lower() or source
+    except Exception:
+        return source
+
+
 async def fill(
     store: Files,
     raw: Raw,
@@ -138,6 +156,8 @@ async def fill(
     accept_drop: Sequence[str] = (),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     log: Callable[[str], None] = lambda _: None,
+    parallel: int = PARALLEL,
+    cap: timedelta = SOURCE_CAP,
 ) -> list[RunRow] | None:
     """Fetch every due source and decode its tables. Returns the rows this run recorded, or None when another run
     holds the work folder."""
@@ -148,36 +168,51 @@ async def fill(
         catalogue = Catalogue(catalog_dir)
         paces = {s: pace for s in sources if (pace := _pace(catalogue, s)) is not None}
         recorded: list[RunRow] = []
-        for source in order(paces, history(work), now()):
-            started, cpu = now(), time.process_time()
+        slots = asyncio.Semaphore(parallel)
+        hosts: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+        decoding = asyncio.Lock()  # also the one user of the store's open pack and of the engine
+
+        async def attempt(source: str) -> None:
+            started = now()
             previous: Snapshot | None = None
             snapshot: Snapshot | None = None
             failure: Exception | None = None
             row_count = 0
             stage = "source"
-            try:  # whatever goes wrong is this source's failure, recorded by class; the next one goes on
-                plan = catalogue.source(source)
-                backoff = Backoff.of(plan.entry.options.get("backoff"))
-                previous = await raw.snapshot(source)
-                adapter = adapter_of(
-                    plan.entry.spec,
-                    http(backoff),
-                    staging,
-                    limits=Limits.of(plan.entry.options.get("limits")),
-                    resume=work / "resume" / source,
-                )
-                stage = "fetch"
-                snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
+            is_capped = False
+            try:  # whatever goes wrong is this source's failure, recorded by class; the others go on
+                async with hosts[_host(catalogue, source)], slots:
+                    started = now()
+                    plan = catalogue.source(source)
+                    backoff = Backoff.of(plan.entry.options.get("backoff"))
+                    previous = await raw.snapshot(source)
+                    adapter = adapter_of(
+                        plan.entry.spec,
+                        http(backoff),
+                        staging,
+                        limits=Limits.of(plan.entry.options.get("limits")),
+                        resume=work / "resume" / source,
+                    )
+                    stage = "fetch"
+                    try:
+                        async with asyncio.timeout(cap.total_seconds()) as deadline:
+                            snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
+                    except TimeoutError:
+                        is_capped = deadline.expired()
+                        if is_capped:
+                            raise TransientError(f"{source}: the fetch passed the time cap") from None
+                        raise
                 stage = "decode"
-                report = await run(
-                    store,
-                    raw,
-                    work / "decode" / source,
-                    catalog_dir,
-                    [source],
-                    stages=("tables",),
-                    staging=staging,
-                )
+                async with decoding:
+                    report = await run(
+                        store,
+                        raw,
+                        work / "decode" / source,
+                        catalog_dir,
+                        [source],
+                        stages=("tables",),
+                        staging=staging,
+                    )
                 if report.failure is not None:
                     raise report.failure
                 row_count = report.table_rows
@@ -190,6 +225,8 @@ async def fill(
             message = None
             if held:
                 message = HELD
+            elif is_capped:
+                message = CAPPED
             elif kind:
                 message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
             unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
@@ -208,14 +245,17 @@ async def fill(
                 else 0,
                 row_count=row_count,
                 byte_count=sum(u.byte_count for u in snapshot.units) if snapshot else 0,
-                cpu_seconds=round(time.process_time() - cpu, 3),
                 peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                 snapshot_id=snapshot.snapshot_id if snapshot else None,
             )
-            _record(work, row)
+            _record(work, row)  # no await inside: rows of sources side by side never interleave
             recorded.append(row)
             detail = f" {row.error_class} ({stage})" if row.error_class else f" rows={row.row_count}"
             log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")
+
+        async with asyncio.TaskGroup() as group:  # the locks are first come, first served: the order holds
+            for source in order(paces, history(work), now()):
+                group.create_task(attempt(source))
         return recorded
 
 

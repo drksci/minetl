@@ -10,6 +10,7 @@ is replayed after a crash have the same names and bytes, and those already there
 
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import shutil
@@ -93,7 +94,8 @@ class StoreRaw:
             path = raw_pack_path(source, snapshot.snapshot_id, n)
             held.update({u.sha256: PurePosixPath(path).stem for u in part})
             if not await self._files.exists(path):
-                await self._files.write(path, self._pack_bytes(source, snapshot.snapshot_id, part))
+                data = await asyncio.to_thread(self._pack_bytes, source, snapshot.snapshot_id, part)
+                await self._files.write(path, data)
         done = replace(snapshot, units=tuple(replace(u, pack=held[u.sha256]) for u in snapshot.units))
         await self._files.write(
             snapshot_path(source, snapshot.snapshot_id),
