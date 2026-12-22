@@ -6,7 +6,7 @@
 # A group member's recorded position (`site_point:<member>`) and its recorded openings are tie targets too.
 id: plan_placement
 group: dossier
-version: "2"
+version: "3"
 title: Digitised plans placed on the ground, with fit residuals
 inputs:
   - {name: sites, table: registry/sites}
