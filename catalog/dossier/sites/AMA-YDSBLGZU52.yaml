@@ -1,0 +1,7 @@
+# Cannibal Creek tin mine. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Cannibal Creek Tin Mine
+qa:
+  unplaced_share: {hold: 1.0}   # every plan is drawn apart, to scale: nothing on the ground to tie to (see notes)
+notes:
+  - no ground control for the plans; the site has no aerial or relief coverage, no recorded openings with a position, and no drawing marks the site position
+  - Plan MSB 2010 (CR2105) ties to R.B. Mining drawing 40-01 (CR9536) through the main adit portal and the bottom of the Main Underlay Shaft, and 40-02 shares 40-01's mine grid, so one surveyed portal or shaft collar would place them all
