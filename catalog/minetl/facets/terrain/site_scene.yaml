@@ -1,12 +1,12 @@
 # A rough, procedural 3D scene of every site's workings, from recorded data only (no model): a decimated elevation
-# window (`minetl capture-views`) and the recorded openings, outlines and work extents in local metres on it. Every
+# window (`minetl capture-views`; the finest source that covers the site) and the recorded openings, outlines and work extents in local metres on it. Every
 # element names the basis of each value (recorded | rule:<name>); FACETS.md "Procedural first". What has no position is
 # itemised in `unplaced` with its reason. A selective enhancement (digitised plans, document readings, a model) writes
 # `derived/terrain/site_scene_enhanced/site_scene_enhanced.parquet` (site_id, elements, unplaced, rules as JSON in this
 # schema, basis model:<id>); its elements replace the procedural ones of the same id or are added.
 id: site_scene
 group: terrain
-version: "4"
+version: "5"
 title: 3D scene of each site's workings on a decimated elevation window
 inputs:
   - {name: sites, table: registry/sites}
@@ -27,7 +27,9 @@ executors:
       subject: sites
       all_sites: all_sites
       tiles: tiles
-      terrain_source: au_qld_dem_latest
+      terrain_source: [au_qld_dem_latest, xx_copernicus_dem_glo30]   # finest first: the first that covers the window
+      cell: 5.0         # projected units a heightmap pixel; a coarser source is interpolated to it
+      min_cover: 0.9    # the share of a window a source must have to be taken before a coarser one
       namespace: au_qld_minocc   # the key space of `flags` and `orientation` (MINOCC site numbers)
       entries: entries
       features: [openings, workings_points, outlines]

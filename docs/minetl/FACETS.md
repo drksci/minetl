@@ -60,14 +60,18 @@ The one per-site 3D payload: `catalog/minetl/schemas/site_scene.schema.json`. Ou
 `derived/terrain/site_scene/site_scene.parquet`, one row a site: `scene` (the JSON), `heightmap` (a PNG: decimetres
 above `terrain.min_m` in red and green, north-up), and counts.
 
-- **Surface.** `minetl capture-views <source>` fetches decimated elevation tiles on a fixed Web Mercator grid
-  (`options.views` of an `arcgis_image` entry: Queensland's QldDem, 5 m cells, 384-pixel tiles) for every registry
-  site, nearest-neighbour, so no pixel is averaged. `terrain.effective_cell_m` reports the surface's own resolution
-  (QldDem is 0.5 m LiDAR at Irvinebank town and the 30 m SRTM DEM-H at Governor Norman, Great Southern and Lancelot).
+- **Surface.** No site is drawn on a flat plate. `terrain_source` is an ordered list, finest first, and a site takes
+  the first that covers `min_cover` of its window: Queensland's QldDem (`arcgis_image`, 5 m cells, 384-pixel tiles),
+  else Copernicus DEM GLO-30 (`cog_grid`, 30 m cells, 128-pixel tiles, only for sites QldDem does not cover).
+  `minetl capture-views <source>` fetches each entry's `options.views` tiles on a fixed Web Mercator grid,
+  nearest-neighbour, so no pixel is averaged. The window is the same about 610 m whichever source it is: a 30 m
+  source is interpolated linearly to the 5 m heightmap and `terrain.effective_cell_m` says 30. GLO-30 is a surface
+  model (vegetation and buildings are in it). `terrain` names its source, licence and attribution per site.
+  (QldDem is 0.5 m LiDAR at Irvinebank town and the 30 m SRTM DEM-H at Governor Norman, Great Southern and Lancelot.)
 - **Elements.** Every recorded opening and outline in the window (mine openings, underground workings points and
   outlines), at its position on the surface. The rules: `work_extent_depth` and `work_extent_length` (a site's recorded
-  work extent goes to its nearest shaft or adit within 150 m), `into_slope` (an adit with no recorded direction is driven
-  uphill), `workings_alignment` (else the site's recorded alignment of mine workings), `default_*` (short marked stubs
+  work extent goes to its nearest shaft or adit within 150 m), `into_slope` (an adit or decline with no recorded direction
+  is driven from its recorded point toward the rising ground; `level_ground`: northwards where there is none), `workings_alignment` (else the site's recorded alignment of mine workings), `default_*` (short marked stubs
   where nothing is recorded), `surface` (z sampled from the surface).
 - **The lode.** MINOCC's recorded orebody orientation (strike, dip, dip azimuth) as a plane through the site's
   position, its extent the site's work extent (`kind: lode`, `rule:site_point`).

@@ -76,7 +76,9 @@ class HttpClient(Protocol):
     Errors, once its retries are spent: `TransientError` (timeouts, 408/425/429/5xx, resets),
     `RefusedError` (401, 403, 451: after the access ladder of D83 has been climbed, with `alternates` as rung two),
     `UpstreamError` (any other status). `max_bytes` caps a body (413). `post` sends a body once, without the ladder.
-    A caller that can change the request (a pager that halves its page) asks for fewer `retries`.
+    A caller that can change the request (a pager that halves its page) asks for fewer `retries`. `byte_range`
+    (first and last byte, inclusive) asks for part of a file (a Cloud-Optimised GeoTIFF's header or block): the answer
+    is 206; a refusal is raised as it is, the ladder's other rungs serving whole files only.
     """
 
     def get(
@@ -88,6 +90,7 @@ class HttpClient(Protocol):
         retries: int | None = None,
         max_bytes: int | None = None,
         alternates: Sequence[str] = (),
+        byte_range: tuple[int, int] | None = None,
     ) -> HttpResponse: ...
 
     def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> HttpResponse: ...

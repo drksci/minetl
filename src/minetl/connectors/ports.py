@@ -39,6 +39,19 @@ class Page(BaseModel):
     part: str = "rows"  # `rows`, or `geometry` for a window of geometry that completes pages already given
 
 
+class ViewOptions(BaseModel):
+    """Elevation views on a fixed grid of projected square tiles, for every site (`minetl capture-views`); the keys of
+    `options.views` of any raster source that serves them."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    cell: float = 5.0  # projected units a pixel (Web Mercator: about 4.5 m of ground in Queensland)
+    tile_px: int = 384  # pixels a tile side; tiles are keyed by their grid index, so a tile is fetched once
+    window_px: int | None = None  # pixels of this grid a site's window spans; unset: the capture's own window
+    native_m: float | None = None  # ground metres of the source's own samples, when coarser than the scene's cell
+    beyond: str | None = None  # capture only for sites whose window this finer source's held tiles do not cover
+
+
 class ConnectorSpec(BaseModel):
     """What a connector kind is built from: the part of a catalogue entry that says how to read the source."""
 

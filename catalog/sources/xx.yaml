@@ -359,3 +359,29 @@ xx_africageoportal:
   verified: true
   verified_on: 2026-12-21
   note: Hub with continental layers; search it for mining layers by country.
+xx_copernicus_dem_glo30:
+  title: "Copernicus DEM GLO-30 (30 m digital surface model, Cloud-Optimised GeoTIFF tiles on AWS Open Data)"
+  publisher: "European Union and ESA (Copernicus); produced by Airbus Defence and Space GmbH"
+  country: XX
+  role: reference
+  stream: terrain
+  priority: 420
+  kind: cog_grid
+  url: "https://copernicus-dem-30m.s3.amazonaws.com"
+  options:
+    tile: "Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM/Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM.tif"
+    # 30 units of Web Mercator a pixel (about 22 to 29 m of ground in Australia, never finer than the source); a scene's
+    # window is 640 units, so 24 pixels (720) span it with a sample beyond each edge. Only sites the Queensland 5 m
+    # tiles do not cover are captured.
+    views: {cell: 30.0, tile_px: 128, window_px: 24, native_m: 30.0, beyond: au_qld_dem_latest}
+  crs: EPSG:4326
+  cadence: monthly
+  licence: "Copernicus-DEM-GLO-30"
+  licence_url: "https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf"
+  attribution: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+  redistribute: true
+  licence_evidence: "confirmed"
+  licence_statement: "Licence for the use of the Copernicus WorldDEM-30, Articles 4 to 6: free of charge; reproduction, distribution, communication to the public, adaptation and combination are granted; an adapted product carries the notice given in `attribution`. The organisations in charge of the Copernicus programme accept no liability for its use. A digital surface model: it includes buildings and vegetation. Read 2026-12-22."
+  licence_statement_url: "https://docs.sentinel-hub.com/api/latest/static/files/data/dem/resources/license/License-COPDEM-30.pdf"
+  licence_checked: "2026-12-22"
+  licence_conditions: [attribution]

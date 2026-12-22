@@ -379,7 +379,7 @@ def facets(
 
 @app.command("capture-views")
 def capture_views_command(
-    sources: Annotated[list[str], typer.Argument(help="Raster source ids (kind `arcgis_image`, `options.views` set).")],
+    sources: Annotated[list[str], typer.Argument(help="Raster source ids (entries with `options.views` set).")],
     root: Annotated[Path, typer.Option(help="Local root holding registry/; imagery/ goes under it.")] = Path(".minetl"),
     catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
     first: Annotated[list[str] | None, typer.Option(help="Site id whose tiles are fetched first; repeatable.")] = None,
@@ -387,10 +387,11 @@ def capture_views_command(
 ) -> None:
     """Fetch the decimated elevation tiles every site's 3D scene is cut from. Resumable; publishes nothing."""
     from minetl.jobs.views import capture_views
+    from minetl.jobs.wiring import load_fetch_config
     from minetl.publish.stores import LocalObjectStore
     from minetl.services.http import Client
 
-    http = Client()
+    http = Client(config=load_fetch_config(catalog))
     for source_id in sources:
         r = capture_views(
             root=root,

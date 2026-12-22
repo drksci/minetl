@@ -11,6 +11,8 @@ default_interval_s: 1.0
 host_interval_s:
   geoscience.data.qld.gov.au: 3.0
   gsq-prod-ckan-horizon-public.s3.ap-southeast-2.amazonaws.com: 3.0
+  # an AWS Open Data bucket made for range reads: thousands of small block requests, one at a time
+  copernicus-dem-30m.s3.amazonaws.com: 0.05
 # Hosts that must be asked a particular way (D83 rung one done properly). geoscience.data.qld.gov.au serves its API to
 # anyone, but its pages and file downloads answer 403 (AWS load balancer) to networks outside Australia; from an
 # Australian network a plain request with an ordinary browser User-Agent and Accept-Language en-AU gets the file (a 302 to a
