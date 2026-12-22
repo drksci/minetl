@@ -117,6 +117,19 @@ def sheet_index(svg: bytes, fits: Mapping[tuple[str, str], Mapping[str, Any]], s
     return out
 
 
+def imagery_caption(prod: Mapping[str, Any], spec: Mapping[str, Any], title: str | None, window_m: float) -> str:
+    """`<product label> from <source title> (<item> <year>), <n> m square, ...`: the product's label from the template's
+    `labels`, the source's catalogue title, and the brackets only when the capture names an item or a year."""
+    labels = cast("Mapping[str, str]", spec.get("labels") or {})
+    product = str(prod.get("product") or "")
+    when = " ".join(str(v) for v in (prod.get("item_name"), prod.get("epoch_year")) if v not in (None, "", "None"))
+    source = title or str(prod["source_id"])
+    return (
+        f"{labels.get(product, product)} from {source}{f' ({when})' if when else ''}, {int(window_m)} m square, "
+        "north up, centred on the recorded position"
+    )
+
+
 class DossierBuildHandler:
     kind = KIND
 
@@ -130,6 +143,7 @@ class DossierBuildHandler:
         read_root: Callable[[str], pa.Table | None] | None = None,
         read_file: Callable[[str], bytes | None] | None = None,
         licence_of: Callable[[str], tuple[str | None, str | None]] | None = None,
+        title_of: Callable[[str], str | None] | None = None,
         write_root: Callable[[str, bytes], None] | None = None,
         version: str = "1",
     ) -> None:
@@ -150,6 +164,7 @@ class DossierBuildHandler:
         self._read_root: Callable[[str], pa.Table | None] = read_root or no_root
         self._read_file: Callable[[str], bytes | None] = read_file or no_file
         self._licence_of: Callable[[str], tuple[str | None, str | None]] = licence_of or no_licence
+        self._title_of: Callable[[str], str | None] = title_of or (lambda _: None)
         self._write_root = write_root
         self._names: dict[str, dict[str, str]] = {}
         self.version = version
@@ -539,9 +554,7 @@ class DossierBuildHandler:
                     results.append(result)
                     w, h = _size(chip.png)
                     markup = markup_of(notes, lon, lat, w, h, chip.metres_per_px, str(row.get("basis") or "model"))
-                    caption = (f"{prod.get('product')} from {prod['source_id']} ({prod.get('item_name') or ''} "
-                               f"{prod.get('epoch_year') or ''}), {int(chip.window_m)} m square, north up, centred on "
-                               "the recorded position")  # fmt: skip
+                    caption = imagery_caption(prod, spec_i, self._title_of(str(prod["source_id"])), chip.window_m)
                     rows.append({"site_id": row["site_id"], "figure_urn": str(result.urn), "sha256": result.sha256,
                                  "store": result.store, "kind": "imagery", "caption": caption, "document_urn": None,
                                  "file_urn": None, "page": None, "plan_ids": [],

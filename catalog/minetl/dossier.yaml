@@ -12,6 +12,8 @@ sites: [  # owner, 2026-12-22: Vulcan, and the top 25 good walk-in sites within 
   AMA-QEEJ2NGHVO, AMA-WK4JR4EB2O, AMA-YBDVN3Y5KX, AMA-FCULP2CWDL, AMA-3ER5BWHQAW, AMA-UJRRINHSHF, AMA-KJJR3NAMZW,
   AMA-D5ELFT2TNA, AMA-CAKDE5E42W, AMA-7PG6J4XSRC, AMA-DDSQGZF7TE, AMA-DUQHOBUS3Q, AMA-WTHNMVXLMJ, AMA-YDSBLGZU52,
   AMA-Y22WUQNSR3, AMA-5MJQIGUGFW, AMA-S7L6GRDB6F, AMA-HUA5KHDJT2, AMA-LTMOMOOOAM,
+  # owner, 2026-12-22: Pluto Mine near Rockhampton, as a group with every site within 1 km (catalog/dossier/sites)
+  AMA-HI345ZFFHR,
 ]
 # Parked second batch (owner, 2026-12-22: "then we'll do the remainder if that goes well"): the other walk-in sites
 # within 250 km in rank order (Old Bradlaugh folds into New Bradlaugh), then seven beyond (Ravenswood, Charters
@@ -72,7 +74,8 @@ stages:
   - id: figures
     figures:
       documents: [dossier/plan_digitise, dossier/document_digest]
-      imagery: {from: dossier/surface_reading, products: imagery/terrain_products, paths: products, match: point, kinds: [rgb, lrm], window_m: 250}
+      imagery: {from: dossier/surface_reading, products: imagery/terrain_products, paths: products, match: point, kinds: [rgb, lrm], window_m: 250,
+               labels: {rgb: Aerial photograph, lrm: Local relief model}}
       sheets: {from: dossier/workings_synthesis, sources: dossier/document_triage, notice: "Abandoned mine workings are dangerous. Do not enter."}
   - id: assemble
     facets: [dossier/site_dossier]

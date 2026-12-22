@@ -115,6 +115,25 @@ def test_candidates_mark_the_reviewers_documents_and_the_triage_decides_them_by_
     assert not decided[DOC_B]["kept"] and decided[DOC_C]["kept"] and decided[DOC_C]["wanted_files"] == [f"{DOC_C}/f"]
 
 
+def test_a_group_members_links_are_its_leads_candidates_at_group_level() -> None:
+    from minetl.facets.dossier.candidates import document_candidates
+
+    member, other = "AMA-MEMBER0001", "AMA-OTHER00001"
+    links = pa.Table.from_pylist([{"site_id": s, "source_id": "x", "record_kind": "company_report", "record_id": rid, "title": None,
+                                   "url": None, "link_method": "key", "link_level": "site", "confidence": 1.0}
+                                  for s, rid in ((SITE, "CR 1"), (member, "CR 2"), (other, "CR 3"))])  # fmt: skip
+    docs = pa.Table.from_pylist([{"native_id": f"cr00000{i}", "urn": u, "title": f"Report {i}", "is_open": True} for i, u in ((1, DOC_A), (2, DOC_B), (3, DOC_C))])  # fmt: skip
+    files = pa.table({"document_urn": pa.array([], pa.string()), "file_id": pa.array([], pa.string())})
+    o = overrides_table({SITE: {"members": [{"site_id": member, "reason": "one mine, two records"}]}}, [SITE])
+    rows = document_candidates(
+        ctx(links=["links"], documents="documents", files="files", overrides="overrides",
+            key_formats={"company_report": {"pattern": r"^CR\s*0*(\d+)$", "native_id": "cr{0:0>6}"}}),
+        {"sites": pa.table({"site_id": [SITE], "name": ["X"]}), "links": links, "documents": docs, "files": files, "overrides": o},
+    ).to_pylist()  # fmt: skip
+    got = {(r["site_id"], r["document_id"]): r["link_level"] for r in rows}
+    assert got == {(SITE, DOC_A): "site", (SITE, DOC_B): "group"}
+
+
 class Recorder:
     adapter, model = "fake", "m"
 

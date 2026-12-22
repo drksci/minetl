@@ -85,6 +85,16 @@
         }
       }
     },
+    "members": {
+      "type": "array",
+      "description": "Other sites folded into this site's dossier as one group (workings of one mine recorded as several sites): their linked documents become this dossier's candidates, at link level `group`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["site_id", "reason"],
+        "properties": {"site_id": {"type": "string", "pattern": "^AMA-[A-Z0-9]{10}$"}, "reason": {"$ref": "#/$defs/reason"}}
+      }
+    },
     "aliases": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "notes": {"type": "array", "items": {"type": "string", "minLength": 3, "maxLength": 600}},
     "qa": {

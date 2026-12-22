@@ -1,0 +1,10 @@
+# Pluto Mine, east of Rockhampton near Bondoola. Added by the owner on 2026-12-22 as a group: Pluto and every site
+# within 1 km. Schema: catalog/minetl/schemas/site_overrides.schema.json.
+name: Pluto
+members:
+  - site_id: AMA-XKOINCP6OA
+    reason: Summer Tops, 238 m from Pluto (pits 40 x 30 x 3 m); in the owner's 1 km Pluto group
+  - site_id: AMA-7CJM3B76RO
+    reason: unnamed 619374, 282 m from Pluto (main shaft 3 x 2 m, a second shaft); in the owner's 1 km Pluto group
+notes:
+  - a group dossier for Pluto with Summer Tops (AMA-XKOINCP6OA) and unnamed 619374 (AMA-7CJM3B76RO), within 300 m
