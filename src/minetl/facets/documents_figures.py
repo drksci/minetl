@@ -45,6 +45,8 @@ def document_figures(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Tabl
     features = cast("Mapping[str, str]", p["plan_feature"])
     read: dict[str, list[dict[str, Any]]] = {}
     for r in inputs[str(p.get("pages") or "pages")].to_pylist():
+        if int(r["page"]) < 1:  # page_text's record of a file with no pages: nothing to tag
+            continue
         read.setdefault(str(r["sha256"]), []).append(r)
     out: dict[str, list[Any]] = {c: [] for c in COLUMNS}
     for f in inputs[str(p.get("files") or "files")].to_pylist():
