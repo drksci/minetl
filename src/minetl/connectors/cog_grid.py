@@ -40,6 +40,10 @@ class CogGridOptions(BaseModel):
     views: ViewOptions | None = None
 
 
+READ_AHEAD = 4 * 1024 * 1024
+"""Bytes fetched by one ranged GET past the header: about two blocks of a GLO-30 file."""
+
+
 class _Info(NamedTuple):
     wkid: int
     nodata: float | None
@@ -50,11 +54,14 @@ class _Window(NamedTuple):
 
 
 class _RangeFile(io.RawIOBase):
-    """A read-only file over ranged GETs: the header once, then exactly the bytes asked."""
+    """A read-only file over ranged GETs: the header once, then the bytes asked with what follows them. GDAL reads a
+    block in many short reads, one after another; each ranged GET takes over a second, so a read past what is held
+    fetches `READ_AHEAD` bytes and the next reads are served from them."""
 
     def __init__(self, http: HttpClient, url: str, head: bytes, size: int) -> None:
         self._http, self._url, self._head, self._size = http, url, head, size
         self._pos = 0
+        self._at, self._held = 0, b""  # the last range fetched: its offset and bytes
 
     def readable(self) -> bool:
         return True
@@ -76,8 +83,12 @@ class _RangeFile(io.RawIOBase):
             return b""
         if end <= len(self._head):
             data = self._head[start:end]
+        elif self._at <= start and end <= self._at + len(self._held):
+            data = self._held[start - self._at : end - self._at]
         else:
-            data = self._http.get(self._url, byte_range=(start, end - 1)).body
+            last = min(self._size, max(end, start + READ_AHEAD)) - 1
+            self._at, self._held = start, self._http.get(self._url, byte_range=(start, last)).body
+            data = self._held[: end - start]
         self._pos = start + len(data)
         return data
 
