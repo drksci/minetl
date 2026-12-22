@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
 
-from huggingface_hub import CommitOperationAdd, CommitOperationDelete
+from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
 from huggingface_hub.errors import (
     EntryNotFoundError,
     HfHubHTTPError,
@@ -34,6 +34,11 @@ def _lfs_sha(lfs: Any) -> str | None:
     return value if isinstance(value, str) else None
 
 
+def client(token: str | None) -> Any:
+    """An API client that uses this token and no other: without one it is anonymous, whatever this machine holds."""
+    return HfApi(token=token or False)
+
+
 class HfRepo:
     """`api` is a `huggingface_hub.HfApi` or a test double with the same methods; no network is opened here."""
 
@@ -54,6 +59,9 @@ class HfRepo:
     def ensure(self, *, private: bool = False) -> None:
         """Create the repository if it is absent; leaves an existing one as it is."""
         self._api.create_repo(self.repo_id, repo_type="dataset", private=private, exist_ok=True)
+
+    def exists(self) -> bool:
+        return bool(self._api.repo_exists(self.repo_id, repo_type="dataset"))
 
     def head(self, revision: str = MAIN) -> str | None:
         """The commit a branch points at, or None when the branch does not exist."""
@@ -86,16 +94,20 @@ class HfRepo:
             if hasattr(f, "blob_id")
         }
 
+    def fetch(self, path: str, revision: str, folder: Path) -> Path:
+        """Download a file into `folder`, without holding it in memory."""
+        got = self._api.hf_hub_download(
+            self.repo_id, path, repo_type="dataset", revision=revision, local_dir=str(folder)
+        )
+        return Path(got)
+
     def read(self, path: str, revision: str) -> bytes | None:
         """A file's bytes at a revision, or None when it is not there."""
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                got = self._api.hf_hub_download(
-                    self.repo_id, path, repo_type="dataset", revision=revision, local_dir=tmp
-                )
+                return self.fetch(path, revision, Path(tmp)).read_bytes()
             except (EntryNotFoundError, RevisionNotFoundError):
                 return None
-            return Path(got).read_bytes()
 
     # -- writes -------------------------------------------------------------------------------------
 
@@ -105,7 +117,7 @@ class HfRepo:
     def commit(
         self,
         *,
-        add: Mapping[str, bytes],
+        add: Mapping[str, bytes | Path],  # a path is streamed from disk
         delete: Sequence[str],
         message: str,
         parent: str,
