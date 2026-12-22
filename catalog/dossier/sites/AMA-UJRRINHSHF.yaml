@@ -1,0 +1,7 @@
+# Sardine. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Sardine
+qa:
+  unplaced_share: {hold: 1.0}   # every plan is drawn apart, to scale: nothing on the ground to tie to (see notes)
+notes:
+  - no ground control for the plans; the site has no aerial or relief coverage and no recorded openings with a position
+  - CR128 Plates 2 and 3 (1952) tie to the CR1864 Figure 8 mine grid (1965) through the No. 4 Level Adit portal and the main shaft, so one surveyed portal or collar would place them; the 1952 plates have no bar scale and their pixel scale is derived from Figure 8
