@@ -26,7 +26,8 @@ minetl. Its predecessor AMA (Abandoned Mines Atlas) was removed; its last state 
    request. It fails if the branch is behind origin/main, prints the files the branch changes (only the ones its work
    names) and, for each, the commits main gained on it since the branch was cut: check the branch still holds those
    changes. A squash merge of a stale tree puts back old versions of other people's files (#155 reverted #154).
-10. **Cloudflare only through wrangler on the owner's laptop, account drksci.** Every Cloudflare change (deploy,
-   purge, route, setting) runs `wrangler` on that machine after `wrangler whoami` shows the account drksci
-   (c6e610a42f1f261bb8e487c8ff6036e4); never the claude.ai Cloudflare connector or the ghostech tenancy. If Node's
-   fetch times out to api.cloudflare.com, set `NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2000`.
+10. **Cloudflare only through wrangler on the iMac, account drksci.** Every Cloudflare change (deploy,
+   purge, route, setting) runs `wrangler` on `home-imac-01` over `ssh -o BatchMode=yes`, after `wrangler whoami`
+   there shows the account drksci (c6e610a42f1f261bb8e487c8ff6036e4); build and deploy from a clean origin/main
+   checkout on the iMac. Never the claude.ai Cloudflare connector or the ghostech tenancy. If Node's fetch times
+   out to api.cloudflare.com, set `NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2000`.
