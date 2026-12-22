@@ -201,7 +201,8 @@ def test_the_dossier_document_names_a_working_and_its_sheet_once() -> None:
              "openings")  # fmt: skip
     tables = {k: empty for k in names}
     tables["workings"] = pa.table({"site_id": [LEAD], "item_id": ["site"], "basis": ["model:claude-test"],
-                                   "payload": [json.dumps({"elements": [element]})], "review_state": ["proposed"]})  # fmt: skip
+                                   "payload": [json.dumps({"elements": [element]})],
+                                   "review_state": ["proposed"]})  # fmt: skip
     tables["figures"] = pa.table({"site_id": [LEAD], "figure_urn": ["f"], "sha256": ["0"], "kind": ["plan_sheets"],
                                   "destination": ["public"], "store": ["blobs:x.svg"], "caption": ["c"],
                                   "licence": ["l"], "attribution": ["a"], "sheets": [sheets]})  # fmt: skip
