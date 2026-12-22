@@ -17,7 +17,7 @@ import asyncio
 import os
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
@@ -101,7 +101,7 @@ def _table_sources(catalog: Path) -> list[str]:
     out: list[str] = []
     for path in sorted((catalog / "sources").glob("*.yaml")):
         try:
-            data = yaml.safe_load(path.read_text()) or {}
+            data: Any = yaml.safe_load(path.read_text()) or {}
         except yaml.YAMLError:  # one country's file being wrong does not stop the others
             typer.echo(f"{path.name}: not valid YAML; its sources are left out", err=True)
             continue

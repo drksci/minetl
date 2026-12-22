@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from typing import cast
 
 import pyarrow as pa
 
@@ -27,4 +28,7 @@ def decode_tables(decoded: Mapping[str, pa.Table]) -> dict[str, pa.Table]:
             raise ValueError(f"two tables of the source are both the resource {resource!r}")
         out[resource] = table.replace_schema_metadata(meta)
     every = ",".join(sorted(out)).encode()
-    return {r: t.replace_schema_metadata({**t.schema.metadata, TABLES_KEY: every}) for r, t in out.items()}
+    return {
+        r: t.replace_schema_metadata({**cast("dict[bytes, bytes]", t.schema.metadata), TABLES_KEY: every})
+        for r, t in out.items()
+    }

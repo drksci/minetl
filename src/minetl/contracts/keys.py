@@ -12,7 +12,7 @@ import json
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime
-from typing import Any
+from typing import Any, cast
 
 from minetl.contracts.errors import ContractError
 from minetl.contracts.names import check_name, check_sha256, check_source_id
@@ -64,19 +64,21 @@ def _write(value: Any, out: list[str]) -> None:
         out.append(json.dumps(value, ensure_ascii=False))
     elif isinstance(value, Mapping):
         out.append("{")
-        keys = list(value)
+        mapping = cast("Mapping[object, Any]", value)
+        keys = list(mapping)
         if not all(isinstance(k, str) for k in keys):
             raise ContractError("canonical JSON object keys are strings")
-        for i, k in enumerate(sorted(keys, key=lambda s: s.encode("utf-16-be"))):  # RFC 8785: UTF-16 code units
+        ordered = sorted(cast("list[str]", keys), key=lambda s: s.encode("utf-16-be"))  # RFC 8785: UTF-16 code units
+        for i, k in enumerate(ordered):
             if i:
                 out.append(",")
             out.append(json.dumps(k, ensure_ascii=False))
             out.append(":")
-            _write(value[k], out)
+            _write(mapping[k], out)
         out.append("}")
     elif isinstance(value, (list, tuple)):
         out.append("[")
-        for i, v in enumerate(value):
+        for i, v in enumerate(cast("Sequence[Any]", value)):
             if i:
                 out.append(",")
             _write(v, out)
@@ -114,7 +116,7 @@ def plain(value: Any) -> Any:
     if isinstance(value, (datetime, date)):
         return value.isoformat()
     if isinstance(value, (bytes, bytearray, memoryview)):
-        return bytes(value).hex()
+        return bytes(cast("bytes | bytearray | memoryview[int]", value)).hex()
     if isinstance(value, int) and not isinstance(value, bool) and abs(value) > 2**53:
         return str(value)
     if isinstance(value, Mapping):

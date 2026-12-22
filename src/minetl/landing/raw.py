@@ -16,6 +16,7 @@ import shutil
 import tempfile
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
+from typing import cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -143,14 +144,15 @@ class StoreRaw:
             file = pq.ParquetFile(local or io.BytesIO(await self._files.read(path)))
             group_of: dict[str, int] = {}
             for g in range(file.num_row_groups):
-                for digest in file.read_row_group(g, columns=["sha256"])["sha256"].to_pylist():
+                for digest in cast("list[str]", file.read_row_group(g, columns=["sha256"])["sha256"].to_pylist()):
                     group_of[digest] = g
             self._open = _OpenPack(path, file, group_of)
         opened = self._open
         group = opened.group_of[sha256]
         if opened.group != group:
             table = opened.file.read_row_group(group, columns=["sha256", "body"])
-            opened.bodies = dict(zip(table["sha256"].to_pylist(), table["body"].to_pylist(), strict=True))
+            digests = cast("list[str]", table["sha256"].to_pylist())
+            opened.bodies = dict(zip(digests, cast("list[bytes]", table["body"].to_pylist()), strict=True))
             opened.group = group
         return opened.bodies[sha256]
 
