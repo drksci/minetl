@@ -13,7 +13,7 @@ MAX_CONFIGS = 20  # the viewer shows a few tables; a list of hundreds would help
 
 INTRO = """\
 Open government data about mines and mining, kept as each publisher serves it, with the tables decoded from it in
-the publisher's own columns. It is collected by [minetl](https://github.com/drksci/minetl). Nothing here is
+the publisher's own columns. It is collected by minetl. Nothing here is
 harmonised or corrected. Each source has its own licence, listed below; keep the publisher's attribution when you
 reuse its data.
 

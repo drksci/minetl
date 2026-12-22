@@ -52,6 +52,8 @@ def hold_reason(info: SourceInfo | None) -> str | None:
         return "redistribution is not confirmed"
     if not info.licence:
         return "no licence is named"
+    if info.licence_evidence != "confirmed":
+        return "the licence is not confirmed from the publisher's own statement"
     if _UNNAMED.search(info.licence):
         return f"no single named licence ({info.licence})"
     return None

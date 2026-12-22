@@ -42,6 +42,7 @@ CATALOGUE = f"""
   attribution: (c) A Survey
   note: PRIVATE NOTE
   redistribute: true
+  licence_evidence: confirmed
 {CLOSED}:
   title: Closed mines
   publisher: B Survey
@@ -220,7 +221,10 @@ def test_without_a_clear_licence_only_the_record_is_published_and_nothing_is_cle
     text = world.remote()["README.md"].decode()
     assert "record only" in text and "https://example.org/closed" in text
     for licence in (None, "unknown", "Per item", "CC-BY-4.0 (per dataset)", "terms, to confirm"):
-        assert pub.hold_reason(types.SimpleNamespace(redistribute=True, licence=licence))  # type: ignore[arg-type]
+        info = types.SimpleNamespace(redistribute=True, licence=licence, licence_evidence="confirmed")
+        assert pub.hold_reason(info)  # type: ignore[arg-type]
+    inferred = types.SimpleNamespace(redistribute=True, licence="CC-BY-4.0", licence_evidence="inferred")
+    assert pub.hold_reason(inferred)  # type: ignore[arg-type]
     assert pub.hold_reason(None)
 
 
