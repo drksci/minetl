@@ -28,6 +28,7 @@ import time
 from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import Any, Protocol, cast
 
@@ -38,9 +39,12 @@ import yaml
 from minetl.core.errors import MinetlError
 from minetl.core.files import write_atomic
 from minetl.core.ids import Kind, Urn, from_urn, to_urn
+from minetl.core.status import Destination
 from minetl.facets.dossier.qa import worst
 from minetl.facets.runner import Scope, output_file
 from minetl.facets.spec import load_facets
+from minetl.publish.blobs import Blob
+from minetl.publish.layout import result_table_file
 from minetl.requests.engine import RequestEngine
 from minetl.requests.model import Request, RequestSpec, State
 from minetl.services.claude import SESSION_MODEL, conform, response_line
@@ -49,6 +53,7 @@ from minetl.sources.study import load_study_area
 KIND = "dossier.build"
 RUN_DIR = "dossier"  # under the root: the runner's lock and its state
 QA_FACET = "dossier/qa"
+PRINTS_TABLE = "urn:minetl:table:derived/dossier/dossier-prints"  # publish.yaml `results`
 ITEM_FILES = ("system.txt", "input.json", "schema.json", "pictures.txt", "meta.json")
 
 
@@ -589,7 +594,6 @@ class HubPusher:
     def push(self, request: Urn, sites: Sequence[str]) -> dict[str, Any]:
         from minetl.publish.blobs import HfBlobs
         from minetl.publish.config import load_config
-        from minetl.publish.layout import result_table_file
         from minetl.publish.results import push_result
 
         config = load_config(self.catalog / "minetl" / "publish.yaml")
@@ -631,9 +635,10 @@ def push_figures(
     log: Callable[[str], None] = lambda _: None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> tuple[int, list[str]]:
-    """Push the public dossier figures and plan sheets (of `sites`, or all) to the blob store, adding only what it
-    lacks; return how many it named and those that do not answer 200 through the data service (none when all do)."""
-    from minetl.publish.blobs import Blob, HfBlobs, push, verify
+    """Push the public dossier figures, plan sheets and posters (of `sites`, or all) to the blob store, adding only
+    what it lacks; return how many it named and those that do not answer 200 through the data service (none when all
+    do)."""
+    from minetl.publish.blobs import HfBlobs, push, verify
     from minetl.publish.config import load_config
     from minetl.requests.handlers.dossier_build import FIGURE_INDEX
 
@@ -658,7 +663,8 @@ def push_figures(
         for name in ("thumb", "display"):  # the thumbnail and display WebPs beside a figure
             if r.get(f"{name}_sha256") and r.get(f"{name}_store"):
                 blobs.append(stored(r[f"{name}_store"], r[f"{name}_sha256"], "webp"))
-    result = push(HfBlobs(os.environ.get("HF_TOKEN")), config.blobs, blobs, f"blobs: {len(blobs)} dossier figures")
+    blobs += print_blobs(root, sites)
+    result = push(HfBlobs(os.environ.get("HF_TOKEN")), config.blobs, blobs, f"blobs: {len(blobs)} dossier files")
     log(f"{config.blobs}: wanted={result.wanted} added={result.added}")
 
     def head(url: str) -> int:
@@ -681,6 +687,31 @@ def push_figures(
             sleep(15)
     log(f"verified {len(blobs) - len(bad)} of {len(blobs)} through {verify_base}")
     return len(blobs), bad
+
+
+def print_blobs(root: Path, sites: Sequence[str] | None) -> list[Blob]:
+    """The files the posters' rows name (vector, and each variant's SVG, print and preview), of `sites` or all, from
+    the artifact store they were put in (docs/minetl/PRINTS.md "Storage"). Only public artifacts are pushed."""
+    from minetl.jobs.wiring import local_buckets
+    from minetl.publish.artifacts import ArtifactStore
+
+    table = root / result_table_file(Urn.parse(PRINTS_TABLE))
+    if not table.exists():
+        return []
+    artifacts = ArtifactStore(local_buckets(root))
+    wanted = {
+        str(r[column])
+        for r in pq.read_table(table).to_pylist()  # pyright: ignore[reportUnknownMemberType]
+        if sites is None or r["site_id"] in sites
+        for column in ("vector_sha256", "svg_sha256", "print_sha256", "preview_sha256")
+    }
+    blobs: list[Blob] = []
+    for sha in sorted(wanted):
+        pointer = artifacts.pointer(sha)
+        if pointer is None or pointer.destination is not Destination.PUBLIC:
+            raise MinetlError(f"a poster names {sha}, which is not a public artifact under {root}")
+        blobs.append(Blob(sha, pointer.ext, partial((root / "blobs" / pointer.bucket / pointer.path).read_bytes)))
+    return blobs
 
 
 def open_workflow(root: Path, catalog: Path, *, push: bool = True, verify_base: str = "",

@@ -19,10 +19,10 @@ blobs: drksci/minetl-documents
 # (publish/results.py). Kept in the blob store under results/ (publish/layout.py), never in the private ops bucket.
 results:
   store: blobs
-  tables: [derived/terrain/site-scene-enhanced, derived/dossier/site-dossier]
+  tables: [derived/terrain/site-scene-enhanced, derived/dossier/site-dossier, derived/dossier/dossier-prints]
   # Of those, the ones published in the edition as materialised (no planned facet writes them): one dataset each in
   # `derived`, left out while no request has output.
-  publish: [derived/dossier/site-dossier]
+  publish: [derived/dossier/site-dossier, derived/dossier/dossier-prints]
 # Private operational bucket (state, lease, caches, run records, staged inputs). Not a dataset.
 ops_bucket: drksci/minetl-ops
 # The scheduled Job that publishes editions (built in S1.5).

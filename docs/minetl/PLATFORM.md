@@ -270,7 +270,8 @@ came from how many requests. Request outputs reach an edition's tables through a
 also listed in `results.publish`, as themselves: the Job publishes the merged file as `urn:minetl:table:<table>` in
 `drksci/minetl-derived`, resting on every published source, and publishes nothing for it while no request has output.
 Today that is `derived/dossier/site-dossier` (`facets/dossier/site-dossier/`, one row a site: `site_id`, `schema`
-`minetl.site_dossier/1`, `sections`, `document` as JSON text, and the runner's stamps), which the atlas reads.
+`minetl.site_dossier/1`, `sections`, `document` as JSON text, and the runner's stamps), which the atlas reads, and
+`derived/dossier/dossier-prints` (the posters' rows, docs/minetl/PRINTS.md).
 
 ### 3.9 Usage ledger and tracing
 

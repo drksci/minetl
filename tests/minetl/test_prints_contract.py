@@ -39,5 +39,8 @@ def test_a_prints_row_validates() -> None:
            "order": 0, "poster_score": 0.8, "prescore": 0.7, "svg_sha256": h, "print_sha256": h, "print_w": 3600,
            "print_h": 3300, "preview_sha256": h, "preview_w": 1200, "preview_h": 1100, "title": "Great Southern Tin Mine",
            "plan": "Longitudinal projection", "date": "August 1966", "credit": "Source: CR 19584, Geological Survey of Queensland",
-           "licence": "CC-BY-4.0", "style_version": "1", "renderer_version": "1", "tuning_basis": "rule:defaults"}
+           "licence": "CC-BY-4.0", "style_version": "1", "renderer_version": "1", "tuning_basis": "rule:defaults",
+           "print_size": "A2", "print_dpi": 300, "orientation": "landscape",
+           "heat": None,
+           "palette": '{"paper": "#FFFFFF", "line": "#000000", "line2": "#000000", "accent": "#000000", "text": "#000000"}'}
     jsonschema.validate(row, schema)

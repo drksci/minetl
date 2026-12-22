@@ -40,7 +40,8 @@ version). The same key is the same blob: nothing is vectorised, paid for or rend
 
 Blobs go to `drksci/minetl-documents` at `publish/layout.py::blob_path(sha256, ext)`
 (`blobs/<2 hex>/<sha256>.<ext>`) and are served at `/dossier/minetl/data/v1/blobs/<sha256>.<ext>`:
-`svg` (`image/svg+xml`), `png` (the print, `image/png`, 3600 px wide, sizes in `print_w`, `print_h`),
+`svg` (`image/svg+xml`), `png` (the print, `image/png`, 300 dpi at
+`print_size`, the largest ISO size offered: A2 is 7016 x 4961 px landscape; pixel sizes in `print_w`, `print_h`),
 `webp` (the preview, `image/webp`, 1200 px wide, sizes in `preview_w`, `preview_h`). The cleaned layered vector of a sheet is a blob
 too (`vector_sha256`, `svg`).
 
@@ -57,6 +58,8 @@ Key `[site_id, sheet_id, variant]`. Published through the normal path like the o
 | `vector_sha256` | string | the cleaned layered SVG (layers `grid`, `fine`, `heavy`, `lettering`) |
 | `variant` | string | variant key: `original`, `cyanotype`, `sepia-survey`, or a style id of the recipe |
 | `label` | string | display name of the variant |
+| `heat` | int | how far the style departs from the drawing as the recipe counts it; null where it does not apply |
+| `palette` | string | the colours used, as JSON text `{paper, line, line2, accent, text}` (`#RRGGBB`), so a result can be reproduced |
 | `variant_kind` | string | `colour` or `style` |
 | `order` | int | display order within the sheet (0 first) |
 | `poster_score` | float | 0..1, the digitise tag's score where present, else the pre-score |
@@ -64,6 +67,9 @@ Key `[site_id, sheet_id, variant]`. Published through the normal path like the o
 | `svg_sha256` | string | the variant as SVG |
 | `print_sha256`, `print_w`, `print_h` | string, int, int | the print PNG and its pixel size |
 | `preview_sha256`, `preview_w`, `preview_h` | string, int, int | the web preview (WebP) and its pixel size |
+| `print_size` | string | the largest ISO size offered, e.g. `A2` |
+| `print_dpi` | int | the resolution of the print PNG at that size: 300 |
+| `orientation` | string | `landscape` or `portrait` |
 | `title` | string | the mine name as set in the title block |
 | `plan` | string | the plan type and name (e.g. "Longitudinal projection to section 00N, looking north") |
 | `date` | string | the plan's date as drawn, or null |
@@ -86,16 +92,20 @@ type and skip types they do not know (site_dossier.schema.json). Shape (`catalog
    "plan": "Longitudinal projection to section 00N, looking north", "date": "August 1966",
    "credit": "Source: CR 19584, Great Southern Tin Mine Report, Geological Survey of Queensland · CC BY 4.0",
    "licence": "CC-BY-4.0", "poster_score": 0.86, "style_version": "1",
+   "print_size": "A2", "print_dpi": 300, "orientation": "landscape",
    "variants": [
-     {"key": "original", "label": "Original", "kind": "colour", "order": 0,
-      "preview": {"sha256": "…", "path": "blobs/ab/….webp", "media_type": "image/webp", "w": 1200, "h": 1105},
-      "print":   {"sha256": "…", "path": "blobs/cd/….png",  "media_type": "image/png",  "w": 3600, "h": 3315},
+     {"key": "original", "label": "Original", "kind": "colour", "order": 0, "heat": null,
+      "palette": {"paper": "#F4EFE2", "line": "#1E1B16", "line2": "#5A5348", "accent": "#8C2F1B", "text": "#1E1B16"},
+      "preview": {"sha256": "…", "path": "blobs/ab/….webp", "media_type": "image/webp", "w": 1200, "h": 849},
+      "print":   {"sha256": "…", "path": "blobs/cd/….png",  "media_type": "image/png",  "w": 7016, "h": 4961},
       "svg":     {"sha256": "…", "path": "blobs/ef/….svg",  "media_type": "image/svg+xml"}}
    ]}
  ]}
 ```
 
-Items are ordered by `poster_score`, highest first; variants by `order`. A blob's URL is
+Items are ordered by `poster_score`, highest first; variants by `order`. A variant's `palette` is the row's JSON text
+as an object. The six style keys are `swiss-international`, `bauhaus-weimar`, `constructivism-russian`,
+`art-deco-jazz-age`, `london-underground-beck-1933` and `memphis-sottsass-1981`. A blob's URL is
 `/dossier/minetl/data/v1/blobs/<sha256>.<ext of path>`. The fixture
 `tests/fixtures/minetl/prints/posters_section.json` is a realistic example (two sheets, nine variants each)
 and is validated against the schema by `tests/minetl/test_prints_contract.py`.

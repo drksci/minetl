@@ -62,6 +62,7 @@ FIGURE_SCHEMA = pa.schema(
         ("document_urn", pa.string()),
         ("file_urn", pa.string()),
         ("page", pa.int64()),
+        ("crop", pa.list_(pa.float64())),  # the figure on its page, as fractions; none: the whole page
         ("plan_ids", pa.list_(pa.string())),
         ("sheets", pa.string()),  # plan sheets only: each sheet's id, title, drawing frame, plans and fit (JSON)
         ("markup", pa.string()),  # imagery only: the ground marks as data (JSON, `markup_of`), never drawn in the image
@@ -487,7 +488,7 @@ class DossierBuildHandler:
             rows.append({"site_id": site_id, "figure_urn": str(result.urn), "sha256": result.sha256,
                          "store": result.store, "kind": str(fig.get("kind") or "figure"),
                          "caption": str(fig.get("title") or ""),
-                         "document_urn": str(f["document_urn"]), "file_urn": file_urn, "page": page,
+                         "document_urn": str(f["document_urn"]), "file_urn": file_urn, "page": page, "crop": fig.get("crop"),
                          "plan_ids": fig["plan_ids"], "scale": fig.get("scale"), "source_id": source_id,
                          "licence": licence, "attribution": attribution, "width": w, "height": h,
                          "destination": dest, **sizes})  # fmt: skip
