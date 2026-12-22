@@ -1,17 +1,19 @@
 """Every existing `Connector` as an `Adapter`, unchanged.
 
 The connector is sync and fetches while it lists, so `units` runs it in a thread and hands pages over a bounded
-queue: at most two page bodies wait in memory. A unit is one page as served; its id is the page's place in the
+queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as served; its id is the page's
+place in the
 connector's stable order (`<part>-<index>`), which is all a connector says about a page.
 
-A connector may need more than its pages to decode them (ArcGIS reads the layer's metadata for the column types). Every
-other request it makes while listing is kept as a unit of part `aux`, named by its request, so `parse` runs the same
-connector against the stored bytes with no network.
+A connector may need more than its pages to decode them (ArcGIS reads the layer's metadata for the column types).
+Each such request is kept as a unit of part `aux`, named by its request, so `parse` runs the same connector against
+the stored bytes with no network.
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import threading
 from collections.abc import AsyncIterator, Callable, Iterable, Mapping
 from typing import Any
@@ -24,7 +26,7 @@ from minetl.contracts import resource_name, unit_id
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.ports import FetchUnit, UnitRecord, Watermark
-from minetl.landing.transport import Recording, Replay
+from minetl.landing.transport import Limits, Needed, Recording, Replay
 
 EXTENSIONS = {
     "application/json": "json",
@@ -54,22 +56,32 @@ class ConnectorAdapter:
         build: Callable[[HttpClient], Connector],
         http: HttpClient,
         params: Mapping[str, Any] | None = None,
+        limits: Limits | None = None,
     ) -> None:
         self.source = source
         self.params: Mapping[str, Any] = dict(params or {})
         self._build = build
-        self._http = http
+        self._limits = limits or Limits()
+        self._recording = Recording(http)
+        self._live: Connector | None = None
+
+    def _connector(self) -> Connector:
+        """The one live connector of this adapter: what `probe` read is not asked for again by `units`."""
+        if self._live is None:
+            self._live = self._build(self._recording)
+        return self._live
 
     async def probe(self) -> Watermark:
-        p = await asyncio.to_thread(lambda: self._build(self._http).probe())
+        p = await asyncio.to_thread(lambda: self._connector().probe())
         return Watermark(p.fingerprint, p.strong, p.modified_at.isoformat() if p.modified_at else None)
 
     async def units(self) -> AsyncIterator[FetchUnit]:
         loop = asyncio.get_running_loop()
-        queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=2)
+        queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=self._limits.buffer_units)
         stop = threading.Event()
-        recording = Recording(self._http)
-        connector = self._build(recording)
+        recording = self._recording
+        needed = Needed(recording)
+        connector = self._connector()
 
         def hand(item: Any) -> None:
             if not stop.is_set():
@@ -82,10 +94,11 @@ class ConnectorAdapter:
                         return
                     recording.forget(page.body)
                     hand(page)
-                try:  # decoding nothing makes the connector ask for whatever it reads to decode (layer metadata)
-                    connector.decode([])
-                except Exception:  # a connector that cannot decode nothing has no such request; the contract
-                    pass  # test (parse with no network) fails for one that needs more than this stores
+                # A trial decode of nothing shows what the connector reads to decode (layer metadata). A connector
+                # that cannot decode nothing reads nothing more; the contract test (parse with no network) fails
+                # for one that needs more than this keeps.
+                with contextlib.suppress(Exception):
+                    self._build(needed).decode([])
                 hand(_DONE)
             except BaseException as exc:  # the consumer raises it: a failure in the thread is never lost
                 hand(exc)
@@ -109,7 +122,7 @@ class ConnectorAdapter:
                     index=page.index,
                     body=page.body,
                 )
-            for key in sorted(recording.bodies):
+            for key in sorted(needed.keys & set(recording.bodies)):
                 yield FetchUnit(
                     unit_id=unit_id(self.source, AUX, "request", key),
                     resource=AUX,
@@ -136,7 +149,9 @@ class ConnectorAdapter:
             if unit.part == AUX:
                 aux[unit.table] = body
             else:
-                pages.append(Page(index=unit.index, body=body, media_type=unit.media_type, table=unit.table, part=unit.part))
+                pages.append(
+                    Page(index=unit.index, body=body, media_type=unit.media_type, table=unit.table, part=unit.part)
+                )
         return self._build(Replay(aux)).decode(pages)
 
 

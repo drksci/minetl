@@ -1,6 +1,6 @@
 # ADR 0001: Fetching happens outside CocoIndex; the engine starts at stored bytes
 
-**Status:** proposed, 2026-12-23. **Decision number:** assigned by the lead at merge.
+**Status:** accepted, 2026-12-23 (D173).
 
 **Context.** The baseline made CocoIndex watch publishers. CocoIndex v1 has no retry API, no per-host
 rate limit, and deletes the target states of components that are no longer mounted, which is wrong for an

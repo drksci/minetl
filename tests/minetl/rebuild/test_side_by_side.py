@@ -52,7 +52,10 @@ def test_the_new_path_gives_the_rows_of_the_frozen_edition(tmp_path: Path) -> No
         for source in chosen:
             new = pq.read_table(out / "store" / facet_path("statement", 1, source, 0))
             was = pq.read_table(old / "harmonised" / source / "statements.parquet")
-            problems += [f"statement {source}: {d}" for d in differences(new, was, STATEMENT.output("statement"), key=["statement_id"])]
+            problems += [
+                f"statement {source}: {d}"
+                for d in differences(new, was, STATEMENT.output("statement"), key=["statement_id"])
+            ]
         if chosen == every:
             for facet, file, key in (
                 ("site", "registry/sites.parquet", ["site_id"]),
@@ -61,7 +64,9 @@ def test_the_new_path_gives_the_rows_of_the_frozen_edition(tmp_path: Path) -> No
                 ("site_alias", "ids/aliases.parquet", ["alias_id"]),
             ):
                 new = pq.read_table(out / "store" / facet_path(facet, 1, "all", 0))
-                problems += [f"{facet}: {d}" for d in differences(new, pq.read_table(old / file), SITE.output(facet), key=key)]
+                problems += [
+                    f"{facet}: {d}" for d in differences(new, pq.read_table(old / file), SITE.output(facet), key=key)
+                ]
         second = await run(store, StoreRaw(store), out / "work", CATALOG, chosen, log=print)
         if second.calls or second.written:
             problems.append(f"a second run was not a no-op: calls={second.calls} written={second.written}")

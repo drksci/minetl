@@ -32,7 +32,8 @@ def mapping_tables(
     tables: Mapping[str, pa.Table], entry: SourceEntry, mapping: Mapping[str, Any]
 ) -> dict[str, pa.Table]:
     """Each table by the mapping table it holds: the Access table it was exported from, its own name when the
-    mapping has a table of that name, else the layer the entry's URL names (the rule of `jobs.harmonise.table_names`)."""
+    mapping has a table of that name, else the layer the entry's URL names (the rule of `jobs.harmonise.table_names`).
+    """
     declared = cast("dict[str, Any]", mapping.get("tables") or {})
     out: dict[str, pa.Table] = {}
     for resource, table in tables.items():

@@ -21,8 +21,9 @@ import pyarrow as pa
 from cocoindex.connectors import localfs
 
 from minetl.contracts import staging_path, table_staging_path
+from minetl.contracts.sizes import ROW_GROUP_ROWS
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.stamp import stamp
+from minetl.engine.stamp import stamp, table_hash
 from minetl.producers.spec import Output, ProducerSpec
 
 META_PRODUCER = "minetl.producer"
@@ -31,7 +32,7 @@ META_INPUT = "minetl.input_hash"
 META_CONTENT = "minetl.content_hash"
 META_OUTPUT_VERSION = "minetl.version"
 META_KIND = "minetl.kind"
-ROW_GROUP = 100_000
+ROW_GROUP = ROW_GROUP_ROWS
 
 
 @dataclass(frozen=True)
@@ -116,7 +117,7 @@ def _produce(step: Step, inputs: Any) -> dict[str, bytes]:
     for output in step.writes:
         table = tables[output.name]
         if output.kind == "table":
-            content = step.input_hash  # decoding is a function of the stored bytes, which the input hash names
+            content = table_hash(table)
         else:
             table, content = stamp(
                 table,

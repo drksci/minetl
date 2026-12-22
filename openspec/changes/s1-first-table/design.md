@@ -163,3 +163,40 @@ two share, by id. Any difference fails; an intended difference is listed in the 
   wrapper, stop and report, per AGENTS.md rule 5.
 - **`uv sync` on the iMac's disk is slow.** It is machine time, not agent time; run it through `~/bin/imac-build`.
 - **Six new packages.** Fewer would blur the boundaries that make the exit plan cheap. The decision is the lead's.
+
+## As built (2026-12-23)
+
+What S1 delivered differs from the text above in these ways. Where they differ, this section is the spec.
+
+- **The table the app reads is the registry, so S1 compares that.** Today's per-source output is `statements`; `site`
+  is the cross-source registry. The producers are `statement` (the existing `sources.harmonise`, unchanged, one
+  partition per source) and `site` (the existing `registry.sites.build_registry`, unchanged, partition `all`, writing
+  `site`, `site_member`, `site_conflict`, `site_alias`). There is no `map_site`.
+- **The previous edition is the registry's memory, not a trigger.** `site` reads the published `site` and `site_alias`
+  rows to keep ids stable; their content hashes are recorded in the output's metadata (`minetl.previous`) and are not
+  in the input hash, so an unchanged run calls nothing.
+- **Three stages, each reading only published files:** `tables` (`decode`), `base` (`statement`), `derived` (`site`).
+  Each is an `Engine` with its own staging folder and CocoIndex state. A stage's input hashes come from the published
+  files' `minetl.content_hash` metadata.
+- **A table's content hash is of its values, not its bytes** (`engine/stamp.table_hash`), and a partition whose
+  content is already published is not written again. A publisher that stamps every response therefore causes one
+  decode and no further work, and the first fetch time stands (found by the WFS worker on a live GeoServer).
+- **`id` is the one name for a facet's own identity**; a single id column is renamed in place, and `unstamp` restores
+  the producer's names for a producer that reads a facet.
+- **Every existing connector is an adapter through one wrapper** (`landing/connector.ConnectorAdapter`). A unit is a
+  page as served, named `<source>/<resource>/page:<part>-<index>`; requests a decode reads beyond its pages (ArcGIS
+  layer metadata) are kept as `aux` units and replayed, so `parse` never uses the network. Key-range units arrive with
+  native adapters; the contract already tests that growth changes at most the last two units.
+- **`check`, `Backoff`, `Limits`, error classes and the run row's shape** are in the adapter seam (`landing/check.py`,
+  `landing/transport.py`, `contracts/records.py`). Retry, backoff and the pause per host stay with the existing HTTP
+  client; `stamina` and `aiolimiter` are not used.
+- **Compaction is a copy in S1:** one step per partition and output gives one staging file, published as it is. DuckDB,
+  the `(h3_fine, id)` sort, the `bbox` column and content-defined chunking arrive with the first partition that has
+  several staging files or passes `contracts/sizes.TARGET_FILE_BYTES` (S2).
+- **Moved to S2:** history files and `withdrawn` handling, JSON Schemas for the records, the scratch cap.
+- **The commands** are `python -m minetl.runner check|land|run`, beside the frozen `minetl` CLI until cutover. `land
+  <source> --units N` is the pin.
+- **The comparison** is `tests/minetl/rebuild/test_side_by_side.py` against the frozen inputs of edition 2026-12-22.13
+  (`docs/minetl/rebuild/CUTOVER.md`): zero differences on 22 sources and the four registry tables.
+- **Ranks:** `contracts` 0, `store` 1, `landing` 3, `producers` 4, `engine` 5, `runner` 6, `harness` 7 (it reads the
+  frozen jobs to compare with them).

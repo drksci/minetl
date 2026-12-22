@@ -1,6 +1,6 @@
 # ADR 0007: A scheduled runner that exits; the iMac first; no server
 
-**Status:** proposed, 2026-12-23. **Decision number:** assigned by the lead at merge.
+**Status:** accepted, 2026-12-23 (D173).
 
 **Context.** The owner asked for a daemon that runs anywhere on free tiers and needs no babysitting.
 Creating a Docker Space now needs a paid plan; Hugging Face Jobs need prepaid credit; Cloudflare

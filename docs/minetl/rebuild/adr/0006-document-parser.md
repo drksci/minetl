@@ -1,6 +1,6 @@
 # ADR 0006: Publisher's text first; a layout parser only where needed, behind a port
 
-**Status:** proposed, 2026-12-23; the backend choice is made by S3's measurement.
+**Status:** accepted, 2026-12-23 (D173); the backend choice is made by S3's measurement.
 **Decision number:** assigned by the lead at merge. Follows D102.
 
 **Context.** Many publishers supply text. Layout parsers are slow on old CPUs and heavy to install: on the

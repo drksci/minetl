@@ -13,6 +13,8 @@ RANK = {
     "sources": 3, "registry": 3, "facets": 3,
     "requests": 4,
     "jobs": 5,
+    # the rebuild (D173, docs/minetl/rebuild/PLAN.md section 2); `harness` may read the frozen jobs to compare with them
+    "contracts": 0, "store": 1, "landing": 3, "producers": 4, "engine": 5, "harness": 7, "runner": 6,
 }  # fmt: skip
 
 

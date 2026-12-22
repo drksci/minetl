@@ -1,4 +1,4 @@
-"""Where things are (NAMING.md section 2). Every function returns a store-relative POSIX path and validates its parts."""
+"""Where things are (NAMING.md section 2). Every function returns a store-relative POSIX path and checks its parts."""
 
 from __future__ import annotations
 

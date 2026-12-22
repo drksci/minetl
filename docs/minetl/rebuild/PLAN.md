@@ -91,6 +91,165 @@ name (it is detected); required layout settings on a facet; a state-restore step
 **Tests of it:** S1 and S2, one source from a clean checkout to a published table in one command. S7, kill the run at five
 points and show the next run finishes correctly; `setup` and `status`. S8, `add` on a source it has not seen.
 
+## 1b. Principles the build added
+
+Owner rules given while S1 was built (2026-12-23). They are principles and four seams, not new machinery.
+
+**One version, no legacy.** There is one implementation of everything. No alias, redirect, compatibility
+column or second code path survives a pull request. The old pipeline is frozen, not maintained in parallel:
+at cutover the old jobs, stores and publish code are deleted in the pull request that switches the reader.
+Old data is not migrated into the new stores; it is compared with, then left behind.
+
+**The peer test.** An expert who opens the code, the layout or a dataset cold should find it clear,
+unsurprising and without redundancy. Each review asks once: what would a good peer find odd, duplicated or
+over-built here? It is fixed, or justified in one line.
+
+**Four seams hold every cross-cutting concern.** Each concern lives in exactly one, as ordinary composition.
+A connector author writes three things: how to list units, how to fetch one, how to parse one.
+
+| Seam | Where | Holds | In S1 | Places left, each a change to one file |
+|---|---|---|---|---|
+| Transport: every request to a publisher or store | `landing/transport.py`, `services/http.py`, `store/files.py` | retry, backoff, pause per host, Retry-After, conditional requests, the access ladder, byte counts, replay from stored bytes | `Backoff` settings with defaults and per-source overrides; `Recording` and `Replay`; whole-or-absent writes | circuit breaker per host (S7, from run rows); one in-flight call per identical request; scratch cap (S2) |
+| Producer runner: every computation | `engine/app.py` | input hash, memoised steps, reuse of published rows, stamping, call counts | all of these | batching, process pool, budget, a span per step with time, CPU, memory, tokens and cost |
+| Publisher: every external write | `runner/compact.py`, then `store` | idempotent write (a file whose bytes are published is not written again), parent check, run row | idempotent compaction to a `file://` store | commit with parent check, editions, the run table (S2) |
+| Adapter base: every source | `landing/ports.py`, `landing/connector.py`, `landing/check.py`, `harness/adapter_contract.py` | `check`, units, change marker, error classes, storage mode | all but storage mode | storage mode per resource (S8) |
+
+A seam with no second user by the end of the connector sprint is folded back in.
+
+**Idempotency keys.** Anything with an effect outside the process (a publish, an upload, a paid inference
+call, a claim, an alert) carries a key made from the existing input hash and producer version; for a publish,
+the edition's content and its parent commit. Repeating a call with the same key returns the first result and
+never charges, posts or commits twice. For a paid call the key is recorded before sending, so a crash between
+sending and saving is recognised and the result collected where the provider allows it.
+
+**Care with resources, in this order.** Do not do it (unchanged input); do less (only the columns, ranges and
+rows needed); do it once (share and batch); then do it cheaper (procedural before a model, a small model
+before a large one). The run row records time, bytes, rows, CPU time, peak memory, tokens and cost, so waste
+shows without a profiler, and a run that costs far more than that source's usual is flagged. Clear code wins
+where the gain is small.
+
+**Caching.** One key scheme, from `contracts/keys.py`: a content or input hash plus the producer version.
+Content addressed by hash never goes stale; only pointers (`current.json`, a source's change marker) have a
+lifetime. In memory, bounded and per run: the parsed catalogue, compiled mappings, coordinate transformers,
+clients with connection reuse, Parquet footers, loaded models (`functools` or `cachetools`, each with a cap;
+no global state that leaks between tests). HTTP uses conditional requests through the existing client; where a
+publisher's ETag cannot be trusted (ArcGIS changes it on every request) the change marker is used and the
+fact is recorded on the source. For the later Worker: strong ETags from content hashes, `immutable` for
+addressed files, a short lifetime with stale-while-revalidate for pointers. No cache service; another cache
+is added only when the end-of-sprint profile points to it.
+
+**Observability with standard tools.** Python's `logging` for local, structured, size-capped, rotated text
+logs that are never published; OpenTelemetry spans around each seam's unit of work (a request, a step, a
+commit) carrying the same measures as the run row, so `minetl plan` (the dry run) can explain what a run
+would do and estimate what it would cost from the last runs' spans. The OpenTelemetry API is a no-op without
+an exporter, so nothing is required to run. Messages come from error classes, never raw responses; no
+secret, token, signed URL or personal detail appears in a log, a span or a row.
+
+**Run history is data.** One small table, `run`: one row per source per run or check (NAMING.md section 7).
+The pipeline never reads it to decide what to do, except a circuit breaker's next-try time. It is published
+with the edition as an ordinary table from S2 and kept in detail for about 90 days, then as one summary row
+per source per month. A failed run is recorded even when no edition is published: rows are appended to a
+local file in the work folder and committed with the next data commit, or once a day when there was none,
+never every 15 minutes. Cards show measured values only: last checked, last successful update, current state
+(live, stale against that source's usual cadence, held, failing since), the latest error in plain words, the
+success rate over 30 days. Alerts read the same table: one when a problem starts, one when it clears (S7).
+
+**`check` on every adapter.** One cheap pass over a sample (`landing/check.py`): the change marker is
+readable, a unit arrives, it parses, at least one record comes out and the expected columns are present. The
+result is ok or an error class with a plain reason. It runs before a fetch, on `add`, and on demand.
+
+**Mature libraries for common formats and protocols.** No hand-written parser or client for something a
+maintained, widely used library already does. GDAL/OGR through `pyogrio` for vector files (shapefile,
+GeoPackage, FileGDB, KML, GML), `rasterio` for rasters and COGs, OWSLib for WFS, WMS, WCS and OGC API
+capabilities, `pystac-client` for STAC, DuckDB (with its spatial extension) and Arrow for tables, `osmium`
+for OpenStreetMap extracts. The existing connectors are wrapped as they are (`ConnectorAdapter`), not
+rewritten; a connector that hand-parses something one of these reads is replaced when it is next touched.
+
+**Storage mode per resource** (S8). `storage` is a mode proposed by `add` from what it measures, written
+into the YAML with its reason, and changeable by a person. The first question is whether the item builds the
+corpus (documents, artefacts, data): if it has lasting value and the licence allows it, `keep`, even if it
+could be requested again.
+
+| Mode | Kept | For |
+|---|---|---|
+| `keep` | the raw bytes, for good | records, documents, anything of lasting value or that could change or vanish. WFS usually: it returns real features |
+| `extract` | raw only until the extraction is published, then dropped after a set time; the extracted rows with source URL, request parameters, content hash and fetch time | responses with no value of their own once read: rendered map tiles, query wrappers. A better extractor later means fetching again, and the publisher may have changed or gone: `add` shows that trade-off |
+| `reference` | the link and metadata; the parts we use (a site's clip, a plan, a figure) are kept as our own artefacts with their origin | very large archives that someone else reliably keeps and that are read by range (COG, Copernicus); licences that forbid copies |
+| `never` | nothing | licence or privacy |
+
+Inputs to the choice: licence, total size, change rate, whether the same version can be asked for again,
+range support, how likely the source is to disappear, the cost to refetch. When unsure, keep. A mode change
+never deletes published content. Cache lifetimes come from the change marker or HTTP headers, not hand-set
+numbers. For WMS, prefer the underlying WFS, WCS or file if one exists.
+
+**Standards, by mapping.** Our own short columns stay; they carry enough to export the standards without
+loss. Nothing heavy is adopted internally. S1's frozen columns have no gap.
+
+| Ours | W3C PROV | Notes |
+|---|---|---|
+| a row (`id`, `row_hash`) | `prov:Entity` | at an edition: `urn:minetl:<kind>:<id>@<edition>` |
+| `source` | `prov:Agent` (the publisher) and `prov:hadPrimarySource` | the source card carries publisher, licence (SPDX id) and the attribution text asked for |
+| `unit_id`, `input_hash` | `prov:wasDerivedFrom` | the unit, and through the snapshot its stored bytes by SHA-256 |
+| `producer`, `producer_version` | `prov:Activity` with `prov:wasAssociatedWith` a `prov:SoftwareAgent` | `prov:wasGeneratedBy` |
+| `origin` | the kind of derivation | `source`: `prov:wasQuotedFrom`; `derived`: `prov:wasDerivedFrom`; `inferred`: derived by a model, with `confidence` |
+| evidence (`page`, `bbox`, `span`) | W3C Web Annotation selectors | `FragmentSelector` (page, box) and `TextPositionSelector` (span) |
+| snapshot (`snapshot_id`, `fetched_at`, `watermark`) | the source version | accessed date for a citation |
+| edition | an immutable, citable release | changes between editions are listed in its manifest |
+
+Documents (S4) carry bibliographic properties that map to CSL-JSON and Dublin Core: title, authors (people or
+organisations), publisher, issued date, type, report number, series, language, pages, identifiers, source
+URL, accessed date; the publisher's wording is kept beside any cleaned value. A dataset, a source and a
+document each carry `identifiers`, a list of `{scheme, value}`. Cards (S2) use DCAT and DataCite terms, with
+Croissant for machines, and offer a ready citation for the dataset, a source, a document and a record at an
+edition. **No DOI is created** (owner): the `urn:minetl:…` id with its edition and the resolver URL is the
+citation; a DOI issued later is one more identifier beside the URN. Hugging Face can issue a DOI per dataset
+revision; after that, deleting, renaming or changing visibility needs a support request (checked 2026-12-23).
+
+**Files people can browse and cite** (to settle in S2, before any file is published; S1 keeps `blob_path`
+behind one function). The owner's proposal is adopted: the path follows the URN
+(`documents/au/qld/gsq-reports/cr015690/<publisher's file name, cleaned>`, derived files beside it in
+`minetl-facets` under `figures/`, `plans/`, `text.md`; site artefacts under `sites/<id>/`), paths use ids and
+page or sequence numbers and never titles, the hash stays in the blob table beside path, media type, size,
+title, licence and origin, and raw fetch bodies keep hash paths under `raw/`. Hugging Face's documented limits
+(checked 2026-12-23) decide where it lives: a dataset repository recommends under 100,000 files and allows at
+most 10,000 entries in a folder, so 107,000 reports and one to two million derived images do not fit one
+repository. **Recommended: one public bucket for the files** (no file-count limit, the same folder hierarchy,
+a public URL per file at `/buckets/<owner>/<bucket>/resolve/<path>`), **with the blob table in the dataset
+repository as the citable, versioned index** (path, SHA-256, size, licence, citation properties). Trade-off:
+a bucket is unversioned and mutable, so a changed file is kept by writing the new one under a version folder
+and never overwriting, and an old version is cited by its path and hash from the edition's blob table, not
+by a commit pin; public bucket storage is priced (about 12 USD per TB a month). The alternative, repositories
+split by publisher, keeps versioning but needs 10 to 20 repositories and one publisher can still exceed a
+folder. Unconfirmed, to test in S2 before choosing: that bucket URLs serve with CORS for page embedding, and
+whether identical bytes at two paths count once (de-duplication is chunk-level, but quota accounting is not
+documented). Each collection folder gets a small generated README and an index table.
+
+**No region order.** A source goes in when its adapter works and it passes the checks, wherever it is.
+Mapping, vocabularies, languages, units, coordinate systems and ids are region-neutral from the start, and
+publishing goes source by source. Adapter work is ordered by how many sources a type unlocks and how rich
+they are in underground detail. From the health snapshot of 2026-12-22 (589 entries; `docs/minetl/SOURCES-HEALTH.md`):
+
+| Adapter type | Entries | Answering | State | Unlocks |
+|---|---|---|---|---|
+| ArcGIS REST | 74 | 39 | works through the wrapper; 25 entries point at a portal or service root, not a layer | the most: resolving a service root to its layers recovers those 25 |
+| file, zip, CSV (any OGR-readable file) | 22 | 17 | `file` works; other formats through `pyogrio` | many of the 394 `html` and `other` entries are download pages for such files |
+| API (publisher-specific JSON) | 48 | 35 | none generic | case by case; CKAN (5) and OGC API Features (5) are the generic ones |
+| COG, STAC | 28 | 24 | interface only | terrain and imagery, by reference |
+| WFS | 12 | 10 | works through the wrapper | already mapped: 11 |
+| `html`, `other` | 394 | 248 | no adapter: a page, not data | each needs `add` to find the data behind the page (S8) |
+
+**Site selection is a facet, not a list** (after S5; outline in `later-shared-work`). The old top list
+(Cairns within six hours, top 25, hand-ranked) is not ported and is configuration to replace, not output to
+match. A derived facet over every site scores extensive underground mines from recorded evidence only:
+working types (adit, decline, shaft, drives, levels), depth, total length, number of levels, production or
+stope size, plan sheets, position certainty. It gives a score, a size class, the evidence behind each part
+and what is missing; "unknown" stays different from "small". No region limit and no fixed count: consumers
+choose their own cut-off. It reruns when data arrives, and expensive work (dossiers, plan digitising, 3D)
+draws its order from it through fill rules within a budget. The public facet describes recorded extent,
+never whether a mine is open, safe or enterable; any judgement about access stays private. Existing dossiers
+and their URLs stay. The rule and thresholds are drafted when it is built, and the owner sees the counts and
+a sample before it goes live.
+
 ## 2. Components
 
 Eight modules and no queue. Each has one job and one boundary.
@@ -306,7 +465,7 @@ that gates it**, marked where unmeasured. Specs: `openspec/changes/<step>/`.
 
 | Step | Ends with | Agent time | Gating machine time (iMac) | Go/no-go | Who (D154) |
 |---|---|---|---|---|---|
-| **S1 first table** | `contracts` with vectors; async ports; one pinned source `au_qld_minocc` → `site`, equal row for row to today's output; second run does nothing. Nothing else | 3 h (20 tasks) | `uv sync` 10 to 20 min (unmeasured); pin under 5 min | zero differing rows; replay under 10 s | Fable builds the framework (owner decision); Opus reviews |
+| **S1 first table** (built) | `contracts` with vectors; async ports; the adapter seam with `check` and its contract suite; every harmonised source → `statement` (the existing interpreter) → `site` (the existing registry, the previous edition as its memory), equal row for row to edition 2026-12-22.13; a second run does nothing | 3 h planned; about 1.5 h taken | `uv sync` once; the 22-source comparison about 4 min | zero differing rows on 22 sources and the four registry tables: met | Fable built it; Sonnet workers prove further adapters |
 | **S2 first publish** | the same table streamed to a store with an edition and `current.json`, one source card and one facet card, from a scratch cap smaller than the data; kill mid-publish and recover | 2.5 h (14 tasks) | seconds | the first live publish needs the owner's OK; until then a `file://` store, same code | Sonnet; Opus reviews the commit sequence and runs the live publish |
 | **S3 reader proof** | measurements: how much text needs no model (publisher text, text layer), how fast; then two layout backends judged on tables and figures | 1.5 h (9 tasks) | part A: fetching about 10 reports by the D83 route (unmeasured); part B: runtime, images and models 1 to 2 h (unmeasured) | part A decides whether S4 and S5 need a container; part B decides S6's backend | Sonnet runs; Opus decides |
 | **S4 document text** | reports → text by tier (D102) → document, page, chunk with exact token counts, CPU embeddings; no file opened twice | 2.5 h (13 tasks) | native `uv`; a small model download | every page has a text origin or a missing reason; second run opens no file | Sonnet; Opus reviews the tier and anchor rules |

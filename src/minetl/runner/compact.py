@@ -1,8 +1,8 @@
 """Compaction: a stage's staging files become the published files of their partitions.
 
 S1 has one step per partition and output, so a partition's published file is its staging file, byte for byte. Several
-staging files of one partition are concatenated in the order of their keys. A file whose bytes are already published
-is not written again. History files (withdrawn and superseded rows) arrive with S2.
+staging files of one partition are concatenated in the order of their keys. A partition whose content is already
+published is not written again. History files (withdrawn and superseded rows) arrive with S2.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import pyarrow.parquet as pq
 
 from minetl.contracts import facet_path, sha256_hex, table_path
 from minetl.core.arrow import parquet_bytes
-from minetl.engine.app import ROW_GROUP, Step
+from minetl.engine.app import META_CONTENT, ROW_GROUP, Step
 from minetl.producers.spec import Output
 from minetl.store.files import Files
 
@@ -44,7 +44,15 @@ def _merge(blobs: Sequence[bytes]) -> bytes:
     return parquet_bytes(pa.concat_tables(tables), meta, row_group_size=ROW_GROUP)
 
 
+def _content(data: bytes) -> str | None:
+    meta = pq.read_schema(io.BytesIO(data)).metadata or {}
+    value = meta.get(META_CONTENT.encode())
+    return value.decode() if value else None
+
+
 async def compact(staging: Path, steps: Sequence[Step], store: Files) -> list[Compacted]:
+    """Publish each partition's staging files. A partition whose content is already published is left as it is:
+    the same rows are not written again, so the first file to hold them, with its fetch time, stands."""
     groups: dict[str, list[Path]] = {}
     for step in steps:
         for output in step.writes:
@@ -52,9 +60,11 @@ async def compact(staging: Path, steps: Sequence[Step], store: Files) -> list[Co
     out: list[Compacted] = []
     for path, files in sorted(groups.items()):
         data = _merge([f.read_bytes() for f in sorted(files)])
-        digest = sha256_hex(data)
-        same = await store.exists(path) and sha256_hex(await store.read(path)) == digest
+        same = False
+        if await store.exists(path):
+            published = await store.read(path)
+            same = published == data or (len(files) == 1 and _content(published) == _content(data))
         if not same:
             await store.write(path, data)
-        out.append(Compacted(path, pq.read_metadata(io.BytesIO(data)).num_rows, digest, not same))
+        out.append(Compacted(path, pq.read_metadata(io.BytesIO(data)).num_rows, sha256_hex(data), not same))
     return out

@@ -25,7 +25,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from minetl.contracts import facet_path, input_hash, sha256_hex, table_resource, tables_prefix
+from minetl.contracts import facet_path, input_hash, table_resource, tables_prefix
 from minetl.engine.app import META_CONTENT, META_INPUT, META_PRODUCER, META_VERSION, Counts, Engine, Step
 from minetl.engine.stamp import unstamp
 from minetl.landing.connector import adapter_of
@@ -75,7 +75,8 @@ class RunReport:
             written = sum(1 for f in s.files if f.is_written)
             out.append(
                 f"{s.name}: steps={s.steps} calls={s.counts.total_calls} reused={sum(s.counts.reused.values())} "
-                f"files={len(s.files)} written={written} rows={rows}" + (f" error={s.counts.error}" if s.counts.error else "")
+                f"files={len(s.files)} written={written} rows={rows}"
+                + (f" error={s.counts.error}" if s.counts.error else "")
             )
         return out
 
@@ -167,7 +168,11 @@ async def _statement_step(plan: SourcePlan, catalogue: Catalogue, store: Files) 
         partition=source,
         input_hash=input_hash(
             [*(m[META_CONTENT] for m in metas.values()), plan.mapping_sha256, catalogue.shared_sha256],
-            {"crs": plan.entry.crs, "retrieved_at": retrieved.isoformat(), "resources": sorted(table_resource(p) for p in paths)},
+            {
+                "crs": plan.entry.crs,
+                "retrieved_at": retrieved.isoformat(),
+                "resources": sorted(table_resource(p) for p in paths),
+            },
         ),
         load=load,
         compute=compute,

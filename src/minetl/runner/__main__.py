@@ -33,7 +33,7 @@ Catalog = Annotated[Path, typer.Option(help="the catalogue folder", envvar="MINE
 DEFAULT_STORE = f"file://{Path.cwd() / 'out' / 'store'}"
 
 
-def _adapter(catalog: Path, store: str, source: str, limit: int | None):  # noqa: ANN202
+def _adapter(catalog: Path, store: str, source: str, limit: int | None):
     plan = Catalogue(catalog).source(source)
     backoff = Backoff.of(plan.entry.options.get("backoff"))
     http = Client(**backoff.client_arguments())

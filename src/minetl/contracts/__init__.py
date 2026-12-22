@@ -65,9 +65,9 @@ __all__ = [
     "snapshot_path",
     "snapshot_prefix",
     "staging_path",
+    "table_path",
     "table_resource",
     "table_staging_path",
     "tables_prefix",
-    "table_path",
     "unit_id",
 ]

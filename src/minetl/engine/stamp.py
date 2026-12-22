@@ -68,6 +68,16 @@ def content_hash(hashes: list[str]) -> str:
     return hashlib.sha256("\n".join(hashes).encode()).hexdigest()
 
 
+def table_hash(table: pa.Table) -> str:
+    """The content hash of a table resource: its schema and values, whatever the bytes they arrived in. A publisher
+    that stamps the time on every response (GeoServer's `timeStamp`) gives new bodies and the same table."""
+    sink = pa.BufferOutputStream()
+    plain = table.replace_schema_metadata(None).combine_chunks()
+    with pa.ipc.new_stream(sink, plain.schema) as writer:
+        writer.write_table(plain)
+    return hashlib.sha256(sink.getvalue()).hexdigest()
+
+
 def stamp(
     table: pa.Table,
     output: Output,
@@ -96,8 +106,8 @@ def stamp(
         parts = [table[c].cast(pa.string()).to_pylist() for c in output.id]
         ids = pa.array(["|".join("" if v is None else v for v in row) for row in zip(*parts, strict=True)], pa.string())
 
-    def const(value: Any, kind: pa.DataType = pa.string()) -> pa.Array:
-        return pa.array([value] * n, kind)
+    def const(value: Any, kind: pa.DataType | None = None) -> pa.Array:
+        return pa.array([value] * n, kind or pa.string())
 
     stamped: dict[str, pa.Array | pa.ChunkedArray] = {
         **({"id": ids} if ids is not None else {}),
@@ -123,9 +133,7 @@ def unstamp(table: pa.Table, output: Output, keep: tuple[str, ...] = ()) -> pa.T
     output). `keep` names the common columns that producer wrote itself."""
     own = output.id[0] if len(output.id) == 1 else None
     drop = [
-        c
-        for c in (*COMMON_COLUMNS, "unit_id")
-        if c in table.schema.names and c not in keep and not (c == "id" and own)
+        c for c in (*COMMON_COLUMNS, "unit_id") if c in table.schema.names and c not in keep and not (c == "id" and own)
     ]
     table = table.drop_columns(drop)
     return table.rename_columns([own if c == "id" and own else c for c in table.schema.names])

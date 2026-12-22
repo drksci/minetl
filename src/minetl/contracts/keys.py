@@ -112,7 +112,7 @@ def row_hash(row: Mapping[str, Any]) -> str:
     return sha256_hex(jcs(row))
 
 
-def cell_id(facet: str, id: str, property: str) -> str:  # noqa: A002 - the contract's own words
+def cell_id(facet: str, id: str, property: str) -> str:
     """`<facet>/<id>/<property>`."""
     if not id:
         raise ContractError("a cell id needs a row id")

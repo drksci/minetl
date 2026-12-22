@@ -1,6 +1,6 @@
 # ADR 0005: Licence is a property of each file, not of a dataset
 
-**Status:** proposed, 2026-12-23. **Decision number:** assigned by the lead at merge.
+**Status:** accepted, 2026-12-23 (D173).
 **Not legal advice;** two questions are flagged for the owner below.
 
 **Context.** The owner ruled out a dataset or namespace per licence. Sources carry different licences,

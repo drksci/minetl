@@ -95,13 +95,13 @@ The unit is `au_qld_minocc/occurrence/oid:0-1999`. The site row:
 
 | id | name | status | source | licence | origin | producer | producer_version | unit_id | row_hash | row_status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `ama://site/au-qld/minocc/12345` | Example Mine | abandoned | au_qld_minocc | CC-BY-4.0 | source | map_site | 1 | …/oid:0-1999 | 9b1e… | current |
+| `urn:minetl:site:AMA-WK4JR4EB2O` | Example Mine | abandoned | au_qld_minocc | CC-BY-4.0 | derived | site | 1 | …/oid:0-1999 | 9b1e… | current |
 
 The link that ties the report to the site, read from page 14:
 
 | site_id | document_id | confidence | origin | evidence |
 |---|---|---|---|---|
-| `ama://site/au-qld/minocc/12345` | `ama://doc/au-qld/qdex/cr4121` | 0.94 | derived | `{page: 14, element: "b7", bbox: […], span: [112, 131]}` |
+| `urn:minetl:site:AMA-WK4JR4EB2O` | `urn:minetl:document:au/qld/gsq-reports/cr004121` | 0.94 | derived | `{page: 14, element: "b7", bbox: […], span: [112, 131]}` |
 
 ## 4. Query it
 

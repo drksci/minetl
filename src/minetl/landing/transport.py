@@ -1,12 +1,15 @@
 """The transport seam: every request of a connector goes through one `HttpClient`.
 
 Retry with backoff, the pause per host, conditional requests and the access ladder (D83) are the existing client's
-(`services/http.Client`); `Backoff` is how a source sets them, and a source overrides only what it needs. Two thin
-wrappers make any connector replayable from stored bytes: `Recording` keeps the body of every request a connector
-makes while it lists, and `Replay` answers the same requests from those bodies and refuses anything else.
+(`services/http.Client`); `Backoff` is how a source sets them, and a source overrides only what it needs. Three thin
+wrappers make any connector replayable from stored bytes: `Recording` remembers the body of every request a
+connector makes, `Needed` finds which of them a decode reads, and `Replay` answers those from stored bodies and
+refuses anything else.
 
-Places left for later policies, each a change to this file and to no connector: a circuit breaker per host (S7, from
-the run rows), one in-flight call per identical request, a scratch cap for large bodies (S2).
+Places left for later policies, each a change to this file and to no connector: a circuit breaker per host and the
+automatic tuning of `Limits` (S7, from the run rows), one in-flight call per identical request, a scratch cap (S2),
+and resuming a large download by range after a break (S4; resume matters more than parallel parts). Uploads to
+Hugging Face are left to `huggingface_hub`, which already chunks, de-duplicates and runs in parallel.
 """
 
 from __future__ import annotations
@@ -49,9 +52,28 @@ class Backoff:
         }
 
 
-def request_key(
-    url: str, params: Mapping[str, str | int] | None, byte_range: tuple[int, int] | None = None
-) -> str:
+@dataclass(frozen=True)
+class Limits:
+    """How much of a publisher and of this machine a source may use at once. `None` means automatic: the base starts
+    from the server's stated limit and a polite default and, from S7, tunes within the ceilings from the run rows.
+    A value set in the catalogue (`options.limits`) turns tuning off for that option only. No connector sets its own.
+    """
+
+    requests_per_host: int | None = None  # concurrent requests; automatic starts at DEFAULT_REQUESTS_PER_HOST
+    page_rows: int | None = None  # rows a request; a unit may take several requests, so this never moves a boundary
+    buffer_units: int = 2  # units waiting between fetch and store: the bound on bodies held in memory
+    cpu_workers: int | None = None
+
+    @staticmethod
+    def of(overrides: Mapping[str, Any] | None) -> Limits:
+        return Limits(**dict(overrides or {}))
+
+
+DEFAULT_REQUESTS_PER_HOST = 2
+MAX_REQUESTS_PER_HOST = 4  # across every source on one host: many share one government server
+
+
+def request_key(url: str, params: Mapping[str, str | int] | None, byte_range: tuple[int, int] | None = None) -> str:
     """One name for one request: the same URL, parameters and range give the same key, in any order."""
     return sha256_hex(
         jcs({"url": url, "params": {k: str(v) for k, v in (params or {}).items()}, "range": list(byte_range or ())})
@@ -98,6 +120,39 @@ class Recording:
         """Drop a remembered body that is being kept as a page anyway."""
         for key in [k for k, v in self.bodies.items() if v is body or v == body]:
             del self.bodies[key]
+
+
+class Needed:
+    """An `HttpClient` for a trial decode: it answers from what was recorded, fetches what was not, and notes each
+    request, so only the bodies a decode really reads are kept beside the pages."""
+
+    def __init__(self, recording: Recording) -> None:
+        self._recording = recording
+        self.keys: set[str] = set()
+
+    def get(
+        self,
+        url: str,
+        params: Mapping[str, str | int] | None = None,
+        *,
+        validators: Validators | None = None,
+        retries: int | None = None,
+        max_bytes: int | None = None,
+        alternates: Sequence[str] = (),
+        byte_range: tuple[int, int] | None = None,
+    ) -> HttpResponse:
+        key = request_key(url, params, byte_range)
+        self.keys.add(key)
+        body = self._recording.bodies.get(key)
+        if body is not None:
+            return HttpResponse(206 if byte_range else 200, {}, body)
+        return self._recording.get(url, params, retries=retries, max_bytes=max_bytes, byte_range=byte_range)
+
+    def post(self, url: str, body: bytes, headers: Mapping[str, str]) -> HttpResponse:
+        raise RuntimeError("a decode tried to send a request")
+
+    def stats(self) -> Mapping[str, HostStats]:
+        return self._recording.stats()
 
 
 class Replay:

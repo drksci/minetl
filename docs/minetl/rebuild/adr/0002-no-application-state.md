@@ -1,6 +1,6 @@
 # ADR 0002: The published data is the only memory
 
-**Status:** proposed, 2026-12-23. **Decision number:** assigned by the lead at merge.
+**Status:** accepted, 2026-12-23 (D173).
 
 **Context.** Owner: the source data and the structured dataset are the product; prefer idempotency and as
 little durable application state as possible; fault tolerance is asking again. CocoIndex's memo is scoped

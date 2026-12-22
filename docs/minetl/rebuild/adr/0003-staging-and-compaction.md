@@ -1,6 +1,6 @@
 # ADR 0003: Staging files and DuckDB compaction, partitioned by source
 
-**Status:** proposed, 2026-12-23. **Decision number:** assigned by the lead at merge.
+**Status:** accepted, 2026-12-23 (D173).
 
 **Context.** CocoIndex v1 has no Parquet, fsspec or Hugging Face target, and its custom target interface
 batches per component, not per output file. The baseline partitioned every facet by coarse H3.

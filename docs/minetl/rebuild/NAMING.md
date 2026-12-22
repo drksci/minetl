@@ -116,6 +116,12 @@ timestamp, a run, a machine path, a version or a scope.
 `id`, `row_hash`, `source`, `licence`, `origin`, `producer`, `producer_version`, `input_hash`, `row_status`.
 Base-facet rows also carry `unit_id`. A property that can be missing has a sibling `<property>_missing`.
 
+`id` is the one name for a facet's own identity: `site.id`, `statement.id`, never `site.site_id`. The name
+`site_id` belongs on other facets, where it is the relation to a site. A facet whose identity is several
+columns keeps them and gains `id`, their values joined by `|`. `row_hash` covers the columns the producer
+returned, under the producer's names, and nothing the engine adds; a file's `minetl.content_hash` metadata
+is the SHA-256 of its `row_hash` values in order, and is what a later producer names as its input.
+
 ## 5. Types
 
 | Value type | Notes |
@@ -139,7 +145,7 @@ blob table holds the measured media type and a mismatch with the allowed list fa
 | `missing` | `not_asked`, `pending`, `error`, `invalid`, `not_fillable` |
 | `row_status` | `current`, `superseded`, `withdrawn` |
 | resource `kind` | `table`, `files`, `raster`, `service` |
-| `storage` | `stored`, `reference`, `never` |
+| `storage` | `keep`, `extract`, `reference`, `never` (a mode per resource; when unsure, `keep`; see PLAN.md section 1b) |
 | `backfill` | `sync`, `trickle` |
 | `partition` | `source`, `h3`, `all`; reserved `time` |
 | `visibility` | `public`, `private` |
@@ -151,8 +157,9 @@ Each has a JSON Schema in `src/minetl/contracts/schemas/`, published under `sche
 
 | Record | Properties |
 |---|---|
-| snapshot | `snapshot_id`, `source`, `parent`, `watermark`, `fetched_at`, `is_complete`, `params` (name → `value`, `sql`, `edition`), `units` (`unit_id`, `sha256`, `byte_count`, `status`), `row_count`, `columns_hash` |
+| snapshot | `snapshot_id`, `source`, `parent`, `watermark`, `fetched_at`, `is_complete`, `params` (name → `value`, `sql`, `edition`), `units` in the adapter's order (`unit_id`, `sha256`, `byte_count`, `status`, `resource`, `table`, `media_type`, `ext`, `part`, `index`), `row_count`, `columns_hash` |
 | blob row | `sha256`, `media_type`, `byte_count`, `kind`, `source`, `url`, `unit_id`, `producer`, `producer_version`, `input_hash`, `licence`, `storage`, `path` |
+| run row | `source`, `run`, `kind` (`run`, `check`), `started_at`, `ended_at`, `status`, `error_class`, `message`, `unit_count`, `changed_unit_count`, `held_unit_count`, `row_count`, `byte_count`, `request_count`, `retry_count`, `cpu_seconds`, `peak_memory_bytes`, `token_count`, `cost_usd`, `snapshot_id`, `edition` (`contracts/records.py`) |
 | edition | `edition`, `parent`, `code`, `catalog_hash`, `facets` (name → version), `snapshots` (source → `snapshot_id`), `files` (`path`, `media_type`, `sha256`, `byte_count`, `row_count`, `partition`, `licence`, `bbox`) |
 | current | `edition`, `published_at` |
 | lease | `partition`, `runner`, `expires_at` |

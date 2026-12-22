@@ -13,7 +13,7 @@ from minetl.harness.adapter_contract import assert_adapter_contract
 from minetl.landing.connector import AUX, ConnectorAdapter
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
-from minetl.landing.transport import Backoff, request_key
+from minetl.landing.transport import Backoff, Limits, request_key
 from minetl.store.files import FsFiles
 
 SOURCE = "au_qld_minocc"
@@ -28,10 +28,21 @@ class Down(FakeArcgis):
         raise transient()
 
 
+def _grown() -> FakeArcgis:
+    fake = FakeArcgis()
+    last = fake.features[-1]
+    fake.features.append({**last, "attributes": {**last["attributes"], "objectid": last["attributes"]["objectid"] + 1}})
+    return fake
+
+
 def test_the_arcgis_connector_passes_the_adapter_contract(tmp_path: Path) -> None:
     asyncio.run(
         assert_adapter_contract(
-            lambda: adapter(FakeArcgis()), lambda: adapter(Down()), tmp_path, expect_columns=("objectid",)
+            lambda: adapter(FakeArcgis()),
+            lambda: adapter(Down()),
+            tmp_path,
+            expect_columns=("objectid",),
+            make_grown=lambda: adapter(_grown()),
         )
     )
 
@@ -72,8 +83,45 @@ def test_backoff_overrides_only_what_a_source_names() -> None:
     assert Backoff.of({"attempts": 2}).client_arguments()["retries"] == 2
     with pytest.raises(TypeError):
         Backoff.of({"no_such_setting": 1})
+    assert Limits.of({"page_rows": 500}).page_rows == 500 and Limits.of(None).requests_per_host is None
 
 
 def test_a_request_key_ignores_parameter_order() -> None:
     assert request_key("https://x.test/a", {"a": 1, "b": "2"}) == request_key("https://x.test/a", {"b": 2, "a": "1"})
     assert request_key("https://x.test/a", None) != request_key("https://x.test/a", None, (0, 9))
+
+
+def test_a_body_that_differs_only_in_its_wrapper_gives_the_same_table_and_no_new_work(tmp_path: Path) -> None:
+    """A publisher that stamps each response (a time, a request id) gives new bodies; the decoded table is what
+    later steps name as their input, so nothing downstream runs again and the first fetch time stands."""
+    from minetl.landing.connector import adapter_of
+    from minetl.runner.catalogue import Catalogue
+    from minetl.runner.run import run
+
+    catalog = Path(__file__).resolve().parents[3] / "catalog"
+    spec = Catalogue(catalog).source(SOURCE).entry.spec
+
+    class Stamped(FakeArcgis):
+        stamp = 0
+
+        def _reply(self, payload: Any, headers: Any = None) -> Any:
+            if isinstance(payload, dict) and "features" in payload:
+                Stamped.stamp += 1
+                payload = {**payload, "timeStamp": Stamped.stamp}
+            return super()._reply(payload, headers)
+
+    async def go() -> Any:
+        store = FsFiles(f"file://{tmp_path / 'store'}")
+        raw = StoreRaw(store)
+        none: Any = None
+        one = await land(adapter_of(spec, Stamped(), none), raw)
+        first = await run(store, raw, tmp_path / "work", catalog, [SOURCE])
+        two = await land(adapter_of(spec, Stamped(), none), raw)
+        second = await run(store, raw, tmp_path / "work", catalog, [SOURCE])
+        return one, two, first, second
+
+    one, two, first, second = asyncio.run(go())
+    assert first.error is None and second.error is None
+    assert two.snapshot_id != one.snapshot_id
+    calls = {s.name: s.counts.total_calls for s in second.stages}
+    assert calls == {"tables": 1, "base": 0, "derived": 0} and second.written == 0

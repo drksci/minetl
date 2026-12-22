@@ -63,8 +63,18 @@ async def check(sample: Adapter, *, expect_columns: Sequence[str] = ()) -> Check
             body = b"".join([chunk async for chunk in sample.fetch(unit)])
             bodies.append(
                 (
-                    UnitRecord(unit.unit_id, "", len(body), "landed", unit.resource, unit.table, unit.media_type,
-                               ext_of(unit.media_type), unit.part, unit.index),
+                    UnitRecord(
+                        unit.unit_id,
+                        "",
+                        len(body),
+                        "landed",
+                        unit.resource,
+                        unit.table,
+                        unit.media_type,
+                        ext_of(unit.media_type),
+                        unit.part,
+                        unit.index,
+                    ),
                     body,
                 )
             )
@@ -77,7 +87,9 @@ async def check(sample: Adapter, *, expect_columns: Sequence[str] = ()) -> Check
         tables = sample.parse(bodies)
     except Exception as exc:
         kind = classify(exc)
-        return _failed(ErrorClass.INVALID if kind is ErrorClass.TRANSIENT else kind, watermark=watermark, unit_count=len(pages))
+        return _failed(
+            ErrorClass.INVALID if kind is ErrorClass.TRANSIENT else kind, watermark=watermark, unit_count=len(pages)
+        )
     rows = sum(t.num_rows for t in tables.values())
     columns = tuple(sorted({c for t in tables.values() for c in t.schema.names}))
     known = {"watermark": watermark, "unit_count": len(pages), "row_count": rows, "columns": columns}
