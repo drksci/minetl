@@ -14,27 +14,37 @@ variants (`original`, `cyanotype`, `sepia-survey`) and six styles. Each variant 
 and a web preview. Each carries the mine name, plan type and date in a drafting title block, the source
 credit line, and the drksci mark.
 
-## Where it is made (PLATFORM.md section 3.4: three facets, no new port)
+## Where it is made (PLATFORM.md section 3.4: one facet and one stage)
 
-| Facet | Kind | Per | Writes | Spends |
+| Step | What | Per | Writes | Spends |
 |---|---|---|---|---|
-| `dossier/print_candidates` | `rule` | figure | `dossier_print_candidates`: pre-score and eligibility | nothing |
-| `dossier/print_tuning` | `infer` (`work_item`, adapter `session` now, `batch` later: D145, D161) | eligible sheet | `dossier_print_tuning` (dossier-section shape): one answer covering every variant of the recipe | one cheap model call a sheet |
-| `dossier/plan_prints` | `library` (`plan_prints`) | eligible sheet | `dossier_prints`: one row a sheet and variant; blobs | nothing |
+| stage `prints`: facet `dossier/plan_prints` (`infer`, custom executor) | picks the sheets, then styles each picked one | site, then picked sheet | `dossier_print_specs`, key `[site_id, sheet_id]` | one `models.select` call a site with plan pages; one `models.style` call a picked sheet |
+| stage `prints_render` (stage kind `prints` of `dossier.build`) | traces each sheet, renders the nine variants | picked sheet and variant | `dossier_prints`; public blobs | CPU only |
+
+**Why the render step is a stage and not a facet.** A `library` facet reads the object store and cannot write to it.
+Blobs are written only by a request handler, through `ctx.artifacts.put`, which also applies the publication gate.
+
+**Candidates** are every page the survey marks as a plan, in the files the dossier fetched. The figures index is not
+used: it covers only some sites. A page whose stored original is missing is skipped and counted in the run's log.
+
+**Select.** The pages are tiled as numbered thumbnails (480 px long side) on contact sheets of at most 12, and one
+question a site answers with at most six, best first (`rank`; `poster_score` is 1.0 for the first, stepping down 0.05;
+`poster_reason`). **Style.** One question a picked sheet, with the scan (1568 px long side), the sheet's facts, each
+style variant's card and each colour variant's scheme. The answer is stored whole as `spec`. The models are
+`models.select` and `models.style` of `catalog/minetl/prints/recipe.yaml`; the port takes a model per request.
+
+**Rendering.** The scan is traced to five layers (`grid`, `fine`, `heavy`, `dash`, `text`) and each variant is the
+plan itself drawn in the style of its card (`catalog/minetl/prints/styles/`): colours, line weight, type, where the plan
+sits and one piece of flat geometry. The renderer clamps everything in the style answer and falls back to the card's
+own scheme. A colour variant has `heat` 1. Measured on one 6142 x 4785 scan on the iMac: tracing 75 to 90 s with 1.8 GB
+peak memory, nine SVGs 23 to 46 s, one A2 300 dpi PNG 4 to 14 s and 0.7 to 0.9 MB.
+
+**Memoisation.** Each model answer is keyed by what was asked: the subject, the question's hash (which includes
+`style_version`), the prompt version, the picture hashes and the model. A vector is keyed by (source sha256, page,
+vectoriser version); a rendered variant by (vector sha256, spec and sheet facts, `style_version`, renderer version,
+variant). A rerun with nothing changed asks, traces and renders nothing.
 
 `dossier/site_dossier` reads `dossier_prints` and writes the `posters` section.
-
-**Poster-worthiness.** `plan_digitise` (prompt version bump, no extra call) adds `poster` to each plan:
-`{score: 0..1, pretty: 0..1, detailed: 0..1, reasons: [string]}`. Before any model sees a sheet,
-`print_candidates` scores it by rule from the figure's own measures (`dossier_figures`: ink and midtone
-density, OCR characters, plan features such as level labels, title block and scale; the source's pixel
-size) and marks `eligible` only when the pre-score passes `min_prescore` and, where the digitise tag
-exists, `poster.score >= min_poster`. A sheet the rule rejects is never sent to a model.
-
-**Memoisation (COCOINDEX-REVIEW.md).** Each unit is keyed by what it reads:
-vectorising by (source sha256, vectoriser version); tuning by (sheet sha256, prompt version, recipe
-`style_version`); rendering by (vector sha256, tuning answer hash, recipe `style_version`, renderer
-version). The same key is the same blob: nothing is vectorised, paid for or rendered twice.
 
 ## Storage
 
@@ -55,15 +65,16 @@ Key `[site_id, sheet_id, variant]`. Published through the normal path like the o
 | `sheet_id` | string | the figure URN of the sheet (`urn:minetl:original:sha256/<sha>`), the same as the `figures` section's `figure_urn` |
 | `file_urn` | string | the source file the original scan came from |
 | `source_sha256` | string | the original scan the vector was made from (highest resolution held) |
-| `vector_sha256` | string | the cleaned layered SVG (layers `grid`, `fine`, `heavy`, `lettering`) |
+| `vector_sha256` | string | the cleaned layered SVG (layers `grid`, `fine`, `heavy`, `dash`, `text`) |
 | `variant` | string | variant key: `original`, `cyanotype`, `sepia-survey`, or a style id of the recipe |
 | `label` | string | display name of the variant |
-| `heat` | int | how far the style departs from the drawing as the recipe counts it; null where it does not apply |
+| `heat` | int | how far the style departs from the drawing as the recipe counts it (colour variants: 1) |
 | `palette` | string | the colours used, as JSON text `{paper, line, line2, accent, text}` (`#RRGGBB`), so a result can be reproduced |
 | `variant_kind` | string | `colour` or `style` |
 | `order` | int | display order within the sheet (0 first) |
-| `poster_score` | float | 0..1, the digitise tag's score where present, else the pre-score |
-| `prescore` | float | 0..1, the rule's score |
+| `poster_score` | float | 0..1 by the selection's order: 1.0 first, stepping down 0.05 |
+| `prescore` | float | the same value as `poster_score` |
+| `poster_reason` | string | why the sheet was picked |
 | `svg_sha256` | string | the variant as SVG |
 | `print_sha256`, `print_w`, `print_h` | string, int, int | the print PNG and its pixel size |
 | `preview_sha256`, `preview_w`, `preview_h` | string, int, int | the web preview (WebP) and its pixel size |
@@ -77,7 +88,7 @@ Key `[site_id, sheet_id, variant]`. Published through the normal path like the o
 | `licence` | string | the source's licence id (e.g. `CC-BY-4.0`) |
 | `style_version` | string | the recipe version that made it |
 | `renderer_version` | string | the renderer version |
-| `tuning_basis` | string | `model:<model id>` of the tuning answer, or `rule:defaults` |
+| `tuning_basis` | string | `model:<model id>` of the style answer where the renderer used it, else `rule:defaults` |
 
 ## Dossier section `posters`
 
@@ -91,7 +102,7 @@ type and skip types they do not know (site_dossier.schema.json). Shape (`catalog
   {"sheet_id": "urn:minetl:original:sha256/…", "title": "Great Southern Tin Mine",
    "plan": "Longitudinal projection to section 00N, looking north", "date": "August 1966",
    "credit": "Source: CR 19584, Great Southern Tin Mine Report, Geological Survey of Queensland · CC BY 4.0",
-   "licence": "CC-BY-4.0", "poster_score": 0.86, "style_version": "1",
+   "licence": "CC-BY-4.0", "poster_score": 0.86, "poster_reason": "…", "style_version": "1",
    "print_size": "A2", "print_dpi": 300, "orientation": "landscape",
    "variants": [
      {"key": "original", "label": "Original", "kind": "colour", "order": 0, "heat": null,

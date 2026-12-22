@@ -135,6 +135,7 @@
           "minimum": 0,
           "maximum": 1
         },
+        "poster_reason": {"type": "string"},
         "style_version": {
           "type": "string"
         },
@@ -319,6 +320,7 @@
           "minimum": 0,
           "maximum": 1
         },
+        "poster_reason": {"type": "string"},
         "prescore": {
           "type": "number",
           "minimum": 0,

@@ -1,12 +1,13 @@
 id: drafting
 label: Drafting sheet
+about: "The plan as the drafting office issued it, in one of three classic reprographic schemes."
 fonts: [Inter]
 credit_font: Inter
-margin: 60
 join: round
-stroke: {fine: 5.7, heavy: 8.0, dash: 5.7, grid: 1.5, text: 1.9}   # added to the traced line, source pixels
-defaults: {paper: "#F2EBDD", line: "#1B2A4A", line2: "#C8102E", grid: "#9FB0C3", accent: "#1B2A4A"}
-title: {w: 400, h: 132}
-fragments:
-  - {heat: [2, 3], svg: '<rect x="{{bx}}" y="{{by}}" width="{{bw}}" height="{{bh}}" fill="{{paper}}" stroke="{{accent}}" stroke-width="2.5"/>'}
-  - {heat: [1, 2, 3], svg: '<text x="{{bx+18}}" y="{{by+42}}" font-family="Inter" font-weight="700" font-size="26" letter-spacing="0.5" fill="{{tx}}" data-max-width="{{bw-36}}">{{TITLE}}</text><text x="{{bx+18}}" y="{{by+68}}" font-family="Inter" font-weight="500" font-size="12.5" fill="{{tx}}" data-max-width="{{bw-36}}">{{plan1}}</text><text x="{{bx+18}}" y="{{by+85}}" font-family="Inter" font-weight="500" font-size="12.5" fill="{{tx}}" data-max-width="{{bw-36}}">{{plan2}}</text><text x="{{bx+18}}" y="{{by+112}}" font-family="Inter" font-weight="700" font-size="12.5" letter-spacing="1" fill="{{tx}}" data-max-width="{{bw-36}}">{{DATELINE}}</text>'}
+stroke: {fine: 0.64, heavy: 0.96, dash: 0.64, grid: 0.32, text: 0.32}   # added to the traced line, poster units
+plan_box: [0.035, 0.035, 0.965, 0.975]
+rotate: [0, 0, 0]
+defaults: {paper: "#F2EBDD", line: "#1B2A4A", line2: "#C8102E", accent: "#1B2A4A"}
+palette: {paper: [], line: [], accent: []}
+accents: {}
+head: []

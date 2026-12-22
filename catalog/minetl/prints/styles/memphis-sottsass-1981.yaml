@@ -1,18 +1,19 @@
 id: memphis-sottsass-1981
 label: Memphis
 design_file: designs/memphis-sottsass-1981.md
-about: "1981 Milan postmodern: clashing candy colours, black line, playful asymmetry."
-accent: "a flat block behind the title (heat 2), the same block larger and tilted (heat 3)"
+about: "1981 Milan postmodern: clashing candy colours, black line, everything a little off-square, blunt capitals on a tilted block."
 fonts: [Archivo Black, Space Grotesk]
 credit_font: Space Grotesk
-margin: 66
 join: round
-stroke: {fine: 7.6, heavy: 12.0, dash: 6.8, grid: 1.5, text: 1.6}
+stroke: {fine: 1.0, heavy: 1.8, dash: 1.1, grid: 0.24, text: 0.32}
+plan_box: [0.05, 0.045, 0.95, 0.80]
+rotate: [-4, 4, 2]
 palette: {paper: ["#FF3D8B", "#00D4D6", "#FFD72D", "#FAF6E8"], line: ["#111111", "#FFFFFF", "#00D4D6", "#FFD72D", "#FF3D8B"], accent: ["#FFD72D", "#00D4D6", "#FF3D8B", "#111111", "#FFFFFF"]}
-defaults: {paper: "#FF3D8B", line: "#111111", line2: "#FFD72D", grid: "#FF85B6", accent: "#00D4D6"}
-title: {w: 430, h: 146}
-fragments:
-  - {heat: [2], svg: '<rect x="{{bx-18}}" y="{{by-12}}" width="{{bw+36}}" height="{{bh+14}}" fill="{{accent}}"/>'}
-  - {heat: [3], svg: '<rect x="{{bx-26}}" y="{{by-20}}" width="{{bw+52}}" height="{{bh+26}}" fill="{{accent}}" transform="rotate(-3 {{bx+bw/2}} {{by+bh/2}})"/>'}
-  - {heat: [1], svg: '<text x="{{bx}}" y="{{by+48}}" font-family="Archivo Black" font-size="34" fill="{{tx}}" data-max-width="{{bw}}">{{TITLE}}</text><text x="{{bx}}" y="{{by+76}}" font-family="Space Grotesk" font-weight="500" font-size="13" fill="{{tx}}" data-max-width="{{bw}}">{{plan1}}</text><text x="{{bx}}" y="{{by+94}}" font-family="Space Grotesk" font-weight="500" font-size="13" fill="{{tx}}" data-max-width="{{bw}}">{{plan2}}</text><text x="{{bx}}" y="{{by+122}}" font-family="Space Grotesk" font-weight="700" font-size="13" fill="{{tx}}" data-max-width="{{bw}}">{{dateline}}</text>'}
-  - {heat: [2, 3], svg: '<text x="{{bx}}" y="{{by+48}}" font-family="Archivo Black" font-size="{{34 if heat<3 else 40}}" fill="{{ta}}" data-max-width="{{bw}}">{{TITLE}}</text><text x="{{bx}}" y="{{by+76}}" font-family="Space Grotesk" font-weight="500" font-size="13" fill="{{ta}}" data-max-width="{{bw}}">{{plan1}}</text><text x="{{bx}}" y="{{by+94}}" font-family="Space Grotesk" font-weight="500" font-size="13" fill="{{ta}}" data-max-width="{{bw}}">{{plan2}}</text><text x="{{bx}}" y="{{by+122}}" font-family="Space Grotesk" font-weight="700" font-size="13" fill="{{ta}}" data-max-width="{{bw}}">{{dateline}}</text>'}
+defaults: {paper: "#FF3D8B", line: "#111111", line2: "#FFFFFF", accent: "#FFD72D"}
+accents:
+  block: {says: "one flat block, tilted, low on the left, carrying the title",
+          svg: '<rect x="{{0.035*W}}" y="{{0.815*H}}" width="{{0.50*W*k}}" height="{{0.125*H}}" fill="{{accent}}" transform="rotate(-2.5 {{0.28*W}} {{0.87*H}})"/>'}
+  halfdisc: {says: "one flat half-disc rising from the bottom edge on the right", over_plan: true,
+             svg: '<path d="M{{0.62*W}},{{FY}}A{{0.17*W*k}},{{0.17*W*k}} 0 0 1 {{0.62*W+0.34*W*k}},{{FY}}Z" fill="{{accent}}"/>'}
+head:
+  - {heat: [1, 2, 3], on: {block: ta}, svg: '<g transform="rotate(-2.5 {{0.28*W}} {{0.87*H}})"><text x="{{0.052*W}}" y="{{0.885*H}}" font-family="Archivo Black" font-size="{{40*hs}}" fill="{{th}}" data-max-width="{{0.46*W}}">{{TITLE}}</text><text x="{{0.052*W}}" y="{{0.885*H+24}}" font-family="Space Grotesk" font-weight="600" font-size="13" fill="{{th}}" data-max-width="{{0.46*W}}">{{subline}}</text></g>'}

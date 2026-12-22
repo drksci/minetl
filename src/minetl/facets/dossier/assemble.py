@@ -128,7 +128,7 @@ def _posters(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         first = variants[0]
         items.append({
             "sheet_id": sheet_id,
-            **{k: first[k] for k in ("title", "plan", "date", "credit", "licence", "poster_score", "style_version",
+            **{k: first[k] for k in ("title", "plan", "date", "credit", "licence", "poster_score", "poster_reason", "style_version",
                                      "print_size", "print_dpi", "orientation")},
             "variants": [{"key": v["variant"], "label": v["label"], "kind": v["variant_kind"], "order": v["order"],
                           "heat": v["heat"], "palette": json.loads(str(v["palette"])),

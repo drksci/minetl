@@ -1,19 +1,21 @@
 id: bauhaus-weimar
 label: Bauhaus
 design_file: designs/bauhaus-weimar.md
-about: "Bauhaus functional clarity: geometric primitives and primary colours on a strong axis, lower-case geometric type."
-accent: "a solid primary block behind the title (heat 2), a larger block running to the sheet corner (heat 3)"
+about: "Bauhaus functional clarity: circle, square and bar in primary colours on a strong axis, lower-case geometric type turned to run up the sheet."
 fonts: [Josefin Sans, Work Sans]
 credit_font: Work Sans
-margin: 66
 join: miter
-stroke: {fine: 6.5, heavy: 10.4, dash: 6.5, grid: 1.5, text: 1.6}
+stroke: {fine: 0.96, heavy: 2.0, dash: 0.96, grid: 0.24, text: 0.32}
+plan_box: [0.15, 0.05, 0.972, 0.972]
+rotate: [0, 0, 0]
 palette: {paper: ["#1A3DA6", "#FFD500", "#D50000", "#F4ECD8"], line: ["#F4ECD8", "#111111", "#FFD500", "#D50000", "#1A3DA6"], accent: ["#D50000", "#FFD500", "#1A3DA6", "#111111"]}
-defaults: {paper: "#1A3DA6", line: "#F4ECD8", line2: "#FFD500", grid: "#4F6CC4", accent: "#D50000"}
-title: {w: 420, h: 150}
-fragments:
-  - {heat: [2], svg: '<rect x="{{bx}}" y="{{by}}" width="{{bw}}" height="{{bh}}" fill="{{accent}}"/>'}
-  - {heat: [3], svg: '<rect x="{{0 if sx>0 else bx-30}}" y="{{by-30 if sy<0 else 0}}" width="{{bx+bw+30 if sx>0 else W-bx+30}}" height="{{FY-by+30 if sy<0 else by+bh+30}}" fill="{{accent}}"/>'}
-  - {heat: [1], svg: '<text x="{{bx}}" y="{{by+50}}" font-family="Josefin Sans" font-weight="700" font-size="40" fill="{{tx}}" data-max-width="{{bw}}">{{title_lower}}</text><text x="{{bx}}" y="{{by+80}}" font-family="Work Sans" font-weight="500" font-size="13" fill="{{tx}}" data-max-width="{{bw}}">{{plan1}}</text><text x="{{bx}}" y="{{by+98}}" font-family="Work Sans" font-weight="500" font-size="13" fill="{{tx}}" data-max-width="{{bw}}">{{plan2}}</text><text x="{{bx}}" y="{{by+128}}" font-family="Work Sans" font-weight="700" font-size="13" fill="{{tx}}" data-max-width="{{bw}}">{{dateline}}</text>'}
-  - {heat: [2], svg: '<text x="{{bx+22}}" y="{{by+56}}" font-family="Josefin Sans" font-weight="700" font-size="38" fill="{{ta}}" data-max-width="{{bw-44}}">{{title_lower}}</text><text x="{{bx+22}}" y="{{by+84}}" font-family="Work Sans" font-weight="500" font-size="12.5" fill="{{ta}}" data-max-width="{{bw-44}}">{{plan1}}</text><text x="{{bx+22}}" y="{{by+101}}" font-family="Work Sans" font-weight="500" font-size="12.5" fill="{{ta}}" data-max-width="{{bw-44}}">{{plan2}}</text><text x="{{bx+22}}" y="{{by+128}}" font-family="Work Sans" font-weight="700" font-size="12.5" fill="{{ta}}" data-max-width="{{bw-44}}">{{dateline}}</text>'}
-  - {heat: [3], svg: '<text x="{{bx}}" y="{{by+58}}" font-family="Josefin Sans" font-weight="700" font-size="54" fill="{{ta}}" data-max-width="{{bw}}">{{title_lower}}</text><text x="{{bx}}" y="{{by+88}}" font-family="Work Sans" font-weight="500" font-size="13" fill="{{ta}}" data-max-width="{{bw}}">{{plan1}}</text><text x="{{bx}}" y="{{by+106}}" font-family="Work Sans" font-weight="500" font-size="13" fill="{{ta}}" data-max-width="{{bw}}">{{plan2}}</text><text x="{{bx}}" y="{{by+134}}" font-family="Work Sans" font-weight="700" font-size="13" fill="{{ta}}" data-max-width="{{bw}}">{{dateline}}</text>'}
+defaults: {paper: "#1A3DA6", line: "#F4ECD8", line2: "#FFD500", accent: "#D50000"}
+accents:
+  disc: {says: "one large flat disc low on the left, behind the foot of the vertical title and the edge of the plan", over_plan: true,
+         svg: '<circle cx="{{0.13*W}}" cy="{{0.70*H}}" r="{{0.27*H*k}}" fill="{{accent}}"/>'}
+  bar: {says: "one heavy vertical bar the height of the sheet beside the title", mark_on_accent: false,
+        svg: '<rect x="{{0.118*W}}" y="0" width="{{0.014*W*k}}" height="{{FY}}" fill="{{accent}}"/>'}
+  square: {says: "one flat square in the top left corner behind the head of the title", over_plan: true,
+           svg: '<rect x="0" y="0" width="{{0.30*H*k}}" height="{{0.30*H*k}}" fill="{{accent}}"/>'}
+head:
+  - {heat: [1, 2, 3], on: {}, svg: '<text x="0" y="0" transform="translate({{0.082*W}},{{0.93*H}}) rotate(-90)" font-family="Josefin Sans" font-weight="700" font-size="{{56*hs}}" letter-spacing="0.5" fill="{{tx}}" data-max-width="{{0.80*H}}">{{title_lower}}</text><text x="0" y="0" transform="translate({{0.108*W}},{{0.93*H}}) rotate(-90)" font-family="Work Sans" font-weight="500" font-size="12.5" fill="{{tx}}" data-max-width="{{0.80*H}}">{{subline}}</text>'}

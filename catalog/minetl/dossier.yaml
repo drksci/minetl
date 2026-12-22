@@ -48,7 +48,7 @@ qa:
 # the public figures and posters (`blobs-push` for the request's sites), and checks every pushed file answers 200.
 push:
   - {table: "urn:minetl:table:derived/dossier/site-dossier", facet: dossier/site_dossier}
-  - {table: "urn:minetl:table:derived/dossier/dossier-prints", facet: dossier/print_vectors}
+  - {table: "urn:minetl:table:derived/dossier/dossier-prints", facet: dossier/plan_prints}
   - {table: "urn:minetl:table:derived/terrain/site-scene-enhanced", facet: terrain/site_scene_enhanced}
 stages:
   - id: triage  # the reviewer's overrides first: the candidates and the triage apply them
@@ -82,12 +82,10 @@ stages:
       imagery: {from: dossier/surface_reading, products: imagery/terrain_products, paths: products, match: point, kinds: [rgb, lrm], window_m: 250,
                labels: {rgb: Aerial photograph, lrm: Local relief model}}
       sheets: {from: dossier/workings_synthesis, sources: dossier/document_triage, notice: "Abandoned mine workings are dangerous. Do not enter."}
-  - id: prints_select  # the best plan sheets for wall posters (docs/minetl/PRINTS.md), by rule
-    facets: [dossier/print_candidates]
-  - id: prints  # each sheet vectorised once, then its colours and title text asked of a model (held like any model stage)
-    facets: [dossier/print_traces, dossier/print_vectors, dossier/print_tuning]
-  - id: prints_render  # every variant of each sheet rendered and stored
-    prints: {sheets: dossier/print_vectors, candidates: dossier/print_candidates, traces: dossier/print_traces, tuning: dossier/print_tuning}
+  - id: prints  # the plan sheets worth a wall poster picked and styled (docs/minetl/PRINTS.md), held like any model stage
+    facets: [dossier/plan_prints]
+  - id: prints_render  # each picked sheet traced, its variants rendered and stored
+    prints: {specs: dossier/plan_prints}
   - id: assemble
     facets: [dossier/site_dossier]
   - id: qa      # the gates of every site (`qa:` above); a site at `hold` is left out of the scene and the results
