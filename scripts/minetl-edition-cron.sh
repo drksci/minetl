@@ -1,8 +1,8 @@
 #!/bin/bash
-# The edition scheduler on the owner's iMac, started by launchd every five minutes
+# The edition scheduler on the owner's iMac, started by launchd every minute
 # (ops/launchd/space.drksci.minetl-edition.plist; docs/minetl/ARCHITECTURE.md section 6.1). It holds the lock, asks
 # `minetl job due` whether there is work, runs minetl-edition.sh, records the run and keeps the newest 30 logs.
-# With nothing to do it is one `git ls-remote` and one Hub listing. Nobody starts an edition by hand.
+# With nothing to do it is one `git fetch`, one `git ls-remote` and one Hub listing. Nobody starts an edition by hand.
 set -uo pipefail
 
 main() {
@@ -35,12 +35,10 @@ main() {
   fi
 
   cd "$clone" || exit 1
+  # kept at main even when no run is due, so a fix to this script or to `job due` arrives with its merge
+  git fetch --quiet origin main && git merge --quiet --ff-only origin/main
   local trigger
-  if ! trigger=$(uv run --quiet --frozen minetl job due --state "$state"); then
-    # a main that broke the scheduler is repaired by the next merge, which only this can fetch
-    git fetch --quiet origin main && git merge --quiet --ff-only origin/main
-    exit 1
-  fi
+  trigger=$(uv run --quiet --frozen minetl job due --state "$state") || exit 1
   [ -n "$trigger" ] || exit 0
 
   local stamp log code

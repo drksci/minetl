@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The edition scheduler, every five minutes, on the owner's iMac (docs/minetl/ARCHITECTURE.md section 6.1). Install
+<!-- The edition scheduler, every minute, on the owner's iMac (docs/minetl/ARCHITECTURE.md section 6.1). Install
      from the dedicated clone (~/minetl-runs/minetl, on main):
        mkdir -p ~/minetl-runs/logs
        cp ops/launchd/space.drksci.minetl-edition.plist ~/Library/LaunchAgents/
@@ -15,7 +15,7 @@
     <string>-c</string>
     <string>exec "$HOME/minetl-runs/minetl/scripts/minetl-edition-cron.sh"</string>
   </array>
-  <key>StartInterval</key><integer>300</integer>
+  <key>StartInterval</key><integer>60</integer>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>/Users/blake/minetl-runs/logs/edition-launchd.log</string>
   <key>StandardErrorPath</key><string>/Users/blake/minetl-runs/logs/edition-launchd.log</string>

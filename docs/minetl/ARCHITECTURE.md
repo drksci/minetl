@@ -153,7 +153,7 @@ state is recoverable from the tag `ama-final`. (D162, D166)
 
 | Job | Does | Schedule | Hardware |
 |---|---|---|---|
-| `minetl-ingest` | probe, extract, harmonise, registry, deterministic facets, checks, gate, publish | on a merge to main, on new request results, and every six hours (6.1) | the owner's iMac; `cpu-basic` once on Hugging Face |
+| `minetl-ingest` | probe, extract, harmonise, registry, deterministic facets, checks, gate, publish | on a merge that changes data, on new request results, and every six hours (6.1) | the owner's iMac; `cpu-basic` once on Hugging Face |
 | `minetl-enrich` | discovery, triage and inference facets, within budgets | after an ingest edition; on request | `cpu-basic`; GPU only for OCR |
 | `minetl-weather` | conditions for eligible sites in catchments over a rain threshold | daily | `cpu-basic` |
 | `minetl deploy` (not a Job) | deploys the Worker with local `wrangler` | **only when the Worker's code changes**; never per edition (D157) | the owner's machine |
@@ -173,18 +173,22 @@ branch is never published, however urgent. A Hub Job runs the code bundle, which
 
 **Editions run only from the scheduled job on the owner's iMac**, which stands in for a scheduled Hugging Face Job
 (`scripts/minetl-bootstrap.sh run|schedule`) until the token has `job.write`. Nobody, agent or person, starts
-`minetl job ingest` by hand to publish: **to get an edition, merge to main or push request results** (`minetl
+`minetl job ingest` by hand to publish: **to get an edition, merge the change or push request results** (`minetl
 results-push`). The rest is automatic: the edition, the Hub webhook that moves the pointer, the atlas Job, the pages.
 
 launchd (`ops/launchd/space.drksci.minetl-edition.plist`) runs `scripts/minetl-edition-cron.sh` from the dedicated
-clone `~/minetl-runs/minetl` every five minutes. It runs `scripts/minetl-edition.sh` (fast-forward the clone to
-origin/main, then the Job on `~/minetl-runs/home-edition`) when `minetl job due` names a trigger:
+clone `~/minetl-runs/minetl` every minute. When idle it keeps the clone at origin/main, and it runs
+`scripts/minetl-edition.sh` (the Job on `~/minetl-runs/home-edition`) when `minetl job due` names a trigger:
 
 | Trigger | When |
 |---|---|
-| `a` | origin/main is not the commit last built |
+| `a` | origin/main differs from the commit last built **in what an edition is made from**: `src/minetl/`, `catalog/`, `pyproject.toml`, `uv.lock`, `scripts/minetl-edition.sh`, less the request-only configuration and the scheduler (`DATA_PATHS`, `NOT_DATA` in `jobs/edition_schedule.py`). A merge of docs, tests or apps starts nothing |
 | `b` | a newer commit under `results/` in `drksci/minetl-documents` than the one last built from |
-| `c` | six hours since the last run started (upstream sources move on their own) |
+| `c` | otherwise, six hours since the last run started (upstream sources move on their own) |
+
+A run is started within a minute of its cause when the scheduler is idle. Only one runs at a time, and everything that
+arrives during a run is answered by the one run that follows it (`ab` when both kinds arrived). A run notes the results
+commit it saw when it started, so results pushed during it always get that following run.
 
 A run that ends without the Job reporting an outcome (the clone could not be updated, publishing refused, the lease
 held, a crash) keeps its trigger and is tried again after an hour, or at once if main moves.
@@ -197,7 +201,8 @@ held, a crash) keeps its trigger and is tried again after an hour, or at once if
   `edition-launchd.log` beside them has one line a run and any scheduler error.
 - **Status:** `minetl job record-run` writes `jobs/minetl-edition/last.json` to the ops bucket, and for a non-zero exit
   or a `failed` outcome also `jobs/minetl-edition/failures/<stamp>.json` with the last 40 log lines, credentials
-  removed. When the outcome, edition or reason changes it commits `status/jobs.json` to the **`status` branch** of
+  removed. After every run it commits `status/jobs.json` (the outcome, and the last 20 runs with their trigger and
+  seconds) to the **`status` branch** of
   `drksci/minetl`, which the data service serves at `/jobs`. It is a branch because a commit on `main` would move the
   registry pointer's sha and the next edition would delete the file.
 
