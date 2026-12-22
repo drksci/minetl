@@ -1,0 +1,18 @@
+# STUB (prints/select-tune): replaced by the real facet from the other prints branch. Writes no rows.
+id: plan_prints
+group: dossier
+version: "0"
+title: STUB of dossier/plan_prints
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: tuning, facet: dossier/print_tuning}
+depends_on: [dossier/print_tuning]
+executors:
+  - kind: rule
+    name: print_stub
+    params: {reads: [sites, tuning]}
+outputs:
+  table: dossier_prints
+  key: [site_id, sheet_id, variant]
+  columns: {site_id: string, sheet_id: string, file_urn: string, variant: string, label: string, title: string, plan: string, credit: string, licence: string, style_version: string, renderer_version: string, tuning_basis: string, source_sha256: string, vector_sha256: string, svg_sha256: string, print_sha256: string, preview_sha256: string, print_w: int, print_h: int, preview_w: int, preview_h: int, variant_kind: string, order: int, poster_score: float, prescore: float, date: string, print_size: string, print_dpi: int, orientation: string, heat: int, palette: string}
+budget: {level: null}

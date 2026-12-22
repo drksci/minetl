@@ -1,0 +1,18 @@
+# STUB (prints/select-tune): replaced by the real facet from the other prints branch. Writes no rows.
+id: print_tuning
+group: dossier
+version: "0"
+title: STUB of dossier/print_tuning
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: vectors, facet: dossier/print_vectors}
+depends_on: [dossier/print_vectors]
+executors:
+  - kind: rule
+    name: print_stub
+    params: {reads: [sites, vectors]}
+outputs:
+  table: dossier_print_tuning
+  key: [site_id, sheet_id]
+  columns: {site_id: string, sheet_id: string}
+budget: {level: null}
