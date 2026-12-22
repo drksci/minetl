@@ -134,6 +134,7 @@ describe('what the browser is told about a page', () => {
   it('revalidates every time, and answers 304 for the same release', async () => {
     const first = forBrowser(new Request('https://x/p'), page(), '"a.1"')
     expect(first.headers.get('cache-control')).toBe('no-cache')
+    expect(first.headers.get('etag')).toBe('W/"a.1"')
     const again = forBrowser(new Request('https://x/p', { headers: { 'if-none-match': 'W/"a.1"' } }), page(), '"a.1"')
     expect(again.status).toBe(304)
     const newer = forBrowser(new Request('https://x/p', { headers: { 'if-none-match': '"a.1"' } }), page(), '"b.1"')

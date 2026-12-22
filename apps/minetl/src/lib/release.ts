@@ -32,8 +32,10 @@ export function claimReload(target: string): boolean {
 export function forBrowser(request: Request, response: Response, etag: string | null): Response {
   const headers = new Headers(response.headers)
   headers.set('cache-control', 'no-cache')
-  if (etag) headers.set('etag', etag)
   const strong = (v: string) => v.replace(/^W\//, '')
+  // A weak validator: the edge compresses the page on its way out and drops a strong ETag when it does (seen live,
+  // 2026-12-22: no ETag reached the browser, so no load was ever answered 304).
+  if (etag) headers.set('etag', `W/${strong(etag)}`)
   const asked = request.headers.get('if-none-match')
   if (etag && asked && strong(asked) === strong(etag)) {
     headers.delete('content-length')
