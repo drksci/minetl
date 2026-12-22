@@ -1,0 +1,7 @@
+# Zillmanton. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Zillmanton
+qa:
+  unplaced_share: {hold: 1.0}   # every plan is drawn apart, to scale: nothing on the ground to tie to (see notes)
+notes:
+  - no ground control for the plans; the site has no aerial or LiDAR coverage, and its two recorded openings (MF005420, MF005436) have no position in the state's openings layer
+  - the plans tie to each other through shared shafts (one mine grid, Main Shaft at its origin), so a single surveyed shaft collar would place them all
