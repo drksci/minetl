@@ -98,11 +98,18 @@ def materialise(hub: HubResults, repo: str, *, root: Path, table: str) -> Materi
     """Merge every request's rows of `table` (newest request wins a site) into `<root>/<table file>`; writes nothing
     when no request has output for it."""
     table_urn = _urn(table, Kind.TABLE)
-    manifests: list[dict[str, Any]] = []
+    # One manifest a request and table: the one at its own path (`result_manifest_path`). A manifest left at another
+    # path by an earlier layout is read only while its request has none at its own; once the request is pushed again
+    # the table's bytes are the new ones, and the old manifest's hash no longer describes them.
+    found: dict[str, tuple[bool, dict[str, Any]]] = {}
     for path in sorted(p for p in hub.list_under(repo, f"{RESULTS_PREFIX}manifests/") if p.endswith(".json")):
         m = cast("dict[str, Any]", json.loads(hub.read(repo, path)))
-        if m.get("table") == str(table_urn):
-            manifests.append(m)
+        if m.get("table") != str(table_urn):
+            continue
+        own = path == result_manifest_path(table_urn, Urn.parse(str(m["request"])))
+        if own or str(m["request"]) not in found:
+            found[str(m["request"])] = (own, m)
+    manifests = [m for own, m in found.values()]
     manifests.sort(key=lambda m: (str(m["created_at"]), str(m["request"])))  # oldest first: later rows replace
     if not manifests:
         return Materialised(0, 0, 0)
