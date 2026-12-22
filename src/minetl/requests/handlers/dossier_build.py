@@ -40,6 +40,7 @@ from minetl.core.ids import Kind, Urn, from_urn, source_of_document, to_urn
 from minetl.core.paths import DERIVED, OPS, SOURCES, fetched_path, source_table
 from minetl.core.results import Result
 from minetl.core.status import Destination
+from minetl.facets.text import plain_name
 from minetl.policy.ports import GateItem
 from minetl.requests.handlers.facet_run import FacetRunner
 from minetl.requests.model import RequestSpec
