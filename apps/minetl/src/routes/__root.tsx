@@ -1,12 +1,13 @@
 /// <reference types="vite/client" />
-import type { ReactNode } from 'react'
-import { HeadContent, Link, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import { useEffect, type ReactNode } from 'react'
+import { HeadContent, Link, Outlet, Scripts, createRootRoute, useRouter } from '@tanstack/react-router'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { watchRelease } from '@/lib/release'
 import { getStatus } from '@/lib/status.functions'
 import css from '../styles.css?url'
 
@@ -16,8 +17,9 @@ const DESCRIPTION = 'Open government mine-site data from around the world, harmo
 export const Route = createRootRoute({
   loader: () => getStatus(),
   staleTime: 5 * 60_000,
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
+      { name: 'release-data', content: loaderData?.sha ?? '' },
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: TITLE },
@@ -36,6 +38,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   const status = Route.useLoaderData()
+  useReleaseWatch()
   return (
     <Document>
       <TooltipProvider>
@@ -53,6 +56,17 @@ function RootComponent() {
       </TooltipProvider>
     </Document>
   )
+}
+
+/** Reloads a tab that is behind the deployed release (lib/release.ts). */
+function useReleaseWatch() {
+  const router = useRouter()
+  useEffect(() => watchRelease({
+    url: '/dossier/minetl/_version',
+    // Read once: the loader's later answers are not what this document was rendered from.
+    release: { build: __BUILD_COMMIT__, data: document.querySelector<HTMLMetaElement>('meta[name="release-data"]')?.content || null },
+    onNavigate: (go) => router.subscribe('onBeforeNavigate', (e) => { if (e.fromLocation && e.hrefChanged) go(e.toLocation.publicHref) }),
+  }), [router])
 }
 
 function Document({ children }: { children: ReactNode }) {
