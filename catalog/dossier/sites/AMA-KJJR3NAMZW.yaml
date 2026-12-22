@@ -1,0 +1,9 @@
+# Walter Hodgson. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Walter Hodgson
+ties:
+  - plan: cr012730-fig3-plan
+    point: [0, 0]
+    to: site_point
+    note: the 18 m main shaft (SHAFT 18m) of the WMC 1983 Fig 3, taken as the recorded position; no recorded opening or visible mark exists under the canopy
+notes:
+  - the plans are placed on the recorded position through the main shaft (one tie and the plan's north); the 1974 plan (CR5251) ties to the 1983 Fig 3 through three shared workings that agree within 4 to 6 m
