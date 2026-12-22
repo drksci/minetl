@@ -260,7 +260,7 @@ An on-demand request that writes a request-only derived table (today `derived/te
 <request urn> --facet <facet id>` sends that file and one manifest to the blob store `drksci/minetl-documents` in one
 commit, idempotently (the same bytes write nothing). Paths are built only by `publish/layout.py`:
 `results/<table folder>/<request id>.parquet` (for example `results/facets/terrain/site-scene-enhanced/<id>.parquet`) and
-`results/manifests/<request id>.json` (request URN, facet id, table URN, site ids, sha256, created_at). `is_managed`
+`results/manifests/<table folder>/<request id>.json`, one per table a request wrote (request URN, facet id, table URN, site ids, sha256, created_at). `is_managed`
 excludes `results/`, and the blob store is no edition dataset, so no edition publish lists, rewrites or deletes them.
 
 The weekly Job declares the tables to read in `results:` of `catalog/minetl/publish.yaml`. Before the facets stage it reads

@@ -54,8 +54,8 @@ def test_paths_are_built_by_the_layout_and_results_are_never_managed() -> None:
     table, req = Urn.parse(TABLE), Urn.parse("urn:minetl:request:r1")
     assert result_table_file(table) == "derived/terrain/site_scene_enhanced/site_scene_enhanced.parquet"
     assert result_table_path(table, req) == "results/facets/terrain/site-scene-enhanced/r1.parquet"
-    assert result_manifest_path(req) == "results/manifests/r1.json"
-    assert not is_managed(result_table_path(table, req)) and not is_managed(result_manifest_path(req))
+    assert result_manifest_path(table, req) == "results/manifests/facets/terrain/site-scene-enhanced/r1.json"
+    assert not is_managed(result_table_path(table, req)) and not is_managed(result_manifest_path(table, req))
     assert is_managed("facets/terrain/site_scene/part-00000.parquet")
     with pytest.raises(Exception, match="only a derived table"):
         result_table_path(Urn.parse("urn:minetl:table:registry/sites"), req)
@@ -72,7 +72,7 @@ def test_push_is_one_commit_and_idempotent(tmp_path: Path) -> None:
     }
     first = push_result(hub, "r", now=T0, **kw)
     assert (first.sites, first.added, hub.commits) == (2, 2, 1)
-    manifest = json.loads(hub.files["results/manifests/r1.json"])
+    manifest = json.loads(hub.files["results/manifests/facets/terrain/site-scene-enhanced/r1.json"])
     assert manifest["site_ids"] == ["a", "b"] and manifest["table"] == TABLE and manifest["created_at"]
     assert push_result(hub, "r", now=T0 + timedelta(days=1), **kw).added == 0 and hub.commits == 1
     write(tmp_path, {"a": "9"})  # changed bytes: rewritten, still one commit
@@ -101,6 +101,18 @@ def test_materialise_keeps_the_newest_row_of_each_site(tmp_path: Path) -> None:
     assert {r["site_id"]: r["elements"] for r in rows} == {"a": "old", "b": "new", "c": "new"}
     assert materialise(FakeHub(), "r", root=tmp_path / "empty", table=TABLE).requests == 0
     assert not (tmp_path / "empty").exists()
+
+
+def test_one_request_writing_two_tables_keeps_both(tmp_path: Path) -> None:
+    hub, work, other = FakeHub(), tmp_path / "work", "urn:minetl:table:derived/dossier/site-dossier"
+    write(work, {"a": "scene"})
+    file = work / result_table_file(Urn.parse(other))
+    file.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(pa.table({"site_id": ["a"], "dossier": ["d"]}), file)  # pyright: ignore[reportUnknownMemberType]
+    for table in (other, TABLE):
+        push_result(hub, "r", root=work, table=table, request="urn:minetl:request:r1", facet="f", now=T0)
+    for table in (other, TABLE):
+        assert materialise(hub, "r", root=tmp_path / "home", table=table).sites == 1
 
 
 def test_the_job_materialises_declared_tables_and_notes_the_count(tmp_path: Path) -> None:

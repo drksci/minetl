@@ -72,7 +72,7 @@ def push_result(
     data = file.read_bytes()
     sites = sorted({str(s) for s in pq.read_table(io.BytesIO(data))[SITE_ID].to_pylist()})  # pyright: ignore[reportUnknownMemberType]
     sha = sha256_hex(data)
-    table_path, manifest_path = result_table_path(table_urn, request_urn), result_manifest_path(request_urn)
+    table_path, manifest_path = result_table_path(table_urn, request_urn), result_manifest_path(table_urn, request_urn)
     have = hub.list_under(repo, RESULTS_PREFIX)
     if {table_path, manifest_path} <= have:
         old = cast("dict[str, Any]", json.loads(hub.read(repo, manifest_path)))
