@@ -9,11 +9,13 @@ The lead reviews at each gate against the acceptance tests before the next task 
 
 ## Tiers
 
-> **Rule from 2026-12-21 (D154), over the tables below.** Implementation tasks default to **Sonnet 5.5**.
-> **Haiku 5.5** does mechanical bulk edits. **Opus 5.5 orchestrates**: briefs, integration, review and
-> cross-cutting judgement; it takes a coding task only when the task is cross-cutting or a Sonnet attempt
-> failed. Fable only for design passes the owner asks for. Where a row or a brief below gives plain coding
-> to Opus or Fable, read Sonnet 5.5 with an Opus-written brief and an Opus review.
+> **Rule from 2026-12-21 (D154), amended 2026-12-23, over the tables below.** Route by tier, never by version:
+> **Haiku** for mechanical bulk work. **Sonnet** for coding to a clear spec, tests and lookups (the default for
+> implementation). **Opus** for orchestration, review, live deploys and publishing, and cross-cutting work; it codes only
+> when the task is cross-cutting or a Sonnet attempt failed. **Fable** for architecture and planning only, one agent at a
+> time. Set the model explicitly whenever an agent is launched: a sub-agent otherwise inherits its parent's model. When a
+> tier hits its usage limit, move the work to the next suitable tier and tell the owner. Where a row or a brief below
+> gives plain coding to Opus or Fable, read Sonnet with an Opus-written brief and an Opus review.
 
 | Tier | Use for | Why |
 |---|---|---|

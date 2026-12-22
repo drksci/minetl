@@ -31,3 +31,6 @@ minetl. Its predecessor AMA (Abandoned Mines Atlas) was removed; its last state 
    there shows the account drksci (c6e610a42f1f261bb8e487c8ff6036e4); build and deploy from a clean origin/main
    checkout on the iMac. Never the claude.ai Cloudflare connector or the ghostech tenancy. If Node's fetch times
    out to api.cloudflare.com, set `NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2000`.
+11. **Existing pipeline frozen** (owner, 2026-12-23; `docs/DECISIONS.md` D172). minetl's current dossier, atlas
+   and edition pipeline, and prospect's app, accept only fixes for live breakage or security. All new data-layer work
+   goes to the minetl rebuild (`docs/minetl/rebuild`, OpenSpec).
