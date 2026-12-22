@@ -1,0 +1,18 @@
+id: constructivism-russian
+label: Constructivist
+design_file: designs/constructivism-russian.md
+about: "1920s agitprop lithograph: red, black and cream, hard diagonals, heavy condensed capitals."
+accent: "a heavy bar over the title (heat 2), a diagonal-ended block behind the title running off the sheet (heat 3)"
+fonts: [Archivo Black, Barlow Condensed]
+credit_font: Barlow Condensed
+margin: 62
+join: miter
+stroke: {fine: 7.2, heavy: 12.0, dash: 7.2, grid: 1.5, text: 1.9}
+palette: {paper: ["#111111", "#D40000", "#F2E9D2"], line: ["#F2E9D2", "#D40000", "#111111", "#EAB308"], accent: ["#D40000", "#111111", "#EAB308", "#F2E9D2"]}
+defaults: {paper: "#111111", line: "#F2E9D2", line2: "#D40000", grid: "#4A4A4A", accent: "#D40000"}
+title: {w: 440, h: 150}
+fragments:
+  - {heat: [2], svg: '<rect x="{{bx}}" y="{{by}}" width="{{bw}}" height="14" fill="{{accent}}"/>'}
+  - {heat: [3], svg: '<polygon points="{{bx-70 if sx<0 else 0}},{{FY if sy<0 else 0}} {{bx-20 if sx<0 else 0}},{{by-26 if sy<0 else by+bh+26}} {{W if sx<0 else bx+bw+20}},{{by-26 if sy<0 else by+bh+26}} {{W if sx<0 else bx+bw+70}},{{FY if sy<0 else 0}}" fill="{{accent}}"/>'}
+  - {heat: [1, 2], svg: '<text x="{{bx}}" y="{{by+64}}" font-family="Archivo Black" font-size="36" fill="{{tx}}" data-max-width="{{bw}}">{{TITLE}}</text><text x="{{bx}}" y="{{by+92}}" font-family="Barlow Condensed" font-weight="500" font-size="17" letter-spacing="1" fill="{{tx}}" data-max-width="{{bw}}">{{PLAN1}}</text><text x="{{bx}}" y="{{by+112}}" font-family="Barlow Condensed" font-weight="500" font-size="17" letter-spacing="1" fill="{{tx}}" data-max-width="{{bw}}">{{PLAN2}}</text><text x="{{bx}}" y="{{by+140}}" font-family="Barlow Condensed" font-weight="700" font-size="19" letter-spacing="2" fill="{{tx}}" data-max-width="{{bw}}">{{DATELINE}}</text>'}
+  - {heat: [3], svg: '<text x="{{bx}}" y="{{by+50}}" font-family="Archivo Black" font-size="46" fill="{{ta}}" data-max-width="{{bw}}">{{TITLE}}</text><text x="{{bx}}" y="{{by+80}}" font-family="Barlow Condensed" font-weight="500" font-size="18" letter-spacing="1" fill="{{ta}}" data-max-width="{{bw}}">{{PLAN1}}</text><text x="{{bx}}" y="{{by+101}}" font-family="Barlow Condensed" font-weight="500" font-size="18" letter-spacing="1" fill="{{ta}}" data-max-width="{{bw}}">{{PLAN2}}</text><text x="{{bx}}" y="{{by+131}}" font-family="Barlow Condensed" font-weight="700" font-size="20" letter-spacing="2" fill="{{ta}}" data-max-width="{{bw}}">{{DATELINE}}</text>'}

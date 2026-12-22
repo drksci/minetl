@@ -20,7 +20,8 @@ A facet declares *what* is asked and the executor does the rest the same way eac
   no members is asked exactly as before (same question, same cache key);
 * **attachments**: pictures that are part of the question. Pages of stored originals (`bytes` names the column with
   the original's SHA-256, read from the object store by `path`; `pages` the column with the page numbers, or `first`),
-  rendered by `pages.py`; or `views` the answerer fetches itself and keeps nothing of (parameters only);
+  rendered by `pages.py`; a PNG another facet made, held in a column (`inline`); or `views` the answerer fetches
+  itself and keeps nothing of (parameters only);
 * the **answer** is validated against the schema by the AI port; it becomes one row (`payload` is the answer's JSON),
   or with `explode: <field>` one row per element of that array (`item_field` names its id). `project` copies answer
   fields to typed columns so a later facet can filter (`where: {kept: true}`).
@@ -243,6 +244,12 @@ def _attachments(
     for row in picked:
         if len(out) >= limit:
             break
+        if spec.get("inline"):
+            png = cast("bytes | None", row.get(str(spec["inline"])))
+            if png:
+                digest = hashlib.sha256(png).hexdigest()
+                out.append(Attachment(sha256=digest, media_type="image/png", label=fill(label, row), data=png))
+            continue
         sha = str(row.get(str(spec.get("bytes") or "sha256")) or "")
         if not sha:
             continue
@@ -397,7 +404,10 @@ def work_item(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     contexts = cast("Mapping[str, Mapping[str, Any]]", p.get("context") or {})
     ctx_rows = {name: _rows(inputs[str(c["binding"])]) for name, c in contexts.items()}
     att_spec = cast("Mapping[str, Any] | None", p.get("attachments"))
-    att_rows = _rows(inputs[str(att_spec["binding"])]) if att_spec and att_spec.get("binding") else []
+    att_rows: list[dict[str, Any]] = []
+    if att_spec and att_spec.get("binding"):
+        table = inputs[str(att_spec["binding"])]
+        att_rows = table.to_pylist() if att_spec.get("inline") else _rows(table)  # `_rows` drops bytes
     pages_from = cast("Mapping[str, Any] | None", att_spec.get("pages_from")) if att_spec else None
     page_rows = _rows(inputs[str(pages_from["binding"])]) if pages_from else []
     pts = cast("Mapping[str, Any] | None", att_spec.get("points")) if att_spec else None

@@ -1,96 +1,155 @@
-"""The prints recipe (catalog/minetl/prints/): which variants a sheet gets, their colours, the style cards and how the
-style variants are grouped into model calls. All of it is data; no variant or style is named in Python."""
+"""The prints recipe and its style cards (catalog/minetl/prints/): which variants a sheet gets, their colours, type,
+layout and title fragments. All of it is data; no variant or style is named in Python."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 import pyarrow as pa
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from minetl.core.errors import FacetFailedError
 
+ROLES = ("paper", "line", "line2", "accent", "grid")
+PAINTED = ("grid", "fine", "heavy", "dash", "text")
+PAPER_MM = {"A4": (210, 297), "A3": (297, 420), "A2": (420, 594), "A1": (594, 841)}  # ISO 216, short and long
 
-class Variant(BaseModel):
+
+class _Data(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+
+class Canvas(_Data):
+    landscape: tuple[int, int]
+    portrait: tuple[int, int]
+
+
+class PrintSize(_Data):
+    size: str
+    dpi: int
+    sizes: tuple[str, ...] = ()  # the sizes the print is good for
+
+    def pixels(self, orientation: str) -> tuple[int, int]:
+        short, long = (round(mm / 25.4 * self.dpi) for mm in PAPER_MM[self.size])
+        return (long, short) if orientation == "landscape" else (short, long)
+
+
+class Preview(_Data):
+    width: int
+
+
+class Footer(_Data):
+    height: float
+    margin: float
+
+
+class Achromatic(_Data):
+    dark: str
+    light: str
+
+
+class Heat(_Data):
+    name: str
+    means: str
+
+
+class Variant(_Data):
     key: str = Field(pattern=r"^[a-z0-9-]+$")
     label: str
-    kind: str = Field(pattern=r"^(colour|style)$")
+    kind: Literal["colour", "style"]
     order: int = Field(ge=0)
-    style: str | None = None  # a style card, styles/<style>.yaml
-    colours: dict[str, str] | None = None  # paper, ink, accent, grid
-    weights: dict[str, float] = Field(default_factory=lambda: {})  # layer -> stroke added, in canvas units
-    heat: int | None = None
-    model: str | None = None
-    call: str | None = None  # the model call this style variant is asked in
+    style: str  # a style card, styles/<style>.yaml
+    colours: dict[str, str] | Literal["style"]  # its own, or the style's (tuned within its palette)
+    heat: int
 
 
-class PrintSize(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    name: str
-    dpi: int
-    long_px: int
-    short_px: int
+class Fragment(_Data):
+    heat: tuple[int, ...]
+    svg: str
 
 
-class Recipe(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+class Block(_Data):
+    w: float
+    h: float
 
+
+class Style(_Data):
+    id: str
+    label: str
+    design_file: str | None = None
+    about: str = ""
+    accent: str = ""
+    fonts: tuple[str, ...]
+    credit_font: str
+    margin: float
+    join: str
+    stroke: dict[str, float]  # layer -> width added to the traced line, source pixels
+    palette: dict[str, list[str]] = Field(default_factory=lambda: {})
+    defaults: dict[str, str]
+    title: Block
+    fragments: tuple[Fragment, ...]
+
+    @model_validator(mode="after")
+    def _complete(self) -> Style:
+        missing = [r for r in ROLES if r not in self.defaults] + [x for x in PAINTED if x not in self.stroke]
+        if missing:
+            raise ValueError(f"style {self.id!r} lacks {missing}")
+        return self
+
+
+class Recipe(_Data):
     style_version: str
+    canvas: Canvas
     print: PrintSize
-    preview_width: int
-    heat: dict[int, str]  # level -> the instruction it stands for
+    preview: Preview
+    footer: Footer
+    text: Achromatic
+    model: str
+    heat: dict[int, Heat]
     variants: tuple[Variant, ...]
-    styles: dict[str, Any] = Field(default_factory=lambda: {})  # style id -> card, as written
+    styles: dict[str, Style]
 
-    def colour_variants(self) -> list[Variant]:
-        return sorted((v for v in self.variants if v.kind == "colour"), key=lambda v: v.order)
+    @model_validator(mode="after")
+    def _whole(self) -> Recipe:
+        keys = [v.key for v in self.variants]
+        if len(set(keys)) != len(keys):
+            raise ValueError("a variant key is repeated")
+        unknown = sorted({v.style for v in self.variants} - set(self.styles))
+        if unknown:
+            raise ValueError(f"no style card for {unknown}")
+        if self.print.size not in PAPER_MM:
+            raise ValueError(f"unknown paper size {self.print.size!r}")
+        return self
 
-    def style_variants(self) -> list[Variant]:
-        return sorted((v for v in self.variants if v.kind == "style"), key=lambda v: v.order)
+    def ordered(self) -> list[Variant]:
+        return sorted(self.variants, key=lambda v: v.order)
 
-    def calls(self) -> dict[str, list[dict[str, Any]]]:
-        """Each model call and the style cards asked in it."""
-        out: dict[str, list[dict[str, Any]]] = {}
-        for v in self.style_variants():
-            out.setdefault(str(v.call), []).append(
-                {
-                    "variant": v.key,
-                    "label": v.label,
-                    "heat": v.heat,
-                    "heat_instruction": self.heat.get(v.heat) if v.heat is not None else None,
-                    "card": self.styles[str(v.style)],
-                }
-            )
+    def asked(self) -> list[dict[str, Any]]:
+        """What the model is told of each style variant."""
+        out: list[dict[str, Any]] = []
+        for v in self.ordered():
+            if v.kind == "style":
+                s = self.styles[v.style]
+                out.append({"variant": v.key, "label": s.label, "about": s.about, "heat": v.heat,
+                            "accent": s.accent, "palette": s.palette})  # fmt: skip
         return out
 
 
-def _texts(table: pa.Table) -> dict[str, str]:
-    """A catalogue binding: file name (without suffix) -> text."""
-    rows = cast("list[Mapping[str, str]]", table.to_pylist())
-    return {r["file"].rsplit(".", 1)[0]: r["text"] for r in rows}
+def _texts(table: pa.Table) -> list[str]:
+    return [r["text"] for r in cast("list[Mapping[str, str]]", table.to_pylist())]
 
 
 def load_recipe(recipe: pa.Table, styles: pa.Table) -> Recipe:
-    texts = list(_texts(recipe).values())
+    """From two catalogue bindings: the recipe file and every style card."""
+    texts = _texts(recipe)
     if len(texts) != 1:
         raise FacetFailedError(f"the recipe binding must be exactly one file, got {len(texts)}")
-    cards = {name: yaml.safe_load(text) for name, text in _texts(styles).items()}
     try:
-        out = Recipe.model_validate({**cast("dict[str, Any]", yaml.safe_load(texts[0])), "styles": cards})
+        cards = [Style.model_validate(yaml.safe_load(t)) for t in _texts(styles)]
+        body = cast("dict[str, Any]", yaml.safe_load(texts[0]))
+        return Recipe.model_validate({**body, "styles": {c.id: c for c in cards}})
     except ValidationError as exc:
         first = exc.errors()[0]
         raise FacetFailedError(f"the prints recipe: {'.'.join(map(str, first['loc']))}: {first['msg']}") from None
-    keys = [v.key for v in out.variants]
-    if len(set(keys)) != len(keys):
-        raise FacetFailedError("the prints recipe repeats a variant key")
-    for v in out.variants:
-        if v.kind == "style" and (v.style not in out.styles or v.call is None):
-            raise FacetFailedError(f"style variant {v.key!r} needs a style card and a call")
-        if v.kind == "colour" and v.colours is None:
-            raise FacetFailedError(f"colour variant {v.key!r} needs colours")
-    return out

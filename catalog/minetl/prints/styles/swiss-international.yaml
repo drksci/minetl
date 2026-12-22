@@ -1,0 +1,18 @@
+id: swiss-international
+label: Swiss International
+design_file: designs/swiss-international.md
+about: "Objective modernist clarity: mathematical grid, grotesque sans, radical restraint, one saturated colour."
+accent: "a short heavy rule above the title (heat 2), a solid block behind the title running to the sheet corner (heat 3)"
+fonts: [Inter]
+credit_font: Inter
+margin: 72
+join: miter
+stroke: {fine: 6.1, heavy: 9.6, dash: 6.1, grid: 1.5, text: 1.6}
+palette: {paper: ["#CC0000", "#E8380D", "#111111", "#F5F5F5"], line: ["#FFFFFF", "#111111", "#CC0000"], accent: ["#111111", "#FFFFFF", "#CC0000"]}
+defaults: {paper: "#CC0000", line: "#FFFFFF", line2: "#FFFFFF", grid: "#E86A6A", accent: "#111111"}
+title: {w: 440, h: 140}
+fragments:
+  - {heat: [2], svg: '<rect x="{{bx}}" y="{{by-6}}" width="{{bw}}" height="6" fill="{{accent}}"/>'}
+  - {heat: [3], svg: '<rect x="{{0 if sx>0 else bx-28}}" y="{{by-28 if sy<0 else 0}}" width="{{bx+bw+28 if sx>0 else W-bx+28}}" height="{{FY-by+28 if sy<0 else by+bh+28}}" fill="{{accent}}"/>'}
+  - {heat: [1, 2], svg: '<text x="{{bx}}" y="{{by+44}}" font-family="Inter" font-weight="800" font-size="40" letter-spacing="-1.2" fill="{{tx}}" data-max-width="{{bw}}">{{title}}</text><text x="{{bx}}" y="{{by+74}}" font-family="Inter" font-weight="500" font-size="13" fill="{{tx}}" data-max-width="{{bw}}">{{plan1}}</text><text x="{{bx}}" y="{{by+92}}" font-family="Inter" font-weight="500" font-size="13" fill="{{tx}}" data-max-width="{{bw}}">{{plan2}}</text><text x="{{bx}}" y="{{by+122}}" font-family="Inter" font-weight="700" font-size="13" fill="{{tx}}" data-max-width="{{bw}}">{{dateline}}</text>'}
+  - {heat: [3], svg: '<text x="{{bx}}" y="{{by+52}}" font-family="Inter" font-weight="800" font-size="52" letter-spacing="-1.8" fill="{{ta}}" data-max-width="{{bw}}">{{title}}</text><text x="{{bx}}" y="{{by+82}}" font-family="Inter" font-weight="500" font-size="13" fill="{{ta}}" data-max-width="{{bw}}">{{plan1}}</text><text x="{{bx}}" y="{{by+100}}" font-family="Inter" font-weight="500" font-size="13" fill="{{ta}}" data-max-width="{{bw}}">{{plan2}}</text><text x="{{bx}}" y="{{by+128}}" font-family="Inter" font-weight="700" font-size="13" fill="{{ta}}" data-max-width="{{bw}}">{{dateline}}</text>'}

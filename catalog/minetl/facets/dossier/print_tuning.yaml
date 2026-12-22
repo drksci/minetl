@@ -1,23 +1,22 @@
-# The style variants of each poster sheet, drawn by a model from the simplified vector and the recipe's style cards.
-# The scanned sheet goes with the question so its labels can be read.
+# One cheap model call a poster sheet: the colours of each style and the words of the title block.
 id: print_tuning
 group: dossier
 version: "1"
-title: Poster styles drawn for each plan sheet
+title: Poster colours and title text for each plan sheet
 inputs:
   - {name: sites, table: registry/sites}
   - {name: prompt, catalogue: minetl/prompts/dossier/print_tuning.yaml}
-  - {name: jobs, facet: dossier/print_jobs}
-depends_on: [dossier/print_jobs]
+  - {name: sheets, facet: dossier/print_vectors}
+depends_on: [dossier/print_vectors]
 executors:
   - kind: infer
     name: work_item
     params:
       prompt: prompt
-      per: jobs
-      item_id: "{sheet_id}#{call}"
+      per: sheets
+      item_id: "{sheet_id}"
       site_columns: [site_id, name]
-      attachments: {binding: jobs, match: {site_id: site_id, sheet_id: sheet_id, call: call}, bytes: source_sha256, pages: pages, max: 1, max_px: 1400, label: "the scanned sheet, for reading its labels"}
+      attachments: {binding: sheets, match: {site_id: site_id, sheet_id: sheet_id}, inline: preview_png, max: 1, label: "the cleaned drawing"}
 outputs:
   table: dossier_print_tuning
   key: [site_id, item_id]

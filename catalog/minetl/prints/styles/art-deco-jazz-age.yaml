@@ -1,0 +1,18 @@
+id: art-deco-jazz-age
+label: Art Deco
+design_file: designs/art-deco-jazz-age.md
+about: "1920s luxury poster: a deep jewel or lacquer ground, flat gold line, tall tracked capitals, symmetry."
+accent: "a single fine border line around the sheet (heat 2), a heavier stepped border (heat 3)"
+fonts: [Cinzel, Cormorant Garamond]
+credit_font: Cormorant Garamond
+margin: 78
+join: miter
+stroke: {fine: 5.7, heavy: 8.8, dash: 5.7, grid: 1.5, text: 1.6}
+palette: {paper: ["#0F3D2E", "#1B6B45", "#0C1B33", "#7A3B33", "#111111"], line: ["#C9A84C", "#E5C87A", "#F5F0E0"], accent: ["#C9A84C", "#E5C87A", "#F5F0E0"]}
+defaults: {paper: "#0F3D2E", line: "#C9A84C", line2: "#E5C87A", grid: "#2F6B54", accent: "#C9A84C"}
+title: {w: 430, h: 140}
+fragments:
+  - {heat: [2], svg: '<rect x="30" y="30" width="{{W-60}}" height="{{FY-48}}" fill="none" stroke="{{accent}}" stroke-width="2.5"/>'}
+  - {heat: [3], svg: '<path d="M30,60H60V30H{{W-60}}V60H{{W-30}}V{{FY-48}}H{{W-60}}V{{FY-18}}H60V{{FY-48}}H30Z" fill="none" stroke="{{accent}}" stroke-width="5"/>'}
+  - {heat: [1, 2], svg: '<text x="{{bx+bw/2}}" y="{{by+48}}" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="28" letter-spacing="5" fill="{{tx}}" data-max-width="{{bw}}">{{TITLE}}</text><text x="{{bx+bw/2}}" y="{{by+78}}" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="500" font-size="17" fill="{{tx}}" data-max-width="{{bw}}">{{plan1}}</text><text x="{{bx+bw/2}}" y="{{by+98}}" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="500" font-size="17" fill="{{tx}}" data-max-width="{{bw}}">{{plan2}}</text><text x="{{bx+bw/2}}" y="{{by+126}}" text-anchor="middle" font-family="Cinzel" font-weight="600" font-size="13" letter-spacing="4" fill="{{tx}}" data-max-width="{{bw}}">{{DATELINE}}</text>'}
+  - {heat: [3], svg: '<text x="{{bx+bw/2}}" y="{{by+50}}" text-anchor="middle" font-family="Cinzel" font-weight="800" font-size="36" letter-spacing="7" fill="{{tx}}" data-max-width="{{bw}}">{{TITLE}}</text><text x="{{bx+bw/2}}" y="{{by+80}}" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="500" font-size="18" fill="{{tx}}" data-max-width="{{bw}}">{{plan1}}</text><text x="{{bx+bw/2}}" y="{{by+101}}" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="500" font-size="18" fill="{{tx}}" data-max-width="{{bw}}">{{plan2}}</text><text x="{{bx+bw/2}}" y="{{by+130}}" text-anchor="middle" font-family="Cinzel" font-weight="600" font-size="14" letter-spacing="5" fill="{{tx}}" data-max-width="{{bw}}">{{DATELINE}}</text>'}

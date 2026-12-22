@@ -1,8 +1,9 @@
 """One plan scan vectorised into a clean, layered SVG (docs/minetl/PRINTS.md). Pure but for the Potrace process:
 bytes in, SVG text out, the same for the same bytes, tracer and `VECTORISER_VERSION`.
 
-Layers: `grid` (survey grid lines), `fine` (linework), `heavy` (thick strokes, filled bodies), `lettering` (small
-text and symbols). The scan's own furniture is removed by rule: sheet edge, frame lines, margins, title and legend
+The vector's layers: `grid` (survey grid lines), `fine` (linework), `heavy` (thick strokes, filled bodies),
+`lettering` (small text and symbols). The drawing layers a poster is painted from split `lettering` into `dash`
+(dashed and dotted linework) and `text` (handwriting and labels). The scan's own furniture is removed by rule: sheet edge, frame lines, margins, title and legend
 strip, punch holes, fold creases, stamps and registry marks (outlying clusters) and specks. A poster supplies its own
 margins and title block. The layers are traced by the Potrace command line (1.16), one 1-bit bitmap a layer.
 """
@@ -25,16 +26,22 @@ from PIL import Image
 from minetl.core.errors import FacetFailedError
 from minetl.facets.dossier.pages import render_pages
 
-VECTORISER_VERSION = "1"
+VECTORISER_VERSION = "2"
 LAYERS = ("grid", "fine", "heavy", "lettering")
+DRAWING_LAYERS = ("grid", "fine", "heavy", "dash", "text")
+PREVIEW_SIDE = 1100  # the long side of the grey picture a model is shown
 MAX_SIDE = 5200  # the long side a scan is traced at
-POTRACE_ARGS = ("--turdsize", "6", "--alphamax", "1.0", "--opttolerance", "0.2", "--flat")
+POTRACE_ARGS = ("--alphamax", "1.0", "--opttolerance", "0.2", "--flat")
+TURDSIZE = 6
+SPLIT_TURDSIZE = 4  # the dash and text layers keep smaller marks
 Mask = NDArray[np.bool_]
 
 
 @dataclass(frozen=True)
 class Vector:
-    svg: str
+    svg: str  # the cleaned layers (LAYERS)
+    drawing: str  # the layers a poster paints (DRAWING_LAYERS)
+    preview: bytes  # grey PNG of the cleaned drawing
     width: int
     height: int
 
@@ -245,13 +252,15 @@ def clean_layers(g: NDArray[np.float32]) -> dict[str, Mask]:
     return {"grid": grid, "fine": fine, "heavy": heavy, "lettering": lettering}
 
 
-def trace(name: str, mask: Mask, potrace: str) -> str:
+def trace(name: str, mask: Mask, potrace: str, turdsize: int = TURDSIZE) -> str:
     """One layer as an SVG group `<g id=name transform=…>` of Potrace's Bezier outlines."""
     with tempfile.TemporaryDirectory() as tmp:
         pbm, svg = Path(tmp) / "layer.pbm", Path(tmp) / "layer.svg"
         Image.fromarray(np.where(mask, 0, 255).astype(np.uint8)).convert("1").save(pbm)
         done = subprocess.run(
-            [potrace, "-s", "-o", str(svg), *POTRACE_ARGS, str(pbm)], capture_output=True, check=False
+            [potrace, "-s", "-o", str(svg), "--turdsize", str(turdsize), *POTRACE_ARGS, str(pbm)],
+            capture_output=True,
+            check=False,
         )
         if done.returncode != 0:
             raise FacetFailedError(f"potrace failed on the {name} layer: {done.stderr.decode(errors='replace')[:300]}")
@@ -263,14 +272,59 @@ def trace(name: str, mask: Mask, potrace: str) -> str:
     return f'<g id="{name}" transform="{" ".join(transform.group(1).split())}">{paths}</g>'
 
 
-def vectorise(data: bytes, page: int = 1, *, potrace: str = "potrace", max_side: int = MAX_SIDE) -> Vector:
-    """The cleaned layered SVG of one page of a scanned original."""
-    tracer = find_potrace(potrace)
-    layers = clean_layers(grey_page(data, page, max_side))
-    height, width = layers["fine"].shape
-    groups = "".join(trace(name, layers[name], tracer) for name in LAYERS)
-    svg = (
+def _document(groups: str, width: int, height: int) -> str:
+    return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
         f'height="{height}">{groups}</svg>'
     )
-    return Vector(svg, width, height)
+
+
+def split_lettering(lettering: str, width: int, height: int) -> tuple[Mask, Mask]:
+    """The traced `lettering` group as (dash, text) bitmaps: a dash is a thin, straight component that does not sit
+    among glyphs."""
+    import resvg_py
+    from scipy import ndimage as ndi  # pyright: ignore[reportMissingTypeStubs]
+    from skimage import measure  # pyright: ignore[reportMissingTypeStubs]
+
+    nd, ms = cast("Any", ndi), cast("Any", measure)
+    svg = _document(f'<rect width="{width}" height="{height}" fill="#fff"/>{lettering}', width, height)
+    with Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg)))) as im:
+        ink = np.asarray(im.convert("L")) < 128
+    lab, n = nd.label(ink, structure=np.ones((3, 3)))
+    candidate = np.zeros(n + 1, bool)
+    for p in ms.regionprops(lab):
+        minor, major = p.minor_axis_length, p.major_axis_length
+        if (minor < 11 and major > 2.0 * max(minor, 1) and p.solidity > 0.72) or p.area < 70:
+            candidate[p.label] = True
+    glyph = ~candidate[lab] & ink
+    zone = nd.binary_dilation(glyph[::4, ::4], iterations=7)  # ~28 px around real glyphs is text territory
+    zone = cast("Any", np.kron(zone, np.ones((4, 4), bool)))[:height, :width]
+    share = nd.mean(zone, lab, index=np.arange(n + 1))
+    dash = (candidate & (share < 0.5))[lab] & ink
+    return dash, ink & ~dash
+
+
+def preview_png(svg: str, width: int, height: int) -> bytes:
+    """The cleaned drawing in grey on white, no longer than `PREVIEW_SIDE`."""
+    import resvg_py
+
+    scale = min(1.0, PREVIEW_SIDE / max(width, height))
+    png = bytes(resvg_py.svg_to_bytes(svg_string=svg, width=round(width * scale), background="#ffffff"))
+    out = io.BytesIO()
+    with Image.open(io.BytesIO(png)) as im:
+        im.convert("L").save(out, format="PNG", optimize=True)
+    return out.getvalue()
+
+
+def vectorise(data: bytes, page: int = 1, *, potrace: str = "potrace", max_side: int = MAX_SIDE) -> Vector:
+    """The cleaned layered vector of one page of a scanned original, its drawing layers and its preview."""
+    tracer = find_potrace(potrace)
+    layers = clean_layers(grey_page(data, page, max_side))
+    height, width = layers["fine"].shape
+    groups = {name: trace(name, layers[name], tracer) for name in LAYERS}
+    dash, text = split_lettering(groups["lettering"], width, height)
+    drawn = {**groups, "dash": trace("dash", dash, tracer, SPLIT_TURDSIZE)}
+    drawn["text"] = trace("text", text, tracer, SPLIT_TURDSIZE)
+    svg = _document("".join(groups[name] for name in LAYERS), width, height)
+    drawing = _document("".join(drawn[name] for name in DRAWING_LAYERS), width, height)
+    return Vector(svg, drawing, preview_png(svg, width, height), width, height)

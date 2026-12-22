@@ -1,20 +1,21 @@
-# Each poster sheet's original scan vectorised into a cleaned layered SVG (facets/dossier/print_vectorise.py). Tracing
-# is a pure function of the bytes, the page and the vectoriser version, so the table accumulates (D79). Needs the
-# Potrace 1.16 command line on the runtime's PATH.
+# One row a poster sheet: its vector, the grey preview, and the facts and styles print_tuning asks about.
 id: print_vectors
 group: dossier
 version: "1"
-title: Plan sheets vectorised for posters
+title: Vectorised poster sheets and what is asked of each
 inputs:
   - {name: sites, facet: dossier/print_candidates}
-depends_on: [dossier/print_candidates]
+  - {name: traces, facet: dossier/print_traces}
+  - {name: registry, table: registry/sites}
+  - {name: recipe, catalogue: minetl/prints/recipe.yaml}
+  - {name: styles, catalogue: minetl/prints/styles/*.yaml}
+depends_on: [dossier/print_candidates, dossier/print_traces]
 executors:
-  - kind: library
+  - kind: rule
     name: print_vectors
-    params: {sheets: sites, potrace: potrace}
+    params: {sheets: sites, traces: traces, registry: registry, recipe: recipe, styles: styles, site_facts: {place: locality, commodity: commodity_codes}}
 outputs:
   table: dossier_print_vectors
-  key: [source_sha256, page]
-  accumulate: true
-  columns: {source_sha256: string, page: int, vectoriser_version: string, vector_sha256: string, vector_svg: binary, width: int, height: int, note: string}
+  key: [site_id, sheet_id]
+  columns: {site_id: string, sheet_id: string, vector_sha256: string, orientation: string, preview_png: binary, title: string, plan: string, date: string, place: string, commodity: string, kind: string, scale: string, drawn: string, credit: string, styles: string, style_version: string}
 budget: {level: null}
