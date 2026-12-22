@@ -56,6 +56,7 @@ FIGURE_SCHEMA = pa.schema(
         ("file_urn", pa.string()),
         ("page", pa.int64()),
         ("plan_ids", pa.list_(pa.string())),
+        ("sheets", pa.string()),  # plan sheets only: each sheet's id, title, drawing frame, plans and fit (JSON)
         ("markup", pa.string()),  # imagery only: the ground marks as data (JSON, `markup_of`), never drawn in the image
         ("thumb_sha256", pa.string()),  # a WebP about 480 px wide, for galleries
         ("thumb_store", pa.string()),
@@ -89,6 +90,26 @@ FETCH_SCHEMA = pa.schema(
 def facet_urn(facet_id: str) -> Urn:
     group, name = facet_id.split("/", 1)
     return Urn.parse(f"urn:minetl:facet:{group}/{name.replace('_', '-')}")
+
+
+def sheet_index(svg: bytes, fits: Mapping[tuple[str, str], Mapping[str, Any]], site_id: str) -> list[dict[str, Any]]:
+    """Each sheet of a plan-sheet SVG: its id and title, its drawing frame (x y width height in the sheet's viewBox
+    millimetres, for cropping a thumbnail to the workings), the digitised plans it draws from and each plan's fit
+    to the ground (ties, RMS in metres) from the placement table."""
+    import xml.etree.ElementTree as ET
+
+    out: list[dict[str, Any]] = []
+    for s in ET.fromstring(svg):
+        if not str(s.get("class") or "").startswith("mp-sheet"):
+            continue
+        frame = [float(v) for v in str(s.get("data-frame") or "").split()] or None
+        plans: list[dict[str, Any]] = []
+        for plan_id in str(s.get("data-plans") or "").split():
+            fit = fits.get((site_id, plan_id)) or {}
+            plans.append({"plan_id": plan_id, "n_ties": fit.get("n_ties"), "rms_m": fit.get("rms_m"),
+                          "method": fit.get("method")})  # fmt: skip
+        out.append({"id": s.get("data-sheet"), "title": s.get("data-title"), "frame": frame, "plans": plans})
+    return out
 
 
 class DossierBuildHandler:
@@ -425,6 +446,8 @@ class DossierBuildHandler:
             if doc.get("keep"):
                 kept.setdefault(str(row["site_id"]), []).append(doc)
         table = self._read(str(how["from"]), spec.targets)
+        placement = self._read(str(how.get("placement") or "dossier/plan_placement"), spec.targets)
+        fits = {(str(r["site_id"]), str(r["plan_id"])): r for r in ([] if placement is None else placement.to_pylist())}
         rows: list[dict[str, Any]] = []
         for row in [] if table is None else table.to_pylist():
             site = by_site.get(str(row["site_id"]))
@@ -452,6 +475,7 @@ class DossierBuildHandler:
             results.append(result)
             rows.append({"site_id": row["site_id"], "figure_urn": str(result.urn), "sha256": result.sha256,
                          "store": result.store, "kind": "plan_sheets",
+                         "sheets": json.dumps(sheet_index(body, fits, str(row["site_id"]))),
                          "caption": f"{sheet['site']['name']}: workings, plans and sections (A1 sheets)",
                          "document_urn": None, "file_urn": None, "page": None, "plan_ids": [], "scale": None,
                          "source_id": None, "licence": "CC-BY-4.0",

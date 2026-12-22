@@ -60,7 +60,7 @@ class PlanSheetConverter:
 
     sources = frozenset({SHEET_JSON})
     target = SVG
-    version = "2"
+    version = "3"
 
     def convert(self, data: bytes, source_media_type: str) -> bytes:
         try:
@@ -73,7 +73,7 @@ class PlanSheetConverter:
             raise ConversionError("the workings section has no element to draw", code="nothing_to_draw")
         ET.register_namespace("", SVG_NS)
         root = ET.Element("svg", {"class": "mp-sheets", "data-site": str(doc["site"].get("id")),
-                                  "data-schema": "minetl.plan_sheet/2"})  # fmt: skip
+                                  "data-schema": "minetl.plan_sheet/3"})  # fmt: skip
         ET.SubElement(root, "style").text = stylesheet()
         for sheet in _sheets(doc, workings, els):
             root.append(sheet)
@@ -311,6 +311,23 @@ def _mga(lon: float, lat: float) -> tuple[Transformer, int]:
     return Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True), zone
 
 
+def _frame(s: ET.Element, view: _View, pts: Iterable[tuple[float, float]], drawn: Iterable[Mapping[str, Any]]) -> None:
+    """The drawing's own extent on the sheet (`data-frame`: x y width height in the sheet's viewBox millimetres,
+    inside the drawing window), so a thumbnail can crop to the workings and leave out the title block; and the
+    digitised plans the drawn elements come from (`data-plans`, the `<plan id>` of `<plan id>/<element id>`)."""
+    xy = [view(u, v) for u, v in pts]
+    if xy:
+        pad = 4.0
+        x0 = max(view.x, min(x for x, _ in xy) - pad)
+        y0 = max(view.y, min(y for _, y in xy) - pad)
+        x1 = min(view.x + view.w, max(x for x, _ in xy) + pad)
+        y1 = min(view.y + view.h, max(y for _, y in xy) + pad)
+        s.set("data-frame", " ".join(_f(v) for v in (x0, y0, x1 - x0, y1 - y0)))
+    plans = sorted({str(g["id"]).split("/", 1)[0] for g in drawn if "/" in str(g["id"])})
+    if plans:
+        s.set("data-plans", " ".join(plans))
+
+
 def _page(sheet_id: str, title: str) -> ET.Element:
     w, h = PAGE
     s = ET.Element("svg", {"class": "mp-sheet", "data-sheet": sheet_id, "data-title": title, "id": f"sheet-{sheet_id}",
@@ -457,6 +474,7 @@ def _sheets(doc: Mapping[str, Any], workings: Mapping[str, Any], els: list[dict[
         _el(rec, "path", {"class": "mp-recorded", "d": f"M{_f(rx - 2.6)},{_f(ry)} h5.2 M{_f(rx)},{_f(ry - 2.6)} v5.2"})
         _el(rec, "text", {"class": "mp-recorded-label", "x": _f(rx + 3), "y": _f(ry + 4)}, "recorded position")
         furniture(s, view, title, north=True)
+        _frame(s, view, [(p[0], p[1]) for p in pts], subset)
         out.append(s)
 
     plan("plan", "Plan of workings", els, [])
@@ -496,5 +514,6 @@ def _sheets(doc: Mapping[str, Any], workings: Mapping[str, Any], els: list[dict[
         _el(s, "text", {"class": "mp-coord", "x": _f(view.x - 15), "y": _f(view.y + view.h / 2), "text-anchor": "middle",
                         "transform": f"rotate(-90 {_f(view.x - 15)} {_f(view.y + view.h / 2)})"}, "depth below collar")  # fmt: skip
         furniture(s, view, title, north=False)
+        _frame(s, view, pts, els)
         out.append(s)
     return out
