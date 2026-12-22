@@ -16,7 +16,7 @@ from shapely.geometry import Point
 
 from minetl.connectors.arcgis_image import ViewOptions
 from minetl.facets.ports import RunContext
-from minetl.facets.terrain.scene import _principal, effective_cell, site_scene
+from minetl.facets.terrain.scene import effective_cell, site_scene
 from minetl.jobs.views import decode_dm, encode_dm, tiles_for
 
 LON, LAT = 145.2233, -17.4281
@@ -41,20 +41,6 @@ def test_effective_cell_is_the_run_of_equal_values():
     coarse = np.repeat(np.repeat(np.arange(4, dtype=np.float32).reshape(2, 2), 6, 0), 6, 1)
     assert effective_cell(fine, 5.0) == 5.0
     assert effective_cell(coarse, 5.0) >= 25.0
-
-
-def test_the_principal_working_is_the_deepest_shaft_else_the_adit():
-    items = [
-        {"kind": "adit", "length_m": 120.0},
-        {"kind": "shaft", "depth_m": 20.0},
-        {"kind": "shaft", "depth_m": 80.0},
-    ]
-    assert _principal(items) == {"kind": "shaft", "depth_m": 80.0}
-    assert _principal([{"kind": "adit", "length_m": 5.0}, {"kind": "adit", "length_m": 9.0}]) == {
-        "kind": "adit",
-        "length_m": 9.0,
-    }
-    assert _principal([{"kind": "workings"}]) is None
 
 
 def _tiles() -> pa.Table:
@@ -151,23 +137,93 @@ def test_a_recorded_shaft_carries_the_site_depth_on_its_ground():
     assert shaft["depth_m"] == 80.0 and shaft["basis"]["position"] == "recorded"
     assert shaft["basis"]["depth"] == "rule:work_extent_depth"
     assert math.isclose(shaft["z"], 400.0, abs_tol=1.0)
-    # the adit has no position: listed with its length, never placed
-    adit = next(u for u in scene["unplaced"] if u["kind"] == "adit")
-    assert adit["length_m"] == 120.0 and "position" not in adit["basis"]
+    # the adit has no position: drawn at an estimate with its recorded length, and marked so
+    adit = next(e for e in scene["elements"] if e["kind"] == "adit")
+    assert adit["length_m"] == 120.0 and adit["position_basis"] == "estimated"
+    assert "position_basis" not in shaft and not scene["unplaced"]
     assert scene["terrain"]["effective_cell_m"] <= 10
 
 
-def test_a_site_whose_workings_have_no_position_draws_its_principal_working_at_the_site_point():
+def test_an_unplaced_working_of_a_site_with_no_lode_is_drawn_at_the_site_point_with_the_wider_radius():
     (scene,) = _run(_sites(), _features([]), _flags(shaft=True, adit=True, open_cut=True))
-    placed = [e for e in scene["elements"] if e["kind"] != "lode"]
-    assert [e["kind"] for e in placed] == ["shaft"]
-    assert placed[0]["basis"]["position"] == "rule:site_point" and placed[0]["depth_m"] == 80.0
-    assert 0 < placed[0]["confidence"] < 1
-    listed = {u["kind"]: u for u in scene["unplaced"]}
-    assert listed["shaft"].get("placed") is True and "site position" in listed["shaft"]["reason"]
-    assert not listed["adit"].get("placed") and listed["adit"]["length_m"] == 120.0
-    assert "open_cut" in listed
-    assert "site_point" in scene["rules"]
+    by = {e["kind"]: e for e in scene["elements"] if e["kind"] != "lode"}
+    assert set(by) == {"shaft", "adit", "open_cut"} and not scene["unplaced"]
+    assert by["shaft"]["depth_m"] == 80.0 and by["adit"]["length_m"] == 120.0
+    for el in by.values():
+        assert el["position_basis"] == "estimated" and el["position_radius_m"] == 100.0
+        assert el["basis"]["position"] == "rule:estimated_site_point"
+    assert "ring" in scene["rules"]["estimated_site_point"]
+    points = [(e["x"], e["y"]) for e in by.values()]
+    assert all(math.dist(a, b) >= 3 for i, a in enumerate(points) for b in points[i + 1 :]), points
+    assert by["adit"]["portal"]["status"] == "inferred"
+    _drawn_once(scene)
+
+
+def test_an_unplaced_working_of_a_site_with_a_lode_is_drawn_on_it():
+    (scene,) = _run(_sites(depth_m=252.0, length_m=60.0), _features([]), _flags(shaft=True, adit=True), orebody=True)
+    by = {e["kind"]: e for e in scene["elements"]}
+    shaft, adit = by["shaft"], by["adit"]
+    assert shaft["depth_m"] == 252.0 and shaft["basis"]["position"] == "rule:estimated_on_lode"
+    assert shaft["position_radius_m"] == 50.0 and (shaft["x"], shaft["y"]) == (by["lode"]["x"], by["lode"]["y"])
+    # strike 10 degrees: the two portals along it differ in the east, and the ground rises eastward, so the western
+    # one (bearing 190) is downslope; the adit runs back from it toward the site point
+    assert adit["basis"]["position"] == "rule:estimated_portal_downslope" and adit["x"] < shaft["x"]
+    assert adit["azimuth_deg"] == 10 and adit["length_m"] == 60.0
+    assert math.isclose(math.dist((adit["x"], adit["y"]), (shaft["x"], shaft["y"])), 60.0, abs_tol=0.5)
+    assert not scene["unplaced"]
+
+
+def _adit(ident: str, z: float, end: float, x: float = 0.0, y: float = 0.0, **extra: object) -> dict:
+    """A dossier adit driven `end` metres east (+) or west (-) from its portal, its floor `z` below the collar."""
+    return {"id": ident, "kind": "adit", "x": x, "y": y, "z": z, "basis": {"position": "model:t", "z": "model:t"},
+            "path": [[x, y, z], [x + end, y, z]], **extra}  # fmt: skip
+
+
+def _with_dossier(els: list[dict]) -> dict:
+    enhanced = pa.Table.from_pylist(
+        [{"site_id": "AMA-TEST000001", "elements": json.dumps(els), "unplaced": "[]", "rules": "{}"}]
+    )
+    (scene,) = _run(_sites(depth_m=None, length_m=None), _features([]), _flags(), enhanced=enhanced)
+    return scene
+
+
+def test_adits_below_the_ground_are_carried_out_to_it_and_their_levels_stay():
+    """The ground rises eastward 0.1 m a metre: adits 8 and 12 m under it, driven east, surface 80 and 120 m west."""
+    level = {"id": "level", "kind": "level", "x": 0.0, "y": 0.0, "z": -8.0, "basis": {}}
+    scene = _with_dossier(
+        [
+            {"id": "main", "kind": "shaft", "x": 0.0, "y": 0.0, "z": 0.0, "basis": {}},
+            _adit("low", -8.0, 40.0),
+            _adit("lower", -12.0, 40.0, y=20.0, name="caved adit"),
+            _adit("at-grass", 0.0, 30.0, y=-30.0),
+            level,
+        ]
+    )
+    by = {e["id"]: e for e in scene["elements"]}
+    collar = by["main"]["z"]
+    assert math.isclose(by["level"]["z"], collar - 8.0, abs_tol=0.1) and by["low"]["path"][0][2] == by["level"]["z"]
+    for name, depth, status in (("low", 8.0, "inferred"), ("lower", 12.0, "caved")):
+        tail, portal = by[f"{name}/projected"], by[name]["portal"]
+        assert tail["basis"] == {"position": "projected", "path": "projected"}
+        assert portal["status"] == status and portal["basis"] == "projected"
+        assert math.isclose(tail["length_m"], depth / 0.1, abs_tol=8.0) and portal["x"] < by[name]["x"]
+        assert math.isclose(portal["z"], collar - depth, abs_tol=0.6)  # on the surface, at the adit's level
+        assert tail["path"][-1] == [portal["x"], portal["y"], portal["z"]]
+    assert by["at-grass"]["portal"]["status"] == "recorded" and "at-grass/projected" not in by
+    assert "projected" in scene["rules"]
+    _drawn_once(scene)
+
+
+def test_an_adit_that_never_meets_the_ground_is_reported():
+    scene = _with_dossier(
+        [
+            {"id": "main", "kind": "shaft", "x": 0.0, "y": 0.0, "z": 0.0, "basis": {}},
+            _adit("deep", -60.0, 40.0),  # 60 m under: the ground would be 600 m away, beyond the window
+        ]
+    )
+    deep = next(e for e in scene["elements"] if e["id"] == "deep")
+    assert "portal" not in deep and math.isclose(deep["surface_gap_m"], 60.0, abs_tol=1.0)
+    assert not [e for e in scene["elements"] if e["id"].endswith("/projected")]
 
 
 def test_the_same_inputs_give_the_same_bytes():
@@ -474,3 +530,30 @@ def test_an_adit_with_no_direction_is_driven_up_the_slope(tiles, azimuth):
     adit = next(e for e in scene["elements"] if e["kind"] == "adit")
     assert adit["basis"]["azimuth"] == "rule:into_slope" and "into the hill" in scene["rules"]["into_slope"]
     assert abs((adit["azimuth_deg"] - azimuth + 180) % 360 - 180) <= 2
+
+
+def test_the_scene_check_counts_workings_that_reach_no_portal_and_only_warns():
+    from minetl.checks.scene import run_scene_checks
+    from minetl.core.status import Level
+
+    ok = json.dumps({"elements": [{"kind": "adit"}]})
+    off = json.dumps({"elements": [{"kind": "adit", "surface_gap_m": 30.0}, {"kind": "shaft", "surface_gap_m": 9.0}]})
+    found = {f.check.id: f for f in run_scene_checks(pa.table({"scene": [ok, off]}))}
+    assert found["scene/portals"].level is Level.WARN and found["scene/portals"].message.startswith("1 adits")
+    assert found["scene/collars"].level is Level.WARN and "at 1 sites" in found["scene/collars"].message
+    clean = run_scene_checks(pa.table({"scene": [ok]}))
+    assert all(f.level is Level.PASS for f in clean)
+
+
+def test_every_scene_element_is_of_the_published_schema():
+    from jsonschema import Draft202012Validator
+
+    schema = json.loads(
+        (Path(__file__).resolve().parents[2] / "catalog/minetl/schemas/site_scene.schema.json").read_text()
+    )
+    (estimated,) = _run(_sites(), _features([]), _flags(shaft=True, adit=True, open_cut=True), orebody=True)
+    collar = {"id": "main", "kind": "shaft", "x": 0.0, "y": 0.0, "z": 0.0, "basis": {"position": "model:t"}}
+    projected = _with_dossier([collar, _adit("low", -8.0, 40.0)])
+    for scene in (estimated, projected):
+        errors = [e.message for e in Draft202012Validator(schema).iter_errors(scene)]
+        assert not errors, errors[:3]

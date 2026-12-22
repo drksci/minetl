@@ -1,12 +1,12 @@
 # A rough, procedural 3D scene of every site's workings, from recorded data only (no model): a decimated elevation
 # window (`minetl capture-views`; the finest source that covers the site) and the recorded openings, outlines and work extents in local metres on it. Every
-# element names the basis of each value (recorded | rule:<name>); FACETS.md "Procedural first". What has no position is
-# itemised in `unplaced` with its reason. A selective enhancement (digitised plans, document readings, a model) writes
+# element names the basis of each value (recorded | rule:<name>); FACETS.md "Procedural first". A working with no recorded position
+# is drawn at an estimate, marked; only what cannot be drawn is itemised in `unplaced`. A selective enhancement (digitised plans, document readings, a model) writes
 # `derived/terrain/site_scene_enhanced/site_scene_enhanced.parquet` (site_id, elements, unplaced, rules as JSON in this
 # schema, basis model:<id>); its elements replace the procedural ones of the same id or are added.
 id: site_scene
 group: terrain
-version: "5"
+version: "6"
 title: 3D scene of each site's workings on a decimated elevation window
 inputs:
   - {name: sites, table: registry/sites}
@@ -42,6 +42,11 @@ executors:
       enhancements: enhanced
       window_px: 128
       coarse_px: 32
+      # an adit's portal or a shaft's collar within this of the ground is on it (a 30 m surface is looser)
+      surface_tolerance_m: 5.0
+      coarse_surface_tolerance_m: 10.0
+      projection_max_m: 500     # how far an adit's line is carried outward to meet the ground
+      estimate_floor_m: 50      # the least uncertainty of an estimated position
       main_radius_m: 150
       defaults: {shaft_depth_m: 10, adit_length_m: 20, decline_dip_deg: 8, incline_dip_deg: 60, lode_extent_m: 50}
 outputs:
