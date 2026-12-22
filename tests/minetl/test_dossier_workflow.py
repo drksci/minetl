@@ -222,7 +222,10 @@ def test_a_plan_tied_to_a_recorded_opening_places_from_the_sources_wkb_point() -
     lon = 145.0 + 100 / (111_320.0 * 0.9563)  # about 100 m east of the site at 17 S
     openings = pa.table({"minocc_id": [479619], "feature_id": ["MF1"],
                          "geometry_wkb": [shapely.to_wkb(shapely.Point(lon, -17.0))]})  # fmt: skip
-    got = plan_placement(ctx(plans="plans", surface="surface", openings="openings"), {
+    from minetl.facets.executors import lookup
+
+    run = lookup("rule", "plan_placement").fn  # through the registry, as a run calls it
+    got = run(ctx(plans="plans", surface="surface", openings="openings"), {
         "sites": pa.table({"site_id": [SITE], "lon": [145.0], "lat": [-17.0], "site_key": [479619]}),
         "plans": pa.table({"site_id": [SITE], "item_id": [f"{DOC_A}/f/p1"], "payload": [json.dumps(plan)]}),
         "surface": empty, "openings": openings}).to_pylist()  # fmt: skip

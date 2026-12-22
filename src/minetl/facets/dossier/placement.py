@@ -219,7 +219,6 @@ def _payloads(table: pa.Table) -> dict[str, list[dict[str, Any]]]:
     return out
 
 
-@executor("rule", "plan_placement", uses=_uses)
 def _point(row: Mapping[str, Any]) -> tuple[float, float] | None:
     """An opening's lon, lat: the source's `geometry_wkb` (the connector contract), or a WKT `geometry` point."""
     if isinstance(wkb := row.get("geometry_wkb"), bytes):
@@ -229,6 +228,7 @@ def _point(row: Mapping[str, Any]) -> tuple[float, float] | None:
     return (float(m.group(1)), float(m.group(2))) if m else None
 
 
+@executor("rule", "plan_placement", uses=_uses)
 def plan_placement(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     p = ctx.params
     sites = {str(r["site_id"]): r for r in inputs["sites"].to_pylist()}
