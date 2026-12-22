@@ -1,0 +1,20 @@
+id: print_tuning
+version: "1"
+max_tokens: 64000
+system: |
+  PLACEHOLDER. Draw one poster for each style card in `item.styles` from the plan in `item.plan_svg`, on a canvas of
+  `item.canvas` units. Return each as a complete SVG document under its `variant` key.
+schema:
+  type: object
+  additionalProperties: false
+  required: [posters]
+  properties:
+    posters:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [variant, svg]
+        properties:
+          variant: {type: string, maxLength: 60}
+          svg: {type: string, maxLength: 120000}

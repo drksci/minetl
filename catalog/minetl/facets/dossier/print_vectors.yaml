@@ -1,0 +1,20 @@
+# Each poster sheet's original scan vectorised into a cleaned layered SVG (facets/dossier/print_vectorise.py). Tracing
+# is a pure function of the bytes, the page and the vectoriser version, so the table accumulates (D79). Needs the
+# Potrace 1.16 command line on the runtime's PATH.
+id: print_vectors
+group: dossier
+version: "1"
+title: Plan sheets vectorised for posters
+inputs:
+  - {name: sites, facet: dossier/print_candidates}
+depends_on: [dossier/print_candidates]
+executors:
+  - kind: library
+    name: print_vectors
+    params: {sheets: sites, potrace: potrace}
+outputs:
+  table: dossier_print_vectors
+  key: [source_sha256, page]
+  accumulate: true
+  columns: {source_sha256: string, page: int, vectoriser_version: string, vector_sha256: string, vector_svg: binary, width: int, height: int, note: string}
+budget: {level: null}

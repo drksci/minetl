@@ -1,0 +1,13 @@
+# PLACEHOLDER recipe: the shape the code reads (facets/dossier/print_recipe.py); values to be replaced.
+style_version: "0"
+print: {name: A2, dpi: 300, long_px: 7016, short_px: 4961}
+preview_width: 1200
+heat:
+  1: Stay close to the drawing.
+  2: Reinterpret it freely, keeping every working where it is.
+variants:
+  - {key: original, label: Original, kind: colour, order: 0, colours: {paper: "#f4ecd8", ink: "#1b1a17", accent: "#c8321e", grid: "#7f9fc4"}}
+  - {key: cyanotype, label: Cyanotype, kind: colour, order: 1, colours: {paper: "#0b3f8c", ink: "#eef6ff", accent: "#ffd23f", grid: "#5d8fd6"}}
+  - {key: sepia-survey, label: Sepia survey, kind: colour, order: 2, colours: {paper: "#ead7b0", ink: "#3b2410", accent: "#a63a12", grid: "#b3936a"}}
+  - {key: placeholder-a, label: Placeholder A, kind: style, order: 3, style: placeholder_a, heat: 1, call: one}
+  - {key: placeholder-b, label: Placeholder B, kind: style, order: 4, style: placeholder_b, heat: 2, call: one}
