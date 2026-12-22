@@ -1,0 +1,9 @@
+name: General Grant
+notes:
+  - the recorded position lies about 1 km west of the General Grant reef as drawn on CR13470 Fig 4 (AMG grid) and CR12774 Plan 1 (graticule); no workings are recorded or seen at the recorded position
+plans:
+  hold:
+    - ref: urn:minetl:document:au/qld/gsq-reports/cr013470/geo-doc1070572-cr013470
+      reason: regional 1:5000 summary sheet; draws only the General Grant reef line, no collar or peg to tie, and puts it about 1 km east of the recorded position
+    - ref: urn:minetl:document:au/qld/gsq-reports/cr012774/geo-doc1067194-cr012774
+      reason: regional 1:25 000 lease plan; General Grant is a line of shaft and pit symbols with no named collar to tie, about 0.9 km east of the recorded position
