@@ -4,5 +4,9 @@
  {"fn": "check_name", "name": "rejects a leading digit", "input": ["3d_scene"], "error": true},
  {"fn": "check_name", "name": "rejects a hyphen", "input": ["site-document"], "error": true},
  {"fn": "check_source_id", "name": "country, region, name", "input": ["au_qld_gsq_reports"], "expected": "au_qld_gsq_reports"},
- {"fn": "check_source_id", "name": "rejects two parts", "input": ["au_minocc"], "error": true}
+ {"fn": "check_source_id", "name": "rejects two parts", "input": ["au_minocc"], "error": true},
+ {"fn": "resource_name", "name": "a layer number", "input": ["95"], "expected": "layer_95"},
+ {"fn": "resource_name", "name": "an Access table", "input": ["Total Ores-Prod"], "expected": "total_ores_prod"},
+ {"fn": "resource_name", "name": "already a name", "input": ["data"], "expected": "data"},
+ {"fn": "resource_name", "name": "rejects nothing usable", "input": ["--"], "error": true}
 ]

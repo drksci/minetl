@@ -12,8 +12,13 @@
  {"fn": "facet_path", "name": "rejects version 0", "input": ["site", 0, "all", 0], "error": true},
  {"fn": "history_path", "name": "history beside current", "input": ["site", 1, "all", 0], "expected": "facets/site/v1/all/history-00000.parquet"},
  {"fn": "staging_path", "name": "staging", "input": ["statement", "au_qld_minocc", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], "expected": "staging/statement/au_qld_minocc/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.parquet"},
+ {"fn": "table_staging_path", "name": "table staging", "input": ["au_qld_minocc", "occurrence", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], "expected": "staging/tables/au_qld_minocc/occurrence/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.parquet"},
+ {"fn": "snapshot_prefix", "name": "snapshot folder", "input": ["au_qld_minocc"], "expected": "snapshots/au_qld_minocc/"},
  {"fn": "snapshot_path", "name": "snapshot", "input": ["au_qld_minocc", "abcdefghijklmnopqrstuv2345"], "expected": "snapshots/au_qld_minocc/abcdefghijklmnopqrstuv2345.json"},
  {"fn": "snapshot_path", "name": "rejects a short id", "input": ["au_qld_minocc", "abc"], "error": true},
  {"fn": "edition_path", "name": "edition", "input": ["2026-12-23.1"], "expected": "editions/2026-12-23.1.json"},
- {"fn": "edition_path", "name": "rejects a bare date", "input": ["2026-12-23"], "error": true}
+ {"fn": "edition_path", "name": "rejects a bare date", "input": ["2026-12-23"], "error": true},
+ {"fn": "tables_prefix", "name": "a source's tables", "input": ["au_qld_minocc"], "expected": "tables/au_qld_minocc/"},
+ {"fn": "table_resource", "name": "resource of a table path", "input": ["tables/au_qld_minocc/data/v1/part-00000.parquet"], "expected": "data"},
+ {"fn": "table_resource", "name": "rejects a facet path", "input": ["facets/site/v1/all/part-00000.parquet"], "error": true}
 ]

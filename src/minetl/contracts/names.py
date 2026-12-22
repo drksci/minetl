@@ -21,6 +21,15 @@ def check_name(value: str, what: str = "name") -> str:
     return value
 
 
+def resource_name(published: str) -> str:
+    """A resource name from the publisher's name for a table or layer: lower case, other characters to `_`, and
+    `layer_<n>` for a bare number. The publisher's own name is kept in the table file's metadata (`minetl.table`)."""
+    name = re.sub(r"[^a-z0-9]+", "_", published.lower()).strip("_")
+    if not name:
+        raise ContractError(f"{published!r} gives no resource name")
+    return check_name(f"layer_{name}" if name[0].isdigit() else name, "resource")
+
+
 def check_source_id(value: str) -> str:
     """`<country>_<region>_<name>`, e.g. `au_qld_minocc`."""
     if not _SOURCE.fullmatch(value):

@@ -44,7 +44,8 @@ class ResourceKind(StrEnum):
 
 
 class Storage(StrEnum):
-    STORED = "stored"
+    KEEP = "keep"
+    EXTRACT = "extract"
     REFERENCE = "reference"
     NEVER = "never"
 

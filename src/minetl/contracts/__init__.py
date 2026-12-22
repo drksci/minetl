@@ -4,6 +4,7 @@ Nothing outside this package builds a dataset path or a key; `tests/minetl/rebui
 runs the conformance vectors under `vectors/`, which a TypeScript implementation must pass unchanged.
 """
 
+from minetl.contracts.columns import BASE_COLUMNS, COMMON_COLUMNS
 from minetl.contracts.errors import ContractError
 from minetl.contracts.keys import (
     base32,
@@ -16,7 +17,7 @@ from minetl.contracts.keys import (
     snapshot_id,
     unit_id,
 )
-from minetl.contracts.names import check_name, check_source_id
+from minetl.contracts.names import check_name, check_source_id, resource_name
 from minetl.contracts.paths import (
     blob_path,
     edition_path,
@@ -24,12 +25,18 @@ from minetl.contracts.paths import (
     history_path,
     raw_path,
     snapshot_path,
+    snapshot_prefix,
     staging_path,
     table_path,
+    table_resource,
+    table_staging_path,
+    tables_prefix,
 )
 from minetl.contracts.types import Backfill, ErrorClass, Missing, Origin, ResourceKind, RowStatus, Storage, UnitStatus
 
 __all__ = [
+    "BASE_COLUMNS",
+    "COMMON_COLUMNS",
     "Backfill",
     "ContractError",
     "ErrorClass",
@@ -51,11 +58,16 @@ __all__ = [
     "jcs",
     "params_hash",
     "raw_path",
+    "resource_name",
     "row_hash",
     "sha256_hex",
     "snapshot_id",
     "snapshot_path",
+    "snapshot_prefix",
     "staging_path",
+    "table_resource",
+    "table_staging_path",
+    "tables_prefix",
     "table_path",
     "unit_id",
 ]

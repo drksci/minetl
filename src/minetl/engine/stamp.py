@@ -1,0 +1,123 @@
+"""The common columns (NAMING.md section 4) and the row hash, added to what a producer returned."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Callable
+from datetime import date, datetime
+from typing import Any
+
+import pyarrow as pa
+
+from minetl.contracts import COMMON_COLUMNS, RowStatus
+from minetl.contracts.keys import _number, jcs  # pyright: ignore[reportPrivateUsage]
+from minetl.producers.spec import Output
+
+_dumps: Callable[[str], str] = json.JSONEncoder(ensure_ascii=False).encode
+
+
+def _fragment(value: Any) -> str:
+    """One value as RFC 8785 JSON. Times are ISO 8601 text; bytes (WKB) are lower-case hex text."""
+    if value is None:
+        return "null"
+    if isinstance(value, str):
+        return _dumps(value)
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        return _number(value)
+    if isinstance(value, (datetime, date)):
+        return _dumps(value.isoformat())
+    if isinstance(value, bytes):
+        return _dumps(value.hex())
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(_fragment(v) for v in value) + "]"  # pyright: ignore[reportUnknownVariableType]
+    return jcs(value).decode()
+
+
+def row_hashes(table: pa.Table) -> list[str]:
+    """`contracts.row_hash` of every row, column by column: the same bytes as hashing each row's canonical JSON,
+    without building a dict per row. Keys are ordered as RFC 8785 orders them."""
+    names = sorted(table.schema.names, key=lambda s: s.encode("utf-16-be"))
+    columns: list[list[str]] = []
+    for name in names:
+        prefix = _dumps(name) + ":"
+        memo: dict[Any, str] = {}
+        out: list[str] = []
+        for value in table[name].to_pylist():
+            try:
+                text = memo.get(value)
+            except TypeError:  # a list: not hashable, never repeated enough to matter
+                out.append(prefix + _fragment(value))
+                continue
+            if text is None:
+                text = memo[value] = prefix + _fragment(value)
+            out.append(text)
+        columns.append(out)
+    sha = hashlib.sha256
+    return [sha(("{" + ",".join(cells) + "}").encode()).hexdigest() for cells in zip(*columns, strict=True)]
+
+
+def content_hash(hashes: list[str]) -> str:
+    """One hash for a set of rows in order: what a later producer names as its input."""
+    return hashlib.sha256("\n".join(hashes).encode()).hexdigest()
+
+
+def stamp(
+    table: pa.Table,
+    output: Output,
+    *,
+    producer: str,
+    producer_version: int,
+    input_hash: str,
+    source: str | None,
+    licence: str | None,
+    unit_id: str | None = None,
+) -> tuple[pa.Table, str]:
+    """The producer's rows with the common columns appended, and the content hash of the rows.
+
+    A common column the producer wrote itself (`origin` on a statement, `licence` on a site) is kept as written; the
+    row hash covers every column the producer returned and nothing the engine adds.
+    """
+    n = table.num_rows
+    hashes = row_hashes(table)
+    if len(output.id) == 1:
+        ids = table[output.id[0]].cast(pa.string())
+    else:
+        parts = [table[c].cast(pa.string()).to_pylist() for c in output.id]
+        ids = pa.array(["|".join("" if v is None else v for v in row) for row in zip(*parts, strict=True)], pa.string())
+    if ids.null_count:
+        raise ValueError(f"{output.name}: {ids.null_count} rows have no id ({', '.join(output.id)})")
+
+    def const(value: Any, kind: pa.DataType = pa.string()) -> pa.Array:
+        return pa.array([value] * n, kind)
+
+    stamped: dict[str, pa.Array | pa.ChunkedArray] = {
+        "id": ids,
+        "row_hash": pa.array(hashes, pa.string()),
+        "source": const(source),
+        "licence": const(licence),
+        "origin": const(output.origin.value),
+        "producer": const(producer),
+        "producer_version": const(producer_version, pa.int32()),
+        "input_hash": const(input_hash),
+        "row_status": const(RowStatus.CURRENT.value),
+    }
+    if output.is_base:
+        stamped["unit_id"] = const(unit_id)
+    for name, column in stamped.items():
+        if name not in table.schema.names:
+            table = table.append_column(name, column)
+    return table, content_hash(hashes)
+
+
+def unstamp(table: pa.Table, keep: tuple[str, ...] = ()) -> pa.Table:
+    """A facet's rows as their producer returned them, for a producer that reads its own earlier output. `keep`
+    names the common columns that producer writes itself."""
+    drop = [c for c in (*COMMON_COLUMNS, "unit_id") if c in table.schema.names and c not in keep]
+    return table.drop_columns(drop)

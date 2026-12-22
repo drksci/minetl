@@ -42,6 +42,19 @@ def table_path(source: str, resource: str, version: int, part: int) -> str:
     )
 
 
+def tables_prefix(source: str) -> str:
+    """The folder that holds a source's table resources."""
+    return f"tables/{check_source_id(source)}/"
+
+
+def table_resource(path: str) -> str:
+    """The resource a table path belongs to."""
+    parts = path.split("/")
+    if len(parts) != 5 or parts[0] != "tables":
+        raise ContractError(f"{path!r} is not a table path")
+    return check_name(parts[2], "resource")
+
+
 def facet_path(facet: str, version: int, partition: str, part: int) -> str:
     """Current rows of a facet partition: `facets/<facet>/v<N>/<partition>/part-<n>.parquet`."""
     return (
@@ -62,6 +75,17 @@ def staging_path(facet: str, partition: str, key: str) -> str:
     """A local, unpublished file of one component. `key` is a hash, so the path is safe on any filesystem."""
     check_sha256(key)
     return f"staging/{check_name(facet, 'facet')}/{check_partition(partition)}/{key}.parquet"
+
+
+def table_staging_path(source: str, resource: str, key: str) -> str:
+    """A local, unpublished file of one table resource. `tables` is never a facet name (facets are singular)."""
+    check_sha256(key)
+    return f"staging/tables/{check_source_id(source)}/{check_name(resource, 'resource')}/{key}.parquet"
+
+
+def snapshot_prefix(source: str) -> str:
+    """The folder that holds a source's snapshots."""
+    return f"snapshots/{check_source_id(source)}/"
 
 
 def snapshot_path(source: str, snapshot_id: str) -> str:
