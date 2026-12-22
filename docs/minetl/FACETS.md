@@ -207,5 +207,6 @@ the function the AI port itself applies), trimming strings over their `maxLength
 `access/site_access` (who must agree, from `rules/au_qld_fossicking.yaml`), `ground/site_ground` (ground type, methods,
 advice, from `rules/ground_advice.yaml`), `places/site_public_places` (five nearest OpenStreetMap towns and localities)
 and `places/area_waypoints` (named places in and within 25 km of a study area); the two `places` tables are published
-under ODbL. A rules file is a catalogue input: every rule has an id and the section it cites, and a section that could
+under ODbL; so is `geo/nearest_cities` (each site's nearest OpenStreetMap `place=city`, at any distance, straight
+line). A rules file is a catalogue input: every rule has an id and the section it cites, and a section that could
 not be verified is written without a number and a TODO.

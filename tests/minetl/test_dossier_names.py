@@ -1,10 +1,10 @@
-"""The scene stage of a dossier names a working once: a bracket that repeats the name in the plan's lettering goes."""
+"""A dossier (its document and its scene) names a working once: a bracket that repeats the name goes."""
 
 from __future__ import annotations
 
 import pytest
 
-from minetl.requests.handlers.dossier_build import plain_name
+from minetl.facets.text import plain_name
 
 
 @pytest.mark.parametrize(

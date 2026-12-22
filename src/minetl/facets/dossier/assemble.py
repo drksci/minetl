@@ -23,6 +23,7 @@ import pyarrow as pa
 from minetl.facets.dossier.members import Member, members_of
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
+from minetl.facets.text import plain_name
 from minetl.publish.layout import blob_path
 
 SCHEMA = "minetl.site_dossier/1"
@@ -55,6 +56,12 @@ def _model_basis(value: Any, basis: str) -> Any:
     return basis if value == "model" else value
 
 
+def _sheets(index: Any) -> list[dict[str, Any]]:
+    """A figure's sheet index, each title naming its working once."""
+    sheets = cast("list[dict[str, Any]]", json.loads(str(index)) if index else [])
+    return [{**s, "title": plain_name(s["title"])} if isinstance(s.get("title"), str) else s for s in sheets]
+
+
 def _workings(rows: list[dict[str, Any]], site: Mapping[str, Any]) -> dict[str, Any] | None:
     if not rows:
         return None
@@ -65,6 +72,8 @@ def _workings(rows: list[dict[str, Any]], site: Mapping[str, Any]) -> dict[str, 
     for e in cast("list[dict[str, Any]]", answer.get("elements") or []):
         el = {k: v for k, v in e.items() if k != "estimate" and v is not None}
         el["basis"] = _model_basis(e.get("basis") or {"position": "model"}, basis)
+        if isinstance(el.get("name"), str):
+            el["name"] = plain_name(el["name"])
         if e.get("estimate"):
             evidence = cast("list[dict[str, Any]]", el.get("evidence") or [])
             el["evidence"] = [*evidence, {"note": f"estimate: {e['estimate']}"}]
@@ -211,7 +220,7 @@ def site_dossier(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                                   "path": str(f.get("store") or "").split(":", 1)[-1] or None,
                                   "caption": f.get("caption"), "licence": f.get("licence"),
                                   "attribution": f.get("attribution"),
-                                  "sheets": json.loads(str(f["sheets"])) if f.get("sheets") else []}
+                                  "sheets": _sheets(f.get("sheets"))}
                                  for f in sheets]})  # fmt: skip
             method.append("Plans and sections drawn from the placed workings as unstyled, labelled print sheets: one plan "
                           "of all workings, one for each level, a long section and a cross section.")  # fmt: skip

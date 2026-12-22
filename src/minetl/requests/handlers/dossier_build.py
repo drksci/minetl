@@ -29,7 +29,6 @@ import hashlib
 import io
 import json
 import math
-import re
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
@@ -43,6 +42,7 @@ from minetl.core.ids import Kind, Urn, from_urn, source_of_document, to_urn
 from minetl.core.paths import DERIVED, OPS, SOURCES, fetched_path, source_table
 from minetl.core.results import Result
 from minetl.core.status import Destination
+from minetl.facets.text import plain_name
 from minetl.policy.ports import GateItem
 from minetl.requests.handlers.facet_run import FacetRunner
 from minetl.requests.model import RequestSpec
@@ -149,21 +149,6 @@ def imagery_caption(prod: Mapping[str, Any], spec: Mapping[str, Any], title: str
         f"{labels.get(product, product)} from {source}{f' ({when})' if when else ''}, {int(window_m)} m square, "
         "north up, centred on the recorded position"
     )
-
-
-_WORDS = re.compile(r"[a-z0-9]+")
-_BRACKET = re.compile(r"^(.*\S)\s*\(([^()]*)\)$")
-
-
-def plain_name(name: str) -> str:
-    """A working's name without a closing bracket that only says the name again in the plan's own lettering
-    ("1 Level (1/LEVEL)" is "1 Level"; "Old 3 Level (OLD 3/LEVEL)" is "Old 3 Level"). A bracket that adds anything (a
-    height, a side, a doubt) is kept."""
-    m = _BRACKET.match(name.strip())
-    if m is None:
-        return name
-    said, again = (set(_WORDS.findall(part.lower())) for part in m.groups())
-    return m.group(1) if again and again <= said else name
 
 
 def _named(elements: Sequence[Any]) -> list[Any]:
