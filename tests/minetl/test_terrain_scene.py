@@ -256,3 +256,32 @@ def test_a_grid_is_found_for_any_position():
     assert _grid_crs(-75.0, -17.4) == "EPSG:32718"  # outside MGA: UTM south, never the missing EPSG:7818
     assert _grid_crs(145.2, 17.4) == "EPSG:32655"
     assert _grid_crs(180.0, -10.0) == "EPSG:32760"
+
+
+def _drawn_once(scene: dict) -> None:
+    """No working is drawn twice: ids are unique, and no two elements of one kind and name lie within 25 m of each
+    other at different heights (a copy left in another frame)."""
+    els = scene["elements"]
+    ids = [e["id"] for e in els]
+    assert len(ids) == len(set(ids)), ids
+    for a_i, a in enumerate(els):
+        for b in els[a_i + 1 :]:
+            if a["kind"] != b["kind"] or a.get("name") != b.get("name") or a.get("name") is None:
+                continue
+            near = math.hypot(a["x"] - b["x"], a["y"] - b["y"]) <= 25
+            assert not (near and a.get("z") != b.get("z")), (a["id"], b["id"])
+
+
+def test_a_scene_with_a_dossier_draws_each_working_once():
+    near = LAT + 10 / 111_000
+    els = [
+        {"id": "shaft-main", "kind": "shaft", "name": "Main shaft", "x": 0.0, "y": 0.0, "z": 0.0, "basis": {}},
+        {"id": "level-100", "kind": "level", "name": "100 level", "x": 0.0, "y": 0.0, "z": -30.0, "basis": {}},
+    ]
+    enhanced = pa.Table.from_pylist(
+        [{"site_id": "AMA-TEST000001", "elements": json.dumps(els), "unplaced": "[]", "rules": "{}"}]
+    )
+    (scene,) = _run(_sites(), _features([("SHAFT", LON, near)]), _flags(shaft=True), enhanced=enhanced)
+    _drawn_once(scene)
+    (plain,) = _run(_sites(), _features([("SHAFT", LON, near), ("ADIT", LON, LAT)]), _flags(shaft=True, adit=True))
+    _drawn_once(plain)
