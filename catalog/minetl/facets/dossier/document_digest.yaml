@@ -24,8 +24,8 @@ executors:
         survey: {binding: survey, match: {site_id: site_id}, columns: [item_id, payload]}
       attachments:
         binding: fetched
-        match: {document_urn: item_id}
-        pages_from: {binding: survey, match: {file_urn: file_urn}, column: pages, where: {purpose: [text, plan]}}
+        match: {site_id: site_id, document_urn: item_id}
+        pages_from: {binding: survey, match: {site_id: site_id, file_urn: file_urn}, column: pages, where: {purpose: [text, plan]}}
         max: 24
         label: "{name}: page {page} of {pages} (file {file_urn})"
 outputs:

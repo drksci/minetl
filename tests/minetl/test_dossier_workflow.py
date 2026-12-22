@@ -608,3 +608,21 @@ def test_a_chunked_run_covers_every_request_and_answers_go_in_while_it_runs(tmp_
     assert done.state == "succeeded" and done.ok and pusher.sites == [sites[:2], sites[2:]]
     flow.run()
     assert len(pusher.sites) == 2  # each request is pushed once
+
+
+def test_a_document_two_sites_keep_is_matched_to_the_asking_sites_files_only() -> None:
+    """The fetch index holds a file once per site that keeps its document: every model item matching fetched files
+    (or the survey's pages of them) names the site, so the question does not grow as other sites are indexed."""
+    per_site = {"fetched", "figures", "survey"}
+    seen = 0
+    for path in sorted((CATALOG / "minetl" / "facets" / "dossier").glob("*.yaml")):
+        spec = yaml.safe_load(path.read_text())
+        for ex in spec.get("executors") or []:
+            params = ex.get("params") or {}
+            uses = [*(params.get("context") or {}).values(), params.get("attachments") or {}]
+            uses += [u["pages_from"] for u in uses if isinstance(u, dict) and "pages_from" in u]
+            for use in uses:
+                if isinstance(use, dict) and use.get("binding") in per_site and "match" in use:
+                    seen += 1
+                    assert "site_id" in use["match"], f"{path.name}: {use['binding']} matched by {use['match']}"
+    assert seen >= 6

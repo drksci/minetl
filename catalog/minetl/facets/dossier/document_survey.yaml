@@ -20,11 +20,11 @@ executors:
       where: {kept: true}
       item_id: "{item_id}"
       site_columns: [site_id, name, depth_m, primary_commodity_code]
-      context:
-        files: {binding: fetched, match: {document_urn: item_id}, columns: [file_urn, name, media_type, pages, bytes]}
+      context:   # every fetched-file match names the site too: a document two sites keep is in the fetch index once per site
+        files: {binding: fetched, match: {site_id: site_id, document_urn: item_id}, columns: [file_urn, name, media_type, pages, bytes]}
         # the rule scan's tag of every page: kind, the rule that decided it, scale and grid found; needs_model where no rule was sure
-        page_tags: {binding: figures, match: {document_urn: item_id}, columns: [file_urn, page, kind, kind_basis, features, scale_text, needs_model]}
-      attachments: {binding: fetched, match: {document_urn: item_id}, first: 2, max: 14, label: "{name}: page {page} of {pages} (file {file_urn})"}
+        page_tags: {binding: figures, match: {site_id: site_id, document_urn: item_id}, columns: [file_urn, page, kind, kind_basis, features, scale_text, needs_model]}
+      attachments: {binding: fetched, match: {site_id: site_id, document_urn: item_id}, first: 2, max: 14, label: "{name}: page {page} of {pages} (file {file_urn})"}
       explode: reads
       item_field: file_urn
       project: {file_urn: file_urn, purpose: purpose, pages: pages}
