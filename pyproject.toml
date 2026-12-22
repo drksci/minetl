@@ -27,6 +27,7 @@ dependencies = [
   "scipy>=1.14",
   "scikit-image>=0.26",
   "fonttools>=4.55",
+  "certifi>=2024.2.2",
 ]
 
 [project.scripts]
