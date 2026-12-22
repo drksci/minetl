@@ -1344,8 +1344,10 @@ au_qld_qsa_leases:
   role: enrichment
   kind: file
   url: https://www.data.qld.gov.au/dataset/5b7849d5-64ff-4357-a32f-a88501eecf6e/resource/71ad68af-323e-4d3e-9f9e-37128afac349/download/mineral-leases-1871-1940.csv
-  native_id: Item ID
+  native_id: Item ID   # the archive item (register) an entry was read from, not the entry: the file has no key of its own
   options: {format: csv, encoding: cp1252}
+  admission:
+    repeated_native_ids_reason: "one row is one index entry and `Item ID` is the archive item it was read from (106 items for 27,865 rows); no columns make a unique key (33 rows repeat in full), so the rows are kept as published"
   cadence: monthly
   licence: CC-BY-4.0
   licence_url: https://creativecommons.org/licenses/by/4.0/
@@ -1392,7 +1394,8 @@ au_qld_wikidata_mines:
     format: sparql_json
     query_params:
       format: json
-      query: "SELECT ?item ?itemLabel ?coord ?type ?typeLabel ?qhr WHERE { { SELECT DISTINCT ?type WHERE { ?type wdt:P279* wd:Q820477 . } } ?item wdt:P31 ?type . ?item wdt:P131+ wd:Q36074 . OPTIONAL { ?item wdt:P625 ?coord . } OPTIONAL { ?item wdt:P2967 ?qhr . } SERVICE wikibase:label { bd:serviceParam wikibase:language 'en'. } }"
+      # One row an item: an item with two coordinates or two mine types would otherwise be served once for each.
+      query: "SELECT ?item (SAMPLE(?label) AS ?itemLabel) (SAMPLE(?point) AS ?coord) (SAMPLE(?kind) AS ?type) (SAMPLE(?kindLabel) AS ?typeLabel) (SAMPLE(?register) AS ?qhr) WHERE { { SELECT DISTINCT ?kind WHERE { ?kind wdt:P279* wd:Q820477 . } } ?item wdt:P31 ?kind . ?item wdt:P131+ wd:Q36074 . OPTIONAL { ?item rdfs:label ?label . FILTER(LANG(?label) = 'en') } OPTIONAL { ?kind rdfs:label ?kindLabel . FILTER(LANG(?kindLabel) = 'en') } OPTIONAL { ?item wdt:P625 ?point . } OPTIONAL { ?item wdt:P2967 ?register . } } GROUP BY ?item"
   cadence: monthly
   licence: CC0-1.0
   licence_url: https://creativecommons.org/publicdomain/zero/1.0/
