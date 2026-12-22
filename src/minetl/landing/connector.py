@@ -1,9 +1,8 @@
 """Every existing `Connector` as an `Adapter`, unchanged.
 
 The connector is sync and fetches while it lists, so `units` runs it in a thread and hands pages over a bounded
-queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as served; its id is the page's
-place in the
-connector's stable order (`<part>-<index>`), which is all a connector says about a page.
+queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as served; its id is the
+page's place in the connector's stable order (`<part>-<index>`), which is all a connector says about a page.
 
 A connector may need more than its pages to decode them (ArcGIS reads the layer's metadata for the column types).
 Each such request is kept as a unit of part `aux`, named by its request, so `parse` runs the same connector against
