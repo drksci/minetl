@@ -3,8 +3,7 @@
 The rebuild of minetl's data layer, from source to facets, on CocoIndex v1. It is built beside the
 current pipeline, which is frozen (AGENTS.md rule 11, D172) and deleted at cutover.
 
-**Status, 2026-12-23:** S1 is built on branch `rebuild-s1`: the new path gives the rows of edition
-2026-12-22.13 for all 22 harmonised sources and the registry (CUTOVER.md). Nothing is published and nothing live has changed.
+**Status, 2026-12-23:** S1 is built (branch `rebuild-s1`); the source fill runs; nothing in the live app has changed.
 
 | Read | For |
 |---|---|

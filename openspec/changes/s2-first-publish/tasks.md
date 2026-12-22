@@ -1,5 +1,18 @@
 # Tasks
 
+## Must be settled before any facet is published
+
+- **`retrieved_at` is in a statement's row hash**, so an unchanged record gets a new hash after every refetch.
+  Settled when `row_hash` leaves it out, or it moves off the row, and a test refetches unchanged records to the
+  same hashes.
+- **`site` is built only from the sources named on the command line**, so a run over a few would replace the
+  whole table with a partial one. Settled when `site` always reads every published statement partition,
+  whatever was named, with a test.
+- **A forced `site` run is undefined**, including which previous edition it reads; ids stay stable through that
+  input. Settled when the design says which it reads and how to force it, and a test shows the ids unchanged.
+- **Statement ids depend on the row's position in the source table**, so an inserted row renames later ones.
+  Owner decision needed: accept it, or derive the id from the record's key or content.
+
 ## 1. Publisher
 
 - [ ] 1.1 Define `Publisher` and `Stale`; implement `FilePublisher`. Verify: a commit with a stale parent raises `Stale` and changes nothing.

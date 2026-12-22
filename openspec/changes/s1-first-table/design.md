@@ -52,9 +52,9 @@ def base32(data: bytes) -> str                                     # RFC 4648, l
 def unit_id(source: str, table: str, kind: str, ident: str) -> str
 def row_hash(row: Mapping[str, JSON]) -> str
 def cell_id(facet: str, id: str, property: str) -> str
-def input_hash(inputs: Iterable[str], params: JSON) -> str   # inputs sorted here
+def input_hash(inputs: Mapping[str, str], params: JSON) -> str   # name -> content hash
 def params_hash(params: JSON) -> str
-def snapshot_id(source: str, units: Iterable[tuple[str, str]], params: JSON) -> str
+def snapshot_id(source: str, units: Iterable[tuple[str, str]], params: JSON, parent: str | None) -> str
 ```
 
 - Every function validates its arguments against the grammar of NAMING.md and raises `ContractError`.
