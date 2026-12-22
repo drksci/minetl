@@ -1,0 +1,19 @@
+id: constructivism-russian
+label: Constructivist
+design_file: designs/constructivism-russian.md
+about: "1920s agitprop lithograph: red, black and cream, everything thrown onto a hard diagonal, heavy rules, huge condensed capitals as structure."
+fonts: [Archivo Black, Barlow Condensed]
+credit_font: Barlow Condensed
+join: miter
+stroke: {fine: 0.9, heavy: 2.2, dash: 0.9, grid: 0.24, text: 0.4}
+plan_box: [0.05, 0.17, 0.95, 0.965]
+rotate: [-9, 9, -5]
+palette: {paper: ["#F2E9D2", "#D40000", "#111111"], line: ["#111111", "#F2E9D2", "#D40000", "#EAB308"], accent: ["#D40000", "#111111", "#EAB308", "#F2E9D2"]}
+defaults: {paper: "#F2E9D2", line: "#111111", line2: "#D40000", accent: "#D40000"}
+accents:
+  wedge: {says: "a great flat wedge driven in from the top left corner on the diagonal, the title riding on it", over_plan: true,
+          svg: '<polygon points="0,0 {{0.74*W*k}},0 {{0.50*W*k}},{{0.215*H*k}} 0,{{0.36*H*k}}" fill="{{accent}}"/>'}
+  bar: {says: "one heavy bar across the whole sheet on the diagonal, behind the title", over_plan: true,
+        svg: '<polygon points="0,{{0.04*H}} {{W}},{{0.04*H-0.0875*W}} {{W}},{{0.04*H-0.0875*W+0.15*H*k}} 0,{{0.04*H+0.15*H*k}}" fill="{{accent}}"/>'}
+head:
+  - {heat: [1, 2, 3], on: {wedge: ta, bar: ta}, svg: '<g transform="rotate(-5 0 0)"><text x="{{0.03*W}}" y="{{0.105*H}}" font-family="Archivo Black" font-size="{{56*hs}}" letter-spacing="-0.5" fill="{{th}}" data-max-width="{{0.50*W}}">{{T1}}</text><text x="{{0.03*W}}" y="{{0.105*H+54*hs}}" font-family="Archivo Black" font-size="{{56*hs}}" letter-spacing="-0.5" fill="{{th}}" data-max-width="{{0.42*W}}">{{T2}}</text><text x="{{0.03*W}}" y="{{0.105*H+54*hs+30}}" font-family="Barlow Condensed" font-weight="600" font-size="17" letter-spacing="1.5" fill="{{th}}" data-max-width="{{0.36*W}}">{{SUBLINE}}</text></g>'}

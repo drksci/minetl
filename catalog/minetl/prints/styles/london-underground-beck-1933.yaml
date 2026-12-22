@@ -1,0 +1,19 @@
+id: london-underground-beck-1933
+label: Beck diagram
+design_file: designs/london-underground-beck-1933.md
+about: "1933 transit-diagram clarity: saturated route colours, even heavy lines with round joins, a friendly humanist sans, one thick route line turning at 45 degrees."
+fonts: [Nunito Sans]
+credit_font: Nunito Sans
+join: round
+stroke: {fine: 1.1, heavy: 1.6, dash: 1.0, grid: 0.24, text: 0.32}
+plan_box: [0.045, 0.19, 0.93, 0.96]
+rotate: [0, 0, 0]
+palette: {paper: ["#FFD300", "#003688", "#E32017", "#F8F9FA"], line: ["#003688", "#E32017", "#FFFFFF", "#FFD300", "#111111"], accent: ["#003688", "#E32017", "#FFD300", "#FFFFFF"]}
+defaults: {paper: "#FFD300", line: "#003688", line2: "#E32017", accent: "#E32017"}
+accents:
+  route: {says: "one thick route line under the title that runs across the sheet, turns 45 degrees and drops down the right edge",
+          svg: '<path d="M0,{{0.155*H}}H{{0.90*W}}L{{0.965*W}},{{0.155*H+0.065*W}}V{{FY}}" fill="none" stroke="{{accent}}" stroke-width="{{15*k}}" stroke-linejoin="round"/>'}
+  panel: {says: "one round-cornered panel behind the title",
+          svg: '<rect x="{{0.03*W}}" y="{{0.03*H}}" width="{{0.47*W*k}}" height="{{0.125*H}}" rx="{{0.03*H}}" fill="{{accent}}"/>'}
+head:
+  - {heat: [1, 2, 3], on: {panel: ta}, svg: '<text x="{{0.05*W}}" y="{{0.092*H}}" font-family="Nunito Sans" font-weight="800" font-size="{{44*hs}}" letter-spacing="-0.3" fill="{{th}}" data-max-width="{{0.42*W}}">{{title}}</text><text x="{{0.05*W}}" y="{{0.092*H+25}}" font-family="Nunito Sans" font-weight="600" font-size="13.5" fill="{{th}}" data-max-width="{{0.42*W}}">{{subline}}</text>'}

@@ -1,0 +1,37 @@
+# Which plan sheets of a site become wall posters, and how each is styled (docs/minetl/PRINTS.md; facets/dossier/plan_prints.py).
+# Two model questions: one a site picking the sheets from contact sheets, one a picked sheet with its scan. The posters
+# themselves are rendered by the dossier stage `prints_render`.
+id: plan_prints
+group: dossier
+version: "1"
+title: Plan sheets picked for posters and how each is styled
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: survey, facet: dossier/document_survey}
+  - {name: fetched, table: blobs/derived/dossier/fetched_files}
+  - {name: pages, facet: dossier/document_figures}     # each page's kind, by rule
+  - {name: documents, facet: dossier/document_candidates}
+  - {name: figures, table: blobs/derived/dossier/figures, optional: true}   # a figure's URN for a sheet cut as one
+  - {name: sources, catalogue: sources/*.yaml}         # each source's publisher and licence
+  - {name: commodities, catalogue: ontology/commodity.yaml}
+  - {name: select, catalogue: minetl/prompts/dossier/print_select.yaml}
+  - {name: style, catalogue: minetl/prompts/dossier/print_style.yaml}
+  - {name: recipe, catalogue: minetl/prints/recipe.yaml}
+  - {name: styles, catalogue: minetl/prints/styles/*.yaml}
+depends_on: [dossier/document_survey, dossier/document_figures, dossier/document_candidates]
+executors:
+  - kind: infer
+    name: plan_prints
+    params:
+      kinds: {mine_plan: Mine plan, level_plan: Level plan, longitudinal_section: Longitudinal section, cross_section: Cross section, composite: Composite plan, surface_plan: Surface plan}
+      plan_label: Plan
+      names_its_type: '\b(plan|section|projection|composite)s?\b'
+      date_pattern: '\b(\d{1,2}(st|nd|rd|th)?\s+)?(January|February|March|April|May|June|July|August|September|October|November|December|Jan\.?|Feb\.?|Mar\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sept?\.?|Oct\.?|Nov\.?|Dec\.?),?\s+(18|19|20)\d\d\b'
+      credit: 'Source: {report}, {publisher} · {licence}'
+      publishers: {au_qld_gsq_reports: Geological Survey of Queensland}   # the short name, where the catalogue's is long
+      licences: {CC-BY: {id: CC-BY-4.0, label: CC BY 4.0}, CC-BY-4.0: {id: CC-BY-4.0, label: CC BY 4.0}}
+outputs:
+  table: dossier_print_specs
+  key: [site_id, sheet_id]
+  columns: {site_id: string, sheet_id: string, file_urn: string, page: int, source_sha256: string, rank: int, poster_score: float, poster_reason: string, title: string, plan: string, date: string, place: string, commodity: string, kind: string, credit: string, licence: string, spec: string, spec_basis: string}
+budget: {level: model}

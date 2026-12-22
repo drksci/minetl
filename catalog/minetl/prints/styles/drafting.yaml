@@ -1,0 +1,13 @@
+id: drafting
+label: Drafting sheet
+about: "The plan as the drafting office issued it, in one of three classic reprographic schemes."
+fonts: [Inter]
+credit_font: Inter
+join: round
+stroke: {fine: 0.64, heavy: 0.96, dash: 0.64, grid: 0.32, text: 0.32}   # added to the traced line, poster units
+plan_box: [0.035, 0.035, 0.965, 0.975]
+rotate: [0, 0, 0]
+defaults: {paper: "#F2EBDD", line: "#1B2A4A", line2: "#C8102E", accent: "#1B2A4A"}
+palette: {paper: [], line: [], accent: []}
+accents: {}
+head: []

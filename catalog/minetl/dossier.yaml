@@ -45,9 +45,10 @@ qa:
       - {id: directions, regex: '\b(turn\s+(left|right)|head\s+(north|south|east|west)\w*|follow\s+the\s+(track|road|creek|path|fence|gully)|park\s+(at|near|beside|by)|access\s+(is\s+)?(via|from|along|by)\s+(the\s+)?\w+\s+(road|track)|\d+(\.\d+)?\s*km\s+(along|up|down|past))\b'}   # a distance on a route; a position from a town ('120 km west of Cairns', the record's locality) is not a direction
       - {id: still_open, regex: '\b(still|remains?)\s+open\b', level: warn}
 # After the request succeeds, `minetl dossier run` sends these request results to the blob store (`results-push`), with
-# the public figures (`blobs-push` for the request's sites), and checks every pushed figure answers 200.
+# the public figures and posters (`blobs-push` for the request's sites), and checks every pushed file answers 200.
 push:
   - {table: "urn:minetl:table:derived/dossier/site-dossier", facet: dossier/site_dossier}
+  - {table: "urn:minetl:table:derived/dossier/dossier-prints", facet: dossier/plan_prints}
   - {table: "urn:minetl:table:derived/terrain/site-scene-enhanced", facet: terrain/site_scene_enhanced}
 stages:
   - id: triage  # the reviewer's overrides first: the candidates and the triage apply them
@@ -81,6 +82,10 @@ stages:
       imagery: {from: dossier/surface_reading, products: imagery/terrain_products, paths: products, match: point, kinds: [rgb, lrm], window_m: 250,
                labels: {rgb: Aerial photograph, lrm: Local relief model}}
       sheets: {from: dossier/workings_synthesis, sources: dossier/document_triage, notice: "Abandoned mine workings are dangerous. Do not enter."}
+  - id: prints  # the plan sheets worth a wall poster picked and styled (docs/minetl/PRINTS.md), held like any model stage
+    facets: [dossier/plan_prints]
+  - id: prints_render  # each picked sheet traced, its variants rendered and stored
+    prints: {specs: dossier/plan_prints}
   - id: assemble
     facets: [dossier/site_dossier]
   - id: qa      # the gates of every site (`qa:` above); a site at `hold` is left out of the scene and the results
@@ -93,3 +98,5 @@ stages:
       hold: dossier/qa
   - id: publish  # the dossier documents as request results: `minetl dossier run` pushes them to the next edition
     results: {from: dossier/site_dossier, table: derived/dossier/site_dossier/site_dossier, hold: dossier/qa}
+  - id: publish_prints  # the posters' rows, pushed and published the same way
+    results: {index: dossier/prints.parquet, table: derived/dossier/dossier_prints/dossier_prints, hold: dossier/qa}

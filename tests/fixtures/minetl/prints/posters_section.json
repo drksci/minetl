@@ -14,26 +14,38 @@
       "credit": "Source: CR 19584, Great Southern Tin Mine Report (Metals Exploration N.L.), Geological Survey of Queensland · CC BY 4.0",
       "licence": "CC-BY-4.0",
       "poster_score": 0.86,
+      "poster_reason": "A dense, well drawn sheet with its title block intact.",
       "style_version": "1",
+      "print_size": "A2",
+      "print_dpi": 300,
+      "orientation": "portrait",
       "variants": [
         {
           "key": "original",
           "label": "Original",
           "kind": "colour",
           "order": 0,
+          "heat": null,
+          "palette": {
+            "paper": "#F4EFE2",
+            "line": "#1E1B16",
+            "line2": "#5A5348",
+            "accent": "#8C2F1B",
+            "text": "#1E1B16"
+          },
           "preview": {
             "sha256": "0eddc85ea1b614f240e85622b34c51152417558648cc14552fe7408d2c147466",
             "path": "blobs/0e/0eddc85ea1b614f240e85622b34c51152417558648cc14552fe7408d2c147466.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 1326
+            "h": 1697
           },
           "print": {
             "sha256": "e58206797c36dc63343d048b6ba39e9bb30f64de8b12cf4ba69f97bb79ef59e9",
             "path": "blobs/e5/e58206797c36dc63343d048b6ba39e9bb30f64de8b12cf4ba69f97bb79ef59e9.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 3978
+            "w": 4961,
+            "h": 7016
           },
           "svg": {
             "sha256": "58f9ffc5a8a9ec68b2fdfcec9f75b28effa28b9bf99e2ddcce287fb90417873d",
@@ -46,19 +58,27 @@
           "label": "Cyanotype",
           "kind": "colour",
           "order": 1,
+          "heat": null,
+          "palette": {
+            "paper": "#123A63",
+            "line": "#EAF2FA",
+            "line2": "#B7CFE6",
+            "accent": "#FFFFFF",
+            "text": "#EAF2FA"
+          },
           "preview": {
             "sha256": "3c6832bc2fca0978771c6ea047e1f5de2f88e4f038003737061cb6d832c0cab1",
             "path": "blobs/3c/3c6832bc2fca0978771c6ea047e1f5de2f88e4f038003737061cb6d832c0cab1.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 1326
+            "h": 1697
           },
           "print": {
             "sha256": "29e63c84852b18031519cd19d61a00a1a8127f0f4d6f64c2f9973b516b6e81fd",
             "path": "blobs/29/29e63c84852b18031519cd19d61a00a1a8127f0f4d6f64c2f9973b516b6e81fd.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 3978
+            "w": 4961,
+            "h": 7016
           },
           "svg": {
             "sha256": "d10bf4f6bb9eb356fed8e36d5efc8205f27b408c7482066846f0bcf056fede86",
@@ -71,19 +91,27 @@
           "label": "Sepia survey",
           "kind": "colour",
           "order": 2,
+          "heat": null,
+          "palette": {
+            "paper": "#EFE3CB",
+            "line": "#4A3320",
+            "line2": "#7A5C42",
+            "accent": "#8C4A1E",
+            "text": "#3A2818"
+          },
           "preview": {
             "sha256": "3bef3e84007358fc6fcb7b025f76c59ef62a774bd41b43423cd967fbe1a103c9",
             "path": "blobs/3b/3bef3e84007358fc6fcb7b025f76c59ef62a774bd41b43423cd967fbe1a103c9.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 1326
+            "h": 1697
           },
           "print": {
             "sha256": "4e8177e8d70f8f188ecd76c60a7ad6e4f96577c4c167770da7126a4ef0fa1b49",
             "path": "blobs/4e/4e8177e8d70f8f188ecd76c60a7ad6e4f96577c4c167770da7126a4ef0fa1b49.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 3978
+            "w": 4961,
+            "h": 7016
           },
           "svg": {
             "sha256": "57053ae68f2707ae9435f7c58ed74cfa336be86b2524002ebd5665788d7ede15",
@@ -96,19 +124,27 @@
           "label": "Art Deco",
           "kind": "style",
           "order": 3,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "dc5f687e5842145ce6fc47e2f4f6b48b6739eab21b0afbc19bc97a8e3967b5e7",
             "path": "blobs/dc/dc5f687e5842145ce6fc47e2f4f6b48b6739eab21b0afbc19bc97a8e3967b5e7.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 1326
+            "h": 1697
           },
           "print": {
             "sha256": "9699ff2a4e373b778b2b043133613169abde183e4c2f3a07c7edefd2151fb7ef",
             "path": "blobs/96/9699ff2a4e373b778b2b043133613169abde183e4c2f3a07c7edefd2151fb7ef.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 3978
+            "w": 4961,
+            "h": 7016
           },
           "svg": {
             "sha256": "3320e5103f9ce800e55add7b50b9408968dc57cc7c4966606cd011c00613c1ae",
@@ -117,23 +153,31 @@
           }
         },
         {
-          "key": "gould-hummingbird-plate-1861",
-          "label": "Gould plate",
+          "key": "bauhaus-weimar",
+          "label": "Bauhaus Weimar",
           "kind": "style",
           "order": 4,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "5192bd534011945886af5d8139ba57880bb679095cd81c5091fba0aa7f2ddfff",
             "path": "blobs/51/5192bd534011945886af5d8139ba57880bb679095cd81c5091fba0aa7f2ddfff.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 1326
+            "h": 1697
           },
           "print": {
             "sha256": "373a941d5dd4d894c91c7ff79b2965a5833ee16bc1c1c7200cf0e819111d27f7",
             "path": "blobs/37/373a941d5dd4d894c91c7ff79b2965a5833ee16bc1c1c7200cf0e819111d27f7.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 3978
+            "w": 4961,
+            "h": 7016
           },
           "svg": {
             "sha256": "2657025030be8472ca36c35f43a6802f5438f5407d4b6ffdc76610d68f640b4b",
@@ -146,19 +190,27 @@
           "label": "Swiss International",
           "kind": "style",
           "order": 5,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "b1b6cc7fc61b2d0ca14008617d15a042e7589eaf621f267228dd016e44a2b255",
             "path": "blobs/b1/b1b6cc7fc61b2d0ca14008617d15a042e7589eaf621f267228dd016e44a2b255.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 1326
+            "h": 1697
           },
           "print": {
             "sha256": "6cf64a78d10c562826e1e011e2955d6a3dd59b48b3fc25271b41e8b5cf55adeb",
             "path": "blobs/6c/6cf64a78d10c562826e1e011e2955d6a3dd59b48b3fc25271b41e8b5cf55adeb.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 3978
+            "w": 4961,
+            "h": 7016
           },
           "svg": {
             "sha256": "5ff73a0c2afe197450a4c8bd226a0321031c57d107b7bba0d634024d4a1fe716",
@@ -167,23 +219,31 @@
           }
         },
         {
-          "key": "dieter-rams-braun",
-          "label": "Braun",
+          "key": "london-underground-beck-1933",
+          "label": "London Underground 1933",
           "kind": "style",
           "order": 6,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "4feed5c0c5ea7ec30e937017b249dbefa8496a58a5d15a9a1286444bd2244d3c",
             "path": "blobs/4f/4feed5c0c5ea7ec30e937017b249dbefa8496a58a5d15a9a1286444bd2244d3c.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 1326
+            "h": 1697
           },
           "print": {
             "sha256": "cf4d64e43a1b81f01b31afce3aa0cbaf4ec5cb769c2f5f2b7e18c1f9242cd6cd",
             "path": "blobs/cf/cf4d64e43a1b81f01b31afce3aa0cbaf4ec5cb769c2f5f2b7e18c1f9242cd6cd.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 3978
+            "w": 4961,
+            "h": 7016
           },
           "svg": {
             "sha256": "b3a16870b01ef0fa895dba60d8404277a62d19cae36669f33b369c0f447ad08f",
@@ -196,19 +256,27 @@
           "label": "Constructivism",
           "kind": "style",
           "order": 7,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "514a8b1d852615deaf9f93592d3e8eccaf25caa38d090ee04db58d4c668ba7ca",
             "path": "blobs/51/514a8b1d852615deaf9f93592d3e8eccaf25caa38d090ee04db58d4c668ba7ca.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 1326
+            "h": 1697
           },
           "print": {
             "sha256": "c4c8e3faf0e0d747534ea4df012e6c57287277a32080e94e648dbfd7b5c1e627",
             "path": "blobs/c4/c4c8e3faf0e0d747534ea4df012e6c57287277a32080e94e648dbfd7b5c1e627.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 3978
+            "w": 4961,
+            "h": 7016
           },
           "svg": {
             "sha256": "d4b5fe89be331221a000ede1de9e67a06c98866ef200de56cf4e66599c46429a",
@@ -217,23 +285,31 @@
           }
         },
         {
-          "key": "edo-ukiyo-e-hokusai",
-          "label": "Ukiyo-e",
+          "key": "memphis-sottsass-1981",
+          "label": "Memphis 1981",
           "kind": "style",
           "order": 8,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "e5659661879f7426bd907fb030a8de37c4ab0d6fdf65c04e2189c8e59d661add",
             "path": "blobs/e5/e5659661879f7426bd907fb030a8de37c4ab0d6fdf65c04e2189c8e59d661add.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 1326
+            "h": 1697
           },
           "print": {
             "sha256": "12c0e5cc289cf2353acf9f0a25aa54d802089e1d1043a84d5f76c0ba57328036",
             "path": "blobs/12/12c0e5cc289cf2353acf9f0a25aa54d802089e1d1043a84d5f76c0ba57328036.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 3978
+            "w": 4961,
+            "h": 7016
           },
           "svg": {
             "sha256": "cf8f1d11b9d9f801bbc1ae3290b5967c63d7939d621480a3786c86f60a7411c9",
@@ -251,26 +327,38 @@
       "credit": "Source: CR 11461, Report on the 1980–82 exploration programme at the Tommy Burns Sn-W mines, Sunnymount, Geological Survey of Queensland · CC BY 4.0",
       "licence": "CC-BY-4.0",
       "poster_score": 0.74,
+      "poster_reason": "A dense, well drawn sheet with its title block intact.",
       "style_version": "1",
+      "print_size": "A2",
+      "print_dpi": 300,
+      "orientation": "landscape",
       "variants": [
         {
           "key": "original",
           "label": "Original",
           "kind": "colour",
           "order": 0,
+          "heat": null,
+          "palette": {
+            "paper": "#F4EFE2",
+            "line": "#1E1B16",
+            "line2": "#5A5348",
+            "accent": "#8C2F1B",
+            "text": "#1E1B16"
+          },
           "preview": {
             "sha256": "1576a01f00f75685d616d49171a5dc60defaf98430767d45e731a3307c8455f5",
             "path": "blobs/15/1576a01f00f75685d616d49171a5dc60defaf98430767d45e731a3307c8455f5.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 972
+            "h": 849
           },
           "print": {
             "sha256": "517ae92666bfd7479e897be81ccc90e30eba66f2b447d05d1d6adf75fe552b80",
             "path": "blobs/51/517ae92666bfd7479e897be81ccc90e30eba66f2b447d05d1d6adf75fe552b80.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 2916
+            "w": 7016,
+            "h": 4961
           },
           "svg": {
             "sha256": "7b0e42f123a88b877bc13e3208239e307522294eb9d01df7e06518e85a6e5100",
@@ -283,19 +371,27 @@
           "label": "Cyanotype",
           "kind": "colour",
           "order": 1,
+          "heat": null,
+          "palette": {
+            "paper": "#123A63",
+            "line": "#EAF2FA",
+            "line2": "#B7CFE6",
+            "accent": "#FFFFFF",
+            "text": "#EAF2FA"
+          },
           "preview": {
             "sha256": "7adc0ed25ad4b5f30ad1c45de4ff0f6f2ec2d2aa0bc6a31913bb7591809a7d6b",
             "path": "blobs/7a/7adc0ed25ad4b5f30ad1c45de4ff0f6f2ec2d2aa0bc6a31913bb7591809a7d6b.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 972
+            "h": 849
           },
           "print": {
             "sha256": "a31d4557ab05628f1327f8f396b962e32950b407ec58f6be199652b5df81d057",
             "path": "blobs/a3/a31d4557ab05628f1327f8f396b962e32950b407ec58f6be199652b5df81d057.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 2916
+            "w": 7016,
+            "h": 4961
           },
           "svg": {
             "sha256": "261cd1c1dc1fe84543444f87a49d606bcabdad152ca583d3b6c3fe3f50c86770",
@@ -308,19 +404,27 @@
           "label": "Sepia survey",
           "kind": "colour",
           "order": 2,
+          "heat": null,
+          "palette": {
+            "paper": "#EFE3CB",
+            "line": "#4A3320",
+            "line2": "#7A5C42",
+            "accent": "#8C4A1E",
+            "text": "#3A2818"
+          },
           "preview": {
             "sha256": "2464ac4dee70372e6b4be84743aa3dfd4ce8751413985ff04cd86a363720fc27",
             "path": "blobs/24/2464ac4dee70372e6b4be84743aa3dfd4ce8751413985ff04cd86a363720fc27.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 972
+            "h": 849
           },
           "print": {
             "sha256": "a4370bc9a3c059ee305b0f6ea6d24a7f3fc4c61f6ead8284b660a06d5d7e37df",
             "path": "blobs/a4/a4370bc9a3c059ee305b0f6ea6d24a7f3fc4c61f6ead8284b660a06d5d7e37df.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 2916
+            "w": 7016,
+            "h": 4961
           },
           "svg": {
             "sha256": "d981e8aa8b8c12fff47e0f811197d0535ad880533c2090b363f407298fd52e5c",
@@ -333,19 +437,27 @@
           "label": "Art Deco",
           "kind": "style",
           "order": 3,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "9cdba42ccedb9dd05856ee9ae709d596b2e9ccdb30ac25e9195b7a4f95e04bc0",
             "path": "blobs/9c/9cdba42ccedb9dd05856ee9ae709d596b2e9ccdb30ac25e9195b7a4f95e04bc0.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 972
+            "h": 849
           },
           "print": {
             "sha256": "0b59de3f6392b55931ec8e25dca39b89df2f7f135785d28693697a81c6b5e652",
             "path": "blobs/0b/0b59de3f6392b55931ec8e25dca39b89df2f7f135785d28693697a81c6b5e652.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 2916
+            "w": 7016,
+            "h": 4961
           },
           "svg": {
             "sha256": "4faae65bba74ca78485b708669a5ebf4df8bcf2367788939fda92de4c7f545e8",
@@ -354,23 +466,31 @@
           }
         },
         {
-          "key": "gould-hummingbird-plate-1861",
-          "label": "Gould plate",
+          "key": "bauhaus-weimar",
+          "label": "Bauhaus Weimar",
           "kind": "style",
           "order": 4,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "64c5de2623a3e8f214d074c0558b5813ed107b1c2279a90a4286285242241c0a",
             "path": "blobs/64/64c5de2623a3e8f214d074c0558b5813ed107b1c2279a90a4286285242241c0a.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 972
+            "h": 849
           },
           "print": {
             "sha256": "55174fa6ef9d4607052f313c4b96ab692bb16246dd64f685eded0f713d0fb6d0",
             "path": "blobs/55/55174fa6ef9d4607052f313c4b96ab692bb16246dd64f685eded0f713d0fb6d0.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 2916
+            "w": 7016,
+            "h": 4961
           },
           "svg": {
             "sha256": "ecccbc508cba459f7890e9708019e5a527e7163a0b03b10e998d29af2171b722",
@@ -383,19 +503,27 @@
           "label": "Swiss International",
           "kind": "style",
           "order": 5,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "1aeb450ff932db0d369b7f8272100eaf35ccdd20f8afa22ab0f5380668681670",
             "path": "blobs/1a/1aeb450ff932db0d369b7f8272100eaf35ccdd20f8afa22ab0f5380668681670.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 972
+            "h": 849
           },
           "print": {
             "sha256": "8532a6b262de8d61b943824ecd0361e1e68c2c868b622dfe7a5f8e3ae08b0472",
             "path": "blobs/85/8532a6b262de8d61b943824ecd0361e1e68c2c868b622dfe7a5f8e3ae08b0472.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 2916
+            "w": 7016,
+            "h": 4961
           },
           "svg": {
             "sha256": "f3dba293dc4e0c4a3e11e44b2bc24d725d8fd2873753daf604fc465554cf06e8",
@@ -404,23 +532,31 @@
           }
         },
         {
-          "key": "dieter-rams-braun",
-          "label": "Braun",
+          "key": "london-underground-beck-1933",
+          "label": "London Underground 1933",
           "kind": "style",
           "order": 6,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "732c78f93a3799b927916cf05c0cc78cb50d74e1713093e21d107ffc011f7b2c",
             "path": "blobs/73/732c78f93a3799b927916cf05c0cc78cb50d74e1713093e21d107ffc011f7b2c.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 972
+            "h": 849
           },
           "print": {
             "sha256": "83fbe6b206073b2cda2eaadafac849cf5d3bb8bf56c621ec719bb636d42eaabc",
             "path": "blobs/83/83fbe6b206073b2cda2eaadafac849cf5d3bb8bf56c621ec719bb636d42eaabc.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 2916
+            "w": 7016,
+            "h": 4961
           },
           "svg": {
             "sha256": "51e8faee532a15c2dbe65c1bfdc4b7cb086eccf832bf40f3a3eb74dd11b2ba0d",
@@ -433,19 +569,27 @@
           "label": "Constructivism",
           "kind": "style",
           "order": 7,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "061c9a9c7eb15e269dd35d82af46cd3926673a528490566c648d834cab50dee2",
             "path": "blobs/06/061c9a9c7eb15e269dd35d82af46cd3926673a528490566c648d834cab50dee2.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 972
+            "h": 849
           },
           "print": {
             "sha256": "167ba2ec2f0210ae0c1133a29d390621873dd216e5c8deac252a87658f270632",
             "path": "blobs/16/167ba2ec2f0210ae0c1133a29d390621873dd216e5c8deac252a87658f270632.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 2916
+            "w": 7016,
+            "h": 4961
           },
           "svg": {
             "sha256": "b2a41bcb2c7ab66ad5f5ab50a5c46e78b29d639238f376818fdf71e8f6c5e641",
@@ -454,23 +598,31 @@
           }
         },
         {
-          "key": "edo-ukiyo-e-hokusai",
-          "label": "Ukiyo-e",
+          "key": "memphis-sottsass-1981",
+          "label": "Memphis 1981",
           "kind": "style",
           "order": 8,
+          "heat": 1,
+          "palette": {
+            "paper": "#F2EDE4",
+            "line": "#1A1A1A",
+            "line2": "#4A4A4A",
+            "accent": "#D0342C",
+            "text": "#1A1A1A"
+          },
           "preview": {
             "sha256": "e6fc121b291d76aeb2e9828ae4437ac9a5498545e1cfc48ed52987a7cba77b60",
             "path": "blobs/e6/e6fc121b291d76aeb2e9828ae4437ac9a5498545e1cfc48ed52987a7cba77b60.webp",
             "media_type": "image/webp",
             "w": 1200,
-            "h": 972
+            "h": 849
           },
           "print": {
             "sha256": "b44e6684e0a8a27414aff57dbb0a513bd54fca01c3ea2a359b89a5164fd0302d",
             "path": "blobs/b4/b44e6684e0a8a27414aff57dbb0a513bd54fca01c3ea2a359b89a5164fd0302d.png",
             "media_type": "image/png",
-            "w": 3600,
-            "h": 2916
+            "w": 7016,
+            "h": 4961
           },
           "svg": {
             "sha256": "b4ffdb2cab438d7be3e5d1bbecdc0612fcca4476f19ad97a69b97108a40ebdda",

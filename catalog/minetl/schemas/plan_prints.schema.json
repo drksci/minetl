@@ -49,7 +49,9 @@
         "order",
         "preview",
         "print",
-        "svg"
+        "svg",
+        "heat",
+        "palette"
       ],
       "properties": {
         "key": {
@@ -77,6 +79,15 @@
         },
         "svg": {
           "$ref": "#/$defs/blob"
+        },
+        "heat": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "palette": {
+          "$ref": "#/$defs/palette"
         }
       }
     },
@@ -91,7 +102,10 @@
         "licence",
         "poster_score",
         "style_version",
-        "variants"
+        "variants",
+        "print_size",
+        "print_dpi",
+        "orientation"
       ],
       "properties": {
         "sheet_id": {
@@ -121,6 +135,7 @@
           "minimum": 0,
           "maximum": 1
         },
+        "poster_reason": {"type": "string"},
         "style_version": {
           "type": "string"
         },
@@ -130,6 +145,20 @@
           "items": {
             "$ref": "#/$defs/variant"
           }
+        },
+        "print_size": {
+          "type": "string",
+          "pattern": "^A[0-9]$"
+        },
+        "print_dpi": {
+          "type": "integer",
+          "const": 300
+        },
+        "orientation": {
+          "enum": [
+            "landscape",
+            "portrait"
+          ]
         }
       }
     },
@@ -196,7 +225,12 @@
         "licence",
         "style_version",
         "renderer_version",
-        "tuning_basis"
+        "tuning_basis",
+        "print_size",
+        "print_dpi",
+        "orientation",
+        "heat",
+        "palette"
       ],
       "properties": {
         "site_id": {
@@ -286,6 +320,7 @@
           "minimum": 0,
           "maximum": 1
         },
+        "poster_reason": {"type": "string"},
         "prescore": {
           "type": "number",
           "minimum": 0,
@@ -296,6 +331,63 @@
             "string",
             "null"
           ]
+        },
+        "print_size": {
+          "type": "string",
+          "pattern": "^A[0-9]$"
+        },
+        "print_dpi": {
+          "type": "integer",
+          "const": 300
+        },
+        "orientation": {
+          "enum": [
+            "landscape",
+            "portrait"
+          ]
+        },
+        "heat": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "palette": {
+          "type": "string",
+          "description": "the palette as JSON text: an object of $defs/palette"
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paper",
+        "line",
+        "line2",
+        "accent",
+        "text"
+      ],
+      "properties": {
+        "paper": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "line": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "line2": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
         }
       }
     }

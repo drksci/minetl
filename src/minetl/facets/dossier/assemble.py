@@ -24,9 +24,12 @@ from minetl.facets.dossier.members import Member, members_of
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
 from minetl.facets.text import plain_name
+from minetl.publish.layout import blob_path
 
 SCHEMA = "minetl.site_dossier/1"
 SECTIONS = ("triage", "digest", "plans", "surface", "workings", "history", "openings")
+# a poster variant's blobs: the key in the document, the column prefix in `dossier_prints`, the file and its type
+BLOBS = (("preview", "webp", "image/webp"), ("print", "png", "image/png"), ("svg", "svg", "image/svg+xml"))
 
 
 def _uses(p: Mapping[str, Any]) -> list[str]:
@@ -118,6 +121,32 @@ def _section(kind: str, title: str, rows: list[dict[str, Any]], **body: Any) -> 
             "reasoning": _reasoning(rows), **body}  # fmt: skip
 
 
+def _blob(row: Mapping[str, Any], name: str, ext: str, media_type: str) -> dict[str, Any]:
+    sha = str(row[f"{name}_sha256"])
+    size = {k: row[f"{name}_{k}"] for k in ("w", "h") if f"{name}_{k}" in row}
+    return {"sha256": sha, "path": blob_path(sha, ext), "media_type": media_type, **size}
+
+
+def _posters(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One item a sheet from its `dossier_prints` rows (one a variant): best sheet first, variants by `order`."""
+    sheets: dict[str, list[dict[str, Any]]] = {}
+    for r in sorted(rows, key=lambda r: (int(r["order"]), str(r["variant"]))):
+        sheets.setdefault(str(r["sheet_id"]), []).append(r)
+    items: list[dict[str, Any]] = []
+    for sheet_id, variants in sheets.items():
+        first = variants[0]
+        items.append({
+            "sheet_id": sheet_id,
+            **{k: first[k] for k in ("title", "plan", "date", "credit", "licence", "poster_score", "poster_reason", "style_version",
+                                     "print_size", "print_dpi", "orientation")},
+            "variants": [{"key": v["variant"], "label": v["label"], "kind": v["variant_kind"], "order": v["order"],
+                          "heat": v["heat"], "palette": json.loads(str(v["palette"])),
+                          **{name: _blob(v, name, ext, media_type) for name, ext, media_type in BLOBS}}
+                         for v in variants],
+        })  # fmt: skip
+    return sorted(items, key=lambda x: (-float(x["poster_score"]), str(x["sheet_id"])))
+
+
 def _year(value: Any) -> int | None:
     text = str(value or "")
     return int(text[:4]) if text[:4].isdigit() else None
@@ -195,6 +224,13 @@ def site_dossier(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                                  for f in sheets]})  # fmt: skip
             method.append("Plans and sections drawn from the placed workings as unstyled, labelled print sheets: one plan "
                           "of all workings, one for each level, a long section and a cross section.")  # fmt: skip
+        prints = get("prints")
+        if prints:
+            posters = _posters(prints)
+            sections.append({"type": "posters", "title": "Posters", "basis": "rule:plan_prints",
+                             "rules": ["rule:plan_prints"], "items": posters})  # fmt: skip
+            method.append(f"{len(posters)} plan sheets redrawn from their original scans as wall posters, each with "
+                          "its source credit and licence.")  # fmt: skip
         if figures:
             items = [{k: f.get(k) for k in ("figure_urn", "sha256", "kind", "caption", "document_urn", "file_urn", "page",
                       "plan_ids", "scale", "source_id", "licence", "attribution", "width", "height",

@@ -1,0 +1,21 @@
+id: bauhaus-weimar
+label: Bauhaus
+design_file: designs/bauhaus-weimar.md
+about: "Bauhaus functional clarity: circle, square and bar in primary colours on a strong axis, lower-case geometric type turned to run up the sheet."
+fonts: [Josefin Sans, Work Sans]
+credit_font: Work Sans
+join: miter
+stroke: {fine: 0.96, heavy: 2.0, dash: 0.96, grid: 0.24, text: 0.32}
+plan_box: [0.15, 0.05, 0.972, 0.972]
+rotate: [0, 0, 0]
+palette: {paper: ["#1A3DA6", "#FFD500", "#D50000", "#F4ECD8"], line: ["#F4ECD8", "#111111", "#FFD500", "#D50000", "#1A3DA6"], accent: ["#D50000", "#FFD500", "#1A3DA6", "#111111"]}
+defaults: {paper: "#1A3DA6", line: "#F4ECD8", line2: "#FFD500", accent: "#D50000"}
+accents:
+  disc: {says: "one large flat disc low on the left, behind the foot of the vertical title and the edge of the plan", over_plan: true,
+         svg: '<circle cx="{{0.13*W}}" cy="{{0.70*H}}" r="{{0.27*H*k}}" fill="{{accent}}"/>'}
+  bar: {says: "one heavy vertical bar the height of the sheet beside the title", mark_on_accent: false,
+        svg: '<rect x="{{0.118*W}}" y="0" width="{{0.014*W*k}}" height="{{FY}}" fill="{{accent}}"/>'}
+  square: {says: "one flat square in the top left corner behind the head of the title", over_plan: true,
+           svg: '<rect x="0" y="0" width="{{0.30*H*k}}" height="{{0.30*H*k}}" fill="{{accent}}"/>'}
+head:
+  - {heat: [1, 2, 3], on: {}, svg: '<text x="0" y="0" transform="translate({{0.082*W}},{{0.93*H}}) rotate(-90)" font-family="Josefin Sans" font-weight="700" font-size="{{56*hs}}" letter-spacing="0.5" fill="{{tx}}" data-max-width="{{0.80*H}}">{{title_lower}}</text><text x="0" y="0" transform="translate({{0.108*W}},{{0.93*H}}) rotate(-90)" font-family="Work Sans" font-weight="500" font-size="12.5" fill="{{tx}}" data-max-width="{{0.80*H}}">{{subline}}</text>'}

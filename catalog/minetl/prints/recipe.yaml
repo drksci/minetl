@@ -1,0 +1,26 @@
+# The prints recipe. Every variant is a (style, colours, heat) triple stored as data; a change here is a new
+# style_version and needs no code. A poster is the plan itself (its cleaned full-resolution linework, its own
+# lettering and title box), drawn the way a draftsman fluent in the style would for an exhibition of it: the style
+# shows in palette, line character, type, layout and one piece of flat signature geometry. Nothing is redrawn.
+# Styles are Curio designs (github.com/designbycurio/curio-design-skill, MIT), adapted in styles/<style>.yaml.
+style_version: "5"
+canvas: {landscape: [1414, 1000], portrait: [1000, 1414]}   # ISO A ratio, units of the poster viewBox
+print: {size: A2, dpi: 300, sizes: [A4, A3, A2]}             # the PNG is 300 dpi at the largest size
+preview: {width: 1200}
+footer: {height: 40, margin: 34}                              # the band holding the credit line and the mark
+text: {dark: "#111111", light: "#FFFFFF"}                     # all type is achromatic, picked by contrast
+models: {select: claude-sonnet-5-5, style: claude-opus-5-5}
+heat:   # how hard the style is applied
+  1: {name: subtle,     means: "ground, line colours and the title set small; no accent"}
+  2: {name: expressive, means: "adds the style's signature flat geometry"}
+  3: {name: bold,       means: "the geometry at full size and the title set large"}
+variants:
+  - {key: original,     label: Original,     kind: colour, order: 0, style: drafting, heat: 1, colours: {paper: "#F2EBDD", line: "#1B2A4A", line2: "#C8102E", accent: "#1B2A4A"}}
+  - {key: cyanotype,    label: Cyanotype,    kind: colour, order: 1, style: drafting, heat: 1, colours: {paper: "#0A3A8F", line: "#FFFFFF", line2: "#FFFFFF", accent: "#FFFFFF"}}
+  - {key: sepia-survey, label: Sepia survey, kind: colour, order: 2, style: drafting, heat: 1, colours: {paper: "#E9D3A6", line: "#4A2412", line2: "#A8321A", accent: "#4A2412"}}
+  - {key: swiss-international,          label: Swiss International, kind: style, order: 3, style: swiss-international,          colours: style, heat: 3}
+  - {key: bauhaus-weimar,               label: Bauhaus,             kind: style, order: 4, style: bauhaus-weimar,               colours: style, heat: 3}
+  - {key: constructivism-russian,       label: Constructivist,      kind: style, order: 5, style: constructivism-russian,       colours: style, heat: 3}
+  - {key: art-deco-jazz-age,            label: Art Deco,            kind: style, order: 6, style: art-deco-jazz-age,            colours: style, heat: 3}
+  - {key: london-underground-beck-1933, label: Beck diagram,        kind: style, order: 7, style: london-underground-beck-1933, colours: style, heat: 3}
+  - {key: memphis-sottsass-1981,        label: Memphis,             kind: style, order: 8, style: memphis-sottsass-1981,        colours: style, heat: 3}

@@ -83,6 +83,7 @@ class AiRequest(BaseModel):
     output_schema: dict[str, Any]
     max_tokens: int = 1024
     attachments: tuple[Attachment, ...] = ()
+    model: str | None = None  # a question its facet asks of one model; None: the adapter's own
 
     @property
     def custom_id(self) -> str:
@@ -90,6 +91,7 @@ class AiRequest(BaseModel):
         attachments' hashes."""
         pictures = ",".join(a.sha256 for a in self.attachments)
         key = f"{self.subject}|{self.input_hash}|{self.prompt_version}" + (f"|{pictures}" if pictures else "")
+        key += f"|model={self.model}" if self.model else ""
         digest = hashlib.sha256(key.encode()).hexdigest()
         return f"r-{digest[:40]}"
 
@@ -301,7 +303,9 @@ class SessionAdapter:
         known = self._cache.load()
         answers: dict[str, Answer] = {}
         for r in requests:
-            hit = known.get((r.custom_id, self.adapter, self.model))
+            hit = known.get((r.custom_id, self.adapter, r.model or self.model))
+            if hit is None and r.model:  # the id carries the model asked for; an answerer may have used another
+                hit = next((a for k, a in known.items() if k[:2] == (r.custom_id, self.adapter)), None)
             if hit is not None:
                 answers[r.custom_id] = hit
         todo = [r for r in requests if r.custom_id not in answers]
@@ -317,7 +321,7 @@ class SessionAdapter:
                     continue
                 answer = parse_response_line(line, request, self.adapter)
                 if answer is not None:
-                    fresh.append(answer.model_copy(update={"model": answer.model or self.model}))
+                    fresh.append(answer.model_copy(update={"model": answer.model or request.model or self.model}))
             for a in fresh:  # a session answer costs nothing, but its tokens are metered like an API call's
                 attrs = {
                     "gen_ai.system": "anthropic",
@@ -359,7 +363,7 @@ class SessionAdapter:
 
     def _line(self, request: AiRequest) -> dict[str, Any]:
         """The request line, its attachments written once by hash beside it and their paths in `meta`."""
-        line = request_line(request, self.model)
+        line = request_line(request, request.model or self.model)
         # the full schema, with the bounds the API strips (`api_schema`), so a session answerer checks its answer
         # against what the facet will validate
         line["meta"]["output_schema"] = request.output_schema
@@ -390,7 +394,7 @@ class BatchAdapter:
 
     def build(self, requests: Sequence[AiRequest]) -> list[dict[str, Any]]:
         """The `requests` argument of `client.messages.batches.create`, without our `meta`."""
-        lines = [request_line(r, self.model, embed=True) for r in requests]
+        lines = [request_line(r, r.model or self.model, embed=True) for r in requests]
         return [{"custom_id": x["custom_id"], "params": x["params"]} for x in lines]
 
     def submit(self, requests: Sequence[AiRequest]) -> Answered:

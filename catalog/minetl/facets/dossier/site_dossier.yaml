@@ -3,7 +3,7 @@
 # section type. The safety notice is fixed wording, never a model's.
 id: site_dossier
 group: dossier
-version: "4"
+version: "5"
 title: The site dossier document
 inputs:
   - {name: sites, table: registry/sites}
@@ -17,6 +17,7 @@ inputs:
   - {name: workings, facet: dossier/workings_synthesis}
   - {name: history, facet: dossier/history}
   - {name: openings_read, facet: dossier/recorded_openings}
+  - {name: prints, table: blobs/derived/dossier/prints, optional: true}   # posters (stage prints_render); no rows, no section
   - {name: tenure, source: au_qld_minocc_db, part: tenure}
   - {name: overrides, facet: dossier/site_overrides}
   - {name: registry, table: registry/sites}   # the whole registry: the group members' records (facets/dossier/members.py)
@@ -25,7 +26,7 @@ executors:
   - kind: rule
     name: site_dossier
     params:
-      sections: {candidates: candidates, fetched: fetched, figures: figures, triage: triage, digest: digest, plans: plans, surface: surface, workings: workings, history: history, openings: openings_read}
+      sections: {candidates: candidates, fetched: fetched, figures: figures, triage: triage, digest: digest, plans: plans, surface: surface, workings: workings, history: history, openings: openings_read, prints: prints}
       record: [tenure]
       group: {overrides: overrides, registry: registry}   # a group dossier lists its lead and members
       notice: "Abandoned workings kill people: bad air, unstable ground, rotten timber, hidden shafts and water. Most sites are on mining leases, pastoral leases, national parks or private land and need the holder's permission. Nothing here says a site is safe, open or legal to enter."

@@ -1,0 +1,19 @@
+id: swiss-international
+label: Swiss International
+design_file: designs/swiss-international.md
+about: "Objective modernist clarity: a mathematical grid, a tight grotesque set flush left, radical restraint, one saturated colour field."
+fonts: [Inter]
+credit_font: Inter
+join: miter
+stroke: {fine: 0.88, heavy: 1.6, dash: 0.88, grid: 0.24, text: 0.32}
+plan_box: [0.285, 0.055, 0.972, 0.972]
+rotate: [0, 0, 0]
+palette: {paper: ["#CC0000", "#E8380D", "#F5F5F5", "#111111"], line: ["#FFFFFF", "#111111", "#CC0000"], accent: ["#111111", "#FFFFFF", "#CC0000"]}
+defaults: {paper: "#CC0000", line: "#FFFFFF", line2: "#FFFFFF", accent: "#111111"}
+accents:
+  band: {says: "a full-height column of flat colour down the left of the sheet carrying the type, the plan hung on the grid beside it", mark_on_accent: true,
+         svg: '<rect x="0" y="0" width="{{0.25*W}}" height="{{H}}" fill="{{accent}}"/>'}
+  rule: {says: "one heavy horizontal rule across the type column, nothing else",
+         svg: '<rect x="{{0.034*W}}" y="{{0.40*H}}" width="{{0.19*W*k}}" height="{{0.012*H}}" fill="{{accent}}"/>'}
+head:
+  - {heat: [1, 2, 3], on: {band: ta}, svg: '<text x="{{0.034*W}}" y="{{0.105*H}}" font-family="Inter" font-weight="800" font-size="{{40*hs}}" letter-spacing="-1.6" fill="{{th}}" data-max-width="{{0.19*W}}">{{t1}}</text><text x="{{0.034*W}}" y="{{0.105*H+42*hs}}" font-family="Inter" font-weight="800" font-size="{{40*hs}}" letter-spacing="-1.6" fill="{{th}}" data-max-width="{{0.19*W}}">{{t2}}</text><text x="{{0.034*W}}" y="{{0.105*H+84*hs}}" font-family="Inter" font-weight="800" font-size="{{40*hs}}" letter-spacing="-1.6" fill="{{th}}" data-max-width="{{0.19*W}}">{{t3}}</text><text x="{{0.034*W}}" y="{{0.47*H}}" font-family="Inter" font-weight="500" font-size="12.5" fill="{{th}}" data-max-width="{{0.19*W}}">{{sub1}}</text><text x="{{0.034*W}}" y="{{0.47*H+17}}" font-family="Inter" font-weight="500" font-size="12.5" fill="{{th}}" data-max-width="{{0.19*W}}">{{sub2}}</text><text x="{{0.034*W}}" y="{{0.47*H+44}}" font-family="Inter" font-weight="700" font-size="12.5" fill="{{th}}" data-max-width="{{0.19*W}}">{{dateline}}</text>'}

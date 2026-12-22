@@ -270,7 +270,8 @@ came from how many requests. Request outputs reach an edition's tables through a
 also listed in `results.publish`, as themselves: the Job publishes the merged file as `urn:minetl:table:<table>` in
 `drksci/minetl-derived`, resting on every published source, and publishes nothing for it while no request has output.
 Today that is `derived/dossier/site-dossier` (`facets/dossier/site-dossier/`, one row a site: `site_id`, `schema`
-`minetl.site_dossier/1`, `sections`, `document` as JSON text, and the runner's stamps), which the atlas reads.
+`minetl.site_dossier/1`, `sections`, `document` as JSON text, and the runner's stamps), which the atlas reads, and
+`derived/dossier/dossier-prints` (the posters' rows, docs/minetl/PRINTS.md).
 
 ### 3.9 Usage ledger and tracing
 
@@ -368,7 +369,7 @@ names a site, a source or a publisher.
 | Part | Is | Lives in |
 |---|---|---|
 | Template | the stages, the sites a model may read (`sites`), the QA thresholds (`qa`), the tables pushed on success (`push`) | `catalog/minetl/dossier.yaml` |
-| Request | `dossier.build`: runs the stages in order; a stage is facets, `fetch`, `figures`, `private`, `scene` or `results` | `requests/handlers/dossier_build.py` |
+| Request | `dossier.build`: runs the stages in order; a stage is facets, `fetch`, `figures`, `prints`, `private`, `scene` or `results` | `requests/handlers/dossier_build.py` |
 | Facets | group `dossier`, request-only (`REQUEST_GROUPS`); procedural sections are `rule`, model-read ones `infer:work_item` | `catalog/minetl/facets/dossier/`, `facets/dossier/` |
 | Infer kind | one versioned prompt with its answer schema; the generic executor `infer:work_item` asks it | `catalog/minetl/prompts/dossier/<kind>.yaml` |
 | Site overrides | a reviewer's documents to include or exclude, plans to hold, tie hints, ground marks, aliases, notes, QA thresholds; read only through the rule facet `dossier/site_overrides`, which stages bind as an input | `catalog/dossier/sites/<site id>.yaml`, schema `catalog/minetl/schemas/site_overrides.schema.json` |

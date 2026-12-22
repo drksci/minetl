@@ -88,6 +88,8 @@ def canned(kind: str, schema: dict[str, Any]) -> dict[str, Any]:
                 "reason": "a collar",
             }
         ]
+    elif kind == "print_select":
+        answer["picks"] = [{"tile": 1, "reason": "the one plan"}]
     elif kind == "plan_digitise":
         answer["plans"] = [
             {
@@ -263,7 +265,8 @@ def test_one_site_runs_end_to_end_through_items_and_answers(
         report = resumed
     assert report.state == "succeeded", report.lines()
     assert set(asked) == {"document_triage", "document_survey", "surface_reading", "document_digest", "recorded_openings",
-                          "access_assessment", "plan_digitise", "workings_synthesis", "history"}  # fmt: skip
+                          "access_assessment", "plan_digitise", "workings_synthesis", "history",
+                          "print_select", "print_style"}  # fmt: skip
 
     # the wrong report is listed with the reviewer's reason, not kept
     specs = load_facets(catalog / "minetl" / "facets")
