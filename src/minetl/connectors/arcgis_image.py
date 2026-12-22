@@ -25,7 +25,7 @@ from pydantic import BaseModel, ConfigDict
 from pyproj import Transformer
 
 from minetl.connectors.arcgis_layer import arcgis_json as _json
-from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
+from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe, ViewOptions
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError, UpstreamError
 
@@ -89,15 +89,6 @@ def window_bbox(window: Window, wkid: int) -> tuple[tuple[float, float, float, f
     half = window.half_m * stretch
     size = round(2 * half / window.cell)
     return (x - half, y - half, x + half, y + half), size
-
-
-class ViewOptions(BaseModel):
-    """Decimated elevation views on a fixed grid of the service's projection, for every site (`minetl capture-views`)."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    cell: float = 5.0  # projected units a pixel (Web Mercator: about 4.5 m of ground in Queensland)
-    tile_px: int = 384  # pixels a tile side; tiles are keyed by their grid index, so a tile is fetched once
 
 
 class ArcgisImageOptions(BaseModel):

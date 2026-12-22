@@ -196,13 +196,15 @@ class Client:
         retries: int | None = None,
         max_bytes: int | None = None,
         alternates: Sequence[str] = (),
+        byte_range: tuple[int, int] | None = None,
     ) -> HttpResponse:
         """One GET, through the access ladder of D83 when the server refuses it (401, 403, 451, a bot challenge):
         rung two
         tries `alternates` (other official URLs of the same file), rung three the headless `browser`, rung four a copy
         staged in `minetl-ops/staged/` by the SHA-256 of the URL. The rung that answered is in the `x-minetl-rung`
         header, the URL in `x-minetl-url`, earlier refusals in `x-minetl-ladder`. A body over `max_bytes` is 413.
-        Never solves a CAPTCHA, logs in or takes credentials."""
+        Never solves a CAPTCHA, logs in or takes credentials. With `byte_range` only the plain rung is climbed and
+        the answer must be that part of the file (206)."""
         log: list[str] = []
         parts = urllib.parse.urlsplit(url)
         rule = self.config.hosts.get(parts.netloc)
@@ -216,6 +218,12 @@ class Client:
                 f"{url}: this host answers only from runtime {rule.runtime!r} (fetch.yaml hosts); "
                 f"run the Job there with `minetl run-on {rule.runtime}` (this process runs on {self.runtime!r})"
             )
+        if byte_range is not None:
+            part = {"Range": f"bytes={byte_range[0]}-{byte_range[1]}"}
+            reply = self._attempt("GET", url, None, params, validators, retries, max_bytes, part)
+            if reply.status != 206:
+                raise UpstreamError(f"{parts.netloc} did not serve the byte range asked", status=reply.status)
+            return self._tag(reply, "plain", url, log)
         try:
             reply = self._attempt("GET", url, None, params, validators, retries, max_bytes)
             return self._tag(reply, "plain", url, log)
@@ -271,6 +279,7 @@ class Client:
         validators: Validators | None,
         retries: int | None,
         max_bytes: int | None,
+        extra: Mapping[str, str] | None = None,
     ) -> HttpResponse:
         """One request with retries. Every call is a span with `http.*` attributes and records `http.request` and
         `http.bytes` usage against the current scope, a refused call too."""
@@ -281,7 +290,7 @@ class Client:
                 f"HTTP {method}",
                 **{"http.request.method": method, "server.address": host, "url.full": url.split("?")[0]},
             ) as s:
-                response = self._get(url, params, validators, retries, max_bytes, method, data)
+                response = self._get(url, params, validators, retries, max_bytes, method, data, extra)
                 s.set_attribute("http.response.status_code", response.status)
                 s.set_attribute("http.response.body.size", len(response.body))
         finally:
@@ -302,6 +311,7 @@ class Client:
         max_bytes: int | None,
         method: str = "GET",
         data: tuple[bytes, dict[str, str]] | None = None,
+        extra: Mapping[str, str] | None = None,
     ) -> HttpResponse:
         if params:
             url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}"
@@ -312,6 +322,7 @@ class Client:
             headers.update(rule.headers)
         if data is not None:
             headers.update(data[1])
+        headers.update(extra or {})
         if validators and validators.etag:
             headers["If-None-Match"] = validators.etag
         if validators and validators.last_modified:

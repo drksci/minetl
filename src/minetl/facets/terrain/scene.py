@@ -1,7 +1,8 @@
 """`library:site_scene`: a rough, procedural 3D scene of every site's workings, from recorded data only.
 
 One row a site: a decimated elevation window around it (a heightmap PNG cut from `imagery/elevation_tiles`, captured
-by `minetl capture-views`) and a JSON scene of the workings in local metres on that surface. Nothing is inferred by a
+by `minetl capture-views`, from the first source of `terrain_source`, finest first, that covers the window) and a JSON
+scene of the workings in local metres on that surface. Nothing is inferred by a
 model. Every element carries a `basis` per field: `recorded` (the publisher's value), or `rule:<name>` (a deterministic
 derivation named in the scene's `rules`). A later, selective enhancement replaces a field with `model:<id>` in the same
 schema (FACETS.md, "Procedural first").
@@ -14,7 +15,8 @@ What is drawn:
   (`rule:work_extent_*`); other openings get short marked stubs (`rule:default_*`);
 - what has no position (an opening published without one, a site's work extent with no opening near it to carry it, a
   kind of working the site lists without position or size) is itemised in `unplaced` with the reason, never placed;
-- an adit with no recorded direction is driven uphill, against the surface's fall at its portal (`rule:into_slope`).
+- an adit or decline with no recorded direction is driven from its recorded point toward the rising ground
+  (`rule:into_slope`), or northwards where the ground around it is level (`rule:level_ground`).
 
 Pure in its inputs; the elevation tiles are read through a small cache, the subject sites ordered by tile.
 """
@@ -53,7 +55,11 @@ RULES: dict[str, str] = {
     "default_shaft_depth": "no depth recorded for this opening: a short stub of fixed depth marks it",
     "default_adit_length": "no length recorded for this opening: a short stub of fixed length marks it",
     "default_dip": "no dip recorded: the kind's typical dip (shaft vertical, incline 60, adit level, decline 8 degrees)",
-    "into_slope": "no direction recorded: driven uphill, against the fall of the surface at the portal",
+    "into_slope": (
+        "no direction recorded: the portal is the recorded point and the working is driven from it into the hill, "
+        "toward the rising ground there"
+    ),
+    "level_ground": "no direction recorded and the ground around the portal is level: drawn northwards",
     "work_extent_only": "the site's work extent names no kind of working: listed as workings",
     "work_extent_width": "the site's recorded work-extent width, as the lode's thickness",
     "workings_alignment": "no direction recorded for the opening: the site's recorded alignment of mine workings",
@@ -185,6 +191,42 @@ class Tiles:
             d = b"" if i is None else hashlib.sha256(cast("bytes", self._elev[i].as_py())).digest()
             self._digests[key] = d
         return d
+
+    def span(self, c0: int, r0: int, n: int, cell: float) -> tuple[int, int, int]:
+        """This source's pixels (first column, first row, side) behind a window of `n` x `n` pixels of `cell`."""
+        if cell == self.cell:
+            return c0, r0, n
+        lo, hi = 0.5 * cell / self.cell - 0.5, (n - 0.5) * cell / self.cell - 0.5
+        c, r = math.floor(c0 * cell / self.cell + lo), math.floor(r0 * cell / self.cell + lo)
+        side = max(
+            math.floor(c0 * cell / self.cell + hi) + 2 - c,
+            math.floor(r0 * cell / self.cell + hi) + 2 - r,
+        )
+        return c, r, side
+
+    def sample(self, c0: int, r0: int, n: int, cell: float) -> np.ndarray:
+        """A window of `n` x `n` pixels of `cell`: this source's own pixels where it has that cell, else interpolated
+        linearly between them (a coarser source: no finer detail is in the result)."""
+        if cell == self.cell:
+            return self.window(c0, r0, n)
+        c, r, side = self.span(c0, r0, n, cell)
+        coarse = self.window(c, r, side)
+        u = (c0 + np.arange(n) + 0.5) * cell / self.cell - 0.5 - c
+        v = (r0 + np.arange(n) + 0.5) * cell / self.cell - 0.5 - r
+        j, i = np.floor(u).astype(int), np.floor(v).astype(int)
+        fu, fv = (u - j)[None, :], (v - i)[:, None]
+        total = np.zeros((n, n))
+        weight = np.zeros((n, n))
+        for di, dj, w in ((0, 0, (1 - fv) * (1 - fu)), (0, 1, (1 - fv) * fu), (1, 0, fv * (1 - fu)), (1, 1, fv * fu)):
+            q = coarse[np.ix_(i + di, j + dj)]
+            ok = np.isfinite(q)
+            total += np.where(ok, q, 0) * w
+            weight += ok * w
+        near = coarse[np.ix_(np.round(v).astype(int), np.round(u).astype(int))]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out = total / weight
+        out[~np.isfinite(near)] = np.nan
+        return out.astype("float32")
 
     def window(self, c0: int, r0: int, n: int) -> np.ndarray:
         """`n` x `n` pixels from global column `c0`, row `r0` (rows counted southwards from y = 0)."""
@@ -340,8 +382,16 @@ class SceneBuilder:
         self.decline_dip = float(d.get("decline_dip_deg", 8))
         self.incline_dip = float(d.get("incline_dip_deg", 60))
         self.lode_extent = float(d.get("lode_extent_m", 50))
-        self.terrain_source = str(p["terrain_source"])
-        self.tiles = Tiles(inputs[str(p["tiles"])], self.terrain_source)
+        # finest first: a site takes the first source that covers its window
+        table = inputs[str(p["tiles"])]
+        self.surfaces = [Tiles(table, str(sid)) for sid in cast("list[str]", p["terrain_source"])]
+        self.sources = [str(sid) for sid in cast("list[str]", p["terrain_source"])]
+        self.cell = float(p.get("cell", 5.0))
+        self.min_cover = float(p.get("min_cover", 0.9))
+        wkids = {t.wkid for t in self.surfaces if t}
+        if len(wkids) > 1:
+            raise ValueError(f"the terrain sources' tiles are on different grids: {sorted(wkids)}")
+        self.wkid = wkids.pop() if wkids else 3857
         self.refs = _refs(inputs[str(p["entries"])]) if p.get("entries") else {}
         self.features = Features(inputs[str(b)] for b in cast("list[str]", p.get("features") or []))
         self.sites = inputs[str(p["subject"])]
@@ -351,21 +401,18 @@ class SceneBuilder:
         self.unplaced = self._unplaced(inputs)
         self.orient = self._orient(inputs)
         self.enhanced = self._enhanced(inputs)
-        self.to_merc = Transformer.from_crs(4326, self.tiles.wkid or 3857, always_xy=True)
+        self.to_merc = Transformer.from_crs(4326, self.wkid, always_xy=True)
         # what every scene reads alike: this code, the parameters, the terrain's grid, and the entries of the sources a
         # scene cites (the terrain's and the features'). Not the whole catalogue: a new or edited source that no scene
         # reads must not build 141,652 scenes again (45 minutes of every edition that followed a catalogue change).
-        cited = {self.terrain_source} | {str(r["source_id"]) for rows in self.features.grid.values() for r in rows}
+        cited = set(self.sources) | {str(r["source_id"]) for rows in self.features.grid.values() for r in rows}
         self.common = hashlib.sha256(
             Path(__file__).read_bytes()
             + _canon(
                 [
                     dict(p),
                     {sid: self.refs[sid] for sid in sorted(cited) if sid in self.refs},
-                    self.terrain_source,
-                    self.tiles.cell,
-                    self.tiles.tile_px,
-                    self.tiles.wkid,
+                    [(sid, t.cell, t.tile_px, t.wkid) for sid, t in zip(self.sources, self.surfaces, strict=True)],
                 ]
             )
         ).digest()
@@ -544,13 +591,14 @@ class SceneBuilder:
         lon, lat = float(site["lon"]), float(site["lat"])
         x, y = cast("tuple[float, float]", self.to_merc.transform(lon, lat))
         n = self.window_px
-        f = Frame(x, y, lat, self.tiles.cell or 5.0, n, None)
+        f = Frame(x, y, lat, self.cell, n, None)
         deg = f.half / 111_000 / max(math.cos(math.radians(lat)), 0.2) * 1.05
         h = hashlib.sha256(self.common)
         h.update(_canon({c: site.get(c) for c in SITE_COLUMNS}))
-        if self.tiles:
-            for key in self.tiles.keys(f.c0, f.r0, n):
-                h.update(_canon(key) + self.tiles.digest(key))
+        for tiles in self.surfaces:
+            if tiles:
+                for key in tiles.keys(*tiles.span(f.c0, f.r0, n, self.cell)):
+                    h.update(_canon(key) + tiles.digest(key))
         for r in sorted(self.features.near(lon, lat, deg), key=lambda r: str(r["feature_uid"])):
             h.update(_canon({k: v for k, v in r.items() if k != "geom"}))
         for s in sorted(self._sites_near(lon, lat, deg), key=lambda s: str(s["site_id"])):
@@ -562,7 +610,7 @@ class SceneBuilder:
 
     def order(self) -> list[dict[str, Any]]:
         rows = [r for r in self.sites.to_pylist() if r.get("lon") is not None and r.get("lat") is not None]
-        span = (self.tiles.cell or 5.0) * (self.tiles.tile_px or 384)
+        span = (self.surfaces[0].cell or self.cell) * (self.surfaces[0].tile_px or 384)
 
         def key(r: dict[str, Any]) -> tuple[int, int, str]:
             x, y = cast("tuple[float, float]", self.to_merc.transform(r["lon"], r["lat"]))
@@ -570,18 +618,31 @@ class SceneBuilder:
 
         return sorted(rows, key=key)
 
+    def surface(self, c0: int, r0: int, n: int) -> tuple[int | None, np.ndarray | None]:
+        """The window from the first source that covers `min_cover` of it, else from the one that covers most; none
+        where no source has any of it."""
+        best: tuple[float, int | None, np.ndarray | None] = (0.0, None, None)
+        for k, tiles in enumerate(self.surfaces):
+            if not tiles:
+                continue
+            elev = tiles.sample(c0, r0, n, self.cell)
+            share = float(np.isfinite(elev).mean())
+            if share >= self.min_cover:
+                return k, elev
+            if share > best[0]:
+                best = (share, k, elev)
+        return best[1], best[2]
+
     def build(self, site: Mapping[str, Any]) -> dict[str, Any]:
         lon, lat = float(site["lon"]), float(site["lat"])
         x, y = cast("tuple[float, float]", self.to_merc.transform(lon, lat))
-        cell = self.tiles.cell or 5.0
+        cell = self.cell
         n = self.window_px
         probe = Frame(x, y, lat, cell, n, None)
-        elev = self.tiles.window(probe.c0, probe.r0, n) if self.tiles else None
-        if elev is not None and not np.isfinite(elev).any():
-            elev = None
+        used_surface, elev = self.surface(probe.c0, probe.r0, n)
         f = Frame(x, y, lat, cell, n, elev)
         deg = f.half / 111_000 / max(math.cos(math.radians(lat)), 0.2) * 1.05
-        to_lonlat = Transformer.from_crs(self.tiles.wkid or 3857, 4326, always_xy=True)
+        to_lonlat = Transformer.from_crs(self.wkid, 4326, always_xy=True)
         clon, clat = cast("tuple[float, float]", to_lonlat.transform(f.cx, f.cy))
 
         def place(plon: float, plat: float) -> tuple[float, float]:
@@ -781,7 +842,11 @@ class SceneBuilder:
                         pick = trend if up is None or _angle(trend, up) <= 90 else (trend + 180) % 360
                         el["azimuth_deg"], b["azimuth"] = round(pick, 0), "rule:workings_alignment"
                     else:
-                        el["azimuth_deg"], b["azimuth"] = (_r(up, 0) if up is not None else 0.0), "rule:into_slope"
+                        for reach in (36.0, 108.0):  # flat at the portal: look further for the rising ground
+                            up = f.uphill(el["x"], el["y"], reach) if up is None else up
+                        el["azimuth_deg"], b["azimuth"] = (
+                            (_r(up, 0), "rule:into_slope") if up is not None else (0.0, "rule:level_ground")
+                        )
                 el["dip_deg"], b["dip"] = (
                     (self.decline_dip, "rule:default_dip") if el["kind"] == "decline" else (0.0, "rule:default_dip")
                 )
@@ -826,16 +891,19 @@ class SceneBuilder:
         recorded = sum(1 for el in elements if el["basis"]["position"] == "recorded")
         terrain = None
         base = 0.0
-        if elev is not None:
+        if elev is not None and used_surface is not None:
+            source_id = self.sources[used_surface]
             valid = elev[np.isfinite(elev)]
             base = math.floor(float(valid.min()))
             m = self.coarse_px
             step = n // m
             coarse = np.nanmean(elev[: m * step, : m * step].reshape(m, step, m, step), axis=(1, 3))
             coarse_dm = np.where(np.isfinite(coarse), np.round((coarse - base) * 10), -1).astype(int)
-            info = self.refs.get(self.terrain_source, {})
+            info = self.refs.get(source_id, {})
+            views = cast("dict[str, Any]", cast("dict[str, Any]", info.get("options") or {}).get("views") or {})
+            native = _num(views.get("native_m"))
             terrain = {
-                "source_id": self.terrain_source,
+                "source_id": source_id,
                 "licence": info.get("licence"),
                 "attribution": info.get("attribution"),
                 "min_m": base,
@@ -844,10 +912,14 @@ class SceneBuilder:
                 "encoding": "png: (R * 256 + G) * scale_m + min_m, north-up",
                 "nodata_share": round(1 - valid.size / elev.size, 4),
                 # a source coarser than the cell repeats values: runs of equal neighbours measure its real cell
-                "effective_cell_m": effective_cell(elev, f.ground_cell),
+                "effective_cell_m": native or effective_cell(elev, f.ground_cell),
                 "coarse": {"n": m, "dm": coarse_dm.flatten().tolist(), "nodata": -1},
                 "basis": "recorded",
-                "note": "nearest-neighbour samples of the source surface at the cell given, not averaged",
+                "note": (
+                    "linear interpolation between samples effective_cell_m apart: no finer detail is in it"
+                    if native
+                    else "nearest-neighbour samples of the source surface at the cell given, not averaged"
+                ),
             }
         crs = _grid_crs(clon, clat)
         ge, gn = cast("tuple[float, float]", Transformer.from_crs(4326, crs, always_xy=True).transform(clon, clat))
@@ -877,6 +949,7 @@ class SceneBuilder:
         }
         scene["_heightmap"] = encode_heightmap(elev, base) if elev is not None else None
         scene["_counts"] = (len(elements), recorded, len(elements) - recorded)
+        scene["_source"] = terrain["source_id"] if terrain else None
         return scene
 
 
@@ -949,6 +1022,7 @@ def site_scene(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
         scene = builder.build(site)
         png = scene.pop("_heightmap")
         total, recorded, derived = scene.pop("_counts")
+        source_id = scene.pop("_source")
         rows.append(
             {
                 "site_id": site["site_id"],
@@ -957,7 +1031,7 @@ def site_scene(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                 "elements": total,
                 "recorded": recorded,
                 "derived": derived,
-                "terrain_source": builder.terrain_source if png is not None else None,
+                "terrain_source": source_id,
                 "input_hash": digest,
             }
         )

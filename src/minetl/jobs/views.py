@@ -1,10 +1,12 @@
 """Decimated elevation views for every site: the surface of each site's 3D scene (`minetl capture-views`).
 
-For any `arcgis_image` source whose entry sets `options.views`. Where `minetl capture` keeps native windows around a
-few study points (D124), this covers every site of the registry cheaply: the service's projection is cut into a fixed
-grid of square tiles (`views.tile_px` pixels of `views.cell` projected units), and each tile that some site's view
+For any raster source whose entry sets `options.views` (an image service, a grid of Cloud-Optimised GeoTIFFs). Where
+`minetl capture` keeps native windows around a few study points (D124), this covers every site of the registry
+cheaply: the source's grid is cut into a fixed grid
+of square tiles (`views.tile_px` pixels of `views.cell` projected units), and each tile that some site's view
 window touches is exported once, sampled nearest-neighbour (every pixel a native sample, none averaged). Tiles are
-keyed by grid index, so neighbouring sites share them and a rerun fetches only tiles it does not hold yet.
+keyed by grid index, so neighbouring sites share them and a rerun fetches only tiles it does not hold yet. A source
+with `views.beyond` fills in behind a finer one: only the sites the finer source's held tiles do not cover.
 
 Output: `imagery/elevation_tiles.parquet`, one row a tile, the elevations as little-endian int16 decimetres,
 north-up, row-major, -32768 where the service has no data (0.1 m is far finer than a view's cell). While a run is going it appends part files beside the table
@@ -17,7 +19,7 @@ import math
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
 import numpy as np
 import pyarrow as pa
@@ -25,8 +27,7 @@ import pyarrow.parquet as pq
 from pyproj import Transformer
 
 from minetl.connectors import registry
-from minetl.connectors.arcgis_image import ArcgisImageConnector, ArcgisImageOptions, ViewOptions
-from minetl.connectors.ports import ConnectorContext
+from minetl.connectors.ports import ConnectorContext, ViewOptions
 from minetl.core.errors import MinetlError
 from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
@@ -35,6 +36,10 @@ from minetl.sources.catalogue import load_entry, load_source_infos
 TABLE = "imagery/elevation_tiles"
 NO_DATA_ENOUGH = 0.999
 NODATA_DM = -32768
+COVERED_NODATA = 0.05
+"""A finer source's tile with more no-data than this does not count as covering a site (`views.beyond`)."""
+BLOCK_TILES = 32
+"""Tiles are fetched one square of this many a side at a time, so a source that reads in blocks reads each once."""
 TILE_SCHEMA = pa.schema(
     [
         pa.field("source_id", pa.string()),
@@ -54,6 +59,23 @@ TILE_SCHEMA = pa.schema(
 )
 
 TileKey = tuple[int, int]
+
+
+class _Info(Protocol):
+    wkid: int
+    nodata: float | None
+
+
+class _Export(Protocol):
+    tiff: bytes
+
+
+class RasterSource(Protocol):
+    """What a connector serving `options.views` answers: its grid's projection, and one box of it as a GeoTIFF."""
+
+    def info(self) -> _Info: ...
+
+    def export_box(self, bbox: tuple[float, float, float, float], size: int) -> _Export: ...
 
 
 @dataclass(frozen=True)
@@ -94,7 +116,7 @@ def needed_tiles(
                 early[key] = None
             else:
                 rest.add(key)
-    return list(early) + sorted(rest - set(early))
+    return list(early) + sorted(rest - set(early), key=lambda k: (k[0] // BLOCK_TILES, k[1] // BLOCK_TILES, k))
 
 
 def _decode(tiff: bytes, nodata: float | None) -> np.ndarray:
@@ -134,10 +156,31 @@ def _held(root: Path, source_id: str, view: ViewOptions) -> set[TileKey]:
     return keys
 
 
+def uncovered(
+    root: Path, finer_id: str, finer: ViewOptions, wkid: int, points: Sequence[tuple[str, float, float]], half: float
+) -> list[tuple[str, float, float]]:
+    """The points whose window (`half` projected units each way) is not wholly on held tiles of the finer source."""
+    main = root / f"{TABLE}.parquet"
+    covered: set[TileKey] = set()
+    if main.exists():
+        t = pq.read_table(main, columns=["source_id", "cell", "tile_px", "tx", "ty", "status", "nodata_share"])  # pyright: ignore[reportUnknownMemberType]
+        for r in t.to_pylist():
+            key = (r["source_id"], r["cell"], r["tile_px"], r["status"])
+            if key == (finer_id, finer.cell, finer.tile_px, "ok") and r["nodata_share"] <= COVERED_NODATA:
+                covered.add((int(r["tx"]), int(r["ty"])))
+    to_xy = Transformer.from_crs(4326, wkid, always_xy=True)
+    out: list[tuple[str, float, float]] = []
+    for site_id, lon, lat in points:
+        x, y = cast("tuple[float, float]", to_xy.transform(lon, lat))
+        if not set(tiles_for(x, y, half, finer)) <= covered:
+            out.append((site_id, lon, lat))
+    return out
+
+
 def compact(root: Path) -> int:
     """Fold the part files into the table (a tile is one row: a later part's row wins). Returns the row count.
 
-    One file is in memory at a time: a statewide capture is several gigabytes of elevations, more than one Arrow
+    One row group is in memory at a time: a national capture is several gigabytes of elevations, more than one Arrow
     binary array holds (2 GiB) and more than the host should be asked for."""
     main = root / f"{TABLE}.parquet"
     parts = sorted((root / f"{TABLE}.parts").glob("*.parquet"))
@@ -158,9 +201,18 @@ def compact(root: Path) -> int:
     schema = TILE_SCHEMA.with_metadata({"minetl.table": TABLE})  # pyright: ignore[reportUnknownMemberType]
     with pq.ParquetWriter(tmp, schema, compression="zstd", compression_level=6, version="2.6") as writer:
         for f, path in enumerate(files):
-            if f in keep:
-                table = pq.read_table(path).cast(TILE_SCHEMA).take(pa.array(sorted(keep[f]), pa.int64()))  # pyright: ignore[reportUnknownMemberType]
-                writer.write_table(table.replace_schema_metadata(schema.metadata), row_group_size=256)
+            if f not in keep:
+                continue
+            rows = np.asarray(sorted(keep[f]))
+            source = pq.ParquetFile(path)
+            start = 0
+            for g in range(source.num_row_groups):
+                group = source.read_row_group(g)  # pyright: ignore[reportUnknownMemberType]
+                here = rows[(rows >= start) & (rows < start + group.num_rows)] - start
+                start += group.num_rows
+                if here.size:
+                    table = group.cast(TILE_SCHEMA).take(pa.array(here, pa.int64()))
+                    writer.write_table(table.replace_schema_metadata(schema.metadata), row_group_size=256)
     tmp.replace(main)
     for p in parts:
         p.unlink()
@@ -182,20 +234,24 @@ def capture_views(
     log: Callable[[str], None] = lambda _m: None,
 ) -> ViewsResult:
     entry = load_entry(catalog_dir, source_id)
-    if entry.kind != "arcgis_image":
-        raise MinetlError(f"{source_id}: views need kind arcgis_image")
-    view = ArcgisImageOptions.model_validate(entry.options).views
+    connector = registry.build(entry.spec, ConnectorContext(http=http, staging=staging))
+    view = cast("ViewOptions | None", getattr(getattr(connector, "options", None), "views", None))
     if view is None:
         raise MinetlError(f"{source_id}: the entry sets no options.views")
+    raster = cast("RasterSource", connector)
+    window_px = getattr(view, "window_px", None) or window_px
     sites_path = root / "registry" / "sites.parquet"
     if not sites_path.exists():
         raise MinetlError(f"no registry at {sites_path}: views are cut around the registry's sites")
     sites = pq.read_table(sites_path, columns=["site_id", "lon", "lat"]).to_pylist()  # pyright: ignore[reportUnknownMemberType]
     points = [(str(r["site_id"]), float(r["lon"]), float(r["lat"])) for r in sites if r["lon"] is not None]
-    connector = cast("ArcgisImageConnector", registry.build(entry.spec, ConnectorContext(http=http, staging=staging)))
-    info = connector.info()
+    info = raster.info()
     licence = load_source_infos(catalog_dir)[source_id].licence or "unknown"
     commercial = not licence.upper().startswith("CC-BY-NC")
+    finer_id = getattr(view, "beyond", None)
+    if finer_id:
+        finer = ViewOptions.model_validate(load_entry(catalog_dir, finer_id).options["views"])
+        points = uncovered(root, finer_id, finer, info.wkid, points, window_px / 2 * view.cell)
     order = needed_tiles(points, info.wkid, view, window_px, first)
     held = _held(root, source_id, view)
     todo = [k for k in order if k not in held]
@@ -220,7 +276,7 @@ def capture_views(
     try:
         for n, (tx, ty) in enumerate(todo, 1):
             box = (tx * span, ty * span, (tx + 1) * span, (ty + 1) * span)
-            band = _decode(connector.export_box(box, view.tile_px).tiff, info.nodata)
+            band = _decode(raster.export_box(box, view.tile_px).tiff, info.nodata)
             valid = band[np.isfinite(band)]
             share = 1.0 - valid.size / band.size
             ok = share < NO_DATA_ENOUGH

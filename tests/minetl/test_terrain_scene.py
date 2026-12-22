@@ -122,7 +122,7 @@ def _run(
     sites: pa.Table, features: pa.Table, flags: pa.Table, enhanced: pa.Table | None = None, orebody: bool = False
 ) -> list[dict]:
     params = {
-        "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": "dem", "namespace": "ns",
+        "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": ["dem"], "namespace": "ns",
         "flags": {"binding": "flags", "key": "SITE_NO", "columns": {"SHAFTS": "shaft", "ADIT": "adit", "OPEN_CUT": "open_cut"}},
         "window_px": 64, "coarse_px": 16, "main_radius_m": 150,
         "defaults": {"shaft_depth_m": 10, "adit_length_m": 20, "decline_dip_deg": 8, "incline_dip_deg": 60},
@@ -347,7 +347,7 @@ def test_a_scene_is_built_again_only_when_its_inputs_change(monkeypatch: pytest.
 
     def run(prior: pa.Table | None, enhanced: pa.Table = no_rows, entries: dict | None = None) -> pa.Table:
         params = {
-            "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": "dem",
+            "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": ["dem"],
             "namespace": "ns", "flags": {"binding": "flags", "key": "SITE_NO", "columns": {"SHAFTS": "shaft"}},
             "window_px": 64, "coarse_px": 16, "main_radius_m": 150, "defaults": {"shaft_depth_m": 10},
         }  # fmt: skip
@@ -418,3 +418,59 @@ def test_a_group_members_working_in_a_dossier_replaces_the_members_stand_in():
     ]
     assert near == ["member-shaft"], near  # the recorded stand-in 100 m north is gone
     _drawn_once(lead)
+
+
+def _coarse_tiles() -> pa.Table:
+    """A 30 m source around the site: a plane rising 0.1 m a metre to the north from 500 m."""
+    to_merc = Transformer.from_crs(4326, 3857, always_xy=True)
+    x, y = to_merc.transform(LON, LAT)
+    view = ViewOptions(cell=30.0, tile_px=64)
+    span = view.cell * view.tile_px
+    rows = []
+    for tx, ty in tiles_for(x, y, 700.0, view):
+        northing = (ty + 1) * span - (np.arange(view.tile_px) + 0.5) * view.cell
+        band = np.repeat((500 + 0.1 * (northing - y))[:, None], view.tile_px, axis=1)
+        rows.append({**_tiles().to_pylist()[0], "source_id": "coarse", "cell": view.cell, "tile_px": view.tile_px,
+                     "tx": tx, "ty": ty, "elev_dm": encode_dm(band)})  # fmt: skip
+    return pa.Table.from_pylist(rows)
+
+
+def _surfaces(sites: pa.Table, features: pa.Table, tiles: pa.Table) -> tuple[dict, str | None]:
+    params = {
+        "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"],
+        "terrain_source": ["dem", "coarse"], "namespace": "ns", "window_px": 128, "coarse_px": 16,
+        "entries": "entries",
+    }  # fmt: skip
+    entries = {"coarse": {"licence": "OPEN", "attribution": "c", "options": {"views": {"native_m": 30.0}}}}
+    ctx = RunContext(
+        facet="terrain/site_scene", catalog_dir=Path("."), now=datetime(2026, 12, 22, tzinfo=UTC), params=params
+    )
+    out = site_scene(
+        ctx,
+        {"sites": sites, "tiles": tiles, "features": features, "entries": pa.table({"text": [json.dumps(entries)]})},
+    )
+    return json.loads(out["scene"][0].as_py()), out["terrain_source"][0].as_py()
+
+
+def test_a_site_outside_the_fine_source_takes_the_coarse_one():
+    scene, source = _surfaces(_sites(), _features([("SHAFT", LON, LAT)]), _coarse_tiles())
+    assert source == scene["terrain"]["source_id"] == "coarse"
+    assert scene["terrain"]["licence"] == "OPEN" and scene["terrain"]["attribution"] == "c"
+    assert scene["terrain"]["effective_cell_m"] == 30.0 and scene["frame"]["cell_m"] < 5
+    assert scene["terrain"]["nodata_share"] == 0 and "interpolation" in scene["terrain"]["note"]
+    shaft = next(e for e in scene["elements"] if e["kind"] == "shaft")
+    assert math.isclose(shaft["z"], 500.0, abs_tol=0.5)
+
+
+def test_a_site_inside_both_takes_the_fine_one():
+    both = pa.concat_tables([_tiles(), _coarse_tiles().cast(_tiles().schema)])
+    scene, source = _surfaces(_sites(), _features([]), both)
+    assert source == scene["terrain"]["source_id"] == "dem"
+
+
+@pytest.mark.parametrize(("tiles", "azimuth"), [(_tiles, 90), (_coarse_tiles, 0)])
+def test_an_adit_with_no_direction_is_driven_up_the_slope(tiles, azimuth):
+    scene, _ = _surfaces(_sites(), _features([("ADIT", LON, LAT)]), tiles())
+    adit = next(e for e in scene["elements"] if e["kind"] == "adit")
+    assert adit["basis"]["azimuth"] == "rule:into_slope" and "into the hill" in scene["rules"]["into_slope"]
+    assert abs((adit["azimuth_deg"] - azimuth + 180) % 360 - 180) <= 2

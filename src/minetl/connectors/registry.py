@@ -47,6 +47,15 @@ def kinds() -> frozenset[str]:
     return frozenset(_KINDS)
 
 
+def options_model(kind: str) -> type[Any]:
+    """The `Options` model of a kind, for a job that reads an entry's options without building the connector."""
+    _load()
+    cls = _KINDS.get(kind)
+    if cls is None:
+        raise ChangedShapeError(f"connector kind {kind!r} is not built yet")
+    return cast("type[Any]", cls.Options)
+
+
 class Sampled:
     """A connector that reads only the first `limit` rows of each table: for a local check of a source, never for data
     that is kept (a run that samples says so in its run record and publishes nothing). Pages are read until a table

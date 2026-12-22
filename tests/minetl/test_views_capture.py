@@ -23,6 +23,7 @@ def test_an_interrupted_capture_leaves_its_tiles_in_the_table(tmp_path: Path, mo
 
     class Connector:
         calls = 0
+        options = SimpleNamespace(views=view)
 
         def info(self) -> Any:
             return SimpleNamespace(wkid=3857, nodata=-9999.0)
@@ -33,10 +34,7 @@ def test_an_interrupted_capture_leaves_its_tiles_in_the_table(tmp_path: Path, mo
                 raise TimeoutError("the read operation timed out")
             return SimpleNamespace(tiff=b"")
 
-    monkeypatch.setattr(views, "load_entry", lambda *_: SimpleNamespace(kind="arcgis_image", options={}, spec=None))
-    monkeypatch.setattr(
-        views.ArcgisImageOptions, "model_validate", classmethod(lambda cls, _o: SimpleNamespace(views=view))
-    )
+    monkeypatch.setattr(views, "load_entry", lambda *_: SimpleNamespace(spec=None))
     monkeypatch.setattr(views.registry, "build", lambda *_: Connector())
     monkeypatch.setattr(views, "load_source_infos", lambda _c: {"src": SimpleNamespace(licence="CC-BY-4.0")})
     monkeypatch.setattr(views, "needed_tiles", lambda *_: [(0, 0), (1, 0), (2, 0)])
