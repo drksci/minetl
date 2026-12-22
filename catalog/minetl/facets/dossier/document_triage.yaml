@@ -15,7 +15,7 @@ depends_on: [dossier/document_candidates]
 executors:
   - kind: rule
     name: triage_overrides
-    params: {candidates: candidates, max_files: 8}
+    params: {candidates: candidates, max_files: 8, formats: [pdf, tif, tiff, jpeg, jpg, png]}
   - kind: infer
     name: work_item
     params:

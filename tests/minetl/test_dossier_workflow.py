@@ -93,8 +93,9 @@ def candidates() -> pa.Table:
                                    "url": None, "link_method": "key", "link_level": "site", "confidence": 1.0} for rid in ("CR 1", "CR 2")])  # fmt: skip
     docs = pa.Table.from_pylist([{"native_id": f"cr00000{i}", "urn": u, "title": f"Report {i}", "is_open": True} for i, u in ((1, DOC_A), (2, DOC_B), (3, DOC_C))])  # fmt: skip
     files = pa.Table.from_pylist(
-        [{"document_urn": DOC_C, "file_id": "f", "urn": f"{DOC_C}/f", "name": "PLAN", "format": "pdf", "size_bytes": 1}]
-    )
+        [{"document_urn": DOC_C, "file_id": "a", "urn": f"{DOC_C}/a", "name": "OCR extract", "format": "docx", "size_bytes": 1},
+         {"document_urn": DOC_C, "file_id": "f", "urn": f"{DOC_C}/f", "name": "PLAN", "format": "pdf", "size_bytes": 1}]
+    )  # fmt: skip
     o = overrides_table({SITE: {"documents": {"exclude": [{"urn": DOC_B, "reason": "another mine"}], "include": [{"urn": DOC_C, "reason": "the lease file"}]}}}, [SITE])  # fmt: skip
     return document_candidates(
         ctx(links=["links"], documents="documents", files="files", overrides="overrides",
@@ -109,7 +110,10 @@ def test_candidates_mark_the_reviewers_documents_and_the_triage_decides_them_by_
     assert (rows[DOC_B]["override"], rows[DOC_B]["override_reason"]) == ("exclude", "another mine")
     assert rows[DOC_C]["override"] == "include" and rows[DOC_C]["link_method"] == "reviewer"
     decided = {
-        r["item_id"]: r for r in ov.triage_overrides(ctx(candidates="c", max_files=8), {"c": candidates()}).to_pylist()
+        r["item_id"]: r
+        for r in ov.triage_overrides(
+            ctx(candidates="c", max_files=8, formats=["pdf", "tif"]), {"c": candidates()}
+        ).to_pylist()
     }
     assert set(decided) == {DOC_B, DOC_C}
     assert not decided[DOC_B]["kept"] and decided[DOC_C]["kept"] and decided[DOC_C]["wanted_files"] == [f"{DOC_C}/f"]

@@ -162,16 +162,20 @@ def _triage_uses(p: Mapping[str, Any]) -> list[str]:
 @executor("rule", "triage_overrides", uses=_triage_uses)
 def triage_overrides(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     """The triage of the documents a reviewer decided (`override` on `dossier/document_candidates`): kept with its first
-    `max_files` files, or left out, with the reviewer's reason. These rows come before the model's, so they win."""
+    `max_files` files of the `formats` that have pages (not a docx extract, a json or a zip), or left out, with the
+    reviewer's reason. These rows come before the model's, so they win."""
     p = ctx.params
     limit = int(p.get("max_files") or 8)
+    formats = {str(x).lower() for x in cast("list[str]", p.get("formats") or [])}  # files with pages to read only
     out: dict[str, list[Any]] = {c: [] for c in TRIAGE_COLUMNS}
     for r in inputs[str(p.get("candidates") or "candidates")].to_pylist():
         kind = r.get("override")
         if kind not in ("include", "exclude"):
             continue
         keep = kind == "include"
-        files = [str(f).split(" | ", 1)[0] for f in cast("list[str]", r.get("files") or [])][:limit] if keep else []
+        listed = [str(f).split(" | ") for f in cast("list[str]", r.get("files") or [])]  # urn | name | format | size
+        paged = [f[0] for f in listed if not formats or (len(f) > 2 and f[2].lower() in formats)]
+        files = paged[:limit] if keep else []
         reason = f"a reviewer {kind}s it: {r.get('override_reason') or 'no reason given'}"
         payload = {"document_id": r["document_id"], "keep": keep, "score": 1.0 if keep else 0.0,
                    "reason": reason[:300], "files": files}  # fmt: skip
