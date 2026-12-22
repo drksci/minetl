@@ -33,7 +33,7 @@ minetl = "minetl.cli:app"
 # supporting streams, never by the base install. numba and llvmlite are bounded to the releases that have wheels for
 # every platform we run on.
 streams = [
-  "rasterio>=1.4.3,<1.5",  # 1.5 ships no macOS x86_64 wheel: built from source it finds no GDAL on the edition host
+  "rasterio==1.4.3",  # the last release with a macOS x86_64 wheel: later ones build from source and find no GDAL on the edition host
   "xarray>=2025.1",
   "xarray-spatial>=0.4",
   "pyflwdir>=0.5",
