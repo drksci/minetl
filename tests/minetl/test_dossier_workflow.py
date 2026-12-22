@@ -277,6 +277,17 @@ def test_published_wording_never_implies_entry_and_gives_no_directions() -> None
     assert qa.held_sites(pa.Table.from_pylist(rows)) == {SITE: [rows[0]["needs"], rows[1]["needs"]]}
 
 
+def test_a_position_from_a_town_is_not_a_direction_but_a_route_is() -> None:
+    def held(text: str) -> bool:
+        doc = {"sections": [{"type": "access", "facts": [{"value": text}]}]}
+        return qa.safety_gates(SITE, doc, QA["safety"])[0]["level"] == "hold"
+
+    assert not held("SITE_LOCALITY: 9KM SE OF CHILLAGOE, 120KM WEST OF CAIRNS.")
+    assert not held("One of several mines about 7 km south-east of Chillagoe.")
+    assert all(held(t) for t in ("Head north from the gate.", "It lies 5 km along the track.", "Turn left at the dam.",
+                                 "Park at the old yards."))  # fmt: skip
+
+
 # -- the handler: fetch index and publishing --------------------------------------------------------------------------
 
 
