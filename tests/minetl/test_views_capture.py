@@ -48,3 +48,29 @@ def test_an_interrupted_capture_leaves_its_tiles_in_the_table(tmp_path: Path, mo
     table = pq.read_table(tmp_path / "imagery" / "elevation_tiles.parquet")
     assert [(r["tx"], r["ty"], r["status"]) for r in table.to_pylist()] == [(0, 0, "ok")]
     assert not (tmp_path / "imagery" / "elevation_tiles.parts").exists()
+
+
+def test_compact_keeps_the_last_row_of_a_tile_across_files(tmp_path: Path):
+    def rows(tx: list[int], elev: bytes) -> pa.Table:
+        n = len(tx)
+        return pa.Table.from_pylist(
+            [
+                {"source_id": "src", "wkid": 3857, "cell": 5.0, "tile_px": 4, "tx": x, "ty": 0, "status": "ok",
+                 "nodata_share": 0.0, "elev_min_m": 0.0, "elev_max_m": 1.0, "elev_dm": elev, "licence": "CC-BY-4.0",
+                 "commercial_use": True}
+                for x in tx
+            ][:n],
+            schema=views.TILE_SCHEMA,
+        )  # fmt: skip
+
+    imagery = tmp_path / "imagery"
+    (imagery / "elevation_tiles.parts").mkdir(parents=True)
+    pq.write_table(rows([0, 1], b"old"), imagery / "elevation_tiles.parquet")
+    pq.write_table(rows([1, 2], b"mid"), imagery / "elevation_tiles.parts" / "000000.parquet")
+    pq.write_table(rows([2], b"new"), imagery / "elevation_tiles.parts" / "000001.parquet")
+
+    assert views.compact(tmp_path) == 3
+    table = pq.read_table(imagery / "elevation_tiles.parquet")
+    assert {r["tx"]: r["elev_dm"] for r in table.to_pylist()} == {0: b"old", 1: b"mid", 2: b"new"}
+    assert table.schema.metadata[b"minetl.table"] == b"imagery/elevation_tiles"
+    assert not (imagery / "elevation_tiles.parts").exists()

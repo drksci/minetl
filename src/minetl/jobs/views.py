@@ -135,27 +135,37 @@ def _held(root: Path, source_id: str, view: ViewOptions) -> set[TileKey]:
 
 
 def compact(root: Path) -> int:
-    """Fold the part files into the table (a tile is one row: a later part's row wins). Returns the row count."""
+    """Fold the part files into the table (a tile is one row: a later part's row wins). Returns the row count.
+
+    One file is in memory at a time: a statewide capture is several gigabytes of elevations, more than one Arrow
+    binary array holds (2 GiB) and more than the host should be asked for."""
     main = root / f"{TABLE}.parquet"
     parts = sorted((root / f"{TABLE}.parts").glob("*.parquet"))
     if not parts:
         return pq.read_metadata(main).num_rows if main.exists() else 0  # pyright: ignore[reportUnknownMemberType]
-    tables = ([pq.read_table(main)] if main.exists() else []) + [pq.read_table(p) for p in parts]  # pyright: ignore[reportUnknownMemberType]
-    merged = pa.concat_tables([t.cast(TILE_SCHEMA) for t in tables])
-    rows: dict[tuple[Any, ...], int] = {}
-    keys = zip(*(merged[c].to_pylist() for c in ("source_id", "cell", "tile_px", "tx", "ty")), strict=True)
-    for i, key in enumerate(keys):
-        rows[key] = i
-    order = [rows[k] for k in sorted(rows)]
-    out = merged.take(pa.array(order)).replace_schema_metadata({"minetl.table": TABLE})
+    files = ([main] if main.exists() else []) + parts
+    key_columns = ["source_id", "cell", "tile_px", "tx", "ty"]
+    last: dict[tuple[Any, ...], tuple[int, int]] = {}  # key -> (file, row) of the row that wins
+    for f, path in enumerate(files):
+        keys = pq.read_table(path, columns=key_columns)  # pyright: ignore[reportUnknownMemberType]
+        for i, key in enumerate(zip(*(keys[c].to_pylist() for c in key_columns), strict=True)):
+            last[key] = (f, i)
+    keep: dict[int, list[int]] = {}
+    for f, i in last.values():
+        keep.setdefault(f, []).append(i)
     tmp = main.with_suffix(".parquet.tmp")
     main.parent.mkdir(parents=True, exist_ok=True)
-    pq.write_table(out, tmp, compression="zstd", compression_level=6, row_group_size=256, version="2.6")
+    schema = TILE_SCHEMA.with_metadata({"minetl.table": TABLE})  # pyright: ignore[reportUnknownMemberType]
+    with pq.ParquetWriter(tmp, schema, compression="zstd", compression_level=6, version="2.6") as writer:
+        for f, path in enumerate(files):
+            if f in keep:
+                table = pq.read_table(path).cast(TILE_SCHEMA).take(pa.array(sorted(keep[f]), pa.int64()))  # pyright: ignore[reportUnknownMemberType]
+                writer.write_table(table.replace_schema_metadata(schema.metadata), row_group_size=256)
     tmp.replace(main)
     for p in parts:
         p.unlink()
     (root / f"{TABLE}.parts").rmdir()
-    return out.num_rows
+    return len(last)
 
 
 def capture_views(
