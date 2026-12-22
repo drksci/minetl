@@ -191,3 +191,22 @@ def test_members_are_read_from_the_registry_relative_to_the_lead() -> None:
     (m,) = members_of(overrides(GROUP), REGISTRY, lead)[LEAD]
     assert m.east_m == pytest.approx(200, abs=1) and m.north_m == pytest.approx(200, abs=0.5)
     assert members_of(overrides({}), REGISTRY, lead) == {}
+
+
+def test_the_dossier_document_names_a_working_and_its_sheet_once() -> None:
+    element = {"id": "level-1", "kind": "level", "name": "1 Level (1/LEVEL)", "basis": {}, "confidence": 0.7}
+    sheets = json.dumps([{"id": "s1", "title": "1 Level (1/LEVEL)"}])
+    empty = pa.table({"site_id": pa.array([], pa.string())})
+    names = ("candidates", "fetched", "figures", "triage", "digest", "plans", "surface", "workings", "history",
+             "openings")  # fmt: skip
+    tables = {k: empty for k in names}
+    tables["workings"] = pa.table({"site_id": [LEAD], "item_id": ["site"], "basis": ["model:claude-test"],
+                                   "payload": [json.dumps({"elements": [element]})], "review_state": ["proposed"]})  # fmt: skip
+    tables["figures"] = pa.table({"site_id": [LEAD], "figure_urn": ["f"], "sha256": ["0"], "kind": ["plan_sheets"],
+                                  "destination": ["public"], "store": ["blobs:x.svg"], "caption": ["c"],
+                                  "licence": ["l"], "attribution": ["a"], "sheets": [sheets]})  # fmt: skip
+    out = site_dossier(ctx(sections={k: k for k in names}, record=[], notice="n"),
+                       {"sites": REGISTRY.slice(0, 1), **tables}).to_pylist()  # fmt: skip
+    by_type = {s["type"]: s for s in json.loads(out[0]["document"])["sections"]}
+    assert by_type["workings"]["elements"][0]["name"] == "1 Level"
+    assert by_type["sheets"]["items"][0]["sheets"][0]["title"] == "1 Level"
