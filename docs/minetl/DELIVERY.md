@@ -150,7 +150,7 @@ consumer's own dataset, with the same manifest form, served by the same routes.
 | `/current` | `{dataset → {edition, sha}}` for every allowed repository | `max-age=60, stale-while-revalidate=3600`, tag `pointer` |
 | `/<dataset>/@<edition>/<path>` and `/<dataset>/sha/<sha>/<path>` | the file, streamed from the Hub at that commit | `public, max-age=31536000, immutable`; ETag is the file's sha256 from the manifest |
 | `/<dataset>/current/<path>` | the same file at the current edition, served directly (no redirect: a redirect would cost a second request) | `max-age=60, stale-while-revalidate=86400`, tags `current`, `<dataset>` |
-| `/jobs` | how the last scheduled edition run ended: `status/jobs.json` (`outcome`, `edition`, `reason`, `finished`, `trigger`) at the head of the `status` branch of `drksci/minetl`, asked once a minute per isolate; 404 before the first run | `max-age=60, stale-while-revalidate=86400` |
+| `/jobs` | how the last scheduled edition run ended: `status/jobs.json` (`outcome`, `edition`, `reason`, `trigger`, `seconds`, and the last 20 `runs`) at the head of the `status` branch of `drksci/minetl`, asked once a minute per isolate; 404 before the first run | `max-age=60, stale-while-revalidate=86400` |
 | `/blobs/<sha256>.<ext>` | a content-addressed public file (dossier figure, plan sheet) of the blob store `drksci/minetl-documents` (`blobs` in `publish.yaml`; path `blobs/<aa>/<sha256>.<ext>`, `layout.blob_path`), read at the store's head commit (asked once a minute per isolate). No edition publish touches the store; `minetl blobs-push` adds what it lacks and checks every file answers 200 here before a consumer cites it | `public, max-age=31536000, immutable`; a miss is `no-store` |
 | `/sites/<id>` | one site card, cut from its bucket | as `current`, or immutable with `@<edition>` |
 | `/hooks/hub` (POST) | checks `X-Webhook-Secret` in constant time, ignores a repeated `Webhook-Id`, reads the new `editions/current.json` at `headSha`, writes the pointer, purges the tags `pointer` and `current` | `no-store` |
@@ -353,7 +353,7 @@ Today that is `derived/dossier/site-dossier` (`facets/dossier/site-dossier/`, on
 
 ## 12. The flow as built (2026-12-22)
 
-The edition Job starts only from the scheduled job on home-imac-01 (ARCHITECTURE.md section 6.1): a merge to main, a
+The edition Job starts only from the scheduled job on home-imac-01 (ARCHITECTURE.md section 6.1): a merge to main that changes data, a
 request-results push, or six hours passing. **Never start `minetl job ingest` by hand to publish**; merge to main or
 push request results instead. A status commit goes to the `status` branch, so it moves no pointer.
 
