@@ -1,12 +1,15 @@
 """The `file` connector: a source served as one downloadable document or one query (PLATFORM 3.2).
 
-`options.format` says how to read the body: `csv` (`encoding`), `xml` (`record_tag`) or `sparql_json`
-(`query_params` are sent with the request). Each is one table, `data`, exactly as served (`file_tables.py`).
+`options.format` says how to read the body: `csv` (`encoding`), `xml` (`record_tag`), `sparql_json`
+(`query_params` are sent with the request) or `osm_pbf` (`tables`, `osm_pbf.py`). The first three are one table,
+`data`, exactly as served (`file_tables.py`).
 `archive: zip` with `member` reads one file of a zip (the raw page is the zip as served). `position` gives a csv its
 `geometry_wkb`: `{lon, lat}` columns, or `{easting, northing, zone, epsg_base}` of a grid (zone 53 on base 28300 is
 EPSG:28353), reprojected to the entry's `crs`; the coordinate columns stay as served.
 A single document is probed by a conditional request: a 304 costs no body, and a fresh body is kept so the fetch that
-follows does not ask twice. Read-only, through the shared polite client.
+follows does not ask twice. `refresh: cadence` is for a large document rebuilt more often than the entry wants it
+(a daily extract): it is not probed, and is fetched once in each cadence period. Read-only, through the shared polite
+client.
 """
 
 from __future__ import annotations
@@ -21,12 +24,18 @@ import pyarrow as pa
 from pydantic import BaseModel, ConfigDict
 
 from minetl.connectors.file_tables import Position, csv_table, point_column, sparql_json_table, xml_table
+from minetl.connectors.osm_pbf import OsmTable, osm_tables
 from minetl.connectors.ports import ConnectorContext, ConnectorSpec, Page, PageCache, Probe
 from minetl.connectors.registry import connector
 from minetl.core.errors import ChangedShapeError
 from minetl.core.http import Validators
 
-_MEDIA = {"csv": "text/csv", "xml": "application/xml", "sparql_json": "application/sparql-results+json"}
+_MEDIA = {
+    "csv": "text/csv",
+    "xml": "application/xml",
+    "sparql_json": "application/sparql-results+json",
+    "osm_pbf": "application/vnd.openstreetmap.data+pbf",
+}
 _ZIP = "application/zip"
 
 
@@ -35,13 +44,15 @@ class FileOptions(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    format: Literal["csv", "xml", "sparql_json"]
+    format: Literal["csv", "xml", "sparql_json", "osm_pbf"]
     encoding: str = "utf-8-sig"  # csv
     record_tag: str | None = None  # xml: the element that is one record
     query_params: Mapping[str, str | int] = {}  # sent with the request (a SPARQL query, an export format)
     archive: Literal["zip"] | None = None  # the document is a zip holding `member`, which is read as `format`
     member: str | None = None
     position: Position | None = None  # csv only: where the point is, for `geometry_wkb`
+    tables: Mapping[str, OsmTable] = {}  # osm_pbf: the tables read from the extract
+    refresh: Literal["probe", "cadence"] = "probe"
 
 
 @connector("file")
@@ -78,6 +89,8 @@ class FileConnector:
         self._body, self._etag, self._digest = body, etag, hashlib.sha256(body).hexdigest()
 
     def probe(self) -> Probe:
+        if self._options.refresh == "cadence":
+            return Probe(fingerprint=f"url={self._spec.url}", strong=False)
         validators = Validators(etag=self._known_etag) if self._known_etag else None
         reply = self._http.get(self._spec.url, self._params(), validators=validators)
         if reply.status != 304:
@@ -96,6 +109,8 @@ class FileConnector:
     def decode(self, pages: Iterable[Page]) -> Mapping[str, pa.Table]:
         body = b"".join(p.body for p in pages)
         o = self._options
+        if o.format == "osm_pbf":
+            return osm_tables(body, o.tables)
         if o.archive is not None:
             body = _member(body, str(o.member))
         if o.format == "csv":

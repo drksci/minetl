@@ -589,6 +589,7 @@ at all, only added to.
 | `drksci/minetl-documents`, `minetl-plans` | materialised | text, parts, classifications and stream tables read from the originals |
 | `drksci/minetl-imagery` | materialised | windows cut and stored as COGs, with their index; the service that served them is the raw side, recorded by request and hash |
 | `drksci/minetl-derived` | materialised | enrichment levels, scores, inferred values, conditions by weather, modelling products |
+| `drksci/minetl-osm` | materialised | the OpenStreetMap extract as read and every table worked out from it, under ODbL (D171) |
 | `drksci/minetl-publications` | materialised | dossiers and reports assembled from the above |
 | bucket `drksci/minetl-ops` (private) | neither | state, leases, caches, run records: operational, rebuildable, not data |
 

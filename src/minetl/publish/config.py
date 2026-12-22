@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from pathlib import Path
 from typing import Literal, cast
 
@@ -34,6 +35,15 @@ class ResultsConfig(BaseModel):
         return self
 
 
+class ShareAlike(BaseModel):
+    """Where the tables of a share-alike licence go, and the Hub's id of that licence for the dataset card."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    dataset: str
+    hub_licence: str
+
+
 class PublishConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -48,10 +58,18 @@ class PublishConfig(BaseModel):
     # source is a catalogue entry and a line here, never a change to the Job.
     sources: tuple[str, ...]
     cards: dict[str, CardText]  # dataset -> card title and about
+    share_alike: dict[str, ShareAlike] = {}  # licence id -> where every table resting on such a source is published
     # An edition is held, not published, when a table loses more than this share of its rows (D97, D117).
     hold_row_drop: float = 0.10
     # Run every procedural facet the catalogue declares after harmonising, and publish their outputs (`derived`).
     facets: bool = False
+
+    def share_alike_home(self, licences: Collection[str | None]) -> str | None:
+        """The dataset a table resting on these licences must be published in; None when no licence asks for one."""
+        homes = sorted({s.dataset for licence, s in self.share_alike.items() if licence in licences})
+        if len(homes) > 1:
+            raise EditionError(f"one table rests on share-alike licences of different datasets: {homes}")
+        return homes[0] if homes else None
 
     def repo_id(self, dataset: str) -> str:
         try:

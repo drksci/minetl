@@ -26,7 +26,7 @@ from minetl.core.status import Destination
 from minetl.jobs.release import ReleaseRequest, TableInput, release_edition
 from minetl.policy.gate import RedistributeGate, narrowest
 from minetl.policy.ports import Gate, GateItem
-from minetl.publish.config import CardText, PublishConfig, load_config
+from minetl.publish.config import CardText, PublishConfig, ShareAlike, load_config
 from minetl.publish.edition import EditionPublisher
 from minetl.publish.layout import store_location, table_location
 from minetl.publish.staging import StagedFile, from_parquet
@@ -206,6 +206,53 @@ def test_registry_table_withheld_if_any_source_is() -> None:
     ]
     out = release_edition(publisher=publisher, gate=gate, request=request(mixed))
     assert SITES in out.withheld
+
+
+def test_a_share_alike_table_goes_to_its_own_dataset_under_its_licence() -> None:
+    osm_id = "drksci/minetl-osm"
+    config = CONFIG.model_copy(
+        update={
+            "datasets": {**CONFIG.datasets, "osm": osm_id},
+            "kinds": {**CONFIG.kinds, "osm": "materialised"},
+            "share_alike": {"ODbL-1.0": ShareAlike(dataset="osm", hub_licence="odbl")},
+        }
+    )
+    sources = {
+        **SOURCES,
+        "au_nat_osm": info("au_nat_osm", redistribute=True).model_copy(
+            update={"licence": "ODbL-1.0", "attribution": "© OpenStreetMap contributors"}
+        ),
+    }
+    hub = FakeHub()
+    repos = {name: HfRepo(hub, rid, add_op=Add, delete_op=Delete) for name, rid in config.datasets.items()}
+    for repo in repos.values():
+        repo.ensure()
+    near = TableInput(
+        Urn.parse("urn:minetl:table:derived/geo/site-places"),
+        "facets/geo/site-places/part-00000.parquet",
+        parquet(2),
+        "1",
+        ("au_qld_minocc", "au_nat_osm"),
+    )
+    raw = TableInput(
+        Urn.parse("urn:minetl:table:sources/au/nat/osm/source/places"),
+        "source/au_nat_osm/places/part-00000.parquet",
+        parquet(2),
+        "1",
+    )
+    release_edition(
+        publisher=EditionPublisher(repos),
+        gate=RedistributeGate(sources),
+        request=request([*tables(), raw, near], sources=sources, config=config,
+                        dataset_cards={**CARDS, "osm": ("OSM places", "© OpenStreetMap contributors, ODbL.")}),
+    )  # fmt: skip
+    osm, registry = hub.files(osm_id), hub.files(REGISTRY_ID)
+    assert near.path in osm and raw.path in osm and near.path not in registry and raw.path not in hub.files(SOURCES_ID)
+    readme = osm[README].decode()
+    assert "license: odbl" in readme and "© OpenStreetMap contributors" in readme and "au_qld_minocc" in readme
+    assert "OpenStreetMap" not in registry[README].decode().split("## Licence and attribution")[1].split("## More")[0]
+    manifest = json.loads(registry["editions/2026-12-22.1.json"])
+    assert {f["repo"] for f in manifest["files"] if f["table"] == str(near.table)} == {osm_id}
 
 
 # ---------------------------------------------------------------------------------------------- layout and editions

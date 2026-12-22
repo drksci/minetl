@@ -13,7 +13,7 @@
   "preview_urls": true,
   // The data service (src/data, docs/minetl/DELIVERY.md): its allow-list of Hub datasets, and the KV namespace that
   // holds the current-edition pointers. Bindings and vars are not inherited by an environment, so both repeat below.
-  "vars": { "DATA_DATASETS": "{\"registry\":{\"repo\":\"drksci/minetl\"},\"sources\":{\"repo\":\"drksci/minetl-sources\",\"editions\":\"registry\"},\"prospect\":{\"repo\":\"drksci/prospect\"},\"documents\":{\"repo\":\"drksci/minetl-documents\"}}" },
+  "vars": { "DATA_DATASETS": "{\"registry\":{\"repo\":\"drksci/minetl\"},\"sources\":{\"repo\":\"drksci/minetl-sources\",\"editions\":\"registry\"},\"prospect\":{\"repo\":\"drksci/prospect\"},\"documents\":{\"repo\":\"drksci/minetl-documents\"},\"osm\":{\"repo\":\"drksci/minetl-osm\",\"editions\":\"registry\"}}" },
   "kv_namespaces": [{ "binding": "DATA_KV", "id": "6b520e211b0e4e4fa496f58de47ca565" }],
   // Secrets (not here): HF_WEBHOOK_SECRET (unset => the hook answers 503); HF_TOKEN, optional, a read-only Hub token.
   // `wrangler secret put <NAME> --env production`.
@@ -22,7 +22,7 @@
     "production": {
       "preview_urls": false,
       "routes": [{ "pattern": "drksci.com/dossier/minetl*", "zone_name": "drksci.com" }],
-      "vars": { "DATA_DATASETS": "{\"registry\":{\"repo\":\"drksci/minetl\"},\"sources\":{\"repo\":\"drksci/minetl-sources\",\"editions\":\"registry\"},\"prospect\":{\"repo\":\"drksci/prospect\"},\"documents\":{\"repo\":\"drksci/minetl-documents\"}}" },
+      "vars": { "DATA_DATASETS": "{\"registry\":{\"repo\":\"drksci/minetl\"},\"sources\":{\"repo\":\"drksci/minetl-sources\",\"editions\":\"registry\"},\"prospect\":{\"repo\":\"drksci/prospect\"},\"documents\":{\"repo\":\"drksci/minetl-documents\"},\"osm\":{\"repo\":\"drksci/minetl-osm\",\"editions\":\"registry\"}}" },
       "kv_namespaces": [{ "binding": "DATA_KV", "id": "6b520e211b0e4e4fa496f58de47ca565" }],
       // The pointer's backstop (DELIVERY.md section 5): one of the account's five Cron Triggers.
       "triggers": { "crons": ["*/15 * * * *"] }

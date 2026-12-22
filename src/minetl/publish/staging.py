@@ -28,10 +28,11 @@ class StagedFile(BaseModel):
     schema_version: str
     rows: int | None = None
     columns: tuple[ColumnEntry, ...] = ()
+    home: str | None = None  # the share-alike dataset that holds it, instead of the one its URN names (publish.yaml)
 
     @property
     def dataset(self) -> str:
-        return table_location(self.table).dataset
+        return self.home or table_location(self.table).dataset
 
     @property
     def sha256(self) -> str:
@@ -55,7 +56,9 @@ class StagedFile(BaseModel):
         )
 
 
-def from_parquet(table: Urn, path: str, data: bytes, *, destination: Destination, schema_version: str) -> StagedFile:
+def from_parquet(
+    table: Urn, path: str, data: bytes, *, destination: Destination, schema_version: str, home: str | None = None
+) -> StagedFile:
     """Stage Parquet bytes, reading the row count and the schema from the file's own footer."""
     meta = pq.ParquetFile(io.BytesIO(data))
     columns: Sequence[ColumnEntry] = [ColumnEntry(name=f.name, type=str(f.type)) for f in meta.schema_arrow]
@@ -67,4 +70,5 @@ def from_parquet(table: Urn, path: str, data: bytes, *, destination: Destination
         schema_version=schema_version,
         rows=meta.metadata.num_rows,
         columns=tuple(columns),
+        home=home,
     )

@@ -10,7 +10,7 @@ A facet is the one unit of computation (D151, PLATFORM 3.4). Declare it; do not 
 3. **Executors**, in the order `rule`, `gis`, `library`, `api`, `infer` (procedural first). Each is `{kind, name, params}`;
    the executor is a function registered with `@executor(kind, name, uses=...)` under `facets/<group>/`. An earlier
    executor's row for a key wins over a later one's. Generic executors that exist: `rule:link_by_name`, `rule:link_by_key`,
-   `rule:project`, `rule:dimensions`, `rule:fill_rates`, `rule:union`, `rule:vocabulary`, `rule:match_near`,
+   `rule:dimensions`, `rule:fill_rates`, `rule:union`, `rule:vocabulary`, `gis:gazetteer`,
    `gis:areas_of`, `gis:overlaps`, `gis:near`, `infer:judge_links`.
 4. **Outputs.** `table`, `key`, `columns` (types `string int float bool list_string binary`), or `columns_from: <name>` to take a
    shared shape from `catalog/minetl/facets/_schemas/<name>.yaml` (every discovery facet uses `links`). The runner adds

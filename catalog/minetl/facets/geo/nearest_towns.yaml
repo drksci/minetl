@@ -18,7 +18,7 @@ executors:
       target_name: name
       k: 3
       classes: [town]
-      edition: "au_qld_place_names 2024"
+      edition: "OpenStreetMap"
       columns: {subject_id: site_id, target_id: place_id, target_name: place_name, target_class: place_class, edition: gazetteer_edition}
 outputs:
   table: nearest_towns

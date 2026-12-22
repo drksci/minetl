@@ -46,6 +46,7 @@ class DatasetInfo(BaseModel):
     title: str
     about: str
     kind: Literal["raw", "materialised"]
+    hub_licence: str | None = None  # a share-alike dataset's one licence (publish.yaml); None: each source's own
 
 
 class TableInfo(BaseModel):

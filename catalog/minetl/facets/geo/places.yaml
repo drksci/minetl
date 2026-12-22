@@ -1,28 +1,32 @@
-# `places`: the gazetteer with population where a Wikidata settlement of the same name lies within 15 km. The population
-# is Wikidata's (CC0) and comes with the item it was taken from; a place with no such item keeps a null.
+# `places`: the gazetteer of cities, towns, suburbs and localities, from OpenStreetMap. A point and an area that name
+# one place are one row; the state and local government area are the OpenStreetMap boundaries that contain it. The
+# population is the one tagged, else Wikidata's (CC0, few places are tagged), else null. A gazetteer's "population
+# centre" includes small settlements, so a hamlet is a town; `locality` is a named place where nobody is said to live.
+# Derived from an ODbL database, so it is published under ODbL (publish.yaml).
 id: places
 group: geo
-version: "1"
-title: Places with population where known
+version: "2"
+title: Cities, towns, suburbs and localities
 subject: place
 inputs:
-  - {name: gazetteer, facet: geo/gazetteer}
-  - {name: wikidata, source: au_qld_wikidata_places}
-depends_on: [geo/gazetteer]
+  - {name: points, source: au_nat_osm, part: places}
+  - {name: boundaries, source: au_nat_osm, part: boundaries}
+  - {name: items, source: au_nat_wikidata_places}
 executors:
-  - kind: rule
-    name: match_near
+  - kind: gis
+    name: gazetteer
     params:
-      subject: gazetteer
-      records: wikidata
-      subject_id: place_id
-      record_name: itemLabel
-      record_wkt: coord
-      record_id: item
-      max_km: 15
-      take: {population: pop}
-      types: {population: float}
-      carry: [place_id, name, feature_class, lga, lon, lat, gazetted_date, state, source_id]
+      points: points
+      boundaries: boundaries
+      items: items
+      match_km: 15
+      source_id: au_nat_osm
+      class_column: place
+      classes: {city: town, town: town, village: town, suburb: suburb, hamlet: town, locality: locality}
+      order: [town, suburb, locality]
+      levels: {state: "4", lga: "6"}
+      other_names: [alt_name, official_name, old_name]
+      merge_km: 5
 outputs:
   table: places
   key: [place_id]
@@ -31,11 +35,10 @@ outputs:
     name: string
     feature_class: string
     lga: string
-    lon: float
-    lat: float
-    gazetted_date: string
     state: string
     source_id: string
     record_id: string
-    match_distance_km: float
+    alt_names: string
+    lon: float
+    lat: float
     population: float

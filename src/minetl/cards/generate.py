@@ -97,11 +97,11 @@ def _group(files: Iterable[FileEntry]) -> dict[str, list[FileEntry]]:
     return {k: sorted(v, key=lambda f: f.path) for k, v in sorted(out.items())}
 
 
-def _summaries(manifest: EditionManifest, dataset: str | None = None) -> tuple[TableSummary, ...]:
+def _summaries(manifest: EditionManifest, repo: str | None = None) -> tuple[TableSummary, ...]:
     out: list[TableSummary] = []
     for key, group in _group(manifest.files).items():
         urn = Urn.parse(key)
-        if dataset is not None and dataset_of(urn) != dataset:
+        if repo is not None and group[0].repo != repo:
             continue
         rows = None if any(f.rows is None for f in group) else sum(f.rows or 0 for f in group)
         out.append(
@@ -117,8 +117,8 @@ def _summaries(manifest: EditionManifest, dataset: str | None = None) -> tuple[T
     return tuple(out)
 
 
-def _rows(manifest: EditionManifest, dataset: str | None = None) -> int:
-    return sum(t.rows or 0 for t in _summaries(manifest, dataset))
+def _rows(manifest: EditionManifest, repo: str | None = None) -> int:
+    return sum(t.rows or 0 for t in _summaries(manifest, repo))
 
 
 def _last_changed(table: str, manifest: EditionManifest, history: tuple[EditionManifest, ...]) -> EditionManifest:
@@ -178,15 +178,17 @@ def _licence_lines(infos: Iterable[SourceInfo]) -> tuple[LicenceLine, ...]:
     )
 
 
-def _infos_in(inputs: CardInputs, dataset: str) -> list[SourceInfo]:
-    """Sources with rows in a dataset: those with tables in it, or every published source for the registry."""
-    published = set(inputs.manifest.sources)
-    if dataset == "sources":
-        present = {s for f in inputs.manifest.files if (s := table_source(f.table))}
-        wanted = published & present
-    else:
-        wanted = published
-    return [i for i in inputs.sources if i.source_id in wanted]
+def _infos_in(inputs: CardInputs, dataset: DatasetInfo) -> list[SourceInfo]:
+    """Whose terms a dataset is under: the sources with tables in it (the raw dataset); every published source for a
+    share-alike dataset, whose tables are worked out from the registry too; else all but the share-alike sources."""
+    manifest = inputs.manifest
+    published = set(manifest.sources)
+    if dataset.hub_licence is None:
+        shared = {d.repo for d in inputs.datasets if d.hub_licence}
+        published -= {s for f in manifest.files if f.repo in shared and (s := table_source(f.table))}
+    if dataset.name == "sources":
+        published &= {s for f in manifest.files if f.repo == dataset.repo and (s := table_source(f.table))}
+    return [i for i in inputs.sources if i.source_id in published]
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -213,15 +215,17 @@ def _table_line(change: TableChange) -> str:
     return f"{name}: {rows}."
 
 
-def change_lines(manifest: EditionManifest, dataset: str | None = None) -> tuple[str, ...]:
+def change_lines(
+    manifest: EditionManifest, repo: str | None = None, homes: Mapping[str, str] | None = None
+) -> tuple[str, ...]:
     """The difference of an edition from the one before it, as lines. Deterministic and ordered."""
     diff = manifest.changes
     first = diff.previous is None
     lines: list[str] = []
-    tables = [c for c in diff.tables if dataset is None or dataset_of(c.table) == dataset]
+    tables = [c for c in diff.tables if repo is None or (homes or {}).get(str(c.table)) == repo]
     if first:
         lines.append(
-            f"First edition: {len(_summaries(manifest, dataset))} tables, {_n(_rows(manifest, dataset))} rows"
+            f"First edition: {len(_summaries(manifest, repo))} tables, {_n(_rows(manifest, repo))} rows"
             f" from {len(manifest.sources)} sources."
         )
     else:
@@ -254,15 +258,19 @@ def change_lines(manifest: EditionManifest, dataset: str | None = None) -> tuple
     return tuple(lines)
 
 
-def changelog_entries(inputs: CardInputs, dataset: str | None = None) -> tuple[ChangeEntry, ...]:
+def changelog_entries(inputs: CardInputs, repo: str | None = None) -> tuple[ChangeEntry, ...]:
     """Newest first: this edition, then each earlier one on main."""
+    homes: dict[str, str] = {}  # table -> the repository that holds it, or held it when it was last listed
+    for m in (inputs.manifest, *inputs.history):
+        for f in m.files:
+            homes.setdefault(str(f.table), f.repo)
     return tuple(
         ChangeEntry(
             edition=m.edition,
             data_version=m.data_version,
             date=_day(m),
             held=m.held,
-            lines=change_lines(m, dataset),
+            lines=change_lines(m, repo, homes),
             notes=inputs.notes.get(m.edition),
         )
         for m in (inputs.manifest, *inputs.history)
@@ -378,10 +386,10 @@ def _build_facts(manifest: EditionManifest) -> list[Fact]:
 
 def _dataset_card(info: DatasetInfo, inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> CardData:
     manifest = inputs.manifest
-    tables = _summaries(manifest, info.name)
+    tables = _summaries(manifest, info.repo)
     facts = [
         Fact(label="Kind", value=info.kind),
-        Fact(label="Rows", value=_n(_rows(manifest, info.name))),
+        Fact(label="Rows", value=_n(_rows(manifest, info.repo))),
         Fact(label="Tables", value=str(len(tables))),
         *_build_facts(manifest),
     ]
@@ -396,8 +404,8 @@ def _dataset_card(info: DatasetInfo, inputs: CardInputs, datasets: Mapping[str, 
         built_at=_stamp(manifest),
         status="live" if tables else "planned",
         tables=tables,
-        changelog=changelog_entries(inputs, info.name),
-        licences=_licence_lines(_infos_in(inputs, info.name)),
+        changelog=changelog_entries(inputs, info.repo),
+        licences=_licence_lines(_infos_in(inputs, info)),
         lineage=lineage(inputs, datasets),
         links=(
             Link(label="Hugging Face", url=f"https://huggingface.co/datasets/{info.repo}"),
@@ -427,10 +435,10 @@ def _table_card(key: str, inputs: CardInputs, datasets: Mapping[str, DatasetInfo
     summary = next(t for t in _summaries(manifest) if t.urn == key)
     info = inputs.tables.get(key)
     descriptions = info.column_descriptions if info else {}
-    dataset = datasets.get(dataset_of(urn))
+    dataset = next((d for d in datasets.values() if d.repo == files[0].repo), None)
     changed = _last_changed(key, manifest, inputs.history)
     facts = [
-        Fact(label="Dataset", value=dataset.repo if dataset else dataset_of(urn)),
+        Fact(label="Dataset", value=files[0].repo),
         Fact(label="Rows", value=_n(summary.rows)),
         Fact(label="Files", value=str(summary.files)),
         Fact(label="Columns", value=str(summary.columns)),
@@ -534,7 +542,7 @@ def status_manifest(inputs: CardInputs) -> dict[str, Any]:
         )
     datasets: list[dict[str, Any]] = []
     for d in sorted(inputs.datasets, key=lambda d: d.name):
-        present = bool(_summaries(manifest, d.name))
+        present = bool(_summaries(manifest, d.repo))
         datasets.append(
             {
                 "repo": d.repo,
@@ -555,11 +563,11 @@ def status_manifest(inputs: CardInputs) -> dict[str, Any]:
 # ---------------------------------------------------------------------------------------------------
 
 
-def _viewer_configs(manifest: EditionManifest, dataset: str) -> list[dict[str, Any]]:
+def _viewer_configs(manifest: EditionManifest, repo: str) -> list[dict[str, Any]]:
     configs: list[dict[str, Any]] = []
     for key, group in _group(manifest.files).items():
         urn = Urn.parse(key)
-        if dataset_of(urn) == dataset:
+        if group[0].repo == repo:
             folder = group[0].path.rpartition("/")[0]
             configs.append(
                 {"config_name": config_name(urn), "data_files": [{"split": "train", "path": f"{folder}/*.parquet"}]}
@@ -570,7 +578,7 @@ def _viewer_configs(manifest: EditionManifest, dataset: str) -> list[dict[str, A
 def badge_files(info: DatasetInfo, manifest: EditionManifest) -> dict[str, bytes]:
     """Shields.io endpoint files (`schemaVersion` 1): the README shows them through `img.shields.io/endpoint`, so the
     Hub serves a badge without us rendering an image. Generated with the edition, so they never go stale."""
-    rows = _rows(manifest, info.name)
+    rows = _rows(manifest, info.repo)
     held = manifest.held
     texts = {
         "edition": ("edition", manifest.edition + (" (held)" if held else ""), "orange" if held else "blue"),
@@ -593,10 +601,16 @@ def _badge_line(info: DatasetInfo) -> str:
 
 def render_readme(info: DatasetInfo, inputs: CardInputs, datasets: Mapping[str, DatasetInfo]) -> str:
     manifest = inputs.manifest
-    tables = _summaries(manifest, info.name)
-    configs = _viewer_configs(manifest, info.name)
-    header = {"license": "other", "pretty_name": info.title, "language": ["en"], "tags": TAGS, "configs": configs}
-    entries = changelog_entries(inputs, info.name)
+    tables = _summaries(manifest, info.repo)
+    configs = _viewer_configs(manifest, info.repo)
+    header = {
+        "license": info.hub_licence or "other",
+        "pretty_name": info.title,
+        "language": ["en"],
+        "tags": TAGS,
+        "configs": configs,
+    }
+    entries = changelog_entries(inputs, info.repo)
     latest = entries[0]
     lines = [
         "---",
@@ -610,7 +624,7 @@ def render_readme(info: DatasetInfo, inputs: CardInputs, datasets: Mapping[str, 
         "",
         f"**{_KIND_LINE[info.kind]}** "
         f"Edition `{manifest.edition}` · data version {manifest.data_version} · built {_day(manifest)} · "
-        f"{_n(_rows(manifest, info.name))} rows in {len(tables)} tables"
+        f"{_n(_rows(manifest, info.repo))} rows in {len(tables)} tables"
         + (f" · **held, not current** ({manifest.held_reason or 'no reason given'})" if manifest.held else "")
         + ".",
         "",
@@ -676,7 +690,7 @@ def render_readme(info: DatasetInfo, inputs: CardInputs, datasets: Mapping[str, 
         "|---|---|---|---|---|",
         *[
             f"| `{line.source}` | {line.publisher} | {line.licence} | {line.evidence} | {line.attribution} |"
-            for line in _licence_lines(_infos_in(inputs, info.name))
+            for line in _licence_lines(_infos_in(inputs, info))
         ],
         "",
         "## More",
@@ -706,7 +720,7 @@ def generate(inputs: CardInputs) -> dict[str, dict[str, bytes]]:
     for name, info in sorted(datasets.items()):
         out[name] = {
             README: render_readme(info, inputs, datasets).encode(),
-            CHANGELOG: render_changelog(changelog_entries(inputs, name), info.title).encode(),
+            CHANGELOG: render_changelog(changelog_entries(inputs, info.repo), info.title).encode(),
             LINEAGE_SVG: lineage_svg(inputs, datasets),
             **badge_files(info, inputs.manifest),
         }

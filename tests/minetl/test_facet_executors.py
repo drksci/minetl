@@ -203,30 +203,6 @@ def test_dimensions_uses_the_one_parser_and_keeps_the_qualifier(tmp_path: Path) 
     )
 
 
-def test_match_near_takes_a_value_only_from_a_same_named_record_nearby(tmp_path: Path) -> None:
-    subjects = pa.Table.from_pydict(
-        {
-            "place_id": ["p1", "p2"],
-            "name": ["Herberton", "Chillagoe"],
-            "lon": [145.384, 144.524],
-            "lat": [-17.381, -17.155],
-        }
-    )
-    records = pa.Table.from_pydict(
-        {
-            "item": ["Q1", "Q2"],
-            "itemLabel": ["Herberton", "Chillagoe"],
-            "coord": ["Point(145.39 -17.38)", "Point(150.0 -23.0)"],
-            "pop": ["900", "300"],
-        }
-    )
-    rows = run("rule", "match_near", tmp_path, {"s": subjects, "r": records}, subject="s", records="r", record_name="itemLabel", record_wkt="coord",
-               record_id="item", max_km=15, take={"population": "pop"}, types={"population": "float"}, carry=["place_id", "name"])  # fmt: skip
-    got = {r["place_id"]: r for r in rows}
-    assert got["p1"]["population"] == 900.0 and got["p1"]["record_id"] == "Q1"
-    assert got["p2"]["population"] is None and got["p2"]["record_id"] is None
-
-
 def test_vocabulary_flattens_the_ontology_files(tmp_path: Path) -> None:
     files = pa.Table.from_pydict(
         {
@@ -250,14 +226,39 @@ def test_fill_rates_count_null_empty_and_empty_lists_as_unfilled(tmp_path: Path)
     assert overall == {"a": (1, 3), "b": (2, 3)}
 
 
-def test_project_maps_columns_values_and_constants(tmp_path: Path) -> None:
-    t = pa.Table.from_pydict({"ref": ["1", "2", "3"], "ty": ["POPL", "SUB", "POPL"], "status": ["Y", "Y", "N"]})
-    rows = run("rule", "project", tmp_path, {"t": t}, records="t", columns={"place_id": "ref", "feature_class": "ty"},
-               value_maps={"feature_class": {"POPL": "town"}}, constants={"state": "Queensland"}, drop_when={"status": ["N"]})  # fmt: skip
-    assert rows == [
-        {"place_id": "1", "feature_class": "town", "state": "Queensland"},
-        {"place_id": "2", "feature_class": "SUB", "state": "Queensland"},
-    ]
+def test_gazetteer_makes_one_place_of_a_point_and_an_area_and_fills_population_from_the_item(tmp_path: Path) -> None:
+    points = pa.Table.from_pydict(
+        {
+            "osm_id": ["n1", "w2", "n3", "n4"],
+            "name": ["Herberton", "Herberton", "Chillagoe", "Nowhere"],
+            "place": ["village", "locality", "hamlet", "isolated_dwelling"],
+            "lon": [145.384, 145.39, 144.524, 145.0],
+            "lat": [-17.381, -17.39, -17.155, -17.0],
+            "population": [None, "1,200", None, None],
+            "wikidata": ["Q1", None, None, None],
+            "alt_name": [None, "Old Herberton", None, None],
+        }
+    )
+    ring = [[140, -20], [150, -20], [150, -15], [140, -15], [140, -20]]
+    boundaries = pa.Table.from_pydict(
+        {"name": ["Queensland"], "admin_level": ["4"], "geometry_wkb": [shapely.to_wkb(shapely.Polygon(ring))]}
+    )
+    items = pa.Table.from_pydict(
+        {
+            "item": ["http://www.wikidata.org/entity/Q2"],
+            "itemLabel": ["Chillagoe"],
+            "coord": ["Point(144.52 -17.15)"],
+            "pop": ["192"],
+        }
+    )
+    rows = run("gis", "gazetteer", tmp_path, {"p": points, "b": boundaries, "i": items}, points="p", boundaries="b", items="i",
+               source_id="x", class_column="place", classes={"village": "town", "hamlet": "town", "locality": "locality"},
+               order=["town", "locality"], levels={"state": "4"}, other_names=["alt_name"], merge_km=5, match_km=15)  # fmt: skip
+    got = {r["name"]: r for r in rows}
+    assert len(rows) == 2 and got["Herberton"]["place_id"] == "n1" and got["Herberton"]["feature_class"] == "town"
+    assert (got["Herberton"]["population"], got["Herberton"]["alt_names"]) == (1200.0, "Old Herberton")
+    assert (got["Chillagoe"]["population"], got["Chillagoe"]["record_id"]) == (192.0, "Q2")
+    assert got["Chillagoe"]["state"] == "Queensland"
 
 
 def test_document_tables_keep_what_was_served() -> None:
