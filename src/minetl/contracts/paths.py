@@ -33,11 +33,6 @@ def raw_path(source: str, sha256: str, ext: str) -> str:
     return f"raw/{check_source_id(source)}/{sha256[:2]}/{sha256}.{check_ext(ext)}"
 
 
-def raw_prefix(source: str) -> str:
-    """The folder that holds a source's raw bodies and packs."""
-    return f"raw/{check_source_id(source)}/"
-
-
 def raw_pack_path(source: str, snapshot_id: str) -> str:
     """The small unit bodies first seen in one snapshot, packed: `raw/<source>/<snapshot_id>.parquet`. One file per
     snapshot keeps a dataset far below the file counts a repository of loose pages would reach."""
@@ -62,6 +57,11 @@ def table_path(source: str, resource: str, version: int, part: int) -> str:
 def tables_prefix(source: str) -> str:
     """The folder that holds a source's table resources."""
     return f"tables/{check_source_id(source)}/"
+
+
+def raw_prefix(source: str) -> str:
+    """The folder that holds a source's raw bodies and packs."""
+    return f"raw/{check_source_id(source)}/"
 
 
 def table_resource(path: str) -> str:
