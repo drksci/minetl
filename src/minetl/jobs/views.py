@@ -205,35 +205,39 @@ def capture_views(
             pq.write_table(pa.Table.from_pylist(batch, schema=TILE_SCHEMA), parts_dir / f"{seq:06d}.parquet")  # pyright: ignore[reportUnknownMemberType]
             seq, batch = seq + 1, []
 
-    for n, (tx, ty) in enumerate(todo, 1):
-        box = (tx * span, ty * span, (tx + 1) * span, (ty + 1) * span)
-        band = _decode(connector.export_box(box, view.tile_px).tiff, info.nodata)
-        valid = band[np.isfinite(band)]
-        share = 1.0 - valid.size / band.size
-        ok = share < NO_DATA_ENOUGH
-        no_data += 0 if ok else 1
-        fetched += 1
-        batch.append(
-            {
-                "source_id": source_id,
-                "wkid": info.wkid,
-                "cell": view.cell,
-                "tile_px": view.tile_px,
-                "tx": tx,
-                "ty": ty,
-                "status": "ok" if ok else "no_data",
-                "nodata_share": share,
-                "elev_min_m": float(valid.min()) if ok else None,
-                "elev_max_m": float(valid.max()) if ok else None,
-                "elev_dm": encode_dm(band) if ok else None,
-                "licence": licence,
-                "commercial_use": commercial,
-            }
-        )
-        if len(batch) >= flush_every:
-            flush()
-            log(f"{source_id}: {n}/{len(todo)} tiles, no_data={no_data}")
-    flush()
-    rows = compact(root)
-    log(f"{source_id}: table rows={rows}")
+    # Whatever stops the run (an upstream that times out, an interrupt), what was fetched is folded into the table:
+    # site_scene reads the table, never the parts, so tiles left in parts are tiles no scene has.
+    try:
+        for n, (tx, ty) in enumerate(todo, 1):
+            box = (tx * span, ty * span, (tx + 1) * span, (ty + 1) * span)
+            band = _decode(connector.export_box(box, view.tile_px).tiff, info.nodata)
+            valid = band[np.isfinite(band)]
+            share = 1.0 - valid.size / band.size
+            ok = share < NO_DATA_ENOUGH
+            no_data += 0 if ok else 1
+            fetched += 1
+            batch.append(
+                {
+                    "source_id": source_id,
+                    "wkid": info.wkid,
+                    "cell": view.cell,
+                    "tile_px": view.tile_px,
+                    "tx": tx,
+                    "ty": ty,
+                    "status": "ok" if ok else "no_data",
+                    "nodata_share": share,
+                    "elev_min_m": float(valid.min()) if ok else None,
+                    "elev_max_m": float(valid.max()) if ok else None,
+                    "elev_dm": encode_dm(band) if ok else None,
+                    "licence": licence,
+                    "commercial_use": commercial,
+                }
+            )
+            if len(batch) >= flush_every:
+                flush()
+                log(f"{source_id}: {n}/{len(todo)} tiles, no_data={no_data}")
+    finally:
+        flush()
+        rows = compact(root)
+        log(f"{source_id}: table rows={rows}")
     return ViewsResult(source_id, len(points), len(order), fetched, len(held), no_data)
