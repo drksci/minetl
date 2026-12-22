@@ -6,3 +6,8 @@ documents:
       reason: >-
         historic EPM 107 not in the current tenement layer; CR 235 is filed under it and its plan files name Lancelot
         (owner's decision via the lead, 2026-12-22)
+qa:
+  unplaced_share: {hold: 1.0}   # every plan is drawn apart, to scale: nothing on the ground to tie to (see notes)
+notes:
+  - no ground control for the plans; the site has no recorded openings with a position, the recorded position is good to about 200 m, and the one aerial mark (m1, a possible shaft at 0.3) cannot be matched to a named shaft
+  - Preussag's 1981 tape-and-compass plan A1-865 (CR14458, 1:500) is drawn on a datum peg beside No. 1 Shaft (assumed RL 1000) with no coordinates; a surveyed collar for No. 1 Shaft and one for the copper-zone adit would place it

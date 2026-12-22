@@ -1,0 +1,7 @@
+# Titree. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Titree
+qa:
+  unplaced_share: {hold: 1.0}   # every plan is drawn apart, to scale: nothing on the ground to tie to (see notes)
+notes:
+  - no ground control for the plans; the site has no recorded openings with a position, the recorded position is good to about 200 m, and the aerial marks (an open cut slot m1 at 0.4, a hollow m2 at 0.3) cannot be matched to a drawn working
+  - both copies of Plan C/27 (CR2087 and CR3725 Appendix 8.1, 1 inch = 400 ft, 1966) share the Ti-Tree prospect grid with shaft T00:00 as its datum, so a surveyed collar for T00:00 or for the copper-stained workings near 895 ft E 119 ft S would place them

@@ -1,0 +1,8 @@
+# Valetta. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Valetta
+qa:
+  unplaced_share: {hold: 1.0}   # every plan is drawn apart, to scale: nothing on the ground to tie to (see notes)
+notes:
+  - no ground control for the plans; the site has no recorded openings with a position, the recorded position is good to about 100 m, and the only aerial mark near it (a1, a possible cutting at 0.2) cannot be identified with a portal under the forest
+  - Metals Exploration's 1965 drawings VT/1 to VT/5 (CR14288) share one local feet grid with grid north on magnetic north; the Valetta main adit portal plots at about 4942 E 5001 N (El. 1999.5 ft) and the Sugarbag portal at about 4805 E 5120 N on both VT/1 and VT/2, so one surveyed portal would place them all
+  - the 1984 J.R.H. surface plan (CR14289, 1:250, grid on magnetic north) is too poor a copy to read its grid and is not digitised
