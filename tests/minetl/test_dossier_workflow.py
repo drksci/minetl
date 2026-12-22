@@ -404,7 +404,7 @@ def test_items_are_this_requests_pending_ones_and_answers_are_validated(tmp_path
             return request
 
     flow = Workflow(tmp_path, CATALOG, Engine(), ai)  # pyright: ignore[reportArgumentType]
-    flow._save({"request": str(request.urn), "pending": [r.custom_id for r in (*stale, mine)]})  # pyright: ignore[reportPrivateUsage]
+    flow._save({"requests": [str(request.urn)], "pending": {str(request.urn): [r.custom_id for r in (*stale, mine)]}})  # pyright: ignore[reportPrivateUsage]
     items = flow.export(tmp_path / "out", kinds=["triage"])
     assert [i.custom_id for i in items] == [mine.custom_id]  # not another site's, not an old prompt version's
     folder = tmp_path / "out" / "document_triage" / "AMA-AAAAAAAAAA" / mine.custom_id
