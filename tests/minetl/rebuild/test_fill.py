@@ -113,6 +113,7 @@ def test_a_hanging_fetch_holds_up_no_other_publisher_and_resumes_after_the_cap(t
         release.set()
     assert overlapped == [True] and rows[elsewhere].status == "ok"
     assert rows[GOOD].status == "failed" and rows[GOOD].error_class == "transient" and rows[GOOD].snapshot_id is None
+    assert next_try([rows[GOOD]] * 9, Backoff(), WEEK) is None, "a capped fetch goes on in the next run"
 
     healthy = FakeArcgis()
     healthy.max_per_page = 2

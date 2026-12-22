@@ -97,6 +97,8 @@ def next_try(rows: Sequence[RunRow], backoff: Backoff, cadence: timedelta) -> da
     ended = datetime.fromisoformat(last.ended_at)
     if last.status not in UNFILLED:
         return ended + cadence
+    if last.message == CAPPED:  # it was still coming: the next run goes on from the pages it left
+        return None
     failures = 0
     for row in reversed(rows):
         if row.status not in UNFILLED:
@@ -194,8 +196,9 @@ async def fill(
                         resume=work / "resume" / source,
                     )
                     stage = "fetch"
+                    deadline = asyncio.timeout(cap.total_seconds())
                     try:
-                        async with asyncio.timeout(cap.total_seconds()) as deadline:
+                        async with deadline:
                             snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
                     except TimeoutError:
                         is_capped = deadline.expired()
