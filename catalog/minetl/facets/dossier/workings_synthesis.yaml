@@ -18,6 +18,7 @@ inputs:
   - {name: text, source: au_qld_minocc_db, part: text}
   - {name: openings, source: au_qld_mineopenings}
   - {name: overrides, facet: dossier/site_overrides}
+  - {name: registry, table: registry/sites}   # the whole registry: the group members' records (facets/dossier/members.py)
 depends_on: [dossier/document_digest, dossier/plan_digitise, dossier/plan_placement, dossier/surface_reading, dossier/site_overrides]
 executors:
   - kind: infer
@@ -25,6 +26,7 @@ executors:
     params:
       prompt: prompt
       site_columns: [site_id, name, status, depth_m, length_m, width_m, primary_commodity_code, lon, lat, coord_accuracy_m, work_extent, description]
+      members: {overrides: overrides, registry: registry, contexts: [record_workings, record_orientation, record_text, record_openings], tag: [elements, unplaced]}  # the group's members (catalog/dossier/sites), only for a site that has them
       context:
         facts: {binding: digest, columns: [item_id, payload]}
         plans: {binding: plans, columns: [item_id, payload]}

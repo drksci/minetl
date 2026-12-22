@@ -786,14 +786,15 @@ class SceneBuilder:
             sid = site["site_id"]
             for el in added:
                 # an enhanced element supersedes the scene's element of its id, and any element of its kind within
-                # STAND_IN_M of it that is the site's own or no site's (the rule-built or recorded stand-in for the same
-                # working); another site's attributed working is kept
+                # STAND_IN_M of it that is the site's own, no site's, or (an element a group dossier read from a
+                # member's record) that member's: the rule-built or recorded stand-in for the same working; any other
+                # site's attributed working is kept
                 elements = [
                     e
                     for e in elements
                     if e["id"] != el["id"]
                     and not (
-                        e.get("site_id") in (sid, None)
+                        e.get("site_id") in (sid, el.get("site_id"), None)
                         and e["kind"] == el["kind"]
                         and el.get("x") is not None
                         and math.hypot(e["x"] - el["x"], e["y"] - el["y"]) <= STAND_IN_M

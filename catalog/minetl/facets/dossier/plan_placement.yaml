@@ -3,6 +3,7 @@
 # drawing's north otherwise, sections by a tie and the line's bearing. Plans placed first can tie later ones. What
 # cannot be placed is kept with the reason. A rule over the model's digitising: nothing here is the model's guess.
 # A reviewer's holds, tie hints and ground marks (dossier/site_overrides) are applied: a held plan is not placed.
+# A group member's recorded position (`site_point:<member>`) and its recorded openings are tie targets too.
 id: plan_placement
 group: dossier
 version: "2"
@@ -13,11 +14,12 @@ inputs:
   - {name: surface, facet: dossier/surface_reading}
   - {name: openings, source: au_qld_mineopenings}
   - {name: overrides, facet: dossier/site_overrides}
+  - {name: registry, table: registry/sites}   # the whole registry: the group members' records (facets/dossier/members.py)
 depends_on: [dossier/plan_digitise, dossier/surface_reading, dossier/site_overrides]
 executors:
   - kind: rule
     name: plan_placement
-    params: {plans: plans, surface: surface, openings: openings, overrides: overrides}
+    params: {plans: plans, surface: surface, openings: openings, overrides: overrides, registry: registry}
 outputs:
   table: dossier_placement
   key: [site_id, plan_id, element_id]

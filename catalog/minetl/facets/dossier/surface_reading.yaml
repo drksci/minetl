@@ -11,6 +11,7 @@ inputs:
   - {name: imagery, table: imagery/terrain_products}
   - {name: openings, source: au_qld_mineopenings}
   - {name: overrides, facet: dossier/site_overrides}
+  - {name: registry, table: registry/sites}   # the whole registry: the group members' records (facets/dossier/members.py)
 depends_on: [dossier/site_overrides]
 executors:
   - kind: infer
@@ -18,6 +19,7 @@ executors:
     params:
       prompt: prompt
       site_columns: [site_id, name, depth_m, length_m, coord_accuracy_m, lon, lat, primary_commodity_code]
+      members: {overrides: overrides, registry: registry, contexts: [record_openings], tag: [annotations]}  # the group's members (catalog/dossier/sites), only for a site that has them
       context:
         record_openings: {binding: openings, match: {minocc_id: site_key}, columns: [feature_type, feature_id, mine_name, rem_status, direction, geometry]}
         reviewer: {binding: overrides, where: {kind: [tie, ground_mark]}, columns: [kind, ref, value, reason], omit_empty: true}  # a reviewer's tie hints and ground marks (catalog/dossier/sites), left out when there are none

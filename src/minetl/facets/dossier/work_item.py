@@ -12,6 +12,12 @@ A facet declares *what* is asked and the executor does the rest the same way eac
   default `site_id`), reduced to the listed `columns`, at most `max_rows`. The site's own row is always given.
   `omit_empty: true` leaves a context out of the question when it has no rows for the item, so adding an optional
   context (a reviewer's tie hints and ground marks, `dossier/site_overrides`) asks again only the items it changes;
+* the **members** of the item's site (`members: {overrides, registry, contexts, tag}`, `facets/dossier/members.py`):
+  when a reviewer folded other sites into the site's dossier, the question gains a `members` list, one entry a member
+  with its registry row (`site_columns`), distance and bearing from the site, and the rows of the named `contexts`
+  matched to the member's own record, every row tagged with `member_site_id`. The system prompt gains `MEMBERS_NOTE`
+  and the answer's arrays named in `tag` an optional `site_id`, so what is derived from a member says so. A site with
+  no members is asked exactly as before (same question, same cache key);
 * **attachments**: pictures that are part of the question. Pages of stored originals (`bytes` names the column with
   the original's SHA-256, read from the object store by `path`; `pages` the column with the page numbers, or `first`),
   rendered by `pages.py`; or `views` the answerer fetches itself and keeps nothing of (parameters only);
@@ -38,6 +44,7 @@ import shapely
 import yaml
 
 from minetl.core.errors import FacetFailedError
+from minetl.facets.dossier.members import Member, members_of
 from minetl.facets.dossier.pages import MAX_PX, render_pages
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
@@ -61,12 +68,30 @@ REASONING_NOTE = (
     "them, your confidence and what would change it), each step citing its evidence (file and page, picture label, "
     "record field). A summary of the working, not a transcript of thinking."
 )
+MEMBERS_NOTE = (
+    "\n\n`members` lists other recorded sites a reviewer folded into this site's dossier as one group (`reason`), "
+    "each with its registry record (`site`), its distance and bearing from this site's recorded position and its "
+    "position in metres east (`east_m`) and north (`north_m`) of it, and its own record rows, each tagged with "
+    "`member_site_id`. Treat their workings as part of this site's, in the same frame. A tie or a match may name a "
+    "member's recorded position as `site_point:<member site id>` and its recorded openings as `opening:<feature id>`."
+)
+MEMBERS_TAG_NOTE = (
+    " Give `site_id` (the member's site id) on every item of `{arrays}` that rests on a member's record; leave it out "
+    "or null for this site's own."
+)
+SITE_ID_FIELD = {
+    "type": ["string", "null"],
+    "description": "the group member whose record this rests on (its site id); null or absent for the site's own",
+}
 _FIELD = re.compile(r"\{([^{}:]+)(?::([^{}]*))?\}")
 
 
 def _uses(p: Mapping[str, Any]) -> list[str]:
     names = {str(p["prompt"]), str(p.get("per") or "sites"), "sites"}
     names |= {str(c["binding"]) for c in cast("Mapping[str, Mapping[str, Any]]", p.get("context") or {}).values()}
+    group = cast("Mapping[str, Any] | None", p.get("members"))
+    if group:
+        names |= {str(group["overrides"]), str(group["registry"])}
     att = cast("Mapping[str, Any] | None", p.get("attachments"))
     if att and att.get("binding"):
         names.add(str(att["binding"]))
@@ -140,6 +165,51 @@ def with_reasoning(schema: Mapping[str, Any]) -> dict[str, Any]:
     out = dict(schema)
     out["properties"] = {**cast("Mapping[str, Any]", schema.get("properties") or {}), "reasoning_summary": REASONING}
     out["required"] = [*cast("list[str]", schema.get("required") or []), "reasoning_summary"]
+    return out
+
+
+def with_site_ids(schema: Mapping[str, Any], arrays: Sequence[str]) -> dict[str, Any]:
+    """The schema with an optional `site_id` on the items of each named top-level array (a group member's items)."""
+    out = cast("dict[str, Any]", json.loads(json.dumps(schema)))
+    props = cast("dict[str, Any]", out.get("properties") or {})
+    for name in arrays:
+        items = cast("dict[str, Any] | None", cast("dict[str, Any]", props.get(name) or {}).get("items"))
+        if items is not None and isinstance(items.get("properties"), dict):
+            items["properties"] = {**cast("dict[str, Any]", items["properties"]), "site_id": SITE_ID_FIELD}
+    return out
+
+
+def _context_rows(
+    c: Mapping[str, Any], rows: Sequence[Mapping[str, Any]], item: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    """The rows of one context that belong to an item, reduced to the context's columns."""
+    match = cast("Mapping[str, str]", c.get("match") or {"site_id": "site_id"})
+    cols = cast("list[str] | None", c.get("columns"))
+    got = [r for r in rows if _matches(r, item, match) and _where(r, c.get("where") or {})]
+    got = got[: int(c.get("max_rows") or 400)]
+    return [{k: v for k, v in r.items() if (cols is None or k in cols) and k not in STAMP_COLUMNS} for r in got]
+
+
+def _members_given(
+    group: Sequence[Member],
+    names: Sequence[str],
+    contexts: Mapping[str, Mapping[str, Any]],
+    ctx_rows: Mapping[str, Sequence[Mapping[str, Any]]],
+    site_columns: Sequence[str] | None,
+) -> list[dict[str, Any]]:
+    """The `members` context: each member with its registry row and the named contexts matched to its own record."""
+    out: list[dict[str, Any]] = []
+    for m in group:
+        row = m.row or {"site_id": m.site_id}
+        entry: dict[str, Any] = {
+            **m.entry(),
+            "site": {k: v for k, v in row.items() if site_columns is None or k in site_columns},
+        }
+        for name in names:
+            got = _context_rows(contexts[name], ctx_rows[name], row) if m.row is not None else []
+            if got:
+                entry[name] = [{**r, **m.tag()} for r in got]
+        out.append(entry)
     return out
 
 
@@ -227,9 +297,10 @@ def _rasters(
     item: Mapping[str, Any],
     rows: Sequence[Mapping[str, Any]],
     point_rows: Sequence[Mapping[str, Any]],
+    group: Sequence[Member] = (),
 ) -> list[Attachment]:
     """Chips of captured rasters (aerial photographs, terrain products) around the site, at each window size, with
-    the recorded position and the recorded openings drawn on."""
+    the recorded position and the recorded openings drawn on, and those of the site's group members."""
     from minetl.facets.dossier.chips import Point, render_chips
 
     if ctx.objects is None:
@@ -240,13 +311,18 @@ def _rasters(
     match = cast("Mapping[str, str]", spec.get("match") or {"site_id": "site_id"})
     points = [Point(float(lon), float(lat), "recorded position", subject=True)]
     pspec = cast("Mapping[str, Any] | None", spec.get("points"))
-    if pspec is not None:
+    for who, prefix in [(item, ""), *((m.row, f"{m.name or m.site_id} ({m.site_id}): ") for m in group if m.row)]:
+        if who is not item and who.get("lon") is not None and who.get("lat") is not None:
+            points.append(Point(float(who["lon"]), float(who["lat"]), f"{prefix}recorded position"))
+        if pspec is None:
+            continue
         for r in point_rows:
-            if not _matches(r, item, cast("Mapping[str, str]", pspec["match"])):
+            if not _matches(r, who, cast("Mapping[str, str]", pspec["match"])):
                 continue
             m = re.match(r"POINT \(([-\d.]+) ([-\d.]+)\)", str(r.get("geometry") or ""))
             if m:
-                points.append(Point(float(m.group(1)), float(m.group(2)), fill(str(pspec.get("label") or ""), r)))
+                label = prefix + fill(str(pspec.get("label") or ""), r)
+                points.append(Point(float(m.group(1)), float(m.group(2)), label))
     out: list[Attachment] = []
     limit = int(spec.get("max") or 16)
     picked = [
@@ -328,6 +404,14 @@ def work_item(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     point_rows = _rows(inputs[str(pts["binding"])]) if pts else []
     view_spec = cast("list[Mapping[str, Any]]", p.get("views") or [])
     site_columns = cast("list[str] | None", p.get("site_columns"))
+    group_spec = cast("Mapping[str, Any] | None", p.get("members"))
+    groups = (
+        members_of(inputs[str(group_spec["overrides"])], inputs[str(group_spec["registry"])], sites)
+        if group_spec
+        else {}
+    )
+    member_contexts = [str(n) for n in cast("list[Any]", (group_spec or {}).get("contexts") or [])]
+    tagged = [str(n) for n in cast("list[Any]", (group_spec or {}).get("tag") or [])]
     asked: list[tuple[dict[str, Any], AiRequest]] = []
     for row in items:
         site = sites[str(row["site_id"])]
@@ -339,23 +423,26 @@ def work_item(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
         if per != "sites":
             given["item"] = {k: v for k, v in row.items() if k not in STAMP_COLUMNS}
         for name, c in contexts.items():
-            match = cast("Mapping[str, str]", c.get("match") or {"site_id": "site_id"})
-            cols = cast("list[str] | None", c.get("columns"))
-            got = [r for r in ctx_rows[name] if _matches(r, item, match) and _where(r, c.get("where") or {})]
-            got = got[: int(c.get("max_rows") or 400)]
+            got = _context_rows(c, ctx_rows[name], item)
             if not got and c.get("omit_empty"):
                 continue  # an optional context (a reviewer's hints) leaves the question as it was when it has none
-            given[name] = [
-                {k: v for k, v in r.items() if (cols is None or k in cols) and k not in STAMP_COLUMNS} for r in got
-            ]
+            given[name] = got
+        group = groups.get(str(row["site_id"]), [])
+        system = str(prompt["system"]).rstrip() + REASONING_NOTE
+        schema = cast("Mapping[str, Any]", prompt["schema"])
+        if group:  # only a site with members gains them: any other is asked exactly as before
+            given["members"] = _members_given(group, member_contexts, contexts, ctx_rows, site_columns)
+            system += MEMBERS_NOTE + (MEMBERS_TAG_NOTE.format(arrays=", ".join(tagged)) if tagged else "")
+            schema = with_site_ids(schema, tagged)
         text = (prompt.get("preamble") or "") + json.dumps(given, sort_keys=True, ensure_ascii=False, default=str)
         attachments: list[Attachment] = []
         if att_spec and att_spec.get("kind") == "raster":
-            attachments = _rasters(ctx, att_spec, item, att_rows, point_rows)
+            attachments = _rasters(ctx, att_spec, item, att_rows, point_rows, group)
         elif att_spec:
             attachments = _attachments(ctx, att_spec, item, att_rows, page_rows)
         attachments += _views(view_spec, item)
-        digest = hashlib.sha256(text.encode()).hexdigest()
+        # a member's question also carries the members note: a change to it asks the members' questions again
+        digest = hashlib.sha256((text + (system if group else "")).encode()).hexdigest()
         subject = f"urn:minetl:site:{str(row['site_id']).lower().removeprefix('ama-')}"
         asked.append(
             (
@@ -364,9 +451,9 @@ def work_item(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                     subject=subject,
                     input_hash=f"{item_id}:{digest}"[:160],
                     prompt_version=version,
-                    system=str(prompt["system"]).rstrip() + REASONING_NOTE,
+                    system=system,
                     input=text,
-                    output_schema=with_reasoning(cast("Mapping[str, Any]", prompt["schema"])),
+                    output_schema=with_reasoning(schema),
                     max_tokens=int(prompt.get("max_tokens") or 4096),
                     attachments=tuple(attachments),
                 ),

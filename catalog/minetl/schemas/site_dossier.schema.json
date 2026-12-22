@@ -23,6 +23,53 @@
         "null"
       ]
     },
+    "group": {
+      "type": "array",
+      "description": "A group dossier (a reviewer's `members`): the lead site, then each member site with its distance (metres) and bearing (degrees from north) from the lead's recorded position and the reviewer's reason. What a model derived from a member's record carries that member's `site_id`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "site_id",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "site_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "enum": [
+              "lead",
+              "member"
+            ]
+          },
+          "distance_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "bearing_deg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
     "sections": {
       "type": "array",
       "items": {
