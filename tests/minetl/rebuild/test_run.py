@@ -18,7 +18,7 @@ from minetl.harness.baseline import differences
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
-from minetl.producers.statement import mapping_tables
+from minetl.producers.statement import STATEMENT, mapping_tables
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.run import run
 from minetl.sources.harmonise import harmonise
@@ -65,22 +65,21 @@ def test_a_run_gives_the_statements_of_the_old_path_and_a_second_run_does_nothin
         crs=plan.entry.crs,
     ).statements.cast(STATEMENT_SCHEMA)
     new = pq.read_table(tmp_path / "store" / facet_path("statement", 1, SOURCE, 0))
-    assert old.num_rows > 0 and differences(new, old, key=["statement_id"]) == []
+    assert old.num_rows > 0 and differences(new, old, STATEMENT.output("statement"), key=["statement_id"]) == []
     assert set(BASE_COLUMNS) <= set(new.schema.names)
     assert set(new["producer"].to_pylist()) == {"statement"} and set(new["licence"].to_pylist()) == {"CC-BY-4.0"}
 
     sites = pq.read_table(tmp_path / "store" / facet_path("site", 1, "all", 0))
     assert sites.num_rows > 0 and set(COMMON_COLUMNS) <= set(sites.schema.names)
-    assert sites["id"].equals(sites["site_id"]) and set(sites["origin"].to_pylist()) == {"derived"}
+    assert "site_id" not in sites.schema.names and sites.schema.names[0] == "id"  # one name for a site's identity
+    assert set(sites["origin"].to_pylist()) == {"derived"}
 
-    _run(tmp_path)  # the registry reads its own last output once, and gives the same rows
-    _, third = _run(tmp_path)
-    assert third.calls == 0 and third.written == 0
+    _, second = _run(tmp_path)
+    assert second.calls == 0 and second.written == 0
 
 
 @pytest.mark.slow
 def test_published_rows_are_reused_when_the_engine_state_is_lost(tmp_path: Path) -> None:
-    _run(tmp_path)
     _run(tmp_path)
     shutil.rmtree(tmp_path / "work")
     _, again = _run(tmp_path)

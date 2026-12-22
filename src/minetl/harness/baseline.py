@@ -25,9 +25,10 @@ from minetl.engine.app import (
     META_VERSION,
     ROW_GROUP,
 )
-from minetl.engine.stamp import stamp
+from minetl.engine.stamp import stamp, unstamp
 from minetl.jobs.harmonise import retrieval_time
 from minetl.producers.site import SITE
+from minetl.producers.spec import Output
 from minetl.producers.statement import TABLE_KEY
 from minetl.runner.compact import published_path
 from minetl.runner.run import ALL, META_FETCHED
@@ -91,11 +92,12 @@ async def seed_previous(store: Files, sites: Path, aliases: Path) -> None:
         await store.write(published_path(output, ALL), parquet_bytes(table, meta, row_group_size=ROW_GROUP))
 
 
-def differences(new: pa.Table, old: pa.Table, *, key: Sequence[str], keep: Sequence[str] = ()) -> list[str]:
-    """How the new facet differs from the old table once the engine's columns are set aside: nothing when they hold
-    the same rows. Rows are matched by `key`, so row order is not compared."""
-    drop = [c for c in (*COMMON_COLUMNS, "unit_id") if c in new.schema.names and c not in keep and c not in old.schema.names]
-    new = new.drop_columns(drop).replace_schema_metadata(None)
+def differences(new: pa.Table, old: pa.Table, output: Output, *, key: Sequence[str]) -> list[str]:
+    """How a new facet differs from the old table once the engine's columns are set aside and `id` is read under
+    the old name of the facet's identity: nothing when they hold the same rows. Rows are matched by `key`, so row
+    order is not compared."""
+    keep = tuple(c for c in COMMON_COLUMNS if c in old.schema.names)
+    new = unstamp(new, output, keep=keep).replace_schema_metadata(None)
     old = old.replace_schema_metadata(None)
     out: list[str] = []
     if new.schema.names != old.schema.names:

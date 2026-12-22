@@ -18,6 +18,8 @@ import pytest
 from minetl.contracts import facet_path
 from minetl.harness.baseline import differences, import_tables, seed_previous
 from minetl.landing.raw import StoreRaw
+from minetl.producers.site import SITE
+from minetl.producers.statement import STATEMENT
 from minetl.runner.run import run
 from minetl.store.files import FsFiles
 
@@ -50,7 +52,7 @@ def test_the_new_path_gives_the_rows_of_the_frozen_edition(tmp_path: Path) -> No
         for source in chosen:
             new = pq.read_table(out / "store" / facet_path("statement", 1, source, 0))
             was = pq.read_table(old / "harmonised" / source / "statements.parquet")
-            problems += [f"statement {source}: {d}" for d in differences(new, was, key=["statement_id"])]
+            problems += [f"statement {source}: {d}" for d in differences(new, was, STATEMENT.output("statement"), key=["statement_id"])]
         if chosen == every:
             for facet, file, key in (
                 ("site", "registry/sites.parquet", ["site_id"]),
@@ -59,12 +61,10 @@ def test_the_new_path_gives_the_rows_of_the_frozen_edition(tmp_path: Path) -> No
                 ("site_alias", "ids/aliases.parquet", ["alias_id"]),
             ):
                 new = pq.read_table(out / "store" / facet_path(facet, 1, "all", 0))
-                problems += [f"{facet}: {d}" for d in differences(new, pq.read_table(old / file), key=key)]
+                problems += [f"{facet}: {d}" for d in differences(new, pq.read_table(old / file), SITE.output(facet), key=key)]
         second = await run(store, StoreRaw(store), out / "work", CATALOG, chosen, log=print)
-        print("second run: calls", second.calls, "written", second.written)
-        third = await run(store, StoreRaw(store), out / "work", CATALOG, chosen, log=print)
-        if third.calls or third.written:
-            problems.append(f"a third run was not a no-op: calls={third.calls} written={third.written}")
+        if second.calls or second.written:
+            problems.append(f"a second run was not a no-op: calls={second.calls} written={second.written}")
         return problems
 
     assert asyncio.run(go()) == []

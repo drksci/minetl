@@ -3,7 +3,9 @@
 1. tables: a source's latest snapshot decoded into its table resources (`decode`).
 2. base: each mapped source's tables expressed as statements (`statement`).
 3. derived: every registering source's statements joined into sites (`site`), with the previous `site` and
-   `site_alias` rows as its memory.
+   `site_alias` rows as its memory. The previous rows keep ids stable; they are recorded in the output's metadata
+   for provenance and are not part of the input hash, so an unchanged run calls nothing. Ids or aliases changed
+   by hand are an ordinary forced run (delete the stage's work folder and the published `site` files' reuse fails).
 
 Each stage is an `Engine` of its own, so one stage's staging files are never another's to remove. A stage's input
 hashes are read from the published files' metadata, never from a local record.
@@ -13,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -37,6 +40,7 @@ from minetl.store.files import Files
 
 META_FETCHED = "minetl.fetched_at"
 META_SNAPSHOT = "minetl.snapshot"
+META_PREVIOUS = "minetl.previous"  # content hashes of the earlier rows a producer read as memory
 ALL = "all"
 
 
@@ -183,19 +187,20 @@ async def _site_step(plans: Sequence[SourcePlan], store: Files) -> Step | None:
     licences = {s: by_source[s].licence or "" for s in paths if by_source[s].licence}
     previous = {name: facet_path(name, SITE.output(name).version, ALL, 0) for name in ("site", "site_alias")}
     previous = {n: p for n, p in previous.items() if await store.exists(p)}
-    hashes = [(await _meta(store, p))[META_CONTENT] for p in (*paths.values(), *previous.values())]
+    hashes = [(await _meta(store, p))[META_CONTENT] for p in paths.values()]
+    before = {n: (await _meta(store, p))[META_CONTENT] for n, p in previous.items()}
 
     async def load() -> tuple[list[pa.Table], dict[str, pa.Table]]:
-        statements = [unstamp(await _table(store, p), keep=("origin",)) for p in paths.values()]
-        return statements, {n: unstamp(await _table(store, p)) for n, p in previous.items()}
+        statements = [unstamp(await _table(store, p), statement, keep=("origin",)) for p in paths.values()]
+        return statements, {n: unstamp(await _table(store, p), SITE.output(n)) for n, p in previous.items()}
 
     def compute(inputs: tuple[list[pa.Table], dict[str, pa.Table]]) -> Mapping[str, pa.Table]:
-        statements, before = inputs
+        statements, earlier = inputs
         return site_rows(
             statements,
             register,
-            previous_sites=before.get("site"),
-            previous_aliases=before.get("site_alias"),
+            previous_sites=earlier.get("site"),
+            previous_aliases=earlier.get("site_alias"),
             licences=licences,
         )
 
@@ -204,10 +209,11 @@ async def _site_step(plans: Sequence[SourcePlan], store: Files) -> Step | None:
         partition=ALL,
         input_hash=input_hash(
             hashes,
-            {"register": [repr(r) for r in register], "sources": list(paths), "previous": sorted(previous), "licences": licences},
+            {"register": [repr(r) for r in register], "sources": list(paths), "licences": licences},
         ),
         load=load,
         compute=compute,
+        metadata={META_PREVIOUS: json.dumps(before, sort_keys=True)},
     )
 
 

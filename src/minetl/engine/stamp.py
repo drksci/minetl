@@ -82,23 +82,25 @@ def stamp(
     """The producer's rows with the common columns appended, and the content hash of the rows.
 
     A common column the producer wrote itself (`origin` on a statement, `licence` on a site) is kept as written; the
-    row hash covers every column the producer returned and nothing the engine adds.
+    row hash covers every column the producer returned, under the producer's names, and nothing the engine adds.
     """
     n = table.num_rows
     hashes = row_hashes(table)
-    if len(output.id) == 1:
-        ids = table[output.id[0]].cast(pa.string())
+    ids: pa.Array | pa.ChunkedArray | None = None
+    if len(output.id) == 1:  # the facet's own identity is published once, as `id`, where the producer had it
+        own = output.id[0]
+        if table[own].null_count:
+            raise ValueError(f"{output.name}: {table[own].null_count} rows have no {own}")
+        table = table.rename_columns(["id" if c == own else c for c in table.schema.names])
     else:
         parts = [table[c].cast(pa.string()).to_pylist() for c in output.id]
         ids = pa.array(["|".join("" if v is None else v for v in row) for row in zip(*parts, strict=True)], pa.string())
-    if ids.null_count:
-        raise ValueError(f"{output.name}: {ids.null_count} rows have no id ({', '.join(output.id)})")
 
     def const(value: Any, kind: pa.DataType = pa.string()) -> pa.Array:
         return pa.array([value] * n, kind)
 
     stamped: dict[str, pa.Array | pa.ChunkedArray] = {
-        "id": ids,
+        **({"id": ids} if ids is not None else {}),
         "row_hash": pa.array(hashes, pa.string()),
         "source": const(source),
         "licence": const(licence),
@@ -116,8 +118,14 @@ def stamp(
     return table, content_hash(hashes)
 
 
-def unstamp(table: pa.Table, keep: tuple[str, ...] = ()) -> pa.Table:
-    """A facet's rows as their producer returned them, for a producer that reads its own earlier output. `keep`
-    names the common columns that producer writes itself."""
-    drop = [c for c in (*COMMON_COLUMNS, "unit_id") if c in table.schema.names and c not in keep]
-    return table.drop_columns(drop)
+def unstamp(table: pa.Table, output: Output, keep: tuple[str, ...] = ()) -> pa.Table:
+    """A facet's rows as their producer returned them, for a producer that reads a facet (or its own earlier
+    output). `keep` names the common columns that producer wrote itself."""
+    own = output.id[0] if len(output.id) == 1 else None
+    drop = [
+        c
+        for c in (*COMMON_COLUMNS, "unit_id")
+        if c in table.schema.names and c not in keep and not (c == "id" and own)
+    ]
+    table = table.drop_columns(drop)
+    return table.rename_columns([own if c == "id" and own else c for c in table.schema.names])
