@@ -36,7 +36,6 @@ A facet is the one unit of computation (D151, PLATFORM 3.4). Declare it; do not 
    yet the facet is `pending` and `ai/requests.jsonl` lists the questions; answer into `ai/responses.jsonl` in the Message
    Batches result shape and run again.
 
-<<<<<<< HEAD
 # Procedural first, models selectively
 
 The owner's principle (2026-12-22): "procedural versions, automated as much as possible, with selective AI/inference
@@ -188,13 +187,12 @@ change.
 Answering by stage across sites, not site by site, keeps one prompt in the reader's head and lets the cache of
 pictures work. `minetl dossier answer` validates every answer against the full schema (`services/claude.py::conform`,
 the function the AI port itself applies), trimming strings over their `maxLength`, which the API schema drops.
-=======
+
 ## Facets that decide from cited rules (no model)
 
-`access/site_land` (what covers a site: reserves, tenements, fossicking areas, linked heritage places), `access/site_access`
-(who must agree, from `rules/au_qld_fossicking.yaml`), `ground/site_ground` (ground type, methods, advice, from
-`rules/ground_advice.yaml`), `places/site_public_places` (five nearest OpenStreetMap towns and localities, published
-under ODbL) and `places/area_waypoints`
-(public places in and within 25 km of a study area). A rules file is a catalogue input: every rule has an id and the
-section it cites, a section that could not be verified is written without a number and a TODO.
->>>>>>> b9d7bc1 (minetl: access, ground and places facets for a fossicker's site page (rule:decide, gis:overlay, gis:within_areas), protected-area and fossicking-area sources)
+`access/site_land` (what covers a site: reserves, tenements, fossicking areas, linked heritage places),
+`access/site_access` (who must agree, from `rules/au_qld_fossicking.yaml`), `ground/site_ground` (ground type, methods,
+advice, from `rules/ground_advice.yaml`), `places/site_public_places` (five nearest OpenStreetMap towns and localities)
+and `places/area_waypoints` (named places in and within 25 km of a study area); the two `places` tables are published
+under ODbL. A rules file is a catalogue input: every rule has an id and the section it cites, and a section that could
+not be verified is written without a number and a TODO.
