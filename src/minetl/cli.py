@@ -72,6 +72,38 @@ def extract(
 
 
 @app.command()
+def probe(
+    country: Annotated[str | None, typer.Option(help="Ask one country's sources (iso2, e.g. au).")] = None,
+    everywhere: Annotated[bool, typer.Option("--all", help="Ask every country's sources.")] = False,
+    enrich: Annotated[bool, typer.Option(help="Include catalog/enrich/sources.")] = False,
+    timeout: Annotated[float, typer.Option(help="Seconds a request may stall.")] = 30.0,
+    retry_delay: Annotated[float, typer.Option(help="Seconds before the failed ones are asked once more.")] = 120.0,
+    out: Annotated[Path, typer.Option(help="Local root: the report goes under <out>/probe/.")] = Path(".minetl"),
+    catalog: Annotated[Path, typer.Option(help="The catalogue folder.")] = Path("catalog"),
+) -> None:
+    """Check which catalogued sources answer today (plain requests only). Reads; publishes nothing."""
+    import os
+
+    from minetl.jobs.probe import run_probe, summary
+
+    if (country is None) != everywhere:
+        raise typer.BadParameter("give --country or --all, one of the two")
+    results, report = run_probe(
+        catalog=catalog,
+        root=out,
+        country=country,
+        enrich=enrich,
+        timeout=timeout,
+        retry_delay=retry_delay,
+        runtime=os.environ.get("MINETL_RUNTIME"),
+        log=lambda line: typer.echo(line, err=True),
+    )
+    for line in summary(results):
+        typer.echo(line)
+    typer.echo(f"report: {report} (and .csv)")
+
+
+@app.command()
 def harmonise(
     out: Annotated[
         Path, typer.Option(help="Local root holding source/ and runs/; harmonised/, registry/, ids/ go under it.")

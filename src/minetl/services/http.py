@@ -77,6 +77,10 @@ def retry_after_seconds(value: str | None, now: float | None = None) -> float | 
     return max(0.0, when.timestamp() - (time.time() if now is None else now))
 
 
+def _lower(headers: Any) -> dict[str, str]:
+    return {k.lower(): v for k, v in cast("dict[str, str]", dict(headers)).items()}
+
+
 def _is_transient_exc(exc: BaseException) -> bool:
     if isinstance(exc, urllib.error.HTTPError):
         return exc.code in TRANSIENT_STATUS
@@ -131,7 +135,9 @@ class Client:
         browser: BrowserFetcher | None = None,
         pinned: ObjectStore | None = None,
         runtime: str | None = None,
+        on_response: Callable[[int, Mapping[str, str]], None] | None = None,
     ) -> None:
+        self._on_response = on_response  # told every answer's status and headers before its body is read
         self.config = config or FetchConfig()
         self.runtime = runtime  # the named runtime this process runs on (`MINETL_RUNTIME`), or None
         self._configured = config is not None
@@ -340,11 +346,13 @@ class Client:
                         urllib.request.Request(url, data=data[0] if data else None, headers=headers, method=method),
                         host,
                     ) as reply:
+                        if self._on_response is not None:
+                            self._on_response(reply.status, _lower(reply.headers))
                         body = reply.read() if max_bytes is None else reply.read(max_bytes + 1)
                         if max_bytes is not None and len(body) > max_bytes:
                             raise _TooLarge(f"body is over {max_bytes} bytes ({host})")
                         status = reply.status
-                        reply_headers = {k.lower(): v for k, v in cast("dict[str, str]", dict(reply.headers)).items()}
+                        reply_headers = _lower(reply.headers)
                     self._count(host, "requests")
                     self._count(host, "bytes", len(body))
                     return HttpResponse(status, reply_headers, body)

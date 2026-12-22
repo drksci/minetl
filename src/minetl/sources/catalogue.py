@@ -135,6 +135,20 @@ def load_entry(catalog_dir: Path, source_id: str) -> SourceEntry:
     raise ChangedShapeError(f"no catalogue entry for {source_id} in {catalog_dir / 'sources'}")
 
 
+def load_raw_entries(catalog_dir: Path, folder: str = "sources") -> dict[str, dict[str, Any]]:
+    """Every entry of `catalog/<folder>/*.yaml` as written (study areas expanded), by source id, unvalidated: for a
+    sweep over the catalogue, the planned entries of `enrich/sources` included."""
+    out: dict[str, dict[str, Any]] = {}
+    for path in sorted((catalog_dir / folder).glob("*.yaml")):
+        data = cast("object", yaml.safe_load(path.read_text()))
+        if not isinstance(data, dict):
+            continue
+        for source_id, raw in cast("dict[str, Any]", data).items():
+            if isinstance(raw, dict):
+                out[str(source_id)] = _with_envelopes(catalog_dir, cast("dict[str, Any]", raw))
+    return out
+
+
 def country_bbox(catalog_dir: Path, country: str) -> BBox | None:
     """The country's sanity box from `catalog/countries.yaml`; None when it has none."""
     data = cast("object", yaml.safe_load((catalog_dir / "countries.yaml").read_text()))
