@@ -343,3 +343,72 @@ def test_site_profile_collects_statements_per_site(tmp_path: Path) -> None:
     assert got["b"]["first_year"] == 1895 and got["b"]["last_year"] == 1911
     assert got["b"]["working_type_codes"] is None  # key 2 of namespace `other` is no record of b
     assert got["b"]["has_production"] is None  # an amount of zero is not production, and absence is unknown, not false
+
+
+def test_a_report_under_a_sites_tenement_links_where_it_names_the_site(tmp_path: Path) -> None:
+    """The shipped facet file's params, then on to the dossier candidates and the plan count."""
+    specs = load_facets(CATALOG / "minetl" / "facets")
+    params = specs["discovery/permit_report_links"].executors[0].params
+    sites = pa.Table.from_pydict({
+        "site_id": ["L", "N", "T1", "T2", "X"],
+        "name": ["LANCELOT TIN MINE", "NOWHERE REEF", "TWIN", "TWIN MINE", "THE TIN MINE"],
+    })  # fmt: skip
+    names = pa.Table.from_pydict({"site_id": ["N"], "attribute": ["name"], "values": [["NOWHERE", "ARBOUIN"]]})
+    tenements = pa.Table.from_pydict({
+        "site_id": ["L", "N", "T1", "T2", "X"],
+        "record_id": ["EPM107"] * 5,
+    })  # fmt: skip
+    urn = "urn:minetl:document:gsq/{}".format
+    ids = ["cr1", "cr2", "cr3"]
+    documents = pa.Table.from_pydict({
+        "urn": [urn(i) for i in ids],
+        "native_id": ids,
+        "title": ["EPM 107, ANNUAL REPORT", "EPM 107, ANNUAL REPORT", "LANCELOT AND TWIN MINES"],
+        "permits": [["EPM 107"], ["EPM 107"], ["EPM 999"]],  # cr3 names the site under a tenement elsewhere
+        "landing_url": [f"https://x/{i}" for i in ids],
+    })  # fmt: skip
+    files = pa.Table.from_pydict({
+        "urn": [urn(f"{i}/1") for i in ids],
+        "document_urn": [urn(i) for i in ids],
+        "file_id": ["1"] * 3,
+        "name": ["PLATE 19: LANCELOT TIN MINE PLAN OF WORKINGS", "GEOLOGICAL MAP, THE TIN DISTRICT", "PLAN"],
+        "format": ["pdf"] * 3,
+        "size_bytes": [1] * 3,
+    })  # fmt: skip
+    absent = pa.table({"site_id": pa.array([], pa.string())})  # what the runner gives for a missing optional table
+    inputs = {
+        "sites": sites, "all_sites": sites, "names": names, "tenements": tenements, "records": documents,
+        "files": files, "fetched": absent, "pages": absent,
+    }  # fmt: skip
+    got = run("rule", "link_by_permit_name", tmp_path, inputs, **params)
+    assert [(r["site_id"], r["record_id"], r["link_method"], r["link_level"], r["confidence"]) for r in got] == [
+        ("L", "cr1", "permit_name", "site", 0.75)
+    ], "cr2 names no site; cr3 is filed under no tenement of the sites"
+    assert got[0]["evidence"].startswith('permit=EPM 107; name=lancelot; in file name "PLATE 19')
+
+    fetched = pa.Table.from_pydict({"document_urn": [urn("cr2")], "sha256": ["ab"]})
+    pages = pa.Table.from_pydict(
+        {"sha256": ["ab"], "page": [3], "text": ["the Arbouin adit and the Twin shaft, Lancelot-south"]}
+    )
+    paged = run("rule", "link_by_permit_name", tmp_path, {**inputs, "fetched": fetched, "pages": pages}, **params)
+    levels = {(r["site_id"], r["link_level"]) for r in paged if r["record_id"] == "cr2"}
+    assert levels == {("L", "site"), ("N", "site"), ("T1", "group"), ("T2", "group")}
+
+    load_builtin()
+    links = lookup("rule", "link_by_permit_name").fn(ctx(tmp_path, **params), inputs)
+    none = links.slice(0, 0)
+    candidates = specs["dossier/document_candidates"].executors[0].params
+    documents = documents.append_column("notes", pa.nulls(3, pa.string())).append_column(
+        "is_open", pa.array([True] * 3)
+    )
+    rows = run(
+        "rule", "document_candidates", tmp_path,
+        {"sites": sites.slice(0, 1), "company_reports": none, "biblio": none, "permit_reports": links,
+         "documents": documents.filter(pa.array([True, True, False])), "files": files,
+         "overrides": pa.table({c: pa.array([], pa.string()) for c in ("site_id", "kind", "ref", "value", "reason")})},
+        **candidates,
+    )  # fmt: skip
+    assert [(r["document_id"], r["link_method"], r["n_files"]) for r in rows] == [(urn("cr1"), "permit_name", 1)]
+    plan_params = specs["dossier/plan_files"].executors[0].params
+    counted = run("rule", "plan_files", tmp_path, {"candidates": pa.Table.from_pylist(rows)}, **plan_params)
+    assert [(r["site_id"], r["n_plan_files"]) for r in counted] == [("L", 1)]

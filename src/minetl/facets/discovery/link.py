@@ -1,4 +1,4 @@
-"""Link records to sites: two generic executors, configured entirely from the facet file (D160).
+"""Link records to sites: generic executors, configured entirely from the facet file (D160).
 
 `rule:link_by_name`: a record about a site names it. A site name is reduced to its stem (the identifying words, see
 `catalog/minetl/lexicon/name_stopwords.yaml`); a record matches when every stem word is in its name text. Then:
@@ -12,9 +12,14 @@
 `rule:link_by_key`: the publisher's own cross-reference (a column of the record holds the site's number): `key`, level
 site, confidence 1.
 
-Inputs: `sites` (site_id, name, lon, lat, site_key), `all_sites` (the same table unscoped: rarity is counted over the
-whole registry, so a scoped run judges a name as the full run does), the records table, and optionally `areas`
-(site_id plus area name columns from a `gis` facet). Output: the rows of `_schemas/links.yaml`.
+`rule:link_by_permit_name`: a record filed under a tenement (its `permit_column`) that a tenement link puts over the
+site, and whose title, file names or fetched page text (optional) name the site as a whole phrase (`permit_name`).
+Level site when no other site of those tenements shares the name, else group.
+
+Inputs of the name and key linkers: `sites` (site_id, name, lon, lat, site_key), `all_sites` (the same table
+unscoped: rarity is counted over the whole registry, so a scoped run judges a name as the full run does), the records
+table, and optionally `areas` (site_id plus area name columns from a `gis` facet). Output: the rows of
+`_schemas/links.yaml`.
 """
 
 from __future__ import annotations
@@ -178,5 +183,123 @@ def link_by_key(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                 url=fill_template(cast("str | None", p.get("url")), row),
                 link_method=LinkMethod.KEY.value, link_level=LinkLevel.SITE.value, confidence=1.0,
                 evidence=f"{p['key_column']}={k}", distance_km=None,
+            )  # fmt: skip
+    return out.table()
+
+
+_PERMIT_BINDINGS = ("tenements", "records", "files", "names", "fetched", "pages")
+
+
+def _uses_permit(p: Mapping[str, Any]) -> list[str]:
+    return ["sites", "all_sites", *(str(p[k]) for k in _PERMIT_BINDINGS if k in p)]
+
+
+def _permit(value: object) -> str:
+    """`EPM 107`, `epm-107` and a tenement's `EPM107` are one permit."""
+    return normalise(value).replace(" ", "").upper()
+
+
+def _phrases(
+    sites: list[dict[str, Any]], aliases: list[dict[str, Any]], stop: frozenset[str], min_chars: int
+) -> dict[str, list[str]]:
+    """Per site, the identifying words of its name and of the other names sources give it; generic names give none."""
+    names = [(str(r["site_id"]), r.get("name")) for r in sites]
+    names += [
+        (str(r["site_id"]), v)
+        for r in aliases
+        if r.get("attribute") == "name"
+        for v in cast("list[object]", r.get("values") or [])
+    ]
+    out: dict[str, list[str]] = {}
+    for sid, name in names:
+        phrase = " ".join(stem(name, stop, min_chars=min_chars))
+        if phrase and phrase not in out.setdefault(sid, []):
+            out[sid].append(phrase)
+    return out
+
+
+def _page_texts(inputs: Mapping[str, pa.Table], p: Mapping[str, Any]) -> dict[str, list[tuple[str, str]]]:
+    """Per document urn, the text of its fetched pages; empty while either optional table is absent."""
+    fetched = inputs.get(str(p.get("fetched")))
+    pages = inputs.get(str(p.get("pages")))
+    if fetched is None or pages is None or "sha256" not in fetched.column_names or "text" not in pages.column_names:
+        return {}
+    documents: dict[str, set[str]] = defaultdict(set)
+    for r in _rows(fetched):
+        documents[str(r["sha256"])].add(str(r["document_urn"]))
+    out: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    for r in sorted(_rows(pages), key=lambda r: (str(r["sha256"]), int(r["page"]))):
+        for urn in documents.get(str(r["sha256"]), ()):
+            out[urn].append((f"text of page {r['page']}", str(r["text"] or "")))
+    return out
+
+
+@executor("rule", "link_by_permit_name", uses=_uses_permit)
+def link_by_permit_name(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
+    p = ctx.params
+    stop = load_stopwords(ctx.catalog_dir, str(p.get("stopwords", "name_stopwords.yaml")))
+    aliases = _rows(inputs[str(p["names"])]) if "names" in p else []
+    phrases = _phrases(_rows(inputs["all_sites"]), aliases, stop, int(p.get("min_stem_chars", 4)))
+    sharers: dict[str, set[str]] = defaultdict(set)
+    for sid, own in phrases.items():
+        for phrase in own:
+            sharers[phrase].add(sid)
+
+    in_scope = {str(r["site_id"]) for r in _rows(inputs["sites"])}
+    covered: dict[str, set[str]] = defaultdict(set)  # permit -> the sites it covers
+    for link in _rows(inputs[str(p["tenements"])]):
+        if str(link["site_id"]) in in_scope:
+            covered[_permit(link["record_id"])].add(str(link["site_id"]))
+
+    held: list[tuple[dict[str, Any], list[str]]] = []  # records filed under a permit that covers a site
+    for row in _rows(inputs[str(p["records"])]):
+        filed = cast("list[object]", row.get(str(p["permit_column"])) or [])
+        permits = [str(v) for v in filed if _permit(v) in covered]
+        if permits:
+            held.append((row, permits))
+    wanted = {str(row["urn"]) for row, _ in held}
+    files: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for f in _rows(inputs[str(p["files"])]):
+        if str(f["document_urn"]) in wanted:
+            files[str(f["document_urn"])].append(f)
+    pages = _page_texts(inputs, p)
+
+    out = LinkRows()
+    confidence = float(p.get("confidence", 0.75))
+    for row, permits in held:
+        urn = str(row["urn"])
+        texts = [("title", str(row.get("title") or ""))]
+        texts += [("file name", str(f["name"])) for f in sorted(files[urn], key=lambda f: str(f["file_id"]))]
+        texts += pages.get(urn, [])
+        normed = [(where, raw, normalise(raw)) for where, raw in texts]
+        on_permits = {sid for v in permits for sid in covered[_permit(v)]}
+        for sid in sorted(on_permits):
+            hit = next(
+                (
+                    (phrase, where, raw)
+                    for phrase in phrases.get(sid, [])
+                    for where, raw, text in normed
+                    if has_phrase(text, phrase)
+                ),
+                None,
+            )
+            if hit is None:
+                continue
+            phrase, where, raw = hit
+            # unique in the tenement's sites; a sharer outside the run's scope has unknown tenure, so it counts
+            shared = any(o in on_permits or o not in in_scope for o in sharers[phrase] - {sid})
+            level = LinkLevel.GROUP if shared else LinkLevel.SITE
+            permit = next(v for v in permits if sid in covered[_permit(v)])
+            quoted = "" if where.startswith("text of page") else f' "{raw[:80]}"'
+            out.add(
+                site_id=sid, source_id=str(p["source_id"]), record_kind=str(p["record_kind"]),
+                record_id=str(row[str(p["record_id"])]),
+                title=fill_template(cast("str | None", p.get("title")), row),
+                url=fill_template(cast("str | None", p.get("url")), row),
+                link_method=LinkMethod.PERMIT_NAME.value,
+                link_level=clamp(LinkMethod.PERMIT_NAME, level).value,
+                confidence=confidence,
+                evidence=f"permit={permit}; name={phrase}; in {where}{quoted}",
+                distance_km=None,
             )  # fmt: skip
     return out.table()

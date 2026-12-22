@@ -26,6 +26,7 @@ class LinkMethod(StrEnum):
     KEY = "key"  # the publisher's own cross-reference (the MINOCC database's Biblio and Company reports)
     TITLE_PHRASE = "title_phrase"
     PERMIT = "permit"
+    PERMIT_NAME = "permit_name"  # filed under a tenement that covers the site, and it names the site
     NAME_AREA = "name_area"
     NAME_POSITION = "name_position"  # the same name, and the record lies close to the site
     POSITION = "position"  # a point or polygon contains or lies near the site
@@ -39,6 +40,7 @@ MAX_LEVEL: dict[LinkMethod, LinkLevel] = {
     LinkMethod.KEY: LinkLevel.SITE,
     LinkMethod.TITLE_PHRASE: LinkLevel.FIELD,  # sampled on the exemplars: 1 of 80 name links was about the site
     LinkMethod.PERMIT: LinkLevel.FIELD,
+    LinkMethod.PERMIT_NAME: LinkLevel.SITE,  # two independent ties: the tenure and the name
     LinkMethod.NAME_AREA: LinkLevel.FIELD,
     LinkMethod.NAME_POSITION: LinkLevel.SITE,
     LinkMethod.POSITION: LinkLevel.SITE,

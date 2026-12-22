@@ -85,6 +85,8 @@ above `terrain.min_m` in red and green, north-up), and counts.
   withholds the AI port unless the run is an on-demand request (`params.on_demand`, the deep dossier of the top list).
   Model elements reach a scene only through the enhancements table.
 
+**Permit and name links** (`discovery/permit_report_links`, `link_method: permit_name`): a GSQ report filed under a current tenement that covers a site, whose title, file names or fetched page text name the site, is linked to it (confidence 0.75; `group` when another site on the tenement shares the name) and becomes a dossier candidate.
+
 ## The on-demand site dossier
 
 One template for every site (`catalog/minetl/dossier.yaml`), run by the request `dossier.build` over the facets of

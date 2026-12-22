@@ -7,7 +7,7 @@ columns:
   record_id: string        # the publisher's own id of the record
   title: string
   url: string
-  link_method: string      # key | title_phrase | permit | name_area | name_position | position | footprint
+  link_method: string      # key | title_phrase | permit | permit_name | name_area | name_position | position | footprint
   link_level: string       # site | group | field | region
   confidence: float
   evidence: string         # one line: what matched

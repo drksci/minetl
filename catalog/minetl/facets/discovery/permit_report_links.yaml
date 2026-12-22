@@ -1,0 +1,35 @@
+# A report is often filed under a tenement, not a mine. It links to a site when a current tenement it is filed under
+# covers the site (discovery/tenement_links) and its title, a file name or a fetched page names the site. Fetched page
+# text is read where a dossier run has left it; without it the rule reads the catalogue's names only.
+id: permit_report_links
+group: discovery
+version: "1"
+title: Geological survey reports filed under a site's tenement that name the site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: all_sites, table: registry/sites}
+  - {name: names, table: registry/conflicts, optional: true}   # the other names sources give a site
+  - {name: tenements, facet: discovery/tenement_links}
+  - {name: records, source: au_qld_gsq_reports, part: documents}
+  - {name: files, source: au_qld_gsq_reports, part: document_files}
+  - {name: fetched, table: blobs/derived/dossier/fetched_files, optional: true}
+  - {name: pages, table: derived/dossier/page_text/page_text, optional: true}
+depends_on: [discovery/tenement_links]
+executors:
+  - kind: rule
+    name: link_by_permit_name
+    params:
+      tenements: tenements
+      records: records
+      files: files
+      names: names
+      fetched: fetched
+      pages: pages
+      source_id: au_qld_gsq_reports
+      record_kind: report
+      record_id: native_id
+      permit_column: permits
+      title: "{title}"
+      url: "{landing_url}"
+      confidence: 0.75   # below a publisher's key (1.0), above a name with an area (0.6)
+outputs: {table: links, key: [site_id, record_id], columns_from: links}

@@ -1,4 +1,4 @@
-# The procedural half of document triage, for any site (no model): every document the site's key links point at,
+# The procedural half of document triage, for any site (no model): every document the site's key and permit-and-name links point at,
 # joined to the document catalogues with its file list, dates and notes. A reference with no catalogue record stays,
 # marked `in_catalogue: false`. A reviewer's include and exclude (dossier/site_overrides) are applied and marked
 # (`override`, `override_reason`): an excluded document stays listed, with the reason, and the triage leaves it out.
@@ -10,15 +10,16 @@ inputs:
   - {name: sites, table: registry/sites}
   - {name: company_reports, facet: discovery/company_report_links}
   - {name: biblio, facet: discovery/biblio_links}
+  - {name: permit_reports, facet: discovery/permit_report_links}
   - {name: documents, source: au_qld_gsq_reports, part: documents}
   - {name: files, source: au_qld_gsq_reports, part: document_files}
   - {name: overrides, facet: dossier/site_overrides}
-depends_on: [discovery/company_report_links, discovery/biblio_links, dossier/site_overrides]
+depends_on: [discovery/company_report_links, discovery/biblio_links, discovery/permit_report_links, dossier/site_overrides]
 executors:
   - kind: rule
     name: document_candidates
     params:
-      links: [company_reports, biblio]
+      links: [company_reports, biblio, permit_reports]
       documents: documents
       files: files
       overrides: overrides
