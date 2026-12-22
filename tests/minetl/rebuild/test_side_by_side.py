@@ -59,7 +59,7 @@ def test_the_new_path_gives_the_rows_of_the_frozen_edition(tmp_path: Path) -> No
         if chosen == every:
             for facet, file, key in (
                 ("site", "registry/sites.parquet", ["site_id"]),
-                ("site_member", "registry/site_members.parquet", ["member_uid"]),
+                ("site_member", "registry/site_members.parquet", ["member_uid", "source_id"]),
                 ("site_conflict", "registry/conflicts.parquet", ["site_id", "attribute"]),
                 ("site_alias", "ids/aliases.parquet", ["alias_id"]),
             ):

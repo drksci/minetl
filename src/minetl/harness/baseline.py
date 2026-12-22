@@ -95,7 +95,7 @@ async def seed_previous(store: Files, sites: Path, aliases: Path) -> None:
 def differences(new: pa.Table, old: pa.Table, output: Output, *, key: Sequence[str]) -> list[str]:
     """How a new facet differs from the old table once the engine's columns are set aside and `id` is read under
     the old name of the facet's identity: nothing when they hold the same rows. Rows are matched by `key`, so row
-    order is not compared."""
+    order is not compared. A `key` that repeats is itself a difference."""
     keep = tuple(c for c in COMMON_COLUMNS if c in old.schema.names)
     new = unstamp(new, output, keep=keep).replace_schema_metadata(None)
     old = old.replace_schema_metadata(None)
@@ -106,6 +106,10 @@ def differences(new: pa.Table, old: pa.Table, output: Output, *, key: Sequence[s
         return [f"columns differ: missing {gone}, extra {added}" if gone or added else "column order differs"]
     if new.num_rows != old.num_rows:
         out.append(f"row count {new.num_rows} != {old.num_rows}")
+    for name, table in (("new", new), ("old", old)):
+        repeats = table.num_rows - table.group_by(list(key)).aggregate([]).num_rows
+        if repeats:
+            out.append(f"{repeats} {name} rows repeat the key {list(key)}: rows are not matched one to one")
     order = [(k, "ascending") for k in key]
     new, old = new.cast(old.schema).sort_by(order), old.sort_by(order)
     if new.num_rows == old.num_rows:

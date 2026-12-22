@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 from fakes import FakeArcgis
@@ -14,10 +15,12 @@ from fakes import FakeArcgis
 from minetl.connectors import registry
 from minetl.connectors.ports import ConnectorContext
 from minetl.contracts import BASE_COLUMNS, COMMON_COLUMNS, facet_path, table_path
+from minetl.engine.stamp import stamp
 from minetl.harness.baseline import differences
 from minetl.landing.connector import adapter_of
 from minetl.landing.land import land
 from minetl.landing.raw import StoreRaw
+from minetl.producers.site import SITE
 from minetl.producers.statement import STATEMENT, mapping_tables
 from minetl.runner.catalogue import Catalogue
 from minetl.runner.run import run
@@ -96,3 +99,14 @@ def test_a_changed_page_reruns_only_what_depends_on_it(tmp_path: Path) -> None:
     changed.features = changed.features[:-1]
     _, second = _run(tmp_path, changed)
     assert second.error is None and [s.counts.total_calls for s in second.stages] == [1, 1, 1]
+
+
+def test_a_member_is_identified_by_its_subject_and_the_source_that_lists_it() -> None:
+    members = pa.table({"member_uid": ["a:1", "a:1", "a:2"], "source_id": ["s", "t", None]})
+    output = SITE.output("site_member")
+    stamped, _ = stamp(
+        members, output, producer="site", producer_version=1, input_hash="0" * 64, source=None, licence=None
+    )
+    assert stamped["id"].to_pylist() == ["a:1|s", "a:1|t", "a:2|"]
+    assert differences(stamped, members, output, key=["member_uid", "source_id"]) == []
+    assert "repeat the key" in differences(stamped, members, output, key=["member_uid"])[0]
