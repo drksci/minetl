@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 from collections.abc import Sequence
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 import fsspec
 
@@ -37,7 +37,7 @@ class FsFiles:
     """`Files` over any fsspec filesystem."""
 
     def __init__(self, url: str) -> None:
-        fs, root = fsspec.core.url_to_fs(url)
+        fs, root = cast("tuple[Any, str]", fsspec.core.url_to_fs(url))
         self._fs: Any = fs
         self._root = str(root).rstrip("/")
         self._local = url.startswith("file://") or "://" not in url

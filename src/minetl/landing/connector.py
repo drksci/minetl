@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from collections.abc import AsyncIterator, Callable, Iterable, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -77,7 +77,7 @@ class ConnectorAdapter:
         p = await asyncio.to_thread(lambda: self._connector().probe())
         return Watermark(p.fingerprint, p.strong, p.modified_at.isoformat() if p.modified_at else None)
 
-    async def units(self) -> AsyncIterator[FetchUnit]:
+    async def units(self) -> AsyncGenerator[FetchUnit, None]:
         loop = asyncio.get_running_loop()
         queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=self._limits.buffer_units)
         stop = threading.Event()

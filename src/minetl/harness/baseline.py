@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Literal
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -110,7 +111,7 @@ def differences(new: pa.Table, old: pa.Table, output: Output, *, key: Sequence[s
         repeats = table.num_rows - table.group_by(list(key)).aggregate([]).num_rows
         if repeats:
             out.append(f"{repeats} {name} rows repeat the key {list(key)}: rows are not matched one to one")
-    order = [(k, "ascending") for k in key]
+    order: list[tuple[str, Literal["ascending", "descending"]]] = [(k, "ascending") for k in key]
     new, old = new.cast(old.schema).sort_by(order), old.sort_by(order)
     if new.num_rows == old.num_rows:
         out += [f"column {c} differs" for c in old.schema.names if not new[c].equals(old[c])]

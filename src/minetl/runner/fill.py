@@ -15,7 +15,7 @@ import json
 import resource
 import shutil
 import time
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
@@ -66,7 +66,7 @@ def _record(work: Path, row: RunRow) -> None:
 
 
 @contextmanager
-def _only_run(work: Path) -> Iterator[bool]:
+def _only_run(work: Path) -> Generator[bool]:
     """Whether this process got the work folder. The system drops the lock when its holder ends, however it ends."""
     work.mkdir(parents=True, exist_ok=True)
     with (work / LOCK).open("a") as lock:

@@ -6,7 +6,7 @@ data: a source's memory is its latest snapshot, and `land` can always be run aga
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Iterable, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Iterable, Mapping
 from dataclasses import asdict, dataclass, field
 from typing import Any, Protocol
 
@@ -101,7 +101,7 @@ class Adapter(Protocol):
 
     async def probe(self) -> Watermark: ...
 
-    def units(self) -> AsyncIterator[FetchUnit]: ...
+    def units(self) -> AsyncGenerator[FetchUnit, None]: ...
 
     def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]: ...
 
