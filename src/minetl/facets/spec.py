@@ -91,6 +91,10 @@ class Outputs(BaseModel):
     # for every scope, rows kept from run to run at this facet version, and the executor given the rows so far
     # (`RunContext.prior`) so it computes only the keys not yet there
     accumulate: bool = False
+    # an incremental table (D79 caching of a costly per-key function of many inputs): the executor is given this
+    # facet's rows so far at its version for the same scope (`RunContext.prior`), returns every row, and reuses a row
+    # whose inputs, by a hash it keeps in the row, are unchanged. Rows it does not return are dropped.
+    incremental: bool = False
 
     @model_validator(mode="after")
     def _columns(self) -> Outputs:
@@ -100,6 +104,8 @@ class Outputs(BaseModel):
         missing = [k for k in self.key if k not in self.columns]
         if missing:
             raise ValueError(f"key columns {missing} are not output columns")
+        if self.accumulate and self.incremental:
+            raise ValueError("a table either accumulates or is incremental, not both")
         clash = set(self.columns) & set(STAMP_COLUMNS)
         if clash:
             raise ValueError(f"{sorted(clash)} are stamped by the runner and cannot be declared")

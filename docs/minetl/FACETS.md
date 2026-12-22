@@ -19,7 +19,10 @@ A facet is the one unit of computation (D151, PLATFORM 3.4). Declare it; do not 
    SHA-256: one file for every scope (no `derived/scopes/...` copy); the executor gets the rows so far at this facet
    version as `ctx.prior` and returns rows only for keys not yet there; the runner keeps the old rows and puts the new
    ones after them (a new row wins for its key). Rows of an earlier version are dropped, so a change to what a row
-   means is a version bump.
+   means is a version bump. `incremental: true` is the cache of a costly row of many inputs (D79), such as a site's
+   3D scene: the executor gets the rows so far at this version for the same scope as `ctx.prior`, returns every row,
+   and copies a row whose inputs are unchanged by a hash it keeps in the row (`terrain/site_scene`'s `input_hash`).
+   Rows it does not return are gone, so a site removed from the registry loses its row.
 5. **Validation** (load time): executors registered and in order; every binding used by an executor, every `uses` bound;
    dependencies known and acyclic; key columns declared.
 6. **Running.** `minetl facets --facet geo/site_geography [--sites-file ids.txt]` or, from code,

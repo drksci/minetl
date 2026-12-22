@@ -243,8 +243,8 @@ def _merge(spec: FacetSpec, parts: list[tuple[str, pa.Table]], iid: str) -> tupl
 
 
 def _prior(spec: FacetSpec, path: Path) -> pa.Table | None:
-    """An accumulating facet's rows so far at its version (none for any other facet)."""
-    if not spec.outputs.accumulate:
+    """An accumulating or incremental facet's rows so far at its version (none for any other facet)."""
+    if not (spec.outputs.accumulate or spec.outputs.incremental):
         return None
     schema = spec.outputs.arrow_schema()
     if not path.exists():
@@ -289,7 +289,7 @@ def execute(
         )
         parts.append((f"{ref.kind}:{ref.name}", ex.fn(ctx, {n: tables[n] for n in ex.uses(ref.params)})))
     table, by_executor = _merge(spec, parts, iid)
-    if prior is not None:
+    if prior is not None and spec.outputs.accumulate:
         table = _accumulated(spec, table, prior)
     meta = {"minetl.facet": spec.facet_id, "minetl.facet_version": spec.version, "minetl.scope": scope.scope_id}
     return table, by_executor, parquet_bytes(table, meta)
