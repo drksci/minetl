@@ -1,6 +1,6 @@
 id: print_tuning
 version: "1"
-max_tokens: 4000
+max_tokens: 16000
 preamble: |+
   input.json follows: `item` holds the sheet facts, and `item.styles` the styles.
 
@@ -49,38 +49,10 @@ system: |
   One JSON object: {"reasoning_summary": "...", "title": {"title": "...", "plan_lines": ["...", "..."], "date": "..."},
   "variants": {"<variant id>": {"colours": {"paper": "#RRGGBB", "line": "#RRGGBB", "line2": "#RRGGBB", "accent": "#RRGGBB"},
   "note": "..."}, ...}}
-# the variants are the style variants of catalog/minetl/prints/recipe.yaml (a test holds them equal)
-schema:
+schema:  # the top-level shape only: the renderer takes what it can use of each part and falls back for the rest
   type: object
-  additionalProperties: false
   required: [title, variants]
   properties:
-    title:
-      type: object
-      additionalProperties: false
-      required: [title, plan_lines, date]
-      properties:
-        title: {type: string, maxLength: 80}
-        plan_lines: {type: array, maxItems: 2, items: {type: string, maxLength: 46}}
-        date: {type: string, maxLength: 40}
-    variants:
-      type: object
-      additionalProperties: false
-      required: [swiss-international, bauhaus-weimar, constructivism-russian, art-deco-jazz-age, london-underground-beck-1933, memphis-sottsass-1981]
-      properties:
-        swiss-international: &variant
-          type: object
-          additionalProperties: false
-          required: [colours, note]
-          properties:
-            colours:
-              type: object
-              additionalProperties: false
-              required: [paper, line, line2, accent]
-              properties: {paper: {type: string, maxLength: 7}, line: {type: string, maxLength: 7}, line2: {type: string, maxLength: 7}, accent: {type: string, maxLength: 7}}
-            note: {type: string, maxLength: 240}
-        bauhaus-weimar: *variant
-        constructivism-russian: *variant
-        art-deco-jazz-age: *variant
-        london-underground-beck-1933: *variant
-        memphis-sottsass-1981: *variant
+    title: {type: object}
+    labels: {}
+    variants: {type: object}

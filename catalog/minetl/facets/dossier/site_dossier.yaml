@@ -17,11 +17,11 @@ inputs:
   - {name: workings, facet: dossier/workings_synthesis}
   - {name: history, facet: dossier/history}
   - {name: openings_read, facet: dossier/recorded_openings}
-  - {name: prints, facet: dossier/plan_prints}   # posters (docs/minetl/PRINTS.md); no rows, no section
+  - {name: prints, table: blobs/derived/dossier/prints, optional: true}   # posters (stage prints_render); no rows, no section
   - {name: tenure, source: au_qld_minocc_db, part: tenure}
   - {name: overrides, facet: dossier/site_overrides}
   - {name: registry, table: registry/sites}   # the whole registry: the group members' records (facets/dossier/members.py)
-depends_on: [dossier/document_candidates, dossier/document_triage, dossier/document_digest, dossier/plan_digitise, dossier/surface_reading, dossier/workings_synthesis, dossier/history, dossier/recorded_openings, dossier/plan_prints, dossier/site_overrides]
+depends_on: [dossier/document_candidates, dossier/document_triage, dossier/document_digest, dossier/plan_digitise, dossier/surface_reading, dossier/workings_synthesis, dossier/history, dossier/recorded_openings, dossier/site_overrides]
 executors:
   - kind: rule
     name: site_dossier

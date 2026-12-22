@@ -47,6 +47,9 @@ class Composed:
     canvas: tuple[int, int]
     palette: dict[str, str]  # paper, line, line2, accent, text
     tuned: bool  # any value of a tuning answer was used
+    title: str
+    plan: str
+    date: str | None
 
 
 def luminance(colour: str) -> float:
@@ -180,7 +183,8 @@ def compose(
     title = str(lettered.get("title") or sheet.title)
     lines = [str(x) for x in cast("list[Any]", lettered.get("plan_lines") or [])] or two_lines(sheet.plan)
     plan1, plan2 = [*lines, "", ""][:2]
-    dateline = " · ".join(x for x in (str(lettered.get("date") or sheet.date or ""), sheet.scale or "") if x)
+    date = str(lettered.get("date") or sheet.date or "")
+    dateline = " · ".join(x for x in (date, sheet.scale or "") if x)
     tuned = tuned or any(lettered.get(k) for k in ("title", "plan_lines", "date"))
 
     names: dict[str, Any] = {
@@ -219,4 +223,5 @@ def compose(
         f'fill="{colours["paper"]}"/>{fragments}</g></svg>'
     )
     kept = {r: colours[r] for r in ("paper", "line", "line2", "accent", "text")}
-    return Composed(svg, orientation, canvas, kept, bool(tuned))
+    plan_words = " ".join(x for x in lines if x) if lettered.get("plan_lines") else sheet.plan
+    return Composed(svg, orientation, canvas, kept, bool(tuned), title, plan_words, date or None)

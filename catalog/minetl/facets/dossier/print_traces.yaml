@@ -14,7 +14,7 @@ executors:
     params: {sheets: sites, potrace: potrace}
 outputs:
   table: dossier_print_traces
-  key: [source_sha256, page]
+  key: [source_sha256, page, crop]
   accumulate: true
-  columns: {source_sha256: string, page: int, vectoriser_version: string, vector_sha256: string, vector_svg: binary, drawing_svg: binary, preview_png: binary, width: int, height: int, note: string}
+  columns: {source_sha256: string, page: int, crop: string, vectoriser_version: string, vector_sha256: string, vector_svg: binary, drawing_svg: binary, preview_png: binary, width: int, height: int, note: string}
 budget: {level: null}

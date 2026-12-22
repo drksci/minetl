@@ -30,7 +30,8 @@ import json
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, cast
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
 
 import pyarrow as pa
 import yaml
@@ -46,10 +47,25 @@ from minetl.requests.handlers.facet_run import FacetRunner
 from minetl.requests.model import RequestSpec
 from minetl.requests.ports import Context, Estimate, HandlerResult
 
+if TYPE_CHECKING:
+    from minetl.facets.dossier.print_compose import Composed
+    from minetl.facets.dossier.print_render import Pictures
+
 KIND = "dossier.build"
 FETCH_INDEX = "dossier/fetched_files.parquet"
 FIGURE_INDEX = "dossier/figures.parquet"
 FIGURE_PRODUCT = "dossier-figures"
+PRINTS_INDEX = "dossier/prints.parquet"  # the `dossier_prints` rows of every site rendered so far
+PRINTS_MEMO = "dossier/print_renders/{key}.json"  # one rendered poster by everything it is made from
+PRINTS_PRODUCT = "dossier-prints"
+PRINTS_SCHEMA = pa.schema(
+    [(c, pa.string()) for c in ("site_id", "sheet_id", "file_urn", "source_sha256", "vector_sha256", "variant",
+                                "label", "variant_kind", "svg_sha256", "print_sha256", "preview_sha256", "title",
+                                "plan", "date", "credit", "licence", "style_version", "renderer_version",
+                                "tuning_basis", "print_size", "orientation", "palette")]
+    + [(c, pa.int64()) for c in ("order", "print_w", "print_h", "preview_w", "preview_h", "print_dpi", "heat")]
+    + [(c, pa.float64()) for c in ("poster_score", "prescore")]
+)  # fmt: skip
 INDEX_EVERY = 10  # files fetched between writes of the fetch index: what an interrupted stage keeps
 FIGURE_SCHEMA = pa.schema(
     [
@@ -168,6 +184,7 @@ class DossierBuildHandler:
         licence_of: Callable[[str], tuple[str | None, str | None]] | None = None,
         title_of: Callable[[str], str | None] | None = None,
         write_root: Callable[[str, bytes], None] | None = None,
+        catalog_dir: Path | None = None,
         version: str = "1",
     ) -> None:
         self._runner = runner
@@ -189,6 +206,7 @@ class DossierBuildHandler:
         self._licence_of: Callable[[str], tuple[str | None, str | None]] = licence_of or no_licence
         self._title_of: Callable[[str], str | None] = title_of or (lambda _: None)
         self._write_root = write_root
+        self._catalog_dir = catalog_dir
         self.version = version
 
     def _stages(self, spec: RequestSpec) -> list[Mapping[str, Any]]:
@@ -229,8 +247,11 @@ class DossierBuildHandler:
             if stage.get("figures"):
                 results += self._figures(spec, ctx, cast("Mapping[str, Any]", stage["figures"]))
                 continue
+            if stage.get("prints"):
+                results += self._prints(spec, ctx, cast("Mapping[str, Any]", stage["prints"]))
+                continue
             if stage.get("results"):
-                self._results(spec, cast("Mapping[str, Any]", stage["results"]))
+                self._results(spec, ctx, cast("Mapping[str, Any]", stage["results"]))
                 continue
             if stage.get("private"):
                 self._private(spec, ctx, cast("Mapping[str, Any]", stage["private"]))
@@ -258,13 +279,18 @@ class DossierBuildHandler:
             sites -= set(held_sites(self._read(str(how["hold"]), spec.targets)))
         return sites
 
-    def _results(self, spec: RequestSpec, how: Mapping[str, Any]) -> None:
+    def _results(self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any]) -> None:
         """A facet's rows for these sites, as published request results: written at the table's root path `how.table`
         (these sites' rows replaced, the runner's stamps kept) for `minetl results-push`, which the next edition's Job
-        reads (publish.yaml `results`). A site the gates hold (`how.hold`) is not written."""
+        reads (publish.yaml `results`). A site the gates hold (`how.hold`) is not written. The rows are a facet's
+        (`how.from`) or a stage's index in the derived bucket (`how.index`)."""
         if self._write_root is None:
             raise HeldError("dossier.build: nothing writes request results here", reason="not_wired")
-        table = self._read(str(how["from"]), spec.targets)
+        if how.get("index"):
+            data = ctx.objects[DERIVED].get(str(how["index"]))
+            table = None if data is None else read_parquet_bytes(data)
+        else:
+            table = self._read(str(how["from"]), spec.targets)
         sites = self._publishable(spec, how)
         rows = [r for r in (table.to_pylist() if table is not None else []) if str(r["site_id"]) in sites]
         old = self._read_root(str(how["table"]))
@@ -420,6 +446,111 @@ class DossierBuildHandler:
         keep.update({(r["site_id"], r["file_urn"]): r for r in rows})
         ordered = [keep[k] for k in sorted(keep)]
         return pa.Table.from_pylist(ordered, schema=FETCH_SCHEMA)
+
+    # -- prints -------------------------------------------------------------------------------------------------------
+
+    def _prints(self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any]) -> list[Result]:
+        """Every variant of every poster sheet of these sites rendered (facets/dossier/print_render.py) and stored as
+        public artifacts, one `dossier_prints` row each. A sheet with no tuning answer renders from the styles'
+        defaults. A poster is rendered once for what it is made from. A sheet whose source may not be redistributed,
+        or that cannot be drawn, gets no row."""
+        from minetl.facets.dossier import print_render
+        from minetl.facets.dossier.print_compose import Sheet
+        from minetl.facets.dossier.print_recipe import read_recipe
+
+        if self._catalog_dir is None:
+            raise HeldError("dossier.build: no catalogue to read the prints recipe from", reason="not_wired")
+        recipe = read_recipe(self._catalog_dir)
+        assets = print_render.Assets.load(self._catalog_dir)
+        sites = {from_urn(t).machine_id for t in spec.targets}
+
+        def read(key: str) -> list[dict[str, Any]]:
+            table = self._read(str(how[key]), spec.targets)
+            return [] if table is None else table.to_pylist()
+
+        candidates = {(r["site_id"], r["sheet_id"]): r for r in read("candidates") if r["eligible"]}
+        traces = {r["vector_sha256"]: r for r in read("traces") if r["vector_sha256"]}
+        answers = {(r["site_id"], r["item_id"]): r for r in read("tuning")}
+        rows: list[dict[str, Any]] = []
+        results: list[Result] = []
+        for sheet_row in read("sheets"):
+            key = (sheet_row["site_id"], sheet_row["sheet_id"])
+            found, trace = candidates.get(key), traces.get(sheet_row["vector_sha256"])
+            if key[0] not in sites or found is None or trace is None:
+                continue
+            source = to_urn(Kind.SOURCE, source_of_document(Urn.parse(str(found["file_urn"]))))
+            if ctx.gate.destination(GateItem(urn=source)) is not Destination.PUBLIC:
+                continue
+            answer = answers.get(key)
+            tuning = None if answer is None else cast("dict[str, Any]", json.loads(str(answer["payload"])))
+            model = None if answer is None else str(answer["basis"]).removeprefix("model:")
+            layers = bytes(trace["drawing_svg"]).decode()
+            labels = cast("list[Any]", json.loads(str(sheet_row.get("labels") or "[]")))
+            sheet = Sheet(
+                title=str(sheet_row["title"] or ""), plan=str(sheet_row["plan"] or ""), date=sheet_row["date"],
+                scale=sheet_row["scale"], credit=str(sheet_row["credit"] or ""),
+            )  # fmt: skip
+            try:
+                made: list[dict[str, Any]] = []
+                for variant in recipe.ordered():
+                    memo = print_render.render_key(layers, labels, sheet, recipe, variant, tuning)
+                    path = PRINTS_MEMO.format(key=memo)
+                    held = ctx.objects[DERIVED].get(path)
+                    record = None if held is None else cast("dict[str, Any]", json.loads(held))
+                    if record is None or any(ctx.artifacts.pointer(r["sha256"]) is None for r in record["results"]):
+                        art = print_render.artwork(layers, labels, sheet, recipe, variant, tuning, assets)
+                        record = self._store_poster(ctx, art, print_render.pictures(art.svg, recipe, art.orientation))
+                        record["row"]["tuning_basis"] = f"model:{model}" if art.tuned and model else "rule:defaults"
+                        ctx.objects[DERIVED].put(path, json.dumps(record, sort_keys=True).encode(), overwrite=True)
+                    results += [Result.model_validate(r) for r in record["results"]]
+                    made.append(record["row"] | {
+                        "variant": variant.key, "label": variant.label, "variant_kind": variant.kind,
+                        "order": variant.order, "heat": variant.heat,
+                    })  # fmt: skip
+            except MinetlError as exc:
+                ctx.progress(1.0, f"prints: {key[1]} not drawn: {exc}")
+                continue
+            vector = ctx.artifacts.put(
+                bytes(trace["vector_svg"]), product=PRINTS_PRODUCT, media_type="image/svg+xml", ext="svg",
+                destination=Destination.PUBLIC,
+            )  # fmt: skip
+            results.append(vector)
+            rows += [
+                row | {k: found[k] for k in ("site_id", "sheet_id", "file_urn", "source_sha256", "licence",
+                                             "poster_score", "prescore")}
+                | {"vector_sha256": vector.sha256, "credit": sheet.credit, "style_version": recipe.style_version,
+                   "renderer_version": print_render.RENDERER_VERSION, "print_size": recipe.print.size,
+                   "print_dpi": recipe.print.dpi}
+                for row in made
+            ]  # fmt: skip
+        old = ctx.objects[DERIVED].get(PRINTS_INDEX)
+        kept = [r for r in ([] if old is None else read_parquet_bytes(old).to_pylist()) if r["site_id"] not in sites]
+        merged = sorted([*kept, *rows], key=lambda r: (r["site_id"], r["sheet_id"], r["order"]))
+        table = pa.Table.from_pylist(merged, schema=PRINTS_SCHEMA)
+        ctx.objects[DERIVED].put(PRINTS_INDEX, parquet_bytes(table, {}), overwrite=True)
+        return results
+
+    @staticmethod
+    def _store_poster(ctx: Context, art: Composed, drawn: Pictures) -> dict[str, Any]:
+        """The SVG, print and preview of one poster as public artifacts, and the row columns they decide."""
+
+        def put(data: bytes, media_type: str, ext: str) -> Result:
+            return ctx.artifacts.put(
+                data, product=PRINTS_PRODUCT, media_type=media_type, ext=ext, destination=Destination.PUBLIC
+            )
+
+        svg = put(art.svg.encode(), "image/svg+xml", "svg")
+        png = put(drawn.png, "image/png", "png")
+        webp = put(drawn.webp, "image/webp", "webp")
+        return {
+            "results": [r.model_dump(mode="json") for r in (svg, png, webp)],
+            "row": {
+                "svg_sha256": svg.sha256, "print_sha256": png.sha256, "print_w": drawn.print_w,
+                "print_h": drawn.print_h, "preview_sha256": webp.sha256, "preview_w": drawn.preview_w,
+                "preview_h": drawn.preview_h, "title": art.title, "plan": art.plan, "date": art.date,
+                "orientation": art.orientation, "palette": json.dumps(art.palette, sort_keys=True),
+            },
+        }  # fmt: skip
 
     # -- figures -------------------------------------------------------------------------------------------------------
 

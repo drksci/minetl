@@ -4,6 +4,7 @@ layout and title fragments. All of it is data; no variant or style is named in P
 from __future__ import annotations
 
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any, Literal, cast
 
 import pyarrow as pa
@@ -139,6 +140,16 @@ class Recipe(_Data):
 
 def _texts(table: pa.Table) -> list[str]:
     return [r["text"] for r in cast("list[Mapping[str, str]]", table.to_pylist())]
+
+
+def read_recipe(catalog_dir: Path) -> Recipe:
+    """The recipe and its style cards as they are in the catalogue."""
+    base = catalog_dir / "minetl" / "prints"
+
+    def table(paths: list[Path]) -> pa.Table:
+        return pa.Table.from_pydict({"text": [p.read_text() for p in paths]})
+
+    return load_recipe(table([base / "recipe.yaml"]), table(sorted((base / "styles").glob("*.yaml"))))
 
 
 def load_recipe(recipe: pa.Table, styles: pa.Table) -> Recipe:

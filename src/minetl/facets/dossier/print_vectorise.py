@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -53,8 +54,9 @@ def find_potrace(name: str = "potrace") -> str:
     return found
 
 
-def grey_page(data: bytes, page: int, max_side: int) -> NDArray[np.float32]:
-    """One page of a stored original as grey levels in 0..1, no longer than `max_side`."""
+def grey_page(data: bytes, page: int, max_side: int, crop: Sequence[float] | None = None) -> NDArray[np.float32]:
+    """One page of a stored original as grey levels in 0..1, no longer than `max_side`; with `crop` (left, top, right,
+    bottom as fractions of the page), only the sheet cut from it."""
     if data.startswith(b"%PDF"):
         pages = render_pages(data, [page], max_px=max_side)
         if not pages:
@@ -68,6 +70,10 @@ def grey_page(data: bytes, page: int, max_side: int) -> NDArray[np.float32]:
         s = min(1.0, max_side / max(im.size))
         if s < 1:
             im = im.resize((round(im.width * s), round(im.height * s)), Image.Resampling.LANCZOS)
+    if crop and len(crop) == 4:
+        left, top, right, bottom = (max(0.0, min(1.0, float(x))) for x in crop)
+        if right - left >= 0.05 and bottom - top >= 0.05:
+            im = im.crop((int(left * im.width), int(top * im.height), int(right * im.width), int(bottom * im.height)))
     return np.asarray(im, dtype=np.float32) / 255.0
 
 
@@ -316,10 +322,12 @@ def preview_png(svg: str, width: int, height: int) -> bytes:
     return out.getvalue()
 
 
-def vectorise(data: bytes, page: int = 1, *, potrace: str = "potrace", max_side: int = MAX_SIDE) -> Vector:
+def vectorise(
+    data: bytes, page: int = 1, *, crop: Sequence[float] | None = None, potrace: str = "potrace", max_side: int = MAX_SIDE
+) -> Vector:
     """The cleaned layered vector of one page of a scanned original, its drawing layers and its preview."""
     tracer = find_potrace(potrace)
-    layers = clean_layers(grey_page(data, page, max_side))
+    layers = clean_layers(grey_page(data, page, max_side, crop))
     height, width = layers["fine"].shape
     groups = {name: trace(name, layers[name], tracer) for name in LAYERS}
     dash, text = split_lettering(groups["lettering"], width, height)
