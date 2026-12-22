@@ -61,7 +61,7 @@ def test_the_seeded_site_files_validate_and_name_documents_by_their_urn() -> Non
     assert str(document_urn("au_qld_gsq_reports", "cr004973")) in excluded  # the code's own URN rule
     assert {"urn:minetl:document:au/qld/gsq-reports/cr017856"} <= excluded
     held = [r for r in rows if r["kind"] == "hold"]
-    assert [r["ref"] for r in held] == ["urn:minetl:document:au/qld/gsq-reports/cr005371"]
+    assert {"urn:minetl:document:au/qld/gsq-reports/cr005371"} <= {r["ref"] for r in held}  # site files grow
     assert any(r["kind"] == "note" and "second ground tie" in r["reason"] for r in rows)
 
 
