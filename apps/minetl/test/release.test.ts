@@ -4,7 +4,7 @@ import { IDLE_MS, POLL_MS, THROTTLE_MS, claimReload, differs, forBrowser, watchR
 let now: { build: string; data: string | null }
 let store: Map<string, string>
 let win: EventTarget & { location: Record<string, unknown> }
-let doc: EventTarget & { visibilityState: string; activeElement: unknown; querySelector: () => unknown }
+let doc: EventTarget & { visibilityState: string; activeElement: unknown; fullscreenElement: unknown; querySelector: () => unknown }
 let fetched: ReturnType<typeof vi.fn>
 const reload = vi.fn()
 const assign = vi.fn()
@@ -23,7 +23,7 @@ beforeEach(() => {
   reload.mockClear()
   assign.mockClear()
   win = Object.assign(new EventTarget(), { location: { pathname: '/app/here', search: '', hash: '', reload, assign } })
-  doc = Object.assign(new EventTarget(), { visibilityState: 'visible', activeElement: null as unknown, querySelector: () => null })
+  doc = Object.assign(new EventTarget(), { visibilityState: 'visible', activeElement: null as unknown, fullscreenElement: null as unknown, querySelector: () => null })
   fetched = vi.fn(async () => Response.json(now))
   vi.stubGlobal('window', win)
   vi.stubGlobal('document', doc)
@@ -44,40 +44,60 @@ describe('the version check', () => {
     expect(differs(have, { build: 'a', data: null })).toBe(false)
   })
 
-  it('does nothing while the release is the same, and asks at most once a minute', async () => {
+  it('asks nothing on load, does nothing while the release is the same, and asks at most once a minute', async () => {
     start()
     await settle()
     go('/app/next')
     win.dispatchEvent(new Event('focus'))
     await settle()
-    expect(fetched).toHaveBeenCalledTimes(1)
+    expect(fetched).toHaveBeenCalledTimes(0)
     await settle(THROTTLE_MS)
     go('/app/next')
+    go('/app/other')
+    expect(fetched).toHaveBeenCalledTimes(1)
+    await settle(POLL_MS + 30_000)
     expect(fetched).toHaveBeenCalledTimes(2)
-    await settle(POLL_MS)
-    expect(fetched.mock.calls.length).toBeGreaterThan(2)
     expect(reload).not.toHaveBeenCalled()
     expect(assign).not.toHaveBeenCalled()
   })
 
-  it('loads the next navigation as a document', async () => {
-    now = { build: 'b', data: '1' }
-    start()
-    await settle()
-    expect(reload).not.toHaveBeenCalled()
-    go('/app/next')
-    expect(assign).toHaveBeenCalledWith('/app/next')
+  it('loads the next navigation as a document, for a new build or new data', async () => {
+    for (const next of [{ build: 'b', data: '1' }, { build: 'a', data: '2' }]) {
+      now = next
+      start()
+      await settle(THROTTLE_MS)
+      go('/app/first') // asks, and finds the other release
+      await settle()
+      expect(reload).not.toHaveBeenCalled()
+      go('/app/next')
+      expect(assign).toHaveBeenLastCalledWith('/app/next')
+      stop()
+    }
+    expect(assign).toHaveBeenCalledTimes(2)
   })
 
-  it('reloads in place once idle, but not while someone is typing', async () => {
-    now = { build: 'a', data: '2' }
+  it('reloads in place for a new build once idle, but not while someone types or something is full screen', async () => {
+    now = { build: 'b', data: '1' }
     doc.activeElement = { tagName: 'INPUT' }
     start()
-    await settle(IDLE_MS * 2)
+    await settle(POLL_MS + IDLE_MS)
     expect(reload).not.toHaveBeenCalled()
     doc.activeElement = null
+    doc.fullscreenElement = {}
+    await settle(60_000)
+    expect(reload).not.toHaveBeenCalled()
+    doc.fullscreenElement = null
     await settle(30_000)
     expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('never reloads in place for new data alone', async () => {
+    now = { build: 'a', data: '2' }
+    start()
+    await settle(POLL_MS * 3)
+    expect(fetched).toHaveBeenCalled()
+    expect(reload).not.toHaveBeenCalled()
+    expect(assign).not.toHaveBeenCalled()
   })
 })
 
@@ -85,11 +105,11 @@ describe('the reload-loop guard', () => {
   it('reloads for a release once, even if the reloaded tab still finds it', async () => {
     now = { build: 'b', data: '1' }
     start()
-    await settle(IDLE_MS)
+    await settle(POLL_MS + IDLE_MS)
     expect(reload).toHaveBeenCalledTimes(1)
     stop()
     start() // the document after the reload, still stale
-    await settle(IDLE_MS * 3)
+    await settle(POLL_MS * 2)
     go('/app/next')
     expect(reload).toHaveBeenCalledTimes(1)
     expect(assign).not.toHaveBeenCalled()
