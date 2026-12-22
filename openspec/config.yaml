@@ -1,0 +1,58 @@
+schema: spec-driven
+
+# Project context for every OpenSpec artefact. This file is the project's standing brief
+# (OpenSpec 2.x reads it in place of project.md). Design: docs/minetl/rebuild/PLAN.md.
+context: |
+  minetl publishes open government mine-site data: kept as published, expressed through one ontology,
+  on Hugging Face. This OpenSpec tree specifies the rebuild of the data layer (source to facets) on
+  CocoIndex v1, built side by side with the current pipeline. Read first: AGENTS.md,
+  docs/minetl/PLATFORM.md, docs/minetl/rebuild/PLAN.md, GLOSSARY.md, NAMING.md and adr/.
+
+  Owner decisions (settled; a change that contradicts one is wrong):
+  - Two datasets: drksci/minetl-source (as published, source blobs, snapshots) and
+    drksci/minetl-facets (everything in the ontology layer). No dataset or namespace per licence;
+    licence is a property of each file (ADR 0005).
+  - The current ontology (catalog/ontology, catalog/model) is the facet schema.
+  - Documents and report repositories are sources like any other.
+  - The runner (the owner's "daemon": a scheduled Python program that exits when its run is done) is
+    Python. TypeScript is for consumers, with generated types. The runner never runs in
+    Workers; what crosses to the link is JSON Schema, written rules and conformance vectors.
+  - Mainstream maintained libraries before our own code. CocoIndex v1 API only, never v0.
+  - No migration scripts. A breaking change bumps one integer per facet and rebuilds into v<N>/.
+  - No compatibility layers, aliases or redirects. No queue, broker or service that must stay up.
+    No second ingestion framework.
+  - No lock-in: open formats; storage, publish, leases, model provider and runtime behind narrow ports
+    with one adapter each; CocoIndex state is a rebuildable cache and producers are plain Python.
+  - One OCI image runs everywhere through launch configuration only.
+  - Tests are lean: a pin is a landing root; replay is the production path with the transport off;
+    the pinned sample runs end to end in seconds.
+  - Development and trial runs happen on the iMac. Nothing is installed on the laptop.
+
+  Principles:
+  - Reads never materialise. Everything a reader sees was written by a runner run.
+  - Identity is structural, content is a SHA-256; no key holds a time, run, version or scope.
+  - Every name, path and key comes from minetl.contracts and is covered by a conformance vector.
+  - Only landing touches a publisher. Only engine imports cocoindex. Only store knows Hugging Face.
+  - Procedural for every record first; model calls are selective, later and behind fill rules.
+  - A blocked publisher is worked through the access ladder of D83 and never evaded.
+
+  Model routing (extends D154 in docs/DELEGATION.md; the model is always set explicitly):
+  Haiku for mechanical bulk work; Sonnet for coding to a clear spec, tests and lookups; Opus for
+  orchestration, review, live publishing and cross-cutting work; Fable for architecture and planning
+  only, one agent at a time.
+
+rules:
+  proposal:
+    - Name the milestone, what it demonstrates, the time target and the implementer and reviewer by model tier.
+    - List every file or package the change may touch; anything else is out of scope.
+    - State success criteria as commands with expected output and a time limit, on pinned data.
+  design:
+    - Give interfaces as typed Python signatures with short pseudocode; reuse the words of GLOSSARY.md only.
+    - Mark every claim about a library as verified against its documentation, or as unconfirmed with the test that settles it.
+  tasks:
+    - Each task names how it is verified. Each group lands its own tests and documentation.
+    - Every implementing pull request updates the relevant spec and the documents under docs/minetl/rebuild/ in the same pull request.
+    - Acceptance fixtures and conformance vectors are never edited to make a test pass.
+    - Decision numbers are assigned by the lead at merge, never in a branch.
+  specs:
+    - Requirements state observable behaviour with SHALL or MUST and at least one scenario; no implementation detail that a test cannot observe.

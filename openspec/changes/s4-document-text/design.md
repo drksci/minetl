@@ -1,0 +1,117 @@
+# Design
+
+## Context
+
+What is known about the Queensland report repository on 2026-12-23, and how well:
+
+| Fact | Evidence | Strength |
+|---|---|---|
+| 77% of 107,812 reports list an "OCR extract" resource (DOCX) | lead's count from catalogue metadata | good |
+| One extract examined: 54,410 characters in 1,484 paragraphs, 9 tables, 135 section breaks, no explicit page breaks, no heading styles | one file already on the iMac | **one sample**; whether a section break is a page is unknown |
+| 10 report PDFs examined: none had a text layer on its first five pages | files already on the iMac, `pypdf` | small sample; these are scans |
+| `Report_Main_<id>.json` exists for every report | lead's sample of 600 | contents unknown: none has been fetched |
+| Direct requests for the files return 403 without the site's session | lead, twice | the D83 route applies |
+
+S3 turns the weak rows into measurements on about 10 reports before this step starts. The design below
+does not depend on how they turn out; only the pin and the alignment rule do.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Text for every report from the cheapest tier that passes a usability check, with its origin recorded.
+- Chunks with exact token counts and CPU embeddings, produced once.
+- Honest anchors: a page number only when the tier really gives one.
+
+**Non-Goals:**
+- Tables, figures, OCR (S6). Mentions and links (S5).
+
+## Decisions
+
+### Text tiers
+
+```python
+class TextReader(Protocol):
+    id: ClassVar[str]                      # "publisher_docx", "pdf_text_layer"
+    def read(self, body: BinaryIO) -> DocumentText: ...
+
+@dataclass(frozen=True)
+class DocumentText:
+    pages: tuple[PageText, ...] | None     # None when the tier has no page boundaries
+    text: str                              # whole text when pages is None
+    tables: tuple[TextTable, ...] = ()     # cell text only, when the tier gives tables (DOCX does)
+
+@dataclass(frozen=True)
+class PageText: number: int; text: str
+```
+
+`read_text` tries tiers in the order of D102 and stops at the first whose text passes the usability check:
+
+1. `publisher`: the companion text resource, if the source declares one.
+2. `text_layer`: pypdfium2, per page.
+3. Otherwise the page (or the document) gets no text and `missing = pending`; S6's OCR fills it.
+
+- The usability check is per page when pages exist, else per document: at least 200 characters per page
+  on average, at least 70% of tokens alphabetic or numeric, fewer than 1% control characters. The
+  thresholds are catalogue values.
+- **Pages are never invented.** If the publisher's text has reliable page boundaries (S3 decides whether
+  DOCX section breaks are that), `page` rows carry text and chunks carry `page_id`. If not, `page` rows
+  exist with their numbers and sizes (from the PDF's page count, which is cheap) but without text,
+  `document.text_origin = publisher`, and chunks have `page_id` null: their anchor is the document and a
+  character span in the document text. `chunk.page_id` is therefore an optional relation.
+- Cheap alignment is attempted only when a text layer also exists for the same pages: a chunk whose text
+  matches a page's text layer gets that `page_id`. No fuzzy alignment against scans.
+- Each file is opened once per tier that reads it; a later tier never re-reads an earlier one's file.
+
+### Companion resources
+
+```yaml
+au_qld_gsq_reports:
+  resources:
+    report: {kind: table, media_type: application/json}
+    file:   {kind: files, media_type: application/pdf}
+    text:   {kind: files, media_type: application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+             text_of: file, match: "OCR extract of report*"}
+```
+
+`text_of` names the resource the text belongs to; `match` is how the adapter recognises the companion in
+the publisher's listing. The blob row of a text file records `text_of` as the SHA-256 of its document
+file when one exists. Which other publishers offer companions is unknown until measured; S8's `add`
+detects them by name and type.
+
+### Chunks, tokens, embeddings
+
+| Producer | Reads | Writes | Cost | Notes |
+|---|---|---|---|---|
+| `read_text` | blobs of a document (text file, PDF) | `document`, `page` | cpu | the only producer given source files; counts `file_opens` |
+| `chunk_text` | `page` or `document` text | `chunk` | free | paragraph-scoped; `semantic-text-splitter` with the embedder's tokenizer; target 400 tokens; records `page_id` (optional), character span, `token_count`, `tokenizer` |
+| `embed_chunks` | `chunk` | `chunk_embedding` | cpu | batched (64); row has `model`, `dimension`, `vector` |
+
+```python
+class Embedder(Protocol):
+    id: ClassVar[str]; dimension: ClassVar[int]
+    def count(self, texts: Sequence[str]) -> list[int]: ...     # exact token counts for this model
+    def embed(self, texts: Sequence[str]) -> np.ndarray: ...    # float32, unit length
+```
+
+- Default embedder: a static model through `model2vec` (no torch, installs natively on the iMac, can
+  embed a query in a browser later). Task 3.3 compares it with `BAAI/bge-small-en-v1.5` on ten pinned
+  questions; the transformer is chosen only if the static model is clearly worse, and then embedding runs
+  in the container.
+- Embedder id is part of `embed_chunks`'s producer version. Vectors of different models never share a
+  facet version.
+
+### Relations and validation
+
+A property of type `relation` declares `to`, `is_many`, `required`. At compaction a row whose required
+relation is null or points to no row is kept out of current files and written to history with
+`missing = invalid` on that property. Optional relations may be null. A run fails only if more than a
+declared share of rows is invalid (default 5%).
+
+## Risks / Trade-offs
+
+- **Publisher OCR quality is unknown.** The usability check catches empty and garbage text, not subtly
+  wrong text. S3 compares a sample against the scans; S4 reports the pass rate per tier on the pin.
+- **Document-level anchors are weaker evidence** than page anchors. They are honest, and S6's layout parse
+  upgrades them for the documents that matter.
+- **Access.** If the D83 route cannot fetch the extracts at a useful rate, the tier-1 share drops and more
+  pages wait for OCR. That is a cost and schedule effect, not a design change.

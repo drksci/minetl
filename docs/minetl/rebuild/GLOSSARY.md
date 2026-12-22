@@ -1,0 +1,78 @@
+# Rebuild glossary
+
+One word per concept and one concept per word, the same in YAML, Python, SQL, paths, cards and prose.
+The frozen pipeline keeps its own words; these apply to the rebuild. Rules for forming names are in
+[NAMING.md](NAMING.md); a worked example is in [EXAMPLE.md](EXAMPLE.md).
+
+## The twenty words
+
+| Word | Meaning |
+|---|---|
+| **source** | One catalogue entry for something a publisher serves: a web service, a file, a report repository. |
+| **resource** | One thing a source offers: a `table`, `files` (PDFs, scans), a `raster` or a `service`. Each has a media type. A source with only PDFs has one `files` resource. |
+| **adapter** | The code that reads one protocol (`arcgis`, `ckan`, `stac`, `file`). |
+| **unit** | The smallest piece of a resource that can be fetched by a stable id: a key range, a file, a tile. |
+| **raw** | Unit bodies exactly as served, stored by SHA-256, never changed or deleted. *Landing* is the step that fills it. |
+| **snapshot** | The immutable record of one source at one moment: its units, their hashes, the watermark and the resolved parameters. |
+| **watermark** | What one cheap request says about upstream change (an ETag, a maximum edit date). |
+| **blob** | Bytes identified by their SHA-256: a PDF, a scan, a crop, a render. Every blob has a row in a blob table saying what it is and where it came from. |
+| **facet** | A published table in the ontology. A *base* facet has one row per thing of a kind; a *derived* facet is computed from other facets; a *view* is a derived facet published as SQL instead of files. |
+| **property** | One named, typed thing a facet row says. It has a value type and, where the value is content, a content type. A *column* is the physical Parquet or publisher's column; a mapping goes from column to property. |
+| **relation** | A property whose value points to a row of another facet. Declared with a target, whether it is many, and whether it is required. |
+| **link** | A stored row of a relation that carries confidence and evidence (document, page, box, span). Links live in a link facet named after the relation. |
+| **cell** | One property of one row: `<facet>/<id>/<property>`. Has a value and an `origin`, or a `missing` reason. |
+| **producer** | A plain function, with an id and an integer version, that makes rows from one input. The only unit of transformation. |
+| **partition** | The unit of ownership and of files: a source for base facets, an H3 cell for derived spatial facets. |
+| **run** | One execution of `minetl run`: plan, fetch, produce, publish, clean up. One commit per dataset. |
+| **edition** | An immutable manifest of everything published by one run. `current.json` names the current one. |
+| **runner** | A machine or job that executes runs (`imac`, `cloud`, `burst`), with what it can do and what it takes. |
+| **lease** | A runner's time-limited claim on a partition, to avoid duplicate work. Correctness does not depend on it. |
+| **pin** | A small raw store recorded from real responses and kept with the tests. Running a pin is running production with the network off. |
+
+## Supporting words
+
+| Word | Meaning |
+|---|---|
+| **kind** | A type of thing in the ontology (site, working, document, page, chunk). Existing term. |
+| **mapping** | The catalogue file that expresses a source's columns as properties. Existing term. |
+| **origin** | Where a value came from: `source`, `derived`, `inferred`. Existing column and values, unchanged. |
+| **missing** | Why a cell has no value: `not_asked`, `pending`, `error`, `invalid`, `not_fillable`. |
+| **row status** | `current`, `superseded`, `withdrawn`. A source that needs a person is *held*; that is computed each run, not stored. |
+| **input hash** | SHA-256 over a producer's sorted input hashes and parameters. With producer and version it identifies a piece of work; published rows carry all three and are reused when they match. |
+| **row hash** | SHA-256 of a row's canonical JSON. |
+| **history** | The file beside a partition's current files that keeps withdrawn and superseded rows. |
+| **staging** | Local, unpublished files between produce and publish. Transient. |
+| **plan** | The list of pending work and its cost, computed from catalogue and published state. |
+| **mention** | A value read from document text before it is tied to a row: a coordinate, a map sheet, a lease number, a name. |
+| **card** | A generated page describing a source, a facet or a property. Never written by hand. |
+
+## Later (reserved, not built in S1 to S8)
+
+| Word | Meaning |
+|---|---|
+| **rule** | Data that authorises spending: trigger, scope, properties, limits. |
+| **claim** | A reader's recorded interest in a cell, deduplicated by cell id. |
+| **lane** | A class of work with its own concurrency and budget: `net`, `cpu`, `heavy`, `model`. |
+| **lesson** | An approved instruction supplied to model calls on a scope path. |
+
+## Removed words
+
+| Not used | Say |
+|---|---|
+| connector, adapter kind | adapter |
+| field | property (column for the physical one) |
+| edge | link |
+| derivation | origin |
+| absence, absence reason | missing |
+| wave | run |
+| release | edition |
+| pointer | `current.json` |
+| fence | the publish check |
+| fragment | staging file |
+| result store, cache | reuse of published rows |
+| work view | plan |
+| worker, profile, daemon | runner |
+| fill rule | rule |
+| node, node table | row, base facet |
+| landing (as a place) | raw |
+| table (of a source) | resource |
