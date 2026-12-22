@@ -30,11 +30,13 @@ export const route = defineRoute<Record<string, never>>({
       if (await deps.kv.get(`hook/${id}`)) return json({ ignored: 'repeated delivery' }, 'none')
       await deps.kv.put(`hook/${id}`, '1', { expirationTtl: 86400 })
     }
-    const body = (await request.json().catch(() => null)) as { repo?: { name?: unknown; type?: unknown } } | null
+    const body = (await request.json().catch(() => null)) as { repo?: { name?: unknown; type?: unknown; headSha?: unknown } } | null
     const repo = body?.repo?.name
     const owner = [...deps.datasets.values()].find((d) => d.repo === repo)
     if (!owner || body?.repo?.type !== 'dataset') return json({ ignored: 'not an allowed dataset' }, 'none', 202)
-    const moved = await refresh(deps, owner.editions)
+    // the commit the delivery names is where to look besides the head, when it is this dataset's own repository
+    const pushed = owner.name === owner.editions && typeof body.repo?.headSha === 'string' ? body.repo.headSha : undefined
+    const moved = await refresh(deps, owner.editions, pushed)
     return json({ moved: moved.map((p) => ({ dataset: p.dataset, edition: p.edition, sha: p.sha })) }, 'none')
   },
 })

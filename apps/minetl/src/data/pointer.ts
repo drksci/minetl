@@ -58,22 +58,35 @@ export const followers = (deps: DataDeps, root: string): Dataset[] => [...deps.d
 /**
  * Re-read `editions/current.json` at the head of `root`'s repository and move the pointers it sets.
  * Returns the pointers that moved. The request that triggered this (a webhook body) is never trusted: what the Hub
- * says at its head now is the only input, so a forged, repeated or out-of-order delivery changes nothing.
+ * holds is the only input, so a forged, repeated or out-of-order delivery changes nothing.
+ *
+ * `hint` is the commit a webhook says was just pushed. A delivery arrives the moment the commit lands, and the Hub's
+ * `revision/main` can still name the commit before it: the pointer then stayed where it was until the cron, up to
+ * 15 minutes later (editions 2026-12-22.7 and .9). The hint only says where else to look: `editions/current.json` is
+ * read from the Hub at that commit too, and the newer edition of the two wins. A commit that is not in the
+ * repository reads as nothing.
  */
-export async function refresh(deps: DataDeps, root: string): Promise<Pointer[]> {
+export async function refresh(deps: DataDeps, root: string, hint?: string): Promise<Pointer[]> {
   const ds = deps.datasets.get(root)
   if (!ds) throw new NotFound(`unknown dataset ${root}`)
-  let head: string
-  let current: CurrentJson
+  const at = async (sha: string): Promise<{ sha: string; edition: string; current: CurrentJson } | null> => {
+    const current = await jsonAt<CurrentJson>(deps, ds.repo, sha, CURRENT_PATH)
+    return current.held === true || typeof current.edition !== 'string' ? null : { sha, edition: current.edition, current }
+  }
+  let found: Awaited<ReturnType<typeof at>> = null
   try {
-    head = await headSha(deps, ds.repo)
-    current = await jsonAt<CurrentJson>(deps, ds.repo, head, CURRENT_PATH)
+    const top = await headSha(deps, ds.repo)
+    found = await at(top)
+    if (hint && SHA.test(hint) && hint !== top) {
+      const hinted = await at(hint).catch((e) => { if (e instanceof NotFound) return null; throw e })
+      if (hinted && (!found || compareEditions(hinted.edition, found.edition) > 0)) found = hinted
+    }
   } catch (e) {
     if (e instanceof NotFound) return [] // no repository or no edition published yet: nothing to point at
     throw e
   }
-  if (current.held === true || typeof current.edition !== 'string') return []
-  const edition = current.edition
+  if (!found) return []
+  const { sha: head, edition, current } = found
   const moved: Pointer[] = []
   for (const d of followers(deps, root)) {
     const sha = d.name === root ? head : current.commits?.[d.repo]

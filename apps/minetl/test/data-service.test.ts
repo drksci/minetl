@@ -136,6 +136,28 @@ describe('webhook', () => {
   })
 })
 
+describe('webhook, when the Hub still names the commit before', () => {
+  it('reads the commit the delivery names, and takes the newer edition of the two', async () => {
+    publish(state, '2026-12-21.1', SHA, SRC_SHA)
+    const { deps } = makeDeps(fakeHub(state).fetcher, { secret: 's3' })
+    await pointer(deps, 'registry')
+    publish(state, '2026-12-21.2', SHA2, SRC_SHA2)
+    state.heads['drksci/minetl'] = SHA // the head has not caught up with the push
+    const body = { ...pushed('drksci/minetl'), repo: { type: 'dataset', name: 'drksci/minetl', headSha: SHA2 } }
+    expect(await (await handle(hook('s3', body, 'id-2'), deps)).json()).toMatchObject({ moved: [{ dataset: 'registry', edition: '2026-12-21.2', sha: SHA2 }, { dataset: 'sources' }] })
+  })
+  it('a commit that is not in the repository, or holds an older or a held edition, moves nothing', async () => {
+    publish(state, '2026-12-21.1', SHA, SRC_SHA)
+    publish(state, '2026-12-21.2', SHA2, SRC_SHA2)
+    const { deps } = makeDeps(fakeHub(state).fetcher, { secret: 's3' })
+    await pointer(deps, 'registry')
+    const named = (sha: string) => ({ ...pushed('drksci/minetl'), repo: { type: 'dataset', name: 'drksci/minetl', headSha: sha } })
+    expect(await (await handle(hook('s3', named('9'.repeat(40)), 'id-3'), deps)).json()).toEqual({ moved: [] })
+    expect(await (await handle(hook('s3', named(SHA), 'id-4'), deps)).json()).toEqual({ moved: [] })
+    expect((await pointer(deps, 'registry'))?.edition).toBe('2026-12-21.2')
+  })
+})
+
 describe('/jobs', () => {
   const STATUS_SHA = 'e'.repeat(40)
   const said = { job: 'minetl-edition', outcome: 'ok', edition: '2026-12-21.1', reason: 'published', finished: '2026-12-21T01:00:00Z', trigger: 'a' }
