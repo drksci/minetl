@@ -164,9 +164,10 @@ def result_table_path(table: Urn, request: Urn) -> str:
     return f"{result_tables_folder(table)}{_request_id(request)}.parquet"
 
 
-def result_manifest_path(request: Urn) -> str:
-    """The one small manifest of a request's outputs: `results/manifests/<request id>.json`."""
-    return f"{RESULTS_PREFIX}manifests/{_request_id(request)}.json"
+def result_manifest_path(table: Urn, request: Urn) -> str:
+    """The small manifest of one request's rows of one table: `results/manifests/<table folder>/<request id>.json`.
+    One per table and request, so a request that writes two tables keeps both."""
+    return f"{RESULTS_PREFIX}manifests/{_derived_folder(table)}/{_request_id(request)}.json"
 
 
 def result_table_file(table: Urn) -> str:
