@@ -1,0 +1,28 @@
+# The nearest city of each site ("130 km from Cairns"): the nearest point tagged `place=city` in OpenStreetMap, at
+# whatever distance, so published under ODbL. It reads the source's points and not `geo/places`, whose feature class
+# folds a city into `town`. Straight-line distance only; no route and no travel time.
+id: nearest_cities
+group: geo
+version: "1"
+title: Nearest city of each site
+inputs:
+  - {name: sites, table: registry/sites}
+  - {name: points, source: au_nat_osm, part: places}
+executors:
+  - kind: gis
+    name: near
+    params:
+      subject: sites
+      target: points
+      subject_id: site_id
+      target_id: osm_id
+      target_name: name
+      class_column: place
+      classes: [city]
+      k: 1
+      columns: {subject_id: site_id, target_id: place_id, target_name: name}
+      omit: [rank, target_class, edition]
+outputs:
+  table: nearest_cities
+  key: [site_id]
+  columns: {site_id: string, place_id: string, name: string, distance_km: float, bearing_deg: float, bearing: string}

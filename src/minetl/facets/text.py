@@ -11,6 +11,7 @@ import yaml
 
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 UNNAMED = re.compile(r"^unnamed\b")
+_BRACKET = re.compile(r"^(.*\S)\s*\(([^()]*)\)$")
 
 
 def normalise(text: object) -> str:
@@ -19,6 +20,17 @@ def normalise(text: object) -> str:
         return ""
     folded = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().casefold()
     return _NON_ALNUM.sub(" ", folded).strip()
+
+
+def plain_name(name: str) -> str:
+    """A working's name without a closing bracket that only says the name again in the plan's own lettering
+    ("1 Level (1/LEVEL)" is "1 Level"; "Old 3 Level (OLD 3/LEVEL)" is "Old 3 Level"). A bracket that adds anything (a
+    height, a side, a doubt) is kept."""
+    m = _BRACKET.match(name.strip())
+    if m is None:
+        return name
+    said, again = (set(normalise(part).split()) for part in m.groups())
+    return m.group(1) if again and again <= said else name
 
 
 def load_stopwords(catalog_dir: Path, file: str, groups: list[str] | None = None) -> frozenset[str]:

@@ -380,3 +380,15 @@ def test_area_waypoints_are_the_places_in_each_area_plus_the_margin() -> None:
         r for r in rows if r["place_id"] in ("3", "4")
     ]
     assert set(rows[0]) == {"area_id", "place_id", "name", "kind", "lon", "lat", "source_id"}
+
+
+def test_the_nearest_city_is_the_nearest_place_tagged_city_at_any_distance() -> None:
+    sites = pa.Table.from_pydict({"site_id": ["a"], "lon": [145.196235], "lat": [-17.43]})
+    points = pa.Table.from_pydict({
+        "osm_id": ["n1", "n2", "n3"], "name": ["Irvinebank", "Cairns", "Townsville"], "place": ["town", "city", "city"],
+        "lon": [145.2038648, 145.7736, 146.8169], "lat": [-17.43, -16.9206, -19.2590],
+    })  # fmt: skip
+    (row,) = run("geo/nearest_cities", 0, {"sites": sites, "points": points}).to_pylist()
+    assert (row["site_id"], row["place_id"], row["name"], row["bearing"]) == ("a", "n2", "Cairns", "NE")
+    assert set(row) == {"site_id", "place_id", "name", "distance_km", "bearing_deg", "bearing"}
+    assert 80 < row["distance_km"] < 90
