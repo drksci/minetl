@@ -154,3 +154,26 @@ def test_the_catalogue_declares_the_results_and_the_scene_is_planned(tmp_path: P
     (home / "imagery").mkdir()
     pq.write_table(pa.table({"x": [1]}), home / "imagery" / "elevation_tiles.parquet")  # pyright: ignore[reportUnknownMemberType]
     assert "terrain/site_scene" in plan_facets(ROOT / "catalog", KINDS, home).specs
+
+
+def test_a_manifest_left_by_an_earlier_layout_does_not_hold_the_edition(tmp_path: Path) -> None:
+    """A request pushed under the old one-manifest-a-request path and pushed again today has two manifests of one
+    table; only its own-path one describes the table's bytes. A request with only the old one is still read."""
+    hub, work = FakeHub(), tmp_path / "work"
+    write(work, {"a": "first"})
+    kw: dict[str, Any] = {"root": work, "table": TABLE, "facet": "f"}
+    push_result(hub, "r", request="urn:minetl:request:r1", now=T0, **kw)
+    own = result_manifest_path(Urn.parse(TABLE), Urn.parse("urn:minetl:request:r1"))
+    hub.files["results/manifests/r1.json"] = hub.files[own]  # as the earlier layout left it
+    write(work, {"a": "second"})
+    push_result(hub, "r", request="urn:minetl:request:r1", now=T0 + timedelta(days=1), **kw)
+    # a second request that has only the old path
+    write(work, {"b": "kept"})
+    push_result(hub, "r", request="urn:minetl:request:r2", now=T0, **kw)
+    moved = result_manifest_path(Urn.parse(TABLE), Urn.parse("urn:minetl:request:r2"))
+    hub.files["results/manifests/r2.json"] = hub.files.pop(moved)
+    home = tmp_path / "home"
+    got = materialise(hub, "r", root=home, table=TABLE)
+    assert (got.requests, got.sites) == (2, 2)
+    rows = pq.read_table(home / result_table_file(Urn.parse(TABLE))).to_pylist()  # pyright: ignore[reportUnknownMemberType]
+    assert {r["site_id"]: r["elements"] for r in rows} == {"a": "second", "b": "kept"}
