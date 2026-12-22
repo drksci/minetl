@@ -212,6 +212,25 @@ def test_a_held_plan_is_not_placed_and_a_tie_hint_to_a_reviewers_mark_places_one
     assert got["p1"][0]["placed"] and got["p1"][0]["n_ties"] == 2 and got["p1"][0]["rms_m"] == 0.0
 
 
+def test_a_plan_tied_to_a_recorded_opening_places_from_the_sources_wkb_point() -> None:
+    import shapely
+
+    plan = {"id": "p1", "frame": "plan", "scale": "1:1000", "confidence": 1.0, "bearing_deg": 0,
+            "ties": [{"plan": [0, 0], "ref": "opening:MF1"}],
+            "elements": [{"id": "e1", "kind": "shaft", "path": [[0, 0, 0]], "confidence": 1.0}]}  # fmt: skip
+    empty = pa.table({"site_id": pa.array([], pa.string()), "payload": pa.array([], pa.string())})
+    lon = 145.0 + 100 / (111_320.0 * 0.9563)  # about 100 m east of the site at 17 S
+    openings = pa.table({"minocc_id": [479619], "feature_id": ["MF1"],
+                         "geometry_wkb": [shapely.to_wkb(shapely.Point(lon, -17.0))]})  # fmt: skip
+    got = plan_placement(ctx(plans="plans", surface="surface", openings="openings"), {
+        "sites": pa.table({"site_id": [SITE], "lon": [145.0], "lat": [-17.0], "site_key": [479619]}),
+        "plans": pa.table({"site_id": [SITE], "item_id": [f"{DOC_A}/f/p1"], "payload": [json.dumps(plan)]}),
+        "surface": empty, "openings": openings}).to_pylist()  # fmt: skip
+    assert got[0]["placed"] and got[0]["method"] == "one_tie_and_north"
+    (x, y, *_) = json.loads(got[0]["path"])[0]
+    assert abs(x - 100) < 1 and abs(y) < 1
+
+
 # -- the QA gates -----------------------------------------------------------------------------------------------------
 
 

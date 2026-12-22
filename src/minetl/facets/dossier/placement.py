@@ -34,6 +34,7 @@ from typing import Any, cast
 
 import numpy as np
 import pyarrow as pa
+import shapely
 
 from minetl.facets.dossier.members import members_of
 from minetl.facets.dossier.overrides import SiteOverrides, by_site
@@ -219,6 +220,15 @@ def _payloads(table: pa.Table) -> dict[str, list[dict[str, Any]]]:
 
 
 @executor("rule", "plan_placement", uses=_uses)
+def _point(row: Mapping[str, Any]) -> tuple[float, float] | None:
+    """An opening's lon, lat: the source's `geometry_wkb` (the connector contract), or a WKT `geometry` point."""
+    if isinstance(wkb := row.get("geometry_wkb"), bytes):
+        g = shapely.from_wkb(wkb)
+        return (float(g.x), float(g.y)) if g.geom_type == "Point" else None
+    m = re.match(r"POINT \(([-\d.]+) ([-\d.]+)\)", str(row.get("geometry") or ""))
+    return (float(m.group(1)), float(m.group(2))) if m else None
+
+
 def plan_placement(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     p = ctx.params
     sites = {str(r["site_id"]): r for r in inputs["sites"].to_pylist()}
@@ -226,12 +236,8 @@ def plan_placement(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     surface = _payloads(inputs[str(p.get("surface") or "surface")])
     openings: dict[str, dict[str, tuple[float, float]]] = {}
     for o in inputs[str(p.get("openings") or "openings")].to_pylist():
-        m = re.match(r"POINT \(([-\d.]+) ([-\d.]+)\)", str(o.get("geometry") or ""))
-        if m:
-            openings.setdefault(str(o.get("minocc_id")), {})[str(o.get("feature_id"))] = (
-                float(m.group(1)),
-                float(m.group(2)),
-            )
+        if (pt := _point(o)) is not None:
+            openings.setdefault(str(o.get("minocc_id")), {})[str(o.get("feature_id"))] = pt
     overrides = by_site(inputs[str(p["overrides"])]) if p.get("overrides") else {}
     groups = (
         members_of(inputs[str(p["overrides"])], inputs[str(p["registry"])], sites)
