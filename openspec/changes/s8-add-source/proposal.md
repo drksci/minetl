@@ -40,8 +40,8 @@ None in this outline.
 
 ## Added by the owner, 2026-12-23 (PLAN.md section 1b)
 
-- `storage` is a mode per resource (`keep`, `extract`, `reference`, `never`), proposed by `add` from what it measures
-  and written into the YAML with its reason. Whether the item builds the corpus is the first question.
+- `storage` is a mode per resource (`keep`, `reference`, `never`), proposed by `add` from what it measures
+  and written into the YAML with its reason. `completion` (`all`, `metadata`, `sample`) says how much a backfill fetches. Whether the item builds the corpus is the first question.
 - `add` picks the unit split and its size from what `check` measures, and writes the choice into the YAML.
 - No region order: a source goes in when its adapter works and it passes the checks. Mapping, vocabularies, languages,
   units, coordinate systems and ids are region-neutral. Adapter work is ordered by the table in PLAN.md section 1b.

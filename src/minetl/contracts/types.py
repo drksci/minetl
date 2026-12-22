@@ -45,14 +45,14 @@ class ResourceKind(StrEnum):
 
 class Storage(StrEnum):
     KEEP = "keep"
-    EXTRACT = "extract"
     REFERENCE = "reference"
     NEVER = "never"
 
 
-class Backfill(StrEnum):
-    SYNC = "sync"
-    TRICKLE = "trickle"
+class Completion(StrEnum):
+    ALL = "all"
+    METADATA = "metadata"
+    SAMPLE = "sample"
 
 
 class ErrorClass(StrEnum):

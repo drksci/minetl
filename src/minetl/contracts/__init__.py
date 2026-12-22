@@ -34,12 +34,12 @@ from minetl.contracts.paths import (
     table_staging_path,
     tables_prefix,
 )
-from minetl.contracts.types import Backfill, ErrorClass, Missing, Origin, ResourceKind, RowStatus, Storage, UnitStatus
+from minetl.contracts.types import Completion, ErrorClass, Missing, Origin, ResourceKind, RowStatus, Storage, UnitStatus
 
 __all__ = [
     "BASE_COLUMNS",
     "COMMON_COLUMNS",
-    "Backfill",
+    "Completion",
     "ContractError",
     "ErrorClass",
     "Missing",

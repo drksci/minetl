@@ -75,9 +75,9 @@ columns mean; nothing else.
 | One source fails | It is marked and skipped; every other partition proceeds and publishes. |
 
 **A person is needed only for:** an expired credential; a source that changed shape or licence; a spending
-limit; an ambiguous mapping. **Recovery never hides wrong data:** a source whose row count drops sharply,
-whose columns change, or whose licence text changes is *held*, its last good data stays live, and it waits
-for a person.
+limit; an ambiguous mapping. **Recovery never hides wrong data:** a source whose fetch drops to under half the
+last one's bytes (`fill --accept-drop <source>` accepts it), whose columns change, or whose licence text
+changes is *held*, its last good data stays live, and it waits for a person.
 
 **Telling the owner.** Silent when healthy. `minetl status` is the one view. One alert per problem, raised
 when a source becomes held or has failed for a day, and cleared when it recovers; never one per retry.
@@ -146,7 +146,7 @@ an exporter, so nothing is required to run. Messages come from error classes, ne
 secret, token, signed URL or personal detail appears in a log, a span or a row.
 
 **Run history is data.** One small table, `run`: one row per source per run or check (NAMING.md section 7).
-The pipeline never reads it to decide what to do, except a circuit breaker's next-try time. It is published
+The pipeline reads it only to order sources, decide which are due and break the circuit on failing ones. It is published
 with the edition as an ordinary table from S2 and kept in detail for about 90 days, then as one summary row
 per source per month. A failed run is recorded even when no edition is published: rows are appended to a
 local file in the work folder and committed with the next data commit, or once a day when there was none,
@@ -173,9 +173,14 @@ could be requested again.
 | Mode | Kept | For |
 |---|---|---|
 | `keep` | the raw bytes, for good | records, documents, anything of lasting value or that could change or vanish. WFS usually: it returns real features |
-| `extract` | raw only until the extraction is published, then dropped after a set time; the extracted rows with source URL, request parameters, content hash and fetch time | responses with no value of their own once read: rendered map tiles, query wrappers. A better extractor later means fetching again, and the publisher may have changed or gone: `add` shows that trade-off |
-| `reference` | the link and metadata; the parts we use (a site's clip, a plan, a figure) are kept as our own artefacts with their origin | very large archives that someone else reliably keeps and that are read by range (COG, Copernicus); licences that forbid copies |
+| `reference` | the link and metadata; the parts we use (a site's clip, a plan, a figure) are kept as our own artefacts with their origin | very large archives that someone else reliably keeps and that are read by range (COG, Copernicus); licences that forbid copies; responses with no value of their own once read |
 | `never` | nothing | licence or privacy |
+
+A resource whose raw bytes have no lasting value once read (rendered map tiles, query wrappers) is
+`reference`: the link, request parameters, content hash and extracted rows are kept.
+
+**Completion** is how much a backfill of a source fetches: `all`, `metadata` (records, not their files) or
+`sample`.
 
 Inputs to the choice: licence, total size, change rate, whether the same version can be asked for again,
 range support, how likely the source is to disappear, the cost to refetch. When unsure, keep. A mode change
@@ -441,7 +446,7 @@ After a run, local disk is back to its starting size plus the declared engine st
 Full rules and tables are in [NAMING.md](NAMING.md). In one view:
 
 ```
-drksci/minetl-source   raw/<source>/<aa>/<sha256>.<ext>          blobs/<aa>/<sha256>.<ext>
+drksci/minetl-source   raw/<source>/<snapshot_id>-<n>.parquet     blobs/<aa>/<sha256>.<ext>
                        tables/<source>/<table>/v<N>/part-*.parquet
                        snapshots/<source>/<snapshot_id>.json    blob/v<N>/<source>/part-*.parquet
 drksci/minetl-facets   facets/<facet>/v<N>/<partition>/part-*.parquet   blobs/<aa>/<sha256>.<ext>
@@ -834,7 +839,7 @@ C = confirmed, X = corrected, U = unconfirmed (a risk until measured).
 | H8 | Range reads work through the redirect | measured 2026-12-23 | **C** 302 (`no-store`) then 206; anonymous limit header `resolvers` 3,000 per 300 s; signed URL valid about 1 h and different on every call. |
 | H9 | Blob content types | measured | **C** webp, png: correct type, inline, CORS `*`. svg (small file): `image/svg+xml`, CORS only for huggingface.co, sandbox CSP. **U7** pdf, glb, html not tested (no sample; nothing was uploaded). |
 | C1 | CocoIndex memo is a content-addressed cache | CocoIndex v1 docs, source at 6f4bf75 | **X** Scoped to the component, stored in LMDB under `db_path`, silently bypassed outside a component. Hence reuse by lookup on published rows. |
-| C2 | CocoIndex retries and rate-limits fetches | same | **X** No public retry API; `RateLimiter` is global, not per host. Fetching is outside it, on `stamina` and `aiolimiter`. |
+| C2 | CocoIndex retries and rate-limits fetches | same | **X** No public retry API; `RateLimiter` is global, not per host. Fetching is outside it, on the existing HTTP client. |
 | C3 | CocoIndex writes Parquet or object stores | same | **X** No such target. `localfs.declare_file` is not atomic. Staging files are local; publishing is ours. |
 | C4 | `preview` is a free dry run | same | **X** Writes nothing but executes function bodies. |
 | C5 | Sparse runs by `component_selector` | same | **C** with caveats: the root always runs; a wrong path selects nothing silently. We mount only the selected partition instead. |
@@ -964,7 +969,7 @@ Each row holds or lowers time to the first proof, moving parts and running cost.
 
 | Baseline | Proposal | Why better | Time / parts / cost |
 |---|---|---|---|
-| CocoIndex sources watch upstream; custom memo state per watermark kind | Landing is plain Python; CocoIndex starts at landed bytes | No custom source protocol; trickle and partial runs cannot delete landed data; retry and politeness in one place | − / − / = |
+| CocoIndex sources watch upstream; custom memo state per watermark kind | Landing is plain Python; CocoIndex starts at landed bytes | No custom source protocol; partial runs cannot delete landed data; retry and politeness in one place | − / − / = |
 | Separate test harness with recorded responses | A pin is a small raw store; replay is production with the transport off | One code path; `minetl pin` is `land` with a budget | − / − / = |
 | New connectors and mapping engine | Wrap the existing `Connector`, `services/http` (D83 ladder) and `sources/harmonise` | Every existing source kind works on day one; old path deleted at cutover | − / − / = |
 | Custom Parquet or HF target for CocoIndex | Staging files through the built-in file target, DuckDB compaction | No `TargetHandler`; deterministic files; sorted and sized per layout in one place | − / − / = |

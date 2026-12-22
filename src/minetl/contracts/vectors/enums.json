@@ -4,7 +4,7 @@
  "RowStatus": ["current", "superseded", "withdrawn"],
  "UnitStatus": ["landed", "unchanged", "quarantined", "gone"],
  "ResourceKind": ["table", "files", "raster", "service"],
- "Storage": ["keep", "extract", "reference", "never"],
- "Backfill": ["sync", "trickle"],
+ "Storage": ["keep", "reference", "never"],
+ "Completion": ["all", "metadata", "sample"],
  "ErrorClass": ["transient", "refused", "resource", "invalid", "changed_shape"]
 }
