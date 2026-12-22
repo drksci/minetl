@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -354,3 +356,27 @@ def test_project_maps_columns_values_and_constants(tmp_path: Path) -> None:
         {"place_id": "1", "feature_class": "town", "state": "Queensland"},
         {"place_id": "2", "feature_class": "SUB", "state": "Queensland"},
     ]
+
+
+_LOOK_UP_ALL = """
+import sys
+from pathlib import Path
+from minetl.facets.executors import load_builtin, lookup
+from minetl.facets.spec import load_facets
+
+load_builtin()
+refs = {(e.kind, e.name) for spec in load_facets(Path(sys.argv[1])).values() for e in spec.executors}
+assert ("rule", "dossier_qa") in refs
+for kind, name in sorted(refs):
+    lookup(kind, name)
+"""
+
+
+def test_load_builtin_registers_every_executor_the_catalogue_names() -> None:
+    """In a fresh process, as the scheduled Job runs: here another test's import could register a module that
+    `BUILTIN_MODULES` lacks, and the Job would fail where the tests pass."""
+    facets = Path(__file__).parents[2] / "catalog" / "minetl" / "facets"
+    done = subprocess.run(
+        [sys.executable, "-c", _LOOK_UP_ALL, str(facets)], capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 0, done.stderr
