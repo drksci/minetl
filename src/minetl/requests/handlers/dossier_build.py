@@ -34,7 +34,7 @@ from typing import Any, cast
 import pyarrow as pa
 import yaml
 
-from minetl.core.arrow import parquet_bytes, read_parquet_bytes
+from minetl.core.arrow import parquet_bytes, read_parquet_bytes, read_parquet_matching
 from minetl.core.errors import HeldError, MinetlError
 from minetl.core.ids import Kind, Urn, from_urn, source_of_document, to_urn
 from minetl.core.paths import DERIVED, OPS, SOURCES, fetched_path, source_table
@@ -49,6 +49,7 @@ KIND = "dossier.build"
 FETCH_INDEX = "dossier/fetched_files.parquet"
 FIGURE_INDEX = "dossier/figures.parquet"
 FIGURE_PRODUCT = "dossier-figures"
+INDEX_EVERY = 10  # files fetched between writes of the fetch index: what an interrupted stage keeps
 FIGURE_SCHEMA = pa.schema(
     [
         ("site_id", pa.string()),
@@ -166,7 +167,6 @@ class DossierBuildHandler:
         self._licence_of: Callable[[str], tuple[str | None, str | None]] = licence_of or no_licence
         self._title_of: Callable[[str], str | None] = title_of or (lambda _: None)
         self._write_root = write_root
-        self._names: dict[str, dict[str, str]] = {}
         self.version = version
 
     def _stages(self, spec: RequestSpec) -> list[Mapping[str, Any]]:
@@ -296,7 +296,9 @@ class DossierBuildHandler:
             self._write_root(f"{how['table']}.parquet", parquet_bytes(pa.Table.from_pylist(merged), {}))
 
     def _fetch(self, spec: RequestSpec, ctx: Context, how: Mapping[str, Any]) -> list[Result]:
-        """Fetch what the triage kept and write the fetch index the reading facets bind."""
+        """Fetch what the triage kept and write the fetch index the reading facets bind: site by site in the
+        request's target order (which is rank order), within a site the files whose catalogue name holds one of
+        `how.first` (drawings) before the rest. The index is written as it goes."""
         table = self._read(str(how["from"]), spec.targets)
         if table is None:
             raise MinetlError(f"dossier.build: no {how['from']} to fetch from; run the triage stage first")
@@ -308,11 +310,19 @@ class DossierBuildHandler:
             for f in cast("list[str]", row.get("wanted_files") or [])[: int(how.get("max_files") or 8)]:
                 if f.startswith("urn:minetl:document:"):
                     wanted.setdefault(f, (str(row["site_id"]), str(row["item_id"])))
+        indexed = self._indexed(ctx)
+        names = self._file_names(ctx, [f for f, (site_id, _) in wanted.items() if (site_id, f) not in indexed])
+        first = [str(word).upper() for word in cast("list[Any]", how.get("first") or [])]
+        rank = {site: i for i, site in enumerate(dict.fromkeys(from_urn(t).machine_id for t in spec.targets))}
+
+        def order(entry: tuple[str, tuple[str, str]]) -> tuple[int, bool, str]:
+            file_urn, (site_id, _) = entry
+            return rank[site_id], not any(word in names.get(file_urn, "").upper() for word in first), file_urn
+
         limit = int(how.get("max_bytes_per_file") or 0)
         results: list[Result] = []
         rows: list[dict[str, Any]] = []
-        indexed = self._indexed(ctx)
-        for file_urn, (site_id, document_urn) in sorted(wanted.items()):
+        for file_urn, (site_id, document_urn) in sorted(wanted.items(), key=order):
             known = indexed.get((site_id, file_urn))
             if known is not None:  # fetched and indexed before: content-addressed, so nothing upstream is asked again
                 results.append(Result(urn=Urn.parse(file_urn), sha256=str(known["sha256"]), role="artifact"))
@@ -337,7 +347,7 @@ class DossierBuildHandler:
                     "site_id": site_id,
                     "document_urn": document_urn,
                     "file_urn": file_urn,
-                    "name": self._file_name(ctx, file_urn),
+                    "name": names[file_urn],
                     "sha256": str(record["sha256"]),
                     "media_type": str(record["media_type"]),
                     "bytes": int(record["bytes"]),
@@ -347,18 +357,30 @@ class DossierBuildHandler:
                 }
             )
             results.append(Result(urn=Urn.parse(file_urn), sha256=str(record["sha256"]), role="artifact"))
-        index = self._merge_index(ctx, rows, sites, set(wanted))
-        ctx.objects[DERIVED].put(FETCH_INDEX, parquet_bytes(index, {}), overwrite=True)
+            if len(rows) % INDEX_EVERY == 0:
+                self._write_index(ctx, rows, sites, set(wanted))
+        self._write_index(ctx, rows, sites, set(wanted))
         return results
 
-    def _file_name(self, ctx: Context, file_urn: str) -> str:
-        """The publisher's name for a file (`FIGURE 5: LONGITUDINAL PROJECTION ...`), from its catalogue."""
-        source_id = source_of_document(Urn.parse(file_urn))
-        if source_id not in self._names:
+    def _write_index(self, ctx: Context, rows: Sequence[dict[str, Any]], sites: set[str], wanted: set[str]) -> None:
+        index = self._merge_index(ctx, rows, sites, wanted)
+        ctx.objects[DERIVED].put(FETCH_INDEX, parquet_bytes(index, {}), overwrite=True)
+
+    @staticmethod
+    def _file_names(ctx: Context, file_urns: list[str]) -> dict[str, str]:
+        """The publisher's name for each file (`FIGURE 5: LONGITUDINAL PROJECTION ...`), from its catalogue."""
+        by_source: dict[str, list[str]] = {}
+        for file_urn in file_urns:
+            by_source.setdefault(source_of_document(Urn.parse(file_urn)), []).append(file_urn)
+        names = {urn: urn.rsplit("/", 1)[-1] for urn in file_urns}
+        for source_id, wanted in by_source.items():
             data = ctx.objects[SOURCES].get(source_table(source_id, "document_files"))
-            rows = [] if data is None else read_parquet_bytes(data).select(["urn", "name"]).to_pylist()
-            self._names[source_id] = {str(r["urn"]): str(r["name"]) for r in rows}
-        return self._names[source_id].get(file_urn) or file_urn.rsplit("/", 1)[-1]
+            if data is None:
+                continue
+            for r in read_parquet_matching(data, ("urn",), wanted).to_pylist():
+                if r["name"]:
+                    names[str(r["urn"])] = str(r["name"])
+        return names
 
     @staticmethod
     def _indexed(ctx: Context) -> dict[tuple[str, str], dict[str, Any]]:

@@ -5,10 +5,12 @@ what differs between sites is data (`catalog/dossier/sites/<site id>.yaml`). Thi
 
 * `run`: resolve the sites against the template's list, submit (idempotent), run the request's stages until it is
   held for model work or done, and on success push its results and figures and check they resolve. One runner a root
-  (a lock), re-entrant (run again to resume).
-* `items`: this request's pending work items, one folder each, grouped by kind and site, for whoever answers them.
+  (a lock), re-entrant (run again to resume). With `chunk`, the sites are split in rank order into one request
+  per `chunk` sites, driven one after another, so the first can be answered while the later ones fetch.
+* `items`: the run's pending work items, one folder each, grouped by kind and site, for whoever answers them.
 * `answer`: every `answer.json` validated against its question's schema (`services/claude.py::conform`, the same
-  function the AI port applies), the valid ones appended to `ai/responses.jsonl`, then the run resumed.
+  function the AI port applies), the valid ones appended to `ai/responses.jsonl`, then the run resumed (unless a
+  run is in progress: answers go in all the same, and the next `run` takes them up).
 * `report`: stage, held items by kind and site, and the QA gates (`dossier/qa`).
 
 Answering is not here: the `session` adapter's answers come from Claude Code sessions reading the item folders; the
@@ -34,6 +36,7 @@ import pyarrow.parquet as pq
 import yaml
 
 from minetl.core.errors import MinetlError
+from minetl.core.files import write_atomic
 from minetl.core.ids import Kind, Urn, from_urn, to_urn
 from minetl.facets.dossier.qa import worst
 from minetl.facets.runner import Scope, output_file
@@ -47,6 +50,10 @@ KIND = "dossier.build"
 RUN_DIR = "dossier"  # under the root: the runner's lock and its state
 QA_FACET = "dossier/qa"
 ITEM_FILES = ("system.txt", "input.json", "schema.json", "pictures.txt", "meta.json")
+
+
+class RunnerBusy(MinetlError):
+    """Another runner holds this root."""
 
 
 class Pusher(Protocol):
@@ -70,13 +77,19 @@ class Report:
     qa: list[dict[str, Any]] = field(default_factory=lambda: [])
     pushed: dict[str, Any] | None = None
     notes: list[str] = field(default_factory=lambda: [])
+    parts: list[Report] = field(default_factory=lambda: [])  # a chunked run: one report a request
 
     @property
     def ok(self) -> bool:
+        if self.parts:
+            return all(p.ok for p in self.parts)
         bad = bool(self.pushed and (self.pushed.get("unresolved") or self.pushed.get("manifests_missing")))
         return self.state != State.FAILED.value and not bad
 
     def lines(self) -> list[str]:
+        if self.parts:
+            n = len(self.parts)
+            return [x for i, p in enumerate(self.parts, 1) for x in (f"chunk {i} of {n}", *p.lines())] + self.notes
         out = [f"request {self.request or '-'} {self.state}" + (f" ({self.held})" if self.held else "")
                + (f" at {self.stage}" if self.stage else ""), f"sites {len(self.sites)}"]  # fmt: skip
         if self.pending:
@@ -113,6 +126,21 @@ class Report:
         return out
 
 
+def combined(parts: Sequence[Report]) -> Report:
+    """One report of a run's requests: itself for one request; for several, their lines in turn and the worst state."""
+    if len(parts) == 1:
+        return parts[0]
+    states = {p.state for p in parts}
+    worst_first = (State.FAILED, State.HELD, State.RUNNING, State.QUEUED, State.CANCELLED, State.SUCCEEDED)
+    pending: dict[str, dict[str, int]] = {}
+    for p in parts:
+        for kind, by in p.pending.items():
+            pending.setdefault(kind, {}).update(by)  # the requests' sites are disjoint
+    return Report(state=next(s.value for s in worst_first if s.value in states), pending=pending,
+                  sites=[s for p in parts for s in p.sites], qa=[r for p in parts for r in p.qa],
+                  parts=list(parts))  # fmt: skip
+
+
 @contextmanager
 def runner_lock(root: Path) -> Generator[None]:
     """One runner a root: requests share one record each, so two runners would race on it."""
@@ -123,12 +151,26 @@ def runner_lock(root: Path) -> Generator[None]:
             fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             fh.seek(0)
-            raise MinetlError(f"another dossier runner holds {folder / 'run.lock'} ({fh.read().strip()}); "
+            raise RunnerBusy(f"another dossier runner holds {folder / 'run.lock'} ({fh.read().strip()}); "
                               "wait for it, or check it is gone") from None  # fmt: skip
         fh.seek(0)
         fh.truncate()
         fh.write(f"pid {os.getpid()} since {time.strftime('%Y-%m-%dT%H:%M:%S')}")
         fh.flush()
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+@contextmanager
+def answers_lock(root: Path) -> Generator[None]:
+    """One writer of the responses file at a time. Apart from the runner's lock, so answers go in while a run
+    fetches."""
+    folder = root / RUN_DIR
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "answers.lock").open("a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
         try:
             yield
         finally:
@@ -175,11 +217,15 @@ class Workflow:
         return self.root / RUN_DIR / "run.json"
 
     def state(self) -> dict[str, Any]:
-        return cast("dict[str, Any]", json.loads(self._state_path.read_text())) if self._state_path.exists() else {}
+        """`requests` (the run's, in order), `sites`, `pending` (by request: the item ids its last run left
+        unanswered) and `pushed` (by request)."""
+        if not self._state_path.exists():
+            return {}
+        return cast("dict[str, Any]", json.loads(self._state_path.read_text()))
 
     def _save(self, state: Mapping[str, Any]) -> None:
         self._state_path.parent.mkdir(parents=True, exist_ok=True)
-        self._state_path.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
+        write_atomic(self._state_path, json.dumps(state, indent=1, sort_keys=True) + "\n")  # read while we run
 
     # -- sites ----------------------------------------------------------------------------------------------------
 
@@ -238,24 +284,51 @@ class Workflow:
 
     # -- run ------------------------------------------------------------------------------------------------------
 
-    def run(self, sites: Sequence[str] = (), *, request: str | None = None) -> Report:
-        """Submit or resume, run until held or done, then push once. Takes the root's lock."""
+    def run(self, sites: Sequence[str] = (), *, request: str | None = None, chunk: int | None = None) -> Report:
+        """Submit or resume, run each request until held or done, pushing each that succeeds once. `chunk` splits
+        `sites`, in their order, into requests of that many. Takes the root's lock."""
+        if chunk is not None and (chunk < 1 or not sites):
+            raise MinetlError("--chunk takes a number of sites of at least 1, and the sites to split")
         with runner_lock(self.root):
-            return self._run(sites, request)
+            return self._run(sites, request, chunk)
 
-    def _run(self, sites: Sequence[str], request: str | None) -> Report:
-        state: dict[str, Any] = self.state()
+    def _run(self, sites: Sequence[str], request: str | None, chunk: int | None = None) -> Report:
+        state = self.state()
         if sites:
-            urn = self.engine.submit(self.spec(sites)).request.urn
+            size = chunk or len(sites)
+            urns = [self.engine.submit(self.spec(sites[i : i + size])).request.urn for i in range(0, len(sites), size)]
         elif request:
-            urn = Urn.parse(request)
-        elif state.get("request"):
-            urn = Urn.parse(str(state["request"]))
+            urns = [Urn.parse(request)]
+        elif state.get("requests"):
+            urns = [Urn.parse(str(u)) for u in cast("list[Any]", state["requests"])]
         else:
             raise MinetlError("no dossier request yet: name the sites (ids, --area or --top) or --request")
+        requests = [self._need(u) for u in urns]
+        before = cast("dict[str, list[str]]", state.get("pending") or {})
+        state = {
+            "requests": [str(u) for u in urns],
+            "sites": [from_urn(t).machine_id for r in requests for t in r.spec.targets],
+            "pending": {str(u): before[str(u)] for u in urns if str(u) in before},
+            "pushed": state.get("pushed") or {},
+        }
+        self._save(state)
+        reports: list[Report] = []
+        for i, urn in enumerate(urns, 1):
+            reports.append(self._drive(urn, state))
+            if len(urns) > 1:
+                held = sum(n for by in reports[-1].pending.values() for n in by.values())
+                self.log(f"chunk {i} of {len(urns)}: {reports[-1].state}, {held} items held")
+        return combined(reports)
+
+    def _need(self, urn: Urn) -> Request:
         req = self.engine.get(urn)
         if req is None or req.spec.kind != KIND:
             raise MinetlError(f"{urn} is not a {KIND} request on this root")
+        return req
+
+    def _drive(self, urn: Urn, state: dict[str, Any]) -> Report:
+        """One request: run until held or done, record what it left pending, push it if it succeeded."""
+        req = self._need(urn)
         if req.state is State.RUNNING:  # we hold the lock, so the runner that left it running is gone
             self.engine.store.put(req.to(State.QUEUED, self.engine.now(), held_reason=None))
         elif req.state is State.HELD:
@@ -264,14 +337,11 @@ class Workflow:
             self.engine.submit(req.spec)  # queues it again
         self.ai.pending.clear()
         req = self.engine.run_one(urn)
-        if state.get("request") != str(urn):
-            state = {"request": str(urn), "pushed": cast("Any", state.get("pushed") or {})}
-        state["sites"] = [from_urn(t).machine_id for t in req.spec.targets]
-        state["pending"] = list(self.ai.pending) if req.state is State.HELD else []
+        state["pending"][str(urn)] = list(self.ai.pending) if req.state is State.HELD else []
         self._save(state)
-        report = self.report(req)
+        report = self._report(req, state)
         if req.state is State.SUCCEEDED and self.pusher is not None:
-            done = cast("dict[str, Any]", state.get("pushed") or {})
+            done = cast("dict[str, Any]", state["pushed"])
             pushed = cast("dict[str, Any] | None", done.get(str(urn)))
             if pushed is None or pushed.get("unresolved") or pushed.get("manifests_missing"):
                 pushed = self._push(req, report)
@@ -288,12 +358,17 @@ class Workflow:
 
     # -- report ---------------------------------------------------------------------------------------------------
 
-    def report(self, req: Request | None = None) -> Report:
+    def requests(self, state: Mapping[str, Any]) -> list[Request]:
+        """The run's requests that this root has, in order."""
+        found = (self.engine.get(Urn.parse(str(u))) for u in cast("list[Any]", state.get("requests") or []))
+        return [r for r in found if r is not None]
+
+    def report(self) -> Report:
         state = self.state()
-        if req is None and state.get("request"):
-            req = self.engine.get(Urn.parse(str(state["request"])))
-        if req is None:
-            return Report(notes=["no dossier request on this root yet"])
+        parts = [self._report(r, state) for r in self.requests(state)]
+        return combined(parts) if parts else Report(notes=["no dossier request on this root yet"])
+
+    def _report(self, req: Request, state: Mapping[str, Any]) -> Report:
         sites = [from_urn(t).machine_id for t in req.spec.targets]
         pending: dict[str, dict[str, int]] = {}
         if req.state is State.HELD:
@@ -339,9 +414,10 @@ class Workflow:
         return out
 
     def pending_items(self, req: Request) -> list[Item]:
-        """This request's unanswered work items: the ids its last run left pending, of its sites and of the
+        """A request's unanswered work items: the ids its last run left pending, of its sites and of the
         catalogue's current prompt versions (the requests file also holds stale items of other runs)."""
-        wanted = [str(c) for c in cast("list[Any]", self.state().get("pending") or [])]
+        by_request = cast("dict[str, list[str]]", self.state().get("pending") or {})
+        wanted = [str(c) for c in by_request.get(str(req.urn)) or []]
         subjects = {str(t) for t in req.spec.targets}
         versions = set(prompt_versions(self.catalog).values())
         answered = self._answered()
@@ -360,21 +436,24 @@ class Workflow:
 
     def export(self, out: Path, *, kinds: Sequence[str] = (), max_items: int | None = None,
                copy_pictures: bool = False) -> list[Item]:  # fmt: skip
-        """Write this request's pending items to `<out>/<kind>/<site>/<custom id>/` (system.txt, input.json,
-        schema.json, pictures.txt, meta.json), kind by kind and site by site, at most `max_items`; an index at
-        `<out>/items.tsv`. An answer already in a folder is left as it is."""
-        state = self.state()
-        req = self.engine.get(Urn.parse(str(state["request"]))) if state.get("request") else None
-        if req is None:
+        """Write the pending items of the run's requests to `<out>/<kind>/<site>/<custom id>/` (system.txt,
+        input.json, schema.json, pictures.txt, meta.json), kind by kind and site by site, at most `max_items`; an
+        index at `<out>/items.tsv`. An answer already in a folder is left as it is."""
+        requests = self.requests(self.state())
+        if not requests:
             raise MinetlError("no dossier request on this root: `minetl dossier run` first")
-        if req.state is not State.HELD:
+        held = [r for r in requests if r.state is State.HELD]
+        if not held:
             return []
         known = set(prompt_versions(self.catalog))
         want = {k if k in known else f"document_{k}" for k in kinds}
         unknown = want - known
         if unknown:
             raise MinetlError(f"unknown kinds {sorted(unknown)}; kinds are {sorted(known)}")
-        items = [i for i in self.pending_items(req) if not want or i.kind in want][: max_items or None]
+        pending = sorted(
+            (i for r in held for i in self.pending_items(r)), key=lambda i: (i.kind, i.site_id, i.custom_id)
+        )
+        items = [i for i in pending if not want or i.kind in want][: max_items or None]
         index: list[str] = []
         for item in items:
             folder = out / item.kind / item.site_id / item.custom_id
@@ -385,10 +464,18 @@ class Workflow:
         return items
 
     def answer(self, folder: Path, *, model: str = SESSION_MODEL, resume: bool = True) -> tuple[Answers, Report | None]:
-        """Validate every `answer.json` under `folder` and append the valid ones to the responses file; then resume."""
-        with runner_lock(self.root):
+        """Validate every `answer.json` under `folder` and append the valid ones to the responses file; then resume.
+        While a run is in progress the answers go in and it is not resumed: the report says to run again."""
+        with answers_lock(self.root):
             got = self._collect(folder, model)
-            return got, (self._run((), None) if resume and got.added else None)
+        if not (resume and got.added):
+            return got, None
+        try:
+            with runner_lock(self.root):
+                return got, self._run((), None)
+        except RunnerBusy as busy:
+            got.note = f"not resumed, {busy}; `minetl dossier run` when it ends takes these answers up"
+            return got, None
 
     def _collect(self, folder: Path, model: str) -> Answers:
         lines = self._lines()
@@ -423,8 +510,8 @@ class Workflow:
         if fresh:
             target = cast("Path", self.ai.responses_path)
             target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open("a") as fh:
-                fh.write("".join(f"{x}\n" for x in fresh))
+            old = target.read_text() if target.exists() else ""
+            write_atomic(target, old + "".join(f"{x}\n" for x in fresh))  # a run may be reading it
         got.added = len(fresh)
         return got
 
@@ -442,11 +529,12 @@ class Answers:
     added: int = 0
     already: int = 0
     invalid: list[tuple[str, str]] = field(default_factory=lambda: [])
+    note: str = ""
 
     def lines(self) -> list[str]:
         out = [f"answers: {self.added} added, {self.already} already in, {len(self.invalid)} invalid"]
         out += [f"  invalid {p}: {why}" for p, why in self.invalid]
-        return out
+        return out + ([self.note] if self.note else [])
 
 
 def write_item(folder: Path, line: Mapping[str, Any], *, copy_pictures: bool = False) -> int:

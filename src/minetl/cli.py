@@ -698,6 +698,9 @@ def dossier_run(
     area: Annotated[str | None, typer.Option(help="Every listed site in this study area (study_areas.yaml).")] = None,
     top: Annotated[int | None, typer.Option(help="The first N sites of the template's list (rank order).")] = None,
     request: Annotated[str | None, typer.Option(help="Resume this dossier.build request instead.")] = None,
+    chunk: Annotated[
+        int | None, typer.Option(help="One request per N sites, in rank order, run one after another.")
+    ] = None,
     push: Annotated[bool, typer.Option(help="On success, push the results and figures and verify them.")] = True,
     verify_base: VerifyOpt = VERIFY_BASE,
     root: RootOpt = Path(".minetl"),
@@ -707,7 +710,7 @@ def dossier_run(
     print the stage, the held items by kind and the QA gates. With no sites, resume the current request."""
     flow = _workflow(root, catalog, push=push, verify_base=verify_base)
     chosen = flow.select(sites or (), area=area, top=top) if (sites or area or top) else []
-    _print(flow.run(chosen, request=request))
+    _print(flow.run(chosen, request=request, chunk=chunk))
 
 
 @dossier_app.command("items")
@@ -719,7 +722,7 @@ def dossier_items(
     root: RootOpt = Path(".minetl"),
     catalog: CatalogOpt = Path("catalog"),
 ) -> None:
-    """Export the current request's pending work items, one folder each under <out>/<kind>/<site>/<id>/: system.txt,
+    """Export the current run's pending work items, one folder each under <out>/<kind>/<site>/<id>/: system.txt,
     input.json, schema.json, pictures.txt, meta.json. Write answer.json (and model.txt) beside them."""
     items = _workflow(root, catalog, push=False).export(
         out, kinds=kind or (), max_items=max_items, copy_pictures=copy_pictures
@@ -759,5 +762,5 @@ def dossier_answer(
 
 @dossier_app.command("status")
 def dossier_status(root: RootOpt = Path(".minetl"), catalog: CatalogOpt = Path("catalog")) -> None:
-    """The current request: its state and stage, the held items by kind and site, the QA gates and the push."""
+    """The current run's requests: state and stage, held items by kind and site, QA gates and push of each."""
     _print(_workflow(root, catalog, push=False).report())

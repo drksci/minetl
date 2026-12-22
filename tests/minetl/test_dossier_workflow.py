@@ -404,7 +404,7 @@ def test_items_are_this_requests_pending_ones_and_answers_are_validated(tmp_path
             return request
 
     flow = Workflow(tmp_path, CATALOG, Engine(), ai)  # pyright: ignore[reportArgumentType]
-    flow._save({"request": str(request.urn), "pending": [r.custom_id for r in (*stale, mine)]})  # pyright: ignore[reportPrivateUsage]
+    flow._save({"requests": [str(request.urn)], "pending": {str(request.urn): [r.custom_id for r in (*stale, mine)]}})  # pyright: ignore[reportPrivateUsage]
     items = flow.export(tmp_path / "out", kinds=["triage"])
     assert [i.custom_id for i in items] == [mine.custom_id]  # not another site's, not an old prompt version's
     folder = tmp_path / "out" / "document_triage" / "AMA-AAAAAAAAAA" / mine.custom_id
@@ -425,3 +425,149 @@ def test_items_are_this_requests_pending_ones_and_answers_are_validated(tmp_path
     }  # the runner accepts what the CLI collected
     again, _ = flow.answer(tmp_path / "out", resume=False)
     assert (again.added, again.already) == (0, 1)
+
+
+# -- the fetch stage: order, and progress kept -------------------------------------------------------------------------
+
+
+def test_fetch_goes_in_rank_order_drawings_first_and_keeps_progress_when_interrupted() -> None:
+    import types
+
+    from minetl.core.arrow import parquet_bytes, read_parquet_bytes
+    from minetl.core.ids import Urn
+    from minetl.core.paths import DERIVED, OPS, SOURCES, source_table
+    from minetl.requests.handlers.dossier_build import FETCH_INDEX, DossierBuildHandler
+    from minetl.requests.model import RequestSpec
+
+    first, second = "AMA-ZZZZZZZZZZ", "AMA-AAAAAAAAAA"  # rank order is the request's order, not the ids'
+    doc = {s: f"urn:minetl:document:au/qld/gsq-reports/cr00000{i}" for i, s in enumerate((first, second))}
+    names = ["Annual report"] * 9 + ["Figure 5: longitudinal projection", "Geology plan"]
+    files = {s: [(f"{doc[s]}/f{i:02d}", name) for i, name in enumerate(names)] for s in doc}
+    catalogue = pa.table({"urn": [u for s in doc for u, _ in files[s]], "name": [n for s in doc for _, n in files[s]]})
+
+    def store(data: dict[str, bytes]) -> Any:
+        def put(path: str, body: bytes, **_: object) -> None:
+            data[path] = body
+
+        return types.SimpleNamespace(get=data.get, put=put)
+
+    derived: dict[str, bytes] = {}
+    record = json.dumps({"sha256": "ab", "media_type": "image/tiff", "bytes": 1}).encode()
+    asked: list[str] = []
+
+    class Stop(Exception):
+        pass
+
+    def submit(spec: RequestSpec) -> Any:
+        if len(asked) == 15:
+            raise Stop
+        asked.append(str(spec.targets[0]))
+        return types.SimpleNamespace(state=types.SimpleNamespace(value="succeeded"))
+
+    def recorded(_: str) -> bytes:
+        return record
+
+    def pointer(_: str) -> Any:
+        return types.SimpleNamespace(bucket="b", path="p")
+
+    def body(_: str) -> bytes:
+        return b"x"
+
+    def bucket(_: str) -> Any:
+        return types.SimpleNamespace(get=body)
+
+    ctx: Any = types.SimpleNamespace(
+        submit=submit,
+        objects={DERIVED: store(derived), OPS: types.SimpleNamespace(get=recorded),
+                 SOURCES: store({source_table("au_qld_gsq_reports", "document_files"): parquet_bytes(catalogue, {})})},
+        artifacts=types.SimpleNamespace(pointer=pointer, bucket=bucket),
+    )  # fmt: skip
+    triage = pa.table({"site_id": [second, first], "item_id": [doc[second], doc[first]], "kept": [True, True],
+                       "wanted_files": [[u for u, _ in files[s]] for s in (second, first)]})  # fmt: skip
+
+    def read(_: str, __: object) -> pa.Table:
+        return triage
+
+    def pages(_: bytes) -> int:
+        return 1
+
+    handler = DossierBuildHandler(None, {"stages": []}, read_derived=read, page_count=pages)
+    spec = RequestSpec(
+        kind="dossier.build", targets=(Urn.parse("urn:minetl:site:zzzzzzzzzz"), Urn.parse("urn:minetl:site:aaaaaaaaaa"))
+    )
+    how = {"from": "t", "max_files": 20, "first": ["PLAN", "PROJECTION"]}
+    with pytest.raises(Stop):
+        handler._fetch(spec, ctx, how)  # pyright: ignore[reportPrivateUsage]
+
+    reports = [f"f{i:02d}" for i in range(9)]
+    assert [u.rsplit("/", 1)[-1] for u in asked[:11]] == ["f09", "f10", *reports]
+    assert all(u.startswith(doc[first]) for u in asked[:11]) and all(u.startswith(doc[second]) for u in asked[11:])
+    assert read_parquet_bytes(derived[FETCH_INDEX]).num_rows == 10  # written during the stage, before it ended
+
+
+# -- a chunked run: one request a few sites, in rank order -------------------------------------------------------------
+
+
+def test_a_chunked_run_covers_every_request_and_answers_go_in_while_it_runs(tmp_path: Path) -> None:
+    from minetl.core.errors import HeldError, MinetlError
+    from minetl.core.ids import from_urn
+    from minetl.jobs.dossier import KIND, Workflow, prompt_versions, runner_lock
+    from minetl.jobs.wiring import wire
+    from minetl.requests.ports import Context, Estimate, HandlerResult
+    from minetl.services.claude import SessionAdapter
+
+    ai = SessionAdapter(tmp_path)
+    version = prompt_versions(CATALOG)["document_triage"]
+    ran: list[list[str]] = []
+
+    class Asks:
+        kind, version = KIND, "1"
+
+        def validate(self, spec: Any) -> None: ...
+
+        def estimate(self, spec: Any, ctx: Context) -> Estimate:
+            return Estimate()
+
+        def run(self, spec: Any, ctx: Context) -> HandlerResult:
+            ran.append([from_urn(t).machine_id for t in spec.targets])
+            got = ai.submit([AiRequest(subject=str(t), input_hash=str(t), prompt_version=version, system="s", input="{}",
+                                       output_schema={"type": "object"}) for t in spec.targets])  # fmt: skip
+            if got.pending.custom_ids:
+                raise HeldError("items", reason="awaiting_model")
+            return HandlerResult()
+
+    class Pushes:
+        def __init__(self) -> None:
+            self.sites: list[list[str]] = []
+
+        def push(self, request: Any, sites: Any) -> dict[str, Any]:
+            self.sites.append(list(sites))
+            return {"figures": 0, "unresolved": [], "manifests_missing": []}
+
+    engine = wire(root=tmp_path, catalog=CATALOG, ai=ai, trace=False).engine
+    engine.handlers._handlers[KIND] = Asks()  # pyright: ignore[reportPrivateUsage, reportArgumentType]
+    pusher, log = Pushes(), list[str]()
+    flow = Workflow(tmp_path, CATALOG, engine, ai, pusher, log.append)
+    sites = flow.listed()[:3]
+    with pytest.raises(MinetlError, match="--chunk"):
+        flow.run(chunk=2)
+
+    report = flow.run(sites, chunk=2)
+    assert ran == [sites[:2], sites[2:]] and len(flow.state()["requests"]) == 2
+    assert report.state == "held" and [p.state for p in report.parts] == ["held", "held"]
+    assert [x for x in report.lines() if x.startswith("chunk ")] == ["chunk 1 of 2", "chunk 2 of 2"]
+    assert len(log) == 2 and flow.report().pending == report.pending
+
+    out = tmp_path / "out"
+    items = flow.export(out)
+    assert sorted(i.site_id for i in items) == sorted(sites)
+    for item in items:
+        (out / item.kind / item.site_id / item.custom_id / "answer.json").write_text("{}")
+    with runner_lock(tmp_path):  # a run is fetching later chunks
+        got, resumed = flow.answer(out)
+    assert got.added == 3 and resumed is None and "not resumed" in got.lines()[-1]
+
+    done = flow.run()
+    assert done.state == "succeeded" and done.ok and pusher.sites == [sites[:2], sites[2:]]
+    flow.run()
+    assert len(pusher.sites) == 2  # each request is pushed once

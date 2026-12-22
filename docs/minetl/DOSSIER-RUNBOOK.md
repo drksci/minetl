@@ -2,7 +2,7 @@
 
 How site dossiers are made: one workflow, `minetl dossier`, for any number of sites (PLATFORM 3.13). Run it where the
 root lives (the owner's iMac, through `run-on` or its wrapper) with `--root <home> --catalog <catalog>` on every
-command. One runner a root: a second `run` or `answer` on the same root stops at once, naming the lock.
+command. One runner a root: a second `run` on the same root stops at once, naming the lock.
 
 ## 1. Run
 
@@ -11,12 +11,26 @@ minetl dossier run AMA-IYX7WQ5GYR AMA-OOASCNYN3M      # sites of the template's 
 minetl dossier run --top 10                            # the first ten of the list (it is in rank order)
 minetl dossier run --area dossier-deep-20              # every listed site in a study area
 minetl dossier run --request urn:minetl:request:<id>   # adopt a request submitted some other way
-minetl dossier run                                     # resume the current request
+minetl dossier run --top 26 --chunk 5                  # one request per 5 sites, in rank order
+minetl dossier run                                     # resume the current run
 ```
 
 It submits `dossier.build` (idempotent: the same sites and the same overrides are the same request), runs its stages
 until one is held for model work or all are done, and prints the report (section 5). Running it again resumes from
 where it stopped; every finished step is a cache hit. A site outside the template's list is refused.
+
+The fetch stage goes site by site in the order the sites were named (rank order), a site's drawings first (the words
+in `fetch.first` of the template, matched against the catalogue's file name), and writes its index as it goes, so an
+interrupted run keeps what it has fetched.
+
+### Chunks
+
+`--chunk N` splits the sites, in their order, into one request per N sites. `run` drives each until it is held or done,
+then the next, printing a line as each stops; `answer`, `status` and a `run` with no sites cover every one of them, and
+each request is pushed as it succeeds. The first chunk's items can be exported and answered while later chunks fetch:
+`items` as usual, and `answer` takes the answers in but says the run was not resumed; run `minetl dossier run` when
+the running one ends. Without `--chunk` a run is one request, as before. Naming the same sites with another N makes
+other requests (files already fetched and questions already answered are not asked again).
 
 ## 2. Export the held items
 
@@ -24,7 +38,7 @@ where it stopped; every finished step is a cache hit. A site outside the templat
 minetl dossier items --out ~/dossier-items [--kind plan_digitise] [--max 40] [--copy-pictures]
 ```
 
-Writes this request's pending work items, and only those (not another run's stale items, not an old prompt
+Writes the run's pending work items, and only those (not another run's stale items, not an old prompt
 version's), as `<out>/<kind>/<site id>/<custom id>/` with `system.txt`, `input.json`, `schema.json`, `pictures.txt`
 (one picture a line: its path and label, or `VIEW {...}` for a picture the answerer fetches itself) and `meta.json`,
 plus `<out>/items.tsv`. Items of one kind and one site sit together, so one helper reads one prompt over one site.
@@ -44,7 +58,8 @@ minetl dossier answer ~/dossier-items [--model claude-sonnet-5-5] [--no-resume]
 ```
 
 Validates every `answer.json` against its item's full schema (strings over their `maxLength` trimmed), appends the
-valid ones to `ai/responses.jsonl` once each, lists the invalid ones with the field at fault, and resumes the run.
+valid ones to `ai/responses.jsonl` once each, lists the invalid ones with the field at fault, and resumes the run (not while another `run` holds the root:
+the answers are in, and the next `run` takes them up).
 Fix an invalid answer and run `answer` again: what is already in is skipped.
 
 ## 5. Read the report
@@ -70,7 +85,7 @@ report without running anything. The command exits non-zero when the request fai
 
 ## 6. Push
 
-On success `dossier run` pushes, once per request: the tables in `push:` of the template (the dossiers and the scene
+On success of a request `dossier run` pushes, once per request: the tables in `push:` of the template (the dossiers and the scene
 enhancements, each with its own manifest) and the public figures and sheets of the sites not held, then checks that
 every figure answers 200 through the data service and that every pushed table has a manifest of this request. A
 failed check holds the push; `dossier run` again retries it. `HF_TOKEN` must be set.

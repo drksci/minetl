@@ -373,7 +373,7 @@ names a site, a source or a publisher.
 | Infer kind | one versioned prompt with its answer schema; the generic executor `infer:work_item` asks it | `catalog/minetl/prompts/dossier/<kind>.yaml` |
 | Site overrides | a reviewer's documents to include or exclude, plans to hold, tie hints, ground marks, aliases, notes, QA thresholds; read only through the rule facet `dossier/site_overrides`, which stages bind as an input | `catalog/dossier/sites/<site id>.yaml`, schema `catalog/minetl/schemas/site_overrides.schema.json` |
 | QA gates | `dossier/qa`, pass, warn or hold per site; a held site is not published (`hold:` on `scene` and `results`) | `facets/dossier/qa.py` |
-| Workflow | `minetl dossier run / items / answer / status`: one runner a root (a lock), re-entrant, pushes and verifies on success | `jobs/dossier.py`, runbook `DOSSIER-RUNBOOK.md` |
+| Workflow | `minetl dossier run / items / answer / status`: one runner a root (a lock), re-entrant, pushes and verifies on success; `run --chunk N` is one request per N sites, in rank order | `jobs/dossier.py`, runbook `DOSSIER-RUNBOOK.md` |
 
 A work item's answer is validated by one function, `services/claude.py::conform` (the full schema with
 `reasoning_summary`, over-long strings trimmed to their `maxLength`), for every adapter and for `minetl dossier answer`.
