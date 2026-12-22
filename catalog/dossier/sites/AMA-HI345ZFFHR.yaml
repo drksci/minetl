@@ -8,6 +8,7 @@ members:
     reason: unnamed 619374, 282 m from Pluto (main shaft 3 x 2 m, a second shaft); in the owner's 1 km Pluto group
 notes:
   - a group dossier for Pluto with Summer Tops (AMA-XKOINCP6OA) and unnamed 619374 (AMA-7CJM3B76RO), within 300 m
+  - "CR2109's microfiche file labels are swapped: geo-doc1127706, labelled CEC 20 Sons of Campbel, holds the CEC 22 Cawarral prospects; the Sons of Campbell (CEC 20) data are geo-doc1127714 (labelled CEC 22) pages 64-66, where p65 says the Sons of Campbell mine was previously known as the Pluto and Greek reefs"
 documents:
   exclude:
     - urn: urn:minetl:document:au/qld/gsq-reports/cr017084
