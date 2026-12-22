@@ -16,7 +16,7 @@ system: |
   Of near-duplicates pick only the best.
 
   ANSWER
-  One JSON object: {"reasoning_summary": "...", "picks": [{"tile": <number>, "reason": "one line: why this sheet"}]}
+  One JSON object: {"reasoning_summary": ["a sentence or two"], "picks": [{"tile": <number>, "reason": "one line: why this sheet"}]}
 schema:
   type: object
   additionalProperties: false

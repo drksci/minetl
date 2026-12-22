@@ -9,7 +9,7 @@ print: {size: A2, dpi: 300, sizes: [A4, A3, A2]}             # the PNG is 300 dp
 preview: {width: 1200}
 footer: {height: 40, margin: 34}                              # the band holding the credit line and the mark
 text: {dark: "#111111", light: "#FFFFFF"}                     # all type is achromatic, picked by contrast
-models: {select: claude-sonnet-5-6, style: claude-opus-5-6}
+models: {select: claude-sonnet-5-5, style: claude-opus-5-5}
 heat:   # how hard the style is applied
   1: {name: subtle,     means: "ground, line colours and the title set small; no accent"}
   2: {name: expressive, means: "adds the style's signature flat geometry"}

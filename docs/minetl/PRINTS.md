@@ -51,7 +51,7 @@ variant). A rerun with nothing changed asks, traces and renders nothing.
 Blobs go to `drksci/minetl-documents` at `publish/layout.py::blob_path(sha256, ext)`
 (`blobs/<2 hex>/<sha256>.<ext>`) and are served at `/dossier/minetl/data/v1/blobs/<sha256>.<ext>`:
 `svg` (`image/svg+xml`), `png` (the print, `image/png`, 300 dpi at
-`print_size`, the largest ISO size offered: A2 is 7016 x 4961 px landscape; pixel sizes in `print_w`, `print_h`),
+`print_size`, the largest ISO size offered: A2 is 7016 x 4962 px landscape, from the 1414:1000 canvas; pixel sizes in `print_w`, `print_h`),
 `webp` (the preview, `image/webp`, 1200 px wide, sizes in `preview_w`, `preview_h`). The cleaned layered vector of a sheet is a blob
 too (`vector_sha256`, `svg`).
 

@@ -61,7 +61,7 @@ system: |
   draftsman drew: workings, grid, lettering, legend, the title box.
 
   ANSWER
-  One JSON object: {"reasoning_summary": "...", "remove": [[0.0, 0.0, 0.0, 0.0]], "title": {"title": "...", "lines": ["..."], "sub": "...", "date": "..."},
+  One JSON object: {"reasoning_summary": ["a sentence or two"], "remove": [[0.0, 0.0, 0.0, 0.0]], "title": {"title": "...", "lines": ["..."], "sub": "...", "date": "..."},
   "variants": {"<variant>": {"colours": {"paper": "#RRGGBB", "line": "#RRGGBB", "line2": "#RRGGBB", "accent": "#RRGGBB"},
   "accent": {"form": "...", "size": 1.0}, "layout": {"scale": 1.0, "rotate": 0}, "line": {"weight": 1.0, "heavy": 1.3},
   "title_size": 1.0, "note": "..."}, ...}}
