@@ -58,6 +58,33 @@ properties:
 params: {near_m: 500, sheet_score: 0.7, unstated_datum: 0.8}
 ```
 
+### Stated extents
+
+Some publishers geocode their records. In 27,300 GSQ report records (the first 270 pages fetched, so not a
+random sample; 2026-12-23) 25,777 carry `GeoJSONextent` (points, lines, polygons and their multi forms; EPSG:7844
+in 25,575, none named in 201) and 25,776 carry `spatial`, which has the same bounding box as `GeoJSONextent` in
+25,762 of the 25,765 compared. So `GeoJSONextent` is the shape and `spatial` mostly its envelope.
+
+`document_extent` has one row per document and stated extent:
+
+| Property | Holds |
+|---|---|
+| `document_id` | relation to `document` |
+| `geometry` | WKB, WGS84 |
+| `bbox` | of `geometry` |
+| `h3` | cells covering it, coarser for a larger extent so a row stays small |
+| `stated_in` | the publisher's field, e.g. `GeoJSONextent` |
+| `origin` | `source` |
+
+It is a search predicate and is returned with results. An envelope that only repeats a finer shape gets no row.
+Text geocoding later adds its own rows with `origin` = `inferred`; it never changes a stated one.
+
+**Link to sites.** The existing `site_document` relation with `method` = `extent`, not a second link facet (the
+`document_site` named above is this relation and takes its name). A site links when it lies inside the extent
+(within `near_m` of a point or line). A large extent says little, so the score falls with the number of sites it
+covers, n: `extent_score` / sqrt(n), and no link above `extent_max_sites`. Starting values 0.6 and 25, below
+`sheet_score` because nothing names the site; both are catalogue values, tuned on reviewed links.
+
 ## Risks / Trade-offs
 
 - **False coordinates** (numbers that look like eastings). Mitigation: require a keyword or a zone nearby,

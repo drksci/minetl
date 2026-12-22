@@ -47,3 +47,15 @@ None in this outline.
   units, coordinate systems and ids are region-neutral. Adapter work is ordered by the table in PLAN.md section 1b.
 - New formats and protocols use mature libraries (GDAL/OGR through `pyogrio`, OWSLib, `rasterio`, `pystac-client`,
   DuckDB spatial); no hand-written parser.
+
+## Extents and candidate sources (2026-12-23)
+
+- `add` records an extent per resource where the publisher or file states one: WMS and WFS capabilities (layer
+  bounding boxes), ArcGIS layer `extent`, raster and vector file headers, CKAN `spatial` fields. It is used to
+  choose sources only, never as a record's position (a record's stated extent is S5's `document_extent`).
+- Candidates, **unchecked**: GSQ portal package types not in the catalogue, by the portal's counts on
+  2026-12-23: borehole 63,656; geochemistry 7,275; seismic 1,404; magnetic 1,058; radiometric 792;
+  electromagnetic 182; gravity 139; dataset 127; gravity-gradiometry 35; spectral 28; magnetotelluric 28;
+  electrical 9. Their fields, licences and location data have not been read.
+- Also unchecked: what the `json` file on most GSQ report records holds (24,788 of the 27,300 above have one),
+  and whether data.qld.gov.au records carry spatial fields.

@@ -17,6 +17,8 @@ the producers are regular expressions and joins and run in seconds on the pin.
 - Producers `coordinates_from_text`, `mapsheets_from_text`, `places_from_text`, `resolve_mentions`.
 - Facets `mention_coordinate`, `mention_mapsheet`, `mention_place`; link facets `document_site`,
   `document_place`.
+- Facet `document_extent`: the extents publishers already state for their records, so documents can be
+  searched by place before any text is analysed.
 - Reference inputs added to the pin as ordinary units: the 1:100k and 1:250k map-sheet index, and places
   from **OpenStreetMap** (a filtered regional extract through the existing `osm_pbf` connector). OSM is the
   one source for place names; no state gazetteer or Wikidata source is ported. The share of place mentions
