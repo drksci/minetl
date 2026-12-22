@@ -1,0 +1,207 @@
+"""Steps as CocoIndex components.
+
+A step is one producer on one partition with one input hash. Its component is memoised on (producer, version,
+partition, input hash), so a second run with the same inputs calls nothing; its staging files are target states, so a
+step that is no longer asked for has its files removed by CocoIndex. The engine counts producer calls itself.
+
+When the engine's own state is lost, a step whose published output already names the same producer, version and input
+hash is not run again: the published bytes are staged as they are (`Published`).
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Awaitable, Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Protocol
+
+import cocoindex as coco
+import pyarrow as pa
+from cocoindex.connectors import localfs
+
+from minetl.contracts import staging_path, table_staging_path
+from minetl.contracts.sizes import ROW_GROUP_ROWS
+from minetl.core.arrow import parquet_bytes
+from minetl.engine.stamp import stamp, table_hash
+from minetl.producers.spec import Output, ProducerSpec
+
+META_PRODUCER = "minetl.producer"
+META_VERSION = "minetl.producer_version"
+META_INPUT = "minetl.input_hash"
+META_CONTENT = "minetl.content_hash"
+META_OUTPUT_VERSION = "minetl.version"
+META_KIND = "minetl.kind"
+ROW_GROUP = ROW_GROUP_ROWS
+
+
+@dataclass(frozen=True)
+class Step:
+    """One producer run. On a miss `load` reads the inputs (async) and `compute` turns them into output name ->
+    table (sync, in a thread); neither is called on a hit."""
+
+    producer: ProducerSpec
+    partition: str  # a source id, or `all`
+    input_hash: str
+    load: Callable[[], Awaitable[Any]] = field(compare=False, repr=False)
+    compute: Callable[[Any], Mapping[str, pa.Table]] = field(compare=False, repr=False)
+    source: str | None = None
+    licence: str | None = None
+    unit_id: str | None = None
+    metadata: Mapping[str, str] = field(default_factory=lambda: {}, compare=False)  # extra file metadata
+
+    @property
+    def writes(self) -> tuple[Output, ...]:
+        return self.producer.outputs
+
+    def __coco_memo_key__(self) -> object:
+        return (self.producer.id, self.producer.version, self.partition, self.input_hash)
+
+    def staged_files(self, root: Path) -> list[tuple[Output, Path]]:
+        """This step's staging files under `root`. A step that declares no outputs (a decode: its tables are whatever
+        the stored bodies hold) is asked of the files it left."""
+        if self.writes:
+            return [(o, root / self.staged(o)) for o in self.writes]
+        tables = (root / table_staging_path(self.partition, "any", self.input_hash)).parent.parent
+        files = sorted(tables.glob(f"*/{self.input_hash}.parquet"))
+        return [(Output(f.parent.name, kind="table"), f) for f in files]
+
+    def staged(self, output: Output) -> str:
+        if output.kind == "table":
+            return table_staging_path(self.partition, output.name, self.input_hash)
+        return staging_path(output.name, self.partition, self.input_hash)
+
+
+class Published(Protocol):
+    """What is already published, for reuse. Returns a file's bytes when it was written by this exact step."""
+
+    async def lookup(self, step: Step, output: Output) -> bytes | None: ...
+
+
+class NothingPublished:
+    async def lookup(self, step: Step, output: Output) -> bytes | None:
+        return None
+
+
+@dataclass
+class Counts:
+    calls: dict[str, int] = field(default_factory=lambda: {})  # producer id -> times its function ran
+    reused: dict[str, int] = field(default_factory=lambda: {})  # producer id -> steps staged from published bytes
+    rows: dict[str, int] = field(default_factory=lambda: {})  # output name -> rows written by calls of this run
+    error: Exception | None = None  # the engine itself failed: nothing of the stage is published
+    failed: dict[tuple[str, str], Exception] = field(default_factory=lambda: {})  # (producer, partition) -> why
+
+    @property
+    def total_calls(self) -> int:
+        return sum(self.calls.values())
+
+
+@dataclass
+class _Services:
+    counts: Counts
+    published: Published
+
+
+_SERVICES = coco.ContextKey[_Services]("minetl_engine_services")
+_FILES = coco.ContextKey[Path]("minetl_engine_files")
+
+
+def _file(table: pa.Table, step: Step, output: Output, content: str) -> bytes:
+    meta = {
+        **step.metadata,
+        META_PRODUCER: step.producer.id,
+        META_VERSION: str(step.producer.version),
+        META_INPUT: step.input_hash,
+        META_CONTENT: content,
+        META_OUTPUT_VERSION: str(output.version),
+        META_KIND: output.kind,
+    }
+    kept = {k.decode(): v.decode() for k, v in (table.schema.metadata or {}).items() if not k.startswith(b"ARROW")}
+    return parquet_bytes(table, {**kept, **meta}, row_group_size=ROW_GROUP)
+
+
+def _produce(step: Step, inputs: Any) -> dict[str, bytes]:
+    out: dict[str, bytes] = {}
+    tables = step.compute(inputs)
+    for output in step.writes or tuple(Output(name, kind="table") for name in tables):
+        table = tables[output.name]
+        if output.kind == "table":
+            content = table_hash(table)
+        else:
+            table, content = stamp(
+                table,
+                output,
+                producer=step.producer.id,
+                producer_version=step.producer.version,
+                input_hash=step.input_hash,
+                source=step.source,
+                licence=step.licence,
+                unit_id=step.unit_id,
+            )
+        out[step.staged(output)] = _file(table, step, output, content)
+    return out
+
+
+@coco.fn(memo=True)
+async def _step(step: Step, target: localfs.DirTarget) -> None:  # pyright: ignore[reportMissingTypeArgument]
+    services = coco.use_context(_SERVICES)
+    counts = services.counts
+    try:
+        files: dict[str, bytes] = {}
+        if step.producer.cost != "free":
+            found = {o.name: await services.published.lookup(step, o) for o in step.writes}
+            if found and all(v is not None for v in found.values()):
+                files = {step.staged(o): found[o.name] or b"" for o in step.writes}
+                counts.reused[step.producer.id] = counts.reused.get(step.producer.id, 0) + 1
+        if not files:
+            inputs = await step.load()
+            files = await asyncio.to_thread(_produce, step, inputs)
+            counts.calls[step.producer.id] = counts.calls.get(step.producer.id, 0) + 1
+        for name, data in files.items():
+            target.declare_file(filename=Path(name), content=data, create_parent_dirs=True)
+    except Exception as exc:  # one step's failure is its own: the other steps of the stage go on and are published
+        counts.failed[(step.producer.id, step.partition)] = exc
+        raise
+
+
+@coco.fn
+async def _main(steps: Sequence[Step]) -> None:
+    target = await localfs.mount_dir_target(_FILES)
+    for step in steps:
+        await coco.mount(coco.component_subpath(step.producer.id, step.partition), _step, step, target)
+
+
+class Engine:
+    """One stage of a run: a set of steps whose inputs are already published. `work` holds the stage's staging files
+    (`files/`) and CocoIndex's state (`state/`); both can be deleted at any time at the cost of recomputing."""
+
+    def __init__(self, work: Path, name: str) -> None:
+        self.work = work
+        self.name = name
+        self.files = work / "files"
+
+    def update(self, steps: Sequence[Step], published: Published | None = None) -> Counts:
+        keys = [(s.producer.id, s.partition) for s in steps]
+        if len(set(keys)) != len(keys):
+            raise ValueError(f"stage {self.name}: a producer is asked for the same partition twice")
+        counts = Counts()
+        builder = coco.EnvironmentBuilder()
+        builder.provide(_SERVICES, _Services(counts, published or NothingPublished()))
+        builder.provide(_FILES, self.files)
+        state = self.work / "state"
+        state.mkdir(parents=True, exist_ok=True)
+        env = coco.Environment(
+            coco.Settings(db_path=state),
+            name=str(state),
+            context_provider=builder._context_provider,  # pyright: ignore[reportPrivateUsage]
+        )
+        try:
+            app = coco.App(coco.AppConfig(name=f"minetl_{self.name}", environment=env), _main, tuple(steps))
+            try:
+                app.update_blocking()
+            except Exception as exc:
+                if not counts.failed:
+                    counts.error = exc
+        finally:
+            env.close()
+        return counts

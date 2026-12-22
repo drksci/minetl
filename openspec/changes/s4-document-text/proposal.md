@@ -60,3 +60,10 @@ if S3 confirms the cheap path. Depends on S1; publishes through S2.
 - Publisher files that need the website's session are fetched only by the existing D83 route; a file that
   cannot be fetched that way is left, and its document has `missing = error` on text. Nothing is evaded.
 - Revisits D151 (embeddings "not taken"): the lead records the new decision at merge.
+
+## Added by the owner, 2026-12-23 (PLAN.md section 1b)
+
+- Documents carry bibliographic properties that map to CSL-JSON and Dublin Core (title, authors, publisher, issued
+  date, type, report number, series, language, pages, identifiers, source URL, accessed date), with the publisher's
+  wording beside any cleaned value.
+- Large downloads resume by range after a break, in the transport seam; size and hash are checked at the end.

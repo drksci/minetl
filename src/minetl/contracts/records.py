@@ -1,0 +1,36 @@
+"""Records that are published as rows. Field names are the column names."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class RunRow:
+    """One row per source per run or check: the run history, kept as data (table `run`, published from S2).
+
+    The pipeline never reads it to decide what to do, except a circuit breaker's next-try time. `message` is the
+    plain reason of an error class, never a raw response; no row holds a secret, a token or a signed URL.
+    """
+
+    source: str
+    run: str  # urn:minetl:run:<id>
+    kind: str  # run | check
+    started_at: str
+    ended_at: str
+    status: str  # ok | unchanged | held | failed
+    error_class: str | None = None
+    message: str | None = None
+    unit_count: int = 0
+    changed_unit_count: int = 0
+    held_unit_count: int = 0
+    row_count: int = 0
+    byte_count: int = 0
+    request_count: int = 0
+    retry_count: int = 0
+    cpu_seconds: float | None = None  # None: not measured (sources worked side by side share the process's time)
+    peak_memory_bytes: int = 0  # the whole process's peak by the end of this source
+    token_count: int = 0
+    cost_usd: float = 0.0
+    snapshot_id: str | None = None
+    edition: str | None = None

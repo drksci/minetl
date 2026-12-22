@@ -1,0 +1,193 @@
+"""Landing over the fake ArcGIS layer: the adapter contract, and the new decode against the connector's own."""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+from typing import Any
+
+import pyarrow.parquet as pq
+import pytest
+from fakes import FakeArcgis, make_connector, transient
+
+from minetl.contracts import sha256_hex, sizes
+from minetl.harness.adapter_contract import assert_adapter_contract
+from minetl.landing.connector import ConnectorAdapter
+from minetl.landing.land import land
+from minetl.landing.raw import StoreRaw
+from minetl.landing.transport import Backoff, Limits, request_key
+from minetl.store.files import FsFiles
+
+SOURCE = "au_qld_minocc"
+
+
+def adapter(fake: Any) -> ConnectorAdapter:
+    return ConnectorAdapter(SOURCE, lambda http: make_connector(http), fake)
+
+
+class Down(FakeArcgis):
+    def get(self, url: str, params: Any = None, **kw: Any) -> Any:
+        raise transient()
+
+
+def _grown() -> FakeArcgis:
+    fake = FakeArcgis()
+    last = fake.features[-1]
+    fake.features.append({**last, "attributes": {**last["attributes"], "objectid": last["attributes"]["objectid"] + 1}})
+    return fake
+
+
+def test_the_arcgis_connector_passes_the_adapter_contract(tmp_path: Path) -> None:
+    asyncio.run(
+        assert_adapter_contract(
+            lambda: adapter(FakeArcgis()),
+            lambda: adapter(Down()),
+            tmp_path,
+            expect_columns=("objectid",),
+            make_grown=lambda: adapter(_grown()),
+        )
+    )
+
+
+def test_backoff_overrides_only_what_a_source_names() -> None:
+    assert Backoff.of(None) == Backoff()
+    assert Backoff.of({"attempts": 2}).client_arguments()["retries"] == 2
+    with pytest.raises(TypeError):
+        Backoff.of({"no_such_setting": 1})
+    assert Limits.of({"page_rows": 500}).page_rows == 500 and Limits.of(None).requests_per_host is None
+
+
+def test_a_request_key_ignores_parameter_order() -> None:
+    assert request_key("https://x.test/a", {"a": 1, "b": "2"}) == request_key("https://x.test/a", {"b": 2, "a": "1"})
+    assert request_key("https://x.test/a", None) != request_key("https://x.test/a", None, (0, 9))
+
+
+def test_a_body_that_differs_only_in_its_wrapper_gives_the_same_table_and_no_new_work(tmp_path: Path) -> None:
+    """A publisher that stamps each response (a time, a request id) gives new bodies; the decoded table is what
+    later steps name as their input, so nothing downstream runs again and the first fetch time stands."""
+    from minetl.landing.connector import adapter_of
+    from minetl.runner.catalogue import Catalogue
+    from minetl.runner.run import run
+
+    catalog = Path(__file__).resolve().parents[3] / "catalog"
+    spec = Catalogue(catalog).source(SOURCE).entry.spec
+
+    class Stamped(FakeArcgis):
+        stamp = 0
+
+        def _reply(self, payload: Any, headers: Any = None) -> Any:
+            if isinstance(payload, dict) and "features" in payload:
+                Stamped.stamp += 1
+                payload = {**payload, "timeStamp": Stamped.stamp}
+            return super()._reply(payload, headers)
+
+    async def go() -> Any:
+        store = FsFiles(f"file://{tmp_path / 'store'}")
+        raw = StoreRaw(store)
+        none: Any = None
+        one = await land(adapter_of(spec, Stamped(), none), raw)
+        first = await run(store, raw, tmp_path / "work", catalog, [SOURCE])
+        two = await land(adapter_of(spec, Stamped(), none), raw)
+        second = await run(store, raw, tmp_path / "work", catalog, [SOURCE])
+        return one, two, first, second
+
+    one, two, first, second = asyncio.run(go())
+    assert first.error is None and second.error is None
+    assert two.snapshot_id != one.snapshot_id
+    calls = {s.name: s.counts.total_calls for s in second.stages}
+    assert calls == {"tables": 1, "base": 0, "derived": 0} and second.written == 0
+
+
+def test_a_fetch_far_smaller_than_the_last_is_held_until_accepted(tmp_path: Path) -> None:
+    import pytest
+
+    from minetl.landing.land import SuspiciousDropError
+
+    async def go() -> Any:
+        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
+        first = await land(adapter(FakeArcgis()), raw)
+        gutted = FakeArcgis()
+        gutted.features = gutted.features[:1]
+        with pytest.raises(SuspiciousDropError):
+            await land(adapter(gutted), raw)
+        held = await raw.snapshot(SOURCE)
+        accepted = await land(adapter(gutted), raw, accept_drop=True)
+        return first, held, accepted
+
+    first, held, accepted = asyncio.run(go())
+    assert held is not None and held.snapshot_id == first.snapshot_id
+    assert accepted.parent == first.snapshot_id
+
+
+def test_packs_hold_no_more_than_a_part_and_one_body_reads_one_row_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sizes, "PACK_PART_BYTES", 1)  # every body is a part of its own
+
+    async def go() -> Any:
+        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
+        snapshot = await land(adapter(FakeArcgis()), raw)
+        return snapshot, [sha256_hex(await raw.open(SOURCE, u)) for u in snapshot.units]
+
+    snapshot, read = asyncio.run(go())
+    assert read == [u.sha256 for u in snapshot.units]
+    packs = sorted({u.pack for u in snapshot.units if u.pack})
+    assert packs == [f"{snapshot.snapshot_id}-{n:05d}" for n in range(len(packs))] and len(packs) > 1
+    assert all(pq.read_metadata(tmp_path / f"raw/{SOURCE}/{p}.parquet").num_rows == 1 for p in packs)
+
+
+class Recorded(FsFiles):
+    """A store that notes every write, and can die as the first snapshot is written."""
+
+    def __init__(self, root: Path, *, dies: bool = False) -> None:
+        super().__init__(f"file://{root}")
+        self.written: list[str] = []
+        self.dies = dies
+
+    async def write(self, path: str, data: bytes) -> None:
+        if self.dies and path.startswith("snapshots/"):
+            self.dies = False
+            raise OSError("killed")
+        await super().write(path, data)
+        self.written.append(path)
+
+
+def test_a_source_over_time_keeps_every_body_and_writes_no_file_twice(tmp_path: Path) -> None:
+    changed = FakeArcgis()
+    changed.features[0] = {**changed.features[0], "attributes": {**changed.features[0]["attributes"], "x": 1}}
+
+    async def go() -> None:
+        store = Recorded(tmp_path / "a", dies=True)
+        raw = StoreRaw(store)
+        with pytest.raises(OSError):
+            await land(adapter(FakeArcgis()), raw)
+        packs = list(store.written)
+        assert packs and await raw.snapshot(SOURCE) is None
+
+        other = Recorded(tmp_path / "b")
+        await land(adapter(FakeArcgis()), StoreRaw(other))  # the same commit, from nothing: the same packs
+        for path in packs:
+            assert await other.read(path) == await store.read(path)
+
+        a = await land(adapter(FakeArcgis()), raw)  # replayed over what the crash left
+        writes = len(store.written)
+        assert (await land(adapter(FakeArcgis()), raw)).snapshot_id == a.snapshot_id
+        assert len(store.written) == writes, "an unchanged refresh writes nothing"
+
+        b = await land(adapter(changed), raw)
+        first, second = (next(u for u in s.units if u.unit_id.endswith("rows-000000")) for s in (a, b))
+        assert b.parent == a.snapshot_id and second.sha256 != first.sha256
+        assert second.pack == f"{b.snapshot_id}-00000" and second.status == "landed"
+        assert pq.read_metadata(tmp_path / "a" / f"raw/{SOURCE}/{second.pack}.parquet").num_rows == 1
+        held = {u.unit_id: u.pack for u in a.units}
+        assert all(u.pack == held[u.unit_id] for u in b.units if u.unit_id != second.unit_id)
+
+        back = await land(adapter(FakeArcgis()), raw)
+        latest = await raw.snapshot(SOURCE)
+        assert len({a.snapshot_id, b.snapshot_id, back.snapshot_id}) == 3 and back.parent == b.snapshot_id
+        assert latest is not None and latest.snapshot_id == back.snapshot_id
+        for unit in back.units:
+            assert sha256_hex(await raw.open(SOURCE, unit)) == unit.sha256
+        assert len(store.written) == len(set(store.written))
+
+    asyncio.run(go())

@@ -1,0 +1,190 @@
+"""Every existing `Connector` as an `Adapter`, unchanged.
+
+The connector is sync and fetches while it lists, so `units` runs it in a thread and hands pages over a bounded
+queue: at most `Limits.buffer_units` page bodies wait in memory. A unit is one page as served; its id is the
+page's place in the connector's stable order within its table and part (`<part>-<n>`), which is all a connector says
+about a page.
+
+A connector may need more than its pages to decode them (ArcGIS reads the layer's metadata for the column types).
+Each such request is kept as a unit of part `aux`, named by its request, so `parse` runs the same connector against
+the stored bytes with no network.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import threading
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
+from pathlib import Path
+from typing import Any
+
+import pyarrow as pa
+
+from minetl.connectors import registry
+from minetl.connectors.pagecache import DirPageCache
+from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page
+from minetl.contracts import resource_name, unit_id
+from minetl.core.errors import RefusedError, TransientError, UpstreamError
+from minetl.core.http import HttpClient
+from minetl.core.objects import ObjectStore
+from minetl.landing.ports import FetchUnit, UnitRecord, Watermark
+from minetl.landing.transport import Limits, Needed, Recording, Replay
+
+EXTENSIONS = {
+    "application/json": "json",
+    "application/geo+json": "geojson",
+    "text/csv": "csv",
+    "application/xml": "xml",
+    "text/xml": "xml",
+    "application/zip": "zip",
+    "application/vnd.apache.parquet": "parquet",
+    "application/x-protobuf": "pbf",
+    "application/octet-stream": "bin",
+}
+AUX = "aux"  # a unit that is not a page of a table: a request the connector needs again to decode
+_DONE = object()
+STOP_WAIT_S = 5.0  # for a listing left early; one stuck in a request is left to end by itself
+
+
+def ext_of(media_type: str) -> str:
+    return EXTENSIONS.get(media_type.split(";")[0].strip().lower(), "bin")
+
+
+class ConnectorAdapter:
+    """`build` makes the connector over a given HTTP client: the live one to list and fetch, a replay to parse."""
+
+    def __init__(
+        self,
+        source: str,
+        build: Callable[[HttpClient], Connector],
+        http: HttpClient,
+        params: Mapping[str, Any] | None = None,
+        limits: Limits | None = None,
+    ) -> None:
+        self.source = source
+        self.params: Mapping[str, Any] = dict(params or {})
+        self._build = build
+        self._limits = limits or Limits()
+        self._recording = Recording(http, self._limits.max_body_bytes)
+        self._live: Connector | None = None
+
+    def _connector(self) -> Connector:
+        """The one live connector of this adapter: what `probe` read is not asked for again by `units`."""
+        if self._live is None:
+            self._live = self._build(self._recording)
+        return self._live
+
+    async def probe(self) -> Watermark:
+        p = await asyncio.to_thread(lambda: self._connector().probe())
+        return Watermark(p.fingerprint, p.strong, p.modified_at.isoformat() if p.modified_at else None)
+
+    async def units(self) -> AsyncGenerator[FetchUnit, None]:
+        loop = asyncio.get_running_loop()
+        queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=self._limits.buffer_units)
+        stop = threading.Event()
+        recording = self._recording
+        needed = Needed(recording)
+        connector = self._connector()
+
+        def hand(item: Any) -> None:
+            if not stop.is_set():
+                asyncio.run_coroutine_threadsafe(queue.put(item), loop).result()
+
+        def pump() -> None:
+            try:
+                for page in connector.pages():
+                    if stop.is_set():
+                        return
+                    recording.forget(page.body)
+                    hand(page)
+                # A trial decode of nothing shows what the connector reads to decode (layer metadata). A connector
+                # that cannot decode nothing reads nothing more; the contract test (parse with no network) fails
+                # for one that needs more than this keeps.
+                try:
+                    self._build(needed).decode([])
+                except (TransientError, RefusedError, UpstreamError):
+                    raise  # a request the decode needs failed: the listing is not complete
+                except Exception:
+                    pass
+                hand(_DONE)
+            except BaseException as exc:  # the consumer raises it: a failure in the thread is never lost
+                hand(exc)
+
+        pumping = threading.Thread(target=pump, name=f"minetl-list-{self.source}", daemon=True)
+        pumping.start()  # its own thread: the shared executor's workers stay free for the store
+        seen: dict[tuple[str, str], int] = {}
+        is_done = False
+        try:
+            while True:
+                item = await queue.get()
+                if item is _DONE:
+                    is_done = True
+                    break
+                if isinstance(item, BaseException):
+                    raise item
+                page: Page = item
+                resource = resource_name(page.table)
+                n = seen[(page.table, page.part)] = seen.get((page.table, page.part), -1) + 1
+                yield FetchUnit(
+                    unit_id=unit_id(self.source, resource, "page", f"{page.part}-{n:06d}"),
+                    resource=resource,
+                    table=page.table,
+                    media_type=page.media_type,
+                    part=page.part,
+                    index=page.index,
+                    body=page.body,
+                )
+            for key in sorted(needed.keys & set(recording.bodies)):
+                yield FetchUnit(
+                    unit_id=unit_id(self.source, AUX, "request", key),
+                    resource=AUX,
+                    table=key,
+                    media_type="application/octet-stream",
+                    part=AUX,
+                    body=recording.bodies[key],
+                )
+        finally:
+            stop.set()  # a listing that is left early lets the thread end instead of waiting on a full queue
+            recording.is_closed = not is_done
+            while not queue.empty():
+                queue.get_nowait()
+            await asyncio.to_thread(pumping.join, STOP_WAIT_S)
+
+    async def fetch(self, unit: FetchUnit) -> AsyncIterator[bytes]:
+        if unit.body is None:
+            raise ValueError(f"{unit.unit_id}: a connector's page is fetched while it is listed")
+        yield unit.body
+
+    def parse(self, bodies: Iterable[tuple[UnitRecord, bytes]]) -> Mapping[str, pa.Table]:
+        pages: list[Page] = []
+        aux: dict[str, bytes] = {}
+        for unit, body in bodies:
+            if unit.part == AUX:
+                aux[unit.table] = body
+            else:
+                pages.append(
+                    Page(index=unit.index, body=body, media_type=unit.media_type, table=unit.table, part=unit.part)
+                )
+        return self._build(Replay(aux)).decode(pages)
+
+
+def adapter_of(
+    spec: ConnectorSpec,
+    http: HttpClient,
+    staging: ObjectStore,
+    *,
+    limit: int | None = None,
+    limits: Limits | None = None,
+    resume: Path | None = None,
+) -> ConnectorAdapter:
+    """The adapter of a catalogue entry. `limit` reads a sample (a pin): it is recorded in the snapshot's parameters,
+    so a parse later builds the same connector. `resume` is a scratch folder for pages already received, so a fetch
+    that was interrupted goes on from where it stopped."""
+
+    def build(client: HttpClient) -> Connector:
+        connector = registry.build(spec, ConnectorContext(http=client, staging=staging), limit=limit)
+        if resume is not None:
+            connector.cache = DirPageCache(resume)
+        return connector
+
+    return ConnectorAdapter(spec.source_id, build, http, {"limit": limit} if limit else {}, limits)

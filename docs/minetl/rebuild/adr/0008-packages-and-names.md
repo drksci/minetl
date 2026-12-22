@@ -1,7 +1,7 @@
 # ADR 0008: Seven new packages beside the frozen pipeline; one vocabulary
 
-**Status:** proposed, 2026-12-23. **Needs the lead's decision** (PLATFORM.md forbids new top-level
-packages without one). **Decision number:** assigned by the lead at merge.
+**Status:** accepted, 2026-12-23 (D173). **Needs the lead's decision** (PLATFORM.md forbids new top-level
+packages without one).
 
 **Decision.** New packages under `src/minetl/`: `contracts` (rank 0), `store` (1), `landing` (2),
 `producers` (3), `engine` (4), `harness` (4), `runner` (5). Only `landing` touches a publisher; only

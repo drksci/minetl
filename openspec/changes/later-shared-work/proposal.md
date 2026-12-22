@@ -42,3 +42,16 @@ None in this outline.
 ## Impact
 
 - Each item becomes its own change, with its own proposal, when the owner asks for it.
+
+## Added by the owner, 2026-12-23 (PLAN.md section 1b)
+
+- **Site selection as a facet** over every site (extensive underground mines, from recorded evidence only), replacing
+  the old top list. The owner sees counts and a sample before it goes live.
+- **Scale to design for:** 589 sources and more, 10 million sites, 1 billion statement rows, millions of documents and
+  images. Known limit today: the `site` producer reads every statement partition into memory at once (2.5 million
+  rows, 19 s). Its documented split, when needed: the registry's clustering is local (declared keys, then position and
+  name within metres), so it runs per area (country, then H3 cell with a border margin) with one cheap pass that
+  joins clusters across borders by declared key; ids stay stable because they come from the previous rows. Not built.
+- `--part i/n` takes whole partitions by a stable hash of the name, so two machines never share one.
+- The remaining tables the app reads (CUTOVER.md) move one at a time, each an existing facet executor called unchanged
+  as a producer, compared with the frozen edition.

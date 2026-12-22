@@ -39,7 +39,7 @@ au_qld_gsq_reports:
     file:   {kind: files, media_type: application/pdf}
   unit: {by: package}
   watermark: metadata_modified
-  backfill: trickle
+  completion: all
   params:
     bbox: {type: bbox, sql: "SELECT ST_Extent_Agg(geom) FROM facets.site WHERE source = 'au_qld_minocc'"}
 ```
@@ -72,8 +72,8 @@ A second `minetl run` prints `plan  nothing to do`.
 
 ```
 drksci/minetl-source
-  raw/au_qld_minocc/3f/3f9a…c1.json                     the unit body as served
-  raw/au_qld_gsq_reports/a0/a04e…77.json
+  raw/au_qld_minocc/k3v9q2…-00000.parquet               the unit bodies as served, packed
+  raw/au_qld_gsq_reports/p7d4m1…-00000.parquet
   blobs/8c/8c21…5e.pdf                                  the report itself
   tables/au_qld_minocc/occurrence/v1/part-00000.parquet the publisher's own columns
   snapshots/au_qld_minocc/k3v9q2….json                  what was fetched, from what parameters
@@ -95,13 +95,13 @@ The unit is `au_qld_minocc/occurrence/oid:0-1999`. The site row:
 
 | id | name | status | source | licence | origin | producer | producer_version | unit_id | row_hash | row_status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `ama://site/au-qld/minocc/12345` | Example Mine | abandoned | au_qld_minocc | CC-BY-4.0 | source | map_site | 1 | …/oid:0-1999 | 9b1e… | current |
+| `urn:minetl:site:AMA-WK4JR4EB2O` | Example Mine | abandoned | au_qld_minocc | CC-BY-4.0 | derived | site | 1 | …/oid:0-1999 | 9b1e… | current |
 
 The link that ties the report to the site, read from page 14:
 
 | site_id | document_id | confidence | origin | evidence |
 |---|---|---|---|---|
-| `ama://site/au-qld/minocc/12345` | `ama://doc/au-qld/qdex/cr4121` | 0.94 | derived | `{page: 14, element: "b7", bbox: […], span: [112, 131]}` |
+| `urn:minetl:site:AMA-WK4JR4EB2O` | `urn:minetl:document:au/qld/gsq-reports/cr004121` | 0.94 | derived | `{page: 14, element: "b7", bbox: […], span: [112, 131]}` |
 
 ## 4. Query it
 
@@ -157,6 +157,6 @@ its own page.
 ```console
 $ minetl status
 live     minetl-facets 2026-12-23.1 (6 facets, 15,124 rows)   minetl-source 2026-12-23.1
-held     au_qld_gsq_reports   columns changed: `resource_format` removed
-         next: review, then add `accept: k3v9q2…` to its YAML and run `minetl run`
+held     au_qld_minocc        fetch under half the bytes of the last one; the last snapshot stays
+         next: review, then `python -m minetl.runner fill --accept-drop au_qld_minocc`
 ```

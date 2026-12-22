@@ -14,8 +14,9 @@ full fetch of `au_qld_minocc`, 20 to 40 minutes (unmeasured).
 ## What Changes
 
 - Watermarks and deltas on a live source; unit hash then row hash stop cascades.
-- Hold rules, recomputed each run: a sharp drop in rows, a change of columns, a change of licence text.
-  `accept: <snapshot_id>` in the source YAML releases a hold.
+- Hold rules, recomputed each run. Built: a fetch under half the bytes of the last one is held, and
+  `fill --accept-drop <source>` accepts it. To add: a change of columns, a change of licence text, and how a
+  person releases those.
 - `minetl setup`: detect cores, memory, disk, container runtime, credential; derive limits; install the
   launchd schedule (every 15 minutes) that runs `minetl run`.
 - `minetl run` with no flags does the right next thing; `minetl plan` prints it with its cost.
@@ -42,3 +43,15 @@ None in this outline.
 
 - Installs a launchd job on the iMac. First step that talks to publishers on a schedule: D83 applies.
 - Reserved, not built: `--where`, `--until`, `--max-usd`, `--part` are parsed and applied to the plan.
+
+## Added by the owner, 2026-12-23 (PLAN.md section 1b)
+
+- A circuit breaker per host, its next-try time derived from the latest `run` rows; alerts from the same table, one
+  when a problem starts and one when it clears.
+- Automatic tuning of `Limits` (concurrency, page rows) within the per-host ceiling, learned values read from the
+  `run` rows and never written to git; `plan` shows each effective value and where it came from.
+- Conditional requests: the connector's remembered validators (ETag, digest) are carried in the snapshot's watermark,
+  so an unchanged file costs one 304 (found by the file worker: the wrapper passes no validators today, and where a
+  publisher stamps every body the raw store grows by one copy per run until this applies or the resource is `reference`).
+- Fetch units by key range, time window or area tile where the adapter supports them; a unit that times out or is too
+  large is halved and the finer split remembered. Offset paging is the last resort.

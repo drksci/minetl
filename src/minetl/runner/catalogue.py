@@ -1,0 +1,73 @@
+"""What a run reads from the catalogue, loaded once per run."""
+
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass
+from functools import cached_property
+from pathlib import Path
+from typing import Any, cast
+
+import yaml
+
+from minetl.sources.catalogue import SourceEntry, load_entry
+from minetl.sources.crosswalk import Vocabularies
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@dataclass(frozen=True)
+class SourcePlan:
+    entry: SourceEntry
+    licence: str | None
+    mapping_file: Path | None
+
+    @cached_property
+    def mapping(self) -> dict[str, Any]:
+        if self.mapping_file is None:
+            raise ValueError(f"{self.entry.source_id} has no mapping")
+        return cast("dict[str, Any]", yaml.safe_load(self.mapping_file.read_text()))
+
+    @cached_property
+    def mapping_sha256(self) -> str:
+        if self.mapping_file is None:
+            raise ValueError(f"{self.entry.source_id} has no mapping")
+        return _sha(self.mapping_file)
+
+
+class Catalogue:
+    """The parsed catalogue of one run. Everything is read at most once."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self._sources: dict[str, SourcePlan] = {}
+        self._files: dict[Path, dict[str, Any]] = {}
+
+    @cached_property
+    def vocabs(self) -> Vocabularies:
+        return Vocabularies(self.root)
+
+    def _licence(self, source_id: str) -> str | None:
+        """The entry's SPDX licence id. The country file is named by the id's first part, so one file is read."""
+        path = self.root / "sources" / f"{source_id.split('_', 1)[0]}.yaml"
+        if path not in self._files:
+            self._files[path] = cast("dict[str, Any]", yaml.safe_load(path.read_text()) or {}) if path.is_file() else {}
+        licence = cast("dict[str, Any]", self._files[path].get(source_id) or {}).get("licence")
+        return str(licence) if licence else None
+
+    @cached_property
+    def shared_sha256(self) -> str:
+        """The ontology and every crosswalk: what any statement's terms and values depend on."""
+        files = sorted((self.root / "ontology").glob("*.yaml")) + sorted((self.root / "crosswalks").glob("*.sssom.tsv"))
+        text = "".join(f"{f.relative_to(self.root)}={_sha(f)}\n" for f in files)
+        return hashlib.sha256(text.encode()).hexdigest()
+
+    def source(self, source_id: str) -> SourcePlan:
+        if source_id not in self._sources:
+            entry = load_entry(self.root, source_id)
+            stem = entry.mapping or source_id
+            mfile = self.root / "mappings" / (stem if stem.endswith(".yaml") else f"{stem}.yaml")
+            self._sources[source_id] = SourcePlan(entry, self._licence(source_id), mfile if mfile.is_file() else None)
+        return self._sources[source_id]

@@ -1,6 +1,6 @@
 # ADR 0004: The publish check is the commit; one version integer per facet
 
-**Status:** proposed, 2026-12-23. **Decision number:** assigned by the lead at merge.
+**Status:** accepted, 2026-12-23 (D173).
 
 **Context.** The baseline had a lease per partition with compare-and-set and a global schema version.
 Hugging Face offers compare-and-set only on a commit (`create_commit(parent_commit=…)`); bucket writes are

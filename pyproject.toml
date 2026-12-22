@@ -93,3 +93,6 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 include = ["src/minetl", "tests/minetl"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
+# pyarrow and fsspec ship no stubs, so their members are partly unknown and their imports have none.
+reportUnknownMemberType = false
+reportMissingTypeStubs = false

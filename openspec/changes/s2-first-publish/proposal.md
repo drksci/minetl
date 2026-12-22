@@ -58,3 +58,17 @@ reserved), `catalog/**` (descriptive keys for `au_qld_minocc` and `site`), `test
 - Creates the two public datasets on first live publish (owner's OK; names in NAMING.md).
 - Uses a Hugging Face write token from the Keychain service `minetl`, as existing jobs do.
 - `docs/COSTS.md` gains the storage position: public storage unmetered today, watched in `status` later.
+
+## Added by the owner, 2026-12-23 (PLAN.md section 1b)
+
+- Carried from S1: history files and `withdrawn` handling, JSON Schemas for the records, the scratch cap, size-based
+  file splitting at `contracts/sizes.TARGET_FILE_BYTES`, DuckDB compaction for partitions with several staging files.
+- The `run` table (NAMING.md section 7) is published with the edition and shown on the cards: last checked, last
+  successful update, state, latest error, success rate over 30 days. A failed publish is visible in `status`.
+- Citations on the cards for the dataset and each source: the `urn:minetl:…` id with its edition and the resolver URL.
+  No DOI is created. Dataset, source and document carry `identifiers` (`scheme`, `value`).
+- Where files live is decided before any file is published: the recommendation and its trade-off are in PLAN.md
+  section 1b ("Files people can browse and cite"); two facts are to be tested first (CORS on bucket URLs, quota for
+  identical bytes).
+- Publishing is idempotent by key: the edition's content and its parent commit. Uploads are left to `huggingface_hub`.
+- Reads from Hugging Face are range reads of the bytes needed, neighbouring ranges merged.

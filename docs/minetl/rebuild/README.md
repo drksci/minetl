@@ -3,7 +3,7 @@
 The rebuild of minetl's data layer, from source to facets, on CocoIndex v1. It is built beside the
 current pipeline, which is frozen (AGENTS.md rule 11, D172) and deleted at cutover.
 
-**Status, 2026-12-23:** planned and specified. No code is merged.
+**Status, 2026-12-23:** S1 is built (branch `rebuild-s1`); the source fill runs; nothing in the live app has changed.
 
 | Read | For |
 |---|---|
@@ -11,7 +11,9 @@ current pipeline, which is frozen (AGENTS.md rule 11, D172) and deleted at cutov
 | [EXAMPLE.md](EXAMPLE.md) | One record and one report followed from source to published facet: YAML, paths, SQL, commands, cards. |
 | [GLOSSARY.md](GLOSSARY.md) | The vocabulary. Twenty words. |
 | [NAMING.md](NAMING.md) | Rules for names, the layout of both datasets, ids and hashes, records, conformance vectors. |
-| [adr/](adr/) | One record per significant choice. Decision numbers are assigned by the lead at merge. |
+| [adr/](adr/) | One record per significant choice. All eight are accepted (D173). |
+| [CUTOVER.md](CUTOVER.md) | One page: what the app reads, what replaces each table, the proof, the switch, the way back. |
+| [NOTES.md](NOTES.md) | Friction notes from the build: one line each, deleted when resolved. |
 | `openspec/` (repository root) | The work, as OpenSpec changes: `s1-first-table` to `s8-add-source`, and `later-shared-work`. |
 | MEASUREMENTS.md | Created by S2 and S3: every measured number, with the machine and the command. |
 
@@ -19,7 +21,7 @@ current pipeline, which is frozen (AGENTS.md rule 11, D172) and deleted at cutov
 
 | Step | Change | State |
 |---|---|---|
-| S1 first table | `openspec/changes/s1-first-table` | specified |
+| S1 first table | `openspec/changes/s1-first-table` | built; history files and record schemas moved to S2 |
 | S2 first publish | `openspec/changes/s2-first-publish` | specified |
 | S3 reader proof | `openspec/changes/s3-reader-proof` | specified |
 | S4 document text | `openspec/changes/s4-document-text` | specified |
