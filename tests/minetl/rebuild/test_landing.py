@@ -142,3 +142,24 @@ def test_content_that_returns_after_a_change_is_a_new_snapshot_and_the_latest(tm
     assert latest is not None and latest.snapshot_id == back.snapshot_id
     held = {u.sha256: u.pack for u in a.units}
     assert all(u.pack in (held.get(u.sha256), back.snapshot_id, b.snapshot_id) for u in back.units)
+
+
+def test_a_fetch_far_smaller_than_the_last_is_held_until_accepted(tmp_path: Path) -> None:
+    import pytest
+
+    from minetl.landing.land import SuspiciousDropError
+
+    async def go() -> Any:
+        raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
+        first = await land(adapter(FakeArcgis()), raw)
+        gutted = FakeArcgis()
+        gutted.features = gutted.features[:1]
+        with pytest.raises(SuspiciousDropError):
+            await land(adapter(gutted), raw)
+        held = await raw.snapshot(SOURCE)
+        accepted = await land(adapter(gutted), raw, accept_drop=True)
+        return first, held, accepted
+
+    first, held, accepted = asyncio.run(go())
+    assert held is not None and held.snapshot_id == first.snapshot_id
+    assert accepted.parent == first.snapshot_id

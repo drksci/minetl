@@ -21,7 +21,7 @@ from minetl.core.http import HttpClient
 from minetl.core.objects import ObjectStore
 from minetl.landing.check import REASONS, classify
 from minetl.landing.connector import adapter_of
-from minetl.landing.land import land
+from minetl.landing.land import SuspiciousDropError, land
 from minetl.landing.ports import Raw, Snapshot
 from minetl.landing.transport import Backoff, Limits
 from minetl.runner.catalogue import Catalogue, SourcePlan
@@ -32,6 +32,7 @@ CADENCE = {"daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": t
 # Stage A fills whole tables. Collections of files (`ckan`) and large single files join with their own fill level.
 TABLE_KINDS = frozenset({"arcgis", "wfs", "file", "file_tables", "access"})
 HISTORY = "runs.jsonl"
+HELD = "held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted"
 
 
 def history(work: Path) -> list[RunRow]:
@@ -94,6 +95,7 @@ async def fill(
     http: Callable[[Backoff], HttpClient],
     staging: ObjectStore,
     run_id: str,
+    accept_drop: Sequence[str] = (),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     log: Callable[[str], None] = lambda _: None,
 ) -> list[RunRow]:
@@ -118,7 +120,7 @@ async def fill(
                 limits=Limits.of(plan.entry.options.get("limits")),
                 resume=work / "resume" / source,
             )
-            snapshot = await land(adapter, raw, now=now)
+            snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
         except Exception as exc:  # recorded by class; the next source goes on
             failure = exc
         kind = classify(failure) if failure else None
@@ -131,7 +133,7 @@ async def fill(
             ended_at=now().isoformat(),
             status="failed" if failure else "unchanged" if unchanged else "ok",
             error_class=kind.value if kind else None,
-            message=REASONS[kind] if kind else None,
+            message=HELD if isinstance(failure, SuspiciousDropError) else REASONS[kind] if kind else None,
             unit_count=len(snapshot.units) if snapshot else 0,
             changed_unit_count=sum(1 for u in snapshot.units if u.status == "landed")
             if snapshot and not unchanged

@@ -101,6 +101,7 @@ def fill_command(
     store: Store = DEFAULT_STORE,
     catalog: Catalog = Path("catalog"),
     work: Annotated[Path, typer.Option(help="scratch: staging files, resume pages, run history")] = Path("out/work"),
+    accept_drop: Annotated[list[str] | None, typer.Option(help="a source whose large drop in size is real")] = None,
 ) -> None:
     files = FsFiles(store)
     raw = StoreRaw(files, work / "scratch")
@@ -116,6 +117,7 @@ def fill_command(
             http=lambda backoff: Client(**backoff.client_arguments()),
             staging=staging,
             run_id=run_id,
+            accept_drop=accept_drop or (),
             log=typer.echo,
         )
     )
