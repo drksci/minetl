@@ -62,6 +62,7 @@ class Limits:
     requests_per_host: int | None = None  # concurrent requests; automatic starts at DEFAULT_REQUESTS_PER_HOST
     page_rows: int | None = None  # rows a request; a unit may take several requests, so this never moves a boundary
     buffer_units: int = 2  # units waiting between fetch and store: the bound on bodies held in memory
+    max_body_bytes: int = 512 * 1024 * 1024  # a larger body is refused (error class `resource`) until S4 streams it
     cpu_workers: int | None = None
 
     @staticmethod
@@ -83,8 +84,9 @@ def request_key(url: str, params: Mapping[str, str | int] | None, byte_range: tu
 class Recording:
     """An `HttpClient` that passes every call on and remembers the body of each successful GET, by request key."""
 
-    def __init__(self, inner: HttpClient) -> None:
+    def __init__(self, inner: HttpClient, max_body_bytes: int | None = None) -> None:
         self._inner = inner
+        self._cap = max_body_bytes
         self.bodies: dict[str, bytes] = {}
         self.byte_count = 0
         self.request_count = 0
@@ -101,8 +103,9 @@ class Recording:
         byte_range: tuple[int, int] | None = None,
     ) -> HttpResponse:
         extra: dict[str, Any] = {"byte_range": byte_range} if byte_range is not None else {}
+        cap = min(c for c in (max_bytes, self._cap) if c is not None) if (max_bytes or self._cap) else None
         reply = self._inner.get(
-            url, params, validators=validators, retries=retries, max_bytes=max_bytes, alternates=alternates, **extra
+            url, params, validators=validators, retries=retries, max_bytes=cap, alternates=alternates, **extra
         )
         self.request_count += 1
         self.byte_count += len(reply.body)

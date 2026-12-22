@@ -80,7 +80,8 @@ class Counts:
     calls: dict[str, int] = field(default_factory=lambda: {})  # producer id -> times its function ran
     reused: dict[str, int] = field(default_factory=lambda: {})  # producer id -> steps staged from published bytes
     rows: dict[str, int] = field(default_factory=lambda: {})  # output name -> rows written by calls of this run
-    error: str | None = None
+    error: str | None = None  # the engine itself failed: nothing of the stage is published
+    failed: dict[tuple[str, str], str] = field(default_factory=lambda: {})  # (producer, partition) -> why
 
     @property
     def total_calls(self) -> int:
@@ -150,8 +151,8 @@ async def _step(step: Step, target: localfs.DirTarget) -> None:  # pyright: igno
             counts.calls[step.producer.id] = counts.calls.get(step.producer.id, 0) + 1
         for name, data in files.items():
             target.declare_file(filename=Path(name), content=data, create_parent_dirs=True)
-    except Exception as exc:
-        counts.error = f"{step.producer.id} {step.partition}: {type(exc).__name__}: {exc}"
+    except Exception as exc:  # one step's failure is its own: the other steps of the stage go on and are published
+        counts.failed[(step.producer.id, step.partition)] = f"{type(exc).__name__}: {exc}"
         raise
 
 
@@ -191,7 +192,8 @@ class Engine:
             try:
                 app.update_blocking()
             except Exception as exc:
-                counts.error = counts.error or f"{type(exc).__name__}: {exc}"
+                if not counts.failed:
+                    counts.error = f"{type(exc).__name__}: {exc}"
         finally:
             env.close()
         return counts

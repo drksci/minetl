@@ -54,7 +54,7 @@ def test_stored_bodies_decode_to_what_the_connector_decodes(tmp_path: Path) -> N
     async def go() -> Any:
         raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
         snapshot = await land(adapter(FakeWfs()), raw)
-        return adapter(Down()).parse([(u, await raw.open(SOURCE, u.sha256, u.ext)) for u in snapshot.stored])
+        return adapter(Down()).parse([(u, await raw.open(SOURCE, u)) for u in snapshot.stored])
 
     tables = asyncio.run(go())
     assert set(tables) == set(expected) and all(tables[n].equals(expected[n]) for n in expected)

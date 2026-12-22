@@ -22,10 +22,22 @@ def _part(n: int, stem: str) -> str:
     return f"{stem}-{n:05d}.parquet"
 
 
+def _check_snapshot_id(snapshot_id: str) -> None:
+    if not (len(snapshot_id) == 26 and snapshot_id.isalnum() and snapshot_id == snapshot_id.lower()):
+        raise ContractError(f"snapshot id {snapshot_id!r} is not 26 lower-case base32 characters")
+
+
 def raw_path(source: str, sha256: str, ext: str) -> str:
-    """A unit body as served: `raw/<source>/<aa>/<sha256>.<ext>`."""
+    """A large unit body as served, on its own: `raw/<source>/<aa>/<sha256>.<ext>`. Small ones are packed."""
     check_sha256(sha256)
     return f"raw/{check_source_id(source)}/{sha256[:2]}/{sha256}.{check_ext(ext)}"
+
+
+def raw_pack_path(source: str, snapshot_id: str) -> str:
+    """The small unit bodies first seen in one snapshot, packed: `raw/<source>/<snapshot_id>.parquet`. One file per
+    snapshot keeps a dataset far below the file counts a repository of loose pages would reach."""
+    _check_snapshot_id(snapshot_id)
+    return f"raw/{check_source_id(source)}/{snapshot_id}.parquet"
 
 
 def blob_path(sha256: str, ext: str) -> str:
@@ -90,8 +102,7 @@ def snapshot_prefix(source: str) -> str:
 
 def snapshot_path(source: str, snapshot_id: str) -> str:
     """A snapshot: `snapshots/<source>/<snapshot_id>.json`."""
-    if not (len(snapshot_id) == 26 and snapshot_id.isalnum() and snapshot_id == snapshot_id.lower()):
-        raise ContractError(f"snapshot id {snapshot_id!r} is not 26 lower-case base32 characters")
+    _check_snapshot_id(snapshot_id)
     return f"snapshots/{check_source_id(source)}/{snapshot_id}.json"
 
 

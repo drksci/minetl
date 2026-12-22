@@ -51,6 +51,7 @@ class UnitRecord:
     ext: str
     part: str = "rows"
     index: int = 0
+    pack: str | None = None  # the snapshot whose pack holds the body; None for a large body kept on its own
 
 
 @dataclass(frozen=True)
@@ -108,14 +109,12 @@ class Adapter(Protocol):
 
 
 class Raw(Protocol):
-    """Unit bodies by content hash, and snapshots. Add only."""
-
-    async def has(self, source: str, sha256: str, ext: str) -> bool: ...
+    """Unit bodies and snapshots. Add only. Bodies wait in local scratch until their snapshot is committed."""
 
     async def put(self, source: str, body: bytes, ext: str) -> str: ...
 
-    async def open(self, source: str, sha256: str, ext: str) -> bytes: ...
+    async def commit(self, snapshot: Snapshot) -> Snapshot: ...
 
-    async def write(self, snapshot: Snapshot) -> None: ...
+    async def open(self, source: str, unit: UnitRecord) -> bytes: ...
 
     async def snapshot(self, source: str) -> Snapshot | None: ...

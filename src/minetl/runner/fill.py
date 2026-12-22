@@ -1,0 +1,180 @@
+"""`fill`: every source with a working adapter fetched in a fair order, unattended; one source's failure is its own.
+
+There is no queue and no scheduler state. Each run works the order out again from the catalogue, each source's latest
+snapshot and the run history: sources never fetched first, then the ones fetched longest ago; a source whose snapshot
+is younger than its cadence is not asked at all; a source that keeps failing is tried less and less often. Every
+attempt, good or bad, appends one row to the run history (`contracts.RunRow`).
+"""
+
+from __future__ import annotations
+
+import json
+import resource
+import time
+from collections.abc import Callable, Sequence
+from dataclasses import asdict
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from minetl.contracts.records import RunRow
+from minetl.core.http import HttpClient
+from minetl.core.objects import ObjectStore
+from minetl.landing.check import REASONS, classify
+from minetl.landing.connector import adapter_of
+from minetl.landing.land import land
+from minetl.landing.ports import Raw, Snapshot
+from minetl.landing.transport import Backoff, Limits
+from minetl.runner.catalogue import Catalogue, SourcePlan
+from minetl.runner.run import run
+from minetl.store.files import Files
+
+CADENCE = {"daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
+# Stage A fills whole tables. Collections of files (`ckan`) and large single files join with their own fill level.
+TABLE_KINDS = frozenset({"arcgis", "wfs", "file", "file_tables", "access"})
+HISTORY = "runs.jsonl"
+
+
+def history(work: Path) -> list[RunRow]:
+    path = work / HISTORY
+    if not path.is_file():
+        return []
+    return [RunRow(**json.loads(line)) for line in path.read_text().splitlines() if line.strip()]
+
+
+def _record(work: Path, row: RunRow) -> None:
+    work.mkdir(parents=True, exist_ok=True)
+    with (work / HISTORY).open("a") as f:
+        f.write(json.dumps(asdict(row), sort_keys=True) + "\n")
+
+
+def next_try(rows: Sequence[RunRow], backoff: Backoff, cadence: timedelta) -> datetime | None:
+    """When a source may be asked again, from its own history: after its cadence when the last run was good, and
+    after a wait that doubles with each failure in a row (the circuit breaker) when it was not. None: now."""
+    if not rows:
+        return None
+    last = rows[-1]
+    ended = datetime.fromisoformat(last.ended_at)
+    if last.status != "failed":
+        return ended + cadence
+    failures = 0
+    for row in reversed(rows):
+        if row.status != "failed":
+            break
+        failures += 1
+    if failures < backoff.breaker_after:
+        return None
+    wait = min(backoff.breaker_max_wait_s, 900.0 * 2 ** (failures - backoff.breaker_after))
+    return ended + timedelta(seconds=wait)
+
+
+def order(plans: Sequence[SourcePlan], rows: Sequence[RunRow], now: datetime) -> list[SourcePlan]:
+    """The sources due now: never fetched first, then least recently attempted. Stable, so a rerun gives the same."""
+    by_source: dict[str, list[RunRow]] = {}
+    for row in rows:
+        if row.kind == "run":
+            by_source.setdefault(row.source, []).append(row)
+    due: list[tuple[str, str, SourcePlan]] = []
+    for plan in plans:
+        mine = by_source.get(plan.entry.source_id, [])
+        when = next_try(
+            mine, Backoff.of(plan.entry.options.get("backoff")), CADENCE.get(plan.entry.cadence, CADENCE["weekly"])
+        )
+        if when is None or when <= now:
+            due.append((mine[-1].ended_at if mine else "", plan.entry.source_id, plan))
+    return [plan for _, _, plan in sorted(due, key=lambda d: (d[0], d[1]))]
+
+
+async def fill(
+    store: Files,
+    raw: Raw,
+    work: Path,
+    catalog_dir: Path,
+    sources: Sequence[str],
+    *,
+    http: Callable[[Backoff], HttpClient],
+    staging: ObjectStore,
+    run_id: str,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    log: Callable[[str], None] = lambda _: None,
+) -> list[RunRow]:
+    """Fetch every due source, then decode what was fetched into its tables. Returns the rows this run recorded."""
+    catalogue = Catalogue(catalog_dir)
+    plans = [catalogue.source(s) for s in sources]
+    plans = [p for p in plans if p.entry.kind in TABLE_KINDS]
+    recorded: list[RunRow] = []
+    landed: list[str] = []
+    for plan in order(plans, history(work), now()):
+        source = plan.entry.source_id
+        started, cpu = now(), time.process_time()
+        previous = await raw.snapshot(source)
+        snapshot: Snapshot | None = None
+        failure: BaseException | None = None
+        backoff = Backoff.of(plan.entry.options.get("backoff"))
+        try:
+            adapter = adapter_of(
+                plan.entry.spec,
+                http(backoff),
+                staging,
+                limits=Limits.of(plan.entry.options.get("limits")),
+                resume=work / "resume" / source,
+            )
+            snapshot = await land(adapter, raw, now=now)
+        except Exception as exc:  # recorded by class; the next source goes on
+            failure = exc
+        kind = classify(failure) if failure else None
+        unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
+        row = RunRow(
+            source=source,
+            run=run_id,
+            kind="run",
+            started_at=started.isoformat(),
+            ended_at=now().isoformat(),
+            status="failed" if failure else "unchanged" if unchanged else "ok",
+            error_class=kind.value if kind else None,
+            message=REASONS[kind] if kind else None,
+            unit_count=len(snapshot.units) if snapshot else 0,
+            changed_unit_count=sum(1 for u in snapshot.units if u.status == "landed")
+            if snapshot and not unchanged
+            else 0,
+            byte_count=sum(u.byte_count for u in snapshot.units) if snapshot else 0,
+            cpu_seconds=round(time.process_time() - cpu, 3),
+            peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            snapshot_id=snapshot.snapshot_id if snapshot else None,
+        )
+        _record(work, row)
+        recorded.append(row)
+        log(
+            f"{source}: {row.status}{' ' + row.error_class if row.error_class else ''} units={row.unit_count} bytes={row.byte_count}"
+        )
+        if snapshot is not None:
+            landed.append(source)
+    if landed:
+        report = await run(store, raw, work, catalog_dir, landed, stages=("tables",), log=log)
+        for source, why in report.failed.items():
+            log(f"{source}: decode failed: {why.split(':', 1)[0]}")
+    return recorded
+
+
+def status(work: Path, sources: Sequence[str]) -> list[str]:
+    """One line a source from the run history: state, last good run, failures in a row. Counts only."""
+    by_source: dict[str, list[RunRow]] = {}
+    for row in history(work):
+        by_source.setdefault(row.source, []).append(row)
+    lines: list[str] = []
+    done = 0
+    for source in sources:
+        rows = by_source.get(source, [])
+        good = [r for r in rows if r.status != "failed"]
+        failing = 0
+        for r in reversed(rows):
+            if r.status != "failed":
+                break
+            failing += 1
+        done += bool(good)
+        state = "waiting" if not rows else f"failing x{failing} ({rows[-1].error_class})" if failing else "filled"
+        last = good[-1].ended_at[:19] if good else "-"
+        size = good[-1].byte_count if good else 0
+        lines.append(f"{source}: {state} last_good={last} bytes={size}")
+    total = len(sources)
+    lines.append(f"filled {done} of {total} ({100 * done // total if total else 0}%)")
+    return lines

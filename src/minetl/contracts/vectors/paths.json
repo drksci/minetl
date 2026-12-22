@@ -1,6 +1,7 @@
 [
  {"fn": "raw_path", "name": "unit body", "input": ["au_qld_minocc", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "json"], "expected": "raw/au_qld_minocc/aa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"},
  {"fn": "raw_path", "name": "rejects an upper-case hash", "input": ["au_qld_minocc", "AAAA", "json"], "error": true},
+ {"fn": "raw_pack_path", "name": "a snapshot's packed bodies", "input": ["au_qld_minocc", "abcdefghijklmnopqrstuv2345"], "expected": "raw/au_qld_minocc/abcdefghijklmnopqrstuv2345.parquet"},
  {"fn": "blob_path", "name": "pdf", "input": ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "pdf"], "expected": "blobs/bb/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.pdf"},
  {"fn": "table_path", "name": "table resource", "input": ["au_qld_minocc", "occurrence", 1, 0], "expected": "tables/au_qld_minocc/occurrence/v1/part-00000.parquet"},
  {"fn": "facet_path", "name": "base facet by source", "input": ["site", 1, "au_qld_minocc", 0], "expected": "facets/site/v1/au_qld_minocc/part-00000.parquet"},

@@ -29,7 +29,7 @@ from minetl.store.files import FsFiles
 
 
 async def _bodies(raw: StoreRaw, source: str, units: Sequence[UnitRecord]) -> list[tuple[UnitRecord, bytes]]:
-    return [(u, await raw.open(source, u.sha256, u.ext)) for u in units]
+    return [(u, await raw.open(source, u)) for u in units]
 
 
 async def _listing(adapter: Adapter) -> list[str]:

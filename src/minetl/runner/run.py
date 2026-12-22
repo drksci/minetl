@@ -42,6 +42,7 @@ META_FETCHED = "minetl.fetched_at"
 META_SNAPSHOT = "minetl.snapshot"
 META_PREVIOUS = "minetl.previous"  # content hashes of the earlier rows a producer read as memory
 ALL = "all"
+STAGES = ("tables", "base", "derived")
 
 
 @dataclass
@@ -66,7 +67,18 @@ class RunReport:
 
     @property
     def error(self) -> str | None:
-        return next((s.counts.error for s in self.stages if s.counts.error), None)
+        """The first failure of the run: the engine's own, or a step's."""
+        for s in self.stages:
+            if s.counts.error:
+                return s.counts.error
+            for (producer, partition), why in s.counts.failed.items():
+                return f"{producer} {partition}: {why}"
+        return None
+
+    @property
+    def failed(self) -> dict[str, str]:
+        """Partition -> why, for every step that failed."""
+        return {partition: why for s in self.stages for (_, partition), why in s.counts.failed.items()}
 
     def lines(self) -> list[str]:
         out: list[str] = []
@@ -128,7 +140,7 @@ async def _decode_step(plan: SourcePlan, snapshot: Snapshot, raw: Raw) -> Step:
     resources = sorted({u.resource for u in units if u.part == "rows"})
 
     async def load() -> list[tuple[UnitRecord, bytes]]:
-        return [(u, await raw.open(source, u.sha256, u.ext)) for u in units]
+        return [(u, await raw.open(source, u)) for u in units]
 
     def compute(bodies: list[tuple[UnitRecord, bytes]]) -> Mapping[str, pa.Table]:
         return decode_tables(adapter.parse(bodies))
@@ -229,9 +241,11 @@ async def run(
     catalog_dir: Path,
     sources: Sequence[str],
     *,
+    stages: Sequence[str] = STAGES,
     log: Callable[[str], None] = lambda _: None,
 ) -> RunReport:
-    """Bring the store up to date for `sources` from what is already landed. Runs nothing whose inputs are unchanged."""
+    """Bring the store up to date for `sources` from what is already landed. Runs nothing whose inputs are unchanged.
+    `stages` limits the run (the source fill runs `tables` only); a failed step stops what depends on that source."""
     catalogue = Catalogue(catalog_dir)
     plans = [catalogue.source(s) for s in sources]
     published = StorePublished(store)
@@ -240,7 +254,8 @@ async def run(
     async def stage(name: str, steps: Sequence[Step]) -> bool:
         engine = Engine(work / name, name)
         counts = await asyncio.to_thread(engine.update, steps, published)
-        files = [] if counts.error else await compact(engine.files, steps, store)
+        good = [s for s in steps if (s.producer.id, s.partition) not in counts.failed]
+        files = [] if counts.error else await compact(engine.files, good, store)
         report.stages.append(StageReport(name, len(steps), counts, files))
         log(report.lines()[-1])
         return counts.error is None
@@ -250,10 +265,10 @@ async def run(
         snapshot = await raw.snapshot(plan.entry.source_id)
         if snapshot is not None:
             decode.append(await _decode_step(plan, snapshot, raw))
-    if not await stage("tables", decode):
+    if not await stage("tables", decode) or "base" not in stages:
         return report
     base = [s for s in [await _statement_step(p, catalogue, store) for p in plans] if s is not None]
-    if not await stage("base", base):
+    if not await stage("base", base) or "derived" not in stages or report.failed:
         return report
     site = await _site_step(plans, store)
     await stage("derived", [site] if site is not None else [])

@@ -15,11 +15,13 @@ import asyncio
 import contextlib
 import threading
 from collections.abc import AsyncIterator, Callable, Iterable, Mapping
+from pathlib import Path
 from typing import Any
 
 import pyarrow as pa
 
 from minetl.connectors import registry
+from minetl.connectors.pagecache import DirPageCache
 from minetl.connectors.ports import Connector, ConnectorContext, ConnectorSpec, Page
 from minetl.contracts import resource_name, unit_id
 from minetl.core.http import HttpClient
@@ -61,7 +63,7 @@ class ConnectorAdapter:
         self.params: Mapping[str, Any] = dict(params or {})
         self._build = build
         self._limits = limits or Limits()
-        self._recording = Recording(http)
+        self._recording = Recording(http, self._limits.max_body_bytes)
         self._live: Connector | None = None
 
     def _connector(self) -> Connector:
@@ -155,12 +157,22 @@ class ConnectorAdapter:
 
 
 def adapter_of(
-    spec: ConnectorSpec, http: HttpClient, staging: ObjectStore, *, limit: int | None = None
+    spec: ConnectorSpec,
+    http: HttpClient,
+    staging: ObjectStore,
+    *,
+    limit: int | None = None,
+    limits: Limits | None = None,
+    resume: Path | None = None,
 ) -> ConnectorAdapter:
     """The adapter of a catalogue entry. `limit` reads a sample (a pin): it is recorded in the snapshot's parameters,
-    so a parse later builds the same connector."""
+    so a parse later builds the same connector. `resume` is a scratch folder for pages already received, so a fetch
+    that was interrupted goes on from where it stopped."""
 
     def build(client: HttpClient) -> Connector:
-        return registry.build(spec, ConnectorContext(http=client, staging=staging), limit=limit)
+        connector = registry.build(spec, ConnectorContext(http=client, staging=staging), limit=limit)
+        if resume is not None:
+            connector.cache = DirPageCache(resume)
+        return connector
 
-    return ConnectorAdapter(spec.source_id, build, http, {"limit": limit} if limit else {})
+    return ConnectorAdapter(spec.source_id, build, http, {"limit": limit} if limit else {}, limits)

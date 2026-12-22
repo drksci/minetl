@@ -72,7 +72,7 @@ def test_stored_bodies_decode_to_what_the_connector_decodes(case: str, tmp_path:
     async def go() -> Any:
         raw = StoreRaw(FsFiles(f"file://{tmp_path}"))
         snapshot = await land(adapter(options, Served(body)), raw)
-        bodies = [(u, await raw.open(SOURCE, u.sha256, u.ext)) for u in snapshot.stored]
+        bodies = [(u, await raw.open(SOURCE, u)) for u in snapshot.stored]
         return snapshot, adapter(options, Down()).parse(bodies)
 
     snapshot, tables = asyncio.run(go())

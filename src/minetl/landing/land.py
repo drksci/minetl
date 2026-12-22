@@ -19,8 +19,8 @@ async def land(
 ) -> Snapshot:
     """Store every unit of the source and record them as one snapshot.
 
-    Bodies are stored as they arrive, so nothing fetched is lost; the snapshot is written only after the last one, so
-    a run that fails part-way leaves the previous snapshot current. An unchanged source gives the same snapshot id
+    Bodies are kept as they arrive, so memory holds one at a time; they enter the store with the snapshot, after the
+    last one, so a run that fails part-way leaves the previous snapshot current. An unchanged source gives the same snapshot id
     and writes nothing new.
     """
     previous = await raw.snapshot(adapter.source)
@@ -49,8 +49,6 @@ async def land(
         )
     params = dict(adapter.params)
     sid = snapshot_id(adapter.source, [(u.unit_id, u.sha256) for u in records], params)
-    if previous is not None and previous.snapshot_id == sid:
-        return previous
     snapshot = Snapshot(
         snapshot_id=sid,
         source=adapter.source,
@@ -61,5 +59,4 @@ async def land(
         params=params,
         units=tuple(records),
     )
-    await raw.write(snapshot)
-    return snapshot
+    return await raw.commit(snapshot)
