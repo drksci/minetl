@@ -5,14 +5,14 @@
 no_ngu_m4eu_wfs:
   title: "NGU INSPIRE Mineral Resources WFS"
   publisher: "Geological Survey of Norway"
-  country: NO
+  country: "NO"
   url: https://geo.ngu.no/m4eu/services?SERVICE=WFS&Request=GetCapabilities
   kind: wfs
   licence: "NLOD-2.0"
   licence_url: https://data.norge.no/nlod/en/2.0
   redistribute: yes
   cadence: irregular
-  language: no
+  language: "no"
   role: primary
   status: planned
   licence_evidence: inferred
@@ -21,14 +21,14 @@ no_ngu_m4eu_wfs:
 no_ngu_minerals_page:
   title: "NGU maps and data for the mineral industry"
   publisher: "NGU"
-  country: NO
+  country: "NO"
   url: https://www.ngu.no/en/maps-and-data-mineral-industry
   kind: html
   licence: "NLOD-2.0"
   licence_url: https://data.norge.no/nlod/en/2.0
   redistribute: yes
   cadence: irregular
-  language: no
+  language: "no"
   role: primary
   status: planned
   licence_evidence: inferred
@@ -38,14 +38,14 @@ no_ngu_minerals_page:
 no_ngu_mining_sites:
   title: "Former mining activity sites (Geonorge record)"
   publisher: "NGU via Geonorge"
-  country: NO
+  country: "NO"
   url: https://geonorge.no/geonetworktest/srv/api/records/424ae763-1a82-4c2a-aaa7-e90ed5dc30ec
   kind: wms
   licence: "NLOD-2.0"
   licence_url: https://data.norge.no/nlod/en/2.0
   redistribute: yes
   cadence: irregular
-  language: no
+  language: "no"
   role: primary
   status: planned
   licence_evidence: inferred
