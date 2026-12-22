@@ -117,7 +117,9 @@ def _flags(**f: bool) -> pa.Table:
                                   "OPEN_CUT": f.get("open_cut", False)}])  # fmt: skip
 
 
-def _run(sites: pa.Table, features: pa.Table, flags: pa.Table, enhanced: pa.Table | None = None) -> list[dict]:
+def _run(
+    sites: pa.Table, features: pa.Table, flags: pa.Table, enhanced: pa.Table | None = None, orebody: bool = False
+) -> list[dict]:
     params = {
         "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": "dem", "namespace": "ns",
         "flags": {"binding": "flags", "key": "SITE_NO", "columns": {"SHAFTS": "shaft", "ADIT": "adit", "OPEN_CUT": "open_cut"}},
@@ -127,6 +129,12 @@ def _run(sites: pa.Table, features: pa.Table, flags: pa.Table, enhanced: pa.Tabl
     inputs = {"sites": sites, "tiles": _tiles(), "features": features, "flags": flags}
     if enhanced is not None:
         params["enhancements"], inputs["enhanced"] = "enhanced", enhanced
+    if orebody:  # a recorded orebody orientation, so the site has a lode sized by rule
+        params["orientation"] = {"binding": "orient", "key": "SITE_NO", "type": "T", "dip": "DIP", "dip_azimuth": "AZ",
+                                 "strike": "STRIKE", "orebody": "OREBODY", "workings": "WORKINGS"}  # fmt: skip
+        inputs["orient"] = pa.Table.from_pylist(
+            [{"SITE_NO": "1", "T": "OREBODY", "DIP": 70.0, "AZ": 100.0, "STRIKE": 10.0}]
+        )
     ctx = RunContext(
         facet="terrain/site_scene", catalog_dir=Path("."), now=datetime(2026, 12, 22, tzinfo=UTC), params=params
     )
@@ -285,3 +293,27 @@ def test_a_scene_with_a_dossier_draws_each_working_once():
     _drawn_once(scene)
     (plain,) = _run(_sites(), _features([("SHAFT", LON, near), ("ADIT", LON, LAT)]), _flags(shaft=True, adit=True))
     _drawn_once(plain)
+
+
+def test_an_enhanced_row_drops_every_stand_in_of_its_workings():
+    """Vulcan: a recorded shaft 27 m from the modelled main shaft, attached to no site, and the site's lode sized by
+    rule from its point both stood beside the model. Each is a stand-in for what the model now draws."""
+    near = LAT + 27 / 111_000
+    far = LAT + 120 / 111_000
+    els = [
+        {"id": "shaft-main", "kind": "shaft", "x": 0.0, "y": 0.0, "z": 0.0, "depth_m": 300.0, "basis": {}},
+        {"id": "orebody", "kind": "stope", "x": -10.0, "y": 5.0, "z": -50.0,
+         "path": [[-10.0, 5.0, -50.0], [-5.0, 0.0, -50.0], [-5.0, 0.0, -150.0]], "basis": {}},
+    ]  # fmt: skip
+    enhanced = pa.Table.from_pylist(
+        [{"site_id": "AMA-TEST000001", "elements": json.dumps(els), "unplaced": "[]", "rules": "{}"}]
+    )
+    feats = _features([("SHAFT", LON, near), ("SHAFT", LON, far)])
+    (plain,) = _run(_sites(), feats, _flags(shaft=True), orebody=True)
+    assert any(e["kind"] == "lode" for e in plain["elements"])  # without the model, the rule-sized lode is drawn
+    (scene,) = _run(_sites(), feats, _flags(shaft=True), enhanced=enhanced, orebody=True)
+    kinds = [(e["id"], e["kind"]) for e in scene["elements"]]
+    assert not [k for k in kinds if k[1] == "lode"], kinds  # the model's orebody supersedes the rule's lode
+    shafts = [e for e in scene["elements"] if e["kind"] == "shaft"]
+    assert len(shafts) == 2 and "shaft-main" in [e["id"] for e in shafts]  # the 27 m stand-in gone, the 120 m one kept
+    _drawn_once(scene)

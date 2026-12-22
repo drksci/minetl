@@ -727,19 +727,25 @@ class SceneBuilder:
         if enh:
             ox, oy = place(lon, lat)
             added = _from_dossier(enh["elements"], ox, oy, f, str(site["site_id"]))
+            sid = site["site_id"]
             for el in added:
-                # an enhanced element supersedes the scene's own element of its id, and the site's own element of its
-                # kind within STAND_IN_M of it (the rule-built or recorded stand-in for the same working)
+                # an enhanced element supersedes the scene's element of its id, and any element of its kind within
+                # STAND_IN_M of it that is the site's own or no site's (the rule-built or recorded stand-in for the same
+                # working); another site's attributed working is kept
                 elements = [
                     e
                     for e in elements
                     if e["id"] != el["id"]
                     and not (
-                        e.get("site_id") == site["site_id"]
+                        e.get("site_id") in (sid, None)
                         and e["kind"] == el["kind"]
+                        and el.get("x") is not None
                         and math.hypot(e["x"] - el["x"], e["y"] - el["y"]) <= STAND_IN_M
                     )
                 ]
+            if any(el["kind"] in ORE_KINDS for el in added):
+                # a modelled orebody supersedes the site's lode sized by rule from its point
+                elements = [e for e in elements if not (e["kind"] == "lode" and e.get("site_id") == sid)]
             elements.extend(added)
             for new in enh["unplaced"]:
                 unplaced = [u for u in unplaced if u["id"] != new.get("id")]
@@ -886,8 +892,10 @@ def _grid_crs(lon: float, lat: float) -> str:
     return f"EPSG:{(32700 if lat < 0 else 32600) + zone}"
 
 
-STAND_IN_M = 25.0
-"""An enhanced element replaces the site's own element of its kind within this horizontal distance."""
+STAND_IN_M = 30.0
+"""An enhanced element replaces the site's own, or no site's, element of its kind within this horizontal distance."""
+ORE_KINDS = frozenset({"stope", "lode", "orebody"})
+"""Kinds of a modelled orebody: an enhanced row with one drops the site's lode sized by rule."""
 ON_GROUND = frozenset({"open_cut", "pit", "subsidence", "dump", "outline"})
 """Kinds that lie on the ground: set on the scene's surface, whatever elevation the dossier gives them."""
 AT_PORTAL = frozenset({"adit", "decline"})
