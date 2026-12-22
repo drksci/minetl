@@ -59,6 +59,11 @@ def tables_prefix(source: str) -> str:
     return f"tables/{check_source_id(source)}/"
 
 
+def raw_prefix(source: str) -> str:
+    """The folder that holds a source's raw bodies and packs."""
+    return f"raw/{check_source_id(source)}/"
+
+
 def table_resource(path: str) -> str:
     """The resource a table path belongs to."""
     parts = path.split("/")
