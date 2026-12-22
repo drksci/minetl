@@ -4,17 +4,19 @@ There is no queue and no scheduler state. Each run works the order out again fro
 snapshot and the run history: sources never fetched first, then the ones fetched longest ago; a source whose snapshot
 is younger than its cadence is not asked at all; a source that keeps failing is tried less and less often. Each source
 is decoded as soon as it has landed, in a work folder of its own, so a run that is killed keeps what it finished and
-memory holds one source. Every attempt, good or bad, appends one row to
+memory holds one source. Only one run works in a work folder at a time. Every attempt, good or bad, appends one row to
 the run history (`contracts.RunRow`).
 """
 
 from __future__ import annotations
 
+import fcntl
 import json
 import resource
 import shutil
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -35,6 +37,7 @@ CADENCE = {"daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": t
 # Stage A fills whole tables. Collections of files (`ckan`) and large single files join with their own fill level.
 TABLE_KINDS = frozenset({"arcgis", "wfs", "file", "file_tables", "access"})
 HISTORY = "runs.jsonl"
+LOCK = "fill.lock"
 HELD = "held: the fetch was far smaller than the last one; the last snapshot stays until the drop is accepted"
 UNFILLED = ("failed", "held")  # an attempt that filled nothing: tried again, with backoff
 UNREAD = "the catalogue entry or the stored snapshot could not be read"
@@ -60,6 +63,19 @@ def _record(work: Path, row: RunRow) -> None:
             if f.read(1) != b"\n":  # end a line cut short, so this row is not lost with it
                 f.write(b"\n")
         f.write((json.dumps(asdict(row), sort_keys=True) + "\n").encode())
+
+
+@contextmanager
+def _only_run(work: Path) -> Iterator[bool]:
+    """Whether this process got the work folder. The system drops the lock when its holder ends, however it ends."""
+    work.mkdir(parents=True, exist_ok=True)
+    with (work / LOCK).open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        yield True
 
 
 def next_try(rows: Sequence[RunRow], backoff: Backoff, cadence: timedelta) -> datetime | None:
@@ -122,81 +138,85 @@ async def fill(
     accept_drop: Sequence[str] = (),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     log: Callable[[str], None] = lambda _: None,
-) -> list[RunRow]:
-    """Fetch every due source and decode its tables. Returns the rows this run recorded."""
-    work.mkdir(parents=True, exist_ok=True)
-    catalogue = Catalogue(catalog_dir)
-    paces = {s: pace for s in sources if (pace := _pace(catalogue, s)) is not None}
-    recorded: list[RunRow] = []
-    for source in order(paces, history(work), now()):
-        started, cpu = now(), time.process_time()
-        previous: Snapshot | None = None
-        snapshot: Snapshot | None = None
-        failure: Exception | None = None
-        row_count = 0
-        stage = "source"
-        try:  # whatever goes wrong is this source's failure, recorded by class; the next one goes on
-            plan = catalogue.source(source)
-            backoff = Backoff.of(plan.entry.options.get("backoff"))
-            previous = await raw.snapshot(source)
-            adapter = adapter_of(
-                plan.entry.spec,
-                http(backoff),
-                staging,
-                limits=Limits.of(plan.entry.options.get("limits")),
-                resume=work / "resume" / source,
+) -> list[RunRow] | None:
+    """Fetch every due source and decode its tables. Returns the rows this run recorded, or None when another run
+    holds the work folder."""
+    with _only_run(work) as is_ours:
+        if not is_ours:
+            log("another fill is running; nothing done")
+            return None
+        catalogue = Catalogue(catalog_dir)
+        paces = {s: pace for s in sources if (pace := _pace(catalogue, s)) is not None}
+        recorded: list[RunRow] = []
+        for source in order(paces, history(work), now()):
+            started, cpu = now(), time.process_time()
+            previous: Snapshot | None = None
+            snapshot: Snapshot | None = None
+            failure: Exception | None = None
+            row_count = 0
+            stage = "source"
+            try:  # whatever goes wrong is this source's failure, recorded by class; the next one goes on
+                plan = catalogue.source(source)
+                backoff = Backoff.of(plan.entry.options.get("backoff"))
+                previous = await raw.snapshot(source)
+                adapter = adapter_of(
+                    plan.entry.spec,
+                    http(backoff),
+                    staging,
+                    limits=Limits.of(plan.entry.options.get("limits")),
+                    resume=work / "resume" / source,
+                )
+                stage = "fetch"
+                snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
+                stage = "decode"
+                report = await run(
+                    store,
+                    raw,
+                    work / "decode" / source,
+                    catalog_dir,
+                    [source],
+                    stages=("tables",),
+                    staging=staging,
+                )
+                if report.failure is not None:
+                    raise report.failure
+                row_count = report.table_rows
+            except Exception as exc:
+                failure = exc
+            held = isinstance(failure, SuspiciousDropError)
+            if snapshot is not None or held:  # the pages kept to resume a fetch are spent: the next one asks afresh
+                shutil.rmtree(work / "resume" / source, ignore_errors=True)
+            kind = classify(failure) if failure else None
+            message = None
+            if held:
+                message = HELD
+            elif kind:
+                message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
+            unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
+            row = RunRow(
+                source=source,
+                run=run_id,
+                kind="run",
+                started_at=started.isoformat(),
+                ended_at=now().isoformat(),
+                status="held" if held else "failed" if failure else "unchanged" if unchanged else "ok",
+                error_class=kind.value if kind else None,
+                message=message,
+                unit_count=len(snapshot.units) if snapshot else 0,
+                changed_unit_count=sum(1 for u in snapshot.units if u.status == "landed")
+                if snapshot and not unchanged
+                else 0,
+                row_count=row_count,
+                byte_count=sum(u.byte_count for u in snapshot.units) if snapshot else 0,
+                cpu_seconds=round(time.process_time() - cpu, 3),
+                peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                snapshot_id=snapshot.snapshot_id if snapshot else None,
             )
-            stage = "fetch"
-            snapshot = await land(adapter, raw, accept_drop=source in accept_drop, now=now)
-            stage = "decode"
-            report = await run(
-                store,
-                raw,
-                work / "decode" / source,
-                catalog_dir,
-                [source],
-                stages=("tables",),
-                staging=staging,
-            )
-            if report.failure is not None:
-                raise report.failure
-            row_count = report.table_rows
-        except Exception as exc:
-            failure = exc
-        held = isinstance(failure, SuspiciousDropError)
-        if snapshot is not None or held:  # the pages kept to resume a fetch are spent: the next one asks afresh
-            shutil.rmtree(work / "resume" / source, ignore_errors=True)
-        kind = classify(failure) if failure else None
-        message = None
-        if held:
-            message = HELD
-        elif kind:
-            message = UNREAD if stage == "source" else f"{stage}: {REASONS[kind]}"
-        unchanged = snapshot is not None and previous is not None and snapshot.snapshot_id == previous.snapshot_id
-        row = RunRow(
-            source=source,
-            run=run_id,
-            kind="run",
-            started_at=started.isoformat(),
-            ended_at=now().isoformat(),
-            status="held" if held else "failed" if failure else "unchanged" if unchanged else "ok",
-            error_class=kind.value if kind else None,
-            message=message,
-            unit_count=len(snapshot.units) if snapshot else 0,
-            changed_unit_count=sum(1 for u in snapshot.units if u.status == "landed")
-            if snapshot and not unchanged
-            else 0,
-            row_count=row_count,
-            byte_count=sum(u.byte_count for u in snapshot.units) if snapshot else 0,
-            cpu_seconds=round(time.process_time() - cpu, 3),
-            peak_memory_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-            snapshot_id=snapshot.snapshot_id if snapshot else None,
-        )
-        _record(work, row)
-        recorded.append(row)
-        detail = f" {row.error_class} ({stage})" if row.error_class else f" rows={row.row_count}"
-        log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")
-    return recorded
+            _record(work, row)
+            recorded.append(row)
+            detail = f" {row.error_class} ({stage})" if row.error_class else f" rows={row.row_count}"
+            log(f"{source}: {row.status}{detail} units={row.unit_count} bytes={row.byte_count}")
+        return recorded
 
 
 def status(work: Path, sources: Sequence[str]) -> list[str]:

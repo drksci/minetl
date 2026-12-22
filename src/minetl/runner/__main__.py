@@ -95,7 +95,11 @@ def _table_sources(catalog: Path) -> list[str]:
 
     out: list[str] = []
     for path in sorted((catalog / "sources").glob("*.yaml")):
-        data = yaml.safe_load(path.read_text()) or {}
+        try:
+            data = yaml.safe_load(path.read_text()) or {}
+        except yaml.YAMLError:  # one country's file being wrong does not stop the others
+            typer.echo(f"{path.name}: not valid YAML; its sources are left out", err=True)
+            continue
         out += [str(k) for k, v in data.items() if isinstance(v, dict) and v.get("kind") in TABLE_KINDS]
     return out
 
@@ -125,6 +129,8 @@ def fill_command(
             log=typer.echo,
         )
     )
+    if rows is None:
+        return
     failed, held = (sum(1 for r in rows if r.status == s) for s in ("failed", "held"))
     typer.echo(f"attempted={len(rows)} failed={failed} held={held}")
 
