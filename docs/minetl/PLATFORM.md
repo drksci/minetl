@@ -66,7 +66,7 @@ CocoIndex as the engine (D116).
 
 ## 3. Extension points
 
-Twelve. For each: the port, the declaration, where the plug-in lives, an example.
+Thirteen. For each: the port, the declaration, where the plug-in lives, an example.
 
 ### 3.1 Source
 
@@ -360,6 +360,27 @@ A page type that needs data minetl does not publish is first a source, a facet o
 minetl (invariant 6), then a column under `contract:` and a line here. The consumer computes no
 geography, keeps no gazetteer and copies no vocabulary.
 
+### 3.13 Site dossier
+
+Every site's dossier is made by one workflow over one template; what differs between sites is data. Nothing in it
+names a site, a source or a publisher.
+
+| Part | Is | Lives in |
+|---|---|---|
+| Template | the stages, the sites a model may read (`sites`), the QA thresholds (`qa`), the tables pushed on success (`push`) | `catalog/minetl/dossier.yaml` |
+| Request | `dossier.build`: runs the stages in order; a stage is facets, `fetch`, `figures`, `private`, `scene` or `results` | `requests/handlers/dossier_build.py` |
+| Facets | group `dossier`, request-only (`REQUEST_GROUPS`); procedural sections are `rule`, model-read ones `infer:work_item` | `catalog/minetl/facets/dossier/`, `facets/dossier/` |
+| Infer kind | one versioned prompt with its answer schema; the generic executor `infer:work_item` asks it | `catalog/minetl/prompts/dossier/<kind>.yaml` |
+| Site overrides | a reviewer's documents to include or exclude, plans to hold, tie hints, ground marks, aliases, notes, QA thresholds; read only through the rule facet `dossier/site_overrides`, which stages bind as an input | `catalog/dossier/sites/<site id>.yaml`, schema `catalog/minetl/schemas/site_overrides.schema.json` |
+| QA gates | `dossier/qa`, pass, warn or hold per site; a held site is not published (`hold:` on `scene` and `results`) | `facets/dossier/qa.py` |
+| Workflow | `minetl dossier run / items / answer / status`: one runner a root (a lock), re-entrant, pushes and verifies on success | `jobs/dossier.py`, runbook `DOSSIER-RUNBOOK.md` |
+
+A work item's answer is validated by one function, `services/claude.py::conform` (the full schema with
+`reasoning_summary`, over-long strings trimmed to their `maxLength`), for every adapter and for `minetl dossier answer`.
+Answers are cached by `custom_id`, a hash of the subject, the item's input, the prompt version and its pictures: a
+rerun asks only the items whose input changed. A context a reviewer may add to a question is declared
+`omit_empty: true`, so a site with no override is asked exactly as before.
+
 ## 4. How to add X
 
 These are the only steps. Each ends with the fast tests and, where a metered service is touched,
@@ -380,6 +401,9 @@ the COSTS.md row.
 | **A published artefact** | 1. `cards/<name>.py` implementing `Artefact`. 2. `schemas/<name>.schema.json`. 3. a line under `artefacts:` in `publish.yaml`. 4. a golden file. |
 | **A data-service endpoint** | 1. `apps/minetl/src/data/routes/<name>.ts` with `defineRoute`. 2. the artefact it reads exists (else add that first). 3. a route test. OpenAPI and the binding follow from the table. |
 | **A page type** (consumer) | 1. an entry under `types:` in the consumer's `pages.yaml`. 2. any new column under `contract:`, published by minetl first. 3. a new block only if no stock block fits, as a shadcn/ui composition. 4. a fixture page. |
+| **A dossier stage** | 1. an entry under `stages:` in `dossier.yaml`: `facets:` (run in order, each stage only its own) or one of the handler's stage kinds. 2. a new stage kind only if none fits, as one method of `DossierBuildHandler` with a unit test. 3. keep stage ids and table paths stable: a live request resumes by them. 4. the end-to-end test (`tests/minetl/test_dossier_e2e.py`) still passes. |
+| **A dossier infer kind** | 1. `catalog/minetl/prompts/dossier/<kind>.yaml` (`id`, `version`, `system`, `schema`, `max_tokens`). 2. `catalog/minetl/facets/dossier/<kind>.yaml` with the `infer:work_item` executor, its `context` and `attachments`, `columns_from: dossier_section`. 3. the facet in a stage. 4. a canned answer in the end-to-end test. A changed prompt is a new `version`; it asks every item again, so bump it only when the question changes. |
+| **A site override** | 1. edit `catalog/dossier/sites/<site id>.yaml` (the schema validates it). 2. a new key only with a schema property, a `kind` in `facets/dossier/overrides.py` and the facet that applies it reading the table. 3. `minetl dossier run` again: the override is part of the request's key, so it is a new request whose unchanged steps are cache hits. |
 | **A consumer** | 1. a service binding to `DataService`. 2. a bearer token and a row under `consumers:` in `budgets.yaml` if it submits requests. Nothing in minetl names it otherwise. |
 
 **Not allowed without a decision:** a new top-level package in `src/minetl`; a module, class,

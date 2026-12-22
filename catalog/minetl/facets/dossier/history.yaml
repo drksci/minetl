@@ -21,7 +21,7 @@ executors:
       site_columns: [site_id, name, status, depth_m, length_m, primary_commodity_code, size_class, lon, lat]
       context:
         digests: {binding: digest, columns: [item_id, payload]}
-        bibliography: {binding: candidates, columns: [document_id, record_id, title, date, url, in_catalogue]}
+        bibliography: {binding: candidates, where: {override: [null, include]}, columns: [document_id, record_id, title, date, url, in_catalogue]}
         record_text: {binding: text, match: {SITE_NO: site_key}, columns: ["Type of Text", TEXT]}
         record_history: {binding: minehist, match: {SITE_NO: site_key}}
         record_production: {binding: production, match: {SITE_NO: site_key}}

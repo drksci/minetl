@@ -35,7 +35,7 @@ from minetl.requests.handlers.url_fetch import UrlFetchHandler
 from minetl.requests.notify import WebhookNotifier
 from minetl.requests.store import ObjectRequestStore
 from minetl.services.browser import ScriptBrowser
-from minetl.services.claude import SessionAdapter
+from minetl.services.claude import AiPort, SessionAdapter
 from minetl.services.http import BrowserFetcher, Client
 from minetl.sources.catalogue import load_source_infos
 from minetl.usage import tracing
@@ -92,7 +92,9 @@ def wire(
     http: Client | None = None,
     config: FetchConfig | None = None,
     ops_bucket: str | None = None,
+    ai: AiPort | None = None,
 ) -> Wired:
+    """The engine and its ports. `ai` answers the dossier's work items (default: the `session` adapter on `root`)."""
     run_id = datetime.now(UTC).strftime("%Y-%m-%dt%H%M%Sz")
     buckets = local_buckets(root, ops_bucket)
     ledger = UsageLedger(buckets[OPS], PriceBook.load(catalog / "minetl" / "prices.yaml"), run_id=run_id)
@@ -112,7 +114,7 @@ def wire(
     handlers.register(FacetRunHandler(facet_runner or DocumentFacetRunner(catalog)))
     template = catalog / "minetl" / "dossier.yaml"
     if template.exists():
-        runner = LocalFacetRunner(root, catalog, SessionAdapter(root), ArtifactStore(buckets))
+        runner = LocalFacetRunner(root, catalog, ai or SessionAdapter(root), ArtifactStore(buckets))
         infos = load_source_infos(catalog)
         files = LocalObjectStore(root)
         handlers.register(

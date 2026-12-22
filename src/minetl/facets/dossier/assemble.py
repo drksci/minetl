@@ -87,11 +87,19 @@ def _reasoning(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
                 steps.append(step)
     if not rows:
         return None
-    return {"steps": steps, "basis": rows[0]["basis"], "prompt_version": rows[0].get("prompt_version")}
+    first = _lead(rows)
+    return {"steps": steps, "basis": first["basis"], "prompt_version": first.get("prompt_version")}
+
+
+def _lead(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The row that speaks for a section: its first model reading (a reviewer's decided rows come first in a table
+    but do not make the section a reviewer's), else its first row."""
+    return next((r for r in rows if str(r.get("basis") or "").startswith("model:")), rows[0])
 
 
 def _section(kind: str, title: str, rows: list[dict[str, Any]], **body: Any) -> dict[str, Any]:
-    return {"type": kind, "title": title, "basis": rows[0]["basis"], "review_state": rows[0]["review_state"],
+    first = _lead(rows)
+    return {"type": kind, "title": title, "basis": first["basis"], "review_state": first["review_state"],
             "reasoning": _reasoning(rows), **body}  # fmt: skip
 
 

@@ -9,7 +9,9 @@ A facet declares *what* is asked and the executor does the rest the same way eac
 * the **items**: one per subject site (`per: sites`, the default) or one per row of another binding (`per: <binding>`,
   `where:` to filter, `item_id:` a template over the row);
 * the **context** of each item: rows of other bindings that belong to it, by `match` (context column -> item field;
-  default `site_id`), reduced to the listed `columns`, at most `max_rows`. The site's own row is always given;
+  default `site_id`), reduced to the listed `columns`, at most `max_rows`. The site's own row is always given.
+  `omit_empty: true` leaves a context out of the question when it has no rows for the item, so adding an optional
+  context (a reviewer's tie hints and ground marks, `dossier/site_overrides`) asks again only the items it changes;
 * **attachments**: pictures that are part of the question. Pages of stored originals (`bytes` names the column with
   the original's SHA-256, read from the object store by `path`; `pages` the column with the page numbers, or `first`),
   rendered by `pages.py`; or `views` the answerer fetches itself and keeps nothing of (parameters only);
@@ -341,6 +343,8 @@ def work_item(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
             cols = cast("list[str] | None", c.get("columns"))
             got = [r for r in ctx_rows[name] if _matches(r, item, match) and _where(r, c.get("where") or {})]
             got = got[: int(c.get("max_rows") or 400)]
+            if not got and c.get("omit_empty"):
+                continue  # an optional context (a reviewer's hints) leaves the question as it was when it has none
             given[name] = [
                 {k: v for k, v in r.items() if (cols is None or k in cols) and k not in STAMP_COLUMNS} for r in got
             ]

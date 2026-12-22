@@ -17,7 +17,8 @@ inputs:
   - {name: orient, source: au_qld_minocc_db, part: orebodyorient}
   - {name: text, source: au_qld_minocc_db, part: text}
   - {name: openings, source: au_qld_mineopenings}
-depends_on: [dossier/document_digest, dossier/plan_digitise, dossier/plan_placement, dossier/surface_reading]
+  - {name: overrides, facet: dossier/site_overrides}
+depends_on: [dossier/document_digest, dossier/plan_digitise, dossier/plan_placement, dossier/surface_reading, dossier/site_overrides]
 executors:
   - kind: infer
     name: work_item
@@ -33,6 +34,7 @@ executors:
         record_orientation: {binding: orient, match: {SITE_NO: site_key}}
         record_text: {binding: text, match: {SITE_NO: site_key}, columns: ["Type of Text", TEXT]}
         record_openings: {binding: openings, match: {minocc_id: site_key}, columns: [feature_type, feature_id, mine_name, rem_status, direction, geometry]}
+        reviewer: {binding: overrides, where: {kind: [tie, ground_mark]}, columns: [kind, ref, value, reason], omit_empty: true}  # a reviewer's tie hints and ground marks (catalog/dossier/sites), left out when there are none
 outputs:
   table: dossier_workings
   key: [site_id, item_id]

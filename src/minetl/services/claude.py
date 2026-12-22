@@ -170,8 +170,49 @@ def request_line(request: AiRequest, model: str, *, embed: bool = False) -> dict
     }
 
 
+def response_line(custom_id: str, output: Mapping[str, Any], model: str) -> dict[str, Any]:
+    """A Message Batches result line carrying `output` as the answer (what a session answerer writes)."""
+    text = json.dumps(output, ensure_ascii=False)
+    message = {
+        "model": model,
+        "content": [{"type": "text", "text": text}],
+        "usage": {"input_tokens": 0, "output_tokens": 0},
+    }
+    return {"custom_id": custom_id, "result": {"type": "succeeded", "message": message}}
+
+
+def _trimmed(value: Any, schema: Mapping[str, Any]) -> Any:
+    """`value` with every string longer than its schema's `maxLength` cut to fit (ending in an ellipsis)."""
+    if isinstance(value, str):
+        limit = schema.get("maxLength")
+        if isinstance(limit, int) and len(value) > limit:
+            return value[: max(limit - 1, 0)].rstrip() + "…"
+        return value
+    if isinstance(value, dict):
+        props = cast("Mapping[str, Any]", schema.get("properties") or {})
+        return {
+            k: _trimmed(v, cast("Mapping[str, Any]", props.get(k) or {}))
+            for k, v in cast("dict[str, Any]", value).items()
+        }
+    if isinstance(value, list):
+        items = schema.get("items")
+        inner: Mapping[str, Any] = cast("Mapping[str, Any]", items) if isinstance(items, dict) else {}
+        return [_trimmed(v, inner) for v in cast("list[Any]", value)]
+    return value
+
+
+def conform(output: Any, schema: Mapping[str, Any]) -> dict[str, Any]:
+    """The one validation of a model's answer, for every adapter and for `minetl dossier answer`: over-long strings
+    are trimmed to their `maxLength` (the API's structured outputs drop length bounds, `api_schema`), then the answer
+    must satisfy the full schema. Raises `jsonschema.ValidationError` with the first fault."""
+    fitted = _trimmed(output, schema)
+    jsonschema.validate(fitted, schema)
+    return cast("dict[str, Any]", fitted)
+
+
 def parse_response_line(line: Mapping[str, Any], request: AiRequest, adapter: str) -> Answer | None:
-    """The answer in a Batches result line, validated against the request's schema; None when it did not succeed.
+    """The answer in a Batches result line, validated against the request's schema (`conform`); None when it did not
+    succeed.
 
     Raises `MinetlError` for a line that claims success and does not satisfy the schema: a wrong answer is never
     imported, and the facet fails with the reason.
@@ -183,8 +224,7 @@ def parse_response_line(line: Mapping[str, Any], request: AiRequest, adapter: st
     blocks = cast("list[Mapping[str, Any]]", message.get("content") or [])
     text = "".join(str(b.get("text", "")) for b in blocks if b.get("type") == "text")
     try:
-        output = cast("dict[str, Any]", json.loads(text))
-        jsonschema.validate(output, request.output_schema)
+        output = conform(json.loads(text), request.output_schema)
     except (json.JSONDecodeError, jsonschema.ValidationError) as exc:
         raise MinetlError(f"{request.custom_id}: the answer does not satisfy the output schema: {exc}") from None
     usage = cast("Mapping[str, Any]", message.get("usage") or {})
@@ -246,6 +286,7 @@ class SessionAdapter:
         self._root = root
         self.model = model
         self._cache = _AnswerCache(root)
+        self.pending: list[str] = []  # the custom ids this adapter left unanswered, in the order it was asked them
 
     @property
     def requests_path(self) -> Path:
@@ -290,6 +331,7 @@ class SessionAdapter:
             todo = [r for r in todo if r.custom_id not in answers]
         path: str | None = None
         if todo:
+            self.pending += [r.custom_id for r in todo if r.custom_id not in self.pending]
             self._write_pending(todo)
             path = str(self.requests_path)
         return Answered(

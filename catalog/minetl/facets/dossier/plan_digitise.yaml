@@ -11,7 +11,8 @@ inputs:
   - {name: fetched, table: blobs/derived/dossier/fetched_files}
   - {name: surface, facet: dossier/surface_reading}
   - {name: openings, source: au_qld_mineopenings}
-depends_on: [dossier/document_survey, dossier/surface_reading]
+  - {name: overrides, facet: dossier/site_overrides}
+depends_on: [dossier/document_survey, dossier/surface_reading, dossier/site_overrides]
 executors:
   - kind: infer
     name: work_item
@@ -24,6 +25,7 @@ executors:
       context:   # what a tie may name: recorded openings and the ground marks read from imagery (metres from the site)
         record_openings: {binding: openings, match: {minocc_id: site_key}, columns: [feature_type, feature_id, mine_name, direction, geometry]}
         ground_marks: {binding: surface, columns: [payload]}
+        reviewer: {binding: overrides, where: {kind: [tie, ground_mark]}, columns: [kind, ref, value, reason], omit_empty: true}  # a reviewer's tie hints and ground marks (catalog/dossier/sites), left out when there are none
       attachments: {binding: fetched, match: {file_urn: file_urn}, pages: pages, max: 3, max_px: 2400, label: "{name}: page {page} (file {file_urn})"}
       explode: plans
       item_field: id

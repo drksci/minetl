@@ -1,0 +1,8 @@
+# Tommy Burns. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Tommy Burns
+plans:
+  hold:
+    - ref: urn:minetl:document:au/qld/gsq-reports/cr005371
+      reason: >-
+        the four 1971 Farmer plans (CR005371) disagree with the 1982 CR011461 grid plates by 32 to 100 m and hang on a
+        single weak tie chain

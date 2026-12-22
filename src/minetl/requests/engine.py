@@ -188,6 +188,18 @@ class RequestEngine:
         self._flush_traces()
         return done
 
+    def run_one(self, urn: Urn) -> Request:
+        """Run one queued request (retrying a transient failure, as `run_pending` would on its next passes) and no
+        other: for a caller that owns the root while it runs, such as `minetl dossier run`."""
+        request = self._need(urn)
+        for _ in range(MAX_ATTEMPTS):
+            if request.state is not State.QUEUED:
+                break
+            request = self._run(request)
+        self.ledger.flush()
+        self._flush_traces()
+        return request
+
     def run_inline(self, spec: RequestSpec, *, parent: Request) -> Request:
         sub = self.submit(spec, parent=parent).request
         if sub.state is State.QUEUED:

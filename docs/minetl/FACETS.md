@@ -98,9 +98,10 @@ the validated answer with `basis: model:<id>`, the prompt version and `review_st
 
 | Section | Facet | Kind | Runs |
 |---|---|---|---|
-| Document candidates (every linked document with its catalogue metadata and files) | `dossier/document_candidates` | rule | any site, procedural |
+| A reviewer's overrides (documents to include or exclude, plans to hold, tie hints, ground marks, aliases, notes, QA thresholds) from `catalog/dossier/sites/<site id>.yaml`, validated against `site_overrides.schema.json`; one row an entry (`kind`, `ref`, `value`, `reason`); no file, no rows | `dossier/site_overrides` | rule | any site, procedural |
+| Document candidates (every linked document with its catalogue metadata and files; a reviewer's include and exclude marked in `override`, `override_reason`) | `dossier/document_candidates` | rule | any site, procedural |
 | Plan files (files of a site's open documents whose published names show a plan or section of the workings; no fetch) | `dossier/plan_files` | rule | any site, procedural |
-| Triage (score, keep or skip, reason, files to fetch, for every candidate) | `dossier/document_triage` | infer | on request |
+| Triage (score, keep or skip, reason, files to fetch, for every candidate; a document a reviewer decided is decided by `rule:triage_overrides`, never asked) | `dossier/document_triage` | rule, infer | on request |
 | Fetch of kept files, the fetch index | stage `fetch` of `dossier.build` (`document.fetch` sub-requests) | request | on request |
 | Page text (every page of every fetched file rendered once and read by OCR: text lines with boxes, image measures; keyed by the file's SHA-256 and accumulated, so a file is read once whatever request names it) | `dossier/page_text` | rule, OCR | on request, procedural (no model) |
 | Figures in the fetched documents (figure kind, scale, grid, north point, OCR text per page), by rule over the page text | `dossier/document_figures` | rule | on request, procedural (no model) |
@@ -108,7 +109,7 @@ the validated answer with `basis: model:<id>`, the prompt version and `review_st
 | Digest (summary, key facts with page and quotation, plans listed) | `dossier/document_digest` | infer | on request |
 | Plans and sections digitised into workings geometry | `dossier/plan_digitise` | infer, pictures | on request |
 | Ground features from open imagery and LiDAR (MK6-shaped marks) | `dossier/surface_reading` | infer, chips | on request |
-| Plans placed on the ground (least-squares fit of each plan's ties: residuals, RMS, scale check; plans chain through placed elements) | `dossier/plan_placement` | rule | with the plans |
+| Plans placed on the ground (least-squares fit of each plan's ties: residuals, RMS, scale check; plans chain through placed elements; a reviewer's held plans left unplaced (`method: held`), tie hints added, ground marks usable as ties) | `dossier/plan_placement` | rule | with the plans |
 | Recorded openings (published: each adit, decline, incline, shaft and winze with length, level and last recorded state; recorded overprint, rehabilitation, flooding, tenure and hazards; all cited; no judgement of access) | `dossier/recorded_openings` | infer | on request |
 | Access assessment (PRIVATE, the owner's selection: verdict walk_in, shaft_only, not_accessible or uncertain; levels on foot; rationale). Its table stays in the request's home and stage `private` copies it to the ops bucket; the dossier never reads it, so it never reaches an edition, the blob store or a page | `dossier/access_assessment` | infer | on request |
 | Workings in 3D (site-scene elements, conflicts reconciled, estimates with their working) | `dossier/workings_synthesis` | infer | on request |
@@ -118,6 +119,7 @@ the validated answer with `basis: model:<id>`, the prompt version and `review_st
 | Plan sheets: one unstyled semantic SVG (plan, each level, long and cross section, A1) | stage `figures` (`requests/converters/plan_sheet.py`) | rule | with the workings |
 | Scene enhancements (the workings as `derived/terrain/site_scene_enhanced` rows for the next edition's `terrain/site_scene`) | stage `scene` of `dossier.build` | rule | with the workings |
 | The dossier document (`minetl.site_dossier/1`) | `dossier/site_dossier` | rule | any site that has a section |
+| QA gates (placement RMS and ties per plan, unplaced share, every working drawn once, every section present and non-empty, published wording never implies entry or gives directions), each `pass`, `warn` or `hold` with what it needs; thresholds in the template's `qa:` | `dossier/qa` | rule | stage `qa`; a held site is not published |
 | The dossier documents as request results (`derived/dossier/site_dossier`, pushed by `minetl results-push`, read by the next edition's Job through `publish.yaml` `results`, and published as the edition table `derived/dossier/site-dossier` through `results.publish`) | stage `publish` of `dossier.build` | rule | with the dossier |
 
 Each stage of `dossier.build` runs only its own facets (`run_facets(upstream=False)`): the stages before it ran
@@ -157,16 +159,26 @@ on after the answers are in, and every finished step is a cache hit. Proposed ne
 host unit (GD3), water and rainfall (GD8), reported finds (GD9), historic photographs (GD16), then-and-now scene pairs
 (MK5), the nearest towns and roads (geo facets).
 
-**Running a batch** (learnt on Vulcan Tin, the first site). The run order is:
+**Site overrides.** What a reviewer knows about one site is a file, `catalog/dossier/sites/<site id>.yaml`, never
+code: `documents: {include, exclude}` (document URNs, each excluded one with its reason), `plans: {hold}` (a plan id,
+item id or document URN, with a reason), `ties` (`{plan, point, to, note}`, `to` one of `site_point`, `opening:<id>`,
+`mark:<id>`, `element:<plan>/<element>`), `ground_marks` (`{id, class, x_m, y_m, note}`), `aliases`, `notes`, and `qa`
+(a gate's keys over the template's). The facets that apply them bind `dossier/site_overrides`; the work items of
+`surface_reading`, `plan_digitise` and `workings_synthesis` carry the site's tie hints and ground marks as the context
+`reviewer`, which is left out when a site has none (`omit_empty`), so adding overrides asks again only the sites they
+change.
+
+**Running a batch** with `minetl dossier run` (docs/minetl/DOSSIER-RUNBOOK.md). Learnt on Vulcan Tin, the first site:
 1. Capture the imagery windows for the study area, once (`minetl capture --study-area dossier-deep-20 --window-m 500`,
    about 15 minutes a site).
-2. Submit `dossier.build` for every site in one request. Each stage holds until its work items are answered.
-3. Answer each held stage across all sites at once: triage, then survey, then digest, then plans. Sonnet reads the
-   bulk (survey, digests, history); plans, ground and the synthesis need the stronger reader.
-4. Release, and repeat for ground and the synthesis.
-5. Publish the public figures and sheets (content-addressed, so a rerun uploads only what is new), then pin the
-   dossiers in the consumer.
+2. `minetl dossier run` for every site in one request. Each stage holds until its work items are answered.
+3. Answer each held stage across all sites at once (`minetl dossier items`, then `minetl dossier answer`): triage,
+   then survey, then digest, then plans. Sonnet reads the bulk (survey, digests, history); plans, ground and the
+   synthesis need the stronger reader.
+4. `answer` resumes the run; repeat for ground and the synthesis.
+5. On success `dossier run` pushes the results and the public figures and sheets (content-addressed, so a rerun
+   uploads only what is new) and checks they resolve; then pin the dossiers in the consumer.
 
 Answering by stage across sites, not site by site, keeps one prompt in the reader's head and lets the cache of
-pictures work. Validate every answer against the full schema before it is collected. The API schema drops length
-bounds, so an answer can pass the adapter and fail the facet.
+pictures work. `minetl dossier answer` validates every answer against the full schema (`services/claude.py::conform`,
+the function the AI port itself applies), trimming strings over their `maxLength`, which the API schema drops.

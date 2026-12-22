@@ -1,9 +1,10 @@
 # The procedural half of document triage, for any site (no model): every document the site's key links point at,
 # joined to the document catalogues with its file list, dates and notes. A reference with no catalogue record stays,
-# marked `in_catalogue: false`.
+# marked `in_catalogue: false`. A reviewer's include and exclude (dossier/site_overrides) are applied and marked
+# (`override`, `override_reason`): an excluded document stays listed, with the reason, and the triage leaves it out.
 id: document_candidates
 group: dossier
-version: "1"
+version: "2"
 title: Documents a site's records point at, with their catalogue metadata
 inputs:
   - {name: sites, table: registry/sites}
@@ -11,7 +12,8 @@ inputs:
   - {name: biblio, facet: discovery/biblio_links}
   - {name: documents, source: au_qld_gsq_reports, part: documents}
   - {name: files, source: au_qld_gsq_reports, part: document_files}
-depends_on: [discovery/company_report_links, discovery/biblio_links]
+  - {name: overrides, facet: dossier/site_overrides}
+depends_on: [discovery/company_report_links, discovery/biblio_links, dossier/site_overrides]
 executors:
   - kind: rule
     name: document_candidates
@@ -19,6 +21,7 @@ executors:
       links: [company_reports, biblio]
       documents: documents
       files: files
+      overrides: overrides
       title_match:
         stopwords: [mine, mines, mining, tin, gold, copper, silver, lead, zinc, tungsten, wolfram, molybdenum, 'no', the, and, of, prospect, claim, t]
         min_chars: 5
@@ -28,5 +31,5 @@ executors:
 outputs:
   table: dossier_candidates
   key: [site_id, document_id]
-  columns: {site_id: string, document_id: string, record_kind: string, record_id: string, title: string, notes: string, date: string, link_method: string, link_level: string, confidence: float, in_catalogue: bool, is_open: bool, n_files: int, files: list_string, url: string}
+  columns: {site_id: string, document_id: string, record_kind: string, record_id: string, title: string, notes: string, date: string, link_method: string, link_level: string, confidence: float, in_catalogue: bool, is_open: bool, n_files: int, files: list_string, url: string, override: string, override_reason: string}
 budget: {level: null}

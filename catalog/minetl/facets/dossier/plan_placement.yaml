@@ -2,20 +2,22 @@
 # a similarity or rigid fit with each tie's residual and the RMS for plans with two or more ties, one tie and the
 # drawing's north otherwise, sections by a tie and the line's bearing. Plans placed first can tie later ones. What
 # cannot be placed is kept with the reason. A rule over the model's digitising: nothing here is the model's guess.
+# A reviewer's holds, tie hints and ground marks (dossier/site_overrides) are applied: a held plan is not placed.
 id: plan_placement
 group: dossier
-version: "1"
+version: "2"
 title: Digitised plans placed on the ground, with fit residuals
 inputs:
   - {name: sites, table: registry/sites}
   - {name: plans, facet: dossier/plan_digitise}
   - {name: surface, facet: dossier/surface_reading}
   - {name: openings, source: au_qld_mineopenings}
-depends_on: [dossier/plan_digitise, dossier/surface_reading]
+  - {name: overrides, facet: dossier/site_overrides}
+depends_on: [dossier/plan_digitise, dossier/surface_reading, dossier/site_overrides]
 executors:
   - kind: rule
     name: plan_placement
-    params: {plans: plans, surface: surface, openings: openings}
+    params: {plans: plans, surface: surface, openings: openings, overrides: overrides}
 outputs:
   table: dossier_placement
   key: [site_id, plan_id, element_id]
