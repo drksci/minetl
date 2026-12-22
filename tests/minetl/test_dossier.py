@@ -531,6 +531,16 @@ def test_pages_are_read_once_per_file_and_the_figure_rules_read_that_table(monke
         dataclasses.replace(ctx(None, store, files="files", ocr=["fake"]), prior=read), {"files": fetched}
     )
     assert again.num_rows == 0, "a file already read by this engine is never read again"
+    params = yaml.safe_load(Path("catalog/minetl/facets/dossier/document_figures.yaml").read_text())["executors"][0][
+        "params"
+    ]
+    docx = pa.Table.from_pylist([{**fetched.to_pylist()[0], "sha256": "bad", "pages": 1}])
+    skipped = lookup("rule", "page_text").fn(
+        ctx(None, Objects({"originals/sha256/bad": b"PK\x03\x04 not a page"}), files="files", ocr=["fake"]),
+        {"files": docx},
+    )
+    assert skipped["page"].to_pylist() == [0] and skipped["engine"][0].as_py().startswith("skipped: no pages")
+    assert lookup("rule", "document_figures").fn(ctx(None, **params), {"sites": docx, "pages": skipped}).num_rows == 0
     spec = yaml.safe_load(Path("catalog/minetl/facets/dossier/document_figures.yaml").read_text())
     params = spec["executors"][0]["params"]
     figures = lookup("rule", "document_figures").fn(ctx(None, **params), {"sites": fetched, "pages": read})

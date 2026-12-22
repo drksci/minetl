@@ -35,6 +35,7 @@ COLUMNS = ("sha256", "page", "pages", "text", "lines", "boxes", "ink", "midtone"
            "engine")  # fmt: skip
 MIN_SCORE = 0.5  # an OCR line kept at this confidence or above
 NO_READER = "none"
+SKIPPED = "skipped: no pages"  # a file the page renderer cannot open (a docx, a zip); done, never read
 
 Lines = tuple[list[str], list[float]]  # text lines, and four numbers a line: x0, y0, x1, y1 as fractions, y down
 Reader = Callable[[bytes, int, int], Lines]
@@ -177,8 +178,17 @@ def page_text(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
         if data is None:
             continue
         n = int(f.get("pages") or 1)
+        try:  # a fetched file that is not a page image or PDF (a docx, a zip) has no pages: skipped, not the facet
+            pages = render_pages(data, list(range(1, min(n, max_pages) + 1)), max_px=max_px)
+        except Exception as exc:  # whatever the image decoder raises: one row records the file and why, page 0
+            row = {"sha256": sha, "page": 0, "pages": n, "text": "", "lines": [], "boxes": [], "ink": 0.0,
+                   "midtone": 0.0, "colour": 0.0, "text_runs": 0, "crop": [],
+                   "engine": f"{SKIPPED} {type(exc).__name__}"}  # fmt: skip
+            for c in COLUMNS:
+                out[c].append(row[c])
+            continue
         layer = text_layer(data, min_chars)
-        for page in render_pages(data, list(range(1, min(n, max_pages) + 1)), max_px=max_px):
+        for page in pages:
             if page.page in layer:
                 (lines, boxes), read_by = layer[page.page], pdf_reader()
             elif ocr is not None:
