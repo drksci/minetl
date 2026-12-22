@@ -72,8 +72,8 @@ def has_secret(value: object) -> bool:
         return any(has_secret(v) for v in cast("Sequence[Any]", value))
     if not isinstance(value, str):
         return False
-    for url in _URL.findall(value):
-        parts = urlsplit(url)
+    for found in _URL.finditer(value):
+        parts = urlsplit(str(found.group()))
         if "@" in parts.netloc:
             return True
         if any(_is_secret_name(k) for k, _ in parse_qsl(parts.query) + parse_qsl(parts.fragment)):
