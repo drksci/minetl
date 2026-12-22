@@ -352,10 +352,22 @@ class SceneBuilder:
         self.orient = self._orient(inputs)
         self.enhanced = self._enhanced(inputs)
         self.to_merc = Transformer.from_crs(4326, self.tiles.wkid or 3857, always_xy=True)
-        # what every scene reads alike: this code, the parameters, the sources' entries and the terrain's grid
+        # what every scene reads alike: this code, the parameters, the terrain's grid, and the entries of the sources a
+        # scene cites (the terrain's and the features'). Not the whole catalogue: a new or edited source that no scene
+        # reads must not build 141,652 scenes again (45 minutes of every edition that followed a catalogue change).
+        cited = {self.terrain_source} | {str(r["source_id"]) for rows in self.features.grid.values() for r in rows}
         self.common = hashlib.sha256(
             Path(__file__).read_bytes()
-            + _canon([dict(p), self.refs, self.terrain_source, self.tiles.cell, self.tiles.tile_px, self.tiles.wkid])
+            + _canon(
+                [
+                    dict(p),
+                    {sid: self.refs[sid] for sid in sorted(cited) if sid in self.refs},
+                    self.terrain_source,
+                    self.tiles.cell,
+                    self.tiles.tile_px,
+                    self.tiles.wkid,
+                ]
+            )
         ).digest()
         site_rows = self.all_sites.select(
             [c for c in SITE_COLUMNS if c in self.all_sites.column_names and c != "coord_accuracy_m"]

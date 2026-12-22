@@ -345,7 +345,7 @@ def test_a_scene_is_built_again_only_when_its_inputs_change(monkeypatch: pytest.
     no_rows = pa.Table.from_pylist([], schema=pa.schema([("site_id", pa.string()), ("elements", pa.string()),
                                                          ("unplaced", pa.string()), ("rules", pa.string())]))  # fmt: skip
 
-    def run(prior: pa.Table | None, enhanced: pa.Table = no_rows) -> pa.Table:
+    def run(prior: pa.Table | None, enhanced: pa.Table = no_rows, entries: dict | None = None) -> pa.Table:
         params = {
             "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": "dem",
             "namespace": "ns", "flags": {"binding": "flags", "key": "SITE_NO", "columns": {"SHAFTS": "shaft"}},
@@ -359,6 +359,9 @@ def test_a_scene_is_built_again_only_when_its_inputs_change(monkeypatch: pytest.
             "enhanced": enhanced,
         }
         params["enhancements"] = "enhanced"
+        if entries is not None:
+            params["entries"] = "entries"
+            inputs["entries"] = pa.table({"text": [json.dumps(entries)]})
         ctx = RunContext(
             facet="terrain/site_scene", catalog_dir=Path("."), now=datetime(2026, 12, 22, tzinfo=UTC),
             params=params, prior=prior,
@@ -379,6 +382,15 @@ def test_a_scene_is_built_again_only_when_its_inputs_change(monkeypatch: pytest.
     assert built == ["AMA-TEST000002"], "only the site with a new enhanced row is built"
     assert third["site_id"].to_pylist() == ["AMA-TEST000001", "AMA-TEST000002"]
     assert third["scene"][0] == first["scene"][0] and third["scene"][1] != first["scene"][1]
+
+    # the catalogue: only the entries of the sources a scene cites are its inputs
+    cat = {"src": {"kind": "arcgis", "url": "https://example.test/1"}, "dem": {"licence": "CC-BY-4.0"}}
+    base = run(None, entries=cat)
+    built.clear()
+    run(base, entries={**cat, "other": {"kind": "ckan", "url": "https://example.test/new"}})
+    assert built == [], "a source no scene reads was added: every row kept"
+    run(base, entries={**cat, "dem": {"licence": "CC-BY-NC-4.0"}})
+    assert sorted(built) == ["AMA-TEST000001", "AMA-TEST000002"], "the terrain's entry changed: every scene built"
 
 
 def test_a_group_members_working_in_a_dossier_replaces_the_members_stand_in():
