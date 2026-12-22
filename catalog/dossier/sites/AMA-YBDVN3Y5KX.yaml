@@ -1,0 +1,8 @@
+# Arbouin. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Arbouin
+qa:
+  unplaced_share: {hold: 1.0}   # every plan is drawn apart, to scale: no plan ties to the ground with confidence (see notes)
+notes:
+  - the 2021 aerial marks m1-m3 are open cuts, but the mine was worked again in 1986/7, after the plans were drawn, and the 1967 and 1981 open-cut outlines do not match the marks in size or orientation, so no mark tie is made
+  - Preussag's 1981 plan A1-831 (CR15072, 1:500 on the ML 4149 mine grid) is the base; the 1980 Newmont plan (CR22146) and the 1982 long section A1-897 tie to it through the No 2 open-cut shaft and Millars open cut, so one surveyed point on the mine grid (datum peg ML 4149 or drill collar GNA 2) would place them all
+  - CR14481's lease sections B-B to G-G are the same 1967 drawings as CR2595 Figs 32-37, and the cut A1-831 names Creek open cut is the Greek open cut of the 1967 and 1980 plans

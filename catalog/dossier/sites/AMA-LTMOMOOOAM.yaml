@@ -1,0 +1,7 @@
+# Mt Hartley. What a reviewer found on the first dossier run (2026-12-22); schema catalog/minetl/schemas/site_overrides.schema.json.
+name: Mt Hartley
+qa:
+  unplaced_share: {hold: 1.0}   # every plan is drawn apart, to scale: nothing on the ground to tie to (see notes)
+notes:
+  - no ground control for the plans; the site has no recorded openings with a position and no aerial marks (the imagery shows closed canopy), and the recorded position is a field inspection good to about 100 m
+  - CR9367 Fig 3 (true north, to scale, origin at the main adit portal) and CR7558 Fig 5 tie to each other through the adit portal and shafts S3 and S8, so one surveyed portal or shaft collar would place both; CR7558 Figs 4 and 6 draw the neighbouring Just in Time and Moore's Cut workings
