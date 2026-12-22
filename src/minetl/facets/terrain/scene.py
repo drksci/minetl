@@ -22,10 +22,13 @@ Pure in its inputs; the elevation tiles are read through a small cache, the subj
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import json
+import logging
 import math
 import struct
 import zlib
+from pathlib import Path
 from collections import OrderedDict
 from collections.abc import Iterable, Mapping
 from typing import Any, cast
@@ -39,6 +42,8 @@ from shapely.geometry.base import BaseGeometry
 
 from minetl.facets.executors import executor
 from minetl.facets.ports import RunContext
+
+_log = logging.getLogger(__name__)
 
 SCHEMA = "minetl.site_scene/1"
 NODATA_DM = -32768
@@ -81,8 +86,12 @@ OUT_SCHEMA = pa.schema(
         ("recorded", pa.int64()),
         ("derived", pa.int64()),
         ("terrain_source", pa.string()),
+        ("input_hash", pa.string()),
     ]
 )
+# what a site's scene reads beside its own row: the columns of a site in its window (`site_grid`) and of itself
+SITE_COLUMNS = ("site_id", "site_namespace", "site_key", "name", "lon", "lat", "depth_m", "length_m", "width_m",
+                "coord_accuracy_m")  # fmt: skip
 
 
 # ---- PNG: the heightmap as 8-bit RGB, decimetres above the window's minimum in R (high) and G (low) ----------------
@@ -139,6 +148,7 @@ class Tiles:
                 self.index[(int(r["tx"]), int(r["ty"]))] = i
         self._cache: OrderedDict[tuple[int, int], np.ndarray] = OrderedDict()
         self._size = cache
+        self._digests: dict[tuple[int, int], bytes] = {}
 
     def __bool__(self) -> bool:
         return bool(self.index)
@@ -157,6 +167,24 @@ class Tiles:
         if len(self._cache) > self._size:
             self._cache.popitem(last=False)
         return arr
+
+    def keys(self, c0: int, r0: int, n: int) -> list[tuple[int, int]]:
+        """The tiles a window of `n` x `n` pixels from global column `c0`, row `r0` reads, as `window` reads them."""
+        t = self.tile_px
+        return [
+            (tx, -tr - 1)
+            for tx in range(c0 // t, (c0 + n - 1) // t + 1)
+            for tr in range(r0 // t, (r0 + n - 1) // t + 1)
+        ]
+
+    def digest(self, key: tuple[int, int]) -> bytes:
+        """The SHA-256 of a tile's elevations (empty for a tile the source has not)."""
+        d = self._digests.get(key)
+        if d is None:
+            i = self.index.get(key)
+            d = b"" if i is None else hashlib.sha256(cast("bytes", self._elev[i].as_py())).digest()
+            self._digests[key] = d
+        return d
 
     def window(self, c0: int, r0: int, n: int) -> np.ndarray:
         """`n` x `n` pixels from global column `c0`, row `r0` (rows counted southwards from y = 0)."""
@@ -324,8 +352,13 @@ class SceneBuilder:
         self.orient = self._orient(inputs)
         self.enhanced = self._enhanced(inputs)
         self.to_merc = Transformer.from_crs(4326, self.tiles.wkid or 3857, always_xy=True)
+        # what every scene reads alike: this code, the parameters, the sources' entries and the terrain's grid
+        self.common = hashlib.sha256(
+            Path(__file__).read_bytes()
+            + _canon([dict(p), self.refs, self.terrain_source, self.tiles.cell, self.tiles.tile_px, self.tiles.wkid])
+        ).digest()
         site_rows = self.all_sites.select(
-            ["site_id", "site_namespace", "site_key", "name", "lon", "lat", "depth_m", "length_m", "width_m"]
+            [c for c in SITE_COLUMNS if c in self.all_sites.column_names and c != "coord_accuracy_m"]
         ).to_pylist()
         self.site_grid: dict[tuple[int, int], list[dict[str, Any]]] = {}
         for r in site_rows:
@@ -491,6 +524,29 @@ class SceneBuilder:
         if width:
             out["width_m"], basis["width"] = width, "rule:work_extent_width"
         return out
+
+    def input_hash(self, site: Mapping[str, Any]) -> str:
+        """The SHA-256 of everything `build` reads for this site: its row, the terrain tiles of its window, the
+        features and sites near it with their flags and orientation, its unplaced openings and enhanced elements,
+        and what every scene reads alike (`common`). An unchanged hash is an unchanged scene."""
+        lon, lat = float(site["lon"]), float(site["lat"])
+        x, y = cast("tuple[float, float]", self.to_merc.transform(lon, lat))
+        n = self.window_px
+        f = Frame(x, y, lat, self.tiles.cell or 5.0, n, None)
+        deg = f.half / 111_000 / max(math.cos(math.radians(lat)), 0.2) * 1.05
+        h = hashlib.sha256(self.common)
+        h.update(_canon({c: site.get(c) for c in SITE_COLUMNS}))
+        if self.tiles:
+            for key in self.tiles.keys(f.c0, f.r0, n):
+                h.update(_canon(key) + self.tiles.digest(key))
+        for r in sorted(self.features.near(lon, lat, deg), key=lambda r: str(r["feature_uid"])):
+            h.update(_canon({k: v for k, v in r.items() if k != "geom"}))
+        for s in sorted(self._sites_near(lon, lat, deg), key=lambda s: str(s["site_id"])):
+            k = self._key(s)
+            h.update(_canon([s, sorted(self.flags.get(k, ())), self.orient.get(k)]))
+        sid = str(site["site_id"])
+        h.update(_canon([self.unplaced.get(sid), self.enhanced.get(sid)]))
+        return h.hexdigest()
 
     def order(self) -> list[dict[str, Any]]:
         rows = [r for r in self.sites.to_pylist() if r.get("lon") is not None and r.get("lat") is not None]
@@ -864,8 +920,19 @@ def site_scene(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     if not ctx.params.get("on_demand"):
         ctx = dataclasses.replace(ctx, ai=_NoModel())
     builder = SceneBuilder(ctx, inputs)
+    # incremental (`outputs.incremental`, D79): a site whose inputs hash as before keeps its row from the last run
+    prior: dict[str, tuple[str, int]] = {}
+    if ctx.prior is not None and "input_hash" in ctx.prior.column_names:
+        ids, hashes = ctx.prior["site_id"].to_pylist(), ctx.prior["input_hash"].to_pylist()
+        prior = {str(i): (str(h), n) for n, (i, h) in enumerate(zip(ids, hashes, strict=True)) if h}
     rows: list[dict[str, Any]] = []
+    kept: list[int] = []
     for site in builder.order():
+        digest = builder.input_hash(site)
+        was = prior.get(str(site["site_id"]))
+        if was is not None and was[0] == digest:
+            kept.append(was[1])
+            continue
         scene = builder.build(site)
         png = scene.pop("_heightmap")
         total, recorded, derived = scene.pop("_counts")
@@ -878,9 +945,22 @@ def site_scene(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                 "recorded": recorded,
                 "derived": derived,
                 "terrain_source": builder.terrain_source if png is not None else None,
+                "input_hash": digest,
             }
         )
-    return pa.Table.from_pylist(sorted(rows, key=lambda r: r["site_id"]), schema=OUT_SCHEMA)
+    built = pa.Table.from_pylist(rows, schema=OUT_SCHEMA)
+    if kept and ctx.prior is not None:
+        old = ctx.prior.take(pa.array(kept, pa.int64())).select(OUT_SCHEMA.names).cast(OUT_SCHEMA)
+        built = pa.concat_tables([old, built])
+    _log.info("site_scene: %d scenes built, %d kept from the last run", len(rows), len(kept))
+    return built.sort_by("site_id")  # pyright: ignore[reportUnknownMemberType]
+
+
+def _canon(v: object) -> bytes:
+    """A stable byte form of a JSON-like value, for hashing (bytes as hex, other objects by their text)."""
+    return json.dumps(
+        v, sort_keys=True, separators=(",", ":"), default=lambda o: o.hex() if isinstance(o, bytes) else str(o)
+    ).encode()
 
 
 def _grid_crs(lon: float, lat: float) -> str:

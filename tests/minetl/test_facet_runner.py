@@ -49,6 +49,15 @@ def t_once(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     return pa.Table.from_pydict({"name": names, "shout": [n.upper() for n in names]})
 
 
+@executor("rule", "t_incr", uses=["sites"])
+def t_incr(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
+    assert ctx.prior is not None
+    kept = {str(n): str(v) for n, v in zip(ctx.prior["name"].to_pylist(), ctx.prior["shout"].to_pylist(), strict=True)}
+    names = [str(n) for n in inputs["sites"]["name"].to_pylist()]
+    CALLS.extend(n for n in names if n not in kept)
+    return pa.Table.from_pydict({"name": names, "shout": [kept.get(n, n.upper()) for n in names]})
+
+
 @executor("api", "t_late", uses=["sites"])
 def t_late(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
     sites = inputs["sites"]
@@ -348,3 +357,40 @@ def test_the_batch_adapter_is_a_stub_that_builds_the_same_requests(world: World)
     assert batch.build([req])[0]["custom_id"] == req.custom_id
     with pytest.raises(MinetlError, match="ANTHROPIC_API_KEY"):
         batch.submit([req])
+
+
+def test_an_incremental_facet_is_given_its_last_rows_and_keeps_only_what_it_returns(world: World) -> None:
+    world.facet(
+        "toy",
+        "incr",
+        executors=[{"kind": "rule", "name": "t_incr"}],
+        outputs={
+            "table": "out",
+            "key": ["name"],
+            "columns": {"name": "string", "shout": "string"},
+            "incremental": True,
+        },
+    )
+    CALLS.clear()
+    assert states(world.run()) == {"toy/incr": "ok"}
+    world.sites(["Vulcan", "Kidston"])  # Norman gone, Kidston new
+    assert states(world.run()) == {"toy/incr": "ok"}
+    assert CALLS == ["Vulcan", "Norman", "Kidston"], "a row is computed once while its inputs stand"
+    out = pq.read_table(world.root / "derived" / "toy" / "incr" / "out.parquet")  # pyright: ignore[reportUnknownMemberType]
+    assert sorted(out["name"].to_pylist()) == ["Kidston", "Vulcan"], "a row not returned is gone"
+
+
+def test_a_table_is_not_both_accumulating_and_incremental(world: World) -> None:
+    world.facet(
+        "toy",
+        "both",
+        outputs={
+            "table": "out",
+            "key": ["name"],
+            "columns": {"name": "string"},
+            "accumulate": True,
+            "incremental": True,
+        },
+    )
+    with pytest.raises(FacetSpecError, match="not both"):
+        load_facets(world.catalog / "minetl" / "facets")

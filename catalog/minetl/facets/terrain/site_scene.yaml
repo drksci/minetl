@@ -6,7 +6,7 @@
 # schema, basis model:<id>); its elements replace the procedural ones of the same id or are added.
 id: site_scene
 group: terrain
-version: "3"
+version: "4"
 title: 3D scene of each site's workings on a decimated elevation window
 inputs:
   - {name: sites, table: registry/sites}
@@ -45,4 +45,7 @@ executors:
 outputs:
   table: site_scene
   key: [site_id]
-  columns: {site_id: string, scene: string, heightmap: binary, elements: int, recorded: int, derived: int, terrain_source: string}
+  columns: {site_id: string, scene: string, heightmap: binary, elements: int, recorded: int, derived: int, terrain_source: string, input_hash: string}
+  # D79: a site whose inputs hash as before (its row, terrain tiles, the features and sites near it, its enhanced row,
+  # this code and these params) keeps its row from the last run; only the rest are built
+  incremental: true

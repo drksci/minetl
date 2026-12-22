@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pyarrow as pa
+import pytest
 from pyproj import Transformer
 from shapely import wkb
 from shapely.geometry import Point
@@ -317,3 +318,64 @@ def test_an_enhanced_row_drops_every_stand_in_of_its_workings():
     shafts = [e for e in scene["elements"] if e["kind"] == "shaft"]
     assert len(shafts) == 2 and "shaft-main" in [e["id"] for e in shafts]  # the 27 m stand-in gone, the 120 m one kept
     _drawn_once(scene)
+
+
+def test_a_scene_is_built_again_only_when_its_inputs_change(monkeypatch: pytest.MonkeyPatch):
+    """D79: site_scene keeps a site's row while its inputs hash as before; an edition with one new enhanced row
+    builds that one site's scene."""
+    from minetl.facets.terrain import scene as mod
+
+    far = LON + 0.5  # a second site, outside the first one's window
+    sites = pa.Table.from_pylist(
+        [
+            {**_sites().to_pylist()[0]},
+            {**_sites().to_pylist()[0], "site_id": "AMA-TEST000002", "site_key": "2", "lon": far},
+        ]
+    )
+    feats = _features([("SHAFT", LON, LAT + 10 / 111_000)])
+    built: list[str] = []
+    real = mod.SceneBuilder.build
+
+    def counting(self: mod.SceneBuilder, site: dict) -> dict:
+        built.append(str(site["site_id"]))
+        return real(self, site)
+
+    monkeypatch.setattr(mod.SceneBuilder, "build", counting)
+
+    no_rows = pa.Table.from_pylist([], schema=pa.schema([("site_id", pa.string()), ("elements", pa.string()),
+                                                         ("unplaced", pa.string()), ("rules", pa.string())]))  # fmt: skip
+
+    def run(prior: pa.Table | None, enhanced: pa.Table = no_rows) -> pa.Table:
+        params = {
+            "subject": "sites", "all_sites": "sites", "tiles": "tiles", "features": ["features"], "terrain_source": "dem",
+            "namespace": "ns", "flags": {"binding": "flags", "key": "SITE_NO", "columns": {"SHAFTS": "shaft"}},
+            "window_px": 64, "coarse_px": 16, "main_radius_m": 150, "defaults": {"shaft_depth_m": 10},
+        }  # fmt: skip
+        inputs = {
+            "sites": sites,
+            "tiles": _tiles(),
+            "features": feats,
+            "flags": _flags(shaft=True),
+            "enhanced": enhanced,
+        }
+        params["enhancements"] = "enhanced"
+        ctx = RunContext(
+            facet="terrain/site_scene", catalog_dir=Path("."), now=datetime(2026, 12, 22, tzinfo=UTC),
+            params=params, prior=prior,
+        )  # fmt: skip
+        return site_scene(ctx, inputs)
+
+    first = run(None)
+    assert sorted(built) == ["AMA-TEST000001", "AMA-TEST000002"]
+    built.clear()
+    again = run(first)
+    assert built == [], "nothing changed: every row kept"
+    assert again.equals(first)
+    els = [{"id": "shaft-main", "kind": "shaft", "x": 0.0, "y": 0.0, "z": 0.0, "depth_m": 300.0, "basis": {}}]
+    enhanced = pa.Table.from_pylist(
+        [{"site_id": "AMA-TEST000002", "elements": json.dumps(els), "unplaced": "[]", "rules": "{}"}]
+    )
+    third = run(first, enhanced)
+    assert built == ["AMA-TEST000002"], "only the site with a new enhanced row is built"
+    assert third["site_id"].to_pylist() == ["AMA-TEST000001", "AMA-TEST000002"]
+    assert third["scene"][0] == first["scene"][0] and third["scene"][1] != first["scene"][1]
