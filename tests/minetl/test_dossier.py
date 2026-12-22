@@ -430,7 +430,7 @@ def test_plan_sheet_is_semantic_unstyled_and_deterministic() -> None:
             "elements": [
                 {"id": "shaft", "kind": "shaft", "name": "Main shaft", "x": 0, "y": 0, "z": 0, "depth_m": 120,
                  "basis": {"position": "recorded"}, "confidence": 0.9, "evidence": []},
-                {"id": "l100", "kind": "level", "name": "100' level", "path": [[0, 0, -30], [-20, 15, -30]],
+                {"id": "cr1-plan2/l100", "kind": "level", "name": "100' level", "path": [[0, 0, -30], [-20, 15, -30]],
                  "x": 0, "y": 0, "basis": {"position": "model"}, "confidence": 0.7, "evidence": []},
                 {"id": "dump", "kind": "dump", "x": 20, "y": -20, "rings": [[[10, -10], [30, -12], [28, -30]]],
                  "basis": {"position": "model"}, "confidence": 0.4, "evidence": [{"note": "estimate: from LiDAR"}]},
@@ -449,12 +449,22 @@ def test_plan_sheet_is_semantic_unstyled_and_deterministic() -> None:
     root = ET.fromstring(svg)
     ns = {"s": "http://www.w3.org/2000/svg"}
     sheets = [e.get("data-sheet") for e in root.findall("s:svg", ns)]
-    assert sheets == ["plan", "level-l100", "long-section", "cross-section"]
+    assert sheets == ["plan", "level-cr1-plan2/l100", "long-section", "cross-section"]
+    # each sheet carries its drawing's frame (to crop a thumbnail to the workings) and the plans it draws from
+    from minetl.requests.handlers.dossier_build import sheet_index
+
+    fit = {("AMA-X", "cr1-plan2"): {"n_ties": 3, "rms_m": 1.2, "method": "similarity"}}
+    index = sheet_index(svg, fit, "AMA-X")
+    assert [i["id"] for i in index] == sheets
+    level_sheet = index[1]
+    x, y, w, h = level_sheet["frame"]
+    assert 0 < w < 841 and 0 < h < 594 and x > 12 and y > 12, "inside the drawing window, not the whole A1 page"
+    assert level_sheet["plans"] == [{"plan_id": "cr1-plan2", "n_ties": 3, "rms_m": 1.2, "method": "similarity"}]
     shaft = root.find(".//s:polyline[@data-id='shaft']", ns)
     assert shaft is not None and "kind-shaft" in str(shaft.get("class")) and "basis-recorded" in str(shaft.get("class"))
     dump = root.find(".//s:polygon[@data-id='dump']", ns)
     assert dump is not None and " est" in str(dump.get("class"))
-    level = root.find(".//s:polyline[@data-id='l100']", ns)
+    level = root.find(".//s:polyline[@data-id='cr1-plan2/l100']", ns)
     assert level is not None and "level-band-0" in str(level.get("class"))
     # no colour is baked into an element: colours live only in the stylesheet, as custom properties
     assert not any(e.get("fill") or e.get("stroke") for e in root.iter())

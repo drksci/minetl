@@ -164,7 +164,9 @@ def site_dossier(ctx: RunContext, inputs: Mapping[str, pa.Table]) -> pa.Table:
                                  {"figure_urn": f["figure_urn"], "sha256": f["sha256"], "media_type": "image/svg+xml",
                                   "path": str(f.get("store") or "").split(":", 1)[-1] or None,
                                   "caption": f.get("caption"), "licence": f.get("licence"),
-                                  "attribution": f.get("attribution")} for f in sheets]})  # fmt: skip
+                                  "attribution": f.get("attribution"),
+                                  "sheets": json.loads(str(f["sheets"])) if f.get("sheets") else []}
+                                 for f in sheets]})  # fmt: skip
             method.append("Plans and sections drawn from the placed workings as unstyled, labelled print sheets: one plan "
                           "of all workings, one for each level, a long section and a cross section.")  # fmt: skip
         if figures:
