@@ -78,7 +78,7 @@ above `terrain.min_m` in red and green, north-up), and counts.
   metres north of the site's recorded position, z metres relative to the collar, negative down); the facet moves them
   into the scene's frame: the collar's datum is the surface at the dossier's main shaft (its first shaft at z 0), an
   on-ground kind takes the surface where it lies, and an adit or decline at z 0 its own portal. Each replaces the
-  scene's element of its id and the site's own element of its kind within 25 m (its stand-in), or is added. The orebody model and digitised levels arrive this way (BACKLOG SC2, SC3). Request outputs are pushed to the
+  scene's element of its id and any element of its kind within 30 m that is the site's own or no site's (its stand-in), or is added; a modelled orebody (stope, lode) also replaces the site's lode sized by rule. Every z of a scene, of an element or in its path, is an absolute height above the surface datum, and only site_scene is drawn in 3D: a dossier's own workings sections are evidence and text, never geometry for a view. The orebody model and digitised levels arrive this way (BACKLOG SC2, SC3). Request outputs are pushed to the
   blob store and merged into this file, newest row a site, by the Job before its facets (DELIVERY.md "Request outputs → next edition"); the
   scene is planned in the Job once `minetl capture-views` has left `imagery/elevation_tiles` in its home.
 - **No model by default.** The statewide run and the edition chain use recorded values and rules only: the executor
